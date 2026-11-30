@@ -1,0 +1,117 @@
+import { z } from "zod";
+
+import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
+import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
+import type { EntryModuleContribution } from "#src/pipeline/kinds/definition.js";
+
+// What the five language-feature kinds (diagnostics, inlays, completion,
+// hover, references) have in common: a provider is one file that says which
+// files it covers and exports a `run` the host's questions are answered by.
+
+/** What a provider's `run` may return: the value, or a promise of it. */
+export type MaybePromise<Value> = Value | Promise<Value>;
+
+/** The subpath of this package the generated entry imports the language features from. */
+const LANGUAGE_MODULE = `${PACKAGE_NAME}/language`;
+
+export const filePatternSchema = z
+  .string()
+  .regex(
+    /^[^/\\]+$/u,
+    "a file pattern matches the name of a file, not its folder: write *.md or *.{ts,js}, not src/**/*.md"
+  )
+  .refine(
+    pattern => pattern.split("{").length === pattern.split("}").length,
+    "a file pattern closes every brace it opens, as in *.{ts,js}"
+  );
+
+/** Globs on the file name (`*.svelte`, `*.{ts,js}`, `README.*`); the host asks only about files one of them matches. */
+export const filePatternsSchema = z
+  .array(filePatternSchema)
+  .min(1, 'filePatterns names the files the provider covers, for example ["*.md"]');
+
+/**
+ * The schema of a provider's `run`: the build can only check that it is a
+ * function, its parameter and what it returns are checked by TypeScript.
+ *
+ * @returns A schema whose type is `Run`.
+ */
+export function runSchema<Run extends (input: never) => unknown>() {
+  return z.custom<Run>(
+    value => typeof value === "function",
+    "run is the function that answers for a document: run(document) { return [] }"
+  );
+}
+
+/** What every language kind keeps of a provider: its name (the file's), where it is and the files it covers. */
+export interface PlannedProvider {
+  readonly name: string;
+  readonly file: string;
+  readonly filePatterns: readonly string[];
+}
+
+/**
+ * The lines a language kind adds to the generated entry: the providers, and
+ * the one feature that answers the host's questions with them by name.
+ *
+ * @param options - The providers, the export they are read from and the feature of `intellij-svelte/language` they go to.
+ * @returns Nothing when the plugin has no provider of the kind, so the feature is not bundled.
+ */
+export function providerEntryModule({
+  planned,
+  exportName,
+  feature
+}: {
+  planned: readonly PlannedProvider[];
+  exportName: string;
+  feature: string;
+}) {
+  if (planned.length === 0) {
+    return {};
+  }
+
+  function local(index: number) {
+    return `${exportName}${index}`;
+  }
+
+  const contribution: EntryModuleContribution = {
+    imports: [
+      ...planned.map(({ file }, i) => `import { ${exportName} as ${local(i)} } from ${moduleSpecifier(file)};`),
+      `import { ${feature} } from "${LANGUAGE_MODULE}";`
+    ],
+    features: [`${feature}({ ${planned.map(({ name }, i) => `${JSON.stringify(name)}: ${local(i)}`).join(", ")} })`]
+  };
+  return contribution;
+}
+
+/**
+ * The one property a language kind writes for the host: its providers as
+ * JSON, each with its name, its file patterns and what else the host must
+ * know before it asks.
+ *
+ * @param options - The key, the providers and what each adds to its entry.
+ * @returns Nothing when the plugin has no provider of the kind.
+ */
+export function providerProperties<Planned extends PlannedProvider>({
+  key,
+  planned,
+  describe = () => ({})
+}: {
+  key: string;
+  planned: readonly Planned[];
+  describe?(provider: Planned): Readonly<Record<string, string | number | boolean>>;
+}) {
+  if (planned.length === 0) {
+    return {};
+  }
+
+  return {
+    [key]: JSON.stringify(
+      planned.map(provider => ({
+        provider: provider.name,
+        filePatterns: provider.filePatterns,
+        ...describe(provider)
+      }))
+    )
+  };
+}

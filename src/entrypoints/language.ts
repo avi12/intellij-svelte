@@ -1,0 +1,22 @@
+// The language-feature entrypoints: their `define*` helpers and the types a provider is written with.
+
+export type { CompletionOptions } from "#src/pipeline/kinds/language/completion.js";
+export type { DiagnosticsOptions } from "#src/pipeline/kinds/language/diagnostics.js";
+export type { HoverOptions } from "#src/pipeline/kinds/language/hover.js";
+export type { InlaysOptions } from "#src/pipeline/kinds/language/inlays.js";
+export type { ReferencesOptions } from "#src/pipeline/kinds/language/references.js";
+export type { CompletionItem, CompletionResult } from "#src/protocol/areas/language/completion.js";
+export { DiagnosticSeverity, FixScope } from "#src/protocol/areas/language/diagnostics.js";
+export type { Diagnostic, DiagnosticFix } from "#src/protocol/areas/language/diagnostics.js";
+export type { TextEdit } from "#src/protocol/areas/editor/documents.js";
+export type { Hover } from "#src/protocol/areas/language/hover.js";
+export type { Inlay } from "#src/protocol/areas/language/inlays.js";
+export type {
+  DocumentPosition,
+  LanguageDocument,
+  LanguageImage,
+  TextRange
+} from "#src/protocol/areas/language/language-document.js";
+export type { Reference } from "#src/protocol/areas/language/references.js";
+
+export { defineCompletion, defineDiagnostics, defineHover, defineInlays, defineReferences } from "./define-language.ts";

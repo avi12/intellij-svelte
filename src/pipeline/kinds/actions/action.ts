@@ -1,0 +1,272 @@
+import { z } from "zod";
+
+import type { ActionGroupId } from "#src/entrypoints/register.js";
+import { element } from "#src/pipeline/descriptor/xml.js";
+import { hostClass, PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
+import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
+import type { EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js";
+import { iconHostFiles, planIcon } from "#src/pipeline/kinds/icon-resource.js";
+import { filePatternsSchema } from "#src/pipeline/kinds/language/language-kind.js";
+import type { ActionContext } from "#src/protocol/areas/ui/actions.js";
+import { actionIdOf } from "#src/protocol/areas/ui/actions.js";
+
+import { ActionGroup, resolveActionGroup } from "./action-groups.ts";
+import type { PlannedGroup } from "./action-groups.ts";
+
+/** What an action runs: it is given where the user was, and may be asynchronous. */
+export type ActionHandler = (context: ActionContext) => void | Promise<void>;
+
+const shortcutSchema = z.string().min(1);
+const groupSchema = z.string().min(1);
+
+/**
+ * Where the action is available, decided by the host as the menu is drawn (no round trip to the plugin): every
+ * part given must hold. `hasEditor`: an editor is the context; `hasSelection`: it has selected text;
+ * `hasSelectedFiles`: a file is chosen (in a tree, or the editor's own file); `filePatterns`: the file the action runs
+ * on has a name one of the globs matches. An action that is not available is hidden.
+ */
+const enabledWhenSchema = z.object({
+  /** An editor is the context. */
+  hasEditor: z.boolean().optional(),
+  /** The editor has selected text. */
+  hasSelection: z.boolean().optional(),
+  /** A file is chosen: in a tree, or the editor's own file. */
+  hasSelectedFiles: z.boolean().optional(),
+  /** The file the action runs on has a name one of these globs matches. */
+  filePatterns: filePatternsSchema.optional()
+});
+
+/** What an action entrypoint says about itself: where it appears and what it runs. */
+const actionOptionsSchema = z.object({
+  /**
+   * The `text` of the action, as the menu or toolbar shows it.
+   *
+   * @see https://plugins.jetbrains.com/docs/intellij/action-system.html
+   */
+  text: z.string().min(1),
+  /**
+   * The `description` of the action, shown for it in the IDE.
+   *
+   * @see https://plugins.jetbrains.com/docs/intellij/action-system.html
+   */
+  description: z.string().optional(),
+  /**
+   * The group (`group-id` of `add-to-group`) the action is added to; a list adds it to several. Tools menu when left out.
+   *
+   * @see https://plugins.jetbrains.com/docs/intellij/action-system.html
+   */
+  group: z.union([groupSchema, z.array(groupSchema).min(1).readonly()]).default(ActionGroup.TOOLS_MENU),
+  /** Where the action is available; decided by the host as the menu is drawn, and an unavailable action is hidden. */
+  enabledWhen: enabledWhenSchema.optional(),
+  /**
+   * A keyboard shortcut, as the keymap writes it (`"control alt T"`), or several.
+   *
+   * @see https://plugins.jetbrains.com/docs/intellij/action-system.html
+   */
+  shortcut: z.union([shortcutSchema, z.array(shortcutSchema).readonly()]).optional(),
+  /**
+   * The `icon` of the action: an icon of the IDE or an `.svg`/`.png` file of the project.
+   *
+   * @see https://plugins.jetbrains.com/docs/intellij/action-system.html
+   */
+  icon: z.string().min(1).optional(),
+  /** Whether the action shows a check mark (a toggle action); `run` gets the state as `context.isSelected`. */
+  isToggle: z.boolean().default(false),
+  /** What the action runs, given where the user was. */
+  run: z.custom<ActionHandler>(value => typeof value === "function", "run is the function the action calls")
+});
+
+/**
+ * The options of an action as an entrypoint writes them; only `text` and `run` are required.
+ *
+ * - `group`: where it appears: an `ActionGroup`, or the id of one of the config's `actionGroups` (the Tools menu
+ *   when left out); a list puts it in several
+ * - `enabledWhen`: `{ hasEditor, hasSelection, hasSelectedFiles, filePatterns }`, checked by the IDE as the menu is
+ *   drawn; an action that does not fit the place is hidden
+ * - `shortcut`: one keystroke or several (`"control alt T"`, `["control alt T", "alt shift T"]`)
+ * - `icon`: an icon of the IDE (`"AllIcons.Actions.Execute"`) or an `.svg`/`.png` file, relative to the project
+ * - `isToggle`: shows a check mark; `run` gets the state the click asked for as `context.isSelected`
+ */
+export type ActionOptions = Omit<z.input<typeof actionOptionsSchema>, "group"> & {
+  group?: ActionGroupId | readonly ActionGroupId[];
+};
+
+/** An action as plugin.xml declares it and the bundle runs it. */
+interface PlannedAction {
+  readonly pluginId: string;
+  readonly id: string;
+  readonly text: string;
+  readonly description: string | undefined;
+
+  /** The ids, in the IDE, of the groups the action is added to. */
+  readonly groupIds: readonly string[];
+
+  /** The plugin's own groups that hold the action, outermost first; empty for a group of the IDE. */
+  readonly groups: readonly PlannedGroup[];
+  readonly shortcuts: readonly string[];
+
+  /** The `icon` attribute: a field of the IDE's icons, or the resource the icon file is copied to. */
+  readonly icon: string | undefined;
+
+  /** The icon file to copy, relative to the project, when the icon is a file. */
+  readonly iconFile: string | undefined;
+  readonly isToggle: boolean;
+  readonly enabledWhen?: z.infer<typeof enabledWhenSchema>;
+  readonly file: string;
+}
+
+/** The host's classes an action is declared with: one that runs, one that also shows a check mark. */
+export const ACTION_CLASS = hostClass("surface.HostAction");
+export const TOGGLE_ACTION_CLASS = hostClass("actions.HostToggleAction");
+
+/** The key of `intellij-svelte.properties` the host reads each action's `enabledWhen` from. */
+export const ACTION_RULES_PROPERTY = "actionRules";
+
+/** The key of `intellij-svelte.properties` listing the IDE's groups the plugin adds to, which the host checks exist. */
+export const ACTION_GROUPS_PROPERTY = "actionGroups";
+const EXPORT_NAME = "action";
+const NAMES_FEATURE = "actionNamesFeature";
+function groupElement({ id, text, parent, isPopup, anchor }: PlannedGroup) {
+  return element({
+    name: "group",
+    attributes: {
+      id,
+      text,
+      popup: String(isPopup)
+    },
+    body: element({
+      name: "add-to-group",
+      attributes: {
+        "group-id": parent,
+        anchor
+      }
+    })
+  });
+}
+
+function actionElement({ id, text, description, groupIds, shortcuts, icon, isToggle }: PlannedAction) {
+  return element({
+    name: "action",
+    attributes: {
+      id,
+      class: isToggle ? TOGGLE_ACTION_CLASS : ACTION_CLASS,
+      text,
+      description,
+      icon
+    },
+    body: [
+      ...groupIds.flatMap(group =>
+        element({
+          name: "add-to-group",
+          attributes: {
+            "group-id": group,
+            anchor: "last"
+          }
+        })
+      ),
+      ...shortcuts.flatMap(shortcut =>
+        element({
+          name: "keyboard-shortcut",
+          attributes: {
+            keymap: "$default",
+            "first-keystroke": shortcut
+          }
+        })
+      )
+    ]
+  });
+}
+
+// Each group once, a parent before what it holds: the IDE reads the descriptor top down.
+function groupsOf(planned: readonly PlannedAction[]) {
+  const groups = new Map<string, PlannedGroup>();
+  for (const group of planned.flatMap(action => action.groups)) {
+    if (!groups.has(group.id)) {
+      groups.set(group.id, group);
+    }
+  }
+
+  return groups;
+}
+
+function ideGroupsOf(planned: readonly PlannedAction[]) {
+  const own = groupsOf(planned);
+  const targets = [...[...own.values()].map(group => group.parent), ...planned.flatMap(action => action.groupIds)];
+  return [...new Set(targets.filter(target => !own.has(target)))];
+}
+
+/** `<name>.action.ts`: something the user runs from a menu, a toolbar or a shortcut; its id is the plugin's id and its name. */
+export const actionKind = {
+  kind: "action",
+  pattern: /^(?<name>[\w-]+)\.action$/u,
+  indexFile: "index.ts",
+  exportName: EXPORT_NAME,
+  optionsSchema: actionOptionsSchema,
+  async plan({ entrypoint: { name, file }, config, readOptions }) {
+    const { text, description, group, shortcut = [], icon, isToggle, enabledWhen } = await readOptions();
+    const pluginId = config.manifest.id;
+    const resolved = [group].flat().map(name =>
+      resolveActionGroup({
+        group: name,
+        owner: file,
+        config: {
+          pluginId,
+          actionGroups: config.actionGroups,
+          externalActionGroups: config.externalActionGroups
+        }
+      })
+    );
+    return {
+      pluginId,
+      id: actionIdOf({
+        pluginId,
+        name
+      }),
+      text,
+      description,
+      groupIds: resolved.map(({ id }) => id),
+      groups: resolved.flatMap(({ chain }) => chain),
+      ...(enabledWhen === undefined ? {} : { enabledWhen }),
+      shortcuts: typeof shortcut === "string" ? [shortcut] : shortcut,
+      ...planIcon({
+        icon,
+        name,
+        file
+      }),
+      isToggle,
+      file
+    };
+  },
+  pluginXml: planned => ({
+    actions: [...[...groupsOf(planned).values()].flatMap(groupElement), ...planned.flatMap(actionElement)]
+  }),
+  entryModule: planned => ({
+    imports: [
+      ...planned.slice(0, 1).map(() => `import { ${NAMES_FEATURE} } from "${PACKAGE_NAME}";`),
+      ...planned.map(({ file }, i) => `import { ${EXPORT_NAME} as action${i} } from ${moduleSpecifier(file)};`)
+    ],
+    definition: [`actions: { ${planned.map(({ id }, i) => `${JSON.stringify(id)}: action${i}.run`).join(", ")} }`],
+    features: planned.slice(0, 1).map(({ pluginId }) => `${NAMES_FEATURE}(${JSON.stringify(pluginId)})`),
+    hotUpdates: planned.map(
+      ({ id, file }) =>
+        `import.meta.hot?.accept(${moduleSpecifier(file)}, module => replaceActionInDevelopment({ id: ${JSON.stringify(id)}, run: module?.${EXPORT_NAME}.run }));`
+    )
+  }),
+  hostProperties(planned) {
+    const ideGroups = ideGroupsOf(planned);
+    const rules = planned.flatMap(({ id, enabledWhen }) =>
+      enabledWhen === undefined
+        ? []
+        : {
+            id,
+            ...enabledWhen
+          }
+    );
+    const properties: Record<string, string> = {
+      ...(ideGroups.length === 0 ? {} : { [ACTION_GROUPS_PROPERTY]: ideGroups.join(",") }),
+      ...(rules.length === 0 ? {} : { [ACTION_RULES_PROPERTY]: JSON.stringify(rules) })
+    };
+    return properties;
+  },
+  hostFiles: planned => Object.assign({}, ...planned.map(iconHostFiles))
+} satisfies EntrypointKindDefinition<typeof actionOptionsSchema, PlannedAction>;

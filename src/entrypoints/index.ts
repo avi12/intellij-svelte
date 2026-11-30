@@ -1,0 +1,34 @@
+export type { ActionHandler, ActionOptions } from "#src/pipeline/kinds/actions/action.js";
+export { ActionGroup, GroupAnchor } from "#src/pipeline/kinds/actions/action-groups.js";
+export type { ActionGroupOptions } from "#src/pipeline/kinds/actions/action-groups.js";
+export { SettingsParent } from "#src/pipeline/kinds/views/settings.js";
+export type { SettingsPageOptions } from "#src/pipeline/kinds/views/settings.js";
+export { StatusBarAnchor, StatusBarPosition } from "#src/pipeline/kinds/views/status-bar.js";
+export type { StatusBarWidgetOptions } from "#src/pipeline/kinds/views/status-bar.js";
+export { ToolWindowAnchor } from "#src/pipeline/kinds/views/tool-window.js";
+export type { ToolWindowOptions } from "#src/pipeline/kinds/views/tool-window.js";
+
+export { defineExtension } from "#src/extensions/define.js";
+export type { ExtensionDefinition, ExtensionOptions, Handle, PointName } from "#src/extensions/types.js";
+export {
+  defineAction,
+  defineBackground,
+  defineConfig,
+  defineSettingsPage,
+  defineStatusBarWidget,
+  defineTheme,
+  defineToolWindow
+} from "./define.ts";
+export type { Config, Manifest } from "./options.ts";
+export type { ActionGroupId, Register } from "./register.ts";
+export * from "./cosmetics.ts";
+export * from "./language.ts";
+export { FontStyle, ThemeParent } from "#src/theme/types.js";
+export type {
+  HexColor,
+  LightDark,
+  ThemeEditorScheme,
+  ThemeEffect,
+  ThemeOptions,
+  ThemeTextAttributes
+} from "#src/theme/types.js";

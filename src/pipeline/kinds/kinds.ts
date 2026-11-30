@@ -1,0 +1,34 @@
+import { actionKind } from "./actions/action.ts";
+import { backgroundKind } from "./background.ts";
+import { editorTabsKind } from "./cosmetics/editor-tabs.ts";
+import { fileIconsKind } from "./cosmetics/file-icons.ts";
+import { projectBadgesKind } from "./cosmetics/project-badges.ts";
+import { styledThemeKind, themeKind } from "./cosmetics/theme.ts";
+import { bindKind } from "./definition.ts";
+import type { EntrypointKind } from "./definition.ts";
+import { extensionKind } from "./extension.ts";
+import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
+import { settingsKind } from "./views/settings.ts";
+import { statusBarKind, statusBarSurfaceKind } from "./views/status-bar.ts";
+import { toolWindowKind } from "./views/tool-window.ts";
+
+/**
+ * Every kind of entrypoint, in the order their lines appear in `plugin.xml`
+ * and the generated entry. A new kind is one module beside this one and one
+ * line here; discovery, planning and both generated files only iterate this.
+ */
+export const KINDS: readonly EntrypointKind[] = [
+  bindKind(toolWindowKind),
+  bindKind(actionKind),
+  bindKind(settingsKind),
+  bindKind(backgroundKind),
+  bindKind(extensionKind),
+  bindKind(themeKind),
+  bindKind(styledThemeKind),
+  ...LANGUAGE_KINDS,
+  bindKind(fileIconsKind),
+  bindKind(editorTabsKind),
+  bindKind(projectBadgesKind),
+  bindKind(statusBarKind),
+  bindKind(statusBarSurfaceKind)
+];

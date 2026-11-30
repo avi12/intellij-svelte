@@ -1,0 +1,182 @@
+import { z } from "zod";
+
+import type { ResolvedConfig } from "#src/entrypoints/options.js";
+
+/** A file the build found in the entrypoints folder, by what its name says it is. */
+export interface Entrypoint {
+  /** The `kind` of the `EntrypointKindDefinition` whose pattern matched. */
+  readonly kind: string;
+  readonly name: string;
+  readonly file: string;
+}
+
+/** The lines a kind adds to `plugin.xml`, already rendered (see `element` in `xml.ts`). */
+export interface PluginXmlContribution {
+  /** Children of `<extensions defaultExtensionNs="com.intellij">`. */
+  readonly extensions?: readonly string[];
+
+  /** Children of `<actions>`; the element is written only when some kind adds to it. */
+  readonly actions?: readonly string[];
+
+  /** Ids of IDE plugins or modules the descriptor must depend on, each declared once. */
+  readonly dependencies?: readonly string[];
+}
+
+/**
+ * A file a kind adds to the host project: its text, or a file of the plugin's project to copy (relative to the
+ * project folder; `namedBy` is the entrypoint that asked for it, for the error when it is missing).
+ */
+export type HostFile =
+  | {
+      readonly content: string;
+    }
+  | {
+      readonly copyFrom: string;
+      readonly namedBy: string;
+
+      /** A file that may be missing: it is skipped then, instead of failing the build (a `_dark` icon). */
+      readonly isOptional?: boolean;
+    };
+
+/** The lines a kind adds to the generated entry module. */
+export interface EntryModuleContribution {
+  /** Whole `import` statements: the entrypoint files, and the features they need. */
+  readonly imports?: readonly string[];
+
+  /** Members of the object `runPlugin` is called with, as source (`actions: { ... }`). */
+  readonly definition?: readonly string[];
+
+  /** Expressions of `PluginFeature`s, as source; they become the `features` member. */
+  readonly features?: readonly string[];
+
+  /** Under `dev`, the statements that put an edited entrypoint into the running plugin, leaving the others alone. */
+  readonly hotUpdates?: readonly string[];
+}
+
+/**
+ * One kind of entrypoint, whole: how its files are named, what they export,
+ * and everything the build makes of them. `Planned` is what the kind keeps of
+ * one entrypoint; the four contributions are made from all of them together,
+ * and are asked for even when there are none.
+ */
+export interface EntrypointKindDefinition<Schema extends z.ZodType, Planned> {
+  /** The name of the kind: what `Entrypoint.kind` and `KindPlan.kind` carry. */
+  readonly kind: string;
+
+  /** Matches the file name without its extension (and so the folder name too); the group `name` is the entrypoint's name. */
+  readonly pattern: RegExp;
+
+  /** The file a folder of this kind holds; its extension is the extension a single file has. */
+  readonly indexFile: string;
+
+  /** The export the build reads from the file, and the generated entry imports. */
+  readonly exportName: string;
+
+  /** What that export must be; `readOptions` loads the file and parses the export with it. */
+  readonly optionsSchema: Schema;
+
+  /** Turns one entrypoint into what the contributions need; a kind the build needs no options of does not read them. */
+  plan(context: {
+    entrypoint: Entrypoint;
+    config: ResolvedConfig;
+    readOptions(): Promise<z.output<Schema>>;
+  }): Planned | Promise<Planned>;
+  pluginXml?(planned: readonly Planned[]): PluginXmlContribution;
+  entryModule(planned: readonly Planned[]): EntryModuleContribution;
+
+  /** Keys and values for `intellij-svelte.properties`, which the host reads (file patterns, say). */
+  hostProperties?(planned: readonly Planned[]): Readonly<Record<string, string>>;
+
+  /** Files for the host project, by their path inside it with forward slashes (an icon, a generated class). */
+  hostFiles?(planned: readonly Planned[]): Readonly<Record<string, HostFile>>;
+
+  /** Ids of bundled plugins the host's classes for this kind compile against. */
+  bundledPlugins?(planned: readonly Planned[]): readonly string[];
+
+  /** The surface a development run should open, when this kind has one to show. */
+  devOpenHint?(planned: readonly Planned[]): string | undefined;
+}
+
+/** Everything one kind adds to a build. */
+export interface KindPlan {
+  readonly kind: string;
+  readonly pluginXml: PluginXmlContribution;
+  readonly entryModule: EntryModuleContribution;
+  readonly hostProperties: Readonly<Record<string, string>>;
+  readonly hostFiles: Readonly<Record<string, HostFile>>;
+  readonly bundledPlugins: readonly string[];
+  readonly devOpenHint: string | undefined;
+}
+
+/** A kind as the pipeline uses it: `KINDS` holds these, whatever each kind plans. */
+export interface EntrypointKind<Planned = never> {
+  readonly kind: string;
+  readonly pattern: RegExp;
+  readonly indexFile: string;
+
+  /** Plans every entrypoint of this kind and gathers what they add to the build. */
+  plan(context: {
+    entrypoints: readonly Entrypoint[];
+    config: ResolvedConfig;
+    exportsOf(file: string): Promise<Readonly<Record<string, unknown>>>;
+  }): Promise<KindPlan>;
+
+  /** What already-planned entrypoints add to the build. */
+  contribute(planned: readonly Planned[]): KindPlan;
+}
+
+/** How an entrypoint's file is written in the generated entry: a quoted specifier with forward slashes. */
+export function moduleSpecifier(file: string) {
+  return JSON.stringify(file.replaceAll("\\", "/"));
+}
+
+/**
+ * Makes a kind's definition usable by the pipeline without its types: the
+ * options are read and checked here, so `plan` gets what its schema parses.
+ *
+ * @param definition - The kind.
+ * @returns The kind, as `KINDS` lists it.
+ */
+export function bindKind<Schema extends z.ZodType, Planned>(definition: EntrypointKindDefinition<Schema, Planned>) {
+  const { kind, pattern, indexFile, exportName, optionsSchema } = definition;
+
+  function contribute(planned: readonly Planned[]) {
+    const plan: KindPlan = {
+      kind,
+      pluginXml: definition.pluginXml?.(planned) ?? {},
+      entryModule: definition.entryModule(planned),
+      hostProperties: definition.hostProperties?.(planned) ?? {},
+      hostFiles: definition.hostFiles?.(planned) ?? {},
+      bundledPlugins: definition.bundledPlugins?.(planned) ?? [],
+      devOpenHint: definition.devOpenHint?.(planned)
+    };
+    return plan;
+  }
+
+  const bound: EntrypointKind<Planned> = {
+    kind,
+    pattern,
+    indexFile,
+    contribute,
+    async plan({ entrypoints, config, exportsOf }) {
+      const planned = await Promise.all(
+        entrypoints.map(entrypoint =>
+          definition.plan({
+            entrypoint,
+            config,
+            async readOptions() {
+              const parsed = optionsSchema.safeParse((await exportsOf(entrypoint.file))[exportName]);
+              if (!parsed.success) {
+                throw new Error(`${entrypoint.file}: ${z.prettifyError(parsed.error)}`);
+              }
+
+              return parsed.data;
+            }
+          })
+        )
+      );
+      return contribute(planned);
+    }
+  };
+  return bound;
+}

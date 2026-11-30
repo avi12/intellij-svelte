@@ -1,0 +1,61 @@
+// What the generated plugin.xml and the bundle must agree on with the Kotlin
+// host: its class names and where it looks for the bundle. Named once here;
+// a class only one entrypoint kind declares is named by that kind.
+
+const HOST_PACKAGE = "com.avi12.intellijsvelte";
+
+/** The full name of a class of the host, from its name inside the host package (`surface.HostAction`). */
+export function hostClass(name: string) {
+  return `${HOST_PACKAGE}.${name}`;
+}
+
+/** The host class every plugin declares, whatever its entrypoints: it opens the surface a development run names. */
+export const DEV_SURFACE_OPENER_CLASS = hostClass("surface.DevSurfaceOpener");
+
+/** The name plugins import this package by, in the generated entry. */
+export const PACKAGE_NAME = "intellij-svelte";
+
+/** The bundle, relative to the folder of the plugin inside the IDE. */
+export const BUNDLE_DIRECTORY = "app";
+export const BUNDLE_FILE = "main.mjs";
+
+/** The folder of the project whose files ship beside the bundle, and where `assetPath` finds them. */
+export const ASSETS_DIRECTORY = "assets";
+/** Set by the development server to the project's assets folder: a run from source has no bundle to sit beside. */
+export const ASSETS_ENV = "INTELLIJ_SVELTE_ASSETS";
+/** The resource the host reads its per-plugin values from. */
+export const HOST_PROPERTIES_FILE = "intellij-svelte.properties";
+
+/** The keys of that resource every plugin sets; an entrypoint kind adds its own through `hostProperties`. */
+export const HostProperty = {
+  NOTIFICATION_GROUP: "notificationGroup",
+  /** The group of notifications that stay until dismissed (`requireInteraction: true`). */
+  STICKY_NOTIFICATION_GROUP: "notificationGroupSticky",
+  /** `true` when the config says `bridge: { allowInternal: true }`: the bridge then calls @ApiStatus.Internal members. */
+  BRIDGE_ALLOW_INTERNAL: "bridge.allowInternal",
+  ACTIVE_WHEN: "activeWhen"
+} as const;
+export const PLUGIN_XML_FILE = "META-INF/plugin.xml";
+export const PLATFORM_MODULE = "com.intellij.modules.platform";
+
+/** The id of the group a plugin's sticky notifications belong to, from the plugin's id. */
+export function stickyNotificationGroupId(pluginId: string) {
+  return `${pluginId}.sticky`;
+}
+
+/** The IDE's browser: a plugin that shows a `WebView` needs it, and the build declares it. */
+export const JCEF_MODULE = "com.intellij.modules.jcef";
+
+/** The Gradle property that marks a development run: the host then opens the first tool window of the loaded descriptor. */
+export const OPEN_SURFACE_PROPERTY = "intellij.svelte.open";
+/** The host project's resources folder, from which a development run applies an edited theme live. */
+export const RESOURCES_PROPERTY = "intellij.svelte.resources";
+/**
+ * Beside the host's properties in a development run: the descriptor's contributions the host registers itself
+ * (`src/pipeline/descriptor/dev-descriptor.ts`), read by `host/.../dev/DevContributions.kt`.
+ */
+export const DEV_CONTRIBUTIONS_FILE = "intellij-svelte-dev.json";
+/** The empty descriptor a development run's optional dependencies name (`withOptionalDependencies`), in META-INF. */
+export const DEV_OPTIONAL_DESCRIPTOR = "intellij-svelte-dev-optional.xml";
+/** The folder through which a development run hands rebuilt classes to the sandbox IDE's hot-swap agent. */
+export const HOTSWAP_PROPERTY = "intellij.svelte.hotswap";

@@ -1,0 +1,74 @@
+import { z } from "zod";
+
+import { bridgeSchema } from "#src/bridge/config.js";
+import { declarativeSchema, resourcesSchema } from "#src/manifest/declarative.js";
+import { viteOptionsSchema } from "#src/pipeline/bundle/aliases.js";
+import { actionGroupSchema } from "#src/pipeline/kinds/actions/action-groups.js";
+import { projectGateSchema } from "#src/pipeline/project-gate.js";
+import { languagesSchema } from "#src/shims/language.js";
+
+const FORBIDDEN_NAME_WORD = /intellij/iu;
+const DEFAULT_SINCE_BUILD = "262";
+const pluginIdSchema = z
+  .string()
+  .regex(/^[a-zA-Z][\w-]*(?:\.[\w-]+)+$/u, "a plugin id is dotted, like com.example.todo");
+const versionSchema = z.string().regex(/^\d+\.\d+\.\d+(?:[-+][\w.]+)?$/u, "a version is semantic, like 1.2.3");
+const sinceBuildSchema = z.string().regex(/^\d{3}(?:\.\d+)*$/u, "a build is a branch number, like 253");
+
+/** The identity of the plugin, as the Marketplace and the IDE show it. */
+const manifestSchema = z.object({
+  /** The `id` of the plugin, dotted and unique. @see https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html */
+  id: pluginIdSchema,
+  /** The `name` of the plugin, as the Marketplace shows it. @see https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html */
+  name: z
+    .string()
+    .min(1)
+    .refine(name => !FORBIDDEN_NAME_WORD.test(name), "the Marketplace rejects a plugin name that contains IntelliJ"),
+  /** The `vendor` of the plugin: its `name`, and optionally the `url` and `email`. @see https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html */
+  vendor: z.object({
+    name: z.string().min(1),
+    url: z.url().optional(),
+    email: z.email().optional()
+  }),
+  /** The `description` of the plugin. @see https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html */
+  description: z.string().min(1),
+  /** The `version` of the plugin, semantic. @see https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html */
+  version: versionSchema.optional(),
+  /** The `since-build` of the plugin: the first IDE build branch it works in. @see https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html */
+  sinceBuild: sinceBuildSchema.default(DEFAULT_SINCE_BUILD)
+});
+
+/** `intellij-svelte.config.ts`: the manifest, and where things are when not in the default place. */
+export const configSchema = z.object({
+  /** The identity of the plugin. */
+  manifest: manifestSchema,
+  /** The folder the entrypoints are in. */
+  entrypointsDir: z.string().min(1).default("entrypoints"),
+  /** The folder the build writes to. */
+  outDir: z.string().min(1).default(".intellij-svelte"),
+  /** The reflective bridge: whether `@ApiStatus.Internal` members may be called, and classes to write typings for. */
+  bridge: bridgeSchema.optional(),
+  /** What the plugin says in `plugin.xml` with no code: extensions of data-only points, dependencies, listeners... */
+  declarative: declarativeSchema.optional(),
+  /** Files of the project that go into the plugin's resources: themes, keymaps, templates, bundles. */
+  resources: resourcesSchema.optional(),
+  /** Languages described by data: file type, comments, brackets, a TextMate grammar, a language server. */
+  languages: languagesSchema.optional(),
+  /** Rules for `<name>.extension.ts` entrypoints: `allowInternal` admits points marked `@ApiStatus.Internal`, which the verifier rejects. */
+  extensions: z.object({ allowInternal: z.boolean().optional() }).optional(),
+  /** When the plugin is active: its actions, tool windows and providers are hidden in a project where this does not hold. */
+  activeWhen: projectGateSchema.optional(),
+  /** Groups of the plugin's own for its actions: each a submenu of `parent` (the Tools menu when left out). */
+  actionGroups: z.array(actionGroupSchema).readonly().default([]),
+  /** Groups of the IDE or of another plugin that are not in `ActionGroup`, which actions and groups may also be put in. */
+  externalActionGroups: z.array(z.string().min(1)).readonly().default([]),
+  /** What the bundler is told beyond the project's own `tsconfig` `paths`, which it honours already. */
+  vite: viteOptionsSchema.optional()
+});
+
+/** The manifest once checked, with every default filled in. */
+export type Manifest = z.infer<typeof manifestSchema>;
+/** The config as `intellij-svelte.config.ts` writes it, before the defaults are filled in. */
+export type Config = z.input<typeof configSchema>;
+/** The config once checked, with every default filled in; what the build reads. */
+export type ResolvedConfig = z.infer<typeof configSchema>;

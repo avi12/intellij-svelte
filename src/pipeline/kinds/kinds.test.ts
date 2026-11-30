@@ -1,0 +1,122 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { configSchema } from "#src/entrypoints/options.js";
+
+import { actionKind } from "./actions/action.ts";
+import { backgroundKind } from "./background.ts";
+import { editorTabsKind } from "./cosmetics/editor-tabs.ts";
+import { fileIconsKind } from "./cosmetics/file-icons.ts";
+import { projectBadgesKind } from "./cosmetics/project-badges.ts";
+import { styledThemeKind, themeKind } from "./cosmetics/theme.ts";
+import { bindKind } from "./definition.ts";
+import { extensionKind } from "./extension.ts";
+import { KINDS } from "./kinds.ts";
+import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
+import { settingsKind } from "./views/settings.ts";
+import { statusBarKind, statusBarSurfaceKind } from "./views/status-bar.ts";
+import { toolWindowKind } from "./views/tool-window.ts";
+
+const CONFIG = configSchema.parse({
+  manifest: {
+    id: "com.example.todo",
+    name: "Todo",
+    vendor: {
+      name: "Example"
+    },
+    description: "Keeps a list."
+  }
+});
+
+test("the registry lists every kind once, each naming its entrypoints by a `name` group", () => {
+  const names = KINDS.map(kind => kind.kind);
+  assert.deepEqual(names, [
+    toolWindowKind.kind,
+    actionKind.kind,
+    settingsKind.kind,
+    backgroundKind.kind,
+    extensionKind.kind,
+    themeKind.kind,
+    styledThemeKind.kind,
+    ...LANGUAGE_KINDS.map(kind => kind.kind),
+    fileIconsKind.kind,
+    editorTabsKind.kind,
+    projectBadgesKind.kind,
+    statusBarKind.kind,
+    statusBarSurfaceKind.kind
+  ]);
+  assert.equal(new Set(names).size, names.length);
+  for (const { kind, pattern, indexFile } of KINDS) {
+    assert.ok(pattern.source.includes("(?<name>"), kind);
+    assert.match(indexFile, /^index\.\w+$/u, kind);
+  }
+});
+
+test("a kind with no entrypoints adds nothing that names a file or a host class", () => {
+  for (const kind of KINDS) {
+    const { pluginXml, entryModule, hostProperties, devOpenHint } = kind.contribute([]);
+    assert.deepEqual(pluginXml.extensions ?? [], [], kind.kind);
+    assert.deepEqual(pluginXml.actions ?? [], [], kind.kind);
+    assert.deepEqual(entryModule.imports ?? [], [], kind.kind);
+    assert.deepEqual(entryModule.features ?? [], [], kind.kind);
+    assert.deepEqual(hostProperties, {}, kind.kind);
+    assert.equal(devOpenHint, undefined, kind.kind);
+  }
+});
+
+test("a kind plans each entrypoint from the options its file exports, defaults filled in", async () => {
+  const file = "/app/entrypoints/todo.toolwindow.svelte";
+  const plan = await bindKind(toolWindowKind).plan({
+    entrypoints: [
+      {
+        kind: toolWindowKind.kind,
+        name: "todo",
+        file
+      }
+    ],
+    config: CONFIG,
+    exportsOf: async () => ({})
+  });
+  assert.equal(plan.kind, toolWindowKind.kind);
+  assert.equal(plan.devOpenHint, "todo");
+  assert.ok(plan.pluginXml.extensions?.[0]?.includes('id="todo" anchor="right"'));
+  assert.deepEqual(plan.entryModule.definition, ['toolWindows: { "todo": ToolWindow0 }']);
+});
+
+test("options that do not fit the schema fail the plan, naming the file", async () => {
+  const file = "/app/entrypoints/greet.action.ts";
+  await assert.rejects(
+    bindKind(actionKind).plan({
+      entrypoints: [
+        {
+          kind: actionKind.kind,
+          name: "greet",
+          file
+        }
+      ],
+      config: CONFIG,
+      exportsOf: async () => ({
+        action: {
+          text: ""
+        }
+      })
+    }),
+    (error: Error) => error.message.startsWith(`${file}: `)
+  );
+});
+
+test("a kind the build needs no options of is planned without loading its file", async () => {
+  const file = "/app/entrypoints/background.ts";
+  const plan = await bindKind(backgroundKind).plan({
+    entrypoints: [
+      {
+        kind: backgroundKind.kind,
+        name: "background",
+        file
+      }
+    ],
+    config: CONFIG,
+    exportsOf: () => assert.fail("the background was loaded")
+  });
+  assert.deepEqual(plan.entryModule.definition, ["background"]);
+});
