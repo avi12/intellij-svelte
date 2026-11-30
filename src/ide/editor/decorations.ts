@@ -20,7 +20,7 @@ export interface HighlightersStyle extends Omit<HighlighterStyle, "gutterIcon" |
   /** The stripe of a kind of change, in the theme's colour for it; `gutterColor` wins when both are given. */
   readonly lineStatus?: LineStatus;
 
-  /** An icon in the gutter beside each range: a field of the IDE's icons or an `.svg` or `.png` file of `assets/`. */
+  /** An icon in the gutter beside each range: a field of the IDE's icons or an `.svg` or `.png` file of `public/`. */
   readonly gutterIcon?: string;
 
   /** Called when the gutter icon is pressed, which also makes the pointer a hand over it. */

@@ -57,7 +57,7 @@ await addHighlighters({
   `background: "color-mix(in srgb, accent 12%, background)"`
 - `style` also takes `lineStatus` (`LineStatus.ADDED`, `MODIFIED` or `DELETED`: a stripe in the colour of the editor's
   own change markers; `gutterColor` wins when both are given), and `gutterIcon` with a `tooltip`: an icon of the IDE
-  (`"AllIcons.General.Warning"`) or an `.svg` or `.png` file of `assets/`, drawn beside each range; `onClick({ line })`
+  (`"AllIcons.General.Warning"`) or an `.svg` or `.png` file of `public/`, drawn beside each range; `onClick({ line })`
   runs when it is pressed
 - Highlighters, embeds and listeners that are still there when the plugin
   stops are removed, so a re-run under `dev` starts clean
@@ -96,11 +96,14 @@ dependency on the IDE's browser in `plugin.xml`, so there is nothing to add
   `descriptionForeground`, `widget-border`, `textLink-foreground`, `list-*`, `button-*`, `input-*`, `menu-*`,
   `errorForeground`, `editor-font-*`, `charts-*`, ...) is derived from the same colours in the host, and `<body>` has
   `vscode-dark` or `vscode-light`, so a page needs no theme CSS of its own
-- Static files: put them in `<project>/assets/`; the build copies the folder next to the bundle, and
-  `assetPath("page/index.html")` from `intellij-svelte/ide` is the absolute path of a file in it at run time (the
-  folder itself under `dev`), which `<WebView src={assetPath("page/index.html")} />` takes as it is
-- Bundler: the project's `tsconfig` `paths` are honoured, and `defineConfig({ vite: { resolve: { alias: { "@": "src" } } } })`
-  adds aliases (a relative target is read from the project folder) for the build and for `dev`
+- Static files: put them in `<project>/public/`; the build copies the folder next to the bundle, and
+  `publicPath("page/index.html")` from `intellij-svelte/ide` is the absolute path of a file in it at run time (the
+  folder itself under `dev`), which `<WebView src={publicPath("page/index.html")} />` takes as it is
+- Imported files: `import runIcon from "@/assets/run.svg"` is the absolute path of that file where the plugin runs;
+  `?raw` and Vite's other import queries keep their meaning
+- Bundler: `@/` is the project folder (`rootAlias: false` turns that off), the project's `tsconfig` `paths` are
+  honoured, and `defineConfig({ vite: { resolve: { alias: { lib: "src/lib" } } } })` adds aliases (a relative target is
+  read from the project folder) for the build and for `dev`
 - Height: a web view is `height` pixels tall (240 when left out) unless its
   parent stretches it; with `isAutoHeight` it is as tall as its page, which
   the injected script reports on every change, and a page can report a height
@@ -266,7 +269,7 @@ await secrets.delete("apiToken");
 
 `<Icon name="AllIcons.Actions.Copy" />` and the `icon` prop of `Button`, `Label`, `Link` and `Tab` take the name of an
 icon of the IDE, written as code writes it; `iconSrc` takes an `.svg`, `.png` or `.gif` by absolute path
-(`assetPath("icons/run.svg")`), and the IDE picks its `_dark` sibling in a dark theme. `name` and `icon` are a union
+(`publicPath("icons/run.svg")`, or an import from `assets/`), and the IDE picks its `_dark` sibling in a dark theme. `name` and `icon` are a union
 generated from the icons the IDE declares (`bun run gen:icons --ide <IDE folder>`, `--check` in the gates), so a
 mistyped name fails the type check, and at run time warns with the names it is close to
 
@@ -444,7 +447,7 @@ export const badges = defineProjectBadges({ "*.test.*": "test", generated: { tex
 - A tab or badge colour may be `light-dark(#light, #dark)`, which follows the IDE's theme
 - **Badges** (`ProjectViewNodeDecorator`): a text after the name, optionally coloured; folders match as well
 - Gutter icons and the colours of line markers are options of `addHighlighters` (above)
-- A `Notification` takes `icon` (an `AllIcons.` name or an `.svg` or `.png` file of `assets/`), `actions` and
+- A `Notification` takes `icon` (an `AllIcons.` name or an `.svg` or `.png` file of `public/`), `actions` and
   `requireInteraction: true`, which puts it in a sticky balloon group the plugin declares; import `Notification` from
   `intellij-svelte/web-apis` to have `actions` typed (the global one is the browser's type)
 

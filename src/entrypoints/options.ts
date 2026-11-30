@@ -44,6 +44,8 @@ export const configSchema = z.object({
   manifest: manifestSchema,
   /** The folder the entrypoints are in. */
   entrypointsDir: z.string().min(1).default("entrypoints"),
+  /** Whether `@/` imports resolve from the project folder; `false` for a plugin that maps `@/` itself. */
+  rootAlias: z.boolean().default(true),
   /** The folder the build writes to. */
   outDir: z.string().min(1).default(".intellij-svelte"),
   /** The reflective bridge: whether `@ApiStatus.Internal` members may be called, and classes to write typings for. */

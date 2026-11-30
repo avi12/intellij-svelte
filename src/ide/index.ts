@@ -10,7 +10,7 @@ export { actionId, NoActionsError, runAction, setActionState } from "./ui/action
 export { ActionPlace } from "#src/protocol/areas/ui/actions.js";
 export type { ActionContext, ActionState } from "#src/protocol/areas/ui/actions.js";
 export { IdeNotConnectedError } from "./connection.ts";
-export { assetPath } from "./assets.ts";
+export { publicPath } from "./public-files.ts";
 export { addHighlighters } from "./editor/decorations.ts";
 export type { GutterClick, HighlightersOptions, HighlightersStyle } from "./editor/decorations.ts";
 export { HighlighterLayer, LineStatus } from "#src/protocol/areas/editor/decorations.js";

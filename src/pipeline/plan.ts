@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { ResolvedConfig } from "#src/entrypoints/options.js";
 
+import { pluginAliases } from "./bundle/aliases.ts";
 import type { Entrypoint, KindPlan } from "./kinds/definition.ts";
 import { KINDS } from "./kinds/kinds.ts";
 import { createEntryLoader } from "./load/entry-loader.ts";
@@ -29,7 +30,7 @@ export async function planBuild({
 }) {
   const loader = await createEntryLoader({
     root,
-    alias: config.vite?.resolve?.alias ?? {}
+    alias: pluginAliases(config)
   });
   async function exportsOf(file: string) {
     return moduleSchema.parse(await loader.load(file));

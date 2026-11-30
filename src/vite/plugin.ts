@@ -4,6 +4,7 @@ import type { Plugin } from "vite";
 
 import { stylesheetModule, STYLESHEETS_FILE, STYLESHEETS_SPECIFIER } from "#src/css/stylesheet/module.js";
 
+import { assetModule } from "./asset-imports.ts";
 import { compileSvelte, isStylesheetFile, isSvelteFile } from "./compile.ts";
 import { isPatchedRuntime, patchSvelteRuntime } from "./runtime-patch.ts";
 
@@ -27,6 +28,10 @@ const JAVASCRIPT_SUFFIX = ".js";
  */
 export function intellijSvelte({ isDevelopment = false }: { isDevelopment?: boolean } = {}) {
   const conditions = isDevelopment ? [DEVELOPMENT_CONDITION, ...RESOLVE_CONDITIONS] : RESOLVE_CONDITIONS;
+  const project = {
+    root: "",
+    isBuild: false
+  };
   const plugin: Plugin = {
     name: PLUGIN_NAME,
     enforce: "pre",
@@ -42,6 +47,10 @@ export function intellijSvelte({ isDevelopment = false }: { isDevelopment?: bool
           }
         }
       };
+    },
+    configResolved({ root, command }) {
+      project.root = root;
+      project.isBuild = command === "build";
     },
     async resolveId(source, importer, options) {
       if (source === STYLESHEETS_SPECIFIER) {
@@ -60,6 +69,14 @@ export function intellijSvelte({ isDevelopment = false }: { isDevelopment?: bool
       return resolved && !resolved.external ? `${resolved.id.replace(QUERY, "")}${JAVASCRIPT_SUFFIX}` : null;
     },
     load(id) {
+      const asset = assetModule({
+        id,
+        ...project
+      });
+      if (asset !== undefined) {
+        return asset;
+      }
+
       if (!id.endsWith(STYLESHEET_MODULE_SUFFIX)) {
         return null;
       }

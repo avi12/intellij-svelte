@@ -16,8 +16,30 @@ bun run build --ide "C:/Program Files/JetBrains/WebStorm"    # the zip, in .inte
 ```
 
 The IDE folder can also come from `INTELLIJ_SVELTE_IDE_HOME`
-`create` writes `package.json`, `tsconfig.json`, `intellij-svelte.config.ts` and
-`entrypoints/my-plugin.toolwindow.svelte`; before you publish, give the manifest in the config your own `id` (a reversed domain you own, like `com.acme.my-plugin`) and vendor
+`create` writes `package.json`, `tsconfig.json`, `intellij-svelte.config.ts` and a tool window in the folders below;
+before you publish, give the manifest in the config your own `id` (a reversed domain you own, like `com.acme.my-plugin`) and vendor
+
+## Project layout
+
+The folders are those of vscode-svelte and WXT; each is optional
+
+| In the plugin folder | Holds                                                                                           |
+| -------------------- | ----------------------------------------------------------------------------------------------- |
+| `entrypoints/`       | What the plugin adds to the IDE: a file, or a folder with an `index` file and what only it uses |
+| `components/`        | Svelte components shared between entrypoints                                                    |
+| `utils/`             | All other shared code                                                                           |
+| `assets/`            | Files the sources import (an import is the file's path where the plugin runs) and the icons     |
+| `public/`            | Files shipped as they are, which `publicPath` finds                                             |
+
+`@/` imports resolve from the plugin folder, in discovery, `dev` and `build`; the type checker reads it from the
+`tsconfig.json` `create` writes (`"paths": { "@/*": ["./*"] }`). A plugin that maps `@/` itself sets `rootAlias: false`
+
+```svelte
+<script lang="ts">
+  import runIcon from "@/assets/run.svg";
+  import Counter from "@/components/Counter.svelte";
+</script>
+```
 
 ## How it works
 
@@ -305,7 +327,7 @@ What an IDE has and a browser does not, from `intellij-svelte/ide`; each area is
 | Providers, lifecycle   | `refreshProviders(kind?)`, `onStop(callback)`                                                                           |
 | Workspace              | `onFilesChanged`, `listFonts`, `readThemeColors`, `resolveReferences`, `sendKeys`, `openInBrowser`                      |
 | Icons and images       | `readIcon({ name, size })`, `readImage({ source, width, height })`: a PNG or SVG of any icon, for inlays and completion |
-| Static files           | `assetPath("page/index.html")`: a file of `<project>/assets/`, shipped beside the bundle                                |
+| Static files           | `publicPath("page/index.html")`: a file of `<project>/public/`, shipped beside the bundle                               |
 
 Everything a call makes in the IDE (highlighters, embeds, listeners) is removed when the plugin stops, so a re-run under
 `dev` starts clean

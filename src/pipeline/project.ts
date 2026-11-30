@@ -11,10 +11,11 @@ import { HostPlace } from "#src/manifest/files.js";
 import type { PlannedFile } from "#src/manifest/files.js";
 import { planDeclared, writeDeclared } from "#src/manifest/plan.js";
 
-import { copyAssets } from "./bundle/assets.ts";
+import { pluginAliases } from "./bundle/aliases.ts";
 import { bundlePlugin } from "./bundle/bundle.ts";
 import { writeDevelopmentEntry } from "./bundle/development-entry.ts";
 import { renderDevelopmentEntryModule, renderEntryModule } from "./bundle/entry-module.ts";
+import { copyProjectFiles } from "./bundle/project-files.ts";
 import { splitForDevelopment, withOptionalDependencies } from "./descriptor/dev-descriptor.ts";
 import { resourceDigests } from "./descriptor/dev-resources.ts";
 import { renderPluginXml } from "./descriptor/plugin-xml.ts";
@@ -173,10 +174,10 @@ export async function prepareProject({
     outDir,
     isMinified,
     isWritten: !isDevelopment,
-    alias: config.vite?.resolve?.alias ?? {}
+    alias: pluginAliases(config)
   });
   if (!isDevelopment) {
-    copyAssets({
+    copyProjectFiles({
       root,
       outDir
     });
@@ -230,7 +231,7 @@ export async function prepareProject({
       entrySource: renderDevelopmentEntryModule(plan),
       outDir,
       ignoredFolders: [path.basename(path.resolve(root, config.outDir))],
-      alias: config.vite?.resolve?.alias ?? {}
+      alias: pluginAliases(config)
     });
   }
 

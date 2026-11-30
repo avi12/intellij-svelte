@@ -7,7 +7,7 @@ import { createCoalescer } from "#src/dev/reload/host/host-reload.js";
 import type { Frame } from "#src/messaging/frame.js";
 import { bundlerResolve } from "#src/pipeline/bundle/aliases.js";
 import { VIRTUAL_ENTRY } from "#src/pipeline/bundle/entry-module.js";
-import { ASSETS_DIRECTORY, ASSETS_ENV } from "#src/pipeline/host/host-contract.js";
+import { PUBLIC_DIRECTORY, PUBLIC_ENV } from "#src/pipeline/host/host-contract.js";
 import { commonJsDependencies } from "#src/pipeline/load/commonjs-loader.js";
 import { createStdioTransport, reserveStdout } from "#src/transport/stdio.js";
 import { intellijSvelte } from "#src/vite/plugin.js";
@@ -70,7 +70,7 @@ export async function startDevelopmentServer({
   ignoredFolders: readonly string[];
   alias?: Readonly<Record<string, string>>;
 }) {
-  process.env[ASSETS_ENV] = path.join(root, ASSETS_DIRECTORY);
+  process.env[PUBLIC_ENV] = path.join(root, PUBLIC_DIRECTORY);
   // The IDE reads this process's stdout as the protocol; Vite's own messages go to stderr.
   reserveStdout();
   const closing = Promise.withResolvers<undefined>();

@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { assetPath } from "#src/ide/assets.js";
+import { publicPath } from "#src/ide/public-files.js";
 
 /** The prefix of the name of an icon the IDE ships: `AllIcons.Actions.Execute`. */
 export const IDE_ICON_PREFIX = "AllIcons.";
 
 /**
  * What the host needs to draw an icon: the name of an icon of the IDE goes as it is, an `.svg` or
- * `.png` file is read here (a relative path is a file of the project's `assets/` folder).
+ * `.png` file is read here (a relative path is a file of the project's `public/` folder).
  *
  * @param icon - `"AllIcons.General.Information"`, or the path of an `.svg` or `.png` file.
  * @returns The icon as the protocol carries it.
@@ -21,7 +21,7 @@ export function readIconSource(icon: string) {
     return icon;
   }
 
-  const file = path.isAbsolute(icon) ? icon : assetPath(icon);
+  const file = path.isAbsolute(icon) ? icon : publicPath(icon);
   const extension = path.extname(file).toLowerCase();
   if (extension === ".svg") {
     return { svg: readFileSync(file, "utf8") };
@@ -33,6 +33,6 @@ export function readIconSource(icon: string) {
 
   throw new Error(
     `The icon "${icon}" is neither an icon of the IDE nor an image. ` +
-      `Use a field of AllIcons ("AllIcons.General.Information") or an .svg or .png file of assets/.`
+      `Use a field of AllIcons ("AllIcons.General.Information") or an .svg or .png file of public/.`
   );
 }

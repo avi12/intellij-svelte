@@ -27,7 +27,7 @@ export interface NotificationAction {
  * icon (information, warning, error) and `actions` are available on any
  * notification, not only a service worker's. `icon` replaces the type's icon:
  * a field of the IDE's icons (`"AllIcons.General.Information"`) or an `.svg` or
- * `.png` file of `assets/`. `requireInteraction` keeps the balloon until it is
+ * `.png` file of `public/`. `requireInteraction` keeps the balloon until it is
  * dismissed (the IDE's sticky balloon).
  *
  * @see https://plugins.jetbrains.com/docs/intellij/notifications.html
@@ -49,7 +49,7 @@ export interface NotificationOptions {
   readonly type?: NotificationType;
   /** The buttons of the notification, most important first. */
   readonly actions?: readonly NotificationAction[];
-  /** The icon in place of the type's: `"AllIcons.General.Information"`, or an `.svg` or `.png` file of `assets/`. */
+  /** The icon in place of the type's: `"AllIcons.General.Information"`, or an `.svg` or `.png` file of `public/`. */
   readonly icon?: string;
 }
 

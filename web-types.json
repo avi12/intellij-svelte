@@ -8613,7 +8613,7 @@
               "value": {
                 "type": "string"
               },
-              "description": "An `.svg`, `.png` or `.gif` file by absolute path, like `assetPath(\"icons/run.svg\")`; a `_dark` sibling is used in dark themes."
+              "description": "An `.svg`, `.png` or `.gif` file by absolute path, like `publicPath(\"icons/run.svg\")`; a `_dark` sibling is used in dark themes."
             }
           ]
         },
@@ -12915,7 +12915,7 @@
               "value": {
                 "type": "string"
               },
-              "description": "An `.svg`, `.png` or `.gif` file by absolute path, like `assetPath(\"icons/run.svg\")`; a `_dark` sibling is used in dark themes."
+              "description": "An `.svg`, `.png` or `.gif` file by absolute path, like `publicPath(\"icons/run.svg\")`; a `_dark` sibling is used in dark themes."
             }
           ]
         },
@@ -17438,7 +17438,7 @@
               "value": {
                 "type": "string"
               },
-              "description": "An `.svg`, `.png` or `.gif` file by absolute path, like `assetPath(\"icons/run.svg\")`; a `_dark` sibling is used in dark themes."
+              "description": "An `.svg`, `.png` or `.gif` file by absolute path, like `publicPath(\"icons/run.svg\")`; a `_dark` sibling is used in dark themes."
             }
           ]
         },
@@ -22520,7 +22520,7 @@
               "value": {
                 "type": "string"
               },
-              "description": "An `.svg`, `.png` or `.gif` file by absolute path, like `assetPath(\"icons/run.svg\")`; a `_dark` sibling is used in dark themes."
+              "description": "An `.svg`, `.png` or `.gif` file by absolute path, like `publicPath(\"icons/run.svg\")`; a `_dark` sibling is used in dark themes."
             }
           ]
         },
