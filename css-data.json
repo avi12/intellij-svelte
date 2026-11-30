@@ -1,0 +1,828 @@
+{
+  "version": 1.1,
+  "properties": [
+    {
+      "name": "display",
+      "description": "block stacks children, flex lays them in a row or column, grid in columns, none hides",
+      "values": [
+        {
+          "name": "block"
+        },
+        {
+          "name": "flex"
+        },
+        {
+          "name": "grid"
+        },
+        {
+          "name": "none"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "flex-direction",
+      "description": "the direction of a flex panel",
+      "values": [
+        {
+          "name": "row"
+        },
+        {
+          "name": "column"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "flex-grow",
+      "description": "the share of the spare space the child takes",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "flex",
+      "description": "the grow of the shorthand",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "gap",
+      "description": "the space between children",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "row-gap",
+      "description": "the space between rows",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "column-gap",
+      "description": "the space between columns",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "grid-template-columns",
+      "description": "the columns of a grid, by their share of the width",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "repeat()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "align-items",
+      "description": "where children sit across a flex panel",
+      "values": [
+        {
+          "name": "start"
+        },
+        {
+          "name": "center"
+        },
+        {
+          "name": "end"
+        },
+        {
+          "name": "stretch"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "justify-content",
+      "description": "where children pack along a flex panel with no growing child",
+      "values": [
+        {
+          "name": "start"
+        },
+        {
+          "name": "center"
+        },
+        {
+          "name": "end"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "padding",
+      "description": "the empty border inside a panel",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "padding-top",
+      "description": "padding on one side",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "padding-right",
+      "description": "padding on one side",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "padding-bottom",
+      "description": "padding on one side",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "padding-left",
+      "description": "padding on one side",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "padding-inline-start",
+      "description": "padding on one side",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "padding-inline-end",
+      "description": "padding on one side",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "padding-block-start",
+      "description": "padding on one side",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "padding-block-end",
+      "description": "padding on one side",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "margin",
+      "description": "the space around a child inside its panel",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "margin-top",
+      "description": "margin on one side",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "margin-right",
+      "description": "margin on one side",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "margin-bottom",
+      "description": "margin on one side",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "margin-left",
+      "description": "margin on one side",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "margin-inline-start",
+      "description": "margin on one side",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "margin-inline-end",
+      "description": "margin on one side",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "margin-block-start",
+      "description": "margin on one side",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "margin-block-end",
+      "description": "margin on one side",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "padding-inline",
+      "description": "padding on both sides of an axis",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "padding-block",
+      "description": "padding on both sides of an axis",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "margin-inline",
+      "description": "margin on both sides of an axis",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "margin-block",
+      "description": "margin on both sides of an axis",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "inline-size",
+      "description": "the preferred, minimum or maximum size",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "block-size",
+      "description": "the preferred, minimum or maximum size",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "min-inline-size",
+      "description": "the preferred, minimum or maximum size",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "min-block-size",
+      "description": "the preferred, minimum or maximum size",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "max-inline-size",
+      "description": "the preferred, minimum or maximum size",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "max-block-size",
+      "description": "the preferred, minimum or maximum size",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "width",
+      "description": "the preferred, minimum or maximum size",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "height",
+      "description": "the preferred, minimum or maximum size",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "min-width",
+      "description": "the preferred, minimum or maximum size",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "min-height",
+      "description": "the preferred, minimum or maximum size",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "max-width",
+      "description": "the preferred, minimum or maximum size",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "max-height",
+      "description": "the preferred, minimum or maximum size",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "color",
+      "description": "the text color",
+      "values": [
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "background-color",
+      "description": "the background, painted opaque",
+      "values": [
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "font-weight",
+      "description": "bold from 600",
+      "values": [
+        {
+          "name": "normal"
+        },
+        {
+          "name": "bold"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "font-size",
+      "description": "the text size",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "font-style",
+      "description": "italic text",
+      "values": [
+        {
+          "name": "normal"
+        },
+        {
+          "name": "italic"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "font-family",
+      "description": "the first family listed",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border",
+      "description": "the width and color of the outline, as `1px solid #888`",
+      "values": [
+        {
+          "name": "solid"
+        },
+        {
+          "name": "none"
+        },
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-width",
+      "description": "the outline's width",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-color",
+      "description": "the outline's color, the line of a separator",
+      "values": [
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-radius",
+      "description": "the corner radius of the outline and the background",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "accent-color",
+      "description": "the fill of a progress bar, the mark of a check box, the selected row of a combo box",
+      "values": [
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "caret-color",
+      "description": "the text cursor of a text field",
+      "values": [
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "scrollbar-color",
+      "description": "the thumb and the track of the scroll bars, as `<thumb> <track>`",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "scrollbar-width",
+      "description": "thin makes the scroll bars narrow, none hides them",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "thin"
+        },
+        {
+          "name": "none"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "transition",
+      "description": "how a reveal opens and closes; without it, at once",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "container-type",
+      "description": "makes the element a container that its descendants' `@container` rules measure",
+      "values": [
+        {
+          "name": "normal"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "inline-size"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "container-name",
+      "description": "names the container, for `@container name (...)`",
+      "values": [
+        {
+          "name": "names"
+        },
+        {
+          "name": "none"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "container",
+      "description": "the name and the type of a container in one",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "aspect-ratio",
+      "description": "sizes the other side from a width or a height in px (a box with neither is warned)",
+      "values": [
+        {
+          "name": "ratio"
+        },
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "text-decoration",
+      "description": "an underline under a link or a label",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "underline"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "cursor",
+      "description": "the mouse cursor over the component (auto is the cursor of its kind: an arrow, a hand over a link)",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "default"
+        },
+        {
+          "name": "pointer"
+        },
+        {
+          "name": "text"
+        },
+        {
+          "name": "wait"
+        },
+        {
+          "name": "progress"
+        },
+        {
+          "name": "not-allowed"
+        },
+        {
+          "name": "crosshair"
+        },
+        {
+          "name": "move"
+        },
+        {
+          "name": "grab"
+        },
+        {
+          "name": "grabbing"
+        },
+        {
+          "name": "inherit"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    }
+  ],
+  "pseudoClasses": [
+    {
+      "name": ":root",
+      "description": "The :root selector, as the engine's selector parser admits it."
+    },
+    {
+      "name": ":disabled",
+      "description": "The :disabled selector, as the engine's selector parser admits it."
+    },
+    {
+      "name": ":enabled",
+      "description": "The :enabled selector, as the engine's selector parser admits it."
+    },
+    {
+      "name": ":hover",
+      "description": "The :hover selector, as the engine's selector parser admits it."
+    },
+    {
+      "name": ":active",
+      "description": "The :active selector, as the engine's selector parser admits it."
+    },
+    {
+      "name": ":focus",
+      "description": "The :focus selector, as the engine's selector parser admits it."
+    },
+    {
+      "name": ":checked",
+      "description": "The :checked selector, as the engine's selector parser admits it."
+    },
+    {
+      "name": ":indeterminate",
+      "description": "The :indeterminate selector, as the engine's selector parser admits it."
+    }
+  ]
+}
