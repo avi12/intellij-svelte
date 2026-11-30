@@ -1,0 +1,50 @@
+package com.avi12.intellijsvelte.inlays
+
+import com.avi12.intellijsvelte.language.images.ImageIcons
+import com.intellij.openapi.editor.EditorCustomElementRenderer
+import com.intellij.openapi.editor.Inlay
+import com.intellij.openapi.editor.markup.TextAttributes
+import com.intellij.util.ui.JBUI
+import java.awt.Graphics
+import java.awt.Graphics2D
+import java.awt.Rectangle
+import kotlin.math.roundToInt
+
+/** Draws one of the app's pictures inside a line, centred on it and never taller than it. */
+internal class ImageInlayRenderer(
+  val item: InlayItem
+) : EditorCustomElementRenderer {
+  private val icon = ImageIcons.icon(item.image, item.width, item.height)
+
+  override fun calcWidthInPixels(inlay: Inlay<*>): Int =
+    (icon.iconWidth * fit(inlay)).roundToInt().coerceAtLeast(1) + 2 * JBUI.scale(MARGIN)
+
+  override fun paint(
+    inlay: Inlay<*>,
+    graphics: Graphics,
+    targetRegion: Rectangle,
+    textAttributes: TextAttributes
+  ) {
+    val canvas = graphics.create() as? Graphics2D ?: return
+    try {
+      val fit = fit(inlay)
+      val top = targetRegion.y + (targetRegion.height - icon.iconHeight * fit) / 2
+      canvas.translate((targetRegion.x + JBUI.scale(MARGIN)).toDouble(), top)
+      canvas.scale(fit, fit)
+      icon.paintIcon(inlay.editor.contentComponent, canvas, 0, 0)
+    } finally {
+      canvas.dispose()
+    }
+  }
+
+  /** How much the picture shrinks to fit the line; 1 for one that fits. */
+  private fun fit(inlay: Inlay<*>): Double {
+    val lineHeight = inlay.editor.lineHeight
+    val isMeasurable = lineHeight > 0 && icon.iconHeight > 0
+    return (lineHeight.toDouble() / icon.iconHeight).takeIf { isMeasurable }?.coerceAtMost(1.0) ?: 1.0
+  }
+
+  private companion object {
+    const val MARGIN = 2
+  }
+}
