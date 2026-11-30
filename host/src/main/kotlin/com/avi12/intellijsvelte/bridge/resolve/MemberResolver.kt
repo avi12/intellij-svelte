@@ -1,0 +1,71 @@
+package com.avi12.intellijsvelte.bridge.resolve
+
+import com.avi12.intellijsvelte.bridge.BridgeFailure
+import java.lang.invoke.MethodHandle
+import java.lang.invoke.MethodHandles
+import java.lang.reflect.Constructor
+import java.lang.reflect.Field
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Finds the public member a call names and keeps its method handle: a method is looked up on the type's public
+ * supertypes when the object's own class is not public (an `Impl` behind an interface), so a call never fails on access.
+ */
+internal class MemberResolver(
+  private val classLoader: ClassLoader
+) {
+  private val handles = ConcurrentHashMap<Any, MethodHandle>()
+  private val classes = ConcurrentHashMap<String, Class<*>>()
+
+  fun classNamed(name: String): Class<*> =
+    classes.getOrPut(name) {
+      runCatching { Class.forName(name, false, classLoader) }.getOrElse {
+        throw BridgeFailure("class $name is not on the IDE's class path (is it in a plugin this one depends on?)")
+      }
+    }
+
+  fun methods(
+    owner: Class<*>,
+    name: String,
+    isStatic: Boolean
+  ): List<Method> =
+    owner.methods
+      .filter { it.name == name && Modifier.isStatic(it.modifiers) == isStatic && !it.isBridge }
+      .mapNotNull(::accessible)
+      .distinctBy { JvmDescriptor.of(it) }
+
+  fun constructors(owner: Class<*>): List<Constructor<*>> = owner.constructors.toList()
+
+  fun field(
+    owner: Class<*>,
+    name: String
+  ): Field =
+    runCatching { owner.getField(name) }.getOrElse {
+      throw BridgeFailure("${owner.name} has no public field '$name'")
+    }
+
+  fun handleOf(method: Method): MethodHandle =
+    handles.getOrPut(method) { MethodHandles.publicLookup().unreflect(method) }
+
+  fun handleOf(constructor: Constructor<*>): MethodHandle =
+    handles.getOrPut(constructor) { MethodHandles.publicLookup().unreflectConstructor(constructor) }
+
+  private fun accessible(method: Method): Method? {
+    if (Modifier.isPublic(method.declaringClass.modifiers)) {
+      return method
+    }
+    return supertypesOf(method.declaringClass)
+      .filter { Modifier.isPublic(it.modifiers) }
+      .firstNotNullOfOrNull { type -> type.methods.firstOrNull { sameSignature(it, method) } }
+  }
+
+  private fun sameSignature(
+    first: Method,
+    second: Method
+  ) = first.name == second.name && first.parameterTypes.contentEquals(second.parameterTypes)
+
+  private fun supertypesOf(type: Class<*>): List<Class<*>> =
+    (type.interfaces.toList() + listOfNotNull(type.superclass)).flatMap { listOf(it) + supertypesOf(it) }
+}
