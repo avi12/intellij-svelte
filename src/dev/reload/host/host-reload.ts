@@ -71,6 +71,8 @@ const ROOT_FACTS: readonly (readonly [string, RegExp])[] = [
   ["its id", /<id>([^<]*)<\/id>/gu],
   ["the IDE versions it supports", /<idea-version[^>]*\/>/gu],
   ["the plugins it depends on", DEPENDS_FACT],
+  // A reload too: the IDE loads the plugin again from the descriptor it read at start (`DynamicPluginVfsListener`),
+  // and reading a new one is internal API
   ["the extension points it declares", EXTENSION_POINTS]
 ];
 
@@ -152,15 +154,12 @@ export function descriptorRestartReason({
 }
 
 /**
- * What a live apply of the jar's descriptor cannot do: the IDE binds a plugin's own extension points to its class
- * loader as the plugin loads, and the platform registers one at run time only for tests, with no class loader of the
- * plugin behind it.
- *
- * @param options - The jar's descriptor before and after the edit.
- * @returns A line for the console when the declared extension points changed, else none.
+ * Whether the extension points the plugin declares changed. A live apply cannot take that: the IDE binds a plugin's
+ * own points to its class loader as the plugin loads, and registers one at run time only for tests, with no class
+ * loader of the plugin behind it.
  */
-export function liveApplyNotes({ before, after }: { before: string; after: string }) {
-  const reason = describeChange({
+function isPointsEdit({ before, after }: { before: string; after: string }) {
+  const change = describeChange({
     before: factsOf({
       descriptor: before,
       pattern: EXTENSION_POINTS
@@ -171,9 +170,7 @@ export function liveApplyNotes({ before, after }: { before: string; after: strin
     }),
     subject: "the extension points the plugin declares"
   });
-  return reason === undefined
-    ? []
-    : [`${reason}: the IDE binds a plugin's own extension points as it loads, so they apply at the next dev run`];
+  return change !== undefined;
 }
 
 /** The host project's files by path, each with a digest of its content. */
@@ -221,12 +218,16 @@ export function planReload({
     } as const;
   }
 
+  // A descriptor whose own extension points changed is not applied, which makes it a restart (`ROOT_FACTS`)
+  const isDescriptorApplied = !isPointsEdit(descriptors);
   const applied = canApply
-    ? rest.filter(file =>
-        isAppliedFile({
-          file,
-          liveResources
-        })
+    ? rest.filter(
+        file =>
+          (isDescriptorApplied || file !== DESCRIPTOR_FILE) &&
+          isAppliedFile({
+            file,
+            liveResources
+          })
       )
     : [];
   const unapplied = rest.filter(file => !applied.includes(file));
@@ -247,7 +248,7 @@ export function planReload({
 
   // What neither applies live nor swaps: the host reads it only as the plugin loads
   const forcedBy = unapplied.filter(file => !isCodeFile(file));
-  const reason = changed.includes(DESCRIPTOR_FILE)
+  const descriptorReason = changed.includes(DESCRIPTOR_FILE)
     ? descriptorRestartReason({
         ...descriptors,
         isNonDynamic,
@@ -255,6 +256,14 @@ export function planReload({
         isDependencyLinked: canApply
       })
     : undefined;
+  // The IDE reloads a plugin from the descriptors it read at start (`DynamicPluginVfsListener`), so one that changed
+  // and that no running host applies takes a restart
+  const staleDescriptors = forcedBy.filter(file => APPLIED_DESCRIPTOR.test(file));
+  const reason =
+    descriptorReason ??
+    (staleDescriptors.length === 0
+      ? undefined
+      : `${staleDescriptors.join(", ")} changed, and the IDE reloads a plugin only from the descriptor it read at start (in a sandbox, \`dev\` without --attach, it applies live)`);
   return reason === undefined
     ? ({
         action: ReloadAction.RELOAD,

@@ -23,7 +23,6 @@ import {
 import {
   compileErrors,
   createCoalescer,
-  liveApplyNotes,
   planReload,
   prepareFailure,
   rebuiltSinceMs,
@@ -86,16 +85,11 @@ export function watchHostProject({
   async function appliedLive({
     exchange,
     changed,
-    startedAt,
-    descriptors
+    startedAt
   }: {
     exchange: string;
     changed: readonly string[];
     startedAt: number;
-    descriptors: {
-      before: string;
-      after: string;
-    };
   }) {
     const result = await applyLive({
       exchange,
@@ -111,7 +105,7 @@ export function watchHostProject({
       seconds: ((Date.now() - startedAt) / MILLISECONDS).toFixed(1)
     });
     console.log(summary);
-    for (const note of [...notes, ...liveApplyNotes(descriptors)]) {
+    for (const note of notes) {
       console.log(`  ${note}`);
     }
 
@@ -177,9 +171,11 @@ export function watchHostProject({
     if (plan.action === ReloadAction.RESTART) {
       if (reportedRestart !== plan.reason) {
         reportedRestart = plan.reason;
-        console.error(
-          `Restart needed: ${plan.reason}. Stop \`dev\` and run it again; the rest of the edits apply live.${forcedByText(plan.forcedBy)}`
-        );
+        const fix =
+          attachTo === undefined
+            ? "Stop `dev` and run it again; the rest of the edits apply live."
+            : "Stop `dev`, quit your IDE, run `dev` again and start the IDE.";
+        console.error(`Restart needed: ${plan.reason}. ${fix}${forcedByText(plan.forcedBy)}`);
       }
 
       return;
@@ -190,11 +186,7 @@ export function watchHostProject({
       const isApplied = await appliedLive({
         exchange,
         changed: plan.changed,
-        startedAt,
-        descriptors: {
-          before: running.descriptor,
-          after: after.descriptor
-        }
+        startedAt
       });
       if (isApplied) {
         running = after;
@@ -249,11 +241,7 @@ export function watchHostProject({
           (await appliedLive({
             exchange,
             changed: plan.changed,
-            startedAt,
-            descriptors: {
-              before: running.descriptor,
-              after: after.descriptor
-            }
+            startedAt
           }));
         if (isApplied) {
           running = after;
