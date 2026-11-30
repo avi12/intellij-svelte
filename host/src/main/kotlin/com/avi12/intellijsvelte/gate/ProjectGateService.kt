@@ -1,0 +1,77 @@
+package com.avi12.intellijsvelte.gate
+
+import com.avi12.intellijsvelte.ide.HostSettings
+import com.intellij.openapi.Disposable
+import com.intellij.openapi.application.runReadActionBlocking
+import com.intellij.openapi.components.Service
+import com.intellij.openapi.project.Project
+import com.intellij.openapi.project.guessProjectDir
+import com.intellij.openapi.roots.ProjectRootManager
+import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.openapi.vfs.VirtualFileManager
+import com.intellij.openapi.vfs.newvfs.BulkFileListener
+import com.intellij.openapi.vfs.newvfs.events.VFileEvent
+
+/**
+ * Whether the plugin is active in this project: the config's `activeWhen` checked against the project's
+ * `package.json` files and files. The answer is kept until a file that could change it changes, so asking is free
+ * and any thread may ask; with no `activeWhen` the plugin is active everywhere.
+ */
+@Service(Service.Level.PROJECT)
+class ProjectGateService(
+  private val project: Project
+) : Disposable {
+  private val gate: ProjectGate? by HostSettings.derived { ProjectGate.parse(HostSettings.valueOf(PROPERTY)) }
+
+  @Volatile
+  private var isKnownActive: Boolean? = null
+
+  init {
+    project.messageBus.connect(this).subscribe(
+      VirtualFileManager.VFS_CHANGES,
+      object : BulkFileListener {
+        override fun after(events: List<VFileEvent>) {
+          val watched = gate?.watchedPaths.orEmpty()
+          if (events.any { event -> watched.any { event.path.endsWith("/$it") } }) {
+            isKnownActive = null
+          }
+        }
+      }
+    )
+  }
+
+  val isActive: Boolean
+    get() {
+      val current = gate ?: return true
+      return isKnownActive ?: runReadActionBlocking { current.isActive(facts()) }.also { isKnownActive = it }
+    }
+
+  override fun dispose() = Unit
+
+  private fun roots(): List<VirtualFile> =
+    (
+      ProjectRootManager
+        .getInstance(
+          project
+        ).contentRoots
+        .toList() + listOfNotNull(project.guessProjectDir())
+    ).distinct()
+
+  private fun facts() =
+    object : ProjectFacts {
+      private val roots = roots()
+      override val dependencies: Set<String> by lazy {
+        roots
+          .mapNotNull { it.findChild(ProjectGate.PACKAGE_JSON) }
+          .flatMap { ProjectGate.dependencyNames(String(it.contentsToByteArray(), Charsets.UTF_8)) }
+          .toSet()
+      }
+
+      override fun hasFile(relativePath: String): Boolean =
+        roots.any { it.findFileByRelativePath(relativePath) != null }
+    }
+
+  private companion object {
+    const val PROPERTY = "activeWhen"
+  }
+}

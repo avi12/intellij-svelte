@@ -1,0 +1,123 @@
+package com.avi12.intellijsvelte.wire
+
+import com.avi12.intellijsvelte.json.JsonNull
+import com.avi12.intellijsvelte.json.JsonValue
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+
+/** Answers one request, once: later calls are ignored. */
+internal class Reply(
+  private val id: Int,
+  private val sendFrame: (Frame) -> Unit
+) {
+  private val isAnswered = AtomicBoolean()
+
+  fun succeed(value: JsonValue = JsonNull) = answer(ResponseFrame(id, response = value))
+
+  fun fail(reason: String) = answer(ResponseFrame(id, error = reason))
+
+  private fun answer(frame: ResponseFrame) {
+    if (isAnswered.compareAndSet(false, true)) {
+      sendFrame(frame)
+    }
+  }
+}
+
+internal fun interface RequestHandler {
+  fun handle(
+    request: RequestFrame,
+    reply: Reply
+  )
+}
+
+internal fun describeFailure(failure: Throwable): String = failure.message ?: failure.javaClass.simpleName
+
+/**
+ * Numbers this end's requests and hands the other end's to [handler]. Requests sent before [open] wait in order
+ * until the handshake is done; answers are never held back.
+ */
+internal class Messenger(
+  private val sendLine: (String) -> Unit,
+  private val handler: RequestHandler,
+  private val log: (String) -> Unit
+) {
+  private val nextId = AtomicInteger()
+  private val answers = ConcurrentHashMap<Int, CompletableFuture<JsonValue>>()
+  private val waiting = mutableListOf<String>()
+  private var isOpen = false
+
+  fun send(
+    type: String,
+    data: JsonValue
+  ) = post(nextId.getAndIncrement(), type, data)
+
+  /**
+   * Sends a request whose answer the caller wants: the future completes with it, or fails with the reason the app
+   * gave. A caller that stops waiting (a timeout, a cancel) completes the future itself, and a late answer is dropped.
+   */
+  fun request(
+    type: String,
+    data: JsonValue
+  ): CompletableFuture<JsonValue> {
+    val id = nextId.getAndIncrement()
+    val answer = CompletableFuture<JsonValue>()
+    answers[id] = answer
+    answer.whenComplete { _, _ -> answers.remove(id) }
+    post(id, type, data)
+    return answer
+  }
+
+  private fun post(
+    id: Int,
+    type: String,
+    data: JsonValue
+  ) {
+    val timestamp = System.currentTimeMillis().toDouble()
+    val line = FrameCodec.encode(RequestFrame(id, type, data, timestamp))
+    synchronized(waiting) {
+      if (isOpen) {
+        sendLine(line)
+      } else {
+        waiting += line
+      }
+    }
+  }
+
+  fun open(sendFirst: () -> Unit) {
+    synchronized(waiting) {
+      isOpen = true
+      sendFirst()
+      waiting.forEach(sendLine)
+      waiting.clear()
+    }
+  }
+
+  fun receive(line: String) {
+    val frame =
+      runCatching { FrameCodec.decode(line) }.getOrElse {
+        log("Dropped a line that is not a frame (${describeFailure(it)}): $line")
+        return
+      }
+    when (frame) {
+      is ResponseFrame -> settle(frame)
+      is RequestFrame -> dispatch(frame)
+    }
+  }
+
+  private fun settle(response: ResponseFrame) {
+    val answer = answers.remove(response.id)
+    val error = response.error
+    when {
+      answer == null -> error?.let { log("Request ${response.id} was answered with an error: $it") }
+      error == null -> answer.complete(response.response)
+      else -> answer.completeExceptionally(IllegalStateException(error))
+    }
+  }
+
+  private fun dispatch(request: RequestFrame) {
+    val reply = Reply(request.id) { sendLine(FrameCodec.encode(it)) }
+    runCatching { handler.handle(request, reply) }.onFailure { reply.fail(describeFailure(it)) }
+  }
+}

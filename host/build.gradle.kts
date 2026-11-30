@@ -1,0 +1,170 @@
+plugins {
+  kotlin("jvm") version "2.4.21"
+  id("org.jetbrains.intellij.platform") version "2.20.0"
+  id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
+  id("io.gitlab.arturbosch.detekt") version "1.23.8"
+}
+
+group = "com.avi12.intellijsvelte"
+version = providers.gradleProperty("pluginVersion").get()
+
+val ideHome =
+  providers
+    .gradleProperty("ideHome")
+    .orElse(providers.environmentVariable("INTELLIJ_SVELTE_IDE_HOME"))
+    .orElse(providers.environmentVariable("WEBSTORM_HOME"))
+
+repositories {
+  mavenCentral()
+  intellijPlatform {
+    defaultRepositories()
+  }
+}
+
+dependencies {
+  intellijPlatform {
+    local(ideHome.get())
+    // Bundled plugins the classes generated from the config compile against (TextMate, for `languages`)
+    bundledPlugins(providers.gradleProperty("bundledPlugins").map { it.split(',') }.orElse(emptyList()))
+    // Classes of the platform's modules (VCS, coverage, spell checker...) that extension shims extend and the host's
+    // own adapters use, which the platform's compile classpath leaves out; at run time the IDE provides them
+    compileOnly(fileTree("${ideHome.get()}/lib") { include("*.jar") })
+    compileOnly(fileTree("${ideHome.get()}/plugins/platform-vcs-plugin/lib") { include("**/*.jar") })
+    // The IDE's browser, for web views: a bundled plugin since 263, part of the platform before
+    if (file("${ideHome.get()}/plugins/jcef-plugin").exists()) {
+      bundledPlugin("com.intellij.modules.jcef")
+    }
+  }
+  testImplementation(platform("org.junit:junit-bom:5.13.4"))
+  testImplementation("org.junit.jupiter:junit-jupiter")
+  testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+kotlin {
+  // A source that needs a bundled plugin compiles only in a build that declares the plugin: `src/css` is what a
+  // references provider with `isCssUsage` asks for
+  val bundled =
+    providers
+      .gradleProperty("bundledPlugins")
+      .orNull
+      ?.split(',')
+      .orEmpty()
+  if ("com.intellij.css" in bundled) {
+    sourceSets.main { kotlin.srcDir("src/css/kotlin") }
+  }
+  // `scripts/extensions/compile-sample.ts` points this at classes it generated, to prove the generator compiles
+  providers.gradleProperty("extensionSample").orNull?.let { sample -> sourceSets.main { kotlin.srcDir(sample) } }
+  jvmToolchain(24)
+  compilerOptions {
+    // Without this every default method of a platform interface is overridden here, deprecated and experimental ones too
+    freeCompilerArgs.add("-jvm-default=no-compatibility")
+  }
+}
+
+intellijPlatform {
+  pluginConfiguration {
+    ideaVersion {
+      sinceBuild = providers.gradleProperty("pluginSinceBuild")
+      untilBuild = provider { null }
+    }
+  }
+  buildSearchableOptions = false
+  pluginVerification {
+    ides {
+      local(ideHome.get())
+    }
+  }
+}
+
+// The bundle the CLI builds: it ships beside lib/ in every sandbox (the zip, runIde), where PluginLocation looks for it
+tasks.withType<org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask>().configureEach {
+  from(layout.projectDirectory.dir("app")) {
+    into(pluginName.map { "$it/app" })
+  }
+}
+
+tasks.test {
+  useJUnitPlatform()
+}
+
+// The agent a development run starts the sandbox IDE with (`src/hotswap`): an edit of the host's classes is swapped into
+// the running plugin, which is never reloaded for it
+val hotswap = sourceSets.create("hotswap")
+val hotswapJar =
+  tasks.register<Jar>("hotswapJar") {
+    archiveFileName.set("hotswap-agent.jar")
+    from(hotswap.output)
+    manifest {
+      attributes(
+        "Premain-Class" to "HotSwapAgent",
+        "Can-Redefine-Classes" to "true",
+        "Can-Retransform-Classes" to "true"
+      )
+    }
+  }
+
+tasks.runIde {
+  providers.gradleProperty("intellij.svelte.hotswap").orNull?.let { exchange ->
+    dependsOn(hotswapJar)
+    val agent = hotswapJar.flatMap { it.archiveFile }.get().asFile
+    jvmArgs("-javaagent:$agent=$exchange", "-XX:+AllowEnhancedClassRedefinition")
+  }
+  val forwarded =
+    listOf(
+      "intellij.svelte.entry",
+      "intellij.svelte.node",
+      "intellij.svelte.open",
+      "intellij.svelte.resources",
+      "intellij.svelte.hotswap"
+    )
+  // The sandbox opens the plugin's own folder on every run: asking to trust it each time helps nobody
+  jvmArgs("-Didea.trust.all.projects=true")
+  jvmArgs(forwarded.mapNotNull { name -> providers.gradleProperty(name).orNull?.let { "-D$name=$it" } })
+  // The platform plugin marks the plugin under development as required, and the IDE never unloads a required plugin:
+  // without this a rebuilt host could not be swapped in while the IDE runs
+  val platformArguments = jvmArgumentProviders.toList()
+  jvmArgumentProviders.clear()
+  jvmArgumentProviders.add(
+    CommandLineArgumentProvider {
+      platformArguments.flatMap { it.asArguments() }.filterNot {
+        it.startsWith("-Didea.required.plugins.id=") ||
+          it.startsWith("-Dplugin.path=")
+      }
+    }
+  )
+}
+
+ktlint {
+  version.set("1.8.0")
+  ignoreFailures.set(false)
+  reporters {
+    reporter(org.jlleitschuh.gradle.ktlint.reporter.ReporterType.PLAIN)
+  }
+}
+
+detekt {
+  buildUponDefaultConfig = true
+  config.setFrom(
+    files(
+      "$rootDir/../node_modules/lint-config/packages/kotlin-config/detekt.yml",
+      "$projectDir/config/detekt/detekt.yml"
+    ).filter { it.exists() }
+  )
+  autoCorrect = false
+}
+
+tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
+  jvmTarget = "21"
+}
+
+tasks.register("ktLint") {
+  group = "verification"
+  description = "Run ktlint + detekt."
+  dependsOn("ktlintCheck", "detekt")
+}
+
+tasks.register("ktLintFix") {
+  group = "verification"
+  description = "Auto-fix ktlint formatting, then run detekt."
+  dependsOn("ktlintFormat", "detekt")
+}

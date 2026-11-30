@@ -1,0 +1,109 @@
+package com.avi12.intellijsvelte.wire
+
+/**
+ * Mirrors `MessageType` and `PROTOCOL_VERSION` in `src/protocol/message-type.ts`: one group per file of
+ * `src/protocol/areas`, in the order that file merges them. A new area is one more group at the end.
+ */
+internal object MessageType {
+  const val PROTOCOL_VERSION = 12
+
+  const val HELLO = "hello"
+  const val THEME_CHANGED = "themeChanged"
+  const val ENVIRONMENT_CHANGED = "environmentChanged"
+  const val SHUTDOWN = "shutdown"
+
+  const val COMMIT = "commit"
+  const val EVENT = "event"
+  const val SURFACE_OPENED = "surfaceOpened"
+  const val SURFACE_CLOSED = "surfaceClosed"
+  const val FOCUS_ELEMENT = "focusElement"
+
+  const val ACTION_PERFORMED = "actionPerformed"
+  const val SET_ACTION_STATE = "setActionState"
+  const val RUN_ACTION = "runAction"
+
+  const val NOTIFY = "notify"
+  const val CLOSE_NOTIFICATION = "closeNotification"
+  const val NOTIFICATION_EVENT = "notificationEvent"
+
+  const val SHOW_MESSAGE = "showMessage"
+  const val SHOW_INPUT = "showInput"
+
+  const val OPEN_FILE = "openFile"
+  const val READ_EDITOR = "readEditor"
+  const val REPLACE_SELECTION = "replaceSelection"
+  const val READ_PROJECT_INFO = "readProjectInfo"
+  const val IS_PROJECT_ACTIVE = "isProjectActive"
+  const val SHOW_TOOL_WINDOW = "showToolWindow"
+
+  const val READ_DOCUMENT = "readDocument"
+  const val APPLY_EDITS = "applyEdits"
+  const val SCROLL_TO = "scrollTo"
+  const val WATCH_DOCUMENTS = "watchDocuments"
+  const val DOCUMENT_CHANGED = "documentChanged"
+  const val EDITOR_CLOSED = "editorClosed"
+
+  const val ADD_HIGHLIGHTERS = "addHighlighters"
+  const val REMOVE_HIGHLIGHTERS = "removeHighlighters"
+  const val HIGHLIGHTER_CLICKED = "highlighterClicked"
+
+  const val POST_WEB_VIEW_MESSAGE = "postWebViewMessage"
+
+  const val EMBED_SURFACE = "embedSurface"
+  const val DISPOSE_EMBED = "disposeEmbed"
+  const val MOVE_EMBED = "moveEmbed"
+
+  const val READ_CLIPBOARD = "readClipboard"
+  const val WRITE_CLIPBOARD = "writeClipboard"
+
+  const val READ_PROPERTY = "readProperty"
+  const val WRITE_PROPERTY = "writeProperty"
+  const val PROPERTY_CHANGED = "propertyChanged"
+
+  const val READ_SECRET = "readSecret"
+  const val WRITE_SECRET = "writeSecret"
+
+  const val WATCH_FILES = "watchFiles"
+  const val FILES_CHANGED = "filesChanged"
+  const val LIST_FONTS = "listFonts"
+  const val READ_THEME_COLORS = "readThemeColors"
+  const val RESOLVE_REFERENCES = "resolveReferences"
+  const val SEND_KEYS = "sendKeys"
+  const val OPEN_IN_BROWSER = "openInBrowser"
+
+  const val START_PROGRESS = "startProgress"
+  const val REPORT_PROGRESS = "reportProgress"
+  const val END_PROGRESS = "endProgress"
+  const val PROGRESS_CANCELLED = "progressCancelled"
+
+  const val UPDATE_STATUS_BAR_WIDGET = "updateStatusBarWidget"
+  const val STATUS_BAR_WIDGET_CLICKED = "statusBarWidgetClicked"
+  const val SET_STATUS_BAR_MESSAGE = "setStatusBarMessage"
+  const val SHOW_HINT = "showHint"
+
+  const val DIAGNOSE = "diagnose"
+
+  const val INLAYS = "inlays"
+
+  const val COMPLETE = "complete"
+
+  const val HOVER = "hover"
+
+  const val REFERENCES = "references"
+
+  const val REFRESH_PROVIDERS = "refreshProviders"
+
+  const val BRIDGE_CALL = "bridgeCall"
+  const val BRIDGE_BATCH = "bridgeBatch"
+  const val BRIDGE_CANCEL = "bridgeCancel"
+  const val BRIDGE_RELEASE = "bridgeRelease"
+  const val BRIDGE_SUBSCRIBE = "bridgeSubscribe"
+  const val BRIDGE_UNSUBSCRIBE = "bridgeUnsubscribe"
+  const val BRIDGE_EVENT = "bridgeEvent"
+
+  const val EXTENSION_CALL = "extensionCall"
+  const val EXTENSION_NOTIFY = "extensionNotify"
+
+  const val READ_ICON = "readIcon"
+  const val READ_IMAGE = "readImage"
+}

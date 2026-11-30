@@ -1,0 +1,81 @@
+package com.avi12.intellijsvelte.process
+
+import java.io.File
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import java.nio.file.Path
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
+import kotlin.io.path.isRegularFile
+
+internal class HostStartException(
+  message: String
+) : IllegalStateException(message)
+
+/** The app's Node process: its standard streams carry the protocol, its error stream is its log. */
+internal class NodeProcess private constructor(
+  private val process: Process,
+  private val onLog: (String) -> Unit
+) {
+  val stderr = StderrBuffer()
+  val input: InputStream
+    get() = process.inputStream
+  val output: OutputStream
+    get() = process.outputStream
+
+  init {
+    thread(isDaemon = true, name = "intellij-svelte stderr") {
+      process.errorStream.bufferedReader(Charsets.UTF_8).forEachLine {
+        stderr.append(it)
+        onLog(it)
+      }
+    }
+  }
+
+  fun onExit(action: (exitCode: Int) -> Unit) {
+    process.onExit().thenAccept { action(it.exitValue()) }
+  }
+
+  /** Closing the app's input asks it to leave; it is killed, with what it started, when it has not after a moment. */
+  fun stop() {
+    try {
+      process.outputStream.close()
+    } catch (expectedWhenGone: IOException) {
+      onLog("The app's input was already closed: ${expectedWhenGone.message}")
+    }
+    process.onExit().orTimeout(GRACE_SECONDS, TimeUnit.SECONDS).exceptionally {
+      process.descendants().forEach { it.destroyForcibly() }
+      process.destroyForcibly()
+    }
+  }
+
+  companion object {
+    const val ENTRY_PROPERTY = "intellij.svelte.entry"
+    private const val BUNDLED_ENTRY = "app/main.mjs"
+    private const val GRACE_SECONDS = 2L
+
+    fun entry(pluginPath: Path?): Path? =
+      System.getProperty(ENTRY_PROPERTY)?.let(Path::of) ?: pluginPath?.resolve(BUNDLED_ENTRY)
+
+    fun start(
+      pluginPath: Path?,
+      onLog: (String) -> Unit
+    ): NodeProcess {
+      val node =
+        NodeLocator.locate(NodeLocator.systemLookup())
+          ?: throw HostStartException(
+            "Node.js was not found. Install it, or point ${NodeLocator.ENVIRONMENT} " +
+              "(or the system property ${NodeLocator.PROPERTY}) at the node executable."
+          )
+      val entry = entry(pluginPath)
+      val isEntryMissing = entry == null || !entry.isRegularFile()
+      if (isEntryMissing) {
+        throw HostStartException("The app's entry was not found: ${entry ?: BUNDLED_ENTRY}")
+      }
+      val directory: File? = entry.toAbsolutePath().parent?.toFile()
+      val process = ProcessBuilder(node, entry.toString()).directory(directory).start()
+      return NodeProcess(process, onLog)
+    }
+  }
+}

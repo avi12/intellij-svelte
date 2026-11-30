@@ -1,0 +1,12 @@
+<idea-plugin>
+  <id>com.avi12.intellijsvelte.host</id>
+  <name>Svelte Host</name>
+  <vendor url="https://avi12.com">Avi</vendor>
+  <description>The generic host of intellij-svelte: runs a plugin's Svelte app in Node and shows it as native components.</description>
+  <depends>com.intellij.modules.platform</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <toolWindow id="Svelte" anchor="right" factoryClass="com.avi12.intellijsvelte.surface.HostToolWindowFactory"/>
+    <notificationGroup id="intellij-svelte" displayType="BALLOON"/>
+    <postStartupActivity implementation="com.avi12.intellijsvelte.surface.HostStartupActivity"/>
+  </extensions>
+</idea-plugin>

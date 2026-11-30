@@ -1,0 +1,81 @@
+package com.avi12.intellijsvelte.process
+
+import com.avi12.intellijsvelte.bridge.bridgeRoutes
+import com.avi12.intellijsvelte.ide.IdeContext
+import com.avi12.intellijsvelte.ide.IdeQueue
+import com.avi12.intellijsvelte.ide.ideHandlers
+import com.avi12.intellijsvelte.json.intOrNull
+import com.avi12.intellijsvelte.json.jsonObject
+import com.avi12.intellijsvelte.json.member
+import com.avi12.intellijsvelte.json.toJson
+import com.avi12.intellijsvelte.ui.UiHost
+import com.avi12.intellijsvelte.ui.ops.OpParser
+import com.avi12.intellijsvelte.wire.Field
+import com.avi12.intellijsvelte.wire.MessageType
+import com.avi12.intellijsvelte.wire.Reply
+import com.avi12.intellijsvelte.wire.RequestFrame
+import com.avi12.intellijsvelte.wire.RequestHandler
+import com.avi12.intellijsvelte.wire.describeFailure
+import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.application.ModalityState
+import com.intellij.openapi.project.Project
+
+/** Runs [action] on the UI thread, whatever dialog is open, unless the project is closed by then. */
+internal fun onUiThread(
+  project: Project,
+  action: () -> Unit
+) = ApplicationManager.getApplication().invokeLater(action, ModalityState.any(), project.disposed)
+
+/** What the host does with the app's requests: the handshake, the commits, the shutdown and every IDE message. */
+internal class HostRoutes(
+  private val ide: IdeContext,
+  private val ui: UiHost,
+  private val ideQueue: IdeQueue,
+  private val onGreeted: () -> Unit,
+  private val onFailure: (String) -> Unit,
+  private val onShutdown: () -> Unit
+) {
+  fun table(): Map<String, RequestHandler> =
+    ideHandlers(ide).mapValues { ideQueue.route(it.value) } +
+      bridgeRoutes(ide) +
+      mapOf(
+        MessageType.HELLO to RequestHandler(::greet),
+        MessageType.COMMIT to RequestHandler(::commit),
+        MessageType.SHUTDOWN to
+          RequestHandler { _, reply ->
+            reply.succeed()
+            onShutdown()
+          }
+      )
+
+  private fun greet(
+    request: RequestFrame,
+    reply: Reply
+  ) {
+    val version = request.data.member(Field.VERSION).intOrNull()
+    // The app is answered with the host's version either way, so that it can name both in its error
+    reply.succeed(jsonObject(Field.VERSION to MessageType.PROTOCOL_VERSION.toJson()))
+    val isVersionMismatch = version != MessageType.PROTOCOL_VERSION
+    if (isVersionMismatch) {
+      onFailure(
+        "The app speaks protocol version $version, this host speaks ${MessageType.PROTOCOL_VERSION}: " +
+          "rebuild the plugin with `intellij-svelte build` so both come from the same release"
+      )
+      return
+    }
+    onGreeted()
+  }
+
+  /** Parsed on the reading thread, applied whole in one task on the UI thread, in the order commits arrived. */
+  private fun commit(
+    request: RequestFrame,
+    reply: Reply
+  ) {
+    val commit = OpParser.parse(request.data)
+    onUiThread(ide.project) {
+      runCatching { ui.apply(commit) }
+        .onSuccess { reply.succeed() }
+        .onFailure { reply.fail(describeFailure(it)) }
+    }
+  }
+}
