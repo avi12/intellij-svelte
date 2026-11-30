@@ -4,19 +4,13 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync } from "node:fs";
 import path from "node:path";
 
-import { z } from "zod";
-
-import { HostPlace } from "#src/manifest/files.js";
-import { DEV_CONTRIBUTIONS_FILE, PLUGIN_XML_FILE } from "#src/pipeline/host/host-contract.js";
+import { PLUGIN_XML_FILE } from "#src/pipeline/host/host-contract.js";
 import { LSP_FOLDER } from "#src/shims/lsp.js";
 import { TEXTMATE_FOLDER } from "#src/shims/textmate.js";
 
 const LOADED_STAMP = "intellij-svelte-loaded";
 const SNAPSHOT_ROOT_FILES = ["build.gradle.kts", "settings.gradle.kts", "gradle.properties"];
 const DESCRIPTOR = path.join("src", "main", "resources", PLUGIN_XML_FILE);
-const contributionsSchema = z.object({
-  contributions: z.array(z.object({ resources: z.array(z.string()).optional() }))
-});
 
 /** Every file under a folder, at any depth. */
 function filesUnder(directory: string) {
@@ -129,22 +123,4 @@ export function readDescriptor(hostDirectory: string) {
   } catch {
     return "";
   }
-}
-
-/**
- * The resource files a development run's contributions read, which the running host applies by registering them again.
- *
- * @param hostDirectory - The host project.
- * @returns Their paths inside the host project; none when the run registers no contributions live.
- * @example
- *   const resources = readLiveResources(hostDirectory);
- */
-export function readLiveResources(hostDirectory: string) {
-  const file = path.join(hostDirectory, HostPlace.RESOURCES, DEV_CONTRIBUTIONS_FILE);
-  if (!existsSync(file)) {
-    return [];
-  }
-
-  const { contributions } = contributionsSchema.parse(JSON.parse(readFileSync(file, "utf8")));
-  return contributions.flatMap(({ resources = [] }) => resources.map(resource => `${HostPlace.RESOURCES}/${resource}`));
 }

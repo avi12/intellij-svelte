@@ -92,6 +92,11 @@ if (!providers.gradleProperty("intellij.svelte.hotswap").isPresent) {
   sourceSets.main {
     kotlin.exclude("com/avi12/intellijsvelte/dev/internal/**")
   }
+} else {
+  // The IDE lists these by folder, so a jar that held them would still list one removed since: they come from disk
+  tasks.processResources {
+    exclude("fileTemplates/**", "inspectionDescriptions/**", "intentionDescriptions/**", "postfixTemplates/**")
+  }
 }
 
 // The agent a development run starts the sandbox IDE with (`src/hotswap`): an edit of the host's classes is swapped into

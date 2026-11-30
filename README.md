@@ -473,7 +473,8 @@ dynamic; the host registers every other contribution itself, each with its own d
 changed. A changed extension of a point that is not dynamic is registered too, with a note that what reads it may only
 see it after the next `dev` run. The console names anything that did not apply, with the fix
 An extension point the plugin declares itself is registered, edited and removed live too, before the extensions of it
-A resource no extension names (a file template, say) still reloads the plugin, with the IDE kept running
+A resource no extension names (a file template, say) applies live too: the host reads the plugin's resources from the host
+project, ahead of the jar. An edit of the host's build scripts still reloads the plugin, with the IDE kept running
 The jar also depends optionally on every plugin that declares an extension point, so a dependency added while the IDE
 runs is linked already; a startup activity added while a project is open runs at once, as it would have at the start
 The plugin's name, version, vendor and since-build mean nothing to a running IDE; the build picks them up

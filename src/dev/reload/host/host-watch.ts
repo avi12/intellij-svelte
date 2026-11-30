@@ -15,7 +15,6 @@ import {
   loadStampMs,
   moveJarsAside,
   readDescriptor,
-  readLiveResources,
   sandboxPluginJars,
   snapshotHost,
   touchJars
@@ -75,8 +74,7 @@ export function watchHostProject({
 }) {
   let running = {
     snapshot: snapshotHost(hostDirectory),
-    descriptor: readDescriptor(hostDirectory),
-    resources: readLiveResources(hostDirectory)
+    descriptor: readDescriptor(hostDirectory)
   };
   let reportedRestart: string | undefined;
   const outFolder = path.basename(path.resolve(root, outDir));
@@ -141,8 +139,7 @@ export function watchHostProject({
 
     const after = {
       snapshot: snapshotHost(hostDirectory),
-      descriptor: readDescriptor(hostDirectory),
-      resources: readLiveResources(hostDirectory)
+      descriptor: readDescriptor(hostDirectory)
     };
     const exchange = properties[HOTSWAP_PROPERTY];
     const plan = planReload({
@@ -153,8 +150,7 @@ export function watchHostProject({
         after: after.descriptor
       },
       isNonDynamic,
-      canApply: attachTo === undefined && exchange !== undefined,
-      liveResources: new Set([...running.resources, ...after.resources])
+      canApply: attachTo === undefined && exchange !== undefined
     });
     if (plan.action === ReloadAction.NONE) {
       reportedRestart = undefined;

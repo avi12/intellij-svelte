@@ -186,27 +186,19 @@ test("a sandbox applies descriptor, settings and icon edits live, after swapping
   assert.deepEqual([withCode.action, "isApplied" in withCode && withCode.isApplied], [ReloadAction.SWAP, true]);
 });
 
-test("an optional dependency's descriptor applies live, a resource bundle the IDE reads as the plugin loads reloads it", () => {
-  const optional = planReload({
-    before: new Map([["src/main/resources/META-INF/optional.xml", "a"]]),
-    after: new Map([["src/main/resources/META-INF/optional.xml", "b"]]),
-    descriptors: {
-      before: "",
-      after: ""
-    },
-    canApply: true
-  });
-  assert.equal(optional.action, ReloadAction.APPLY);
-  const plan = planReload({
-    before: new Map([["src/main/resources/messages/Bundle.properties", "a"]]),
-    after: new Map([["src/main/resources/messages/Bundle.properties", "b"]]),
-    descriptors: {
-      before: "",
-      after: ""
-    },
-    canApply: true
-  });
-  assert.equal(plan.action, ReloadAction.RELOAD);
+test("in a sandbox an optional dependency's descriptor and any resource apply live", () => {
+  for (const file of ["src/main/resources/META-INF/optional.xml", "src/main/resources/fileTemplates/Toy.ft"]) {
+    const plan = planReload({
+      before: new Map([[file, "a"]]),
+      after: new Map([[file, "b"]]),
+      descriptors: {
+        before: "",
+        after: ""
+      },
+      canApply: true
+    });
+    assert.equal(plan.action, ReloadAction.APPLY);
+  }
 });
 
 test("an edit of the host's code alone is swapped into the running plugin", () => {
@@ -235,11 +227,11 @@ test("in a sandbox a new dependency is linked already, and a reload names the fi
   const plan = planReload({
     before: new Map([
       [DESCRIPTOR_FILE, "a"],
-      ["src/main/resources/messages/Bundle.properties", "a"]
+      ["build.gradle.kts", "a"]
     ]),
     after: new Map([
       [DESCRIPTOR_FILE, "b"],
-      ["src/main/resources/messages/Bundle.properties", "b"]
+      ["build.gradle.kts", "b"]
     ]),
     descriptors: {
       before: descriptor({}),
@@ -250,11 +242,11 @@ test("in a sandbox a new dependency is linked already, and a reload names the fi
     canApply: true
   });
   assert.equal(plan.action, ReloadAction.RELOAD);
-  assert.deepEqual("forcedBy" in plan && plan.forcedBy, ["src/main/resources/messages/Bundle.properties"]);
+  assert.deepEqual("forcedBy" in plan && plan.forcedBy, ["build.gradle.kts"]);
 });
 
 test("in a sandbox a reload with a changed jar descriptor is a restart, since the reload keeps the old one", () => {
-  const files = [DESCRIPTOR_FILE, "src/main/resources/fileTemplates/Toy.ft"];
+  const files = [DESCRIPTOR_FILE, "build.gradle.kts"];
   const plan = planReload({
     before: new Map(files.map(file => [file, "a"])),
     after: new Map(files.map(file => [file, "b"])),
@@ -298,23 +290,4 @@ test("a language's classes and the plugin the compile needs for them are swapped
     canApply: true
   });
   assert.deepEqual([plan.action, "isApplied" in plan && plan.isApplied], [ReloadAction.SWAP, true]);
-});
-
-test("a resource file a contribution reads applies live, any other one reloads", () => {
-  const template = "src/main/resources/liveTemplates/Toy.xml";
-  function plan(liveResources: ReadonlySet<string>) {
-    return planReload({
-      before: new Map([[template, "1"]]),
-      after: new Map([[template, "2"]]),
-      descriptors: {
-        before: "",
-        after: ""
-      },
-      canApply: true,
-      liveResources
-    }).action;
-  }
-
-  assert.equal(plan(new Set([template])), ReloadAction.APPLY);
-  assert.equal(plan(new Set()), ReloadAction.RELOAD);
 });

@@ -2,7 +2,7 @@
 // how edits that arrive while a build runs are gathered, and how a Kotlin compile error is read out of Gradle's output.
 
 import { HostPlace } from "#src/manifest/files.js";
-import { DEV_CONTRIBUTIONS_FILE, HOST_PROPERTIES_FILE, PLUGIN_XML_FILE } from "#src/pipeline/host/host-contract.js";
+import { PLUGIN_XML_FILE } from "#src/pipeline/host/host-contract.js";
 import { LSP_FOLDER } from "#src/shims/lsp.js";
 import { TEXTMATE_FOLDER } from "#src/shims/textmate.js";
 
@@ -31,16 +31,12 @@ const LIVE_FILE = /^src\/main\/resources\/(?:themes\/[^/]+\.theme\.json|colorSch
 const CODE_FILE = /^src\/main\/(?:kotlin|java)\//u;
 /** The build's settings: what they change for a development run is the compile's classpath (`bundledPlugins`). */
 const COMPILE_SETTINGS = "gradle.properties";
-/** The jar's own descriptor, the contributions the host registers, and the host's settings. */
-const APPLIED_FILES: ReadonlySet<string> = new Set(
-  [DEV_CONTRIBUTIONS_FILE, HOST_PROPERTIES_FILE].map(file => `${HostPlace.RESOURCES}/${file}`)
-);
 /** The jar's descriptors: plugin.xml and an optional dependency's, whose contributions the host registers itself. */
 const APPLIED_DESCRIPTOR = /^src\/main\/resources\/META-INF\/[^/]+\.xml$/u;
 /** A language's TextMate grammar or server, which the host reloads from the host project's `app` folder. */
 const LANGUAGE_FOLDERS = [TEXTMATE_FOLDER, LSP_FOLDER].map(folder => `${folder}/`);
-/** An image the host reads from disk in a development run (an icon). */
-const APPLIED_IMAGE = /^src\/main\/resources\/.+\.(?:svg|png)$/u;
+/** What a running host of a development run reads from the host project on disk: every resource, and the languages. */
+const APPLIED_FOLDERS = [`${HostPlace.RESOURCES}/`, ...LANGUAGE_FOLDERS];
 
 /** What the compile of the host reads: its sources, and the plugins on its classpath; the result is swapped in. */
 function isCodeFile(file: string) {
@@ -48,14 +44,8 @@ function isCodeFile(file: string) {
 }
 
 /** A file a running host of a development run applies when told to (`DevContributions.kt`). */
-function isAppliedFile({ file, liveResources }: { file: string; liveResources: ReadonlySet<string> }) {
-  return (
-    liveResources.has(file) ||
-    APPLIED_FILES.has(file) ||
-    APPLIED_DESCRIPTOR.test(file) ||
-    APPLIED_IMAGE.test(file) ||
-    LANGUAGE_FOLDERS.some(folder => file.startsWith(folder))
-  );
+function isAppliedFile(file: string) {
+  return APPLIED_FOLDERS.some(folder => file.startsWith(folder));
 }
 
 /** A file a running host reads again by itself (`DevThemeApplier.kt`): a theme and its colour scheme. */
@@ -170,8 +160,7 @@ export function planReload({
   after,
   descriptors,
   isNonDynamic = () => false,
-  canApply = false,
-  liveResources = new Set()
+  canApply = false
 }: {
   before: HostSnapshot;
   after: HostSnapshot;
@@ -181,8 +170,6 @@ export function planReload({
   };
   isNonDynamic?: (extensionPoint: string) => boolean;
   canApply?: boolean;
-  /** The resource files a contribution reads, before or after the change (`readLiveResources`). */
-  liveResources?: ReadonlySet<string>;
 }) {
   const paths = new Set([...before.keys(), ...after.keys()]);
   const changed = [...paths].filter(file => before.get(file) !== after.get(file));
@@ -199,14 +186,7 @@ export function planReload({
     } as const;
   }
 
-  const applied = canApply
-    ? rest.filter(file =>
-        isAppliedFile({
-          file,
-          liveResources
-        })
-      )
-    : [];
+  const applied = canApply ? rest.filter(isAppliedFile) : [];
   const unapplied = rest.filter(file => !applied.includes(file));
   if (unapplied.length === 0) {
     return {

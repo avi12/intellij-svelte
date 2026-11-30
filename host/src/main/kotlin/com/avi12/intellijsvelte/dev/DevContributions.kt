@@ -3,6 +3,7 @@ package com.avi12.intellijsvelte.dev
 import com.avi12.intellijsvelte.dev.register.ApplyOutcome
 import com.avi12.intellijsvelte.dev.register.ContributionRegistry
 import com.avi12.intellijsvelte.dev.resources.DevResources
+import com.avi12.intellijsvelte.dev.resources.diskResources
 import com.avi12.intellijsvelte.dev.resources.reloadLanguages
 import com.avi12.intellijsvelte.json.JsonArray
 import com.avi12.intellijsvelte.json.JsonNumber
@@ -78,6 +79,8 @@ internal class DevContributions(
         .map { it.key }
         .toSet()
     registry = ContributionRegistry(plugin, this, scope)
+    // Before anything registers, so what it reads comes from disk
+    diskResources.refresh(folder, openProjects())
     val outcome = applyFrom(folder, emptyList())
     log.info("Registered ${outcome.registered} contributions of the descriptor live")
     outcome.errors.forEach { log.warn("A contribution did not register: $it") }
@@ -96,6 +99,9 @@ internal class DevContributions(
         .getOrElse { return ApplyOutcome(0, 0, emptyList(), listOf("$CONTRIBUTIONS_FILE: ${it.message}")) }
     // As the IDE loads a plugin: a contribution such as a file type changes models that only a write action may touch
     val change = planContributions(atStart, current.keys, wanted, next)
+    if (changed.isNotEmpty()) {
+      diskResources.refresh(folder, openProjects())
+    }
     val outcome = WriteAction.compute<ApplyOutcome, RuntimeException> { current.apply(change) }
     wanted = next
     DevResources.refresh(changed, isProviderChanged = outcome.registered + outcome.disposed > 0)
