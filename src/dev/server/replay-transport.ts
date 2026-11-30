@@ -1,0 +1,86 @@
+import { requestFrameSchema, responseFrameSchema } from "#src/messaging/frame.js";
+import type { Frame } from "#src/messaging/frame.js";
+import { isEmbedSurface } from "#src/protocol/areas/editor/embeds.js";
+import { surfaceSchema } from "#src/protocol/areas/ui/rendering.js";
+import { MessageType } from "#src/protocol/names/message-type.js";
+import type { Transport, TransportListener } from "#src/transport/transport.js";
+
+// Requests the transport makes up are numbered from here, far above what the
+// host counts to, so their answers can be told apart and kept from the host.
+const FIRST_REPLAY_ID = 2 ** 40;
+
+/**
+ * Wraps the link to the IDE so the plugin can be run again over it. The IDE
+ * says a tool window opened only once; this remembers which are open and says
+ * it again to each new run, and outlives the runs: a run that stops listening
+ * does not close the link.
+ *
+ * @param options - The real link, listened to once for the life of the process, and what runs when the IDE closes it.
+ * @returns A transport each run of the plugin listens to in turn.
+ */
+export function createReplayTransport({ link, onClosed }: { link: Transport<Frame>; onClosed(): void }) {
+  const openSurfaces = new Set<string>();
+  let current: TransportListener | null = null;
+  let isFirstRun = true;
+  let nextReplayId = FIRST_REPLAY_ID;
+
+  function trackSurface(value: unknown) {
+    const request = requestFrameSchema.safeParse(value);
+    const surface = surfaceSchema.safeParse(request.data?.data);
+    // An embed is removed when its run stops, so the next run is never told of it.
+    if (!request.success || !surface.success || isEmbedSurface(surface.data.surface)) {
+      return;
+    }
+
+    if (request.data.type === MessageType.SURFACE_OPENED) {
+      openSurfaces.add(surface.data.surface);
+    } else if (request.data.type === MessageType.SURFACE_CLOSED) {
+      openSurfaces.delete(surface.data.surface);
+    }
+  }
+
+  link.listen({
+    message(value) {
+      trackSurface(value);
+      current?.message(value);
+    },
+    malformed: reason => current?.malformed(reason),
+    closed: onClosed
+  });
+
+  const transport: Transport<Frame> = {
+    send(frame) {
+      const response = responseFrameSchema.safeParse(frame);
+      const isReplayAnswer = response.success && response.data.id >= FIRST_REPLAY_ID;
+      if (!isReplayAnswer) {
+        link.send(frame);
+      }
+    },
+    listen(listener) {
+      current = listener;
+      const surfaces = isFirstRun ? [] : [...openSurfaces];
+      isFirstRun = false;
+      for (const surface of surfaces) {
+        const id = nextReplayId;
+        nextReplayId += 1;
+        queueMicrotask(() =>
+          listener.message({
+            id,
+            type: MessageType.SURFACE_OPENED,
+            data: {
+              surface
+            }
+          })
+        );
+      }
+
+      return () => {
+        const isStillCurrent = current === listener;
+        if (isStillCurrent) {
+          current = null;
+        }
+      };
+    }
+  };
+  return transport;
+}

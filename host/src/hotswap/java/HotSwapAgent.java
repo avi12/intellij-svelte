@@ -1,0 +1,222 @@
+import java.io.IOException;
+import java.lang.instrument.ClassDefinition;
+import java.lang.instrument.Instrumentation;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.FileTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.jar.JarFile;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Swaps a plugin's rebuilt classes into the running JVM, so the IDE never unloads the plugin. It opens no port: it
+ * only reads the jar a development run leaves in one folder, and answers in a file beside it.
+ *
+ * <p>Argument: {@code <exchange folder>}. In it: {@code installed.txt} (the path of the plugin's jar the IDE loads),
+ * {@code next.jar} (written by `dev`), {@code result.txt} (this agent's answer) and {@code alive} (touched while it
+ * watches). Needs {@code -XX:+AllowEnhancedClassRedefinition} for changes beyond method bodies.
+ */
+public final class HotSwapAgent {
+  private static final long INTERVAL_MILLISECONDS = 500;
+
+  private static final Pattern INSTANCE = Pattern.compile("instanceId=([0-9]+)");
+
+  private HotSwapAgent() {}
+
+  public static void premain(String argument, Instrumentation instrumentation) {
+    Path folder = Path.of(argument);
+    Thread watcher = new Thread(() -> watch(folder, instrumentation), "intellij-svelte-hotswap");
+    watcher.setDaemon(true);
+    install(folder);
+    watcher.start();
+  }
+
+  /** Before the IDE loads the plugin: the classes swapped in earlier become the ones it starts with. */
+  private static void install(Path folder) {
+    try {
+      Path next = folder.resolve("next.jar");
+      Path installed = installedJar(folder);
+      boolean isNewer = installed != null && Files.exists(next)
+        && Files.getLastModifiedTime(next).compareTo(Files.getLastModifiedTime(installed)) > 0;
+      if (isNewer) {
+        Files.copy(next, installed, StandardCopyOption.REPLACE_EXISTING);
+      }
+    } catch (IOException error) {
+      System.err.println("intellij-svelte hotswap: could not install: " + error);
+    }
+  }
+
+  private static Path installedJar(Path folder) throws IOException {
+    Path file = folder.resolve("installed.txt");
+    if (!Files.exists(file)) {
+      return null;
+    }
+    Path jar = Path.of(Files.readString(file, StandardCharsets.UTF_8).trim());
+    return Files.exists(jar) ? jar : null;
+  }
+
+  private static void watch(Path folder, Instrumentation instrumentation) {
+    Path next = folder.resolve("next.jar");
+    Map<String, byte[]> running = null;
+    FileTime seen = null;
+    while (true) {
+      try {
+        Files.createDirectories(folder);
+        Files.writeString(folder.resolve("alive"), Long.toString(System.currentTimeMillis()));
+        if (running == null) {
+          Path installed = installedJar(folder);
+          if (installed != null) {
+            running = classesOf(installed);
+            seen = Files.exists(next) ? Files.getLastModifiedTime(next) : null;
+          }
+        } else if (Files.exists(next) && !Files.getLastModifiedTime(next).equals(seen)) {
+          seen = Files.getLastModifiedTime(next);
+          Map<String, byte[]> built = classesOf(next);
+          String answer;
+          try {
+            answer = "ok " + swap(instrumentation, running, built);
+          } catch (Throwable error) {
+            // `dev` reloads the plugin then, so this build is what runs either way
+            answer = "failed " + error;
+          }
+          running = built;
+          Files.writeString(folder.resolve("result.txt"), seen.toMillis() + " " + answer);
+        }
+        Thread.sleep(INTERVAL_MILLISECONDS);
+      } catch (InterruptedException stopped) {
+        return;
+      } catch (Exception error) {
+        System.err.println("intellij-svelte hotswap: " + error);
+        try {
+          Thread.sleep(INTERVAL_MILLISECONDS);
+        } catch (InterruptedException stopped) {
+          return;
+        }
+      }
+    }
+  }
+
+  private static Map<String, byte[]> classesOf(Path jar) throws IOException {
+    Map<String, byte[]> classes = new HashMap<>();
+    try (JarFile file = new JarFile(jar.toFile())) {
+      var entries = file.entries();
+      while (entries.hasMoreElements()) {
+        var entry = entries.nextElement();
+        String name = entry.getName();
+        if (name.endsWith(".class")) {
+          try (var stream = file.getInputStream(entry)) {
+            classes.put(name.substring(0, name.length() - ".class".length()).replace('/', '.'), stream.readAllBytes());
+          }
+        }
+      }
+    }
+    return classes;
+  }
+
+  /** The number the IDE gives each plugin class loader, which grows with every load; zero for any other loader. */
+  private static long instanceOf(ClassLoader loader) {
+    Matcher matcher = INSTANCE.matcher(String.valueOf(loader));
+    return matcher.find() ? Long.parseLong(matcher.group(1)) : 0;
+  }
+
+  /** {@code ClassLoader.defineClass}, opened to this agent: it defines a class into the plugin's own loader. */
+  private static Method defineClassOf(Instrumentation instrumentation) throws NoSuchMethodException {
+    instrumentation.redefineModule(
+      ClassLoader.class.getModule(),
+      Set.of(),
+      Map.of(),
+      Map.of("java.lang", Set.of(HotSwapAgent.class.getModule())),
+      Set.of(),
+      Map.of()
+    );
+    Method define = ClassLoader.class.getDeclaredMethod("defineClass", String.class, byte[].class, int.class, int.class);
+    define.setAccessible(true);
+    return define;
+  }
+
+  /**
+   * Defines into the plugin's loader the classes it has not loaded that are new or changed (the jar the IDE opened
+   * still holds the old bytes a later load would read), then redefines the changed loaded ones at once. A class whose
+   * new supertype is defined later is tried again in the next pass; one the loader read meanwhile is redefined.
+   */
+  private static String swap(Instrumentation instrumentation, Map<String, byte[]> running, Map<String, byte[]> built)
+    throws Exception {
+    Map<String, List<Class<?>>> loaded = new HashMap<>();
+    Class<?>[] all = instrumentation.getAllLoadedClasses();
+    // A reload can leave the previous class loader behind; only the newest copy of the plugin is brought up to date
+    long newest = 0;
+    for (Class<?> type : all) {
+      if (built.containsKey(type.getName())) {
+        newest = Math.max(newest, instanceOf(type.getClassLoader()));
+      }
+    }
+    ClassLoader pluginLoader = null;
+    for (Class<?> type : all) {
+      if (built.containsKey(type.getName()) && instanceOf(type.getClassLoader()) == newest) {
+        loaded.computeIfAbsent(type.getName(), name -> new ArrayList<>()).add(type);
+        pluginLoader = type.getClassLoader();
+      }
+    }
+    if (pluginLoader == null) {
+      throw new IllegalStateException("no class of the plugin is loaded");
+    }
+    List<String> pending = new ArrayList<>();
+    for (var entry : built.entrySet()) {
+      boolean isUnchanged = Arrays.equals(running.get(entry.getKey()), entry.getValue());
+      if (!loaded.containsKey(entry.getKey()) && !isUnchanged) {
+        pending.add(entry.getKey());
+      }
+    }
+    Method define = defineClassOf(instrumentation);
+    int added = 0;
+    boolean isProgressing = true;
+    while (!pending.isEmpty() && isProgressing) {
+      List<String> retry = new ArrayList<>();
+      for (String name : pending) {
+        byte[] bytes = built.get(name);
+        try {
+          define.invoke(pluginLoader, name, bytes, 0, bytes.length);
+          added++;
+        } catch (InvocationTargetException failure) {
+          boolean isMissingSupertype = failure.getCause() instanceof NoClassDefFoundError;
+          if (isMissingSupertype) {
+            retry.add(name);
+          } else {
+            // Read by the loader while a subclass was defined: it is loaded now, so it is redefined below
+            loaded.put(name, List.of(Class.forName(name, false, pluginLoader)));
+          }
+        }
+      }
+      isProgressing = retry.size() < pending.size();
+      pending = retry;
+    }
+    if (!pending.isEmpty()) {
+      throw new IllegalStateException("could not define " + pending);
+    }
+    List<ClassDefinition> changed = new ArrayList<>();
+    for (var entry : loaded.entrySet()) {
+      byte[] before = running.get(entry.getKey());
+      byte[] after = built.get(entry.getKey());
+      // A class unknown before but loaded came from a jar the IDE reloaded since: it is brought up to date too
+      if (!Arrays.equals(before, after)) {
+        for (Class<?> type : entry.getValue()) {
+          changed.add(new ClassDefinition(type, after));
+        }
+      }
+    }
+    if (!changed.isEmpty()) {
+      instrumentation.redefineClasses(changed.toArray(ClassDefinition[]::new));
+    }
+    return "redefined=" + changed.size() + " added=" + added;
+  }
+}
