@@ -1,0 +1,503 @@
+# intellij-svelte
+
+Svelte 5 UI for IntelliJ Platform plugins: tool windows, actions, settings pages, editor features and background work
+written in Svelte and TypeScript, shown as native Swing components, with no Kotlin to write
+
+## Quick start
+
+You need Node 24 or newer, [Bun](https://bun.sh), and an IDE of build 262 or newer (WebStorm, IntelliJ IDEA...) to build against
+
+```sh
+npx intellij-svelte create my-plugin      # a folder with one tool window, ready to run
+cd my-plugin
+bun install
+bun run dev --ide "C:/Program Files/JetBrains/WebStorm"      # a sandbox IDE with the plugin, updating as you edit
+bun run build --ide "C:/Program Files/JetBrains/WebStorm"    # the zip, in .intellij-svelte/host/build/distributions
+```
+
+The IDE folder can also come from `INTELLIJ_SVELTE_IDE_HOME`
+`create` writes `package.json`, `tsconfig.json`, `intellij-svelte.config.ts` and
+`entrypoints/my-plugin.toolwindow.svelte`; before you publish, give the manifest in the config your own `id` (a reversed domain you own, like `com.acme.my-plugin`) and vendor
+
+## How it works
+
+The plugin's Svelte code runs in a Node process the IDE starts; Svelte draws into a tree with no DOM behind it, and every
+change travels as a JSON line to a generic Kotlin host that applies it to real Swing components on the UI thread
+Events and IDE calls travel the same link, typed by one protocol map and checked by zod on arrival
+
+## Entrypoints
+
+A plugin is the files in `entrypoints/`, like WXT; every one is optional, and the build writes `plugin.xml` from them
+
+| File                       | What it is                                                                                                                                                           |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<name>.toolwindow.svelte` | A tool window: `export const toolWindow = defineToolWindow({ title, anchor, icon })` in its module script                                                            |
+| `<name>.action.ts`         | An action: `export const action = defineAction({ text, shortcut, run() {} })`                                                                                        |
+| `<name>.settings.svelte`   | A page of the Settings dialog; `export const settingsPage = defineSettingsPage({ title, parent })` is optional                                                       |
+| `background.ts`            | Runs when a project opens: `export const background = defineBackground(() => {})`                                                                                    |
+| `<name>.diagnostics.ts`    | Problems underlined in the editor, with fixes: `defineDiagnostics({ filePatterns, run })`                                                                            |
+| `<name>.inlays.ts`         | Small pictures inside a line: `defineInlays({ filePatterns, run })`                                                                                                  |
+| `<name>.completion.ts`     | Suggestions at the caret: `defineCompletion({ filePatterns, run })`                                                                                                  |
+| `<name>.hover.ts`          | Documentation under the pointer: `defineHover({ filePatterns, run })`                                                                                                |
+| `<name>.references.ts`     | Links to files and places: `defineReferences({ filePatterns, run })`                                                                                                 |
+| `<name>.statusbar.ts`      | A status bar widget, live from Node: `export const statusBar = defineStatusBarWidget({ text }); statusBar.update({ text })` (`.svelte`: a click opens it as a popup) |
+| `<name>.icons.ts`          | The icon of the files whose name matches a pattern: `export const icons = defineFileIcons({ "*.toy": "icons/toy.svg" })`                                             |
+| `<name>.tabs.ts`           | The colour and tooltip of editor tabs by file name: `export const tabs = defineEditorTabs({ "*.test.*": "#2e7d32" })`                                                |
+| `<name>.badges.ts`         | A text after the name of files and folders in the project view: `export const badges = defineProjectBadges({ "*.test.*": "test" })`                                  |
+| `<name>.extension.ts`      | Any extension point of the IDE: `export const extension = defineExtension("com.intellij.<point>", { ... })`                                                          |
+| `<name>.theme.ts`          | A theme: `export const theme = defineTheme({ name, colors, ui, editorScheme })`; no `isDark` makes light and dark                                                    |
+
+`intellij-svelte.config.ts` exports `config = defineConfig({ manifest, ... })`: the manifest is the plugin's identity;
+`declarative`, `resources` and `languages` hold what needs no code (below)
+Entrypoints are read through the bundler's own resolver, so `vite.resolve.alias`, `tsconfig` `paths`, `.ts` and `.svelte`
+imports resolve the same in discovery, `dev` and `build`: what builds also discovers
+Each kind is detailed in [API.md](API.md); `examples/todo` uses the first four, `examples/language-mini` the five editor kinds, `examples/css-completion` the CSS of the components in the editor, `examples/cosmetics` the icons, tabs and badges, gutter icons and a styled notification
+
+An option or a call that takes a closed set (a tool window's `anchor`, a page's `parent`, a highlighter's `layer`)
+takes a member of `intellij-svelte/enums`, named as the IntelliJ Platform names it: `anchor: ToolWindowAnchor.LEFT`, the
+same value as `"left"`. Every set is in [API.md](API.md#closed-sets-intellij-svelteenums)
+
+## Components
+
+From `intellij-svelte/components`; inputs are bindable (`bind:value`, `bind:isSelected`, `bind:selectedIndex`)
+
+| Kind    | Components                                                                                                |
+| ------- | --------------------------------------------------------------------------------------------------------- |
+| Layout  | `Panel`, `ScrollPane`, `Splitter`, `Tabs`, `Tab`, `Separator`                                             |
+| Display | `Icon`, `Label`, `Link`, `ProgressBar`, `Spinner`, `WebView`                                              |
+| Input   | `Button`, `TextField` (`isPassword`), `NumberField`, `Slider`, `TextArea`, `CheckBox`, `ComboBox`, `List` |
+
+How a component looks and where it sits is [CSS](#styling-with-css), not props
+`<Icon name="AllIcons.Actions.Copy" />` draws an icon of the IDE, and `Button`, `Label`, `Link` and `Tab` take `icon` (a name, completed from the IDE's own catalogue) or `iconSrc` (an `.svg` or `.png` path); see [Icons](API.md#icons)
+A `WebView` shows a page in the IDE's browser; using it is all the plugin does, the build adds the browser dependency
+
+## Styling with CSS
+
+Layout, spacing, color and responsiveness are CSS, never props: a component's `<style>`, or a `.css` file you import, with
+`class`, `id` and `style` on any component. The tag names are the selectors for a kind of component (`panel`, `label`,
+`button`, `text-field`, `check-box`...)
+
+```svelte
+<Panel class="form">
+  <Panel class="row">
+    <TextField class="grow" bind:value={token} placeholder="Sync token" />
+    <Button onclick={save}>Save</Button>
+  </Panel>
+</Panel>
+
+<style>
+  .form { display: flex; flex-direction: column; gap: 12px; padding: 12px }
+  .row { display: flex; gap: 8px }
+  .grow { flex: 1 }
+  @media (prefers-color-scheme: dark) { .form { background-color: #2b2d30 } }
+  @media (width <= 600px) { .row { flex-direction: column } }
+</style>
+```
+
+- A component's `<style>` is scoped to that component, as in Svelte: the build adds a scope class to every component
+  instance the file writes, at build time, so `.title` styles only this file's instances and a `.title` in another
+  component does not collide. Tag selectors (`button`) are scoped too, `:global(.x)` and `:global { }` escape the scope,
+  and a class does not reach into a child component unless the child takes a `class` prop and puts it on its root (an
+  array or object value works, as `clsx` reads it; the scope class travels with it)
+- A `.css` file imported with `import "./shared.css"` (from a `.svelte` or `.ts` file) or `@import "./shared.css"` is
+  global to the plugin, like the web; it registers once however many files import it, is replaced live by a hot update,
+  and warns by file, selector and property like a `<style>`
+- Modern CSS: native nesting (`&`, nested rules, nested `@media`), `@media` with range syntax, `and`, `or`, `not`, `@layer`,
+  `:is()`, `:where()`, `:has()`, `:not()` with selector lists, `@container`, `@scope`, `aspect-ratio`, custom properties with `var()` fallbacks, `calc()`, `min()`, `max()`,
+  `clamp()` over px, `light-dark()`, `color-mix(in srgb, ...)`, and the logical properties (`padding-inline`, `margin-block`,
+  `inline-size`...); `inset`, `top`, `left`... and `position` warn by file, selector and property, because the layout has no
+  positioned elements (use `margin`, `padding` or a flex panel)
+- `@media` features: `width`, `height`, `aspect-ratio`, `orientation`, `resolution`, `prefers-color-scheme`,
+  `prefers-reduced-motion`, `prefers-contrast`, `prefers-reduced-transparency`, `forced-colors`, `hover`, `pointer` (and `any-`),
+  `color`, `monochrome`, `color-gamut`, `scripting`, `update`, `display-mode`; `matchMedia()` reads the same evaluator. The
+  host reports the theme, the surface size and, on connect and on every change, the rest (`environmentChanged`): `resolution`
+  is the IDE's scale, `prefers-contrast` and `forced-colors` follow a high contrast theme (the IDE's, or Windows' own),
+  `hover` and `pointer` are a mouse, `color` is the screen's bits per channel. No platform API tells
+  `prefers-reduced-motion` and `prefers-reduced-transparency`, so a query on them (and on anything else the platform
+  cannot answer) matches nothing and the first one logs a warning naming the feature
+- `@container`: `container-type` (`size` or `inline-size`), `container-name` and the `container` shorthand make an element a
+  container; `@container (width > 400px)` and `@container card (400px <= inline-size)` ask the nearest ancestor container
+  (the nearest with that name), with the range syntax, `and`, `or` and `not`. The host reports the size of each
+  container (only those, not every element) and the styles are resolved again when it changes; until it has, a container
+  query matches nothing. An `inline-size` container has no height to ask. `style()` container queries warn
+- `:has()` takes a descendant or a child selector (`.card:has(> .title)`); `+` and `~` inside it warn. `@scope (.card)` and
+  `@scope (.card) to (.limit)` scope the rules inside it, with `:scope` for the root; `@scope` inside a rule and without
+  a root warn
+- `aspect-ratio: 16 / 9` sizes the side that has no size from the one in px; a box with neither warns
+  (a feature the IDE cannot answer is a warning naming it, and matches nothing)
+- The editor and `svelte-check` read `<style>` with Svelte's plain compiler, which cannot see that `<Panel class="row">`
+  is the element `.row` styles. Put the diagnostics in `svelte.config.js` (the `create` template does):
+
+```js
+import { intellijDiagnostics } from "intellij-svelte/preprocess";
+
+const diagnostics = intellijDiagnostics();
+
+export default {
+  preprocess: [diagnostics.preprocess],
+  compilerOptions: { warningFilter: diagnostics.warningFilter }
+};
+```
+
+A rule that matches no instance still warns `css_unused_selector`
+
+- Selectors: tag, `.class`, `#id`, `*`, `:root` (the root of the tool window), the states `:disabled`, `:enabled`,
+  `:hover`, `:active`, `:focus`, `:checked`, `:indeterminate`, attribute tests (`[value]`, `[aria-selected="true"]`,
+  `=`, `^=`, `$=`, `*=`, `~=`, `|=`), the pseudo-elements below, `:not()`, and the
+  descendant and child combinators; the cascade is by `!important`, specificity and order, and `style="..."` wins
+- `@media`: `prefers-color-scheme`, the features above, and `width` and `height` (`(width <= 600px)`, or `min-` and `max-`) of the
+  tool window or page, in CSS pixels; custom properties and `var()` work and inherit
+- A component with no `display` stacks its children; the host resolves `class`, `style`, theme and size changes as they
+  happen, and a window that is resized re-evaluates its `@media` rules
+- Anything else (a property, a value, a selector such as `:visited`, an `@keyframes`) is a warning naming the file, the
+  selector and the property, when the plugin is built and when it runs, and has no effect
+
+<!-- prettier-ignore-start -->
+<!-- css-properties:start -->
+| Property | Value | Effect |
+| --- | --- | --- |
+| `display` | block, flex, grid, none | block stacks children, flex lays them in a row or column, grid in columns, none hides |
+| `flex-direction` | row, column | the direction of a flex panel |
+| `flex-grow` | number | the share of the spare space the child takes |
+| `flex` | number, none, auto | the grow of the shorthand |
+| `gap` | px (one or two) | the space between children |
+| `row-gap` | px | the space between rows |
+| `column-gap` | px | the space between columns |
+| `grid-template-columns` | fr, auto, repeat() | the columns of a grid, by their share of the width |
+| `align-items` | start, center, end, stretch | where children sit across a flex panel |
+| `justify-content` | start, center, end | where children pack along a flex panel with no growing child |
+| `padding` | px (one to four) | the empty border inside a panel |
+| `padding-top`, `padding-right`, `padding-bottom`, `padding-left`, `padding-inline-start`, `padding-inline-end`, `padding-block-start`, `padding-block-end` | px | padding on one side |
+| `margin` | px (one to four) | the space around a child inside its panel |
+| `margin-top`, `margin-right`, `margin-bottom`, `margin-left`, `margin-inline-start`, `margin-inline-end`, `margin-block-start`, `margin-block-end` | px | margin on one side |
+| `padding-inline`, `padding-block` | px (one or two) | padding on both sides of an axis |
+| `margin-inline`, `margin-block` | px (one or two) | margin on both sides of an axis |
+| `inline-size`, `block-size`, `min-inline-size`, `min-block-size`, `max-inline-size`, `max-block-size`, `width`, `height`, `min-width`, `min-height`, `max-width`, `max-height` | px, auto | the preferred, minimum or maximum size |
+| `color` | color | the text color |
+| `background-color` | color | the background, painted opaque |
+| `font-weight` | normal, bold, number | bold from 600 |
+| `font-size` | px | the text size |
+| `font-style` | normal, italic | italic text |
+| `font-family` | a family name | the first family listed |
+| `border` | px, solid, none, color | the width and color of the outline, as `1px solid #888` |
+| `border-width` | px | the outline's width |
+| `border-color` | color | the outline's color, the line of a separator |
+| `border-radius` | px | the corner radius of the outline and the background |
+| `accent-color` | color | the fill of a progress bar, the mark of a check box, the selected row of a combo box |
+| `caret-color` | color | the text cursor of a text field |
+| `scrollbar-color` | auto, color | the thumb and the track of the scroll bars, as `<thumb> <track>` |
+| `scrollbar-width` | auto, thin, none | thin makes the scroll bars narrow, none hides them |
+| `transition` | height <time> [easing], none | how a reveal opens and closes; without it, at once |
+| `container-type` | normal, size, inline-size | makes the element a container that its descendants' `@container` rules measure |
+| `container-name` | names, none | names the container, for `@container name (...)` |
+| `container` | name / type | the name and the type of a container in one |
+| `aspect-ratio` | ratio, auto | sizes the other side from a width or a height in px (a box with neither is warned) |
+| `text-decoration` | none, underline | an underline under a link or a label |
+| `cursor` | auto, default, pointer, text, wait, progress, not-allowed, crosshair, move, grab, grabbing, inherit | the mouse cursor over the component (auto is the cursor of its kind: an arrow, a hand over a link) |
+<!-- css-properties:end -->
+<!-- prettier-ignore-end -->
+
+### Styling the components' own parts
+
+The states and the parts of a component are CSS too, so a progress bar, a button or a text field takes the look the
+rest of the page has, in light and dark (`light-dark()`) alike
+
+```css
+progress-bar {
+  height: 6px;
+  border-radius: 3px;
+  background-color: light-dark(#e4e4e7, #3f3f46);
+  accent-color: #4f8cff;
+}
+progress-bar[value="1"] {
+  accent-color: #22c55e;
+}
+button {
+  background-color: #4f8cff;
+  color: white;
+  border-radius: 6px;
+  padding: 4px 12px;
+}
+button:hover {
+  background-color: #3b78eb;
+}
+button:disabled {
+  background-color: #9ca3af;
+}
+text-field {
+  border: 1px solid #9ca3af;
+  border-radius: 4px;
+  caret-color: #4f8cff;
+}
+text-field:focus {
+  border-color: #4f8cff;
+}
+text-field::placeholder {
+  color: #9ca3af;
+}
+text-field::selection,
+list::selection {
+  background-color: #4f8cff;
+  color: white;
+}
+tab:checked {
+  color: #4f8cff;
+}
+```
+
+- `:hover`, `:active` and `:focus` follow the pointer, a press and the keyboard focus of the component itself (the IDE
+  reports them only when a rule asks); `:checked` follows `isSelected` (and the selected tab), `:indeterminate` follows
+  `isIndeterminate`; `[aria-selected="true"]` is a tab its `tabs` parent has selected
+- A tab's `color` and `background-color` paint its title on the tab strip; its page inherits the `color` as on the web
+- Pseudo-elements: `::-webkit-progress-bar` (the track) and `::-webkit-progress-value` (the fill) on `progress-bar`
+  (`::-moz-progress-bar` is the fill too), `::placeholder` on the text inputs, `::selection` on the text inputs and
+  `list` (the selected row); a part reads `background-color` and `border-radius` (the progress parts), or `color`
+  and `background-color` (the others)
+- A property reads only on the components that have it, and a rule that names another is a warning naming the rule:
+  `border`, `border-width`, `border-color`, `border-radius` on `panel`, `button`, `progress-bar` and the text inputs
+  (a `border-radius` on a text input or a panel rounds the outline, the background stays square), `accent-color` on
+  `progress-bar`, `check-box` and `combo-box` (the highlighted row), `caret-color` on the text inputs,
+  `scrollbar-color` and `scrollbar-width` on `scroll-pane`, `list` and `text-area`, `text-decoration` on `link`
+  and `label`, and `border-color` is also the line of a `separator`
+- The mouse cursor follows the component's kind (an arrow on panels and buttons, a hand on a `link`, the text cursor on the text inputs, so nothing inherits an editor's I-beam); `button { cursor: pointer }` overrides it, as on the web
+- A `button` with a `background-color`, a border or a radius is painted by the host (the theme's own button look has
+  none of them), with a padding of 4px and 12px when the rule gives none; `color` reads in every state
+
+### Completion for the CSS the engine understands
+
+WebStorm completes only the properties above, with their values (keywords, `light-dark()`, `var()`) and the pseudo-classes
+the engine supports, in a `<style>` block and in `.css` files; there is nothing to turn on, the `web-types` field of
+`package.json` does it. For VS Code, set `"css.customData": ["./node_modules/intellij-svelte/css-data.json"]` in
+`.vscode/settings.json`. Both files are generated from the CSS registry by `bun run gen:web-types` (`--check` fails when stale).
+Neither format can express a component's tag name as a selector, the parts and states of one tag, or the properties one
+tag reads. `examples/css-completion` is the companion plugin for that: it completes the tags (`progress-bar`, `button`...),
+the pseudo-elements and pseudo-classes of the tag being written (`::-webkit-progress-value`, `:indeterminate`...) and the
+properties that tag reads with their values, explains a property or a value on hover, and flags a property or a value the
+engine does not support with the build's own message and a quick fix that removes it. Everything is read from the registry
+through `intellij-svelte/css`. To install it, run `node dist/cli/main.js build --root examples/css-completion --ide "<IDE folder>"`, then in the
+IDE open Settings, Plugins, the gear, Install Plugin from Disk, and pick the zip from
+`.intellij-svelte/host/build/distributions`.
+
+## Web APIs
+
+What a browser has, backed by the IDE, as globals or from `intellij-svelte/web-apis`
+
+| API                                                | In the IDE                                              |
+| -------------------------------------------------- | ------------------------------------------------------- |
+| `new Notification(title, { body, actions, type })` | A balloon; `onclick` hears an action, `onclose` its end |
+| `localStorage`, `sessionStorage`, `projectStorage` | The IDE's property store, per IDE, per run, per project |
+| `navigator.clipboard.readText()` / `writeText()`   | The clipboard                                           |
+| `matchMedia("(prefers-color-scheme: dark)")`       | The IDE theme, with `change` events                     |
+| `alert`, `confirm`, `prompt`                       | Modal dialogs; each returns a promise                   |
+
+## IDE APIs
+
+What an IDE has and a browser does not, from `intellij-svelte/ide`; each area is detailed in [API.md](API.md)
+
+| Area                   | Calls                                                                                                                   |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Editor and project     | `openFile`, `readEditor`, `replaceSelection`, `readProjectInfo`, `showToolWindow`, `isProjectActive`                    |
+| Documents              | `readDocument`, `applyEdits`, `scrollTo`, `onDocumentChanged`, `onEditorClosed`                                         |
+| Decorations and embeds | `addHighlighters`, `mountEmbed`                                                                                         |
+| Actions                | `actionId`, `setActionState`, `runAction`                                                                               |
+| Settings and secrets   | `defineSettings` (from `intellij-svelte/settings`), `secrets.get` / `set` / `delete`                                    |
+| Progress, status bar   | `withProgress({ title }, async progress => { progress.report({ value }) })`, `setStatusBarMessage`, `showHint`          |
+| Providers, lifecycle   | `refreshProviders(kind?)`, `onStop(callback)`                                                                           |
+| Workspace              | `onFilesChanged`, `listFonts`, `readThemeColors`, `resolveReferences`, `sendKeys`, `openInBrowser`                      |
+| Icons and images       | `readIcon({ name, size })`, `readImage({ source, width, height })`: a PNG or SVG of any icon, for inlays and completion |
+| Static files           | `assetPath("page/index.html")`: a file of `<project>/assets/`, shipped beside the bundle                                |
+
+Everything a call makes in the IDE (highlighters, embeds, listeners) is removed when the plugin stops, so a re-run under
+`dev` starts clean
+
+## Language features
+
+The five editor kinds are **providers**: each names the files it covers with `filePatterns` and answers for one file at a
+time, from its text alone
+
+```ts
+// entrypoints/todo.diagnostics.ts
+import { defineDiagnostics } from "intellij-svelte/entrypoints";
+import { matchRanges } from "intellij-svelte/language";
+
+export const diagnostics = defineDiagnostics({
+  filePatterns: ["*.md"],
+  run: ({ text }) =>
+    matchRanges({ text, pattern: /TODO/ }).map(({ start, end }) => ({ start, end, message: "A todo is left" }))
+});
+```
+
+The IDE never waits for a provider on the UI thread, and a provider that fails is reported once in the log
+The options of each kind, what `run` gets and returns, and what references can and cannot do are in [API.md](API.md#language-features)
+
+## Testing
+
+`intellij-svelte/testing` runs a plugin against a fake IDE in memory, and asks a provider what the host would
+
+```ts
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { runProvider } from "intellij-svelte/testing";
+
+import { diagnostics } from "../entrypoints/todo.diagnostics.ts";
+
+test("flags a TODO", async () => {
+  const found = await runProvider({ kind: "diagnostics", provider: diagnostics, document: { text: "a TODO" } });
+  assert.equal(found[0]?.message, "A todo is left");
+});
+```
+
+`createFakeIde({ toolWindows, actions, documents })` is the whole IDE: see [API.md](API.md#testing)
+
+## Declarative contributions
+
+What a plugin says with no code goes in the config, typed from the IDE's own metadata (the editor lists the extension
+points and their attributes, and the build checks them)
+
+```ts
+export const config = defineConfig({
+  manifest: { ... },
+  resources: ["themes"],
+  declarative: {
+    extensions: { "com.intellij.themeProvider": [{ id: "com.example.dusk", path: "/themes/dusk.theme.json" }] },
+    depends: ["com.intellij.modules.json"] // a plugin id, or { plugin, isOptional, extensions } for more
+  }
+});
+```
+
+The keys (`resources`, `declarative.*`) are in [API.md](API.md#declarative-contributions)
+The types are generated by `bun run gen:manifest --ide <IDE folder>` in this package; a plugin's build never runs it
+
+## Languages without code
+
+A language is data in the config; `{ id, fileExtensions }` alone is a whole one, and a TextMate grammar or a language
+server adds highlighting and intelligence
+
+```ts
+languages: [{ id: "Toy", fileExtensions: ["toy"], lineComment: "#", textMateGrammar: "syntaxes/toy.tmLanguage.json" }];
+```
+
+All keys are in [API.md](API.md#languages-without-code); `examples/language-data` is a language, a theme, a live
+template and a keymap with no code
+
+## Any extension point
+
+`defineExtension(point, methods)` implements an extension point of the IDE in TypeScript: the point's name and its methods
+are typed from the IDE's own metadata, and the build writes the Kotlin class the IDE loads, which forwards each call to
+the method; a method with no parameters may be a plain value that the build writes into the class
+
+```ts
+// entrypoints/clock.extension.ts
+export const extension = defineExtension("com.intellij.statusBarWidgetFactory", {
+  getId: "my.clock",
+  getDisplayName: "Clock",
+  widgetText: project => `${project.name} ${new Date().toLocaleTimeString()}`
+});
+```
+
+The points that work, how each method waits for the app and what cannot be done are in
+[API.md](API.md#extension-shims); `examples/extensions-mini` is a startup activity, a status bar widget and a commit check
+
+## Any IDE class
+
+`intellij-svelte/bridge` calls any class of the IDE from TypeScript, and `intellij-svelte/bridge/types` types a curated
+part of the platform (projects, editors, files, PSI, actions, tool windows, the message bus) from the IDE's own metadata
+
+```ts
+import { bridge, currentProject } from "intellij-svelte/bridge";
+import { FileEditorManager, FileEditorManagerListener } from "intellij-svelte/bridge/types";
+
+const project = await currentProject();
+const manager = await FileEditorManager.getInstance(project);
+const files = await manager.getOpenFiles(); // VirtualFile handles: their methods are calls too
+// one round trip for a chain of calls, and only what is returned comes back
+const [name, selected] = await bridge.batch(b => [
+  b.of(project).getName(),
+  b(FileEditorManager).getInstance(project).getSelectedFiles()
+]);
+// hear the IDE's own listeners (arguments arrive as handles; return values of listener methods are false, 0 or null)
+const stop = await bridge.subscribe(FileEditorManagerListener.TOPIC, { fileOpened: (_source, file) => {} });
+```
+
+What is safe, in short: a call runs where it belongs (a background thread, unless the platform's own annotations or `thread`
+say `edt`, `readAction` or `writeCommand`) and never blocks the UI thread on the app; the app is only ever called back
+asynchronously; `@ApiStatus.Internal` and `OverrideOnly` members are refused unless `bridge: { allowInternal: true }`; a
+handle lets go of its Java object when it is garbage collected or on `bridge.release`. Everything is in
+[API.md](API.md#the-reflective-bridge); `examples/bridge-mini` lists the content roots and hears every file opened
+
+## Dev server
+
+`intellij-svelte dev` runs the plugin from source through a Vite server inside the IDE's Node process: an edited
+`.svelte` file is swapped in place by Svelte's hot update, and an edit to any other module runs the plugin again over the
+same link, so the interface changes without restarting the IDE
+Everything else applies to the running sandbox too, without reloading the plugin or restarting the IDE:
+
+| You edit                                                                   | The sandbox                                                              |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| a `.svelte` component                                                      | swaps it in place (Svelte's hot update)                                  |
+| any other module, an entrypoint's code                                     | runs the plugin again over the same link                                 |
+| an entrypoint added, removed or with new options, `declarative`, listeners | registers or removes just that contribution (`Applied live in N s: ...`) |
+| the host's settings, an icon                                               | reads them again from disk and repaints                                  |
+| a language (`languages`), its grammar or its language server               | defines its classes, registers it, reloads grammars, restarts servers    |
+| a new theme                                                                | registers it from its file on disk                                       |
+| a theme's colours or editor scheme                                         | paints them on screen                                                    |
+| a resource file an extension names (live templates, a keymap, a bundle)    | registers that extension again, reading the file from disk               |
+| the framework's Kotlin host                                                | swaps the changed classes into the running plugin                        |
+
+In `dev` the jar the IDE loads keeps only the plugin's identity, its themes and the extensions of points that are not
+dynamic; the host registers every other contribution itself, each with its own disposable, and `dev` tells it what
+changed. A changed extension of a point that is not dynamic is registered too, with a note that what reads it may only
+see it after the next `dev` run. The console names anything that did not apply, with the fix
+Two edits still wait: a resource no extension names (a file template, say) reloads the plugin, and the extension points
+the plugin declares itself apply at the next `dev` run, as the IDE binds them while it loads the plugin
+The jar also depends optionally on every plugin that declares an extension point, so a dependency added while the IDE
+runs is linked already; a startup activity added while a project is open runs at once, as it would have at the start
+The plugin's name, version, vendor and since-build mean nothing to a running IDE; the build picks them up
+Gradle runs on `JAVA_HOME` when it is Java 17 or newer, else on the Java the IDE ships, so no JDK is needed
+
+| Command                         | What it does                                        |
+| ------------------------------- | --------------------------------------------------- |
+| `intellij-svelte create <name>` | A new plugin in `./<name>`                          |
+| `intellij-svelte dev`           | A sandbox IDE with the plugin, updating as you edit |
+| `intellij-svelte build`         | The plugin zip                                      |
+| `intellij-svelte prepare`       | Only the generated host project and the bundle      |
+| `intellij-svelte metadata`      | The IDE's extension points and types, as a census   |
+
+`--root <folder>` picks the plugin folder (the current one by default) and `--ide <IDE folder>` the IDE
+`dev --open <project folder>` opens that project in the sandbox, for a plugin that works on the files of other projects
+
+## Extending
+
+An **area** is one capability (notifications, the editor); a **kind** is one sort of entrypoint file. Each aggregator
+lists every area once, and `src/protocol/*.test.ts` fails when one is missing or when the Kotlin names drift
+
+- Area, contract: `src/protocol/areas/<group>/<area>.ts` exports `<Area>MessageType`, its zod schemas,
+  `<Area>ProtocolMap` and `<AREA>_SCHEMAS`; add one line each to `names/message-type.ts`, `protocol-map.ts` and `schemas/schemas.ts`
+- Area, Node: the API calls `ideLink().sendMessage(...)`; what it makes in the IDE and must undo is passed to
+  `holdUntilStop` (`src/ide/session.ts`); to hear the host, export a `PluginFeature` (`src/app/feature.ts`) and have a
+  kind list it, or pass it in `runPlugin({ features })`
+- Area, host: `fun <area>Handlers(context: IdeContext)` in `host/.../<area>/`, one line in `ide/IdeHandlers.kt` (a widget:
+  one line in `ui/widgets/WidgetFactory.kt`); names go in a new group of `wire/MessageType.kt` and `wire/Field.kt`;
+  what must go when the app ends is handed to `SessionResources.onEnd`
+- Kind: `src/pipeline/kinds/<group>/<kind>.ts` exports an `EntrypointKindDefinition` (file pattern, export, options schema,
+  `plan`, and what it adds to `plugin.xml`, the entry module and `intellij-svelte.properties`); add one line to `KINDS`
+  in `src/pipeline/kinds/kinds.ts`, and its `define*` helper to `src/entrypoints`; a kind that needs a file in the host
+  project returns it from `hostFiles`
+- Extension shim: a point works when the generator can write its class (`bun run gen:extensions` types it, `bun run test:extensions`
+  compiles a sample of the IDE's points); an object of the IDE that TypeScript cannot make gets an adapter in
+  `src/extensions/shape/adapters.ts` and a host class in `host/.../shims/curated/`; how a method waits is one row of
+  `src/extensions/policy/policy-table.ts`
+- A change to a message's shape bumps `PROTOCOL_VERSION` in `src/protocol/names/message-type.ts` and in `wire/MessageType.kt`
+  (a test compares them); a mismatch shows an error naming both versions
+
+## Developing this package
+
+```sh
+bun install
+bun run build && bun run test
+bun run lint                                   # also ktlint and detekt for host/ and tools/metadata
+bun run example:dev --ide <IDE folder>
+```
+
+`host/` is the Kotlin host, `tools/metadata/` reads the IDE's metadata, and `src/protocol` is the contract both sides follow

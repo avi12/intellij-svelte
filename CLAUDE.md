@@ -1,0 +1,63 @@
+# intellij-svelte
+
+Svelte 5 UI and TypeScript logic for IntelliJ Platform plugins, with no Kotlin to write
+This file is for contributors and coding agents; it is never published
+
+# What matters most
+
+Ease of use, developer experience and scalability, as in `winui-svelte`: judge every public API as a first-time plugin author meets it
+
+- Almost nothing required, sensible defaults, names a frontend engineer already knows (web-shaped APIs)
+- Types strict enough that a wrong prop, option or extension-point attribute fails `tsrs`/`svelte-check`, with autocomplete doing the teaching
+- Build and run-time errors name the file or key and the fix
+- JSDoc with a 3-line example on every exported function
+- Breadth comes from generation (the metadata model, generated typings), never from hand-written per-feature code that must be repeated
+
+# Stack
+
+- Bun only; Node 24+; TypeScript ESM with `erasableSyntaxOnly`; Svelte 5; zod for every loose boundary
+- Type-check and emit with `tsrs` (`bun run check`, `bun run build`), never `tsc`
+- `src/` is the library (protocol areas, entrypoint kinds, Node APIs), `host/` the one generic Kotlin host, `tools/metadata/` the JVM dumper, `examples/` the plugins that prove it
+- A capability is an **area** (one protocol file, one Node API, one Kotlin package, one line in each aggregator) or an entrypoint **kind** (one module in `src/pipeline/kinds/<group>/`): see `README.md` "Extending"
+- Wire strings are a contract: the TS `MessageType` and the Kotlin `wire/MessageType.kt` must match (`src/protocol/kotlin-mirror.test.ts` checks), and any shape change bumps `PROTOCOL_VERSION`
+
+# Which rules win
+
+1. Google's style guide for the language (TypeScript, JavaScript, HTML/CSS, JSON, Markdown, XML); for Kotlin, the Android Kotlin style guide and the Kotlin coding conventions
+2. Avi's house rules, which add to it and win only where Google is silent: `C:\repositories\avi\winui-svelte\CLAUDE.md` is the reference, and this repository follows its TypeScript sections word for word (named exports, early returns, `is`-prefixed positive booleans, 2+ parameters as one destructured object, no explicit return types, `as const` UPPER_CASE enums, no inline lint disables, no type assertions without a reason, `#src/` not `../`)
+3. A conflict is settled by adding a row to the table in the winui-svelte file, not ad hoc
+
+# Kotlin (`host/`, `tools/metadata/`)
+
+The same lint stack as `winui-svelte/ide/webstorm`: ktlint 1.8.0 and detekt 1.23.8 with the shared `lint-config` Kotlin presets, run through `./gradlew ktLint` and `bun run lint` (`scripts/lint/lint.ts` finds a Java the checks run on); the repo's `.editorconfig` is identical to winui-svelte's
+
+- 2-space indent and 120 columns, no wildcard imports, sorted imports, no trailing commas
+- Full-word names; booleans `is`/`has`/`can`/`should`, positive; constants `SCREAMING_SNAKE_CASE`
+- `val` over `var`, immutable collections, data classes for data, sealed types or enums for closed sets (never scattered string literals: wire names live in `wire/MessageType.kt` and `wire/Field.kt` only)
+- Early returns; a compound or comparing condition goes into a named boolean; no `!!`; no nested `try`
+- The narrowest visibility: `internal` by default, `public` only for what `plugin.xml` names (the classes the generator writes)
+- No work at load: `by lazy` or an `object` with lazy members; no mutable top-level state
+- No comment that restates the code; a comment only for a platform quirk, a required order or a dead end (and for the detekt dodge in `actions/`)
+- SOC: pure logic (JSON, wire, diffing, planning, parsing) in plain files with no `com.intellij` imports and unit tests; platform glue thin, one concern per file, one package per area, about 150 lines at most
+- DRY / single source of truth: before writing a helper, constant or type, find the one that exists and extend it; a value shown or acted on in two places resolves through one source
+- Threading as in `docs/intellij-surface.md`: never block the UI thread or typing on Node; reads in read actions off the UI thread; writes through one undoable command; no `@ApiStatus.Internal` API (`verifyPlugin` gates it)
+- No `@Suppress`; a rule that is wrong is fixed in `lint-config`, never worked around
+
+# Linting
+
+After each change run `bun run lint` and `bun run test`; after anything that removes or rewires code run `bunx fallow dead-code --root .`
+
+- Never silence a rule to pass: exemptions are file-scoped entries in the config (`.oxlintrc.json`, `eslint.config.js`, `.fallowrc.json`) with their reason, never at the line
+- `bun run lint:fix` runs fixers only; JS/TS fixers on your own files are `bunx oxlint --fix <paths>` and `bunx oxfmt <paths>`
+- Gates before a change is done: `bun run check`, `bun run lint`, `bun run build && bun run test`, `fallow dead-code`, `bun run gen:manifest --check`, from `host/` `./gradlew.bat compileKotlin test ktLint verifyPlugin --offline "-PideHome=<IDE>"`, from `tools/metadata/` `./gradlew.bat test`, and every `examples/*` building a zip the verifier accepts
+
+# Dev reload (`src/dev/`)
+
+- Every plugin edit must apply live in a sandbox `dev` run: no plugin reload, no IDE restart. A new capability decides how its edits apply live and tests that path; a reload outcome is a gap, not a fallback
+- `dev` applies host changes live: `host-watch.ts` regenerates the host project in a child `prepare --dev`, compares its files with what the IDE runs, and `host-reload.ts` (pure, tested) says nothing / live / apply / swap / reload / restart
+- Apply: `prepare --dev` splits the descriptor (`src/pipeline/descriptor/dev-descriptor.ts`): the jar keeps identity, themes, non-dynamic points and the dev opener; `intellij-svelte-dev.json` lists the rest, which `host/.../dev/DevContributions.kt` registers with a disposable each and diffs on every `apply.json` request `src/dev/reload/live-apply.ts` writes into the exchange folder; an extension that names a resource file carries a stamp of it (`dev-resources.ts`), so an edit of the file registers it again, reading from disk; settings and icons are read from disk (`DevResources`), and a value parsed from settings uses `HostSettings.derived`, never `by lazy`
+- Swap: the hot-swap agent redefines loaded classes and defines new or changed unloaded ones straight into the plugin's class loader; `gradle.properties` (`bundledPlugins`, the compile's classpath) counts as code. A reload (`prepareSandbox_runIde`) remains only for the host's build scripts and resources read only at load, and the console names those files
+- What contributions need at run time: the jar depends optionally on every plugin that declares a point (`withOptionalDependencies`); a theme or scheme reads its file through `withResourcesFromDisk`; languages read `appPath()`, the host project's `app` in dev; the host's own startup activities implement `StartsWithProject`, so one added live runs now (never call the override-only `ProjectActivity.execute`); applies run in a write action on a non-modal EDT, and `dev` waits on the host's `received.json` while a dialog holds them
+- The host must stay unloadable: no `ApplicationComponent`, no static listeners, nothing registered without a `Disposable` parent, a project service stops its Node process in `dispose`; `DevReloadWatcher` nudges the IDE's VFS because it looks for a rebuilt plugin only on window focus
+- Windows maps the plugin's jars, so `host-watch.ts` renames them aside before Gradle writes new ones; `host/build.gradle.kts` drops `idea.required.plugins.id` because the IDE never unloads a required plugin
+- A dev server import that fails (the framework's `dist` being rebuilt) is retried and keeps the previous plugin (`safe-reload.ts`); `bun run build` writes `dist` beside itself and swaps it in
