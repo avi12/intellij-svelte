@@ -20,11 +20,14 @@ import { splitForDevelopment, withOptionalDependencies } from "./descriptor/dev-
 import { resourceDigests } from "./descriptor/dev-resources.ts";
 import { renderPluginXml } from "./descriptor/plugin-xml.ts";
 import { discoverEntrypoints } from "./discover.ts";
+import { developmentProperties } from "./host/dev-properties.ts";
 import {
   BUNDLE_DIRECTORY,
+  DEV_ATTACH_FILE,
   DEV_CONTRIBUTIONS_FILE,
   DEV_OPTIONAL_DESCRIPTOR,
   HostProperty,
+  OPEN_SURFACE_PROPERTY,
   stickyNotificationGroupId
 } from "./host/host-contract.ts";
 import { writeHostProject } from "./host/host-project.ts";
@@ -127,25 +130,42 @@ async function developmentDescriptor({
   };
 }
 
+/** What tells the host in an IDE already running where this development run is. */
+function attachFiles(hostDirectory: string) {
+  const properties = {
+    ...developmentProperties(hostDirectory),
+    // Marks the run as one of development (`DevSurfaceOpener.kt`)
+    [OPEN_SURFACE_PROPERTY]: ""
+  };
+  // A properties file reads a backslash as an escape, and Java takes either separator
+  const lines = Object.entries(properties).map(([name, value]) => `${name}=${value.replaceAll("\\", "/")}\n`);
+  const file = `${HostPlace.RESOURCES}/${DEV_ATTACH_FILE}`;
+  return {
+    [file]: {
+      content: lines.join("")
+    }
+  };
+}
+
 /**
  * Turns a project into a host project ready for Gradle: finds the
  * entrypoints, writes the descriptor they add up to, and bundles them.
  *
  * @param options - The project folder, whether the bundle is minified, whether the plugin runs from source through
- *   the development server instead of from a bundle, and whether the host of that run registers the descriptor's
- *   contributions itself (`splitForDevelopment`).
+ *   the development server instead of from a bundle, whose host registers the descriptor's contributions itself
+ *   (`splitForDevelopment`), and whether that run installs into an IDE already running.
  * @returns Where the host project is, the surface a development run opens, and the plugin's name and version for Gradle.
  */
 export async function prepareProject({
   root,
   isMinified,
   isDevelopment,
-  isLiveDescriptor = false
+  isAttached = false
 }: {
   root: string;
   isMinified: boolean;
   isDevelopment: boolean;
-  isLiveDescriptor?: boolean;
+  isAttached?: boolean;
 }) {
   const config = await loadConfig(root);
   const { manifest } = config;
@@ -196,7 +216,7 @@ export async function prepareProject({
     ),
     declared
   });
-  const descriptor = isLiveDescriptor
+  const descriptor = isDevelopment
     ? await developmentDescriptor({
         pluginXml,
         declaredFiles: declared.files,
@@ -222,7 +242,12 @@ export async function prepareProject({
       ...plan.map(kind => kind.hostProperties)
     ),
     root,
-    files: Object.assign({}, descriptor.files, ...plan.map(kind => kind.hostFiles))
+    files: Object.assign(
+      {},
+      descriptor.files,
+      isDevelopment && isAttached ? attachFiles(hostDirectory) : {},
+      ...plan.map(kind => kind.hostFiles)
+    )
   });
 
   if (isDevelopment) {

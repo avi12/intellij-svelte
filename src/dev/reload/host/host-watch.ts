@@ -150,7 +150,7 @@ export function watchHostProject({
         after: after.descriptor
       },
       isNonDynamic,
-      canApply: attachTo === undefined && exchange !== undefined
+      canApply: exchange !== undefined
     });
     if (plan.action === ReloadAction.NONE) {
       reportedRestart = undefined;

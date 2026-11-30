@@ -468,6 +468,7 @@ Everything else applies to the running sandbox too, without reloading the plugin
 | `declarative.resourceBundle`'s messages                                    | registers again each extension that gives a `key` and names no bundle    |
 | the framework's Kotlin host                                                | swaps the changed classes into the running plugin                        |
 
+`--attach` applies edits the same way: its jar names the host project in a file, for an IDE not started by `dev`
 In `dev` the jar the IDE loads keeps only the plugin's identity, its themes and the extensions of points that are not
 dynamic; the host registers every other contribution itself, each with its own disposable, and `dev` tells it what
 changed. A changed extension of a point that is not dynamic is registered too, with a note that what reads it may only

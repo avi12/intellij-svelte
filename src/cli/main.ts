@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 import { registerHooks } from "node:module";
-import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
@@ -12,7 +11,8 @@ import { isNodeError } from "#src/lib/errors.js";
 import { runMetadataCommand } from "#src/metadata/command.js";
 import { IDE_HOME_VARIABLE, ideBuild, loadCachedModel } from "#src/metadata/loader.js";
 import { resolveIdeHome, tryResolveIdeHome } from "#src/pipeline/environment/ide-home.js";
-import { HOTSWAP_PROPERTY, OPEN_SURFACE_PROPERTY, RESOURCES_PROPERTY } from "#src/pipeline/host/host-contract.js";
+import { developmentProperties } from "#src/pipeline/host/dev-properties.js";
+import { OPEN_SURFACE_PROPERTY } from "#src/pipeline/host/host-contract.js";
 import { GradleTask, runGradle } from "#src/pipeline/host/host-project.js";
 import { prepareProject } from "#src/pipeline/project.js";
 import { svelteHooks } from "#src/vite/loader.js";
@@ -171,8 +171,7 @@ async function main() {
     root: values.root,
     isMinified: name === Command.BUILD,
     isDevelopment,
-    // A sandbox's host registers the contributions itself, so an edit applies live; an IDE attached to does not
-    isLiveDescriptor: isDevelopment && values.attach === undefined
+    isAttached: values.attach !== undefined
   });
   if (name === Command.PREPARE) {
     exitOnceWritten();
@@ -187,8 +186,7 @@ async function main() {
     ...(isDevelopment && {
       // Only marks a development run: the tool window to show is read from the loaded descriptor, so an edit applies.
       [OPEN_SURFACE_PROPERTY]: devOpenHint ?? "",
-      [RESOURCES_PROPERTY]: path.join(hostDirectory, "src", "main", "resources"),
-      [HOTSWAP_PROPERTY]: path.join(hostDirectory, ".intellijPlatform", "hotswap")
+      ...developmentProperties(hostDirectory)
     })
   };
   const watching = isDevelopment

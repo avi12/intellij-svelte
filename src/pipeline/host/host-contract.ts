@@ -61,3 +61,8 @@ export const DEV_CONTRIBUTIONS_FILE = "intellij-svelte-dev.json";
 export const DEV_OPTIONAL_DESCRIPTOR = "intellij-svelte-dev-optional.xml";
 /** The folder through which a development run hands rebuilt classes to the sandbox IDE's hot-swap agent. */
 export const HOTSWAP_PROPERTY = "intellij.svelte.hotswap";
+/**
+ * In the jar of a development run that installs into an IDE already running (`--attach`): the properties above,
+ * which that IDE was not started with (`host/.../dev/DevProperties.kt`).
+ */
+export const DEV_ATTACH_FILE = "intellij-svelte-attach.properties";

@@ -84,7 +84,7 @@ internal class DevContributions(
     val outcome = applyFrom(folder, emptyList())
     log.info("Registered ${outcome.registered} contributions of the descriptor live")
     outcome.errors.forEach { log.warn("A contribution did not register: $it") }
-    val exchange = System.getProperty(EXCHANGE_PROPERTY)?.let { Path.of(it) } ?: return
+    val exchange = DevProperties.valueOf(EXCHANGE_PROPERTY)?.let { Path.of(it) } ?: return
     pollEvery(this, POLL_MILLISECONDS) { checkRequest(exchange, folder) }
   }
 

@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.surface
 
 import com.avi12.intellijsvelte.dev.DevContributions
+import com.avi12.intellijsvelte.dev.DevProperties
 import com.avi12.intellijsvelte.dev.resources.DevResources
 import com.avi12.intellijsvelte.process.HostService
 import com.avi12.intellijsvelte.themes.DevThemeApplier
@@ -22,7 +23,7 @@ import java.nio.file.StandardOpenOption
  */
 class DevSurfaceOpener : ProjectActivity {
   override suspend fun execute(project: Project) {
-    val isProductionRun = System.getProperty(DEV_PROPERTY) == null
+    val isProductionRun = DevProperties.valueOf(DEV_PROPERTY) == null
     if (isProductionRun) {
       return
     }

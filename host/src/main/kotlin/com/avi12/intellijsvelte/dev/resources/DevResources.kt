@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.dev.resources
 
 import com.avi12.intellijsvelte.cosmetics.IconResolver
+import com.avi12.intellijsvelte.dev.DevProperties
 import com.avi12.intellijsvelte.dev.openProjects
 import com.avi12.intellijsvelte.dev.pluginLoader
 import com.intellij.ide.projectView.ProjectView
@@ -31,7 +32,11 @@ internal object DevResources {
   private const val SETTINGS_FILE = "intellij-svelte.properties"
   private val IMAGE = Regex("""\.(?:svg|png)$""")
 
-  val folder: Path? get() = System.getProperty(RESOURCES_PROPERTY)?.let { Path.of(it) }
+  val folder: Path?
+    get() {
+      val named = DevProperties.valueOf(RESOURCES_PROPERTY) ?: return null
+      return Path.of(named)
+    }
 
   /** The host project the resources folder (`src/main/resources`) is in. */
   val hostProject: Path? get() = folder?.parent?.parent?.parent
