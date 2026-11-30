@@ -1,0 +1,17 @@
+Icons by name, in any file:
+
+"AllIcons.Actions.Copy"
+AllIcons.General.Add
+icon: "AllIcons.Nodes.Class"
+
+Images by path, relative to this file or to the project:
+
+"logo.svg"
+"sample/logo.svg"
+
+Images over the web:
+
+"https://raw.githubusercontent.com/sveltejs/branding/master/svelte-logo.svg"
+
+Type AllIcons.Act here and press Ctrl+Space:
+
