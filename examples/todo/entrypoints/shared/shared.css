@@ -1,0 +1,12 @@
+/* Plain CSS: global to the plugin, like on the web, and registered once however many files import it */
+@layer base {
+  .grow {
+    flex: 1;
+  }
+}
+
+.bar {
+  display: flex;
+  gap: 8px;
+  padding-inline: 4px;
+}
