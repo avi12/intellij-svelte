@@ -1,0 +1,15 @@
+# Classes the model describes although no extension point leads to them: the IDE's entry points, the
+# services a plugin reaches by `getInstance(...)`. One fully qualified name a line; `#` starts a comment.
+# They enter the model as roots, so what they extend and what their methods take and return come with
+# them, as far as --depth says. Add a line here to type another class; nothing else needs to change.
+com.intellij.openapi.application.ApplicationManager
+com.intellij.openapi.actionSystem.ActionManager
+com.intellij.openapi.editor.EditorFactory
+com.intellij.openapi.fileEditor.FileEditorManager
+com.intellij.openapi.module.ModuleManager
+com.intellij.openapi.project.ProjectManager
+com.intellij.openapi.roots.ProjectRootManager
+com.intellij.openapi.vfs.LocalFileSystem
+com.intellij.openapi.vfs.VirtualFileManager
+com.intellij.notification.NotificationGroupManager
+com.intellij.psi.PsiManager
