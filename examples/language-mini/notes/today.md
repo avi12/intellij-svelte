@@ -1,0 +1,8 @@
+# Today
+
+- TODO water the plants
+- DONE read [[ideas]]
+- The accent is #00e5ff and the ground is #06182b
+
+Type `TO` and ask for completion, rest the pointer on a long word, and
+Ctrl+click the link
