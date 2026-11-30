@@ -65,15 +65,11 @@ function isLiveFile(file: string) {
 const EXTENSIONS_BLOCK = /<extensions\s+defaultExtensionNs="([^"]+)">([\s\S]*?)<\/extensions>/gu;
 // `element()` writes a plugin's descriptor with its extensions one level inside `<extensions>`.
 const EXTENSION_NAME = /^ {4}<([\w.-]+)/gmu;
-const EXTENSION_POINTS = /<extensionPoints>[\s\S]*?<\/extensionPoints>/gu;
 const DEPENDS_FACT = /<depends[^>]*>[^<]*<\/depends>/gu;
 const ROOT_FACTS: readonly (readonly [string, RegExp])[] = [
   ["its id", /<id>([^<]*)<\/id>/gu],
   ["the IDE versions it supports", /<idea-version[^>]*\/>/gu],
-  ["the plugins it depends on", DEPENDS_FACT],
-  // A reload too: the IDE loads the plugin again from the descriptor it read at start (`DynamicPluginVfsListener`),
-  // and reading a new one is internal API
-  ["the extension points it declares", EXTENSION_POINTS]
+  ["the plugins it depends on", DEPENDS_FACT]
 ];
 
 /** A descriptor but for its dependencies and the space they leave. */
@@ -158,26 +154,6 @@ export function descriptorRestartReason({
   return undefined;
 }
 
-/**
- * Whether the extension points the plugin declares changed. A live apply cannot take that: the IDE binds a plugin's
- * own points to its class loader as the plugin loads, and registers one at run time only for tests, with no class
- * loader of the plugin behind it.
- */
-function isPointsEdit({ before, after }: { before: string; after: string }) {
-  const change = describeChange({
-    before: factsOf({
-      descriptor: before,
-      pattern: EXTENSION_POINTS
-    }),
-    after: factsOf({
-      descriptor: after,
-      pattern: EXTENSION_POINTS
-    }),
-    subject: "the extension points the plugin declares"
-  });
-  return change !== undefined;
-}
-
 /** The host project's files by path, each with a digest of its content. */
 export type HostSnapshot = ReadonlyMap<string, string>;
 
@@ -223,16 +199,12 @@ export function planReload({
     } as const;
   }
 
-  // A descriptor whose own extension points changed is not applied, which makes it a restart (`ROOT_FACTS`)
-  const isDescriptorApplied = !isPointsEdit(descriptors);
   const applied = canApply
-    ? rest.filter(
-        file =>
-          (isDescriptorApplied || file !== DESCRIPTOR_FILE) &&
-          isAppliedFile({
-            file,
-            liveResources
-          })
+    ? rest.filter(file =>
+        isAppliedFile({
+          file,
+          liveResources
+        })
       )
     : [];
   const unapplied = rest.filter(file => !applied.includes(file));

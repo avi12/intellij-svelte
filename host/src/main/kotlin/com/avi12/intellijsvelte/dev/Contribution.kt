@@ -13,7 +13,8 @@ internal enum class ContributionKind(
   EXTENSION("extension"),
   ACTION("action"),
   APPLICATION_LISTENER("applicationListener"),
-  PROJECT_LISTENER("projectListener");
+  PROJECT_LISTENER("projectListener"),
+  EXTENSION_POINT("extensionPoint");
 
   companion object {
     fun of(name: String?): ContributionKind? = entries.firstOrNull { it.wireName == name }
@@ -32,11 +33,13 @@ internal data class Contribution(
   val topicField: String? = null,
   val isOptional: Boolean = false,
   val isDynamic: Boolean = true,
+  /** The element of the plugin's own point an extension is of, so an edit of the point registers it again. */
+  val pointStamp: String? = null,
   /** Changes with the content of the resource files the element names; absent when it names none. */
   val resourceStamp: String? = null
 ) {
   /** Two contributions are one registration when they say, and read, the same thing. */
-  val key: String get() = "${kind.wireName} ${point.orEmpty()} $xml ${resourceStamp.orEmpty()}"
+  val key: String get() = "${kind.wireName} ${point.orEmpty()} $xml ${pointStamp.orEmpty()} ${resourceStamp.orEmpty()}"
 
   /** How the console names it: the point or the kind, and the element's id when it has one. */
   val label: String
@@ -73,6 +76,7 @@ internal fun readContributions(document: JsonValue): List<Contribution> =
       topicField = item.member("topicField").stringOrNull(),
       isOptional = item.member("isOptional").booleanOrNull() ?: false,
       isDynamic = item.member("isDynamic").booleanOrNull() ?: true,
+      pointStamp = item.member("pointStamp").stringOrNull(),
       resourceStamp = item.member("resourceStamp").stringOrNull()
     )
   }

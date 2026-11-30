@@ -231,3 +231,30 @@ test("an extension that gives a key and names no bundle is stamped with the plug
     ["toy-fr toy", "other", undefined]
   );
 });
+
+test("the plugin's own points leave the jar and are registered before the extensions of them", () => {
+  const pluginXml = `<idea-plugin>
+  <id>a.b</id>
+  <extensions defaultExtensionNs="a.b">
+    <probe implementation="x.Y"/>
+  </extensions>
+  <extensionPoints>
+    <extensionPoint name="probe" interface="java.lang.Runnable" dynamic="true"/>
+  </extensionPoints>
+</idea-plugin>`;
+  const split = splitForDevelopment({
+    pluginXml,
+    facts: {
+      pointOf: () => undefined,
+      topicOf: () => undefined
+    }
+  });
+  assert.doesNotMatch(split.pluginXml, /extensionPoint/u);
+  assert.deepEqual(
+    split.contributions.map(({ kind, isStatic }) => [kind, isStatic]),
+    [
+      ["extensionPoint", false],
+      ["extension", false]
+    ]
+  );
+});

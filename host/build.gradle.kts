@@ -87,6 +87,13 @@ tasks.test {
   useJUnitPlatform()
 }
 
+// What a development run alone may call: internal API of the platform, which a built plugin never holds
+if (!providers.gradleProperty("intellij.svelte.hotswap").isPresent) {
+  sourceSets.main {
+    kotlin.exclude("com/avi12/intellijsvelte/dev/internal/**")
+  }
+}
+
 // The agent a development run starts the sandbox IDE with (`src/hotswap`): an edit of the host's classes is swapped into
 // the running plugin, which is never reloaded for it
 val hotswap = sourceSets.create("hotswap")

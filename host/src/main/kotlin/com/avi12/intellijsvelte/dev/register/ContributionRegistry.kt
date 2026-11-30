@@ -65,6 +65,8 @@ internal class ContributionRegistry(
 
       ContributionKind.ACTION -> registerAction(contribution, plugin, disposable)
 
+      ContributionKind.EXTENSION_POINT -> ownPoints.register(contribution, plugin, disposable, projects)
+
       ContributionKind.APPLICATION_LISTENER,
       ContributionKind.PROJECT_LISTENER -> subscribeListener(contribution, disposable, projects)
     }

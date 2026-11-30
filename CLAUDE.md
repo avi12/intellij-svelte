@@ -40,7 +40,7 @@ The same lint stack as `winui-svelte/ide/webstorm`: ktlint 1.8.0 and detekt 1.23
 - No comment that restates the code; a comment only for a platform quirk, a required order or a dead end (and for the detekt dodge in `actions/`)
 - SOC: pure logic (JSON, wire, diffing, planning, parsing) in plain files with no `com.intellij` imports and unit tests; platform glue thin, one concern per file, one package per area, about 150 lines at most
 - DRY / single source of truth: before writing a helper, constant or type, find the one that exists and extend it; a value shown or acted on in two places resolves through one source
-- Threading as in `docs/intellij-surface.md`: never block the UI thread or typing on Node; reads in read actions off the UI thread; writes through one undoable command; no `@ApiStatus.Internal` API (`verifyPlugin` gates it)
+- Threading as in `docs/intellij-surface.md`: never block the UI thread or typing on Node; reads in read actions off the UI thread; writes through one undoable command; no `@ApiStatus.Internal` API (`verifyPlugin` gates it), except in `dev/internal`, which only a development run compiles
 - No `@Suppress`; a rule that is wrong is fixed in `lint-config`, never worked around
 
 # Linting

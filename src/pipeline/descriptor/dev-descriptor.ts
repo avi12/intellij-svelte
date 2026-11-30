@@ -14,7 +14,9 @@ export const ContributionKind = {
   /** An `<action>` or a `<group>` of `<actions>`. */
   ACTION: "action",
   APPLICATION_LISTENER: "applicationListener",
-  PROJECT_LISTENER: "projectListener"
+  PROJECT_LISTENER: "projectListener",
+  /** An `<extensionPoint>` the plugin declares itself. */
+  EXTENSION_POINT: "extensionPoint"
 } as const;
 
 /** One of `ContributionKind`'s values. */
@@ -37,6 +39,8 @@ interface Contribution {
   readonly isOptional?: boolean | undefined;
   /** The resource files the element names, which the host reads from disk as it registers it. */
   readonly resources?: readonly string[];
+  /** For an extension of one of the plugin's own points: that point, so an edit of it registers the extension again. */
+  readonly pointStamp?: string;
   /** Changes with the content of those files, so an edit of one registers the contribution again. */
   readonly resourceStamp?: string;
   /** For a listener: the class and field of the `Topic` it subscribes to. */
@@ -58,6 +62,8 @@ interface DescriptorFacts {
 /** Points the IDE reads before the first window opens: a theme must be known when the look and feel is restored. */
 const STARTUP_POINTS: ReadonlySet<string> = new Set(["com.intellij.themeProvider", "com.intellij.bundledColorScheme"]);
 const CONTAINER_KINDS: ReadonlyMap<string, ContributionKind> = new Map([
+  // First, so a point is there before the extensions of it are registered
+  ["extensionPoints", ContributionKind.EXTENSION_POINT],
   ["extensions", ContributionKind.EXTENSION],
   ["actions", ContributionKind.ACTION],
   ["applicationListeners", ContributionKind.APPLICATION_LISTENER],
@@ -192,22 +198,83 @@ function resourcesOf({
       };
 }
 
+/** The `area` of a point that lives in each project, as a descriptor writes it and as the host reads it. */
+const DESCRIPTOR_PROJECT_AREA = "IDEA_PROJECT";
+const HOST_PROJECT_AREA: ExtensionPoint["area"] = "project";
+const PLUGIN_ID = /<id>(?<id>[^<]*)<\/id>/u;
+const OWN_POINT = /<extensionPoint\b(?:[^>"]|"[^"]*")*>/gu;
+
+/** A point the plugin declares: its element, and what registering an extension of it needs. */
+interface OwnPoint {
+  readonly xml: string;
+  readonly area: ExtensionPoint["area"] | undefined;
+  readonly beanClass: string | undefined;
+}
+
+/** The points the descriptor declares itself, by qualified name: what the IDE's model cannot say about them. */
+function ownPoints(pluginXml: string) {
+  const id = PLUGIN_ID.exec(pluginXml)?.groups?.["id"] ?? "";
+  return new Map<string, OwnPoint>(
+    [...pluginXml.matchAll(OWN_POINT)].map(([xml]) => {
+      const attributes = attributesOf(xml);
+      const isOfProject = attributes.get("area") === DESCRIPTOR_PROJECT_AREA;
+      return [
+        `${id}.${attributes.get("name") ?? ""}`,
+        {
+          xml,
+          area: isOfProject ? HOST_PROJECT_AREA : undefined,
+          beanClass: attributes.get("beanClass")
+        }
+      ];
+    })
+  );
+}
+
 /** One element of a container, with what the host needs to register it; what it cannot register stays static. */
 function contributionOf({
   kind,
   namespace,
   item,
   xml,
-  facts
+  facts,
+  own
 }: {
   kind: ContributionKind;
   namespace: string | undefined;
   item: Span;
   xml: string;
   facts: DescriptorFacts;
+  own: ReturnType<typeof ownPoints>;
 }) {
+  if (kind === ContributionKind.EXTENSION_POINT) {
+    const isOfProject = item.attributes.get("area") === DESCRIPTOR_PROJECT_AREA;
+    return {
+      kind,
+      xml,
+      isStatic: false,
+      area: isOfProject ? HOST_PROJECT_AREA : undefined
+    };
+  }
+
   if (kind === ContributionKind.EXTENSION) {
     const name = namespace === undefined ? item.name : `${namespace}.${item.name}`;
+    const declared = own.get(name);
+    if (declared !== undefined) {
+      return {
+        ...resourcesOf({
+          item,
+          facts
+        }),
+        kind,
+        xml,
+        isStatic: false,
+        point: name,
+        area: declared.area,
+        beanClass: declared.beanClass,
+        pointStamp: declared.xml
+      };
+    }
+
     const point = facts.pointOf(name);
     const isStatic = isStaticExtension({
       point,
@@ -283,6 +350,7 @@ export function splitForDevelopment({
     };
   }
 
+  const own = ownPoints(pluginXml);
   const contributions: Contribution[] = [];
   const kept: string[] = [];
   for (const child of childrenOf({
@@ -313,7 +381,8 @@ export function splitForDevelopment({
         namespace,
         item,
         xml: pluginXml.slice(item.start, item.end),
-        facts
+        facts,
+        own
       });
       contributions.push(
         isOptional
@@ -352,6 +421,12 @@ export function splitForDevelopment({
       kept.push(`${open}${staticLines.join("")}${close}`);
     }
   }
+
+  // The points are registered before any extension, wherever the descriptor declares them
+  contributions.sort(
+    (left, right) =>
+      Number(right.kind === ContributionKind.EXTENSION_POINT) - Number(left.kind === ContributionKind.EXTENSION_POINT)
+  );
 
   const head = pluginXml.slice(0, root.bodyStart);
   const tail = pluginXml.slice(root.bodyEnd);

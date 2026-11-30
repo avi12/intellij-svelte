@@ -231,46 +231,6 @@ test("an edit of the host's code alone is swapped into the running plugin", () =
   assert.equal(withResource.action, ReloadAction.RELOAD);
 });
 
-test("an edit of the plugin's own extension points is a restart, since a reload keeps the descriptor read at start", () => {
-  function descriptor(point: string) {
-    return `<idea-plugin>
-  <extensionPoints>
-    <extensionPoint name="${point}" interface="java.lang.Runnable" dynamic="true"/>
-  </extensionPoints>
-</idea-plugin>
-`;
-  }
-
-  function plan(descriptors: { before: string; after: string }) {
-    return planReload({
-      before: new Map([[DESCRIPTOR_FILE, descriptors.before]]),
-      after: new Map([[DESCRIPTOR_FILE, descriptors.after]]),
-      descriptors,
-      canApply: true
-    });
-  }
-
-  assert.deepEqual(
-    plan({
-      before: descriptor("a"),
-      after: descriptor("b")
-    }),
-    {
-      action: ReloadAction.RESTART,
-      reason: "the extension points it declares changed in plugin.xml, and the IDE reads that only at start",
-      forcedBy: [DESCRIPTOR_FILE]
-    }
-  );
-  // Another edit of the jar's descriptor still applies live
-  assert.equal(
-    plan({
-      before: descriptor("a"),
-      after: descriptor("a").replace("</idea-plugin>", "<description>x</description></idea-plugin>")
-    }).action,
-    ReloadAction.APPLY
-  );
-});
-
 test("in a sandbox a new dependency is linked already, and a reload names the files that forced it", () => {
   const plan = planReload({
     before: new Map([
