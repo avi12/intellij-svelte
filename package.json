@@ -1,0 +1,203 @@
+{
+  "name": "intellij-svelte",
+  "version": "0.0.1",
+  "description": "Svelte 5 UI for IntelliJ Platform plugins: write the plugin's panels, dialogs and actions in Svelte and TypeScript, rendered as native Swing components, with no Kotlin to write",
+  "keywords": [
+    "intellij",
+    "jetbrains",
+    "native",
+    "plugin",
+    "svelte",
+    "svelte5",
+    "swing",
+    "webstorm"
+  ],
+  "homepage": "https://github.com/avi12/intellij-svelte#readme",
+  "bugs": {
+    "url": "https://github.com/avi12/intellij-svelte/issues"
+  },
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Avi",
+    "url": "https://avi12.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/avi12/intellij-svelte.git"
+  },
+  "bin": {
+    "intellij-svelte": "./dist/cli/main.js"
+  },
+  "files": [
+    "dist",
+    "host",
+    "tools",
+    "src/**/*.ts",
+    "!src/**/*.test.ts",
+    "README.md",
+    "web-types.json",
+    "css-data.json",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#src/*.js": "./src/*.ts",
+    "#src/*.svelte": "./src/*.svelte",
+    "#scripts/*.ts": "./scripts/*.ts"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./components": {
+      "types": "./dist/components/index.d.ts",
+      "svelte": "./dist/components/index.js",
+      "default": "./dist/components/index.js"
+    },
+    "./entrypoints": {
+      "types": "./dist/entrypoints/index.d.ts",
+      "default": "./dist/entrypoints/index.js"
+    },
+    "./enums": {
+      "types": "./dist/enums.d.ts",
+      "default": "./dist/enums.js"
+    },
+    "./bridge": {
+      "types": "./dist/bridge/index.d.ts",
+      "default": "./dist/bridge/index.js"
+    },
+    "./bridge/types": {
+      "types": "./dist/bridge/generated/index.d.ts",
+      "default": "./dist/bridge/generated/index.js"
+    },
+    "./bridge/types/*": {
+      "types": "./dist/bridge/generated/*.d.ts",
+      "default": "./dist/bridge/generated/*.js"
+    },
+    "./ide": {
+      "types": "./dist/ide/index.d.ts",
+      "default": "./dist/ide/index.js"
+    },
+    "./settings": {
+      "types": "./dist/settings/index.d.ts",
+      "default": "./dist/settings/index.js"
+    },
+    "./web-apis": {
+      "types": "./dist/web-apis/index.d.ts",
+      "default": "./dist/web-apis/index.js"
+    },
+    "./web-apis/storage": {
+      "types": "./dist/web-apis/storage.d.ts",
+      "default": "./dist/web-apis/storage.js"
+    },
+    "./messaging": {
+      "types": "./dist/messaging/index.d.ts",
+      "default": "./dist/messaging/index.js"
+    },
+    "./protocol": {
+      "types": "./dist/protocol/index.d.ts",
+      "default": "./dist/protocol/index.js"
+    },
+    "./vite": {
+      "types": "./dist/vite/index.d.ts",
+      "default": "./dist/vite/index.js"
+    },
+    "./preprocess": {
+      "types": "./dist/vite/diagnostics.d.ts",
+      "default": "./dist/vite/diagnostics.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    },
+    "./extensions": {
+      "types": "./dist/extensions/index.d.ts",
+      "default": "./dist/extensions/index.js"
+    },
+    "./language": {
+      "types": "./dist/language/index.d.ts",
+      "default": "./dist/language/index.js"
+    },
+    "./css": {
+      "types": "./dist/css/catalog.d.ts",
+      "default": "./dist/css/catalog.js"
+    },
+    "./dev": {
+      "types": "./dist/dev/server/session.d.ts",
+      "default": "./dist/dev/server/session.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "node scripts/pack/build.ts",
+    "check": "tsrs --noEmit && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "node --import ./scripts/test/register.ts --test \"src/**/*.test.ts\" \"examples/**/*.test.ts\"",
+    "lint": "node scripts/lint/lint.ts",
+    "lint:fix": "avi12-lint --fix",
+    "gen:web-types": "node scripts/web-types/gen-web-types.ts",
+    "gen:icons": "node scripts/icons/generate.ts",
+    "gen:manifest": "node scripts/metadata/gen-manifest.ts",
+    "gen:theme": "node scripts/theme/gen-theme-keys.ts",
+    "gen:bridge": "node scripts/bridge/gen-bridge.ts",
+    "gen:extensions": "node scripts/extensions/generate.ts",
+    "test:extensions": "node scripts/extensions/compile-sample.ts",
+    "fallow": "fallow dead-code --root .",
+    "host:lint": "avi12-lint --only=kotlin",
+    "host:check": "cd host && gradlew compileKotlin test",
+    "example:prepare": "node dist/cli/main.js prepare --root examples/todo",
+    "example:dev": "node dist/cli/main.js dev --root examples/todo",
+    "lint:rules": "avi12-lint",
+    "prepare": "simple-git-hooks"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@ast-grep/cli": "^0.40.0",
+    "@types/node": "^26.6.6",
+    "eslint": "^10.15.0",
+    "eslint-plugin-svelte": "3.24.1",
+    "fallow": "2.103.0",
+    "globals": "^17.13.0",
+    "lint-config": "github:avi12/lint-config#v0.13.2",
+    "lint-staged": "^17.6.0",
+    "oxfmt": "^0.79.0",
+    "oxlint": "1.94.0",
+    "postcss": "^8.5.33",
+    "postcss-html": "^2.0.1",
+    "simple-git-hooks": "^2.14.0",
+    "stylelint": "^18.0.0",
+    "stylelint-config-ccb": "^3.32.0",
+    "svelte": "5.57.3",
+    "svelte-check": "^4.7.8",
+    "svelte-eslint-parser": "1.10.1",
+    "tsrs": "0.25.0-ts7.1.0-beta",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.1",
+    "vite": "^8.3.8"
+  },
+  "peerDependencies": {
+    "svelte": "5.51.1 - 5.57.3",
+    "vite": "8.x"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "bunx lint-staged"
+  },
+  "lint-staged": {
+    "*.{ts,js,svelte,json}": "avi12-lint --fix"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "bun@1.4.5",
+  "trustedDependencies": [
+    "@ast-grep/cli",
+    "fallow",
+    "simple-git-hooks"
+  ],
+  "web-types": "./web-types.json"
+}

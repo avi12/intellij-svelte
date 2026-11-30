@@ -1,0 +1,68 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  "extends": ["./node_modules/lint-config/packages/fallow-config/fallow.json"],
+  // The package.json exports are the entry points (each is an index, the CLI,
+  // the enums barrel or web-apis/storage, which the index reaches), as are the
+  // tests, the scripts package.json runs, the config svelte-check reads, and
+  // the example plugin, whose entrypoints the CLI finds by file name.
+  "entry": [
+    "src/index.ts",
+    "src/enums.ts",
+    "src/*/index.ts",
+    "src/web-apis/storage.ts",
+    "src/dev/server/server.ts",
+    "src/dev/server/session.ts",
+    "src/cli/main.ts",
+    "**/*.test.ts",
+    "scripts/**/*.ts",
+    "svelte.config.js",
+    "examples/*/intellij-svelte.config.ts",
+    "examples/*/entrypoints/**/*.{ts,svelte}"
+  ],
+  // src/bridge/generated: every class is one module, reached through the package.json export pattern, not by import
+  // registerStylesheet is called by the code the build writes for every `<style>` and `.css` file (src/css/stylesheet/module.ts)
+  // TextArea and TextField each give `bind:this` a `focus()`, and each is its own named export of the index
+  "ignoreExports": [
+    { "file": "src/css/stylesheet/registry.ts", "exports": ["registerStylesheet"] },
+    { "file": "src/components/input/TextArea.svelte", "exports": ["focus"] },
+    { "file": "src/components/input/TextField.svelte", "exports": ["focus"] }
+  ],
+  "ignorePatterns": ["host/**", "**/.intellij-svelte/**", "src/bridge/generated/**"],
+  // Read by path or by name, never imported: avi12-lint loads the Kotlin and
+  // oxfmt presets from their folders, this file extends the fallow preset, and
+  // lint-config/stylelint names postcss-html as its syntax.
+  "ignoreDependencies": [
+    "@ast-grep/cli",
+    "lint-config",
+    "postcss-html",
+    "stylelint-config-ccb",
+    "typescript-eslint",
+    "globals",
+    "lint-staged",
+    "simple-git-hooks"
+  ],
+  // The DOM shim's members are the DOM's own: Svelte's runtime calls them,
+  // the package itself never does.
+  "usedClassMembers": [
+    "nodeType",
+    "parentNode",
+    "firstChild",
+    "lastChild",
+    "nextSibling",
+    "parentElement",
+    "cloneNode",
+    "remove",
+    "before",
+    "namespaceURI",
+    "nodeName",
+    "classList",
+    "style",
+    "getAttribute",
+    "hasAttribute",
+    "removeAttribute",
+    "addEventListener",
+    "removeEventListener",
+    "focus"
+  ],
+  "rules": { "unused-enum-members": "warn" }
+}

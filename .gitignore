@@ -1,0 +1,15 @@
+node_modules/
+.build-lock/
+dist/
+dist-next/
+dist-old/
+.verify/
+.fallow/
+.svelte-check/
+.intellij-svelte/
+host/build/
+tools/metadata/build/
+host/.gradle/
+*.log
+.idea/
+.claude/

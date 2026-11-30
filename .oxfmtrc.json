@@ -1,0 +1,36 @@
+{
+  "printWidth": 120,
+  "tabWidth": 2,
+  "useTabs": false,
+  "semi": true,
+  "singleQuote": false,
+  "quoteProps": "as-needed",
+  "trailingComma": "none",
+  "bracketSpacing": true,
+  "arrowParens": "avoid",
+  "endOfLine": "lf",
+  "sortImports": {
+    "sortSideEffects": true
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "web-types.json",
+    "css-data.json",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/.svelte-kit/**",
+    "**/.wxt/**",
+    "**/.output/**",
+    "**/.claude/**",
+    "**/_locales/**",
+    "**/locales/**",
+    "**/bun.lock",
+    "**/package-lock.json",
+    "**/yarn.lock",
+    "**/bun.lock",
+    "**/fixtures/**",
+    "src/extensions/generated/**",
+    "src/theme/generated/**"
+  ]
+}

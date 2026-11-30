@@ -1,0 +1,25 @@
+{
+  "extends": ["lint-config/stylelint"],
+  "overrides": [
+    {
+      "files": ["**/*.theme.svelte"],
+      "rules": {
+        "property-no-unknown": null,
+        "selector-type-no-unknown": null,
+        "selector-type-case": null,
+        "selector-pseudo-element-no-unknown": null,
+        "@stylistic/property-case": null,
+        "font-weight-notation": null,
+        "rule-selector-property-disallowed-list": null
+      }
+    }
+  ],
+  "ignoreFiles": [
+    "node_modules/**",
+    "dist/**",
+    "host/build/**",
+    "tools/metadata/build/**",
+    "**/.intellij-svelte/**",
+    ".verify/**"
+  ]
+}

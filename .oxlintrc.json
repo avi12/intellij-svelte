@@ -1,0 +1,150 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": [
+    "./node_modules/lint-config/packages/oxlint-config/library.json",
+    "./node_modules/lint-config/packages/oxlint-plugin-naming/preset.json"
+  ],
+  "rules": {
+    "typescript/unbound-method": "off",
+    "typescript/no-base-to-string": "off",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          { "group": ["../*", "./../*"], "message": "Import through #src/* instead of a parent-relative ../ path." }
+        ]
+      }
+    ],
+    "naming/convention": [
+      "error",
+      {
+        "allowedNames": [
+          {
+            "reason": "Web platform members the Web API mirrors keep the spec's names (MediaQueryList.matches, Notification.requireInteraction)",
+            "names": ["matches", "requireInteraction"]
+          },
+          {
+            "reason": "The prototype key of an object literal is the language's own spelling",
+            "names": ["__proto__"]
+          },
+          {
+            "reason": "Wire keys the host spells with a dollar sign so no Java map key can be mistaken for them, and the phantom members of the bridge's handle types",
+            "names": ["$handle", "$ref", "$enum", "$map", "$class", "$events", "$pending"]
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      // Until a plugin registers its config these unions hold `never`; they narrow once it does.
+      "files": ["src/entrypoints/register.ts"],
+      "rules": {
+        "typescript/no-redundant-type-constituents": "off",
+        "typescript/no-duplicate-type-constituents": "off"
+      }
+    },
+    {
+      // node:test registers a test and runs it itself; the promise it returns is not the caller's to await.
+      "files": ["**/*.test.ts"],
+      "rules": { "typescript/no-floating-promises": "off" }
+    },
+    {
+      // A generic wire boundary: the protocol map types what the wire carries,
+      // and no guard can narrow a value to a type parameter. link.ts parses
+      // every message with its zod schema first; messaging.ts is the untyped
+      // layer below it, as in winui-svelte.
+      "files": ["src/messaging/messaging.ts", "src/protocol/link.ts"],
+      "rules": { "typescript/consistent-type-assertions": "off" }
+    },
+    {
+      // The DOM shim stands in for the DOM's own classes: Svelte's typings name
+      // Element as a mount target, and a base class reaches its only subclasses.
+      "files": ["src/dom/dom.ts", "src/dom/document.ts"],
+      "rules": { "typescript/consistent-type-assertions": "off" }
+    },
+    {
+      // These mirror a signature someone else owns, which is positional: the Web
+      // APIs (Storage.setItem(key, value), prompt(message, initialValue)), the
+      // DOM methods Svelte's runtime calls (insertBefore, setAttribute,
+      // addEventListener), and Node's module resolve hook.
+      "files": ["src/web-apis/**", "src/dom/dom.ts", "src/vite/svelte-resolve.ts"],
+      "rules": { "house/positional-parameters": "off" }
+    },
+    {
+      // Register exists to be empty: a plugin merges its config into it with a module augmentation, and an
+      // interface with a member of its own could not be given another type for it.
+      "files": ["src/entrypoints/register.ts"],
+      "rules": { "typescript/no-empty-object-type": "off" }
+    },
+    {
+      // Recursive functions (the signature parser, the type renderer, the wire values, the batch's result walk): TypeScript
+      // cannot infer the type of a function that returns itself, so they write their return types, which this rule forbids elsewhere.
+      "files": [
+        "src/bridge/generate/signature.ts",
+        "src/bridge/generate/ts-type.ts",
+        "src/bridge/calls/values.ts",
+        "src/bridge/calls/batch.ts"
+      ],
+      "rules": { "house/google-syntax": "off" }
+    },
+    {
+      // Recursive functions of the extension shims (the JVM signature reader, the Kotlin and TypeScript type writers, the
+      // media query parser, whose conditions nest,
+      // answer shapes): TypeScript cannot infer the type of a function that returns itself, so they write their return types.
+      "files": [
+        "src/extensions/jvm/jvm-signature.ts",
+        "src/extensions/jvm/kotlin-types.ts",
+        "src/extensions/shape/shape.ts",
+        "src/extensions/shape/shape-kotlin.ts",
+        "src/css/resolve/media.ts",
+        "src/css/values/value.ts",
+        "src/extensions/shape/ts-types.ts"
+      ],
+      "rules": { "house/google-syntax": "off" }
+    },
+    {
+      // defineExtension(point, implementation, options) reads like the web APIs it is modelled on, and its rest parameter
+      // is what makes the options required for a point with a required attribute.
+      "files": ["src/extensions/define.ts"],
+      "rules": { "house/positional-parameters": "off" }
+    },
+    {
+      // The bridge talks to Java through proxies: a handle answers any method name, a class object any static, and what
+      // arrives off the wire is narrowed by the tag that names it. Test fakes stand in for the host the same way.
+      "files": ["src/bridge/*.ts", "src/bridge/calls/*.ts", "src/bridge/typed/*.ts"],
+      "rules": { "typescript/consistent-type-assertions": "off" }
+    },
+    {
+      // These mirror a signature that is positional by habit: subscribe(topic, listener) like addEventListener, batch(record,
+      // options) and on(handle, thread) like fetch(url, init).
+      "files": ["src/bridge/subscribe.ts", "src/bridge/index.ts", "src/bridge/calls/batch.ts"],
+      "rules": { "house/positional-parameters": "off" }
+    },
+    {
+      // withProgress(options, task) reads like the web APIs it is modelled on (fetch(url, init), the task last as a
+      // callback), so a callback needs no wrapping object.
+      "files": ["src/ide/ui/progress.ts"],
+      "rules": { "house/positional-parameters": "off" }
+    },
+    {
+      // The CLI entry is the one module whose job is to run when loaded.
+      "files": ["src/cli/main.ts"],
+      "rules": { "house/tree-shaking": "off" }
+    }
+  ],
+  // src/bridge/generated is written by bun run gen:bridge from the IDE's own class names (Outer_Inner, Foo_) and formatted by
+  // oxfmt; its source of truth is the generator, which the rules do apply to
+  "ignorePatterns": [
+    "node_modules/**",
+    "dist/**",
+    "dist-next/**",
+    "dist-old/**",
+    "host/build/**",
+    ".intellij-svelte/**",
+    ".verify/**",
+    "src/bridge/generated/**",
+    "src/extensions/generated/**",
+    "src/theme/generated/**"
+  ]
+}
