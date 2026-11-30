@@ -1,0 +1,5 @@
+<keymap version="1" name="Toy" parent="$default">
+  <action id="CommentByLineComment">
+    <keyboard-shortcut first-keystroke="ctrl alt SEMICOLON"/>
+  </action>
+</keymap>

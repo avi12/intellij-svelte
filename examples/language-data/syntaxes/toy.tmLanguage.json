@@ -1,0 +1,22 @@
+{
+  "name": "Toy",
+  "scopeName": "source.toy",
+  "fileTypes": ["toy"],
+  "patterns": [
+    { "name": "comment.line.number-sign.toy", "match": "#.*$" },
+    { "name": "comment.block.toy", "begin": "/\\*", "end": "\\*/" },
+    {
+      "name": "string.quoted.double.toy",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [{ "name": "constant.character.escape.toy", "match": "\\\\." }]
+    },
+    { "name": "keyword.control.toy", "match": "\\b(let|fn|if|else|while|return)\\b" },
+    { "name": "constant.language.toy", "match": "\\b(true|false|nil)\\b" },
+    { "name": "constant.numeric.toy", "match": "\\b\\d+(\\.\\d+)?\\b" },
+    {
+      "match": "\\b(fn)\\s+([A-Za-z_]\\w*)",
+      "captures": { "1": { "name": "keyword.control.toy" }, "2": { "name": "entity.name.function.toy" } }
+    }
+  ]
+}

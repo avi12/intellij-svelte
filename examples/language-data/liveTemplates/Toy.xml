@@ -1,0 +1,9 @@
+<templateSet group="Toy">
+  <template name="fn" value="fn $NAME$($PARAMETERS$) {&#10;  $END$&#10;}" description="A Toy function" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue="&quot;name&quot;" alwaysStopAt="true"/>
+    <variable name="PARAMETERS" expression="" defaultValue="" alwaysStopAt="true"/>
+    <context>
+      <option name="OTHER" value="true"/>
+    </context>
+  </template>
+</templateSet>

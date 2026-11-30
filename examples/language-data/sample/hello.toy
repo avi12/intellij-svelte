@@ -1,0 +1,8 @@
+# A file to open in the sandbox IDE: comments, strings and keywords are coloured
+/* brackets match, and typing ( or " closes itself */
+fn greet(name) {
+  let message = "Hello, \"" + name + "\""
+  if (true) {
+    return [message, 42]
+  }
+}
