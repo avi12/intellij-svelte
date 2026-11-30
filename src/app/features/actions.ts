@@ -1,0 +1,23 @@
+import type { PluginFeatureContext } from "#src/app/feature.js";
+import type { ActionHandler } from "#src/pipeline/kinds/actions/action.js";
+import { MessageType } from "#src/protocol/names/message-type.js";
+
+/**
+ * Runs the handler of an action when the user invokes it, giving it where the user was.
+ *
+ * @param actions - The handler of each action, by the id it has in plugin.xml.
+ * @returns The feature `runPlugin` attaches.
+ */
+export function actionsFeature(actions: Readonly<Record<string, ActionHandler>>) {
+  return ({ link, connected }: PluginFeatureContext) => {
+    link.onMessage(MessageType.ACTION_PERFORMED, async ({ data: { actionId, context } }) => {
+      await connected;
+      const action = actions[actionId];
+      if (!action) {
+        throw new Error(`no handler is registered for action "${actionId}"`);
+      }
+
+      await action(context);
+    });
+  };
+}

@@ -1,0 +1,125 @@
+import type { Component } from "svelte";
+
+import { connectIde } from "#src/ide/connection.js";
+import { holdUntilStop, startSession } from "#src/ide/session.js";
+import type { Frame } from "#src/messaging/frame.js";
+import type { ActionHandler } from "#src/pipeline/kinds/actions/action.js";
+import { createIdeLink } from "#src/protocol/link.js";
+import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
+import { createOpsHost } from "#src/renderer/ops-host.js";
+import { createStdioTransport, reserveStdout } from "#src/transport/stdio.js";
+import type { Transport } from "#src/transport/transport.js";
+
+import type { PluginFeature, PluginFeatureContext } from "./feature.ts";
+import { actionsFeature } from "./features/actions.ts";
+import { highlighterClicksFeature } from "./features/decorations.ts";
+import { surfacesFeature } from "./features/surfaces.ts";
+import { notificationEventsFeature, themeFeature } from "./features/web-apis.ts";
+
+type Task = () => void | Promise<void>;
+
+/**
+ * What a plugin is made of, every part optional: a component per tool window
+ * and a handler per action, keyed by the ids in plugin.xml, and what runs
+ * once when the project opens.
+ */
+export interface PluginDefinition {
+  readonly toolWindows?: Readonly<Record<string, Component>>;
+  readonly actions?: Readonly<Record<string, ActionHandler>>;
+  readonly background?: Task;
+
+  /** What else listens to the host: one per area the plugin uses, attached before the handshake. */
+  readonly features?: readonly PluginFeature[];
+}
+
+/** How the plugin reaches the host: stdin and stdout of the process, unless a test passes a link of its own. */
+export interface RunOptions {
+  readonly transport?: Transport<Frame>;
+
+  /** Runs once the host has answered, before any component mounts or action runs (loading storage, say). */
+  setup?(): Promise<void>;
+  onError?(error: Error): void;
+  onClosed?(): void;
+}
+
+/** The error for a host that speaks another version of the protocol. */
+export class ProtocolVersionError extends Error {
+  override readonly name: string = "ProtocolVersionError";
+}
+
+function stdioTransport() {
+  reserveStdout();
+  return createStdioTransport<Frame>();
+}
+
+/**
+ * Starts the plugin: connects to the host, then mounts the component of each
+ * tool window when the IDE opens it and runs each action when the user
+ * invokes it. Call it once, from the entry of the bundle.
+ *
+ * @param plugin - The components and action handlers, by manifest id, with a transport other than stdio and what to do with errors.
+ * @returns A function that unmounts everything and closes the link.
+ */
+export async function runPlugin({
+  toolWindows = {},
+  actions = {},
+  background,
+  features = [],
+  transport = stdioTransport(),
+  setup = async () => {},
+  onError = error => console.error(error),
+  onClosed = () => process.exit(0)
+}: PluginDefinition & RunOptions) {
+  const link = createIdeLink({
+    transport,
+    onError,
+    onClosed
+  });
+  const host = createOpsHost({ send: commit => link.notify(MessageType.COMMIT, commit) });
+  const connected = Promise.withResolvers<undefined>();
+  const context: PluginFeatureContext = {
+    link,
+    host,
+    connected: connected.promise,
+    surfaces: new Map(Object.entries(toolWindows))
+  };
+  link.onMessage(MessageType.EVENT, ({ data }) => {
+    host.dispatch(data);
+  });
+  const attached: readonly PluginFeature[] = [
+    surfacesFeature,
+    actionsFeature(actions),
+    themeFeature,
+    notificationEventsFeature,
+    highlighterClicksFeature,
+    ...features
+  ];
+  const endSession = startSession(context);
+  for (const feature of attached) {
+    const detach = feature(context);
+    if (detach) {
+      holdUntilStop(detach);
+    }
+  }
+
+  connectIde(link);
+  const { version } = await link.sendMessage(MessageType.HELLO, { version: PROTOCOL_VERSION });
+  const isSameVersion = version === PROTOCOL_VERSION;
+  if (!isSameVersion) {
+    throw new ProtocolVersionError(
+      `the host speaks protocol version ${version}, this package speaks version ${PROTOCOL_VERSION}; ` +
+        "rebuild the plugin with `intellij-svelte build` so the host and the package come from the same release"
+    );
+  }
+
+  await setup();
+  connected.resolve(undefined);
+  await background?.();
+
+  return () => {
+    endSession();
+    host.flush();
+    connectIde(null);
+    link.close();
+  };
+}

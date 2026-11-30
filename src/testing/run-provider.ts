@@ -1,0 +1,190 @@
+import type { PluginFeature } from "#src/app/feature.js";
+import { completionFeature } from "#src/app/features/language/completion.js";
+import { diagnosticsFeature } from "#src/app/features/language/diagnostics.js";
+import { hoverFeature } from "#src/app/features/language/hover.js";
+import { inlaysFeature } from "#src/app/features/language/inlays.js";
+import { referencesFeature } from "#src/app/features/language/references.js";
+import type { GetReturnType } from "#src/messaging/protocol-map.js";
+import type { CompletionOptions } from "#src/pipeline/kinds/language/completion.js";
+import type { DiagnosticsOptions } from "#src/pipeline/kinds/language/diagnostics.js";
+import type { HoverOptions } from "#src/pipeline/kinds/language/hover.js";
+import type { InlaysOptions } from "#src/pipeline/kinds/language/inlays.js";
+import type { ReferencesOptions } from "#src/pipeline/kinds/language/references.js";
+import type { IdeLink } from "#src/protocol/link.js";
+import { MessageType } from "#src/protocol/names/message-type.js";
+import type { IdeProtocolMap } from "#src/protocol/protocol-map.js";
+
+import { createFakeIde } from "./fake-ide.ts";
+import type { FakeIdeAnswers } from "./fake-ide.ts";
+
+const PROVIDER_NAME = "provider-under-test";
+const DEFAULT_PATH = "/test/file.txt";
+const DEFAULT_LANGUAGE = "text";
+const DEFAULT_VERSION = 1;
+
+/** A file for a provider to look at; only the text is required. */
+export interface TestDocument {
+  readonly text: string;
+  /** The absolute path; `/test/file.txt` when left out. */
+  readonly path?: string;
+  /** The id of the IDE's language for the file; `text` when left out. */
+  readonly languageId?: string;
+  readonly version?: number;
+  /** Where the caret or the pointer is, for completion and hover; the end of the text when left out. */
+  readonly offset?: number;
+}
+
+interface ProviderOptionsByKind {
+  diagnostics: DiagnosticsOptions;
+  inlays: InlaysOptions;
+  completion: CompletionOptions;
+  hover: HoverOptions;
+  references: ReferencesOptions;
+}
+
+type ProviderKind = keyof ProviderOptionsByKind;
+
+/** The kind of provider, the provider (what its `define*` returned) and the document it is asked about. */
+type ProviderRequest<Kind extends ProviderKind> = {
+  [Each in Kind]: {
+    readonly kind: Each;
+    readonly provider: ProviderOptionsByKind[Each];
+    readonly document: TestDocument;
+    /** Answers for the host calls the provider makes, by message name; see `FakeIdeAnswers`. */
+    readonly answers?: FakeIdeAnswers;
+  };
+}[Kind];
+
+type Answer<Type extends keyof IdeProtocolMap> = GetReturnType<IdeProtocolMap[Type]>;
+
+/** What the host sends for a document, and with the caret for a place in it. */
+interface Question {
+  readonly host: IdeLink;
+  readonly document: {
+    provider: string;
+    path: string;
+    languageId: string;
+    text: string;
+    version: number;
+  };
+  readonly position: {
+    provider: string;
+    path: string;
+    languageId: string;
+    text: string;
+    version: number;
+    offset: number;
+  };
+}
+
+async function ask<Result>({
+  feature,
+  document,
+  answers,
+  question
+}: {
+  feature: PluginFeature;
+  document: TestDocument;
+  answers?: FakeIdeAnswers | undefined;
+  question(asked: Question): Promise<Result>;
+}) {
+  const path = document.path ?? DEFAULT_PATH;
+  const ide = await createFakeIde({
+    features: [feature],
+    documents: {
+      [path]: document.text
+    },
+    answers: {
+      [MessageType.READ_SECRET]: () => null,
+      ...answers
+    }
+  });
+  const asked = {
+    provider: PROVIDER_NAME,
+    path,
+    languageId: document.languageId ?? DEFAULT_LANGUAGE,
+    text: document.text,
+    version: document.version ?? DEFAULT_VERSION
+  };
+  try {
+    const result = await question({
+      host: ide.host,
+      document: asked,
+      position: {
+        ...asked,
+        offset: document.offset ?? document.text.length
+      }
+    });
+    const [missing] = ide.unanswered;
+    if (missing !== undefined) {
+      throw new Error(
+        `the provider called the host's "${missing}" and the test gave no answer: pass answers: { ${missing}: () => ... }`
+      );
+    }
+
+    return result;
+  } finally {
+    await ide.stop();
+  }
+}
+
+/**
+ * Asks a provider what the IDE would ask it, over the real message and schema, so a test sees what the host would:
+ * defaults filled in, a wrong shape refused, a failing provider answered with nothing. Host calls the provider makes
+ * are answered from `answers`; `readDocument` serves the document under test and `readSecret` finds nothing, and any
+ * other call nobody answered makes this throw, naming the call.
+ *
+ * @example
+ * const found = await runProvider({ kind: "diagnostics", provider: diagnostics, document: { text: "a TODO" } });
+ * assert.equal(found[0]?.message, "A todo is left");
+ * // a provider that reads the theme: answer the host call
+ * await runProvider({ kind: "inlays", provider: inlays, document: { text: "" }, answers: { readThemeColors: () => colors } });
+ *
+ * @param request - The kind of provider, the provider (what its `define*` returned) and the document.
+ * @returns What the host gets back for that kind.
+ */
+export function runProvider(request: ProviderRequest<"diagnostics">): Promise<Answer<typeof MessageType.DIAGNOSE>>;
+export function runProvider(request: ProviderRequest<"inlays">): Promise<Answer<typeof MessageType.INLAYS>>;
+export function runProvider(request: ProviderRequest<"completion">): Promise<Answer<typeof MessageType.COMPLETE>>;
+export function runProvider(request: ProviderRequest<"hover">): Promise<Answer<typeof MessageType.HOVER>>;
+export function runProvider(request: ProviderRequest<"references">): Promise<Answer<typeof MessageType.REFERENCES>>;
+export function runProvider(request: ProviderRequest<ProviderKind>) {
+  const { document } = request;
+  switch (request.kind) {
+    case "diagnostics":
+      return ask({
+        feature: diagnosticsFeature({ [PROVIDER_NAME]: request.provider }),
+        document,
+        answers: request.answers,
+        question: ({ host, document: asked }) => host.sendMessage(MessageType.DIAGNOSE, asked)
+      });
+    case "inlays":
+      return ask({
+        feature: inlaysFeature({ [PROVIDER_NAME]: request.provider }),
+        document,
+        answers: request.answers,
+        question: ({ host, document: asked }) => host.sendMessage(MessageType.INLAYS, asked)
+      });
+    case "completion":
+      return ask({
+        feature: completionFeature({ [PROVIDER_NAME]: request.provider }),
+        document,
+        answers: request.answers,
+        question: ({ host, position }) => host.sendMessage(MessageType.COMPLETE, position)
+      });
+    case "hover":
+      return ask({
+        feature: hoverFeature({ [PROVIDER_NAME]: request.provider }),
+        document,
+        answers: request.answers,
+        question: ({ host, position }) => host.sendMessage(MessageType.HOVER, position)
+      });
+    case "references":
+      return ask({
+        feature: referencesFeature({ [PROVIDER_NAME]: request.provider }),
+        document,
+        answers: request.answers,
+        question: ({ host, document: asked }) => host.sendMessage(MessageType.REFERENCES, asked)
+      });
+  }
+}
