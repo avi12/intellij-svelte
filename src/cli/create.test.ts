@@ -27,7 +27,13 @@ test("a new plugin has a tool window the build finds, and a manifest the config 
       }
     ]
   );
-  assert.match(scaffold({ name: "my-plugin" })["intellij-svelte.config.ts"] ?? "", /"local\.myplugin"/u);
+  const files = scaffold({ name: "my-plugin" });
+  const folders = Object.keys(files).flatMap(file => (file.includes("/") ? [file.split("/")[0]] : []));
+  assert.deepEqual(
+    [...new Set(folders)].toSorted((left, right) => String(left).localeCompare(String(right))),
+    ["assets", "components", "entrypoints", "utils"]
+  );
+  assert.match(files["intellij-svelte.config.ts"] ?? "", /"local\.myplugin"/u);
   assert.throws(
     () =>
       createProject({

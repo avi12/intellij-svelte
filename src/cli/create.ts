@@ -28,8 +28,9 @@ function json(value: unknown) {
 }
 
 /**
- * The files of a new plugin: one tool window with a counter, the config that
- * names it, and what a project needs to install and edit it.
+ * The files of a new plugin, laid out as in vscode-svelte: a tool window in `entrypoints/`, the counter it shows in
+ * `components/`, its text in `utils/` and its icon in `assets/`; the config that names the plugin, and what a project
+ * needs to install and edit it.
  *
  * @param options - The folder name, which is also the plugin's name.
  * @returns The text of each file, by path inside the new folder.
@@ -70,9 +71,14 @@ export function scaffold({ name }: { name: string }) {
         noEmit: true,
         strict: true,
         skipLibCheck: true,
-        types: ["node"]
+        // `@/utils/click-text.ts` is read from the project folder, as the build reads it
+        paths: {
+          "@/*": ["./*"]
+        },
+        // `vite/client` types an import of a file of `assets/`
+        types: ["node", "vite/client"]
       },
-      include: ["intellij-svelte.config.ts", "entrypoints/**/*"]
+      include: ["intellij-svelte.config.ts", "entrypoints/**/*", "components/**/*", "utils/**/*"]
     }),
     ".gitignore": "node_modules/\n.intellij-svelte/\n",
     "svelte.config.js": `import { intellijDiagnostics } from "intellij-svelte/preprocess";
@@ -100,24 +106,45 @@ export const config = defineConfig({
   }
 });
 `,
-    [`entrypoints/${parsed}.toolwindow.svelte`]: `<script lang="ts" module>
-  import { defineToolWindow, ToolWindowAnchor } from "intellij-svelte/entrypoints";
+    "assets/tool-window.svg": `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 13 13">
+  <circle cx="6.5" cy="6.5" r="5" fill="none" stroke="#6e7781" stroke-width="1.5" />
+  <circle cx="6.5" cy="6.5" r="1.5" fill="#6e7781" />
+</svg>
+`,
+    "utils/click-text.ts": `/** What the tool window says about the clicks so far. */
+export function clickText(count: number) {
+  return \`Hello from Svelte: clicked \${count} times\`;
+}
+`,
+    "components/Counter.svelte": `<script lang="ts">
+  import { Button, Label } from "intellij-svelte/components";
 
-  export const toolWindow = defineToolWindow({
-    title: "${title}",
-    anchor: ToolWindowAnchor.RIGHT
-  });
-</script>
-
-<script lang="ts">
-  import { Button, Label, Panel } from "intellij-svelte/components";
+  import { clickText } from "@/utils/click-text.ts";
 
   let count = $state(0);
 </script>
 
+<Label>{clickText(count)}</Label>
+<Button onclick={() => count++}>Click me</Button>
+`,
+    [`entrypoints/${parsed}.toolwindow/index.svelte`]: `<script lang="ts" module>
+  import { defineToolWindow, ToolWindowAnchor } from "intellij-svelte/entrypoints";
+
+  export const toolWindow = defineToolWindow({
+    title: "${title}",
+    anchor: ToolWindowAnchor.RIGHT,
+    icon: "assets/tool-window.svg"
+  });
+</script>
+
+<script lang="ts">
+  import { Panel } from "intellij-svelte/components";
+
+  import Counter from "@/components/Counter.svelte";
+</script>
+
 <Panel class="hello">
-  <Label>Hello from Svelte: clicked {count} times</Label>
-  <Button onclick={() => count++}>Click me</Button>
+  <Counter />
 </Panel>
 
 <style>
