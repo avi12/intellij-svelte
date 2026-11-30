@@ -1,0 +1,152 @@
+package com.avi12.intellijsvelte.language.images
+
+import com.github.weisj.jsvg.SVGDocument
+import com.github.weisj.jsvg.parser.LoaderContext
+import com.github.weisj.jsvg.parser.SVGLoader
+import com.github.weisj.jsvg.view.ViewBox
+import com.intellij.ui.scale.JBUIScale
+import java.awt.Component
+import java.awt.Graphics
+import java.awt.Graphics2D
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
+import java.util.Base64
+import java.util.Collections
+import javax.imageio.ImageIO
+import javax.swing.Icon
+
+/**
+ * Draws the app's pictures at a logical size. An SVG is drawn as vectors straight onto the target by JSVG, the
+ * library the platform itself renders SVG with, so it is sharp at any display scale with nothing to rasterise or
+ * cache per scale; a PNG is scaled to the size with smooth interpolation. A picture that cannot be read draws nothing.
+ */
+internal object ImageIcons {
+  private const val REMEMBERED = 256
+  private val decoded = Collections.synchronizedMap(RecentMap<ImageSource, Drawing>(REMEMBERED))
+
+  fun icon(
+    source: ImageSource,
+    width: Float,
+    height: Float
+  ): Icon = SizedIcon(drawingOf(source), width, height)
+
+  /** The picture at the size it has by itself, or null for one that cannot be read. */
+  fun natural(source: ImageSource): Icon? {
+    val drawing = drawingOf(source)
+    val hasSize = drawing.width > 0 && drawing.height > 0
+    return SizedIcon(drawing, drawing.width, drawing.height).takeIf { hasSize }
+  }
+
+  private fun drawingOf(source: ImageSource): Drawing = decoded.getOrPut(source) { decode(source) }
+
+  private fun decode(source: ImageSource): Drawing =
+    runCatching {
+      when (source) {
+        is ImageSource.Svg -> vector(source.source)
+        is ImageSource.Png -> bitmap(source.base64)
+      }
+    }.getOrNull() ?: NoDrawing
+
+  private fun vector(svg: String): Drawing? =
+    SVGLoader().load(svg.byteInputStream(), null, LoaderContext.createDefault())?.let(::VectorDrawing)
+
+  private fun bitmap(base64: String): Drawing? =
+    ImageIO.read(Base64.getDecoder().decode(base64).inputStream())?.let(::BitmapDrawing)
+}
+
+private class RecentMap<Key, Value>(
+  private val capacity: Int
+) : LinkedHashMap<Key, Value>() {
+  override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Key, Value>): Boolean = size > capacity
+}
+
+/** Something that fills a rectangle whose corner is the graphics' origin, and the size it has by itself. */
+private interface Drawing {
+  val width: Float
+  val height: Float
+
+  fun draw(
+    component: Component?,
+    graphics: Graphics2D,
+    width: Float,
+    height: Float
+  )
+}
+
+private object NoDrawing : Drawing {
+  override val width = 0f
+  override val height = 0f
+
+  override fun draw(
+    component: Component?,
+    graphics: Graphics2D,
+    width: Float,
+    height: Float
+  ) = Unit
+}
+
+private class VectorDrawing(
+  private val document: SVGDocument
+) : Drawing {
+  override val width = document.size().width
+  override val height = document.size().height
+
+  override fun draw(
+    component: Component?,
+    graphics: Graphics2D,
+    width: Float,
+    height: Float
+  ) {
+    val hasSize = this.width > 0 && this.height > 0
+    if (!hasSize) {
+      return
+    }
+    graphics.scale((width / this.width).toDouble(), (height / this.height).toDouble())
+    document.render(component, graphics, ViewBox(0f, 0f, this.width, this.height))
+  }
+}
+
+private class BitmapDrawing(
+  private val image: BufferedImage
+) : Drawing {
+  override val width = image.width.toFloat()
+  override val height = image.height.toFloat()
+
+  override fun draw(
+    component: Component?,
+    graphics: Graphics2D,
+    width: Float,
+    height: Float
+  ) {
+    graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+    graphics.scale((width / image.width).toDouble(), (height / image.height).toDouble())
+    graphics.drawImage(image, 0, 0, null)
+  }
+}
+
+/** An icon of a logical size, which follows the IDE's zoom. */
+private class SizedIcon(
+  private val drawing: Drawing,
+  private val width: Float,
+  private val height: Float
+) : Icon {
+  override fun getIconWidth(): Int = Math.round(JBUIScale.scale(width))
+
+  override fun getIconHeight(): Int = Math.round(JBUIScale.scale(height))
+
+  override fun paintIcon(
+    component: Component?,
+    graphics: Graphics,
+    x: Int,
+    y: Int
+  ) {
+    val canvas = graphics.create() as? Graphics2D ?: return
+    try {
+      canvas.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+      canvas.translate(x, y)
+      drawing.draw(component, canvas, JBUIScale.scale(width), JBUIScale.scale(height))
+    } finally {
+      canvas.dispose()
+    }
+  }
+}

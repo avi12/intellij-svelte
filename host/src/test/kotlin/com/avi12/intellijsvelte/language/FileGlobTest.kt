@@ -1,0 +1,35 @@
+package com.avi12.intellijsvelte.language
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class FileGlobTest {
+  private fun matches(
+    pattern: String,
+    vararg names: String
+  ) = names.map { FileGlob.of(pattern).matches(it) }
+
+  @Test
+  fun `a star is any run of characters and the rest is literal`() {
+    assertEquals(listOf(true, true, false, false), matches("*.md", "a.md", ".md", "a.mdx", "amd"))
+    assertEquals(listOf(true, false), matches("README.*", "README.txt", "README"))
+  }
+
+  @Test
+  fun `braces list alternatives and a question mark is one character`() {
+    assertEquals(listOf(true, true, false), matches("*.{ts,js}", "a.ts", "b.js", "c.tsx"))
+    assertEquals(listOf(true, false), matches("?.md", "a.md", "ab.md"))
+  }
+
+  @Test
+  fun `letter case does not matter and regex characters are themselves`() {
+    assertEquals(listOf(true, true), matches("*.Svelte", "App.svelte", "APP.SVELTE"))
+    assertEquals(listOf(true, false), matches("a+b(1).txt", "a+b(1).txt", "aab1.txt"))
+  }
+
+  @Test
+  fun `a brace that is not closed or not opened does not throw`() {
+    assertEquals(listOf(true), matches("*.{ts,js", "a.js"))
+    assertEquals(listOf(true), matches("a}.txt", "a}.txt"))
+  }
+}

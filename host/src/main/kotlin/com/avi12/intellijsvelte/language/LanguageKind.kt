@@ -1,0 +1,52 @@
+package com.avi12.intellijsvelte.language
+
+import com.avi12.intellijsvelte.gate.ProjectGateService
+import com.avi12.intellijsvelte.ide.HostSettings
+import com.avi12.intellijsvelte.wire.MessageType
+import com.intellij.openapi.components.service
+import com.intellij.openapi.project.Project
+import java.util.concurrent.atomic.AtomicInteger
+
+/**
+ * The language features the app may provide: [property] is the key of `intellij-svelte.properties` the build lists
+ * the kind's providers under (as `src/pipeline/kinds/<kind>.ts` names it), [messageType] what the host asks them with.
+ */
+internal enum class LanguageKind(
+  val property: String,
+  val messageType: String
+) {
+  DIAGNOSTICS("diagnostics", MessageType.DIAGNOSE),
+  INLAYS("inlays", MessageType.INLAYS),
+  COMPLETION("completion", MessageType.COMPLETE),
+  HOVER("hover", MessageType.HOVER),
+  REFERENCES("references", MessageType.REFERENCES);
+
+  /** Every provider of this kind; read once, since the properties are part of the plugin. */
+  val providers: List<ProviderSpec> by HostSettings.derived { ProviderSpec.parseAll(HostSettings.valueOf(property)) }
+
+  private val refreshCount = AtomicInteger()
+
+  /** How many times the app asked for this kind to be asked again; an answer kept under an older count is stale. */
+  val refreshes: Int get() = refreshCount.get()
+
+  fun refresh() {
+    refreshCount.incrementAndGet()
+  }
+
+  /** The providers to ask about a file with this name; none for most files, so the app is not even started. */
+  fun covering(
+    project: Project,
+    fileName: String
+  ): List<ProviderSpec> {
+    val isActive = project.service<ProjectGateService>().isActive
+    if (!isActive) {
+      return emptyList()
+    }
+    return providers.filter { it.covers(fileName) }
+  }
+
+  companion object {
+    /** The kind the wire names, or null. */
+    fun named(property: String): LanguageKind? = entries.firstOrNull { it.property == property }
+  }
+}
