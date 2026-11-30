@@ -1,0 +1,20 @@
+<scheme name="Dusk Light" version="142" parent_scheme="Default">
+  <colors>
+    <option name="SELECTION_BACKGROUND" value="3574f0"/>
+  </colors>
+  <attributes>
+    <option name="DEFAULT_KEYWORD">
+      <value>
+        <option name="FOREGROUND" value="cf8e6d"/>
+        <option name="FONT_TYPE" value="1"/>
+      </value>
+    </option>
+    <option name="ERRORS_ATTRIBUTES">
+      <value>
+        <option name="EFFECT_COLOR" value="d93025"/>
+        <option name="EFFECT_TYPE" value="2"/>
+      </value>
+    </option>
+    <option name="DEFAULT_STRING" baseAttributes="DEFAULT_KEYWORD"/>
+  </attributes>
+</scheme>

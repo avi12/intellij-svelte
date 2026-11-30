@@ -1,0 +1,19 @@
+{
+  "name": "Dusk Light",
+  "dark": false,
+  "author": "Example",
+  "editorScheme": "/colorSchemes/dusk-light.xml",
+  "colors": {
+    "accent": "#3574f0"
+  },
+  "ui": {
+    "*": {
+      "selectionBackground": "accent"
+    },
+    "ProgressBar.progressColor": "accent",
+    "Button.arc": 6
+  },
+  "icons": {
+    "/icons/old.svg": "/icons/new.svg"
+  }
+}

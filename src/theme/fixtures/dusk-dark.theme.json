@@ -1,0 +1,19 @@
+{
+  "name": "Dusk Dark",
+  "dark": true,
+  "author": "Example",
+  "editorScheme": "/colorSchemes/dusk-dark.xml",
+  "colors": {
+    "accent": "#5b7fd6"
+  },
+  "ui": {
+    "*": {
+      "selectionBackground": "accent"
+    },
+    "ProgressBar.progressColor": "accent",
+    "Button.arc": 6
+  },
+  "icons": {
+    "/icons/old.svg": "/icons/new.svg"
+  }
+}
