@@ -1,0 +1,40 @@
+
+line 2: const value2 = 2;
+line 3: const value3 = 3;
+line 4: const value4 = 4;
+line 5: const value5 = 5;
+line 6: const value6 = 6;
+line 7: const value7 = 7;
+
+line 9: const value9 = 9;
+line 10: const value10 = 10;
+line 11: const value11 = 11;
+line 12: const value12 = 12;
+line 13: const value13 = 13;
+line 14: const value14 = 14;
+
+line 16: const value16 = 16;
+line 17: const value17 = 17;
+line 18: const value18 = 18;
+line 19: const value19 = 19;
+line 20: const value20 = 20;
+line 21: const value21 = 21;
+
+line 23: const value23 = 23;
+line 24: const value24 = 24;
+line 25: const value25 = 25;
+line 26: const value26 = 26;
+line 27: const value27 = 27;
+line 28: const value28 = 28;
+
+line 30: const value30 = 30;
+line 31: const value31 = 31;
+line 32: const value32 = 32;
+line 33: const value33 = 33;
+line 34: const value34 = 34;
+line 35: const value35 = 35;
+
+line 37: const value37 = 37;
+line 38: const value38 = 38;
+line 39: const value39 = 39;
+line 40: const value40 = 40;

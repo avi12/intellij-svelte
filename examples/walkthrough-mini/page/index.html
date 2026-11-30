@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Walkthrough</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        background: var(--ide-background);
+        color: var(--ide-foreground);
+        font-family: var(--ide-font-family);
+        font-size: var(--ide-font-size);
+      }
+
+      h1 {
+        font-size: 1.4em;
+      }
+
+      output {
+        padding: 2px 6px;
+        background: var(--ide-selection);
+      }
+
+      button {
+        padding: 6px 12px;
+        border: 1px solid var(--ide-border);
+        background: transparent;
+        color: inherit;
+        font: inherit;
+      }
+
+      button:focus-visible {
+        outline: 2px solid var(--ide-accent);
+      }
+
+      [data-theme="dark"] button:hover {
+        background: rgb(255 255 255 / 0.1);
+      }
+
+      [data-theme="light"] button:hover {
+        background: rgb(0 0 0 / 0.08);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>A page inside the IDE</h1>
+    <p>The plugin sent: <output id="heard">nothing yet</output></p>
+    <button id="say" type="button">Say hello to the plugin</button>
+    <script>
+      const ide = acquireVsCodeApi();
+      const heard = document.querySelector("#heard");
+      let clicks = ide.getState()?.clicks ?? 0;
+
+      window.addEventListener("message", ({ data }) => {
+        heard.textContent = JSON.stringify(data);
+      });
+      document.querySelector("#say").addEventListener("click", () => {
+        clicks += 1;
+        ide.setState({ clicks });
+        ide.postMessage({ type: "hello", clicks });
+      });
+    </script>
+  </body>
+</html>
