@@ -1,0 +1,52 @@
+package com.avi12.intellijsvelte.ui.widgets
+
+import com.avi12.intellijsvelte.ui.Tag
+import com.avi12.intellijsvelte.ui.Widget
+import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.widgets.input.ComboBoxWidget
+import com.avi12.intellijsvelte.ui.widgets.input.ListWidget
+import com.avi12.intellijsvelte.ui.widgets.input.NumberFieldWidget
+import com.avi12.intellijsvelte.ui.widgets.input.PasswordFieldWidget
+import com.avi12.intellijsvelte.ui.widgets.input.SliderWidget
+import com.avi12.intellijsvelte.ui.widgets.input.TextAreaWidget
+import com.avi12.intellijsvelte.ui.widgets.input.TextFieldWidget
+import com.avi12.intellijsvelte.ui.widgets.layout.PanelWidget
+import com.avi12.intellijsvelte.ui.widgets.layout.RevealWidget
+import com.avi12.intellijsvelte.ui.widgets.layout.ScrollPaneWidget
+import com.avi12.intellijsvelte.ui.widgets.layout.SplitterWidget
+import com.avi12.intellijsvelte.ui.widgets.layout.TabWidget
+import com.avi12.intellijsvelte.ui.widgets.layout.TabsWidget
+import com.avi12.intellijsvelte.webview.WebViewWidget
+
+/** The widget of every tag. A new widget is one entry here. */
+internal object WidgetFactory {
+  private val constructors: Map<String, (WidgetContext) -> Widget> =
+    mapOf(
+      Tag.PANEL to { PanelWidget() },
+      Tag.LABEL to { LabelWidget() },
+      Tag.LINK to ::LinkWidget,
+      Tag.BUTTON to ::ButtonWidget,
+      Tag.TEXT_FIELD to ::TextFieldWidget,
+      Tag.PASSWORD_FIELD to ::PasswordFieldWidget,
+      Tag.NUMBER_FIELD to ::NumberFieldWidget,
+      Tag.SLIDER to ::SliderWidget,
+      Tag.TEXT_AREA to ::TextAreaWidget,
+      Tag.CHECK_BOX to ::CheckBoxWidget,
+      Tag.COMBO_BOX to ::ComboBoxWidget,
+      Tag.LIST to ::ListWidget,
+      Tag.SCROLL_PANE to { ScrollPaneWidget() },
+      Tag.REVEAL to { RevealWidget() },
+      Tag.SPLITTER to { SplitterWidget() },
+      Tag.TABS to ::TabsWidget,
+      Tag.TAB to ::TabWidget,
+      Tag.SEPARATOR to { SeparatorWidget() },
+      Tag.WEB_VIEW to ::WebViewWidget,
+      Tag.PROGRESS_BAR to { ProgressBarWidget() },
+      Tag.SPINNER to { SpinnerWidget() }
+    )
+
+  fun create(
+    tag: String,
+    context: WidgetContext
+  ): Widget = constructors[tag]?.invoke(context) ?: UnknownWidget(tag)
+}

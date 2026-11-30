@@ -1,0 +1,9 @@
+<script lang="ts">
+  import type { SpinnerProps } from "#src/components/widget/props.js";
+  import Widget from "#src/components/widget/Widget.svelte";
+  import { Tag } from "#src/protocol/names/tag.js";
+
+  const props: SpinnerProps = $props();
+</script>
+
+<Widget tag={Tag.SPINNER} {...props} />

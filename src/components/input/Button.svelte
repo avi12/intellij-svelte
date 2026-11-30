@@ -1,0 +1,9 @@
+<script lang="ts">
+  import type { ButtonProps } from "#src/components/widget/props.js";
+  import Widget from "#src/components/widget/Widget.svelte";
+  import { Tag } from "#src/protocol/names/tag.js";
+
+  const props: ButtonProps = $props();
+</script>
+
+<Widget tag={Tag.BUTTON} {...props} />

@@ -1,0 +1,10 @@
+<script lang="ts">
+  import type { IconProps } from "#src/components/widget/props.js";
+  import Widget from "#src/components/widget/Widget.svelte";
+  import { Tag } from "#src/protocol/names/tag.js";
+
+  // `<Icon name="AllIcons.Actions.Copy" />` or `<Icon src={assetPath("icons/run.svg")} />`
+  const { name, src, ...props }: IconProps = $props();
+</script>
+
+<Widget icon={name} iconSrc={src} tag={Tag.LABEL} {...props} />

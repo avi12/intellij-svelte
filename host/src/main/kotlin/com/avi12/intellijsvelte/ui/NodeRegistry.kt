@@ -1,0 +1,67 @@
+package com.avi12.intellijsvelte.ui
+
+import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.ui.ops.ChildrenDiff
+import com.avi12.intellijsvelte.ui.paint.HostStateReporter
+import com.avi12.intellijsvelte.ui.style.StyleApplier
+import com.avi12.intellijsvelte.ui.widgets.WidgetFactory
+
+/** Every live node by id, and the one place where parents and children are kept in step. */
+internal class NodeRegistry(
+  private val emit: (node: UiNode, name: String, payload: JsonValue) -> Unit
+) {
+  private val nodes = HashMap<Int, UiNode>()
+
+  operator fun get(id: Int): UiNode? = nodes[id]
+
+  fun create(
+    id: Int,
+    tag: String
+  ) {
+    val context =
+      WidgetContext(
+        emit = { name, payload -> nodes[id]?.let { emit(it, name, payload) } },
+        notifyParent = { nodes[id]?.let(::hintsChanged) }
+      )
+    val node = UiNode(id, tag, WidgetFactory.create(tag, context))
+    nodes[id] = node
+    StyleApplier.applyCursor(node)
+    HostStateReporter.install(node.widget.control) { name, payload -> emit(node, name, payload) }
+  }
+
+  fun hintsChanged(node: UiNode) {
+    val parent = node.parent ?: return
+    parent.widget.childHintsChanged(parent.children)
+  }
+
+  fun setChildren(
+    node: UiNode,
+    next: List<UiNode>
+  ) {
+    for (child in next) {
+      val former = child.parent
+      val isAdopted = former != null && former !== node
+      if (isAdopted) {
+        setChildren(former, former.children - child)
+      }
+    }
+    val edits = ChildrenDiff.diff(node.children, next)
+    if (edits.isEmpty()) {
+      return
+    }
+    (node.children - next.toSet()).forEach { it.parent = null }
+    next.forEach { it.parent = node }
+    node.children = next
+    node.widget.childrenChanged(edits, next)
+    // Swing cursors are per component, and a part the widget just adopted has none of its own yet
+    StyleApplier.applyCursor(node)
+    next.forEach(StyleApplier::applyCursor)
+  }
+
+  fun dispose(id: Int) {
+    val node = nodes.remove(id) ?: return
+    node.parent?.let { setChildren(it, it.children - node) }
+    node.children.forEach { it.parent = null }
+    node.widget.dispose()
+  }
+}
