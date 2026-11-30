@@ -293,6 +293,20 @@ test("in a sandbox a new dependency is linked already, and a reload names the fi
   assert.deepEqual("forcedBy" in plan && plan.forcedBy, ["src/main/resources/messages/Bundle.properties"]);
 });
 
+test("in a sandbox a reload with a changed jar descriptor is a restart, since the reload keeps the old one", () => {
+  const files = [DESCRIPTOR_FILE, "src/main/resources/fileTemplates/Toy.ft"];
+  const plan = planReload({
+    before: new Map(files.map(file => [file, "a"])),
+    after: new Map(files.map(file => [file, "b"])),
+    descriptors: {
+      before: descriptor({ action: "Walk" }),
+      after: descriptor({ action: "Walk again" })
+    },
+    canApply: true
+  });
+  assert.equal(plan.action, ReloadAction.RESTART);
+});
+
 test("a language's grammar or server applies live, from the host project's app folder", () => {
   const plan = planReload({
     before: new Map([["app/textmate/toy/toy.tmLanguage.json", "a"]]),

@@ -76,6 +76,11 @@ const ROOT_FACTS: readonly (readonly [string, RegExp])[] = [
   ["the extension points it declares", EXTENSION_POINTS]
 ];
 
+/** A descriptor but for its dependencies and the space they leave. */
+function withoutDependencies(descriptor: string) {
+  return descriptor.replace(DEPENDS_FACT, "").replace(/\s+/gu, "");
+}
+
 function factsOf({ descriptor, pattern }: { descriptor: string; pattern: RegExp }) {
   return [...descriptor.matchAll(pattern)].map(([text]) => text).toSorted();
 }
@@ -258,12 +263,19 @@ export function planReload({
     : undefined;
   // The IDE reloads a plugin from the descriptors it read at start (`DynamicPluginVfsListener`), so one that changed
   // and that no running host applies takes a restart
-  const staleDescriptors = forcedBy.filter(file => APPLIED_DESCRIPTOR.test(file));
+  // A sandbox's host would apply its descriptor, but a reload keeps what the jar's said at start; a dependency is
+  // linked already, so only another change counts
+  const isJarDescriptorStale =
+    canApply && withoutDependencies(descriptors.before) !== withoutDependencies(descriptors.after);
+  const staleDescriptors = [
+    ...forcedBy.filter(file => APPLIED_DESCRIPTOR.test(file)),
+    ...(isJarDescriptorStale ? [DESCRIPTOR_FILE] : [])
+  ];
   const reason =
     descriptorReason ??
     (staleDescriptors.length === 0
       ? undefined
-      : `${staleDescriptors.join(", ")} changed, and the IDE reloads a plugin only from the descriptor it read at start (in a sandbox, \`dev\` without --attach, it applies live)`);
+      : `${staleDescriptors.join(", ")} changed, and the IDE reloads a plugin only from the descriptor it read at start`);
   return reason === undefined
     ? ({
         action: ReloadAction.RELOAD,
