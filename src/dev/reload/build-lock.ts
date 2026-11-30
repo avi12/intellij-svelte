@@ -2,6 +2,8 @@ import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:f
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
+import { isNodeError } from "#src/lib/errors.js";
+
 // One build of the framework's dist/ at a time, and nothing that reads dist/ while one writes it. The lock is a
 // folder, which only one process can create, holding the id of the process that made it.
 
@@ -11,7 +13,7 @@ const UNOWNED_MS = 5000;
 const OWNER_FILE = "owner";
 
 function hasCode({ error, code }: { error: unknown; code: string }) {
-  return error instanceof Error && "code" in error && error.code === code;
+  return isNodeError(error) && error.code === code;
 }
 
 function ownerOf(lock: string) {

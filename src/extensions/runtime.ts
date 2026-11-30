@@ -1,4 +1,5 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
+import { errorText } from "#src/lib/errors.js";
 import { jsonSchema } from "#src/messaging/json.js";
 import { ExtensionsMessageType } from "#src/protocol/areas/platform/extensions.js";
 import type { ExtensionCall } from "#src/protocol/areas/platform/extensions.js";
@@ -11,10 +12,6 @@ export interface ExtensionBinding {
   readonly id: string;
   readonly shapes: Readonly<Record<string, Shape>>;
   readonly definition: { readonly implementation: Readonly<Record<string, unknown>> };
-}
-
-function describe(error: unknown) {
-  return error instanceof Error ? (error.stack ?? error.message) : String(error);
 }
 
 /**
@@ -75,7 +72,7 @@ export function extensionsFeature(bindings: readonly ExtensionBinding[]) {
     } catch (error) {
       report({
         id: extensionId,
-        reason: `threw in ${method}: ${describe(error)}`
+        reason: `threw in ${method}: ${errorText(error)}`
       });
     }
 

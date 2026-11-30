@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { errorText } from "#src/lib/errors.js";
+
 const PROVIDER_TIMEOUT_MS = 10_000;
 
 /** The error for a provider that did not answer in time. */
@@ -18,10 +20,6 @@ async function withTimeout({ work, timeoutMs }: { work: () => unknown; timeoutMs
   } finally {
     clearTimeout(timer);
   }
-}
-
-function describe(error: unknown) {
-  return error instanceof Error ? (error.stack ?? error.message) : String(error);
 }
 
 /**
@@ -91,7 +89,7 @@ export function createProviderRunner<Provider>({
     } catch (error) {
       report({
         provider,
-        reason: error instanceof ProviderTimeoutError ? error.message : `failed: ${describe(error)}`
+        reason: error instanceof ProviderTimeoutError ? error.message : `failed: ${errorText(error)}`
       });
     }
 
