@@ -1,0 +1,25 @@
+// Every closed set of values an option, a prop or a call takes, each one name
+// for the value (`ToolWindowAnchor.LEFT`) and its type (`ToolWindowAnchor`):
+// the IntelliJ Platform's own sets, named as the platform names them, the
+// enums of the typed extension points, generated from the IDE's metadata, and
+// the package's own sets. Re-exports only, so a plugin bundles just the sets
+// it imports and `import type` costs nothing.
+
+export { ActionGroup, GroupAnchor } from "./pipeline/kinds/actions/action-groups.ts";
+export { ActionPlace } from "./protocol/areas/ui/actions.ts";
+export { DiagnosticSeverity, FixScope } from "./protocol/areas/language/diagnostics.ts";
+export { ExtensionOs } from "./manifest/point-schema.ts";
+export { ExtensionPointArea } from "./manifest/declarative.ts";
+export * from "./manifest/generated/enums.ts";
+export { FontStyle, ThemeParent } from "./theme/types.ts";
+export { HighlighterLayer, LineStatus } from "./protocol/areas/editor/decorations.ts";
+export { MessageIcon } from "./protocol/areas/ui/dialogs.ts";
+export { NotificationType } from "./protocol/areas/ui/notifications.ts";
+export { ProgressLocation } from "./protocol/areas/ui/progress.ts";
+export { ProviderKind } from "./protocol/areas/language/providers.ts";
+export { SettingsParent } from "./pipeline/kinds/views/settings.ts";
+export { StatusBarAnchor, StatusBarPosition } from "./pipeline/kinds/views/status-bar.ts";
+export { StorageScope } from "./web-apis/storage.ts";
+export { ThemeColorKey } from "./protocol/areas/editor/workspace.ts";
+export { ThreadDirective } from "./protocol/areas/platform/bridge.ts";
+export { ToolWindowAnchor } from "./pipeline/kinds/views/tool-window.ts";
