@@ -14,6 +14,18 @@ export class MessagingError extends Error {
   override readonly name: string = "MessagingError";
 }
 
+/**
+ * A thrown value as an `Error`: itself when it is one, else a `MessagingError` that says it.
+ *
+ * @param error - What a `catch` caught.
+ * @returns The error.
+ * @example
+ *   onError(asError(error));
+ */
+export function asError(error: unknown) {
+  return error instanceof Error ? error : new MessagingError(String(error));
+}
+
 /** What a pending `sendMessage` rejects with when the link closes first. */
 export class MessagingClosedError extends MessagingError {
   override readonly name: string = "MessagingClosedError";
@@ -132,7 +144,7 @@ export function defineMessaging<TProtocolMap>({
         response: (response === undefined ? null : response) as Json
       });
     } catch (error) {
-      const failure = error instanceof Error ? error : new MessagingError(String(error));
+      const failure = asError(error);
       onError(failure);
       respond({
         id: request.id,
@@ -238,7 +250,7 @@ export function defineMessaging<TProtocolMap>({
           return;
         }
 
-        onError(error instanceof Error ? error : new MessagingError(String(error)));
+        onError(asError(error));
       });
     },
     onMessage(type, handler) {

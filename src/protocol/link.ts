@@ -1,5 +1,5 @@
 import type { Frame } from "#src/messaging/frame.js";
-import { defineMessaging, MessagingClosedError, MessagingError } from "#src/messaging/messaging.js";
+import { asError, defineMessaging, MessagingClosedError, MessagingError } from "#src/messaging/messaging.js";
 import type { MessagingOptions } from "#src/messaging/messaging.js";
 import type { GetReturnType, MessageHandler, RemoveListener, SendArguments } from "#src/messaging/protocol-map.js";
 import type { Transport } from "#src/transport/transport.js";
@@ -62,7 +62,7 @@ export function createIdeLink({ transport, ...options }: MessagingOptions & { tr
           return;
         }
 
-        options.onError?.(error instanceof Error ? error : new MessagingError(String(error)));
+        options.onError?.(asError(error));
       });
     },
     onMessage(type, handler) {

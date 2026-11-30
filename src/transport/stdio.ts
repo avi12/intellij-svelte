@@ -1,6 +1,7 @@
 import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
 
+import { errorMessage } from "#src/lib/errors.js";
 import type { Frame as MessagingFrame } from "#src/messaging/frame.js";
 import { jsonSchema } from "#src/messaging/json.js";
 
@@ -41,7 +42,7 @@ export function createStdioTransport<Frame = MessagingFrame>(
         try {
           listener.message(jsonSchema.parse(JSON.parse(line)));
         } catch (error) {
-          listener.malformed(error instanceof Error ? error.message : String(error));
+          listener.malformed(errorMessage(error));
         }
       });
       lines.on("close", () => listener.closed());

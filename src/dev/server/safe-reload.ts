@@ -1,10 +1,12 @@
 import { setTimeout as delay } from "node:timers/promises";
 
+import { errorMessage } from "#src/lib/errors.js";
+
 /** How long to wait before each retry of an import that failed: the files it reads may still be being written. */
 const RETRY_DELAYS_MS = [250, 750, 2000] as const;
 
 function reasonOf(error: unknown) {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = errorMessage(error);
   return message.split("\n")[0] ?? message;
 }
 

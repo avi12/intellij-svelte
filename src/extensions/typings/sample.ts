@@ -2,6 +2,7 @@ import { planExtension } from "#src/extensions/plan/plan-extension.js";
 import type { PlannedExtension } from "#src/extensions/plan/plan-extension.js";
 import { resolvePoint } from "#src/extensions/plan/point.js";
 import { buildSurface } from "#src/extensions/surface/surface.js";
+import { errorMessage } from "#src/lib/errors.js";
 import type { Model } from "#src/metadata/model.js";
 
 import { CATALOG } from "./catalog.ts";
@@ -134,7 +135,7 @@ function tryPlan({ model, name }: { model: Model; name: string }) {
     return {
       point: name,
       category,
-      reason: error instanceof Error ? error.message : String(error)
+      reason: errorMessage(error)
     } satisfies SampleResult;
   }
 }

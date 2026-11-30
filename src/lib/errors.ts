@@ -27,3 +27,15 @@ export const isNodeError = createGuard(
 export function errorText(error: unknown) {
   return error instanceof Error ? (error.stack ?? error.message) : String(error);
 }
+
+/**
+ * The message of a thrown value, without the stack: for a line that already says where it happened.
+ *
+ * @param error - What a `catch` caught.
+ * @returns An error's message, or the value as text.
+ * @example
+ *   console.error(`The entry did not load: ${errorMessage(error)}`);
+ */
+export function errorMessage(error: unknown) {
+  return error instanceof Error ? error.message : String(error);
+}
