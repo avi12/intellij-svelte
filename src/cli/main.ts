@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import { attachPlugin } from "#src/dev/reload/attach.js";
 import { watchHostProject } from "#src/dev/reload/host/host-watch.js";
+import { isNodeError } from "#src/lib/errors.js";
 import { runMetadataCommand } from "#src/metadata/command.js";
 import { IDE_HOME_VARIABLE, ideBuild, loadCachedModel } from "#src/metadata/loader.js";
 import { resolveIdeHome, tryResolveIdeHome } from "#src/pipeline/environment/ide-home.js";
@@ -34,6 +35,7 @@ const GRADLE_TASKS = {
 } as const;
 const USAGE = [
   "intellij-svelte create <name>   a new plugin in ./<name>, then `cd <name>` and install",
+  "intellij-svelte --help          this text",
   "intellij-svelte <command> [--root <folder>] [--ide <IDE folder>]",
   "  dev      run a sandbox IDE with the plugin; edits to its source show without a restart",
   "           --attach <plugins folder>: instead of a sandbox, keep your own IDE's copy current",
@@ -59,32 +61,66 @@ function exitOnceWritten() {
   process.stdout.write("", () => process.stderr.write("", () => process.exit()));
 }
 
-async function main() {
-  const { values, positionals } = parseArgs({
-    allowPositionals: true,
-    options: {
-      root: {
-        type: "string",
-        default: process.cwd()
-      },
-      ide: {
-        type: "string"
-      },
-      // The plugins folder of the developer's own IDE, for `dev` without a sandbox.
-      attach: {
-        type: "string"
-      },
-      // The project the sandbox of `dev` opens, to try the plugin on.
-      open: {
-        type: "string"
-      },
-      // What `dev` runs `prepare` with to generate the host again: the plugin runs from source, no bundle is written.
-      dev: {
-        type: "boolean",
-        default: false
+/** The start of the `code` `parseArgs` throws with for an option it does not know or a value it lacks. */
+const ARGUMENT_ERROR = "ERR_PARSE_ARGS_";
+
+/** The command line, or nothing after printing what was wrong with it and the usage. */
+function readArguments() {
+  try {
+    return parseArgs({
+      allowPositionals: true,
+      options: {
+        help: {
+          type: "boolean",
+          short: "h",
+          default: false
+        },
+        root: {
+          type: "string",
+          default: process.cwd()
+        },
+        ide: {
+          type: "string"
+        },
+        // The plugins folder of the developer's own IDE, for `dev` without a sandbox.
+        attach: {
+          type: "string"
+        },
+        // The project the sandbox of `dev` opens, to try the plugin on.
+        open: {
+          type: "string"
+        },
+        // What `dev` runs `prepare` with to generate the host again: the plugin runs from source, no bundle is written.
+        dev: {
+          type: "boolean",
+          default: false
+        }
       }
+    });
+  } catch (error) {
+    const isArgumentError = isNodeError(error) && error.code.startsWith(ARGUMENT_ERROR);
+    if (!isArgumentError) {
+      throw error;
     }
-  });
+
+    console.error(`${error.message}\n\n${USAGE}`);
+    process.exitCode = 1;
+    return undefined;
+  }
+}
+
+async function main() {
+  const parsed = readArguments();
+  if (parsed === undefined) {
+    return;
+  }
+
+  const { values, positionals } = parsed;
+  if (values.help || positionals[0] === "help") {
+    console.log(USAGE);
+    return;
+  }
+
   const command = z.enum(Command).safeParse(positionals[0]);
   if (!command.success) {
     console.error(USAGE);
