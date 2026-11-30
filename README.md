@@ -443,6 +443,7 @@ Everything else applies to the running sandbox too, without reloading the plugin
 | a new theme                                                                | registers it from its file on disk                                       |
 | a theme's colours or editor scheme                                         | paints them on screen                                                    |
 | a resource file an extension names (live templates, a keymap, a bundle)    | registers that extension again, reading the file from disk               |
+| `declarative.resourceBundle`'s messages                                    | registers again each extension that gives a `key` and names no bundle    |
 | the framework's Kotlin host                                                | swaps the changed classes into the running plugin                        |
 
 In `dev` the jar the IDE loads keeps only the plugin's identity, its themes and the extensions of points that are not

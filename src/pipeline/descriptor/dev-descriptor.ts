@@ -49,6 +49,8 @@ interface DescriptorFacts {
   pointOf: (name: string) => ExtensionPoint | undefined;
   /** The plugin's resource files, each with a digest of its content. */
   resources?: ReadonlyMap<string, string>;
+  /** The plugin's own message bundle (`messages.Toy`), which an element that gives a key and names no bundle reads. */
+  pluginBundle?: string | undefined;
   /** The topic of a listener interface, by the interface's qualified name. */
   topicOf: (listenerInterface: string) => ListenerTopic | undefined;
 }
@@ -158,10 +160,28 @@ function isStaticExtension({ point, xml }: { point: ExtensionPoint | undefined; 
   );
 }
 
+/** An attribute that names a message by its key (`key`, `groupKey`), and one that names the bundle it is in. */
+const KEY_ATTRIBUTE = /^(?:key|w+Key)$/u;
+const BUNDLE_ATTRIBUTE = /^(?:bundle|w+Bundle)$/u;
+
+/** Whether an element reads a message of the plugin's own bundle: it gives a key, and names no bundle to read it from. */
+function isReadingPluginBundle(item: Span) {
+  const names = [...item.attributes.keys()];
+  return names.some(name => KEY_ATTRIBUTE.test(name)) && !names.some(name => BUNDLE_ATTRIBUTE.test(name));
+}
+
 /** What an extension's attributes name among the resources, and a stamp of their content. */
-function resourcesOf({ item, resources = new Map() }: { item: Span; resources: DescriptorFacts["resources"] }) {
+function resourcesOf({
+  item,
+  facts: { resources = new Map(), pluginBundle }
+}: {
+  item: Span;
+  facts: Pick<DescriptorFacts, "resources" | "pluginBundle">;
+}) {
+  const hasOwnMessage = pluginBundle !== undefined && isReadingPluginBundle(item);
+  const bundle = hasOwnMessage ? [pluginBundle] : [];
   const named = resourcesNamed({
-    values: [...item.attributes.values()],
+    values: [...item.attributes.values(), ...bundle],
     resources: resources.keys()
   });
   return named.length === 0
@@ -198,7 +218,7 @@ function contributionOf({
       ? {}
       : resourcesOf({
           item,
-          resources: facts.resources
+          facts
         });
     return {
       ...read,

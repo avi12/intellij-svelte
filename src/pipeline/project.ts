@@ -62,16 +62,20 @@ function isOptionalDescriptor(file: PlannedFile): file is Extract<PlannedFile, {
  */
 async function developmentDescriptor({
   pluginXml,
-  declaredFiles
+  declaredFiles,
+  pluginBundle
 }: {
   pluginXml: string;
   declaredFiles: readonly PlannedFile[];
+  /** `declarative.resourceBundle`. */
+  pluginBundle: string | undefined;
 }) {
   const model = await extensionModel();
   const points = new Map(model.extensionPoints.map(point => [point.name, point]));
   const topics = new Map(model.listenerTopics.map(topic => [topic.listenerInterface, topic]));
   const facts = {
     resources: resourceDigests(declaredFiles),
+    pluginBundle,
     pointOf: (name: string) => points.get(name),
     topicOf: (listenerInterface: string) => topics.get(listenerInterface)
   };
@@ -194,7 +198,8 @@ export async function prepareProject({
   const descriptor = isLiveDescriptor
     ? await developmentDescriptor({
         pluginXml,
-        declaredFiles: declared.files
+        declaredFiles: declared.files,
+        pluginBundle: config.declarative?.resourceBundle
       })
     : {
         pluginXml,

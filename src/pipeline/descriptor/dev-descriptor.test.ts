@@ -204,3 +204,30 @@ test("an extension the host registers carries a stamp of the resources it names"
     ["digest", undefined]
   );
 });
+
+test("an extension that gives a key and names no bundle is stamped with the plugin's own bundle", () => {
+  const pluginXml = `<idea-plugin>
+  <extensions defaultExtensionNs="com.intellij">
+    <fileType name="Toy" key="toy.name"/>
+    <fileType name="Other" key="other.name" bundle="messages.Other"/>
+    <fileType name="Plain"/>
+  </extensions>
+</idea-plugin>`;
+  const { contributions } = splitForDevelopment({
+    pluginXml,
+    facts: {
+      pointOf: name => POINTS.get(name),
+      topicOf: () => undefined,
+      resources: new Map([
+        ["messages/Toy.properties", "toy"],
+        ["messages/Toy_fr.properties", "toy-fr"],
+        ["messages/Other.properties", "other"]
+      ]),
+      pluginBundle: "messages.Toy"
+    }
+  });
+  assert.deepEqual(
+    contributions.map(contribution => ("resourceStamp" in contribution ? contribution.resourceStamp : undefined)),
+    ["toy-fr toy", "other", undefined]
+  );
+});
