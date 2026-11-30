@@ -1,0 +1,79 @@
+import { z } from "zod";
+
+import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
+import { nothingSchema } from "#src/protocol/schemas/message-schemas.js";
+import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
+
+/** The life of the link: the handshake, the IDE's look (the host sends `themeChanged`) and the goodbye. */
+export const SessionMessageType = {
+  HELLO: "hello",
+  THEME_CHANGED: "themeChanged",
+  ENVIRONMENT_CHANGED: "environmentChanged",
+  SHUTDOWN: "shutdown"
+} as const;
+
+/** The version handshake: the first message from each end. */
+const helloSchema = z.object({ version: z.int().positive() });
+
+/** The IDE's look changed; `isDark` is what a component needs to pick its icons. */
+const themeSchema = z.object({
+  isDark: z.boolean(),
+  name: z.string()
+});
+
+/**
+ * What the IDE can say about the user's setup, for `@media` and `matchMedia`; sent on connect and whenever it
+ * changes. A `null` is a feature the platform cannot answer: a query on it matches nothing, with a warning.
+ */
+const environmentSchema = z.object({
+  reducedMotion: z.enum(["reduce", "no-preference"]).nullable(),
+  contrast: z.enum(["no-preference", "more", "less", "custom"]).nullable(),
+  reducedTransparency: z.enum(["reduce", "no-preference"]).nullable(),
+  forcedColors: z.enum(["active", "none"]).nullable(),
+  /** Device pixels per CSS pixel (`resolution`). */
+  scale: z.number().positive(),
+  hover: z.enum(["hover", "none"]).nullable(),
+  anyHover: z.enum(["hover", "none"]).nullable(),
+  pointer: z.enum(["fine", "coarse", "none"]).nullable(),
+  anyPointer: z.enum(["fine", "coarse", "none"]).nullable(),
+  update: z.enum(["fast", "slow", "none"]).nullable(),
+  scripting: z.enum(["enabled", "initial-only", "none"]).nullable(),
+  displayMode: z.enum(["browser", "minimal-ui", "standalone", "fullscreen"]).nullable(),
+  /** Bits per color channel (`color`). */
+  colorBits: z.int().nonnegative().nullable()
+});
+
+/** The payload of the handshake: the protocol version the sender speaks. */
+type Hello = z.infer<typeof helloSchema>;
+/** The payload of a theme change: whether the look is dark, and what the IDE calls it. */
+export type Theme = z.infer<typeof themeSchema>;
+
+/** The payload of an environment change: each media feature the IDE reports, or `null` for one it cannot answer. */
+export type HostEnvironment = z.infer<typeof environmentSchema>;
+
+/** What each message of this area carries and what answering it returns. */
+export interface SessionProtocolMap {
+  [SessionMessageType.HELLO]: ProtocolWithReturn<Hello, Hello>;
+  [SessionMessageType.THEME_CHANGED]: ProtocolWithReturn<Theme, void>;
+  [SessionMessageType.ENVIRONMENT_CHANGED]: ProtocolWithReturn<HostEnvironment, void>;
+  [SessionMessageType.SHUTDOWN]: ProtocolWithReturn<void, void>;
+}
+
+export const SESSION_SCHEMAS = {
+  [SessionMessageType.HELLO]: {
+    data: helloSchema,
+    returns: helloSchema
+  },
+  [SessionMessageType.THEME_CHANGED]: {
+    data: themeSchema,
+    returns: nothingSchema
+  },
+  [SessionMessageType.ENVIRONMENT_CHANGED]: {
+    data: environmentSchema,
+    returns: nothingSchema
+  },
+  [SessionMessageType.SHUTDOWN]: {
+    data: nothingSchema,
+    returns: nothingSchema
+  }
+} as const satisfies Record<keyof SessionProtocolMap, MessageSchemas>;

@@ -1,0 +1,64 @@
+import { DecorationsMessageType } from "#src/protocol/areas/editor/decorations.js";
+import { DocumentsMessageType } from "#src/protocol/areas/editor/documents.js";
+import { EditorMessageType } from "#src/protocol/areas/editor/editor.js";
+import { EmbedsMessageType } from "#src/protocol/areas/editor/embeds.js";
+import { WorkspaceMessageType } from "#src/protocol/areas/editor/workspace.js";
+import { CompletionMessageType } from "#src/protocol/areas/language/completion.js";
+import { DiagnosticsMessageType } from "#src/protocol/areas/language/diagnostics.js";
+import { HoverMessageType } from "#src/protocol/areas/language/hover.js";
+import { InlaysMessageType } from "#src/protocol/areas/language/inlays.js";
+import { ProvidersMessageType } from "#src/protocol/areas/language/providers.js";
+import { ReferencesMessageType } from "#src/protocol/areas/language/references.js";
+import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
+import { ClipboardMessageType } from "#src/protocol/areas/platform/clipboard.js";
+import { ExtensionsMessageType } from "#src/protocol/areas/platform/extensions.js";
+import { PropertiesMessageType } from "#src/protocol/areas/platform/properties.js";
+import { SecretsMessageType } from "#src/protocol/areas/platform/secrets.js";
+import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
+import { ActionsMessageType } from "#src/protocol/areas/ui/actions.js";
+import { DialogsMessageType } from "#src/protocol/areas/ui/dialogs.js";
+import { IconsMessageType } from "#src/protocol/areas/ui/icons.js";
+import { NotificationsMessageType } from "#src/protocol/areas/ui/notifications.js";
+import { ProgressMessageType } from "#src/protocol/areas/ui/progress.js";
+import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
+import { StatusBarMessageType } from "#src/protocol/areas/ui/status-bar.js";
+import { WebViewMessageType } from "#src/protocol/areas/ui/web-view.js";
+
+/**
+ * Every message either end of the link can send, named once: the areas in
+ * `areas/` each name their own, and this is all of them. A new area is one
+ * line here, one in `protocol-map.ts` and one in `schemas.ts`.
+ */
+export const MessageType = {
+  ...SessionMessageType,
+  ...RenderingMessageType,
+  ...ActionsMessageType,
+  ...NotificationsMessageType,
+  ...DialogsMessageType,
+  ...EditorMessageType,
+  ...DocumentsMessageType,
+  ...DecorationsMessageType,
+  ...WebViewMessageType,
+  ...EmbedsMessageType,
+  ...ClipboardMessageType,
+  ...PropertiesMessageType,
+  ...SecretsMessageType,
+  ...WorkspaceMessageType,
+  ...DiagnosticsMessageType,
+  ...InlaysMessageType,
+  ...CompletionMessageType,
+  ...HoverMessageType,
+  ...ReferencesMessageType,
+  ...ProvidersMessageType,
+  ...BridgeMessageType,
+  ...ExtensionsMessageType,
+  ...IconsMessageType,
+  ...ProgressMessageType,
+  ...StatusBarMessageType
+} as const;
+
+/** One member of `MessageType`. */
+export type MessageType = (typeof MessageType)[keyof typeof MessageType];
+
+/** The version both ends must agree on in `hello`; bump it when a message changes shape. */
+export const PROTOCOL_VERSION = 12;

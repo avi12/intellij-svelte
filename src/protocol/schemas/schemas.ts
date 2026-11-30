@@ -1,0 +1,62 @@
+import { DECORATIONS_SCHEMAS } from "#src/protocol/areas/editor/decorations.js";
+import { DOCUMENTS_SCHEMAS } from "#src/protocol/areas/editor/documents.js";
+import { EDITOR_SCHEMAS } from "#src/protocol/areas/editor/editor.js";
+import { EMBEDS_SCHEMAS } from "#src/protocol/areas/editor/embeds.js";
+import { WORKSPACE_SCHEMAS } from "#src/protocol/areas/editor/workspace.js";
+import { COMPLETION_SCHEMAS } from "#src/protocol/areas/language/completion.js";
+import { DIAGNOSTICS_SCHEMAS } from "#src/protocol/areas/language/diagnostics.js";
+import { HOVER_SCHEMAS } from "#src/protocol/areas/language/hover.js";
+import { INLAYS_SCHEMAS } from "#src/protocol/areas/language/inlays.js";
+import { PROVIDERS_SCHEMAS } from "#src/protocol/areas/language/providers.js";
+import { REFERENCES_SCHEMAS } from "#src/protocol/areas/language/references.js";
+import { BRIDGE_SCHEMAS } from "#src/protocol/areas/platform/bridge.js";
+import { CLIPBOARD_SCHEMAS } from "#src/protocol/areas/platform/clipboard.js";
+import { EXTENSIONS_SCHEMAS } from "#src/protocol/areas/platform/extensions.js";
+import { PROPERTIES_SCHEMAS } from "#src/protocol/areas/platform/properties.js";
+import { SECRETS_SCHEMAS } from "#src/protocol/areas/platform/secrets.js";
+import { SESSION_SCHEMAS } from "#src/protocol/areas/platform/session.js";
+import { ACTIONS_SCHEMAS } from "#src/protocol/areas/ui/actions.js";
+import { DIALOGS_SCHEMAS } from "#src/protocol/areas/ui/dialogs.js";
+import { ICONS_SCHEMAS } from "#src/protocol/areas/ui/icons.js";
+import { NOTIFICATIONS_SCHEMAS } from "#src/protocol/areas/ui/notifications.js";
+import { PROGRESS_SCHEMAS } from "#src/protocol/areas/ui/progress.js";
+import { RENDERING_SCHEMAS } from "#src/protocol/areas/ui/rendering.js";
+import { STATUS_BAR_SCHEMAS } from "#src/protocol/areas/ui/status-bar.js";
+import { WEB_VIEW_SCHEMAS } from "#src/protocol/areas/ui/web-view.js";
+import type { IdeProtocolMap } from "#src/protocol/protocol-map.js";
+
+import type { MessageSchemas } from "./message-schemas.ts";
+
+/**
+ * What each message carries and answers with, as schemas. Both ends parse
+ * every inbound message and every answer with these before any other code
+ * sees them, so the wire is never trusted; `IdeProtocolMap` is the same
+ * contract as types.
+ */
+export const MESSAGE_SCHEMAS = {
+  ...SESSION_SCHEMAS,
+  ...RENDERING_SCHEMAS,
+  ...ACTIONS_SCHEMAS,
+  ...NOTIFICATIONS_SCHEMAS,
+  ...DIALOGS_SCHEMAS,
+  ...EDITOR_SCHEMAS,
+  ...DOCUMENTS_SCHEMAS,
+  ...DECORATIONS_SCHEMAS,
+  ...WEB_VIEW_SCHEMAS,
+  ...EMBEDS_SCHEMAS,
+  ...CLIPBOARD_SCHEMAS,
+  ...PROPERTIES_SCHEMAS,
+  ...SECRETS_SCHEMAS,
+  ...WORKSPACE_SCHEMAS,
+  ...DIAGNOSTICS_SCHEMAS,
+  ...INLAYS_SCHEMAS,
+  ...COMPLETION_SCHEMAS,
+  ...HOVER_SCHEMAS,
+  ...REFERENCES_SCHEMAS,
+  ...PROVIDERS_SCHEMAS,
+  ...BRIDGE_SCHEMAS,
+  ...EXTENSIONS_SCHEMAS,
+  ...ICONS_SCHEMAS,
+  ...PROGRESS_SCHEMAS,
+  ...STATUS_BAR_SCHEMAS
+} as const satisfies Record<keyof IdeProtocolMap, MessageSchemas>;

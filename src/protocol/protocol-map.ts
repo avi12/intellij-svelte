@@ -1,0 +1,60 @@
+import type { DecorationsProtocolMap } from "./areas/editor/decorations.ts";
+import type { DocumentsProtocolMap } from "./areas/editor/documents.ts";
+import type { EditorProtocolMap } from "./areas/editor/editor.ts";
+import type { EmbedsProtocolMap } from "./areas/editor/embeds.ts";
+import type { WorkspaceProtocolMap } from "./areas/editor/workspace.ts";
+import type { CompletionProtocolMap } from "./areas/language/completion.ts";
+import type { DiagnosticsProtocolMap } from "./areas/language/diagnostics.ts";
+import type { HoverProtocolMap } from "./areas/language/hover.ts";
+import type { InlaysProtocolMap } from "./areas/language/inlays.ts";
+import type { ProvidersProtocolMap } from "./areas/language/providers.ts";
+import type { ReferencesProtocolMap } from "./areas/language/references.ts";
+import type { BridgeProtocolMap } from "./areas/platform/bridge.ts";
+import type { ClipboardProtocolMap } from "./areas/platform/clipboard.ts";
+import type { ExtensionsProtocolMap } from "./areas/platform/extensions.ts";
+import type { PropertiesProtocolMap } from "./areas/platform/properties.ts";
+import type { SecretsProtocolMap } from "./areas/platform/secrets.ts";
+import type { SessionProtocolMap } from "./areas/platform/session.ts";
+import type { ActionsProtocolMap } from "./areas/ui/actions.ts";
+import type { DialogsProtocolMap } from "./areas/ui/dialogs.ts";
+import type { IconsProtocolMap } from "./areas/ui/icons.ts";
+import type { NotificationsProtocolMap } from "./areas/ui/notifications.ts";
+import type { ProgressProtocolMap } from "./areas/ui/progress.ts";
+import type { RenderingProtocolMap } from "./areas/ui/rendering.ts";
+import type { StatusBarProtocolMap } from "./areas/ui/status-bar.ts";
+import type { WebViewProtocolMap } from "./areas/ui/web-view.ts";
+
+/**
+ * The whole conversation between the Node process and the Kotlin host, in the
+ * shape of @webext-core/messaging's ProtocolMap: each key is a `MessageType`
+ * member, each value says what the message carries and what answering it
+ * returns. Both ends are typed from this one map, which is the areas' maps
+ * together.
+ */
+export interface IdeProtocolMap
+  extends
+    SessionProtocolMap,
+    RenderingProtocolMap,
+    ActionsProtocolMap,
+    NotificationsProtocolMap,
+    DialogsProtocolMap,
+    EditorProtocolMap,
+    DocumentsProtocolMap,
+    DecorationsProtocolMap,
+    WebViewProtocolMap,
+    EmbedsProtocolMap,
+    ClipboardProtocolMap,
+    PropertiesProtocolMap,
+    SecretsProtocolMap,
+    WorkspaceProtocolMap,
+    DiagnosticsProtocolMap,
+    InlaysProtocolMap,
+    CompletionProtocolMap,
+    HoverProtocolMap,
+    ReferencesProtocolMap,
+    ProvidersProtocolMap,
+    BridgeProtocolMap,
+    ExtensionsProtocolMap,
+    IconsProtocolMap,
+    ProgressProtocolMap,
+    StatusBarProtocolMap {}

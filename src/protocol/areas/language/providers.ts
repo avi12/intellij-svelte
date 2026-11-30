@@ -1,0 +1,40 @@
+import { z } from "zod";
+
+import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
+import { nothingSchema } from "#src/protocol/schemas/message-schemas.js";
+import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
+
+/** Provider refresh: the app asks the host to ask the language providers again. */
+export const ProvidersMessageType = {
+  REFRESH_PROVIDERS: "refreshProviders"
+} as const;
+
+/** The language-feature kinds a refresh may name: the ones the host asks about a document. */
+export const ProviderKind = {
+  DIAGNOSTICS: "diagnostics",
+  INLAYS: "inlays",
+  COMPLETION: "completion",
+  HOVER: "hover",
+  REFERENCES: "references"
+} as const;
+
+/** One of `ProviderKind`'s values. */
+export type ProviderKind = (typeof ProviderKind)[keyof typeof ProviderKind];
+
+/** Which kind to ask again; left out, all of them. */
+const refreshProvidersSchema = z.object({ kind: z.enum(ProviderKind).optional() });
+
+/** The payload of a refresh. */
+export type RefreshProviders = z.infer<typeof refreshProvidersSchema>;
+
+/** What each message of this area carries and what answering it returns. */
+export interface ProvidersProtocolMap {
+  [ProvidersMessageType.REFRESH_PROVIDERS]: ProtocolWithReturn<RefreshProviders, void>;
+}
+
+export const PROVIDERS_SCHEMAS = {
+  [ProvidersMessageType.REFRESH_PROVIDERS]: {
+    data: refreshProvidersSchema,
+    returns: nothingSchema
+  }
+} as const satisfies Record<keyof ProvidersProtocolMap, MessageSchemas>;
