@@ -1,0 +1,70 @@
+package com.avi12.intellijsvelte.ide.appearance
+
+import com.avi12.intellijsvelte.json.JsonWriter
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
+
+class EnvironmentFeaturesTest {
+  private val desktop =
+    PlatformFacts(
+      isSystemHighContrast = false,
+      isHighContrastTheme = false,
+      mouseButtons = 5,
+      scale = 1.5,
+      displayBitDepth = 32
+    )
+
+  @Test
+  fun `a desktop with a mouse answers hover, pointer and color`() {
+    val features = EnvironmentFeatures.of(desktop)
+    assertEquals("hover", features.hover)
+    assertEquals("fine", features.pointer)
+    assertEquals(8, features.colorBits)
+    assertEquals(1.5, features.scale)
+    assertEquals("no-preference", features.contrast)
+    assertEquals("none", features.forcedColors)
+  }
+
+  @Test
+  fun `a system contrast theme is more contrast and forced colors`() {
+    val features = EnvironmentFeatures.of(desktop.copy(isSystemHighContrast = true))
+    assertEquals("more", features.contrast)
+    assertEquals("active", features.forcedColors)
+  }
+
+  @Test
+  fun `a high contrast IDE theme is more contrast but not forced colors`() {
+    val features = EnvironmentFeatures.of(desktop.copy(isSystemHighContrast = null, isHighContrastTheme = true))
+    assertEquals("more", features.contrast)
+    assertEquals("none", features.forcedColors)
+  }
+
+  @Test
+  fun `what no platform api tells stays unknown`() {
+    val features =
+      EnvironmentFeatures.of(desktop.copy(isSystemHighContrast = null, mouseButtons = -1, displayBitDepth = -1))
+    assertNull(features.reducedMotion)
+    assertNull(features.reducedTransparency)
+    assertNull(features.contrast)
+    assertNull(features.hover)
+    assertNull(features.pointer)
+    assertNull(features.colorBits)
+  }
+
+  @Test
+  fun `a deep display has ten bits a channel`() {
+    assertEquals(10, EnvironmentFeatures.of(desktop.copy(displayBitDepth = 30)).colorBits)
+  }
+
+  @Test
+  fun `the wire carries every feature, null for the unknown ones`() {
+    val text = JsonWriter.write(EnvironmentFeatures.of(desktop.copy(mouseButtons = null)).toJson())
+    assertEquals(
+      """{"reducedMotion":null,"contrast":"no-preference","reducedTransparency":null,"forcedColors":"none",""" +
+        """"scale":1.5,"hover":null,"anyHover":null,"pointer":null,"anyPointer":null,"update":"fast",""" +
+        """"scripting":"enabled","displayMode":"standalone","colorBits":8}""",
+      text
+    )
+  }
+}

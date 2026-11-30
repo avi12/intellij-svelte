@@ -1,0 +1,93 @@
+package com.avi12.intellijsvelte.workspace
+
+import com.avi12.intellijsvelte.ide.IdeContext
+import com.avi12.intellijsvelte.ide.IdeHandler
+import com.avi12.intellijsvelte.ide.appearance.IdeAppearance
+import com.avi12.intellijsvelte.ide.blocking
+import com.avi12.intellijsvelte.json.JsonArray
+import com.avi12.intellijsvelte.json.JsonNull
+import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.booleanOrNull
+import com.avi12.intellijsvelte.json.member
+import com.avi12.intellijsvelte.json.requireString
+import com.avi12.intellijsvelte.json.stringsOrEmpty
+import com.avi12.intellijsvelte.json.toJson
+import com.avi12.intellijsvelte.wire.Field
+import com.avi12.intellijsvelte.wire.MessageType
+import com.intellij.ide.BrowserUtil
+import com.intellij.openapi.application.EDT
+import com.intellij.openapi.application.ModalityState
+import com.intellij.openapi.application.asContextElement
+import com.intellij.openapi.util.SystemInfo
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.awt.GraphicsEnvironment
+import java.awt.Robot
+
+private const val KEY_DELAY_MILLISECONDS = 15
+private val WEB_ADDRESS = Regex("^https?://.+", RegexOption.IGNORE_CASE)
+
+private fun strings(values: List<String>): JsonValue = JsonArray(values.map { it.toJson() })
+
+/** Asking the system for its fonts can take a second the first time, so it is done off the UI thread. */
+private suspend fun listFonts(): JsonValue =
+  blocking {
+    strings(GraphicsEnvironment.getLocalGraphicsEnvironment().availableFontFamilyNames.toList())
+  }
+
+/** Read on the UI thread whatever dialog is open, so a settings page can ask too. */
+private suspend fun readThemeColors(): JsonValue =
+  withContext(Dispatchers.EDT + ModalityState.any().asContextElement()) {
+    val scheme = IdeAppearance.scheme
+    themeColorsPayload(scheme.defaultForeground) { currentColor(it, scheme) }
+  }
+
+/**
+ * Types keystrokes as the operating system's own input, into whatever has the keyboard focus, which is another
+ * application when the IDE is not in front. Every keystroke is read before the first is typed, so a mistake in the
+ * list types nothing.
+ */
+private suspend fun sendKeys(data: JsonValue): JsonValue {
+  val chords =
+    data.member(Field.KEYS).stringsOrEmpty().map {
+      KeyChords.parse(keys = it, isWindows = SystemInfo.isWindows)
+    }
+  val presses = chords.flatMap { it.presses() }
+  blocking {
+    val robot = Robot()
+    robot.autoDelay = KEY_DELAY_MILLISECONDS
+    for (press in presses) {
+      if (press.isDown) {
+        robot.keyPress(press.keyCode)
+      } else {
+        robot.keyRelease(press.keyCode)
+      }
+    }
+  }
+  return JsonNull
+}
+
+private fun openInBrowser(data: JsonValue): JsonValue {
+  val url = data.requireString(Field.URL)
+  require(WEB_ADDRESS.matches(url)) { "Only http and https addresses are opened in the browser" }
+  BrowserUtil.browse(url)
+  return JsonNull
+}
+
+/** What the workspace has: changed files, fonts, the theme's colours, a file's references, the keyboard, the browser. */
+internal fun workspaceHandlers(context: IdeContext): Map<String, IdeHandler> {
+  val watcher = FileWatcher(context)
+  return mapOf(
+    MessageType.WATCH_FILES to { data ->
+      watcher.watch(data.member(Field.IS_WATCHING).booleanOrNull() ?: false)
+      JsonNull
+    },
+    MessageType.LIST_FONTS to { listFonts() },
+    MessageType.READ_THEME_COLORS to { readThemeColors() },
+    MessageType.RESOLVE_REFERENCES to { data ->
+      strings(resolveReferences(context.project, data.requireString(Field.PATH)))
+    },
+    MessageType.SEND_KEYS to { data -> sendKeys(data) },
+    MessageType.OPEN_IN_BROWSER to { data -> openInBrowser(data) }
+  )
+}

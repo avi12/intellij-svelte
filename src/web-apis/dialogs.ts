@@ -1,0 +1,41 @@
+import { ideLink } from "#src/ide/connection.js";
+import { MessageIcon } from "#src/protocol/areas/ui/dialogs.js";
+import { MessageType } from "#src/protocol/names/message-type.js";
+
+const OK_LABEL = "OK";
+const CANCEL_LABEL = "Cancel";
+const OK_BUTTON = 0;
+
+// The web's alert, confirm and prompt block the page; a plugin cannot block
+// the IDE from another process, so each returns a promise to await instead.
+
+/** The web's `alert`, as a modal IDE message; resolves when it is closed. */
+export async function alert(message: string) {
+  await ideLink().sendMessage(MessageType.SHOW_MESSAGE, {
+    title: "",
+    message,
+    buttons: [OK_LABEL],
+    icon: MessageIcon.INFORMATION
+  });
+}
+
+/** The web's `confirm`; resolves `true` when the user pressed OK. */
+export async function confirm(message: string) {
+  const button = await ideLink().sendMessage(MessageType.SHOW_MESSAGE, {
+    title: "",
+    message,
+    buttons: [OK_LABEL, CANCEL_LABEL],
+    icon: MessageIcon.QUESTION
+  });
+  return button === OK_BUTTON;
+}
+
+// Positional, as the web's prompt is.
+/** The web's `prompt`; resolves with the text, or `null` when cancelled. */
+export function prompt(message: string, initialValue = "") {
+  return ideLink().sendMessage(MessageType.SHOW_INPUT, {
+    title: "",
+    message,
+    initialValue
+  });
+}

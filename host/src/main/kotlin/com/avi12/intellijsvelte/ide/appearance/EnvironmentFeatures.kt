@@ -1,0 +1,97 @@
+package com.avi12.intellijsvelte.ide.appearance
+
+import com.avi12.intellijsvelte.json.JsonNull
+import com.avi12.intellijsvelte.json.JsonNumber
+import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.jsonObject
+import com.avi12.intellijsvelte.json.toJson
+import com.avi12.intellijsvelte.wire.Field
+
+/** What the platform could be asked; each is null where it has no way to tell. */
+internal data class PlatformFacts(
+  /** The operating system's high contrast mode (Windows); null where there is none to ask. */
+  val isSystemHighContrast: Boolean?,
+  val isHighContrastTheme: Boolean,
+  /** The number of mouse buttons, null or not above zero when no mouse is known. */
+  val mouseButtons: Int?,
+  val scale: Double,
+  val displayBitDepth: Int?
+)
+
+/**
+ * The media features of `environmentChanged`, spelled as a stylesheet's query spells them; a null is a feature the
+ * platform cannot answer, which the app reports once by name when a query asks for it.
+ */
+internal data class EnvironmentFeatures(
+  val reducedMotion: String?,
+  val contrast: String?,
+  val reducedTransparency: String?,
+  val forcedColors: String,
+  val scale: Double,
+  val hover: String?,
+  val pointer: String?,
+  val update: String,
+  val scripting: String,
+  val displayMode: String,
+  val colorBits: Int?
+) {
+  fun toJson(): JsonValue =
+    jsonObject(
+      Field.REDUCED_MOTION to reducedMotion.toJson(),
+      Field.CONTRAST to contrast.toJson(),
+      Field.REDUCED_TRANSPARENCY to reducedTransparency.toJson(),
+      Field.FORCED_COLORS to forcedColors.toJson(),
+      Field.SCALE to JsonNumber(scale),
+      Field.HOVER to hover.toJson(),
+      Field.ANY_HOVER to hover.toJson(),
+      Field.POINTER to pointer.toJson(),
+      Field.ANY_POINTER to pointer.toJson(),
+      Field.UPDATE to update.toJson(),
+      Field.SCRIPTING to scripting.toJson(),
+      Field.DISPLAY_MODE to displayMode.toJson(),
+      Field.COLOR_BITS to (colorBits?.toJson() ?: JsonNull)
+    )
+
+  companion object {
+    private const val BITS_PER_CHANNEL_SRGB = 8
+    private const val BITS_PER_CHANNEL_DEEP = 10
+    private const val DEPTH_SRGB = 24
+    private const val DEPTH_SRGB_ALPHA = 32
+    private const val DEPTH_DEEP = 30
+
+    /**
+     * Answers each feature from the facts: a contrast the system and the theme do not say is unknown, and so are
+     * motion and transparency (no platform API tells them), and a pointer with no known mouse.
+     */
+    fun of(facts: PlatformFacts): EnvironmentFeatures {
+      val hasMouse = (facts.mouseButtons ?: 0) > 0
+      return EnvironmentFeatures(
+        reducedMotion = null,
+        contrast = contrastOf(facts),
+        reducedTransparency = null,
+        forcedColors = "active".takeIf { facts.isSystemHighContrast == true } ?: "none",
+        scale = facts.scale,
+        hover = "hover".takeIf { hasMouse },
+        pointer = "fine".takeIf { hasMouse },
+        update = "fast",
+        scripting = "enabled",
+        displayMode = "standalone",
+        colorBits = colorBitsOf(facts.displayBitDepth)
+      )
+    }
+
+    private fun contrastOf(facts: PlatformFacts): String? =
+      when {
+        facts.isSystemHighContrast == true || facts.isHighContrastTheme -> "more"
+        facts.isSystemHighContrast == false -> "no-preference"
+        else -> null
+      }
+
+    private fun colorBitsOf(bitDepth: Int?): Int? =
+      when (bitDepth) {
+        DEPTH_SRGB, DEPTH_SRGB_ALPHA -> BITS_PER_CHANNEL_SRGB
+        DEPTH_DEEP -> BITS_PER_CHANNEL_DEEP
+        else -> null
+      }
+  }
+}
