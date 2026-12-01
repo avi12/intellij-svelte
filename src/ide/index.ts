@@ -51,6 +51,10 @@ export {
 } from "./project/workspace.ts";
 export { ThemeColorKey } from "#src/protocol/areas/editor/workspace.js";
 export type { FilesChanged, ThemeColors } from "#src/protocol/areas/editor/workspace.js";
+export { findPadeSession } from "./pade/pade.ts";
+export type { PadeSession, PadeSessionOptions } from "./pade/pade.ts";
+export { PadeSendStatus } from "./pade/result.ts";
+export type { PadeSendResult } from "./pade/result.ts";
 
 /** Opens a file in the editor, at a line and column when given (both from zero). */
 export function openFile(file: OpenFile) {

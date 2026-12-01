@@ -265,6 +265,25 @@ const token = await secrets.get("apiToken"); // null when there is none
 await secrets.delete("apiToken");
 ```
 
+## PADE
+
+`findPadeSession` from `intellij-svelte/ide` finds the agent session of [PADE](https://github.com/avi12/pade) that offers
+the open project, when PADE opened the project in this IDE and still runs. `send` types the text into that agent's
+terminal and submits it, as if the user had typed it
+
+```ts
+const session = await findPadeSession(); // undefined when PADE offers no session for the project
+const result = await session?.send("Explain the selected function");
+if (result?.status === PadeSendStatus.FAILED) showHint(result.message);
+```
+
+- A live session is enough on its own: an IDE that was already running when PADE opened the project never sees PADE's
+  environment, so nothing else is asked of it
+- Look the session up again before each send: PADE follows the user to the session they switch to, and stops offering
+  one they close (`send` then answers `sessionGone`)
+- The text is cleaned first (line endings as `\n`, no control character but newline and tab) and may be 64 KiB at most;
+  the bridge's token never leaves the module
+
 ## Icons
 
 `<Icon name="AllIcons.Actions.Copy" />` and the `icon` prop of `Button`, `Label`, `Link` and `Tab` take the name of an
