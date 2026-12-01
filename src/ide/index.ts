@@ -44,6 +44,7 @@ export {
   listFonts,
   onFilesChanged,
   openInBrowser,
+  readProjectInfo,
   readThemeColors,
   resolveReferences,
   sendKeys
@@ -87,9 +88,4 @@ export function isProjectActive() {
  */
 export function showToolWindow(id: string) {
   return ideLink().sendMessage(MessageType.SHOW_TOOL_WINDOW, { id });
-}
-
-/** The name and folder of the open project. */
-export function readProjectInfo() {
-  return ideLink().sendMessage(MessageType.READ_PROJECT_INFO);
 }

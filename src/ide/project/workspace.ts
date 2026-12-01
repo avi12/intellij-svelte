@@ -80,6 +80,17 @@ export function listFonts() {
 }
 
 /**
+ * The name and folder of the open project.
+ *
+ * @example
+ * const { name, basePath } = await readProjectInfo();
+ * console.error(name, "lives in", basePath ?? "no folder");
+ */
+export function readProjectInfo() {
+  return ideLink().sendMessage(MessageType.READ_PROJECT_INFO);
+}
+
+/**
  * The colours of the IDE as it looks now, one for every `ThemeColorKey`: the editor's colour scheme gives
  * `background`, `foreground`, `selection`, `caret`, `lineNumber` and `gutterBackground`, the UI theme the rest.
  *
