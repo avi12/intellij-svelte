@@ -77,6 +77,8 @@ const colorSchema = z.string().min(1);
 const highlighterStyleSchema = z.object({
   background: colorSchema.optional(),
   gutterColor: colorSchema.optional(),
+  /** A mark in the editor's overview ruler (the error stripe at the right edge), in this colour. */
+  stripeColor: colorSchema.optional(),
   layer: z.enum(HighlighterLayer).optional(),
   gutterIcon: iconSchema.optional(),
   tooltip: z.string().min(1).optional(),

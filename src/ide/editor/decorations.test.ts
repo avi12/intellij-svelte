@@ -101,6 +101,22 @@ test("highlighters still shown when the plugin stops are removed", async () => {
   assert.deepEqual(removed, [1, 2, 3]);
 });
 
+test("a stripeColor reaches the host untouched, for the overview ruler", async () => {
+  const { added, stop } = await startHighlightingHost();
+  await addHighlighters({
+    path: PATH,
+    ranges: [],
+    style: {
+      stripeColor: "#00e5ff"
+    }
+  });
+  assert.deepEqual(
+    added.map(({ style }) => style),
+    [{ stripeColor: "#00e5ff" }]
+  );
+  stop();
+});
+
 test("a line status is the theme's colour for it, and an explicit gutter colour wins", async () => {
   const { added, stop } = await startHighlightingHost();
   await addHighlighters({

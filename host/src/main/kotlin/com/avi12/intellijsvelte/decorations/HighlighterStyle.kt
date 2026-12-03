@@ -111,6 +111,7 @@ internal class HighlighterStyle(
 ) {
   private val background = colorOf(style.member(Field.BACKGROUND))
   private val gutter = colorOf(style.member(Field.GUTTER_COLOR))
+  private val stripe = colorOf(style.member(Field.STRIPE_COLOR))
 
   val gutterIcon: Icon? = IconResolver.fromWire(style.member(Field.GUTTER_ICON))
   val tooltip: String? = style.member(Field.TOOLTIP).stringOrNull()
@@ -120,11 +121,18 @@ internal class HighlighterStyle(
 
   val attributes: TextAttributes?
     get() {
-      val isUnstyled = background == null && gutter == null && gutterIcon == null
+      val isUnstyled = background == null && gutter == null && stripe == null && gutterIcon == null
       if (isUnstyled) {
         return IdeAppearance.scheme.getAttributes(EditorColors.TEXT_SEARCH_RESULT_ATTRIBUTES)
       }
-      return background?.let { TextAttributes().apply { backgroundColor = it } }
+      val hasNoTextAttributes = background == null && stripe == null
+      if (hasNoTextAttributes) {
+        return null
+      }
+      return TextAttributes().apply {
+        backgroundColor = background
+        errorStripeColor = stripe
+      }
     }
 
   fun gutterRenderer(highlighter: RangeHighlighter): LineMarkerRenderer? = gutter?.let { GutterStripe(it, highlighter) }
