@@ -60,4 +60,10 @@ After each change run `bun run lint` and `bun run test`; after anything that rem
 - What contributions need at run time: the jar depends optionally on every plugin that declares a point (`withOptionalDependencies`); a theme or scheme reads its file through `withResourcesFromDisk`; languages read `appPath()`, the host project's `app` in dev; the host's own startup activities implement `StartsWithProject`, so one added live runs now (never call the override-only `ProjectActivity.execute`); applies run in a write action on a non-modal EDT, and `dev` waits on the host's `received.json` while a dialog holds them
 - The host must stay unloadable: no `ApplicationComponent`, no static listeners, nothing registered without a `Disposable` parent, a project service stops its Node process in `dispose`; `DevReloadWatcher` nudges the IDE's VFS because it looks for a rebuilt plugin only on window focus
 - Windows maps the plugin's jars, so `host-watch.ts` renames them aside before Gradle writes new ones; `host/build.gradle.kts` drops `idea.required.plugins.id` because the IDE never unloads a required plugin
-- A dev server import that fails (the framework's `dist` being rebuilt) is retried and keeps the previous plugin (`safe-reload.ts`); `bun run build` writes `dist` beside itself and swaps it in
+- A change of the framework's `dist` (a rebuild) is served once it has been quiet for 500 ms, and a failed import keeps the previous plugin (`svelte-hot --framework`); `bun run build` writes `dist` beside itself and swaps it in
+
+# i18n (`src/i18n/`)
+
+- `chrome.i18n` shape on purpose: `_locales/<locale>/messages.json`, `getMessage`, `__MSG_name__`; the same module shape as `vscode-svelte`
+- Pure parts (`catalog`, `format`, `locale`, `detect`) have no Node imports; `build/` is Node-only and runs in the build
+- The UI language arrives in `environmentChanged.locale` (Kotlin `EnvironmentReporter`, `DynamicBundle.getLocale()`)

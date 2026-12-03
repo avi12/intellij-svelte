@@ -3,6 +3,22 @@
 Svelte 5 UI for IntelliJ Platform plugins: tool windows, actions, settings pages, editor features and background work
 written in Svelte and TypeScript, shown as native Swing components, with no Kotlin to write
 
+## Start developing
+
+In a clone of this repository, one command installs a plugin into your own IDE and keeps it current; it builds the
+framework first when `dist/` is missing or out of date, builds the dev server (needs [Rust](https://rustup.rs)), and
+finds the installed IDE by itself
+
+```sh
+bun install
+bun run example todo                # any folder of examples/, or the folder of your own plugin
+bun run example todo --sandbox      # in a sandbox IDE, leaving your own untouched
+bun run example todo --dry-run      # only print the IDE found and the commands
+```
+
+`--ide`, `--sandbox`, `--open` and `--attach` are passed to [`dev`](#dev-server); a relative folder is read from the repository root
+Coding agents start at [API.md](API.md#for-coding-agents)
+
 ## Quick start
 
 You need Node 24 or newer, [Bun](https://bun.sh), and an IDE of build 262 or newer (WebStorm, IntelliJ IDEA...) to build against
@@ -11,7 +27,7 @@ You need Node 24 or newer, [Bun](https://bun.sh), and an IDE of build 262 or new
 npx intellij-svelte create my-plugin      # a folder with one tool window, ready to run
 cd my-plugin
 bun install
-bun run dev --ide "C:/Program Files/JetBrains/WebStorm"      # a sandbox IDE with the plugin, updating as you edit
+bun run dev --ide "C:/Program Files/JetBrains/WebStorm"      # installs into that IDE, updating as you edit
 bun run build --ide "C:/Program Files/JetBrains/WebStorm"    # the zip, in .intellij-svelte/host/build/distributions
 ```
 
@@ -61,6 +77,8 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.inlays.ts`         | Small pictures inside a line: `defineInlays({ filePatterns, run })`                                                                                                  |
 | `<name>.completion.ts`     | Suggestions at the caret: `defineCompletion({ filePatterns, run })`                                                                                                  |
 | `<name>.hover.ts`          | Documentation under the pointer: `defineHover({ filePatterns, run })`                                                                                                |
+| `<name>.intentions.ts`     | Alt+Enter actions at the caret, each a title and text edits: `defineIntentions({ filePatterns, run })`                                                               |
+| `<name>.intentions.ts`     | Alt+Enter actions at the caret, each a title and text edits: `defineIntentions({ filePatterns, run })`                                                               |
 | `<name>.references.ts`     | Links to files and places: `defineReferences({ filePatterns, run })`                                                                                                 |
 | `<name>.statusbar.ts`      | A status bar widget, live from Node: `export const statusBar = defineStatusBarWidget({ text }); statusBar.update({ text })` (`.svelte`: a click opens it as a popup) |
 | `<name>.icons.ts`          | The icon of the files whose name matches a pattern: `export const icons = defineFileIcons({ "*.toy": "icons/toy.svg" })`                                             |
@@ -83,11 +101,12 @@ same value as `"left"`. Every set is in [API.md](API.md#closed-sets-intellij-sve
 
 From `intellij-svelte/components`; inputs are bindable (`bind:value`, `bind:isSelected`, `bind:selectedIndex`)
 
-| Kind    | Components                                                                                                |
-| ------- | --------------------------------------------------------------------------------------------------------- |
-| Layout  | `Panel`, `ScrollPane`, `Splitter`, `Tabs`, `Tab`, `Separator`                                             |
-| Display | `Icon`, `Label`, `Link`, `ProgressBar`, `Spinner`, `WebView`                                              |
-| Input   | `Button`, `TextField` (`isPassword`), `NumberField`, `Slider`, `TextArea`, `CheckBox`, `ComboBox`, `List` |
+| Kind    | Components                                                                                                                                |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Layout  | `Panel`, `ScrollPane`, `Splitter`, `Tabs`, `Tab`, `Separator`                                                                             |
+| Display | `HtmlPane`, `Icon`, `Label`, `Link`, `ProgressBar`, `Spinner`, `SvgImage`, `WebView`                                                      |
+| Input   | `Button`, `TextField` (`isPassword`), `SearchField`, `NumberField`, `Slider`, `TextArea`, `CheckBox`, `ComboBox`, `List`, `Tree`, `Table` |
+| Overlay | `Popup`, `Tooltip`, `Dialog`                                                                                                              |
 
 How a component looks and where it sits is [CSS](#styling-with-css), not props
 `<Icon name="AllIcons.Actions.Copy" />` draws an icon of the IDE, and `Button`, `Label`, `Link` and `Tab` take `icon` (a name, completed from the IDE's own catalogue) or `iconSrc` (an `.svg` or `.png` path); see [Icons](API.md#icons)
@@ -134,9 +153,9 @@ Layout, spacing, color and responsiveness are CSS, never props: a component's `<
   `color`, `monochrome`, `color-gamut`, `scripting`, `update`, `display-mode`; `matchMedia()` reads the same evaluator. The
   host reports the theme, the surface size and, on connect and on every change, the rest (`environmentChanged`): `resolution`
   is the IDE's scale, `prefers-contrast` and `forced-colors` follow a high contrast theme (the IDE's, or Windows' own),
-  `hover` and `pointer` are a mouse, `color` is the screen's bits per channel. No platform API tells
-  `prefers-reduced-motion` and `prefers-reduced-transparency`, so a query on them (and on anything else the platform
-  cannot answer) matches nothing and the first one logs a warning naming the feature
+  `hover` and `pointer` are a mouse, `color` is the screen's bits per channel, and `prefers-reduced-motion` is
+  Windows' "Animation effects" switch. No platform API tells `prefers-reduced-transparency` (nor, off Windows, reduced
+  motion), so a query on it (and on anything else the platform cannot answer) matches nothing and the first one logs a warning naming the feature
 - `@container`: `container-type` (`size` or `inline-size`), `container-name` and the `container` shorthand make an element a
   container; `@container (width > 400px)` and `@container card (400px <= inline-size)` ask the nearest ancestor container
   (the nearest with that name), with the range syntax, `and`, `or` and `not`. The host reports the size of each
@@ -187,6 +206,7 @@ A rule that matches no instance still warns `css_unused_selector`
 | `column-gap` | px | the space between columns |
 | `grid-template-columns` | fr, auto, repeat() | the columns of a grid, by their share of the width |
 | `align-items` | start, center, end, stretch | where children sit across a flex panel |
+| `align-self` | auto, start, center, end, stretch | where this child sits across its parent's flex direction, instead of the parent's `align-items` |
 | `justify-content` | start, center, end | where children pack along a flex panel with no growing child |
 | `padding` | px (one to four) | the empty border inside a panel |
 | `padding-top`, `padding-right`, `padding-bottom`, `padding-left`, `padding-inline-start`, `padding-inline-end`, `padding-block-start`, `padding-block-end` | px | padding on one side |
@@ -194,7 +214,8 @@ A rule that matches no instance still warns `css_unused_selector`
 | `margin-top`, `margin-right`, `margin-bottom`, `margin-left`, `margin-inline-start`, `margin-inline-end`, `margin-block-start`, `margin-block-end` | px | margin on one side |
 | `padding-inline`, `padding-block` | px (one or two) | padding on both sides of an axis |
 | `margin-inline`, `margin-block` | px (one or two) | margin on both sides of an axis |
-| `inline-size`, `block-size`, `min-inline-size`, `min-block-size`, `max-inline-size`, `max-block-size`, `width`, `height`, `min-width`, `min-height`, `max-width`, `max-height` | px, auto | the preferred, minimum or maximum size |
+| `inline-size`, `min-inline-size`, `max-inline-size`, `width`, `min-width`, `max-width` | px, %, auto | the preferred, minimum or maximum size |
+| `block-size`, `min-block-size`, `max-block-size`, `height`, `min-height`, `max-height` | px, auto | the preferred, minimum or maximum size |
 | `color` | color | the text color |
 | `background-color` | color | the background, painted opaque |
 | `font-weight` | normal, bold, number | bold from 600 |
@@ -209,7 +230,15 @@ A rule that matches no instance still warns `css_unused_selector`
 | `caret-color` | color | the text cursor of a text field |
 | `scrollbar-color` | auto, color | the thumb and the track of the scroll bars, as `<thumb> <track>` |
 | `scrollbar-width` | auto, thin, none | thin makes the scroll bars narrow, none hides them |
-| `transition` | height <time> [easing], none | how a reveal opens and closes; without it, at once |
+| `transition` | <property> <time> [easing] [delay], ..., none | moves a change of a size, margin, padding, color or font size over the time, run by the host; a reveal opens and closes by its height |
+| `animation` | <name> <time> [easing] [delay] [count] [direction] [fill] | runs the `@keyframes` rule of that name, run by the host |
+| `animation-name` | a `@keyframes` name, none | the name of the animation |
+| `animation-duration` | time | the duration of the animation |
+| `animation-delay` | time | the delay of the animation |
+| `animation-timing-function` | easing | the easing of the animation |
+| `animation-iteration-count` | number, infinite | the count of the animation |
+| `animation-direction` | normal, reverse, alternate, alternate-reverse | the direction of the animation |
+| `animation-fill-mode` | none, forwards, backwards, both | the fill of the animation |
 | `container-type` | normal, size, inline-size | makes the element a container that its descendants' `@container` rules measure |
 | `container-name` | names, none | names the container, for `@container name (...)` |
 | `container` | name / type | the name and the type of a container in one |
@@ -311,6 +340,9 @@ What a browser has, backed by the IDE, as globals or from `intellij-svelte/web-a
 | `navigator.clipboard.readText()` / `writeText()`   | The clipboard                                           |
 | `matchMedia("(prefers-color-scheme: dark)")`       | The IDE theme, with `change` events                     |
 | `alert`, `confirm`, `prompt`                       | Modal dialogs; each returns a promise                   |
+
+Sound has no web equivalent in the IDE's own UI: `intellij-svelte/audio` plays and records PCM through the host's speakers and
+microphone (`AudioPlayer`, `AudioOutput`, `AudioInput`); see [API.md](API.md#audio)
 
 ## IDE APIs
 
@@ -450,26 +482,37 @@ handle lets go of its Java object when it is garbage collected or on `bridge.rel
 
 ## Dev server
 
-`intellij-svelte dev` runs the plugin from source through a Vite server inside the IDE's Node process: an edited
-`.svelte` file is swapped in place by Svelte's hot update, and an edit to any other module runs the plugin again over the
-same link, so the interface changes without restarting the IDE
-Everything else applies to the running sandbox too, without reloading the plugin or restarting the IDE:
+`intellij-svelte dev` installs the plugin into your own IDE (the one `--ide` picks) and runs it from source on
+`svelte-hot`, the Rust dev server: an edited `.svelte` file is swapped in place by Svelte's hot update, and an edit to
+any other module runs the plugin again over the same link, so the interface changes without restarting the IDE. `dev`
+never restarts your IDE: one that does not show the plugin yet loads it at its next start
 
-| You edit                                                                   | The sandbox                                                              |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| a `.svelte` component                                                      | swaps it in place (Svelte's hot update)                                  |
-| any other module, an entrypoint's code                                     | runs the plugin again over the same link                                 |
-| an entrypoint added, removed or with new options, `declarative`, listeners | registers or removes just that contribution (`Applied live in N s: ...`) |
-| the host's settings, an icon                                               | reads them again from disk and repaints                                  |
-| a language (`languages`), its grammar or its language server               | defines its classes, registers it, reloads grammars, restarts servers    |
-| a new theme                                                                | registers it from its file on disk                                       |
-| a theme's colours or editor scheme                                         | paints them on screen                                                    |
-| a resource file an extension names (live templates, a keymap, a bundle)    | registers that extension again, reading the file from disk               |
-| `declarative.resourceBundle`'s messages                                    | registers again each extension that gives a `key` and names no bundle    |
-| the framework's Kotlin host                                                | swaps the changed classes into the running plugin                        |
+- `--sandbox` runs a sandbox IDE instead; `--open <project folder>`, which needs it, picks the project it opens
+- `--attach <plugins folder>` installs into that folder instead of the one found from the IDE's `product-info.json`
+- The binary is built with `cargo build --release` when it is missing; `INTELLIJ_SVELTE_HOT` names one built elsewhere
+- Of the config's `vite`, only `resolve.alias` exists: any other option is an error. Imports support `?raw` and `?url`
+  (a file path); Vite's other import queries, and alias patterns, `base` or an object `query` in `import.meta.glob`,
+  are not supported ([PROTOCOL.md](native/PROTOCOL.md#differences-from-vite))
+- The loop that watches and rebuilds is a native program too (`host-hot`, built the same way when missing, or named by
+  `INTELLIJ_SVELTE_HOST_HOT`); Node runs only briefly, to prepare the host project
+- Vite is used only to build: `build`, `prepare`'s production bundle, and reading the entrypoints' options
 
-`--attach` applies edits the same way: its jar names the host project in a file, for an IDE not started by `dev`
-In `dev` the jar the IDE loads keeps only the plugin's identity, its themes and the extensions of points that are not
+Everything else applies to the running IDE too, without reloading the plugin or restarting it:
+
+| You edit                                                                   | The IDE                                                                   |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| a `.svelte` component                                                      | swaps it in place (Svelte's hot update)                                   |
+| any other module, an entrypoint's code                                     | runs the plugin again over the same link                                  |
+| an entrypoint added, removed or with new options, `declarative`, listeners | registers or removes just that contribution (`Applied live in N s: ...`)  |
+| the host's settings, an icon                                               | reads them again from disk and repaints                                   |
+| a language (`languages`), its grammar or its language server               | defines its classes, registers it, reloads grammars, restarts servers     |
+| a new theme                                                                | registers it from its file on disk                                        |
+| a theme's colours or editor scheme                                         | paints them on screen                                                     |
+| a resource file an extension names (live templates, a keymap, a bundle)    | registers that extension again, reading the file from disk                |
+| `declarative.resourceBundle`'s messages                                    | registers again each extension that gives a `key` and names no bundle     |
+| the framework's Kotlin host                                                | swaps every class it can; names the ones that wait for a restart, and why |
+
+An installed plugin's jar names the host project in a file, since your own IDE was not started by `dev`
 dynamic; the host registers every other contribution itself, each with its own disposable, and `dev` tells it what
 changed. A changed extension of a point that is not dynamic is registered too, with a note that what reads it may only
 see it after the next `dev` run. The console names anything that did not apply, with the fix
@@ -481,16 +524,29 @@ runs is linked already; a startup activity added while a project is open runs at
 The plugin's name, version, vendor and since-build mean nothing to a running IDE; the build picks them up
 Gradle runs on `JAVA_HOME` when it is Java 17 or newer, else on the Java the IDE ships, so no JDK is needed
 
-| Command                         | What it does                                        |
-| ------------------------------- | --------------------------------------------------- |
-| `intellij-svelte create <name>` | A new plugin in `./<name>`                          |
-| `intellij-svelte dev`           | A sandbox IDE with the plugin, updating as you edit |
-| `intellij-svelte build`         | The plugin zip                                      |
-| `intellij-svelte prepare`       | Only the generated host project and the bundle      |
-| `intellij-svelte metadata`      | The IDE's extension points and types, as a census   |
+| Command                         | What it does                                      |
+| ------------------------------- | ------------------------------------------------- |
+| `intellij-svelte create <name>` | A new plugin in `./<name>`                        |
+| `intellij-svelte dev`           | The plugin in your IDE, updating as you edit      |
+| `intellij-svelte build`         | The plugin zip                                    |
+| `intellij-svelte prepare`       | Only the generated host project and the bundle    |
+| `intellij-svelte metadata`      | The IDE's extension points and types, as a census |
 
 `--root <folder>` picks the plugin folder (the current one by default) and `--ide <IDE folder>` the IDE
-`dev --open <project folder>` opens that project in the sandbox, for a plugin that works on the files of other projects
+`dev --sandbox --open <project folder>` opens that project in a sandbox, for a plugin that works on other projects' files
+
+## Web view pages
+
+A plugin whose `<WebView>` shows pages of its own can serve them with hot swapping while it develops. `servePages` from
+`intellij-svelte/pages` runs `web-hot` (Rust, built with cargo when missing; `INTELLIJ_SVELTE_WEB_HOT` names one built
+elsewhere), which never reloads an open page; what it serves and supports is in
+[PROTOCOL.md](native/PROTOCOL.md#web-hot-browser-pages)
+
+```ts
+import { servePages } from "intellij-svelte/pages";
+
+const server = await servePages({ root: ".", pages: "webview", port: 5199 });
+```
 
 ## Extending
 
@@ -522,7 +578,7 @@ lists every area once, and `src/protocol/*.test.ts` fails when one is missing or
 bun install
 bun run build && bun run test
 bun run lint                                   # also ktlint and detekt for host/ and tools/metadata
-bun run example:dev --ide <IDE folder>
+bun run example todo
 ```
 
 `host/` is the Kotlin host, `tools/metadata/` reads the IDE's metadata, and `src/protocol` is the contract both sides follow
