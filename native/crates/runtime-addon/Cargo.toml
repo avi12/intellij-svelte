@@ -18,7 +18,6 @@ napi-build = "=2.7.0"
 
 # avi12-lint:begin rust-config (generated from lint-config rust-config; edit avi12-rust.local.toml)
 [lints.rust]
-# warnings-are-errors, no-suppression, naming-case, no-unused, no-dead-code
 # napi-rs's #[napi] macros expand to the unsafe N-API registration and callback glue a Node addon needs; this crate writes no unsafe block of its own
 unsafe_code = "allow"
 unsafe_op_in_unsafe_fn = "deny"

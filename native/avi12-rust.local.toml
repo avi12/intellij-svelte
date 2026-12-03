@@ -1,5 +1,5 @@
-# Exemptions of this crate from the house lint levels (rust-config-avi12), each with its reason
+# Exemptions of this workspace's crates from the house lint levels (rust-config-avi12), each with its reason
 
-[rust]
+[member.runtime-addon.rust]
 # napi-rs's #[napi] macros expand to the unsafe N-API registration and callback glue a Node addon needs; this crate writes no unsafe block of its own
 unsafe_code = "allow"

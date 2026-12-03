@@ -39,7 +39,7 @@ impl Echo {
 
 #[cfg(test)]
 mod tests {
-    use super::Echo;
+    use crate::Echo;
 
     #[test]
     fn counts_calls() {
