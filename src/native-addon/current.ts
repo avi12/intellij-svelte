@@ -1,0 +1,98 @@
+import path from "node:path";
+
+import type { AddonExports } from "./exports.ts";
+import { loadAddonFile } from "./load.ts";
+import { ADDON_DIRECTORY, ADDON_ENV, addonFileName } from "./platform.ts";
+
+/** Called with the new addon after a swap. */
+export type AddonSwapListener = (addon: AddonExports) => void;
+
+/** The current addon and the swap listeners, shared by every copy of this module a dev run serves. */
+interface AddonState {
+  current: AddonExports | undefined;
+  listeners: Set<AddonSwapListener>;
+}
+
+// The dev runtime installs the addon from its own copy of this module and a linked framework's modules are served as
+// fresh ones on a rebuild, so the state they share sits on the global scope under one name
+declare global {
+  var intellijSvelteAddon: AddonState | undefined;
+}
+
+function addonState() {
+  globalThis.intellijSvelteAddon ??= {
+    current: undefined,
+    listeners: new Set()
+  };
+  return globalThis.intellijSvelteAddon;
+}
+
+/**
+ * The addon the plugin ships, beside its bundle: `native/` next to the file Node runs, or the file `INTELLIJ_SVELTE_ADDON`
+ * names.
+ *
+ * @example
+ *   const file = shippedAddonFile();
+ */
+function shippedAddonFile({ env = process.env, entry = process.argv[1] ?? "" } = {}) {
+  return env[ADDON_ENV] ?? path.join(path.dirname(entry), ADDON_DIRECTORY, addonFileName());
+}
+
+/**
+ * The runtime addon's current exports. The first call loads the one shipped beside the bundle; in a dev run the dev
+ * server has loaded the build already, and a rebuild replaces it (see {@link onAddonSwap}).
+ * Read it on every use rather than keeping it: what it returns changes on a swap.
+ *
+ * @returns The addon's exports.
+ * @throws {Error} When the plugin ships no addon for this platform, naming the file looked for.
+ * @example
+ *   import { runtimeAddon } from "intellij-svelte/native-addon";
+ *   console.log(runtimeAddon().addonVersion());
+ */
+export function runtimeAddon() {
+  const state = addonState();
+  state.current ??= loadAddonFile({ file: shippedAddonFile() });
+  return state.current;
+}
+
+/**
+ * Calls `listener` with the new exports whenever a dev run swaps in a rebuilt addon. Objects made by the old one
+ * (an `Echo`) keep working on the old code; rebuild them from your own data, which is the state that matters.
+ *
+ * @returns A function that stops the calls.
+ * @example
+ *   let echo = new (runtimeAddon().Echo)();
+ *   const stop = onAddonSwap(addon => { echo = new addon.Echo(); });
+ */
+export function onAddonSwap(listener: AddonSwapListener) {
+  const { listeners } = addonState();
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/**
+ * Makes `addon` the current one; when one was current already, that is a swap and every listener hears of it. A
+ * listener that throws is reported and the others still run.
+ *
+ * @example
+ *   installAddon(loadHashedCopy({ file, cacheDir }).addon);
+ */
+export function installAddon(addon: AddonExports) {
+  const state = addonState();
+  const isSwap = state.current !== undefined;
+  state.current = addon;
+
+  if (!isSwap) {
+    return;
+  }
+
+  for (const listener of state.listeners) {
+    try {
+      listener(addon);
+    } catch (error) {
+      console.error("An onAddonSwap listener failed:", error);
+    }
+  }
+}
