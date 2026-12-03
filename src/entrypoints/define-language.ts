@@ -2,6 +2,7 @@ import type { CompletionOptions } from "#src/pipeline/kinds/language/completion.
 import type { DiagnosticsOptions } from "#src/pipeline/kinds/language/diagnostics.js";
 import type { HoverOptions } from "#src/pipeline/kinds/language/hover.js";
 import type { InlaysOptions } from "#src/pipeline/kinds/language/inlays.js";
+import type { IntentionsOptions } from "#src/pipeline/kinds/language/intentions.js";
 import type { ReferencesOptions } from "#src/pipeline/kinds/language/references.js";
 
 // The language features: each provider is one file that names the files it
@@ -96,5 +97,22 @@ export function defineHover(options: HoverOptions) {
  * @see https://plugins.jetbrains.com/docs/intellij/references-and-resolve.html
  */
 export function defineReferences(options: ReferencesOptions) {
+  return options;
+}
+
+/**
+ * Actions of the Alt+Enter menu at the caret, from `<name>.intentions.ts`: each is a title and the text edits it
+ * makes, in one undoable step. The first is the menu entry and the others are listed under it.
+ *
+ * @example
+ * export const intentions = defineIntentions({
+ *   filePatterns: ["*.md"],
+ *   run: ({ text, offset }) => text[offset] === "-" ? [{ title: "Make a task", edits: [{ start: offset, end: offset + 1, text: "- [ ]" }] }] : []
+ * });
+ * @param options - The files and the actions available at a place in one.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/code-intentions.html
+ */
+export function defineIntentions(options: IntentionsOptions) {
   return options;
 }

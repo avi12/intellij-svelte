@@ -2,6 +2,8 @@
 
 export type { CompletionOptions } from "#src/pipeline/kinds/language/completion.js";
 export type { DiagnosticsOptions } from "#src/pipeline/kinds/language/diagnostics.js";
+export type { IntentionsOptions } from "#src/pipeline/kinds/language/intentions.js";
+export type { Intention } from "#src/protocol/areas/language/intentions.js";
 export type { HoverOptions } from "#src/pipeline/kinds/language/hover.js";
 export type { InlaysOptions } from "#src/pipeline/kinds/language/inlays.js";
 export type { ReferencesOptions } from "#src/pipeline/kinds/language/references.js";
@@ -19,4 +21,11 @@ export type {
 } from "#src/protocol/areas/language/language-document.js";
 export type { Reference } from "#src/protocol/areas/language/references.js";
 
-export { defineCompletion, defineDiagnostics, defineHover, defineInlays, defineReferences } from "./define-language.ts";
+export {
+  defineCompletion,
+  defineDiagnostics,
+  defineHover,
+  defineInlays,
+  defineIntentions,
+  defineReferences
+} from "./define-language.ts";

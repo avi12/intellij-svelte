@@ -66,7 +66,7 @@ internal data class Diagnostic(
       )
     }
 
-    private fun fixOf(
+    fun fixOf(
       value: JsonValue,
       textLength: Int
     ): DiagnosticFix? {

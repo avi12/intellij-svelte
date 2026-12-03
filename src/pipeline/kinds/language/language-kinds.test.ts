@@ -15,6 +15,7 @@ import {
 import { DIAGNOSTICS_PROPERTY, diagnosticsKind, EXTERNAL_ANNOTATOR_CLASS, INSPECTION_CLASS } from "./diagnostics.ts";
 import { HOVER_PROPERTY, HOVER_TARGET_PROVIDER_CLASS, hoverKind } from "./hover.ts";
 import { INLAY_ACTIVITY_CLASS, INLAYS_PROPERTY, inlaysKind } from "./inlays.ts";
+import { INTENTION_ACTION_CLASS, INTENTIONS_PROPERTY, intentionsKind } from "./intentions.ts";
 import { LANGUAGE_KINDS } from "./language-kinds.ts";
 import {
   CSS_USAGES_PROVIDER_CLASS,
@@ -66,7 +67,14 @@ function plan({
 test("the language kinds are the five providers, each named by its file", () => {
   assert.deepEqual(
     LANGUAGE_KINDS.map(kind => kind.kind),
-    [diagnosticsKind.kind, inlaysKind.kind, completionKind.kind, hoverKind.kind, referencesKind.kind]
+    [
+      diagnosticsKind.kind,
+      inlaysKind.kind,
+      completionKind.kind,
+      hoverKind.kind,
+      referencesKind.kind,
+      intentionsKind.kind
+    ]
   );
   for (const kind of LANGUAGE_KINDS) {
     assert.ok(kind.pattern.test(`todo-lines.${kind.kind}`), kind.kind);
@@ -326,4 +334,22 @@ test("without isCssUsage the plugin needs nothing of the CSS plugin", async () =
   assert.deepEqual(planned.bundledPlugins, []);
   assert.deepEqual(planned.pluginXml.dependencies, []);
   assert.doesNotMatch(planned.pluginXml.extensions?.join("\n") ?? "", /classOrIdUsagesProvider/u);
+});
+
+test("intentions register the host's intention action and list their providers", async () => {
+  const planned = await plan({
+    kind: bindKind(intentionsKind),
+    name: "notes",
+    options: {
+      filePatterns: ["*.md"],
+      run
+    }
+  });
+  assert.deepEqual(planned.pluginXml.extensions, [
+    "<intentionAction>",
+    `  <className>${INTENTION_ACTION_CLASS}</className>`,
+    "  <category>intellij-svelte</category>",
+    "</intentionAction>"
+  ]);
+  assert.equal(INTENTIONS_PROPERTY, "intentions");
 });

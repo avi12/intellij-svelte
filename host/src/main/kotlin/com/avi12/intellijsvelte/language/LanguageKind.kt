@@ -19,7 +19,8 @@ internal enum class LanguageKind(
   INLAYS("inlays", MessageType.INLAYS),
   COMPLETION("completion", MessageType.COMPLETE),
   HOVER("hover", MessageType.HOVER),
-  REFERENCES("references", MessageType.REFERENCES);
+  REFERENCES("references", MessageType.REFERENCES),
+  INTENTIONS("intentions", MessageType.INTENTIONS);
 
   /** Every provider of this kind; read once, since the properties are part of the plugin. */
   val providers: List<ProviderSpec> by HostSettings.derived { ProviderSpec.parseAll(HostSettings.valueOf(property)) }

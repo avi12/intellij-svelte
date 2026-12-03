@@ -16,6 +16,7 @@ import { completionFeature } from "./completion.ts";
 import { diagnosticsFeature } from "./diagnostics.ts";
 import { hoverFeature } from "./hover.ts";
 import { inlaysFeature } from "./inlays.ts";
+import { intentionsFeature } from "./intentions.ts";
 import { createProviderRunner } from "./provider-runner.ts";
 import { referencesFeature } from "./references.ts";
 
@@ -384,4 +385,58 @@ test("a feature detaches its handler, so a run that follows an edit replaces the
     offset: 1
   });
   assert.equal(hover?.html, "second");
+});
+
+test("intentions return the provider's actions for the caret, and nothing when it has none", async () => {
+  const { host, stop } = await startFakeHost([
+    intentionsFeature({
+      [PROVIDER]: {
+        run: ({ offset }) =>
+          offset === 0
+            ? undefined
+            : [
+                {
+                  title: "Shout",
+                  edits: [
+                    {
+                      start: 4,
+                      end: 9,
+                      text: "HELLO"
+                    }
+                  ]
+                }
+              ]
+      }
+    })
+  ]);
+  const request = {
+    provider: PROVIDER,
+    ...DOCUMENT
+  };
+  assert.deepEqual(
+    await host.sendMessage(MessageType.INTENTIONS, {
+      ...request,
+      offset: 0
+    }),
+    []
+  );
+  assert.deepEqual(
+    await host.sendMessage(MessageType.INTENTIONS, {
+      ...request,
+      offset: 5
+    }),
+    [
+      {
+        title: "Shout",
+        edits: [
+          {
+            start: 4,
+            end: 9,
+            text: "HELLO"
+          }
+        ]
+      }
+    ]
+  );
+  stop();
 });
