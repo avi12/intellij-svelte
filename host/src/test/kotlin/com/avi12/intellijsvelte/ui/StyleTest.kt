@@ -54,4 +54,16 @@ class StyleTest {
   fun `display none hides`() {
     assertTrue(parse("""{"display":"none"}""").isHidden)
   }
+
+  @Test
+  fun `reads a percent width, a minimum and a maximum, and align-self`() {
+    val style = parse("""{"widthPercent":50,"minWidthPercent":10.5,"maxWidthPercent":100,"alignSelf":"center"}""")
+    assertEquals(50.0, style.widthPercent)
+    assertEquals(10.5, style.minWidthPercent)
+    assertEquals(100.0, style.maxWidthPercent)
+    assertEquals(Alignment.CENTER, style.alignSelf)
+    assertTrue(style.hasSize)
+    assertNull(parse("""{"alignSelf":"baseline"}""").alignSelf)
+    assertNull(Style().alignSelf)
+  }
 }

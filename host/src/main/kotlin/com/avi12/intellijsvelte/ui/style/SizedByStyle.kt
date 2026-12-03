@@ -20,3 +20,26 @@ internal fun resized(
   }
   return Dimension(width?.let(JBUI::scale) ?: base.width, height?.let(JBUI::scale) ?: base.height)
 }
+
+/** [natural] as the preferred size a styled component asks for: its set axes, held within its `min-` and `max-` ones. */
+internal fun bounded(
+  natural: Dimension,
+  style: Style?
+): Dimension {
+  style ?: return natural
+  return Dimension(
+    boundedAxis(natural.width, style.width, style.minWidth, style.maxWidth),
+    boundedAxis(natural.height, style.height, style.minHeight, style.maxHeight)
+  )
+}
+
+private fun boundedAxis(
+  natural: Int,
+  set: Int?,
+  least: Int?,
+  most: Int?
+): Int {
+  val wanted = set?.let(JBUI::scale) ?: natural
+  val capped = most?.let { wanted.coerceAtMost(JBUI.scale(it)) } ?: wanted
+  return least?.let { capped.coerceAtLeast(JBUI.scale(it)) } ?: capped
+}

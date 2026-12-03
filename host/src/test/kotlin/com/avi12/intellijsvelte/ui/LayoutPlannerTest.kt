@@ -73,4 +73,25 @@ class LayoutPlannerTest {
     val cells = LayoutPlanner.plan(Style(rowGap = 4), listOf(plain, Style(margin = Edges(top = 2, left = 5))))
     assertEquals(Edges(top = 6, left = 5), cells[1].insets)
   }
+
+  @Test
+  fun `align-self places one child across its panel instead of align-items`() {
+    val cells =
+      LayoutPlanner.plan(
+        Style(display = Display.FLEX, direction = Direction.COLUMN),
+        listOf(plain, Style(alignSelf = Alignment.CENTER), Style(alignSelf = Alignment.END))
+      )
+    assertEquals(listOf(CellFill.HORIZONTAL, CellFill.NONE, CellFill.NONE), cells.map { it.fill })
+    assertEquals(listOf(Alignment.STRETCH, Alignment.CENTER, Alignment.END), cells.map { it.anchor.horizontal })
+  }
+
+  @Test
+  fun `a stretching align-self fills a panel that centres the rest`() {
+    val cells =
+      LayoutPlanner.plan(
+        Style(display = Display.FLEX, alignItems = Alignment.CENTER),
+        listOf(plain, Style(alignSelf = Alignment.STRETCH))
+      )
+    assertEquals(listOf(CellFill.NONE, CellFill.VERTICAL), cells.map { it.fill })
+  }
 }

@@ -22,7 +22,9 @@ internal data class Cell(
   val weightY: Double,
   val fill: CellFill,
   val anchor: CellAnchor,
-  val insets: Edges
+  val insets: Edges,
+  /** The child's own style: what the layout still resolves against the panel (a width in percent). */
+  val style: Style = Style()
 )
 
 /** What a child asks along one axis of its cell. */
@@ -56,8 +58,10 @@ internal object LayoutPlanner {
   ): List<Cell> {
     val hasGrowing = children.any { it.grow > 0 }
     val gap = panel.columnGap.takeIf { isRow } ?: panel.rowGap
-    val cross = Slot(1.0, panel.alignItems, panel.alignItems == Alignment.STRETCH)
     return children.mapIndexed { index, child ->
+      // `align-self` replaces the panel's `align-items` for this child
+      val across = child.alignSelf ?: panel.alignItems
+      val cross = Slot(1.0, across, across == Alignment.STRETCH)
       val packing = Packing(panel.justifyContent, index, children.lastIndex)
       val main =
         if (hasGrowing) {
@@ -66,7 +70,7 @@ internal object LayoutPlanner {
           Slot(packing.weight, packing.anchor, false)
         }
       val gapBefore = gap.takeIf { index > 0 } ?: 0
-      cell(index, isRow, main, cross, child.margin.addBefore(isRow, gapBefore))
+      cell(index, isRow, main, cross, child.margin.addBefore(isRow, gapBefore)).copy(style = child)
     }
   }
 
@@ -150,7 +154,8 @@ internal object LayoutPlanner {
           child.margin.copy(
             top = child.margin.top + (panel.rowGap.takeIf { row > 0 } ?: 0),
             left = child.margin.left + (panel.columnGap.takeIf { column > 0 } ?: 0)
-          )
+          ),
+        style = child
       )
     }
   }

@@ -50,14 +50,18 @@ internal data class Style(
   val columnGap: Int = 0,
   val columnWeights: List<Double> = listOf(1.0),
   val alignItems: Alignment = Alignment.STRETCH,
+  val alignSelf: Alignment? = null,
   val justifyContent: Alignment = Alignment.START,
   val padding: Edges = Edges(),
   val margin: Edges = Edges(),
   val width: Int? = null,
+  val widthPercent: Double? = null,
   val height: Int? = null,
   val minWidth: Int? = null,
+  val minWidthPercent: Double? = null,
   val minHeight: Int? = null,
   val maxWidth: Int? = null,
+  val maxWidthPercent: Double? = null,
   val maxHeight: Int? = null,
   val color: Int? = null,
   val backgroundColor: Int? = null,
@@ -67,7 +71,8 @@ internal data class Style(
   val fontFamily: String? = null,
   val appearance: Appearance = Appearance(),
   val cursor: CursorKind? = null,
-  val transition: Transition? = null,
+  val transitions: Transitions = Transitions(),
+  val animation: Animation? = null,
   val parts: Map<Part, Style> = emptyMap()
 ) {
   /** What the stylesheets resolved for one part of the component, the default style when none did. */
@@ -80,7 +85,11 @@ internal data class Style(
     get() = listOf(fontWeight, fontSize, isItalic, fontFamily, appearance.isUnderlined).any { it != null }
 
   val hasSize: Boolean
-    get() = listOf(width, height, minWidth, minHeight, maxWidth, maxHeight).any { it != null }
+    get() = listOf(width, height, minWidth, minHeight, maxWidth, maxHeight).any { it != null } || hasWidthShare
+
+  /** Whether a width, a minimum or a maximum is a share of the parent's, which the layout resolves. */
+  val hasWidthShare: Boolean
+    get() = listOf(widthPercent, minWidthPercent, maxWidthPercent).any { it != null }
 
   companion object {
     /** `JsonNull` (the attribute was removed) and a shape that is not an object both give the default style. */
@@ -111,14 +120,18 @@ internal data class Style(
         columnGap = int(StyleKey.COLUMN_GAP) ?: 0,
         columnWeights = columns.ifEmpty { listOf(1.0) },
         alignItems = keyword(StyleKey.ALIGN_ITEMS, Alignment.entries, Alignment::wireName, Alignment.STRETCH),
+        alignSelf = Alignment.entries.firstOrNull { it.wireName == json.member(StyleKey.ALIGN_SELF).stringOrNull() },
         justifyContent = keyword(StyleKey.JUSTIFY_CONTENT, Alignment.entries, Alignment::wireName, Alignment.START),
         padding = edges("padding"),
         margin = edges("margin"),
         width = int(StyleKey.WIDTH),
+        widthPercent = json.member(StyleKey.WIDTH_PERCENT).doubleOrNull(),
         height = int(StyleKey.HEIGHT),
         minWidth = int(StyleKey.MIN_WIDTH),
+        minWidthPercent = json.member(StyleKey.MIN_WIDTH_PERCENT).doubleOrNull(),
         minHeight = int(StyleKey.MIN_HEIGHT),
         maxWidth = int(StyleKey.MAX_WIDTH),
+        maxWidthPercent = json.member(StyleKey.MAX_WIDTH_PERCENT).doubleOrNull(),
         maxHeight = int(StyleKey.MAX_HEIGHT),
         color = parseColor(json.member(StyleKey.COLOR).stringOrNull()),
         backgroundColor = parseColor(json.member(StyleKey.BACKGROUND_COLOR).stringOrNull()),
@@ -128,7 +141,8 @@ internal data class Style(
         fontFamily = json.member(StyleKey.FONT_FAMILY).stringOrNull()?.takeIf { it.isNotBlank() },
         appearance = Appearance.parse(json),
         cursor = Cursors.parse(json.member(StyleKey.CURSOR).stringOrNull()),
-        transition = Transition.parse(json),
+        transitions = Transitions.parse(json),
+        animation = Animation.parse(json),
         parts = Part.entries.mapNotNull { part -> partOf(json, part) }.toMap()
       )
     }

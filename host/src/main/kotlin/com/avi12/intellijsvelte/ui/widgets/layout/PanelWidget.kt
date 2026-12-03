@@ -3,60 +3,40 @@ package com.avi12.intellijsvelte.ui.widgets.layout
 import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
-import com.avi12.intellijsvelte.ui.layout.LayoutPlanner
-import com.avi12.intellijsvelte.ui.layout.toConstraints
+import com.avi12.intellijsvelte.ui.layout.FlexLayout
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.paint.BoxLook
 import com.avi12.intellijsvelte.ui.paint.BoxPainter
 import com.avi12.intellijsvelte.ui.style.SizedByStyle
 import com.avi12.intellijsvelte.ui.style.Style
+import com.avi12.intellijsvelte.ui.style.bounded
 import com.avi12.intellijsvelte.ui.style.resized
 import com.intellij.ui.components.JBPanel
 import java.awt.Dimension
-import java.awt.GridBagLayout
 import javax.swing.JComponent
 
-/** A panel lays its children out by its own style and theirs: see [LayoutPlanner]. */
+/** A panel lays its children out by its own style and theirs: see [FlexChildren]. */
 internal open class PanelWidget : Widget() {
   final override val component: JComponent = StyledPanel()
-  private var style = Style()
-  private var children = emptyList<UiNode>()
+  private val flex = FlexChildren(component)
 
   override val attributes: Map<String, AttributeSetter> = emptyMap()
 
   override fun childrenChanged(
     edits: List<ChildEdit<UiNode>>,
     children: List<UiNode>
-  ) {
-    this.children = children
-    for (edit in edits) {
-      when (edit) {
-        is ChildEdit.Remove -> component.remove(edit.index)
-        is ChildEdit.Insert -> component.add(edit.item.component, null, edit.index)
-      }
-    }
-    refresh()
-  }
+  ) = flex.change(edits, children)
 
-  override fun childHintsChanged(children: List<UiNode>) = refresh()
+  override fun childHintsChanged(children: List<UiNode>) = flex.refresh()
 
   override fun styleChanged(style: Style) {
-    this.style = style
     BoxPainter.apply(component, BoxLook.from(style))
-    refresh()
-  }
-
-  private fun refresh() {
-    val layout = component.layout as GridBagLayout
-    val cells = LayoutPlanner.plan(style, children.map { it.style })
-    children.forEachIndexed { index, child -> layout.setConstraints(child.component, cells[index].toConstraints()) }
-    component.revalidate()
-    component.repaint()
+    flex.style = style
   }
 }
 
 internal class StyledPanel :
-  JBPanel<StyledPanel>(GridBagLayout()),
+  JBPanel<StyledPanel>(FlexLayout()),
   SizedByStyle {
   private var sizes: Style? = null
 
@@ -65,7 +45,7 @@ internal class StyledPanel :
     revalidate()
   }
 
-  override fun getPreferredSize(): Dimension = styled(super.getPreferredSize(), sizes?.width, sizes?.height)
+  override fun getPreferredSize(): Dimension = bounded(super.getPreferredSize(), sizes)
 
   override fun getMinimumSize(): Dimension = styled(super.getMinimumSize(), sizes?.minWidth, sizes?.minHeight)
 
