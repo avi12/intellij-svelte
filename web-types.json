@@ -8,6 +8,92 @@
     "html": {
       "elements": [
         {
+          "name": "HtmlPane",
+          "description": "The props of `HtmlPane`: formatted text that wraps to its width.",
+          "attributes": [
+            {
+              "name": "html",
+              "value": {
+                "type": "string"
+              },
+              "description": "The text, in the HTML Swing reads (HTML 3.2 with some CSS). Escape what you did not write yourself."
+            },
+            {
+              "name": "isEnabled",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can use it; a disabled component is shown dimmed."
+            },
+            {
+              "name": "isVisible",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether it is shown at all."
+            },
+            {
+              "name": "tooltip",
+              "value": {
+                "type": "string"
+              },
+              "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
+              "name": "id",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a stylesheet's `#name` selector picks it by."
+            },
+            {
+              "name": "class",
+              "value": {
+                "type": "ClassValue"
+              },
+              "description": "The classes the stylesheets' `.name` selectors pick it by: `class=\"row\"`, or the array and object forms."
+            },
+            {
+              "name": "style",
+              "value": {
+                "type": "string"
+              },
+              "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            }
+          ]
+        },
+        {
           "name": "Icon",
           "description": "The props of `Icon`: a picture alone, from `name` (one of the IDE's) or `src` (a file's absolute path).",
           "attributes": [
@@ -33,6 +119,35 @@
                 "type": "string"
               },
               "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
             },
             {
               "name": "id",
@@ -4343,6 +4458,35 @@
               "description": "The text shown when the pointer rests on it."
             },
             {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
               "name": "id",
               "value": {
                 "type": "string"
@@ -8643,6 +8787,35 @@
                 "type": "string"
               },
               "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
             },
             {
               "name": "id",
@@ -12962,6 +13135,35 @@
               "description": "The text shown when the pointer rests on it."
             },
             {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
               "name": "id",
               "value": {
                 "type": "string"
@@ -13010,6 +13212,129 @@
                 "type": "string"
               },
               "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
+              "name": "id",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a stylesheet's `#name` selector picks it by."
+            },
+            {
+              "name": "class",
+              "value": {
+                "type": "ClassValue"
+              },
+              "description": "The classes the stylesheets' `.name` selectors pick it by: `class=\"row\"`, or the array and object forms."
+            },
+            {
+              "name": "style",
+              "value": {
+                "type": "string"
+              },
+              "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            }
+          ]
+        },
+        {
+          "name": "SvgImage",
+          "description": "The props of `SvgImage`: a vector picture, drawn by the IDE and scaled down to the width it is given.",
+          "attributes": [
+            {
+              "name": "svg",
+              "value": {
+                "type": "string"
+              },
+              "description": "The SVG source. Its `width` and `height` (or `viewBox`) are the largest size it is drawn at."
+            },
+            {
+              "name": "isAnimating",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Plays the SVG's own animation (`<animate>`) while true; otherwise the picture is drawn still."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls the picture; required, because a picture carries meaning the user cannot read from text."
+            },
+            {
+              "name": "isEnabled",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can use it; a disabled component is shown dimmed."
+            },
+            {
+              "name": "isVisible",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether it is shown at all."
+            },
+            {
+              "name": "tooltip",
+              "value": {
+                "type": "string"
+              },
+              "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
             },
             {
               "name": "id",
@@ -13077,14 +13402,9 @@
             {
               "name": "allow",
               "value": {
-                "type": "\"microphone\""
+                "type": "WebViewPermission | readonly WebViewPermission[]"
               },
-              "description": "What the page may use of the machine, as an `iframe`'s `allow` says it: `\"microphone\"` lets a local page call\n`getUserMedia({ audio: true })`. Nothing when left out, and never for an `http(s)` page.",
-              "values": [
-                {
-                  "name": "microphone"
-                }
-              ]
+              "description": "What the page may use of the machine, as an `iframe`'s `allow` says it: `\"microphone\"` lets a local page call\n`getUserMedia({ audio: true })`, `\"camera\"` `getUserMedia({ video: true })`, and `[\"microphone\", \"camera\"]`\nboth at once. Nothing when left out, and never for an `http(s)` page. Geolocation is not offered: the IDE's browser\nhas no way to answer a page's location request, so `navigator.geolocation` stays refused."
             },
             {
               "name": "isEnabled",
@@ -13108,6 +13428,35 @@
                 "type": "string"
               },
               "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
             },
             {
               "name": "id",
@@ -13166,6 +13515,35 @@
                 "type": "string"
               },
               "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
             },
             {
               "name": "id",
@@ -17478,6 +17856,122 @@
               "description": "The text shown when the pointer rests on it."
             },
             {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
+              "name": "id",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a stylesheet's `#name` selector picks it by."
+            },
+            {
+              "name": "class",
+              "value": {
+                "type": "ClassValue"
+              },
+              "description": "The classes the stylesheets' `.name` selectors pick it by: `class=\"row\"`, or the array and object forms."
+            },
+            {
+              "name": "style",
+              "value": {
+                "type": "string"
+              },
+              "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            }
+          ]
+        },
+        {
+          "name": "Switch",
+          "description": "The props of `Switch`; its child is the text beside the switch.",
+          "attributes": [
+            {
+              "name": "isSelected",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the switch is on."
+            },
+            {
+              "name": "isEnabled",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can use it; a disabled component is shown dimmed."
+            },
+            {
+              "name": "isVisible",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether it is shown at all."
+            },
+            {
+              "name": "tooltip",
+              "value": {
+                "type": "string"
+              },
+              "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
               "name": "id",
               "value": {
                 "type": "string"
@@ -17550,6 +18044,35 @@
               "description": "The text shown when the pointer rests on it."
             },
             {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
               "name": "id",
               "value": {
                 "type": "string"
@@ -17612,6 +18135,35 @@
                 "type": "string"
               },
               "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
             },
             {
               "name": "id",
@@ -17692,6 +18244,35 @@
               "description": "The text shown when the pointer rests on it."
             },
             {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
               "name": "id",
               "value": {
                 "type": "string"
@@ -17770,6 +18351,235 @@
               "description": "The text shown when the pointer rests on it."
             },
             {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
+              "name": "id",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a stylesheet's `#name` selector picks it by."
+            },
+            {
+              "name": "class",
+              "value": {
+                "type": "ClassValue"
+              },
+              "description": "The classes the stylesheets' `.name` selectors pick it by: `class=\"row\"`, or the array and object forms."
+            },
+            {
+              "name": "style",
+              "value": {
+                "type": "string"
+              },
+              "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            }
+          ]
+        },
+        {
+          "name": "SearchField",
+          "description": "The props of `SearchField`: the IDE's search field, with a magnifier, a clear button and a history list.",
+          "attributes": [
+            {
+              "name": "value",
+              "value": {
+                "type": "string"
+              },
+              "description": "The text."
+            },
+            {
+              "name": "placeholder",
+              "value": {
+                "type": "string"
+              },
+              "description": "The hint shown while the field is empty."
+            },
+            {
+              "name": "history",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "The searches the history list offers, newest first; pressing Enter also adds the text to it."
+            },
+            {
+              "name": "isEnabled",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can use it; a disabled component is shown dimmed."
+            },
+            {
+              "name": "isVisible",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether it is shown at all."
+            },
+            {
+              "name": "tooltip",
+              "value": {
+                "type": "string"
+              },
+              "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
+              "name": "id",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a stylesheet's `#name` selector picks it by."
+            },
+            {
+              "name": "class",
+              "value": {
+                "type": "ClassValue"
+              },
+              "description": "The classes the stylesheets' `.name` selectors pick it by: `class=\"row\"`, or the array and object forms."
+            },
+            {
+              "name": "style",
+              "value": {
+                "type": "string"
+              },
+              "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            }
+          ]
+        },
+        {
+          "name": "Table",
+          "description": "The props of `Table`: the IDE's table, whose cells may be drawn with components of your own.",
+          "attributes": [
+            {
+              "name": "columns",
+              "value": {
+                "type": "readonly TableColumn<Row>[]"
+              },
+              "description": "The columns, left to right."
+            },
+            {
+              "name": "rows",
+              "value": {
+                "type": "readonly Row[]"
+              },
+              "description": "The rows, top to bottom."
+            },
+            {
+              "name": "selectedIndex",
+              "value": {
+                "type": "number"
+              },
+              "description": "The index of the selected row, or -1 for none."
+            },
+            {
+              "name": "isEnabled",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can use it; a disabled component is shown dimmed."
+            },
+            {
+              "name": "isVisible",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether it is shown at all."
+            },
+            {
+              "name": "tooltip",
+              "value": {
+                "type": "string"
+              },
+              "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
               "name": "id",
               "value": {
                 "type": "string"
@@ -17818,6 +18628,14 @@
               "description": "The hint shown while the area is empty."
             },
             {
+              "name": "isReadOnly",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Shows the text without letting it be changed; the user can still select and copy it."
+            },
+            {
               "name": "isEnabled",
               "value": {
                 "kind": "expression",
@@ -17839,6 +18657,35 @@
                 "type": "string"
               },
               "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
             },
             {
               "name": "id",
@@ -17920,6 +18767,128 @@
               "description": "The text shown when the pointer rests on it."
             },
             {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
+              "name": "id",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a stylesheet's `#name` selector picks it by."
+            },
+            {
+              "name": "class",
+              "value": {
+                "type": "ClassValue"
+              },
+              "description": "The classes the stylesheets' `.name` selectors pick it by: `class=\"row\"`, or the array and object forms."
+            },
+            {
+              "name": "style",
+              "value": {
+                "type": "string"
+              },
+              "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            }
+          ]
+        },
+        {
+          "name": "Tree",
+          "description": "The props of `Tree`: the IDE's tree, whose nodes may be drawn with components of your own.",
+          "attributes": [
+            {
+              "name": "nodes",
+              "value": {
+                "type": "readonly TreeNode[]"
+              },
+              "description": "The top-level nodes."
+            },
+            {
+              "name": "selectedId",
+              "value": {
+                "type": "string"
+              },
+              "description": "The id of the selected node, or null for none."
+            },
+            {
+              "name": "isEnabled",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can use it; a disabled component is shown dimmed."
+            },
+            {
+              "name": "isVisible",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether it is shown at all."
+            },
+            {
+              "name": "tooltip",
+              "value": {
+                "type": "string"
+              },
+              "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
               "name": "id",
               "value": {
                 "type": "string"
@@ -17968,6 +18937,35 @@
                 "type": "string"
               },
               "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
             },
             {
               "name": "id",
@@ -18028,6 +19026,35 @@
               "description": "The text shown when the pointer rests on it."
             },
             {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
               "name": "id",
               "value": {
                 "type": "string"
@@ -18052,8 +19079,31 @@
         },
         {
           "name": "ScrollPane",
-          "description": "A component with other components inside it.",
+          "description": "The props of `ScrollPane`, named as `JScrollPane` names them.",
           "attributes": [
+            {
+              "name": "horizontalScrollBarPolicy",
+              "value": {
+                "type": "\"asNeeded\" | \"never\""
+              },
+              "description": "`\"never\"` holds the child at the pane's width, so its text wraps; `\"asNeeded\"` when left out.",
+              "values": [
+                {
+                  "name": "asNeeded"
+                },
+                {
+                  "name": "never"
+                }
+              ]
+            },
+            {
+              "name": "isStickingToEnd",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Keeps the end in view while the content grows, until the user scrolls away from it."
+            },
             {
               "name": "isEnabled",
               "value": {
@@ -18076,6 +19126,35 @@
                 "type": "string"
               },
               "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
             },
             {
               "name": "id",
@@ -18126,6 +19205,35 @@
                 "type": "string"
               },
               "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
             },
             {
               "name": "id",
@@ -18193,6 +19301,35 @@
               "description": "The text shown when the pointer rests on it."
             },
             {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
               "name": "id",
               "value": {
                 "type": "string"
@@ -18248,6 +19385,35 @@
                 "type": "string"
               },
               "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
             },
             {
               "name": "id",
@@ -22559,6 +23725,331 @@
               "description": "The text shown when the pointer rests on it."
             },
             {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
+              "name": "id",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a stylesheet's `#name` selector picks it by."
+            },
+            {
+              "name": "class",
+              "value": {
+                "type": "ClassValue"
+              },
+              "description": "The classes the stylesheets' `.name` selectors pick it by: `class=\"row\"`, or the array and object forms."
+            },
+            {
+              "name": "style",
+              "value": {
+                "type": "string"
+              },
+              "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            }
+          ]
+        },
+        {
+          "name": "Dialog",
+          "description": "The props of `Dialog`: the IDE's modal dialog around your components, shown while `isOpen`.",
+          "attributes": [
+            {
+              "name": "title",
+              "value": {
+                "type": "string"
+              },
+              "description": "The title of the dialog window."
+            },
+            {
+              "name": "isOpen",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether it is shown; the dialog sets it to false when the user ends it, so `bind:isOpen` follows."
+            },
+            {
+              "name": "okText",
+              "value": {
+                "type": "string"
+              },
+              "description": "The text of the OK button; \"OK\" when left out."
+            },
+            {
+              "name": "cancelText",
+              "value": {
+                "type": "string"
+              },
+              "description": "The text of the Cancel button; \"Cancel\" when left out."
+            },
+            {
+              "name": "error",
+              "value": {
+                "type": "string"
+              },
+              "description": "Why OK cannot be pressed yet, shown in the dialog; null or an empty text means the input is valid."
+            },
+            {
+              "name": "isEnabled",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can use it; a disabled component is shown dimmed."
+            },
+            {
+              "name": "isVisible",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether it is shown at all."
+            },
+            {
+              "name": "tooltip",
+              "value": {
+                "type": "string"
+              },
+              "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
+              "name": "id",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a stylesheet's `#name` selector picks it by."
+            },
+            {
+              "name": "class",
+              "value": {
+                "type": "ClassValue"
+              },
+              "description": "The classes the stylesheets' `.name` selectors pick it by: `class=\"row\"`, or the array and object forms."
+            },
+            {
+              "name": "style",
+              "value": {
+                "type": "string"
+              },
+              "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            }
+          ]
+        },
+        {
+          "name": "Popup",
+          "description": "The props of `Popup`: the IDE's popup, beside its anchor and inside the window.",
+          "attributes": [
+            {
+              "name": "isOpen",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether it is open; bind it to follow the user closing it."
+            },
+            {
+              "name": "placement",
+              "value": {
+                "type": "\"bottom\" | \"top\""
+              },
+              "description": "The side of the anchor it prefers; `\"bottom\"` when left out.",
+              "values": [
+                {
+                  "name": "bottom"
+                },
+                {
+                  "name": "top"
+                }
+              ]
+            },
+            {
+              "name": "isEnabled",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can use it; a disabled component is shown dimmed."
+            },
+            {
+              "name": "isVisible",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether it is shown at all."
+            },
+            {
+              "name": "tooltip",
+              "value": {
+                "type": "string"
+              },
+              "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
+              "name": "id",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a stylesheet's `#name` selector picks it by."
+            },
+            {
+              "name": "class",
+              "value": {
+                "type": "ClassValue"
+              },
+              "description": "The classes the stylesheets' `.name` selectors pick it by: `class=\"row\"`, or the array and object forms."
+            },
+            {
+              "name": "style",
+              "value": {
+                "type": "string"
+              },
+              "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            }
+          ]
+        },
+        {
+          "name": "Tooltip",
+          "description": "The props of `Tooltip`: the IDE's tooltip with your components in it.",
+          "attributes": [
+            {
+              "name": "isEnabled",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can use it; a disabled component is shown dimmed."
+            },
+            {
+              "name": "isVisible",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether it is shown at all."
+            },
+            {
+              "name": "tooltip",
+              "value": {
+                "type": "string"
+              },
+              "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
               "name": "id",
               "value": {
                 "type": "string"
@@ -22586,6 +24077,10 @@
     "js": {
       "events": [
         {
+          "name": "linkclick",
+          "description": "Called when the user clicks a link."
+        },
+        {
           "name": "click",
           "description": "Called when the user presses it."
         },
@@ -22600,6 +24095,10 @@
         {
           "name": "change",
           "description": "Called when the user checks or unchecks the box."
+        },
+        {
+          "name": "change",
+          "description": "Called when the user flips the switch."
         },
         {
           "name": "change",
@@ -22627,6 +24126,22 @@
         },
         {
           "name": "submit",
+          "description": "Called when the user presses Enter."
+        },
+        {
+          "name": "select",
+          "description": "Called when the user selects a row."
+        },
+        {
+          "name": "activate",
+          "description": "A double click or Enter on a row."
+        },
+        {
+          "name": "input",
+          "description": "Called as the user types."
+        },
+        {
+          "name": "submit",
           "description": "Called when the user presses Enter without Shift."
         },
         {
@@ -22638,8 +24153,32 @@
           "description": "Called when the user presses Enter."
         },
         {
+          "name": "select",
+          "description": "Called when the user selects a node."
+        },
+        {
+          "name": "activate",
+          "description": "A double click or Enter on a node."
+        },
+        {
           "name": "change",
           "description": "Called when the user selects another item."
+        },
+        {
+          "name": "click",
+          "description": "Called when the user clicks a title, the selected one included, with its index."
+        },
+        {
+          "name": "ok",
+          "description": "Called when the user presses OK, which is only possible while there is no `error`."
+        },
+        {
+          "name": "cancel",
+          "description": "Called when the user cancels, with Cancel, Escape or the window's close button."
+        },
+        {
+          "name": "close",
+          "description": "Called when the user closes it, with Escape or a press outside."
         }
       ]
     },
@@ -22715,6 +24254,18 @@
           "name": "align-items",
           "description": "where children sit across a flex panel",
           "values": [
+            "start",
+            "center",
+            "end",
+            "stretch",
+            "var()"
+          ]
+        },
+        {
+          "name": "align-self",
+          "description": "where this child sits across its parent's flex direction, instead of the parent's `align-items`",
+          "values": [
+            "auto",
             "start",
             "center",
             "end",
@@ -22895,23 +24446,7 @@
           ]
         },
         {
-          "name": "block-size",
-          "description": "the preferred, minimum or maximum size",
-          "values": [
-            "auto",
-            "var()"
-          ]
-        },
-        {
           "name": "min-inline-size",
-          "description": "the preferred, minimum or maximum size",
-          "values": [
-            "auto",
-            "var()"
-          ]
-        },
-        {
-          "name": "min-block-size",
           "description": "the preferred, minimum or maximum size",
           "values": [
             "auto",
@@ -22927,23 +24462,7 @@
           ]
         },
         {
-          "name": "max-block-size",
-          "description": "the preferred, minimum or maximum size",
-          "values": [
-            "auto",
-            "var()"
-          ]
-        },
-        {
           "name": "width",
-          "description": "the preferred, minimum or maximum size",
-          "values": [
-            "auto",
-            "var()"
-          ]
-        },
-        {
-          "name": "height",
           "description": "the preferred, minimum or maximum size",
           "values": [
             "auto",
@@ -22959,7 +24478,7 @@
           ]
         },
         {
-          "name": "min-height",
+          "name": "max-width",
           "description": "the preferred, minimum or maximum size",
           "values": [
             "auto",
@@ -22967,7 +24486,39 @@
           ]
         },
         {
-          "name": "max-width",
+          "name": "block-size",
+          "description": "the preferred, minimum or maximum size",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "min-block-size",
+          "description": "the preferred, minimum or maximum size",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "max-block-size",
+          "description": "the preferred, minimum or maximum size",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "height",
+          "description": "the preferred, minimum or maximum size",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "min-height",
           "description": "the preferred, minimum or maximum size",
           "values": [
             "auto",
@@ -23099,9 +24650,78 @@
         },
         {
           "name": "transition",
-          "description": "how a reveal opens and closes; without it, at once",
+          "description": "moves a change of a size, margin, padding, color or font size over the time, run by the host; a reveal opens and closes by its height",
           "values": [
             "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation",
+          "description": "runs the `@keyframes` rule of that name, run by the host",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-name",
+          "description": "the name of the animation",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-duration",
+          "description": "the duration of the animation",
+          "values": [
+            "time",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-delay",
+          "description": "the delay of the animation",
+          "values": [
+            "time",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-timing-function",
+          "description": "the easing of the animation",
+          "values": [
+            "easing",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-iteration-count",
+          "description": "the count of the animation",
+          "values": [
+            "infinite",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-direction",
+          "description": "the direction of the animation",
+          "values": [
+            "normal",
+            "reverse",
+            "alternate",
+            "alternate-reverse",
+            "var()"
+          ]
+        },
+        {
+          "name": "animation-fill-mode",
+          "description": "the fill of the animation",
+          "values": [
+            "none",
+            "forwards",
+            "backwards",
+            "both",
             "var()"
           ]
         },

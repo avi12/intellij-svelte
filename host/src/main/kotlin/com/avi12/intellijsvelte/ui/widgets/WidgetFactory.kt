@@ -3,10 +3,15 @@ package com.avi12.intellijsvelte.ui.widgets
 import com.avi12.intellijsvelte.ui.Tag
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.widgets.collection.CellWidget
+import com.avi12.intellijsvelte.ui.widgets.collection.ListWidget
+import com.avi12.intellijsvelte.ui.widgets.collection.TableWidget
+import com.avi12.intellijsvelte.ui.widgets.collection.TreeWidget
+import com.avi12.intellijsvelte.ui.widgets.dialog.DialogWidget
 import com.avi12.intellijsvelte.ui.widgets.input.ComboBoxWidget
-import com.avi12.intellijsvelte.ui.widgets.input.ListWidget
 import com.avi12.intellijsvelte.ui.widgets.input.NumberFieldWidget
 import com.avi12.intellijsvelte.ui.widgets.input.PasswordFieldWidget
+import com.avi12.intellijsvelte.ui.widgets.input.SearchFieldWidget
 import com.avi12.intellijsvelte.ui.widgets.input.SliderWidget
 import com.avi12.intellijsvelte.ui.widgets.input.TextAreaWidget
 import com.avi12.intellijsvelte.ui.widgets.input.TextFieldWidget
@@ -16,6 +21,8 @@ import com.avi12.intellijsvelte.ui.widgets.layout.ScrollPaneWidget
 import com.avi12.intellijsvelte.ui.widgets.layout.SplitterWidget
 import com.avi12.intellijsvelte.ui.widgets.layout.TabWidget
 import com.avi12.intellijsvelte.ui.widgets.layout.TabsWidget
+import com.avi12.intellijsvelte.ui.widgets.overlay.PopupWidget
+import com.avi12.intellijsvelte.ui.widgets.overlay.TooltipWidget
 import com.avi12.intellijsvelte.webview.WebViewWidget
 
 /** The widget of every tag. A new widget is one entry here. */
@@ -32,6 +39,7 @@ internal object WidgetFactory {
       Tag.SLIDER to ::SliderWidget,
       Tag.TEXT_AREA to ::TextAreaWidget,
       Tag.CHECK_BOX to ::CheckBoxWidget,
+      Tag.SWITCH to ::SwitchWidget,
       Tag.COMBO_BOX to ::ComboBoxWidget,
       Tag.LIST to ::ListWidget,
       Tag.SCROLL_PANE to { ScrollPaneWidget() },
@@ -42,7 +50,16 @@ internal object WidgetFactory {
       Tag.SEPARATOR to { SeparatorWidget() },
       Tag.WEB_VIEW to ::WebViewWidget,
       Tag.PROGRESS_BAR to { ProgressBarWidget() },
-      Tag.SPINNER to { SpinnerWidget() }
+      Tag.SPINNER to { SpinnerWidget() },
+      Tag.HTML_PANE to ::HtmlPaneWidget,
+      Tag.SVG_IMAGE to { SvgImageWidget() },
+      Tag.POPUP to ::PopupWidget,
+      Tag.TOOLTIP to { TooltipWidget() },
+      Tag.CELL to ::CellWidget,
+      Tag.TREE to ::TreeWidget,
+      Tag.TABLE to ::TableWidget,
+      Tag.DIALOG to ::DialogWidget,
+      Tag.SEARCH_FIELD to ::SearchFieldWidget
     )
 
   fun create(

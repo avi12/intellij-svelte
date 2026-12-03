@@ -3,7 +3,9 @@ package com.avi12.intellijsvelte.ui
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.ui.ops.ChildrenDiff
 import com.avi12.intellijsvelte.ui.paint.HostStateReporter
+import com.avi12.intellijsvelte.ui.style.DisabledCursor
 import com.avi12.intellijsvelte.ui.style.StyleApplier
+import com.avi12.intellijsvelte.ui.widgets.PressForwarding
 import com.avi12.intellijsvelte.ui.widgets.WidgetFactory
 
 /** Every live node by id, and the one place where parents and children are kept in step. */
@@ -11,6 +13,7 @@ internal class NodeRegistry(
   private val emit: (node: UiNode, name: String, payload: JsonValue) -> Unit
 ) {
   private val nodes = HashMap<Int, UiNode>()
+  private val cellOwners = LinkedHashMap<Int, CellOwner>()
 
   operator fun get(id: Int): UiNode? = nodes[id]
 
@@ -25,9 +28,15 @@ internal class NodeRegistry(
       )
     val node = UiNode(id, tag, WidgetFactory.create(tag, context))
     nodes[id] = node
+    (node.widget as? CellOwner)?.let { cellOwners[id] = it }
     StyleApplier.applyCursor(node)
     HostStateReporter.install(node.widget.control) { name, payload -> emit(node, name, payload) }
+    PressForwarding.install(node.widget.control)
+    DisabledCursor.install(node.widget.control)
   }
+
+  /** A commit has applied: the controls drawn from the app's cells measure and paint them again. */
+  fun commitApplied() = cellOwners.values.forEach(CellOwner::commitApplied)
 
   fun hintsChanged(node: UiNode) {
     val parent = node.parent ?: return
@@ -60,6 +69,7 @@ internal class NodeRegistry(
 
   fun dispose(id: Int) {
     val node = nodes.remove(id) ?: return
+    cellOwners.remove(id)
     node.parent?.let { setChildren(it, it.children - node) }
     node.children.forEach { it.parent = null }
     node.widget.dispose()

@@ -3,7 +3,18 @@ import type { ClassValue } from "svelte/elements";
 
 import type { IconName } from "#src/icons/generated/icon-names.js";
 import type { WebViewMessageEvent } from "#src/protocol/areas/ui/web-view.js";
-import type { NumberEvent, SelectedEvent, SelectedIndexEvent, ValueEvent } from "#src/protocol/names/widget-events.js";
+import type { PopupPlacement } from "#src/protocol/names/popup.js";
+import type {
+  LinkEvent,
+  NodeEvent,
+  NumberEvent,
+  SelectedEvent,
+  SelectedIndexEvent,
+  ValueEvent
+} from "#src/protocol/names/widget-events.js";
+
+/** How soon a screen reader says a live component's change. */
+export type LiveMode = "assertive" | "polite";
 
 /** What every component takes. */
 export interface WidgetProps {
@@ -13,6 +24,16 @@ export interface WidgetProps {
   isVisible?: boolean;
   /** The text shown when the pointer rests on it. */
   tooltip?: string;
+  /**
+   * What a screen reader calls it, without its role ("Search", not "Search button"). When left out the name is the
+   * component's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only
+   * component with none of them has no name, which `findUnnamedWidgets` reports.
+   */
+  label?: string;
+  /** Extra words a screen reader says after the name; the `tooltip` when it says more than the name does. */
+  description?: string;
+  /** Makes a screen reader say the component's name as soon as it changes, without taking the focus: `"polite"` waits for the reader to finish, `"assertive"` interrupts it. */
+  live?: LiveMode;
   /** What a stylesheet's `#name` selector picks it by. */
   id?: string;
   /** The classes the stylesheets' `.name` selectors pick it by: `class="row"`, or the array and object forms. */
@@ -36,6 +57,52 @@ export interface RevealProps extends ContainerProps {
   isOpen: boolean;
 }
 
+/** The props of `ScrollPane`, named as `JScrollPane` names them. */
+export interface ScrollPaneProps extends ContainerProps {
+  /** `"never"` holds the child at the pane's width, so its text wraps; `"asNeeded"` when left out. */
+  horizontalScrollBarPolicy?: "asNeeded" | "never";
+  /** Keeps the end in view while the content grows, until the user scrolls away from it. */
+  isStickingToEnd?: boolean;
+}
+
+/** The props of `HtmlPane`: formatted text that wraps to its width. */
+export interface HtmlPaneProps extends WidgetProps {
+  /** The text, in the HTML Swing reads (HTML 3.2 with some CSS). Escape what you did not write yourself. */
+  html: string;
+  /** Called when the user clicks a link. */
+  onlinkclick?(event: LinkEvent): void;
+}
+
+/** The props of `SvgImage`: a vector picture, drawn by the IDE and scaled down to the width it is given. */
+export interface SvgImageProps extends WidgetProps {
+  /** The SVG source. Its `width` and `height` (or `viewBox`) are the largest size it is drawn at. */
+  svg: string;
+  /** Plays the SVG's own animation (`<animate>`) while true; otherwise the picture is drawn still. */
+  isAnimating?: boolean | undefined;
+  /** What a screen reader calls the picture; required, because a picture carries meaning the user cannot read from text. */
+  label: string;
+}
+
+/** The props of `Tooltip`: the IDE's tooltip with your components in it. */
+export interface TooltipProps extends ContainerProps {
+  /** What the pointer rests on; the first component of the snippet is the one that shows the tooltip. */
+  anchor: Snippet;
+}
+
+/** The props of `Popup`: the IDE's popup, beside its anchor and inside the window. */
+export interface PopupProps extends WidgetProps {
+  /** What the popup opens beside, usually the button that opens it. */
+  anchor: Snippet;
+  /** What is in the popup; its size and layout are its own CSS. */
+  children?: Snippet;
+  /** Whether it is open; bind it to follow the user closing it. */
+  isOpen?: boolean;
+  /** The side of the anchor it prefers; `"bottom"` when left out. */
+  placement?: PopupPlacement;
+  /** Called when the user closes it, with Escape or a press outside. */
+  onclose?(): void;
+}
+
 /** The props of `Splitter`: two children with a divider the user drags. */
 export interface SplitterProps extends ContainerProps {
   /** Whether the split is vertical (see `proportion` for where the divider sits). */
@@ -50,6 +117,8 @@ export interface TabsProps extends ContainerProps {
   selectedIndex?: number;
   /** Called when the user selects another item. */
   onchange?(event: SelectedIndexEvent): void;
+  /** Called when the user clicks a title, the selected one included, with its index. */
+  onclick?(event: SelectedIndexEvent): void;
 }
 
 /** The props of `Tab`: one page of a `Tabs`, with the title on its header. */
@@ -135,6 +204,8 @@ export interface TextAreaProps extends WidgetProps {
   rows?: number;
   /** The hint shown while the area is empty. */
   placeholder?: string;
+  /** Shows the text without letting it be changed; the user can still select and copy it. */
+  isReadOnly?: boolean;
   /** Called as the user types. */
   oninput?(event: ValueEvent): void;
   /** Called when the user presses Enter without Shift. */
@@ -146,6 +217,14 @@ export interface CheckBoxProps extends TextProps {
   /** Whether the box is checked. */
   isSelected?: boolean;
   /** Called when the user checks or unchecks the box. */
+  onchange?(event: SelectedEvent): void;
+}
+
+/** The props of `Switch`; its child is the text beside the switch. */
+export interface SwitchProps extends TextProps {
+  /** Whether the switch is on. */
+  isSelected?: boolean;
+  /** Called when the user flips the switch. */
   onchange?(event: SelectedEvent): void;
 }
 
@@ -171,6 +250,16 @@ export interface ListProps extends WidgetProps {
   onselect?(event: SelectedIndexEvent): void;
   /** A double click or Enter on an item. */
   onactivate?(event: SelectedIndexEvent): void;
+  /** Draws one item with any component, in place of its text; the row grows to fit what it draws. */
+  row?: Snippet<[ListRowInfo]>;
+}
+
+/** What a `List`'s `row` snippet is given. */
+export interface ListRowInfo {
+  /** The text of the item. */
+  item: string;
+  /** Its index. */
+  index: number;
 }
 
 /** The props of `ProgressBar`: a known share of the work, or motion alone while the share is unknown. */
@@ -183,6 +272,9 @@ export interface ProgressBarProps extends WidgetProps {
 
 /** The props of `Spinner`: the IDE's spinning icon, for work of unknown length; it takes only what every component takes. */
 export type SpinnerProps = WidgetProps;
+
+/** A device of the machine a web view's page may be allowed to use. */
+export type WebViewPermission = "microphone" | "camera";
 
 /** The props of `WebView`: a web page, from `src` or from `html`, that talks to the plugin in JSON messages. */
 export interface WebViewProps extends WidgetProps {
@@ -198,9 +290,11 @@ export interface WebViewProps extends WidgetProps {
   isAutoHeight?: boolean;
   /**
    * What the page may use of the machine, as an `iframe`'s `allow` says it: `"microphone"` lets a local page call
-   * `getUserMedia({ audio: true })`. Nothing when left out, and never for an `http(s)` page.
+   * `getUserMedia({ audio: true })`, `"camera"` `getUserMedia({ video: true })`, and `["microphone", "camera"]`
+   * both at once. Nothing when left out, and never for an `http(s)` page. Geolocation is not offered: the IDE's browser
+   * has no way to answer a page's location request, so `navigator.geolocation` stays refused.
    */
-  allow?: "microphone";
+  allow?: WebViewPermission | readonly WebViewPermission[];
   /** What the page posted with `acquireVsCodeApi().postMessage(data)`. */
   onmessage?(event: WebViewMessageEvent): void;
 }
@@ -217,3 +311,101 @@ export type IconProps = WidgetProps &
         name?: never;
       }
   );
+
+/** One node of a `Tree`: the id names it to the app, and the host keeps what the user opened across changes. */
+export interface TreeNode {
+  /** Names the node: unique in the tree, and what `selectedId` and the events carry. */
+  id: string;
+  /** The text of the node when the tree has no `node` snippet; the id when left out. */
+  label?: string;
+  /** The nodes below it. */
+  children?: readonly TreeNode[];
+  /** Whether it starts open, the first time the tree sees it; the user's own opening and closing is kept after. */
+  isExpanded?: boolean;
+}
+
+/** The props of `Tree`: the IDE's tree, whose nodes may be drawn with components of your own. */
+export interface TreeProps extends WidgetProps {
+  /** The top-level nodes. */
+  nodes: readonly TreeNode[];
+  /** Draws one node, with any component; the node's `label` is shown when left out. */
+  node?: Snippet<[TreeNode]>;
+  /** The id of the selected node, or null for none. */
+  selectedId?: string | null;
+  /** Called when the user selects a node. */
+  onselect?(event: NodeEvent): void;
+  /** A double click or Enter on a node. */
+  onactivate?(event: NodeEvent): void;
+}
+
+/** One column of a `Table`. */
+export interface TableColumn<Row> {
+  /** Names the column. */
+  id: string;
+  /** The text of its header. */
+  title: string;
+  /** Its width, in pixels the IDE scales; the table shares the room when left out. */
+  width?: number;
+  /** The text of the cell of a row, when the table has no `cell` snippet. */
+  text?(row: Row): string;
+}
+
+/** What a `Table`'s `cell` snippet is given. */
+export interface TableCellInfo<Row> {
+  /** The row. */
+  row: Row;
+  /** Its index. */
+  rowIndex: number;
+  /** The column. */
+  column: TableColumn<Row>;
+  /** Its index. */
+  columnIndex: number;
+}
+
+/** The props of `Table`: the IDE's table, whose cells may be drawn with components of your own. */
+export interface TableProps<Row> extends WidgetProps {
+  /** The columns, left to right. */
+  columns: readonly TableColumn<Row>[];
+  /** The rows, top to bottom. */
+  rows: readonly Row[];
+  /** Draws one cell, with any component; the column's `text` is shown when left out. */
+  cell?: Snippet<[TableCellInfo<Row>]>;
+  /** The index of the selected row, or -1 for none. */
+  selectedIndex?: number;
+  /** Called when the user selects a row. */
+  onselect?(event: SelectedIndexEvent): void;
+  /** A double click or Enter on a row. */
+  onactivate?(event: SelectedIndexEvent): void;
+}
+
+/** The props of `Dialog`: the IDE's modal dialog around your components, shown while `isOpen`. */
+export interface DialogProps extends ContainerProps {
+  /** The title of the dialog window. */
+  title: string;
+  /** Whether it is shown; the dialog sets it to false when the user ends it, so `bind:isOpen` follows. */
+  isOpen?: boolean;
+  /** The text of the OK button; "OK" when left out. */
+  okText?: string;
+  /** The text of the Cancel button; "Cancel" when left out. */
+  cancelText?: string;
+  /** Why OK cannot be pressed yet, shown in the dialog; null or an empty text means the input is valid. */
+  error?: string | null;
+  /** Called when the user presses OK, which is only possible while there is no `error`. */
+  onok?(): void;
+  /** Called when the user cancels, with Cancel, Escape or the window's close button. */
+  oncancel?(): void;
+}
+
+/** The props of `SearchField`: the IDE's search field, with a magnifier, a clear button and a history list. */
+export interface SearchFieldProps extends WidgetProps {
+  /** The text. */
+  value?: string;
+  /** The hint shown while the field is empty. */
+  placeholder?: string;
+  /** The searches the history list offers, newest first; pressing Enter also adds the text to it. */
+  history?: readonly string[];
+  /** Called as the user types. */
+  oninput?(event: ValueEvent): void;
+  /** Called when the user presses Enter. */
+  onsubmit?(event: ValueEvent): void;
+}

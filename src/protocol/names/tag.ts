@@ -11,6 +11,7 @@ export const Tag = {
   SLIDER: "slider",
   TEXT_AREA: "text-area",
   CHECK_BOX: "check-box",
+  SWITCH: "switch",
   COMBO_BOX: "combo-box",
   LIST: "list",
   SCROLL_PANE: "scroll-pane",
@@ -20,7 +21,16 @@ export const Tag = {
   SEPARATOR: "separator",
   WEB_VIEW: "web-view",
   PROGRESS_BAR: "progress-bar",
-  SPINNER: "spinner"
+  SPINNER: "spinner",
+  HTML_PANE: "html-pane",
+  SVG_IMAGE: "svg-image",
+  POPUP: "popup",
+  TOOLTIP: "tooltip",
+  CELL: "cell",
+  TREE: "tree",
+  TABLE: "table",
+  DIALOG: "dialog",
+  SEARCH_FIELD: "search-field"
 } as const;
 
 /** One member of `Tag`. */

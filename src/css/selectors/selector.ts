@@ -33,7 +33,7 @@ export type SimplePseudo = (typeof SIMPLE_PSEUDOS)[number];
 
 /** The tags a pseudo-class is about; one not listed here is about every tag. */
 export const PSEUDO_CLASS_TAGS: Readonly<Partial<Record<SimplePseudo, readonly string[]>>> = {
-  checked: ["check-box", TAB],
+  checked: ["check-box", "switch", TAB],
   indeterminate: ["progress-bar"]
 };
 const HOST_PSEUDOS: readonly string[] = ["hover", "active", "focus"];

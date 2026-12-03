@@ -1,11 +1,12 @@
 <script lang="ts">
+  import { itemCellKey } from "#src/components/widget/cell-keys.js";
   import { parsedHandler } from "#src/components/widget/payload.js";
   import type { ListProps } from "#src/components/widget/props.js";
   import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
   import { selectedIndexEventSchema } from "#src/protocol/names/widget-events.js";
 
-  let { selectedIndex = $bindable(-1), onselect, onactivate, ...rest }: ListProps = $props();
+  let { selectedIndex = $bindable(-1), onselect, onactivate, row, ...rest }: ListProps = $props();
 </script>
 
 <Widget
@@ -23,4 +24,10 @@
   {selectedIndex}
   tag={Tag.LIST}
   {...rest}
-/>
+>
+  {#if row}
+    {#each rest.items as item, index (index)}
+      <Widget key={itemCellKey(index)} tag={Tag.CELL}>{@render row({ item, index })}</Widget>
+    {/each}
+  {/if}
+</Widget>

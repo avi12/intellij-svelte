@@ -1,85 +1,49 @@
-package com.avi12.intellijsvelte.ui.widgets.input
+package com.avi12.intellijsvelte.ui.widgets.collection
 
-import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.ui.Attribute
 import com.avi12.intellijsvelte.ui.AttributeSetter
+import com.avi12.intellijsvelte.ui.CellOwner
 import com.avi12.intellijsvelte.ui.EventName
+import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
-import com.avi12.intellijsvelte.ui.paint.AccentRenderer
+import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.paint.ScrollbarLook
 import com.avi12.intellijsvelte.ui.paint.ScrollbarPainter
 import com.avi12.intellijsvelte.ui.paint.TextLook
 import com.avi12.intellijsvelte.ui.style.Style
-import com.intellij.openapi.ui.ComboBox
-import com.intellij.ui.ComboboxSpeedSearch
+import com.avi12.intellijsvelte.ui.widgets.input.NO_SELECTION
+import com.avi12.intellijsvelte.ui.widgets.input.SelectionReporter
+import com.avi12.intellijsvelte.ui.widgets.input.clampIndex
+import com.avi12.intellijsvelte.ui.widgets.input.selectedIndexPayload
 import com.intellij.ui.DoubleClickListener
 import com.intellij.ui.components.JBList
 import com.intellij.ui.components.JBScrollPane
 import java.awt.Color
+import java.awt.Component
 import java.awt.event.KeyEvent
 import java.awt.event.MouseEvent
-import javax.swing.DefaultComboBoxModel
+import javax.swing.AbstractListModel
 import javax.swing.JComponent
+import javax.swing.JList
 import javax.swing.KeyStroke
+import javax.swing.ListCellRenderer
 import javax.swing.ListSelectionModel
 
-internal class ComboBoxWidget(
-  context: WidgetContext
-) : Widget() {
-  override val component = ComboBox<String>()
-  private val selection = SelectionReporter(context, EventName.CHANGE)
-  private var wantedIndex: Int? = null
-
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.ITEMS to {
-        selection.applyQuietly {
-          component.model = DefaultComboBoxModel(it.stringsOrEmpty().toTypedArray())
-          component.selectedIndex
-        }
-        select()
-      },
-      Attribute.SELECTED_INDEX to {
-        wantedIndex = it.intOrNull()
-        select()
-      },
-      Attribute.IS_SEARCHABLE to {
-        val shouldInstall = it.booleanOrNull() == true && !isSearchInstalled
-        if (shouldInstall) {
-          isSearchInstalled = true
-          ComboboxSpeedSearch.installOn(component)
-        }
-      }
-    )
-
-  private var isSearchInstalled = false
-
-  private val defaultRenderer = component.renderer
-
-  init {
-    component.addActionListener { selection.report(component.selectedIndex) }
-  }
-
-  override fun styleChanged(style: Style) {
-    val accent = style.appearance.accentColor
-    component.renderer = accent?.let { AccentRenderer(defaultRenderer, it) } ?: defaultRenderer
-  }
-
-  private fun select() {
-    selection.applyQuietly {
-      component.selectedIndex = clampIndex(wantedIndex ?: 0, component.itemCount)
-      component.selectedIndex
-    }
-  }
-}
-
+/**
+ * The IDE's list: `items` are its texts, and a row the app drew a cell for (keyed by its index) shows that cell
+ * instead. Selecting and activating report the index.
+ */
 internal class ListWidget(
   private val context: WidgetContext
-) : Widget() {
-  private val list = JBList<String>()
+) : Widget(),
+  CellOwner {
+  private val model = ItemsModel()
+  private val list = JBList(model)
+  private val cells = CellStore()
+  private val frame = CellFrame()
   private val selection = SelectionReporter(context, EventName.SELECT)
   private var wantedIndex: Int? = null
 
@@ -91,7 +55,7 @@ internal class ListWidget(
   override val attributes: Map<String, AttributeSetter> =
     mapOf(
       Attribute.ITEMS to {
-        list.setListData(it.stringsOrEmpty().toTypedArray())
+        model.items = it.stringsOrEmpty()
         select()
       },
       Attribute.SELECTED_INDEX to {
@@ -102,6 +66,7 @@ internal class ListWidget(
 
   init {
     list.selectionMode = ListSelectionModel.SINGLE_SELECTION
+    list.cellRenderer = RowRenderer(list.cellRenderer)
     list.addListSelectionListener { event ->
       if (!event.valueIsAdjusting) {
         selection.report(list.selectedIndex)
@@ -114,6 +79,20 @@ internal class ListWidget(
         return true
       }
     }.installOn(list)
+  }
+
+  override fun childrenChanged(
+    edits: List<ChildEdit<UiNode>>,
+    children: List<UiNode>
+  ) = cells.adopt(children)
+
+  override fun childHintsChanged(children: List<UiNode>) = cells.adopt(children)
+
+  override fun commitApplied() {
+    if (cells.hasChanged()) {
+      model.refresh()
+    }
+    list.repaint()
   }
 
   private val selectionBackground = list.selectionBackground
@@ -142,6 +121,44 @@ internal class ListWidget(
     val hasSelection = index != NO_SELECTION
     if (hasSelection) {
       context.emit(EventName.ACTIVATE, selectedIndexPayload(index))
+    }
+  }
+
+  /** Paints the cell the app drew for a row, and the item's text when it drew none. */
+  private inner class RowRenderer(
+    private val fallback: ListCellRenderer<in String>
+  ) : ListCellRenderer<String> {
+    override fun getListCellRendererComponent(
+      list: JList<out String>,
+      value: String?,
+      index: Int,
+      isSelected: Boolean,
+      hasFocus: Boolean
+    ): Component {
+      val cell = cells.componentFor(CellKeys.item(index))
+      val background = list.selectionBackground.takeIf { isSelected }
+      return cell?.let { frame.hold(it, background) }
+        ?: fallback.getListCellRendererComponent(list, value, index, isSelected, hasFocus)
+    }
+  }
+}
+
+/** The items of a list, which can be told to measure its rows again when a cell changed. */
+private class ItemsModel : AbstractListModel<String>() {
+  var items = emptyList<String>()
+    set(value) {
+      val former = field.size
+      field = value
+      fireContentsChanged(this, 0, maxOf(former, value.size) - 1)
+    }
+
+  override fun getSize() = items.size
+
+  override fun getElementAt(index: Int): String = items[index]
+
+  fun refresh() {
+    if (items.isNotEmpty()) {
+      fireContentsChanged(this, 0, items.size - 1)
     }
   }
 }

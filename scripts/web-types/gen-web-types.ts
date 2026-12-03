@@ -24,7 +24,7 @@ const COMPONENTS_INDEX = "src/components/index.ts";
 const COMPONENTS_FOLDER = "src/components";
 const PROPS_FILE = "src/components/widget/props.ts";
 const EXPORT_PATTERN = /export \{ default as (?<name>\w+) \} from "\.\/(?<file>[^"]+)"/gu;
-const PROPS_PATTERN = /:\s*(?<props>\w+Props)\s*=\s*\$props\(\)/u;
+const PROPS_PATTERN = /:\s*(?<props>\w+Props)(?:<\w+>)?\s*=\s*\$props\(\)/u;
 const EVENT_PATTERN = /^on[a-z]+$/u;
 const SNIPPET_TYPE = "Snippet";
 

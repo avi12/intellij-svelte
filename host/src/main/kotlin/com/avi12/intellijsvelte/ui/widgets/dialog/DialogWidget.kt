@@ -1,0 +1,113 @@
+package com.avi12.intellijsvelte.ui.widgets.dialog
+
+import com.avi12.intellijsvelte.json.JsonNull
+import com.avi12.intellijsvelte.json.booleanOrNull
+import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.ui.Attribute
+import com.avi12.intellijsvelte.ui.AttributeSetter
+import com.avi12.intellijsvelte.ui.EventName
+import com.avi12.intellijsvelte.ui.UiNode
+import com.avi12.intellijsvelte.ui.Widget
+import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.ops.ChildEdit
+import com.intellij.ide.impl.ProjectUtil
+import java.awt.Dimension
+import javax.swing.JComponent
+import javax.swing.JPanel
+import javax.swing.SwingUtilities
+
+/**
+ * A modal dialog of the IDE with the app's content (the first child) while `isOpen` is true. OK and Cancel report as
+ * `ok` and `cancel`; an `error` says why OK must wait, and the dialog shows it under the content.
+ */
+internal class DialogWidget(
+  private val context: WidgetContext
+) : Widget() {
+  // The content is shown in the dialog, never here: this only stands where the element sits in the tree
+  override val component: JComponent =
+    JPanel().apply {
+      isOpaque = false
+      preferredSize = Dimension(0, 0)
+    }
+
+  private var dialog: HostDialog? = null
+  private var content: JComponent? = null
+  private var isOpen = false
+  private var title = ""
+  private var okText: String? = null
+  private var cancelText: String? = null
+  private var error: String? = null
+  private var isDisposed = false
+
+  override val attributes: Map<String, AttributeSetter> =
+    mapOf(
+      Attribute.IS_OPEN to {
+        isOpen = it.booleanOrNull() == true
+        syncLater()
+      },
+      Attribute.TITLE to {
+        title = it.stringOrNull().orEmpty()
+        syncLater()
+      },
+      Attribute.OK_TEXT to {
+        okText = it.stringOrNull()
+        syncLater()
+      },
+      Attribute.CANCEL_TEXT to {
+        cancelText = it.stringOrNull()
+        syncLater()
+      },
+      Attribute.ERROR to {
+        error = it.stringOrNull()?.takeIf(String::isNotEmpty)
+        syncLater()
+      }
+    )
+
+  override fun childrenChanged(
+    edits: List<ChildEdit<UiNode>>,
+    children: List<UiNode>
+  ) {
+    content = children.firstOrNull()?.component
+    syncLater()
+  }
+
+  override fun dispose() {
+    isDisposed = true
+    dialog?.closeByApp()
+  }
+
+  // The commit that opens the dialog is still filling and styling its content
+  private fun syncLater() = SwingUtilities.invokeLater(::sync)
+
+  private fun sync() {
+    val shown = dialog
+    val isWanted = isOpen && content != null && !isDisposed
+    when {
+      !isWanted -> shown?.closeByApp()
+      shown == null -> open()
+      else -> update(shown)
+    }
+  }
+
+  private fun open() {
+    val body = content ?: return
+    val opened = HostDialog(ProjectUtil.getProjectForComponent(component), body, ::finished) { dialog = null }
+    dialog = opened
+    update(opened)
+    opened.show()
+  }
+
+  private fun update(shown: HostDialog) {
+    shown.setTexts(title, okText, cancelText)
+    shown.error = error
+  }
+
+  private fun finished(result: DialogResult) {
+    val event =
+      when (result) {
+        DialogResult.OK -> EventName.OK
+        DialogResult.CANCEL -> EventName.CANCEL
+      }
+    context.emit(event, JsonNull)
+  }
+}

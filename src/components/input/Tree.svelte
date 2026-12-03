@@ -1,0 +1,34 @@
+<script lang="ts">
+  import type { TreeProps } from "#src/components/widget/props.js";
+  import { parsedHandler } from "#src/components/widget/payload.js";
+  import { flattenTree, wireTree } from "#src/components/widget/tree-nodes.js";
+  import Widget from "#src/components/widget/Widget.svelte";
+  import { Tag } from "#src/protocol/names/tag.js";
+  import { nodeEventSchema } from "#src/protocol/names/widget-events.js";
+
+  let { nodes, node, selectedId = $bindable(null), onselect, onactivate, ...rest }: TreeProps = $props();
+</script>
+
+<Widget
+  nodes={wireTree(nodes)}
+  onactivate={parsedHandler({
+    schema: nodeEventSchema,
+    handler: event => onactivate?.(event)
+  })}
+  onselect={parsedHandler({
+    schema: nodeEventSchema,
+    handler(event) {
+      selectedId = event.id;
+      onselect?.(event);
+    }
+  })}
+  {selectedId}
+  tag={Tag.TREE}
+  {...rest}
+>
+  {#if node}
+    {#each flattenTree(nodes) as entry (entry.id)}
+      <Widget key={entry.id} tag={Tag.CELL}>{@render node(entry)}</Widget>
+    {/each}
+  {/if}
+</Widget>
