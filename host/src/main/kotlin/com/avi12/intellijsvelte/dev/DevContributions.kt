@@ -15,6 +15,7 @@ import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.json.toJson
+import com.intellij.ide.plugins.DynamicPluginListener
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
@@ -79,6 +80,7 @@ internal class DevContributions(
         .map { it.key }
         .toSet()
     registry = ContributionRegistry(plugin, this, scope)
+    disposeBeforeUnload(plugin)
     // Before anything registers, so what it reads comes from disk
     diskResources.refresh(folder, openProjects())
     val outcome = applyFrom(folder, emptyList())
@@ -86,6 +88,17 @@ internal class DevContributions(
     outcome.errors.forEach { log.warn("A contribution did not register: $it") }
     val exchange = DevProperties.valueOf(EXCHANGE_PROPERTY)?.let { Path.of(it) } ?: return
     pollEvery(this, POLL_MILLISECONDS) { checkRequest(exchange, folder) }
+  }
+
+  /**
+   * The platform removes a plugin's extensions as it unloads, and then logs an error for each registration of this host
+   * that tries to remove its own again: so they are taken back first.
+   */
+  private fun disposeBeforeUnload(plugin: PluginDescriptor) {
+    ApplicationManager.getApplication().messageBus.connect(this).subscribe(
+      DynamicPluginListener.TOPIC,
+      UnloadGuard(plugin.pluginId) { WriteAction.run<RuntimeException> { registry?.disposeAll() } }
+    )
   }
 
   private fun applyFrom(

@@ -45,6 +45,12 @@ internal class ContributionRegistry(
     return ApplyOutcome(change.registered.size - errors.size, change.disposed.size, change.notes, errors)
   }
 
+  /** Takes everything back, last registered first. */
+  fun disposeAll() {
+    registrations.values.reversed().forEach { (_, disposable) -> Disposer.dispose(disposable) }
+    registrations.clear()
+  }
+
   /** A project opened after the contributions were registered gets those that live in a project. */
   fun projectOpened(project: Project) {
     for ((contribution, disposable) in registrations.values.filter { (it, _) -> it.isOfProject }) {
