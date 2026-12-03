@@ -13,6 +13,7 @@ import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
 import com.avi12.intellijsvelte.webview.assets.WebViewSource
 import com.avi12.intellijsvelte.webview.page.JcefPageView
+import com.avi12.intellijsvelte.webview.page.MediaDevice
 import com.avi12.intellijsvelte.webview.page.PageSignal
 import com.avi12.intellijsvelte.webview.page.PageView
 import com.intellij.ide.impl.ProjectUtil
@@ -36,7 +37,7 @@ internal class WebViewWidget(
   private var html: String? = null
   private var assetsRoot: String? = null
   private var isAutoHeight = false
-  private var isMicrophoneAllowed = false
+  private var allowedMedia = 0
   private var view: PageView? = null
   private var isViewRefused = false
   private var isLoadQueued = false
@@ -51,7 +52,7 @@ internal class WebViewWidget(
       Attribute.HTML to { reloadWith { html = it.stringOrNull() } },
       Attribute.ASSETS_ROOT to { reloadWith { assetsRoot = it.stringOrNull() } },
       Attribute.IS_AUTO_HEIGHT to { reloadWith { isAutoHeight = it.booleanOrNull() == true } },
-      Attribute.ALLOW to { reloadWith { isMicrophoneAllowed = it.stringOrNull() == MICROPHONE } },
+      Attribute.ALLOW to { reloadWith { allowedMedia = MediaDevice.maskOf(it) } },
       Attribute.HEIGHT to { resize(it.intOrNull()) }
     )
 
@@ -83,7 +84,7 @@ internal class WebViewWidget(
     when (val source = WebViewSource.resolve(sourceAddress, html, assetsRoot)) {
       is WebViewSource.Empty -> Unit
       is WebViewSource.Invalid -> panel.showNote(StringUtil.escapeXmlEntities(source.reason))
-      else -> pageView()?.load(source, isAutoHeight, isMicrophoneAllowed)
+      else -> pageView()?.load(source, isAutoHeight, allowedMedia)
     }
   }
 
@@ -134,7 +135,6 @@ internal class WebViewWidget(
   }
 
   private companion object {
-    const val MICROPHONE = "microphone"
     const val MISSING_DEPENDENCY =
       "This plugin shows a web view but does not depend on the IDE's browser: add " +
         "\"com.intellij.modules.jcef\" to manifest.depends in intellij-svelte.config.ts"

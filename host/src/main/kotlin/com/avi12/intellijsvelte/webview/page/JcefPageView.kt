@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.webview.page
 
 import com.avi12.intellijsvelte.ide.appearance.ThemeWatcher
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.ui.style.Cursors
 import com.avi12.intellijsvelte.webview.assets.AssetResourceHandler
 import com.avi12.intellijsvelte.webview.assets.AssetServer
 import com.avi12.intellijsvelte.webview.assets.WebViewSource
@@ -48,7 +49,7 @@ internal class JcefPageView private constructor(
   private var isAutoHeight = false
 
   @Volatile
-  private var isMicrophoneAllowed = false
+  private var allowedMedia = 0
 
   override val component: JComponent
     get() = browser.component
@@ -56,6 +57,7 @@ internal class JcefPageView private constructor(
   private val tooltips = PageTooltips(browser.component)
 
   init {
+    Cursors.leaveTo(browser.component)
     Disposer.register(this, browser)
     Disposer.register(browser, query)
     query.addHandler { payload ->
@@ -65,6 +67,7 @@ internal class JcefPageView private constructor(
     browser.jbCefClient.addRequestHandler(Requests(), browser.cefBrowser)
     browser.jbCefClient.addLoadHandler(Loads(), browser.cefBrowser)
     browser.jbCefClient.addDisplayHandler(tooltips, browser.cefBrowser)
+    browser.jbCefClient.addDisplayHandler(PageCursor(browser.component), browser.cefBrowser)
     // Each view has a client of its own, so the one permission handler a client takes is this view's.
     browser.jbCefClient.cefClient.addPermissionHandler(Permissions())
     ThemeWatcher(this, ::pushTheme)
@@ -81,9 +84,9 @@ internal class JcefPageView private constructor(
   override fun load(
     source: WebViewSource,
     isAutoHeight: Boolean,
-    isMicrophoneAllowed: Boolean
+    allowedMedia: Int
   ) {
-    this.isMicrophoneAllowed = isMicrophoneAllowed
+    this.allowedMedia = allowedMedia
     synchronized(waiting) { isLoaded = false }
     this.isAutoHeight = isAutoHeight
     when (source) {
@@ -173,7 +176,7 @@ internal class JcefPageView private constructor(
       val granted =
         grantedMedia(
           requested = requestedPermissions,
-          isMicrophoneAllowed = isMicrophoneAllowed,
+          allowed = allowedMedia,
           requestingUrl = requestingUrl,
           localOrigin = ORIGIN
         )

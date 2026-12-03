@@ -15,7 +15,7 @@ internal interface PageView : Disposable {
   fun load(
     source: WebViewSource,
     isAutoHeight: Boolean,
-    isMicrophoneAllowed: Boolean
+    allowedMedia: Int
   )
 
   /** Hands data to the page, once it has loaded. */
