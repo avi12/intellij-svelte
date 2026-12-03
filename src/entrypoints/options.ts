@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { bridgeSchema } from "#src/bridge/config.js";
+import { i18nSchema } from "#src/i18n/config.js";
 import { declarativeSchema, resourcesSchema } from "#src/manifest/declarative.js";
 import { viteOptionsSchema } from "#src/pipeline/bundle/aliases.js";
 import { actionGroupSchema } from "#src/pipeline/kinds/actions/action-groups.js";
@@ -42,10 +43,16 @@ const manifestSchema = z.object({
 export const configSchema = z.object({
   /** The identity of the plugin. */
   manifest: manifestSchema,
+  /** Messages in `chrome.i18n` shape: `_locales/<locale>/messages.json`, `__MSG_name__` in what the manifest shows. */
+  i18n: i18nSchema.optional(),
   /** The folder the entrypoints are in. */
   entrypointsDir: z.string().min(1).default("entrypoints"),
   /** Whether `@/` imports resolve from the project folder; `false` for a plugin that maps `@/` itself. */
   rootAlias: z.boolean().default(true),
+  /** A command run in the project folder before `prepare`, `build` and `dev` generate anything (web pages, shared bundles); `dev` runs it once, at start. */
+  prebuild: z.string().min(1).optional(),
+  /** Folders beside the project (relative to it) whose sources the plugin imports, such as a `shared/` folder: `dev` generates the host again when a file in one changes. */
+  watch: z.array(z.string().min(1)).readonly().default([]),
   /** The folder the build writes to. */
   outDir: z.string().min(1).default(".intellij-svelte"),
   /** The reflective bridge: whether `@ApiStatus.Internal` members may be called, and classes to write typings for. */

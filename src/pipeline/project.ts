@@ -7,11 +7,12 @@ import { z } from "zod";
 import { writeProjectBridgeTypes } from "#src/bridge/generate/project-types.js";
 import { configSchema } from "#src/entrypoints/options.js";
 import { extensionModel } from "#src/extensions/plan/model-source.js";
+import { applyI18n, readI18n, withPrelude } from "#src/i18n/build/plan.js";
 import { HostPlace } from "#src/manifest/files.js";
 import type { PlannedFile } from "#src/manifest/files.js";
 import { planDeclared, writeDeclared } from "#src/manifest/plan.js";
 
-import { pluginAliases } from "./bundle/aliases.ts";
+import { bundlerResolve, pluginAliases } from "./bundle/aliases.ts";
 import { bundlePlugin } from "./bundle/bundle.ts";
 import { writeDevelopmentEntry } from "./bundle/development-entry.ts";
 import { renderDevelopmentEntryModule, renderEntryModule } from "./bundle/entry-module.ts";
@@ -32,6 +33,7 @@ import {
 } from "./host/host-contract.ts";
 import { writeHostProject } from "./host/host-project.ts";
 import { planBuild } from "./plan.ts";
+import { runPrebuild } from "./prebuild.ts";
 import { renderProjectGate } from "./project-gate.ts";
 import { requiredPlugins } from "./requirements.ts";
 
@@ -160,14 +162,25 @@ export async function prepareProject({
   root,
   isMinified,
   isDevelopment,
-  isAttached = false
+  isAttached = false,
+  isPrebuilt = true
 }: {
   root: string;
   isMinified: boolean;
   isDevelopment: boolean;
   isAttached?: boolean;
+
+  /** Whether the config's `prebuild` runs; the watcher's own `prepare --dev` turns it off. */
+  isPrebuilt?: boolean;
 }) {
   const config = await loadConfig(root);
+  if (isPrebuilt) {
+    runPrebuild({
+      command: config.prebuild,
+      root
+    });
+  }
+
   const { manifest } = config;
   if (config.bridge !== undefined && config.bridge.classes.length > 0) {
     await writeProjectBridgeTypes({
@@ -179,6 +192,14 @@ export async function prepareProject({
 
   const version =
     manifest.version ?? packageSchema.parse(JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"))).version;
+  const i18nSource =
+    config.i18n === undefined
+      ? undefined
+      : readI18n({
+          root,
+          config: config.i18n
+        });
+  const i18nPrelude = i18nSource?.prelude;
   const plan = await planBuild({
     root,
     entrypoints: discoverEntrypoints(path.resolve(root, config.entrypointsDir)),
@@ -190,7 +211,10 @@ export async function prepareProject({
   // development run only reads that, then runs from source.
   const moduleIds = await bundlePlugin({
     root,
-    entrySource: renderEntryModule(plan),
+    entrySource: withPrelude({
+      prelude: i18nPrelude,
+      source: renderEntryModule(plan)
+    }),
     outDir,
     isMinified,
     isWritten: !isDevelopment,
@@ -207,7 +231,7 @@ export async function prepareProject({
     config,
     root
   });
-  const pluginXml = renderPluginXml({
+  const renderedXml = renderPluginXml({
     manifest,
     version,
     plan,
@@ -216,15 +240,25 @@ export async function prepareProject({
     ),
     declared
   });
+  const i18n =
+    config.i18n === undefined || i18nSource === undefined
+      ? undefined
+      : applyI18n({
+          pluginXml: renderedXml,
+          catalogs: i18nSource.catalogs,
+          config: config.i18n
+        });
+  const pluginXml = i18n?.pluginXml ?? renderedXml;
+  const declaredFiles = [...declared.files, ...(i18n?.files ?? [])];
   const descriptor = isDevelopment
     ? await developmentDescriptor({
         pluginXml,
-        declaredFiles: declared.files,
-        pluginBundle: config.declarative?.resourceBundle
+        declaredFiles,
+        pluginBundle: config.i18n?.bundle ?? config.declarative?.resourceBundle
       })
     : {
         pluginXml,
-        declaredFiles: declared.files,
+        declaredFiles,
         files: {}
       };
   writeHostProject({
@@ -253,7 +287,10 @@ export async function prepareProject({
   if (isDevelopment) {
     writeDevelopmentEntry({
       root,
-      entrySource: renderDevelopmentEntryModule(plan),
+      entrySource: withPrelude({
+        prelude: i18nPrelude,
+        source: renderDevelopmentEntryModule(plan)
+      }),
       outDir,
       ignoredFolders: [path.basename(path.resolve(root, config.outDir))],
       alias: pluginAliases(config)
@@ -271,6 +308,18 @@ export async function prepareProject({
   return {
     hostDirectory,
     outDir: config.outDir,
+    sources: {
+      root: path.resolve(root),
+      configFile: path.resolve(root, CONFIG_FILE),
+      entrypointsDirectory: path.resolve(root, config.entrypointsDir),
+      alias: bundlerResolve({
+        root,
+        alias: pluginAliases(config)
+      }).alias
+    },
+    watchFolders: [...config.watch, ...(config.i18n === undefined ? [] : [config.i18n.dir])].map(folder =>
+      path.resolve(root, folder)
+    ),
     devOpenHint: plan.map(kind => kind.devOpenHint).find(hint => hint !== undefined),
     properties: {
       pluginName: manifest.id,
