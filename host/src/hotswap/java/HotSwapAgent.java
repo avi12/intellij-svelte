@@ -1,12 +1,16 @@
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
 import java.lang.instrument.ClassDefinition;
 import java.lang.instrument.Instrumentation;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -24,21 +28,68 @@ import java.util.regex.Pattern;
  *
  * <p>Argument: {@code <exchange folder>}. In it: {@code installed.txt} (the path of the plugin's jar the IDE loads),
  * {@code next.jar} (written by `dev`), {@code result.txt} (this agent's answer) and {@code alive} (touched while it
- * watches). Needs {@code -XX:+AllowEnhancedClassRedefinition} for changes beyond method bodies.
+ * watches).
+ *
+ * <p>Only the JVM holding {@code owner.lock} acts. Launching the IDE while it runs starts a second JVM with the same
+ * options, which only hands its arguments over; writing the plugin's jar from there would change it under the running
+ * IDE. An IDE reopened while the closed one is still exiting finds the lock taken for a moment, so it waits for it and
+ * then watches, without installing: its plugin may be loaded by then.
+ *
+ * <p>Only the JVM's standard redefinition is used, which takes changes of method bodies and refuses every other change
+ * of a loaded class; `dev` reloads the plugin then. The JBR's enhanced redefinition is never used: it moves live
+ * objects to new class shapes and has crashed the IDE's JVM doing so.
  */
 public final class HotSwapAgent {
   private static final long INTERVAL_MILLISECONDS = 500;
+  private static final String ENHANCED_FLAG = "-XX:+AllowEnhancedClassRedefinition";
 
   private static final Pattern INSTANCE = Pattern.compile("instanceId=([0-9]+)");
+
+  /** Held until the JVM exits; the operating system releases it then, even after a crash. */
+  private static FileLock ownership;
 
   private HotSwapAgent() {}
 
   public static void premain(String argument, Instrumentation instrumentation) {
     Path folder = Path.of(argument);
-    Thread watcher = new Thread(() -> watch(folder, instrumentation), "intellij-svelte-hotswap");
+    boolean isOwner = own(folder);
+    if (isOwner) {
+      install(folder);
+    }
+    Thread watcher = new Thread(() -> {
+      if (isOwner || awaitOwnership(folder)) {
+        watch(folder, instrumentation);
+      }
+    }, "intellij-svelte-hotswap");
     watcher.setDaemon(true);
-    install(folder);
     watcher.start();
+  }
+
+  private static boolean awaitOwnership(Path folder) {
+    while (!own(folder)) {
+      try {
+        Thread.sleep(INTERVAL_MILLISECONDS);
+      } catch (InterruptedException stopped) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private static boolean own(Path folder) {
+    try {
+      Files.createDirectories(folder);
+      FileChannel channel =
+        FileChannel.open(folder.resolve("owner.lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+      ownership = channel.tryLock();
+      if (ownership == null) {
+        channel.close();
+      }
+      return ownership != null;
+    } catch (IOException error) {
+      System.err.println("intellij-svelte hotswap: could not take the lock: " + error);
+      return false;
+    }
   }
 
   /** Before the IDE loads the plugin: the classes swapped in earlier become the ones it starts with. */
@@ -151,6 +202,9 @@ public final class HotSwapAgent {
    */
   private static String swap(Instrumentation instrumentation, Map<String, byte[]> running, Map<String, byte[]> built)
     throws Exception {
+    if (ManagementFactory.getRuntimeMXBean().getInputArguments().contains(ENHANCED_FLAG)) {
+      throw new IllegalStateException("remove " + ENHANCED_FLAG + " from the IDE's VM options: it can crash the IDE");
+    }
     Map<String, List<Class<?>>> loaded = new HashMap<>();
     Class<?>[] all = instrumentation.getAllLoadedClasses();
     // A reload can leave the previous class loader behind; only the newest copy of the plugin is brought up to date

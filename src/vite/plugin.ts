@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 
+import { normalizePath } from "vite";
 import type { Plugin } from "vite";
 
 import { stylesheetModule, STYLESHEETS_FILE, STYLESHEETS_SPECIFIER } from "#src/css/stylesheet/module.js";
@@ -11,7 +12,6 @@ import { isPatchedRuntime, patchSvelteRuntime } from "./runtime-patch.ts";
 const PLUGIN_NAME = "intellij-svelte";
 // Svelte's client build, the one that mounts components, is behind the browser condition.
 const RESOLVE_CONDITIONS = ["browser", "svelte", "module", "import", "default"];
-const DEVELOPMENT_CONDITION = "development";
 const QUERY = /[?#].*$/u;
 // Not `.css`, so no CSS plugin of Vite takes the module for a stylesheet.
 const STYLESHEET_MODULE_SUFFIX = ".css.js";
@@ -23,11 +23,11 @@ const JAVASCRIPT_SUFFIX = ".js";
  * Svelte resolves to its browser build, and the files of its runtime that
  * assume a real DOM are read with the edits of `runtime-patch.ts`.
  *
- * @param options - `isDevelopment` compiles components for hot updates.
+ * Production only: `dev` runs on `svelte-hot`, which reads no Vite config.
+ *
  * @returns The plugin, for `plugins` in a Vite config.
  */
-export function intellijSvelte({ isDevelopment = false }: { isDevelopment?: boolean } = {}) {
-  const conditions = isDevelopment ? [DEVELOPMENT_CONDITION, ...RESOLVE_CONDITIONS] : RESOLVE_CONDITIONS;
+export function intellijSvelte() {
   const project = {
     root: "",
     isBuild: false
@@ -38,12 +38,12 @@ export function intellijSvelte({ isDevelopment = false }: { isDevelopment?: bool
     config() {
       return {
         resolve: {
-          conditions
+          conditions: RESOLVE_CONDITIONS
         },
         ssr: {
           noExternal: true,
           resolve: {
-            conditions
+            conditions: RESOLVE_CONDITIONS
           }
         }
       };
@@ -54,7 +54,8 @@ export function intellijSvelte({ isDevelopment = false }: { isDevelopment?: bool
     },
     async resolveId(source, importer, options) {
       if (source === STYLESHEETS_SPECIFIER) {
-        return STYLESHEETS_FILE;
+        // Module ids use forward slashes: a Windows path as it is would load a second registry nobody reads
+        return normalizePath(STYLESHEETS_FILE);
       }
 
       // A `.css` import becomes a module that registers the stylesheet, not a file Vite emits.
@@ -108,7 +109,6 @@ export function intellijSvelte({ isDevelopment = false }: { isDevelopment?: bool
           code: compileSvelte({
             filename,
             source,
-            isDevelopment,
             onWarning: message => this.warn(message)
           }),
           map: null

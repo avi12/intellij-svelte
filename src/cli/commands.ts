@@ -1,0 +1,161 @@
+// The commands that run to an end: `create`, `metadata`, `prepare`, `build`, and the preparing the native dev loop asks for.
+
+import { registerHooks } from "node:module";
+import { fileURLToPath } from "node:url";
+
+import { z } from "zod";
+
+import { withBuildLock } from "#src/dev/reload/build-lock.js";
+import { runMetadataCommand } from "#src/metadata/command.js";
+import { IDE_HOME_VARIABLE, ideBuild, loadCachedModel } from "#src/metadata/loader.js";
+import { resolveIdeHome, tryResolveIdeHome } from "#src/pipeline/environment/ide-home.js";
+import { userPluginsFolder } from "#src/pipeline/environment/ide-plugins.js";
+import { developmentProperties } from "#src/pipeline/host/dev-properties.js";
+import { OPEN_SURFACE_PROPERTY } from "#src/pipeline/host/host-contract.js";
+import { GradleTask, runGradle } from "#src/pipeline/host/host-project.js";
+import { prepareProject } from "#src/pipeline/project.js";
+import { svelteHooks } from "#src/vite/loader.js";
+
+import { type Arguments, Command, USAGE } from "./arguments.ts";
+import { createProject } from "./create.ts";
+import { devIdeArguments, devTarget, DevTargetKind } from "./dev-project.ts";
+import { writeDevReport } from "./dev-report.ts";
+
+/** Held by a build of the framework while it writes dist/, which preparing reads. */
+const FRAMEWORK_LOCK = fileURLToPath(new URL("../../.build-lock", import.meta.url));
+
+/** The extension points (`com.intellij.toolWindow`) that are not dynamic, from the IDE's cached model; none when there is none. */
+function nonDynamicPoints(ideHome: string | undefined) {
+  const model = ideHome === undefined ? undefined : loadCachedModel(ideBuild(ideHome));
+  return model?.extensionPoints.filter(point => !point.isDynamic).map(point => point.name) ?? [];
+}
+
+/**
+ * Ends a one-shot command when its output is out: an entrypoint read for its options may have left a timer or a
+ * socket that would keep the process alive for good.
+ */
+function exitOnceWritten() {
+  process.stdout.write("", () => process.stderr.write("", () => process.exit()));
+}
+
+function create(folder: string | undefined) {
+  if (folder === undefined) {
+    console.error(USAGE);
+    process.exitCode = 1;
+    return;
+  }
+
+  const target = createProject({
+    directory: process.cwd(),
+    name: folder
+  });
+  console.log(
+    `Created ${target}
+
+  cd ${folder}
+  bun install
+  bun run dev`
+  );
+}
+
+/** Runs a command line other than the dev loop's own. */
+export async function runCommand({ values, positionals }: Arguments) {
+  const command = z.enum(Command).safeParse(positionals[0]);
+  if (!command.success) {
+    console.error(USAGE);
+    process.exitCode = 1;
+    return;
+  }
+
+  const name = command.data;
+  if (name === Command.CREATE) {
+    create(positionals[1]);
+    return;
+  }
+
+  if (name === Command.METADATA) {
+    await runMetadataCommand({ ide: values.ide });
+    return;
+  }
+
+  // Building and running need an IDE: --ide, the variable, or the best one installed. A prepare may go without.
+  const ide = name === Command.PREPARE ? tryResolveIdeHome(values.ide) : resolveIdeHome({ flag: values.ide });
+  if (ide !== undefined) {
+    // Extension entrypoints are checked against this IDE's metadata model, which reads the variable.
+    process.env[IDE_HOME_VARIABLE] = ide.home;
+    console.log(`Using ${ide.name} ${ide.buildNumber} at ${ide.home}`);
+  }
+
+  // Decided before anything is prepared, so flags that cannot be honoured fail at once.
+  const isDevRun = name === Command.DEV && ide !== undefined;
+  const target = isDevRun
+    ? devTarget({
+        attach: values.attach,
+        isSandbox: values.sandbox,
+        open: values.open,
+        findPluginsFolder: () => userPluginsFolder({ ideHome: ide.home })
+      })
+    : undefined;
+  const ownFolder = target?.kind === DevTargetKind.ATTACHED ? target.pluginsFolder : undefined;
+  // The dev loop's `prepare --dev` is told the folder with --attach.
+  const attachTo = isDevRun ? ownFolder : values.attach;
+
+  // The entrypoints are loaded to read their options, and they import .svelte files.
+  registerHooks(svelteHooks());
+  const isDevelopment = name === Command.DEV || values.dev;
+  function prepare() {
+    return prepareProject({
+      root: values.root,
+      isMinified: name === Command.BUILD,
+      isDevelopment,
+      isAttached: attachTo !== undefined,
+      isPrebuilt: !values.dev
+    });
+  }
+
+  // The dev loop's regeneration waits for a build of a linked framework to be through
+  const isRegeneration = values.dev && values.report !== undefined;
+  const project = isRegeneration
+    ? await withBuildLock({
+        lock: FRAMEWORK_LOCK,
+        work: prepare
+      })
+    : await prepare();
+  const { hostDirectory, properties, devOpenHint } = project;
+  const gradleProperties = {
+    ...properties,
+    ...(ide !== undefined && {
+      ideHome: ide.home
+    }),
+    ...(isDevelopment && {
+      // Only marks a development run: the tool window to show is read from the loaded descriptor, so an edit applies.
+      [OPEN_SURFACE_PROPERTY]: devOpenHint ?? "",
+      ...developmentProperties(hostDirectory)
+    })
+  };
+  if (values.report !== undefined) {
+    writeDevReport({
+      file: values.report,
+      prepared: {
+        project,
+        root: values.root,
+        properties: gradleProperties,
+        ideHome: ide?.home,
+        pluginsFolder: attachTo,
+        ideArguments: target?.kind === DevTargetKind.SANDBOX ? devIdeArguments(values) : [],
+        nonDynamicPoints: nonDynamicPoints(ide?.home)
+      }
+    });
+  }
+
+  if (name === Command.BUILD) {
+    await runGradle({
+      hostDirectory,
+      task: GradleTask.BUILD_PLUGIN,
+      properties: gradleProperties,
+      ideHome: ide?.home
+    });
+  }
+
+  exitOnceWritten();
+}

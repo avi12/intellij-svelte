@@ -1,6 +1,6 @@
 import { stripTypeScriptTypes } from "node:module";
 
-import { compile, compileModule, parse } from "svelte/compiler";
+import * as bundledCompiler from "svelte/compiler";
 
 import { stylesheetModule } from "#src/css/stylesheet/module.js";
 import { withScopedInstances } from "#src/css/stylesheet/scope-markup.js";
@@ -11,6 +11,9 @@ const STYLESHEET = /\.css$/u;
 const QUERY = /[?#].*$/u;
 const TYPESCRIPT_MODULE = /\.ts$/u;
 const ACCESSIBILITY_WARNING_PREFIX = "a11y_";
+
+/** The part of `svelte/compiler` a compile uses. */
+export type SvelteCompiler = Pick<typeof bundledCompiler, "compile" | "compileModule" | "parse">;
 
 // Warnings about markup written for HTML, which a native widget tree is not.
 function isRelevantWarning({ code }: { code: string }) {
@@ -30,8 +33,8 @@ export function isSvelteFile(location: string) {
 // A component's `<style>` is not Svelte's: it is a stylesheet of the whole tree, read by `src/css`, and Svelte
 // would drop the selectors it cannot find an element for (every component of the tree is a component, not an
 // element). It is blanked out, keeping the lines, and registered by the module the component imports.
-function splitStyle({ filename, source }: { filename: string; source: string }) {
-  const { css } = parse(source, {
+function splitStyle({ filename, source, compiler }: { filename: string; source: string; compiler: SvelteCompiler }) {
+  const { css } = compiler.parse(source, {
     filename,
     modern: true
   });
@@ -49,31 +52,41 @@ function splitStyle({ filename, source }: { filename: string; source: string }) 
   };
 }
 
+function mapComment({ map }: { map: { toUrl(): string } }) {
+  return `//# sourceMappingURL=${map.toUrl()}`;
+}
+
 /**
  * Compiles a component, or a module that uses runes, to the JavaScript the
  * client runtime runs. A `<style>` block becomes a call that registers its
  * stylesheet (`src/css`), and a stylesheet's unsupported selectors and properties are reported to `onWarning`.
  *
  * @param options - The file's name and source, whether it is compiled for the development server (hot updates on),
- *   and where warnings go.
+ *   whether the code carries its source map,
+ *   where warnings go, and the compiler to use (the package's own by default).
  * @returns JavaScript source.
  */
 export function compileSvelte({
   filename,
   source,
   isDevelopment = false,
-  onWarning = () => {}
+  hasSourceMap = false,
+  onWarning = () => {},
+  compiler = bundledCompiler
 }: {
   filename: string;
   source: string;
   isDevelopment?: boolean;
+  hasSourceMap?: boolean;
   onWarning?(message: string): void;
+  compiler?: SvelteCompiler;
 }) {
   const isComponent = SVELTE_COMPONENT.test(filename);
   if (isComponent) {
     const { markup, stylesheet } = splitStyle({
       filename,
-      source
+      source,
+      compiler
     });
     const hasStyle = stylesheet.trim() !== "";
     const registration = stylesheetModule({
@@ -91,27 +104,31 @@ export function compileSvelte({
             scope: registration.scope
           })
         : markup;
-    const compiled = compile(scoped, {
+    const compiled = compiler.compile(scoped, {
       filename,
       generate: "client",
       css: "external",
       dev: isDevelopment,
       hmr: isDevelopment,
       warningFilter: isRelevantWarning
-    }).js.code;
-    return hasStyle
-      ? `${compiled}
-${registration.code}`
-      : compiled;
+    }).js;
+    // The map goes last: a source map comment counts only at the end of a module.
+    return [
+      compiled.code,
+      ...(hasStyle ? [registration.code] : []),
+      ...(hasSourceMap ? [mapComment(compiled)] : [])
+    ].join("\n");
   }
 
   const isTypeScript = TYPESCRIPT_MODULE.test(filename);
   const javascript = isTypeScript ? stripTypeScriptTypes(source) : source;
-  return compileModule(javascript, {
+  const compiled = compiler.compileModule(javascript, {
     filename,
     generate: "client",
     dev: isDevelopment
-  }).js.code;
+  }).js;
+  // Types are blanked out, not cut out, so the map's lines and columns are those of the file.
+  return hasSourceMap ? `${compiled.code}\n${mapComment(compiled)}` : compiled.code;
 }
 
 /**

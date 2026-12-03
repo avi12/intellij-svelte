@@ -37,6 +37,11 @@
   },
   "overrides": [
     {
+      // `import.meta.hot` is Vite's API: `accept(dependencies, callback)` is positional.
+      "files": ["native/crates/web-hot/browser/client.js"],
+      "rules": { "house/positional-parameters": "off" }
+    },
+    {
       // Until a plugin registers its config these unions hold `never`; they narrow once it does.
       "files": ["src/entrypoints/register.ts"],
       "rules": {
@@ -72,9 +77,15 @@
       "rules": { "house/positional-parameters": "off" }
     },
     {
+      // `getMessage(name, substitutions)` keeps chrome.i18n's positional signature, so a plugin author's call is the one the
+      // Chrome documentation shows.
+      "files": ["src/i18n/messages.ts", "src/i18n/global.ts"],
+      "rules": { "house/positional-parameters": "off" }
+    },
+    {
       // Register exists to be empty: a plugin merges its config into it with a module augmentation, and an
       // interface with a member of its own could not be given another type for it.
-      "files": ["src/entrypoints/register.ts"],
+      "files": ["src/entrypoints/register.ts", "src/i18n/global.ts"],
       "rules": { "typescript/no-empty-object-type": "off" }
     },
     {
@@ -90,7 +101,7 @@
     },
     {
       // Recursive functions of the extension shims (the JVM signature reader, the Kotlin and TypeScript type writers, the
-      // media query parser, whose conditions nest,
+      // media query parser, whose conditions nest, the tree's wire form,
       // answer shapes): TypeScript cannot infer the type of a function that returns itself, so they write their return types.
       "files": [
         "src/extensions/jvm/jvm-signature.ts",
@@ -99,7 +110,8 @@
         "src/extensions/shape/shape-kotlin.ts",
         "src/css/resolve/media.ts",
         "src/css/values/value.ts",
-        "src/extensions/shape/ts-types.ts"
+        "src/extensions/shape/ts-types.ts",
+        "src/components/widget/tree-nodes.ts"
       ],
       "rules": { "house/google-syntax": "off" }
     },
@@ -126,6 +138,11 @@
       // callback), so a callback needs no wrapping object.
       "files": ["src/ide/ui/progress.ts"],
       "rules": { "house/positional-parameters": "off" }
+    },
+    {
+      // The test's runtime is a process of its own: it runs when loaded.
+      "files": ["src/dev/native/fixtures/runtime-child.ts"],
+      "rules": { "house/tree-shaking": "off" }
     },
     {
       // The CLI entry is the one module whose job is to run when loaded.

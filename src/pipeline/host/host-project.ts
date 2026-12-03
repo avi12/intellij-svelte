@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { constants, getPriority } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,14 +17,9 @@ const RESOURCES = path.join(SOURCES, "main", "resources");
 const SKIPPED_FOLDERS: ReadonlySet<string> = new Set(["build", ".gradle", ".kotlin", "app"]);
 const GRADLE_WRAPPER = process.platform === "win32" ? "gradlew.bat" : "gradlew";
 
-/** The Gradle tasks of the host project the CLI runs. */
+/** The Gradle tasks the CLI runs; the dev loop (`native/crates/host-hot`) runs its own. */
 export const GradleTask = {
   BUILD_PLUGIN: "buildPlugin",
-  RUN_IDE: "runIde",
-  /** Rebuilds the plugin into the sandbox: a running IDE reloads it as a dynamic plugin. */
-  PREPARE_SANDBOX: "prepareSandbox_runIde",
-  /** Builds the plugin's jar alone, into `build/libs`, without touching the sandbox the IDE runs. */
-  COMPOSED_JAR: "composedJar",
   /** The `application` plugin's task: how the metadata dumper in `tools/metadata` is run. */
   RUN: "run"
 } as const;
@@ -118,30 +114,30 @@ export function writeHostProject({
   }
 }
 
+/** A run that gave up priority asks the same of Gradle's daemon, which would not inherit it from a daemon already up. */
+function priorityFlags() {
+  const isBelowNormal = getPriority() > constants.priority.PRIORITY_NORMAL;
+  return isBelowNormal ? ["--priority=low"] : [];
+}
+
 /**
  * Runs a task of the host project with its own Gradle wrapper, output passed
  * through.
  *
- * @param options - The host folder, the task, the project properties (`-Pname=value`), what the IDE is started with
- *   and, to read the output instead of printing it, where it goes.
+ * @param options - The host folder, the task and the project properties (`-Pname=value`).
  * @returns A promise that rejects with `GradleError` when Gradle exits with an error.
  */
 export function runGradle({
   hostDirectory,
   task,
   properties,
-  ideHome,
-  ideArguments = [],
-  onOutput
+  ideHome
 }: {
   hostDirectory: string;
   task: GradleTask;
   properties: Readonly<Record<string, string>>;
   /** The IDE built against, whose own Java runs Gradle when `JAVA_HOME` is missing or too old. */
   ideHome: string | undefined;
-  ideArguments?: readonly string[];
-  /** Takes Gradle's output instead of passing it through, so a caller can read the errors out of it. */
-  onOutput?: (text: string) => void;
 }) {
   const flags = Object.entries(properties).map(([name, value]) => `"-P${name}=${value}"`);
   const javaHome = gradleJavaHome({
@@ -150,24 +146,18 @@ export function runGradle({
   });
   const { promise, resolve, reject } = Promise.withResolvers<undefined>();
   // The wrapper is a batch file on Windows, which only a shell can start; the quotes keep a path with spaces whole.
-  const gradle = spawn(
-    `"${path.join(hostDirectory, GRADLE_WRAPPER)}"`,
-    [task, ...flags, ...ideArguments.map(argument => `--args="${argument}"`)],
-    {
-      cwd: hostDirectory,
-      env:
-        javaHome === undefined
-          ? process.env
-          : {
-              ...process.env,
-              JAVA_HOME: javaHome
-            },
-      stdio: onOutput === undefined ? "inherit" : ["ignore", "pipe", "pipe"],
-      shell: true
-    }
-  );
-  gradle.stdout?.on("data", (chunk: Buffer) => onOutput?.(chunk.toString()));
-  gradle.stderr?.on("data", (chunk: Buffer) => onOutput?.(chunk.toString()));
+  const gradle = spawn(`"${path.join(hostDirectory, GRADLE_WRAPPER)}"`, [task, ...priorityFlags(), ...flags], {
+    cwd: hostDirectory,
+    env:
+      javaHome === undefined
+        ? process.env
+        : {
+            ...process.env,
+            JAVA_HOME: javaHome
+          },
+    stdio: "inherit",
+    shell: true
+  });
   gradle.on("error", reject);
   gradle.on("exit", code =>
     code === 0 ? resolve(undefined) : reject(new GradleError(`gradle ${task} exited with ${code}`))

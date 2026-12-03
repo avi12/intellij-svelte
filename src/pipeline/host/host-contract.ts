@@ -59,7 +59,7 @@ export const RESOURCES_PROPERTY = "intellij.svelte.resources";
 export const DEV_CONTRIBUTIONS_FILE = "intellij-svelte-dev.json";
 /** The empty descriptor a development run's optional dependencies name (`withOptionalDependencies`), in META-INF. */
 export const DEV_OPTIONAL_DESCRIPTOR = "intellij-svelte-dev-optional.xml";
-/** The folder through which a development run hands rebuilt classes to the sandbox IDE's hot-swap agent. */
+/** The folder through which a development run tells the sandbox IDE's host to apply changed files. */
 export const HOTSWAP_PROPERTY = "intellij.svelte.hotswap";
 /**
  * In the jar of a development run that installs into an IDE already running (`--attach`): the properties above,

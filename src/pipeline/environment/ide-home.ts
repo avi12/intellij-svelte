@@ -15,7 +15,8 @@ const TOOLBOX_DEPTH = 3;
 
 const productInfoSchema = z.object({
   name: z.string(),
-  buildNumber: z.string()
+  buildNumber: z.string(),
+  dataDirectoryName: z.string().optional()
 });
 
 /** An IDE found on this machine. */
@@ -39,20 +40,32 @@ function readProductInfo(file: string) {
   }
 }
 
-function readIde(home: string) {
+function productInfo(home: string) {
   for (const relative of [PRODUCT_INFO, MACOS_PRODUCT_INFO]) {
     const file = path.join(home, relative);
     const info = existsSync(file) ? readProductInfo(file) : undefined;
     if (info?.success) {
-      return {
-        home,
-        name: info.data.name,
-        buildNumber: info.data.buildNumber
-      } satisfies FoundIde;
+      return info.data;
     }
   }
 
   return undefined;
+}
+
+function readIde(home: string) {
+  const info = productInfo(home);
+  return info === undefined
+    ? undefined
+    : ({
+        home,
+        name: info.name,
+        buildNumber: info.buildNumber
+      } satisfies FoundIde);
+}
+
+/** What the IDE at `home` names its user folders (`WebStorm2026.2`), when it is an IDE that says. */
+export function ideDataDirectory(home: string) {
+  return productInfo(home)?.dataDirectoryName;
 }
 
 function childFolders(folder: string) {

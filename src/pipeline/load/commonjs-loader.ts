@@ -5,9 +5,9 @@ import path from "node:path";
 import type { Plugin } from "vite";
 import { z } from "zod";
 
+import { namedExportLines } from "#src/lib/named-exports.js";
+
 const manifestSchema = z.object({ type: z.string().optional() });
-const IDENTIFIER = /^[A-Za-z_$][\w$]*$/u;
-const RESERVED_NAMES = new Set(["default", "__esModule"]);
 
 /** The `type` of the nearest `package.json`, which says what a `.js` file beside it is. */
 function packageType(file: string) {
@@ -50,12 +50,15 @@ export function commonJsDependencies() {
 
       const required: unknown = createRequire(file)(file);
       // `module.exports` may be a function or a class that carries the named exports as its own properties.
-      const names = Object.keys(Object(required)).filter(name => IDENTIFIER.test(name) && !RESERVED_NAMES.has(name));
+      const keys = Object.keys(Object(required));
       return [
         'import { createRequire } from "node:module";',
         `const required = createRequire(${JSON.stringify(file)})(${JSON.stringify(file)});`,
         "export default required;",
-        ...names.map((name, index) => `const named${index} = required.${name};\nexport { named${index} as ${name} };`)
+        ...namedExportLines({
+          holder: "required",
+          keys
+        })
       ].join("\n");
     }
   } satisfies Plugin;

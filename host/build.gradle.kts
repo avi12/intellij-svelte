@@ -119,7 +119,7 @@ tasks.runIde {
   providers.gradleProperty("intellij.svelte.hotswap").orNull?.let { exchange ->
     dependsOn(hotswapJar)
     val agent = hotswapJar.flatMap { it.archiveFile }.get().asFile
-    jvmArgs("-javaagent:$agent=$exchange", "-XX:+AllowEnhancedClassRedefinition")
+    jvmArgs("-javaagent:$agent=$exchange")
   }
   val forwarded =
     listOf(
