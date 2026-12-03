@@ -1,0 +1,25 @@
+[package]
+name = "host-hot"
+description = "The dev loop of intellij-svelte: keeps the host of a running IDE current with the plugin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+hot-core.workspace = true
+notify.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+svelte-hot.workspace = true
+sysinfo.workspace = true
+thiserror.workspace = true
+zip.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+# avi12-lint:begin rust-config (generated from lint-config rust-config; edit avi12-rust.local.toml)
+[lints]
+workspace = true
+# avi12-lint:end

@@ -1,0 +1,125 @@
+//! From a batch of edits to what the IDE takes of them.
+
+use std::time::Instant;
+
+use crate::error::Result;
+use crate::host::changes::fingerprint;
+use crate::host::live_apply::{apply_live, summary, TIMING};
+use crate::host::plan::{forced_by_text, plan, Action, Plan};
+use crate::host::snapshot::{self, Host};
+use crate::session::batch::Batch;
+use crate::session::{prepare, Session};
+
+impl Session<'_> {
+    pub(super) fn run_batch(&mut self, batch: &Batch) -> Result<()> {
+        let script = self.report.framework.build_script.clone();
+        if let Some(script) = script.filter(|_| batch.is_framework_edited) {
+            prepare::framework(self.options, self.priority, &script);
+        }
+        // Taken even when the host is rebuilt anyway, so the next batch compares with this one
+        let is_plugin_changed =
+            batch.is_plugin_edited && self.edits.take(fingerprint(&self.report.sources));
+        let is_reload_needed = batch.is_host_edited || is_plugin_changed;
+        if is_reload_needed {
+            self.reload()?;
+        }
+        Ok(())
+    }
+
+    /// Has the running host apply the changed files, and prints what it did; false when it did
+    /// not answer.
+    pub(super) fn apply_live(&self, changed: &[String], started: Instant) -> Result<bool> {
+        let mut on_waiting = || println!("The IDE applies the edit once its open dialog closes");
+        let Some(applied) = apply_live(&self.report.exchange, changed, &mut on_waiting, TIMING)?
+        else {
+            return Ok(false);
+        };
+        println!("{}", summary(&applied, started.elapsed()));
+        for note in &applied.notes {
+            println!("  {note}");
+        }
+        for error in &applied.errors {
+            eprintln!("  {error}");
+        }
+        Ok(true)
+    }
+
+    /// The IDE now runs `host`.
+    pub(super) fn took(&mut self, host: Host) {
+        self.running = host;
+        self.attempted = None;
+        self.reported_restart = None;
+    }
+
+    fn say_restart(&mut self, reason: &str, plan: &Plan) {
+        let is_said = self.reported_restart.as_deref() == Some(reason);
+        if is_said {
+            return;
+        }
+        self.reported_restart = Some(reason.to_owned());
+        let fix = if self.report.plugins_folder.is_none() {
+            "Stop `dev` and run it again; the rest of the edits apply live."
+        } else {
+            "Stop `dev`, quit your IDE, run `dev` again and start the IDE."
+        };
+        eprintln!(
+            "Restart needed: {reason}. {fix}{}",
+            forced_by_text(&plan.forced_by)
+        );
+    }
+
+    fn reload(&mut self) -> Result<()> {
+        let started = Instant::now();
+        let Some(report) = prepare::again(self.options, self.priority, &self.report)? else {
+            return Ok(());
+        };
+        self.report.sources = report.sources;
+        self.report.non_dynamic_points = report.non_dynamic_points;
+        let after = snapshot::read(&self.report.host_directory);
+        let is_tried = self
+            .attempted
+            .as_ref()
+            .is_some_and(|tried| tried.snapshot == after.snapshot);
+        if is_tried {
+            return Ok(());
+        }
+        let points = &self.report.non_dynamic_points;
+        let is_non_dynamic = |name: &str| points.iter().any(|point| point == name);
+        let plan = plan(&self.running, &after, &is_non_dynamic, true);
+        let is_attached = self.report.plugins_folder.is_some();
+        match &plan.action {
+            Action::None => self.reported_restart = None,
+            Action::Live => {
+                self.took(after);
+                println!(
+                    "Theme applied live in {:.1} s",
+                    started.elapsed().as_secs_f64()
+                );
+            }
+            Action::Restart { reason } => {
+                self.say_restart(reason, &plan);
+                // What can apply still does: an attached IDE's plugin is never reloaded
+                if is_attached {
+                    self.deploy_attached(&plan, started)?;
+                    self.attempted = Some(after);
+                }
+            }
+            Action::Apply => {
+                if self.apply_live(&plan.changed, started)? {
+                    self.took(after);
+                    return Ok(());
+                }
+                if is_attached {
+                    println!("The running host did not apply the edit");
+                } else {
+                    println!(
+                        "The running host did not apply the edit; reloading the plugin instead"
+                    );
+                }
+                self.deploy(&plan, after, started)?;
+            }
+            Action::Swap { .. } | Action::Reload => self.deploy(&plan, after, started)?,
+        }
+        Ok(())
+    }
+}

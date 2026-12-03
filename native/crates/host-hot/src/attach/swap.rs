@@ -1,0 +1,175 @@
+//! Hands rebuilt classes to a running hot-swap agent (`host/src/hotswap`), which replaces them in
+//! the loaded plugin: nothing unloads, so settings pages, tool windows and their state stay.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use crate::attach::ide::is_agent_alive;
+use crate::classes::{hold, jar};
+use crate::error::{Error, Result};
+use crate::host::live_apply::rename_when_free;
+
+const INSTALLED_FILE: &str = "installed.txt";
+const NEXT_FILE: &str = "next.jar";
+const PENDING_FILE: &str = "next.jar.tmp";
+const ANSWER_FILE: &str = "result.txt";
+const AGENT_LOAD: Duration = Duration::from_millis(1500);
+const ANSWER_TIMEOUT: Duration = Duration::from_secs(15);
+const ANSWER_POLL: Duration = Duration::from_millis(250);
+/// A stamp, an outcome and what was said.
+const ANSWER_PARTS: usize = 3;
+
+#[derive(Debug)]
+pub(crate) enum Swapped {
+    /// No agent runs, or it could not swap.
+    Refused,
+    /// What the agent did, if there was anything to hand it, and the classes that wait.
+    Yes {
+        said: Option<String>,
+        held: BTreeMap<String, String>,
+    },
+}
+
+/// The jar the running JVM's classes come from, by the agent's own rule: at its start it installs
+/// a newer handed jar over the one the IDE loads, and every later one it swaps in.
+fn running_jar(exchange: &Path, installed: &Path) -> PathBuf {
+    let next = exchange.join(NEXT_FILE);
+    let time = |file: &Path| std::fs::metadata(file).and_then(|found| found.modified());
+    match (time(&next), time(installed)) {
+        (Ok(handed), Ok(loaded)) if handed > loaded => next,
+        _ => installed.to_path_buf(),
+    }
+}
+
+/// Tells the agent which jar the IDE loads, unless it knows.
+fn target(exchange: &Path, installed: &Path) -> Result<()> {
+    let file = exchange.join(INSTALLED_FILE);
+    let wanted = installed.to_string_lossy();
+    if std::fs::read_to_string(&file).is_ok_and(|found| found.trim() == wanted) {
+        return Ok(());
+    }
+    // The agent reads the loaded classes from this jar once; a jar handed over before it did
+    // would count as seen
+    forget_handed(exchange);
+    std::fs::write(&file, wanted.as_bytes()).map_err(|source| Error::file(&file, source))?;
+    thread::sleep(AGENT_LOAD);
+    Ok(())
+}
+
+fn hand(exchange: &Path, bytes: &[u8]) -> Result<()> {
+    let pending = exchange.join(PENDING_FILE);
+    std::fs::write(&pending, bytes).map_err(|source| Error::file(&pending, source))?;
+    rename_when_free(&pending, &exchange.join(NEXT_FILE))
+}
+
+/// What the agent answered: `<stamp> ok <what it did>` or `<stamp> failed <why>`.
+fn answer(exchange: &Path) -> Option<std::result::Result<String, String>> {
+    let file = exchange.join(ANSWER_FILE);
+    let started = Instant::now();
+    loop {
+        let is_waiting = started.elapsed() < ANSWER_TIMEOUT;
+        if !is_waiting {
+            break;
+        }
+        thread::sleep(ANSWER_POLL);
+        let text = std::fs::read_to_string(&file).unwrap_or_default();
+        let mut words = text.splitn(ANSWER_PARTS, ' ').skip(1);
+        let Some(outcome) = words.next() else {
+            continue;
+        };
+        let said = words.next().unwrap_or_default().to_owned();
+        let is_swapped = outcome == "ok";
+        return Some(if is_swapped { Ok(said) } else { Err(said) });
+    }
+    None
+}
+
+/// Swaps into the JVM that loaded `installed` everything of the `built` jar it can take.
+pub(crate) fn swap(exchange: &Path, installed: &Path, built: &Path) -> Result<Swapped> {
+    if !is_agent_alive(exchange) {
+        return Ok(Swapped::Refused);
+    }
+    let installed =
+        std::path::absolute(installed).map_err(|source| Error::file(installed, source))?;
+    target(exchange, &installed)?;
+    let baseline = running_jar(exchange, &installed);
+    let previous = std::fs::read(&baseline).map_err(|source| Error::file(&baseline, source))?;
+    let split = hold::split(&jar::read(&baseline)?, &jar::read(built)?);
+    let held = split.held;
+    let is_all_held = split.swapped == 0 && !held.is_empty();
+    if is_all_held {
+        return Ok(Swapped::Yes { said: None, held });
+    }
+    let handed = if held.is_empty() {
+        std::fs::read(built).map_err(|source| Error::file(built, source))?
+    } else {
+        jar::pack(&split.merged, built)?
+    };
+    // There may be none yet
+    let _ = std::fs::remove_file(exchange.join(ANSWER_FILE));
+    hand(exchange, &handed)?;
+    match answer(exchange) {
+        Some(Ok(said)) => Ok(Swapped::Yes {
+            said: Some(said),
+            held,
+        }),
+        Some(Err(why)) => {
+            eprintln!("The running IDE could not swap the classes: {why}");
+            // The agent takes a failed jar for what runs; handing back what does corrects it
+            hand(exchange, &previous)?;
+            Ok(Swapped::Refused)
+        }
+        None => Ok(Swapped::Refused),
+    }
+}
+
+/// Forgets the handed jar: the agent would otherwise install an older, partial one over a whole
+/// build installed after the IDE closed.
+pub(crate) fn forget_handed(exchange: &Path) {
+    // There may be none
+    let _ = std::fs::remove_file(exchange.join(NEXT_FILE));
+}
+
+/// The lines that say which classes wait and why.
+pub(crate) fn held_lines(held: &BTreeMap<String, String>) -> String {
+    held.iter()
+        .map(|(class, why)| format!("  {class}: {why}"))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    use crate::attach::swap::*;
+
+    #[test]
+    fn the_running_classes_come_from_a_handed_jar_only_when_it_is_newer() -> std::io::Result<()> {
+        const TICK: Duration = Duration::from_millis(30);
+        let folder = tempfile::tempdir()?;
+        let installed = folder.path().join("plugin.jar");
+        let next = folder.path().join(NEXT_FILE);
+        fs::write(&installed, "installed")?;
+        assert_eq!(running_jar(folder.path(), &installed), installed);
+        thread::sleep(TICK);
+        fs::write(&next, "handed")?;
+        assert_eq!(running_jar(folder.path(), &installed), next);
+        thread::sleep(TICK);
+        fs::write(&installed, "installed after the IDE closed")?;
+        assert_eq!(running_jar(folder.path(), &installed), installed);
+        Ok(())
+    }
+
+    #[test]
+    fn with_no_agent_nothing_is_handed() {
+        let folder = tempfile::tempdir().unwrap();
+        let jar = folder.path().join("plugin.jar");
+        assert!(matches!(
+            swap(folder.path(), &jar, &jar),
+            Ok(Swapped::Refused)
+        ));
+    }
+}

@@ -1,0 +1,26 @@
+{
+  "hostDirectory": "C:/example/.intellij-svelte/host",
+  "outDirectory": "C:/example/.intellij-svelte",
+  "sources": {
+    "root": "C:/example",
+    "configFile": "C:/example/intellij-svelte.config.ts",
+    "entrypointsDirectory": "C:/example/entrypoints",
+    "entrypoints": ["C:/example/entrypoints/tool.tool-window.svelte"],
+    "alias": { "@": "C:/example" }
+  },
+  "watchFolders": [],
+  "properties": { "pluginName": "example" },
+  "pluginName": "example",
+  "exchange": "C:/example/.intellij-svelte/host/.intellijPlatform/hotswap",
+  "javaHome": null,
+  "ideHome": "C:/ide",
+  "pluginsFolder": "C:/plugins",
+  "ideArguments": [],
+  "nonDynamicPoints": ["com.intellij.projectService"],
+  "framework": {
+    "hostSources": "C:/framework/host/src",
+    "sources": "C:/framework/src",
+    "buildScript": "C:/framework/scripts/pack/build.ts"
+  },
+  "restartInputs": [{ "path": "C:/example/bun.lock", "advice": "restart" }]
+}

@@ -1,0 +1,165 @@
+use crate::host::descriptor::restart_reason;
+use crate::host::plan::*;
+use crate::host::snapshot::Snapshot;
+
+const DESCRIPTOR: &str = "src/main/resources/META-INF/plugin.xml";
+const PLATFORM: &str = "com.intellij.modules.platform";
+
+fn descriptor(depends: &str, action: &str, extension: &str) -> String {
+    format!(
+        "<idea-plugin>\n  <id>com.example</id>\n  <depends>{depends}</depends>\n  \
+         <extensions defaultExtensionNs=\"com.intellij\">\n    <{extension} id=\"x\"/>\n  \
+         </extensions>\n  <actions>\n    <action id=\"a\" text=\"{action}\"/>\n  </actions>\n\
+         </idea-plugin>"
+    )
+}
+
+fn walk(action: &str) -> String {
+    descriptor(PLATFORM, action, "toolWindow")
+}
+
+fn is_non_dynamic(point: &str) -> bool {
+    point == "com.intellij.projectService"
+}
+
+fn host(files: &[&str], digest: u64, descriptor: &str) -> Host {
+    Host {
+        snapshot: files
+            .iter()
+            .map(|&file| (file.to_owned(), digest))
+            .collect::<Snapshot>(),
+        descriptor: descriptor.to_owned(),
+    }
+}
+
+/// A plan from every file changing, each descriptor given.
+fn changed(files: &[&str], descriptors: (&str, &str), can_apply: bool) -> Plan {
+    plan(
+        &host(files, 1, descriptors.0),
+        &host(files, 2, descriptors.1),
+        &is_non_dynamic,
+        can_apply,
+    )
+}
+
+#[test]
+fn nothing_changed_needs_nothing() {
+    let same = host(&["src/A.kt"], 1, "");
+    let found = plan(&same, &same, &is_non_dynamic, false);
+    assert_eq!(found.action, Action::None);
+}
+
+#[test]
+fn a_code_and_action_text_change_asks_for_a_restart() {
+    let (before, after) = (walk("Walk"), walk("Walk differently"));
+    let found = changed(&["src/A.kt", DESCRIPTOR], (&before, &after), false);
+    let Action::Restart { reason } = found.action else {
+        panic!("{:?}", found.action);
+    };
+    assert!(reason.contains("descriptor it read at start"));
+}
+
+#[test]
+fn a_new_dependency_or_non_dynamic_point_needs_a_restart() {
+    let before = walk("Walk");
+    let after = |depends, extension| descriptor(depends, "Walk", extension);
+    let reason = |after: &str| restart_reason(&before, after, &is_non_dynamic, false);
+    let dependency = reason(&after("com.intellij.modules.jcef", "toolWindow")).unwrap();
+    assert!(dependency.contains("plugins it depends on"));
+    let point = reason(&after(PLATFORM, "projectService")).unwrap();
+    assert!(point.contains("com.intellij.projectService"));
+    assert_eq!(reason(&after(PLATFORM, "notificationGroup")), None);
+}
+
+#[test]
+fn a_descriptor_only_change_restarts_attached_and_applies_in_a_sandbox() {
+    let (before, after) = (walk("Walk"), walk("Walk again"));
+    let attached = changed(&[DESCRIPTOR], (&before, &after), false);
+    assert!(matches!(attached.action, Action::Restart { .. }));
+    let sandbox = changed(&[DESCRIPTOR], (&before, &after), true);
+    assert_eq!(sandbox.action, Action::Apply);
+}
+
+#[test]
+fn theme_files_apply_live_and_code_beside_them_is_swapped() {
+    let themes = [
+        "src/main/resources/themes/dusk.theme.json",
+        "src/main/resources/colorSchemes/dusk.xml",
+    ];
+    assert_eq!(changed(&themes, ("", ""), false).action, Action::Live);
+    let with_code = changed(&[themes[0], "src/main/kotlin/A.kt"], ("", ""), false);
+    assert_eq!(with_code.action, Action::Swap { is_applied: false });
+}
+
+#[test]
+fn a_sandbox_applies_descriptor_settings_and_icons_and_swaps_code_beside_them() {
+    let mut files = vec![
+        DESCRIPTOR,
+        "src/main/resources/intellij-svelte-dev.json",
+        "src/main/resources/intellij-svelte.properties",
+        "src/main/resources/icons/run.svg",
+    ];
+    let before = walk("Walk");
+    let after = descriptor("com.intellij.modules.lang", "Walk", "toolWindow");
+    let sandbox = changed(&files, (&before, &after), true);
+    assert_eq!(sandbox.action, Action::Apply);
+    let attached = changed(&files, (&before, &after), false);
+    assert!(matches!(attached.action, Action::Restart { .. }));
+    files.push("src/main/kotlin/Shim.kt");
+    let swap = changed(&files, (&before, &after), true);
+    assert_eq!(swap.action, Action::Swap { is_applied: true });
+}
+
+#[test]
+fn a_sandbox_applies_an_optional_descriptor_resources_and_languages() {
+    for file in [
+        "src/main/resources/META-INF/optional.xml",
+        "src/main/resources/fileTemplates/Toy.ft",
+        "app/textmate/toy/toy.tmLanguage.json",
+        "app/lsp/toy/server.mjs",
+    ] {
+        let found = changed(&[file], ("", ""), true);
+        assert_eq!(found.action, Action::Apply, "{file}");
+    }
+}
+
+#[test]
+fn host_code_alone_is_swapped_and_a_resource_beside_it_reloads() {
+    let code = changed(&["src/main/kotlin/A.kt"], ("", ""), false);
+    assert_eq!(code.action, Action::Swap { is_applied: false });
+    let files = [
+        "src/main/kotlin/A.kt",
+        "src/main/resources/intellij-svelte.properties",
+    ];
+    let with_resource = changed(&files, ("", ""), false);
+    assert_eq!(with_resource.action, Action::Reload);
+    assert_eq!(with_resource.applied(), Vec::<String>::new());
+}
+
+#[test]
+fn a_sandbox_reload_names_the_files_that_forced_it() {
+    let after = descriptor("org.jetbrains.plugins.textmate", "Walk", "toolWindow");
+    let files = [DESCRIPTOR, "build.gradle.kts"];
+    let found = changed(&files, (&walk("Walk"), &after), true);
+    assert_eq!(found.action, Action::Reload);
+    assert_eq!(found.forced_by, ["build.gradle.kts"]);
+    assert!(found.has_new_dependencies);
+}
+
+#[test]
+fn a_sandbox_reload_with_a_changed_jar_descriptor_is_a_restart() {
+    let files = [DESCRIPTOR, "build.gradle.kts"];
+    let found = changed(&files, (&walk("Walk"), &walk("Walk again")), true);
+    assert!(matches!(found.action, Action::Restart { .. }));
+}
+
+#[test]
+fn a_languages_classes_and_classpath_are_swapped_in() {
+    let files = [
+        "gradle.properties",
+        "src/main/kotlin/com/avi12/intellijsvelte/generated/ToyLanguage.kt",
+        "src/main/resources/intellij-svelte-dev.json",
+    ];
+    let found = changed(&files, ("", ""), true);
+    assert_eq!(found.action, Action::Swap { is_applied: true });
+}

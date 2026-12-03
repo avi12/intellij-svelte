@@ -1,0 +1,12 @@
+//! Names shared with the TypeScript side, which `src/cli/dev-contract.test.ts` checks against it.
+
+/// `HostPlace.RESOURCES`.
+pub(crate) const RESOURCES: &str = "src/main/resources";
+/// `HostPlace.APP`.
+pub(crate) const APP: &str = "app";
+/// `PLUGIN_XML_FILE`.
+pub(crate) const PLUGIN_XML_FILE: &str = "META-INF/plugin.xml";
+/// `TEXTMATE_FOLDER`.
+pub(crate) const TEXTMATE_FOLDER: &str = "app/textmate";
+/// `LSP_FOLDER`.
+pub(crate) const LSP_FOLDER: &str = "app/lsp";

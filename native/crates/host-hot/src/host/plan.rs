@@ -1,0 +1,211 @@
+//! What the running IDE needs after the host project changed.
+
+use std::collections::BTreeSet;
+use std::path::Path;
+
+use crate::contract::{LSP_FOLDER, PLUGIN_XML_FILE, RESOURCES, TEXTMATE_FOLDER};
+use crate::host::descriptor::{has_same_dependencies, restart_reason, without_dependencies};
+use crate::host::snapshot::Host;
+
+const CODE_FOLDERS: [&str; 2] = ["src/main/kotlin/", "src/main/java/"];
+/// The build's settings: what they change for a development run is the compile's classpath.
+const COMPILE_SETTINGS: &str = "gradle.properties";
+/// A theme and its colour scheme, which a running host reads again by itself.
+const LIVE_FILES: [(&str, &str); 2] = [
+    ("src/main/resources/themes/", ".theme.json"),
+    ("src/main/resources/colorSchemes/", ".xml"),
+];
+/// The jar's descriptors: plugin.xml and an optional dependency's.
+const DESCRIPTOR_FOLDER: &str = "src/main/resources/META-INF/";
+
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum Action {
+    /// Nothing the IDE runs changed.
+    None,
+    /// Only theme files changed: the host applies them on screen.
+    Live,
+    /// The running host registers, disposes or reads the files again from disk.
+    Apply,
+    /// The host's classes are swapped into the running plugin; `is_applied` says files apply too.
+    Swap { is_applied: bool },
+    /// A sandbox reloads the plugin; an IDE attached to takes what can be swapped.
+    Reload,
+    /// The IDE cannot take all of the change without a restart.
+    Restart { reason: String },
+}
+
+#[derive(Debug)]
+pub(crate) struct Plan {
+    pub(crate) action: Action,
+    pub(crate) changed: Vec<String>,
+    /// The files that neither apply live nor swap.
+    pub(crate) forced_by: Vec<String>,
+    /// Whether the dependencies plugin.xml declares changed.
+    pub(crate) has_new_dependencies: bool,
+}
+
+impl Plan {
+    /// The changed files a running host applies when told to.
+    pub(crate) fn applied(&self) -> Vec<String> {
+        self.changed
+            .iter()
+            .filter(|file| is_applied_file(file) && !self.forced_by.contains(file))
+            .cloned()
+            .collect()
+    }
+}
+
+fn is_code_file(file: &str) -> bool {
+    file == COMPILE_SETTINGS || CODE_FOLDERS.iter().any(|folder| file.starts_with(folder))
+}
+
+fn is_applied_file(file: &str) -> bool {
+    [RESOURCES, TEXTMATE_FOLDER, LSP_FOLDER]
+        .iter()
+        .any(|folder| {
+            file.strip_prefix(folder)
+                .is_some_and(|rest| rest.starts_with('/'))
+        })
+}
+
+fn is_live_file(file: &str) -> bool {
+    LIVE_FILES.iter().any(|(folder, suffix)| {
+        file.strip_prefix(folder)
+            .is_some_and(|name| !name.contains('/') && name.ends_with(suffix))
+    })
+}
+
+fn is_descriptor(file: &str) -> bool {
+    file.strip_prefix(DESCRIPTOR_FOLDER).is_some_and(|name| {
+        !name.contains('/')
+            && Path::new(name)
+                .extension()
+                .is_some_and(|found| found == "xml")
+    })
+}
+
+fn changed_files(before: &Host, after: &Host) -> Vec<String> {
+    let paths: BTreeSet<&String> = before
+        .snapshot
+        .keys()
+        .chain(after.snapshot.keys())
+        .collect();
+    paths
+        .into_iter()
+        .filter(|file| before.snapshot.get(*file) != after.snapshot.get(*file))
+        .cloned()
+        .collect()
+}
+
+/// A change of the host project that neither applies nor swaps whole.
+struct Forced<'a> {
+    changed: &'a [String],
+    files: &'a [String],
+    can_apply: bool,
+}
+
+/// Why such a change takes a restart, if it does.
+fn restart_because(
+    before: &Host,
+    after: &Host,
+    forced: &Forced<'_>,
+    is_non_dynamic: &dyn Fn(&str) -> bool,
+) -> Option<String> {
+    let Forced {
+        changed,
+        files: forced_by,
+        can_apply,
+    } = *forced;
+    let descriptor_file = format!("{RESOURCES}/{PLUGIN_XML_FILE}");
+    // A sandbox's jar depends optionally on every plugin with points, so a new dependency is
+    // linked already
+    let declared = changed.contains(&descriptor_file).then(|| {
+        restart_reason(
+            &before.descriptor,
+            &after.descriptor,
+            is_non_dynamic,
+            can_apply,
+        )
+    });
+    if let Some(reason) = declared.flatten() {
+        return Some(reason);
+    }
+    let mut stale: Vec<&str> = forced_by
+        .iter()
+        .map(String::as_str)
+        .filter(|file| is_descriptor(file))
+        .collect();
+    // A reload keeps what the jar's descriptor said at start
+    let is_jar_descriptor_stale = can_apply
+        && without_dependencies(&before.descriptor) != without_dependencies(&after.descriptor);
+    if is_jar_descriptor_stale {
+        stale.push(&descriptor_file);
+    }
+    (!stale.is_empty()).then(|| {
+        format!(
+            "{} changed, and the IDE reloads a plugin only from the descriptor it read at start",
+            stale.join(", ")
+        )
+    })
+}
+
+/// Compares two states of the host project. `can_apply` says a host that applies contributions live
+/// runs.
+pub(crate) fn plan(
+    before: &Host,
+    after: &Host,
+    is_non_dynamic: &dyn Fn(&str) -> bool,
+    can_apply: bool,
+) -> Plan {
+    let changed = changed_files(before, after);
+    let has_new_dependencies = !has_same_dependencies(&before.descriptor, &after.descriptor);
+    let made = |action, forced_by| Plan {
+        action,
+        changed: changed.clone(),
+        forced_by,
+        has_new_dependencies,
+    };
+    if changed.is_empty() {
+        return made(Action::None, Vec::new());
+    }
+    // The host applies theme files by itself, so they never stand in the way of a swap
+    let rest: Vec<&String> = changed.iter().filter(|file| !is_live_file(file)).collect();
+    if rest.is_empty() {
+        return made(Action::Live, Vec::new());
+    }
+    let (applied, unapplied): (Vec<&String>, Vec<&String>) = rest
+        .into_iter()
+        .partition(|file| can_apply && is_applied_file(file));
+    if unapplied.is_empty() {
+        return made(Action::Apply, Vec::new());
+    }
+    if unapplied.iter().all(|file| is_code_file(file)) {
+        let is_applied = !applied.is_empty();
+        return made(Action::Swap { is_applied }, Vec::new());
+    }
+    // What neither applies live nor swaps: the host reads it only as the plugin loads
+    let forced_by: Vec<String> = unapplied
+        .into_iter()
+        .filter(|file| !is_code_file(file))
+        .cloned()
+        .collect();
+    let forced = Forced {
+        changed: &changed,
+        files: &forced_by,
+        can_apply,
+    };
+    let reason = restart_because(before, after, &forced, is_non_dynamic);
+    let action = reason.map_or(Action::Reload, |reason| Action::Restart { reason });
+    made(action, forced_by)
+}
+
+/// The files that kept an edit from applying live, for the console.
+pub(crate) fn forced_by_text(files: &[String]) -> String {
+    if files.is_empty() {
+        return String::new();
+    }
+    format!(" (read only as the plugin loads: {})", files.join(", "))
+}
+
+#[cfg(test)]
+mod tests;
