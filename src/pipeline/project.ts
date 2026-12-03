@@ -11,6 +11,7 @@ import { applyI18n, readI18n, withPrelude } from "#src/i18n/build/plan.js";
 import { HostPlace } from "#src/manifest/files.js";
 import type { PlannedFile } from "#src/manifest/files.js";
 import { planDeclared, writeDeclared } from "#src/manifest/plan.js";
+import { copyAddons } from "#src/native-addon/build.js";
 
 import { bundlerResolve, pluginAliases } from "./bundle/aliases.ts";
 import { bundlePlugin } from "./bundle/bundle.ts";
@@ -225,6 +226,7 @@ export async function prepareProject({
       root,
       outDir
     });
+    copyAddons({ outDir });
   }
 
   const declared = planDeclared({

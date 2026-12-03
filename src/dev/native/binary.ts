@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 
 /** The environment variable that names a `svelte-hot` binary built elsewhere. */
 const BINARY_ENV = "INTELLIJ_SVELTE_HOT";
-const WORKSPACE = fileURLToPath(new URL("../../../native", import.meta.url));
+/** The Rust workspace of the package, `native/`. */
+export const WORKSPACE = fileURLToPath(new URL("../../../native", import.meta.url));
 const MANIFEST = "Cargo.toml";
 
 /** The package's binaries: the plugin's dev server and the dev server of web view pages. */
@@ -20,19 +21,29 @@ const BINARY_VARIABLES = {
   [Binary.PAGES]: "INTELLIJ_SVELTE_WEB_HOT"
 } as const;
 
+/** Runs `cargo` in a folder, which tests replace. */
+export type CargoRun = (run: { args: string[]; cwd: string }) => {
+  status: number | null;
+  error?: Error | undefined;
+};
+
 /** Where the binary comes from, which tests replace. */
 export interface BinarySource {
   name?: (typeof Binary)[keyof typeof Binary];
   env?: NodeJS.ProcessEnv;
   workspace?: string;
   /** Runs `cargo` in the workspace. */
-  cargo?: (run: { args: string[]; cwd: string }) => {
-    status: number | null;
-    error?: Error | undefined;
-  };
+  cargo?: CargoRun;
 }
 
-function runCargo({ args, cwd }: { args: string[]; cwd: string }) {
+/**
+ * Runs `cargo` in a folder, its output on the terminal.
+ *
+ * @returns How it ended.
+ * @example
+ *   const { status } = runCargo({ args: ["build"], cwd: WORKSPACE });
+ */
+export function runCargo({ args, cwd }: { args: string[]; cwd: string }) {
   return spawnSync("cargo", args, {
     cwd,
     stdio: "inherit"
@@ -102,15 +113,45 @@ export function ensureServerBinary({
     return serverBinary(source);
   }
 
+  buildPackage({
+    name,
+    workspace,
+    cargo,
+    variable,
+    what: "a dev server"
+  });
+  return serverBinary(source);
+}
+
+/**
+ * Builds a package of the workspace with `cargo build --release --locked`, into the workspace's own `target`.
+ *
+ * @param options - The package, the workspace, how `cargo` runs, the variable that names a build made elsewhere and
+ *   what the package is, for the messages.
+ * @throws {Error} When the sources are missing, `cargo` does not start or the build fails, saying what to do.
+ * @example
+ *   buildPackage({ name: "runtime-addon", workspace: WORKSPACE, cargo: runCargo, variable: "X", what: "the addon" });
+ */
+export function buildPackage({
+  name,
+  workspace,
+  cargo,
+  variable,
+  what
+}: {
+  name: string;
+  workspace: string;
+  cargo: CargoRun;
+  variable: string;
+  what: string;
+}) {
   if (!existsSync(path.join(workspace, MANIFEST))) {
-    throw new Error(
-      `no ${name} sources in ${workspace}: reinstall intellij-svelte, or set ${variable} to a built binary`
-    );
+    throw new Error(`no ${name} sources in ${workspace}: reinstall intellij-svelte, or set ${variable} to a built one`);
   }
 
-  console.log(`Building ${name}, a dev server, in ${workspace} (once)`);
+  console.log(`Building ${name}, ${what}, in ${workspace} (once)`);
   const { status, error } = cargo({
-    // The target folder is named, so a CARGO_TARGET_DIR of the environment does not move the binary elsewhere
+    // The target folder is named, so a CARGO_TARGET_DIR of the environment does not move the build elsewhere
     args: ["build", "--release", "--locked", "--package", name, "--target-dir", path.join(workspace, "target")],
     cwd: workspace
   });
@@ -123,6 +164,4 @@ export function ensureServerBinary({
   if (status !== 0) {
     throw new Error(`cannot build ${name}: \`cargo build --release\` failed in ${workspace} (see its output above)`);
   }
-
-  return serverBinary(source);
 }

@@ -14,3 +14,4 @@ host/.gradle/
 .idea/
 .claude/
 native/target/
+native/prebuilt/
