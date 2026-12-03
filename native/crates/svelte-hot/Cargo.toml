@@ -1,0 +1,15 @@
+[package]
+name = "svelte-hot"
+description = "The Svelte dev server of intellij-svelte: a command line and a profile around hot-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+hot-core.workspace = true
+
+# avi12-lint:begin rust-config (generated from lint-config rust-config; edit avi12-rust.local.toml)
+[lints]
+workspace = true
+# avi12-lint:end
