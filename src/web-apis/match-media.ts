@@ -6,6 +6,7 @@ import {
   setHostEnvironment
 } from "#src/css/resolve/environment.js";
 import { parseMediaQuery } from "#src/css/resolve/media.js";
+import { setUILanguage } from "#src/i18n/ui-language.js";
 import type { HostEnvironment, Theme } from "#src/protocol/areas/platform/session.js";
 
 const CHANGE_EVENT = "change";
@@ -103,4 +104,5 @@ export function applyTheme({ isDark: isNowDark }: Theme) {
 /** Records the setup the host reported (reduced motion, contrast, pointer...) and tells every live query list. */
 export function applyEnvironment(environment: HostEnvironment) {
   setHostEnvironment(environment);
+  setUILanguage(environment.locale);
 }

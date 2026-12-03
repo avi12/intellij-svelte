@@ -10,9 +10,11 @@ class EnvironmentFeaturesTest {
     PlatformFacts(
       isSystemHighContrast = false,
       isHighContrastTheme = false,
+      isMotionReduced = null,
       mouseButtons = 5,
       scale = 1.5,
-      displayBitDepth = 32
+      displayBitDepth = 32,
+      locale = "en-US"
     )
 
   @Test
@@ -53,6 +55,12 @@ class EnvironmentFeaturesTest {
   }
 
   @Test
+  fun `the system's animation switch answers reduced motion`() {
+    assertEquals("reduce", EnvironmentFeatures.of(desktop.copy(isMotionReduced = true)).reducedMotion)
+    assertEquals("no-preference", EnvironmentFeatures.of(desktop.copy(isMotionReduced = false)).reducedMotion)
+  }
+
+  @Test
   fun `a deep display has ten bits a channel`() {
     assertEquals(10, EnvironmentFeatures.of(desktop.copy(displayBitDepth = 30)).colorBits)
   }
@@ -63,7 +71,7 @@ class EnvironmentFeaturesTest {
     assertEquals(
       """{"reducedMotion":null,"contrast":"no-preference","reducedTransparency":null,"forcedColors":"none",""" +
         """"scale":1.5,"hover":null,"anyHover":null,"pointer":null,"anyPointer":null,"update":"fast",""" +
-        """"scripting":"enabled","displayMode":"standalone","colorBits":8}""",
+        """"scripting":"enabled","displayMode":"standalone","colorBits":8,"locale":"en-US"}""",
       text
     )
   }

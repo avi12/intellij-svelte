@@ -22,7 +22,8 @@ const DESKTOP: HostEnvironment = {
   update: "fast",
   scripting: "enabled",
   displayMode: "standalone",
-  colorBits: 8
+  colorBits: 8,
+  locale: "en"
 };
 
 function ask(query: string) {
@@ -49,7 +50,8 @@ test("the environment message is checked: a known value, or null for what the pl
       ...DESKTOP,
       reducedMotion: null,
       contrast: null,
-      colorBits: null
+      colorBits: null,
+      locale: "en"
     }).success,
     true
   );
@@ -91,7 +93,8 @@ test("what the host reports answers every media feature", () => {
     update: "slow",
     scripting: "none",
     displayMode: "fullscreen",
-    colorBits: 10
+    colorBits: 10,
+    locale: "en"
   });
   assert.equal(ask("(prefers-reduced-motion: reduce)"), true);
   assert.equal(ask("(prefers-contrast: more) and (forced-colors: active)"), true);

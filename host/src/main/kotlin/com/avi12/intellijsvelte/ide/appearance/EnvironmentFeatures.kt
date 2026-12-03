@@ -12,10 +12,13 @@ internal data class PlatformFacts(
   /** The operating system's high contrast mode (Windows); null where there is none to ask. */
   val isSystemHighContrast: Boolean?,
   val isHighContrastTheme: Boolean,
+  val isMotionReduced: Boolean?,
   /** The number of mouse buttons, null or not above zero when no mouse is known. */
   val mouseButtons: Int?,
   val scale: Double,
-  val displayBitDepth: Int?
+  val displayBitDepth: Int?,
+  /** The IDE's UI language as a BCP 47 tag. */
+  val locale: String
 )
 
 /**
@@ -33,7 +36,8 @@ internal data class EnvironmentFeatures(
   val update: String,
   val scripting: String,
   val displayMode: String,
-  val colorBits: Int?
+  val colorBits: Int?,
+  val locale: String
 ) {
   fun toJson(): JsonValue =
     jsonObject(
@@ -49,7 +53,8 @@ internal data class EnvironmentFeatures(
       Field.UPDATE to update.toJson(),
       Field.SCRIPTING to scripting.toJson(),
       Field.DISPLAY_MODE to displayMode.toJson(),
-      Field.COLOR_BITS to (colorBits?.toJson() ?: JsonNull)
+      Field.COLOR_BITS to (colorBits?.toJson() ?: JsonNull),
+      Field.LOCALE to locale.toJson()
     )
 
   companion object {
@@ -60,13 +65,13 @@ internal data class EnvironmentFeatures(
     private const val DEPTH_DEEP = 30
 
     /**
-     * Answers each feature from the facts: a contrast the system and the theme do not say is unknown, and so are
-     * motion and transparency (no platform API tells them), and a pointer with no known mouse.
+     * Answers each feature from the facts: a contrast or a motion preference the system does not say is unknown, and so
+     * are transparency (no platform API tells it) and a pointer with no known mouse.
      */
     fun of(facts: PlatformFacts): EnvironmentFeatures {
       val hasMouse = (facts.mouseButtons ?: 0) > 0
       return EnvironmentFeatures(
-        reducedMotion = null,
+        reducedMotion = motionOf(facts.isMotionReduced),
         contrast = contrastOf(facts),
         reducedTransparency = null,
         forcedColors = "active".takeIf { facts.isSystemHighContrast == true } ?: "none",
@@ -76,9 +81,13 @@ internal data class EnvironmentFeatures(
         update = "fast",
         scripting = "enabled",
         displayMode = "standalone",
-        colorBits = colorBitsOf(facts.displayBitDepth)
+        colorBits = colorBitsOf(facts.displayBitDepth),
+        locale = facts.locale
       )
     }
+
+    private fun motionOf(isReduced: Boolean?): String? =
+      isReduced?.let { "reduce".takeIf { _ -> it } ?: "no-preference" }
 
     private fun contrastOf(facts: PlatformFacts): String? =
       when {

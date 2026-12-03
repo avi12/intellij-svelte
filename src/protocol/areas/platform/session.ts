@@ -39,6 +39,8 @@ const environmentSchema = z.object({
   update: z.enum(["fast", "slow", "none"]).nullable(),
   scripting: z.enum(["enabled", "initial-only", "none"]).nullable(),
   displayMode: z.enum(["browser", "minimal-ui", "standalone", "fullscreen"]).nullable(),
+  /** The IDE's UI language as a BCP 47 tag (`en-US`, `he`): what `i18n.getUILanguage()` answers. */
+  locale: z.string().min(1),
   /** Bits per color channel (`color`). */
   colorBits: z.int().nonnegative().nullable()
 });

@@ -2,8 +2,12 @@ package com.avi12.intellijsvelte.ide.appearance
 
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.wire.MessageType
+import com.intellij.DynamicBundle
 import com.intellij.openapi.Disposable
+import com.intellij.openapi.application.ApplicationActivationListener
+import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.util.Disposer
+import com.intellij.openapi.wm.IdeFrame
 import com.intellij.ui.scale.JBUIScale
 import java.awt.GraphicsEnvironment
 import java.awt.MouseInfo
@@ -20,9 +24,11 @@ private fun probePlatform(): EnvironmentFeatures {
     PlatformFacts(
       isSystemHighContrast = toolkit.getDesktopProperty(HIGH_CONTRAST_PROPERTY) as? Boolean,
       isHighContrastTheme = IdeAppearance.themeName.contains(HIGH_CONTRAST_THEME, ignoreCase = true),
+      isMotionReduced = isSystemMotionReduced(),
       mouseButtons = runCatching { MouseInfo.getNumberOfButtons() }.getOrNull(),
       scale = JBUIScale.sysScale().toDouble(),
-      displayBitDepth = displayBitDepth()
+      displayBitDepth = displayBitDepth(),
+      locale = DynamicBundle.getLocale().toLanguageTag()
     )
   )
 }
@@ -33,7 +39,7 @@ private fun displayBitDepth(): Int? =
     device.displayMode.bitDepth
   }.getOrNull()
 
-/** Tells the app the media features of the IDE on connect and whenever the system's contrast changes. */
+/** Tells the app the media features of the IDE on connect and whenever what the system asks for changes. */
 internal class EnvironmentReporter(
   private val send: (type: String, data: JsonValue) -> Unit,
   parent: Disposable
@@ -46,6 +52,13 @@ internal class EnvironmentReporter(
     val listener = PropertyChangeListener { report() }
     toolkit.addPropertyChangeListener(HIGH_CONTRAST_PROPERTY, listener)
     Disposer.register(parent) { toolkit.removePropertyChangeListener(HIGH_CONTRAST_PROPERTY, listener) }
+    // Windows' animation switch raises no Java event, and is flipped while the IDE is in the background
+    ApplicationManager.getApplication().messageBus.connect(parent).subscribe(
+      ApplicationActivationListener.TOPIC,
+      object : ApplicationActivationListener {
+        override fun applicationActivated(ideFrame: IdeFrame) = report()
+      }
+    )
   }
 
   /** Sends the features unless the app already has them; a new run of the app has none, so it passes [isForced]. */
