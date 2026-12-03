@@ -4,6 +4,7 @@ import { actionIdOf } from "#src/protocol/areas/ui/actions.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 let runningPluginId: string | null = null;
+let customIds: Readonly<Record<string, string>> = {};
 
 /** What `actionId` throws when the plugin has no action entrypoint, so nothing told it the plugin's id. */
 export class NoActionsError extends Error {
@@ -30,6 +31,21 @@ export function actionNamesFeature(pluginId: string) {
 }
 
 /**
+ * Tells `actionId` the ids of the actions that name one of their own (`defineAction({ id })`), by entrypoint name.
+ *
+ * @param ids - The id each such action has in the IDE.
+ * @returns The feature `runPlugin` attaches.
+ */
+export function actionIdsFeature(ids: Readonly<Record<string, string>>) {
+  return () => {
+    customIds = ids;
+    return () => {
+      customIds = {};
+    };
+  };
+}
+
+/**
  * The id of one of the plugin's own actions, from the name of its entrypoint file, so the plugin's id is never
  * written twice.
  *
@@ -45,10 +61,13 @@ export function actionId<Name extends string>(name: Name) {
     throw new NoActionsError();
   }
 
-  return actionIdOf({
-    pluginId: runningPluginId,
-    name
-  });
+  return (
+    customIds[name] ??
+    actionIdOf({
+      pluginId: runningPluginId,
+      name
+    })
+  );
 }
 
 /**

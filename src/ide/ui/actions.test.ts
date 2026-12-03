@@ -8,7 +8,14 @@ import { createIdeLink } from "#src/protocol/link.js";
 import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
-import { actionId, actionNamesFeature, NoActionsError, runAction, setActionState } from "./actions.ts";
+import {
+  actionId,
+  actionIdsFeature,
+  actionNamesFeature,
+  NoActionsError,
+  runAction,
+  setActionState
+} from "./actions.ts";
 
 const PLUGIN_ID = "com.example.todo";
 const CONTEXT: ActionContext = {
@@ -96,6 +103,15 @@ test("an action with no handler, or with a context in another shape, is refused"
     /malformed/u
   );
   stop();
+});
+
+test("actionId returns the id an action names for itself", () => {
+  const stopNames = actionNamesFeature(PLUGIN_ID)();
+  const stop = actionIdsFeature({ next: "CodeWalkthrough.NextStep" })();
+  assert.equal(actionId("next"), "CodeWalkthrough.NextStep");
+  assert.equal(actionId("other"), `${PLUGIN_ID}.other`);
+  stop();
+  stopNames();
 });
 
 test("actionId names an action of the running plugin from its entrypoint's name", async () => {

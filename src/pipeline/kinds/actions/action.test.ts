@@ -307,6 +307,23 @@ test("the entry hands every handler over under its id and tells the app the plug
   );
 });
 
+test("an action with an id of its own keeps it, and the app learns the name behind it", async () => {
+  const source = renderEntryModule([
+    await planActions({
+      actions: {
+        next: {
+          id: "CodeWalkthrough.NextStep"
+        },
+        plain: {}
+      }
+    })
+  ]);
+  assert.ok(source.includes('"CodeWalkthrough.NextStep": action0.run'));
+  assert.ok(
+    source.includes(`actionNamesFeature("${PLUGIN_ID}"), actionIdsFeature({"next":"CodeWalkthrough.NextStep"})`)
+  );
+});
+
 test("an action in several groups is added to each, and the host is told every group of the IDE", async () => {
   const plan = await planActions({
     actions: {

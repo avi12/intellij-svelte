@@ -39,6 +39,14 @@ const enabledWhenSchema = z.object({
 /** What an action entrypoint says about itself: where it appears and what it runs. */
 const actionOptionsSchema = z.object({
   /**
+   * The id the action has in the IDE, to keep the id of an earlier plugin (so a keymap entry carries over); by default
+   * the plugin's id and the file's name. `actionId("name")` returns it.
+   */
+  id: z
+    .string()
+    .regex(/^[A-Za-z][\w-]*(?:\.[\w-]+)*$/u, "an action id is dotted words, like CodeWalkthrough.NextStep")
+    .optional(),
+  /**
    * The `text` of the action, as the menu or toolbar shows it.
    *
    * @see https://plugins.jetbrains.com/docs/intellij/action-system.html
@@ -95,6 +103,9 @@ export type ActionOptions = Omit<z.input<typeof actionOptionsSchema>, "group"> &
 interface PlannedAction {
   readonly pluginId: string;
   readonly id: string;
+
+  /** The entrypoint name, when the action has an `id` of its own. */
+  readonly customName?: string;
   readonly text: string;
   readonly description: string | undefined;
 
@@ -126,6 +137,7 @@ export const ACTION_RULES_PROPERTY = "actionRules";
 export const ACTION_GROUPS_PROPERTY = "actionGroups";
 const EXPORT_NAME = "action";
 const NAMES_FEATURE = "actionNamesFeature";
+const IDS_FEATURE = "actionIdsFeature";
 function groupElement({ id, text, parent, isPopup, anchor }: PlannedGroup) {
   return element({
     name: "group",
@@ -177,6 +189,14 @@ function actionElement({ id, text, description, groupIds, shortcuts, icon, isTog
   });
 }
 
+/** The ids the actions name for themselves, by entrypoint name; nothing when no action does. */
+function customIdsOf(planned: readonly PlannedAction[]) {
+  const ids = Object.fromEntries(
+    planned.flatMap(({ customName, id }) => (customName === undefined ? [] : [[customName, id]]))
+  );
+  return Object.keys(ids).length === 0 ? undefined : ids;
+}
+
 // Each group once, a parent before what it holds: the IDE reads the descriptor top down.
 function groupsOf(planned: readonly PlannedAction[]) {
   const groups = new Map<string, PlannedGroup>();
@@ -203,7 +223,7 @@ export const actionKind = {
   exportName: EXPORT_NAME,
   optionsSchema: actionOptionsSchema,
   async plan({ entrypoint: { name, file }, config, readOptions }) {
-    const { text, description, group, shortcut = [], icon, isToggle, enabledWhen } = await readOptions();
+    const { id: customId, text, description, group, shortcut = [], icon, isToggle, enabledWhen } = await readOptions();
     const pluginId = config.manifest.id;
     const resolved = [group].flat().map(name =>
       resolveActionGroup({
@@ -218,10 +238,13 @@ export const actionKind = {
     );
     return {
       pluginId,
-      id: actionIdOf({
-        pluginId,
-        name
-      }),
+      id:
+        customId ??
+        actionIdOf({
+          pluginId,
+          name
+        }),
+      ...(customId === undefined ? {} : { customName: name }),
       text,
       description,
       groupIds: resolved.map(({ id }) => id),
@@ -242,11 +265,20 @@ export const actionKind = {
   }),
   entryModule: planned => ({
     imports: [
-      ...planned.slice(0, 1).map(() => `import { ${NAMES_FEATURE} } from "${PACKAGE_NAME}";`),
+      ...planned
+        .slice(0, 1)
+        .map(
+          () =>
+            `import { ${[...(customIdsOf(planned) ? [IDS_FEATURE] : []), NAMES_FEATURE].join(", ")} } from "${PACKAGE_NAME}";`
+        ),
       ...planned.map(({ file }, i) => `import { ${EXPORT_NAME} as action${i} } from ${moduleSpecifier(file)};`)
     ],
     definition: [`actions: { ${planned.map(({ id }, i) => `${JSON.stringify(id)}: action${i}.run`).join(", ")} }`],
-    features: planned.slice(0, 1).map(({ pluginId }) => `${NAMES_FEATURE}(${JSON.stringify(pluginId)})`),
+    features: planned.slice(0, 1).flatMap(({ pluginId }) => {
+      const ids = customIdsOf(planned);
+      const names = `${NAMES_FEATURE}(${JSON.stringify(pluginId)})`;
+      return ids === undefined ? [names] : [names, `${IDS_FEATURE}(${JSON.stringify(ids)})`];
+    }),
     hotUpdates: planned.map(
       ({ id, file }) =>
         `import.meta.hot?.accept(${moduleSpecifier(file)}, module => replaceActionInDevelopment({ id: ${JSON.stringify(id)}, run: module?.${EXPORT_NAME}.run }));`
