@@ -46,9 +46,10 @@ internal class UiHost(
     } finally {
       isApplying = false
     }
+    nodes.commitApplied()
     watchSized(commit.ops)
     val root = commit.root ?: return
-    surfaces.mount(root.surface, root.id?.let(nodes::get)?.component)
+    surfaces.mountSoon(root.surface, root.id?.let(nodes::get)?.component)
   }
 
   // A surface's root and every container the app styles listen to `resize`: each gets its size reported.

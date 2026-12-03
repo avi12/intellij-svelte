@@ -6,6 +6,7 @@ import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
 import javax.swing.JComponent
+import javax.swing.Timer
 
 /**
  * The places the app can fill, by name, and what each one shows. Used on the UI thread only. A root that arrives
@@ -16,6 +17,7 @@ internal class SurfaceRegistry(
 ) {
   private val views = HashMap<String, SurfaceView>()
   private val roots = HashMap<String, JComponent>()
+  private val clearing = HashMap<String, Timer>()
   private var failure: String? = null
 
   fun open(surface: String): SurfaceView {
@@ -53,10 +55,39 @@ internal class SurfaceRegistry(
     }
   }
 
+  /**
+   * The root the app commits, which is empty while it swaps a component for its new version, or runs again after an
+   * edit no component takes alone: the content on show stays, and the note that there is none comes only if nothing
+   * replaces it within [CLEAR_AFTER_MS].
+   */
+  fun mountSoon(
+    surface: String,
+    content: JComponent?
+  ) {
+    clearing.remove(surface)?.stop()
+    val hasContent = content != null
+    if (hasContent) {
+      mount(surface, content)
+      return
+    }
+    val timer =
+      Timer(CLEAR_AFTER_MS) {
+        clearing.remove(surface)
+        mount(surface, null)
+      }
+    timer.isRepeats = false
+    clearing[surface] = timer
+    timer.start()
+  }
+
   fun fail(reason: String) {
     failure = reason
     views.values.forEach { it.showFailure(reason) }
   }
 
   private fun payload(surface: String): JsonValue = jsonObject(Field.SURFACE to surface.toJson())
+
+  private companion object {
+    const val CLEAR_AFTER_MS = 15_000
+  }
 }
