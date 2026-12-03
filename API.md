@@ -2,6 +2,7 @@
 
 The deep reference; the [README](README.md) has the quick start and the overview
 
+- [For coding agents](#for-coding-agents)
 - [Documents and decorations](#documents-and-decorations)
 - [Web views](#web-views)
 - [Inputs](#inputs)
@@ -18,6 +19,56 @@ The deep reference; the [README](README.md) has the quick start and the overview
 - [Languages without code](#languages-without-code)
 - [Testing](#testing)
 - [Closed sets](#closed-sets-intellij-svelteenums)
+
+## For coding agents
+
+**A plugin's layout**: `intellij-svelte.config.ts` and the folders of [Project layout](README.md#project-layout);
+`examples/` holds working ones, and `intellij-svelte create <name>` writes a new one
+
+**Entrypoints**: the file name in `entrypoints/` picks the kind, and each kind has one export, listed in
+[Entrypoints](README.md#entrypoints). A folder named the same way holds an `index` file. A name that matches no kind is
+ignored without an error, which is how `entrypoints/shared/` works, and why a misspelt suffix adds nothing
+
+**Imports**
+
+| From                                 | For                                                                     |
+| ------------------------------------ | ----------------------------------------------------------------------- |
+| `intellij-svelte/entrypoints`        | `defineConfig` and the other `define*` helpers                          |
+| `intellij-svelte/components`         | [Components](README.md#components)                                      |
+| `intellij-svelte/ide`, `/web-apis`   | [IDE APIs](README.md#ide-apis), [Web APIs](README.md#web-apis)          |
+| `intellij-svelte/settings`, `/enums` | [Settings](#settings), [closed sets](#closed-sets-intellij-svelteenums) |
+| `intellij-svelte/bridge`             | [Any IDE class](#the-reflective-bridge)                                 |
+| `intellij-svelte/audio`              | [Speakers and microphones](#audio)                                      |
+| `intellij-svelte/testing`            | [Testing](#testing)                                                     |
+
+The full list is `exports` in `package.json`; each exported function's JSDoc and types are the reference
+
+**Web view pages** under development: [`intellij-svelte/pages`](README.md#web-view-pages)
+
+**Commands**
+
+| In a plugin               | In this repository                 | Does                                          |
+| ------------------------- | ---------------------------------- | --------------------------------------------- |
+| `bun run dev`             | `bun run example <name or folder>` | Installed into your IDE, edits applied live   |
+| `bun run build`           | `bun run build`                    | The plugin zip; here, the framework's `dist/` |
+| `intellij-svelte prepare` | `bun run check`, `bun run lint`    | Generates the host project; here, the checks  |
+|                           | `bun run build && bun run test`    | The tests                                     |
+
+`dev` and `bun run example` run until stopped and write into the user's own IDE (`--sandbox` opens a separate one
+instead; agents never run them without it or `--attach <scratch folder>`); to verify a change without an IDE, write a test with
+[`intellij-svelte/testing`](#testing), or pass `--dry-run` to `bun run example`
+
+**Rules for the framework itself** are in `CLAUDE.md`; adding a capability is [Extending](README.md#extending), and the
+dev server's contract is `native/PROTOCOL.md`
+
+**Pitfalls**
+
+- Plugin code runs in Node with no DOM: use the components; an HTML element (`<div>`) shows as a red `Unknown tag <div>`
+- Stdout carries the protocol to the IDE: log with `console`, never `process.stdout.write`
+- Style with CSS, not props, using what [Styling](README.md#styling-with-css) supports
+- Dialog calls (`alert`, `confirm`, `prompt`) return promises: `await` them
+- Release what the IDE does not own (timers, sockets) in `onStop`, since `dev` runs the plugin again after edits
+- In this repository, examples import the built package: after changing `src/`, build before running them by hand
 
 ## Documents and decorations
 
@@ -55,6 +106,7 @@ await addHighlighters({
   every paint, so a highlighter follows the theme when the user switches it, with
   no call to `readThemeColors` (a hex read earlier goes stale); prefer
   `background: "color-mix(in srgb, accent 12%, background)"`
+- `style.stripeColor` marks the overview ruler (the error stripe at the editor's right edge) in that colour.
 - `style` also takes `lineStatus` (`LineStatus.ADDED`, `MODIFIED` or `DELETED`: a stripe in the colour of the editor's
   own change markers; `gutterColor` wins when both are given), and `gutterIcon` with a `tooltip`: an icon of the IDE
   (`"AllIcons.General.Warning"`) or an `.svg` or `.png` file of `public/`, drawn beside each range; `onClick({ line })`
@@ -100,26 +152,61 @@ dependency on the IDE's browser in `plugin.xml`, so there is nothing to add
   `publicPath("page/index.html")` from `intellij-svelte/ide` is the absolute path of a file in it at run time (the
   folder itself under `dev`), which `<WebView src={publicPath("page/index.html")} />` takes as it is
 - Imported files: `import runIcon from "@/assets/run.svg"` is the absolute path of that file where the plugin runs;
-  `?raw` and Vite's other import queries keep their meaning
+  `?raw` and `?url` work in `dev` and `build`; Vite's other import queries only in `build`, so do not use them
 - Bundler: `@/` is the project folder (`rootAlias: false` turns that off), the project's `tsconfig` `paths` are
   honoured, and `defineConfig({ vite: { resolve: { alias: { lib: "src/lib" } } } })` adds aliases (a relative target is
-  read from the project folder) for the build and for `dev`
+  read from the project folder) for the build and for `dev`. No other `vite` option is accepted
 - Height: a web view is `height` pixels tall (240 when left out) unless its
   parent stretches it; with `isAutoHeight` it is as tall as its page, which
   the injected script reports on every change, and a page can report a height
   of its own with `window.intellijSvelte.reportHeight(pixels)`
-- Microphone: `allow="microphone"` lets a local page call `getUserMedia({ audio: true })`; it is refused without it,
-  for the camera, and for a remote `http(s)` page (a `localhost` server, such as a
+- A local page is served from the origin `https://intellij-svelte.localhost`, so a worklet or other file beside it is
+  loaded by a relative name (`new URL("mic-worklet.js", location.href)`)
+- Microphone and camera: `allow="microphone"` lets a local page call `getUserMedia({ audio: true })`, `allow="camera"` `getUserMedia({ video: true })`,
+  and `allow={["microphone", "camera"]}` both in one request; each is refused without it, a request for a screen or tab is always refused,
+  and so is a remote `http(s)` page
+- Geolocation is not offered: the IDE's browser has no hook that answers a page's location request, so `navigator.geolocation` is refused (a `localhost` server, such as a
   page's development server, is allowed)
 
 ## Inputs
 
+- `<HtmlPane html={...} onlinkclick={({ href }) => ...}>` is read-only formatted text that wraps to its width
+- `<SvgImage svg={...} label="..." />` draws an SVG with the IDE's own vector renderer (JSVG), scaled down to the width it is given and never enlarged; the `svg` carries its own colours, so render it with the colours of `readThemeColors()` and again when the theme changes; `label` is required (the picture's accessible name) and `description` can say more; `isAnimating` plays the SVG's own `<animate>` elements while true
+- `<Popup bind:isOpen placement="bottom" onclose>` is the IDE's popup: `{#snippet anchor()}` is what it opens beside, its children are what is in it, sized by their own CSS
+- `<Tooltip>` is the IDE's tooltip with your components in it, over the first component of its `anchor` snippet
+- The `tooltip` prop wraps long text; `.name::-intellij-tooltip { max-width: 280px }` sets where
+- A `Button` takes components as children and lays them out like a `Panel`; `ScrollPane` scrolls past its `max-height`
+- `<ScrollPane horizontalScrollBarPolicy="never" isStickingToEnd>` wraps its content and follows what is appended
 - A `TextArea` wraps its lines to its width and takes a `placeholder`. With `onsubmit`, Enter submits and
   Shift+Enter is the new line; without it Enter is the new line
+- `<TextArea isReadOnly>` shows text that can be selected and copied but not edited; `font-family: monospace` (or `sans-serif`, `serif`) picks the IDE's logical font of that kind
 - `TextField` and `TextArea` take the keyboard with `focus()`: `bind:this={area}`, then `area.focus()`
 - `<ComboBox isSearchable>` jumps to the item matching what is typed
 - `<TextField suggestions={items}>` completes what is typed from a list under the field; a choice is its `onsubmit`; the list takes the field's
   `color`, `background-color` and `::selection` colors from CSS
+
+## Accessibility
+
+Every component takes `label`, `description` and `live`; the host sets them on the Swing component's `AccessibleContext`
+
+- `label` is the name a screen reader says, without the role: `label="Recent chats"`, not "Recent chats button"
+- Left out, the name is the first of the component's text, `tooltip`, `placeholder` and the words of its `icon` (`AllIcons.Vcs.History` is "History"); an icon-only control should still say what it does
+- `description` is what is said after the name; left out it is the `tooltip`, when the tooltip says more than the name
+- `live="polite"` (or `"assertive"`) makes the IDE's screen reader announcer say the name again whenever it changes after `live` is set, without moving the focus: a status line, a progress text, an error.
+- `findUnnamedWidgets(ide.ops)` from `intellij-svelte/testing` lists every button, field, list, tree, table or web view that has no label, text, tooltip, placeholder or icon: assert it is empty in a plugin's tests
+- What you put inside a `Button` (labels, panels) hovers and presses it, tooltips of their own included; a button inside it is pressed on its own
+- `Tabs` has `onclick` for a click on a title, the selected one included (`onchange` says only that the selection moved)
+- A component's own `cursor` holds whatever its parent's is. On `Tabs`, `cursor: pointer` shows over the tab titles only
+- A button the stylesheet gives a background draws a 2 px focus ring while it holds the focus, and a `Reveal` does not animate while a screen reader is active
+- Keyboard: Tab and Shift+Tab move between components, Enter activates a `List`, `Tree` or `Table` row, Escape closes a `Popup`, and a `Dialog` is the IDE's own, which traps nothing and returns the focus when it closes. Components that are not controls take no focus
+- `Switch` is the IDE's on/off switch for a setting that applies at once, with its child as the text beside it (`isSelected`, `onchange`)
+- The accessible state (checked, expanded, selected) is Swing's own, so `CheckBox`, `ComboBox`, `Tree` and `Tabs` report it with no prop
+- Colors your stylesheet sets are yours to check: the host does not adjust them; keep text at 4.5:1 against its background, and do not carry meaning in color alone
+
+```svelte
+<Button icon="AllIcons.Vcs.History" label="Recent chats" onclick={openRecents} />
+<Label live="polite">{status}</Label>
+```
 
 ## Embeds
 
@@ -134,7 +221,8 @@ await embed.dispose();
 ```
 
 The file must be open in an editor (`openFile` first); the embed goes with
-that editor, with `dispose()`, and when the plugin stops
+that editor, with `dispose()`, and when the plugin stops. `onDispose` in the
+options runs when the editor closes it, so the stale handle can be dropped
 
 ## Actions
 
@@ -152,6 +240,7 @@ export const action = defineAction({
 ```
 
 A part the place does not have is `null` (`selectedPaths` is empty)
+`id: "CodeWalkthrough.NextStep"` keeps the id an earlier plugin gave the action, so a user's keymap entry carries over; `actionId("name")` returns it
 `isToggle: true` gives the action a check mark; `run` then gets the state the click asked for as `isSelected`
 
 Groups of the plugin's own are declared in the config; registering the config makes `group` a checked type, so a
@@ -197,6 +286,67 @@ export const action = defineAction({
 tree or as the editor's own file), `filePatterns` (globs on the name of the file the action runs on)
 
 The IDE draws an action from what `setActionState` last said, kept in the host, so a menu never waits for the plugin
+
+## Lists, trees, tables and dialogs
+
+`List`, `Tree` and `Table` are the IDE's own controls, so selection, keys, speed search and scrolling are the platform's.
+Each draws a row as plain text, or as components of yours through a snippet; how it looks is CSS, as for every component
+
+```svelte
+<List items={names} bind:selectedIndex>
+  {#snippet row({ item, index })}<Label icon="AllIcons.FileTypes.Text">{item}</Label>{/snippet}
+</List>
+<Tree nodes={[{ id: "src", label: "src", isExpanded: true, children: [{ id: "src/a.ts" }] }]} bind:selectedId>
+  {#snippet node({ id, label })}<Label>{label ?? id}</Label>{/snippet}
+</Tree>
+<Table columns={[{ id: "name", title: "Name", text: row => row.name }]} rows={people} bind:selectedIndex />
+<Dialog bind:isOpen title="Rename" okText="Rename" error={name ? null : "Type a name"} onok={rename}>
+  <TextField bind:value={name} />
+</Dialog>
+<SearchField bind:value={query} history={recent} onsubmit={search} />
+```
+
+- A snippet's content is drawn in the row (a rubber stamp, as in Swing): it shows and sizes the row, but the controls inside
+  it do not take clicks; select with `onselect` and act on the id or index. The row grows to what the snippet draws
+- `Tree`: `nodes` is `{ id, label?, children?, isExpanded? }`; the id names a node in `selectedId`, `onselect`
+  and `onactivate` (`{ id }`). What the user opened is kept when `nodes` changes; `isExpanded` applies the first time a node appears
+- `Table`: a `cell({ row, rowIndex, column, columnIndex })` snippet draws a cell; without it each column's `text(row)` is shown. `onselect` and `onactivate` carry the row's index
+- `Dialog` is a modal `DialogWrapper`: its children are the content, shown while `isOpen` (set to false when the user ends it). `error`
+  disables OK and shows why; `onok` and `oncancel` report how it ended; `title`, `okText` and `cancelText` name it
+- `SearchField` is the IDE's search field with a magnifier, a clear button and a history list (`history`; Enter adds to it)
+- Under `dev` all of this applies live: the Svelte side is the framework's hot module; a host class that only changes a
+  method body is swapped in, while one that adds a member (a new tag or attribute name) reloads the plugin once
+
+## Inputs a dev server cannot apply
+
+- `prebuild: "bun run build:web"` in the config runs in the project folder before `prepare`, `build` and `dev` generate
+  anything, once at the start of `dev`; the watcher's own regeneration does not run it. A failing command stops the run
+  and names itself. It is not watched: an edit of what it writes is picked up by the project watchers, not by rerunning it
+- `watch: ["../shared"]` in the config names folders beside the project whose sources the plugin imports; an edit in one
+  generates the host again, as an edit inside the project does
+- An edit of a file inside `node_modules` (a dependency's `.js`, `.mjs`, `.cjs`, `.json`, `.ts`, `.svelte` or `.css`
+  file, not `.bin`, `.cache` or `.vite`) reloads what imports it; the Rust server must be rebuilt to see this, which
+  `dev` does only when it starts
+- `vite.resolve.alias` in the config is the one place an alias for a `.svelte` file can live (a `tsconfig` `paths` entry
+  does not reach a `.svelte` import); a target outside the project root is watched too, so an edit there is applied
+  without a restart
+- The generated entry accepts the `_locales` catalogs itself, so an edit of a message swaps the text in place: no
+  restart of the app, no starting page. An app's own module that imports a catalog can do the same with
+  `import.meta.hot?.accept(["./messages.json"], modules => ...)`; the files must be written out in the call, because
+  the server reads the accepted files from it
+- A popup that is open when an edit replaces the component around it stays open: the host keeps the IDE popup for a
+  moment and gives it to the popup widget that takes its place at the same anchor, and the app keeps the popup's open
+  state across the swap. A popup the app closes, or that no new widget takes, closes
+- A JSON import written `with { type: "json" }` is served as JSON, whatever version of the module is loaded
+- An edit of the framework's own `src/cli` or `src/dev` (a linked framework) is said once in one line: the running `dev`
+  process has them loaded, so they apply when `dev` is started again
+
+`dev` says one line, once, when the lockfile, the framework's Rust servers or its build script change; nothing is
+reloaded. A plugin's own dev scripts can say the same with `noticeRestartInputs` from `intellij-svelte/pages`:
+
+```ts
+noticeRestartInputs({ inputs: [{ path: "scripts/dev.ts", advice: "restart `dev` to apply it" }] });
+```
 
 ## Project gate
 
@@ -251,6 +401,16 @@ the [README](README.md) for the supported selectors, `@media` features and prope
   `intellijDiagnostics()` from `intellij-svelte/preprocess` keeps the editor from calling a selector unused
 - The host reads each element's resolved style from the `style` attribute (`WireKey` in `src/css/values/properties.ts`), and
   reports the size of each root as a `resize` event, so `@media (width)` has something to compare with
+- Sizes: `width`, `min-width` and `max-width` take `px` or `N%`; the layout resolves a percent against the parent's width,
+  so a component never measures itself (a wrapping text pane takes its width from `width: 100%`). `align-self`
+  (`auto`, `start`/`flex-start`, `center`, `end`/`flex-end`, `stretch`) overrides the parent's `align-items` for one
+  child; it does not apply in a grid
+- Motion is CSS and runs in the host, never per frame in the app: `transition: <property> <time> [easing] [delay]` (a
+  list, or `none`) for sizes, margin, padding, `color`, `background-color`, `font-size` and `all`; `animation` and its
+  longhands (`animation-name`, `-duration`, `-delay`, `-timing-function`, `-iteration-count`, `-direction`,
+  `-fill-mode`) with `@keyframes` (`from`, `to`, percentages). A node that is off screen, or a user with a screen reader,
+  takes the style at once. Swing has no opacity or transform, so those do not animate (`transition: opacity` is
+  rejected); one animation per element; Svelte's `transition:`, `in:`, `out:` and `animate:` are not supported (use CSS)
 - To add a property: one entry in `PROPERTIES` (what it accepts, which keys it writes, its `translate`), the host's
   `ui/style/StyleKey.kt` and `Style.kt` when it is a new key, and `bun run test`, which keeps the README table in step
 
@@ -264,6 +424,54 @@ await secrets.set("apiToken", token);
 const token = await secrets.get("apiToken"); // null when there is none
 await secrets.delete("apiToken");
 ```
+
+## Audio
+
+`intellij-svelte/audio` plays and records sound through the machine the IDE runs on, with no web page and no browser:
+the host opens the speakers and the microphone with `javax.sound.sampled`, and the plugin sends and receives 16-bit
+little-endian PCM. It does not decode MP3 or any other format: decode in the plugin, play the PCM
+
+```ts
+import { AudioInput, AudioInputError, AudioOutput, AudioPlayer, listAudioInputs } from "intellij-svelte/audio";
+
+// A clip, with the surface of an HTMLAudioElement: play, pause, currentTime (assign to seek), duration, ended
+const player = new AudioPlayer();
+await player.load({ pcm, sampleRate: 24_000, channels: 1 });
+player.addEventListener("timeupdate", () => highlight(player.currentTime));
+await player.play();
+
+// Streamed sound, such as a voice conversation: queue chunks as they arrive
+const output = await AudioOutput.open({ sampleRate: 24_000, channels: 1 });
+output.write(chunk);
+output.flush(); // the listener spoke over it: drop what is queued
+const { playedFrames, writtenFrames } = await output.status(); // counted since the last flush
+
+// The microphone, mono, in chunks of about 50 ms with their level (0 to 1)
+const devices = await listAudioInputs();
+try {
+  const input = await AudioInput.open({ sampleRate: 16_000, deviceId: devices[0]?.id });
+  input.ondata = ({ pcm, level }) => send(pcm, level);
+  input.onerror = error => notify(error.message); // the device went away
+} catch (error) {
+  if (error instanceof AudioInputError) {
+    console.log(error.reason); // "denied" | "missing" | "busy" | "failed"
+  }
+}
+```
+
+- `AudioPlayer` feeds the speakers about two seconds ahead and asks the host how far they have got every 40 ms, so
+  `currentTime` and `timeupdate` follow what is heard (a word highlight can ride on them) and a seek or a pause costs
+  little. Events: `play`, `pause`, `ended`, `timeupdate`. After `ended`, `paused` is true and `play()` starts again
+- `AudioOutput.write` never waits: the host queues the PCM and a daemon thread feeds the line. `close()` releases it;
+  everything still open when the app ends is closed by the host
+- `AudioInput.open` rejects with an `AudioInputError` whose `reason` is `AudioInputFailure`: `denied` (the system or the
+  IDE may not use the microphone: allow it in the system's privacy settings), `missing` (no such device), `busy`
+  (another program holds it) or `failed`. Its `message` says what to do, so it can be shown as it is, for instance in a
+  `Notification`. A device that only captures at a multiple of `sampleRate` is averaged down by the host
+- The IDE shows no permission prompt of its own: Windows and Linux let Java use the microphone unless the system's
+  privacy settings forbid it, and macOS asks once for the IDE. Ask the user inside the plugin before the first
+  `AudioInput.open` (`confirm`, from `intellij-svelte/web-apis`) when the plugin wants consent of its own
+- A device id is the name the system gives the microphone
 
 ## PADE
 
@@ -353,16 +561,17 @@ settled, whenever either changes. `readThemeColors` is not cached: call it again
 
 ## Language features
 
-Five more entrypoints give an editor what a language plugin gives it, from text alone
+Six more entrypoints give an editor what a language plugin gives it, from text alone
 Each is a **provider**: it names the files it covers and answers for one of them at a time
 
-| File                    | What it is                                                         | `run` returns                      |
-| ----------------------- | ------------------------------------------------------------------ | ---------------------------------- |
-| `<name>.diagnostics.ts` | Problems underlined in the editor, with fixes; one inspection each | `[{ start, end, message, fixes }]` |
-| `<name>.inlays.ts`      | Small pictures inside a line (a colour swatch, an icon preview)    | `[{ offset, image }]`              |
-| `<name>.completion.ts`  | Suggestions at the caret                                           | `[{ label }]`                      |
-| `<name>.hover.ts`       | Documentation for the text under the pointer, or at the caret      | `{ start, end, html }` or `null`   |
-| `<name>.references.ts`  | Links to files or places in files: Ctrl+click and find usages      | `[{ start, end, target }]`         |
+| File                    | What it is                                                                   | `run` returns                      |
+| ----------------------- | ---------------------------------------------------------------------------- | ---------------------------------- |
+| `<name>.diagnostics.ts` | Problems underlined in the editor, with fixes; one inspection each           | `[{ start, end, message, fixes }]` |
+| `<name>.inlays.ts`      | Small pictures inside a line (a colour swatch, an icon preview)              | `[{ offset, image }]`              |
+| `<name>.completion.ts`  | Suggestions at the caret                                                     | `[{ label }]`                      |
+| `<name>.hover.ts`       | Documentation for the text under the pointer, or at the caret                | `{ start, end, html }` or `null`   |
+| `<name>.intentions.ts`  | Alt+Enter actions at the caret: the first is the entry, the rest its options | `[{ title, edits }]`               |
+| `<name>.references.ts`  | Links to files or places in files: Ctrl+click and find usages                | `[{ start, end, target }]`         |
 
 ```ts
 // entrypoints/todo.diagnostics.ts
@@ -802,3 +1011,47 @@ and is upper case as the member (`PolySymbolReferenceProblemKind.DEPRECATED_SYMB
 The entry only re-exports, so a plugin bundles the sets it imports and nothing more, and `import type` costs nothing;
 the same sets are still exported beside the calls that take them (`ToolWindowAnchor` from `intellij-svelte/entrypoints`,
 `HighlighterLayer` from `intellij-svelte/ide`)
+
+## Internationalization (`intellij-svelte/i18n`)
+
+Messages work as in a Chrome extension (`chrome.i18n`), so the catalogs, `getMessage` and `__MSG_name__` are the ones a web developer already knows.
+
+```text
+_locales/en/messages.json     the default locale (config: i18n.defaultLocale)
+_locales/he/messages.json     { "greeting": { "message": "שלום, $NAME$", "placeholders": { "name": { "content": "$1" } } } }
+```
+
+```ts
+// intellij-svelte.config.ts
+i18n: {
+  defaultLocale: "en";
+} // dir "_locales", bundle "messages.PluginBundle"
+
+// anywhere (Svelte or TypeScript), typed by the default catalog
+import { i18n } from "intellij-svelte/i18n";
+i18n.getMessage("greeting", "Avi"); // "Hello, Avi"; "" for a missing name, as in Chrome
+```
+
+| API                                                                                                          | What it does                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `i18n.getMessage(name, substitutions?)`                                                                      | `$name$` placeholders, `$1`..`$9` from a string or a list, `$$` is a dollar sign                               |
+| `i18n.getUILanguage()`                                                                                       | The IDE's language as a BCP 47 tag (`he`, `en-US`); it follows the IDE (`environmentChanged` carries `locale`) |
+| `i18n.getAcceptLanguages()`                                                                                  | The UI language, then what it falls back to                                                                    |
+| `i18n.detectLanguage(text)`                                                                                  | `{ isReliable, languages: [{ language, percentage }] }` by script and common words (a heuristic, not a model)  |
+| `i18n.onLanguageChanged(listener)`                                                                           | Calls back when the host reports another language                                                              |
+| `@@ui_locale`, `@@bidi_dir`, `@@bidi_reversed_dir`, `@@bidi_start_edge`, `@@bidi_end_edge`, `@@extension_id` | Predefined messages: use `@@bidi_dir` for a view's `dir`                                                       |
+| `defineI18n({ catalogs, defaultLocale })`                                                                    | A separate instance (tests, libraries) with the same methods and `getMessageIn({ name, locale })`              |
+
+- **Fallback**: per message, not per locale: a name missing from `he` is read from `he`'s parents and then from the
+  default locale (the developer's own text), and a language with no catalog gets the default's. `i18n.getDefaultMessage(name)`
+  reads the default locale whatever the IDE's language; a tool window is registered under its default-locale title, so
+  `__MSG_name__` as a `toolWindows` key resolves the same way as in `plugin.xml`. The locale is the IDE's; a language
+  change applies after the IDE restarts
+- **Lookup order** is `xx_YY`, then `xx`, then the default locale, as Chrome does; names are matched without case, a `$0` or a `$name` with no closing `$` stays as written, and more than nine substitutions give an empty string
+- **Same as the others**: `src/i18n/conformance.cases.ts` is the same file in `vscode-svelte` and `winui-svelte`, and each runs it over its own `chrome.i18n`, so the three agree on substitution, fallback and the `@@` names
+- **Typed names**: declare `interface Register { messages: typeof import("./_locales/en/messages.json") }` in a `declare module "intellij-svelte/i18n"` block (like `Register` of `entrypoints`) and a wrong name fails `tsrs`. The build installs the catalogs for you: nothing to call.
+- **Manifest strings**: write `__MSG_name__` in an action's or group's `text` and `description`, a settings page's `title`, a tool window's `title`, and the build moves it into the IDE's own mechanism: `messages/PluginBundle.properties` (default) and `PluginBundle_he.properties`, a `<resource-bundle>`, the keys `action.<id>.text`, `group.<id>.text` and `toolwindow.stripe.<title>`, and `key="name"` on a settings page. Any other `__MSG_name__` in `plugin.xml` becomes the default locale's text. A name missing from the default catalog stops the build and names it.
+- **Checks**: the build fails when a locale lacks a name the default has, has one it does not, or uses a `$n` slot the default does not (a locale may leave one out). Tests can call `catalogProblems({ catalogs, defaultLocale })` and `unusedMessages({ catalog, sources })` (`src/i18n/build/problems.ts`).
+- **Dev**: the `_locales` folder is watched; an edit regenerates the host project, the `.properties` apply as every resource does, and the entry module re-runs `i18n.configure` through the usual hot path. The language itself changes only with the IDE (Settings, Appearance, Language and Region; the IDE restarts for it), and `environmentChanged` carries it on connect.
+- **Plurals and numbers**: Chrome has none, so write two names (`items_one`, `items_other`) and pick with `Intl.PluralRules`; format dates, numbers and relative times with `Intl` and `i18n.getUILanguage()`.
+- **Wire**: `environmentChanged` gained `locale`, so `PROTOCOL_VERSION` is 14.

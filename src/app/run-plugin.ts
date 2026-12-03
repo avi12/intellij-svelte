@@ -1,5 +1,6 @@
 import type { Component } from "svelte";
 
+import { i18n } from "#src/i18n/global.js";
 import { connectIde } from "#src/ide/connection.js";
 import { holdUntilStop, startSession } from "#src/ide/session.js";
 import type { Frame } from "#src/messaging/frame.js";
@@ -14,7 +15,7 @@ import type { PluginFeature, PluginFeatureContext } from "./feature.ts";
 import { actionsFeature } from "./features/actions.ts";
 import { highlighterClicksFeature } from "./features/decorations.ts";
 import { surfacesFeature } from "./features/surfaces.ts";
-import { notificationEventsFeature, themeFeature } from "./features/web-apis.ts";
+import { audioEventsFeature, notificationEventsFeature, themeFeature } from "./features/web-apis.ts";
 
 type Task = () => void | Promise<void>;
 
@@ -52,6 +53,12 @@ function stdioTransport() {
   return createStdioTransport<Frame>();
 }
 
+/** A tool window's key as the descriptor spells it: a `__MSG_name__` reference is its default-locale text. */
+function descriptorText(key: string) {
+  const name = /^__MSG_([\w@]+)__$/u.exec(key)?.[1];
+  return name === undefined ? key : i18n.getDefaultMessage(name);
+}
+
 /**
  * Starts the plugin: connects to the host, then mounts the component of each
  * tool window when the IDE opens it and runs each action when the user
@@ -81,7 +88,7 @@ export async function runPlugin({
     link,
     host,
     connected: connected.promise,
-    surfaces: new Map(Object.entries(toolWindows))
+    surfaces: new Map(Object.entries(toolWindows).map(([key, component]) => [descriptorText(key), component]))
   };
   link.onMessage(MessageType.EVENT, ({ data }) => {
     host.dispatch(data);
@@ -91,6 +98,7 @@ export async function runPlugin({
     actionsFeature(actions),
     themeFeature,
     notificationEventsFeature,
+    audioEventsFeature,
     highlighterClicksFeature,
     ...features
   ];

@@ -1,0 +1,169 @@
+//! The state of one served project and the answer to each thing that happens to it.
+
+use std::collections::{BTreeSet, HashMap, VecDeque};
+use std::time::Instant;
+
+use crate::error::{Error, Result};
+use crate::graph::{Acceptance, ModuleGraph, Propagation};
+use crate::module_id::ModuleId;
+use crate::protocol::{FromHost, RequestId, ToHost};
+use crate::store::ModuleStore;
+use crate::watch::Batch;
+
+mod compile;
+mod update;
+
+use compile::Compiling;
+use update::Preparing;
+
+/// Where messages to the host go: the seam between the session and whatever carries them.
+pub(crate) trait Outbox {
+    fn deliver(&mut self, message: &ToHost<'_>) -> Result<()>;
+}
+
+pub(crate) struct Session<O> {
+    graph: ModuleGraph,
+    store: ModuleStore,
+    host: O,
+    compiling: HashMap<RequestId, Compiling>,
+    last_compile: u64,
+    /// Commands whose modules are still being built, oldest first.
+    preparing: VecDeque<Preparing>,
+    /// Modules whose acceptance was forgotten for new code, restored if that code fails to run.
+    replaced: Vec<(ModuleId, Acceptance)>,
+    /// Changed modules the host has not run successfully: the next change sends them again.
+    unsettled: BTreeSet<ModuleId>,
+    /// The entry never ran, or what runs is broken: only starting over mends it.
+    is_restart_needed: bool,
+    has_started: bool,
+    /// Commands the host has not yet reported as applied.
+    unapplied: u32,
+}
+
+impl<O: Outbox> Session<O> {
+    pub(crate) fn new(entry: ModuleId, store: ModuleStore, host: O) -> Self {
+        Self {
+            graph: ModuleGraph::new(entry),
+            store,
+            host,
+            compiling: HashMap::new(),
+            last_compile: 0,
+            preparing: VecDeque::new(),
+            replaced: Vec::new(),
+            unsettled: BTreeSet::new(),
+            is_restart_needed: false,
+            has_started: false,
+            unapplied: 0,
+        }
+    }
+
+    pub(crate) fn start(&mut self) -> Result<()> {
+        let entry = self.graph.entry().clone();
+        self.unapplied += 1;
+        self.host.deliver(&ToHost::Start { entry: &entry })
+    }
+
+    /// Whether the host still works on a command, so its modules may not have accepted yet, or
+    /// a module is still being compiled: a change must wait for both.
+    pub(crate) fn is_busy(&self) -> bool {
+        self.unapplied > 0 || !self.compiling.is_empty() || !self.preparing.is_empty()
+    }
+
+    /// Stops waiting for a host that never answered.
+    pub(crate) fn give_up_waiting(&mut self) {
+        self.unapplied = 0;
+        self.replaced.clear();
+    }
+
+    pub(crate) fn receive(&mut self, message: FromHost) -> Result<()> {
+        match message {
+            FromHost::Fetch { request_id, id } => self.fetch(request_id, &id),
+            FromHost::Compiled { request_id, code } => self.compiled(request_id, Ok(code)),
+            FromHost::CompileFailed {
+                request_id,
+                message,
+            } => self.compiled(request_id, Err(Error::Compile(message))),
+            FromHost::Accepts { id, dependency } => {
+                self.graph.accept(&id, dependency);
+                Ok(())
+            }
+            FromHost::Applied { is_ok, message } => {
+                self.applied(is_ok, message);
+                Ok(())
+            }
+            FromHost::Broken => {
+                self.is_restart_needed = true;
+                Ok(())
+            }
+            FromHost::Invalidate { id } => {
+                let propagation = self.graph.invalidate(&id);
+                self.announce(propagation)
+            }
+        }
+    }
+
+    fn applied(&mut self, is_ok: bool, message: Option<String>) {
+        self.unapplied = self.unapplied.saturating_sub(1);
+        if !is_ok {
+            for (id, acceptance) in self.replaced.drain(..) {
+                self.graph.restore_acceptance(&id, acceptance);
+            }
+            self.is_restart_needed |= !self.has_started;
+            eprintln!("hot-core: update failed: {}", message.unwrap_or_default());
+            return;
+        }
+        self.has_started = true;
+        let is_all_applied = self.unapplied == 0;
+        if is_all_applied {
+            self.replaced.clear();
+            self.unsettled.clear();
+        }
+    }
+
+    /// Sends the update a batch of file changes calls for, if any.
+    pub(crate) fn change(&mut self, batch: &Batch) -> Result<()> {
+        let mut changed = self.store.refresh(batch.is_structural);
+        for path in &batch.paths {
+            let path = ModuleId::from_path(path)?;
+            let affected = self.graph.ids_within(&path);
+            changed.extend(affected.filter(|id| self.store.has_changed(id)).cloned());
+        }
+        if changed.is_empty() {
+            return Ok(());
+        }
+        if std::mem::take(&mut self.is_restart_needed) {
+            let invalidated = self.graph.ids().cloned().collect();
+            return self.announce(Propagation::Restart { invalidated });
+        }
+        changed.extend(self.unsettled.iter().cloned());
+        self.unsettled.clone_from(&changed);
+        let changed: Vec<ModuleId> = changed.into_iter().collect();
+        let propagation = self.graph.propagate(&changed);
+        self.announce(propagation)
+    }
+
+    /// Notes what a freshly loaded module imports; new code says again whether it accepts
+    /// updates.
+    fn adopt(&mut self, id: &ModuleId, is_new: bool) {
+        let Some(module) = self.store.module(id) else {
+            return;
+        };
+        self.graph.set_imports(id, module.imports);
+        if is_new {
+            if let Some(acceptance) = self.graph.take_acceptance(id) {
+                self.replaced.push((id.clone(), acceptance));
+            }
+        }
+    }
+
+    /// When the oldest compile under way is given up on.
+    pub(crate) fn compile_deadline(&self) -> Option<Instant> {
+        self.compiling
+            .values()
+            .map(|compiling| compiling.deadline)
+            .min()
+    }
+}
+
+#[cfg(test)]
+mod tests;

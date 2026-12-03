@@ -1,0 +1,204 @@
+# svelte-hot: the contract between its parts
+
+`intellij-svelte dev` runs on a Rust server; Vite only builds. The
+server owns watching, resolution, TypeScript stripping, `import.meta.glob` and `import.meta.env`, and the module
+graph. JavaScript owns the Svelte compiler, the other file kinds, and running the modules.
+
+## Parts
+
+| Part    | Source                      | Runs as                                           |
+| ------- | --------------------------- | ------------------------------------------------- |
+| Runtime | `src/dev/native/`           | the Node process the IDE starts (`host.ts`)       |
+| Server  | `native/crates/svelte-hot/` | the Rust binary `svelte-hot`, the runtime's child |
+| Core    | `native/crates/hot-core/`   | a library inside the server                       |
+
+The compiler runs inside the runtime, so a run is two processes. The IDE's protocol is on the runtime's stdin and
+stdout, which the server does not inherit: the server's pipes are the runtime's own, and it inherits only stderr,
+where all logs go. Every pipe speaks newline-delimited JSON, one message per line. When the IDE closes the runtime's
+stdin, the runtime ends the server's, and the server returns at the end of its input. A server that exits by itself is
+reported, and the plugin keeps running.
+
+The binary is `native/target/release/svelte-hot` of the package, or the one `INTELLIJ_SVELTE_HOT` names. It is not
+shipped; the sources are, and `prepare --dev` runs `cargo build --release --locked` in `native/` when it is missing.
+
+## The core
+
+`hot-core` knows no editor and no framework. A server is a command line that fills a `Config`, with a `Profile` for
+what a framework needs (export conditions, `package.json` entry fields, the script suffixes the host compiles, the
+environment prefix and mode), and calls `hot_core::serve(config, input, output)`. Its host speaks the messages below
+(`hot_core::protocol`), runs the modules and answers `compile`. `hot_core::run` is that command line for any profile;
+`svelte-hot` is it with Svelte's, and nothing else. Another host depends on the core by path (`vscode-hot` of
+vscode-svelte): its profile also names the `package.json` alias fields and the specifiers kept as written.
+
+## Command line
+
+`svelte-hot --root <project> --entry <file>`, and:
+
+- `--framework <folder>`: the built framework when it is linked, not installed. Watched; a batch holding its changes
+  waits for 500 ms of quiet
+- `--watch <folder>` (repeatable): a folder outside the root whose edits are the project's too, such as a sibling
+  package of a workspace
+- `--ignore <name>` (repeatable): a directory name whose changes are not the project's, besides `node_modules`,
+  `.git` and `target`
+- `--alias <prefix>=<path>` (repeatable): the config's import aliases; `tsconfig.json` `paths` need nothing
+- `--module <specifier>=<file>` (repeatable): a specifier that names no package (`intellij-svelte:stylesheets`)
+
+The entry is a file `prepare` writes into the output folder. `/a/b` is read from the project root unless it names a
+file on disk.
+
+## Messages
+
+`native/crates/hot-core/tests/wire.json` holds one example of each; the Rust tests and `wire-mirror.test.ts` both
+check it.
+
+A module `id` is an absolute path with forward slashes, followed by `?raw` or `?url` when the import asked for that.
+`code` is ESM JavaScript whose static and literal dynamic import specifiers, and the dependencies of
+`import.meta.hot.accept`, the server has rewritten: a project module to its `id`; a dependency to
+`external:<absolute file URL>`. JavaScript keeps its text but for those literals; TypeScript is printed again with an
+inline source map. A project module is any file outside `node_modules`, a linked framework's `dist` included.
+
+- runtime: `{"type":"fetch","requestId":1,"id":"..."}`
+- server: `{"type":"module","requestId":1,"id":"...","code":"..."}`
+- server: `{"type":"failed","requestId":1,"message":"..."}`
+- server: `{"type":"compile","requestId":1,"id":"<absolute path>","source":"..."}`; the runtime answers at once, even
+  while a command runs
+- runtime: `{"type":"compiled","requestId":1,"code":"..."}`
+- runtime: `{"type":"compileFailed","requestId":1,"message":"..."}`
+- server: `{"type":"start","entry":"..."}` once
+- server: `{"type":"update","boundaries":[{"id":"...","acceptedBy":"..."}],"invalidated":["id"],"modules":[...]}`:
+  drop `invalidated` from the cache, take `modules` (`{"id","code"}`) as the current code, import each boundary `id`
+  again, and run the accept callbacks with the new module: the old version's own when `acceptedBy` is `id`, else
+  those `acceptedBy` registered for that dependency
+- server: `{"type":"restart","invalidated":["id"],"modules":[...]}`: no boundary; run dispose callbacks, drop them,
+  import the entry again
+- The Node runtime never applies a `restart` once the entry has run, since that would start the app again under the
+  user: it leaves everything running, sends `accepts` once more for what the invalidated modules accept, answers
+  `applied`, and says the edit is pending
+- runtime: `{"type":"accepts","id":"..."}` for `import.meta.hot.accept()` (self-accepting), with
+  `"dependency":"..."` for `accept(dependency, callback)`
+- runtime: `{"type":"invalidate","id":"..."}`: the server continues propagation to the importers
+- runtime: `{"type":"broken"}`: the running modules threw outside a command; the next change is a restart of all
+- runtime: `{"type":"applied","isOk":true}` or `{"type":"applied","isOk":false,"message":"..."}`; a failed command
+  leaves the previous modules running
+
+A command goes once every module it invalidates is built, with their code. One that fails to build is left out: the
+runtime fetches it and gets `failed`. The server does not wait for an answer to `compile` before it reads other
+events; one with no answer for 60 s fails its module.
+
+Changes wait while a command is unanswered (10 s with nothing happening gives up). What a failed command changed is
+sent again with the next change; when the entry never ran, the next change restarts.
+
+`import.meta.hot` offers `accept(callback?)`, `accept(dependencies, callback?)`, `dispose(callback)`, `data`
+(survives swaps) and `invalidate()`.
+
+A boundary is the nearest module that accepts the change walking from the changed file up its importers: its own
+updates (compiled Svelte components do), or an importer those of that dependency. A path that reaches the entry
+without one means `restart`.
+
+## What the server builds itself
+
+| Import                  | Module                                                                             |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `.ts`, `.mts`           | types stripped, source map                                                         |
+| `.js`, `.mjs`           | as written                                                                         |
+| any file with `?raw`    | its text as the default export                                                     |
+| any file with `?url`    | its absolute path as the default export, as an `assets/` import is                 |
+| `import.meta.glob(...)` | relative and `/` patterns, `!` ones, and the options `eager`, `import` and `query` |
+| `import.meta.env`       | `MODE`, `DEV`, `PROD`, `SSR`, `BASE_URL`, and `VITE_*` of `.env*` and the process  |
+
+A new or removed file that changes what a glob matches, and an edit of a `.env*` file that changes the environment,
+update the modules that read them.
+
+## What the runtime compiles
+
+| File                       | ESM                                                                         |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `.svelte`                  | client build, `dev`, `hmr`, source map; `<style>` registers itself          |
+| `.svelte.js`, `.svelte.ts` | `compileModule` with a source map; types are blanked, so positions hold     |
+| `.css`                     | a module that registers the stylesheet and imports its `@import`s           |
+| a file under `assets/`     | its absolute path as the default export                                     |
+| `.json`                    | the value as the default export, and a named export per key that can be one |
+| anything else              | `compileFailed`                                                             |
+
+It compiles with the **project's** `svelte/compiler`.
+
+Dependencies are imported natively by the runtime, so there is exactly one copy of each, `svelte` included, resolved
+from the project root with the conditions `development`, `browser`, `svelte`, `module`, `import`, `default`, and
+with the package's edits of Svelte's runtime (`src/vite/loader.ts`). A dependency's extensionless and folder imports
+and its JSON imports without `with { type: "json" }` load as a bundler would (`dependency-hooks.ts`).
+
+A project module's version is loaded as its file URL with `?svelte-hot=<n>`. Node never forgets a loaded URL, so
+replaced versions stay in memory until the process ends.
+
+## Differences from Vite
+
+- Import queries other than `?raw` and `?url` are dropped; `?url` is a file path, not a served URL
+- `import.meta.glob` takes no alias patterns, no `base`, and no object `query`
+- A `.svelte.ts` module may only use erasable TypeScript, as in the package's other engines
+- A config's `vite` options beyond `resolve.alias` are refused
+
+## Fixture
+
+`native/fixture/`: `main.ts` (entry) mounts nothing in a DOM; it imports `format.ts` and `counter.svelte.ts` and logs.
+`Panel.svelte` is compiled but only needs to load. Edits to `format.ts` (self-accepting) must swap and keep
+`import.meta.hot.data`. `src/dev/native/fake-server.test.ts` plays the server for the runtime.
+
+## web-hot: browser pages
+
+`web-hot` (`crates/web-hot`) serves web view pages. It runs one core per page, in process, speaking the messages above,
+and is the core's host: it compiles (`.svelte` and rune modules with the project's Svelte, in a Node child; stylesheets,
+JSON and assets itself), serves modules over HTTP and pushes updates to the open pages, which are never reloaded.
+
+`web-hot --root <project> --pages <folder> --port <n>`, and `--alias`, `--watch`, `--public <folder>`,
+`--route <url suffix>=<file>`, `--node <executable>`. It listens on both loopback addresses, prints its origin once it
+does, and ends when its input ends. A line `public <path>` on its input says that the public file at that path from the
+public folder changed: the open pages fetch it again where they show it.
+
+| URL                      | Answer                                                                                 |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| `/<script under pages>`  | A bootstrap that starts `browser/client.js` for that entry                             |
+| `/<other file>`          | The file under `--pages`, else under `--public`                                        |
+| `/@m/<page>/<path>?v=`   | A module of a page: imports are URLs, `import.meta.hot` is its own                     |
+| `/@dep/<chunk>`          | Dependencies, pre-bundled together by Rolldown (`CommonJS` becomes ESM)                |
+| `/@file/<path>`          | A file of the project named by a stylesheet or an asset import                         |
+| `/@web-hot/events?path=` | Server-sent events: `hello` (instance, page, entry URL), `update`, `restart`, `public` |
+| `/@web-hot/message`      | A page's `accepts`, `applied`, `invalidate` and `broken`                               |
+
+- Only local `Host` names, and only web view or local origins, are answered; only the project's files are read
+- A command with a module that does not build is not sent: the pages keep what runs
+- A module that imports `mount` from `svelte` is its own boundary: it unmounts and mounts again, typed text kept, and
+  every component is loaded afresh for the new mount
+- A server started again under an open page runs the page's entry anew in it
+- A dependency added during a run is bundled then; if it shares code that changed chunks, the open page may hold two
+  copies until the user reloads it (the server says so)
+- A project module that imports a name from a `CommonJS` dependency is not supported: use its default export
+- Dependencies that ship uncompiled `.svelte` files are not supported: link them, so they are project files
+
+## Fingerprint
+
+`<server> fingerprint --root <project> --entry <file> --input <file>... [--alias <prefix>=<path>]` prints one line,
+a hexadecimal fingerprint of what the inputs' exported values are made from, and ends. It covers every module the
+inputs reach and what each imports, and the declarations those exports take, followed across modules; a function's
+body counts only when the function is called while a module loads, and a component's instance script only for what it
+imports. A build step that depends on those values runs again when the line differs.
+
+## host-hot: the dev loop
+
+`host-hot` (`crates/host-hot`) is the long-running part of `intellij-svelte dev`, which starts it and waits:
+`host-hot --cli <dist/cli/main.js> [--node <node>]` and the flags of `dev`. It runs `dev ... --report <file>` once and
+`prepare --dev ... --report <file>` after an edit; `crates/host-hot/tests/report.json` shows what those write.
+
+- A file counts only when its bytes differ from what was last seen; a batch is due after 400 ms of quiet, 4 s at most
+- One build runs at a time; edits made meanwhile make one more run
+- The host is regenerated only when `hot-core`'s fingerprint differs, or a file that is no source changed
+- An IDE counts as running when its hot-swap agent touched `alive` lately or holds `owner.lock`, else when a process
+  runs from its `bin` folder; no process is started to find out
+- Beside the developer's own IDE every child runs below normal priority, and Gradle is always asked the same priority
+
+### Swapping classes into a running IDE
+
+The loop compares the built jar with the jar the running classes come from: `next.jar` of the exchange folder when it
+is newer than the installed jar (the agent installs it then, at the IDE's start), else the installed one. A class is
+held back, and named with the reason, when it adds, removes or reshapes a member or changes its hierarchy or nest; when
+it uses a class, calls a member or makes a lambda that only a held class would bring; or when it cannot be read. The
+jar handed to the agent is the built one with the held classes as they run. Enhanced class redefinition is never used

@@ -1,0 +1,104 @@
+//! The identity of a project module.
+
+use std::fmt;
+use std::path::Path;
+
+use serde::{Deserialize, Serialize};
+
+use crate::error::{Error, Result};
+
+const DEPENDENCY_DIRECTORY: &str = "/node_modules/";
+const QUERY_START: char = '?';
+
+/// What an import asks of a file instead of running it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Query {
+    /// `?raw`: the file's text.
+    Raw,
+    /// `?url`: where the file is.
+    Url,
+}
+
+impl Query {
+    const ALL: [Self; 2] = [Self::Raw, Self::Url];
+
+    const fn name(self) -> &'static str {
+        match self {
+            Self::Raw => "raw",
+            Self::Url => "url",
+        }
+    }
+
+    /// The query among the `&` separated parts of `text`, which may start with `?`.
+    pub(crate) fn parse(text: &str) -> Option<Self> {
+        let mut parts = text.trim_start_matches(QUERY_START).split('&');
+        parts.find_map(|part| Self::ALL.into_iter().find(|query| query.name() == part))
+    }
+}
+
+/// An absolute file path written with forward slashes, with `?raw` or `?url` after it when the
+/// import asked for that.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct ModuleId(String);
+
+impl ModuleId {
+    /// The id of a file.
+    ///
+    /// # Errors
+    ///
+    /// When the path is not Unicode.
+    pub fn from_path(path: &Path) -> Result<Self> {
+        let Some(text) = path.to_str() else {
+            return Err(Error::ModulePath(path.to_path_buf()));
+        };
+        Ok(Self(text.replace('\\', "/")))
+    }
+
+    pub(crate) fn with_query(mut self, query: Option<Query>) -> Self {
+        if let Some(query) = query {
+            self.0.push(QUERY_START);
+            self.0.push_str(query.name());
+        }
+        self
+    }
+
+    /// The id as text.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// The file the module is read from.
+    pub fn as_path(&self) -> &Path {
+        Path::new(self.split().0)
+    }
+
+    pub(crate) fn query(&self) -> Option<Query> {
+        self.split().1.and_then(Query::parse)
+    }
+
+    fn split(&self) -> (&str, Option<&str>) {
+        match self.0.split_once(QUERY_START) {
+            Some((file, query)) => (file, Some(query)),
+            None => (&self.0, None),
+        }
+    }
+
+    /// Whether the module is an installed dependency, which the host imports natively.
+    pub(crate) fn is_dependency(&self) -> bool {
+        self.0.contains(DEPENDENCY_DIRECTORY)
+    }
+
+    /// Whether this is `ancestor` itself, with or without a query, or a file under it.
+    pub(crate) fn is_within(&self, ancestor: &Self) -> bool {
+        self.0
+            .strip_prefix(&ancestor.0)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with(['/', QUERY_START]))
+    }
+}
+
+impl fmt::Display for ModuleId {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(&self.0)
+    }
+}

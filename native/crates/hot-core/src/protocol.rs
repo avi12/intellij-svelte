@@ -1,0 +1,132 @@
+//! The messages between the server and its host, one JSON value per line each way. The contract
+//! is `PROTOCOL.md`; `tests/wire.json` holds one example of every message for both sides' tests.
+
+use serde::{Deserialize, Serialize};
+
+use crate::graph::Boundary;
+use crate::module_id::ModuleId;
+
+/// Matches a response to its request.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct RequestId(pub u64);
+
+/// A module sent along with the command that needs it, so the host need not fetch it.
+#[derive(Debug, Serialize)]
+pub struct PushedModule<'a> {
+    /// The module.
+    pub id: &'a ModuleId,
+    /// Its code.
+    pub code: &'a str,
+}
+
+/// Server to host.
+#[derive(Debug, Serialize)]
+#[serde(
+    tag = "type",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
+pub enum ToHost<'a> {
+    /// Run the entry.
+    Start {
+        /// The entry module.
+        entry: &'a ModuleId,
+    },
+    /// The answer to a fetch.
+    Module {
+        /// The fetch.
+        request_id: RequestId,
+        /// The module.
+        id: &'a ModuleId,
+        /// Its code.
+        code: &'a str,
+    },
+    /// A fetch that has no module.
+    Failed {
+        /// The fetch.
+        request_id: RequestId,
+        /// Why.
+        message: String,
+    },
+    /// Turn a file that is no script into JavaScript.
+    Compile {
+        /// Repeated by the answer.
+        request_id: RequestId,
+        /// The file.
+        id: &'a ModuleId,
+        /// Its text.
+        source: &'a str,
+    },
+    /// Swap the boundaries.
+    Update {
+        /// What to import again.
+        boundaries: Vec<Boundary>,
+        /// What to forget.
+        invalidated: Vec<ModuleId>,
+        /// The new code of what is invalidated, as far as it could be built.
+        modules: Vec<PushedModule<'a>>,
+    },
+    /// Run the entry again.
+    Restart {
+        /// What to forget.
+        invalidated: Vec<ModuleId>,
+        /// The new code of what is invalidated, as far as it could be built.
+        modules: Vec<PushedModule<'a>>,
+    },
+}
+
+/// Host to server.
+#[derive(Debug, PartialEq, Eq, Deserialize)]
+#[serde(
+    tag = "type",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
+pub enum FromHost {
+    /// Ask for a module's code.
+    Fetch {
+        /// Repeated by the answer.
+        request_id: RequestId,
+        /// The module.
+        id: ModuleId,
+    },
+    /// What a compile request became.
+    Compiled {
+        /// The request.
+        request_id: RequestId,
+        /// ESM JavaScript.
+        code: String,
+    },
+    /// A compile request that failed.
+    CompileFailed {
+        /// The request.
+        request_id: RequestId,
+        /// The compiler's reason.
+        message: String,
+    },
+    /// A running module accepts updates.
+    Accepts {
+        /// The module.
+        id: ModuleId,
+        /// The import whose updates the module takes; none for its own.
+        dependency: Option<ModuleId>,
+    },
+    /// How a command went.
+    Applied {
+        /// Whether the new modules run.
+        is_ok: bool,
+        /// Why not.
+        message: Option<String>,
+    },
+    /// A module gives up on its own update.
+    Invalidate {
+        /// The module.
+        id: ModuleId,
+    },
+    /// The running modules threw: the next change starts them afresh.
+    Broken,
+}
+
+#[cfg(test)]
+mod tests;

@@ -1,0 +1,111 @@
+//! The event loop: reads the host's messages, and turns file changes into updates.
+
+use std::io::{BufRead, Write};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use crate::config::Config;
+use crate::error::{Error, Result};
+use crate::protocol::{FromHost, ToHost};
+use crate::session::{Outbox, Session};
+use crate::store::ModuleStore;
+use crate::watch::{watch, Batch, Watched};
+
+/// How long an update during which nothing happens holds back the next one.
+const APPLY_TIMEOUT: Duration = Duration::from_secs(10);
+
+enum Event {
+    /// A line from the host, or `None` once it has closed the pipe.
+    Host(Option<String>),
+    Changed(Batch),
+}
+
+/// The host at the end of a pipe.
+struct Pipe<W>(W);
+
+impl<W: Write> Outbox for Pipe<W> {
+    fn deliver(&mut self, message: &ToHost<'_>) -> Result<()> {
+        let mut line = serde_json::to_vec(message)?;
+        line.push(b'\n');
+        self.0
+            .write_all(&line)
+            .and_then(|()| self.0.flush())
+            .map_err(Error::Host)
+    }
+}
+
+pub(crate) fn serve(
+    config: Config,
+    input: impl BufRead + Send + 'static,
+    output: impl Write,
+) -> Result<()> {
+    let (sender, events) = mpsc::channel();
+    let changes = sender.clone();
+    // Watching starts first, so no edit made during startup is missed
+    let watched = Watched {
+        root: &config.root,
+        framework: config.framework.as_deref(),
+        others: &config.watched,
+        ignored: &config.ignored,
+    };
+    let _watchers = watch(&watched, move |batch| {
+        changes.send(Event::Changed(batch)).is_ok()
+    })?;
+    let store = ModuleStore::new(&config);
+    thread::spawn(move || {
+        for line in input.lines() {
+            let Ok(line) = line else { break };
+            if sender.send(Event::Host(Some(line))).is_err() {
+                return;
+            }
+        }
+        // The loop has already ended when nothing receives this
+        let _ = sender.send(Event::Host(None));
+    });
+    let mut session = Session::new(config.entry, store, Pipe(output));
+    session.start()?;
+    run_loop(&events, &mut session)
+}
+
+/// Changes wait while a command is being applied: its modules have not yet said what they accept.
+/// Returns once the host closes the pipe.
+fn run_loop<O: Outbox>(events: &Receiver<Event>, session: &mut Session<O>) -> Result<()> {
+    let mut waiting: Option<Batch> = None;
+    let mut last_progress = Instant::now();
+    loop {
+        let now = Instant::now();
+        session.expire_compiles(now)?;
+        // A compile under way has its own, longer limit, which holds back the apply's
+        let compile_deadline = session.compile_deadline();
+        let is_stuck = compile_deadline.is_none() && now >= last_progress + APPLY_TIMEOUT;
+        let is_giving_up = is_stuck && session.is_busy();
+        if is_giving_up {
+            session.give_up_waiting();
+        }
+        if !session.is_busy() {
+            if let Some(batch) = waiting.take() {
+                session.change(&batch)?;
+                last_progress = now;
+                continue;
+            }
+        }
+        let apply_deadline = session.is_busy().then(|| last_progress + APPLY_TIMEOUT);
+        let event = match compile_deadline.or(apply_deadline) {
+            Some(deadline) => events.recv_timeout(deadline.saturating_duration_since(now)),
+            None => events.recv().map_err(|_| RecvTimeoutError::Disconnected),
+        };
+        match event {
+            Err(RecvTimeoutError::Timeout) => {}
+            Err(RecvTimeoutError::Disconnected) | Ok(Event::Host(None)) => return Ok(()),
+            Ok(Event::Changed(batch)) => waiting.get_or_insert_with(Batch::default).merge(batch),
+            Ok(Event::Host(Some(line))) => {
+                last_progress = Instant::now();
+                match serde_json::from_str::<FromHost>(&line) {
+                    Ok(message) => session.receive(message)?,
+                    Err(error) => eprintln!("hot-core: unreadable host message: {error}"),
+                }
+            }
+        }
+    }
+}

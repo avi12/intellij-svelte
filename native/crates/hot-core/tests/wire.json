@@ -1,0 +1,93 @@
+{
+  "toHost": [
+    {
+      "type": "start",
+      "entry": "C:/a/main.ts"
+    },
+    {
+      "type": "module",
+      "requestId": 1,
+      "id": "C:/a/format.ts",
+      "code": "export {};"
+    },
+    {
+      "type": "failed",
+      "requestId": 1,
+      "message": "no"
+    },
+    {
+      "type": "compile",
+      "requestId": 1,
+      "id": "C:/a/format.ts",
+      "source": "a"
+    },
+    {
+      "type": "update",
+      "boundaries": [
+        {
+          "id": "C:/a/format.ts",
+          "acceptedBy": "C:/a/main.ts"
+        }
+      ],
+      "invalidated": ["C:/a/format.ts"],
+      "modules": [
+        {
+          "id": "C:/a/format.ts",
+          "code": "export {};"
+        }
+      ]
+    },
+    {
+      "type": "restart",
+      "invalidated": ["C:/a/format.ts"],
+      "modules": [
+        {
+          "id": "C:/a/format.ts",
+          "code": "export {};"
+        }
+      ]
+    }
+  ],
+  "fromHost": [
+    {
+      "type": "fetch",
+      "requestId": 1,
+      "id": "C:/a/format.ts"
+    },
+    {
+      "type": "compiled",
+      "requestId": 1,
+      "code": "export {};"
+    },
+    {
+      "type": "compileFailed",
+      "requestId": 1,
+      "message": "no"
+    },
+    {
+      "type": "accepts",
+      "id": "C:/a/format.ts"
+    },
+    {
+      "type": "accepts",
+      "id": "C:/a/main.ts",
+      "dependency": "C:/a/format.ts"
+    },
+    {
+      "type": "applied",
+      "isOk": true
+    },
+    {
+      "type": "applied",
+      "isOk": false,
+      "message": "no"
+    },
+    {
+      "type": "invalidate",
+      "id": "C:/a/format.ts"
+    },
+    {
+      "type": "broken"
+    }
+  ]
+}
