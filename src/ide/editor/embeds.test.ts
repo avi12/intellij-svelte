@@ -41,6 +41,7 @@ async function startEmbeddingHost() {
     commits,
     placed,
     disposed,
+    close: (surface: string) => host.sendMessage(MessageType.SURFACE_CLOSED, { surface }),
     stop
   };
 }
@@ -92,6 +93,34 @@ test("disposing removes the embed once, and its component is unmounted when the 
   stop();
   await delay(0);
   assert.deepEqual(disposed, [FIRST_EMBED_ID + 1]);
+});
+
+test("an embed the IDE closes says so once, and one the plugin disposes does not", async () => {
+  const { placed, disposed, close, stop } = await startEmbeddingHost();
+  let closes = 0;
+  function mountWatched() {
+    return mountEmbed({
+      component: Note,
+      props: {
+        text: "Step"
+      },
+      path: PATH,
+      afterLine: 7,
+      onDispose: () => (closes += 1)
+    });
+  }
+
+  const closed = await mountWatched();
+  await delay(0);
+  await close(placed[0]?.surface ?? "");
+  await closed.dispose();
+  await assert.rejects(closed.moveTo({ afterLine: 1 }));
+  const own = await mountWatched();
+  await own.dispose();
+  await delay(0);
+  assert.equal(closes, 1);
+  assert.deepEqual(disposed, [FIRST_EMBED_ID + 2]);
+  stop();
 });
 
 test("embeds still shown when the plugin stops are removed", async () => {

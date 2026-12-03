@@ -2,6 +2,7 @@ import { unmount } from "svelte";
 
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { mountOnTree } from "#src/dom/document.js";
+import { routeEmbedClose } from "#src/ide/editor/embed-closes.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 /** Mounts the component of a surface when the host opens it, and unmounts it when the host closes it. */
@@ -37,7 +38,10 @@ export function surfacesFeature({ link, host, connected, surfaces }: PluginFeatu
       host.unbindSurface(fragment);
     });
   });
-  link.onMessage(MessageType.SURFACE_CLOSED, ({ data: { surface } }) => closeSurface(surface));
+  link.onMessage(MessageType.SURFACE_CLOSED, ({ data: { surface } }) => {
+    closeSurface(surface);
+    routeEmbedClose(surface);
+  });
 
   return () => {
     for (const surface of mounted.keys()) {

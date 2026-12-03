@@ -4,6 +4,7 @@ import { holdUntilStop, runningPlugin } from "#src/ide/session.js";
 import { embedSurfaceId } from "#src/protocol/areas/editor/embeds.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
+import { trackEmbedClose, untrackEmbedClose } from "./embed-closes.ts";
 import { createReactiveProps } from "./embed-props.ts";
 
 let nextEmbed = 0;
@@ -16,6 +17,8 @@ export type EmbedOptions<Props extends object> = {
   /** The line the embed sits under, from zero. */
   afterLine: number;
   // A component with no props types them as `Record<string, never>`, which the empty object satisfies.
+  /** Runs once when the IDE removes the embed itself (its editor closed); not for `dispose()`. */
+  onDispose?: () => void;
 } & (Record<never, never> extends Props ? { props?: Props } : { props: Props });
 
 /**
@@ -23,7 +26,8 @@ export type EmbedOptions<Props extends object> = {
  * lines: as wide as the editor, as tall as its content. The file must be open
  * in an editor; the embed goes when that editor closes or the plugin stops.
  *
- * @param embed - The component (with `props`, when it has any), the absolute path of the file, and the line (from zero) it sits under.
+ * @param embed - The component (with `props`, when it has any), the absolute path of the file, the line (from zero)
+ *   it sits under, and `onDispose` for an editor that closes it.
  * @returns A handle: `update(props)` changes props in place, `moveTo({ path?, afterLine })` moves the embed, `dispose()` removes it.
  * @example
  * const path = "C:/project/src/main.ts";
@@ -31,7 +35,13 @@ export type EmbedOptions<Props extends object> = {
  * embed.update({ text: "Now here" });
  * await embed.dispose();
  */
-export async function mountEmbed<Props extends object>({ component, props, path, afterLine }: EmbedOptions<Props>) {
+export async function mountEmbed<Props extends object>({
+  component,
+  props,
+  path,
+  afterLine,
+  onDispose
+}: EmbedOptions<Props>) {
   const { link, surfaces } = runningPlugin();
   const surface = embedSurfaceId(nextEmbed);
   nextEmbed += 1;
@@ -56,8 +66,18 @@ export async function mountEmbed<Props extends object>({ component, props, path,
   const { embedId } = await place();
   let isDisposed = false;
   const letGo = holdUntilStop(() => {
+    untrackEmbedClose(surface);
     surfaces.delete(surface);
     link.notify(MessageType.DISPOSE_EMBED, { embedId });
+  });
+  trackEmbedClose({
+    surface,
+    onClose() {
+      isDisposed = true;
+      letGo();
+      surfaces.delete(surface);
+      onDispose?.();
+    }
   });
   return {
     /** Changes some of the component's props in place: the parts that read them redraw, nothing is mounted again. */
@@ -89,6 +109,7 @@ export async function mountEmbed<Props extends object>({ component, props, path,
       }
 
       isDisposed = true;
+      untrackEmbedClose(surface);
       letGo();
       surfaces.delete(surface);
       await link.sendMessage(MessageType.DISPOSE_EMBED, { embedId });
