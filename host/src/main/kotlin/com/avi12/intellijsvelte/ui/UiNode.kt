@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui
 
+import com.avi12.intellijsvelte.ui.access.AccessibleSources
 import com.avi12.intellijsvelte.ui.style.Look
 import com.avi12.intellijsvelte.ui.style.Style
 import javax.swing.JComponent
@@ -12,6 +13,12 @@ internal class UiNode(
   var parent: UiNode? = null
   var children: List<UiNode> = emptyList()
   var style = Style()
+
+  /** The `tooltip` attribute as the app wrote it; the control shows it wrapped. */
+  var tooltip: String? = null
+
+  /** What the node says about itself in words; its control's accessible name and description come from it. */
+  var accessible = AccessibleSources()
 
   /** What the `isVisible` attribute says; the node also hides while its style says `display: none`. */
   var isVisibleAttribute = true

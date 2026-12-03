@@ -20,7 +20,8 @@ internal enum class Part(
   PLACEHOLDER("placeholder"),
   SELECTION("selection"),
   TRACK("track"),
-  FILL("fill")
+  FILL("fill"),
+  TOOLTIP("tooltip")
 }
 
 /** The painting properties of a component beyond its layout, as the `style` attribute carries them. */

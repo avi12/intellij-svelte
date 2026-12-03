@@ -5,6 +5,7 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.ui.CommonAttributes
 import com.avi12.intellijsvelte.ui.NodeRegistry
 import com.avi12.intellijsvelte.ui.UiNode
+import com.avi12.intellijsvelte.ui.access.Accessibility
 import com.avi12.intellijsvelte.wire.describeFailure
 
 /** Applies operations to the tree, in order. One that fails is logged and the rest still apply. */
@@ -52,6 +53,9 @@ internal class OpApplier(
     value: JsonValue
   ) {
     val isKnown = common.set(node, name, value) || node.widget.setAttribute(name, value)
+    if (isKnown) {
+      Accessibility.update(node, name, value)
+    }
     val isFirstReport = !isKnown && reportedAttributes.add("${node.tag}.$name")
     if (isFirstReport) {
       log("Ignored the unknown attribute '$name' of <${node.tag}>")

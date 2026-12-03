@@ -24,7 +24,7 @@ import javax.swing.JProgressBar
 import javax.swing.JSeparator
 
 internal class LabelWidget : Widget() {
-  override val component = JBLabel()
+  override val component: JBLabel = OverflowTooltipLabel()
   private val icon = WidgetIcon { component.icon = it }
   override val attributes: Map<String, AttributeSetter> =
     icon.attributes +

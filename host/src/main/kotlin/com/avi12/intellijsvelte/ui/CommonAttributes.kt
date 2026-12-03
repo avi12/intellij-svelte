@@ -5,6 +5,7 @@ import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.StyleApplier
+import com.avi12.intellijsvelte.ui.style.StyleMotions
 
 /** The attributes every tag has, and the style a parent lays its children out by. */
 internal class CommonAttributes(
@@ -17,12 +18,21 @@ internal class CommonAttributes(
         node.isVisibleAttribute = value.booleanOrNull() ?: true
         StyleApplier.updateVisibility(node)
       },
-      Attribute.TOOLTIP to { node, value -> node.widget.control.toolTipText = value.stringOrNull() },
+      Attribute.TOOLTIP to { node, value ->
+        node.tooltip = value.stringOrNull()
+        Tooltips.apply(node)
+      },
+      // Their words reach the control through Accessibility, which every attribute passes
+      Attribute.LABEL to { _, _ -> },
+      Attribute.DESCRIPTION to { _, _ -> },
+      Attribute.LIVE to { _, _ -> },
       Attribute.STYLE to { node, value ->
-        node.style = Style.parse(value)
-        StyleApplier.apply(node)
-        node.widget.styleChanged(node.style)
-        onHintsChanged(node)
+        StyleMotions.set(node, Style.parse(value)) { painted ->
+          StyleApplier.apply(painted)
+          Tooltips.apply(painted)
+          painted.widget.styleChanged(painted.style)
+          onHintsChanged(painted)
+        }
       }
     )
 

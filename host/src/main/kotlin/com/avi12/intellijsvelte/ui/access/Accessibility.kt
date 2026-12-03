@@ -1,0 +1,33 @@
+package com.avi12.intellijsvelte.ui.access
+
+import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.ui.UiNode
+import com.intellij.util.ui.accessibility.AccessibleAnnouncerUtil
+import javax.accessibility.Accessible
+
+/** Gives each component's `AccessibleContext` the name and description the app's attributes spell, and speaks live changes. */
+internal object Accessibility {
+  /** Takes one attribute the app set (null [value]: removed) into the node's sources and carries the result to the control. */
+  fun update(
+    node: UiNode,
+    attribute: String,
+    value: JsonValue
+  ) {
+    val before = node.accessible
+    val after = before.with(attribute, value.stringOrNull())
+    val isUnchanged = after == before
+    if (isUnchanged) {
+      return
+    }
+    node.accessible = after
+    val context = node.widget.control.accessibleContext
+    context.accessibleName = AccessibleNames.name(after)
+    context.accessibleDescription = AccessibleNames.description(after)
+    val canAnnounce = AccessibleNames.shouldAnnounce(before, after) && AccessibleAnnouncerUtil.isAnnouncingAvailable()
+    if (canAnnounce) {
+      val spoken = AccessibleNames.name(after) ?: return
+      AccessibleAnnouncerUtil.announce(Accessible { context }, spoken, after.live == LiveMode.ASSERTIVE)
+    }
+  }
+}
