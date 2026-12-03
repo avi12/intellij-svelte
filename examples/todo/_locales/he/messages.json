@@ -1,0 +1,6 @@
+{
+  "insertTodos": { "message": "הוסף משימות פתוחות" },
+  "showDone": { "message": "הצג משימות שהושלמו" },
+  "syncTodos": { "message": "סנכרן משימות" },
+  "menuTodo": { "message": "משימות" }
+}

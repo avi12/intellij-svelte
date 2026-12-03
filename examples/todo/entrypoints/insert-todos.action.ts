@@ -2,7 +2,7 @@ import { defineAction } from "intellij-svelte/entrypoints";
 import { replaceSelection } from "intellij-svelte/ide";
 
 export const action = defineAction({
-  text: "Insert Open Todos",
+  text: "__MSG_insertTodos__",
   description: "Writes the open todos at the caret",
   group: "todo",
   shortcut: ["control alt T", "control alt shift T"],

@@ -11,11 +11,15 @@ export const config = defineConfig({
     description: "A todo list in a tool window, written in Svelte with intellij-svelte",
     version: "0.0.1"
   },
+  // Messages in chrome.i18n shape: _locales/<locale>/messages.json, `__MSG_name__` in what the manifest shows
+  i18n: {
+    defaultLocale: "en"
+  },
   // A submenu of the Tools menu that holds the plugin's actions
   actionGroups: [
     {
       id: "todo",
-      text: "Todo"
+      text: "__MSG_menuTodo__"
     }
   ]
 });

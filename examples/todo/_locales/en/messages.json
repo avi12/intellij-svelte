@@ -1,0 +1,6 @@
+{
+  "insertTodos": { "message": "Insert Open Todos", "description": "Action: put the open todos into the editor" },
+  "showDone": { "message": "Show Done Todos", "description": "Action: show the finished todos" },
+  "syncTodos": { "message": "Sync Todos", "description": "Action: sync the list with the remote" },
+  "menuTodo": { "message": "Todo", "description": "The submenu of the Tools menu" }
+}

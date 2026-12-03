@@ -16,7 +16,7 @@ function pause(signal: AbortSignal) {
 
 // A progress in the status bar with a Cancel button: Cancel aborts progress.signal, as it would a fetch
 export const action = defineAction({
-  text: "Sync Todos",
+  text: "__MSG_syncTodos__",
   description: "Pretends to sync the todos, to show a progress",
   group: "todo",
   async run() {
