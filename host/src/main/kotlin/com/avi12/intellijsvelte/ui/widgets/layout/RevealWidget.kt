@@ -7,7 +7,9 @@ import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.style.Style
+import com.avi12.intellijsvelte.ui.style.StyleKey
 import com.avi12.intellijsvelte.ui.style.Transition
+import com.intellij.util.ui.accessibility.ScreenReader
 import java.awt.Dimension
 import javax.swing.JPanel
 import javax.swing.Timer
@@ -20,7 +22,7 @@ internal class RevealWidget : Widget() {
     mapOf(Attribute.IS_OPEN to { component.reveal(it.booleanOrNull() ?: false) })
 
   override fun styleChanged(style: Style) {
-    component.transition = style.transition
+    component.transition = style.transitions.of(StyleKey.HEIGHT)
   }
 
   override fun childrenChanged(
@@ -48,8 +50,8 @@ internal class RevealPanel : JPanel(null) {
     timer?.stop()
     val target = 1.0.takeIf { isOpen } ?: 0.0
     val motion = transition
-    // What is not on screen yet starts as it should be
-    val isImmediate = motion == null || !isShowing
+    // What is not on screen yet starts as it should be; a screen reader's user gets no motion
+    val isImmediate = motion == null || !isShowing || ScreenReader.isActive()
     if (isImmediate) {
       show(target)
       return
@@ -58,10 +60,10 @@ internal class RevealPanel : JPanel(null) {
     val started = System.nanoTime()
     timer =
       Timer(FRAME_MILLIS) {
-        val elapsed = ((System.nanoTime() - started) / NANOS_PER_MILLI / motion.millis).coerceAtMost(1.0)
+        val elapsed = (System.nanoTime() - started) / NANOS_PER_MILLI
         // A curve may overshoot, and a box has no height under zero
-        show((from + (target - from) * motion.progress(elapsed)).coerceAtLeast(0.0))
-        val isFinished = elapsed >= 1
+        show((from + (target - from) * motion.progressAt(elapsed)).coerceAtLeast(0.0))
+        val isFinished = motion.isDoneAt(elapsed)
         if (isFinished) {
           timer?.stop()
         }

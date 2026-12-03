@@ -125,6 +125,30 @@
       ]
     },
     {
+      "name": "align-self",
+      "description": "where this child sits across its parent's flex direction, instead of the parent's `align-items`",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "start"
+        },
+        {
+          "name": "center"
+        },
+        {
+          "name": "end"
+        },
+        {
+          "name": "stretch"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
       "name": "justify-content",
       "description": "where children pack along a flex panel with no growing child",
       "values": [
@@ -353,31 +377,7 @@
       ]
     },
     {
-      "name": "block-size",
-      "description": "the preferred, minimum or maximum size",
-      "values": [
-        {
-          "name": "auto"
-        },
-        {
-          "name": "var()"
-        }
-      ]
-    },
-    {
       "name": "min-inline-size",
-      "description": "the preferred, minimum or maximum size",
-      "values": [
-        {
-          "name": "auto"
-        },
-        {
-          "name": "var()"
-        }
-      ]
-    },
-    {
-      "name": "min-block-size",
       "description": "the preferred, minimum or maximum size",
       "values": [
         {
@@ -401,31 +401,7 @@
       ]
     },
     {
-      "name": "max-block-size",
-      "description": "the preferred, minimum or maximum size",
-      "values": [
-        {
-          "name": "auto"
-        },
-        {
-          "name": "var()"
-        }
-      ]
-    },
-    {
       "name": "width",
-      "description": "the preferred, minimum or maximum size",
-      "values": [
-        {
-          "name": "auto"
-        },
-        {
-          "name": "var()"
-        }
-      ]
-    },
-    {
-      "name": "height",
       "description": "the preferred, minimum or maximum size",
       "values": [
         {
@@ -449,7 +425,7 @@
       ]
     },
     {
-      "name": "min-height",
+      "name": "max-width",
       "description": "the preferred, minimum or maximum size",
       "values": [
         {
@@ -461,7 +437,55 @@
       ]
     },
     {
-      "name": "max-width",
+      "name": "block-size",
+      "description": "the preferred, minimum or maximum size",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "min-block-size",
+      "description": "the preferred, minimum or maximum size",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "max-block-size",
+      "description": "the preferred, minimum or maximum size",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "height",
+      "description": "the preferred, minimum or maximum size",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "min-height",
       "description": "the preferred, minimum or maximum size",
       "values": [
         {
@@ -663,10 +687,121 @@
     },
     {
       "name": "transition",
-      "description": "how a reveal opens and closes; without it, at once",
+      "description": "moves a change of a size, margin, padding, color or font size over the time, run by the host; a reveal opens and closes by its height",
       "values": [
         {
           "name": "none"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "animation",
+      "description": "runs the `@keyframes` rule of that name, run by the host",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "animation-name",
+      "description": "the name of the animation",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "animation-duration",
+      "description": "the duration of the animation",
+      "values": [
+        {
+          "name": "time"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "animation-delay",
+      "description": "the delay of the animation",
+      "values": [
+        {
+          "name": "time"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "animation-timing-function",
+      "description": "the easing of the animation",
+      "values": [
+        {
+          "name": "easing"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "animation-iteration-count",
+      "description": "the count of the animation",
+      "values": [
+        {
+          "name": "infinite"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "animation-direction",
+      "description": "the direction of the animation",
+      "values": [
+        {
+          "name": "normal"
+        },
+        {
+          "name": "reverse"
+        },
+        {
+          "name": "alternate"
+        },
+        {
+          "name": "alternate-reverse"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "animation-fill-mode",
+      "description": "the fill of the animation",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "forwards"
+        },
+        {
+          "name": "backwards"
+        },
+        {
+          "name": "both"
         },
         {
           "name": "var()"

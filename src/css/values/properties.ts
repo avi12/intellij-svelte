@@ -1,67 +1,17 @@
 import { z } from "zod";
 
+import { animation, animationLonghand, transition } from "./motion.ts";
 import { fail, succeed } from "./result.ts";
 import type { Result } from "./result.ts";
 import { evaluateValue, parseColor, parseLength, splitValue } from "./value.ts";
+import { EngineKey, WireKey } from "./wire-keys.ts";
 
 // The CSS properties the host can lay out and paint, and the one place that says so: `translate` turns a value
 // into the keys of the `style` attribute the host reads (`WireKey`, mirrored by `ui/style/StyleKey.kt`), the
 // stylesheet check names what is missing here, and the README table is written from `describeProperties`.
 
-/** The keys of the `style` attribute's object; `null` takes a key back out. */
-export const WireKey = {
-  DISPLAY: "display",
-  FLEX_DIRECTION: "flexDirection",
-  FLEX_GROW: "flexGrow",
-  ROW_GAP: "rowGap",
-  COLUMN_GAP: "columnGap",
-  GRID_COLUMNS: "gridColumns",
-  ALIGN_ITEMS: "alignItems",
-  JUSTIFY_CONTENT: "justifyContent",
-  PADDING_TOP: "paddingTop",
-  PADDING_RIGHT: "paddingRight",
-  PADDING_BOTTOM: "paddingBottom",
-  PADDING_LEFT: "paddingLeft",
-  MARGIN_TOP: "marginTop",
-  MARGIN_RIGHT: "marginRight",
-  MARGIN_BOTTOM: "marginBottom",
-  MARGIN_LEFT: "marginLeft",
-  WIDTH: "width",
-  HEIGHT: "height",
-  MIN_WIDTH: "minWidth",
-  MIN_HEIGHT: "minHeight",
-  MAX_WIDTH: "maxWidth",
-  MAX_HEIGHT: "maxHeight",
-  COLOR: "color",
-  BACKGROUND_COLOR: "backgroundColor",
-  FONT_WEIGHT: "fontWeight",
-  FONT_SIZE: "fontSize",
-  FONT_STYLE: "fontStyle",
-  FONT_FAMILY: "fontFamily",
-  BORDER_WIDTH: "borderWidth",
-  BORDER_COLOR: "borderColor",
-  BORDER_RADIUS: "borderRadius",
-  ACCENT_COLOR: "accentColor",
-  CARET_COLOR: "caretColor",
-  SCROLLBAR_THUMB: "scrollbarThumb",
-  SCROLLBAR_TRACK: "scrollbarTrack",
-  SCROLLBAR_WIDTH: "scrollbarWidth",
-  TEXT_DECORATION: "textDecoration",
-  CURSOR: "cursor",
-  TRANSITION_DURATION: "transitionDuration",
-  TRANSITION_EASING: "transitionEasing",
-  PARTS: "parts"
-} as const;
+export { EngineKey, WireKey } from "./wire-keys.ts";
 
-/**
- * The keys the engine reads itself and never sends to the host: what a container is, and the ratio that sizes a
- * box. The cascade takes them out of the resolved object.
- */
-export const EngineKey = {
-  CONTAINER_TYPE: "containerType",
-  CONTAINER_NAME: "containerName",
-  ASPECT_RATIO: "aspectRatio"
-} as const;
 const ENGINE_KEYS: ReadonlySet<string> = new Set(Object.values(EngineKey));
 
 /** One value of the `style` attribute; `parts` holds one object of keys for each part of the component. */
@@ -276,18 +226,44 @@ function gridColumns(value: string) {
   return isEmpty ? fail("no column was given") : succeed({ [WireKey.GRID_COLUMNS]: tracks });
 }
 
-function size(key: string) {
+const PERCENT = /^(\d*\.?\d+)%$/u;
+
+// A size in px or auto; a width may also be a share of the container's width, which the host resolves when it
+// lays the box out (so a component never measures its own width).
+function size({ key, percentKey }: { key: string; percentKey?: string }) {
   return {
-    accepts: "px, auto",
+    accepts: percentKey === undefined ? "px, auto" : "px, %, auto",
     effect: "the preferred, minimum or maximum size",
-    keys: [key],
-    translate: (value: string) =>
-      value.trim().toLowerCase() === AUTO
-        ? succeed({ [key]: null })
-        : pixels({
-            key,
-            value
+    keys: percentKey === undefined ? [key] : [key, percentKey],
+    translate(value: string) {
+      const lower = value.trim().toLowerCase();
+      const share = PERCENT.exec(lower)?.[1];
+      if (percentKey !== undefined && share !== undefined) {
+        return succeed({
+          [key]: null,
+          [percentKey]: Number(share)
+        });
+      }
+
+      const ownKeys = percentKey === undefined ? {} : { [percentKey]: null };
+      if (lower === AUTO) {
+        return succeed({
+          [key]: null,
+          ...ownKeys
+        });
+      }
+
+      const parsed = pixels({
+        key,
+        value
+      });
+      return parsed.error === undefined
+        ? succeed({
+            ...parsed.value,
+            ...ownKeys
           })
+        : parsed;
+    }
   };
 }
 
@@ -314,9 +290,17 @@ function fontWeight(value: string) {
   return succeed({ [WireKey.FONT_WEIGHT]: weight });
 }
 
+/** The generic families of CSS, as Java names the logical fonts the platform maps to the IDE's own. */
+const GENERIC_FAMILIES: Readonly<Record<string, string>> = {
+  monospace: "Monospaced",
+  "sans-serif": "SansSerif",
+  serif: "Serif"
+};
+
 function fontFamily(value: string) {
   const families = value.split(",").map(family => family.trim().replaceAll(/^["']|["']$/gu, ""));
-  return succeed({ [WireKey.FONT_FAMILY]: families[0] ?? "" });
+  const first = families[0] ?? "";
+  return succeed({ [WireKey.FONT_FAMILY]: GENERIC_FAMILIES[first.toLowerCase()] ?? first });
 }
 
 const TEXT_INPUTS = ["text-field", "password-field", "number-field", "text-area"];
@@ -324,57 +308,28 @@ const BORDERED = ["panel", "button", "progress-bar", ...TEXT_INPUTS];
 const SCROLLING = ["scroll-pane", "list", "text-area"];
 const scrollbarWidthSchema = z.enum(["auto", "thin", "none"]);
 const decorationSchema = z.enum(["none", "underline"]);
-// The curves CSS names, as the control points of their `cubic-bezier()`.
-const EASINGS: Readonly<Record<string, readonly number[]>> = {
-  linear: [0, 0, 1, 1],
-  ease: [0.25, 0.1, 0.25, 1],
-  "ease-in": [0.42, 0, 1, 1],
-  "ease-out": [0, 0, 0.58, 1],
-  "ease-in-out": [0.42, 0, 0.58, 1]
-};
-const CUBIC_BEZIER = /^cubic-bezier\(([^)]+)\)$/u;
-const BEZIER_POINTS = 4;
-const TIME = /^(\d*\.?\d+)(ms|s)$/u;
-const MILLISECONDS_PER_SECOND = 1000;
+const ANIMATION_KEYS = [
+  EngineKey.ANIMATION_NAME,
+  WireKey.ANIMATION_DURATION,
+  WireKey.ANIMATION_DELAY,
+  WireKey.ANIMATION_EASING,
+  WireKey.ANIMATION_ITERATIONS,
+  WireKey.ANIMATION_DIRECTION,
+  WireKey.ANIMATION_FILL
+];
 
-function easingPoints(text: string) {
-  const written = CUBIC_BEZIER.exec(text)?.[1]
-    ?.split(",")
-    .map(point => Number(point.trim()));
-  if (written === undefined) {
-    return EASINGS[text];
-  }
-
-  // The first and third points are moments in time, which CSS keeps between 0 and 1.
-  const isCurve =
-    written.length === BEZIER_POINTS &&
-    written.every((point, index) => {
-      const isMoment = index % 2 === 0;
-      const isInRange = point >= 0 && point <= 1;
-      return Number.isFinite(point) && (!isMoment || isInRange);
-    });
-  return isCurve ? written : undefined;
-}
-
-// `height 180ms ease-out`, or `none`.
-function transition(value: string) {
-  const lower = value.trim().toLowerCase();
-  if (lower === "none") {
-    return succeed({ [WireKey.TRANSITION_DURATION]: 0 });
-  }
-
-  const [property, time = "", easing = "ease", ...rest] = splitValue(lower);
-  const [, amount, unit] = TIME.exec(time) ?? [];
-  const points = easingPoints(easing);
-  const isOtherForm = property !== "height" || rest.length > 0;
-  if (isOtherForm || amount === undefined || points === undefined) {
-    return fail(`"${value}" is not "height <time> [easing]" or none (one transition, of the height)`);
-  }
-
-  return succeed({
-    [WireKey.TRANSITION_DURATION]: Number(amount) * (unit === "s" ? MILLISECONDS_PER_SECOND : 1),
-    [WireKey.TRANSITION_EASING]: points.map(String)
-  });
+// One `animation-*` longhand; `part` names what it sets, for the table.
+function animationProperty({ part, key, accepts }: { part: string; key: string; accepts: string }) {
+  return {
+    accepts,
+    effect: `the ${part} of the animation`,
+    keys: [key],
+    translate: (value: string) =>
+      animationLonghand({
+        key,
+        value
+      })
+  };
 }
 
 const BORDER_STYLES = ["solid", "none"];
@@ -529,6 +484,20 @@ const PROPERTIES = {
         aliases: ALIGNMENT_ALIASES
       })
   },
+  "align-self": {
+    accepts: "auto, start, center, end, stretch",
+    effect: "where this child sits across its parent's flex direction, instead of the parent's `align-items`",
+    keys: [WireKey.ALIGN_SELF],
+    translate: value =>
+      value.trim().toLowerCase() === AUTO
+        ? succeed({ [WireKey.ALIGN_SELF]: null })
+        : keyword({
+            schema: alignSchema,
+            key: WireKey.ALIGN_SELF,
+            value,
+            aliases: ALIGNMENT_ALIASES
+          })
+  },
   "justify-content": {
     accepts: "start, center, end",
     effect: "where children pack along a flex panel with no growing child",
@@ -641,18 +610,36 @@ const PROPERTIES = {
     prefix: "margin",
     name: "Bottom"
   }),
-  "inline-size": size(WireKey.WIDTH),
-  "block-size": size(WireKey.HEIGHT),
-  "min-inline-size": size(WireKey.MIN_WIDTH),
-  "min-block-size": size(WireKey.MIN_HEIGHT),
-  "max-inline-size": size(WireKey.MAX_WIDTH),
-  "max-block-size": size(WireKey.MAX_HEIGHT),
-  width: size(WireKey.WIDTH),
-  height: size(WireKey.HEIGHT),
-  "min-width": size(WireKey.MIN_WIDTH),
-  "min-height": size(WireKey.MIN_HEIGHT),
-  "max-width": size(WireKey.MAX_WIDTH),
-  "max-height": size(WireKey.MAX_HEIGHT),
+  "inline-size": size({
+    key: WireKey.WIDTH,
+    percentKey: WireKey.WIDTH_PERCENT
+  }),
+  "block-size": size({ key: WireKey.HEIGHT }),
+  "min-inline-size": size({
+    key: WireKey.MIN_WIDTH,
+    percentKey: WireKey.MIN_WIDTH_PERCENT
+  }),
+  "min-block-size": size({ key: WireKey.MIN_HEIGHT }),
+  "max-inline-size": size({
+    key: WireKey.MAX_WIDTH,
+    percentKey: WireKey.MAX_WIDTH_PERCENT
+  }),
+  "max-block-size": size({ key: WireKey.MAX_HEIGHT }),
+  width: size({
+    key: WireKey.WIDTH,
+    percentKey: WireKey.WIDTH_PERCENT
+  }),
+  height: size({ key: WireKey.HEIGHT }),
+  "min-width": size({
+    key: WireKey.MIN_WIDTH,
+    percentKey: WireKey.MIN_WIDTH_PERCENT
+  }),
+  "min-height": size({ key: WireKey.MIN_HEIGHT }),
+  "max-width": size({
+    key: WireKey.MAX_WIDTH,
+    percentKey: WireKey.MAX_WIDTH_PERCENT
+  }),
+  "max-height": size({ key: WireKey.MAX_HEIGHT }),
   color: {
     accepts: "color",
     effect: "the text color",
@@ -773,12 +760,53 @@ const PROPERTIES = {
       })
   },
   transition: {
-    accepts: "height <time> [easing], none",
-    effect: "how a reveal opens and closes; without it, at once",
-    appliesTo: ["reveal"],
-    keys: [WireKey.TRANSITION_DURATION, WireKey.TRANSITION_EASING],
+    accepts: "<property> <time> [easing] [delay], ..., none",
+    effect:
+      "moves a change of a size, margin, padding, color or font size over the time, run by the host; a reveal opens and closes by its height",
+    keys: [WireKey.TRANSITIONS],
     translate: transition
   },
+  animation: {
+    accepts: "<name> <time> [easing] [delay] [count] [direction] [fill]",
+    effect: "runs the `@keyframes` rule of that name, run by the host",
+    keys: ANIMATION_KEYS,
+    translate: animation
+  },
+  "animation-name": animationProperty({
+    part: "name",
+    key: EngineKey.ANIMATION_NAME,
+    accepts: "a `@keyframes` name, none"
+  }),
+  "animation-duration": animationProperty({
+    part: "duration",
+    key: WireKey.ANIMATION_DURATION,
+    accepts: "time"
+  }),
+  "animation-delay": animationProperty({
+    part: "delay",
+    key: WireKey.ANIMATION_DELAY,
+    accepts: "time"
+  }),
+  "animation-timing-function": animationProperty({
+    part: "easing",
+    key: WireKey.ANIMATION_EASING,
+    accepts: "easing"
+  }),
+  "animation-iteration-count": animationProperty({
+    part: "count",
+    key: WireKey.ANIMATION_ITERATIONS,
+    accepts: "number, infinite"
+  }),
+  "animation-direction": animationProperty({
+    part: "direction",
+    key: WireKey.ANIMATION_DIRECTION,
+    accepts: "normal, reverse, alternate, alternate-reverse"
+  }),
+  "animation-fill-mode": animationProperty({
+    part: "fill",
+    key: WireKey.ANIMATION_FILL,
+    accepts: "none, forwards, backwards, both"
+  }),
   "container-type": {
     accepts: "normal, size, inline-size",
     effect: "makes the element a container that its descendants' `@container` rules measure",

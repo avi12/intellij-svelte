@@ -16,6 +16,7 @@ import type { WireStyle, WireValue } from "#src/css/values/properties.js";
 import { evaluateValue } from "#src/css/values/value.js";
 
 import type { MediaEnvironment } from "./environment.ts";
+import { resolveKeyframes } from "./keyframes.ts";
 import type { ContainerQuery } from "./media.ts";
 
 const INLINE_SPECIFICITY = Number.MAX_SAFE_INTEGER;
@@ -459,6 +460,13 @@ export function computeStyle({
     wire[WireKey.PARTS] = parts;
   }
 
+  applyAnimation({
+    wire,
+    sheets,
+    custom,
+    environment,
+    onProblem
+  });
   const engine = takeEngineKeys(wire);
   applyAspectRatio({
     ratio: engine[EngineKey.ASPECT_RATIO],
@@ -483,6 +491,50 @@ export function computeStyle({
     wire: Object.fromEntries(Object.entries(wire).filter(([, value]) => value !== null)),
     containers: [...own, ...ancestors]
   };
+}
+
+// `animation-name` is the engine's: the host gets the steps of the rule it names, with the timing keys.
+function applyAnimation({
+  wire,
+  sheets,
+  custom,
+  environment,
+  onProblem
+}: Pick<CascadeInput, "sheets" | "environment" | "onProblem"> & {
+  wire: Record<string, WireValue>;
+  custom: ReadonlyMap<string, string>;
+}) {
+  const name = wire[EngineKey.ANIMATION_NAME];
+  if (typeof name !== "string") {
+    return;
+  }
+
+  const steps = resolveKeyframes({
+    name,
+    sheets,
+    resolveValue(value) {
+      const substituted = substituteVariables({
+        value,
+        custom
+      });
+      return substituted === null
+        ? null
+        : evaluateValue({
+            value: substituted,
+            isDark: environment.isDark
+          });
+    },
+    onProblem
+  });
+  if (steps === null) {
+    for (const key of Object.keys(wire).filter(key => key.startsWith("animation"))) {
+      delete wire[key];
+    }
+
+    return;
+  }
+
+  wire[WireKey.KEYFRAMES] = steps;
 }
 
 // The keys the engine reads itself come out of the object the host gets.

@@ -257,7 +257,7 @@ test("the parser reads rules and media blocks, and names what it skips", () => {
   const { rules, problems } = parseStylesheet({
     css: `/* c */ .a, .b { color: red; gap: 4px !important }
       @media (max-width: 600px) { .a { gap: 0 } }
-      @keyframes x { from { color: red } }
+      @font-face { font-family: x }
       @import "x.css";
       .c { .d { color: blue } }
       .e:visited { color: red }`,
@@ -274,7 +274,7 @@ test("the parser reads rules and media blocks, and names what it skips", () => {
   assert.equal(rules[1]?.media.length, 1);
   assert.equal(rules[2]?.selectorText, ".c .d");
   assert.equal(problems.length, 3);
-  assert.match(problems.join("\n"), /@keyframes is not supported/u);
+  assert.match(problems.join("\n"), /@font-face is not supported/u);
   assert.match(problems.join("\n"), /\.e:visited \{ \.\.\. \} is skipped: :visited is not supported/u);
 });
 
@@ -450,6 +450,7 @@ test("translation: layout, sizes, grid, flex shorthand and auto resetting a size
     fontFamily: "Fira Code",
     fontStyle: "italic"
   });
+  assert.deepEqual(wire("font-family: monospace"), { fontFamily: "Monospaced" });
 });
 
 test("declarations the host cannot use are explained, by property and by value", () => {

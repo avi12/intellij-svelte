@@ -8,6 +8,12 @@ import { scopeSelectorList } from "./scope.ts";
 
 const COMMENT = /\/\*[\s\S]*?\*\//gu;
 const MEDIA_RULE = "@media";
+const KEYFRAMES_RULE = "@keyframes";
+const FULL_PERCENT = 100;
+const KEYFRAME_NAMES: Readonly<Record<string, number>> = {
+  from: 0,
+  to: 100
+};
 const LAYER_RULE = "@layer";
 const CONTAINER_RULE = "@container";
 const SCOPE_RULE = "@scope";
@@ -44,6 +50,12 @@ export interface ScopeBounds {
   readonly limits: readonly ComplexSelector[];
 }
 
+/** One step of a `@keyframes` rule: how far through the animation it is (0 to 100) and what it sets. */
+export interface Keyframe {
+  readonly offset: number;
+  readonly declarations: readonly Declaration[];
+}
+
 /** A stylesheet read: the rules that can apply, and what was skipped with the reason, each naming the rule. */
 export interface ParsedStylesheet {
   readonly file: string;
@@ -52,6 +64,9 @@ export interface ParsedStylesheet {
 
   /** The `@layer` names in the order they were first written: the later a layer, the stronger. */
   readonly layers: readonly string[];
+
+  /** The `@keyframes` rules by name; the host moves what they say, and any element's `animation` may name one. */
+  readonly keyframes: ReadonlyMap<string, readonly Keyframe[]>;
 
   /** Whether a rule uses `:has()`, whose answer changes when a descendant does. */
   readonly hasRelational: boolean;
@@ -64,6 +79,7 @@ interface Context {
   readonly rules: Rule[];
   readonly problems: string[];
   readonly layers: string[];
+  readonly keyframes: Map<string, Keyframe[]>;
 }
 
 interface Place {
@@ -447,6 +463,58 @@ function addRuleBlock({
   }
 }
 
+// A step's selector (`from`, `to`, `40%`): its offset, or null.
+function keyframeOffset(selector: string) {
+  const lower = selector.trim().toLowerCase();
+  const named = KEYFRAME_NAMES[lower];
+  const offset = named ?? (lower.endsWith("%") ? Number(lower.slice(0, -1)) : Number.NaN);
+  return Number.isFinite(offset) && offset >= 0 && offset <= FULL_PERCENT ? offset : null;
+}
+
+// `@keyframes name { from { ... } 50%, 60% { ... } to { ... } }`: a later rule of the same name replaces it.
+function addKeyframes({ context, prelude, from, to }: { context: Context; prelude: string; from: number; to: number }) {
+  const { text, file, problems, keyframes } = context;
+  const name = prelude.slice(KEYFRAMES_RULE.length).trim();
+  if (!name) {
+    problems.push(`${file}: ${prelude} needs a name`);
+    return;
+  }
+
+  const frames: Keyframe[] = [];
+  let cursor = from;
+  while (cursor < to) {
+    const open = text.indexOf("{", cursor);
+    const isEnd = open < 0 || open >= to;
+    if (isEnd) {
+      break;
+    }
+
+    const close = blockEnd({
+      text,
+      start: open + 1
+    });
+    const declarations = parseDeclarations(text.slice(open + 1, close));
+    for (const selector of splitList(text.slice(cursor, open))) {
+      const offset = keyframeOffset(selector);
+      if (offset === null) {
+        problems.push(`${file}: "${selector}" in @keyframes ${name} is not from, to or a percentage`);
+      } else {
+        frames.push({
+          offset,
+          declarations
+        });
+      }
+    }
+
+    cursor = close + 1;
+  }
+
+  keyframes.set(
+    name,
+    frames.sort((left, right) => left.offset - right.offset)
+  );
+}
+
 function parseBlock({ context, from, to, place }: { context: Context; from: number; to: number; place: Place }) {
   const { text, file, problems } = context;
   let cursor = from;
@@ -480,7 +548,14 @@ function parseBlock({ context, from, to, place }: { context: Context; from: numb
       text,
       start: open + 1
     });
-    if (prelude.startsWith("@")) {
+    if (prelude.toLowerCase().startsWith(KEYFRAMES_RULE)) {
+      addKeyframes({
+        context,
+        prelude,
+        from: open + 1,
+        to: close
+      });
+    } else if (prelude.startsWith("@")) {
       const inside = placeOf({
         context,
         prelude,
@@ -523,7 +598,8 @@ export function parseStylesheet({ css, file, scope }: { css: string; file: strin
     scope,
     rules: [],
     problems: [],
-    layers: []
+    layers: [],
+    keyframes: new Map()
   };
   parseBlock({
     context,
@@ -541,6 +617,7 @@ export function parseStylesheet({ css, file, scope }: { css: string; file: strin
     rules: context.rules,
     problems: context.problems,
     layers: context.layers,
+    keyframes: context.keyframes,
     hasRelational: context.rules.some(rule => rule.selectorText.includes(":has("))
   };
   return sheet;
