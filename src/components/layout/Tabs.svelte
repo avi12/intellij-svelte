@@ -5,7 +5,7 @@
   import { Tag } from "#src/protocol/names/tag.js";
   import { selectedIndexEventSchema } from "#src/protocol/names/widget-events.js";
 
-  let { selectedIndex = $bindable(0), onchange, ...rest }: TabsProps = $props();
+  let { selectedIndex = $bindable(0), onchange, onclick, ...rest }: TabsProps = $props();
 </script>
 
 <Widget
@@ -15,6 +15,10 @@
       selectedIndex = event.selectedIndex;
       onchange?.(event);
     }
+  })}
+  onclick={parsedHandler({
+    schema: selectedIndexEventSchema,
+    handler: event => onclick?.(event)
   })}
   {selectedIndex}
   tag={Tag.TABS}

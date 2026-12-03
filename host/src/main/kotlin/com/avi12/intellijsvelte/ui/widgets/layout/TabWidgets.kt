@@ -9,8 +9,11 @@ import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
+import com.avi12.intellijsvelte.ui.style.CursorKind
+import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.widgets.WidgetIcon
 import com.avi12.intellijsvelte.ui.widgets.input.SelectionReporter
+import com.avi12.intellijsvelte.ui.widgets.input.selectedIndexPayload
 import com.intellij.ui.components.JBTabbedPane
 import java.awt.Color
 
@@ -40,6 +43,7 @@ internal class TabsWidget(
   override val component = JBTabbedPane()
   private val selection = SelectionReporter(context, EventName.CHANGE)
   private var wantedIndex: Int? = null
+  private val titles = TabTitles(component) { context.emit(EventName.CLICK, selectedIndexPayload(it)) }
 
   override val attributes: Map<String, AttributeSetter> =
     mapOf(
@@ -51,6 +55,10 @@ internal class TabsWidget(
 
   init {
     component.addChangeListener { selection.report(component.selectedIndex) }
+  }
+
+  override fun styleChanged(style: Style) {
+    titles.cursor = style.cursor ?: CursorKind.DEFAULT
   }
 
   override fun childrenChanged(

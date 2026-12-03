@@ -2,11 +2,13 @@ package com.avi12.intellijsvelte.ui.style
 
 import com.avi12.intellijsvelte.ui.Tag
 import com.avi12.intellijsvelte.ui.UiNode
+import com.avi12.intellijsvelte.ui.widgets.StyledButton
 import com.intellij.util.ui.JBUI
 import java.awt.Color
 import java.awt.Font
 import java.awt.font.TextAttribute
 import javax.swing.JComponent
+import javax.swing.SwingUtilities
 
 private const val BOLD_FROM = 600
 private val UNDERLINED = mapOf(TextAttribute.UNDERLINE to TextAttribute.UNDERLINE_ON)
@@ -28,9 +30,29 @@ internal object StyleApplier {
     applyCursor(node)
   }
 
-  /** A cursor is per component, so it is set again whenever the style or the parent changes. */
+  /**
+   * A cursor is per component, so it is set again whenever the style or the parent changes. What is inside a button
+   * presses it, so it shows the button's cursor unless its own style asks for another.
+   */
   fun applyCursor(node: UiNode) {
-    Cursors.apply(node.component, Cursors.resolve(node.tag, node.style.cursor))
+    val button = SwingUtilities.getAncestorOfClass(StyledButton::class.java, node.component)
+    var pressing: CursorKind? = null
+    for (kind in CursorKind.entries) {
+      val isButtons = pressing == null && button != null && button.cursor.type == kind.awtType
+      if (isButtons) {
+        pressing = kind
+      }
+    }
+    // A tab strip's cursor is for its titles alone, which show it themselves: not the whole strip or the page below
+    val asked = (node.style.cursor ?: pressing).takeUnless { node.tag == Tag.TABS }
+    Cursors.apply(node.component, Cursors.resolve(node.tag, asked))
+    // A button's style can arrive after what is inside it
+    val isPressed = button != null || node.component is StyledButton
+    if (isPressed) {
+      for (child in node.children) {
+        applyCursor(child)
+      }
+    }
   }
 
   fun updateVisibility(node: UiNode) {
@@ -78,7 +100,7 @@ internal object StyleApplier {
     val isItalic = style.isItalic ?: base.isItalic
     val flags = Font.BOLD.takeIf { isBold }.orPlain() or Font.ITALIC.takeIf { isItalic }.orPlain()
     val size = style.fontSize?.let { JBUI.scaleFontSize(it.toFloat()).toFloat() } ?: base.size2D
-    val family = style.fontFamily ?: base.family
+    val family = EditorFont.familyOf(style.fontFamily) ?: base.family
     val font = Font(family, flags, base.size).deriveFont(size)
     return font.takeIf { style.appearance.isUnderlined != true } ?: font.deriveFont(UNDERLINED)
   }
@@ -93,6 +115,17 @@ internal object StyleApplier {
       return
     }
     look.isSizeStyled = isSized
+    applySizes(component, style)
+  }
+
+  /**
+   * Gives [component] the sizes [style] asks for, in CSS pixels, and its natural ones on an axis the style leaves
+   * alone. The layout calls it too, with a percent resolved to pixels.
+   */
+  fun applySizes(
+    component: JComponent,
+    style: Style
+  ) {
     // A set size is a snapshot of both axes, so one whose content changes applies the styled axes itself
     if (component is SizedByStyle) {
       component.sizeBy(style)

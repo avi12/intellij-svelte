@@ -3,6 +3,7 @@ package com.avi12.intellijsvelte.ui.paint
 import com.avi12.intellijsvelte.ui.style.Edges
 import com.intellij.util.ui.GraphicsUtil
 import com.intellij.util.ui.JBUI
+import java.awt.BasicStroke
 import java.awt.Color
 import java.awt.Graphics
 import java.awt.Graphics2D
@@ -16,6 +17,8 @@ import javax.swing.UIManager
 import javax.swing.plaf.InsetsUIResource
 import javax.swing.plaf.basic.BasicButtonUI
 import javax.swing.plaf.basic.BasicGraphicsUtils
+
+private const val FOCUS_RING_WIDTH = 2
 
 private val BUTTON_PADDING = Edges(4, 12, 4, 12)
 
@@ -69,7 +72,25 @@ internal class PaintedButtonUI : BasicButtonUI() {
     viewRect: Rectangle,
     textRect: Rectangle,
     iconRect: Rectangle
-  ) = Unit
+  ) {
+    // The fill the stylesheet paints hides the theme's focus ring, so a focused button draws its own outline
+    if (!b.hasFocus()) {
+      return
+    }
+    val pen = g.create() as Graphics2D
+    try {
+      pen.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+      pen.color = UIManager.getColor("Component.focusColor") ?: b.foreground
+      pen.stroke = BasicStroke(JBUI.scale(FOCUS_RING_WIDTH).toFloat())
+      val inset = JBUI.scale(FOCUS_RING_WIDTH) / 2f
+      val arc = JBUI.scale(box.radius) * 2f
+      pen.draw(
+        RoundRectangle2D.Float(inset, inset, b.width - inset * 2, b.height - inset * 2, arc, arc)
+      )
+    } finally {
+      pen.dispose()
+    }
+  }
 
   private fun enabledOrDimmed(button: AbstractButton): Color {
     if (button.isEnabled) {

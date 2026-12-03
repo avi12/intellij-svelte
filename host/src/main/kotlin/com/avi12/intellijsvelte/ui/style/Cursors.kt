@@ -31,6 +31,12 @@ internal enum class CursorKind(
 internal object Cursors {
   private val textInputs = setOf(Tag.TEXT_FIELD, Tag.PASSWORD_FIELD, Tag.NUMBER_FIELD, Tag.TEXT_AREA)
   private const val OWNED = "intellijSvelte.cursorOwned"
+  private const val SELF_MANAGED = "intellijSvelte.cursorSelfManaged"
+
+  /** Keeps [apply] out of [component] and its parts: a browser sets the cursor its page asks for itself. */
+  fun leaveTo(component: JComponent) {
+    component.putClientProperty(SELF_MANAGED, true)
+  }
 
   /** What `cursor: auto` is on a component of [tag]: a hand over a link, the text cursor over an input, an arrow. */
   fun defaultOf(tag: String) =
@@ -58,6 +64,8 @@ internal object Cursors {
     kind: CursorKind
   ) {
     root.cursor = Cursor.getPredefinedCursor(kind.awtType)
+    // Its own from now on, though a parent may have given it one before
+    root.putClientProperty(OWNED, null)
     inherit(root, root.cursor)
   }
 
@@ -66,7 +74,8 @@ internal object Cursors {
     cursor: Cursor
   ) {
     for (child in parent.components) {
-      if (!child.isOwnedOrUnset()) {
+      val isLeftAlone = (child as? JComponent)?.getClientProperty(SELF_MANAGED) == true || !child.isOwnedOrUnset()
+      if (isLeftAlone) {
         continue
       }
       child.cursor = cursor

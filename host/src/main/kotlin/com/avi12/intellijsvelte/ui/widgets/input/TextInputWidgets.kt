@@ -21,6 +21,8 @@ import com.avi12.intellijsvelte.ui.paint.TextLook
 import com.avi12.intellijsvelte.ui.style.Edges
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.wire.Field
+import com.intellij.openapi.actionSystem.CustomShortcutSet
+import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.ui.DocumentAdapter
 import com.intellij.ui.components.JBPasswordField
 import com.intellij.ui.components.JBScrollPane
@@ -41,10 +43,10 @@ import javax.swing.text.JTextComponent
 private val TEXT_PADDING = Edges(3, 6, 3, 6)
 private const val SUBMIT_ACTION = "intellij-svelte.submit"
 
-private fun valuePayload(input: JTextComponent): JsonValue = jsonObject(Field.VALUE to input.text.toJson())
+internal fun valuePayload(input: JTextComponent): JsonValue = jsonObject(Field.VALUE to input.text.toJson())
 
 /** Leaves the text, and with it the caret, alone when it already is what the app says. */
-private fun setValue(
+internal fun setValue(
   input: JTextComponent,
   value: JsonValue
 ) {
@@ -55,7 +57,7 @@ private fun setValue(
   }
 }
 
-private fun emitInput(
+internal fun emitInput(
   input: JTextComponent,
   context: WidgetContext
 ) {
@@ -132,7 +134,7 @@ internal class PasswordFieldWidget(
 internal class TextAreaWidget(
   context: WidgetContext
 ) : Widget() {
-  private val area = JBTextArea()
+  private val area: JBTextArea = UiFontTextArea()
   private val pane = JBScrollPane(area)
   private val paint = TextInputPaint(area)
   override val component: JComponent = pane
@@ -144,7 +146,8 @@ internal class TextAreaWidget(
       Attribute.VALUE to { setValue(area, it) },
       Attribute.ROWS to { area.rows = it.intOrNull() ?: 0 },
       Attribute.PLACEHOLDER to { area.emptyText.text = it.stringOrNull().orEmpty() },
-      Attribute.IS_SUBMITTED_ON_ENTER to { isSubmittedOnEnter = it.booleanOrNull() == true }
+      Attribute.IS_SUBMITTED_ON_ENTER to { isSubmittedOnEnter = it.booleanOrNull() == true },
+      Attribute.IS_READ_ONLY to { area.isEditable = it.booleanOrNull() != true }
     )
 
   private var isSubmittedOnEnter = false
@@ -161,7 +164,10 @@ internal class TextAreaWidget(
     val newLine = area.actionMap.get(DefaultEditorKit.insertBreakAction)
     val shiftEnter = KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.SHIFT_DOWN_MASK)
     area.inputMap.put(shiftEnter, DefaultEditorKit.insertBreakAction)
-    area.inputMap.put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), SUBMIT_ACTION)
+    val enter = KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0)
+    area.inputMap.put(enter, SUBMIT_ACTION)
+    claim(enter)
+    claim(shiftEnter)
     area.actionMap.put(
       SUBMIT_ACTION,
       object : AbstractAction() {
@@ -174,6 +180,18 @@ internal class TextAreaWidget(
         }
       }
     )
+  }
+
+  /**
+   * The IDE runs its keymap before Swing's, and in an area embedded in an editor its Enter would edit the file behind.
+   * A shortcut of the area's own comes first.
+   */
+  private fun claim(stroke: KeyStroke) {
+    DumbAwareAction
+      .create {
+        val action = area.actionMap.get(area.inputMap.get(stroke))
+        action.actionPerformed(ActionEvent(area, ActionEvent.ACTION_PERFORMED, null))
+      }.registerCustomShortcutSet(CustomShortcutSet(stroke), area)
   }
 
   override fun styleChanged(style: Style) {
