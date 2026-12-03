@@ -5,7 +5,7 @@ package com.avi12.intellijsvelte.wire
  * `src/protocol/areas`, in the order that file merges them. A new area is one more group at the end.
  */
 internal object MessageType {
-  const val PROTOCOL_VERSION = 12
+  const val PROTOCOL_VERSION = 15
 
   const val HELLO = "hello"
   const val THEME_CHANGED = "themeChanged"
@@ -89,6 +89,8 @@ internal object MessageType {
 
   const val HOVER = "hover"
 
+  const val INTENTIONS = "intentions"
+
   const val REFERENCES = "references"
 
   const val REFRESH_PROVIDERS = "refreshProviders"
@@ -106,4 +108,13 @@ internal object MessageType {
 
   const val READ_ICON = "readIcon"
   const val READ_IMAGE = "readImage"
+
+  const val OPEN_AUDIO_OUTPUT = "openAudioOutput"
+  const val WRITE_AUDIO_OUTPUT = "writeAudioOutput"
+  const val CONTROL_AUDIO_OUTPUT = "controlAudioOutput"
+  const val AUDIO_OUTPUT_STATUS = "audioOutputStatus"
+  const val CLOSE_AUDIO = "closeAudio"
+  const val LIST_AUDIO_INPUTS = "listAudioInputs"
+  const val OPEN_AUDIO_INPUT = "openAudioInput"
+  const val AUDIO_INPUT_EVENT = "audioInputEvent"
 }

@@ -28,6 +28,7 @@ internal object Field {
   const val PAYLOAD = "payload"
   const val IS_SELECTED = "isSelected"
   const val SELECTED_INDEX = "selectedIndex"
+  const val HREF = "href"
 
   const val ACTION_ID = "actionId"
   const val CONTEXT = "context"
@@ -71,6 +72,7 @@ internal object Field {
   const val STYLE = "style"
   const val BACKGROUND = "background"
   const val GUTTER_COLOR = "gutterColor"
+  const val STRIPE_COLOR = "stripeColor"
   const val LAYER = "layer"
   const val HIGHLIGHTER_ID = "highlighterId"
 
@@ -171,4 +173,18 @@ internal object Field {
   const val SCRIPTING = "scripting"
   const val DISPLAY_MODE = "displayMode"
   const val COLOR_BITS = "colorBits"
+  const val LOCALE = "locale"
+  const val IS_EXPANDED = "isExpanded"
+
+  const val AUDIO_ID = "audioId"
+  const val SAMPLE_RATE = "sampleRate"
+  const val CHANNELS = "channels"
+  const val PCM = "pcm"
+  const val COMMAND = "command"
+  const val PLAYED_FRAMES = "playedFrames"
+  const val WRITTEN_FRAMES = "writtenFrames"
+  const val DEVICE_ID = "deviceId"
+  const val FAILURE = "failure"
+  const val REASON = "reason"
+  const val LEVEL = "level"
 }

@@ -7,8 +7,10 @@ import type { CompletionProtocolMap } from "./areas/language/completion.ts";
 import type { DiagnosticsProtocolMap } from "./areas/language/diagnostics.ts";
 import type { HoverProtocolMap } from "./areas/language/hover.ts";
 import type { InlaysProtocolMap } from "./areas/language/inlays.ts";
+import type { IntentionsProtocolMap } from "./areas/language/intentions.ts";
 import type { ProvidersProtocolMap } from "./areas/language/providers.ts";
 import type { ReferencesProtocolMap } from "./areas/language/references.ts";
+import type { AudioProtocolMap } from "./areas/platform/audio.ts";
 import type { BridgeProtocolMap } from "./areas/platform/bridge.ts";
 import type { ClipboardProtocolMap } from "./areas/platform/clipboard.ts";
 import type { ExtensionsProtocolMap } from "./areas/platform/extensions.ts";
@@ -51,10 +53,12 @@ export interface IdeProtocolMap
     InlaysProtocolMap,
     CompletionProtocolMap,
     HoverProtocolMap,
+    IntentionsProtocolMap,
     ReferencesProtocolMap,
     ProvidersProtocolMap,
     BridgeProtocolMap,
     ExtensionsProtocolMap,
     IconsProtocolMap,
     ProgressProtocolMap,
-    StatusBarProtocolMap {}
+    StatusBarProtocolMap,
+    AudioProtocolMap {}

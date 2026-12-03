@@ -7,8 +7,10 @@ import { CompletionMessageType } from "#src/protocol/areas/language/completion.j
 import { DiagnosticsMessageType } from "#src/protocol/areas/language/diagnostics.js";
 import { HoverMessageType } from "#src/protocol/areas/language/hover.js";
 import { InlaysMessageType } from "#src/protocol/areas/language/inlays.js";
+import { IntentionsMessageType } from "#src/protocol/areas/language/intentions.js";
 import { ProvidersMessageType } from "#src/protocol/areas/language/providers.js";
 import { ReferencesMessageType } from "#src/protocol/areas/language/references.js";
+import { AudioMessageType } from "#src/protocol/areas/platform/audio.js";
 import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
 import { ClipboardMessageType } from "#src/protocol/areas/platform/clipboard.js";
 import { ExtensionsMessageType } from "#src/protocol/areas/platform/extensions.js";
@@ -48,17 +50,19 @@ export const MessageType = {
   ...InlaysMessageType,
   ...CompletionMessageType,
   ...HoverMessageType,
+  ...IntentionsMessageType,
   ...ReferencesMessageType,
   ...ProvidersMessageType,
   ...BridgeMessageType,
   ...ExtensionsMessageType,
   ...IconsMessageType,
   ...ProgressMessageType,
-  ...StatusBarMessageType
+  ...StatusBarMessageType,
+  ...AudioMessageType
 } as const;
 
 /** One member of `MessageType`. */
 export type MessageType = (typeof MessageType)[keyof typeof MessageType];
 
 /** The version both ends must agree on in `hello`; bump it when a message changes shape. */
-export const PROTOCOL_VERSION = 12;
+export const PROTOCOL_VERSION = 15;

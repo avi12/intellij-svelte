@@ -7,8 +7,10 @@ import { COMPLETION_SCHEMAS } from "#src/protocol/areas/language/completion.js";
 import { DIAGNOSTICS_SCHEMAS } from "#src/protocol/areas/language/diagnostics.js";
 import { HOVER_SCHEMAS } from "#src/protocol/areas/language/hover.js";
 import { INLAYS_SCHEMAS } from "#src/protocol/areas/language/inlays.js";
+import { INTENTIONS_SCHEMAS } from "#src/protocol/areas/language/intentions.js";
 import { PROVIDERS_SCHEMAS } from "#src/protocol/areas/language/providers.js";
 import { REFERENCES_SCHEMAS } from "#src/protocol/areas/language/references.js";
+import { AUDIO_SCHEMAS } from "#src/protocol/areas/platform/audio.js";
 import { BRIDGE_SCHEMAS } from "#src/protocol/areas/platform/bridge.js";
 import { CLIPBOARD_SCHEMAS } from "#src/protocol/areas/platform/clipboard.js";
 import { EXTENSIONS_SCHEMAS } from "#src/protocol/areas/platform/extensions.js";
@@ -52,11 +54,13 @@ export const MESSAGE_SCHEMAS = {
   ...INLAYS_SCHEMAS,
   ...COMPLETION_SCHEMAS,
   ...HOVER_SCHEMAS,
+  ...INTENTIONS_SCHEMAS,
   ...REFERENCES_SCHEMAS,
   ...PROVIDERS_SCHEMAS,
   ...BRIDGE_SCHEMAS,
   ...EXTENSIONS_SCHEMAS,
   ...ICONS_SCHEMAS,
   ...PROGRESS_SCHEMAS,
-  ...STATUS_BAR_SCHEMAS
+  ...STATUS_BAR_SCHEMAS,
+  ...AUDIO_SCHEMAS
 } as const satisfies Record<keyof IdeProtocolMap, MessageSchemas>;
