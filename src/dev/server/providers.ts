@@ -1,0 +1,107 @@
+import { z } from "zod";
+
+import type { PluginFeature, PluginFeatureContext } from "#src/app/feature.js";
+import { bannerFeature } from "#src/app/features/language/banner.js";
+import { completionFeature } from "#src/app/features/language/completion.js";
+import { diagnosticsFeature } from "#src/app/features/language/diagnostics.js";
+import { foldingFeature } from "#src/app/features/language/folding.js";
+import { hoverFeature } from "#src/app/features/language/hover.js";
+import { inlaysFeature } from "#src/app/features/language/inlays.js";
+import { intentionsFeature } from "#src/app/features/language/intentions.js";
+import { markersFeature } from "#src/app/features/language/line-markers.js";
+import { referencesFeature } from "#src/app/features/language/references.js";
+import { refreshProviders } from "#src/ide/project/providers.js";
+
+// Under `dev` the providers of the language kinds are not part of the entry: a
+// module that accepts its own updates imports them all by a glob, so adding,
+// editing or removing one re-runs only that module, and these tables, which
+// the attached features read for every question, are filled again.
+
+const PROVIDER_FILE = /\/(?<name>[\w-]+)\.(?<kind>[a-z]+)(?:\.[jt]s|\/index\.[jt]s)$/u;
+
+const providerSchema = z.looseObject({
+  run: z.custom<(input: never) => unknown>(value => typeof value === "function")
+});
+
+function table<Options>(feature: (providers: Readonly<Record<string, Options>>) => PluginFeature) {
+  const providers: Record<string, Options> = {};
+  const optionsSchema = z.custom<Options>(value => providerSchema.safeParse(value).success, "run is not a function");
+  return {
+    feature: feature(providers),
+    clear() {
+      for (const name of Object.keys(providers)) {
+        delete providers[name];
+      }
+    },
+    add(name: string, options: unknown) {
+      providers[name] = optionsSchema.parse(options);
+    }
+  };
+}
+
+/** One table per language kind, under the name of its files' second extension, which is also what they export. */
+const TABLES = {
+  diagnostics: table(diagnosticsFeature),
+  inlays: table(inlaysFeature),
+  completion: table(completionFeature),
+  hover: table(hoverFeature),
+  references: table(referencesFeature),
+  intentions: table(intentionsFeature),
+  folding: table(foldingFeature),
+  markers: table(markersFeature),
+  banner: table(bannerFeature)
+};
+
+/** The kinds `dev` swaps providers of; a test holds it to the language kinds. */
+export const DEVELOPMENT_PROVIDER_KINDS: readonly string[] = Object.keys(TABLES);
+
+function isKind(kind: string): kind is keyof typeof TABLES {
+  return Object.hasOwn(TABLES, kind);
+}
+
+/**
+ * Replaces the providers of every language kind with those of the entrypoint files as they are now, and has the IDE
+ * ask again. The generated `providers.js` calls it as it runs, and again after each edit.
+ *
+ * @param modules - The entrypoint modules by their path, as `import.meta.glob` gives them.
+ * @example
+ * provideInDevelopment(import.meta.glob("../entrypoints/*.folding.ts", { eager: true }));
+ */
+export function provideInDevelopment(modules: Readonly<Record<string, unknown>>) {
+  for (const found of Object.values(TABLES)) {
+    found.clear();
+  }
+
+  for (const [file, module] of Object.entries(modules)) {
+    const { name, kind } = PROVIDER_FILE.exec(file)?.groups ?? {};
+    if (name === undefined || kind === undefined || !isKind(kind)) {
+      continue;
+    }
+
+    const exports = z.record(z.string(), z.unknown()).safeParse(module);
+    try {
+      TABLES[kind].add(name, exports.data?.[kind]);
+    } catch (error) {
+      console.error(`${file}: export "${kind}" with a run function, as define*() returns it (${String(error)})`);
+    }
+  }
+
+  void refreshProviders();
+}
+
+/**
+ * The one feature of a development run that answers for every language kind, with whatever providers there are.
+ *
+ * @example
+ * runPluginInDevelopment({ features: [providersInDevelopment] });
+ * @param context - What `runPlugin` gives a feature.
+ * @returns What takes the handlers away again.
+ */
+export function providersInDevelopment(context: PluginFeatureContext) {
+  const stops = Object.values(TABLES).map(({ feature }) => feature(context));
+  return () => {
+    for (const stop of stops) {
+      stop?.();
+    }
+  };
+}

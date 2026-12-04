@@ -4,6 +4,9 @@ import path from "node:path";
 import { ensureServerBinary } from "#src/dev/native/binary.js";
 import { ensureAddonBuild } from "#src/native-addon/build.js";
 import { BUNDLE_FILE } from "#src/pipeline/host/host-contract.js";
+import { LANGUAGE_KINDS } from "#src/pipeline/kinds/language/language-kinds.js";
+
+import { PROVIDERS_FILE, renderProvidersModule } from "./entry-module.ts";
 
 /** The entry module's file, which the dev server reads from disk. */
 const ENTRY_FILE = "entry.js";
@@ -21,12 +24,14 @@ const RUNTIME_MODULE = new URL("../../dev/native/host.js", import.meta.url).href
 export function writeDevelopmentEntry({
   root,
   entrySource,
+  entrypointsDirectory,
   outDir,
   ignoredFolders,
   alias = {}
 }: {
   root: string;
   entrySource: string;
+  entrypointsDirectory: string;
   outDir: string;
   ignoredFolders: readonly string[];
   alias?: Readonly<Record<string, string>>;
@@ -37,6 +42,14 @@ export function writeDevelopmentEntry({
   const entryFile = path.resolve(outDir, ENTRY_FILE);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(entryFile, entrySource);
+  const relative = path.relative(path.dirname(entryFile), path.resolve(entrypointsDirectory)).replaceAll("\\", "/");
+  writeFileSync(
+    path.resolve(outDir, PROVIDERS_FILE),
+    renderProvidersModule({
+      kinds: LANGUAGE_KINDS.map(({ kind }) => kind),
+      entrypoints: relative.startsWith(".") ? relative : `./${relative}`
+    })
+  );
 
   const options = JSON.stringify({
     root: path.resolve(root),
