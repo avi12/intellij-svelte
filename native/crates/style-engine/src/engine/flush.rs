@@ -8,6 +8,12 @@ use crate::environment::{Environment, UNKNOWN_SIZE};
 
 const EMPTY_STYLE: &str = "{}";
 
+// Handing work to the pool and waking it costs about as much as styling this many elements, so
+// fewer siblings are styled one after the other.
+const PARALLEL_SIBLINGS: usize = 64;
+// The fewest siblings one job takes, so a long list is not handed over one row at a time.
+const SIBLINGS_PER_JOB: usize = 16;
+
 struct Resolved {
     id: u32,
     computation: Computation,
@@ -40,7 +46,7 @@ impl Engine {
         })
     }
 
-    // Siblings depend only on their parent, so they are computed side by side.
+    // Siblings depend only on their parent, so many of them are computed side by side.
     fn resolve_subtree(
         &self,
         id: u32,
@@ -48,13 +54,22 @@ impl Engine {
         environment: &Environment,
     ) -> Resolved {
         let computation = self.compute(id, parent, environment);
-        let children = self
-            .tree
-            .children(id)
-            .par_iter()
-            .filter(|child| self.tree.contains(**child))
-            .map(|child| self.resolve_subtree(*child, Some(&computation.style), environment))
-            .collect();
+        let resolve = |child: &u32| {
+            self.tree
+                .contains(*child)
+                .then(|| self.resolve_subtree(*child, Some(&computation.style), environment))
+        };
+        let siblings = self.tree.children(id);
+        let is_worth_splitting = siblings.len() >= PARALLEL_SIBLINGS;
+        let children = if is_worth_splitting {
+            siblings
+                .par_iter()
+                .with_min_len(SIBLINGS_PER_JOB)
+                .filter_map(resolve)
+                .collect()
+        } else {
+            siblings.iter().filter_map(resolve).collect()
+        };
         Resolved {
             id,
             computation,
