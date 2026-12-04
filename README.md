@@ -386,7 +386,31 @@ export const runConfiguration = defineRunConfiguration({
 - `validate(options)` returns why a configuration cannot run
 - Under `dev`, adding, editing and removing a `.run.ts` file applies live
 
-See `examples/runner-mini`
+### Debugging
+
+Add `debug` and the Debug button, breakpoints, stepping, frames, variables and "Evaluate Expression" work. The
+framework speaks the [Debug Adapter Protocol](https://microsoft.github.io/debug-adapter-protocol/), so name your
+language's adapter instead of writing a debugger
+
+```ts
+debug: {
+  filePatterns: ["*.py"],
+  start: ({ options }) => ({
+    adapter: { command: "python", args: ["-m", "debugpy.adapter"] },
+    arguments: { program: options.program }
+  })
+}
+```
+
+- `filePatterns` are the files that take breakpoints
+- `adapter` is `{ command, args }` for a process on stdin and stdout, or `{ port }` for one already listening
+- `request: "attach"` joins a running program; `launch` is the default
+- Conditions go to the adapter; a breakpoint that only logs is a log point
+- Not supported: adapters that ask the client to open child sessions or a terminal (`startDebugging`,
+  `runInTerminal`), data and function breakpoints, setting a variable's value
+- Under `dev`, adding, editing and removing `debug` applies live; a session already running keeps its adapter
+
+See `examples/runner-mini`, whose `public/steps-adapter.mjs` debugs a toy language
 
 ## Language features
 
