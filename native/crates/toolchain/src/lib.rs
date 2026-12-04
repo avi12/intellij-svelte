@@ -3,4 +3,5 @@
 //! can call in place of the TypeScript.
 
 pub mod error;
+pub mod i18n;
 mod javascript;
