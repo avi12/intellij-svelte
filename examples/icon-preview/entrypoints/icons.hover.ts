@@ -1,6 +1,6 @@
 import { defineHover } from "intellij-svelte/entrypoints";
 
-import { referenceAt, ReferenceKind } from "./shared/references.ts";
+import { referenceAt, ReferenceKind } from "./shared/icons/references.ts";
 import { pictureOf, referencesOf } from "./shared/service.ts";
 
 const LARGE = {

@@ -2,7 +2,7 @@ import { defineInlays } from "intellij-svelte/entrypoints";
 import { ProviderKind } from "intellij-svelte/enums";
 import { refreshProviders } from "intellij-svelte/ide";
 
-import { inlayOffset } from "./shared/references.ts";
+import { inlayOffset } from "./shared/icons/references.ts";
 import { pictureOf, referencesOf } from "./shared/service.ts";
 
 const HEIGHT = 16;
