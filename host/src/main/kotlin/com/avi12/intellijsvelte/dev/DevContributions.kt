@@ -15,6 +15,7 @@ import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.json.toJson
+import com.avi12.intellijsvelte.process.ownPluginDescriptor
 import com.intellij.ide.plugins.DynamicPluginListener
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
@@ -22,12 +23,9 @@ import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.application.WriteAction
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.diagnostic.logger
-import com.intellij.openapi.extensions.ExtensionPointListener
 import com.intellij.openapi.extensions.PluginDescriptor
 import com.intellij.openapi.project.Project
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.job
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -71,7 +69,9 @@ internal class DevContributions(
 
   private fun begin() {
     val folder = DevResources.folder ?: return
-    val plugin = ownDescriptor() ?: return log.warn("The dev opener is not registered, so no contributions apply live")
+    val plugin =
+      ownPluginDescriptor(scope)
+        ?: return log.warn("The dev opener is not registered, so no contributions apply live")
     val bundled = DevContributions::class.java.getResource("/${LiveApplier.CONTRIBUTIONS_FILE}")?.readText()
     val jarHeld =
       bundled
@@ -170,31 +170,6 @@ internal class DevContributions(
     Files.move(pending, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
   }
 
-  /** The platform's lookups of a plugin are internal API; a listener of a point is told the plugin of each extension. */
-  private fun ownDescriptor(): PluginDescriptor? {
-    val point =
-      ApplicationManager.getApplication().extensionArea.getExtensionPointIfRegistered<Any>(STARTUP_POINT) ?: return null
-    var found: PluginDescriptor? = null
-    val probe = Job(scope.coroutineContext.job)
-    point.addExtensionPointListener(
-      CoroutineScope(scope.coroutineContext + probe),
-      true,
-      object : ExtensionPointListener<Any> {
-        override fun extensionAdded(
-          extension: Any,
-          pluginDescriptor: PluginDescriptor
-        ) {
-          val isOwnExtension = extension.javaClass.classLoader === pluginLoader
-          if (isOwnExtension) {
-            found = pluginDescriptor
-          }
-        }
-      }
-    )
-    probe.cancel()
-    return found
-  }
-
   private companion object {
     /** The exchange folder `intellij-svelte dev` names (HOTSWAP_PROPERTY of `src/pipeline/host-contract.ts`). */
     const val EXCHANGE_PROPERTY = "intellij.svelte.hotswap"
@@ -202,9 +177,6 @@ internal class DevContributions(
     const val ANSWER_FILE = "applied.json"
     const val RECEIPT_FILE = "received.json"
     const val POLL_MILLISECONDS = 150L
-
-    /** The point of the dev opener, which the jar always registers. */
-    const val STARTUP_POINT = "com.intellij.postStartupActivity"
     val log = logger<DevContributions>()
   }
 }
