@@ -24,8 +24,16 @@ export const ShapeKind = {
 /** One of `ShapeKind`'s values. */
 type ShapeKind = (typeof ShapeKind)[keyof typeof ShapeKind];
 
-/** A shape as the build writes it; `item` is the element of a list, `enumType` the enum's class. */
-export const shapeDescriptionSchema = z.strictObject({
+/** The shape of one answer; `item` is the element of a list, `enumType` the enum's class. */
+export interface Shape {
+  readonly kind: ShapeKind;
+  readonly isNullable: boolean;
+  readonly item?: Shape | undefined;
+  readonly enumType?: string | undefined;
+}
+
+/** Checks a shape the build writes; annotated, as a type that holds itself cannot be inferred into a declaration. */
+export const shapeDescriptionSchema: z.ZodType<Shape> = z.strictObject({
   kind: z.enum(ShapeKind),
   isNullable: z.boolean(),
   get item() {
@@ -33,9 +41,6 @@ export const shapeDescriptionSchema = z.strictObject({
   },
   enumType: z.string().optional()
 });
-
-/** The shape of one answer. */
-export type Shape = Readonly<z.infer<typeof shapeDescriptionSchema>>;
 
 const WHOLE_NUMBERS: readonly ShapeKind[] = [ShapeKind.BYTE, ShapeKind.SHORT, ShapeKind.INT, ShapeKind.LONG];
 
