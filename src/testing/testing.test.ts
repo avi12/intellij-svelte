@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import Counter from "#src/app/fixtures/Counter.svelte";
-import { secrets } from "#src/ide/project/secrets.js";
 import { readThemeColors } from "#src/ide/project/workspace.js";
 import { FixScope } from "#src/protocol/areas/language/diagnostics.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
+import { credentials } from "#src/web-apis/storage/credentials.js";
 
 import { createFakeIde } from "./fake-ide.ts";
 import { runProvider } from "./run-provider.ts";
@@ -163,12 +163,15 @@ test("runProvider answers the host calls a provider makes, and names one nobody 
   const provider = {
     filePatterns: ["*.txt"],
     async run() {
-      const token = await secrets.get("token");
+      const saved = await credentials.get({
+        password: true,
+        id: "token"
+      });
       return [
         {
           start: 0,
           end: 1,
-          message: `token ${token}`
+          message: `token ${saved?.password ?? null}`
         }
       ];
     }

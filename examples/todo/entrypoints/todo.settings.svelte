@@ -6,7 +6,7 @@
 
 <script lang="ts">
   import { Button, CheckBox, Label, Panel, TextField } from "intellij-svelte/components";
-  import { secrets } from "intellij-svelte/ide";
+  import { credentials, PasswordCredential } from "intellij-svelte/web-apis";
 
   import { settings } from "./shared/settings.ts";
 
@@ -15,17 +15,26 @@
   let tokenStatus = $state("Checking…");
 
   async function refreshStatus() {
-    tokenStatus = (await secrets.get(TOKEN_KEY)) === null ? "No token saved" : "A token is saved";
+    const saved = await credentials.get({
+      password: true,
+      id: TOKEN_KEY
+    });
+    tokenStatus = saved === null ? "No token saved" : "A token is saved";
   }
 
   async function saveToken() {
-    await secrets.set(TOKEN_KEY, token);
+    await credentials.store(
+      new PasswordCredential({
+        id: TOKEN_KEY,
+        password: token
+      })
+    );
     token = "";
     await refreshStatus();
   }
 
   async function forgetToken() {
-    await secrets.delete(TOKEN_KEY);
+    await credentials.delete(TOKEN_KEY);
     await refreshStatus();
   }
 

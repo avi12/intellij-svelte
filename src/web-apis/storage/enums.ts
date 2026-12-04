@@ -9,3 +9,11 @@ export const StorageAreaName = {
 
 /** One of `StorageAreaName`'s values. */
 export type StorageAreaName = (typeof StorageAreaName)[keyof typeof StorageAreaName];
+
+/** What a `Credential` is: the IDE's password store holds passwords only. */
+export const CredentialType = {
+  PASSWORD: "password"
+} as const;
+
+/** One of `CredentialType`'s values. */
+export type CredentialType = (typeof CredentialType)[keyof typeof CredentialType];
