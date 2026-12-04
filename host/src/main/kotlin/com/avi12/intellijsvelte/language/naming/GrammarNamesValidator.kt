@@ -1,7 +1,5 @@
 package com.avi12.intellijsvelte.language.naming
 
-import com.avi12.intellijsvelte.language.grammar.isIdentifier
-import com.avi12.intellijsvelte.language.grammar.isKeyword
 import com.avi12.intellijsvelte.language.syntax.HostGrammar
 import com.intellij.lang.refactoring.NamesValidator
 import com.intellij.openapi.project.Project

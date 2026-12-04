@@ -1,6 +1,5 @@
 package com.avi12.intellijsvelte.language.naming
 
-import com.avi12.intellijsvelte.language.grammar.NameTree
 import com.avi12.intellijsvelte.language.syntax.GrammarElementType
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile

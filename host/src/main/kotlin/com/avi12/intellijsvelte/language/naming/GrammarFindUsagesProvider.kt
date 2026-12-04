@@ -2,7 +2,6 @@ package com.avi12.intellijsvelte.language.naming
 
 import com.avi12.intellijsvelte.language.grammar.TokenColor
 import com.avi12.intellijsvelte.language.grammar.TokenKind
-import com.avi12.intellijsvelte.language.grammar.nameTokens
 import com.avi12.intellijsvelte.language.syntax.GrammarTokenLexer
 import com.avi12.intellijsvelte.language.syntax.HostGrammar
 import com.intellij.lang.cacheBuilder.DefaultWordsScanner

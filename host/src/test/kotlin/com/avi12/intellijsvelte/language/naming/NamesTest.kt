@@ -1,5 +1,8 @@
-package com.avi12.intellijsvelte.language.grammar
+package com.avi12.intellijsvelte.language.naming
 
+import com.avi12.intellijsvelte.language.grammar.GrammarTables
+import com.avi12.intellijsvelte.language.grammar.readGrammarTables
+import com.avi12.intellijsvelte.language.grammar.spacesBetween
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull

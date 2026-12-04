@@ -1,4 +1,6 @@
-package com.avi12.intellijsvelte.language.grammar
+package com.avi12.intellijsvelte.language.naming
+
+import com.avi12.intellijsvelte.language.grammar.NamingRules
 
 /** A parsed tree, as much of it as names need: the PSI in the IDE, anything in a test. */
 internal interface NameTree<N : Any> {

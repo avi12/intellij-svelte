@@ -1,4 +1,7 @@
-package com.avi12.intellijsvelte.language.grammar
+package com.avi12.intellijsvelte.language.naming
+
+import com.avi12.intellijsvelte.language.grammar.GrammarTables
+import com.avi12.intellijsvelte.language.grammar.scanToken
 
 /** The tokens that are names: those a declaration or a use names. */
 internal fun nameTokens(tables: GrammarTables): Set<Int> {

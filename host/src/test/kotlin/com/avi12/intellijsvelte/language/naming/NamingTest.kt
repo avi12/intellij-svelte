@@ -1,5 +1,6 @@
-package com.avi12.intellijsvelte.language.grammar
+package com.avi12.intellijsvelte.language.naming
 
+import com.avi12.intellijsvelte.language.grammar.NamingRules
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 

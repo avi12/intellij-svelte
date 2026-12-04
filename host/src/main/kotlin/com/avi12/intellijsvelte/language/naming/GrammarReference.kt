@@ -1,7 +1,5 @@
 package com.avi12.intellijsvelte.language.naming
 
-import com.avi12.intellijsvelte.language.grammar.exportedBy
-import com.avi12.intellijsvelte.language.grammar.visibleFrom
 import com.avi12.intellijsvelte.language.syntax.HostGrammar
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.util.TextRange
