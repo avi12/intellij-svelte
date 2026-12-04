@@ -6,6 +6,8 @@ const listeners = new Set<(language: string) => void>();
 /**
  * The language the IDE shows its own UI in, as a BCP 47 tag (`en-US`, `he`); `en` until the host reports it.
  *
+ * @example
+ *   const language = getUILanguage(); // "en-US"
  * @returns The tag.
  */
 export function getUILanguage() {
@@ -32,6 +34,8 @@ export function setUILanguage(language: string) {
 /**
  * Calls `listener` whenever the IDE's language changes.
  *
+ * @example
+ *   const stop = onUILanguageChanged(language => console.log(language));
  * @param listener - Called with the new tag.
  * @returns A function that stops listening.
  */

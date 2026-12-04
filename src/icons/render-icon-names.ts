@@ -9,7 +9,7 @@ export function renderIconNames({ build, names }: { build: string; names: readon
   return [
     `// Generated from the icon catalogue of ${build}. Do not edit: run \`bun run gen:icons\`.`,
     `// ${names.length} icons the IDE names in code.`,
-    `export const ICON_NAMES = [\n${lines}\n] as const;`,
+    `/** Every icon the IDE names in code. */\nexport const ICON_NAMES = [\n${lines}\n] as const;`,
     "",
     "/** An icon of the IDE, named as code names it: `AllIcons.Actions.Copy`. */",
     "export type IconName = (typeof ICON_NAMES)[number];",

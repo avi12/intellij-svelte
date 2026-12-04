@@ -1,3 +1,10 @@
+<!--
+@component
+A list of texts with selection and activation.
+
+@example
+<List items={names} bind:selectedIndex onactivate={({ selectedIndex }) => open(selectedIndex)} />
+-->
 <script lang="ts">
   import { itemCellKey } from "#src/components/widget/cell-keys.js";
   import { parsedHandler } from "#src/components/widget/payload.js";

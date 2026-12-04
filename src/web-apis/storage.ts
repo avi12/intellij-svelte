@@ -129,13 +129,28 @@ export class Storage {
   }
 }
 
-/** The web's `localStorage`, kept by the IDE for every project. */
+/**
+ * The web's `localStorage`, kept by the IDE for every project.
+ *
+ * @example
+ *   localStorage.setItem("filter", "open");
+ */
 export const localStorage = new Storage(StorageScope.APPLICATION);
 
-/** The web's `sessionStorage`: gone when the IDE closes the project. */
+/**
+ * The web's `sessionStorage`: gone when the IDE closes the project.
+ *
+ * @example
+ *   sessionStorage.setItem("lastRun", String(Date.now()));
+ */
 export const sessionStorage = new Storage(StorageScope.SESSION);
 
-/** What the web has no word for: storage that belongs to the open project. */
+/**
+ * What the web has no word for: storage that belongs to the open project.
+ *
+ * @example
+ *   const filter = projectStorage.getItem("filter") ?? "all";
+ */
 export const projectStorage = new Storage(StorageScope.PROJECT);
 
 const AREAS: Readonly<Record<StorageScope, Storage>> = {
@@ -149,7 +164,12 @@ export function storageOf(scope: StorageScope) {
   return AREAS[scope];
 }
 
-/** Reads the persistent areas from the IDE; `runPlugin` awaits it before the first component mounts. */
+/**
+ * Reads the persistent areas from the IDE; `runPlugin` awaits it before the first component mounts.
+ *
+ * @example
+ *   await loadStorage();
+ */
 export async function loadStorage() {
   await Promise.all([localStorage.load(), projectStorage.load()]);
 }

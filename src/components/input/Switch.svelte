@@ -1,3 +1,10 @@
+<!--
+@component
+An on/off switch with its text.
+
+@example
+<Switch bind:isSelected={isLive}>Live updates</Switch>
+-->
 <script lang="ts">
   import { parsedHandler } from "#src/components/widget/payload.js";
   import type { SwitchProps } from "#src/components/widget/props.js";

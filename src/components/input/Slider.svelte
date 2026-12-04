@@ -1,3 +1,10 @@
+<!--
+@component
+A number picked by dragging.
+
+@example
+<Slider bind:value={volume} min={0} max={100} label="Volume" />
+-->
 <script lang="ts">
   import { parsedHandler } from "#src/components/widget/payload.js";
   import type { SliderProps } from "#src/components/widget/props.js";

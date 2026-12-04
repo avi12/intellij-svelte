@@ -15,6 +15,8 @@ const UPPER_CASE = /[A-Z]/gu;
  * The values a property takes, from the description of what it accepts: its keywords, its functions, `light-dark()`
  * for a color, and `var()` for every property.
  *
+ * @example
+ *   const values = acceptedValues("none | block | flex");
  * @param accepts - The `accepts` text of a property, as the README's table has it.
  * @returns The values an editor can offer, each once.
  */
@@ -29,6 +31,8 @@ export function acceptedValues(accepts: string) {
 /**
  * The tags a stylesheet can use as selectors: one per component.
  *
+ * @example
+ *   const tags = cssTags();
  * @returns The tag names, such as `button` and `progress-bar`.
  */
 export function cssTags() {

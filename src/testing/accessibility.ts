@@ -41,6 +41,9 @@ export interface UnnamedWidget {
  * await ide.openSurface("Todo");
  * assert.deepEqual(findUnnamedWidgets(ide.ops), []);
  * ```
+ *
+ * @example
+ *   assert.deepEqual(findUnnamedWidgets(ide.ops), []);
  */
 export function findUnnamedWidgets(operations: readonly Operation[]) {
   const nodes = new Map<

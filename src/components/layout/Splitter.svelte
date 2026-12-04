@@ -1,3 +1,10 @@
+<!--
+@component
+Two children with a draggable divider.
+
+@example
+<Splitter proportion={0.3}><List {items} /><Panel /></Splitter>
+-->
 <script lang="ts">
   import type { SplitterProps } from "#src/components/widget/props.js";
   import Widget from "#src/components/widget/Widget.svelte";

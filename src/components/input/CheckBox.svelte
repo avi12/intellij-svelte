@@ -1,3 +1,10 @@
+<!--
+@component
+A check box with its text.
+
+@example
+<CheckBox bind:isSelected={isDone}>Done</CheckBox>
+-->
 <script lang="ts">
   import { parsedHandler } from "#src/components/widget/payload.js";
   import type { CheckBoxProps } from "#src/components/widget/props.js";

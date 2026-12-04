@@ -6,7 +6,7 @@ import { MessageType } from "#src/protocol/names/message-type.js";
  * name, never in a settings file. Each call is a round trip, so all three return promises.
  *
  * @example
- * await secrets.set("apiToken", token);
+ * await secrets.set("apiToken", "t0ken");
  * const token = await secrets.get("apiToken"); // null when there is none
  * await secrets.delete("apiToken");
  */

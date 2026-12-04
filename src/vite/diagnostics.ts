@@ -46,6 +46,8 @@ function unusedSelectorMessages({ source, filename }: { source: string; filename
  *     compilerOptions: { warningFilter: diagnostics.warningFilter }
  *   };
  *
+ * @example
+ *   export default { preprocess: [intellijDiagnostics()] };
  * @returns The preprocessor and the `warningFilter` to put in the config.
  */
 export function intellijDiagnostics() {

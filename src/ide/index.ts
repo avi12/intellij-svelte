@@ -56,17 +56,33 @@ export type { PadeSessionOptions } from "./project/pade.ts";
 export { PadeSendStatus } from "pade-ide-bridge";
 export type { PadeSendResult, PadeSession } from "pade-ide-bridge";
 
-/** Opens a file in the editor, at a line and column when given (both from zero). */
+/**
+ * Opens a file in the editor, at a line and column when given (both from zero).
+ *
+ * @example
+ *   await openFile({ path: "/project/src/a.ts", line: 4 });
+ */
 export function openFile(file: OpenFile) {
   return ideLink().sendMessage(MessageType.OPEN_FILE, file);
 }
 
-/** The active text editor: file, text, selection and caret, or `null` when no editor is open. */
+/**
+ * The active text editor: file, text, selection and caret, or `null` when no editor is open.
+ *
+ * @example
+ *   const editor = await readEditor();
+ *   console.log(editor?.path, editor?.selectedText);
+ */
 export function readEditor() {
   return ideLink().sendMessage(MessageType.READ_EDITOR);
 }
 
-/** Replaces the selection of the active editor (or inserts at the caret) as one undoable command. */
+/**
+ * Replaces the selection of the active editor (or inserts at the caret) as one undoable command.
+ *
+ * @example
+ *   await replaceSelection("// TODO: ");
+ */
 export function replaceSelection(text: string) {
   return ideLink().sendMessage(MessageType.REPLACE_SELECTION, { text });
 }

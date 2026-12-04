@@ -1,3 +1,10 @@
+<!--
+@component
+Text over several lines.
+
+@example
+<TextArea bind:value={notes} rows={4} label="Notes" />
+-->
 <script lang="ts">
   import { focusElement } from "#src/components/widget/focus.js";
   import { parsedHandler } from "#src/components/widget/payload.js";

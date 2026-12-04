@@ -1,3 +1,10 @@
+<!--
+@component
+The IDE's spinning icon.
+
+@example
+<Spinner label="Loading" />
+-->
 <script lang="ts">
   import type { SpinnerProps } from "#src/components/widget/props.js";
   import Widget from "#src/components/widget/Widget.svelte";

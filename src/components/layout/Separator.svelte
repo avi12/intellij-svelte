@@ -1,3 +1,10 @@
+<!--
+@component
+A separator line.
+
+@example
+<Separator />
+-->
 <script lang="ts">
   import type { WidgetProps } from "#src/components/widget/props.js";
   import Widget from "#src/components/widget/Widget.svelte";

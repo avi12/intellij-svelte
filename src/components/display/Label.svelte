@@ -1,3 +1,10 @@
+<!--
+@component
+Text that is read, not pressed.
+
+@example
+<Label isBold>Todos: {count}</Label>
+-->
 <script lang="ts">
   import type { LabelProps } from "#src/components/widget/props.js";
   import Widget from "#src/components/widget/Widget.svelte";

@@ -7,12 +7,12 @@ import type { ExtensionDefinition, ExtensionImplementation, OptionsArgument, Poi
  * object. A method with no parameters may be a plain value instead of a
  * function (`getId: "my.widget"`): the build writes it into the class.
  *
+ * Extensions are the most common way for a plugin to extend the IDE's functionality.
+ *
  * @example
  * export const extension = defineExtension("com.intellij.postStartupActivity", {
  *   execute: project => console.log(`opened ${project.name}`)
  * });
- *
- * Extensions are the most common way for a plugin to extend the IDE's functionality.
  *
  * @see https://plugins.jetbrains.com/docs/intellij/plugin-extensions.html
  */

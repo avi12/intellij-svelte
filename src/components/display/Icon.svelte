@@ -1,3 +1,10 @@
+<!--
+@component
+An icon alone, one of the IDE's or an image file.
+
+@example
+<Icon name="AllIcons.Actions.Copy" label="Copy" />
+-->
 <script lang="ts">
   import type { IconProps } from "#src/components/widget/props.js";
   import Widget from "#src/components/widget/Widget.svelte";

@@ -1,3 +1,10 @@
+<!--
+@component
+Tabs of which the selected one shows.
+
+@example
+<Tabs bind:selectedIndex><Tab title="Open"><Label>None</Label></Tab></Tabs>
+-->
 <script lang="ts">
   import { parsedHandler } from "#src/components/widget/payload.js";
   import type { TabsProps } from "#src/components/widget/props.js";

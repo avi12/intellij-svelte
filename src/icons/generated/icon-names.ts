@@ -1,5 +1,6 @@
 // Generated from the icon catalogue of WS-263.7307.202. Do not edit: run `bun run gen:icons`.
 // 1412 icons the IDE names in code.
+/** Every icon the IDE names in code. */
 export const ICON_NAMES = [
   "AllIcons.Actions.AddDirectory",
   "AllIcons.Actions.AddFile",

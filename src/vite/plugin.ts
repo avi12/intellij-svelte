@@ -25,6 +25,8 @@ const JAVASCRIPT_SUFFIX = ".js";
  *
  * Production only: `dev` runs on `svelte-hot`, which reads no Vite config.
  *
+ * @example
+ *   export default { plugins: [intellijSvelte()] };
  * @returns The plugin, for `plugins` in a Vite config.
  */
 export function intellijSvelte() {

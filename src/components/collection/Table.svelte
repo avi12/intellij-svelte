@@ -1,3 +1,10 @@
+<!--
+@component
+The IDE's table.
+
+@example
+<Table columns={[{ id: "name", title: "Name", text: row => row.name }]} rows={files} bind:selectedIndex />
+-->
 <script generics="Row" lang="ts">
   import type { TableProps } from "#src/components/widget/props.js";
   import { tableCellKey } from "#src/components/widget/cell-keys.js";

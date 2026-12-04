@@ -106,6 +106,10 @@ interface Pending {
  * channel's transports provide (stdio, a worker's MessagePort, memory):
  * `sendMessage(type, data)` resolves with what the other end's
  * `onMessage(type, handler)` returns, and rejects with what it threw.
+ *
+ * @example
+ *   const messaging = defineMessaging<{ add(todo: string): number }>({ transport });
+ *   const count = await messaging.sendMessage("add", "Write docs");
  */
 export function defineMessaging<TProtocolMap>({
   transport,

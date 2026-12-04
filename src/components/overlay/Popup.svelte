@@ -1,3 +1,13 @@
+<!--
+@component
+The IDE's popup beside an anchor.
+
+@example
+<Popup bind:isOpen>
+  {#snippet anchor()}<Button onclick={() => (isOpen = true)}>Filter</Button>{/snippet}
+  <CheckBox>Open only</CheckBox>
+</Popup>
+-->
 <script lang="ts">
   import Panel from "#src/components/layout/Panel.svelte";
   import type { PopupProps } from "#src/components/widget/props.js";

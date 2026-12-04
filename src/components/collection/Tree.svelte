@@ -1,3 +1,10 @@
+<!--
+@component
+The IDE's tree.
+
+@example
+<Tree nodes={[{ id: "src", children: [{ id: "src/a.ts" }] }]} bind:selectedId />
+-->
 <script lang="ts">
   import type { TreeProps } from "#src/components/widget/props.js";
   import { parsedHandler } from "#src/components/widget/payload.js";

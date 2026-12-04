@@ -1,3 +1,10 @@
+<!--
+@component
+A clickable link.
+
+@example
+<Link onclick={() => openInBrowser("https://example.com")}>Docs</Link>
+-->
 <script lang="ts">
   import type { ClickableProps } from "#src/components/widget/props.js";
   import Widget from "#src/components/widget/Widget.svelte";

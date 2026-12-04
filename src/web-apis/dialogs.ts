@@ -9,7 +9,12 @@ const OK_BUTTON = 0;
 // The web's alert, confirm and prompt block the page; a plugin cannot block
 // the IDE from another process, so each returns a promise to await instead.
 
-/** The web's `alert`, as a modal IDE message; resolves when it is closed. */
+/**
+ * The web's `alert`, as a modal IDE message; resolves when it is closed.
+ *
+ * @example
+ *   await alert("Saved");
+ */
 export async function alert(message: string) {
   await ideLink().sendMessage(MessageType.SHOW_MESSAGE, {
     title: "",
@@ -19,7 +24,12 @@ export async function alert(message: string) {
   });
 }
 
-/** The web's `confirm`; resolves `true` when the user pressed OK. */
+/**
+ * The web's `confirm`; resolves `true` when the user pressed OK.
+ *
+ * @example
+ *   if (await confirm("Delete all?")) clear();
+ */
 export async function confirm(message: string) {
   const button = await ideLink().sendMessage(MessageType.SHOW_MESSAGE, {
     title: "",
@@ -31,7 +41,12 @@ export async function confirm(message: string) {
 }
 
 // Positional, as the web's prompt is.
-/** The web's `prompt`; resolves with the text, or `null` when cancelled. */
+/**
+ * The web's `prompt`; resolves with the text, or `null` when cancelled.
+ *
+ * @example
+ *   const name = await prompt("Name", "todo");
+ */
 export function prompt(message: string, initialValue = "") {
   return ideLink().sendMessage(MessageType.SHOW_INPUT, {
     title: "",

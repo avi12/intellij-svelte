@@ -1,3 +1,10 @@
+<!--
+@component
+The IDE's search field.
+
+@example
+<SearchField bind:value={query} placeholder="Search todos" />
+-->
 <script lang="ts">
   import { parsedHandler } from "#src/components/widget/payload.js";
   import type { SearchFieldProps } from "#src/components/widget/props.js";

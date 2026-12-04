@@ -86,6 +86,8 @@ function latinLanguageOf(text: string) {
  * Guesses the languages of `text`, as `chrome.i18n.detectLanguage` answers: by script (Hebrew, Cyrillic, Han...),
  * and for Latin script by the common words and accents of a few languages. A heuristic, not a model.
  *
+ * @example
+ *   const { languages } = detectLanguage("שלום עולם"); // languages[0].language === "he"
  * @param text - The text to look at.
  * @returns The languages found with their share of the letters, largest first; `isReliable` says one covers most of it.
  */

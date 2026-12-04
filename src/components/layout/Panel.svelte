@@ -1,3 +1,10 @@
+<!--
+@component
+A container, laid out by its CSS.
+
+@example
+<Panel style="display: flex; gap: 8px"><Button>Run</Button></Panel>
+-->
 <script lang="ts">
   import type { PanelProps } from "#src/components/widget/props.js";
   import Widget from "#src/components/widget/Widget.svelte";

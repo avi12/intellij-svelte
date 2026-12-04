@@ -1,3 +1,10 @@
+<!--
+@component
+A vector picture from SVG source.
+
+@example
+<SvgImage svg={chart} label="Open todos per file" />
+-->
 <script lang="ts">
   import type { SvgImageProps } from "#src/components/widget/props.js";
   import Widget from "#src/components/widget/Widget.svelte";

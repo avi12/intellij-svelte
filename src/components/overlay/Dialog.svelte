@@ -1,3 +1,10 @@
+<!--
+@component
+The IDE's modal dialog.
+
+@example
+<Dialog title="Rename" bind:isOpen onok={rename}><TextField bind:value={name} /></Dialog>
+-->
 <script lang="ts">
   import Panel from "#src/components/layout/Panel.svelte";
   import type { DialogProps } from "#src/components/widget/props.js";

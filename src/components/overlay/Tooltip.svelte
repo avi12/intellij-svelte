@@ -1,3 +1,13 @@
+<!--
+@component
+A tooltip holding components.
+
+@example
+<Tooltip>
+  {#snippet anchor()}<Button>Info</Button>{/snippet}
+  <Label>Details</Label>
+</Tooltip>
+-->
 <script lang="ts">
   import Panel from "#src/components/layout/Panel.svelte";
   import type { TooltipProps } from "#src/components/widget/props.js";

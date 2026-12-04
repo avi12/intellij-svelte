@@ -1,3 +1,10 @@
+<!--
+@component
+A progress bar.
+
+@example
+<ProgressBar value={done / total} />
+-->
 <script lang="ts">
   import type { ProgressBarProps } from "#src/components/widget/props.js";
   import Widget from "#src/components/widget/Widget.svelte";

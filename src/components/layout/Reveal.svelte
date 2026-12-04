@@ -1,3 +1,10 @@
+<!--
+@component
+Slides its child in and out of view.
+
+@example
+<Reveal {isOpen}><Label>Details</Label></Reveal>
+-->
 <script lang="ts">
   import type { RevealProps } from "#src/components/widget/props.js";
   import Widget from "#src/components/widget/Widget.svelte";

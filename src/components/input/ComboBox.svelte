@@ -1,3 +1,10 @@
+<!--
+@component
+A drop-down that picks one item by index.
+
+@example
+<ComboBox items={["All", "Open"]} bind:selectedIndex />
+-->
 <script lang="ts">
   import { parsedHandler } from "#src/components/widget/payload.js";
   import type { ComboBoxProps } from "#src/components/widget/props.js";

@@ -1,3 +1,10 @@
+<!--
+@component
+A web page inside the plugin's view.
+
+@example
+<WebView html="<p>Hi</p>" isAutoHeight onmessage={event => console.log(event.data)} />
+-->
 <script lang="ts">
   import { parsedHandler } from "#src/components/widget/payload.js";
   import type { WebViewProps } from "#src/components/widget/props.js";

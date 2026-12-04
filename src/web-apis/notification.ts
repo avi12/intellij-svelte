@@ -69,6 +69,9 @@ export class NotificationClickEvent extends Event {
  * `addEventListener`) hear of an action being pressed and of it going away.
  * Permission is always granted: the IDE's own notification settings govern
  * what the user sees.
+ *
+ * @example
+ *   new Notification("Build finished", { body: "3 warnings" });
  */
 export class Notification extends EventTarget {
   static readonly permission = GRANTED;

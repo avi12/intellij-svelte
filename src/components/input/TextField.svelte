@@ -1,3 +1,10 @@
+<!--
+@component
+One line of text.
+
+@example
+<TextField bind:value={title} placeholder="New todo" onsubmit={add} />
+-->
 <script lang="ts">
   import { focusElement } from "#src/components/widget/focus.js";
   import { parsedHandler } from "#src/components/widget/payload.js";

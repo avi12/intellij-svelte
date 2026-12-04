@@ -16,6 +16,9 @@ import type { Config } from "./options.ts";
  * It keeps the ids of `actionGroups` as written, so registering the config (see `Register`) types every action's `group`.
  *
  * The IntelliJ Platform reads the plugin's identity from `plugin.xml`; the manifest here is what it is generated from.
+ *
+ * @example
+ *   export const config = defineConfig({ manifest: { id: "com.example.todo", name: "Todo", vendor: { name: "Me" }, description: "Todos in the IDE" } });
  * @see https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html
  */
 export function defineConfig<const Options extends Config>(config: Options) {
@@ -25,6 +28,9 @@ export function defineConfig<const Options extends Config>(config: Options) {
 /**
  * Options of a tool window, from the module script of `<name>.toolwindow.svelte`:
  * `export const toolWindow = defineToolWindow({ title: "Todo", anchor: ToolWindowAnchor.RIGHT })`.
+ *
+ * @example
+ *   export const toolWindow = defineToolWindow({ title: "Todo", anchor: ToolWindowAnchor.RIGHT });
  * @see https://plugins.jetbrains.com/docs/intellij/tool-windows.html
  */
 export function defineToolWindow(options: ToolWindowOptions) {
@@ -63,6 +69,8 @@ export function defineSettingsPage(options: SettingsPageOptions) {
  * What runs once when a project opens, from `background.ts`: `export const background = defineBackground(() => { ... })`.
  * It is a `ProjectActivity`, which the platform registers in the `com.intellij.postStartupActivity` extension point.
  *
+ * @example
+ *   export const background = defineBackground(() => console.log("project opened"));
  * @see https://plugins.jetbrains.com/docs/intellij/plugin-components.html
  */
 export function defineBackground(main: BackgroundMain) {

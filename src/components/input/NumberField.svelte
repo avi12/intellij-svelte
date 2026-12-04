@@ -1,3 +1,10 @@
+<!--
+@component
+A number the user types or steps.
+
+@example
+<NumberField bind:value={size} min={8} max={32} label="Size" />
+-->
 <script lang="ts">
   import { parsedHandler } from "#src/components/widget/payload.js";
   import type { NumberFieldProps } from "#src/components/widget/props.js";

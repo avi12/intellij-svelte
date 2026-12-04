@@ -83,7 +83,12 @@ function notifyLists() {
   }
 }
 
-/** The web's `matchMedia`: `matchMedia("(prefers-color-scheme: dark)").matches` is whether the IDE theme is dark. */
+/**
+ * The web's `matchMedia`: `matchMedia("(prefers-color-scheme: dark)").matches` is whether the IDE theme is dark.
+ *
+ * @example
+ *   const isDark = matchMedia("(prefers-color-scheme: dark)").matches;
+ */
 export function matchMedia(query: string) {
   const list = new MediaQueryList(query);
   lists.add(new WeakRef(list));

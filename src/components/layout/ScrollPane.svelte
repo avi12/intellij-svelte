@@ -1,3 +1,10 @@
+<!--
+@component
+Scrolls its child.
+
+@example
+<ScrollPane isStickingToEnd><Label>{log}</Label></ScrollPane>
+-->
 <script lang="ts">
   import type { ScrollPaneProps } from "#src/components/widget/props.js";
   import Widget from "#src/components/widget/Widget.svelte";
