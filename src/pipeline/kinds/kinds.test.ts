@@ -13,6 +13,7 @@ import { bindKind } from "./definition.ts";
 import { extensionKind } from "./extension.ts";
 import { KINDS } from "./kinds.ts";
 import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
+import { NAVIGATION_KINDS } from "./navigation/navigation-kinds.ts";
 import { settingsKind } from "./views/settings.ts";
 import { statusBarKind, statusBarSurfaceKind } from "./views/status-bar.ts";
 import { toolWindowKind } from "./views/tool-window.ts";
@@ -43,7 +44,8 @@ test("the registry lists every kind once, each naming its entrypoints by a `name
     editorTabsKind.kind,
     projectBadgesKind.kind,
     statusBarKind.kind,
-    statusBarSurfaceKind.kind
+    statusBarSurfaceKind.kind,
+    ...NAVIGATION_KINDS.map(kind => kind.kind)
   ]);
   assert.equal(new Set(names).size, names.length);
   for (const { kind, pattern, indexFile } of KINDS) {
