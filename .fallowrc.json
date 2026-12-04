@@ -2,15 +2,15 @@
   "$schema": "./node_modules/fallow/schema.json",
   "extends": ["./node_modules/lint-config/packages/fallow-config/fallow.json"],
   // The package.json exports are the entry points (each is an index, the CLI,
-  // the enums barrel or web-apis/storage, which the index reaches), as are the
+  // the enums barrel or a facade), as are the
   // tests, the scripts package.json runs, the config svelte-check reads, and
   // the example plugin, whose entrypoints the CLI finds by file name.
   "entry": [
     "src/index.ts",
     "src/enums.ts",
     "src/*/index.ts",
-    "src/web-apis/storage.ts",
-    "src/dev/server/session.ts",
+    "src/web-apis/storage-entry.ts",
+    "src/dev/server/entry.ts",
     "native/crates/web-hot/browser/client.js",
     "native/crates/web-hot/browser/mounts.js",
     "native/crates/web-hot/browser/compiler.mjs",

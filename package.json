@@ -107,16 +107,12 @@
       "default": "./dist/web-apis/index.js"
     },
     "./web-apis/storage": {
-      "types": "./dist/web-apis/storage.d.ts",
-      "default": "./dist/web-apis/storage.js"
+      "types": "./dist/web-apis/storage-entry.d.ts",
+      "default": "./dist/web-apis/storage-entry.js"
     },
     "./messaging": {
       "types": "./dist/messaging/index.d.ts",
       "default": "./dist/messaging/index.js"
-    },
-    "./protocol": {
-      "types": "./dist/protocol/index.d.ts",
-      "default": "./dist/protocol/index.js"
     },
     "./vite": {
       "types": "./dist/vite/index.d.ts",
@@ -147,8 +143,8 @@
       "default": "./dist/css/catalog.js"
     },
     "./dev": {
-      "types": "./dist/dev/server/session.d.ts",
-      "default": "./dist/dev/server/session.js"
+      "types": "./dist/dev/server/entry.d.ts",
+      "default": "./dist/dev/server/entry.js"
     },
     "./package.json": "./package.json"
   },

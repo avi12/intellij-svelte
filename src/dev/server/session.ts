@@ -9,7 +9,7 @@ import type { Transport } from "#src/transport/transport.js";
 // they share sits on the global scope under one name.
 
 /** What outlives a re-run of the plugin: the link to the IDE, and how to stop the run before it. */
-export interface DevelopmentSession {
+interface DevelopmentSession {
   readonly transport: Transport<Frame>;
   stop: (() => void) | null;
 

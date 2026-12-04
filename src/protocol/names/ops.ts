@@ -51,7 +51,7 @@ const disposeSchema = z.object({
 });
 
 /** One change to the host's component tree; a commit carries a batch of them, applied in order on the UI thread. */
-export const opSchema = z.discriminatedUnion("op", [
+const opSchema = z.discriminatedUnion("op", [
   createSchema,
   setSchema,
   unsetSchema,
