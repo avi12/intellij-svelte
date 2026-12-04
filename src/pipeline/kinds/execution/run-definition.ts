@@ -8,6 +8,8 @@ import { z } from "zod";
 import { filePatternsSchema } from "#src/pipeline/kinds/language/language-kind.js";
 import type { runCommandSchema } from "#src/protocol/areas/execution/run.js";
 
+import type { DebugConfiguration } from "./debug-definition.ts";
+
 type MaybePromise<Value> = Value | Promise<Value>;
 
 /** What a run starts: the program, its arguments, its working directory (the project's) and extra environment. */
@@ -40,6 +42,15 @@ export interface RunProducer<Input> {
   produce(file: ProducerFile): MaybePromise<ProducedConfiguration<Input> | null>;
 }
 
+/** Debugs configurations with a Debug Adapter Protocol adapter: breakpoints, stepping, frames and variables. */
+export interface RunDebugger<Options> {
+  /** Globs on the names of the files a breakpoint can be set in (`*.py`). */
+  readonly filePatterns: readonly string[];
+
+  /** The adapter to start or join for a configuration, and the arguments of its `launch` or `attach`. */
+  start(context: RunContext<Options>): MaybePromise<DebugConfiguration>;
+}
+
 /** The props of a run configuration's editor component. */
 export interface RunEditorProps<Options> {
   /** The options as a store: bind a field to `$options.name`, and the dialog hears every change. */
@@ -64,6 +75,8 @@ export interface RunConfigurationDefinition<Schema extends z.ZodObject = z.ZodOb
   run(context: RunContext<z.output<Schema>>): MaybePromise<RunCommand>;
   /** Offers configurations for files. */
   readonly producer?: RunProducer<Partial<z.input<Schema>>>;
+  /** What the Debug button does; without it the type cannot be debugged. */
+  readonly debug?: RunDebugger<z.output<Schema>>;
 }
 
 function functionSchema<Type>(message: string) {
@@ -91,6 +104,15 @@ const producerOptionsSchema = z.object({
   produce: functionSchema<NonNullable<AnyDefinition["producer"]>["produce"]>("produce is a function")
 });
 
+const debuggerOptionsSchema = z.object({
+  /** Globs on the names of the files a breakpoint can be set in. */
+  filePatterns: filePatternsSchema,
+  /** The adapter and what to ask of it. */
+  start: functionSchema<NonNullable<AnyDefinition["debug"]>["start"]>(
+    "start returns the adapter: () => ({ adapter: { command: 'my-adapter' } })"
+  )
+});
+
 const NO_OPTIONS = z.object({});
 
 /** What a `<name>.run.ts` file must export. */
@@ -111,7 +133,9 @@ export const runConfigurationSchema = z.object(
     /** What the Run button starts. */
     run: functionSchema<AnyDefinition["run"]>("run returns what to start: ({ options }) => ({ command: 'node' })"),
     /** Offers configurations for files. */
-    producer: producerOptionsSchema.optional()
+    producer: producerOptionsSchema.optional(),
+    /** What the Debug button does. */
+    debug: debuggerOptionsSchema.optional()
   },
   { error: "export the configuration: export const runConfiguration = defineRunConfiguration({ run: ... })" }
 );

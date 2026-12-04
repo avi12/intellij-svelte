@@ -17,7 +17,15 @@ const FEATURE = "runConfigurationsFeature";
 const REPLACE = "replaceRunConfigurationInDevelopment";
 const TYPE_BASE = "HostConfigurationType";
 const PRODUCER_BASE = "HostRunProducer";
+const BREAKPOINT_BASE = "HostBreakpointType";
 const RUN_PACKAGE = hostClass("run");
+const DEBUG_PACKAGE = hostClass("debug");
+
+/** The one runner of the Debug button, declared when some type can be debugged. */
+const DEBUG_RUNNER_CLASS = hostClass("debug.HostDebugRunner");
+
+/** The key of `intellij-svelte.properties` with the id the debug runner has, unique to the plugin. */
+const DEBUG_RUNNER_PROPERTY = "debugRunnerId";
 
 /** A run configuration type as plugin.xml declares it, the host reads it and the bundle runs it. */
 interface PlannedRunConfiguration {
@@ -30,6 +38,9 @@ interface PlannedRunConfiguration {
   readonly iconFile: string | undefined;
   readonly filePatterns: readonly string[];
   readonly hasEditor: boolean;
+  /** The files a breakpoint can be set in; none for a type with no `debug`. */
+  readonly debugFilePatterns: readonly string[];
+  readonly runnerId: string;
   readonly file: string;
 }
 
@@ -41,11 +52,15 @@ function producerClass(type: string) {
   return `${pascalCase(type)}RunConfigurationProducer`;
 }
 
+function breakpointClass(type: string) {
+  return `${pascalCase(type)}BreakpointType`;
+}
+
 // A plugin.xml entry cannot tell a shared class which type it is, so each gets a subclass that only says so.
 function subclass({ name, base, type }: { name: string; base: string; type: string }) {
   return kotlinFile({
     name,
-    imports: [`${RUN_PACKAGE}.${base}`],
+    imports: [`${base === BREAKPOINT_BASE ? DEBUG_PACKAGE : RUN_PACKAGE}.${base}`],
     declaration: [
       `/** A run configuration of the plugin, generated from its \`.run\` entrypoint; do not edit. */`,
       `class ${name} : ${base}(${kotlinString(type)})`
@@ -61,7 +76,7 @@ export const runConfigurationKind = {
   exportName: EXPORT_NAME,
   optionsSchema: runConfigurationSchema,
   async plan({ entrypoint: { name: type, file }, config, readOptions }) {
-    const { name = type, description = name, icon, editor, producer } = await readOptions();
+    const { name = type, description = name, icon, editor, producer, debug } = await readOptions();
     return {
       type,
       id: `${config.manifest.id}.run.${type}`,
@@ -74,26 +89,49 @@ export const runConfigurationKind = {
       }),
       filePatterns: producer?.filePatterns ?? [],
       hasEditor: editor !== undefined,
+      debugFilePatterns: debug?.filePatterns ?? [],
+      runnerId: `${config.manifest.id}.debugRunner`,
       file
     };
   },
   pluginXml: planned => ({
-    extensions: planned.flatMap(({ type, filePatterns }) => [
-      ...element({
-        name: "configurationType",
-        attributes: {
-          implementation: generatedClass(typeClass(type))
-        }
-      }),
-      ...(filePatterns.length === 0
-        ? []
-        : element({
-            name: "runConfigurationProducer",
+    extensions: [
+      ...planned
+        .filter(({ debugFilePatterns }) => debugFilePatterns.length > 0)
+        .slice(0, 1)
+        .flatMap(() =>
+          element({
+            name: "programRunner",
             attributes: {
-              implementation: generatedClass(producerClass(type))
+              implementation: DEBUG_RUNNER_CLASS
             }
-          }))
-    ])
+          })
+        ),
+      ...planned.flatMap(({ type, filePatterns, debugFilePatterns }) => [
+        ...(debugFilePatterns.length === 0
+          ? []
+          : element({
+              name: "xdebugger.breakpointType",
+              attributes: {
+                implementation: generatedClass(breakpointClass(type))
+              }
+            })),
+        ...element({
+          name: "configurationType",
+          attributes: {
+            implementation: generatedClass(typeClass(type))
+          }
+        }),
+        ...(filePatterns.length === 0
+          ? []
+          : element({
+              name: "runConfigurationProducer",
+              attributes: {
+                implementation: generatedClass(producerClass(type))
+              }
+            }))
+      ])
+    ]
   }),
   entryModule: planned =>
     planned.length === 0
@@ -113,23 +151,28 @@ export const runConfigurationKind = {
     const properties: Record<string, string> = {};
     if (planned.length > 0) {
       properties[RUN_CONFIGURATIONS_PROPERTY] = JSON.stringify(
-        planned.map(({ type, id, name, description, icon, filePatterns, hasEditor }) => ({
+        planned.map(({ type, id, name, description, icon, filePatterns, hasEditor, debugFilePatterns }) => ({
           type,
           id,
           name,
           description,
           icon,
           filePatterns,
-          editorSurface: hasEditor ? `${RUN_EDITOR_SURFACE_PREFIX}${type}` : undefined
+          editorSurface: hasEditor ? `${RUN_EDITOR_SURFACE_PREFIX}${type}` : undefined,
+          debugFilePatterns: debugFilePatterns.length === 0 ? undefined : debugFilePatterns
         }))
       );
+      const debuggable = planned.find(({ debugFilePatterns }) => debugFilePatterns.length > 0);
+      if (debuggable) {
+        properties[DEBUG_RUNNER_PROPERTY] = debuggable.runnerId;
+      }
     }
 
     return properties;
   },
   hostFiles(planned) {
     const files: Record<string, HostFile> = {};
-    for (const { type, filePatterns, icon, iconFile, file } of planned) {
+    for (const { type, filePatterns, debugFilePatterns, icon, iconFile, file } of planned) {
       const classes = [
         subclass({
           name: typeClass(type),
@@ -142,6 +185,15 @@ export const runConfigurationKind = {
               subclass({
                 name: producerClass(type),
                 base: PRODUCER_BASE,
+                type
+              })
+            ]),
+        ...(debugFilePatterns.length === 0
+          ? []
+          : [
+              subclass({
+                name: breakpointClass(type),
+                base: BREAKPOINT_BASE,
                 type
               })
             ])

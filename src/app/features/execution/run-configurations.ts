@@ -9,6 +9,8 @@ import type { RunConfiguration } from "#src/pipeline/kinds/execution/run-definit
 import { RUN_EDITOR_SURFACE_PREFIX, runCommandSchema } from "#src/protocol/areas/execution/run.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
+import { attachDebugging } from "./debug-sessions.ts";
+
 type Options = Record<string, unknown>;
 
 const jsonOptionsSchema = z.record(z.string(), z.json());
@@ -85,7 +87,8 @@ export function replaceRunConfigurationInDevelopment({ type, definition }: { typ
  *   runPlugin({ features: [runConfigurationsFeature({ script: runConfiguration })] });
  */
 export function runConfigurationsFeature(definitions: Readonly<Record<string, unknown>>) {
-  return ({ link, connected, surfaceResolvers }: PluginFeatureContext) => {
+  return (context: PluginFeatureContext) => {
+    const { link, connected, surfaceResolvers } = context;
     const editors = new Map<string, (stored: Options) => void>();
     registry.clear();
     for (const [type, definition] of Object.entries(definitions)) {
@@ -159,6 +162,10 @@ export function runConfigurationsFeature(definitions: Readonly<Record<string, un
     }
 
     surfaceResolvers.add(resolveEditor);
+    const detachDebugging = attachDebugging({
+      context,
+      definitionOf
+    });
     const listeners = [
       link.onMessage(MessageType.RUN_COMMAND, async ({ data: { type, options: stored, projectPath } }) => {
         await connected;
@@ -203,6 +210,7 @@ export function runConfigurationsFeature(definitions: Readonly<Record<string, un
     ];
 
     return () => {
+      detachDebugging();
       surfaceResolvers.delete(resolveEditor);
       editors.clear();
       for (const stop of listeners) {

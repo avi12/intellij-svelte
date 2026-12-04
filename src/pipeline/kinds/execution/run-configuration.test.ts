@@ -118,3 +118,34 @@ test("an option without a default fails the build, naming the file and the fix",
     /a\.run\.ts: [\s\S]*every option needs a default/u
   );
 });
+
+// A `debug` added to a type, edited or removed: extension lines the host registers or disposes, a generated
+// breakpoint type the hot-swap agent defines, and the file patterns it reads again.
+test("adding, editing and removing a debugger applies to a running IDE", async () => {
+  function debugging(pattern: string) {
+    return planOf({
+      a: {
+        ...base,
+        debug: {
+          filePatterns: [pattern],
+          start: () => ({
+            adapter: {
+              command: "adapter"
+            }
+          })
+        }
+      }
+    });
+  }
+
+  const without = await planOf({ a: base });
+  const added = await debugging("*.py");
+  const edited = await debugging("*.rb");
+  const lines = added.pluginXml.extensions?.join("") ?? "";
+  assert.match(lines, /<programRunner implementation="[\w.]+\.HostDebugRunner"/u);
+  assert.match(lines, /<xdebugger\.breakpointType implementation="[\w.]+\.ABreakpointType"/u);
+  assert.equal(Object.keys(added.hostFiles).length, Object.keys(without.hostFiles).length + 1);
+  assert.deepEqual(edited.pluginXml, added.pluginXml);
+  assert.deepEqual(edited.hostFiles, added.hostFiles);
+  assert.notDeepEqual(edited.hostProperties, added.hostProperties);
+});

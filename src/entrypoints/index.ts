@@ -42,3 +42,6 @@ export type {
   RunProducer
 } from "#src/pipeline/kinds/execution/run-definition.js";
 export { defineRunConfiguration } from "./run.ts";
+export { DebugRequest } from "#src/pipeline/kinds/execution/debug-definition.js";
+export type { DebugAdapter, DebugConfiguration } from "#src/pipeline/kinds/execution/debug-definition.js";
+export type { RunDebugger } from "#src/pipeline/kinds/execution/run-definition.js";
