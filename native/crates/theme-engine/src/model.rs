@@ -136,6 +136,11 @@ pub struct ResolvedTheme {
     pub files: Vec<ThemeResource>,
 }
 
+/// Where the plugin keeps a theme's JSON.
+pub(crate) fn theme_path(slug: &str) -> String {
+    format!("/themes/{slug}.theme.json")
+}
+
 /// Where the colour scheme of a theme is, as the theme JSON names it.
 pub(crate) fn scheme_path(slug: &str) -> String {
     format!("/colorSchemes/{slug}")

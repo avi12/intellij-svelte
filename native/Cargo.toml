@@ -26,6 +26,7 @@ style-engine = { path = "crates/style-engine", version = "=0.0.1" }
 svelte-hot = { path = "crates/svelte-hot", version = "=0.0.1" }
 sysinfo = { version = "=0.40.5", default-features = false, features = ["system"] }
 tempfile = "=3.23.0"
+theme-engine = { path = "crates/theme-engine", version = "=0.0.1" }
 thiserror = "=2.0.21"
 tiny_http = "=0.12.0"
 toolchain = { path = "crates/toolchain", version = "=0.0.1" }

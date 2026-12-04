@@ -1,6 +1,6 @@
-//! The build-time theme resolution of intellij-svelte, ported from `src/theme/` with output
-//! identical to it: a theme's options become the `.theme.json` and editor colour scheme the IDE
-//! loads. Each step has a typed function and a JSON-in, JSON-out one in [`entry`].
+//! The build-time theme resolution of intellij-svelte: a theme's options become the `.theme.json`
+//! and editor colour scheme the IDE loads. Each step has a typed function and a JSON-in, JSON-out
+//! one in [`entry`].
 
 pub mod entry;
 mod error;

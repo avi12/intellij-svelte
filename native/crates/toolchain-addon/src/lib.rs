@@ -1,4 +1,5 @@
-//! The Node addon the build runs: the `toolchain` crate's JSON entry functions, for `src/toolchain`.
+//! The Node addon the build runs: the JSON entry functions of the `toolchain` and `theme-engine`
+//! crates, for `src/toolchain`.
 //!
 //! It is built by cargo on the developer's machine and never ships in a plugin. Every argument is
 //! read into the crate's own types, which reject what they do not know, and every answer is JSON
@@ -13,6 +14,7 @@ mod answer;
 pub mod extensions;
 pub mod i18n;
 pub mod manifest;
+pub mod theme;
 
 use napi_derive::napi;
 

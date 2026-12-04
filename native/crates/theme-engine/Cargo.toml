@@ -1,6 +1,6 @@
 [package]
 name = "theme-engine"
-description = "The build-time theme resolution of intellij-svelte in Rust, answering what src/theme/ answers: JSON in and JSON out, with no Node and no napi"
+description = "The build-time theme resolution of intellij-svelte: JSON in and JSON out, with no Node and no napi"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

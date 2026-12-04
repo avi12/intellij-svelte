@@ -3,7 +3,7 @@
 /// Why a theme step stopped.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    /// A mistake in the theme's own files, in the words the TypeScript build uses.
+    /// A mistake in the theme's own files, in the words the build prints.
     #[error("{0}")]
     Build(String),
     /// The JSON handed to an entry function is not JSON of the expected shape.

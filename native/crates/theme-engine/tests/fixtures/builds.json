@@ -92,6 +92,8 @@
           },
           "files": [],
           "themeJson": "{\n  \"name\": \"Dusk Light\",\n  \"dark\": false,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk-light.xml\",\n  \"colors\": {\n    \"accent\": \"#3574f0\"\n  },\n  \"ui\": {\n    \"*\": {\n      \"selectionBackground\": \"accent\"\n    },\n    \"ProgressBar.progressColor\": \"accent\",\n    \"Button.arc\": 6\n  },\n  \"icons\": {\n    \"/icons/old.svg\": \"/icons/new.svg\"\n  }\n}\n",
+          "themePath": "/themes/dusk-light.theme.json",
+          "colorSchemePath": "/colorSchemes/dusk-light",
           "schemeXml": "<scheme name=\"Dusk Light\" version=\"142\" parent_scheme=\"Default\">\n  <colors>\n    <option name=\"SELECTION_BACKGROUND\" value=\"3574f0\"/>\n  </colors>\n  <attributes>\n    <option name=\"DEFAULT_KEYWORD\">\n      <value>\n        <option name=\"FOREGROUND\" value=\"cf8e6d\"/>\n        <option name=\"FONT_TYPE\" value=\"1\"/>\n      </value>\n    </option>\n    <option name=\"ERRORS_ATTRIBUTES\">\n      <value>\n        <option name=\"EFFECT_COLOR\" value=\"d93025\"/>\n        <option name=\"EFFECT_TYPE\" value=\"2\"/>\n      </value>\n    </option>\n    <option name=\"DEFAULT_STRING\" baseAttributes=\"DEFAULT_KEYWORD\"/>\n  </attributes>\n</scheme>\n"
         },
         {
@@ -143,6 +145,8 @@
           },
           "files": [],
           "themeJson": "{\n  \"name\": \"Dusk Dark\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk-dark.xml\",\n  \"colors\": {\n    \"accent\": \"#5b7fd6\"\n  },\n  \"ui\": {\n    \"*\": {\n      \"selectionBackground\": \"accent\"\n    },\n    \"ProgressBar.progressColor\": \"accent\",\n    \"Button.arc\": 6\n  },\n  \"icons\": {\n    \"/icons/old.svg\": \"/icons/new.svg\"\n  }\n}\n",
+          "themePath": "/themes/dusk-dark.theme.json",
+          "colorSchemePath": "/colorSchemes/dusk-dark",
           "schemeXml": "<scheme name=\"Dusk Dark\" version=\"142\" parent_scheme=\"Darcula\">\n  <colors>\n    <option name=\"SELECTION_BACKGROUND\" value=\"5b7fd6\"/>\n  </colors>\n  <attributes>\n    <option name=\"DEFAULT_KEYWORD\">\n      <value>\n        <option name=\"FOREGROUND\" value=\"cf8e6d\"/>\n        <option name=\"FONT_TYPE\" value=\"1\"/>\n      </value>\n    </option>\n    <option name=\"ERRORS_ATTRIBUTES\">\n      <value>\n        <option name=\"EFFECT_COLOR\" value=\"ff6b68\"/>\n        <option name=\"EFFECT_TYPE\" value=\"2\"/>\n      </value>\n    </option>\n    <option name=\"DEFAULT_STRING\" baseAttributes=\"DEFAULT_KEYWORD\"/>\n  </attributes>\n</scheme>\n"
         }
       ]
@@ -180,7 +184,8 @@
             }
           },
           "files": [],
-          "themeJson": "{\n  \"name\": \"Toy Dusk\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"parentTheme\": \"Darcula\",\n  \"ui\": {\n    \"Button.default.startBackground\": \"#5b7fd6\"\n  }\n}\n"
+          "themeJson": "{\n  \"name\": \"Toy Dusk\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"parentTheme\": \"Darcula\",\n  \"ui\": {\n    \"Button.default.startBackground\": \"#5b7fd6\"\n  }\n}\n",
+          "themePath": "/themes/dusk.theme.json"
         }
       ]
     }
@@ -367,6 +372,8 @@
           },
           "files": [],
           "themeJson": "{\n  \"name\": \"X\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk.xml\"\n}\n",
+          "themePath": "/themes/dusk.theme.json",
+          "colorSchemePath": "/colorSchemes/dusk",
           "schemeXml": "<scheme name=\"X\" version=\"142\" parent_scheme=\"Darcula\">\n  <attributes>\n    <option name=\"DEFAULT_KEYWORD\">\n      <value>\n        <option name=\"FOREGROUND\" value=\"aabbcc\"/>\n        <option name=\"BACKGROUND\" value=\"ffffff\"/>\n        <option name=\"FONT_TYPE\" value=\"3\"/>\n        <option name=\"EFFECT_COLOR\" value=\"010203\"/>\n        <option name=\"EFFECT_TYPE\" value=\"0\"/>\n        <option name=\"ERROR_STRIPE_COLOR\" value=\"123456\"/>\n      </value>\n    </option>\n  </attributes>\n</scheme>\n"
         }
       ]
@@ -467,7 +474,8 @@
               "resource": "/themes/dusk-emptyframebackground.jpeg"
             }
           ],
-          "themeJson": "{\n  \"name\": \"Dusk\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"colors\": {\n    \"accent\": \"#3574f0\"\n  },\n  \"icons\": {\n    \"ColorPalette\": {\n      \"Actions.Red\": \"#3574f0\",\n      \"#db5860\": \"#d61a26\"\n    }\n  },\n  \"background\": {\n    \"image\": \"themes/dusk-background.png\",\n    \"transparency\": 15,\n    \"fill\": \"scale\",\n    \"anchor\": \"center\"\n  },\n  \"emptyFrameBackground\": {\n    \"image\": \"themes/dusk-emptyframebackground.jpeg\",\n    \"transparency\": 100,\n    \"fill\": \"scale\",\n    \"anchor\": \"center\"\n  }\n}\n"
+          "themeJson": "{\n  \"name\": \"Dusk\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"colors\": {\n    \"accent\": \"#3574f0\"\n  },\n  \"icons\": {\n    \"ColorPalette\": {\n      \"Actions.Red\": \"#3574f0\",\n      \"#db5860\": \"#d61a26\"\n    }\n  },\n  \"background\": {\n    \"image\": \"themes/dusk-background.png\",\n    \"transparency\": 15,\n    \"fill\": \"scale\",\n    \"anchor\": \"center\"\n  },\n  \"emptyFrameBackground\": {\n    \"image\": \"themes/dusk-emptyframebackground.jpeg\",\n    \"transparency\": 100,\n    \"fill\": \"scale\",\n    \"anchor\": \"center\"\n  }\n}\n",
+          "themePath": "/themes/dusk.theme.json"
         }
       ]
     }
@@ -608,7 +616,9 @@
               "resource": "/colorSchemes/dusk.xml"
             }
           ],
-          "themeJson": "{\n  \"name\": \"X\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk.xml\"\n}\n"
+          "themeJson": "{\n  \"name\": \"X\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk.xml\"\n}\n",
+          "themePath": "/themes/dusk.theme.json",
+          "colorSchemePath": "/colorSchemes/dusk"
         }
       ]
     }
@@ -647,6 +657,8 @@
           },
           "files": [],
           "themeJson": "{\n  \"name\": \"X Light\",\n  \"dark\": false,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk-light.xml\"\n}\n",
+          "themePath": "/themes/dusk-light.theme.json",
+          "colorSchemePath": "/colorSchemes/dusk-light",
           "schemeXml": "<scheme name=\"X Light\" version=\"142\" parent_scheme=\"Default\">\n</scheme>\n"
         },
         {
@@ -667,7 +679,9 @@
               "resource": "/colorSchemes/dusk-dark.xml"
             }
           ],
-          "themeJson": "{\n  \"name\": \"X Dark\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk-dark.xml\"\n}\n"
+          "themeJson": "{\n  \"name\": \"X Dark\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk-dark.xml\"\n}\n",
+          "themePath": "/themes/dusk-dark.theme.json",
+          "colorSchemePath": "/colorSchemes/dusk-dark"
         }
       ]
     }
@@ -705,6 +719,8 @@
           },
           "files": [],
           "themeJson": "{\n  \"name\": \"X\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk.xml\"\n}\n",
+          "themePath": "/themes/dusk.theme.json",
+          "colorSchemePath": "/colorSchemes/dusk",
           "schemeXml": "<scheme name=\"X\" version=\"142\" parent_scheme=\"Darcula\">\n</scheme>\n"
         }
       ]
@@ -818,7 +834,8 @@
             }
           },
           "files": [],
-          "themeJson": "{\n  \"name\": \"X\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"ui\": {\n    \"Button.arc\": 1.25\n  }\n}\n"
+          "themeJson": "{\n  \"name\": \"X\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"ui\": {\n    \"Button.arc\": 1.25\n  }\n}\n",
+          "themePath": "/themes/dusk.theme.json"
         }
       ]
     }
@@ -919,7 +936,8 @@
             }
           },
           "files": [],
-          "themeJson": "{\n  \"name\": \"X\",\n  \"dark\": true,\n  \"author\": \"A <b> & \\\"c\\\"\",\n  \"ui\": {\n    \"Button.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"ComboBox.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"TextField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"PasswordField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"FormattedTextField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"Spinner.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"SearchFieldWithExtension.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"IntellijSvelte.bevel.size\": 3,\n    \"IntellijSvelte.bevel.inputInsets\": \"1,2,3,4\"\n  }\n}\n"
+          "themeJson": "{\n  \"name\": \"X\",\n  \"dark\": true,\n  \"author\": \"A <b> & \\\"c\\\"\",\n  \"ui\": {\n    \"Button.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"ComboBox.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"TextField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"PasswordField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"FormattedTextField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"Spinner.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"SearchFieldWithExtension.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"IntellijSvelte.bevel.size\": 3,\n    \"IntellijSvelte.bevel.inputInsets\": \"1,2,3,4\"\n  }\n}\n",
+          "themePath": "/themes/dusk.theme.json"
         }
       ]
     }
@@ -981,7 +999,9 @@
               "resource": "/colorSchemes/dusk-light.xml"
             }
           ],
-          "themeJson": "{\n  \"name\": \"Dusk Light\",\n  \"dark\": false,\n  \"author\": \"Example\",\n  \"parentTheme\": \"Islands Light\",\n  \"editorScheme\": \"/colorSchemes/dusk-light.xml\",\n  \"ui\": {\n    \"Island.borderColor\": \"#101010\",\n    \"ToolWindow.background\": \"#101010\"\n  },\n  \"icons\": {\n    \"/actions/compile.svg\": \"/themes/dusk-light-icons/0.svg\"\n  }\n}\n"
+          "themeJson": "{\n  \"name\": \"Dusk Light\",\n  \"dark\": false,\n  \"author\": \"Example\",\n  \"parentTheme\": \"Islands Light\",\n  \"editorScheme\": \"/colorSchemes/dusk-light.xml\",\n  \"ui\": {\n    \"Island.borderColor\": \"#101010\",\n    \"ToolWindow.background\": \"#101010\"\n  },\n  \"icons\": {\n    \"/actions/compile.svg\": \"/themes/dusk-light-icons/0.svg\"\n  }\n}\n",
+          "themePath": "/themes/dusk-light.theme.json",
+          "colorSchemePath": "/colorSchemes/dusk-light"
         },
         {
           "id": "com.example.kept-dark",
@@ -1013,7 +1033,9 @@
               "resource": "/colorSchemes/dusk-dark.xml"
             }
           ],
-          "themeJson": "{\n  \"name\": \"Dusk Dark\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"parentTheme\": \"Islands Dark\",\n  \"editorScheme\": \"/colorSchemes/dusk-dark.xml\",\n  \"ui\": {\n    \"Island.borderColor\": \"#101010\",\n    \"ToolWindow.background\": \"#101010\"\n  },\n  \"icons\": {\n    \"/actions/compile.svg\": \"/themes/dusk-dark-icons/0.svg\"\n  }\n}\n"
+          "themeJson": "{\n  \"name\": \"Dusk Dark\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"parentTheme\": \"Islands Dark\",\n  \"editorScheme\": \"/colorSchemes/dusk-dark.xml\",\n  \"ui\": {\n    \"Island.borderColor\": \"#101010\",\n    \"ToolWindow.background\": \"#101010\"\n  },\n  \"icons\": {\n    \"/actions/compile.svg\": \"/themes/dusk-dark-icons/0.svg\"\n  }\n}\n",
+          "themePath": "/themes/dusk-dark.theme.json",
+          "colorSchemePath": "/colorSchemes/dusk-dark"
         }
       ]
     }
@@ -1056,7 +1078,8 @@
               "resource": "/themes/dusk-background.png"
             }
           ],
-          "themeJson": "{\n  \"name\": \"Dusk\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"background\": {\n    \"image\": \"themes/dusk-background.png\",\n    \"transparency\": 15,\n    \"fill\": \"scale\",\n    \"anchor\": \"center\"\n  }\n}\n"
+          "themeJson": "{\n  \"name\": \"Dusk\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"background\": {\n    \"image\": \"themes/dusk-background.png\",\n    \"transparency\": 15,\n    \"fill\": \"scale\",\n    \"anchor\": \"center\"\n  }\n}\n",
+          "themePath": "/themes/dusk.theme.json"
         }
       ]
     }
@@ -1105,7 +1128,8 @@
             }
           },
           "files": [],
-          "themeJson": "{\n  \"name\": \"Cyberpunk Light\",\n  \"dark\": false,\n  \"author\": \"Example\",\n  \"ui\": {\n    \"Button.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"ComboBox.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"TextField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"PasswordField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"FormattedTextField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"Spinner.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"SearchFieldWithExtension.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"IntellijSvelte.bevel.size\": 7,\n    \"IntellijSvelte.bevel.width\": 2,\n    \"IntellijSvelte.bevel.buttonInsets\": \"3,14,3,14\"\n  }\n}\n"
+          "themeJson": "{\n  \"name\": \"Cyberpunk Light\",\n  \"dark\": false,\n  \"author\": \"Example\",\n  \"ui\": {\n    \"Button.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"ComboBox.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"TextField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"PasswordField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"FormattedTextField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"Spinner.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"SearchFieldWithExtension.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"IntellijSvelte.bevel.size\": 7,\n    \"IntellijSvelte.bevel.width\": 2,\n    \"IntellijSvelte.bevel.buttonInsets\": \"3,14,3,14\"\n  }\n}\n",
+          "themePath": "/themes/dusk-light.theme.json"
         },
         {
           "id": "CyberpunkDark",
@@ -1130,7 +1154,8 @@
             }
           },
           "files": [],
-          "themeJson": "{\n  \"name\": \"Cyberpunk Dark\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"ui\": {\n    \"Button.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"ComboBox.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"TextField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"PasswordField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"FormattedTextField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"Spinner.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"SearchFieldWithExtension.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"IntellijSvelte.bevel.size\": 7,\n    \"IntellijSvelte.bevel.width\": 2,\n    \"IntellijSvelte.bevel.buttonInsets\": \"3,14,3,14\"\n  }\n}\n"
+          "themeJson": "{\n  \"name\": \"Cyberpunk Dark\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"ui\": {\n    \"Button.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"ComboBox.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"TextField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"PasswordField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"FormattedTextField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"Spinner.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"SearchFieldWithExtension.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"IntellijSvelte.bevel.size\": 7,\n    \"IntellijSvelte.bevel.width\": 2,\n    \"IntellijSvelte.bevel.buttonInsets\": \"3,14,3,14\"\n  }\n}\n",
+          "themePath": "/themes/dusk-dark.theme.json"
         }
       ]
     }
@@ -1220,6 +1245,8 @@
           },
           "files": [],
           "themeJson": "{\n  \"name\": \"Dusk Light\",\n  \"dark\": false,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk-light.xml\",\n  \"colors\": {\n    \"accent\": \"#3574f0\"\n  },\n  \"ui\": {\n    \"2\": true,\n    \"10\": \"#101010\",\n    \"Window.undecorated.border\": \"1,1,1,1,ffffff\",\n    \"Popup.Border.color\": \"accent\"\n  }\n}\n",
+          "themePath": "/themes/dusk-light.theme.json",
+          "colorSchemePath": "/colorSchemes/dusk-light",
           "schemeXml": "<scheme name=\"Dusk Light\" version=\"142\" parent_scheme=\"Default\">\n  <colors>\n    <option name=\"SELECTION_FOREGROUND\" value=\"\"/>\n    <option name=\"PROMOTION_PANE\" value=\"202020\"/>\n  </colors>\n  <attributes>\n    <option name=\"DEFAULT_INSTANCE_METHOD\">\n      <value>\n        <option name=\"FOREGROUND\" value=\"3574f0\"/>\n        <option name=\"EFFECT_COLOR\" value=\"3574f0\"/>\n        <option name=\"EFFECT_TYPE\" value=\"1\"/>\n      </value>\n    </option>\n  </attributes>\n</scheme>\n"
         },
         {
@@ -1261,6 +1288,8 @@
           },
           "files": [],
           "themeJson": "{\n  \"name\": \"Dusk Dark\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk-dark.xml\",\n  \"colors\": {\n    \"accent\": \"#3574f0\",\n    \"deep\": \"#101010\"\n  },\n  \"ui\": {\n    \"2\": true,\n    \"10\": \"#101010\",\n    \"Window.undecorated.border\": \"1,1,1,1,000000\",\n    \"Popup.Border.color\": \"accent\"\n  }\n}\n",
+          "themePath": "/themes/dusk-dark.theme.json",
+          "colorSchemePath": "/colorSchemes/dusk-dark",
           "schemeXml": "<scheme name=\"Dusk Dark\" version=\"142\" parent_scheme=\"Darcula\">\n  <colors>\n    <option name=\"SELECTION_FOREGROUND\" value=\"\"/>\n    <option name=\"PROMOTION_PANE\" value=\"202020\"/>\n  </colors>\n  <attributes>\n    <option name=\"DEFAULT_INSTANCE_METHOD\">\n      <value>\n        <option name=\"FOREGROUND\" value=\"3574f0\"/>\n        <option name=\"EFFECT_COLOR\" value=\"3574f0\"/>\n        <option name=\"EFFECT_TYPE\" value=\"1\"/>\n      </value>\n    </option>\n  </attributes>\n</scheme>\n"
         }
       ]
