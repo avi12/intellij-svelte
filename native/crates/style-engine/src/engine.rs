@@ -132,7 +132,7 @@ impl Engine {
         match operation {
             Operation::Create { id, tag } => self.tree.create(id, &tag),
             Operation::Set { id, name, value } => {
-                let is_input = STYLE_INPUTS.contains(&name.as_str());
+                let is_input = STYLE_INPUTS.contains(&&*name);
                 self.tree.set_attribute(id, &name, value);
                 if is_input {
                     self.invalidate(id);
@@ -140,7 +140,7 @@ impl Engine {
             }
             Operation::Unset { id, name } => {
                 self.tree.remove_attribute(id, &name);
-                if STYLE_INPUTS.contains(&name.as_str()) {
+                if STYLE_INPUTS.contains(&&*name) {
                     self.invalidate(id);
                 }
             }

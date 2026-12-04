@@ -8,6 +8,7 @@ pub mod cascade;
 pub mod engine;
 pub mod environment;
 pub mod media;
+pub mod schema;
 pub mod selectors;
 pub mod stylesheet;
 mod tree;

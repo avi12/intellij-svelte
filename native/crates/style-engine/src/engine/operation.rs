@@ -3,6 +3,8 @@
 use serde::Deserialize;
 use serde_json::Value;
 
+use crate::schema::Name;
+
 /// One change of the element tree. `Surface` says which elements are a shown surface's content.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(tag = "op", rename_all = "lowercase", deny_unknown_fields)]
@@ -12,14 +14,14 @@ pub enum Operation {
         /// Its native id.
         id: u32,
         /// Its tag.
-        tag: String,
+        tag: Name,
     },
     /// Sets an attribute.
     Set {
         /// The element.
         id: u32,
         /// The attribute.
-        name: String,
+        name: Name,
         /// Any JSON value.
         value: Value,
     },
@@ -28,7 +30,7 @@ pub enum Operation {
         /// The element.
         id: u32,
         /// The attribute.
-        name: String,
+        name: Name,
     },
     /// Replaces an element's child elements.
     Children {
@@ -40,7 +42,7 @@ pub enum Operation {
     /// Replaces a surface's top elements.
     Surface {
         /// The surface.
-        surface: String,
+        surface: Name,
         /// The elements, in order.
         children: Vec<u32>,
     },
@@ -49,14 +51,14 @@ pub enum Operation {
         /// The element.
         id: u32,
         /// The event.
-        event: String,
+        event: Name,
     },
     /// The host no longer needs an event; the engine ignores it.
     Unlisten {
         /// The element.
         id: u32,
         /// The event.
-        event: String,
+        event: Name,
     },
     /// The element is gone.
     Dispose {

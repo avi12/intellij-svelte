@@ -3,6 +3,8 @@
 
 use serde::Deserialize;
 
+use crate::schema::{Name, Positive};
+
 /// The size of a surface the host has not reported yet.
 pub const UNKNOWN_SIZE: f64 = f64::INFINITY;
 
@@ -88,7 +90,7 @@ pub struct HostEnvironment {
     /// `forced-colors`.
     pub forced_colors: Option<ForcedColors>,
     /// Device pixels per CSS pixel.
-    pub scale: f64,
+    pub scale: Positive,
     /// `hover`.
     pub hover: Option<Hover>,
     /// `any-hover`.
@@ -104,7 +106,7 @@ pub struct HostEnvironment {
     /// `display-mode`.
     pub display_mode: Option<DisplayMode>,
     /// The IDE's UI language, which no media query reads.
-    pub locale: String,
+    pub locale: Name,
     /// Bits per colour channel.
     pub color_bits: Option<u32>,
 }
@@ -193,7 +195,7 @@ impl Environment {
         );
         self.contrast = ask(missing, host.contrast, "prefers-contrast");
         self.forced_colors = ask(missing, host.forced_colors, "forced-colors");
-        self.scale = host.scale;
+        self.scale = host.scale.get();
         self.hover = ask(missing, host.hover, "hover");
         self.any_hover = ask(missing, host.any_hover, "any-hover");
         self.pointer = ask(missing, host.pointer, "pointer");
