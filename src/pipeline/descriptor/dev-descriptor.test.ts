@@ -191,6 +191,7 @@ test("an extension the host registers carries a stamp of the resources it names"
   <extensions defaultExtensionNs="com.intellij">
     <fileType name="Toy" path="/types/Toy.xml"/>
     <themeProvider path="/types/Toy.xml"/>
+    <lang.parserDefinition path="/types/Toy.xml"/>
   </extensions>
 </idea-plugin>`;
   const { contributions } = splitForDevelopment({
@@ -203,7 +204,8 @@ test("an extension the host registers carries a stamp of the resources it names"
   });
   assert.deepEqual(
     contributions.map(contribution => ("resourceStamp" in contribution ? contribution.resourceStamp : undefined)),
-    ["digest", undefined]
+    // A theme is the jar's at start and is still stamped; a point that cannot change is left to the jar
+    ["digest", "digest", undefined]
   );
 });
 

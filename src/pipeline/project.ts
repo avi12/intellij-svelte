@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -33,6 +33,7 @@ import {
   stickyNotificationGroupId
 } from "./host/host-contract.ts";
 import { writeHostProject } from "./host/host-project.ts";
+import type { HostFile } from "./kinds/definition.ts";
 import { planBuild } from "./plan.ts";
 import { runPrebuild } from "./prebuild.ts";
 import { renderProjectGate } from "./project-gate.ts";
@@ -70,10 +71,13 @@ function isOptionalDescriptor(file: PlannedFile): file is Extract<PlannedFile, {
 async function developmentDescriptor({
   pluginXml,
   declaredFiles,
+  entrypointFiles,
   pluginBundle
 }: {
   pluginXml: string;
   declaredFiles: readonly PlannedFile[];
+  /** The resources the entrypoints write (a theme's JSON), which an extension names like a declared one. */
+  entrypointFiles: readonly PlannedFile[];
   /** `declarative.resourceBundle`. */
   pluginBundle: string | undefined;
 }) {
@@ -81,7 +85,7 @@ async function developmentDescriptor({
   const points = new Map(model.extensionPoints.map(point => [point.name, point]));
   const topics = new Map(model.listenerTopics.map(topic => [topic.listenerInterface, topic]));
   const facts = {
-    resources: resourceDigests(declaredFiles),
+    resources: resourceDigests([...declaredFiles, ...entrypointFiles]),
     pluginBundle,
     pointOf: (name: string) => points.get(name),
     topicOf: (listenerInterface: string) => topics.get(listenerInterface)
@@ -131,6 +135,30 @@ async function developmentDescriptor({
       }
     }
   };
+}
+
+/** A kind's host files as planned ones; a missing optional file is none. */
+function plannedFilesOf({ hostFiles, root }: { hostFiles: Readonly<Record<string, HostFile>>; root: string }) {
+  const planned: PlannedFile[] = [];
+  for (const [to, file] of Object.entries(hostFiles)) {
+    if ("content" in file) {
+      planned.push({
+        to,
+        text: file.content
+      });
+      continue;
+    }
+
+    const from = path.resolve(root, file.copyFrom);
+    if (existsSync(from)) {
+      planned.push({
+        to,
+        from
+      });
+    }
+  }
+
+  return planned;
 }
 
 /** What tells the host in an IDE already running where this development run is. */
@@ -256,6 +284,10 @@ export async function prepareProject({
     ? await developmentDescriptor({
         pluginXml,
         declaredFiles,
+        entrypointFiles: plannedFilesOf({
+          hostFiles: Object.assign({}, ...plan.map(kind => kind.hostFiles)),
+          root
+        }),
         pluginBundle: config.i18n?.bundle ?? config.declarative?.resourceBundle
       })
     : {

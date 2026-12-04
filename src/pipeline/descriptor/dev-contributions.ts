@@ -181,8 +181,10 @@ export function contributionOf({
       point,
       xml
     });
-    // A static one is the jar's, which holds the resources as they were at start
-    const read = isStatic
+    // A static one of a point that cannot change is the jar's for good. One that can (a theme) is stamped like any
+    // other, so an edit of its file withdraws the jar's registration and registers it again from disk
+    const isFixed = isStatic && point?.isDynamic !== true;
+    const read = isFixed
       ? {}
       : resourcesOf({
           item,

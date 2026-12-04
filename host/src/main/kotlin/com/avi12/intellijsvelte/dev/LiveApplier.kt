@@ -12,6 +12,7 @@ import com.avi12.intellijsvelte.dev.resources.diskResources
 import com.avi12.intellijsvelte.dev.resources.reloadLanguages
 import com.avi12.intellijsvelte.dev.resources.reloadSyntaxTrees
 import com.avi12.intellijsvelte.json.JsonReader
+import com.avi12.intellijsvelte.themes.keepingShownTheme
 import com.intellij.openapi.application.WriteAction
 import java.nio.file.Path
 import kotlin.io.path.readText
@@ -81,7 +82,7 @@ internal class LiveApplier(
       diskResources.refresh(folder, openProjects())
     }
     // As the IDE loads a plugin: a contribution such as a file type changes models that only a write action may touch
-    val outcome = WriteAction.compute<ApplyOutcome, RuntimeException> { registry.apply(change) }
+    val outcome = keepingShownTheme { WriteAction.compute<ApplyOutcome, RuntimeException> { registry.apply(change) } }
     jarHeld = jarHeld - outcome.withdrawn.toSet()
     val hasFailed = outcome.failure != null
     if (hasFailed) {
