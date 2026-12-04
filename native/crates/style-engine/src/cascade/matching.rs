@@ -2,19 +2,19 @@
 
 use std::borrow::Cow;
 use std::cmp::Ordering;
-use std::collections::HashMap;
-use std::sync::Arc;
 
+use serde_json::Value;
+
+use crate::cascade::index::Candidate;
 use crate::cascade::{BoxSize, ContainerRef, Input};
 use crate::selectors::parts::Part;
 use crate::selectors::{matches_selector, ComplexSelector};
-use crate::stylesheet::{
-    parse_declarations, ContainerQuery, Declaration, Rule, ScopeBounds, Stylesheet,
-};
+use crate::stylesheet::{parse_declarations, ContainerQuery, Declaration, Rule, ScopeBounds};
 
 const INLINE_SPECIFICITY: u64 = u64::MAX;
 const UNLAYERED: usize = usize::MAX;
 const STYLE_ATTRIBUTE: &str = "style";
+const ID_ATTRIBUTE: &str = "id";
 
 /// Where a declaration was written, for the problem that names it.
 #[derive(Debug, Clone, Copy)]
@@ -40,16 +40,6 @@ pub(crate) struct Match<'a> {
     layer: usize,
     pub(crate) part: Option<Part>,
     pub(crate) is_broad: bool,
-}
-
-// A layer's rank is the last place its name is written across the sheets.
-fn layer_ranks(sheets: &[Arc<Stylesheet>]) -> HashMap<&str, usize> {
-    sheets
-        .iter()
-        .flat_map(|sheet| sheet.layers.iter())
-        .enumerate()
-        .map(|(i_layer, name)| (name.as_str(), i_layer))
-        .collect()
 }
 
 fn is_container_matching(
@@ -187,13 +177,12 @@ pub(crate) fn collect<'a>(
     containers: &[ContainerRef],
     unanswered: &mut Vec<&'static str>,
 ) -> Vec<Match<'a>> {
-    let ranks = layer_ranks(input.sheets);
     let mut matches = Vec::new();
-    let rules = input
-        .sheets
-        .iter()
-        .flat_map(|sheet| sheet.rules.iter().map(move |rule| (sheet, rule)));
-    for (i_rule, (sheet, rule)) in rules.enumerate() {
+    let candidates = input.tree.node(input.id).into_iter().flat_map(|node| {
+        let id = node.attributes.get(ID_ATTRIBUTE).and_then(Value::as_str);
+        input.rules.candidates(&node.tag, id, &node.classes)
+    });
+    for Candidate { order, file, rule } in candidates {
         if !is_active(rule, containers, input, unanswered) {
             continue;
         }
@@ -203,10 +192,11 @@ pub(crate) fn collect<'a>(
             .iter()
             .filter(|selector| matches_selector(selector, input.tree, input.id))
             .collect();
-        let layer = rule.layer.as_ref().map_or(UNLAYERED, |name| {
-            ranks.get(name.as_str()).copied().unwrap_or(0)
-        });
-        matches_of(&sheet.file, rule, &selected, (i_rule, layer), &mut matches);
+        let layer = rule
+            .layer
+            .as_ref()
+            .map_or(UNLAYERED, |name| input.rules.layer_rank(name));
+        matches_of(file, rule, &selected, (order, layer), &mut matches);
     }
 
     if let Some(text) = input.tree.text_attribute(input.id, STYLE_ATTRIBUTE) {

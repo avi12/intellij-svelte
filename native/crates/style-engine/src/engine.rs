@@ -147,7 +147,7 @@ impl Engine {
             Operation::Children { id, children } => {
                 self.tree.set_children(id, children);
                 self.invalidate_new_children(id);
-                if self.sheets.uses_relational_selectors() {
+                if self.sheets.rules.uses_relational_selectors() {
                     self.invalidate(id);
                 }
             }
@@ -196,7 +196,7 @@ impl Engine {
             return;
         }
 
-        let is_relational = self.sheets.uses_relational_selectors();
+        let is_relational = self.sheets.rules.uses_relational_selectors();
         let target = if is_relational {
             self.tree.top_of(id)
         } else {

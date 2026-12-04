@@ -34,7 +34,7 @@ impl Engine {
             id,
             container_id: id,
             parent,
-            sheets: &self.sheets.list,
+            rules: &self.sheets.rules,
             environment,
             sizes: &self.sizes,
         })
@@ -137,7 +137,7 @@ impl Engine {
             .copied()
             .filter(|id| !self.has_dirty_ancestor(*id, &dirty))
             .collect();
-        let should_want_states = self.sheets.uses_host_states();
+        let should_want_states = self.sheets.rules.uses_host_states();
         let mut out = FlushResult::default();
         for id in pending {
             let is_shown = self.is_in_surface(id);

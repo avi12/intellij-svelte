@@ -1,20 +1,21 @@
 //! One element's style: what it inherits, what its rules say, and what the engine works out.
 
 mod apply;
+mod index;
 mod keyframes;
 mod matching;
 mod variables;
 
 use std::collections::HashMap;
-use std::sync::Arc;
 
 use crate::environment::Environment;
 use crate::javascript::object::{JsObject, WireValue};
-use crate::stylesheet::Stylesheet;
 use crate::tree::Tree;
 use crate::values::keys::{engine, wire as keys};
 use crate::values::properties::{is_engine_key, is_inherited_key};
 use apply::Application;
+
+pub use index::RuleSet;
 
 const INLINE_SIZE: &str = "inline-size";
 const HALF: f64 = 0.5;
@@ -62,8 +63,8 @@ pub struct Input<'a> {
     pub container_id: u32,
     /// Its parent's style.
     pub parent: Option<&'a ComputedStyle>,
-    /// The stylesheets, in the order they were registered.
-    pub sheets: &'a [Arc<Stylesheet>],
+    /// The stylesheets, indexed.
+    pub rules: &'a RuleSet,
     /// What media queries ask.
     pub environment: &'a Environment,
     /// The sizes the host reported.
@@ -95,7 +96,7 @@ fn apply_animation(
     let is_dark = input.environment.is_dark;
     let steps = keyframes::resolve_keyframes(
         &name,
-        input.sheets,
+        input.rules.sheets(),
         |value| variables::resolve_value(value, custom, is_dark),
         problems,
     );
