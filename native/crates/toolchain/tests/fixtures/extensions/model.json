@@ -1,0 +1,422 @@
+{
+  "schemaVersion": 1,
+  "build": "XX-1.2.3",
+  "depth": 1,
+  "listenerTopics": [],
+  "extensionPoints": [
+    {
+      "area": "application",
+      "isDynamic": true,
+      "declaringPlugin": "com.intellij",
+      "attributes": [],
+      "apiStatus": [],
+      "uses": 1,
+      "name": "com.intellij.startup",
+      "kind": "interface",
+      "baseType": "demo.Startup"
+    },
+    {
+      "area": "application",
+      "isDynamic": true,
+      "declaringPlugin": "com.intellij",
+      "attributes": [],
+      "apiStatus": [],
+      "uses": 1,
+      "name": "com.intellij.listener",
+      "kind": "interface",
+      "baseType": "demo.Listener"
+    },
+    {
+      "area": "application",
+      "isDynamic": true,
+      "declaringPlugin": "com.intellij",
+      "attributes": [],
+      "apiStatus": [],
+      "uses": 1,
+      "name": "com.intellij.checker",
+      "kind": "interface",
+      "baseType": "demo.Checker"
+    },
+    {
+      "area": "application",
+      "isDynamic": true,
+      "declaringPlugin": "com.intellij",
+      "attributes": [],
+      "apiStatus": [],
+      "uses": 1,
+      "name": "com.intellij.worker",
+      "kind": "abstractClass",
+      "baseType": "demo.Worker"
+    },
+    {
+      "area": "application",
+      "isDynamic": true,
+      "declaringPlugin": "com.intellij",
+      "attributes": [],
+      "apiStatus": [],
+      "uses": 1,
+      "name": "com.intellij.needy",
+      "kind": "abstractClass",
+      "baseType": "demo.Needy"
+    },
+    {
+      "area": "application",
+      "isDynamic": true,
+      "declaringPlugin": "com.intellij",
+      "attributes": [],
+      "apiStatus": [],
+      "uses": 1,
+      "name": "com.intellij.generic",
+      "kind": "interface",
+      "baseType": "demo.Generic"
+    },
+    {
+      "area": "application",
+      "isDynamic": true,
+      "declaringPlugin": "com.intellij",
+      "attributes": [],
+      "apiStatus": [],
+      "uses": 1,
+      "name": "com.intellij.painter",
+      "kind": "interface",
+      "baseType": "demo.Painter"
+    },
+    {
+      "area": "application",
+      "isDynamic": true,
+      "declaringPlugin": "com.intellij",
+      "attributes": [],
+      "apiStatus": [
+        "internal"
+      ],
+      "uses": 1,
+      "name": "com.intellij.secret",
+      "kind": "interface",
+      "baseType": "demo.Listener"
+    },
+    {
+      "area": "application",
+      "isDynamic": true,
+      "declaringPlugin": "com.intellij",
+      "attributes": [],
+      "apiStatus": [],
+      "uses": 1,
+      "name": "com.intellij.sealed",
+      "kind": "interface",
+      "baseType": "demo.Sealed"
+    },
+    {
+      "area": "application",
+      "isDynamic": true,
+      "declaringPlugin": "org.other",
+      "attributes": [],
+      "apiStatus": [],
+      "uses": 1,
+      "name": "org.other.foreign",
+      "kind": "interface",
+      "baseType": "demo.Listener"
+    },
+    {
+      "area": "application",
+      "isDynamic": true,
+      "declaringPlugin": "com.intellij",
+      "attributes": [],
+      "apiStatus": [],
+      "uses": 1,
+      "beanClass": "demo.DataBean",
+      "name": "com.intellij.data",
+      "kind": "bean"
+    },
+    {
+      "area": "application",
+      "isDynamic": true,
+      "declaringPlugin": "com.intellij",
+      "attributes": [
+        {
+          "name": "id",
+          "via": "attribute",
+          "type": "string",
+          "isRequired": true
+        },
+        {
+          "name": "factoryClass",
+          "via": "attribute",
+          "type": "class",
+          "isRequired": true,
+          "implements": "demo.Listener"
+        }
+      ],
+      "apiStatus": [],
+      "uses": 1,
+      "beanClass": "demo.PanelEP",
+      "name": "com.intellij.panel",
+      "kind": "bean"
+    }
+  ],
+  "types": [
+    {
+      "name": "demo.Startup",
+      "kind": "interface",
+      "superTypes": [],
+      "apiStatus": [],
+      "isKotlin": false,
+      "members": [
+        {
+          "name": "execute",
+          "jvmDescriptor": "(Lcom/intellij/openapi/project/Project;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;",
+          "signature": "(Lcom/intellij/openapi/project/Project;Lkotlin/coroutines/Continuation<-Lkotlin/Unit;>;)Ljava/lang/Object;",
+          "parameters": [
+            {
+              "type": "com.intellij.openapi.project.Project",
+              "isNullable": false
+            },
+            {
+              "type": "kotlin.coroutines.Continuation",
+              "isNullable": false
+            }
+          ],
+          "returnType": "java.lang.Object",
+          "isStatic": false,
+          "isAbstract": true,
+          "isSuspend": true,
+          "apiStatus": [],
+          "isReturnNullable": true
+        }
+      ]
+    },
+    {
+      "name": "demo.Listener",
+      "kind": "interface",
+      "superTypes": [],
+      "apiStatus": [],
+      "isKotlin": false,
+      "members": [
+        {
+          "name": "changed",
+          "jvmDescriptor": "(Ljava/lang/String;I)V",
+          "parameters": [
+            {
+              "type": "java.lang.String",
+              "isNullable": false
+            },
+            {
+              "type": "int",
+              "isNullable": false
+            }
+          ],
+          "returnType": "void",
+          "isStatic": false,
+          "isAbstract": true,
+          "isSuspend": false,
+          "apiStatus": []
+        },
+        {
+          "name": "closed",
+          "jvmDescriptor": "()V",
+          "parameters": [],
+          "returnType": "void",
+          "isStatic": false,
+          "isAbstract": false,
+          "isSuspend": false,
+          "apiStatus": []
+        }
+      ]
+    },
+    {
+      "name": "demo.Checker",
+      "kind": "interface",
+      "superTypes": [],
+      "apiStatus": [],
+      "isKotlin": false,
+      "members": [
+        {
+          "name": "isReady",
+          "jvmDescriptor": "(Lcom/intellij/openapi/project/Project;)Z",
+          "parameters": [
+            {
+              "type": "com.intellij.openapi.project.Project",
+              "isNullable": false
+            }
+          ],
+          "returnType": "boolean",
+          "isStatic": false,
+          "isAbstract": true,
+          "isSuspend": false,
+          "apiStatus": []
+        },
+        {
+          "name": "getTitle",
+          "jvmDescriptor": "()Ljava/lang/String;",
+          "parameters": [],
+          "returnType": "java.lang.String",
+          "isStatic": false,
+          "isAbstract": true,
+          "isSuspend": false,
+          "apiStatus": []
+        },
+        {
+          "name": "names",
+          "jvmDescriptor": "()Ljava/util/List;",
+          "signature": "()Ljava/util/List<Ljava/lang/String;>;",
+          "parameters": [],
+          "returnType": "java.util.List",
+          "isStatic": false,
+          "isAbstract": false,
+          "isSuspend": false,
+          "apiStatus": []
+        },
+        {
+          "name": "level",
+          "jvmDescriptor": "()Ldemo/Level;",
+          "parameters": [],
+          "returnType": "demo.Level",
+          "isStatic": false,
+          "isAbstract": false,
+          "isSuspend": false,
+          "apiStatus": []
+        },
+        {
+          "name": "frozen",
+          "jvmDescriptor": "()Z",
+          "parameters": [],
+          "returnType": "boolean",
+          "isStatic": false,
+          "isAbstract": false,
+          "isSuspend": false,
+          "apiStatus": [],
+          "isFinal": true
+        }
+      ]
+    },
+    {
+      "name": "demo.Level",
+      "kind": "enum",
+      "superTypes": [],
+      "apiStatus": [],
+      "isKotlin": false,
+      "members": []
+    },
+    {
+      "name": "demo.Worker",
+      "kind": "abstractClass",
+      "superTypes": [],
+      "apiStatus": [],
+      "isKotlin": false,
+      "members": [
+        {
+          "name": "<init>",
+          "jvmDescriptor": "()V",
+          "parameters": [],
+          "returnType": "void",
+          "isStatic": false,
+          "isAbstract": false,
+          "isSuspend": false,
+          "apiStatus": []
+        },
+        {
+          "name": "work",
+          "jvmDescriptor": "()V",
+          "parameters": [],
+          "returnType": "void",
+          "isStatic": false,
+          "isAbstract": true,
+          "isSuspend": false,
+          "apiStatus": []
+        }
+      ]
+    },
+    {
+      "name": "demo.Needy",
+      "kind": "abstractClass",
+      "superTypes": [],
+      "apiStatus": [],
+      "isKotlin": false,
+      "members": [
+        {
+          "name": "<init>",
+          "jvmDescriptor": "(Ljava/lang/String;I)V",
+          "parameters": [
+            {
+              "type": "java.lang.String",
+              "isNullable": false
+            },
+            {
+              "type": "int",
+              "isNullable": false
+            }
+          ],
+          "returnType": "void",
+          "isStatic": false,
+          "isAbstract": false,
+          "isSuspend": false,
+          "apiStatus": []
+        },
+        {
+          "name": "work",
+          "jvmDescriptor": "()V",
+          "parameters": [],
+          "returnType": "void",
+          "isStatic": false,
+          "isAbstract": true,
+          "isSuspend": false,
+          "apiStatus": []
+        }
+      ]
+    },
+    {
+      "name": "demo.Generic",
+      "kind": "interface",
+      "superTypes": [],
+      "apiStatus": [],
+      "isKotlin": false,
+      "signature": "<T::Ljava/lang/CharSequence;>Ljava/lang/Object;",
+      "members": [
+        {
+          "name": "handle",
+          "jvmDescriptor": "(Ljava/lang/CharSequence;)V",
+          "signature": "(TT;)V",
+          "parameters": [
+            {
+              "type": "java.lang.CharSequence",
+              "isNullable": false
+            }
+          ],
+          "returnType": "void",
+          "isStatic": false,
+          "isAbstract": true,
+          "isSuspend": false,
+          "apiStatus": []
+        }
+      ]
+    },
+    {
+      "name": "demo.Painter",
+      "kind": "interface",
+      "superTypes": [],
+      "apiStatus": [],
+      "isKotlin": false,
+      "members": [
+        {
+          "name": "icon",
+          "jvmDescriptor": "()Ljavax/swing/Icon;",
+          "parameters": [],
+          "returnType": "javax.swing.Icon",
+          "isStatic": false,
+          "isAbstract": true,
+          "isSuspend": false,
+          "apiStatus": []
+        }
+      ]
+    },
+    {
+      "name": "demo.Sealed",
+      "kind": "interface",
+      "superTypes": [],
+      "apiStatus": [
+        "nonExtendable"
+      ],
+      "isKotlin": false,
+      "members": []
+    }
+  ]
+}

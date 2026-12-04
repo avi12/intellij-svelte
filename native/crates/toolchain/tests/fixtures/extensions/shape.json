@@ -1,0 +1,732 @@
+{
+  "shapes": [
+    {
+      "signature": "()Z",
+      "isNullable": false,
+      "tsType": "boolean",
+      "result": {
+        "shape": {
+          "kind": "boolean",
+          "isNullable": false
+        },
+        "tsType": "boolean",
+        "reader": "ValueKind.BOOLEAN",
+        "zero": "false"
+      }
+    },
+    {
+      "signature": "()B",
+      "isNullable": false,
+      "tsType": "number",
+      "result": {
+        "shape": {
+          "kind": "byte",
+          "isNullable": false
+        },
+        "tsType": "number",
+        "reader": "ValueKind.BYTE",
+        "zero": "0.toByte()"
+      }
+    },
+    {
+      "signature": "()S",
+      "isNullable": false,
+      "tsType": "number",
+      "result": {
+        "shape": {
+          "kind": "short",
+          "isNullable": false
+        },
+        "tsType": "number",
+        "reader": "ValueKind.SHORT",
+        "zero": "0.toShort()"
+      }
+    },
+    {
+      "signature": "()I",
+      "isNullable": false,
+      "tsType": "number",
+      "result": {
+        "shape": {
+          "kind": "int",
+          "isNullable": false
+        },
+        "tsType": "number",
+        "reader": "ValueKind.INT",
+        "zero": "0"
+      }
+    },
+    {
+      "signature": "()J",
+      "isNullable": false,
+      "tsType": "number",
+      "result": {
+        "shape": {
+          "kind": "long",
+          "isNullable": false
+        },
+        "tsType": "number",
+        "reader": "ValueKind.LONG",
+        "zero": "0L"
+      }
+    },
+    {
+      "signature": "()F",
+      "isNullable": false,
+      "tsType": "number",
+      "result": {
+        "shape": {
+          "kind": "float",
+          "isNullable": false
+        },
+        "tsType": "number",
+        "reader": "ValueKind.FLOAT",
+        "zero": "0f"
+      }
+    },
+    {
+      "signature": "()D",
+      "isNullable": false,
+      "tsType": "number",
+      "result": {
+        "shape": {
+          "kind": "double",
+          "isNullable": false
+        },
+        "tsType": "number",
+        "reader": "ValueKind.DOUBLE",
+        "zero": "0.0"
+      }
+    },
+    {
+      "signature": "()V",
+      "isNullable": false,
+      "tsType": "void",
+      "result": {
+        "shape": {
+          "kind": "void",
+          "isNullable": false
+        },
+        "tsType": "void",
+        "reader": "ValueKind.UNIT",
+        "zero": "Unit"
+      }
+    },
+    {
+      "signature": "()C",
+      "isNullable": false,
+      "tsType": "string",
+      "result": {
+        "reason": "an unknown primitive"
+      }
+    },
+    {
+      "signature": "()Ljava/lang/CharSequence;",
+      "isNullable": false,
+      "tsType": "string",
+      "result": {
+        "shape": {
+          "kind": "string",
+          "isNullable": false
+        },
+        "tsType": "string",
+        "reader": "ValueKind.TEXT",
+        "zero": "\"\""
+      }
+    },
+    {
+      "signature": "()Ljava/lang/String;",
+      "isNullable": false,
+      "tsType": "string",
+      "result": {
+        "shape": {
+          "kind": "string",
+          "isNullable": false
+        },
+        "tsType": "string",
+        "reader": "ValueKind.TEXT",
+        "zero": "\"\""
+      }
+    },
+    {
+      "signature": "()Ljava/lang/Integer;",
+      "isNullable": false,
+      "tsType": "number",
+      "result": {
+        "shape": {
+          "kind": "int",
+          "isNullable": false
+        },
+        "tsType": "number",
+        "reader": "ValueKind.INT",
+        "zero": "0"
+      }
+    },
+    {
+      "signature": "()Lkotlin/Unit;",
+      "isNullable": false,
+      "tsType": "void",
+      "result": {
+        "shape": {
+          "kind": "void",
+          "isNullable": false
+        },
+        "tsType": "void",
+        "reader": "ValueKind.UNIT",
+        "zero": "Unit"
+      }
+    },
+    {
+      "signature": "()Ldemo/Level;",
+      "isNullable": false,
+      "tsType": "EnumValue<\"demo.Level\">",
+      "result": {
+        "shape": {
+          "kind": "enum",
+          "isNullable": false,
+          "enumType": "demo.Level"
+        },
+        "tsType": "string",
+        "reader": "ValueKind.enumOf(demo.Level::valueOf)",
+        "zero": null
+      }
+    },
+    {
+      "signature": "()Ljava/util/List<Ljava/lang/Integer;>;",
+      "isNullable": false,
+      "tsType": "readonly number[]",
+      "result": {
+        "shape": {
+          "kind": "list",
+          "isNullable": false,
+          "item": {
+            "kind": "int",
+            "isNullable": false
+          }
+        },
+        "tsType": "readonly number[]",
+        "reader": "ValueKind.listOf(ValueKind.INT)",
+        "zero": "emptyList()"
+      }
+    },
+    {
+      "signature": "()Ljava/util/List<Ljava/lang/String;>;",
+      "isNullable": false,
+      "tsType": "readonly string[]",
+      "result": {
+        "shape": {
+          "kind": "list",
+          "isNullable": false,
+          "item": {
+            "kind": "string",
+            "isNullable": false
+          }
+        },
+        "tsType": "readonly string[]",
+        "reader": "ValueKind.listOf(ValueKind.TEXT)",
+        "zero": "emptyList()"
+      }
+    },
+    {
+      "signature": "()Ljava/util/Collection<Ldemo/Level;>;",
+      "isNullable": false,
+      "tsType": "readonly EnumValue<\"demo.Level\">[]",
+      "result": {
+        "shape": {
+          "kind": "list",
+          "isNullable": false,
+          "item": {
+            "kind": "enum",
+            "isNullable": false,
+            "enumType": "demo.Level"
+          }
+        },
+        "tsType": "readonly string[]",
+        "reader": "ValueKind.listOf(ValueKind.enumOf(demo.Level::valueOf))",
+        "zero": "emptyList()"
+      }
+    },
+    {
+      "signature": "()Ljava/util/List<*>;",
+      "isNullable": false,
+      "tsType": "readonly unknown[]",
+      "result": {
+        "reason": "a list whose element type is not known cannot cross by value"
+      }
+    },
+    {
+      "signature": "()Ljava/util/List;",
+      "isNullable": false,
+      "tsType": "readonly unknown[]",
+      "result": {
+        "reason": "a list whose element type is not known cannot cross by value"
+      }
+    },
+    {
+      "signature": "()Ljava/util/List<Lkotlin/Unit;>;",
+      "isNullable": false,
+      "tsType": "readonly void[]",
+      "result": {
+        "reason": "a list of nothing cannot cross by value"
+      }
+    },
+    {
+      "signature": "()[Ljava/lang/String;",
+      "isNullable": false,
+      "tsType": "readonly string[]",
+      "result": {
+        "shape": {
+          "kind": "stringArray",
+          "isNullable": false
+        },
+        "tsType": "readonly string[]",
+        "reader": "ValueKind.TEXT_ARRAY",
+        "zero": "emptyArray()"
+      }
+    },
+    {
+      "signature": "()Ljavax/swing/Icon;",
+      "isNullable": false,
+      "tsType": "Handle<\"javax.swing.Icon\">",
+      "result": {
+        "reason": "javax.swing.Icon is an object of the IDE, which cannot be answered from TypeScript by value"
+      }
+    },
+    {
+      "signature": "()[I",
+      "isNullable": false,
+      "tsType": "readonly number[]",
+      "result": {
+        "reason": "an array of anything but strings cannot cross by value"
+      }
+    },
+    {
+      "signature": "<T:Ljava/lang/Object;>()TT;",
+      "isNullable": false,
+      "tsType": "unknown",
+      "result": {
+        "reason": "the type variable T stands for a type the generated class does not know"
+      }
+    },
+    {
+      "signature": "()Z",
+      "isNullable": true,
+      "tsType": "boolean",
+      "result": {
+        "shape": {
+          "kind": "boolean",
+          "isNullable": false
+        },
+        "tsType": "boolean",
+        "reader": "ValueKind.BOOLEAN",
+        "zero": "false"
+      }
+    },
+    {
+      "signature": "()B",
+      "isNullable": true,
+      "tsType": "number",
+      "result": {
+        "shape": {
+          "kind": "byte",
+          "isNullable": false
+        },
+        "tsType": "number",
+        "reader": "ValueKind.BYTE",
+        "zero": "0.toByte()"
+      }
+    },
+    {
+      "signature": "()S",
+      "isNullable": true,
+      "tsType": "number",
+      "result": {
+        "shape": {
+          "kind": "short",
+          "isNullable": false
+        },
+        "tsType": "number",
+        "reader": "ValueKind.SHORT",
+        "zero": "0.toShort()"
+      }
+    },
+    {
+      "signature": "()I",
+      "isNullable": true,
+      "tsType": "number",
+      "result": {
+        "shape": {
+          "kind": "int",
+          "isNullable": false
+        },
+        "tsType": "number",
+        "reader": "ValueKind.INT",
+        "zero": "0"
+      }
+    },
+    {
+      "signature": "()J",
+      "isNullable": true,
+      "tsType": "number",
+      "result": {
+        "shape": {
+          "kind": "long",
+          "isNullable": false
+        },
+        "tsType": "number",
+        "reader": "ValueKind.LONG",
+        "zero": "0L"
+      }
+    },
+    {
+      "signature": "()F",
+      "isNullable": true,
+      "tsType": "number",
+      "result": {
+        "shape": {
+          "kind": "float",
+          "isNullable": false
+        },
+        "tsType": "number",
+        "reader": "ValueKind.FLOAT",
+        "zero": "0f"
+      }
+    },
+    {
+      "signature": "()D",
+      "isNullable": true,
+      "tsType": "number",
+      "result": {
+        "shape": {
+          "kind": "double",
+          "isNullable": false
+        },
+        "tsType": "number",
+        "reader": "ValueKind.DOUBLE",
+        "zero": "0.0"
+      }
+    },
+    {
+      "signature": "()V",
+      "isNullable": true,
+      "tsType": "void",
+      "result": {
+        "shape": {
+          "kind": "void",
+          "isNullable": false
+        },
+        "tsType": "void",
+        "reader": "ValueKind.UNIT",
+        "zero": "Unit"
+      }
+    },
+    {
+      "signature": "()C",
+      "isNullable": true,
+      "tsType": "string",
+      "result": {
+        "reason": "an unknown primitive"
+      }
+    },
+    {
+      "signature": "()Ljava/lang/CharSequence;",
+      "isNullable": true,
+      "tsType": "string",
+      "result": {
+        "shape": {
+          "kind": "string",
+          "isNullable": true
+        },
+        "tsType": "string | null | undefined",
+        "reader": "ValueKind.TEXT",
+        "zero": "null"
+      }
+    },
+    {
+      "signature": "()Ljava/lang/String;",
+      "isNullable": true,
+      "tsType": "string",
+      "result": {
+        "shape": {
+          "kind": "string",
+          "isNullable": true
+        },
+        "tsType": "string | null | undefined",
+        "reader": "ValueKind.TEXT",
+        "zero": "null"
+      }
+    },
+    {
+      "signature": "()Ljava/lang/Integer;",
+      "isNullable": true,
+      "tsType": "number",
+      "result": {
+        "shape": {
+          "kind": "int",
+          "isNullable": true
+        },
+        "tsType": "number | null | undefined",
+        "reader": "ValueKind.INT",
+        "zero": "null"
+      }
+    },
+    {
+      "signature": "()Lkotlin/Unit;",
+      "isNullable": true,
+      "tsType": "void",
+      "result": {
+        "shape": {
+          "kind": "void",
+          "isNullable": false
+        },
+        "tsType": "void",
+        "reader": "ValueKind.UNIT",
+        "zero": "Unit"
+      }
+    },
+    {
+      "signature": "()Ldemo/Level;",
+      "isNullable": true,
+      "tsType": "EnumValue<\"demo.Level\">",
+      "result": {
+        "shape": {
+          "kind": "enum",
+          "isNullable": true,
+          "enumType": "demo.Level"
+        },
+        "tsType": "string | null | undefined",
+        "reader": "ValueKind.enumOf(demo.Level::valueOf)",
+        "zero": "null"
+      }
+    },
+    {
+      "signature": "()Ljava/util/List<Ljava/lang/Integer;>;",
+      "isNullable": true,
+      "tsType": "readonly number[]",
+      "result": {
+        "shape": {
+          "kind": "list",
+          "isNullable": true,
+          "item": {
+            "kind": "int",
+            "isNullable": false
+          }
+        },
+        "tsType": "readonly number[] | null | undefined",
+        "reader": "ValueKind.listOf(ValueKind.INT)",
+        "zero": "null"
+      }
+    },
+    {
+      "signature": "()Ljava/util/List<Ljava/lang/String;>;",
+      "isNullable": true,
+      "tsType": "readonly string[]",
+      "result": {
+        "shape": {
+          "kind": "list",
+          "isNullable": true,
+          "item": {
+            "kind": "string",
+            "isNullable": false
+          }
+        },
+        "tsType": "readonly string[] | null | undefined",
+        "reader": "ValueKind.listOf(ValueKind.TEXT)",
+        "zero": "null"
+      }
+    },
+    {
+      "signature": "()Ljava/util/Collection<Ldemo/Level;>;",
+      "isNullable": true,
+      "tsType": "readonly EnumValue<\"demo.Level\">[]",
+      "result": {
+        "shape": {
+          "kind": "list",
+          "isNullable": true,
+          "item": {
+            "kind": "enum",
+            "isNullable": false,
+            "enumType": "demo.Level"
+          }
+        },
+        "tsType": "readonly string[] | null | undefined",
+        "reader": "ValueKind.listOf(ValueKind.enumOf(demo.Level::valueOf))",
+        "zero": "null"
+      }
+    },
+    {
+      "signature": "()Ljava/util/List<*>;",
+      "isNullable": true,
+      "tsType": "readonly unknown[]",
+      "result": {
+        "reason": "a list whose element type is not known cannot cross by value"
+      }
+    },
+    {
+      "signature": "()Ljava/util/List;",
+      "isNullable": true,
+      "tsType": "readonly unknown[]",
+      "result": {
+        "reason": "a list whose element type is not known cannot cross by value"
+      }
+    },
+    {
+      "signature": "()Ljava/util/List<Lkotlin/Unit;>;",
+      "isNullable": true,
+      "tsType": "readonly void[]",
+      "result": {
+        "reason": "a list of nothing cannot cross by value"
+      }
+    },
+    {
+      "signature": "()[Ljava/lang/String;",
+      "isNullable": true,
+      "tsType": "readonly string[]",
+      "result": {
+        "shape": {
+          "kind": "stringArray",
+          "isNullable": true
+        },
+        "tsType": "readonly string[] | null | undefined",
+        "reader": "ValueKind.TEXT_ARRAY",
+        "zero": "null"
+      }
+    },
+    {
+      "signature": "()Ljavax/swing/Icon;",
+      "isNullable": true,
+      "tsType": "Handle<\"javax.swing.Icon\">",
+      "result": {
+        "reason": "javax.swing.Icon is an object of the IDE, which cannot be answered from TypeScript by value"
+      }
+    },
+    {
+      "signature": "()[I",
+      "isNullable": true,
+      "tsType": "readonly number[]",
+      "result": {
+        "reason": "an array of anything but strings cannot cross by value"
+      }
+    },
+    {
+      "signature": "<T:Ljava/lang/Object;>()TT;",
+      "isNullable": true,
+      "tsType": "unknown",
+      "result": {
+        "reason": "the type variable T stands for a type the generated class does not know"
+      }
+    }
+  ],
+  "literals": [
+    {
+      "signature": "()Ljava/lang/String;",
+      "isNullable": false,
+      "value": "a \"quoted\" $name",
+      "result": {
+        "ok": "\"a \\\"quoted\\\" \\$name\""
+      }
+    },
+    {
+      "signature": "()J",
+      "isNullable": false,
+      "value": 7,
+      "result": {
+        "ok": "7L"
+      }
+    },
+    {
+      "signature": "()D",
+      "isNullable": false,
+      "value": 2,
+      "result": {
+        "ok": "2.0"
+      }
+    },
+    {
+      "signature": "()F",
+      "isNullable": false,
+      "value": 1.5,
+      "result": {
+        "ok": "1.5f"
+      }
+    },
+    {
+      "signature": "()I",
+      "isNullable": false,
+      "value": 3.5,
+      "result": {
+        "ok": "3.5"
+      }
+    },
+    {
+      "signature": "()[Ljava/lang/String;",
+      "isNullable": false,
+      "value": [
+        "a",
+        "b"
+      ],
+      "result": {
+        "ok": "arrayOf(\"a\", \"b\")"
+      }
+    },
+    {
+      "signature": "()Ljava/lang/String;",
+      "isNullable": true,
+      "value": null,
+      "result": {
+        "ok": "null"
+      }
+    },
+    {
+      "signature": "()Z",
+      "isNullable": false,
+      "value": null,
+      "result": {
+        "error": "a boolean answer cannot be null"
+      }
+    },
+    {
+      "signature": "()Z",
+      "isNullable": false,
+      "value": "x",
+      "result": {
+        "error": "\"x\" is not a boolean"
+      }
+    },
+    {
+      "signature": "()Z",
+      "isNullable": false,
+      "value": true,
+      "result": {
+        "ok": "true"
+      }
+    },
+    {
+      "signature": "()Ljava/util/List<Ljava/lang/Integer;>;",
+      "isNullable": false,
+      "value": [
+        1,
+        2
+      ],
+      "result": {
+        "ok": "listOf(1, 2)"
+      }
+    },
+    {
+      "signature": "()Ldemo/Level;",
+      "isNullable": false,
+      "value": "HIGH",
+      "result": {
+        "ok": "demo.Level.HIGH"
+      }
+    },
+    {
+      "signature": "()Ljava/lang/String;",
+      "isNullable": false,
+      "value": "tab\tnew\nline",
+      "result": {
+        "ok": "\"tab\\tnew\\nline\""
+      }
+    }
+  ]
+}
