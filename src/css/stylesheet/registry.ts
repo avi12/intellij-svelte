@@ -1,10 +1,17 @@
 import { parseStylesheet } from "./parse.ts";
-import type { ParsedStylesheet } from "./parse.ts";
 
 // The stylesheets of the plugin: each `<style>` of a component and each `.css` file a module imports registers
 // its text here when the module loads, by file, so a hot update replaces the sheet instead of adding a second.
 
-const sheets = new Map<string, ParsedStylesheet>();
+/** A stylesheet as it was registered. */
+export interface StylesheetSource {
+  readonly css: string;
+  readonly scope: string | undefined;
+}
+
+const sources = new Map<string, StylesheetSource>();
+// Parsed only when asked: the runtime's styles come from the engine, which reads the sources itself
+const parsed = new WeakMap<StylesheetSource, ReturnType<typeof parseStylesheet>>();
 const listeners = new Set<() => void>();
 
 /**
@@ -14,17 +21,23 @@ const listeners = new Set<() => void>();
  * @param options - The text and the file it came from.
  */
 export function registerStylesheet({ file, css, scope }: { file: string; css: string; scope?: string | undefined }) {
-  sheets.set(
-    file,
-    parseStylesheet({
-      css,
-      file,
-      scope
-    })
-  );
+  sources.set(file, {
+    css,
+    scope
+  });
   for (const listener of listeners) {
     listener();
   }
+}
+
+/**
+ * The registered stylesheets as written, by file, in the order the files were first registered.
+ *
+ * @example
+ *   for (const [file, { css, scope }] of stylesheetSources()) engine.setStylesheet(file, css, scope);
+ */
+export function stylesheetSources() {
+  return sources;
 }
 
 /**
@@ -33,7 +46,16 @@ export function registerStylesheet({ file, css, scope }: { file: string; css: st
  * @returns The stylesheets.
  */
 export function stylesheets() {
-  return [...sheets.values()];
+  return [...sources].map(([file, source]) => {
+    const found =
+      parsed.get(source) ??
+      parseStylesheet({
+        file,
+        ...source
+      });
+    parsed.set(source, found);
+    return found;
+  });
 }
 
 /**
@@ -54,17 +76,5 @@ export function onStylesheetsChange(listener: () => void) {
  * @returns `true` when a rule depends on a host state.
  */
 export function usesHostStates() {
-  return [...sheets.values()].some(sheet =>
-    sheet.rules.some(rule => rule.selectors.some(selector => selector.isStateful))
-  );
-}
-
-/**
- * Whether any rule uses `:has()`: its answer changes when a descendant does, so a change anywhere in a tree styles
- * the whole tree again.
- *
- * @returns `true` when a stylesheet has a `:has()` rule.
- */
-export function usesRelationalSelectors() {
-  return [...sheets.values()].some(sheet => sheet.hasRelational);
+  return stylesheets().some(sheet => sheet.rules.some(rule => rule.selectors.some(selector => selector.isStateful)));
 }

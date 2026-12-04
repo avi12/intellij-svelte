@@ -1,8 +1,10 @@
+import { existsSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import type { AddonExports } from "./exports.ts";
 import { loadAddonFile } from "./load.ts";
-import { ADDON_DIRECTORY, ADDON_ENV, addonFileName } from "./platform.ts";
+import { ADDON_DIRECTORY, ADDON_ENV, addonFileName, cargoArtifactName } from "./platform.ts";
 
 /** Called with the new addon after a swap. */
 export type AddonSwapListener = (addon: AddonExports) => void;
@@ -35,7 +37,19 @@ function addonState() {
  *   const file = shippedAddonFile();
  */
 function shippedAddonFile({ env = process.env, entry = process.argv[1] ?? "" } = {}) {
-  return env[ADDON_ENV] ?? path.join(path.dirname(entry), ADDON_DIRECTORY, addonFileName());
+  const named = env[ADDON_ENV];
+  if (named !== undefined) {
+    return named;
+  }
+
+  const shipped = path.join(path.dirname(entry), ADDON_DIRECTORY, addonFileName());
+  // Outside a plugin (a test of the project's components) the package's own builds answer
+  const workspace = fileURLToPath(new URL("../../native", import.meta.url));
+  const fallbacks = [
+    path.join(workspace, "prebuilt", addonFileName()),
+    path.join(workspace, "target", "release", cargoArtifactName())
+  ];
+  return [shipped, ...fallbacks].find(file => existsSync(file)) ?? shipped;
 }
 
 /**

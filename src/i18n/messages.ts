@@ -43,7 +43,7 @@ function predefined({ name, locale, extensionId }: { name: string; locale: strin
 }
 
 /** What `getMessageIn` takes: the name, the locale to read it in and what fills its slots. */
-export interface MessageRequest {
+interface MessageRequest {
   readonly name: string;
   readonly locale: string;
   readonly substitutions?: Substitutions | undefined;

@@ -205,6 +205,10 @@ jar handed to the agent is the built one with the held classes as they run. Enha
 
 ## runtime-addon: the Node addon every plugin ships
 
+It holds the style engine (`crates/style-engine`). `src/renderer/engine-styler.ts` buffers the renderer's changes and
+crosses into it once per flush; after a swap it rebuilds the engine from a snapshot of the surfaces' trees, the sheets, the
+environment and the reported sizes and states, so a rebuilt engine needs no reload.
+
 `crates/runtime-addon` is a napi-rs `cdylib` the plugin's Node process loads (`src/native-addon/`); unlike the servers
 it ships. Plugin code reads it through `runtimeAddon()` of `intellij-svelte/native-addon` on every use and rebuilds what
 it derived from it in `onAddonSwap(listener)`: state the addon holds is a cache, rebuilt from the plugin's own data.

@@ -50,11 +50,9 @@ export const DEFAULT_HOST_FEATURES: HostFeatures = {
   unknown: new Set()
 };
 
-/** The size of a surface before the host has reported one: no `max-width` query matches, every `min-width` does. */
-export const UNKNOWN_SIZE = Number.POSITIVE_INFINITY;
-
 let isDarkTheme = false;
 let features = DEFAULT_HOST_FEATURES;
+let report: HostEnvironment | undefined;
 const listeners = new Set<() => void>();
 const warnedFeatures = new Set<string>();
 
@@ -99,6 +97,16 @@ export function setDarkScheme(isDark: boolean) {
 export function onEnvironmentChange(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
+}
+
+/**
+ * The host's last `environmentChanged` payload, which the style engine reads for itself.
+ *
+ * @example
+ *   const latest = hostReport();
+ */
+export function hostReport() {
+  return report;
 }
 
 /**
@@ -207,6 +215,7 @@ function featuresFromEnvironment(environment: HostEnvironment) {
  * @returns Whether anything changed.
  */
 export function setHostEnvironment(environment: HostEnvironment) {
+  report = environment;
   const next = featuresFromEnvironment(environment);
   const hasChanged =
     JSON.stringify({

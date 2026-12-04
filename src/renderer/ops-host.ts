@@ -1,27 +1,15 @@
 import { z } from "zod";
 
-import { onEnvironmentChange } from "#src/css/resolve/environment.js";
-import { createStyler } from "#src/css/resolve/styler.js";
 import { HOST_STATES } from "#src/css/selectors/parts.js";
-import { onStylesheetsChange } from "#src/css/stylesheet/registry.js";
 import type { NativeValue } from "#src/dom/native-value.js";
 import { NO_ROOT, OpKind } from "#src/protocol/names/ops.js";
 import type { Commit, Operation } from "#src/protocol/names/ops.js";
+import { createEngineStyler } from "#src/renderer/engine-styler.js";
+import type { EngineOperation } from "#src/renderer/engine-styler.js";
 import { createTreeRenderer, NodeType } from "#src/renderer/tree.js";
 import type { ElementNode, FragmentNode, TreeNode } from "#src/renderer/tree.js";
 
 const IGNORED_ATTRIBUTES: ReadonlySet<string> = new Set(["class", "style"]);
-// What a stylesheet's selectors and the element's own declarations read; a change of one styles the element again.
-const STYLE_INPUTS: ReadonlySet<string> = new Set([
-  "class",
-  "style",
-  "id",
-  "isEnabled",
-  "isSelected",
-  "isIndeterminate",
-  "selectedIndex",
-  "value"
-]);
 const STYLE_ATTRIBUTE = "style";
 const RESIZE_EVENT = "resize";
 const STATE_EVENT = "state";
@@ -94,29 +82,33 @@ export function createOpsHost({ send, schedule = queueMicrotask }: OpsHostOption
   const handlers = new Map<number, Map<string, Set<EventHandler>>>();
   const surfaces = new Map<FragmentNode<number>, string>();
   const dirtySurfaces = new Set<FragmentNode<number>>();
-  const styler = createStyler({
-    send({ element, wire }) {
+  const styler = createEngineStyler({
+    send({ id, wire }) {
       push(
         wire === null
           ? {
               op: OpKind.UNSET,
-              id: element.native,
+              id,
               name: STYLE_ATTRIBUTE
             }
           : {
               op: OpKind.SET,
-              id: element.native,
+              id,
               name: STYLE_ATTRIBUTE,
-              value: wire
+              value: jsonValueSchema.parse(wire)
             }
       );
     },
     requestFlush: () => requestFlush(),
-    isSurface: fragment => surfaces.has(fragment),
-    onRoot: element => watchSize(element),
-    onContainer: element => watchSize(element),
-    onStatesWanted(element) {
-      const id = element.native;
+    snapshot: () =>
+      [...surfaces].flatMap(([fragment, surface]) =>
+        snapshotOf({
+          fragment,
+          surface
+        })
+      ),
+    onSizeWanted: id => watchSize(id),
+    onStatesWanted(id) {
       const byEvent = handlers.get(id) ?? new Map<string, Set<EventHandler>>();
       handlers.set(id, byEvent);
       byEvent.set(
@@ -137,13 +129,68 @@ export function createOpsHost({ send, schedule = queueMicrotask }: OpsHostOption
     },
     onProblem: message => console.warn(`intellij-svelte: ${message}`)
   });
-  onEnvironmentChange(() => styler.invalidateAll());
-  onStylesheetsChange(() => styler.invalidateAll());
+
+  function surfaceOperation({ fragment, surface }: { fragment: FragmentNode<number>; surface: string }) {
+    const operation: EngineOperation = {
+      op: "surface",
+      surface,
+      children: elementIdsOf(fragment.children)
+    };
+    return operation;
+  }
+
+  // A surface's tree as the operations that build it: what a swapped addon learns it from.
+  function snapshotOf({ fragment, surface }: { fragment: FragmentNode<number>; surface: string }) {
+    const operations: EngineOperation[] = [];
+    const queue: TreeNode<number>[] = [...fragment.children];
+    for (const node of queue) {
+      if (node.type !== NodeType.ELEMENT) {
+        continue;
+      }
+
+      const id = node.native;
+      operations.push({
+        op: OpKind.CREATE,
+        id,
+        tag: node.name
+      });
+      for (const [name, value] of node.attributes) {
+        const json = jsonValueSchema.safeParse(value);
+        if (json.success) {
+          operations.push({
+            op: OpKind.SET,
+            id,
+            name,
+            value: json.data
+          });
+        }
+      }
+
+      queue.push(...node.children);
+    }
+
+    for (const node of queue) {
+      if (node.type === NodeType.ELEMENT) {
+        operations.push({
+          op: OpKind.CHILDREN,
+          id: node.native,
+          children: elementIdsOf(node.children)
+        });
+      }
+    }
+
+    operations.push(
+      surfaceOperation({
+        fragment,
+        surface
+      })
+    );
+    return operations;
+  }
 
   // The host reports the size of a surface's root and of every container as its `resize` event; the styler
   // re-resolves what the size decides. A handler the app added to the same event stays.
-  function watchSize(element: ElementNode<number>) {
-    const id = element.native;
+  function watchSize(id: number) {
     const byEvent = handlers.get(id) ?? new Map<string, Set<EventHandler>>();
     handlers.set(id, byEvent);
     const listeners = byEvent.get(RESIZE_EVENT) ?? new Set<EventHandler>();
@@ -250,8 +297,11 @@ export function createOpsHost({ send, schedule = queueMicrotask }: OpsHostOption
 
     sentChildren.delete(node.native);
     sentText.delete(node.native);
-    styler.forget(node.native);
     handlers.delete(node.native);
+    styler.push({
+      op: OpKind.DISPOSE,
+      id: node.native
+    });
     push({
       op: OpKind.DISPOSE,
       id: node.native
@@ -262,55 +312,62 @@ export function createOpsHost({ send, schedule = queueMicrotask }: OpsHostOption
     create(tag) {
       const id = nextId;
       nextId += 1;
-      push({
+      const operation = {
         op: OpKind.CREATE,
         id,
         tag
-      });
+      };
+      push(operation);
+      styler.push(operation);
       return id;
     },
     setAttribute(element, name, value: NativeValue) {
-      if (STYLE_INPUTS.has(name)) {
-        styler.invalidate(element);
-      }
-
-      const isIgnored = IGNORED_ATTRIBUTES.has(name);
       const parsed = jsonValueSchema.safeParse(value);
-      if (isIgnored || !parsed.success) {
+      if (!parsed.success) {
         return;
       }
 
-      push({
+      const operation = {
         op: OpKind.SET,
         id: element.native,
         name,
         value: parsed.data
-      });
+      };
+      styler.push(operation);
+
+      if (!IGNORED_ATTRIBUTES.has(name)) {
+        push(operation);
+      }
     },
     removeAttribute(element, name) {
-      if (STYLE_INPUTS.has(name)) {
-        styler.invalidate(element);
-      }
-
-      if (IGNORED_ATTRIBUTES.has(name)) {
-        return;
-      }
-
-      push({
+      const operation = {
         op: OpKind.UNSET,
         id: element.native,
         name
-      });
+      };
+      styler.push(operation);
+
+      if (!IGNORED_ATTRIBUTES.has(name)) {
+        push(operation);
+      }
     },
     childrenChanged(element) {
       syncChildren(element);
-      styler.invalidateNew(element.children);
-      styler.invalidateStructure(element);
+      styler.push({
+        op: OpKind.CHILDREN,
+        id: element.native,
+        children: elementIdsOf(element.children)
+      });
     },
     fragmentChanged(fragment) {
-      const isSurface = surfaces.has(fragment);
-      if (isSurface) {
-        styler.invalidateNew(fragment.children);
+      const surface = surfaces.get(fragment);
+      if (surface !== undefined) {
+        styler.push(
+          surfaceOperation({
+            fragment,
+            surface
+          })
+        );
         dirtySurfaces.add(fragment);
         requestFlush();
       }
@@ -366,10 +423,25 @@ export function createOpsHost({ send, schedule = queueMicrotask }: OpsHostOption
     /** Marks a fragment as the content of a surface, so its root travels with the next commit. */
     bindSurface({ fragment, surface }: { fragment: FragmentNode<number>; surface: string }) {
       surfaces.set(fragment, surface);
+      styler.push(
+        surfaceOperation({
+          fragment,
+          surface
+        })
+      );
       dirtySurfaces.add(fragment);
       requestFlush();
     },
     unbindSurface(fragment: FragmentNode<number>) {
+      const surface = surfaces.get(fragment);
+      if (surface !== undefined) {
+        styler.push({
+          op: "surface",
+          surface,
+          children: []
+        });
+      }
+
       surfaces.delete(fragment);
       dirtySurfaces.delete(fragment);
     }

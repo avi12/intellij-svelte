@@ -25,7 +25,7 @@ const SVELTE_HOT_BLOCK =
  * @param code - The compiled component.
  * @returns The component, every version of which exports the first wrapper and hands it the new function.
  */
-export function keepOneWrapper(code: string) {
+function keepOneWrapper(code: string) {
   return code.replace(SVELTE_HOT_BLOCK, (block, name: string) => {
     const lines = [
       "if (import.meta.hot) {",

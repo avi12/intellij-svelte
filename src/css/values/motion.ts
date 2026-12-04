@@ -30,7 +30,7 @@ const NO_ANIMATION = "none";
  * What can move, by the CSS property that names it: the style keys it changes. Both a transition and a keyframe
  * read this, and only these (a percent size has no pixel value to move between).
  */
-export const ANIMATABLE: Readonly<Record<string, readonly string[]>> = {
+const ANIMATABLE: Readonly<Record<string, readonly string[]>> = {
   width: [WireKey.WIDTH],
   height: [WireKey.HEIGHT],
   "min-width": [WireKey.MIN_WIDTH],
