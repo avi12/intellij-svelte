@@ -10,6 +10,10 @@ import { extensionKind } from "./extension.ts";
 import { EDITING_KINDS } from "./language/editing/editing-kinds.ts";
 import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
 import { NAVIGATION_KINDS } from "./navigation/navigation-kinds.ts";
+import { buildToolKind } from "./project/build-tool.ts";
+import { checkinKind } from "./project/checkin.ts";
+import { fileTemplateKind } from "./project/file-template.ts";
+import { projectTemplateKind } from "./project/project-template.ts";
 import { settingsKind } from "./views/settings.ts";
 import { statusBarKind, statusBarSurfaceKind } from "./views/status-bar.ts";
 import { toolWindowKind } from "./views/tool-window.ts";
@@ -34,5 +38,9 @@ export const KINDS: readonly EntrypointKind[] = [
   bindKind(statusBarKind),
   bindKind(statusBarSurfaceKind),
   ...EDITING_KINDS,
-  ...NAVIGATION_KINDS
+  ...NAVIGATION_KINDS,
+  bindKind(projectTemplateKind),
+  bindKind(fileTemplateKind),
+  bindKind(checkinKind),
+  bindKind(buildToolKind)
 ];

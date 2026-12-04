@@ -207,4 +207,18 @@ internal object Field {
   const val CONTAINER = "container"
   const val GO_TO = "goTo"
   const val QUERY = "query"
+  const val TEMPLATE = "template"
+  const val DIRECTORY = "directory"
+  const val FILES = "files"
+
+  const val PROBLEM = "problem"
+  const val IS_SUCCESSFUL = "isSuccessful"
+
+  const val EXPIRES_AT = "expiresAt"
+  const val STATE = "state"
+
+  const val TOOLS = "tools"
+  const val SETTINGS_FILES = "settingsFiles"
+  const val PROJECT_PATH = "projectPath"
+  const val IS_EXPLICIT = "isExplicit"
 }

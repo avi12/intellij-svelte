@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
+
+import { openDevelopmentSession, runPluginInDevelopment } from "#src/dev/server/session.js";
+import type { Frame } from "#src/messaging/frame.js";
+import type { BuildToolOptions } from "#src/pipeline/kinds/project/build-tool.js";
+import { createIdeLink } from "#src/protocol/link.js";
+import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
+import { MemoryEnd } from "#src/transport/memory.js";
+
+import { buildToolsFeature } from "./build-tools.ts";
+
+test("build tools added, edited and removed apply to a development run", async () => {
+  const [hostEnd, pluginEnd] = MemoryEnd.pair<Frame>();
+  const host = createIdeLink({ transport: hostEnd });
+  const announced: string[][] = [];
+  const reloaded: string[] = [];
+  host.onMessage(MessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
+  host.onMessage(MessageType.SET_BUILD_TOOLS, ({ data }) => {
+    announced.push(data.tools.map(({ name }) => name));
+  });
+  openDevelopmentSession({
+    transport: pluginEnd,
+    reload() {}
+  });
+
+  function tool(name: string) {
+    const options: BuildToolOptions = {
+      name,
+      settingsFiles: ["Makefile"],
+      reload() {
+        reloaded.push(name);
+      }
+    };
+    return options;
+  }
+
+  async function run(tools: Record<string, BuildToolOptions>) {
+    await runPluginInDevelopment({ features: [buildToolsFeature(tools)] });
+    await delay(0);
+  }
+
+  await run({ make: tool("Make") });
+  assert.deepEqual(announced.at(-1), ["Make"]);
+  await run({
+    make: tool("GNU Make"),
+    just: tool("Just")
+  });
+  assert.deepEqual(announced.at(-1), ["GNU Make", "Just"]);
+  await host.sendMessage(MessageType.RELOAD_BUILD_TOOL, {
+    provider: "make",
+    projectPath: "/p",
+    isExplicit: true
+  });
+  assert.deepEqual(reloaded, ["GNU Make"]);
+
+  await runPluginInDevelopment({});
+  await delay(0);
+  assert.deepEqual(announced.at(-1), []);
+  globalThis.intellijSvelteDevelopmentSession?.stop?.();
+});

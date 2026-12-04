@@ -136,4 +136,16 @@ internal object MessageType {
   const val WORKSPACE_SYMBOLS = "workspaceSymbols"
 
   const val SEARCH = "search"
+  const val GENERATE_TEMPLATE = "generateTemplate"
+  const val TEMPLATE_STATE = "templateState"
+  const val WRITE_TEMPLATE_FILES = "writeTemplateFiles"
+
+  const val BEFORE_CHECKIN = "beforeCheckin"
+  const val CHECKIN_FINISHED = "checkinFinished"
+
+  const val GET_LICENSE = "getLicense"
+  const val REQUEST_LICENSE = "requestLicense"
+
+  const val SET_BUILD_TOOLS = "setBuildTools"
+  const val RELOAD_BUILD_TOOL = "reloadBuildTool"
 }

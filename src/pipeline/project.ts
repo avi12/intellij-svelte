@@ -263,6 +263,7 @@ export async function prepareProject({
         declaredFiles,
         files: {}
       };
+  const productCode = config.declarative?.productDescriptor?.code;
   writeHostProject({
     hostDirectory,
     pluginXml: descriptor.pluginXml,
@@ -275,6 +276,7 @@ export async function prepareProject({
         })
       },
       config.activeWhen === undefined ? {} : { [HostProperty.ACTIVE_WHEN]: renderProjectGate(config.activeWhen) },
+      productCode === undefined ? {} : { [HostProperty.PRODUCT_CODE]: productCode },
       ...plan.map(kind => kind.hostProperties)
     ),
     root,

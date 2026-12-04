@@ -15,6 +15,10 @@ import { KINDS } from "./kinds.ts";
 import { EDITING_KINDS } from "./language/editing/editing-kinds.ts";
 import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
 import { NAVIGATION_KINDS } from "./navigation/navigation-kinds.ts";
+import { buildToolKind } from "./project/build-tool.ts";
+import { checkinKind } from "./project/checkin.ts";
+import { fileTemplateKind } from "./project/file-template.ts";
+import { projectTemplateKind } from "./project/project-template.ts";
 import { settingsKind } from "./views/settings.ts";
 import { statusBarKind, statusBarSurfaceKind } from "./views/status-bar.ts";
 import { toolWindowKind } from "./views/tool-window.ts";
@@ -47,7 +51,11 @@ test("the registry lists every kind once, each naming its entrypoints by a `name
     statusBarKind.kind,
     statusBarSurfaceKind.kind,
     ...EDITING_KINDS.map(kind => kind.kind),
-    ...NAVIGATION_KINDS.map(kind => kind.kind)
+    ...NAVIGATION_KINDS.map(kind => kind.kind),
+    projectTemplateKind.kind,
+    fileTemplateKind.kind,
+    checkinKind.kind,
+    buildToolKind.kind
   ]);
   assert.equal(new Set(names).size, names.length);
   for (const { kind, pattern, indexFile } of KINDS) {

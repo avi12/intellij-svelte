@@ -17,6 +17,9 @@ import { highlighterClicksFeature } from "./features/decorations.ts";
 import { surfacesFeature } from "./features/surfaces.ts";
 import { audioEventsFeature, notificationEventsFeature, themeFeature } from "./features/web-apis.ts";
 
+/** Set by the host on the app it starts for the New Project wizard. */
+const WIZARD_ENV = "INTELLIJ_SVELTE_WIZARD";
+
 type Task = () => void | Promise<void>;
 
 /**
@@ -41,6 +44,9 @@ export interface RunOptions {
   setup?(): Promise<void>;
   onError?(error: Error): void;
   onClosed?(): void;
+
+  /** The app serves the New Project wizard, with no project: `background` does not run. The host says so. */
+  readonly isWizardRun?: boolean;
 }
 
 /** The error for a host that speaks another version of the protocol. */
@@ -75,7 +81,8 @@ export async function runPlugin({
   transport = stdioTransport(),
   setup = async () => {},
   onError = error => console.error(error),
-  onClosed = () => process.exit(0)
+  onClosed = () => process.exit(0),
+  isWizardRun = process.env[WIZARD_ENV] === "true"
 }: PluginDefinition & RunOptions) {
   const link = createIdeLink({
     transport,
@@ -88,7 +95,8 @@ export async function runPlugin({
     link,
     host,
     connected: connected.promise,
-    surfaces: new Map(Object.entries(toolWindows).map(([key, component]) => [descriptorText(key), component]))
+    surfaces: new Map(Object.entries(toolWindows).map(([key, component]) => [descriptorText(key), component])),
+    actions: new Map()
   };
   link.onMessage(MessageType.EVENT, ({ data }) => {
     host.dispatch(data);
@@ -122,7 +130,11 @@ export async function runPlugin({
 
   await setup();
   connected.resolve(undefined);
-  await background?.();
+
+  // The app of the New Project wizard has no project of its own, so what runs when one opens does not
+  if (!isWizardRun) {
+    await background?.();
+  }
 
   return () => {
     endSession();

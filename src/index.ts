@@ -4,3 +4,7 @@ export { ProtocolVersionError, runPlugin } from "./app/run-plugin.ts";
 export type { PluginDefinition, RunOptions } from "./app/run-plugin.ts";
 export { actionIdsFeature, actionNamesFeature } from "./ide/ui/actions.ts";
 export { statusBarWidgetsFeature } from "./ide/ui/status-bar.ts";
+export { fileTemplatesFeature } from "./app/features/project/file-templates.ts";
+export { projectTemplatesFeature } from "./app/features/project/project-templates.ts";
+export { checkinFeature } from "./app/features/project/checkin.ts";
+export { buildToolsFeature } from "./app/features/project/build-tools.ts";

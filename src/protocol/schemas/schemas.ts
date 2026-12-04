@@ -24,9 +24,13 @@ import { AUDIO_SCHEMAS } from "#src/protocol/areas/platform/audio.js";
 import { BRIDGE_SCHEMAS } from "#src/protocol/areas/platform/bridge.js";
 import { CLIPBOARD_SCHEMAS } from "#src/protocol/areas/platform/clipboard.js";
 import { EXTENSIONS_SCHEMAS } from "#src/protocol/areas/platform/extensions.js";
+import { LICENSING_SCHEMAS } from "#src/protocol/areas/platform/licensing.js";
 import { PROPERTIES_SCHEMAS } from "#src/protocol/areas/platform/properties.js";
 import { SECRETS_SCHEMAS } from "#src/protocol/areas/platform/secrets.js";
 import { SESSION_SCHEMAS } from "#src/protocol/areas/platform/session.js";
+import { BUILD_TOOL_SCHEMAS } from "#src/protocol/areas/project/build-tool.js";
+import { CHECKIN_SCHEMAS } from "#src/protocol/areas/project/checkin.js";
+import { TEMPLATES_SCHEMAS } from "#src/protocol/areas/project/templates.js";
 import { ACTIONS_SCHEMAS } from "#src/protocol/areas/ui/actions.js";
 import { DIALOGS_SCHEMAS } from "#src/protocol/areas/ui/dialogs.js";
 import { ICONS_SCHEMAS } from "#src/protocol/areas/ui/icons.js";
@@ -82,5 +86,9 @@ export const MESSAGE_SCHEMAS = {
   ...COLORS_SCHEMAS,
   ...DOCUMENT_SYMBOLS_SCHEMAS,
   ...WORKSPACE_SYMBOLS_SCHEMAS,
-  ...SEARCH_SCHEMAS
+  ...SEARCH_SCHEMAS,
+  ...TEMPLATES_SCHEMAS,
+  ...CHECKIN_SCHEMAS,
+  ...LICENSING_SCHEMAS,
+  ...BUILD_TOOL_SCHEMAS
 } as const satisfies Record<keyof IdeProtocolMap, MessageSchemas>;

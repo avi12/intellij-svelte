@@ -52,6 +52,7 @@ internal class NodeProcess private constructor(
 
   companion object {
     const val ENTRY_PROPERTY = "intellij.svelte.entry"
+    const val WIZARD_ENVIRONMENT = "INTELLIJ_SVELTE_WIZARD"
     private const val BUNDLED_ENTRY = "app/main.mjs"
     private const val GRACE_SECONDS = 2L
 
@@ -60,6 +61,7 @@ internal class NodeProcess private constructor(
 
     fun start(
       pluginPath: Path?,
+      environment: Map<String, String> = emptyMap(),
       onLog: (String) -> Unit
     ): NodeProcess {
       val node =
@@ -74,7 +76,9 @@ internal class NodeProcess private constructor(
         throw HostStartException("The app's entry was not found: ${entry ?: BUNDLED_ENTRY}")
       }
       val directory: File? = entry.toAbsolutePath().parent?.toFile()
-      val process = ProcessBuilder(node, entry.toString()).directory(directory).start()
+      val builder = ProcessBuilder(node, entry.toString()).directory(directory)
+      builder.environment().putAll(environment)
+      val process = builder.start()
       return NodeProcess(process, onLog)
     }
   }

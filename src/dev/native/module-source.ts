@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { stylesheetModule } from "#src/css/stylesheet/module.js";
 import { namedExportLines } from "#src/lib/named-exports.js";
+import { isTemplateModule } from "#src/pipeline/kinds/project/template.js";
 import { assetModule } from "#src/vite/asset-imports.js";
 import { compileSvelte, isStylesheetFile, isSvelteFile, type SvelteCompiler } from "#src/vite/compile.js";
 
@@ -38,6 +39,11 @@ function keepOneWrapper(code: string) {
     const missing = block.split("\n").length - lines.length;
     return `${lines.join("\n")}${"\n".repeat(Math.max(missing, 0))}`;
   });
+}
+
+/** The component with no update of its own, its lines as many as before. */
+function dropOwnUpdate(code: string) {
+  return code.replace(SVELTE_HOT_BLOCK, block => "\n".repeat(block.split("\n").length - 1));
 }
 
 const objectSchema = z.record(z.string(), z.unknown());
@@ -86,16 +92,16 @@ export function moduleSource({
   compiler: SvelteCompiler;
 }) {
   if (isSvelteFile(id)) {
-    return keepOneWrapper(
-      compileSvelte({
-        filename: id,
-        source,
-        isDevelopment: true,
-        hasSourceMap: true,
-        onWarning: message => console.warn(message),
-        compiler
-      })
-    );
+    const compiled = compileSvelte({
+      filename: id,
+      source,
+      isDevelopment: true,
+      hasSourceMap: true,
+      onWarning: message => console.warn(message),
+      compiler
+    });
+    // A template accepts no update of its own, so its edit runs the plugin again, in the same process
+    return isTemplateModule(id) ? dropOwnUpdate(compiled) : keepOneWrapper(compiled);
   }
 
   if (isStylesheetFile(id)) {

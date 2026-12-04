@@ -159,6 +159,7 @@ test("the jar depends optionally on each plugin with points, but not on the plat
     `<idea-plugin>
   <depends>JavaScript</depends>
   <depends optional="true" config-file="${DEV_OPTIONAL_DESCRIPTOR}">com.intellij.css</depends>
+  <depends optional="true" config-file="${DEV_OPTIONAL_DESCRIPTOR}">com.intellij.modules.vcs</depends>
 </idea-plugin>
 `
   );

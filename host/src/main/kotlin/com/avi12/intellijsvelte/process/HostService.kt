@@ -89,7 +89,10 @@ class HostService(
   override fun dispose() = stop()
 
   private fun start() {
-    val started = NodeProcess.start(pluginPath()) { log.info("[app] $it") }
+    // The default project runs the app only for the New Project wizard, so the app skips what runs on a project
+    val isWizardRun = project.isDefault
+    val environment = mapOf(NodeProcess.WIZARD_ENVIRONMENT to isWizardRun.toString())
+    val started = NodeProcess.start(pluginPath(), environment) { log.info("[app] $it") }
     process = started
     started.onExit { exitCode ->
       // A stop comes with the service's disposal, which takes what the app made along; the service is gone by now

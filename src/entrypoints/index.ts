@@ -33,3 +33,14 @@ export type {
   ThemeTextAttributes
 } from "#src/theme/types.js";
 export * from "./navigation.ts";
+export { defineBuildTool, defineCheckinHandler, defineFileTemplate, defineProjectTemplate } from "./project.ts";
+export type {
+  TemplateContext,
+  TemplateFiles,
+  TemplateOptions,
+  TemplateProps
+} from "#src/pipeline/kinds/project/template.js";
+export type { CheckinOptions } from "#src/pipeline/kinds/project/checkin.js";
+export type { CheckinCommit } from "#src/protocol/areas/project/checkin.js";
+export type { BuildToolOptions } from "#src/pipeline/kinds/project/build-tool.js";
+export type { BuildReload } from "#src/protocol/areas/project/build-tool.js";
