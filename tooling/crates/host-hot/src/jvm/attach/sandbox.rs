@@ -45,13 +45,15 @@ mod tests {
 
     use crate::jvm::attach::sandbox::*;
 
+    const TICK: Duration = Duration::from_millis(30);
+
     #[test]
     fn the_jar_of_the_last_build_wins_over_an_earlier_versions() -> std::io::Result<()> {
         let host = tempfile::tempdir()?;
         let libs = host.path().join("build").join("libs");
         fs::create_dir_all(&libs)?;
         fs::write(libs.join("plugin-0.0.1.jar"), "old")?;
-        thread::sleep(Duration::from_millis(30));
+        thread::sleep(TICK);
         fs::write(libs.join("plugin-0.0.2.jar"), "new")?;
         fs::write(libs.join("plugin-0.0.2-base.jar"), "split")?;
         assert_eq!(
