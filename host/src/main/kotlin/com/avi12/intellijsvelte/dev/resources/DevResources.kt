@@ -53,6 +53,8 @@ internal object DevResources {
   /** Counts the times the settings were read again, so a value derived from them knows to compute anew. */
   fun settingsGeneration(): Int = folder?.let { settingsStore().generation } ?: 0
 
+  fun isSettings(changed: List<String>): Boolean = SETTINGS_FILE in changed
+
   /**
    * After `dev` changed resources or contributions: reads the settings and icons again, and repaints what shows them,
    * asking the providers again when the settings or the registered providers changed.
@@ -61,7 +63,7 @@ internal object DevResources {
     changed: List<String>,
     isProviderChanged: Boolean
   ) {
-    val isSettingsChanged = SETTINGS_FILE in changed
+    val isSettingsChanged = isSettings(changed)
     if (isSettingsChanged) {
       settingsStore().reload()
     }

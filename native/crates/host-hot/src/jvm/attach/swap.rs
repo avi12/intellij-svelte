@@ -7,14 +7,17 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::error::{Error, Result};
+use crate::host::failure::{Failure, Reason};
 use crate::host::live_apply::rename_when_free;
-use crate::jvm::attach::ide::is_agent_alive;
+use crate::jvm::attach::ide::{is_agent_alive, is_lock_held};
 use crate::jvm::classes::{hold, jar};
 
 const INSTALLED_FILE: &str = "installed.txt";
 const NEXT_FILE: &str = "next.jar";
 const PENDING_FILE: &str = "next.jar.tmp";
 const ANSWER_FILE: &str = "result.txt";
+/// What an agent that could not start leaves behind.
+const FAILED_FILE: &str = "failed.txt";
 const AGENT_LOAD: Duration = Duration::from_millis(1500);
 const ANSWER_TIMEOUT: Duration = Duration::from_secs(15);
 const ANSWER_POLL: Duration = Duration::from_millis(250);
@@ -23,8 +26,10 @@ const ANSWER_PARTS: usize = 3;
 
 #[derive(Debug)]
 pub(crate) enum Swapped {
-    /// No agent runs, or it could not swap.
+    /// No agent runs, or the plugin is not loaded yet.
     Refused,
+    /// The IDE could not take the classes; it keeps the ones it runs.
+    Failed(Failure),
     /// What the agent did, if there was anything to hand it, and the classes that wait.
     Yes {
         said: Option<String>,
@@ -65,11 +70,11 @@ fn hand(exchange: &Path, bytes: &[u8]) -> Result<()> {
 }
 
 /// What the agent answered: `<stamp> ok <what it did>` or `<stamp> failed <why>`.
-fn answer(exchange: &Path) -> Option<std::result::Result<String, String>> {
+fn answer(exchange: &Path, timeout: Duration) -> Option<std::result::Result<String, String>> {
     let file = exchange.join(ANSWER_FILE);
     let started = Instant::now();
     loop {
-        let is_waiting = started.elapsed() < ANSWER_TIMEOUT;
+        let is_waiting = started.elapsed() < timeout;
         if !is_waiting {
             break;
         }
@@ -86,10 +91,21 @@ fn answer(exchange: &Path) -> Option<std::result::Result<String, String>> {
     None
 }
 
+/// Why no live agent answers for an IDE that was started with one; nothing for no IDE at all.
+fn missing_agent(exchange: &Path) -> Swapped {
+    let said = std::fs::read_to_string(exchange.join(FAILED_FILE)).ok();
+    let detail = said.or_else(|| {
+        is_lock_held(exchange).then(|| "it holds its lock but stopped watching".to_owned())
+    });
+    detail.map_or(Swapped::Refused, |detail| {
+        Swapped::Failed(Failure::new(Reason::AgentUnavailable, detail))
+    })
+}
+
 /// Swaps into the JVM that loaded `installed` everything of the `built` jar it can take.
 pub(crate) fn swap(exchange: &Path, installed: &Path, built: &Path) -> Result<Swapped> {
     if !is_agent_alive(exchange) {
-        return Ok(Swapped::Refused);
+        return Ok(missing_agent(exchange));
     }
     let installed =
         std::path::absolute(installed).map_err(|source| Error::file(installed, source))?;
@@ -110,18 +126,44 @@ pub(crate) fn swap(exchange: &Path, installed: &Path, built: &Path) -> Result<Sw
     // There may be none yet
     let _ = std::fs::remove_file(exchange.join(ANSWER_FILE));
     hand(exchange, &handed)?;
-    match answer(exchange) {
-        Some(Ok(said)) => Ok(Swapped::Yes {
+    let said = answer(exchange, ANSWER_TIMEOUT);
+    let is_refused = matches!(said, Some(Err(_)));
+    if is_refused {
+        // The agent takes a failed jar for what runs; handing back what does corrects it
+        hand(exchange, &previous)?;
+    }
+    Ok(outcome(said, held))
+}
+
+/// What the agent's answer, or its silence, means.
+fn outcome(
+    said: Option<std::result::Result<String, String>>,
+    held: BTreeMap<String, String>,
+) -> Swapped {
+    match said {
+        Some(Ok(said)) => Swapped::Yes {
             said: Some(said),
             held,
-        }),
-        Some(Err(why)) => {
-            eprintln!("The running IDE could not swap the classes: {why}");
-            // The agent takes a failed jar for what runs; handing back what does corrects it
-            hand(exchange, &previous)?;
-            Ok(Swapped::Refused)
+        },
+        Some(Err(why)) => Failure::of_agent(&why).map_or(Swapped::Refused, Swapped::Failed),
+        None => Swapped::Failed(Failure::new(
+            Reason::AgentSilent,
+            format!("no answer in {} s", ANSWER_TIMEOUT.as_secs()),
+        )),
+    }
+}
+
+/// Why the classes did not all arrive, if they did not.
+pub(crate) fn shortfall(swapped: &Swapped) -> Option<Failure> {
+    match swapped {
+        Swapped::Yes { held, .. } => {
+            (!held.is_empty()).then(|| Failure::new(Reason::ClassesHeld, held_lines(held)))
         }
-        None => Ok(Swapped::Refused),
+        Swapped::Refused => Some(Failure::new(
+            Reason::AgentUnavailable,
+            "no running agent took the classes",
+        )),
+        Swapped::Failed(failure) => Some(failure.clone()),
     }
 }
 
@@ -161,6 +203,40 @@ mod tests {
         fs::write(&installed, "installed after the IDE closed")?;
         assert_eq!(running_jar(folder.path(), &installed), installed);
         Ok(())
+    }
+
+    #[test]
+    fn an_agent_that_did_not_start_is_a_typed_failure() -> std::io::Result<()> {
+        let folder = tempfile::tempdir()?;
+        fs::write(
+            folder.path().join(FAILED_FILE),
+            "java.lang.NoSuchMethodError",
+        )?;
+        let failed = Failure::new(Reason::AgentUnavailable, "java.lang.NoSuchMethodError");
+        assert!(matches!(missing_agent(folder.path()), Swapped::Failed(found) if found == failed));
+        Ok(())
+    }
+
+    #[test]
+    fn a_silent_agent_is_waited_for_and_then_a_typed_failure() -> std::io::Result<()> {
+        let folder = tempfile::tempdir()?;
+        let said = answer(folder.path(), ANSWER_POLL);
+        assert!(said.is_none());
+        let found = shortfall(&outcome(said, BTreeMap::new()));
+        assert_eq!(
+            found.map(|failure| failure.reason),
+            Some(Reason::AgentSilent)
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn no_agent_at_all_leaves_the_classes_pending() {
+        let found = shortfall(&Swapped::Refused);
+        assert_eq!(
+            found.map(|failure| failure.reason),
+            Some(Reason::AgentUnavailable)
+        );
     }
 
     #[test]

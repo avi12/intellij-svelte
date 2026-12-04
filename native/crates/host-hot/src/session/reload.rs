@@ -4,11 +4,18 @@ use std::time::Instant;
 
 use crate::error::Result;
 use crate::host::changes::fingerprint;
-use crate::host::live_apply::{apply_live, summary, TIMING};
-use crate::host::plan::{forced_by_text, plan, Action, Plan};
+use crate::host::failure::{ide_build, Failure, Ide, Reason, NOTICE_TITLE};
+use crate::host::live_apply::{apply_live, notify, summary, Notice, Timing, TIMING};
+use crate::host::plan::{plan, Action};
 use crate::host::snapshot::{self, Host};
 use crate::session::batch::Batch;
 use crate::session::{prepare, Session};
+
+/// A host that does not read a notice soon is not running, and the console already said it.
+const NOTICE_TIMING: Timing = Timing {
+    receipt: std::time::Duration::from_secs(2),
+    ..TIMING
+};
 
 impl Session<'_> {
     pub(super) fn run_batch(&mut self, batch: &Batch) -> Result<()> {
@@ -28,46 +35,68 @@ impl Session<'_> {
         Ok(())
     }
 
-    /// Has the running host apply the changed files, and prints what it did; false when it did
-    /// not answer.
-    pub(super) fn apply_live(&self, changed: &[String], started: Instant) -> Result<bool> {
+    /// Has the running host apply the changed files, and prints what it did; false when the IDE
+    /// keeps what it had, which the developer was told.
+    pub(super) fn apply_live(
+        &self,
+        changed: &[String],
+        is_code_old: bool,
+        started: Instant,
+    ) -> Result<bool> {
         let mut on_waiting = || println!("The IDE applies the edit once its open dialog closes");
-        let Some(applied) = apply_live(&self.report.exchange, changed, &mut on_waiting, TIMING)?
-        else {
+        let exchange = &self.report.exchange;
+        let answered = apply_live(exchange, changed, is_code_old, &mut on_waiting, TIMING)?;
+        let Some(applied) = answered else {
+            let detail = "if the IDE is still starting, it reads the edit as it loads";
+            self.say_failure(&Failure::new(Reason::HostSilent, detail))?;
             return Ok(false);
         };
+        for error in &applied.errors {
+            eprintln!("  {error}");
+        }
+        if let Some(failure) = &applied.failure {
+            self.say_failure(failure)?;
+            return Ok(false);
+        }
         println!("{}", summary(&applied, started.elapsed()));
         for note in &applied.notes {
             println!("  {note}");
         }
-        for error in &applied.errors {
-            eprintln!("  {error}");
-        }
         Ok(true)
+    }
+
+    /// Says in the console and in the IDE why the old code still runs, and what to do.
+    pub(super) fn say_failure(&self, failure: &Failure) -> Result<()> {
+        let ide = if self.report.plugins_folder.is_some() {
+            Ide::Attached
+        } else {
+            Ide::Sandbox
+        };
+        let text = failure.message(&ide_build(self.report.ide_home.as_deref()), ide);
+        eprintln!("{NOTICE_TITLE}: {text}");
+        let notice = Notice {
+            title: NOTICE_TITLE,
+            text: &text,
+        };
+        notify(&self.report.exchange, notice, NOTICE_TIMING)
     }
 
     /// The IDE now runs `host`.
     pub(super) fn took(&mut self, host: Host) {
         self.running = host;
         self.attempted = None;
-        self.reported_restart = None;
+        self.said_pending = None;
     }
 
-    fn say_restart(&mut self, reason: &str, plan: &Plan) {
-        let is_said = self.reported_restart.as_deref() == Some(reason);
+    /// Says what waits, once for as long as it stays the same.
+    pub(super) fn say_pending(&mut self, failure: Failure) -> Result<()> {
+        let is_said = self.said_pending.as_ref() == Some(&failure);
         if is_said {
-            return;
+            return Ok(());
         }
-        self.reported_restart = Some(reason.to_owned());
-        let fix = if self.report.plugins_folder.is_none() {
-            "Stop `dev` and run it again; the rest of the edits apply live."
-        } else {
-            "Stop `dev`, quit your IDE, run `dev` again and start the IDE."
-        };
-        eprintln!(
-            "Restart needed: {reason}. {fix}{}",
-            forced_by_text(&plan.forced_by)
-        );
+        self.say_failure(&failure)?;
+        self.said_pending = Some(failure);
+        Ok(())
     }
 
     fn reload(&mut self) -> Result<()> {
@@ -88,9 +117,8 @@ impl Session<'_> {
         let points = &self.report.non_dynamic_points;
         let is_non_dynamic = |name: &str| points.iter().any(|point| point == name);
         let plan = plan(&self.running, &after, &is_non_dynamic, true);
-        let is_attached = self.report.plugins_folder.is_some();
         match &plan.action {
-            Action::None => self.reported_restart = None,
+            Action::None => self.said_pending = None,
             Action::Live => {
                 self.took(after);
                 println!(
@@ -98,29 +126,21 @@ impl Session<'_> {
                     started.elapsed().as_secs_f64()
                 );
             }
-            Action::Restart { reason } => {
-                self.say_restart(reason, &plan);
-                // What can apply still does: an attached IDE's plugin is never reloaded
-                if is_attached {
-                    self.deploy_attached(&plan, started)?;
-                    self.attempted = Some(after);
-                }
-            }
             Action::Apply => {
-                if self.apply_live(&plan.changed, started)? {
+                let is_taken =
+                    self.is_host_running() && self.apply_live(&plan.changed, false, started)?;
+                if is_taken {
                     self.took(after);
                     return Ok(());
                 }
-                if is_attached {
-                    println!("The running host did not apply the edit");
-                } else {
-                    println!(
-                        "The running host did not apply the edit; reloading the plugin instead"
-                    );
+                // An attached IDE that is closed takes the build at its next start
+                if self.report.plugins_folder.is_some() {
+                    self.deploy(&plan, after, started)?;
                 }
+            }
+            Action::Swap { .. } | Action::Pending | Action::Restart { .. } => {
                 self.deploy(&plan, after, started)?;
             }
-            Action::Swap { .. } | Action::Reload => self.deploy(&plan, after, started)?,
         }
         Ok(())
     }

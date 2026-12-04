@@ -4,9 +4,6 @@ import com.avi12.intellijsvelte.dev.Contribution
 import com.avi12.intellijsvelte.dev.OrderRule
 import com.avi12.intellijsvelte.dev.orderRuleOf
 import com.avi12.intellijsvelte.dev.pluginLoader
-import com.avi12.intellijsvelte.dev.resources.DevResources
-import com.avi12.intellijsvelte.dev.resources.RESOURCE_POINTS
-import com.avi12.intellijsvelte.dev.resources.withResourcesFromDisk
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.extensions.ExtensionPoint
@@ -43,7 +40,7 @@ internal fun instantiate(
   return plain.newInstance()
 }
 
-private fun areasOf(
+internal fun areasOf(
   contribution: Contribution,
   projects: List<Project>
 ): List<Pair<ExtensionsArea, Project?>> =
@@ -112,9 +109,6 @@ internal fun registerExtension(
   val name = contribution.point ?: error("names no extension point")
   val registered = mutableListOf<Any>()
   val element = JDOMUtil.load(contribution.xml)
-  val isReadingResources = contribution.resourceStamp != null || name in RESOURCE_POINTS
-  val folder = DevResources.folder?.takeIf { isReadingResources }
-  val owner = folder?.let { withResourcesFromDisk(plugin, it) } ?: plugin
   for ((area, project) in areasOf(contribution, projects)) {
     val point =
       area.getExtensionPointIfRegistered<Any>(name)
@@ -122,8 +116,8 @@ internal fun registerExtension(
           contribution.isOptional -> continue
           else -> error("this IDE has no extension point $name: check the name and that its plugin is enabled")
         }
-    val extension = extensionOf(contribution, element, owner, project)
-    register(point, extension, element.getAttributeValue("order"), owner, parent)
+    val extension = extensionOf(contribution, element, plugin, project)
+    register(point, extension, element.getAttributeValue("order"), plugin, parent)
     registered += extension
   }
   return registered

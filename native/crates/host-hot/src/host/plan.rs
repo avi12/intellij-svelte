@@ -28,8 +28,9 @@ pub(crate) enum Action {
     Apply,
     /// The host's classes are swapped into the running plugin; `is_applied` says files apply too.
     Swap { is_applied: bool },
-    /// A sandbox reloads the plugin; an IDE attached to takes what can be swapped.
-    Reload,
+    /// The running plugin reads some of it only as it loads: what can apply or swap does, and the
+    /// rest waits for the developer.
+    Pending,
     /// The IDE cannot take all of the change without a restart.
     Restart { reason: String },
 }
@@ -45,6 +46,10 @@ pub(crate) struct Plan {
 }
 
 impl Plan {
+    pub(crate) fn has_code(&self) -> bool {
+        self.changed.iter().any(|file| is_code_file(file))
+    }
+
     /// The changed files a running host applies when told to.
     pub(crate) fn applied(&self) -> Vec<String> {
         self.changed
@@ -195,16 +200,8 @@ pub(crate) fn plan(
         can_apply,
     };
     let reason = restart_because(before, after, &forced, is_non_dynamic);
-    let action = reason.map_or(Action::Reload, |reason| Action::Restart { reason });
+    let action = reason.map_or(Action::Pending, |reason| Action::Restart { reason });
     made(action, forced_by)
-}
-
-/// The files that kept an edit from applying live, for the console.
-pub(crate) fn forced_by_text(files: &[String]) -> String {
-    if files.is_empty() {
-        return String::new();
-    }
-    format!(" (read only as the plugin loads: {})", files.join(", "))
 }
 
 #[cfg(test)]

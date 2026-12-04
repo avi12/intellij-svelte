@@ -1,46 +1,45 @@
-//! Builds the host with Gradle and gets it into the IDE without restarting it.
+//! Builds the host with Gradle and gets what it can into the running IDE. Nothing here reloads
+//! the plugin or restarts the IDE: what cannot arrive waits, and the developer is told.
 
-use std::path::Path;
-use std::thread;
-use std::time::{Duration, Instant, SystemTime};
+use std::time::Instant;
 
 use crate::build::output::gradle_failure;
 use crate::build::process::{self, GradleTask};
 use crate::error::Result;
-use crate::host::loaded::{rebuilt_since_ms, wait_until_loaded, Probe};
-use crate::host::plan::{forced_by_text, Action, Plan};
+use crate::host::failure::{Failure, Reason};
+use crate::host::plan::{Action, Plan};
 use crate::host::snapshot::Host;
 use crate::jvm::attach::ide::is_ide_running;
 use crate::jvm::attach::install::{installed_jar, move_jars_aside, sandbox_jar, swap_folder};
-use crate::jvm::attach::sandbox::{composed_jar, jar_times_ms, load_stamp_ms, millis, touch_jars};
-use crate::jvm::attach::swap::{held_lines, swap, Swapped};
+use crate::jvm::attach::sandbox::composed_jar;
+use crate::jvm::attach::swap::{shortfall, swap, Swapped};
 use crate::session::Session;
 
 /// What Gradle says when only the copy into the sandbox failed: the IDE holds the old jar.
 const COPY_FAILED: &str = "Could not copy file";
 
-struct Sandbox<'a>(&'a Path);
-
-impl Probe for Sandbox<'_> {
-    fn stamp_ms(&mut self) -> Option<u128> {
-        load_stamp_ms(self.0)
-    }
-
-    fn now_ms(&mut self) -> u128 {
-        millis(SystemTime::now())
-    }
-
-    fn wait(&mut self, pause: Duration) {
-        thread::sleep(pause);
-    }
-
-    fn nudge(&mut self) {
-        touch_jars(self.0);
-    }
+/// What became of the classes of a change.
+enum Classes {
+    /// All there, or there were none to bring.
+    Arrived,
+    Waiting(Failure),
+    BuildFailed,
 }
 
-fn seconds(started: Instant) -> String {
-    format!("{:.1} s", started.elapsed().as_secs_f64())
+/// Why no class of this change may be swapped at all, before anything is tried.
+fn blocked_by(plan: &Plan, is_attached: bool) -> Option<Failure> {
+    match &plan.action {
+        Action::Restart { reason } => Some(Failure::new(Reason::DescriptorChanged, reason.clone())),
+        Action::Pending => Some(Failure::new(
+            Reason::BuildSettingsChanged,
+            plan.forced_by.join(", "),
+        )),
+        // A sandbox's jar depends optionally on every plugin with points, so it is linked already
+        _ if is_attached && plan.has_new_dependencies => {
+            Some(Failure::new(Reason::NewDependencies, "plugin.xml"))
+        }
+        _ => None,
+    }
 }
 
 fn say_build_failed(output: &str) {
@@ -55,7 +54,8 @@ impl Session<'_> {
         process::capture(process::gradle(&self.report, task, self.priority))
     }
 
-    /// Rebuilds the plugin into the sandbox; false when that failed, which is printed.
+    /// Rebuilds the plugin into a sandbox no IDE runs, for an attached run to install from; false
+    /// when that failed, which is printed.
     fn prepare_sandbox(&self) -> Result<bool> {
         let (mut is_ok, mut output) = self.gradle(GradleTask::PrepareSandbox);
         let is_copy_failure = !is_ok && output.contains(COPY_FAILED);
@@ -69,142 +69,98 @@ impl Session<'_> {
         Ok(is_ok)
     }
 
-    pub(super) fn deploy(&mut self, plan: &Plan, after: Host, started: Instant) -> Result<()> {
-        if self.report.plugins_folder.is_some() {
-            if self.deploy_attached(plan, started)? {
-                self.took(after);
-            }
-            return Ok(());
-        }
-        self.deploy_sandbox(plan, after, started)
-    }
-
-    fn pending(&mut self, reason: &str) {
-        self.install_once_closed();
-        println!(
-            "Pending until you restart the IDE: {reason}; the new host installs itself once the \
-             IDE is closed. The rest of the edits apply live."
-        );
-    }
-
-    /// Gets what the developer's running IDE can take into it; false when the build failed.
-    pub(super) fn deploy_attached(&mut self, plan: &Plan, started: Instant) -> Result<bool> {
-        let Some(plugins) = self.report.plugins_folder.clone() else {
-            return Ok(false);
+    fn swap_attached(&self) -> Result<Classes> {
+        let Some(plugins) = &self.report.plugins_folder else {
+            return Ok(Classes::Arrived);
         };
-        if !self.prepare_sandbox()? {
-            return Ok(false);
-        }
-        println!(
-            "Host rebuilt in {}{}",
-            seconds(started),
-            forced_by_text(&plan.forced_by)
-        );
-        let exchange = swap_folder(&plugins);
-        let installed = installed_jar(&plugins, &self.report.plugin_name);
+        let installed = installed_jar(plugins, &self.report.plugin_name);
         let built = sandbox_jar(&self.report.host_directory, &self.report.plugin_name);
-        if plan.has_new_dependencies {
-            self.pending(
-                "plugin.xml's dependencies changed, so no class is swapped, as one could need them",
-            );
-        } else {
-            let swapped = match installed.zip(built) {
-                Some((installed, built)) => swap(&exchange, &installed, &built)?,
-                None => Swapped::Refused,
-            };
-            self.report_swap(swapped);
-        }
-        // The swap comes first: a new class is then defined for the contributions that name it
-        let applied = plan.applied();
-        let is_running = self
-            .report
-            .ide_home
-            .as_ref()
-            .is_some_and(|ide_home| is_ide_running(&exchange, ide_home));
-        let is_to_apply = !applied.is_empty() && is_running && plan.action != Action::Apply;
-        let is_unapplied = is_to_apply && !self.apply_live(&applied, started)?;
-        if is_unapplied {
-            println!("The running host did not apply the edit");
-        }
-        Ok(true)
+        let swapped = match installed.zip(built) {
+            Some((installed, built)) => swap(&swap_folder(plugins), &installed, &built)?,
+            None => Swapped::Refused,
+        };
+        Ok(arrived(&swapped))
     }
 
-    fn report_swap(&mut self, swapped: Swapped) {
-        let Swapped::Yes { said, held } = swapped else {
-            self.pending("the running IDE's hot-swap agent did not take the classes");
-            return;
-        };
-        if let Some(said) = said {
-            println!("Host swapped in place: {said}");
-        }
-        if !held.is_empty() {
-            self.pending("the classes listed below cannot be swapped into a running IDE");
-            println!("{}", held_lines(&held));
-        }
-    }
-
-    /// Swaps the host's classes alone into a sandbox IDE; false when no agent took them.
-    fn swap_sandbox(&mut self, plan: &Plan, after: &Host, started: Instant) -> Result<bool> {
-        let installed = sandbox_jar(&self.report.host_directory, &self.report.plugin_name);
-        let Some(installed) = installed else {
-            return Ok(false);
-        };
+    /// Writes no jar into the sandbox: the IDE would reload the plugin on seeing one.
+    fn swap_sandbox(&self) -> Result<Classes> {
         let (is_ok, output) = self.gradle(GradleTask::ComposedJar);
         if !is_ok {
             say_build_failed(&output);
-            return Ok(true);
+            return Ok(Classes::BuildFailed);
         }
-        let Some(built) = composed_jar(&self.report.host_directory) else {
-            return Ok(false);
+        let installed = sandbox_jar(&self.report.host_directory, &self.report.plugin_name);
+        let built = composed_jar(&self.report.host_directory);
+        let swapped = match installed.zip(built) {
+            Some((installed, built)) => swap(&self.report.exchange, &installed, &built)?,
+            None => Swapped::Refused,
         };
-        let Swapped::Yes { said, held } = swap(&self.report.exchange, &installed, &built)? else {
-            return Ok(false);
-        };
-        if let Some(said) = said {
-            println!("Host classes swapped in {}: {said}", seconds(started));
-        }
-        if !held.is_empty() {
-            println!(
-                "Pending until you restart `dev`: these classes cannot be swapped into a running \
-                 IDE:\n{}",
-                held_lines(&held)
-            );
-        }
-        // A new class (a generated shim) is defined now, so what names it can be registered
-        let is_applied = plan.action != Action::Swap { is_applied: true }
-            || self.apply_live(&plan.changed, started)?;
-        if is_applied {
-            self.took(after.clone());
-        }
-        Ok(is_applied)
+        Ok(arrived(&swapped))
     }
 
-    fn deploy_sandbox(&mut self, plan: &Plan, after: Host, started: Instant) -> Result<()> {
-        if matches!(plan.action, Action::Swap { .. }) {
-            if self.swap_sandbox(plan, &after, started)? {
+    pub(super) fn is_host_running(&self) -> bool {
+        let Some(plugins) = &self.report.plugins_folder else {
+            return true;
+        };
+        let exchange = swap_folder(plugins);
+        self.report
+            .ide_home
+            .as_ref()
+            .is_some_and(|ide_home| is_ide_running(&exchange, ide_home))
+    }
+
+    pub(super) fn deploy(&mut self, plan: &Plan, after: Host, started: Instant) -> Result<()> {
+        let is_attached = self.report.plugins_folder.is_some();
+        if is_attached {
+            if !self.prepare_sandbox()? {
                 return Ok(());
             }
-            println!("The classes could not be swapped in place; reloading the plugin instead");
+            // The whole new build is there for the IDE's next start, whatever it takes now
+            self.install_once_closed();
         }
-        if !self.prepare_sandbox()? {
-            return Ok(());
-        }
-        self.took(after);
-        println!(
-            "Host rebuilt in {}{}",
-            seconds(started),
-            forced_by_text(&plan.forced_by)
-        );
-        // The IDE unloads the old plugin before it loads the new one, which can take long
-        let host = &self.report.host_directory;
-        let started_ms = millis(SystemTime::now()).saturating_sub(started.elapsed().as_millis());
-        // Read before the first nudge, which moves the jars' times
-        let since = rebuilt_since_ms(started_ms, &jar_times_ms(host));
-        if wait_until_loaded(&mut Sandbox(host), since) {
-            println!("Host reloaded in the IDE");
-        } else {
-            println!("The IDE has not reported the reload yet; carrying on");
+        let blocked = blocked_by(plan, is_attached);
+        let classes = match &blocked {
+            Some(failure) => Classes::Waiting(failure.clone()),
+            None if !plan.has_code() => Classes::Arrived,
+            None if is_attached => self.swap_attached()?,
+            None => self.swap_sandbox()?,
+        };
+        let waiting = match classes {
+            Classes::BuildFailed => return Ok(()),
+            Classes::Arrived => None,
+            Classes::Waiting(failure) => Some(failure),
+        };
+        // The swap came first: a new class is then defined for the contributions that name it.
+        // With the code still old, the contributions are left as they are
+        let is_code_old = plan.has_code()
+            && waiting
+                .as_ref()
+                .is_some_and(|failure| failure.reason != Reason::ClassesHeld);
+        let applied = plan.applied();
+        let is_to_apply =
+            !applied.is_empty() && plan.action != Action::Apply && self.is_host_running();
+        let is_applied = !is_to_apply || self.apply_live(&applied, is_code_old, started)?;
+        match waiting {
+            Some(failure) => {
+                self.say_pending(failure)?;
+                self.attempted = Some(after);
+            }
+            None if is_applied => self.took(after),
+            None => {}
         }
         Ok(())
     }
 }
+
+fn arrived(swapped: &Swapped) -> Classes {
+    if let Swapped::Yes {
+        said: Some(said), ..
+    } = swapped
+    {
+        println!("Host classes swapped in place: {said}");
+    }
+    shortfall(swapped).map_or(Classes::Arrived, Classes::Waiting)
+}
+
+#[cfg(test)]
+mod tests;

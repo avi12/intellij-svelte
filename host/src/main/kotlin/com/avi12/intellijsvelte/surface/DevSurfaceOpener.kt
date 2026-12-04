@@ -7,19 +7,16 @@ import com.avi12.intellijsvelte.process.HostService
 import com.avi12.intellijsvelte.themes.DevThemeApplier
 import com.avi12.intellijsvelte.themes.ThemeHotSwap
 import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.application.PathManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.startup.ProjectActivity
 import com.intellij.openapi.wm.ToolWindowEP
 import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.openapi.wm.ex.ToolWindowManagerListener
-import java.nio.file.Files
-import java.nio.file.StandardOpenOption
 
 /**
  * In a development run, shows the plugin's first tool window, named by the descriptor the IDE loaded (so an edit of it
- * applies on reload), and stamps the system folder so `intellij-svelte dev` knows a reload finished.
+ * applies as the plugin loads).
  */
 class DevSurfaceOpener : ProjectActivity {
   override suspend fun execute(project: Project) {
@@ -33,13 +30,6 @@ class DevSurfaceOpener : ProjectActivity {
     DevThemeApplier.start(session)
     // Queued, not awaited: a dialog the IDE shows at start (a licence, a trust prompt) would hold this activity
     ApplicationManager.getApplication().invokeLater(ThemeHotSwap::restore)
-    Files.writeString(
-      PathManager.getSystemDir().resolve(LOADED_STAMP),
-      System.currentTimeMillis().toString(),
-      StandardOpenOption.CREATE,
-      StandardOpenOption.TRUNCATE_EXISTING,
-      StandardOpenOption.WRITE
-    )
     // The tool windows are among the contributions the host registers itself, and the IDE adds them asynchronously
     DevResources.watchToolWindows(project)
     val contributions = service<DevContributions>()
@@ -80,6 +70,5 @@ class DevSurfaceOpener : ProjectActivity {
 
   private companion object {
     const val DEV_PROPERTY = "intellij.svelte.open"
-    const val LOADED_STAMP = "intellij-svelte-loaded"
   }
 }

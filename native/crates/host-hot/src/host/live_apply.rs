@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::contract::{APP, RESOURCES};
 use crate::error::{Error, Result};
+use crate::host::failure::Failure;
 
 const REQUEST_FILE: &str = "apply.json";
 const PENDING_FILE: &str = "apply.json.tmp";
@@ -41,6 +42,17 @@ struct Request<'a> {
     stamp: u128,
     resources: Vec<&'a str>,
     app_files: Vec<&'a str>,
+    /// The classes did not arrive, so the host keeps the contributions it has.
+    is_code_old: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    notice: Option<Notice<'a>>,
+}
+
+/// An IDE notification the host shows instead of applying anything.
+#[derive(Debug, Clone, Copy, Serialize)]
+pub(crate) struct Notice<'a> {
+    pub(crate) title: &'a str,
+    pub(crate) text: &'a str,
 }
 
 #[derive(Deserialize)]
@@ -57,6 +69,9 @@ pub(crate) struct Applied {
     pub(crate) notes: Vec<String>,
     /// What could not apply, each naming the element and the fix.
     pub(crate) errors: Vec<String>,
+    /// Why nothing applied: the IDE keeps what it had.
+    #[serde(default)]
+    pub(crate) failure: Option<Failure>,
 }
 
 /// Replaces a file the host may have open, which Windows refuses for a moment.
@@ -90,13 +105,22 @@ fn below<'a>(files: &'a [String], folder: &str) -> Vec<&'a str> {
         .collect()
 }
 
+/// What a request asks for.
+struct Body<'a> {
+    changed: &'a [String],
+    is_code_old: bool,
+    notice: Option<Notice<'a>>,
+}
+
 /// Writes the request, renamed into place so the host never reads half of one.
-fn request(exchange: &Path, stamp: u128, changed: &[String]) -> Result<()> {
+fn request(exchange: &Path, stamp: u128, body: &Body<'_>) -> Result<()> {
     let file = exchange.join(REQUEST_FILE);
     let body = serde_json::to_vec(&Request {
         stamp,
-        resources: below(changed, RESOURCES),
-        app_files: below(changed, APP),
+        resources: below(body.changed, RESOURCES),
+        app_files: below(body.changed, APP),
+        is_code_old: body.is_code_old,
+        notice: body.notice,
     })
     .map_err(|source| Error::Json {
         path: file.clone(),
@@ -112,6 +136,31 @@ fn request(exchange: &Path, stamp: u128, changed: &[String]) -> Result<()> {
 pub(crate) fn apply_live(
     exchange: &Path,
     changed: &[String],
+    is_code_old: bool,
+    on_waiting: &mut dyn FnMut(),
+    timing: Timing,
+) -> Result<Option<Applied>> {
+    let body = Body {
+        changed,
+        is_code_old,
+        notice: None,
+    };
+    send(exchange, &body, on_waiting, timing)
+}
+
+/// Has the running host show a notification; where none answers, the request stays for it.
+pub(crate) fn notify(exchange: &Path, notice: Notice<'_>, timing: Timing) -> Result<()> {
+    let body = Body {
+        changed: &[],
+        is_code_old: false,
+        notice: Some(notice),
+    };
+    send(exchange, &body, &mut || {}, timing).map(drop)
+}
+
+fn send(
+    exchange: &Path,
+    body: &Body<'_>,
     on_waiting: &mut dyn FnMut(),
     timing: Timing,
 ) -> Result<Option<Applied>> {
@@ -123,7 +172,7 @@ pub(crate) fn apply_live(
     // Either may well not be there
     let _ = std::fs::remove_file(&answer);
     let _ = std::fs::remove_file(&receipt);
-    request(exchange, stamp, changed)?;
+    request(exchange, stamp, body)?;
     let started = Instant::now();
     let mut timeout = timing.receipt;
     let mut is_noticed = false;
