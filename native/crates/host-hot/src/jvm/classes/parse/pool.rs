@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::classes::parse::Member;
+use crate::jvm::classes::parse::Member;
 
 pub(super) struct Reader<'a>(pub(super) &'a [u8]);
 

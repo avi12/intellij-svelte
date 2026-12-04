@@ -53,7 +53,7 @@ pub(crate) fn is_ide_running(exchange: &Path, ide_home: &Path) -> bool {
 mod tests {
     use std::fs::File;
 
-    use crate::attach::ide::*;
+    use crate::jvm::attach::ide::*;
 
     #[test]
     fn the_agents_lock_and_heartbeat_say_the_ide_runs() -> std::io::Result<()> {

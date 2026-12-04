@@ -6,10 +6,10 @@ use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use crate::attach::ide::is_agent_alive;
-use crate::classes::{hold, jar};
 use crate::error::{Error, Result};
 use crate::host::live_apply::rename_when_free;
+use crate::jvm::attach::ide::is_agent_alive;
+use crate::jvm::classes::{hold, jar};
 
 const INSTALLED_FILE: &str = "installed.txt";
 const NEXT_FILE: &str = "next.jar";
@@ -144,7 +144,7 @@ pub(crate) fn held_lines(held: &BTreeMap<String, String>) -> String {
 mod tests {
     use std::fs;
 
-    use crate::attach::swap::*;
+    use crate::jvm::attach::swap::*;
 
     #[test]
     fn the_running_classes_come_from_a_handed_jar_only_when_it_is_newer() -> std::io::Result<()> {

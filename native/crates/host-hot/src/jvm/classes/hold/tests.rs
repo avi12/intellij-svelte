@@ -1,5 +1,5 @@
-use crate::classes::fixture::{class_file, Source};
-use crate::classes::hold::*;
+use crate::jvm::classes::fixture::{class_file, Source};
+use crate::jvm::classes::hold::*;
 
 fn class(
     name: &'static str,

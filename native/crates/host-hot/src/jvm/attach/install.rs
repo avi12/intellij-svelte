@@ -3,9 +3,9 @@
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use crate::attach::sandbox::{millis, sandbox_folder};
 use crate::error::{Error, Result};
 use crate::host::snapshot::files_under;
+use crate::jvm::attach::sandbox::{millis, sandbox_folder};
 
 /// Where replaced jars go: beside the plugins folder, so the IDE takes them for no plugin.
 const TRASH_FOLDER: &str = "intellij-svelte-reload-trash";
@@ -153,7 +153,7 @@ pub(crate) fn move_jars_aside(host_directory: &Path, plugin_name: &str) -> Resul
 mod tests {
     use std::fs;
 
-    use crate::attach::install::*;
+    use crate::jvm::attach::install::*;
 
     #[test]
     fn installing_moves_changed_jars_aside_and_leaves_same_ones() -> Result<()> {

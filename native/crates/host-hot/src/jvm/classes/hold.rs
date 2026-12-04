@@ -2,8 +2,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::classes::jar::{class_name, Entries};
-use crate::classes::parse::{
+use crate::jvm::classes::jar::{class_name, Entries};
+use crate::jvm::classes::parse::{
     parse, Class, Member, ACC_ABSTRACT, ACC_INTERFACE, ACC_PRIVATE, ACC_PROTECTED, ACC_PUBLIC,
     ACC_STATIC,
 };
