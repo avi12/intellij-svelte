@@ -42,6 +42,15 @@ import { PROGRESS_SCHEMAS } from "#src/protocol/areas/ui/progress.js";
 import { RENDERING_SCHEMAS } from "#src/protocol/areas/ui/rendering.js";
 import { STATUS_BAR_SCHEMAS } from "#src/protocol/areas/ui/status-bar.js";
 import { WEB_VIEW_SCHEMAS } from "#src/protocol/areas/ui/web-view.js";
+import { BOOKMARKS_SCHEMAS } from "#src/protocol/areas/web/bookmarks.js";
+import { COMMANDS_SCHEMAS } from "#src/protocol/areas/web/commands.js";
+import { DOWNLOADS_SCHEMAS } from "#src/protocol/areas/web/downloads.js";
+import { FILES_SCHEMAS } from "#src/protocol/areas/web/files.js";
+import { MEDIA_SCHEMAS } from "#src/protocol/areas/web/media.js";
+import { PANELS_SCHEMAS } from "#src/protocol/areas/web/panels.js";
+import { RUNTIME_SCHEMAS } from "#src/protocol/areas/web/runtime.js";
+import { STORAGE_SCHEMAS } from "#src/protocol/areas/web/storage.js";
+import { TABS_SCHEMAS } from "#src/protocol/areas/web/tabs.js";
 import type { IdeProtocolMap } from "#src/protocol/protocol-map.js";
 
 import type { MessageSchemas } from "./message-schemas.ts";
@@ -96,5 +105,14 @@ export const MESSAGE_SCHEMAS = {
   ...LICENSING_SCHEMAS,
   ...BUILD_TOOL_SCHEMAS,
   ...RUN_SCHEMAS,
-  ...DEBUG_SCHEMAS
+  ...DEBUG_SCHEMAS,
+  ...DOWNLOADS_SCHEMAS,
+  ...TABS_SCHEMAS,
+  ...COMMANDS_SCHEMAS,
+  ...STORAGE_SCHEMAS,
+  ...FILES_SCHEMAS,
+  ...BOOKMARKS_SCHEMAS,
+  ...RUNTIME_SCHEMAS,
+  ...MEDIA_SCHEMAS,
+  ...PANELS_SCHEMAS
 } as const satisfies Record<keyof IdeProtocolMap, MessageSchemas>;

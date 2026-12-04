@@ -1,8 +1,12 @@
+import { FILES_GLOBALS } from "./files/globals.ts";
+import { MEDIA_GLOBALS } from "./media/globals.ts";
 import { Notification } from "./notifications/notification.ts";
 import { clipboard } from "./page/clipboard.ts";
 import { alert, confirm, prompt } from "./page/dialogs.ts";
 import { matchMedia } from "./page/match-media.ts";
+import { STORAGE_GLOBALS } from "./storage/globals.ts";
 import { localStorage, sessionStorage } from "./storage/storage.ts";
+import type { WebGlobals } from "./web-globals.ts";
 
 function defineGlobal({ target, name, value }: { target: object; name: string; value: unknown }) {
   Object.defineProperty(target, name, {
@@ -20,26 +24,40 @@ function defineGlobal({ target, name, value }: { target: object; name: string; v
  * `intellij-svelte/web-apis` and bundles only those.
  */
 export function installWebApis() {
-  const globals = {
-    Notification,
-    localStorage,
-    sessionStorage,
-    matchMedia,
-    alert,
-    confirm,
-    prompt
-  };
-  for (const [name, value] of Object.entries(globals)) {
-    defineGlobal({
-      target: globalThis,
-      name,
-      value
-    });
-  }
+  const groups: readonly WebGlobals[] = [
+    {
+      global: {
+        Notification,
+        localStorage,
+        sessionStorage,
+        matchMedia,
+        alert,
+        confirm,
+        prompt
+      },
+      navigator: {
+        clipboard
+      }
+    },
+    FILES_GLOBALS,
+    MEDIA_GLOBALS,
+    STORAGE_GLOBALS
+  ];
+  for (const group of groups) {
+    for (const [name, value] of Object.entries(group.global)) {
+      defineGlobal({
+        target: globalThis,
+        name,
+        value
+      });
+    }
 
-  defineGlobal({
-    target: globalThis.navigator,
-    name: "clipboard",
-    value: clipboard
-  });
+    for (const [name, value] of Object.entries(group.navigator)) {
+      defineGlobal({
+        target: globalThis.navigator,
+        name,
+        value
+      });
+    }
+  }
 }

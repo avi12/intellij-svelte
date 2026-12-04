@@ -42,6 +42,15 @@ import { ProgressMessageType } from "#src/protocol/areas/ui/progress.js";
 import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 import { StatusBarMessageType } from "#src/protocol/areas/ui/status-bar.js";
 import { WebViewMessageType } from "#src/protocol/areas/ui/web-view.js";
+import { BookmarksMessageType } from "#src/protocol/areas/web/bookmarks.js";
+import { CommandsMessageType } from "#src/protocol/areas/web/commands.js";
+import { DownloadsMessageType } from "#src/protocol/areas/web/downloads.js";
+import { FilesMessageType } from "#src/protocol/areas/web/files.js";
+import { MediaMessageType } from "#src/protocol/areas/web/media.js";
+import { PanelsMessageType } from "#src/protocol/areas/web/panels.js";
+import { RuntimeMessageType } from "#src/protocol/areas/web/runtime.js";
+import { StorageMessageType } from "#src/protocol/areas/web/storage.js";
+import { TabsMessageType } from "#src/protocol/areas/web/tabs.js";
 
 /**
  * Every message either end of the link can send, named once: the areas in
@@ -92,11 +101,20 @@ export const MessageType = {
   ...LicensingMessageType,
   ...BuildToolMessageType,
   ...RunMessageType,
-  ...DebugMessageType
+  ...DebugMessageType,
+  ...DownloadsMessageType,
+  ...TabsMessageType,
+  ...CommandsMessageType,
+  ...StorageMessageType,
+  ...FilesMessageType,
+  ...BookmarksMessageType,
+  ...RuntimeMessageType,
+  ...MediaMessageType,
+  ...PanelsMessageType
 } as const;
 
 /** One member of `MessageType`. */
 export type MessageType = (typeof MessageType)[keyof typeof MessageType];
 
 /** The version both ends must agree on in `hello`; bump it when a message changes shape. */
-export const PROTOCOL_VERSION = 17;
+export const PROTOCOL_VERSION = 18;

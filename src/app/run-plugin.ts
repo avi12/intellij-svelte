@@ -16,6 +16,15 @@ import { actionsFeature } from "./features/actions.ts";
 import { highlighterClicksFeature } from "./features/decorations.ts";
 import { surfacesFeature } from "./features/surfaces.ts";
 import { audioEventsFeature, notificationEventsFeature, themeFeature } from "./features/web-apis.ts";
+import { bookmarksFeature } from "./features/web/bookmarks.ts";
+import { commandsFeature } from "./features/web/commands.ts";
+import { downloadsFeature } from "./features/web/downloads.ts";
+import { filesFeature } from "./features/web/files.ts";
+import { mediaFeature } from "./features/web/media.ts";
+import { panelsFeature } from "./features/web/panels.ts";
+import { runtimeFeature } from "./features/web/runtime.ts";
+import { storageFeature } from "./features/web/storage.ts";
+import { tabsFeature } from "./features/web/tabs.ts";
 
 /** Set by the host on the app it starts for the New Project wizard. */
 const WIZARD_ENV = "INTELLIJ_SVELTE_WIZARD";
@@ -109,6 +118,15 @@ export async function runPlugin({
     notificationEventsFeature,
     audioEventsFeature,
     highlighterClicksFeature,
+    downloadsFeature,
+    tabsFeature,
+    commandsFeature,
+    storageFeature,
+    filesFeature,
+    bookmarksFeature,
+    runtimeFeature,
+    mediaFeature,
+    panelsFeature,
     ...features
   ];
   const endSession = startSession(context);

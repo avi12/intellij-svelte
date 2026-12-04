@@ -42,6 +42,15 @@ import type { ProgressProtocolMap } from "./areas/ui/progress.ts";
 import type { RenderingProtocolMap } from "./areas/ui/rendering.ts";
 import type { StatusBarProtocolMap } from "./areas/ui/status-bar.ts";
 import type { WebViewProtocolMap } from "./areas/ui/web-view.ts";
+import type { BookmarksProtocolMap } from "./areas/web/bookmarks.ts";
+import type { CommandsProtocolMap } from "./areas/web/commands.ts";
+import type { DownloadsProtocolMap } from "./areas/web/downloads.ts";
+import type { FilesProtocolMap } from "./areas/web/files.ts";
+import type { MediaProtocolMap } from "./areas/web/media.ts";
+import type { PanelsProtocolMap } from "./areas/web/panels.ts";
+import type { RuntimeProtocolMap } from "./areas/web/runtime.ts";
+import type { StorageProtocolMap } from "./areas/web/storage.ts";
+import type { TabsProtocolMap } from "./areas/web/tabs.ts";
 
 /**
  * The whole conversation between the Node process and the Kotlin host, in the
@@ -95,4 +104,13 @@ export interface IdeProtocolMap
     LicensingProtocolMap,
     BuildToolProtocolMap,
     RunProtocolMap,
-    DebugProtocolMap {}
+    DebugProtocolMap,
+    DownloadsProtocolMap,
+    TabsProtocolMap,
+    CommandsProtocolMap,
+    StorageProtocolMap,
+    FilesProtocolMap,
+    BookmarksProtocolMap,
+    RuntimeProtocolMap,
+    MediaProtocolMap,
+    PanelsProtocolMap {}

@@ -14,13 +14,17 @@ import type { IdeProtocolMap } from "#src/protocol/protocol-map.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 import type { Transport } from "#src/transport/transport.js";
 
-import { applyTextEdits } from "./text-edits.ts";
-
-/** What the fake IDE keeps of a file: the text, and the version that changes with it. */
-interface FakeFile {
-  text: string;
-  version: number;
-}
+import { bookmarksFake } from "./areas/bookmarks.ts";
+import { commandsFake } from "./areas/commands.ts";
+import type { FakeAreaContext } from "./areas/context.ts";
+import { documentsFake } from "./areas/documents.ts";
+import { downloadsFake } from "./areas/downloads.ts";
+import { filesFake } from "./areas/files.ts";
+import { mediaFake } from "./areas/media.ts";
+import { panelsFake } from "./areas/panels.ts";
+import { runtimeFake } from "./areas/runtime.ts";
+import { storageFake } from "./areas/storage.ts";
+import { tabsFake } from "./areas/tabs.ts";
 
 /** A message the plugin sent to the IDE, in the order it was sent. */
 export interface SentMessage {
@@ -51,7 +55,6 @@ const NO_ACTION_CONTEXT: ActionContext = {
   isSelected: null
 };
 const MESSAGE_NAMES: readonly string[] = Object.values(MessageType);
-const DOCUMENT_LANGUAGE = "text";
 
 function isMessageName(name: string): name is keyof IdeProtocolMap {
   return MESSAGE_NAMES.includes(name);
@@ -99,48 +102,37 @@ export async function createFakeIde({ documents, answers, ...definition }: FakeI
     }
   });
   const commits: Commit[] = [];
-  const files = new Map<string, FakeFile>(
-    Object.entries(documents ?? {}).map(([path, text]) => [
-      path,
-      {
-        text,
-        version: 1
-      }
-    ])
-  );
   host.onMessage(MessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
   host.onMessage(MessageType.COMMIT, ({ data }) => {
     commits.push(data);
   });
 
-  if (documents !== undefined) {
-    host.onMessage(MessageType.READ_DOCUMENT, ({ data: { path } }) => {
-      const file = files.get(path);
-      return file === undefined
-        ? null
-        : {
-            ...file,
-            languageId: DOCUMENT_LANGUAGE
-          };
-    });
-    host.onMessage(MessageType.APPLY_EDITS, ({ data: { path, edits, version } }) => {
-      const file = files.get(path);
-      if (file === undefined) {
-        throw new Error(`the fake IDE has no document ${path}`);
-      }
-
-      if (version !== undefined && version !== file.version) {
-        throw new Error(`the document ${path} is at version ${file.version}, not ${version}`);
-      }
-
-      file.text = applyTextEdits({
-        text: file.text,
-        edits
-      });
-      file.version += 1;
-      return { version: file.version };
-    });
+  /** Lets what the plugin does in answer (a render, a message) happen before the test looks. */
+  async function settle() {
+    await nextTick();
+    await nextTick();
   }
+
+  // What the areas of `areas/` answer and the moves they give a test
+  const context: FakeAreaContext = {
+    host,
+    settle
+  };
+  const areas = {
+    ...documentsFake({
+      ...context,
+      documents
+    }),
+    ...downloadsFake(context),
+    ...tabsFake(context),
+    ...commandsFake(context),
+    ...storageFake(context),
+    ...filesFake(context),
+    ...bookmarksFake(context),
+    ...runtimeFake(context),
+    ...mediaFake(context),
+    ...panelsFake(context)
+  };
 
   /** Registers the test's answer to one message name, if it gave one. */
   function register<Type extends keyof IdeProtocolMap>(type: Type) {
@@ -162,13 +154,8 @@ export async function createFakeIde({ documents, answers, ...definition }: FakeI
     onClosed() {}
   });
 
-  /** Lets what the plugin does in answer (a render, a message) happen before the test looks. */
-  async function settle() {
-    await nextTick();
-    await nextTick();
-  }
-
   return {
+    ...areas,
     /** The IDE's end of the link: `host.sendMessage(...)` asks the plugin, `host.onMessage(...)` answers it. */
     host,
     /** Every commit the plugin drew, in order. */
@@ -189,8 +176,6 @@ export async function createFakeIde({ documents, answers, ...definition }: FakeI
     answer<Type extends keyof IdeProtocolMap>(type: Type, handler: MessageHandler<IdeProtocolMap, Type>) {
       return host.onMessage(type, handler);
     },
-    /** The files the IDE holds: `files.get(path)?.text` is what a plugin's edits left. */
-    files,
     async openSurface(surface: string) {
       await host.sendMessage(MessageType.SURFACE_OPENED, { surface });
       await settle();
@@ -215,25 +200,6 @@ export async function createFakeIde({ documents, answers, ...definition }: FakeI
           ...context
         }
       });
-      await settle();
-    },
-    /** Sets a file's text as if the user typed, and tells the plugin when it listens. */
-    async changeDocument(path: string, text: string) {
-      const file = files.get(path) ?? {
-        text,
-        version: 0
-      };
-      file.text = text;
-      file.version += 1;
-      files.set(path, file);
-      await host.sendMessage(MessageType.DOCUMENT_CHANGED, {
-        path,
-        version: file.version
-      });
-      await settle();
-    },
-    async closeEditor(path: string) {
-      await host.sendMessage(MessageType.EDITOR_CLOSED, { path });
       await settle();
     },
     settle,

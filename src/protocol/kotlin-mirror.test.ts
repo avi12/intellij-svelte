@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { MessageType, PROTOCOL_VERSION } from "./names/message-type.ts";
@@ -20,6 +20,18 @@ function stringConstants({ file, object }: { file: string; object: string }) {
   );
 }
 
+/** The names of `wire/web/`: one `<Area>Wire.kt` per area of web APIs, whose `<Area>Message` holds its messages. */
+function webMessageTypes() {
+  const folder = new URL("wire/web/", KOTLIN_ROOT);
+  const files = existsSync(folder) ? readdirSync(folder) : [];
+  return files.map(file =>
+    stringConstants({
+      file: `wire/web/${file}`,
+      object: file.replace(/Wire\.kt$/u, "Message")
+    })
+  );
+}
+
 test("the protocol version is the same constant on both ends", () => {
   const text = readFileSync(new URL("wire/MessageType.kt", KOTLIN_ROOT), "utf8");
   assert.equal(Number(/const val PROTOCOL_VERSION = (\d+)/u.exec(text)?.[1]), PROTOCOL_VERSION);
@@ -30,7 +42,7 @@ test("every message type of the TypeScript side is in the Kotlin host, spelled t
     file: "wire/MessageType.kt",
     object: "MessageType"
   });
-  assert.deepEqual(kotlin, MessageType);
+  assert.deepEqual(Object.assign({}, kotlin, ...webMessageTypes()), MessageType);
 });
 
 test("every widget tag of the TypeScript side is in the Kotlin host, spelled the same, and the reverse", () => {

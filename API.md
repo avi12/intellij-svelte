@@ -87,6 +87,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `checkinFeature`                       | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `CheckinOptions`                       | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `choice`                               | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `ChromeEvent`                          | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ClickableProps`                       | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `clipboard`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ClosedEditor`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -6185,6 +6186,19 @@ Example:
 await alert("Saved");
 ```
 
+### `ChromeEvent`
+
+interface. An event in the shape of `chrome.events.Event`: listeners are removed by hand, or when the plugin stops.
+
+```ts
+interface ChromeEvent<Args extends unknown[]> {
+  addListener: (listener: (...args: Args) => void) => void;
+  removeListener: (listener: (...args: Args) => void) => void;
+  hasListener: (listener: (...args: Args) => void) => boolean;
+  hasListeners: () => boolean;
+}
+```
+
 ### `clipboard`
 
 const. The web's `navigator.clipboard`, text only: `readText()` and `writeText(text)` over the IDE's clipboard.
@@ -7621,6 +7635,15 @@ function. A plugin running against an IDE that is a few lines of code, over an i
 
 ```ts
 function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): Promise<{
+  files: Map<
+    string,
+    {
+      text: string;
+      version: number;
+    }
+  >;
+  changeDocument(path: string, text: string): Promise<void>;
+  closeEditor(path: string): Promise<void>;
   host: import("../protocol/link.js").IdeLink;
   commits: {
     ops: (
@@ -7669,7 +7692,7 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
   }[];
   messages: SentMessage[];
   unanswered: string[];
-  readonly ops: (
+  ops: (
     | {
         op: "create";
         id: number;
@@ -7711,13 +7734,10 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
     type: Type,
     handler: MessageHandler<IdeProtocolMap, Type>
   ): import("../messaging/protocol-map.js").RemoveListener;
-  files: Map<string, FakeFile>;
   openSurface(surface: string): Promise<void>;
   closeSurface(surface: string): Promise<void>;
   fireEvent({ id, name, payload }: { id: number; name: string; payload?: Json }): Promise<void>;
   performAction(actionId: string, context?: Partial<ActionContext>): Promise<void>;
-  changeDocument(path: string, text: string): Promise<void>;
-  closeEditor(path: string): Promise<void>;
   settle: () => Promise<void>;
   stop(): Promise<void>;
 }>;

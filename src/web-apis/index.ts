@@ -7,5 +7,16 @@ export { installWebApis } from "./install.ts";
 export { matchMedia, MediaQueryList, MediaQueryListEvent } from "./page/match-media.ts";
 export { Notification, NotificationClickEvent } from "./notifications/notification.ts";
 export type { NotificationAction, NotificationOptions } from "./notifications/notification.ts";
-export { localStorage, projectStorage, sessionStorage, Storage, StorageScope } from "./storage/storage.ts";
 export { NotificationType } from "#src/protocol/areas/ui/notifications.js";
+
+// One line per group of web APIs; each folder's index says what it gives.
+export type { ChromeEvent } from "./events.ts";
+export * from "./bookmarks/index.ts";
+export * from "./commands/index.ts";
+export * from "./downloads/index.ts";
+export * from "./files/index.ts";
+export * from "./media/index.ts";
+export * from "./panels/index.ts";
+export * from "./runtime/index.ts";
+export * from "./storage/index.ts";
+export * from "./tabs/index.ts";

@@ -2,10 +2,11 @@ package com.avi12.intellijsvelte.wire
 
 /**
  * Mirrors `MessageType` and `PROTOCOL_VERSION` in `src/protocol/message-type.ts`: one group per file of
- * `src/protocol/areas`, in the order that file merges them. A new area is one more group at the end.
+ * `src/protocol/areas`, in the order that file merges them. The areas of `areas/web` name theirs in
+ * `wire/web/<Area>Wire.kt`, as `<Area>Message` and `<Area>Field` objects, so each is edited on its own.
  */
 internal object MessageType {
-  const val PROTOCOL_VERSION = 17
+  const val PROTOCOL_VERSION = 18
 
   const val HELLO = "hello"
   const val THEME_CHANGED = "themeChanged"

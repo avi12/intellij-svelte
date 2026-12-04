@@ -21,6 +21,15 @@ import com.avi12.intellijsvelte.secrets.secretHandlers
 import com.avi12.intellijsvelte.statusbar.statusBarHandlers
 import com.avi12.intellijsvelte.templates.templateHandlers
 import com.avi12.intellijsvelte.tree.syntaxTreeHandlers
+import com.avi12.intellijsvelte.web.bookmarks.bookmarksHandlers
+import com.avi12.intellijsvelte.web.commands.commandsHandlers
+import com.avi12.intellijsvelte.web.downloads.downloadsHandlers
+import com.avi12.intellijsvelte.web.files.filesHandlers
+import com.avi12.intellijsvelte.web.media.mediaHandlers
+import com.avi12.intellijsvelte.web.panels.panelsHandlers
+import com.avi12.intellijsvelte.web.runtime.runtimeHandlers
+import com.avi12.intellijsvelte.web.storage.storageHandlers
+import com.avi12.intellijsvelte.web.tabs.tabsHandlers
 import com.avi12.intellijsvelte.webview.webViewHandlers
 import com.avi12.intellijsvelte.workspace.workspaceHandlers
 
@@ -49,5 +58,14 @@ internal fun ideHandlers(context: IdeContext): Map<String, IdeHandler> =
     buildToolHandlers(context),
     runHandlers(context),
     debugHandlers(context),
-    syntaxTreeHandlers(context)
+    syntaxTreeHandlers(context),
+    context.downloadsHandlers(),
+    context.tabsHandlers(),
+    context.commandsHandlers(),
+    context.storageHandlers(),
+    context.filesHandlers(),
+    context.bookmarksHandlers(),
+    context.runtimeHandlers(),
+    context.mediaHandlers(),
+    context.panelsHandlers()
   ).fold(emptyMap()) { handlers, area -> handlers + area }
