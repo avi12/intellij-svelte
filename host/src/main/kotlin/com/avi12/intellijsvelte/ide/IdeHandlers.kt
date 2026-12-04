@@ -10,6 +10,7 @@ import com.avi12.intellijsvelte.editor.editorHandlers
 import com.avi12.intellijsvelte.embeds.embedHandlers
 import com.avi12.intellijsvelte.icons.iconHandlers
 import com.avi12.intellijsvelte.language.providerHandlers
+import com.avi12.intellijsvelte.licensing.licensingHandlers
 import com.avi12.intellijsvelte.notifications.notificationHandlers
 import com.avi12.intellijsvelte.progress.progressHandlers
 import com.avi12.intellijsvelte.properties.propertyHandlers
@@ -39,5 +40,6 @@ internal fun ideHandlers(context: IdeContext): Map<String, IdeHandler> =
     providerHandlers(context),
     iconHandlers(),
     audioHandlers(context),
-    templateHandlers(context)
+    templateHandlers(context),
+    licensingHandlers()
   ).fold(emptyMap()) { handlers, area -> handlers + area }

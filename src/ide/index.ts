@@ -109,3 +109,6 @@ export function isProjectActive() {
 export function showToolWindow(id: string) {
   return ideLink().sendMessage(MessageType.SHOW_TOOL_WINDOW, { id });
 }
+export { license } from "./project/license.ts";
+export { LicenseState } from "#src/protocol/areas/platform/licensing.js";
+export type { License } from "#src/protocol/areas/platform/licensing.js";

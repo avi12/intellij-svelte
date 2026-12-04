@@ -14,6 +14,7 @@ import { AUDIO_SCHEMAS } from "#src/protocol/areas/platform/audio.js";
 import { BRIDGE_SCHEMAS } from "#src/protocol/areas/platform/bridge.js";
 import { CLIPBOARD_SCHEMAS } from "#src/protocol/areas/platform/clipboard.js";
 import { EXTENSIONS_SCHEMAS } from "#src/protocol/areas/platform/extensions.js";
+import { LICENSING_SCHEMAS } from "#src/protocol/areas/platform/licensing.js";
 import { PROPERTIES_SCHEMAS } from "#src/protocol/areas/platform/properties.js";
 import { SECRETS_SCHEMAS } from "#src/protocol/areas/platform/secrets.js";
 import { SESSION_SCHEMAS } from "#src/protocol/areas/platform/session.js";
@@ -66,5 +67,6 @@ export const MESSAGE_SCHEMAS = {
   ...STATUS_BAR_SCHEMAS,
   ...AUDIO_SCHEMAS,
   ...TEMPLATES_SCHEMAS,
-  ...CHECKIN_SCHEMAS
+  ...CHECKIN_SCHEMAS,
+  ...LICENSING_SCHEMAS
 } as const satisfies Record<keyof IdeProtocolMap, MessageSchemas>;

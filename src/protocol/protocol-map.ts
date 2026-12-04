@@ -14,6 +14,7 @@ import type { AudioProtocolMap } from "./areas/platform/audio.ts";
 import type { BridgeProtocolMap } from "./areas/platform/bridge.ts";
 import type { ClipboardProtocolMap } from "./areas/platform/clipboard.ts";
 import type { ExtensionsProtocolMap } from "./areas/platform/extensions.ts";
+import type { LicensingProtocolMap } from "./areas/platform/licensing.ts";
 import type { PropertiesProtocolMap } from "./areas/platform/properties.ts";
 import type { SecretsProtocolMap } from "./areas/platform/secrets.ts";
 import type { SessionProtocolMap } from "./areas/platform/session.ts";
@@ -65,4 +66,5 @@ export interface IdeProtocolMap
     StatusBarProtocolMap,
     AudioProtocolMap,
     TemplatesProtocolMap,
-    CheckinProtocolMap {}
+    CheckinProtocolMap,
+    LicensingProtocolMap {}

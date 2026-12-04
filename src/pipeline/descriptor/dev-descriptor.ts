@@ -18,6 +18,8 @@ const CONTAINER_KINDS: ReadonlyMap<string, ContributionKind> = new Map([
   ["projectListeners", ContributionKind.PROJECT_LISTENER]
 ]);
 
+/** A development run is never sold: leaving the element out keeps an edit of it from changing the jar's descriptor. */
+const PRODUCT_DESCRIPTOR_LINE = /^[ \t]*<product-descriptor\b[^>]*\/>\r?\n/gmu;
 const DEPENDS_LINE = /^[ \t]*<depends>([^<]*)<\/depends>\r?\n/gmu;
 const DEPENDS = /<depends\b[^>]*>(?<id>[^<]*)<\/depends>/gu;
 /** The platform itself, which every plugin sees, and the prefix of content modules, which `<depends>` cannot name. */
@@ -158,7 +160,9 @@ const ALWAYS_OPTIONAL = [VCS_MODULE];
  */
 export function withOptionalDependencies({ pluginXml, plugins }: { pluginXml: string; plugins: readonly string[] }) {
   const alwaysOptional = new Set<string>(ALWAYS_OPTIONAL);
-  const own = pluginXml.replace(DEPENDS_LINE, (line, id: string) => (alwaysOptional.has(id.trim()) ? "" : line));
+  const own = pluginXml
+    .replace(PRODUCT_DESCRIPTOR_LINE, "")
+    .replace(DEPENDS_LINE, (line, id: string) => (alwaysOptional.has(id.trim()) ? "" : line));
   const declared = new Set([...own.matchAll(DEPENDS)].map(({ groups }) => groups?.["id"]?.trim() ?? ""));
   const added = [...new Set([...plugins, ...ALWAYS_OPTIONAL])]
     .filter(id => id !== PLATFORM_PLUGIN && !id.startsWith(CONTENT_MODULE_PREFIX) && !declared.has(id))

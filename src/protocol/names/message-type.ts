@@ -14,6 +14,7 @@ import { AudioMessageType } from "#src/protocol/areas/platform/audio.js";
 import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
 import { ClipboardMessageType } from "#src/protocol/areas/platform/clipboard.js";
 import { ExtensionsMessageType } from "#src/protocol/areas/platform/extensions.js";
+import { LicensingMessageType } from "#src/protocol/areas/platform/licensing.js";
 import { PropertiesMessageType } from "#src/protocol/areas/platform/properties.js";
 import { SecretsMessageType } from "#src/protocol/areas/platform/secrets.js";
 import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
@@ -62,7 +63,8 @@ export const MessageType = {
   ...StatusBarMessageType,
   ...AudioMessageType,
   ...TemplatesMessageType,
-  ...CheckinMessageType
+  ...CheckinMessageType,
+  ...LicensingMessageType
 } as const;
 
 /** One member of `MessageType`. */

@@ -15,3 +15,15 @@ test("a development descriptor is the same with and without a check-in handler's
   assert.equal(first, second);
   assert.match(first ?? "", /<depends optional="true"[^>]*>com\.intellij\.modules\.vcs<\/depends>/u);
 });
+
+test("a development descriptor has no product-descriptor, so editing it changes nothing in the jar", () => {
+  const sold =
+    '<idea-plugin>\n  <product-descriptor code="PX" release-date="20260101" release-version="1"/>\n</idea-plugin>\n';
+  assert.doesNotMatch(
+    withOptionalDependencies({
+      pluginXml: sold,
+      plugins: []
+    }),
+    /product-descriptor/u
+  );
+});

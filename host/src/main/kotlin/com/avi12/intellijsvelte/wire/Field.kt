@@ -194,4 +194,7 @@ internal object Field {
 
   const val PROBLEM = "problem"
   const val IS_SUCCESSFUL = "isSuccessful"
+
+  const val EXPIRES_AT = "expiresAt"
+  const val STATE = "state"
 }

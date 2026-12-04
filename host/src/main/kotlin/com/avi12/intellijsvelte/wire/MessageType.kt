@@ -124,4 +124,7 @@ internal object MessageType {
 
   const val BEFORE_CHECKIN = "beforeCheckin"
   const val CHECKIN_FINISHED = "checkinFinished"
+
+  const val GET_LICENSE = "getLicense"
+  const val REQUEST_LICENSE = "requestLicense"
 }

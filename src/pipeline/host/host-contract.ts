@@ -35,7 +35,9 @@ export const HostProperty = {
   STICKY_NOTIFICATION_GROUP: "notificationGroupSticky",
   /** `true` when the config says `bridge: { allowInternal: true }`: the bridge then calls @ApiStatus.Internal members. */
   BRIDGE_ALLOW_INTERNAL: "bridge.allowInternal",
-  ACTIVE_WHEN: "activeWhen"
+  ACTIVE_WHEN: "activeWhen",
+  /** The Marketplace product code of a paid plugin, from `manifest.productDescriptor`. */
+  PRODUCT_CODE: "productCode"
 } as const;
 export const PLUGIN_XML_FILE = "META-INF/plugin.xml";
 export const PLATFORM_MODULE = "com.intellij.modules.platform";

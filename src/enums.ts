@@ -23,3 +23,4 @@ export { StorageScope } from "./web-apis/storage.ts";
 export { ThemeColorKey } from "./protocol/areas/editor/workspace.ts";
 export { ThreadDirective } from "./protocol/areas/platform/bridge.ts";
 export { ToolWindowAnchor } from "./pipeline/kinds/views/tool-window.ts";
+export { LicenseState } from "./protocol/areas/platform/licensing.ts";
