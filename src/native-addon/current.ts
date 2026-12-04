@@ -57,12 +57,12 @@ export function runtimeAddon() {
 
 /**
  * Calls `listener` with the new exports whenever a dev run swaps in a rebuilt addon. Objects made by the old one
- * (an `Echo`) keep working on the old code; rebuild them from your own data, which is the state that matters.
+ * (a `StyleEngine`) keep working on the old code; rebuild them from your own data, which is the state that matters.
  *
  * @returns A function that stops the calls.
  * @example
- *   let echo = new (runtimeAddon().Echo)();
- *   const stop = onAddonSwap(addon => { echo = new addon.Echo(); });
+ *   let engine = new (runtimeAddon().StyleEngine)();
+ *   const stop = onAddonSwap(addon => { engine = new addon.StyleEngine(); });
  */
 export function onAddonSwap(listener: AddonSwapListener) {
   const { listeners } = addonState();

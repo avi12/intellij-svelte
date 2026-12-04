@@ -1,9 +1,16 @@
 //! The Node addon every intellij-svelte plugin ships.
 //!
-//! `src/native-addon` loads it; in a dev run a rebuild is swapped into the running plugin. Its exports are
-//! stand-ins until the engines move in: a version and a small stateful class.
+//! `src/native-addon` loads it; in a dev run a rebuild is swapped into the running plugin. It holds
+//! no state that JavaScript cannot give again, so a swap loses nothing. What crosses as JSON is
+//! read into the engine's own types, which reject what they do not know.
 
+use napi::{Error, Result, Status};
 use napi_derive::napi;
+use serde::de::DeserializeOwned;
+use style_engine::cascade::BoxSize;
+use style_engine::engine::{Engine, Operation, Source};
+use style_engine::environment::HostEnvironment;
+use style_engine::selectors::parts::HostState;
 
 /// The addon's version, which the loader logs and a swap test tells builds apart by.
 #[napi]
@@ -12,39 +19,120 @@ pub fn addon_version() -> String {
     env!("CARGO_PKG_VERSION").to_owned()
 }
 
-/// Repeats what it is given, counting the calls: state that lives in the addon and is lost on a swap.
+/// An element's new `style`.
+#[napi(object)]
+pub struct StyleChange {
+    /// The element's native id.
+    pub id: u32,
+    /// The style object as JSON; absent takes it back.
+    pub style: Option<String>,
+}
+
+/// What a flush changed.
+#[napi(object)]
+pub struct Flush {
+    /// The elements whose style changed, in tree order.
+    pub styles: Vec<StyleChange>,
+    /// Elements whose `state` events are wanted.
+    pub states_wanted: Vec<u32>,
+    /// Elements whose size is wanted: new roots and containers.
+    pub sizes_wanted: Vec<u32>,
+    /// What is wrong, each message once.
+    pub problems: Vec<String>,
+}
+
+fn read<T: DeserializeOwned>(json: &str, what: &str) -> Result<T> {
+    serde_json::from_str(json)
+        .map_err(|error| Error::new(Status::InvalidArg, format!("{what}: {error}")))
+}
+
+/// The style engine of one plugin.
 #[napi]
 #[derive(Default)]
-pub struct Echo {
-    calls: u32,
+pub struct StyleEngine {
+    engine: Engine,
 }
 
 #[napi]
-impl Echo {
-    /// An echo that has answered nothing yet.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "a JavaScript string reaches Rust only as an owned `String`"
+)]
+impl StyleEngine {
+    /// An engine with no sheets and an empty tree.
     #[napi(constructor)]
     #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
 
-    /// Returns `text` prefixed with how many calls this one makes.
+    /// Registers or replaces a stylesheet; `scope` is a component's scope class.
     #[napi]
-    pub fn say(&mut self, mut text: String) -> String {
-        self.calls = self.calls.saturating_add(1);
-        text.insert_str(0, &format!("{}: ", self.calls));
-        text
+    pub fn set_stylesheet(&mut self, file: String, css: String, scope: Option<String>) {
+        self.engine.set_stylesheets(&[Source {
+            file: &file,
+            css: &css,
+            scope: scope.as_deref(),
+        }]);
     }
-}
 
-#[cfg(test)]
-mod tests {
-    use crate::Echo;
+    /// Forgets a stylesheet.
+    #[napi]
+    pub fn remove_stylesheet(&mut self, file: String) {
+        self.engine.remove_stylesheet(&file);
+    }
 
-    #[test]
-    fn counts_calls() {
-        let mut echo = Echo::new();
-        assert_eq!(echo.say("a".to_owned()), "1: a");
-        assert_eq!(echo.say("b".to_owned()), "2: b");
+    /// Whether the IDE's theme is dark.
+    #[napi]
+    pub fn set_dark(&mut self, is_dark: bool) {
+        self.engine.set_dark(is_dark);
+    }
+
+    /// Takes the host's `environmentChanged` payload as JSON.
+    #[napi]
+    pub fn set_environment(&mut self, json: String) -> Result<()> {
+        let host: HostEnvironment = read(&json, "the environment")?;
+        self.engine.set_environment(&host);
+        Ok(())
+    }
+
+    /// Follows a batch of tree operations, a JSON array.
+    #[napi]
+    pub fn apply(&mut self, json: String) -> Result<()> {
+        let operations: Vec<Operation> = read(&json, "the operations")?;
+        self.engine.apply(operations);
+        Ok(())
+    }
+
+    /// Records a size the host reported.
+    #[napi]
+    pub fn resize(&mut self, id: u32, width: f64, height: f64) {
+        self.engine.resize(id, BoxSize { width, height });
+    }
+
+    /// Records the states the host reported, a JSON array.
+    #[napi]
+    pub fn set_states(&mut self, id: u32, json: String) -> Result<()> {
+        let states: Vec<HostState> = read(&json, "the states")?;
+        self.engine.set_states(id, &states);
+        Ok(())
+    }
+
+    /// Styles what was invalidated.
+    #[napi]
+    pub fn flush(&mut self) -> Flush {
+        let result = self.engine.flush();
+        let mut sizes_wanted = result.roots;
+        sizes_wanted.extend(result.containers);
+        Flush {
+            styles: result
+                .styles
+                .into_iter()
+                .map(|(id, style)| StyleChange { id, style })
+                .collect(),
+            states_wanted: result.states_wanted,
+            sizes_wanted,
+            problems: result.problems,
+        }
     }
 }

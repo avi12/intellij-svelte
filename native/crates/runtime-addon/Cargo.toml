@@ -12,6 +12,9 @@ crate-type = ["cdylib"]
 [dependencies]
 napi = { version = "=3.16.3", default-features = false, features = ["napi8"] }
 napi-derive = "=3.7.2"
+serde.workspace = true
+serde_json.workspace = true
+style-engine.workspace = true
 
 [build-dependencies]
 napi-build = "=2.7.0"

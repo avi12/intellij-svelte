@@ -3,9 +3,9 @@
 use serde_json::Value;
 
 use crate::extensions::plan::point::ResolvedPoint;
-use crate::javascript::value as javascript;
 use crate::extensions::text::ordered::OrderedMap;
 use crate::extensions::text::xml::empty_element;
+use crate::javascript::value as javascript;
 
 /// The lines of the element, from the point, the generated class's full name and the attributes the extension file
 /// gives; or the reason they do not fit the point.

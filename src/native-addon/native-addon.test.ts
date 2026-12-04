@@ -8,6 +8,7 @@ import { WORKSPACE } from "#src/dev/native/binary.js";
 
 import { copyAddons } from "./build.ts";
 import { watchAddonBuild } from "./dev-watch.ts";
+import { flushSchema } from "./exports.ts";
 import { onAddonSwap, runtimeAddon } from "./index.ts";
 import { loadAddonFile, loadHashedCopy } from "./load.ts";
 import { addonFileName, cargoArtifactName } from "./platform.ts";
@@ -25,9 +26,9 @@ function openFixture(file: string) {
   const version = readFileSync(file, "utf8");
   return {
     addonVersion: () => version,
-    Echo: class {
-      say(text: string) {
-        return `${version}: ${text}`;
+    StyleEngine: class {
+      version() {
+        return version;
       }
     }
   };
@@ -44,13 +45,13 @@ test("swaps a rebuilt addon in and tells the listeners", () => {
     open: openFixture
   });
   const heard: string[] = [];
-  const stop = onAddonSwap(addon => heard.push(new addon.Echo().say(addon.addonVersion())));
+  const stop = onAddonSwap(addon => heard.push(addon.addonVersion()));
   assert.equal(runtimeAddon().addonVersion(), "A");
   assert.equal(addonWatch.check(), false, "an unchanged build is not swapped");
 
   writeFileSync(artifact, "B");
   assert.equal(addonWatch.check(), true);
-  assert.deepEqual(heard, ["B: B"]);
+  assert.deepEqual(heard, ["B"]);
   assert.equal(runtimeAddon().addonVersion(), "B");
   assert.equal(readdirSync(cacheDir).length, 2, "each build loads from its own copy");
 
@@ -123,8 +124,28 @@ test(
       cacheDir: path.join(tmpdir(), "intellij-svelte-addon-test")
     });
     assert.match(addon.addonVersion(), /^\d+\.\d+\.\d+$/);
-    const echo = new addon.Echo();
-    echo.say("a");
-    assert.equal(echo.say("b"), "2: b");
+    const engine = new addon.StyleEngine();
+    engine.setStylesheet("a.css", "label { color: red }");
+    engine.apply(
+      JSON.stringify([
+        {
+          op: "create",
+          id: 0,
+          tag: "label"
+        },
+        {
+          op: "surface",
+          surface: "tool",
+          children: [0]
+        }
+      ])
+    );
+    assert.deepEqual(flushSchema.parse(engine.flush()).styles, [
+      {
+        id: 0,
+        style: '{"color":"#ff0000"}'
+      }
+    ]);
+    assert.throws(() => engine.apply('[{"op":"create","id":1,"tag":"label","extra":true}]'), /unknown field/u);
   }
 );

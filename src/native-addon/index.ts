@@ -2,4 +2,5 @@
 
 export { onAddonSwap, runtimeAddon } from "./current.ts";
 export type { AddonSwapListener } from "./current.ts";
-export type { AddonExports, Echo } from "./exports.ts";
+export { flushSchema } from "./exports.ts";
+export type { AddonExports, StyleEngine } from "./exports.ts";
