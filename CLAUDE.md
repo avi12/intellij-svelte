@@ -15,9 +15,12 @@ Ease of use, developer experience and scalability, as in `winui-svelte`: judge e
 
 # Stack
 
-- Bun only; Node 24+; TypeScript ESM with `erasableSyntaxOnly`; Svelte 5; zod for every loose boundary
+- Bun only; Node 24+; TypeScript ESM with `erasableSyntaxOnly`; Svelte 5; zod for every loose boundary; Rust (cargo) for `native/`
 - Type-check and emit with `tsrs` (`bun run check`, `bun run build`), never `tsc`
-- `src/` is the library (protocol areas, entrypoint kinds, Node APIs), `host/` the one generic Kotlin host, `tools/metadata/` the JVM dumper, `examples/` the plugins that prove it
+- `src/` is the library (protocol areas, entrypoint kinds, Node APIs), `native/crates/` the Rust parts, `host/` the one generic Kotlin host, `tools/metadata/` the JVM dumper, `examples/` the plugins that prove it
+- In `native/crates/`: `style-engine` is the CSS engine (`src/css/` keeps the stylesheet compile step and the catalog's front), `theme-engine` the themes, `toolchain` the build steps (i18n, manifest, extension shims), `runtime-addon` and `toolchain-addon` their Node addons, `svelte-hot`, `host-hot` and `web-hot` (over `hot-core`) the dev servers
+- Building a plugin needs cargo: no addon is prebuilt in this repository. An addon or dev server is built only when it is missing, so after editing a crate run `cargo build --release` in `native/`
+- The index and the reference of `API.md` are generated from the doc comments in `dist/`: after changing an export run `bun run build && bun run gen:api`. A new `package.json` subpath goes in `scripts/api-doc/sections.ts`; `src/api-coverage.test.ts` fails otherwise
 - A capability is an **area** (one protocol file, one Node API, one Kotlin package, one line in each aggregator) or an entrypoint **kind** (one module in `src/pipeline/kinds/<group>/`): see `README.md` "Extending"
 - Wire strings are a contract: the TS `MessageType` and the Kotlin `wire/MessageType.kt` must match (`src/protocol/kotlin-mirror.test.ts` checks), and any shape change bumps `PROTOCOL_VERSION`
 
@@ -51,19 +54,19 @@ After each change run `bun run lint` and `bun run test`; after anything that rem
 - `bun run lint:fix` runs fixers only; JS/TS fixers on your own files are `bunx oxlint --fix <paths>` and `bunx oxfmt <paths>`
 - Gates before a change is done: `bun run check`, `bun run lint`, `bun run build && bun run test`, `fallow dead-code`, `bun run gen:manifest --check`, from `host/` `./gradlew.bat compileKotlin test ktLint verifyPlugin --offline "-PideHome=<IDE>"`, from `tools/metadata/` `./gradlew.bat test`, and every `examples/*` building a zip the verifier accepts
 
-# Dev reload (`src/dev/`)
+# Dev reload (`src/cli/dev/`, `src/dev/`, `native/crates/host-hot/`)
 
 - Every plugin edit must apply live in a sandbox `dev` run: no plugin reload, no IDE restart. A new capability decides how its edits apply live and tests that path; a reload outcome is a gap, not a fallback
-- `dev` applies host changes live: `host-watch.ts` regenerates the host project in a child `prepare --dev`, compares its files with what the IDE runs, and `host-reload.ts` (pure, tested) says nothing / live / apply / swap / reload / restart
-- Apply: `prepare --dev` splits the descriptor (`src/pipeline/descriptor/dev-descriptor.ts`): the jar keeps identity, themes, non-dynamic points and the dev opener; `intellij-svelte-dev.json` lists the rest, which `host/.../dev/DevContributions.kt` registers with a disposable each and diffs on every `apply.json` request `src/dev/reload/live-apply.ts` writes into the exchange folder; an extension that names a resource file carries a stamp of it (`dev-resources.ts`), so an edit of the file registers it again, reading from disk; settings and icons are read from disk (`DevResources`), and a value parsed from settings uses `HostSettings.derived`, never `by lazy`
+- `dev` applies host changes live: `host-hot` (`src/session/`) regenerates the host project in a child `prepare --dev`, compares its files with what the IDE runs, and `src/host/plan.rs` (pure, tested) says nothing / live / apply / swap / reload / restart
+- Apply: `prepare --dev` splits the descriptor (`src/pipeline/descriptor/dev-descriptor.ts`): the jar keeps identity, themes, non-dynamic points and the dev opener; `intellij-svelte-dev.json` lists the rest, which `host/.../dev/DevContributions.kt` registers with a disposable each and diffs on every `apply.json` request `native/crates/host-hot/src/host/live_apply.rs` writes into the exchange folder; an extension that names a resource file carries a stamp of it (`dev-resources.ts`), so an edit of the file registers it again, reading from disk; settings and icons are read from disk (`DevResources`), and a value parsed from settings uses `HostSettings.derived`, never `by lazy`
 - Swap: the hot-swap agent redefines loaded classes and defines new or changed unloaded ones straight into the plugin's class loader; `gradle.properties` (`bundledPlugins`, the compile's classpath) counts as code. Every resource applies live: `dev/internal` puts a jar packed from the resources folder ahead of the plugin's own, and the jar leaves out the folders the IDE lists (`host/build.gradle.kts`). A reload (`prepareSandbox_runIde`) remains only for the host's build scripts, and the console names those files
 - What contributions need at run time: the jar depends optionally on every plugin that declares a point (`withOptionalDependencies`); a theme or scheme reads its file through `withResourcesFromDisk`; languages read `appPath()`, the host project's `app` in dev; the host's own startup activities implement `StartsWithProject`, so one added live runs now (never call the override-only `ProjectActivity.execute`); applies run in a write action on a non-modal EDT, and `dev` waits on the host's `received.json` while a dialog holds them
 - The host must stay unloadable: no `ApplicationComponent`, no static listeners, nothing registered without a `Disposable` parent, a project service stops its Node process in `dispose`; `DevReloadWatcher` nudges the IDE's VFS because it looks for a rebuilt plugin only on window focus
-- Windows maps the plugin's jars, so `host-watch.ts` renames them aside before Gradle writes new ones; `host/build.gradle.kts` drops `idea.required.plugins.id` because the IDE never unloads a required plugin
+- Windows maps the plugin's jars, so `host-hot` (`src/jvm/attach/install.rs`) renames them aside before Gradle writes new ones; `host/build.gradle.kts` drops `idea.required.plugins.id` because the IDE never unloads a required plugin
 - A change of the framework's `dist` (a rebuild) is served once it has been quiet for 500 ms, and a failed import keeps the previous plugin (`svelte-hot --framework`); `bun run build` writes `dist` beside itself and swaps it in
 
 # i18n (`src/i18n/`)
 
 - `chrome.i18n` shape on purpose: `_locales/<locale>/messages.json`, `getMessage`, `__MSG_name__`; the same module shape as `vscode-svelte`
-- Pure parts (`catalog`, `format`, `locale`, `detect`) have no Node imports; `build/` is Node-only and runs in the build
+- `catalog/` and `language/` have no Node imports; the build-time half is Rust (`native/crates/toolchain/src/i18n/`), called through `src/toolchain/i18n.ts`
 - The UI language arrives in `environmentChanged.locale` (Kotlin `EnvironmentReporter`, `DynamicBundle.getLocale()`)

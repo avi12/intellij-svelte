@@ -21,7 +21,8 @@ Coding agents start at [API.md](API.md#for-coding-agents)
 
 ## Quick start
 
-You need Node 24 or newer, [Bun](https://bun.sh), and an IDE of build 262 or newer (WebStorm, IntelliJ IDEA...) to build against
+You need Node 24 or newer, [Bun](https://bun.sh), [Rust](https://rustup.rs) (`cargo` compiles the build's own Node addon on
+your machine the first time, as nothing is prebuilt for it), and an IDE of build 262 or newer (WebStorm, IntelliJ IDEA...) to build against
 
 ```sh
 npx intellij-svelte create my-plugin      # a folder with one tool window, ready to run
@@ -567,8 +568,8 @@ lists every area once, and `src/protocol/*.test.ts` fails when one is missing or
   project returns it from `hostFiles`
 - Extension shim: a point works when the generator can write its class (`bun run gen:extensions` types it, `bun run test:extensions`
   compiles a sample of the IDE's points); an object of the IDE that TypeScript cannot make gets an adapter in
-  `src/extensions/shape/adapters.ts` and a host class in `host/.../shims/curated/`; how a method waits is one row of
-  `src/extensions/policy/policy-table.ts`
+  `native/crates/toolchain/src/extensions/shape/adapters.rs` and a host class in `host/.../shims/curated/`; how a method waits is one row of
+  `native/crates/toolchain/src/extensions/policy/table.rs`
 - A change to a message's shape bumps `PROTOCOL_VERSION` in `src/protocol/names/message-type.ts` and in `wire/MessageType.kt`
   (a test compares them); a mismatch shows an error naming both versions
 
@@ -581,4 +582,7 @@ bun run lint                                   # also ktlint and detekt for host
 bun run example todo
 ```
 
-`host/` is the Kotlin host, `tools/metadata/` reads the IDE's metadata, and `src/protocol` is the contract both sides follow
+Building needs [Rust](https://rustup.rs). An addon or dev server of `native/` is built only when it is missing, so after
+editing a crate run `cargo build --release` in `native/`
+
+`native/crates/` holds the Rust parts (the CSS engine is `style-engine`), `host/` is the Kotlin host, `tools/metadata/` reads the IDE's metadata, and `src/protocol` is the contract both sides follow
