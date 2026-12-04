@@ -86,7 +86,8 @@ export function pluginRestartInputs(root: string) {
   const lockfile = lockfileOf(path.resolve(root));
   const dependencies = "dependencies apply when you stop `dev` and start it again";
   const rebuild = "stop `dev`, run `cargo build --release` in the framework's folder, and start it again";
-  const nativeInputs = [...CargoLayout.CRATE_FOLDERS, CargoLayout.MANIFEST, CargoLayout.LOCK];
+  // Not the addons' crates (`native/crates`): preparing rebuilds those, and the dev server swaps them in
+  const nativeInputs = [CargoLayout.SERVER_CRATES, CargoLayout.MANIFEST, CargoLayout.LOCK];
   return [
     ...(lockfile === undefined
       ? []

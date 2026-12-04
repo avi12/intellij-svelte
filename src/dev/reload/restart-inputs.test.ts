@@ -48,3 +48,9 @@ test("a plugin's lockfile is found above its folder", () => {
   });
   assert.equal(first?.path, path.join(folder, "bun.lock"));
 });
+
+test("an edit of the addons' crates, which dev swaps in, asks for no restart", () => {
+  const watched = pluginRestartInputs(process.cwd()).map(({ path: input }) => input.replaceAll("\\", "/"));
+  assert.ok(watched.some(input => input.endsWith("tooling/crates")));
+  assert.ok(!watched.some(input => input.endsWith("native/crates")));
+});

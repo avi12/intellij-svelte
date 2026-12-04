@@ -12,7 +12,9 @@ export const WORKSPACE = path.resolve(fileURLToPath(new URL("../../..", import.m
 export const CargoLayout = {
   MANIFEST: "Cargo.toml",
   LOCK: "Cargo.lock",
-  CRATE_FOLDERS: ["native/crates", "tooling/crates"]
+  CRATE_FOLDERS: ["native/crates", "tooling/crates"],
+  /** The crates of the servers `dev` runs, which a running one cannot replace. */
+  SERVER_CRATES: "tooling/crates"
 } as const;
 
 /** The package's binaries: the plugin's dev server and the dev server of web view pages. */
