@@ -3,8 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import type { AddonExports } from "./exports.ts";
-import { loadAddonFile } from "./load.ts";
-import { ADDON_DIRECTORY, ADDON_ENV, addonFileName, cargoArtifactName } from "./platform.ts";
+import { loadAddonFile, RUNTIME_ADDON } from "./load.ts";
+import { Addon, ADDON_DIRECTORY, addonFileName, cargoArtifactName } from "./platform.ts";
 
 /** Called with the new addon after a swap. */
 export type AddonSwapListener = (addon: AddonExports) => void;
@@ -37,7 +37,7 @@ function addonState() {
  *   const file = shippedAddonFile();
  */
 function shippedAddonFile({ env = process.env, entry = process.argv[1] ?? "" } = {}) {
-  const named = env[ADDON_ENV];
+  const named = env[Addon.RUNTIME.variable];
   if (named !== undefined) {
     return named;
   }
@@ -65,7 +65,10 @@ function shippedAddonFile({ env = process.env, entry = process.argv[1] ?? "" } =
  */
 export function runtimeAddon() {
   const state = addonState();
-  state.current ??= loadAddonFile({ file: shippedAddonFile() });
+  state.current ??= loadAddonFile({
+    file: shippedAddonFile(),
+    kind: RUNTIME_ADDON
+  });
   return state.current;
 }
 

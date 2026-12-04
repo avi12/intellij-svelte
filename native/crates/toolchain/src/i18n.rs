@@ -1,6 +1,6 @@
 //! The i18n build: `chrome.i18n` catalogs (`_locales/<locale>/messages.json`) checked against the
 //! default locale's, and `plugin.xml`'s `__MSG_name__` references moved into `.properties` bundles.
-//! A port of `src/i18n/build` and the parts of `src/i18n` it uses.
+//! `src/toolchain/i18n.ts` calls it; the parts of `src/i18n` a plugin runs stay in TypeScript.
 
 mod catalog;
 mod format;
@@ -29,6 +29,7 @@ use crate::error::{from_json, to_json, Result};
 
 /// The input of [`read_i18n_json`].
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct ReadInput {
     root: String,
     #[serde(default)]
@@ -43,7 +44,7 @@ pub fn read_i18n_json(input: &str) -> Result<String> {
 
 /// The input of [`apply_i18n_json`].
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct ApplyInput {
     plugin_xml: String,
     catalogs: Catalogs,
@@ -63,7 +64,7 @@ pub fn apply_i18n_json(input: &str) -> Result<String> {
 
 /// The input of [`localize_plugin_xml_json`].
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct LocalizeInput {
     xml: String,
     catalogs: Catalogs,
@@ -89,7 +90,7 @@ pub fn localize_plugin_xml_json(input: &str) -> Result<String> {
 
 /// The input of [`catalog_problems_json`].
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct ProblemsInput {
     catalogs: Catalogs,
     default_locale: String,
@@ -106,6 +107,7 @@ pub fn catalog_problems_json(input: &str) -> Result<String> {
 
 /// The input of [`unused_messages_json`].
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct UnusedInput {
     catalog: Catalog,
     sources: Vec<String>,
@@ -119,6 +121,7 @@ pub fn unused_messages_json(input: &str) -> Result<String> {
 
 /// The input of [`parse_catalog_json`].
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct ParseInput {
     text: String,
     file: String,
@@ -138,6 +141,12 @@ pub fn render_properties_json(input: &str) -> Result<String> {
             .iter()
             .map(|(key, value)| (key.as_str(), value.as_str())),
     ))
+}
+
+/// `bundleValue(entry)` → the value in a `.properties` file, as a JSON string.
+pub fn bundle_value_json(input: &str) -> Result<String> {
+    let entry: CatalogEntry = from_json(input)?;
+    to_json(&bundle_value(&entry))
 }
 
 /// What `formatMessage` takes as substitutions: one text or a list.
@@ -162,6 +171,7 @@ impl Substitutions {
 
 /// The input of [`format_message_json`].
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct FormatInput {
     entry: CatalogEntry,
     #[serde(default)]

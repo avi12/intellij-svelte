@@ -1,0 +1,24 @@
+//! The Node addon the build runs: the `toolchain` crate's JSON entry functions, for `src/toolchain`.
+//!
+//! It is built by cargo on the developer's machine and never ships in a plugin. Every argument is
+//! read into the crate's own types, which reject what they do not know, and every answer is JSON
+//! that TypeScript checks again.
+
+#![expect(
+    clippy::needless_pass_by_value,
+    reason = "a JavaScript string reaches Rust only as an owned `String`"
+)]
+
+mod answer;
+pub mod extensions;
+pub mod i18n;
+pub mod manifest;
+
+use napi_derive::napi;
+
+/// The addon's version, which tells builds apart.
+#[napi]
+#[must_use]
+pub fn addon_version() -> String {
+    env!("CARGO_PKG_VERSION").to_owned()
+}

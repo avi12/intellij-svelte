@@ -1,5 +1,5 @@
-//! Parity with the TypeScript planner: `scripts/toolchain/dump-extension-fixtures.ts` runs it over the cases of
-//! `src/extensions/**/*.test.ts` and writes what it gives to `tests/fixtures/extensions`; each test here asserts the
+//! Parity with the TypeScript planner this was ported from: `tests/fixtures/extensions` holds what it gave over
+//! the cases of its tests; each test here asserts the
 //! port gives the same.
 
 use std::fs;

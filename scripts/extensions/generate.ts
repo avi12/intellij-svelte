@@ -2,8 +2,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 
-import { renderExtensionTypings } from "#src/extensions/typings/typings.js";
 import { IDE_HOME_VARIABLE, loadCachedModel, loadModel } from "#src/metadata/loader.js";
+import { renderExtensionTypings } from "#src/toolchain/extensions.js";
 
 // Writes the typed extension points from the metadata model:
 //   bun run gen:extensions --ide <IDE folder>   regenerate for that IDE's build

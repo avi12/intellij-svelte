@@ -1,4 +1,4 @@
-//! Names shared with the TypeScript side, which `src/cli/dev-contract.test.ts` checks against it.
+//! Names shared with the TypeScript side, which `src/cli/dev/dev-contract.test.ts` checks against it.
 
 /// `HostPlace.RESOURCES`.
 pub(crate) const RESOURCES: &str = "src/main/resources";

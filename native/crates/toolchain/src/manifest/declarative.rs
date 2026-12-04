@@ -238,7 +238,7 @@ pub struct Declarative {
 
 /// A resource: a path relative to the project, or where it comes from and goes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(untagged)]
+#[serde(untagged, deny_unknown_fields)]
 pub enum Resource {
     /// A file or folder that keeps its path.
     Same(String),

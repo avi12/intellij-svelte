@@ -4,14 +4,14 @@ import path from "node:path";
 import { buildPackage, type CargoRun, runCargo, WORKSPACE } from "#src/dev/native/binary.js";
 
 import {
+  Addon,
   ADDON_DIRECTORY,
-  ADDON_ENV,
-  ADDON_PACKAGE,
   ADDON_TARGETS,
   addonFileName,
   addonTargetFileName,
   cargoArtifactName
 } from "./platform.ts";
+import type { AddonDescription } from "./platform.ts";
 
 /** The folder of the package that holds the addons CI built for every target, named as they ship. */
 const PREBUILT_DIRECTORY = "prebuilt";
@@ -24,37 +24,43 @@ export interface AddonSource {
 }
 
 /**
- * The addon for this machine, built with `cargo` when the package's own is missing; one `INTELLIJ_SVELTE_ADDON`
- * names is never built.
+ * An addon for this machine, the runtime addon unless `addon` says: built with `cargo` when the package's own is
+ * missing; one its variable names is never built.
  *
  * @returns The library's absolute path: the one a dev run watches.
  * @throws {Error} When it is missing and cannot be built, saying what to install or run.
  * @example
- *   const artifact = ensureAddonBuild();
+ *   const artifact = ensureAddonBuild({ addon: Addon.TOOLCHAIN });
  */
-export function ensureAddonBuild({ env = process.env, workspace = WORKSPACE, cargo = runCargo }: AddonSource = {}) {
-  const named = env[ADDON_ENV];
+export function ensureAddonBuild({
+  addon = Addon.RUNTIME,
+  env = process.env,
+  workspace = WORKSPACE,
+  cargo = runCargo
+}: AddonSource & { addon?: AddonDescription } = {}) {
+  const { name, variable, what } = addon;
+  const named = env[variable];
   if (named !== undefined) {
     if (!existsSync(named)) {
-      throw new Error(`no runtime addon at ${named}: ${ADDON_ENV} names it, point it at a built one or unset it`);
+      throw new Error(`no ${name} at ${named}: ${variable} names it, point it at a built one or unset it`);
     }
 
     return path.resolve(named);
   }
 
-  const built = path.join(workspace, "target", "release", cargoArtifactName());
+  const built = path.join(workspace, "target", "release", cargoArtifactName({ addon }));
   if (!existsSync(built)) {
     buildPackage({
-      name: ADDON_PACKAGE,
+      name,
       workspace,
       cargo,
-      variable: ADDON_ENV,
-      what: "the plugin's Node addon"
+      variable,
+      what
     });
   }
 
   if (!existsSync(built)) {
-    throw new Error(`cargo built ${ADDON_PACKAGE} but wrote no ${built}`);
+    throw new Error(`cargo built ${name} but wrote no ${built}`);
   }
 
   return built;

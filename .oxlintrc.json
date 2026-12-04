@@ -103,14 +103,7 @@
       // Recursive functions of the extension shims (the JVM signature reader, the Kotlin and TypeScript type writers, the
       // tree's wire form,
       // answer shapes): TypeScript cannot infer the type of a function that returns itself, so they write their return types.
-      "files": [
-        "src/extensions/jvm/jvm-signature.ts",
-        "src/extensions/jvm/kotlin-types.ts",
-        "src/extensions/shape/shape.ts",
-        "src/extensions/shape/shape-kotlin.ts",
-        "src/extensions/shape/ts-types.ts",
-        "src/components/widget/tree-nodes.ts"
-      ],
+      "files": ["src/extensions/shape.ts", "src/components/widget/tree-nodes.ts"],
       "rules": { "house/google-syntax": "off" }
     },
     {

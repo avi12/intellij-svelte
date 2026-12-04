@@ -6,6 +6,7 @@ mod methods;
 pub(crate) mod point;
 mod xml;
 
+use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -31,7 +32,7 @@ pub(crate) enum PlanError {
 
 /// What `extensions: { ... }` in the config may say.
 #[derive(Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct PointRules {
     /// Allows points and base types marked `@ApiStatus.Internal`, which the Marketplace verifier rejects.
     #[serde(default)]
@@ -40,7 +41,11 @@ pub(crate) struct PointRules {
 
 /// The options an extension file gives besides its methods.
 #[derive(Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct RawOptions {
+    /// Accepted and not read: the caller names the id it plans under.
+    #[serde(default, rename = "id")]
+    _id: Option<IgnoredAny>,
     #[serde(default)]
     attributes: Option<OrderedMap<Value>>,
     #[serde(default)]
@@ -49,6 +54,7 @@ pub(crate) struct RawOptions {
 
 /// An extension as the extension file gives it; a method given as a function is `{ "$function": true }`.
 #[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct RawExtension {
     pub(crate) point: String,
     implementation: OrderedMap<Value>,
@@ -63,6 +69,7 @@ impl RawExtension {
             point,
             implementation: OrderedMap::default(),
             options: Some(RawOptions {
+                _id: None,
                 attributes: Some(attributes),
                 waits: None,
             }),

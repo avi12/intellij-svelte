@@ -11,7 +11,7 @@ use crate::manifest::resources::plan_resources;
 
 /// What the config's `languages` add, planned by the caller (`planLanguages`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct LanguagesPlan {
     /// Extra children of `<idea-plugin>`.
     #[serde(default)]

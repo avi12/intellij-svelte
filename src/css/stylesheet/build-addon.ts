@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { ensureAddonBuild } from "#src/native-addon/build.js";
 import type { AddonExports } from "#src/native-addon/index.js";
-import { contentHash, loadHashedCopy } from "#src/native-addon/load.js";
+import { contentHash, loadHashedCopy, RUNTIME_ADDON } from "#src/native-addon/load.js";
 
 // The addon as a build asks it: built when missing, and loaded from a copy of its own so cargo can write the next
 // one while a dev run holds this one. A rebuild is picked up by the next stylesheet.
@@ -30,6 +30,7 @@ export function buildAddon() {
   if (loaded?.hash !== contentHash(file)) {
     loaded = loadHashedCopy({
       file,
+      kind: RUNTIME_ADDON,
       cacheDir: path.join(tmpdir(), CACHE_FOLDER)
     });
   }

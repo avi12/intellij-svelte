@@ -37,6 +37,7 @@ pub fn render_declarative_json(input: &str) -> Result<String> {
 
 /// The input of [`plan_resources_json`].
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct ResourcesInput {
     resources: Vec<Resource>,
     root: String,
@@ -50,6 +51,7 @@ pub fn plan_resources_json(input: &str) -> Result<String> {
 
 /// The input of [`plan_declared_json`].
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct DeclaredInput {
     #[serde(default)]
     declarative: Declarative,

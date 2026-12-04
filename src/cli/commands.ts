@@ -18,8 +18,8 @@ import { svelteHooks } from "#src/vite/loader.js";
 
 import { type Arguments, Command, USAGE } from "./arguments.ts";
 import { createProject } from "./create.ts";
-import { devIdeArguments, devTarget, DevTargetKind } from "./dev-project.ts";
-import { writeDevReport } from "./dev-report.ts";
+import { devIdeArguments, devTarget, DevTargetKind } from "./dev/dev-project.ts";
+import { writeDevReport } from "./dev/dev-report.ts";
 
 /** Held by a build of the framework while it writes dist/, which preparing reads. */
 const FRAMEWORK_LOCK = fileURLToPath(new URL("../../.build-lock", import.meta.url));

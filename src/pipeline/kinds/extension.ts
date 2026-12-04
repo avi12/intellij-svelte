@@ -1,11 +1,10 @@
 import { z } from "zod";
 
-import { extensionModel } from "#src/extensions/plan/model-source.js";
-import { planExtension } from "#src/extensions/plan/plan-extension.js";
-import type { PlannedExtension } from "#src/extensions/plan/plan-extension.js";
-import { Wait } from "#src/extensions/policy/wait.js";
+import { Wait } from "#src/extensions/wait.js";
 import { HostPlace } from "#src/manifest/files.js";
+import { extensionModel } from "#src/metadata/model-source.js";
 import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
+import { planExtension, type PlannedExtension } from "#src/toolchain/extensions.js";
 
 import { moduleSpecifier } from "./definition.ts";
 import type { EntrypointKindDefinition } from "./definition.ts";

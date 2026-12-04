@@ -1,15 +1,20 @@
 import { existsSync, watch } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { installAddon } from "./current.ts";
-import { contentHash, loadHashedCopy, type OpenLibrary, openLibrary, pruneCopies } from "./load.ts";
+import {
+  ADDON_CACHE_DIRECTORY,
+  contentHash,
+  loadHashedCopy,
+  type OpenLibrary,
+  openLibrary,
+  pruneCopies,
+  RUNTIME_ADDON
+} from "./load.ts";
+import { Addon } from "./platform.ts";
 
 /** How long the build must be quiet before it loads: cargo writes the library in more than one step. */
 const QUIET_MS = 300;
-
-/** Where a dev run keeps the hashed copies of the addon's builds. */
-const DEV_CACHE_DIRECTORY = path.join(tmpdir(), "intellij-svelte-addon");
 
 /** A dev run's watch of the addon's build. */
 interface AddonWatch {
@@ -32,7 +37,7 @@ interface AddonWatch {
  */
 export function watchAddonBuild({
   artifact,
-  cacheDir = DEV_CACHE_DIRECTORY,
+  cacheDir = ADDON_CACHE_DIRECTORY,
   open = openLibrary
 }: {
   artifact: string;
@@ -41,11 +46,13 @@ export function watchAddonBuild({
 }) {
   const first = loadHashedCopy({
     file: artifact,
+    kind: RUNTIME_ADDON,
     cacheDir,
     open
   });
   installAddon(first.addon);
   pruneCopies({
+    addon: Addon.RUNTIME,
     cacheDir,
     keep: first.hash
   });
@@ -60,6 +67,7 @@ export function watchAddonBuild({
     try {
       const next = loadHashedCopy({
         file: artifact,
+        kind: RUNTIME_ADDON,
         cacheDir,
         open
       });

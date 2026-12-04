@@ -1,6 +1,8 @@
 import { cpSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
+import { z } from "zod";
+
 import { BUNDLE_DIRECTORY } from "#src/pipeline/host/host-contract.js";
 
 /** The folders of the generated host project the build writes into, relative to it. */
@@ -13,15 +15,19 @@ export const HostPlace = {
 } as const;
 
 /** A file the build puts in the host project: text it made, or a copy of a file or folder of the plugin's project. */
-export type PlannedFile =
-  | {
-      readonly to: string;
-      readonly text: string;
-    }
-  | {
-      readonly to: string;
-      readonly from: string;
-    };
+export const plannedFileSchema = z.union([
+  z.strictObject({
+    to: z.string(),
+    text: z.string()
+  }),
+  z.strictObject({
+    to: z.string(),
+    from: z.string()
+  })
+]);
+
+/** One file of {@link plannedFileSchema}. */
+export type PlannedFile = Readonly<z.infer<typeof plannedFileSchema>>;
 
 /**
  * Writes planned files into the host project.

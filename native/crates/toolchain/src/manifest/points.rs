@@ -1,5 +1,5 @@
 //! The extension points that need no class, read from the data the generated tables are dumped
-//! into (`scripts/toolchain/dump-fixtures.ts`), in the order the generated schema lists them.
+//! into (`bun run gen:manifest`), in the order the generated schema lists them.
 
 use std::sync::OnceLock;
 
@@ -8,7 +8,7 @@ use serde::Deserialize;
 
 use crate::error::{Error, Result};
 
-/// The generated tables, as `dump-fixtures.ts` writes them.
+/// The generated tables, as `gen:manifest` writes them.
 const DATA: &str = include_str!("../../data/extension-points.json");
 
 /// The type of an attribute's value.
@@ -25,7 +25,7 @@ pub(crate) enum ValueType {
 
 /// One attribute an extension of a point takes.
 #[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct Attribute {
     /// The attribute's name.
     pub(crate) name: String,
@@ -42,6 +42,7 @@ pub(crate) struct Attribute {
 
 /// One extension point as the data lists it.
 #[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct RawPoint {
     name: String,
     attributes: Vec<Attribute>,
@@ -50,7 +51,7 @@ struct RawPoint {
 
 /// The generated tables as the data lists them.
 #[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct RawTable {
     model_build: String,
     points: Vec<RawPoint>,
@@ -106,7 +107,7 @@ fn read() -> std::result::Result<PointTable, String> {
 pub(crate) fn point_table() -> Result<&'static PointTable> {
     TABLE.get_or_init(read).as_ref().map_err(|error| {
         Error::Build(format!(
-            "the embedded extension point data is broken ({error}); run bun scripts/toolchain/dump-fixtures.ts"
+            "the embedded extension point data is broken ({error}); run bun run gen:manifest"
         ))
     })
 }

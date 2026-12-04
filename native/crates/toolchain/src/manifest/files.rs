@@ -26,7 +26,7 @@ impl HostPlace {
 
 /// A file the build places in the host project: written from text, or copied from the project.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(untagged)]
+#[serde(untagged, deny_unknown_fields)]
 pub enum PlannedFile {
     /// A file written from text.
     Text {

@@ -10,7 +10,7 @@ import { copyAddons } from "./build.ts";
 import { watchAddonBuild } from "./dev-watch.ts";
 import { flushSchema } from "./exports.ts";
 import { onAddonSwap, runtimeAddon } from "./index.ts";
-import { loadAddonFile, loadHashedCopy } from "./load.ts";
+import { loadAddonFile, loadHashedCopy, RUNTIME_ADDON } from "./load.ts";
 import { addonFileName, cargoArtifactName } from "./platform.ts";
 
 const folder = mkdtempSync(path.join(tmpdir(), "runtime-addon-"));
@@ -86,6 +86,7 @@ test("names the file whose exports are not the addon's", () => {
     () =>
       loadAddonFile({
         file,
+        kind: RUNTIME_ADDON,
         open: () => ({})
       }),
     /foreign\.node is not the runtime addon \(addonVersion is not a function/
@@ -125,6 +126,7 @@ test(
   () => {
     const { addon } = loadHashedCopy({
       file: realBuild,
+      kind: RUNTIME_ADDON,
       // Outside the folder the tests remove: Windows locks a loaded library until the process ends
       cacheDir: path.join(tmpdir(), "intellij-svelte-addon-test")
     });

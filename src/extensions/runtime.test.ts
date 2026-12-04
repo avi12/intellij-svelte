@@ -7,6 +7,7 @@ import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { extensionsFeature } from "./runtime.ts";
 import type { ExtensionBinding } from "./runtime.ts";
+import { ShapeKind, shapeSchema } from "./shape.ts";
 
 const BOOLEAN = {
   kind: "boolean",
@@ -216,4 +217,26 @@ test("an extension that throws, answers the wrong thing or is not in the plugin 
   assert.match(messages[1] ?? "", /extension "gone" is not part of the running plugin/u);
   reports.mock.restore();
   stop();
+});
+
+test("the schema of a shape accepts what it names and, for a nullable answer, nothing", () => {
+  const text = shapeSchema({
+    kind: ShapeKind.STRING,
+    isNullable: true
+  });
+  assert.equal(text.safeParse("a").success, true);
+  assert.equal(text.safeParse(undefined).success, true);
+  assert.equal(text.safeParse(3).success, false);
+  const whole = shapeSchema({
+    kind: ShapeKind.INT,
+    isNullable: false
+  });
+  assert.equal(whole.safeParse(3).success, true);
+  assert.equal(whole.safeParse(3.5).success, false);
+  const level = shapeSchema({
+    kind: ShapeKind.ENUM,
+    isNullable: false,
+    enumType: "demo.Level"
+  });
+  assert.equal(level.safeParse({ $enum: "HIGH" }).success, true);
 });

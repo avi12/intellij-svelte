@@ -1,9 +1,9 @@
-import type { Catalogs } from "./catalog.ts";
-import { detectLanguage } from "./detect.ts";
-import type { Substitutions } from "./format.ts";
+import type { Catalogs } from "./catalog/catalog.ts";
+import type { Substitutions } from "./catalog/format.ts";
+import { detectLanguage } from "./language/detect.ts";
+import { getUILanguage, onUILanguageChanged } from "./language/ui-language.ts";
 import { defineI18n } from "./messages.ts";
 import type { PredefinedMessage } from "./messages.ts";
-import { getUILanguage, onUILanguageChanged } from "./ui-language.ts";
 
 /**
  * Names the plugin's default-locale catalog so `i18n.getMessage` is typed by it: in any `.d.ts` or module of the plugin

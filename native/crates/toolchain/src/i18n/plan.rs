@@ -22,7 +22,7 @@ const CATALOG_FILE: &str = "messages.json";
 
 /// The `i18n` option of the build.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct I18nConfig {
     /// The locale whose catalog every other agrees with and whose text the descriptor shows.
     #[serde(default = "I18nConfig::default_locale")]

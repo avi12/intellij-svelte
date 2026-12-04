@@ -4,7 +4,7 @@
 mod common;
 
 use common::{assert_outcome, cases, text_of, with_folder};
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 use toolchain::i18n::{
     apply_i18n_json, bidi_of, bundle_file, bundle_value, catalog_problems_json,
     format_message_json, locale_chain, localize_plugin_xml_json, normalize_locale,
@@ -12,10 +12,21 @@ use toolchain::i18n::{
     CatalogEntry,
 };
 
+/// The call's input: the fixture case without what it expects.
+#[cfg(test)]
+fn input_of(case: &Value, fields: &[&str]) -> String {
+    let input: Map<String, Value> = fields
+        .iter()
+        .filter_map(|field| Some(((*field).to_owned(), case.get(field)?.clone())))
+        .collect();
+    text_of(&Value::Object(input))
+}
+
 #[test]
 fn format_message_matches() {
     for case in cases("format.json") {
-        assert_outcome(format_message_json(&case.to_string()), &case);
+        let input = input_of(&case, &["entry", "substitutions"]);
+        assert_outcome(format_message_json(&input), &case);
     }
 }
 
@@ -45,14 +56,16 @@ fn parse_catalog_matches() {
 #[test]
 fn catalog_problems_match() {
     for case in cases("problems.json") {
-        assert_outcome(catalog_problems_json(&case.to_string()), &case);
+        let input = input_of(&case, &["catalogs", "defaultLocale"]);
+        assert_outcome(catalog_problems_json(&input), &case);
     }
 }
 
 #[test]
 fn unused_messages_match() {
     for case in cases("unused.json") {
-        assert_outcome(unused_messages_json(&case.to_string()), &case);
+        let input = input_of(&case, &["catalog", "sources"]);
+        assert_outcome(unused_messages_json(&input), &case);
     }
 }
 
@@ -86,7 +99,8 @@ fn bundle_files_match() {
 #[test]
 fn localized_plugin_xml_matches() {
     for case in cases("localize.json") {
-        assert_outcome(localize_plugin_xml_json(&case.to_string()), &case);
+        let input = input_of(&case, &["xml", "catalogs", "defaultLocale", "bundle"]);
+        assert_outcome(localize_plugin_xml_json(&input), &case);
     }
 }
 

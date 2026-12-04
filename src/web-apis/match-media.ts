@@ -6,7 +6,7 @@ import {
   setHostEnvironment,
   warnUnknownFeature
 } from "#src/css/environment.js";
-import { setUILanguage } from "#src/i18n/ui-language.js";
+import { setUILanguage } from "#src/i18n/language/ui-language.js";
 import { mediaAnswerSchema, onAddonSwap, runtimeAddon } from "#src/native-addon/index.js";
 import type { HostEnvironment, Theme } from "#src/protocol/areas/platform/session.js";
 
