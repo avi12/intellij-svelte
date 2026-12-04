@@ -29,7 +29,7 @@ fn a_reshaped_class_waits_while_an_unrelated_body_change_is_swapped() {
         class("p/A", &["a", "more"], &[], 1),
         class("p/B", &["b"], &[], 2),
     ]);
-    let found = split(&running, &built);
+    let found = split(&running, &built, Redefinition::Standard);
     let held = BTreeMap::from([("p.A".to_owned(), "adds method more".to_owned())]);
     assert_eq!(found.held, held);
     assert_eq!(found.swapped, 1);
@@ -51,7 +51,7 @@ fn what_needs_something_the_running_jvm_lacks_waits_too_and_so_does_its_caller()
         class("p/D", &["d"], &[("p/E", "e")], 1),
         class("p/E", &["e"], &[("p/A", "more")], 1),
     ]);
-    let found = split(&running, &built);
+    let found = split(&running, &built, Redefinition::Standard);
     let held: Vec<&str> = found.held.keys().map(String::as_str).collect();
     assert_eq!(held, ["p.A", "p.B", "p.D", "p.E"]);
     assert_eq!(
@@ -67,8 +67,22 @@ fn what_needs_something_the_running_jvm_lacks_waits_too_and_so_does_its_caller()
 fn new_and_removed_classes_keep_the_running_jvm_linkable() {
     let running = jar(&[class("p/Old", &["o"], &[], 1)]);
     let built = jar(&[class("p/New", &["n"], &[], 1)]);
-    let found = split(&running, &built);
+    let found = split(&running, &built, Redefinition::Standard);
     assert!(found.held.is_empty());
     assert_eq!(found.swapped, 1);
     assert_eq!(found.merged.len(), 2);
+}
+
+#[test]
+fn enhanced_redefinition_takes_a_reshaped_class_and_names_it_as_renewed() {
+    let running = jar(&[class("p/A", &["a"], &[], 1), class("p/B", &["b"], &[], 1)]);
+    let built = jar(&[
+        class("p/A", &["a", "more"], &[], 1),
+        class("p/B", &["b"], &[], 2),
+    ]);
+    let found = split(&running, &built, Redefinition::Enhanced);
+    assert!(found.held.is_empty());
+    assert_eq!(found.swapped, 2);
+    let renewed = BTreeMap::from([("p.A".to_owned(), "p.A".to_owned())]);
+    assert_eq!(found.renewed, renewed);
 }

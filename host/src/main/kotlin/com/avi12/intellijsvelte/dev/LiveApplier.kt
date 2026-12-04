@@ -22,7 +22,9 @@ internal data class ChangedFiles(
   val resources: List<String>,
   val app: List<String> = emptyList(),
   /** The classes did not arrive, so what the contributions name may not exist. */
-  val isCodeOld: Boolean = false
+  val isCodeOld: Boolean = false,
+  /** The classes swapped in a new shape, by source name. */
+  val renewed: Map<String, RenewedClass> = emptyMap()
 )
 
 private fun capabilitiesFor(
@@ -46,11 +48,15 @@ internal class LiveApplier(
   // What the jar holds counts as said before, so one removed while no `dev` ran is noted too
   private var wanted: List<Contribution> = jarHeld
 
+  /** Every class swapped in a new shape since the plugin loaded. */
+  private val renewed = mutableMapOf<String, RenewedClass>()
+
   /** On the UI thread. */
   fun apply(
     folder: Path,
     changed: ChangedFiles
   ): ApplyOutcome {
+    renewed += changed.renewed
     val next =
       runCatching { wantedFrom(folder, changed.isCodeOld) }
         .getOrElse { return ApplyOutcome(0, 0, emptyList(), listOf("$CONTRIBUTIONS_FILE: ${it.message}")) }
@@ -68,7 +74,8 @@ internal class LiveApplier(
     if (isCodeOld) {
       return wanted
     }
-    return readContributions(JsonReader(folder.resolve(CONTRIBUTIONS_FILE).readText()).readDocument())
+    val read = readContributions(JsonReader(folder.resolve(CONTRIBUTIONS_FILE).readText()).readDocument())
+    return read.map { it.renewedBy(renewed) }
   }
 
   private fun carryOut(

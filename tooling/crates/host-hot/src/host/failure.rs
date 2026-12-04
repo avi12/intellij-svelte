@@ -21,7 +21,6 @@ pub(crate) enum Reason {
     AgentUnavailable,
     AgentSilent,
     RedefinitionUnsupported,
-    EnhancedRedefinition,
     ReflectionDenied,
     RedefinitionFailed,
     HostSilent,
@@ -39,9 +38,6 @@ impl Reason {
             Self::AgentUnavailable => "the hot-swap agent did not start in the IDE",
             Self::AgentSilent => "the hot-swap agent did not answer",
             Self::RedefinitionUnsupported => "the IDE's Java runtime cannot redefine the classes",
-            Self::EnhancedRedefinition => {
-                "enhanced class redefinition is on, which can crash the IDE"
-            }
             Self::ReflectionDenied => "the IDE's Java runtime refused to define new classes",
             Self::RedefinitionFailed => "redefining the classes failed",
             Self::HostSilent => "the running host did not answer",
@@ -97,15 +93,9 @@ impl Failure {
                 "quit your IDE, wait for `dev` to say the new host is installed, then start it"
             }
         };
-        let is_enhanced = self.reason == Reason::EnhancedRedefinition;
-        let first = if is_enhanced {
-            "remove that option under Help | Edit Custom VM Options, then "
-        } else {
-            ""
-        };
         format!(
             "{} ({}). IDE build {build}. The IDE keeps running the old code. To run the updated \
-             code: {first}{restart}.",
+             code: {restart}.",
             self.reason.what(),
             self.detail
         )

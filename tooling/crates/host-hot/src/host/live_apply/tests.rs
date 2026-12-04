@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::fs;
 
 use crate::host::live_apply::*;
@@ -47,26 +48,32 @@ fn a_host_held_by_a_dialog_is_waited_for_and_why_is_said_once() {
         "app/textmate/toy/toy.json".to_owned(),
     ];
     let mut notices = 0;
-    let applied = apply_live(
-        &exchange,
-        &changed,
-        false,
-        &mut || notices += 1,
-        TEST_TIMING,
-    )
-    .unwrap();
+    let renewed = BTreeMap::from([("p.A".to_owned(), "p.A$$v1".to_owned())]);
+    let asked = Changes {
+        files: &changed,
+        is_code_old: false,
+        renewed: &renewed,
+    };
+    let applied = apply_live(&exchange, &asked, &mut || notices += 1, TEST_TIMING).unwrap();
     answering.join().unwrap();
     assert_eq!(applied.unwrap().registered, 1);
     assert_eq!(notices, 1);
     let sent = fs::read_to_string(exchange.join(REQUEST_FILE)).unwrap();
     assert!(sent.contains("\"resources\":[\"intellij-svelte-dev.json\"]"));
     assert!(sent.contains("\"appFiles\":[\"textmate/toy/toy.json\"]"));
+    assert!(sent.contains("\"redefined\":{\"p.A\":\"p.A$$v1\"}"));
 }
 
 #[test]
 fn with_no_host_to_read_the_request_the_wait_ends() {
     let folder = tempfile::tempdir().unwrap();
-    let applied = apply_live(folder.path(), &[], false, &mut || {}, TEST_TIMING).unwrap();
+    let renewed = BTreeMap::new();
+    let asked = Changes {
+        files: &[],
+        is_code_old: false,
+        renewed: &renewed,
+    };
+    let applied = apply_live(folder.path(), &asked, &mut || {}, TEST_TIMING).unwrap();
     assert!(applied.is_none());
 }
 

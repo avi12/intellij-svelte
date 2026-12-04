@@ -1,6 +1,7 @@
 //! Asks the host of a development run to apply what changed on disk
 //! (`host/.../dev/DevContributions.kt`): nothing is rebuilt and the plugin is not reloaded.
 
+use std::collections::BTreeMap;
 use std::path::Path;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -44,6 +45,9 @@ struct Request<'a> {
     app_files: Vec<&'a str>,
     /// The classes did not arrive, so the host keeps the contributions it has.
     is_code_old: bool,
+    /// The classes whose instances are to be made again, each with the name it now has.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    redefined: &'a BTreeMap<String, String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     notice: Option<Notice<'a>>,
 }
@@ -105,10 +109,17 @@ fn below<'a>(files: &'a [String], folder: &str) -> Vec<&'a str> {
         .collect()
 }
 
+/// What a change of the host project gives a running host to apply.
+pub(crate) struct Changes<'a> {
+    pub(crate) files: &'a [String],
+    pub(crate) is_code_old: bool,
+    /// The classes swapped in a new shape, each with the name it now has.
+    pub(crate) renewed: &'a BTreeMap<String, String>,
+}
+
 /// What a request asks for.
 struct Body<'a> {
-    changed: &'a [String],
-    is_code_old: bool,
+    changes: &'a Changes<'a>,
     notice: Option<Notice<'a>>,
 }
 
@@ -117,9 +128,10 @@ fn request(exchange: &Path, stamp: u128, body: &Body<'_>) -> Result<()> {
     let file = exchange.join(REQUEST_FILE);
     let body = serde_json::to_vec(&Request {
         stamp,
-        resources: below(body.changed, RESOURCES),
-        app_files: below(body.changed, APP),
-        is_code_old: body.is_code_old,
+        resources: below(body.changes.files, RESOURCES),
+        app_files: below(body.changes.files, APP),
+        is_code_old: body.changes.is_code_old,
+        redefined: body.changes.renewed,
         notice: body.notice,
     })
     .map_err(|source| Error::Json {
@@ -135,14 +147,12 @@ fn request(exchange: &Path, stamp: u128, body: &Body<'_>) -> Result<()> {
 /// What the host did with the changed files of the host project, or nothing when it did not answer.
 pub(crate) fn apply_live(
     exchange: &Path,
-    changed: &[String],
-    is_code_old: bool,
+    changes: &Changes<'_>,
     on_waiting: &mut dyn FnMut(),
     timing: Timing,
 ) -> Result<Option<Applied>> {
     let body = Body {
-        changed,
-        is_code_old,
+        changes,
         notice: None,
     };
     send(exchange, &body, on_waiting, timing)
@@ -150,9 +160,14 @@ pub(crate) fn apply_live(
 
 /// Has the running host show a notification; where none answers, the request stays for it.
 pub(crate) fn notify(exchange: &Path, notice: Notice<'_>, timing: Timing) -> Result<()> {
-    let body = Body {
-        changed: &[],
+    let unchanged = BTreeMap::new();
+    let changes = Changes {
+        files: &[],
         is_code_old: false,
+        renewed: &unchanged,
+    };
+    let body = Body {
+        changes: &changes,
         notice: Some(notice),
     };
     send(exchange, &body, &mut || {}, timing).map(drop)

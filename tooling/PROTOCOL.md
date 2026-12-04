@@ -200,10 +200,18 @@ component's instance script only for what it imports. A build step that depends 
 ### Swapping classes into a running IDE
 
 The loop compares the built jar with the jar the running classes come from: `next.jar` of the exchange folder when it
-is newer than the installed jar (the agent installs it then, at the IDE's start), else the installed one. A class is
-held back, and named with the reason, when it adds, removes or reshapes a member or changes its hierarchy or nest; when
-it uses a class, calls a member or makes a lambda that only a held class would bring; or when it cannot be read. The
-jar handed to the agent is the built one with the held classes as they run. Enhanced class redefinition is never used
+is newer than the installed jar (the agent installs it then, at the IDE's start), else the installed one. What the JVM
+takes depends on what the agent wrote in `capability.txt`:
+
+- `enhanced` (the sandbox starts with `-XX:+AllowEnhancedClassRedefinition` when its Java accepts it): methods, fields
+  and interfaces come and go. A class whose superclass is taken away or replaced, and an enum whose constants change,
+  come under a new name (`p.C$$v1`), with every class that names them redefined to name it. Static fields a redefinition
+  added are initialized from a second initialization of the new class; instance fields of objects that already exist
+  stay unset, so the apply request's `redefined` map makes the host register again every contribution that names a
+  reshaped class
+- `standard`: a class is held back, and named with the reason, when it adds, removes or reshapes a member or changes its
+  hierarchy or nest, or when it uses what only a held class would bring. The jar handed to the agent is the built one
+  with the held classes as they run
 
 ## runtime-addon: the Node addon every plugin ships
 

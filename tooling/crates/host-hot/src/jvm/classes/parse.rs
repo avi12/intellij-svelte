@@ -6,6 +6,7 @@ mod pool;
 
 use pool::{described, Constant, Pool, Reader};
 
+pub(super) const ACC_ENUM: u16 = 0x4000;
 const MAGIC: u32 = 0xCAFE_BABE;
 pub(super) const ACC_PUBLIC: u16 = 0x0001;
 pub(super) const ACC_PRIVATE: u16 = 0x0002;
@@ -129,6 +130,21 @@ fn members(reader: &mut Reader<'_>, pool: &Pool, class: &mut Class) -> Option<()
         class.shape.members.insert(member, access);
     }
     Some(())
+}
+
+/// The class file with each text of its constant pool that `change` answers for replaced.
+pub(super) fn rewrite_texts(
+    bytes: &[u8],
+    change: &dyn Fn(&str) -> Option<String>,
+) -> Option<Vec<u8>> {
+    let mut reader = Reader(bytes);
+    let is_class_file = reader.int()? == MAGIC;
+    if !is_class_file {
+        return None;
+    }
+    // The minor and major version
+    reader.int()?;
+    pool::rewrite(bytes, reader, change)
 }
 
 /// The class a file holds, or nothing when it is no class file.

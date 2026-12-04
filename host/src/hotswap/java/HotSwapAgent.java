@@ -22,6 +22,8 @@ import java.util.jar.JarFile;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.sun.management.HotSpotDiagnosticMXBean;
+
 /**
  * Swaps a plugin's rebuilt classes into the running JVM, so the IDE never unloads the plugin. It opens no port: it
  * only reads the jar a development run leaves in one folder, and answers in a file beside it.
@@ -35,18 +37,17 @@ import java.util.regex.Pattern;
  * IDE. An IDE reopened while the closed one is still exiting finds the lock taken for a moment, so it waits for it and
  * then watches, without installing: its plugin may be loaded by then.
  *
- * <p>Only the JVM's standard redefinition is used, which takes changes of method bodies and refuses every other change
- * of a loaded class; `dev` reloads the plugin then. The JBR's enhanced redefinition is never used: it moves live
- * objects to new class shapes and has crashed the IDE's JVM doing so.
+ * <p>With the JetBrains Runtime's enhanced redefinition (`capability.txt` says which the JVM has), a loaded class
+ * can gain and lose members and interfaces; without it only method bodies change. `dev` hands over only what the
+ * JVM takes (`jvm/classes/hold.rs`).
  */
 public final class HotSwapAgent {
   // The refusal codes `dev` reads (`host/failure.rs`)
-  private static final String ENHANCED_REDEFINITION = "enhancedRedefinition";
   private static final String REDEFINITION_UNSUPPORTED = "redefinitionUnsupported";
   private static final String PLUGIN_NOT_LOADED = "pluginNotLoaded";
   private static final String REFLECTION_DENIED = "reflectionDenied";
   private static final long INTERVAL_MILLISECONDS = 500;
-  private static final String ENHANCED_FLAG = "-XX:+AllowEnhancedClassRedefinition";
+  private static final String ENHANCED_OPTION = "AllowEnhancedClassRedefinition";
 
   private static final Pattern INSTANCE = Pattern.compile("instanceId=([0-9]+)");
 
@@ -74,6 +75,7 @@ public final class HotSwapAgent {
     if (isOwner) {
       Files.deleteIfExists(folder.resolve("failed.txt"));
       install(folder);
+      Files.writeString(folder.resolve("capability.txt"), isEnhanced() ? "enhanced" : "standard");
     }
     Thread watcher = new Thread(() -> {
       if (isOwner || awaitOwnership(folder)) {
@@ -82,6 +84,16 @@ public final class HotSwapAgent {
     }, "intellij-svelte-hotswap");
     watcher.setDaemon(true);
     watcher.start();
+  }
+
+  /** Asked of the JVM itself: only the JetBrains Runtime knows the option, and it can be off. */
+  private static boolean isEnhanced() {
+    try {
+      var diagnostics = ManagementFactory.getPlatformMXBean(HotSpotDiagnosticMXBean.class);
+      return Boolean.parseBoolean(diagnostics.getVMOption(ENHANCED_OPTION).getValue());
+    } catch (RuntimeException | NoClassDefFoundError absent) {
+      return false;
+    }
   }
 
   private static boolean awaitOwnership(Path folder) {
@@ -229,9 +241,6 @@ public final class HotSwapAgent {
    */
   private static String swap(Instrumentation instrumentation, Map<String, byte[]> running, Map<String, byte[]> built)
     throws Exception {
-    if (ManagementFactory.getRuntimeMXBean().getInputArguments().contains(ENHANCED_FLAG)) {
-      throw new Refusal(ENHANCED_REDEFINITION, ENHANCED_FLAG);
-    }
     if (!instrumentation.isRedefineClassesSupported()) {
       throw new Refusal(REDEFINITION_UNSUPPORTED, System.getProperty("java.vm.version"));
     }
@@ -311,9 +320,12 @@ public final class HotSwapAgent {
         }
       }
     }
+    String initialized = "";
     if (!changed.isEmpty()) {
+      Statics statics = Statics.before(changed);
       instrumentation.redefineClasses(changed.toArray(ClassDefinition[]::new));
+      initialized = statics.initialize(pluginLoader, built);
     }
-    return "redefined=" + changed.size() + " added=" + added;
+    return "redefined=" + changed.size() + " added=" + added + initialized;
   }
 }

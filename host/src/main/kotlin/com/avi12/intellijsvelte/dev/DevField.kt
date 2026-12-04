@@ -19,6 +19,7 @@ internal object DevField {
   const val RESOURCES = "resources"
   const val APP_FILES = "appFiles"
   const val IS_CODE_OLD = "isCodeOld"
+  const val REDEFINED = "redefined"
   const val FAILURE = "failure"
   const val REASON = "reason"
   const val DETAIL = "detail"

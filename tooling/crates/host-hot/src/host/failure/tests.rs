@@ -21,7 +21,6 @@ fn every_name_the_host_writes_is_read() {
 fn every_answer_of_the_agent_has_its_reason() {
     let cases = [
         ("redefinitionUnsupported", Reason::RedefinitionUnsupported),
-        ("enhancedRedefinition", Reason::EnhancedRedefinition),
         ("reflectionDenied", Reason::ReflectionDenied),
         ("redefinitionFailed", Reason::RedefinitionFailed),
     ];
@@ -54,12 +53,8 @@ fn the_message_says_what_which_build_and_the_step() {
     ] {
         assert!(said.contains(part), "{said}");
     }
-    let enhanced = Failure::new(Reason::EnhancedRedefinition, "-XX");
-    let attached = enhanced.message("WS-1.2", Ide::Attached);
-    assert!(
-        attached.contains("Edit Custom VM Options, then quit your IDE"),
-        "{attached}"
-    );
+    let attached = failure.message("WS-1.2", Ide::Attached);
+    assert!(attached.contains("quit your IDE"), "{attached}");
 }
 
 #[test]

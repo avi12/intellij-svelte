@@ -1,11 +1,12 @@
 //! From a batch of edits to what the IDE takes of them.
 
+use std::collections::BTreeMap;
 use std::time::Instant;
 
 use crate::error::Result;
 use crate::host::changes::fingerprint;
 use crate::host::failure::{ide_build, Failure, Ide, Reason, NOTICE_TITLE};
-use crate::host::live_apply::{apply_live, notify, summary, Notice, Timing, TIMING};
+use crate::host::live_apply::{apply_live, notify, summary, Changes, Notice, Timing, TIMING};
 use crate::host::plan::{plan, Action};
 use crate::host::snapshot::{self, Host};
 use crate::session::batch::Batch;
@@ -37,15 +38,10 @@ impl Session<'_> {
 
     /// Has the running host apply the changed files, and prints what it did; false when the IDE
     /// keeps what it had, which the developer was told.
-    pub(super) fn apply_live(
-        &self,
-        changed: &[String],
-        is_code_old: bool,
-        started: Instant,
-    ) -> Result<bool> {
+    pub(super) fn apply_live(&self, changes: &Changes<'_>, started: Instant) -> Result<bool> {
         let mut on_waiting = || println!("The IDE applies the edit once its open dialog closes");
         let exchange = &self.report.exchange;
-        let answered = apply_live(exchange, changed, is_code_old, &mut on_waiting, TIMING)?;
+        let answered = apply_live(exchange, changes, &mut on_waiting, TIMING)?;
         let Some(applied) = answered else {
             let detail = "if the IDE is still starting, it reads the edit as it loads";
             self.say_failure(&Failure::new(Reason::HostSilent, detail))?;
@@ -133,8 +129,13 @@ impl Session<'_> {
                 );
             }
             Action::Apply => {
-                let is_taken =
-                    self.is_host_running() && self.apply_live(&plan.changed, false, started)?;
+                let unchanged = BTreeMap::new();
+                let changes = Changes {
+                    files: &plan.changed,
+                    is_code_old: false,
+                    renewed: &unchanged,
+                };
+                let is_taken = self.is_host_running() && self.apply_live(&changes, started)?;
                 if is_taken {
                     self.took(after);
                     return Ok(());

@@ -145,6 +145,38 @@ impl Pool {
     }
 }
 
+/// The class file whose pool starts where `reader` stands, with its texts changed.
+pub(super) fn rewrite(
+    bytes: &[u8],
+    mut reader: Reader<'_>,
+    change: &dyn Fn(&str) -> Option<String>,
+) -> Option<Vec<u8>> {
+    let offset = |reader: &Reader<'_>| bytes.len() - reader.0.len();
+    let count = reader.short()?;
+    let mut written = bytes.get(..offset(&reader))?.to_vec();
+    let mut index = 1;
+    while index < count {
+        let start = offset(&reader);
+        let tag = reader.byte()?;
+        let found = constant(tag, &mut reader)?;
+        let replaced = match &found {
+            Constant::Text(text) => change(text),
+            _ => None,
+        };
+        if let Some(text) = replaced {
+            written.push(tag);
+            written.extend(u16::try_from(text.len()).ok()?.to_be_bytes());
+            written.extend(text.as_bytes());
+        } else {
+            written.extend(bytes.get(start..offset(&reader))?);
+        }
+        let is_wide = matches!(tag, LONG | DOUBLE);
+        index += if is_wide { 2 } else { 1 };
+    }
+    written.extend(reader.0);
+    Some(written)
+}
+
 /// The classes a descriptor such as `(La/B;I)Lc/D;` names.
 pub(super) fn described(descriptor: &str) -> impl Iterator<Item = &str> {
     descriptor

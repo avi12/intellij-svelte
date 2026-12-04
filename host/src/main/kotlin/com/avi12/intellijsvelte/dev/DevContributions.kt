@@ -8,11 +8,13 @@ import com.avi12.intellijsvelte.json.JsonNumber
 import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.JsonReader
 import com.avi12.intellijsvelte.json.JsonString
+import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.JsonWriter
 import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.doubleOrNull
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.member
+import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.process.ownPluginDescriptor
@@ -122,6 +124,7 @@ internal class DevContributions(
     val changed = document.member(DevField.RESOURCES).stringsOrEmpty()
     val appFiles = document.member(DevField.APP_FILES).stringsOrEmpty()
     val isCodeOld = document.member(DevField.IS_CODE_OLD).booleanOrNull() ?: false
+    val renewed = renewedClasses(document.member(DevField.REDEFINED), stamp)
     // Received now, applied once no modal dialog is open: `dev` then waits instead of reloading the plugin
     val receipt = JsonWriter.write(jsonObject(DevField.STAMP to JsonNumber(stamp.toDouble())))
     writeAtomically(exchange.resolve(RECEIPT_FILE), receipt)
@@ -129,7 +132,7 @@ internal class DevContributions(
       val nothing = ApplyOutcome(0, 0, emptyList(), emptyList())
       val isNotice = showNotice(document)
       val current = applier.takeUnless { isNotice }
-      val outcome = current?.apply(folder, ChangedFiles(changed, appFiles, isCodeOld)) ?: nothing
+      val outcome = current?.apply(folder, ChangedFiles(changed, appFiles, isCodeOld, renewed)) ?: nothing
       answer(exchange, stamp, outcome)
     }, ModalityState.nonModal())
   }
@@ -180,3 +183,14 @@ internal class DevContributions(
     val log = logger<DevContributions>()
   }
 }
+
+/** The classes a request says were swapped in a new shape: source names with the names they now have. */
+private fun renewedClasses(
+  redefined: JsonValue,
+  stamp: Long
+): Map<String, RenewedClass> =
+  (redefined as? JsonObject)
+    ?.members
+    .orEmpty()
+    .mapNotNull { (source, name) -> name.stringOrNull()?.let { source to RenewedClass(it, stamp) } }
+    .toMap()

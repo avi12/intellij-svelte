@@ -120,11 +120,31 @@ val hotswapJar =
     }
   }
 
+val enhancedRedefinition = "-XX:+AllowEnhancedClassRedefinition"
+
 tasks.runIde {
   providers.gradleProperty("intellij.svelte.hotswap").orNull?.let { exchange ->
     dependsOn(hotswapJar)
     val agent = hotswapJar.flatMap { it.archiveFile }.get().asFile
     jvmArgs("-javaagent:$agent=$exchange")
+    // The JetBrains Runtime can change a loaded class's members and interfaces. A Java without the option, or a
+    // collector it cannot use it with, would not start at all: so the runtime is asked first
+    doFirst {
+      val java =
+        javaLauncher
+          .get()
+          .executablePath.asFile.absolutePath
+      val probe =
+        ProcessBuilder(java, enhancedRedefinition, "-version")
+          .redirectErrorStream(true)
+          .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+          .start()
+      if (probe.waitFor() == 0) {
+        (this as JavaExec).jvmArgs(enhancedRedefinition)
+      } else {
+        logger.warn("This Java runtime has no enhanced class redefinition: a hot swap takes method bodies only")
+      }
+    }
   }
   val forwarded =
     listOf(

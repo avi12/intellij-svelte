@@ -36,10 +36,16 @@ internal data class Contribution(
   /** The element of the plugin's own point an extension is of, so an edit of the point registers it again. */
   val pointStamp: String? = null,
   /** Changes with the content of the resource files the element names; absent when it names none. */
-  val resourceStamp: String? = null
+  val resourceStamp: String? = null,
+  /** Changes when a class the element names is swapped in a new shape, so it is registered again. */
+  val classStamp: String? = null
 ) {
   /** Two contributions are one registration when they say, and read, the same thing. */
-  val key: String get() = "${kind.wireName} ${point.orEmpty()} $xml ${pointStamp.orEmpty()} ${resourceStamp.orEmpty()}"
+  val key: String
+    get() {
+      val stamps = listOf(pointStamp, resourceStamp, classStamp).joinToString(" ") { it.orEmpty() }
+      return "${kind.wireName} ${point.orEmpty()} $xml $stamps"
+    }
 
   /** Whether the host can take back the jar's registration of it: an extension of a point that may change. */
   val isWithdrawable: Boolean get() = kind == ContributionKind.EXTENSION && point != null && isDynamic
@@ -55,6 +61,30 @@ internal data class Contribution(
     val ID = Regex("""\bid="([^"]*)"""")
   }
 }
+
+/** A class swapped in a new shape: the name it now has, and when it got that shape. */
+internal data class RenewedClass(
+  val name: String,
+  val stamp: Long
+)
+
+/**
+ * The contribution as it names the classes [renewed] says were swapped, by their source names: an instance made
+ * before the swap lacks what the constructor now sets, so the contribution counts as changed.
+ */
+internal fun Contribution.renewedBy(renewed: Map<String, RenewedClass>): Contribution {
+  val named = renewed.filterKeys { source -> namePattern(source).containsMatchIn(xml) }
+  if (named.isEmpty()) {
+    return this
+  }
+  val rewritten =
+    named.entries.fold(xml) { text, (source, found) ->
+      namePattern(source).replace(text) { Regex.escapeReplacement(found.name) }
+    }
+  return copy(xml = rewritten, isStatic = false, classStamp = named.values.maxOf { it.stamp }.toString())
+}
+
+private fun namePattern(source: String): Regex = Regex("""(?<=["'>])${Regex.escape(source)}(?=["'<$])""")
 
 /** What turns the registered contributions into the wanted ones. */
 internal data class ContributionChange(

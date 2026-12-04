@@ -1,12 +1,14 @@
 //! Builds the host with Gradle and gets what it can into the running IDE. Nothing here reloads
 //! the plugin or restarts the IDE: what cannot arrive waits, and the developer is told.
 
+use std::collections::BTreeMap;
 use std::time::Instant;
 
 use crate::build::output::gradle_failure;
 use crate::build::process::{self, GradleTask};
 use crate::error::Result;
 use crate::host::failure::{Failure, Reason};
+use crate::host::live_apply::Changes;
 use crate::host::plan::{Action, Plan};
 use crate::host::snapshot::Host;
 use crate::jvm::attach::ide::is_ide_running;
@@ -20,9 +22,9 @@ const COPY_FAILED: &str = "Could not copy file";
 
 /// What became of the classes of a change.
 enum Classes {
-    /// All there, or there were none to bring.
-    Arrived,
-    Waiting(Failure),
+    /// All there, or there were none to bring; the classes whose instances are to be made again.
+    Arrived(BTreeMap<String, String>),
+    Waiting(Failure, BTreeMap<String, String>),
     BuildFailed,
 }
 
@@ -71,7 +73,7 @@ impl Session<'_> {
 
     fn swap_attached(&self) -> Result<Classes> {
         let Some(plugins) = &self.report.plugins_folder else {
-            return Ok(Classes::Arrived);
+            return Ok(Classes::Arrived(BTreeMap::new()));
         };
         let installed = installed_jar(plugins, &self.report.plugin_name);
         let built = sandbox_jar(&self.report.host_directory, &self.report.plugin_name);
@@ -120,15 +122,15 @@ impl Session<'_> {
         }
         let blocked = blocked_by(plan, is_attached);
         let classes = match &blocked {
-            Some(failure) => Classes::Waiting(failure.clone()),
-            None if !plan.has_code() => Classes::Arrived,
+            Some(failure) => Classes::Waiting(failure.clone(), BTreeMap::new()),
+            None if !plan.has_code() => Classes::Arrived(BTreeMap::new()),
             None if is_attached => self.swap_attached()?,
             None => self.swap_sandbox()?,
         };
-        let waiting = match classes {
+        let (waiting, renewed) = match classes {
             Classes::BuildFailed => return Ok(()),
-            Classes::Arrived => None,
-            Classes::Waiting(failure) => Some(failure),
+            Classes::Arrived(renewed) => (None, renewed),
+            Classes::Waiting(failure, renewed) => (Some(failure), renewed),
         };
         // The swap came first: a new class is then defined for the contributions that name it.
         // With the code still old, the contributions are left as they are
@@ -137,9 +139,14 @@ impl Session<'_> {
                 .as_ref()
                 .is_some_and(|failure| failure.reason != Reason::ClassesHeld);
         let applied = plan.applied();
-        let is_to_apply =
-            !applied.is_empty() && plan.action != Action::Apply && self.is_host_running();
-        let is_applied = !is_to_apply || self.apply_live(&applied, is_code_old, started)?;
+        let has_files = !applied.is_empty() && plan.action != Action::Apply;
+        let is_to_apply = (has_files || !renewed.is_empty()) && self.is_host_running();
+        let changes = Changes {
+            files: &applied,
+            is_code_old,
+            renewed: &renewed,
+        };
+        let is_applied = !is_to_apply || self.apply_live(&changes, started)?;
         match waiting {
             Some(failure) => {
                 self.say_pending(failure)?;
@@ -153,13 +160,17 @@ impl Session<'_> {
 }
 
 fn arrived(swapped: &Swapped) -> Classes {
-    if let Swapped::Yes {
-        said: Some(said), ..
-    } = swapped
-    {
-        println!("Host classes swapped in place: {said}");
+    let mut found = BTreeMap::new();
+    if let Swapped::Yes { said, renewed, .. } = swapped {
+        if let Some(said) = said {
+            println!("Host classes swapped in place: {said}");
+        }
+        found.clone_from(renewed);
     }
-    shortfall(swapped).map_or(Classes::Arrived, Classes::Waiting)
+    match shortfall(swapped) {
+        Some(failure) => Classes::Waiting(failure, found),
+        None => Classes::Arrived(found),
+    }
 }
 
 #[cfg(test)]

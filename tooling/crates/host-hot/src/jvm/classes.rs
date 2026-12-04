@@ -7,3 +7,4 @@ mod fixture;
 pub(crate) mod hold;
 pub(crate) mod jar;
 mod parse;
+pub(crate) mod version;

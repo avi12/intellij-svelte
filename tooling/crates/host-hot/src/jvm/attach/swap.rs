@@ -10,12 +10,16 @@ use crate::error::{Error, Result};
 use crate::host::failure::{Failure, Reason};
 use crate::host::live_apply::rename_when_free;
 use crate::jvm::attach::ide::{is_agent_alive, is_lock_held};
+use crate::jvm::classes::hold::Redefinition;
 use crate::jvm::classes::{hold, jar};
 
 const INSTALLED_FILE: &str = "installed.txt";
 const NEXT_FILE: &str = "next.jar";
 const PENDING_FILE: &str = "next.jar.tmp";
 const ANSWER_FILE: &str = "result.txt";
+/// What the agent found its JVM to redefine.
+const CAPABILITY_FILE: &str = "capability.txt";
+const ENHANCED: &str = "enhanced";
 /// What an agent that could not start leaves behind.
 const FAILED_FILE: &str = "failed.txt";
 const AGENT_LOAD: Duration = Duration::from_millis(1500);
@@ -34,7 +38,18 @@ pub(crate) enum Swapped {
     Yes {
         said: Option<String>,
         held: BTreeMap<String, String>,
+        /// The classes whose shape changed, each with the name it now has.
+        renewed: BTreeMap<String, String>,
     },
+}
+
+fn redefinition(exchange: &Path) -> Redefinition {
+    let said = std::fs::read_to_string(exchange.join(CAPABILITY_FILE)).unwrap_or_default();
+    if said.trim() == ENHANCED {
+        Redefinition::Enhanced
+    } else {
+        Redefinition::Standard
+    }
 }
 
 /// The jar the running JVM's classes come from, by the agent's own rule: at its start it installs
@@ -112,13 +127,23 @@ pub(crate) fn swap(exchange: &Path, installed: &Path, built: &Path) -> Result<Sw
     target(exchange, &installed)?;
     let baseline = running_jar(exchange, &installed);
     let previous = std::fs::read(&baseline).map_err(|source| Error::file(&baseline, source))?;
-    let split = hold::split(&jar::read(&baseline)?, &jar::read(built)?);
+    let split = hold::split(
+        &jar::read(&baseline)?,
+        &jar::read(built)?,
+        redefinition(exchange),
+    );
     let held = split.held;
+    let renewed = split.renewed;
     let is_all_held = split.swapped == 0 && !held.is_empty();
     if is_all_held {
-        return Ok(Swapped::Yes { said: None, held });
+        return Ok(Swapped::Yes {
+            said: None,
+            held,
+            renewed: BTreeMap::new(),
+        });
     }
-    let handed = if held.is_empty() {
+    let is_as_built = held.is_empty() && renewed.is_empty();
+    let handed = if is_as_built {
         std::fs::read(built).map_err(|source| Error::file(built, source))?
     } else {
         jar::pack(&split.merged, built)?
@@ -132,18 +157,20 @@ pub(crate) fn swap(exchange: &Path, installed: &Path, built: &Path) -> Result<Sw
         // The agent takes a failed jar for what runs; handing back what does corrects it
         hand(exchange, &previous)?;
     }
-    Ok(outcome(said, held))
+    Ok(outcome(said, held, renewed))
 }
 
 /// What the agent's answer, or its silence, means.
 fn outcome(
     said: Option<std::result::Result<String, String>>,
     held: BTreeMap<String, String>,
+    renewed: BTreeMap<String, String>,
 ) -> Swapped {
     match said {
         Some(Ok(said)) => Swapped::Yes {
             said: Some(said),
             held,
+            renewed,
         },
         Some(Err(why)) => Failure::of_agent(&why).map_or(Swapped::Refused, Swapped::Failed),
         None => Swapped::Failed(Failure::new(
@@ -222,7 +249,7 @@ mod tests {
         let folder = tempfile::tempdir()?;
         let said = answer(folder.path(), ANSWER_POLL);
         assert!(said.is_none());
-        let found = shortfall(&outcome(said, BTreeMap::new()));
+        let found = shortfall(&outcome(said, BTreeMap::new(), BTreeMap::new()));
         assert_eq!(
             found.map(|failure| failure.reason),
             Some(Reason::AgentSilent)

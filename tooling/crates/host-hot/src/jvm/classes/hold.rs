@@ -1,15 +1,29 @@
-//! Splits a rebuilt jar into what the running JVM takes and what waits for its restart.
+//! Splits a rebuilt jar into what the running JVM takes, what it takes under a new name and what
+//! waits for its restart.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::jvm::classes::jar::{class_name, Entries};
 use crate::jvm::classes::parse::{
-    parse, Class, Member, ACC_ABSTRACT, ACC_INTERFACE, ACC_PRIVATE, ACC_PROTECTED, ACC_PUBLIC,
-    ACC_STATIC,
+    parse, Class, Member, ACC_ABSTRACT, ACC_ENUM, ACC_INTERFACE, ACC_PRIVATE, ACC_PROTECTED,
+    ACC_PUBLIC, ACC_STATIC,
 };
+use crate::jvm::classes::version::{current_renames, rename_all, source_name, Renames};
 
 /// The flags a caller's instruction depends on.
 const LINKAGE: u16 = ACC_PUBLIC | ACC_PRIVATE | ACC_PROTECTED | ACC_STATIC | ACC_ABSTRACT;
+
+const OBJECT: &str = "java/lang/Object";
+
+/// What the running JVM's redefinition takes of a loaded class.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Redefinition {
+    /// Method bodies only.
+    Standard,
+    /// The `JetBrains` Runtime's enhanced redefinition: members and interfaces come and go, and a
+    /// superclass can be put in between, but never taken away.
+    Enhanced,
+}
 
 #[derive(Debug)]
 pub(crate) struct Split {
@@ -19,6 +33,9 @@ pub(crate) struct Split {
     pub(crate) held: BTreeMap<String, String>,
     /// How many new or changed classes the merged jar brings.
     pub(crate) swapped: usize,
+    /// The classes whose shape changed, by dotted name, each with the name it now has: what holds
+    /// an instance of one is made again.
+    pub(crate) renewed: BTreeMap<String, String>,
 }
 
 fn simple(name: &str) -> &str {
@@ -195,8 +212,126 @@ fn merge(running: &Entries, built: &Entries, held: &BTreeMap<&str, String>) -> E
     merged
 }
 
+/// Whether `old`'s superclass is still above `new` in the rebuilt jar.
+fn keeps_superclass(old: &Class, new: &Class, built: &BTreeMap<&str, Class>) -> bool {
+    let Some(wanted) = old.shape.parent.as_deref() else {
+        return true;
+    };
+    if wanted == OBJECT {
+        return true;
+    }
+    let mut next = new.shape.parent.as_deref();
+    let mut seen = BTreeSet::new();
+    while let Some(name) = next {
+        if name == wanted {
+            return true;
+        }
+        if !seen.insert(name) {
+            break;
+        }
+        next = built
+            .get(name)
+            .and_then(|class| class.shape.parent.as_deref());
+    }
+    false
+}
+
+/// The names of an enum's constants.
+fn constants(class: &Class) -> BTreeSet<&str> {
+    class
+        .shape
+        .members
+        .iter()
+        .filter(|(_, access)| *access & ACC_ENUM != 0)
+        .map(|(member, _)| member.name.as_str())
+        .collect()
+}
+
+/// The classes even enhanced redefinition cannot change, so they come under a new name.
+fn refused(running: &Entries, built: &Entries) -> BTreeSet<String> {
+    let old = classes_of(running);
+    let new = classes_of(built);
+    new.iter()
+        .filter_map(|(name, class)| {
+            let before = old.get(name)?;
+            let is_enum = class.shape.access & ACC_ENUM != 0;
+            let has_other_constants = is_enum && constants(before) != constants(class);
+            let is_refused = has_other_constants || !keeps_superclass(before, class, &new);
+            is_refused.then(|| (*name).to_owned())
+        })
+        .collect()
+}
+
+/// Gives every class that cannot be redefined, and every class that must follow it, a new name.
+fn versioned(running: &Entries, built: &Entries) -> (Entries, Renames) {
+    let mut renames = current_renames(running);
+    loop {
+        let candidate = rename_all(built, &renames);
+        let found = refused(running, &candidate);
+        if found.is_empty() {
+            return (candidate, renames);
+        }
+        renames.advance(&found);
+    }
+}
+
+fn dotted(name: &str) -> String {
+    name.replace('/', ".")
+}
+
+fn split_enhanced(running: &Entries, built: &Entries) -> Split {
+    let (rewritten, versions) = versioned(running, built);
+    let before = classes_of(running);
+    let after = classes_of(&rewritten);
+    let mut held = BTreeMap::new();
+    let mut renewed = BTreeMap::new();
+    let mut swapped = 0;
+    for (entry, bytes) in &rewritten {
+        let Some(name) = class_name(entry) else {
+            continue;
+        };
+        if running.get(entry) == Some(bytes) {
+            continue;
+        }
+        let is_unread = !after.contains_key(name)
+            || (running.contains_key(entry) && !before.contains_key(name));
+        if is_unread {
+            held.insert(name, "cannot be read".to_owned());
+            continue;
+        }
+        swapped += 1;
+        let is_reshaped = before
+            .get(name)
+            .zip(after.get(name))
+            .is_some_and(|(old, new)| old.shape != new.shape);
+        if is_reshaped {
+            renewed.insert(dotted(source_name(name)), dotted(name));
+        }
+    }
+    for (from, to) in versions.changed_since(&current_renames(running)) {
+        renewed.insert(dotted(from), dotted(&to));
+    }
+    let merged = merge(running, &rewritten, &held);
+    Split {
+        merged,
+        swapped,
+        renewed,
+        held: held
+            .into_iter()
+            .map(|(name, reason)| (dotted(name), reason))
+            .collect(),
+    }
+}
+
 /// `running` is the jar the JVM's classes come from, and `built` the one just built.
-pub(crate) fn split(running: &Entries, built: &Entries) -> Split {
+pub(crate) fn split(running: &Entries, built: &Entries, redefinition: Redefinition) -> Split {
+    match redefinition {
+        Redefinition::Standard => split_standard(running, built),
+        Redefinition::Enhanced => split_enhanced(running, built),
+    }
+}
+
+fn split_standard(running: &Entries, built: &Entries) -> Split {
     let changed: Vec<&str> = built
         .iter()
         .filter(|(entry, bytes)| running.get(*entry) != Some(*bytes))
@@ -235,10 +370,11 @@ pub(crate) fn split(running: &Entries, built: &Entries) -> Split {
     Split {
         merged: merge(running, built, &plugin.held),
         swapped: changed.len() - plugin.held.len(),
+        renewed: BTreeMap::new(),
         held: plugin
             .held
             .into_iter()
-            .map(|(name, reason)| (name.replace('/', "."), reason))
+            .map(|(name, reason)| (dotted(name), reason))
             .collect(),
     }
 }
