@@ -187,4 +187,15 @@ internal object Field {
   const val FAILURE = "failure"
   const val REASON = "reason"
   const val LEVEL = "level"
+
+  const val EXPRESSION = "expression"
+  const val CARET = "caret"
+  const val NEW_NAME = "newName"
+  const val TAB_WIDTH = "tabWidth"
+  const val USE_TABS = "useTabs"
+  const val PRINT_WIDTH = "printWidth"
+  const val CONTINUATION_WIDTH = "continuationWidth"
+  const val LANGUAGES = "languages"
+  const val TEMPLATES = "templates"
+  const val EXAMPLE = "example"
 }

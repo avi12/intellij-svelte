@@ -20,7 +20,10 @@ internal enum class LanguageKind(
   COMPLETION("completion", MessageType.COMPLETE),
   HOVER("hover", MessageType.HOVER),
   REFERENCES("references", MessageType.REFERENCES),
-  INTENTIONS("intentions", MessageType.INTENTIONS);
+  INTENTIONS("intentions", MessageType.INTENTIONS),
+  POSTFIX("postfix", MessageType.EXPAND_POSTFIX),
+  RENAME("rename", MessageType.PREPARE_RENAME),
+  FORMATTER("formatter", MessageType.FORMAT_DOCUMENT);
 
   /** Every provider of this kind; read once, since the properties are part of the plugin. */
   val providers: List<ProviderSpec> by HostSettings.derived { ProviderSpec.parseAll(HostSettings.valueOf(property)) }

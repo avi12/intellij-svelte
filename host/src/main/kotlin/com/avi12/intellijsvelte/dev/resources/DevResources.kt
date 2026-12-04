@@ -16,6 +16,7 @@ import com.intellij.openapi.wm.ToolWindowAnchor
 import com.intellij.openapi.wm.ToolWindowEP
 import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.openapi.wm.ex.ToolWindowManagerListener
+import com.intellij.psi.codeStyle.CodeStyleSettingsManager
 import com.intellij.ui.EditorNotifications
 import java.awt.Window
 import java.nio.file.Files
@@ -77,6 +78,10 @@ internal object DevResources {
       val editors = FileEditorManager.getInstance(project)
       editors.openFiles.forEach(editors::updateFilePresentation)
       refreshToolWindowIcons(project)
+      if (isPresentationStale) {
+        // Editors keep the indentation a code style gave them until they are told it changed
+        CodeStyleSettingsManager.getInstance(project).notifyCodeStyleSettingsChanged()
+      }
     }
     for (window in Window.getWindows()) {
       window.repaint()

@@ -5,6 +5,9 @@ import { EmbedsMessageType } from "#src/protocol/areas/editor/embeds.js";
 import { WorkspaceMessageType } from "#src/protocol/areas/editor/workspace.js";
 import { CompletionMessageType } from "#src/protocol/areas/language/completion.js";
 import { DiagnosticsMessageType } from "#src/protocol/areas/language/diagnostics.js";
+import { FormatterMessageType } from "#src/protocol/areas/language/editing/formatter.js";
+import { PostfixMessageType } from "#src/protocol/areas/language/editing/postfix.js";
+import { RenameMessageType } from "#src/protocol/areas/language/editing/rename.js";
 import { HoverMessageType } from "#src/protocol/areas/language/hover.js";
 import { InlaysMessageType } from "#src/protocol/areas/language/inlays.js";
 import { IntentionsMessageType } from "#src/protocol/areas/language/intentions.js";
@@ -58,7 +61,10 @@ export const MessageType = {
   ...IconsMessageType,
   ...ProgressMessageType,
   ...StatusBarMessageType,
-  ...AudioMessageType
+  ...AudioMessageType,
+  ...PostfixMessageType,
+  ...RenameMessageType,
+  ...FormatterMessageType
 } as const;
 
 /** One member of `MessageType`. */

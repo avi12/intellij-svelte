@@ -5,6 +5,9 @@ import type { EmbedsProtocolMap } from "./areas/editor/embeds.ts";
 import type { WorkspaceProtocolMap } from "./areas/editor/workspace.ts";
 import type { CompletionProtocolMap } from "./areas/language/completion.ts";
 import type { DiagnosticsProtocolMap } from "./areas/language/diagnostics.ts";
+import type { FormatterProtocolMap } from "./areas/language/editing/formatter.ts";
+import type { PostfixProtocolMap } from "./areas/language/editing/postfix.ts";
+import type { RenameProtocolMap } from "./areas/language/editing/rename.ts";
 import type { HoverProtocolMap } from "./areas/language/hover.ts";
 import type { InlaysProtocolMap } from "./areas/language/inlays.ts";
 import type { IntentionsProtocolMap } from "./areas/language/intentions.ts";
@@ -61,4 +64,7 @@ export interface IdeProtocolMap
     IconsProtocolMap,
     ProgressProtocolMap,
     StatusBarProtocolMap,
-    AudioProtocolMap {}
+    AudioProtocolMap,
+    PostfixProtocolMap,
+    RenameProtocolMap,
+    FormatterProtocolMap {}

@@ -117,4 +117,9 @@ internal object MessageType {
   const val LIST_AUDIO_INPUTS = "listAudioInputs"
   const val OPEN_AUDIO_INPUT = "openAudioInput"
   const val AUDIO_INPUT_EVENT = "audioInputEvent"
+
+  const val EXPAND_POSTFIX = "expandPostfix"
+  const val PREPARE_RENAME = "prepareRename"
+  const val RENAME_EDITS = "renameEdits"
+  const val FORMAT_DOCUMENT = "formatDocument"
 }

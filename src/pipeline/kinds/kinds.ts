@@ -7,6 +7,7 @@ import { styledThemeKind, themeKind } from "./cosmetics/theme.ts";
 import { bindKind } from "./definition.ts";
 import type { EntrypointKind } from "./definition.ts";
 import { extensionKind } from "./extension.ts";
+import { EDITING_KINDS } from "./language/editing/editing-kinds.ts";
 import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
 import { settingsKind } from "./views/settings.ts";
 import { statusBarKind, statusBarSurfaceKind } from "./views/status-bar.ts";
@@ -30,5 +31,6 @@ export const KINDS: readonly EntrypointKind[] = [
   bindKind(editorTabsKind),
   bindKind(projectBadgesKind),
   bindKind(statusBarKind),
-  bindKind(statusBarSurfaceKind)
+  bindKind(statusBarSurfaceKind),
+  ...EDITING_KINDS
 ];

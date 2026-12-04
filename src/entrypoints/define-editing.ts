@@ -1,0 +1,76 @@
+import type { CodeStyleOptions } from "#src/pipeline/kinds/language/editing/code-style.js";
+import type { FormatterOptions } from "#src/pipeline/kinds/language/editing/formatter.js";
+import type { PostfixOptions } from "#src/pipeline/kinds/language/editing/postfix.js";
+import type { RenameOptions } from "#src/pipeline/kinds/language/editing/rename.js";
+
+// The editing features: postfix templates, rename, formatting and code style.
+// Like the language providers, each is one file that names the files it covers.
+
+/**
+ * Postfix completion templates, from `<name>.postfix.ts`: typing `expression.key` and Tab turns the expression into
+ * what the key's `run` returns, as text or as `{ text, caret }`. `languages` are the IDE's ids of the files' languages.
+ *
+ * @example
+ * export const postfix = definePostfixTemplates({
+ *   filePatterns: ["*.txt"], languages: ["TEXT"],
+ *   templates: { quote: { example: '"expr"', run: ({ expression }) => `"${expression}"` } }
+ * });
+ * @param options - The files, their languages and the templates by key.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/postfix-completion.html
+ */
+export function definePostfixTemplates(options: PostfixOptions) {
+  return options;
+}
+
+/**
+ * Rename (Shift+F6), from `<name>.rename.ts`: `prepare` says what is renamed at the caret (left out, the word there)
+ * and `run` returns the edits, each in this file or in the one its `path` names, or `{ error }` to refuse the name.
+ * They are made as one step to undo.
+ *
+ * @example
+ * export const rename = defineRename({
+ *   filePatterns: ["*.md"],
+ *   run: ({ text, name, newName }) => matchRanges({ text, pattern: new RegExp(`\\b${name}\\b`) }).map(range => ({ ...range, text: newName }))
+ * });
+ * @param options - The files, what can be renamed and the edits of a rename.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/rename-refactoring.html
+ */
+export function defineRename(options: RenameOptions) {
+  return options;
+}
+
+/**
+ * The formatter of Reformat Code, from `<name>.formatter.ts`: `run` is given the file and the IDE's code style as
+ * `tabWidth`, `useTabs` and `printWidth`, and returns the whole new text, or nothing to leave it. A selection is not
+ * formatted on its own.
+ *
+ * @example
+ * export const formatter = defineFormatter({
+ *   filePatterns: ["*.md"],
+ *   run: ({ text }) => text.replaceAll(/[ \t]+$/gm, "")
+ * });
+ * @param options - The files, the formatter's name and the formatting.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/code-formatting.html
+ */
+export function defineFormatter(options: FormatterOptions) {
+  return options;
+}
+
+/**
+ * The indentation of the files it covers, from `<name>.code-style.ts`: what the editor uses for Enter, Tab and
+ * Reformat Code, and what a formatter is given. A project's `.editorconfig` still wins.
+ *
+ * @example
+ * export const codeStyle = defineCodeStyle({
+ *   filePatterns: ["*.toy"], tabWidth: 2, useTabs: false
+ * });
+ * @param options - The files and how they are indented.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/code-style-settings.html
+ */
+export function defineCodeStyle(options: CodeStyleOptions) {
+  return options;
+}
