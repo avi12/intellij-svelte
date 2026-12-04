@@ -1,0 +1,948 @@
+{
+  "modelBuild": "WS-263.7307.202",
+  "points": [
+    {
+      "name": "com.intellij.additionalTextAttributes",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "file", "type": "string", "isRequired": false },
+        { "name": "scheme", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.bundledColorScheme",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "path", "type": "string", "isRequired": true }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.bundledInspectionProfile",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "path", "type": "string", "isRequired": true }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.bundledKeymap",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "file", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.codeInsight.codeVisionSettingsPreviewLanguage",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "language", "type": "string", "isRequired": true },
+        { "name": "modelId", "type": "string", "isRequired": true }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.database.addToHSet",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "item", "type": "string", "isRequired": false },
+        { "name": "set", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.database.artifactsConfig",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "config", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.database.dbms",
+      "attributes": [
+        { "name": "id", "type": "string", "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "instance", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.database.driversConfig",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "config", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.database.extensionFallback",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "dbms", "type": "string", "isRequired": false },
+        { "name": "fallbackDbms", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.database.modelExternalData",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "config", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.defaultLiveTemplates",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "file", "type": "string", "isRequired": true },
+        { "name": "hidden", "type": "boolean", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.dependencySupport",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "coordinate", "type": "string", "isRequired": true },
+        { "name": "kind", "type": "string", "isRequired": true },
+        { "name": "displayName", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.dialogInvocationPlace",
+      "attributes": [
+        { "name": "id", "type": "string", "isRequired": true },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.endUserAgreementUpdater",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "documentName", "type": "string", "isRequired": false },
+        { "name": "productCode", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.experimentalFeature",
+      "attributes": [
+        { "name": "id", "type": "string", "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "description", "type": "string", "isRequired": false },
+        { "name": "internalFeature", "type": "boolean", "isRequired": false },
+        { "name": "percentOfUsers", "type": "integer", "isRequired": false },
+        { "name": "requireRestart", "type": "boolean", "isRequired": false }
+      ],
+      "tags": ["description"]
+    },
+    {
+      "name": "com.intellij.featureStatisticsBundle",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "qualifiedName", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.grazie.disableChecking",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "language", "type": "string", "isRequired": true }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.groupConfigurable",
+      "attributes": [
+        { "name": "id", "type": "string", "isRequired": true },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "descriptionKey", "type": "string", "isRequired": true },
+        { "name": "displayNameKey", "type": "string", "isRequired": true },
+        { "name": "bundle", "type": "string", "isRequired": false },
+        { "name": "helpTopic", "type": "string", "isRequired": false },
+        { "name": "parentId", "type": "string", "isRequired": false },
+        { "name": "weight", "type": "integer", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.html.compatibleLanguage",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "language", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.iconDescriptionBundle",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "resourceBundle", "type": "string", "isRequired": true }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.iconMapper",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "mappingFile", "type": "string", "isRequired": true }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.iconMapperSuppressor",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.ide.newUiOnboarding",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "ideHelpName", "type": "string", "isRequired": true }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.internalFileTemplate",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "name", "type": "string", "isRequired": false },
+        { "name": "subject", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.jps.plugin",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.liveTemplateInternalContext",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "contextId", "type": "string", "isRequired": true },
+        { "name": "internalContextId", "type": "string", "isRequired": true }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.notification.parentGroup",
+      "attributes": [
+        { "name": "id", "type": "string", "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "parentId", "type": "string", "isRequired": false },
+        { "name": "title", "type": "string", "isRequired": false },
+        { "name": "titlePrefix", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.notificationGroup",
+      "attributes": [
+        { "name": "id", "type": "string", "isRequired": true },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        {
+          "name": "displayType",
+          "type": "string",
+          "values": ["NONE", "BALLOON", "STICKY_BALLOON", "TOOL_WINDOW"],
+          "isRequired": true
+        },
+        { "name": "bundle", "type": "string", "isRequired": false },
+        { "name": "hideFromSettings", "type": "boolean", "isRequired": false },
+        { "name": "icon", "type": "string", "isRequired": false },
+        { "name": "isLogByDefault", "type": "boolean", "isRequired": false },
+        { "name": "key", "type": "string", "isRequired": false },
+        { "name": "notificationIds", "type": "string", "isRequired": false },
+        { "name": "toolWindowId", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.pathMacroExpandableProtocol",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "protocol", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.pluginExternalResources.unpackToPlugin",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "unpackTo", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.polySymbols.enableInLanguage",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "language", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.polySymbols.inspectionToolMapping",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        {
+          "name": "problemKind",
+          "type": "string",
+          "values": ["DeprecatedSymbol", "ObsoleteSymbol", "UnknownSymbol", "MissingRequiredPart", "DuplicatedPart"],
+          "isRequired": true
+        },
+        { "name": "symbolKind", "type": "string", "isRequired": true },
+        { "name": "symbolNamespace", "type": "string", "isRequired": true },
+        { "name": "bundleName", "type": "string", "isRequired": false },
+        { "name": "messageKey", "type": "string", "isRequired": false },
+        { "name": "toolShortName", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.polySymbols.webTypes",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "enableByDefault", "type": "boolean", "isRequired": false },
+        { "name": "factoryArgument", "type": "string", "isRequired": false },
+        { "name": "factoryClass", "type": "string", "isRequired": false },
+        { "name": "source", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.preserveIndentOnPaste",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "fileType", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.productivityFeatures",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "file", "type": "string", "isRequired": true }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.projectTemplate",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "templatePath", "type": "string", "isRequired": true },
+        { "name": "category", "type": "boolean", "isRequired": false },
+        { "name": "projectType", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.rd.languageAssociation",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "backendLanguage", "type": "string", "isRequired": true },
+        { "name": "frontendLanguage", "type": "string", "isRequired": true },
+        { "name": "default", "type": "boolean", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.registryKey",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "defaultValue", "type": "string", "isRequired": true },
+        { "name": "description", "type": "string", "isRequired": true },
+        { "name": "key", "type": "string", "isRequired": true },
+        { "name": "overrides", "type": "boolean", "isRequired": false },
+        { "name": "restartRequired", "type": "boolean", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.sharedIndexBundled",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "pluginPath", "type": "string", "isRequired": false },
+        { "name": "productPath", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.sharedIndexNoStubFileType",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "fileTypeName", "type": "string", "isRequired": true }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.stacktrace.fold",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "substring", "type": "string", "isRequired": true },
+        { "name": "negate", "type": "boolean", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.standardResource",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "path", "type": "string", "isRequired": true },
+        { "name": "url", "type": "string", "isRequired": true },
+        { "name": "version", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.statistics.actionCustomPlaceAllowlist",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "places", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.statistics.gotItTooltipAllowlist",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "prefix", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.systemProperty",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "name", "type": "string", "isRequired": false },
+        { "name": "value", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.themeMetadataProvider",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "path", "type": "string", "isRequired": true }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.themeProvider",
+      "attributes": [
+        { "name": "id", "type": "string", "isRequired": true },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "path", "type": "string", "isRequired": true },
+        { "name": "parentTheme", "type": "string", "isRequired": false },
+        { "name": "restartRequired", "type": "boolean", "isRequired": false },
+        {
+          "name": "targetUi",
+          "type": "string",
+          "values": ["NEW", "CLASSIC", "NEXT", "UNSPECIFIED", "ISLANDS"],
+          "isRequired": false
+        }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.tipAndTrick",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "feature-id", "type": "string", "isRequired": false },
+        { "name": "file", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.toolWindowAllowlist",
+      "attributes": [
+        { "name": "id", "type": "string", "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.toolWindowExtractorMode",
+      "attributes": [
+        { "name": "id", "type": "string", "isRequired": true },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "values": [
+            "DISABLE",
+            "FALLBACK",
+            "MIRROR",
+            "PER_CLIENT",
+            "PROJECTOR_INSTANCING",
+            "PROJECTOR_STEALING",
+            "UNSUPPORTED"
+          ],
+          "isRequired": true
+        }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.jetbrains.daemonPluginPromotion",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "moreLink", "type": "string", "isRequired": false },
+        { "name": "name", "type": "string", "isRequired": false },
+        { "name": "pluginId", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.jetbrains.gatewayPluginPromotion",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "actionId", "type": "string", "isRequired": false },
+        { "name": "moreLink", "type": "string", "isRequired": false },
+        { "name": "nameOverride", "type": "string", "isRequired": false },
+        { "name": "pluginId", "type": "string", "isRequired": false },
+        { "name": "statId", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.jetbrains.gatewayPluginPromotionLink",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "link", "type": "string", "isRequired": false },
+        { "name": "pluginId", "type": "string", "isRequired": false },
+        { "name": "title", "type": "string", "isRequired": false },
+        { "name": "titleKey", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.jetbrains.liveEdit.externalCompiler",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "fileType", "type": "string", "isRequired": false },
+        { "name": "generatesJS", "type": "boolean", "isRequired": false },
+        { "name": "interpreter", "type": "boolean", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.jetbrains.remoteDevelopment.liveTemplateInternalContext",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "contextId", "type": "string", "isRequired": true },
+        { "name": "internalContextId", "type": "string", "isRequired": true }
+      ],
+      "tags": []
+    },
+    {
+      "name": "org.intellij.intelliLang.injectionConfig",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "config", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    }
+  ]
+}
