@@ -1,0 +1,208 @@
+[
+  {
+    "locale": "pt-BR",
+    "normalized": "pt_BR",
+    "chain": [
+      "pt_BR",
+      "pt",
+      "en"
+    ],
+    "chainHe": [
+      "pt_BR",
+      "pt",
+      "he_IL"
+    ],
+    "bidi": "ltr"
+  },
+  {
+    "locale": "pt_BR",
+    "normalized": "pt_BR",
+    "chain": [
+      "pt_BR",
+      "pt",
+      "en"
+    ],
+    "chainHe": [
+      "pt_BR",
+      "pt",
+      "he_IL"
+    ],
+    "bidi": "ltr"
+  },
+  {
+    "locale": "pt-br",
+    "normalized": "pt_BR",
+    "chain": [
+      "pt_BR",
+      "pt",
+      "en"
+    ],
+    "chainHe": [
+      "pt_BR",
+      "pt",
+      "he_IL"
+    ],
+    "bidi": "ltr"
+  },
+  {
+    "locale": "pt-PT",
+    "normalized": "pt_PT",
+    "chain": [
+      "pt_PT",
+      "pt",
+      "en"
+    ],
+    "chainHe": [
+      "pt_PT",
+      "pt",
+      "he_IL"
+    ],
+    "bidi": "ltr"
+  },
+  {
+    "locale": "fr-FR",
+    "normalized": "fr_FR",
+    "chain": [
+      "fr_FR",
+      "fr",
+      "en"
+    ],
+    "chainHe": [
+      "fr_FR",
+      "fr",
+      "he_IL"
+    ],
+    "bidi": "ltr"
+  },
+  {
+    "locale": "en",
+    "normalized": "en",
+    "chain": [
+      "en"
+    ],
+    "chainHe": [
+      "en",
+      "he_IL"
+    ],
+    "bidi": "ltr"
+  },
+  {
+    "locale": "he",
+    "normalized": "he",
+    "chain": [
+      "he",
+      "en"
+    ],
+    "chainHe": [
+      "he",
+      "he_IL"
+    ],
+    "bidi": "rtl"
+  },
+  {
+    "locale": "he-IL",
+    "normalized": "he_IL",
+    "chain": [
+      "he_IL",
+      "he",
+      "en"
+    ],
+    "chainHe": [
+      "he_IL",
+      "he"
+    ],
+    "bidi": "rtl"
+  },
+  {
+    "locale": "en_US",
+    "normalized": "en_US",
+    "chain": [
+      "en_US",
+      "en"
+    ],
+    "chainHe": [
+      "en_US",
+      "en",
+      "he_IL"
+    ],
+    "bidi": "ltr"
+  },
+  {
+    "locale": "",
+    "normalized": "",
+    "chain": [
+      "en"
+    ],
+    "chainHe": [
+      "he_IL"
+    ],
+    "bidi": "ltr"
+  },
+  {
+    "locale": "_",
+    "normalized": "",
+    "chain": [
+      "en"
+    ],
+    "chainHe": [
+      "he_IL"
+    ],
+    "bidi": "ltr"
+  },
+  {
+    "locale": "PT-br-x",
+    "normalized": "pt_BR",
+    "chain": [
+      "pt_BR",
+      "pt",
+      "en"
+    ],
+    "chainHe": [
+      "pt_BR",
+      "pt",
+      "he_IL"
+    ],
+    "bidi": "ltr"
+  },
+  {
+    "locale": "zh_hant_TW",
+    "normalized": "zh_HANT",
+    "chain": [
+      "zh_HANT",
+      "zh",
+      "en"
+    ],
+    "chainHe": [
+      "zh_HANT",
+      "zh",
+      "he_IL"
+    ],
+    "bidi": "ltr"
+  },
+  {
+    "locale": "ckb",
+    "normalized": "ckb",
+    "chain": [
+      "ckb",
+      "en"
+    ],
+    "chainHe": [
+      "ckb",
+      "he_IL"
+    ],
+    "bidi": "rtl"
+  },
+  {
+    "locale": "iw",
+    "normalized": "iw",
+    "chain": [
+      "iw",
+      "en"
+    ],
+    "chainHe": [
+      "iw",
+      "he_IL"
+    ],
+    "bidi": "rtl"
+  }
+]

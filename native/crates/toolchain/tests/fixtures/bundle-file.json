@@ -1,0 +1,26 @@
+[
+  {
+    "bundle": "messages.PluginBundle",
+    "locale": "he",
+    "isDefault": false,
+    "out": "messages/PluginBundle_he.properties"
+  },
+  {
+    "bundle": "messages.PluginBundle",
+    "locale": "en",
+    "isDefault": true,
+    "out": "messages/PluginBundle.properties"
+  },
+  {
+    "bundle": "Bundle",
+    "locale": "fr",
+    "isDefault": false,
+    "out": "Bundle_fr.properties"
+  },
+  {
+    "bundle": "a.b.c",
+    "locale": "x",
+    "isDefault": true,
+    "out": "a/b/c.properties"
+  }
+]

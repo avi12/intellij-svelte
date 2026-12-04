@@ -1,0 +1,152 @@
+[
+  {
+    "entry": {
+      "message": "ten"
+    },
+    "out": "ten"
+  },
+  {
+    "entry": {
+      "message": "Run it"
+    },
+    "out": "Run it"
+  },
+  {
+    "entry": {
+      "message": "Runs the \"thing\""
+    },
+    "out": "Runs the \"thing\""
+  },
+  {
+    "entry": {
+      "message": "It's $1",
+      "description": "needs a name"
+    },
+    "out": "It''s {0}"
+  },
+  {
+    "entry": {
+      "message": "Todo"
+    },
+    "out": "Todo"
+  },
+  {
+    "entry": {
+      "message": "Todo & $$ List"
+    },
+    "out": "Todo & $ List"
+  },
+  {
+    "entry": {
+      "message": "z\\n\nline é 😀"
+    },
+    "out": "z\\n\nline é 😀"
+  },
+  {
+    "entry": {
+      "message": "ab $ &amp;"
+    },
+    "out": "ab $ &amp;"
+  },
+  {
+    "entry": {
+      "message": "עשר"
+    },
+    "out": "עשר"
+  },
+  {
+    "entry": {
+      "message": "הרץ"
+    },
+    "out": "הרץ"
+  },
+  {
+    "entry": {
+      "message": "מריץ"
+    },
+    "out": "מריץ"
+  },
+  {
+    "entry": {
+      "message": "זה $1"
+    },
+    "out": "זה {0}"
+  },
+  {
+    "entry": {
+      "message": "משימות"
+    },
+    "out": "משימות"
+  },
+  {
+    "entry": {
+      "message": "כלי"
+    },
+    "out": "כלי"
+  },
+  {
+    "entry": {
+      "message": "ז"
+    },
+    "out": "ז"
+  },
+  {
+    "entry": {
+      "message": "אב"
+    },
+    "out": "אב"
+  },
+  {
+    "entry": {
+      "message": "ישראל"
+    },
+    "out": "ישראל"
+  },
+  {
+    "entry": {
+      "message": "Lance"
+    },
+    "out": "Lance"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ {0}abc$ $$ $ {8}$x {0}0"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last {2} ${0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It''s {0} and {0}"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום {0} 😀"
+  }
+]

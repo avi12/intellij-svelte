@@ -1,0 +1,26 @@
+[
+  {
+    "lines": {
+      "b": "é",
+      "a": "x"
+    },
+    "out": "a=x\nb=\\u00e9\n"
+  },
+  {
+    "lines": {
+      "a b": "1",
+      "a_b": "2",
+      "a-b": "3",
+      "a.b": "4",
+      "a1": "5",
+      "ab": "6",
+      "aB": "7",
+      "Ab": "8",
+      "": "9",
+      "toolwindow.stripe.כלי": "10",
+      "action.x": "\\ \n \t 😀",
+      "actionX": "=:#!"
+    },
+    "out": "=9\na b=1\na_b=2\na-b=3\na.b=4\na1=5\nab=6\naB=7\nAb=8\naction.x=\\\\ \\n \\u0009 \\u1f600\nactionX==:#!\ntoolwindow.stripe.כלי=10\n"
+  }
+]
