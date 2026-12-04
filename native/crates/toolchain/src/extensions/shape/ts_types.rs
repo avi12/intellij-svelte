@@ -4,7 +4,7 @@
 use crate::extensions::jvm::signature::JvmType;
 use crate::extensions::model::{IndexedModel, TypeKind};
 use crate::extensions::shape::{Shape, ShapeKind};
-use crate::extensions::text::javascript;
+use crate::javascript::value as javascript;
 
 fn is_boxed_number(name: &str) -> bool {
     matches!(

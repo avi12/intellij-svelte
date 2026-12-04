@@ -15,7 +15,7 @@ use crate::extensions::surface::build_surface;
 use crate::extensions::surface::constructor::base_constructor_arguments;
 use crate::extensions::surface::exposed::expose_members;
 use crate::extensions::surface::member::SurfaceMember;
-use crate::extensions::text::javascript::quoted;
+use crate::javascript::value::quoted;
 
 const INDENT: &str = "  ";
 

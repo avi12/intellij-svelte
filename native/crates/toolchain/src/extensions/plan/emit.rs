@@ -5,7 +5,7 @@
 use crate::extensions::plan::methods::PlannedMethod;
 use crate::extensions::policy::wait::Wait;
 use crate::extensions::shape::kotlin::write_kotlin_reader;
-use crate::extensions::text::javascript;
+use crate::javascript::value as javascript;
 use crate::extensions::text::kotlin::{kotlin_file, write_kotlin_string, KotlinFile};
 
 const KEYWORDS: [&str; 12] = [

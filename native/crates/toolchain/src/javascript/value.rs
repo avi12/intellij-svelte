@@ -149,7 +149,7 @@ pub(crate) fn stringify(value: &Value) -> String {
 
 #[cfg(test)]
 mod tests {
-    use crate::extensions::text::javascript::number;
+    use crate::javascript::value::number;
 
     const CASES: [(f64, &str); 8] = [
         (1.0, "1"),
