@@ -10,7 +10,7 @@ import type { PropertyValue } from "#src/protocol/areas/platform/properties.js";
 import { createIdeLink } from "#src/protocol/link.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
-import { localStorage, projectStorage, sessionStorage, StorageScope } from "#src/web-apis/storage.js";
+import { localStorage, projectStorage, sessionStorage, StorageScope } from "#src/web-apis/storage/storage.js";
 
 import { defineSettings, SettingsDefaultsError } from "./settings-store.ts";
 

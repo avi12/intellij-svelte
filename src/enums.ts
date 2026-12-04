@@ -20,7 +20,7 @@ export { ProgressLocation } from "./protocol/areas/ui/progress.ts";
 export { ProviderKind } from "./protocol/areas/language/providers.ts";
 export { SettingsParent } from "./pipeline/kinds/views/settings.ts";
 export { StatusBarAnchor, StatusBarPosition } from "./pipeline/kinds/views/status-bar.ts";
-export { StorageScope } from "./web-apis/storage.ts";
+export { StorageScope } from "./web-apis/storage/storage.ts";
 export { ThemeColorKey } from "./protocol/areas/editor/workspace.ts";
 export { ThreadDirective } from "./protocol/areas/platform/bridge.ts";
 export { ToolWindowAnchor } from "./pipeline/kinds/views/tool-window.ts";

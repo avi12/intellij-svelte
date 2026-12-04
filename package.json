@@ -108,8 +108,8 @@
       "default": "./dist/web-apis/index.js"
     },
     "./web-apis/storage": {
-      "types": "./dist/web-apis/storage-entry.d.ts",
-      "default": "./dist/web-apis/storage-entry.js"
+      "types": "./dist/web-apis/storage/entry.d.ts",
+      "default": "./dist/web-apis/storage/entry.js"
     },
     "./messaging": {
       "types": "./dist/messaging/index.d.ts",

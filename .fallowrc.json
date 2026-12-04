@@ -9,7 +9,7 @@
     "src/index.ts",
     "src/enums.ts",
     "src/*/index.ts",
-    "src/web-apis/storage-entry.ts",
+    "src/web-apis/storage/entry.ts",
     "src/dev/server/entry.ts",
     "tooling/crates/web-hot/browser/client.js",
     "tooling/crates/web-hot/browser/mounts.js",

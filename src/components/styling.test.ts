@@ -6,7 +6,7 @@ import { z } from "zod";
 import { OpKind } from "#src/protocol/names/ops.js";
 import { Tag } from "#src/protocol/names/tag.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
-import { applyTheme } from "#src/web-apis/match-media.js";
+import { applyTheme } from "#src/web-apis/page/match-media.js";
 
 import ScopedParent from "./fixtures/ScopedParent.svelte";
 import Styled from "./fixtures/Styled.svelte";

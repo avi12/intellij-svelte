@@ -130,7 +130,7 @@ test("every public option of an entrypoint, the config and a notification has a 
         : []
     )
   );
-  const notificationMissing = sourceOf("src/web-apis/notification.ts").statements.flatMap(statement =>
+  const notificationMissing = sourceOf("src/web-apis/notifications/notification.ts").statements.flatMap(statement =>
     typescript.isInterfaceDeclaration(statement)
       ? statement.members
           .filter(member => !hasDoc(member))

@@ -7,7 +7,7 @@ import type { PluginFeatureContext } from "#src/app/feature.js";
 import { mountOnTree } from "#src/dom/document.js";
 import { errorText } from "#src/lib/errors.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
-import { alert } from "#src/web-apis/dialogs.js";
+import { alert } from "#src/web-apis/page/dialogs.js";
 
 import FileTemplateDialog from "./FileTemplateDialog.svelte";
 import { erased, generateFiles } from "./template-run.ts";

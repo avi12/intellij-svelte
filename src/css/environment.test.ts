@@ -3,7 +3,7 @@ import { afterEach, test } from "node:test";
 
 import { SESSION_SCHEMAS, SessionMessageType } from "#src/protocol/areas/platform/session.js";
 import type { HostEnvironment } from "#src/protocol/areas/platform/session.js";
-import { applyEnvironment, matchMedia } from "#src/web-apis/match-media.js";
+import { applyEnvironment, matchMedia } from "#src/web-apis/page/match-media.js";
 
 const DESKTOP: HostEnvironment = {
   reducedMotion: "no-preference",

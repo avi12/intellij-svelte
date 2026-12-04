@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { storageOf, StorageScope } from "#src/web-apis/storage.js";
+import { storageOf, StorageScope } from "#src/web-apis/storage/storage.js";
 
 const DEFAULT_KEY = "settings";
 const storedSchema = z.record(z.string(), z.unknown());
