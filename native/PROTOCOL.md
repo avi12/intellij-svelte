@@ -179,8 +179,8 @@ public folder changed: the open pages fetch it again where they show it.
 `<server> fingerprint --root <project> --entry <file> --input <file>... [--alias <prefix>=<path>]` prints one line,
 a hexadecimal fingerprint of what the inputs' exported values are made from, and ends. It covers every module the
 inputs reach and what each imports, and the declarations those exports take, followed across modules; a function's
-body counts only when the function is called while a module loads, and a component's instance script only for what it
-imports. A build step that depends on those values runs again when the line differs.
+body counts only when the function is called while a module loads, as is every function given to `defineGrammar`, and a
+component's instance script only for what it imports. A build step that depends on those values runs again when the line differs.
 
 ## host-hot: the dev loop
 
