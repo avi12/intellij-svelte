@@ -117,4 +117,8 @@ internal object MessageType {
   const val LIST_AUDIO_INPUTS = "listAudioInputs"
   const val OPEN_AUDIO_INPUT = "openAudioInput"
   const val AUDIO_INPUT_EVENT = "audioInputEvent"
+
+  const val GENERATE_TEMPLATE = "generateTemplate"
+  const val TEMPLATE_STATE = "templateState"
+  const val WRITE_TEMPLATE_FILES = "writeTemplateFiles"
 }

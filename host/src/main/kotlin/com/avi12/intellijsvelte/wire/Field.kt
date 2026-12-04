@@ -187,4 +187,8 @@ internal object Field {
   const val FAILURE = "failure"
   const val REASON = "reason"
   const val LEVEL = "level"
+
+  const val TEMPLATE = "template"
+  const val DIRECTORY = "directory"
+  const val FILES = "files"
 }

@@ -15,6 +15,7 @@ import com.avi12.intellijsvelte.progress.progressHandlers
 import com.avi12.intellijsvelte.properties.propertyHandlers
 import com.avi12.intellijsvelte.secrets.secretHandlers
 import com.avi12.intellijsvelte.statusbar.statusBarHandlers
+import com.avi12.intellijsvelte.templates.templateHandlers
 import com.avi12.intellijsvelte.webview.webViewHandlers
 import com.avi12.intellijsvelte.workspace.workspaceHandlers
 
@@ -37,5 +38,6 @@ internal fun ideHandlers(context: IdeContext): Map<String, IdeHandler> =
     workspaceHandlers(context),
     providerHandlers(context),
     iconHandlers(),
-    audioHandlers(context)
+    audioHandlers(context),
+    templateHandlers(context)
   ).fold(emptyMap()) { handlers, area -> handlers + area }

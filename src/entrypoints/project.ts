@@ -1,0 +1,31 @@
+import type { TemplateOptions } from "#src/pipeline/kinds/project/template.js";
+
+// Each helper returns what it is given: it exists for the types, so an entrypoint is checked as it is written.
+
+/**
+ * A template of the New Project wizard, from the module script of `<name>.projecttemplate.svelte`. The component is
+ * the wizard step; it gets `values` to bind to (`TemplateProps<typeof projectTemplate>`).
+ *
+ * @example
+ * export const projectTemplate = defineProjectTemplate({
+ *   title: "Todo app", values: { name: "todo" }, generate: ({ values }) => ({ "README.md": `# ${values.name}` })
+ * });
+ * @see https://plugins.jetbrains.com/docs/intellij/new-project-wizard.html
+ */
+export function defineProjectTemplate<Values extends object>(options: TemplateOptions<Values>) {
+  return options;
+}
+
+/**
+ * A new-file wizard, from the module script of `<name>.filetemplate.svelte`: an entry of the New menu that asks for
+ * values in a dialog and creates the files `generate` returns in the chosen folder.
+ *
+ * @example
+ * export const fileTemplate = defineFileTemplate({
+ *   title: "Svelte store", values: { name: "" }, generate: ({ values }) => ({ [`${values.name}.ts`]: "export {};" })
+ * });
+ * @see https://plugins.jetbrains.com/docs/intellij/using-file-templates.html
+ */
+export function defineFileTemplate<Values extends object>(options: TemplateOptions<Values>) {
+  return options;
+}

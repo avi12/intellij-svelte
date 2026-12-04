@@ -9,10 +9,11 @@ import { MessageType } from "#src/protocol/names/message-type.js";
  * @returns The feature `runPlugin` attaches.
  */
 export function actionsFeature(actions: Readonly<Record<string, ActionHandler>>) {
-  return ({ link, connected }: PluginFeatureContext) => {
+  return ({ link, connected, actions: added }: PluginFeatureContext) => {
     link.onMessage(MessageType.ACTION_PERFORMED, async ({ data: { actionId, context } }) => {
       await connected;
-      const action = actions[actionId];
+      // Read at each run: a development run replaces an edited handler in `actions`
+      const action = actions[actionId] ?? added.get(actionId);
       if (!action) {
         throw new Error(`no handler is registered for action "${actionId}"`);
       }

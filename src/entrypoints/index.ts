@@ -32,3 +32,10 @@ export type {
   ThemeOptions,
   ThemeTextAttributes
 } from "#src/theme/types.js";
+export { defineFileTemplate, defineProjectTemplate } from "./project.ts";
+export type {
+  TemplateContext,
+  TemplateFiles,
+  TemplateOptions,
+  TemplateProps
+} from "#src/pipeline/kinds/project/template.js";

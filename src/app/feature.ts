@@ -1,5 +1,6 @@
 import type { Component } from "svelte";
 
+import type { ActionHandler } from "#src/pipeline/kinds/actions/action.js";
 import type { IdeLink } from "#src/protocol/link.js";
 import type { createOpsHost } from "#src/renderer/ops-host.js";
 
@@ -16,6 +17,9 @@ export interface PluginFeatureContext {
 
   /** The component of each surface the host may open, by surface id; a feature that owns surfaces adds its own. */
   readonly surfaces: Map<string, Component>;
+
+  /** What a feature that owns actions of its own runs for each, by action id. */
+  readonly actions: Map<string, ActionHandler>;
 }
 
 /**
