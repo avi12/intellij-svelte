@@ -1,22 +1,24 @@
 //! `parseCatalog`: a `messages.json` checked the way its zod schema checks it, with the same issues
 //! in the same order, so the build stops with the same message.
 
-use std::fmt;
-
 use indexmap::IndexMap;
-use serde::de::{Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
+use serde::de::IgnoredAny;
+use serde::Deserialize;
 
-use super::catalog::{Catalog, CatalogEntry, JsMap, Placeholder};
 use crate::error::{Error, Result};
+use crate::i18n::catalog::{Catalog, CatalogEntry, JsMap, Placeholder};
 use crate::javascript::text::is_word_byte;
 
-/// A parsed JSON value, objects in JavaScript's key order.
+/// A parsed JSON value, objects in JavaScript's key order; only a string's text is kept, as no
+/// other catalog field needs its value.
+#[derive(Deserialize)]
+#[serde(untagged)]
 enum JsValue {
     Null,
-    Bool,
-    Number,
+    Bool(#[expect(dead_code, reason = "an issue names only the type")] bool),
+    Number(#[expect(dead_code, reason = "an issue names only the type")] f64),
     String(String),
-    Array,
+    Array(#[expect(dead_code, reason = "an issue names only the type")] Vec<IgnoredAny>),
     Object(JsMap<JsValue>),
 }
 
@@ -25,70 +27,12 @@ impl JsValue {
     const fn kind(&self) -> &'static str {
         match self {
             Self::Null => "null",
-            Self::Bool => "boolean",
-            Self::Number => "number",
+            Self::Bool(_) => "boolean",
+            Self::Number(_) => "number",
             Self::String(_) => "string",
-            Self::Array => "array",
+            Self::Array(_) => "array",
             Self::Object(_) => "object",
         }
-    }
-}
-
-/// Builds a [`JsValue`]; an array's items are skipped, as no catalog field is an array.
-struct JsValueVisitor;
-
-impl<'de> Visitor<'de> for JsValueVisitor {
-    type Value = JsValue;
-
-    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str("JSON")
-    }
-
-    fn visit_unit<E>(self) -> std::result::Result<JsValue, E> {
-        Ok(JsValue::Null)
-    }
-
-    fn visit_bool<E>(self, _value: bool) -> std::result::Result<JsValue, E> {
-        Ok(JsValue::Bool)
-    }
-
-    fn visit_i64<E>(self, _value: i64) -> std::result::Result<JsValue, E> {
-        Ok(JsValue::Number)
-    }
-
-    fn visit_u64<E>(self, _value: u64) -> std::result::Result<JsValue, E> {
-        Ok(JsValue::Number)
-    }
-
-    fn visit_f64<E>(self, _value: f64) -> std::result::Result<JsValue, E> {
-        Ok(JsValue::Number)
-    }
-
-    fn visit_str<E>(self, value: &str) -> std::result::Result<JsValue, E> {
-        Ok(JsValue::String(value.to_owned()))
-    }
-
-    fn visit_string<E>(self, value: String) -> std::result::Result<JsValue, E> {
-        Ok(JsValue::String(value))
-    }
-
-    fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> std::result::Result<JsValue, A::Error> {
-        while seq.next_element::<JsValue>()?.is_some() {}
-        Ok(JsValue::Array)
-    }
-
-    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> std::result::Result<JsValue, A::Error> {
-        let mut entries = IndexMap::new();
-        while let Some((key, value)) = map.next_entry::<String, JsValue>()? {
-            entries.insert(key, value);
-        }
-        Ok(JsValue::Object(JsMap::new(entries)))
-    }
-}
-
-impl<'de> Deserialize<'de> for JsValue {
-    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> std::result::Result<Self, D::Error> {
-        deserializer.deserialize_any(JsValueVisitor)
     }
 }
 
@@ -115,7 +59,8 @@ impl Issues {
             .filter(|key| !known.contains(&key.as_str()))
             .map(|key| format!("\"{key}\""))
             .collect();
-        let noun = if unknown.len() == 1 { "key" } else { "keys" };
+        let is_one = unknown.len() == 1;
+        let noun = if is_one { "key" } else { "keys" };
         if !unknown.is_empty() {
             self.add(
                 path,

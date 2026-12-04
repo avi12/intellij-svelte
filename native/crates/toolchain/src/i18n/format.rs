@@ -1,7 +1,7 @@
 //! `formatMessage`: a message's `$1` to `$9`, `$name$` placeholders and `$$` filled in, as
 //! `chrome.i18n.getMessage` fills them.
 
-use super::catalog::{CatalogEntry, SUBSTITUTION_LIMIT};
+use crate::i18n::catalog::{CatalogEntry, SUBSTITUTION_LIMIT};
 use crate::javascript::text::word_length;
 
 /// What follows a `$` in a message.
@@ -17,7 +17,8 @@ enum Token<'text> {
 /// The token after a `$`, and how many bytes after the `$` it takes; `None` when the `$` is text.
 fn token_after(rest: &str) -> Option<(Token<'_>, usize)> {
     let first = rest.bytes().next()?;
-    if first == b'$' {
+    let is_dollar = first == b'$';
+    if is_dollar {
         return Some((Token::Dollar, 1));
     }
     if (b'1'..=b'9').contains(&first) {
@@ -61,7 +62,8 @@ fn push_slots_filled(out: &mut String, content: &str, substitutions: &[&str]) {
 
 /// A message with its substitutions filled in; more than nine substitutions give an empty string.
 pub fn format_message(entry: &CatalogEntry, substitutions: &[&str]) -> String {
-    if substitutions.len() > SUBSTITUTION_LIMIT {
+    let is_over_limit = substitutions.len() > SUBSTITUTION_LIMIT;
+    if is_over_limit {
         return String::new();
     }
     let placeholders: Vec<(String, &str)> = entry
@@ -105,8 +107,8 @@ pub fn format_message(entry: &CatalogEntry, substitutions: &[&str]) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::format_message;
     use crate::i18n::catalog::CatalogEntry;
+    use crate::i18n::format::format_message;
 
     #[test]
     fn slots_dollars_and_bare_names() {

@@ -3,8 +3,8 @@
 
 use std::fmt::Write as _;
 
-use super::catalog::{CatalogEntry, SUBSTITUTION_LIMIT};
-use super::format::format_message;
+use crate::i18n::catalog::{CatalogEntry, SUBSTITUTION_LIMIT};
+use crate::i18n::format::format_message;
 use crate::javascript::collate::locale_compare;
 
 /// The substitutions that turn `$1` to `$9` into `{0}` to `{8}`.
@@ -12,14 +12,20 @@ const MESSAGE_FORMAT_SLOTS: [&str; SUBSTITUTION_LIMIT] = [
     "{0}", "{1}", "{2}", "{3}", "{4}", "{5}", "{6}", "{7}", "{8}",
 ];
 
+/// Room for `_`, a locale's separator and `.properties` beside the bundle and locale names.
+const SUFFIX_ROOM: usize = 12;
+/// The length of a `MessageFormat` slot, `{0}`.
+const SLOT_LENGTH: usize = 3;
+
 /// The path of a locale's bundle file: `messages.PluginBundle` in `he` is
 /// `messages/PluginBundle_he.properties`, the default locale's has no suffix.
 pub fn bundle_file(bundle: &str, locale: &str, is_default: bool) -> String {
     let (folder, name) = bundle
         .rsplit_once('.')
         .map_or(("", bundle), |(folder, name)| (folder, name));
-    let mut out = String::with_capacity(bundle.len() + locale.len() + 12);
-    if !folder.is_empty() || bundle.starts_with('.') {
+    let mut out = String::with_capacity(bundle.len() + locale.len() + SUFFIX_ROOM);
+    let has_folder = !folder.is_empty() || bundle.starts_with('.');
+    if has_folder {
         out.push_str(&folder.replace('.', "/"));
         out.push('/');
     }
@@ -35,7 +41,7 @@ pub fn bundle_file(bundle: &str, locale: &str, is_default: bool) -> String {
 /// Whether a text holds a `MessageFormat` slot: `{` and a digit and `}`.
 fn has_slot(text: &str) -> bool {
     text.as_bytes()
-        .windows(3)
+        .windows(SLOT_LENGTH)
         .any(|window| matches!(window, [b'{', digit, b'}'] if digit.is_ascii_digit()))
 }
 
@@ -89,8 +95,8 @@ pub fn render_properties<'line>(
 
 #[cfg(test)]
 mod tests {
-    use super::{bundle_file, bundle_value, render_properties};
     use crate::i18n::catalog::CatalogEntry;
+    use crate::i18n::properties::{bundle_file, bundle_value, render_properties};
 
     #[test]
     fn values_become_message_format_and_ascii() {

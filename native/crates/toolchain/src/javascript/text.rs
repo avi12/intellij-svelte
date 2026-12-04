@@ -58,6 +58,9 @@ pub(crate) struct Matched<'text> {
     pub(crate) groups: &'text [&'text str],
 }
 
+/// The base of the digits of a `$nn`.
+const DECIMAL_BASE: usize = 10;
+
 /// The capture group a `$n` or `$nn` names, and how many digits name it.
 fn group_of<'text>(rest: &str, groups: &[&'text str]) -> Option<(&'text str, usize)> {
     let digit = |index: usize| {
@@ -67,7 +70,7 @@ fn group_of<'text>(rest: &str, groups: &[&'text str]) -> Option<(&'text str, usi
             .map(|byte| usize::from(byte - b'0'))
     };
     let first = digit(0)?;
-    let two = digit(1).map(|second| first * 10 + second);
+    let two = digit(1).map(|second| first * DECIMAL_BASE + second);
     if let Some(number) = two.filter(|number| (1..=groups.len()).contains(number)) {
         return groups.get(number - 1).map(|group| (*group, 2));
     }
@@ -98,7 +101,7 @@ pub(crate) fn push_substituted(out: &mut String, replacement: &str, matched: &Ma
 
 #[cfg(test)]
 mod tests {
-    use super::{escape_xml, push_substituted, Matched};
+    use crate::javascript::text::{escape_xml, push_substituted, Matched};
 
     fn substituted(replacement: &str) -> String {
         let mut out = String::new();

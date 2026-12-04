@@ -20,7 +20,7 @@ pub(crate) fn locale_compare(left: &str, right: &str) -> Ordering {
 
 #[cfg(test)]
 mod tests {
-    use super::locale_compare;
+    use crate::javascript::collate::locale_compare;
 
     #[test]
     fn punctuation_sorts_before_digits_and_lower_case_before_upper_case() {

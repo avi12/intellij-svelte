@@ -63,12 +63,14 @@ pub(crate) fn posix_normalize(path: &str) -> String {
         out.push('/');
     }
     let body = segments.join("/");
-    if body.is_empty() && !is_absolute {
+    let is_current = body.is_empty() && !is_absolute;
+    if is_current {
         out.push('.');
     }
     out.push_str(&body);
     let has_body = out.len() > usize::from(is_absolute);
-    if has_body && has_trailing_slash {
+    let keeps_trailing_slash = has_body && has_trailing_slash;
+    if keeps_trailing_slash {
         out.push('/');
     }
     out
@@ -90,7 +92,7 @@ pub(crate) fn is_absolute(path: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{is_absolute, posix_normalize};
+    use crate::javascript::path::{is_absolute, posix_normalize};
 
     #[test]
     fn posix_normalize_keeps_a_trailing_slash_and_leading_parents() {

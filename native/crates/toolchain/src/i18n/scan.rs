@@ -163,7 +163,7 @@ pub(super) fn replace_references<E>(
 
 #[cfg(test)]
 mod tests {
-    use super::{attributes, replace_references, tags, whole_reference};
+    use crate::i18n::scan::{attributes, replace_references, tags, whole_reference};
 
     #[test]
     fn tags_need_a_word_boundary_and_a_closing_bracket() {

@@ -34,13 +34,17 @@ pub fn normalize_locale(locale: &str) -> String {
     }
 }
 
+/// The most locales a chain holds: the full one, its language and the default.
+const CHAIN_LENGTH: usize = 3;
+
 /// Where a message is looked for: the full locale, its language, then the default locale.
 pub fn locale_chain(locale: &str, default_locale: &str) -> Vec<String> {
     let full = normalize_locale(locale);
     let language = full.split('_').next().unwrap_or_default().to_owned();
-    let mut chain: Vec<String> = Vec::with_capacity(3);
+    let mut chain: Vec<String> = Vec::with_capacity(CHAIN_LENGTH);
     for item in [full.clone(), language, normalize_locale(default_locale)] {
-        if !item.is_empty() && !chain.contains(&item) {
+        let is_new = !item.is_empty() && !chain.contains(&item);
+        if is_new {
             chain.push(item);
         }
     }
@@ -60,7 +64,7 @@ pub fn bidi_of(locale: &str) -> BidiDirection {
 
 #[cfg(test)]
 mod tests {
-    use super::{bidi_of, locale_chain, normalize_locale, BidiDirection};
+    use crate::i18n::locale::{bidi_of, locale_chain, normalize_locale, BidiDirection};
 
     #[test]
     fn a_locale_falls_back_to_its_language_then_the_default() {

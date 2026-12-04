@@ -108,7 +108,7 @@ pub type Catalogs = JsMap<Catalog>;
 
 #[cfg(test)]
 mod tests {
-    use super::Catalog;
+    use crate::i18n::catalog::Catalog;
 
     #[test]
     fn index_keys_come_first_like_a_javascript_object() {

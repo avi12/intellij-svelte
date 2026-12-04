@@ -9,11 +9,11 @@ use indexmap::IndexMap;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
-use super::catalog::{Catalogs, JsMap};
-use super::localize::{localize_plugin_xml, LocalizeOptions, TextFile};
-use super::problems::catalog_problems;
-use super::validate::parse_catalog;
 use crate::error::{Error, Result};
+use crate::i18n::catalog::{Catalogs, JsMap};
+use crate::i18n::localize::{localize_plugin_xml, LocalizeOptions, TextFile};
+use crate::i18n::problems::catalog_problems;
+use crate::i18n::validate::parse_catalog;
 use crate::javascript::path;
 use crate::manifest::HostPlace;
 
@@ -28,8 +28,8 @@ pub struct I18nConfig {
     #[serde(default = "I18nConfig::default_locale")]
     pub default_locale: String,
     /// The folder of the locale folders, relative to the project.
-    #[serde(default = "I18nConfig::default_dir")]
-    pub dir: String,
+    #[serde(rename = "dir", default = "I18nConfig::default_directory")]
+    pub directory: String,
     /// The qualified name of the resource bundle.
     #[serde(default = "I18nConfig::default_bundle")]
     pub bundle: String,
@@ -40,7 +40,7 @@ impl I18nConfig {
         "en".to_owned()
     }
 
-    fn default_dir() -> String {
+    fn default_directory() -> String {
         "_locales".to_owned()
     }
 
@@ -53,7 +53,7 @@ impl Default for I18nConfig {
     fn default() -> Self {
         Self {
             default_locale: Self::default_locale(),
-            dir: Self::default_dir(),
+            directory: Self::default_directory(),
             bundle: Self::default_bundle(),
         }
     }
@@ -61,8 +61,8 @@ impl Default for I18nConfig {
 
 /// Every locale folder's `messages.json` under `root/dir`, read and checked in parallel; the
 /// default locale's must exist.
-pub fn read_catalogs(root: &str, dir: &str, default_locale: &str) -> Result<Catalogs> {
-    let base = path::resolve(&[root, dir]);
+pub fn read_catalogs(root: &str, directory: &str, default_locale: &str) -> Result<Catalogs> {
+    let base = path::resolve(&[root, directory]);
     let default_file = path::join(&[&base, default_locale, CATALOG_FILE]);
     if !Path::new(&default_file).exists() {
         return Err(Error::Build(format!(
@@ -113,7 +113,9 @@ fn prelude_of(catalogs: &Catalogs, root: &str, config: &I18nConfig) -> String {
     let files: Vec<String> = catalogs
         .keys()
         .map(|locale| {
-            quoted(&path::resolve(&[root, &config.dir, locale, CATALOG_FILE]).replace('\\', "/"))
+            quoted(
+                &path::resolve(&[root, &config.directory, locale, CATALOG_FILE]).replace('\\', "/"),
+            )
         })
         .collect();
     let locales: Vec<String> = catalogs.keys().map(|locale| quoted(locale)).collect();
@@ -122,8 +124,8 @@ fn prelude_of(catalogs: &Catalogs, root: &str, config: &I18nConfig) -> String {
         quoted(&config.default_locale)
     );
     let mut out = String::from("import { i18n } from \"intellij-svelte/i18n\";\n");
-    for (index, file) in files.iter().enumerate() {
-        let _ = writeln!(out, "import catalog{index} from {file};");
+    for (i, file) in files.iter().enumerate() {
+        let _ = writeln!(out, "import catalog{i} from {file};");
     }
     let table: Vec<String> = locales
         .iter()
@@ -150,12 +152,12 @@ fn prelude_of(catalogs: &Catalogs, root: &str, config: &I18nConfig) -> String {
 
 /// Reads a project's catalogs, stops the build when they disagree, and writes the prelude.
 pub fn read_i18n(root: &str, config: &I18nConfig) -> Result<ReadI18n> {
-    let catalogs = read_catalogs(root, &config.dir, &config.default_locale)?;
+    let catalogs = read_catalogs(root, &config.directory, &config.default_locale)?;
     let problems = catalog_problems(&catalogs, &config.default_locale);
     if !problems.is_empty() {
         return Err(Error::Build(format!(
             "the catalogs in {} disagree:\n  {}",
-            path::join(&[root, &config.dir]),
+            path::join(&[root, &config.directory]),
             problems.join("\n  ")
         )));
     }

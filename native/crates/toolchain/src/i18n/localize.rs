@@ -5,12 +5,15 @@ use indexmap::IndexMap;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
-use super::catalog::{CatalogEntry, Catalogs, JsMap};
-use super::locale::locale_chain;
-use super::properties::{bundle_file, bundle_value, render_properties};
-use super::scan::{attributes, open_tag_at, replace_references, tags, whole_reference};
 use crate::error::{Error, Result};
+use crate::i18n::catalog::{CatalogEntry, Catalogs, JsMap};
+use crate::i18n::locale::locale_chain;
+use crate::i18n::properties::{bundle_file, bundle_value, render_properties};
+use crate::i18n::scan::{attributes, open_tag_at, replace_references, tags, whole_reference};
 use crate::javascript::text::{escape_xml, push_substituted, Matched};
+
+/// Room for the `<resource-bundle>` element the localized descriptor gains.
+const BUNDLE_TAG_ROOM: usize = 40;
 
 /// A text file to write, by its path.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -115,7 +118,11 @@ impl<'input> Localizer<'input> {
                 self.default_text(name)?;
                 self.derived.insert(key, name);
                 next = replace_first(&next, attribute.text, "");
-            } else if tag == "toolWindow" && attribute.name == "id" {
+                continue;
+            }
+            let is_tool_window_id = tag == "toolWindow" && attribute.name == "id";
+            let is_display_name = attribute.name == "displayName";
+            if is_tool_window_id {
                 let title = self.default_text(name)?;
                 self.derived.insert(
                     format!("toolwindow.stripe.{}", title.replace(' ', "_")),
@@ -123,7 +130,7 @@ impl<'input> Localizer<'input> {
                 );
                 let replacement = format!(" id=\"{}\"", escape_xml(&title));
                 next = replace_first(&next, attribute.text, &replacement);
-            } else if attribute.name == "displayName" {
+            } else if is_display_name {
                 self.default_text(name)?;
                 next = replace_first(&next, attribute.text, &format!(" key=\"{name}\""));
             }
@@ -210,7 +217,7 @@ fn with_bundle(resolved: String, bundle: &str) -> String {
     };
     let (before, rest) = resolved.split_at(found);
     let (tag, after) = rest.split_at_checked(length).unwrap_or((rest, ""));
-    let mut out = String::with_capacity(resolved.len() + bundle.len() + 40);
+    let mut out = String::with_capacity(resolved.len() + bundle.len() + BUNDLE_TAG_ROOM);
     out.push_str(before);
     let replacement = format!("$1\n  <resource-bundle>{bundle}</resource-bundle>");
     let matched = Matched {

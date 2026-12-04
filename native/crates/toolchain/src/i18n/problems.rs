@@ -2,7 +2,7 @@
 
 use rayon::prelude::*;
 
-use super::catalog::{Catalog, CatalogEntry, Catalogs};
+use crate::i18n::catalog::{Catalog, CatalogEntry, Catalogs};
 
 /// The digits of the `$0` to `$9` slots an entry's texts use, as a bit set.
 fn slots_of(entry: &CatalogEntry) -> u16 {
@@ -74,8 +74,8 @@ pub fn unused_messages(catalog: &Catalog, sources: &[String]) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{catalog_problems, unused_messages};
     use crate::i18n::catalog::{Catalog, Catalogs};
+    use crate::i18n::problems::{catalog_problems, unused_messages};
 
     #[test]
     fn agreeing_catalogs_have_no_problems_and_unnamed_messages_are_unused() {
