@@ -22,6 +22,7 @@ import {
   variablesOf
 } from "./bodies.ts";
 import { connectDebugAdapter } from "./connection.ts";
+import { DapEvent, DapOutputCategory } from "./names.ts";
 import { openAdapter } from "./transport.ts";
 import type { AdapterTransport } from "./transport.ts";
 
@@ -45,23 +46,6 @@ export interface DebugListener {
   /** Once, when the session is over for any reason. */
   ended(exitCode: number): void;
 }
-
-/** The adapter events a session acts on. */
-const DapEvent = {
-  INITIALIZED: "initialized",
-  STOPPED: "stopped",
-  CONTINUED: "continued",
-  OUTPUT: "output",
-  EXITED: "exited",
-  TERMINATED: "terminated"
-} as const;
-
-/** The output categories the protocol names that are not plain console text. */
-const DapOutputCategory = {
-  STDOUT: "stdout",
-  STDERR: "stderr",
-  IMPORTANT: "important"
-} as const;
 
 function categoryOf(category: string | undefined) {
   const isError = category === DapOutputCategory.STDERR || category === DapOutputCategory.IMPORTANT;

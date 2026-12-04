@@ -5,12 +5,7 @@ import type { Readable, Writable } from "node:stream";
 
 import { z } from "zod";
 
-/** The kinds of message the protocol has. */
-const DapMessageType = {
-  RESPONSE: "response",
-  EVENT: "event",
-  REQUEST: "request"
-} as const;
+import { DapMessageType } from "./names.ts";
 
 const HEADER_END = "\r\n\r\n";
 const LENGTH_HEADER = /Content-Length: *(?<length>\d+)/iu;
