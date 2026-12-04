@@ -3,7 +3,6 @@
 
 use std::borrow::Cow;
 
-use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -236,7 +235,7 @@ pub fn render_declarative(declarative: &Declarative) -> Result<Rendered> {
         .depends
         .as_deref()
         .unwrap_or_default()
-        .par_iter()
+        .iter()
         .filter_map(|dependency| descriptor_of(dependency, table))
         .collect();
     Ok(Rendered {
