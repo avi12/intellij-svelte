@@ -17,6 +17,11 @@ import type { prepareProject } from "#src/pipeline/project.js";
 const FRAMEWORK_SOURCES = fileURLToPath(new URL("../../../src", import.meta.url));
 const FRAMEWORK_BUILD = fileURLToPath(new URL("../../../scripts/pack/build.ts", import.meta.url));
 
+/** What the addons the build runs are made from, outside `src/`'s own modules: an edit there prepares again. */
+const NATIVE_SOURCES = ["../../../native", "../../../src/theme/generated", "../../../src/theme/types.ts"].map(
+  relative => fileURLToPath(new URL(relative, import.meta.url))
+);
+
 /** What `devReport` is made from. */
 export interface Prepared {
   project: Awaited<ReturnType<typeof prepareProject>>;
@@ -65,7 +70,8 @@ function devReport({ project, root, properties, ideHome, pluginsFolder, ideArgum
     framework: {
       hostSources: path.join(HOST_TEMPLATE, "src"),
       sources: isLinked ? FRAMEWORK_SOURCES : null,
-      buildScript: isLinked ? FRAMEWORK_BUILD : null
+      buildScript: isLinked ? FRAMEWORK_BUILD : null,
+      nativeSources: isLinked ? NATIVE_SOURCES : []
     },
     restartInputs: pluginRestartInputs(root).filter(input => existsSync(input.path))
   };

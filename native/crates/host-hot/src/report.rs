@@ -53,6 +53,8 @@ pub(crate) struct Framework {
     /// The sources and build script a linked (not an installed) package has.
     pub(crate) sources: Option<PathBuf>,
     pub(crate) build_script: Option<PathBuf>,
+    /// What a linked package's build addons are made from: preparing again rebuilds them.
+    pub(crate) native_sources: Vec<PathBuf>,
 }
 
 /// An input a running loop cannot apply, and what to do about a change to it.
