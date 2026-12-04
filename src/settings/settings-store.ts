@@ -90,7 +90,11 @@ export function defineSettings<Schema extends z.ZodObject>({
     }
   }
 
-  storage.onExternalChange(tell);
+  storage.onChange(changes => {
+    if (Object.hasOwn(changes, key)) {
+      tell();
+    }
+  });
 
   return {
     /** The settings now, defaults filled in. Read it when needed, not once at the top of a module. */
@@ -101,10 +105,16 @@ export function defineSettings<Schema extends z.ZodObject>({
         ...get(),
         ...changes
       });
-      storage.setItem(key, JSON.stringify(settings));
-      tell();
+      const stored = JSON.stringify(settings);
+      const isUnchanged = storage.getItem(key) === stored;
+      storage.setItem(key, stored);
+
+      // The storage tells of a change only, and a `set` is heard either way
+      if (isUnchanged) {
+        tell();
+      }
     },
-    /** Calls `listener` with the settings now and after every change, another project's too; returns what stops it. */
+    /** Calls `listener` with the settings now and after every change, one made through `storage` or by another project too; returns what stops it. */
     subscribe(listener: Listener) {
       listeners.add(listener);
       listener(get());
