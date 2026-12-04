@@ -1,5 +1,12 @@
 // The language-feature entrypoints: their `define*` helpers and the types a provider is written with.
 
+export type { Banner, BannerAction, BannerOptions } from "#src/pipeline/kinds/editor/banner.js";
+export type { FoldingOptions } from "#src/pipeline/kinds/editor/folding.js";
+export type { MarkersOptions } from "#src/pipeline/kinds/editor/line-markers.js";
+export { BannerStatus } from "#src/protocol/areas/editor/banner.js";
+export type { FoldingRange } from "#src/protocol/areas/editor/folding.js";
+export type { LineMarker } from "#src/protocol/areas/editor/line-markers.js";
+export type { LinkTarget } from "#src/protocol/areas/language/references.js";
 export type { CompletionOptions } from "#src/pipeline/kinds/language/completion.js";
 export type { DiagnosticsOptions } from "#src/pipeline/kinds/language/diagnostics.js";
 export type { IntentionsOptions } from "#src/pipeline/kinds/language/intentions.js";
@@ -22,10 +29,13 @@ export type {
 export type { Reference } from "#src/protocol/areas/language/references.js";
 
 export {
+  defineBanner,
   defineCompletion,
   defineDiagnostics,
+  defineFolding,
   defineHover,
   defineInlays,
   defineIntentions,
+  defineMarkers,
   defineReferences
 } from "./define-language.ts";

@@ -7,6 +7,9 @@ export { intentionsFeature } from "#src/app/features/language/intentions.js";
 export { hoverFeature } from "#src/app/features/language/hover.js";
 export { inlaysFeature } from "#src/app/features/language/inlays.js";
 export { referencesFeature } from "#src/app/features/language/references.js";
+export { foldingFeature } from "#src/app/features/language/folding.js";
+export { markersFeature } from "#src/app/features/language/line-markers.js";
+export { bannerFeature } from "#src/app/features/language/banner.js";
 
 export { matchRanges, offsetAt, positionAt, wordAt } from "./text.ts";
 export type { DocumentPosition, LanguageDocument } from "#src/protocol/areas/language/language-document.js";

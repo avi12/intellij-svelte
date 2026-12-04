@@ -20,7 +20,10 @@ internal enum class LanguageKind(
   COMPLETION("completion", MessageType.COMPLETE),
   HOVER("hover", MessageType.HOVER),
   REFERENCES("references", MessageType.REFERENCES),
-  INTENTIONS("intentions", MessageType.INTENTIONS);
+  INTENTIONS("intentions", MessageType.INTENTIONS),
+  FOLDING("folding", MessageType.FOLDING_RANGES),
+  MARKERS("markers", MessageType.LINE_MARKERS),
+  BANNER("banner", MessageType.BANNER);
 
   /** Every provider of this kind; read once, since the properties are part of the plugin. */
   val providers: List<ProviderSpec> by HostSettings.derived { ProviderSpec.parseAll(HostSettings.valueOf(property)) }

@@ -75,6 +75,7 @@ export function providerEntryModule({
   }
 
   const contribution: EntryModuleContribution = {
+    isProvidedByDevelopment: true,
     imports: [
       ...planned.map(({ file }, i) => `import { ${exportName} as ${local(i)} } from ${moduleSpecifier(file)};`),
       `import { ${feature} } from "${LANGUAGE_MODULE}";`

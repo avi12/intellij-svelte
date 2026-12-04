@@ -1,7 +1,10 @@
+import type { BannerProtocolMap } from "./areas/editor/banner.ts";
 import type { DecorationsProtocolMap } from "./areas/editor/decorations.ts";
 import type { DocumentsProtocolMap } from "./areas/editor/documents.ts";
 import type { EditorProtocolMap } from "./areas/editor/editor.ts";
 import type { EmbedsProtocolMap } from "./areas/editor/embeds.ts";
+import type { FoldingProtocolMap } from "./areas/editor/folding.ts";
+import type { LineMarkersProtocolMap } from "./areas/editor/line-markers.ts";
 import type { WorkspaceProtocolMap } from "./areas/editor/workspace.ts";
 import type { CompletionProtocolMap } from "./areas/language/completion.ts";
 import type { DiagnosticsProtocolMap } from "./areas/language/diagnostics.ts";
@@ -61,4 +64,7 @@ export interface IdeProtocolMap
     IconsProtocolMap,
     ProgressProtocolMap,
     StatusBarProtocolMap,
-    AudioProtocolMap {}
+    AudioProtocolMap,
+    FoldingProtocolMap,
+    LineMarkersProtocolMap,
+    BannerProtocolMap {}

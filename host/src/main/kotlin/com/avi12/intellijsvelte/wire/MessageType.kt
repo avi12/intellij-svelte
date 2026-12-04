@@ -117,4 +117,11 @@ internal object MessageType {
   const val LIST_AUDIO_INPUTS = "listAudioInputs"
   const val OPEN_AUDIO_INPUT = "openAudioInput"
   const val AUDIO_INPUT_EVENT = "audioInputEvent"
+
+  const val FOLDING_RANGES = "foldingRanges"
+
+  const val LINE_MARKERS = "lineMarkers"
+
+  const val BANNER = "banner"
+  const val BANNER_ACTION_CLICKED = "bannerActionClicked"
 }

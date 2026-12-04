@@ -1,3 +1,6 @@
+import type { BannerOptions } from "#src/pipeline/kinds/editor/banner.js";
+import type { FoldingOptions } from "#src/pipeline/kinds/editor/folding.js";
+import type { MarkersOptions } from "#src/pipeline/kinds/editor/line-markers.js";
 import type { CompletionOptions } from "#src/pipeline/kinds/language/completion.js";
 import type { DiagnosticsOptions } from "#src/pipeline/kinds/language/diagnostics.js";
 import type { HoverOptions } from "#src/pipeline/kinds/language/hover.js";
@@ -114,5 +117,56 @@ export function defineReferences(options: ReferencesOptions) {
  * @see https://plugins.jetbrains.com/docs/intellij/code-intentions.html
  */
 export function defineIntentions(options: IntentionsOptions) {
+  return options;
+}
+
+/**
+ * Stretches of a file the editor can fold, from `<name>.folding.ts`: each is folded behind its `placeholder`
+ * (`...` when left out), and folded as the file opens with `isCollapsed`.
+ *
+ * @example
+ * export const folding = defineFolding({
+ *   filePatterns: ["*.md"],
+ *   run: ({ text }) => matchRanges({ text, pattern: /<!--[\s\S]*?-->/ }).map(({ start, end }) => ({ start, end, placeholder: "<!-- -->" }))
+ * });
+ * @param options - The files and the ranges of one.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/folding-builder.html
+ */
+export function defineFolding(options: FoldingOptions) {
+  return options;
+}
+
+/**
+ * Icons in the gutter beside lines, from `<name>.markers.ts`: a click opens the `target`, or lists them to choose
+ * from when there are several.
+ *
+ * @example
+ * export const markers = defineMarkers({
+ *   filePatterns: ["*.md"],
+ *   run: ({ text, path }) => matchRanges({ text, pattern: /^# /m }).map(({ start }) => ({ offset: start, tooltip: "A title", target: { path } }))
+ * });
+ * @param options - The files and the markers of one.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/line-marker-provider.html
+ */
+export function defineMarkers(options: MarkersOptions) {
+  return options;
+}
+
+/**
+ * A message with actions above a file's editor, from `<name>.banner.ts`: `run` returns nothing for no banner, and
+ * it runs again as the file changes, or when `refreshProviders("banner")` says something else did.
+ *
+ * @example
+ * export const banner = defineBanner({
+ *   filePatterns: ["*.env"],
+ *   run: ({ path }) => ({ message: "Secrets live here", status: "warning", actions: [{ title: "Learn more", onClick: () => openInBrowser("https://example.com") }] })
+ * });
+ * @param options - The files and the banner of one.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/notifications.html
+ */
+export function defineBanner(options: BannerOptions) {
   return options;
 }

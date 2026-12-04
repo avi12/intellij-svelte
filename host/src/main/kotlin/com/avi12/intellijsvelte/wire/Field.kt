@@ -187,4 +187,10 @@ internal object Field {
   const val FAILURE = "failure"
   const val REASON = "reason"
   const val LEVEL = "level"
+
+  const val PLACEHOLDER = "placeholder"
+  const val IS_COLLAPSED = "isCollapsed"
+  const val BANNER_ID = "bannerId"
+  const val STATUS = "status"
+  const val IS_DISMISSIBLE = "isDismissible"
 }

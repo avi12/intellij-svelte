@@ -1,7 +1,10 @@
+import { BANNER_SCHEMAS } from "#src/protocol/areas/editor/banner.js";
 import { DECORATIONS_SCHEMAS } from "#src/protocol/areas/editor/decorations.js";
 import { DOCUMENTS_SCHEMAS } from "#src/protocol/areas/editor/documents.js";
 import { EDITOR_SCHEMAS } from "#src/protocol/areas/editor/editor.js";
 import { EMBEDS_SCHEMAS } from "#src/protocol/areas/editor/embeds.js";
+import { FOLDING_SCHEMAS } from "#src/protocol/areas/editor/folding.js";
+import { LINE_MARKERS_SCHEMAS } from "#src/protocol/areas/editor/line-markers.js";
 import { WORKSPACE_SCHEMAS } from "#src/protocol/areas/editor/workspace.js";
 import { COMPLETION_SCHEMAS } from "#src/protocol/areas/language/completion.js";
 import { DIAGNOSTICS_SCHEMAS } from "#src/protocol/areas/language/diagnostics.js";
@@ -62,5 +65,8 @@ export const MESSAGE_SCHEMAS = {
   ...ICONS_SCHEMAS,
   ...PROGRESS_SCHEMAS,
   ...STATUS_BAR_SCHEMAS,
-  ...AUDIO_SCHEMAS
+  ...AUDIO_SCHEMAS,
+  ...FOLDING_SCHEMAS,
+  ...LINE_MARKERS_SCHEMAS,
+  ...BANNER_SCHEMAS
 } as const satisfies Record<keyof IdeProtocolMap, MessageSchemas>;

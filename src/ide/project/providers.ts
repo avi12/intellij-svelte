@@ -12,7 +12,7 @@ import { MessageType } from "#src/protocol/names/message-type.js";
  * settings.subscribe(() => void refreshProviders("inlays"));
  * await refreshProviders(); // every kind
  *
- * @param kind - One kind of provider (`"diagnostics"`, `"inlays"`, `"completion"`, `"hover"`, `"references"`); all when left out.
+ * @param kind - One kind of provider (`"diagnostics"`, `"inlays"`, `"completion"`, `"hover"`, `"references"`, `"folding"`, `"markers"`, `"banner"`); all when left out.
  */
 export async function refreshProviders(kind?: ProviderKind) {
   try {
