@@ -1,3 +1,4 @@
+import type { CheckinOptions } from "#src/pipeline/kinds/project/checkin.js";
 import type { TemplateOptions } from "#src/pipeline/kinds/project/template.js";
 
 // Each helper returns what it is given: it exists for the types, so an entrypoint is checked as it is written.
@@ -27,5 +28,18 @@ export function defineProjectTemplate<Values extends object>(options: TemplateOp
  * @see https://plugins.jetbrains.com/docs/intellij/using-file-templates.html
  */
 export function defineFileTemplate<Values extends object>(options: TemplateOptions<Values>) {
+  return options;
+}
+
+/**
+ * A check-in handler, from `<name>.checkin.ts`: it can stop a commit with a reason, and hear how it ended.
+ *
+ * @example
+ * export const checkin = defineCheckinHandler({
+ *   beforeCheckin: ({ message }) => (message.length > 72 ? "The message is too long" : null)
+ * });
+ * @see https://plugins.jetbrains.com/docs/intellij/vcs-integration-for-plugins.html
+ */
+export function defineCheckinHandler(options: CheckinOptions) {
   return options;
 }

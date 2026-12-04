@@ -17,6 +17,7 @@ import type { ExtensionsProtocolMap } from "./areas/platform/extensions.ts";
 import type { PropertiesProtocolMap } from "./areas/platform/properties.ts";
 import type { SecretsProtocolMap } from "./areas/platform/secrets.ts";
 import type { SessionProtocolMap } from "./areas/platform/session.ts";
+import type { CheckinProtocolMap } from "./areas/project/checkin.ts";
 import type { TemplatesProtocolMap } from "./areas/project/templates.ts";
 import type { ActionsProtocolMap } from "./areas/ui/actions.ts";
 import type { DialogsProtocolMap } from "./areas/ui/dialogs.ts";
@@ -63,4 +64,5 @@ export interface IdeProtocolMap
     ProgressProtocolMap,
     StatusBarProtocolMap,
     AudioProtocolMap,
-    TemplatesProtocolMap {}
+    TemplatesProtocolMap,
+    CheckinProtocolMap {}

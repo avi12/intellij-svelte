@@ -89,6 +89,7 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.theme.ts`               | A theme: `export const theme = defineTheme({ name, colors, ui, editorScheme })`; no `isDark` makes light and dark                                                    |
 | `<name>.projecttemplate.svelte` | A New Project template: `defineProjectTemplate({ title, values, validate, generate })`; the component is the wizard step                                             |
 | `<name>.filetemplate.svelte`    | A New menu wizard: `defineFileTemplate({ title, values, generate })`; the component is the dialog                                                                    |
+| `<name>.checkin.ts`             | A check the Commit runs: `export const checkin = defineCheckinHandler({ beforeCheckin, afterCheckin })`                                                              |
 
 `intellij-svelte.config.ts` exports `config = defineConfig({ manifest, ... })`: the manifest is the plugin's identity;
 `declarative`, `resources` and `languages` hold what needs no code (below)

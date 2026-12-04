@@ -17,6 +17,7 @@ import { ExtensionsMessageType } from "#src/protocol/areas/platform/extensions.j
 import { PropertiesMessageType } from "#src/protocol/areas/platform/properties.js";
 import { SecretsMessageType } from "#src/protocol/areas/platform/secrets.js";
 import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
+import { CheckinMessageType } from "#src/protocol/areas/project/checkin.js";
 import { TemplatesMessageType } from "#src/protocol/areas/project/templates.js";
 import { ActionsMessageType } from "#src/protocol/areas/ui/actions.js";
 import { DialogsMessageType } from "#src/protocol/areas/ui/dialogs.js";
@@ -60,7 +61,8 @@ export const MessageType = {
   ...ProgressMessageType,
   ...StatusBarMessageType,
   ...AudioMessageType,
-  ...TemplatesMessageType
+  ...TemplatesMessageType,
+  ...CheckinMessageType
 } as const;
 
 /** One member of `MessageType`. */

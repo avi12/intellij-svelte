@@ -45,6 +45,9 @@ export function stickyNotificationGroupId(pluginId: string) {
   return `${pluginId}.sticky`;
 }
 
+/** The version control of the IDE: a plugin with a check-in handler needs it, and the build declares it. */
+export const VCS_MODULE = "com.intellij.modules.vcs";
+
 /** The IDE's browser: a plugin that shows a `WebView` needs it, and the build declares it. */
 export const JCEF_MODULE = "com.intellij.modules.jcef";
 

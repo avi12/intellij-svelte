@@ -191,4 +191,7 @@ internal object Field {
   const val TEMPLATE = "template"
   const val DIRECTORY = "directory"
   const val FILES = "files"
+
+  const val PROBLEM = "problem"
+  const val IS_SUCCESSFUL = "isSuccessful"
 }

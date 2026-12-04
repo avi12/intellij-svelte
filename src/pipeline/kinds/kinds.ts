@@ -8,6 +8,7 @@ import { bindKind } from "./definition.ts";
 import type { EntrypointKind } from "./definition.ts";
 import { extensionKind } from "./extension.ts";
 import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
+import { checkinKind } from "./project/checkin.ts";
 import { fileTemplateKind } from "./project/file-template.ts";
 import { projectTemplateKind } from "./project/project-template.ts";
 import { settingsKind } from "./views/settings.ts";
@@ -34,5 +35,6 @@ export const KINDS: readonly EntrypointKind[] = [
   bindKind(statusBarKind),
   bindKind(statusBarSurfaceKind),
   bindKind(projectTemplateKind),
-  bindKind(fileTemplateKind)
+  bindKind(fileTemplateKind),
+  bindKind(checkinKind)
 ];
