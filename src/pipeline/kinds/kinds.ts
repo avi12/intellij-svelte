@@ -6,6 +6,7 @@ import { projectBadgesKind } from "./cosmetics/project-badges.ts";
 import { styledThemeKind, themeKind } from "./cosmetics/theme.ts";
 import { bindKind } from "./definition.ts";
 import type { EntrypointKind } from "./definition.ts";
+import { runConfigurationKind } from "./execution/run-configuration.ts";
 import { extensionKind } from "./extension.ts";
 import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
 import { settingsKind } from "./views/settings.ts";
@@ -30,5 +31,6 @@ export const KINDS: readonly EntrypointKind[] = [
   bindKind(editorTabsKind),
   bindKind(projectBadgesKind),
   bindKind(statusBarKind),
-  bindKind(statusBarSurfaceKind)
+  bindKind(statusBarSurfaceKind),
+  bindKind(runConfigurationKind)
 ];

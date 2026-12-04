@@ -187,4 +187,13 @@ internal object Field {
   const val FAILURE = "failure"
   const val REASON = "reason"
   const val LEVEL = "level"
+
+  const val OPTIONS = "options"
+  const val PROJECT_PATH = "projectPath"
+  const val CWD = "cwd"
+  const val ENV = "env"
+  const val PRODUCED = "produced"
+  const val PROBLEM = "problem"
+  const val IS_EDIT = "isEdit"
+  const val EDITOR_SURFACE = "editorSurface"
 }

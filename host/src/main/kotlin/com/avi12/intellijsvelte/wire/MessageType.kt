@@ -117,4 +117,10 @@ internal object MessageType {
   const val LIST_AUDIO_INPUTS = "listAudioInputs"
   const val OPEN_AUDIO_INPUT = "openAudioInput"
   const val AUDIO_INPUT_EVENT = "audioInputEvent"
+
+  const val RUN_COMMAND = "runCommand"
+  const val PRODUCE_RUN_CONFIGURATION = "produceRunConfiguration"
+  const val READ_RUN_EDITOR = "readRunEditor"
+  const val RESET_RUN_EDITOR = "resetRunEditor"
+  const val CHANGE_RUN_EDITOR = "changeRunEditor"
 }

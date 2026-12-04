@@ -32,3 +32,13 @@ export type {
   ThemeOptions,
   ThemeTextAttributes
 } from "#src/theme/types.js";
+export type {
+  ProducedConfiguration,
+  ProducerFile,
+  RunCommand,
+  RunConfigurationDefinition,
+  RunContext,
+  RunEditorProps,
+  RunProducer
+} from "#src/pipeline/kinds/execution/run-definition.js";
+export { defineRunConfiguration } from "./run.ts";
