@@ -3,11 +3,9 @@ package com.avi12.intellijsvelte.dev
 import com.avi12.intellijsvelte.dev.register.ApplyOutcome
 import com.avi12.intellijsvelte.dev.register.ContributionRegistry
 import com.avi12.intellijsvelte.dev.resources.DevResources
-import com.avi12.intellijsvelte.dev.resources.diskResources
-import com.avi12.intellijsvelte.dev.resources.reloadLanguages
-import com.avi12.intellijsvelte.dev.resources.reloadSyntaxTrees
 import com.avi12.intellijsvelte.json.JsonArray
 import com.avi12.intellijsvelte.json.JsonNumber
+import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.JsonReader
 import com.avi12.intellijsvelte.json.JsonString
 import com.avi12.intellijsvelte.json.JsonWriter
@@ -43,9 +41,7 @@ import kotlin.io.path.readText
 internal class DevContributions(
   private val scope: CoroutineScope
 ) : Disposable {
-  private var registry: ContributionRegistry? = null
-  private var atStart: Set<String> = emptySet()
-  private var wanted: List<Contribution> = emptyList()
+  private var applier: LiveApplier? = null
 
   @Volatile private var handledStamp = 0L
 
@@ -55,7 +51,7 @@ internal class DevContributions(
    */
   fun start(then: () -> Unit) {
     ApplicationManager.getApplication().invokeLater({
-      val isStarted = registry != null
+      val isStarted = applier != null
       if (!isStarted) {
         begin()
       }
@@ -64,7 +60,10 @@ internal class DevContributions(
   }
 
   fun projectOpened(project: Project) {
-    ApplicationManager.getApplication().invokeLater({ registry?.projectOpened(project) }, ModalityState.nonModal())
+    ApplicationManager.getApplication().invokeLater(
+      { applier?.registry?.projectOpened(project) },
+      ModalityState.nonModal()
+    )
   }
 
   override fun dispose() = Unit
@@ -72,19 +71,18 @@ internal class DevContributions(
   private fun begin() {
     val folder = DevResources.folder ?: return
     val plugin = ownDescriptor() ?: return log.warn("The dev opener is not registered, so no contributions apply live")
-    val bundled = DevContributions::class.java.getResource("/$CONTRIBUTIONS_FILE")?.readText()
-    atStart =
+    val bundled = DevContributions::class.java.getResource("/${LiveApplier.CONTRIBUTIONS_FILE}")?.readText()
+    val jarHeld =
       bundled
         ?.let { readContributions(JsonReader(it).readDocument()) }
         .orEmpty()
         .filter { it.isStatic }
-        .map { it.key }
-        .toSet()
-    registry = ContributionRegistry(plugin, this, scope)
+    val created = LiveApplier(ContributionRegistry(plugin, this, scope), jarHeld)
+    applier = created
     disposeBeforeUnload(plugin)
-    // Before anything registers, so what it reads comes from disk
-    diskResources.refresh(folder, openProjects())
-    val outcome = applyFrom(folder, emptyList())
+    // The contributions file counts as changed, so the resources are read from disk before anything registers
+    val outcome = created.apply(folder, ChangedFiles(listOf(LiveApplier.CONTRIBUTIONS_FILE)))
+    outcome.failure?.let { log.warn("Nothing applied live: ${it.reason.wireName} ${it.detail}") }
     log.info("Registered ${outcome.registered} contributions of the descriptor live")
     outcome.errors.forEach { log.warn("A contribution did not register: $it") }
     val exchange = DevProperties.valueOf(EXCHANGE_PROPERTY)?.let { Path.of(it) } ?: return
@@ -98,30 +96,8 @@ internal class DevContributions(
   private fun disposeBeforeUnload(plugin: PluginDescriptor) {
     ApplicationManager.getApplication().messageBus.connect(this).subscribe(
       DynamicPluginListener.TOPIC,
-      UnloadGuard(plugin.pluginId) { WriteAction.run<RuntimeException> { registry?.disposeAll() } }
+      UnloadGuard(plugin.pluginId) { WriteAction.run<RuntimeException> { applier?.registry?.disposeAll() } }
     )
-  }
-
-  private fun applyFrom(
-    folder: Path,
-    changed: List<String>,
-    appFiles: List<String> = emptyList()
-  ): ApplyOutcome {
-    val current = registry ?: return ApplyOutcome(0, 0, emptyList(), emptyList())
-    val next =
-      runCatching { readContributions(JsonReader(folder.resolve(CONTRIBUTIONS_FILE).readText()).readDocument()) }
-        .getOrElse { return ApplyOutcome(0, 0, emptyList(), listOf("$CONTRIBUTIONS_FILE: ${it.message}")) }
-    // As the IDE loads a plugin: a contribution such as a file type changes models that only a write action may touch
-    val change = planContributions(atStart, current.keys, wanted, next)
-    if (changed.isNotEmpty()) {
-      diskResources.refresh(folder, openProjects())
-    }
-    val outcome = WriteAction.compute<ApplyOutcome, RuntimeException> { current.apply(change) }
-    wanted = next
-    DevResources.refresh(changed, isProviderChanged = outcome.registered + outcome.disposed > 0)
-    reloadLanguages(appFiles)
-    reloadSyntaxTrees(changed)
-    return outcome
   }
 
   private fun checkRequest(
@@ -145,7 +121,11 @@ internal class DevContributions(
     val receipt = JsonWriter.write(jsonObject("stamp" to JsonNumber(stamp.toDouble())))
     writeAtomically(exchange.resolve(RECEIPT_FILE), receipt)
     ApplicationManager.getApplication().invokeLater({
-      answer(exchange, stamp, applyFrom(folder, changed, appFiles))
+      val nothing = ApplyOutcome(0, 0, emptyList(), emptyList())
+      val isNotice = showNotice(document)
+      val current = applier.takeUnless { isNotice }
+      val outcome = current?.apply(folder, ChangedFiles(changed, appFiles)) ?: nothing
+      answer(exchange, stamp, outcome)
     }, ModalityState.nonModal())
   }
 
@@ -154,16 +134,20 @@ internal class DevContributions(
     stamp: Long,
     outcome: ApplyOutcome
   ) {
-    val text =
-      JsonWriter.write(
-        jsonObject(
-          "stamp" to JsonNumber(stamp.toDouble()),
-          "registered" to outcome.registered.toJson(),
-          "disposed" to outcome.disposed.toJson(),
-          "notes" to JsonArray(outcome.notes.map(::JsonString)),
-          "errors" to JsonArray(outcome.errors.map(::JsonString))
-        )
+    val failure =
+      outcome.failure?.let {
+        "failure" to jsonObject("reason" to JsonString(it.reason.wireName), "detail" to JsonString(it.detail))
+      }
+    val members =
+      listOfNotNull(
+        "stamp" to JsonNumber(stamp.toDouble()),
+        "registered" to outcome.registered.toJson(),
+        "disposed" to outcome.disposed.toJson(),
+        "notes" to JsonArray(outcome.notes.map(::JsonString)),
+        "errors" to JsonArray(outcome.errors.map(::JsonString)),
+        failure
       )
+    val text = JsonWriter.write(JsonObject(members.toMap()))
     writeAtomically(exchange.resolve(ANSWER_FILE), text)
   }
 
@@ -202,9 +186,6 @@ internal class DevContributions(
   }
 
   private companion object {
-    /** Beside the host's settings: what `src/pipeline/host-contract.ts` calls DEV_CONTRIBUTIONS_FILE. */
-    const val CONTRIBUTIONS_FILE = "intellij-svelte-dev.json"
-
     /** The exchange folder `intellij-svelte dev` names (HOTSWAP_PROPERTY of `src/pipeline/host-contract.ts`). */
     const val EXCHANGE_PROPERTY = "intellij.svelte.hotswap"
     const val REQUEST_FILE = "apply.json"
