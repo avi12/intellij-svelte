@@ -4,7 +4,7 @@ import path from "node:path";
 import { ensureServerBinary } from "#src/dev/native/binary.js";
 import { ensureAddonBuild } from "#src/native-addon/build.js";
 import { BUNDLE_FILE } from "#src/pipeline/host/host-contract.js";
-import { PROVIDER_KINDS } from "#src/pipeline/kinds/language/editing/editing-kinds.js";
+import { PROVIDER_KINDS } from "#src/pipeline/kinds/provider-kinds.js";
 
 import { PROVIDERS_FILE, renderProvidersModule } from "./entry-module.ts";
 

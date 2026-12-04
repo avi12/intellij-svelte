@@ -18,7 +18,11 @@ export const ProviderKind = {
   REFERENCES: "references",
   FOLDING: "folding",
   MARKERS: "markers",
-  BANNER: "banner"
+  BANNER: "banner",
+  STRUCTURE: "structure",
+  COLORS: "colors",
+  SYMBOLS: "symbols",
+  SEARCH: "search"
 } as const;
 
 /** One of `ProviderKind`'s values. */

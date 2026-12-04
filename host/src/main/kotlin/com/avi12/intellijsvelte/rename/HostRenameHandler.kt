@@ -45,7 +45,7 @@ private class RenameSession(
     then: (JsonValue?) -> Unit
   ) {
     NodeQuery
-      .send(project, messageType, snapshot.toRequest(spec.provider, offset, extras))
+      .request(project, messageType, snapshot.toRequest(spec.provider, offset, extras))
       .orTimeout(ANSWER_TIMEOUT_SECONDS, TimeUnit.SECONDS)
       .whenComplete { answer, _ ->
         ApplicationManager.getApplication().invokeLater({

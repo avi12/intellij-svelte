@@ -6,6 +6,7 @@ import type { EmbedsProtocolMap } from "./areas/editor/embeds.ts";
 import type { FoldingProtocolMap } from "./areas/editor/folding.ts";
 import type { LineMarkersProtocolMap } from "./areas/editor/line-markers.ts";
 import type { WorkspaceProtocolMap } from "./areas/editor/workspace.ts";
+import type { ColorsProtocolMap } from "./areas/language/colors.ts";
 import type { CompletionProtocolMap } from "./areas/language/completion.ts";
 import type { DiagnosticsProtocolMap } from "./areas/language/diagnostics.ts";
 import type { FormatterProtocolMap } from "./areas/language/editing/formatter.ts";
@@ -16,6 +17,9 @@ import type { InlaysProtocolMap } from "./areas/language/inlays.ts";
 import type { IntentionsProtocolMap } from "./areas/language/intentions.ts";
 import type { ProvidersProtocolMap } from "./areas/language/providers.ts";
 import type { ReferencesProtocolMap } from "./areas/language/references.ts";
+import type { DocumentSymbolsProtocolMap } from "./areas/navigation/document-symbols.ts";
+import type { SearchProtocolMap } from "./areas/navigation/search.ts";
+import type { WorkspaceSymbolsProtocolMap } from "./areas/navigation/workspace-symbols.ts";
 import type { AudioProtocolMap } from "./areas/platform/audio.ts";
 import type { BridgeProtocolMap } from "./areas/platform/bridge.ts";
 import type { ClipboardProtocolMap } from "./areas/platform/clipboard.ts";
@@ -73,4 +77,8 @@ export interface IdeProtocolMap
     FormatterProtocolMap,
     FoldingProtocolMap,
     LineMarkersProtocolMap,
-    BannerProtocolMap {}
+    BannerProtocolMap,
+    ColorsProtocolMap,
+    DocumentSymbolsProtocolMap,
+    WorkspaceSymbolsProtocolMap,
+    SearchProtocolMap {}

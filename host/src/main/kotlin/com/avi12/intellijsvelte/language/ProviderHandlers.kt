@@ -7,6 +7,7 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
+import com.intellij.openapi.components.service
 
 /**
  * `refreshProviders`: the app says something its providers read has changed. Every answer kept for the kind is
@@ -17,6 +18,7 @@ internal fun providerHandlers(context: IdeContext): Map<String, IdeHandler> =
     MessageType.REFRESH_PROVIDERS to { data ->
       val named = data.member(Field.KIND).stringOrNull()?.let(LanguageKind::named)
       askProvidersAgain(context.project, named?.let(::listOf) ?: LanguageKind.entries)
+      context.project.service<ProviderChanges>().changed()
       JsonNull
     }
   )

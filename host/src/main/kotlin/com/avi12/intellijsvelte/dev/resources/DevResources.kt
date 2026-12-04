@@ -4,6 +4,7 @@ import com.avi12.intellijsvelte.cosmetics.IconResolver
 import com.avi12.intellijsvelte.dev.DevProperties
 import com.avi12.intellijsvelte.dev.openProjects
 import com.avi12.intellijsvelte.dev.pluginLoader
+import com.avi12.intellijsvelte.language.ProviderChanges
 import com.avi12.intellijsvelte.language.askProvidersAgain
 import com.intellij.ide.projectView.ProjectView
 import com.intellij.ide.ui.UISettings
@@ -74,9 +75,11 @@ internal object DevResources {
     }
     for (project in openProjects()) {
       ProjectView.getInstance(project).refresh()
-      // The editors' folding, markers, inlays and banners follow providers added, removed or given other files
+      // The editors' folding, markers, inlays and banners, and the open views, follow providers added, removed or
+      // given other files
       if (isPresentationStale) {
         askProvidersAgain(project)
+        project.service<ProviderChanges>().changed()
       } else {
         EditorNotifications.getInstance(project).updateAllNotifications()
       }

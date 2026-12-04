@@ -12,7 +12,8 @@ const DEFINE_FILES = [
   "src/entrypoints/define.ts",
   "src/entrypoints/define-language.ts",
   "src/entrypoints/cosmetics.ts",
-  "src/extensions/define.ts"
+  "src/extensions/define.ts",
+  "src/entrypoints/navigation.ts"
 ] as const;
 const PUBLIC_FUNCTION_FILES = [...DEFINE_FILES, "src/ide/index.ts", "src/settings/settings-store.ts"] as const;
 const OPTION_SCHEMA_FILES = [

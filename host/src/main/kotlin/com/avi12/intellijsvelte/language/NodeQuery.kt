@@ -49,17 +49,30 @@ internal object NodeQuery {
     spec: ProviderSpec,
     snapshot: DocumentSnapshot,
     offset: Int? = null
-  ): CompletableFuture<JsonValue> = send(project, kind.messageType, snapshot.toRequest(spec.provider, offset))
+  ): CompletableFuture<JsonValue> = request(project, kind.messageType, snapshot.toRequest(spec.provider, offset))
 
-  /** Sends a request that is more than a document and an offset; the app is started when it was not. Never waits. */
-  fun send(
+  /** Sends any question about a provider; the app is started when it was not. Any thread, never waits. */
+  fun request(
     project: Project,
     messageType: String,
-    request: JsonValue
+    data: JsonValue
   ): CompletableFuture<JsonValue> {
     val host = project.service<HostService>()
     host.ensureStarted()
-    return host.messenger.request(messageType, request)
+    return host.messenger.request(messageType, data)
+  }
+
+  /** The answer as [await] gives it, or, on the UI thread, only one that has already arrived. */
+  fun <Value : Any> arrived(
+    answer: CompletableFuture<Value>,
+    isOnUiThread: Boolean,
+    timeoutMs: Long
+  ): Value? {
+    if (!isOnUiThread) {
+      return await(answer, timeoutMs)
+    }
+    val hasAnswer = answer.isDone && !answer.isCompletedExceptionally
+    return answer.takeIf { hasAnswer }?.getNow(null)
   }
 
   /**

@@ -203,4 +203,8 @@ internal object Field {
   const val BANNER_ID = "bannerId"
   const val STATUS = "status"
   const val IS_DISMISSIBLE = "isDismissible"
+  const val NAME_START = "nameStart"
+  const val CONTAINER = "container"
+  const val GO_TO = "goTo"
+  const val QUERY = "query"
 }

@@ -6,6 +6,7 @@ import { EmbedsMessageType } from "#src/protocol/areas/editor/embeds.js";
 import { FoldingMessageType } from "#src/protocol/areas/editor/folding.js";
 import { LineMarkersMessageType } from "#src/protocol/areas/editor/line-markers.js";
 import { WorkspaceMessageType } from "#src/protocol/areas/editor/workspace.js";
+import { ColorsMessageType } from "#src/protocol/areas/language/colors.js";
 import { CompletionMessageType } from "#src/protocol/areas/language/completion.js";
 import { DiagnosticsMessageType } from "#src/protocol/areas/language/diagnostics.js";
 import { FormatterMessageType } from "#src/protocol/areas/language/editing/formatter.js";
@@ -16,6 +17,9 @@ import { InlaysMessageType } from "#src/protocol/areas/language/inlays.js";
 import { IntentionsMessageType } from "#src/protocol/areas/language/intentions.js";
 import { ProvidersMessageType } from "#src/protocol/areas/language/providers.js";
 import { ReferencesMessageType } from "#src/protocol/areas/language/references.js";
+import { DocumentSymbolsMessageType } from "#src/protocol/areas/navigation/document-symbols.js";
+import { SearchMessageType } from "#src/protocol/areas/navigation/search.js";
+import { WorkspaceSymbolsMessageType } from "#src/protocol/areas/navigation/workspace-symbols.js";
 import { AudioMessageType } from "#src/protocol/areas/platform/audio.js";
 import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
 import { ClipboardMessageType } from "#src/protocol/areas/platform/clipboard.js";
@@ -70,7 +74,11 @@ export const MessageType = {
   ...FormatterMessageType,
   ...FoldingMessageType,
   ...LineMarkersMessageType,
-  ...BannerMessageType
+  ...BannerMessageType,
+  ...ColorsMessageType,
+  ...DocumentSymbolsMessageType,
+  ...WorkspaceSymbolsMessageType,
+  ...SearchMessageType
 } as const;
 
 /** One member of `MessageType`. */

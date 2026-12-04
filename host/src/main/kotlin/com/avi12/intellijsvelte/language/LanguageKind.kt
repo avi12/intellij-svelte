@@ -26,7 +26,11 @@ internal enum class LanguageKind(
   FORMATTER("formatter", MessageType.FORMAT_DOCUMENT),
   FOLDING("folding", MessageType.FOLDING_RANGES),
   MARKERS("markers", MessageType.LINE_MARKERS),
-  BANNER("banner", MessageType.BANNER);
+  BANNER("banner", MessageType.BANNER),
+  STRUCTURE("structure", MessageType.DOCUMENT_SYMBOLS),
+  COLORS("colors", MessageType.DOCUMENT_COLORS),
+  SYMBOLS("symbols", MessageType.WORKSPACE_SYMBOLS),
+  SEARCH("search", MessageType.SEARCH);
 
   /** Every provider of this kind; read once, since the properties are part of the plugin. */
   val providers: List<ProviderSpec> by HostSettings.derived { ProviderSpec.parseAll(HostSettings.valueOf(property)) }
@@ -40,17 +44,17 @@ internal enum class LanguageKind(
     refreshCount.incrementAndGet()
   }
 
+  /** The providers of the project, for a kind that is not about one file; none where the plugin is not active. */
+  fun active(project: Project): List<ProviderSpec> {
+    val isActive = project.service<ProjectGateService>().isActive
+    return providers.takeIf { isActive }.orEmpty()
+  }
+
   /** The providers to ask about a file with this name; none for most files, so the app is not even started. */
   fun covering(
     project: Project,
     fileName: String
-  ): List<ProviderSpec> {
-    val isActive = project.service<ProjectGateService>().isActive
-    if (!isActive) {
-      return emptyList()
-    }
-    return providers.filter { it.covers(fileName) }
-  }
+  ): List<ProviderSpec> = active(project).filter { it.covers(fileName) }
 
   companion object {
     /** The kind the wire names, or null. */

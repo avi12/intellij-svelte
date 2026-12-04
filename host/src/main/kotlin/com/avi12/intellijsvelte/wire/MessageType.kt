@@ -128,4 +128,12 @@ internal object MessageType {
 
   const val BANNER = "banner"
   const val BANNER_ACTION_CLICKED = "bannerActionClicked"
+  const val DOCUMENT_COLORS = "documentColors"
+  const val COLOR_PRESENTATION = "colorPresentation"
+
+  const val DOCUMENT_SYMBOLS = "documentSymbols"
+
+  const val WORKSPACE_SYMBOLS = "workspaceSymbols"
+
+  const val SEARCH = "search"
 }

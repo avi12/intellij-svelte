@@ -43,7 +43,7 @@ private class HostFormattingTask(
   override fun run() {
     val asked =
       NodeQuery
-        .send(project, MessageType.FORMAT_DOCUMENT, message())
+        .request(project, MessageType.FORMAT_DOCUMENT, message())
         .orTimeout(ANSWER_TIMEOUT_SECONDS, TimeUnit.SECONDS)
     pending = asked
     asked.whenComplete { answer, failure ->

@@ -3,8 +3,8 @@ import { test } from "node:test";
 import { setImmediate as nextTick } from "node:timers/promises";
 
 import { renderDevelopmentEntryModule, renderProvidersModule } from "#src/pipeline/bundle/entry-module.js";
-import { PROVIDER_KINDS } from "#src/pipeline/kinds/language/editing/editing-kinds.js";
 import { LANGUAGE_KINDS } from "#src/pipeline/kinds/language/language-kinds.js";
+import { PROVIDER_KINDS } from "#src/pipeline/kinds/provider-kinds.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 

@@ -79,7 +79,7 @@ internal class HostPostfixTemplate(
             .toJson()
       )
     NodeQuery
-      .send(project, MessageType.EXPAND_POSTFIX, pending.snapshot.toRequest(spec.provider, end, extras))
+      .request(project, MessageType.EXPAND_POSTFIX, pending.snapshot.toRequest(spec.provider, end, extras))
       .orTimeout(ANSWER_TIMEOUT_SECONDS, TimeUnit.SECONDS)
       .whenComplete { answer, _ ->
         val expansion = answer?.let(PostfixExpansion::parse)

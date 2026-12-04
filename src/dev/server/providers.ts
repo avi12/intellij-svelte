@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { PluginFeature, PluginFeatureContext } from "#src/app/feature.js";
 import { bannerFeature } from "#src/app/features/language/banner.js";
+import { colorsFeature } from "#src/app/features/language/colors.js";
 import { completionFeature } from "#src/app/features/language/completion.js";
 import { diagnosticsFeature } from "#src/app/features/language/diagnostics.js";
 import { formatterFeature } from "#src/app/features/language/editing/formatter.js";
@@ -13,6 +14,9 @@ import { inlaysFeature } from "#src/app/features/language/inlays.js";
 import { intentionsFeature } from "#src/app/features/language/intentions.js";
 import { markersFeature } from "#src/app/features/language/line-markers.js";
 import { referencesFeature } from "#src/app/features/language/references.js";
+import { searchFeature } from "#src/app/features/navigation/search.js";
+import { structureFeature } from "#src/app/features/navigation/structure.js";
+import { symbolsFeature } from "#src/app/features/navigation/symbols.js";
 import { refreshProviders } from "#src/ide/project/providers.js";
 
 // Under `dev` the providers of the language kinds are not part of the entry: a
@@ -55,7 +59,11 @@ const TABLES = {
   banner: table(bannerFeature),
   postfix: table(postfixFeature),
   rename: table(renameFeature),
-  formatter: table(formatterFeature)
+  formatter: table(formatterFeature),
+  colors: table(colorsFeature),
+  structure: table(structureFeature),
+  symbols: table(symbolsFeature),
+  search: table(searchFeature)
 };
 
 /** The kinds `dev` swaps providers of; a test holds it to the language kinds. */

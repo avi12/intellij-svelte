@@ -7,6 +7,7 @@ import com.avi12.intellijsvelte.ide.appearance.EnvironmentReporter
 import com.avi12.intellijsvelte.ide.appearance.ThemeWatcher
 import com.avi12.intellijsvelte.ide.appearance.themePayload
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.language.ProviderChanges
 import com.avi12.intellijsvelte.surface.SurfaceRegistry
 import com.avi12.intellijsvelte.ui.UiHost
 import com.avi12.intellijsvelte.wire.LineTransport
@@ -115,7 +116,11 @@ class HostService(
   }
 
   private fun greeted() {
-    runs.incrementAndGet()
+    // An edited app that started again may answer differently: what shows its answers asks anew
+    val isStartedAgain = runs.incrementAndGet() > 1
+    if (isStartedAgain) {
+      project.service<ProviderChanges>().changed()
+    }
     messenger.open {
       send(MessageType.THEME_CHANGED, themePayload())
       environment.report(isForced = true)

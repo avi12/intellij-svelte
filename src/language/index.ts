@@ -13,6 +13,10 @@ export { formatterFeature } from "#src/app/features/language/editing/formatter.j
 export { foldingFeature } from "#src/app/features/language/folding.js";
 export { markersFeature } from "#src/app/features/language/line-markers.js";
 export { bannerFeature } from "#src/app/features/language/banner.js";
+export { colorsFeature } from "#src/app/features/language/colors.js";
+export { searchFeature } from "#src/app/features/navigation/search.js";
+export { structureFeature } from "#src/app/features/navigation/structure.js";
+export { symbolsFeature } from "#src/app/features/navigation/symbols.js";
 
 export { matchRanges, offsetAt, positionAt, wordAt } from "./text.ts";
 export type { DocumentPosition, LanguageDocument } from "#src/protocol/areas/language/language-document.js";

@@ -1,0 +1,82 @@
+// The navigation entrypoints (outline and breadcrumbs, color swatches, Go to, Search Everywhere): their `define*`
+// helpers and the types a provider is written with. Each returns what it is given; it exists for the types.
+
+import type { ColorsOptions } from "#src/pipeline/kinds/language/colors.js";
+import type { SearchOptions } from "#src/pipeline/kinds/navigation/search.js";
+import type { StructureOptions } from "#src/pipeline/kinds/navigation/structure.js";
+import type { SymbolsOptions } from "#src/pipeline/kinds/navigation/symbols.js";
+
+export type { ColorChange, ColorsOptions } from "#src/pipeline/kinds/language/colors.js";
+export type { SearchOptions } from "#src/pipeline/kinds/navigation/search.js";
+export type { StructureOptions } from "#src/pipeline/kinds/navigation/structure.js";
+export type { SymbolsOptions } from "#src/pipeline/kinds/navigation/symbols.js";
+export type { ColorInformation } from "#src/protocol/areas/language/colors.js";
+export type { DocumentSymbol } from "#src/protocol/areas/navigation/document-symbols.js";
+export type { SearchResult } from "#src/protocol/areas/navigation/search.js";
+export { GoTo } from "#src/protocol/areas/navigation/workspace-symbols.js";
+export type { WorkspaceSymbol } from "#src/protocol/areas/navigation/workspace-symbols.js";
+
+/**
+ * The outline of a document, from `<name>.structure.ts`: the Structure tool window and the breadcrumbs show it.
+ *
+ * @example
+ * export const structure = defineStructure({
+ *   filePatterns: ["*.toy"],
+ *   run: ({ text }) => matchRanges({ text, pattern: /^task (\w+)$/m }).map(({ start, end, captures: [name] }) => ({ name, start, end }))
+ * });
+ * @param options - The files, the outline of one, and the IDE's ids of their languages.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/structure-view.html
+ */
+export function defineStructure(options: StructureOptions) {
+  return options;
+}
+
+/**
+ * The colors a document names, from `<name>.colors.ts`: each has a swatch in the gutter that opens the color
+ * picker, and `present` writes the picked color back (left out, as `#rrggbb`).
+ *
+ * @example
+ * export const colors = defineColors({
+ *   filePatterns: ["*.toy"],
+ *   run: ({ text }) => matchRanges({ text, pattern: /#[0-9a-f]{6}\b/i }).map(({ start, end, text: color }) => ({ start, end, color }))
+ * });
+ * @param options - The files, the colors of one, and how a picked one is written.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/line-marker-provider.html
+ */
+export function defineColors(options: ColorsOptions) {
+  return options;
+}
+
+/**
+ * Names for Go to Class, Symbol and File (and Search Everywhere), from `<name>.symbols.ts`. Return every name:
+ * the IDE does the matching, and asks again after files change.
+ *
+ * @example
+ * export const symbols = defineSymbols({
+ *   run: () => [{ name: "Alpha", path: "/notes/a.md", start: 0, goTo: GoTo.CLASS }]
+ * });
+ * @param options - The names.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/go-to-class-and-go-to-symbol.html
+ */
+export function defineSymbols(options: SymbolsOptions) {
+  return options;
+}
+
+/**
+ * The plugin's own tab of Search Everywhere, from `<name>.search.ts`: `run` answers the query the user typed.
+ *
+ * @example
+ * export const search = defineSearch({
+ *   title: "Docs",
+ *   run: ({ query }) => [{ label: `Search the docs for ${query}`, url: `https://example.com/?q=${encodeURIComponent(query)}` }]
+ * });
+ * @param options - The tab's name and what a query finds.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/go-to-class-and-go-to-symbol.html
+ */
+export function defineSearch(options: SearchOptions) {
+  return options;
+}
