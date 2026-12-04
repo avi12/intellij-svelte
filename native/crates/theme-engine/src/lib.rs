@@ -4,7 +4,6 @@
 
 pub mod entry;
 mod error;
-pub mod jar;
 mod json;
 mod keys;
 mod model;
