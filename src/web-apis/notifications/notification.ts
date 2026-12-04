@@ -35,7 +35,7 @@ export interface NotificationAction {
 export interface NotificationOptions {
   /** The text of the balloon, under the title. */
   readonly body?: string;
-  /** The web's `tag`: a name for the notification. */
+  /** The web's `tag`: showing a notification closes the older one that has the same tag. */
   readonly tag?: string;
   /** Anything the page wants back on the notification's events. */
   readonly data?: unknown;
@@ -119,6 +119,8 @@ export class Notification extends EventTarget {
     this.addEventListener(ERROR_EVENT, event => this.onerror?.(event));
     trackNotification({
       notificationId: this.notificationId,
+      tag,
+      close: () => this.close(),
       onAction: iAction => this.dispatchEvent(new NotificationClickEvent(actions[iAction]?.action ?? "")),
       onClose: () => this.dispatchEvent(new Event(CLOSE_EVENT))
     });
