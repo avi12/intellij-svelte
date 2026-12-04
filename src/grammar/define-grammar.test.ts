@@ -128,7 +128,7 @@ test("the colors are the same set in TypeScript, the toolchain and the host", ()
     pattern: /enum class TokenColor \{([^}]*)\}/u
   });
   const rust = namesIn({
-    file: "native/crates/toolchain/src/grammar/input.rs",
+    file: "tooling/crates/toolchain/src/grammar/input.rs",
     pattern: /pub enum TokenColor \{([^}]*)\}/u
   });
   assert.deepEqual(kotlin.toSorted(), expected);

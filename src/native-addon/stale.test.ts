@@ -36,8 +36,8 @@ function workspaceOf(name: string) {
   const sources = {
     manifest: path.join(workspace, "Cargo.toml"),
     lock: path.join(workspace, "Cargo.lock"),
-    member: path.join(workspace, "crates", "a", "Cargo.toml"),
-    code: path.join(workspace, "crates", "a", "src", "lib.rs"),
+    member: path.join(workspace, "tooling/crates", "a", "Cargo.toml"),
+    code: path.join(workspace, "tooling/crates", "a", "src", "lib.rs"),
     data: path.join(folder, name, "generated data", "keys.ts")
   };
   for (const file of Object.values(sources)) {

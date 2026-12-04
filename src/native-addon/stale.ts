@@ -5,12 +5,11 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
+import { CargoLayout } from "#src/dev/native/binary.js";
+
 const DEP_INFO_EXTENSION = ".d";
 /** Beside the library: written when it was built, with the time the build started. */
 const STAMP_EXTENSION = ".stamp";
-const MANIFEST = "Cargo.toml";
-const LOCK = "Cargo.lock";
-const CRATES = "crates";
 /** A path of a dep-info line: runs of anything but a space, where `\ ` is a space of the path. */
 const DEPENDENCY = /(?:\\ |[^ ])+/gu;
 
@@ -43,9 +42,12 @@ function dependencies(built: string) {
 }
 
 function manifests(workspace: string) {
-  const crates = path.join(workspace, CRATES);
-  const members = existsSync(crates) ? readdirSync(crates).map(name => path.join(crates, name, MANIFEST)) : [];
-  return [path.join(workspace, MANIFEST), path.join(workspace, LOCK), ...members].filter(file => existsSync(file));
+  const members = CargoLayout.CRATE_FOLDERS.map(folder => path.join(workspace, folder))
+    .filter(crates => existsSync(crates))
+    .flatMap(crates => readdirSync(crates).map(name => path.join(crates, name, CargoLayout.MANIFEST)));
+  return [path.join(workspace, CargoLayout.MANIFEST), path.join(workspace, CargoLayout.LOCK), ...members].filter(file =>
+    existsSync(file)
+  );
 }
 
 // The stamp holds when the build started, so an edit made while cargo compiled still counts. A build that changed
@@ -66,7 +68,7 @@ function builtAt(built: string) {
  * Whether a source, manifest or data file of the build changed, or is gone, since `built` was made.
  *
  * @example
- *   const isRebuildNeeded = isBuildStale({ workspace: "/repo/native", built });
+ *   const isRebuildNeeded = isBuildStale({ workspace: "/repo", built });
  */
 export function isBuildStale({ workspace, built }: { workspace: string; built: string }) {
   const since = builtAt(built);

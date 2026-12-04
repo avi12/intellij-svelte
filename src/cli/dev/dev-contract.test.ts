@@ -14,7 +14,7 @@ import { loopArguments } from "./native-loop.ts";
 const CONSTANT = /const (\w+): &str = "([^"]*)";/gu;
 
 function read(file: string) {
-  return readFileSync(new URL(`../../../native/crates/host-hot/${file}`, import.meta.url), "utf8");
+  return readFileSync(new URL(`../../../tooling/crates/host-hot/${file}`, import.meta.url), "utf8");
 }
 
 test("the native loop's names are the ones this side writes", () => {

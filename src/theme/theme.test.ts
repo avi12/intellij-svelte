@@ -119,7 +119,7 @@ test("a theme with isDark is one theme named as the entrypoint, with no scheme f
   ]);
 });
 
-// What a theme may hold is tested where it is decided, in `native/crates/theme-engine/tests/`
+// What a theme may hold is tested where it is decided, in `tooling/crates/theme-engine/tests/`
 test("what the theme engine refuses stops the build in its own words, naming the file", async () => {
   await assert.rejects(planTheme({}), /a theme file exports its options/u);
   await assert.rejects(

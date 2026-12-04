@@ -13,5 +13,5 @@ host/.gradle/
 *.log
 .idea/
 .claude/
-native/target/
+target/
 native/prebuilt/

@@ -21,7 +21,7 @@ const OUTPUTS: Readonly<Record<string, (model: Model) => string>> = {
   [OUTPUT]: renderGeneratedManifest,
   "src/manifest/generated/enums.ts": renderGeneratedEnums
 };
-const POINT_DATA = "native/crates/toolchain/data/extension-points.json";
+const POINT_DATA = "tooling/crates/toolchain/data/extension-points.json";
 const BUILD_IN_HEADER = /metadata model of (\S+)\. Do not edit/u;
 
 function generatedBuild() {

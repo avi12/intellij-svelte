@@ -15,7 +15,7 @@ import { NativeMessageType, type RuntimeMessage, runtimeMessageSchema } from "./
 // A fake of the Rust server: it drives the runtime over its pipes.
 
 const ROOT = path.join(import.meta.dirname, "..", "..", "..").replaceAll(path.sep, "/");
-const FIXTURE = `${ROOT}/native/fixture`;
+const FIXTURE = `${ROOT}/tooling/fixture`;
 const MAIN = `${FIXTURE}/main.ts`;
 const FORMAT = `${FIXTURE}/format.ts`;
 const COUNTER = `${FIXTURE}/counter.svelte.ts`;

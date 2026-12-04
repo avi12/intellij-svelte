@@ -1,17 +1,16 @@
-// `dev` is a native program (`native/crates/host-hot`): it watches, and runs this CLI again only to
+// `dev` is a native program (`tooling/crates/host-hot`): it watches, and runs this CLI again only to
 // prepare the host project. This starts it, building it first when the package has none yet.
 
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import type { Arguments } from "#src/cli/arguments.js";
+import { WORKSPACE } from "#src/dev/native/binary.js";
 
 const BINARY = "host-hot";
 /** The environment variable that names a `host-hot` binary built elsewhere. */
 const BINARY_VARIABLE = "INTELLIJ_SVELTE_HOST_HOT";
-const WORKSPACE = fileURLToPath(new URL("../../../native", import.meta.url));
 
 function loopBinary() {
   const named = process.env[BINARY_VARIABLE];

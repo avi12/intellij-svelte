@@ -21,8 +21,8 @@ fn noted(file: &str) -> Batch {
 #[test]
 fn an_edit_of_what_an_addon_is_made_from_prepares_again() {
     for file in [
-        "C:/framework/native/crates/theme-engine/src/lib.rs",
-        "C:/framework/native/crates/toolchain/data/extension-points.json",
+        "C:/framework/tooling/crates/theme-engine/src/lib.rs",
+        "C:/framework/tooling/crates/toolchain/data/extension-points.json",
         "C:/framework/src/theme/types.ts",
     ] {
         assert!(noted(file).is_generator_edited, "{file}");
@@ -32,7 +32,7 @@ fn an_edit_of_what_an_addon_is_made_from_prepares_again() {
 #[test]
 fn what_cargo_and_ci_write_prepares_nothing() {
     for file in [
-        "C:/framework/native/target/release/toolchain_addon.dll",
+        "C:/framework/target/release/toolchain_addon.dll",
         "C:/framework/native/prebuilt/toolchain-addon.linux-x64.node",
     ] {
         assert!(!noted(file).is_generator_edited, "{file}");

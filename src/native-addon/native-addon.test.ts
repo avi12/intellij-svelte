@@ -11,7 +11,7 @@ import { watchAddonBuild } from "./dev-watch.ts";
 import { flushSchema } from "./exports.ts";
 import { onAddonSwap, runtimeAddon } from "./index.ts";
 import { loadAddonFile, loadHashedCopy, RUNTIME_ADDON } from "./load.ts";
-import { addonFileName, cargoArtifactName } from "./platform.ts";
+import { addonFileName, cargoArtifactName, PREBUILT_DIRECTORY } from "./platform.ts";
 
 const folder = mkdtempSync(path.join(tmpdir(), "runtime-addon-"));
 after(() =>
@@ -95,9 +95,9 @@ test("names the file whose exports are not the addon's", () => {
 
 test("copies the prebuilt addons beside the bundle and builds this machine's when missing", () => {
   const workspace = path.join(folder, "workspace");
-  mkdirSync(path.join(workspace, "prebuilt"), { recursive: true });
+  mkdirSync(path.join(workspace, PREBUILT_DIRECTORY), { recursive: true });
   writeFileSync(path.join(workspace, "Cargo.toml"), "");
-  writeFileSync(path.join(workspace, "prebuilt", "runtime-addon.linux-arm64.node"), "prebuilt");
+  writeFileSync(path.join(workspace, PREBUILT_DIRECTORY, "runtime-addon.linux-arm64.node"), "prebuilt");
   const built = path.join(workspace, "target", "release", cargoArtifactName());
   const outDir = path.join(folder, "app");
   const copied = copyAddons({

@@ -33,7 +33,7 @@ interface AddonWatch {
  * @returns The watch.
  * @throws {Error} When the first build does not load.
  * @example
- *   const addonWatch = watchAddonBuild({ artifact: "/repo/native/target/release/runtime_addon.dll" });
+ *   const addonWatch = watchAddonBuild({ artifact: "/repo/target/release/runtime_addon.dll" });
  */
 export function watchAddonBuild({
   artifact,

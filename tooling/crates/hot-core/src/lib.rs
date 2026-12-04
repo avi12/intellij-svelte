@@ -60,7 +60,7 @@ pub fn serve(
 }
 
 /// The fingerprint of what the exported values of the `--input` files are made from (see
-/// `native/PROTOCOL.md`), with the same arguments as [`run`] takes after `fingerprint`.
+/// `tooling/PROTOCOL.md`), with the same arguments as [`run`] takes after `fingerprint`.
 ///
 /// # Errors
 ///

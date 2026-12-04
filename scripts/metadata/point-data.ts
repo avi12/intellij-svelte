@@ -9,7 +9,7 @@ const attributeSchema = z.object({
 /**
  * The generated extension point tables as plain data: each point's attributes, read off its schema, and its child tags.
  *
- * @returns What `native/crates/toolchain/data/extension-points.json` holds.
+ * @returns What `tooling/crates/toolchain/data/extension-points.json` holds.
  * @example
  *   const data = await pointData();
  */

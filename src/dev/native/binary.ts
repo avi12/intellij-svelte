@@ -5,9 +5,15 @@ import { fileURLToPath } from "node:url";
 
 /** The environment variable that names a `svelte-hot` binary built elsewhere. */
 const BINARY_ENV = "INTELLIJ_SVELTE_HOT";
-/** The Rust workspace of the package, `native/`. */
-export const WORKSPACE = fileURLToPath(new URL("../../../native", import.meta.url));
-const MANIFEST = "Cargo.toml";
+/** The Rust workspace of the package: the package's own folder. */
+export const WORKSPACE = path.resolve(fileURLToPath(new URL("../../..", import.meta.url)));
+
+/** Where the workspace keeps what: crates a built plugin runs in `native/`, build and dev tooling in `tooling/`. */
+export const CargoLayout = {
+  MANIFEST: "Cargo.toml",
+  LOCK: "Cargo.lock",
+  CRATE_FOLDERS: ["native/crates", "tooling/crates"]
+} as const;
 
 /** The package's binaries: the plugin's dev server and the dev server of web view pages. */
 export const Binary = {
@@ -145,7 +151,7 @@ export function buildPackage({
   variable: string;
   what: string;
 }) {
-  if (!existsSync(path.join(workspace, MANIFEST))) {
+  if (!existsSync(path.join(workspace, CargoLayout.MANIFEST))) {
     throw new Error(`no ${name} sources in ${workspace}: reinstall intellij-svelte, or set ${variable} to a built one`);
   }
 

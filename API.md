@@ -571,7 +571,7 @@ instead; agents never run them without it or `--attach <scratch folder>`); to ve
 [`intellij-svelte/testing`](#testing), or pass `--dry-run` to `bun run example`
 
 **Rules for the framework itself** are in `CLAUDE.md`; adding a capability is [Extending](README.md#extending), and the
-dev server's contract is `native/PROTOCOL.md`
+dev server's contract is `tooling/PROTOCOL.md`
 
 **Pitfalls**
 
@@ -1383,7 +1383,7 @@ type WaitOverride = { wait?: "wait-cancellable" | "wait-edt-bounded" | "cached";
 
 ### How a method waits
 
-The table is filled from the signature, then refined by `native/crates/toolchain/src/extensions/policy/table.rs`, then by `options.waits`
+The table is filled from the signature, then refined by `tooling/crates/toolchain/src/extensions/policy/table.rs`, then by `options.waits`
 
 | Policy             | When                                  | What happens                                                                                     |
 | ------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------ |

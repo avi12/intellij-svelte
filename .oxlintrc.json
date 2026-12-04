@@ -43,7 +43,7 @@
     },
     {
       // `import.meta.hot` is Vite's API: `accept(dependencies, callback)` is positional.
-      "files": ["native/crates/web-hot/browser/client.js"],
+      "files": ["tooling/crates/web-hot/browser/client.js"],
       "rules": { "house/positional-parameters": "off" }
     },
     {

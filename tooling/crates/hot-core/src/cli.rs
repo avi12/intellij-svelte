@@ -1,4 +1,4 @@
-//! The command line every server built on the core shares, described by `native/PROTOCOL.md`.
+//! The command line every server built on the core shares, described by `tooling/PROTOCOL.md`.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};

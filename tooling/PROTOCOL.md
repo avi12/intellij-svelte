@@ -6,11 +6,11 @@ graph. JavaScript owns the Svelte compiler, the other file kinds, and running th
 
 ## Parts
 
-| Part    | Source                      | Runs as                                           |
-| ------- | --------------------------- | ------------------------------------------------- |
-| Runtime | `src/dev/native/`           | the Node process the IDE starts (`host.ts`)       |
-| Server  | `native/crates/svelte-hot/` | the Rust binary `svelte-hot`, the runtime's child |
-| Core    | `native/crates/hot-core/`   | a library inside the server                       |
+| Part    | Source                       | Runs as                                           |
+| ------- | ---------------------------- | ------------------------------------------------- |
+| Runtime | `src/dev/native/`            | the Node process the IDE starts (`host.ts`)       |
+| Server  | `tooling/crates/svelte-hot/` | the Rust binary `svelte-hot`, the runtime's child |
+| Core    | `tooling/crates/hot-core/`   | a library inside the server                       |
 
 The compiler runs inside the runtime, so a run is two processes. The IDE's protocol is on the runtime's stdin and
 stdout, which the server does not inherit: the server's pipes are the runtime's own, and it inherits only stderr,
@@ -18,8 +18,8 @@ where all logs go. Every pipe speaks newline-delimited JSON, one message per lin
 stdin, the runtime ends the server's, and the server returns at the end of its input. A server that exits by itself is
 reported, and the plugin keeps running.
 
-The binary is `native/target/release/svelte-hot` of the package, or the one `INTELLIJ_SVELTE_HOT` names. It is not
-shipped; the sources are, and `prepare --dev` runs `cargo build --release --locked` in `native/` when it is missing.
+The binary is `target/release/svelte-hot` of the package, or the one `INTELLIJ_SVELTE_HOT` names. It is not
+shipped; the sources are, and `prepare --dev` runs `cargo build --release --locked` in the package's folder when it is missing.
 
 ## The core
 
@@ -48,7 +48,7 @@ file on disk.
 
 ## Messages
 
-`native/crates/hot-core/tests/wire.json` holds one example of each; the Rust tests and `wire-mirror.test.ts` both
+`tooling/crates/hot-core/tests/wire.json` holds one example of each; the Rust tests and `wire-mirror.test.ts` both
 check it.
 
 A module `id` is an absolute path with forward slashes, followed by `?raw` or `?url` when the import asked for that.
@@ -140,7 +140,7 @@ replaced versions stay in memory until the process ends.
 
 ## Fixture
 
-`native/fixture/`: `main.ts` (entry) mounts nothing in a DOM; it imports `format.ts` and `counter.svelte.ts` and logs.
+`tooling/fixture/`: `main.ts` (entry) mounts nothing in a DOM; it imports `format.ts` and `counter.svelte.ts` and logs.
 `Panel.svelte` is compiled but only needs to load. Edits to `format.ts` (self-accepting) must swap and keep
 `import.meta.hot.data`. `src/dev/native/fake-server.test.ts` plays the server for the runtime.
 
@@ -222,7 +222,7 @@ it derived from it in `onAddonSwap(listener)`: state the addon holds is a cache,
   loader opens `native/<file>` beside the file Node runs, or the file `INTELLIJ_SVELTE_ADDON` names
 - Dev: `prepare --dev` builds `target/release/<library>` with `cargo build --release --locked` when it is missing or
   older than its sources (cargo's dep-info, the manifests, the lock file) and names it, or the prebuilt one when there
-  is no build, in the dev entry; a linked framework's `dev` prepares again when `native/` changes; `startDevelopmentServer` loads it before the plugin's modules run
+  is no build, in the dev entry; a linked framework's `dev` prepares again when a crate changes; `startDevelopmentServer` loads it before the plugin's modules run
 - Swap: the seam is the addon's own build output, not the svelte-hot protocol. The server ignores `target` and the
   addon is no module of the graph, so no message carries it; instead the runtime watches the library's folder, and
   300 ms after cargo last wrote it, when its content hash differs, copies it to
@@ -230,4 +230,4 @@ it derived from it in `onAddonSwap(listener)`: state the addon holds is a cache,
   it current and calls the listeners. Node never unloads a `.node` and Windows locks a loaded one; a copy per build
   sidesteps both, so cargo always writes freely and the old build stays loaded, unused. A build that does not load is
   reported and the previous one keeps running. Nothing reloads: not the plugin, the IDE or Node. Run
-  `cargo build --release -p runtime-addon` (or `cargo watch` doing that) in `native/` beside `intellij-svelte dev`
+  `cargo build --release -p runtime-addon` (or `cargo watch` doing that) in the framework's folder beside `intellij-svelte dev`

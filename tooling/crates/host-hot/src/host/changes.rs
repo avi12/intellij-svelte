@@ -1,6 +1,6 @@
 //! Whether a batch of edits can change the generated host project. Preparing it bundles the whole
 //! app, so it runs only when what it is generated from differs: `hot-core`'s fingerprint reads that
-//! from the sources' syntax trees (`native/PROTOCOL.md`). Anything that is no source, such as an
+//! from the sources' syntax trees (`tooling/PROTOCOL.md`). Anything that is no source, such as an
 //! icon or a catalog, always can, and so can an entrypoint that appears or disappears.
 
 use std::ffi::OsString;

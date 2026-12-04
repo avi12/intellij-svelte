@@ -11,7 +11,7 @@ import type { SvelteCompiler } from "#src/vite/compile.js";
 import { moduleSource } from "./module-source.ts";
 import { type CompileRequest, NativeMessageType, type RuntimeMessage } from "./protocol.ts";
 
-// The compiler of `native/PROTOCOL.md`, which runs in the runtime's own process: one process, and one copy of the
+// The compiler of `tooling/PROTOCOL.md`, which runs in the runtime's own process: one process, and one copy of the
 // compiler.
 
 function isFunction(value: unknown) {

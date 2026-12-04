@@ -1,4 +1,4 @@
-//! What serving Svelte needs from the core. The conditions are those of `native/PROTOCOL.md`.
+//! What serving Svelte needs from the core. The conditions are those of `tooling/PROTOCOL.md`.
 
 use hot_core::Profile;
 

@@ -1,10 +1,11 @@
 // What the native dev loop needs to know of a prepared project, which only JavaScript can tell it. The loop reads it
-// with `native/crates/host-hot/src/report.rs`; `native/crates/host-hot/tests/report.json` is the example both check.
+// with `tooling/crates/host-hot/src/report.rs`; `tooling/crates/host-hot/tests/report.json` is the example both check.
 
 import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { CargoLayout } from "#src/dev/native/binary.js";
 import { pluginRestartInputs } from "#src/dev/reload/restart-inputs.js";
 import { discoverEntrypoints } from "#src/pipeline/discover.js";
 import { gradleJavaHome } from "#src/pipeline/environment/java-home.js";
@@ -18,9 +19,13 @@ const FRAMEWORK_SOURCES = fileURLToPath(new URL("../../../src", import.meta.url)
 const FRAMEWORK_BUILD = fileURLToPath(new URL("../../../scripts/pack/build.ts", import.meta.url));
 
 /** What the addons the build runs are made from, outside `src/`'s own modules: an edit there prepares again. */
-const NATIVE_SOURCES = ["../../../native", "../../../src/theme/generated", "../../../src/theme/types.ts"].map(
-  relative => fileURLToPath(new URL(relative, import.meta.url))
-);
+const NATIVE_SOURCES = [
+  ...CargoLayout.CRATE_FOLDERS,
+  CargoLayout.MANIFEST,
+  CargoLayout.LOCK,
+  "src/theme/generated",
+  "src/theme/types.ts"
+].map(relative => fileURLToPath(new URL(`../../../${relative}`, import.meta.url)));
 
 /** What `devReport` is made from. */
 export interface Prepared {

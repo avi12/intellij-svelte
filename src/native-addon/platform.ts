@@ -24,7 +24,7 @@ export type AddonDescription = (typeof Addon)[keyof typeof Addon];
 export const ADDON_DIRECTORY = "native";
 
 /** The folder of the package's `native/` that holds the addons CI built for every target, named as they ship. */
-export const PREBUILT_DIRECTORY = "prebuilt";
+export const PREBUILT_DIRECTORY = "native/prebuilt";
 
 /** The platforms and architectures an addon is shipped for, which CI builds. */
 export const ADDON_TARGETS = [

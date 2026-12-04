@@ -99,7 +99,7 @@ export function planExample({
       label: "build svelte-hot",
       command: "cargo",
       args: ["build", "--release"],
-      cwd: path.join(repository, "native")
+      cwd: repository
     });
   }
 

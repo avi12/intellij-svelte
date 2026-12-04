@@ -1,5 +1,5 @@
 // A grammar as data: what `defineGrammar` returns, what the config carries and what the toolchain compiles
-// (`native/crates/toolchain/src/grammar/input.rs`).
+// (`tooling/crates/toolchain/src/grammar/input.rs`).
 
 import { z } from "zod";
 

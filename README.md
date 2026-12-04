@@ -680,7 +680,7 @@ never restarts your IDE: one that does not show the plugin yet loads it at its n
 - The binary is built with `cargo build --release` when it is missing; `INTELLIJ_SVELTE_HOT` names one built elsewhere
 - Of the config's `vite`, only `resolve.alias` exists: any other option is an error. Imports support `?raw` and `?url`
   (a file path); Vite's other import queries, and alias patterns, `base` or an object `query` in `import.meta.glob`,
-  are not supported ([PROTOCOL.md](native/PROTOCOL.md#differences-from-vite))
+  are not supported ([PROTOCOL.md](tooling/PROTOCOL.md#differences-from-vite))
 - The loop that watches and rebuilds is a native program too (`host-hot`, built the same way when missing, or named by
   `INTELLIJ_SVELTE_HOST_HOT`); Node runs only briefly, to prepare the host project
 - Vite is used only to build: `build`, `prepare`'s production bundle, and reading the entrypoints' options
@@ -729,7 +729,7 @@ Gradle runs on `JAVA_HOME` when it is Java 17 or newer, else on the Java the IDE
 A plugin whose `<WebView>` shows pages of its own can serve them with hot swapping while it develops. `servePages` from
 `intellij-svelte/pages` runs `web-hot` (Rust, built with cargo when missing; `INTELLIJ_SVELTE_WEB_HOT` names one built
 elsewhere), which never reloads an open page; what it serves and supports is in
-[PROTOCOL.md](native/PROTOCOL.md#web-hot-browser-pages)
+[PROTOCOL.md](tooling/PROTOCOL.md#web-hot-browser-pages)
 
 ```ts
 import { servePages } from "intellij-svelte/pages";
@@ -756,8 +756,8 @@ lists every area once, and `src/protocol/*.test.ts` fails when one is missing or
   project returns it from `hostFiles`
 - Extension shim: a point works when the generator can write its class (`bun run gen:extensions` types it, `bun run test:extensions`
   compiles a sample of the IDE's points); an object of the IDE that TypeScript cannot make gets an adapter in
-  `native/crates/toolchain/src/extensions/shape/adapters.rs` and a host class in `host/.../shims/curated/`; how a method waits is one row of
-  `native/crates/toolchain/src/extensions/policy/table.rs`
+  `tooling/crates/toolchain/src/extensions/shape/adapters.rs` and a host class in `host/.../shims/curated/`; how a method waits is one row of
+  `tooling/crates/toolchain/src/extensions/policy/table.rs`
 - A change to a message's shape bumps `PROTOCOL_VERSION` in `src/protocol/names/message-type.ts` and in `wire/MessageType.kt`
   (a test compares them); a mismatch shows an error naming both versions
 
@@ -770,8 +770,8 @@ bun run lint                                   # also ktlint and detekt for host
 bun run example todo
 ```
 
-Working on the repository needs [Rust](https://rustup.rs). A Node addon of `native/` is rebuilt when its sources or data
+Working on the repository needs [Rust](https://rustup.rs). A Node addon is rebuilt when its sources or data
 change, also under a running `dev`; a dev server only when it is missing, so after editing one run
-`cargo build --release` in `native/`. A release takes the addons CI built: `bun run release:prebuilt` fetches them
+`cargo build --release` at the root. A release takes the addons CI built: `bun run release:prebuilt` fetches them
 
-`native/crates/` holds the Rust parts (the CSS engine is `style-engine`), `host/` is the Kotlin host, `tooling/metadata/` reads the IDE's metadata, and `src/protocol` is the contract both sides follow
+`native/crates/` holds the Rust a plugin runs (the CSS engine is `style-engine`), `tooling/` the build and dev tools (`tooling/metadata/` reads the IDE's metadata), `host/` is the Kotlin host, and `src/protocol` is the contract both sides follow

@@ -44,7 +44,7 @@ function shippedAddonFile({ env = process.env, entry = process.argv[1] ?? "" } =
 
   const shipped = path.join(path.dirname(entry), ADDON_DIRECTORY, addonFileName());
   // Outside a plugin (a test of the project's components) the package's own builds answer
-  const workspace = fileURLToPath(new URL("../../native", import.meta.url));
+  const workspace = path.resolve(fileURLToPath(import.meta.url), "../../..");
   const fallbacks = [
     path.join(workspace, "target", "release", cargoArtifactName()),
     path.join(workspace, PREBUILT_DIRECTORY, addonFileName())

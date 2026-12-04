@@ -17,7 +17,7 @@ const RESOURCES = path.join(SOURCES, "main", "resources");
 const SKIPPED_FOLDERS: ReadonlySet<string> = new Set(["build", ".gradle", ".kotlin", "app"]);
 const GRADLE_WRAPPER = process.platform === "win32" ? "gradlew.bat" : "gradlew";
 
-/** The Gradle tasks the CLI runs; the dev loop (`native/crates/host-hot`) runs its own. */
+/** The Gradle tasks the CLI runs; the dev loop (`tooling/crates/host-hot`) runs its own. */
 export const GradleTask = {
   BUILD_PLUGIN: "buildPlugin",
   /** The `application` plugin's task: how the metadata dumper in `tooling/metadata` is run. */

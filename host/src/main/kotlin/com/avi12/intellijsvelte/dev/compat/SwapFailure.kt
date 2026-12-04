@@ -1,6 +1,6 @@
 package com.avi12.intellijsvelte.dev.compat
 
-/** Why an edit was not applied, by the names `native/crates/host-hot/src/host/failure.rs` reads. */
+/** Why an edit was not applied, by the names `tooling/crates/host-hot/src/host/failure.rs` reads. */
 internal enum class SwapFailureReason(
   val wireName: String
 ) {

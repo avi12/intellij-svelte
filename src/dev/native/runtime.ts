@@ -10,7 +10,7 @@ import { createModuleGraph } from "./module-graph.ts";
 import { NativeMessageType, type RuntimeMessage, type ServerMessage, serverMessageSchema } from "./protocol.ts";
 import { applyUpdate, swapModules } from "./swap.ts";
 
-// The runtime of `native/PROTOCOL.md`: the Node process that runs the modules the server sends.
+// The runtime of `tooling/PROTOCOL.md`: the Node process that runs the modules the server sends.
 
 type Command = Extract<ServerMessage, { type: "start" | "update" | "restart" }>;
 

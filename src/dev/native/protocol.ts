@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// The wire contract of `native/PROTOCOL.md`: the one home of the message schemas between the server and its host,
-// the runtime. The server's side is `native/crates/hot-core/src/protocol.rs`; both are tested against
-// `native/crates/hot-core/tests/wire.json`.
+// The wire contract of `tooling/PROTOCOL.md`: the one home of the message schemas between the server and its host,
+// the runtime. The server's side is `tooling/crates/hot-core/src/protocol.rs`; both are tested against
+// `tooling/crates/hot-core/tests/wire.json`.
 
 /** The `type` of every message, in both directions. */
 export const NativeMessageType = {

@@ -8,7 +8,7 @@ import { z } from "zod";
 import { NativeMessageType, runtimeMessageSchema, serverMessageSchema } from "./protocol.ts";
 
 // The examples the Rust server's tests spell and read: a message either side changes alone fails one of the two.
-const EXAMPLES = path.join(import.meta.dirname, "../../../native/crates/hot-core/tests/wire.json");
+const EXAMPLES = path.join(import.meta.dirname, "../../../tooling/crates/hot-core/tests/wire.json");
 
 const examplesSchema = z.object({
   toHost: z.array(z.record(z.string(), z.unknown())),

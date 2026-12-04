@@ -20,8 +20,8 @@ const NOT_WATCHED: [&str; 7] = [
 ];
 /// The host's tests are not part of the plugin, so editing one builds nothing.
 const HOST_NOT_WATCHED: [&str; 1] = ["test"];
-/// What cargo writes, and builds CI made: neither is a source of an addon.
-const NATIVE_NOT_WATCHED: [&str; 2] = ["target", "prebuilt"];
+/// What cargo writes is no source of an addon.
+const NATIVE_NOT_WATCHED: [&str; 1] = ["target"];
 /// What the framework's build does not take.
 const FRAMEWORK_NOT_WATCHED: [&str; 2] = ["fixtures", "node_modules"];
 const TEST_SUFFIX: &str = ".test.ts";

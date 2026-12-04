@@ -2,6 +2,8 @@ import { existsSync, statSync, watch } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { CargoLayout } from "#src/dev/native/binary.js";
+
 /** An input a running dev server cannot apply: where it is, and what to do about a change to it. */
 export interface RestartInput {
   /** A file, or a folder watched with everything under it. */
@@ -83,8 +85,8 @@ function frameworkPath(relative: string) {
 export function pluginRestartInputs(root: string) {
   const lockfile = lockfileOf(path.resolve(root));
   const dependencies = "dependencies apply when you stop `dev` and start it again";
-  const rebuild = "stop `dev`, run `cargo build --release` in the framework's native folder, and start it again";
-  const nativeInputs = ["native/crates", "native/Cargo.toml", "native/Cargo.lock"];
+  const rebuild = "stop `dev`, run `cargo build --release` in the framework's folder, and start it again";
+  const nativeInputs = [...CargoLayout.CRATE_FOLDERS, CargoLayout.MANIFEST, CargoLayout.LOCK];
   return [
     ...(lockfile === undefined
       ? []

@@ -21,7 +21,7 @@
     "hostSources": "C:/framework/host/src",
     "sources": "C:/framework/src",
     "buildScript": "C:/framework/scripts/pack/build.ts",
-    "nativeSources": ["C:/framework/native", "C:/framework/src/theme/types.ts"]
+    "nativeSources": ["C:/framework/native/crates", "C:/framework/tooling/crates", "C:/framework/src/theme/types.ts"]
   },
   "restartInputs": [{ "path": "C:/example/bun.lock", "advice": "restart" }]
 }
