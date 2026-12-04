@@ -31,7 +31,7 @@
   "files": [
     "dist",
     "host",
-    "tools",
+    "tooling/metadata",
     "src/**/*.ts",
     "!src/**/*.test.ts",
     "native/Cargo.toml",

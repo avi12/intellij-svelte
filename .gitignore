@@ -8,7 +8,7 @@ dist-old/
 .svelte-check/
 .intellij-svelte/
 host/build/
-tools/metadata/build/
+tooling/metadata/build/
 host/.gradle/
 *.log
 .idea/

@@ -17,7 +17,7 @@ Ease of use, developer experience and scalability, as in `winui-svelte`: judge e
 
 - Bun only; Node 24+; TypeScript ESM with `erasableSyntaxOnly`; Svelte 5; zod for every loose boundary; Rust (cargo) for `native/`
 - Type-check and emit with `tsrs` (`bun run check`, `bun run build`), never `tsc`
-- `src/` is the library (protocol areas, entrypoint kinds, Node APIs), `native/crates/` the Rust parts, `host/` the one generic Kotlin host, `tools/metadata/` the JVM dumper, `examples/` the plugins that prove it
+- `src/` is the library (protocol areas, entrypoint kinds, Node APIs), `native/crates/` the Rust parts, `host/` the one generic Kotlin host, `tooling/metadata/` the JVM dumper, `examples/` the plugins that prove it
 - In `native/crates/`: `style-engine` is the CSS engine (`src/css/` keeps the stylesheet compile step and the catalog's front), `theme-engine` the themes, `toolchain` the build steps (i18n, manifest, extension shims), `runtime-addon` and `toolchain-addon` their Node addons, `svelte-hot`, `host-hot` and `web-hot` (over `hot-core`) the dev servers
 - Building a plugin needs cargo: no addon is prebuilt in this repository. An addon or dev server is built only when it is missing, so after editing a crate run `cargo build --release` in `native/`
 - The index and the reference of `API.md` are generated from the doc comments in `dist/`: after changing an export run `bun run build && bun run gen:api`. A new `package.json` subpath goes in `scripts/api-doc/sections.ts`; `src/api-coverage.test.ts` fails otherwise
@@ -30,7 +30,7 @@ Ease of use, developer experience and scalability, as in `winui-svelte`: judge e
 2. Avi's house rules, which add to it and win only where Google is silent: `C:\repositories\avi\winui-svelte\CLAUDE.md` is the reference, and this repository follows its TypeScript sections word for word (named exports, early returns, `is`-prefixed positive booleans, 2+ parameters as one destructured object, no explicit return types, `as const` UPPER_CASE enums, no inline lint disables, no type assertions without a reason, `#src/` not `../`)
 3. A conflict is settled by adding a row to the table in the winui-svelte file, not ad hoc
 
-# Kotlin (`host/`, `tools/metadata/`)
+# Kotlin (`host/`, `tooling/metadata/`)
 
 The same lint stack as `winui-svelte/ide/webstorm`: ktlint 1.8.0 and detekt 1.23.8 with the shared `lint-config` Kotlin presets, run through `./gradlew ktLint` and `bun run lint` (`scripts/lint/lint.ts` finds a Java the checks run on); the repo's `.editorconfig` is identical to winui-svelte's
 
@@ -52,7 +52,7 @@ After each change run `bun run lint` and `bun run test`; after anything that rem
 
 - Never silence a rule to pass: exemptions are file-scoped entries in the config (`.oxlintrc.json`, `eslint.config.js`, `.fallowrc.json`) with their reason, never at the line
 - `bun run lint:fix` runs fixers only; JS/TS fixers on your own files are `bunx oxlint --fix <paths>` and `bunx oxfmt <paths>`
-- Gates before a change is done: `bun run check`, `bun run lint`, `bun run build && bun run test`, `fallow dead-code`, `bun run gen:manifest --check`, from `host/` `./gradlew.bat compileKotlin test ktLint verifyPlugin --offline "-PideHome=<IDE>"`, from `tools/metadata/` `./gradlew.bat test`, and every `examples/*` building a zip the verifier accepts
+- Gates before a change is done: `bun run check`, `bun run lint`, `bun run build && bun run test`, `fallow dead-code`, `bun run gen:manifest --check`, from `host/` `./gradlew.bat compileKotlin test ktLint verifyPlugin --offline "-PideHome=<IDE>"`, from `tooling/metadata/` `./gradlew.bat test`, and every `examples/*` building a zip the verifier accepts
 
 # Dev reload (`src/cli/dev/`, `src/dev/`, `native/crates/host-hot/`)
 

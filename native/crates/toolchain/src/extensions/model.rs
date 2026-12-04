@@ -1,4 +1,4 @@
-//! The metadata model (`model.json`, which `tools/metadata` writes from an
+//! The metadata model (`model.json`, which `tooling/metadata` writes from an
 //! IDE's descriptors and class files), with every signature read once.
 
 use std::collections::HashMap;

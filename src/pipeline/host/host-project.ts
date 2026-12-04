@@ -20,7 +20,7 @@ const GRADLE_WRAPPER = process.platform === "win32" ? "gradlew.bat" : "gradlew";
 /** The Gradle tasks the CLI runs; the dev loop (`native/crates/host-hot`) runs its own. */
 export const GradleTask = {
   BUILD_PLUGIN: "buildPlugin",
-  /** The `application` plugin's task: how the metadata dumper in `tools/metadata` is run. */
+  /** The `application` plugin's task: how the metadata dumper in `tooling/metadata` is run. */
   RUN: "run"
 } as const;
 

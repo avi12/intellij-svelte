@@ -18,7 +18,7 @@
     "node_modules/**",
     "dist/**",
     "host/build/**",
-    "tools/metadata/build/**",
+    "tooling/metadata/build/**",
     "**/.intellij-svelte/**",
     ".verify/**"
   ]

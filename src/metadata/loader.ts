@@ -10,7 +10,7 @@ import { GradleTask, runGradle } from "#src/pipeline/host/host-project.js";
 import { modelSchema } from "./model.ts";
 
 const CACHE_DIRECTORY = path.join(homedir(), ".intellij-svelte", "models");
-const DUMPER_PROJECT = fileURLToPath(new URL("../../tools/metadata", import.meta.url));
+const DUMPER_PROJECT = fileURLToPath(new URL("../../tooling/metadata", import.meta.url));
 const BUILD_FILE = "build.txt";
 
 /** The environment variable that names the IDE folder when no `--ide` flag does. */
@@ -55,7 +55,7 @@ export function loadCachedModel(build: string) {
 
 /**
  * The model of an IDE: from the cache, or else dumped now by the JVM tool in
- * `tools/metadata` through its own Gradle wrapper, which takes some seconds.
+ * `tooling/metadata` through its own Gradle wrapper, which takes some seconds.
  *
  * @param options - The IDE folder, and whether to dump again even when cached.
  * @returns The model.
@@ -102,7 +102,7 @@ export function loadCachedIconNames(build: string) {
 
 /**
  * The names an IDE gives its icons in code (`AllIcons.Actions.Copy`), from the cache or else dumped now by the JVM
- * tool in `tools/metadata`, next to the metadata model of the same build.
+ * tool in `tooling/metadata`, next to the metadata model of the same build.
  *
  * @param options - The IDE folder, and whether to dump again even when cached.
  * @returns The names, sorted.

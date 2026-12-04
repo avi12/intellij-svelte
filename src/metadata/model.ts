@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// The shape of model.json, which tools/metadata writes from an IDE's own
+// The shape of model.json, which tooling/metadata writes from an IDE's own
 // descriptors and class files. This schema is the one place it is typed.
 
 /** The version of the model's shape; a cached model of another version is dumped again. */

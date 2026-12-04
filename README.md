@@ -766,7 +766,7 @@ lists every area once, and `src/protocol/*.test.ts` fails when one is missing or
 ```sh
 bun install
 bun run build && bun run test
-bun run lint                                   # also ktlint and detekt for host/ and tools/metadata
+bun run lint                                   # also ktlint and detekt for host/ and tooling/metadata
 bun run example todo
 ```
 
@@ -774,4 +774,4 @@ Working on the repository needs [Rust](https://rustup.rs). A Node addon of `nati
 change, also under a running `dev`; a dev server only when it is missing, so after editing one run
 `cargo build --release` in `native/`. A release takes the addons CI built: `bun run release:prebuilt` fetches them
 
-`native/crates/` holds the Rust parts (the CSS engine is `style-engine`), `host/` is the Kotlin host, `tools/metadata/` reads the IDE's metadata, and `src/protocol` is the contract both sides follow
+`native/crates/` holds the Rust parts (the CSS engine is `style-engine`), `host/` is the Kotlin host, `tooling/metadata/` reads the IDE's metadata, and `src/protocol` is the contract both sides follow
