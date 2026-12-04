@@ -46,12 +46,30 @@ export interface DebugListener {
   ended(exitCode: number): void;
 }
 
+/** The adapter events a session acts on. */
+const DapEvent = {
+  INITIALIZED: "initialized",
+  STOPPED: "stopped",
+  CONTINUED: "continued",
+  OUTPUT: "output",
+  EXITED: "exited",
+  TERMINATED: "terminated"
+} as const;
+
+/** The output categories the protocol names that are not plain console text. */
+const DapOutputCategory = {
+  STDOUT: "stdout",
+  STDERR: "stderr",
+  IMPORTANT: "important"
+} as const;
+
 function categoryOf(category: string | undefined) {
-  if (category === "stderr" || category === "important") {
+  const isError = category === DapOutputCategory.STDERR || category === DapOutputCategory.IMPORTANT;
+  if (isError) {
     return DebugOutputCategory.STDERR;
   }
 
-  return category === "stdout" ? DebugOutputCategory.STDOUT : DebugOutputCategory.CONSOLE;
+  return category === DapOutputCategory.STDOUT ? DebugOutputCategory.STDOUT : DebugOutputCategory.CONSOLE;
 }
 
 /**
@@ -173,13 +191,13 @@ export function createDebugSession(listener: DebugListener) {
   }
 
   function onEvent({ event, body }: { event: string; body: unknown }) {
-    if (event === "initialized") {
+    if (event === DapEvent.INITIALIZED) {
       initialized.resolve(undefined);
-    } else if (event === "stopped") {
+    } else if (event === DapEvent.STOPPED) {
       reportStop(body).catch(complain);
-    } else if (event === "continued") {
+    } else if (event === DapEvent.CONTINUED) {
       listener.continued();
-    } else if (event === "output") {
+    } else if (event === DapEvent.OUTPUT) {
       const parsed = outputBodySchema.safeParse(body);
       if (parsed.success && parsed.data.category !== TELEMETRY_CATEGORY) {
         listener.output({
@@ -187,9 +205,9 @@ export function createDebugSession(listener: DebugListener) {
           text: parsed.data.output
         });
       }
-    } else if (event === "exited") {
+    } else if (event === DapEvent.EXITED) {
       exitCode = exitedBodySchema.safeParse(body).data?.exitCode ?? exitCode;
-    } else if (event === "terminated") {
+    } else if (event === DapEvent.TERMINATED) {
       void stop();
     }
   }

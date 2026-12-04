@@ -3,9 +3,12 @@
 
 use std::path::Path;
 
+use serde::de::value::{Error as ValueError, StrDeserializer};
 use serde::Deserialize;
 
 const BUILD_FILE: &str = "build.txt";
+/// The one refusal of the agent that is no failure.
+const PLUGIN_NOT_LOADED: &str = "pluginNotLoaded";
 pub(crate) const NOTICE_TITLE: &str = "Hot swap did not happen";
 
 /// The reasons, by the names the host (`dev/compat/SwapFailure.kt`) and the agent
@@ -75,15 +78,15 @@ impl Failure {
     /// which is no failure of the build.
     pub(crate) fn of_agent(said: &str) -> Option<Self> {
         let (name, detail) = said.split_once(' ').unwrap_or((said, ""));
-        let reason = match name {
-            "pluginNotLoaded" => return None,
-            "redefinitionUnsupported" => Reason::RedefinitionUnsupported,
-            "enhancedRedefinition" => Reason::EnhancedRedefinition,
-            "reflectionDenied" => Reason::ReflectionDenied,
-            "redefinitionFailed" => Reason::RedefinitionFailed,
-            _ => return Some(Self::new(Reason::RedefinitionFailed, said)),
-        };
-        Some(Self::new(reason, detail))
+        let is_not_loaded = name == PLUGIN_NOT_LOADED;
+        if is_not_loaded {
+            return None;
+        }
+        let parsed = Reason::deserialize(StrDeserializer::<ValueError>::new(name));
+        Some(parsed.map_or_else(
+            |_| Self::new(Reason::RedefinitionFailed, said),
+            |reason| Self::new(reason, detail),
+        ))
     }
 
     /// What failed, in which build, and the exact step.

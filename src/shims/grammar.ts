@@ -16,6 +16,13 @@ const TABLES_FOLDER = "grammars";
 /** The folder of the host project the tables go to, cleared before each build so a removed grammar leaves nothing. */
 export const GRAMMAR_FOLDER = `${HostPlace.RESOURCES}/${TABLES_FOLDER}`;
 
+/** The host's `language.*` packages the grammar classes live in. */
+const GrammarArea = {
+  SYNTAX: "syntax",
+  NAMING: "naming",
+  EDITING: "editing"
+} as const;
+
 /**
  * Each class a parsed language has: its name's end, the host class it extends and its package, and the point that
  * takes it. Every one is written whatever the grammar describes, so describing more is an edit of data only.
@@ -24,7 +31,7 @@ const GRAMMAR_CLASSES = [
   {
     suffix: "ParserDefinition",
     base: "GrammarParserDefinition",
-    area: "syntax",
+    area: GrammarArea.SYNTAX,
     point: "lang.parserDefinition",
     keyAttribute: "language",
     classAttribute: "implementationClass"
@@ -32,7 +39,7 @@ const GRAMMAR_CLASSES = [
   {
     suffix: "HighlighterFactory",
     base: "GrammarHighlighterFactory",
-    area: "syntax",
+    area: GrammarArea.SYNTAX,
     point: "lang.syntaxHighlighterFactory",
     keyAttribute: "language",
     classAttribute: "implementationClass"
@@ -40,7 +47,7 @@ const GRAMMAR_CLASSES = [
   {
     suffix: "FoldingBuilder",
     base: "GrammarFoldingBuilder",
-    area: "syntax",
+    area: GrammarArea.SYNTAX,
     point: "lang.foldingBuilder",
     keyAttribute: "language",
     classAttribute: "implementationClass"
@@ -48,7 +55,7 @@ const GRAMMAR_CLASSES = [
   {
     suffix: "StructureViewFactory",
     base: "GrammarStructureViewFactory",
-    area: "syntax",
+    area: GrammarArea.SYNTAX,
     point: "lang.psiStructureViewFactory",
     keyAttribute: "language",
     classAttribute: "implementationClass"
@@ -56,7 +63,7 @@ const GRAMMAR_CLASSES = [
   {
     suffix: "BraceMatcher",
     base: "GrammarBraceMatcher",
-    area: "syntax",
+    area: GrammarArea.SYNTAX,
     point: "lang.braceMatcher",
     keyAttribute: "language",
     classAttribute: "implementationClass"
@@ -64,7 +71,7 @@ const GRAMMAR_CLASSES = [
   {
     suffix: "FindUsagesProvider",
     base: "GrammarFindUsagesProvider",
-    area: "naming",
+    area: GrammarArea.NAMING,
     point: "lang.findUsagesProvider",
     keyAttribute: "language",
     classAttribute: "implementationClass"
@@ -72,7 +79,7 @@ const GRAMMAR_CLASSES = [
   {
     suffix: "NamesValidator",
     base: "GrammarNamesValidator",
-    area: "naming",
+    area: GrammarArea.NAMING,
     point: "lang.namesValidator",
     keyAttribute: "language",
     classAttribute: "implementationClass"
@@ -80,7 +87,7 @@ const GRAMMAR_CLASSES = [
   {
     suffix: "FormattingModelBuilder",
     base: "GrammarFormattingModelBuilder",
-    area: "editing",
+    area: GrammarArea.EDITING,
     point: "lang.formatter",
     keyAttribute: "language",
     classAttribute: "implementationClass"
@@ -88,7 +95,7 @@ const GRAMMAR_CLASSES = [
   {
     suffix: "QuoteHandler",
     base: "GrammarQuoteHandler",
-    area: "editing",
+    area: GrammarArea.EDITING,
     point: "lang.quoteHandler",
     keyAttribute: "language",
     classAttribute: "implementationClass"
@@ -96,7 +103,7 @@ const GRAMMAR_CLASSES = [
   {
     suffix: "ColorSettingsPage",
     base: "GrammarColorSettingsPage",
-    area: "editing",
+    area: GrammarArea.EDITING,
     point: "colorSettingsPage",
     keyAttribute: undefined,
     classAttribute: "implementation"
@@ -110,7 +117,7 @@ function renderClasses({ className, language, slug }: NamedLanguage) {
     name: holder,
     imports: [
       {
-        area: "syntax",
+        area: GrammarArea.SYNTAX,
         base: "HostGrammar"
       },
       ...GRAMMAR_CLASSES

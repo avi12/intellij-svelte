@@ -40,6 +40,11 @@ import java.util.regex.Pattern;
  * objects to new class shapes and has crashed the IDE's JVM doing so.
  */
 public final class HotSwapAgent {
+  // The refusal codes `dev` reads (`host/failure.rs`)
+  private static final String ENHANCED_REDEFINITION = "enhancedRedefinition";
+  private static final String REDEFINITION_UNSUPPORTED = "redefinitionUnsupported";
+  private static final String PLUGIN_NOT_LOADED = "pluginNotLoaded";
+  private static final String REFLECTION_DENIED = "reflectionDenied";
   private static final long INTERVAL_MILLISECONDS = 500;
   private static final String ENHANCED_FLAG = "-XX:+AllowEnhancedClassRedefinition";
 
@@ -225,10 +230,10 @@ public final class HotSwapAgent {
   private static String swap(Instrumentation instrumentation, Map<String, byte[]> running, Map<String, byte[]> built)
     throws Exception {
     if (ManagementFactory.getRuntimeMXBean().getInputArguments().contains(ENHANCED_FLAG)) {
-      throw new Refusal("enhancedRedefinition", ENHANCED_FLAG);
+      throw new Refusal(ENHANCED_REDEFINITION, ENHANCED_FLAG);
     }
     if (!instrumentation.isRedefineClassesSupported()) {
-      throw new Refusal("redefinitionUnsupported", System.getProperty("java.vm.version"));
+      throw new Refusal(REDEFINITION_UNSUPPORTED, System.getProperty("java.vm.version"));
     }
     Map<String, List<Class<?>>> loaded = new HashMap<>();
     Class<?>[] all = instrumentation.getAllLoadedClasses();
@@ -247,7 +252,7 @@ public final class HotSwapAgent {
       }
     }
     if (pluginLoader == null) {
-      throw new Refusal("pluginNotLoaded", "no class of the plugin is loaded");
+      throw new Refusal(PLUGIN_NOT_LOADED, "no class of the plugin is loaded");
     }
     List<String> pending = new ArrayList<>();
     for (var entry : built.entrySet()) {
@@ -260,7 +265,7 @@ public final class HotSwapAgent {
     for (var entry : loaded.entrySet()) {
       for (Class<?> type : entry.getValue()) {
         if (!instrumentation.isModifiableClass(type)) {
-          throw new Refusal("redefinitionUnsupported", type.getName() + " cannot be modified");
+          throw new Refusal(REDEFINITION_UNSUPPORTED, type.getName() + " cannot be modified");
         }
       }
     }
@@ -268,7 +273,7 @@ public final class HotSwapAgent {
     try {
       define = defineClassOf(instrumentation);
     } catch (Throwable error) {
-      throw new Refusal("reflectionDenied", String.valueOf(error));
+      throw new Refusal(REFLECTION_DENIED, String.valueOf(error));
     }
     int added = 0;
     boolean isProgressing = true;

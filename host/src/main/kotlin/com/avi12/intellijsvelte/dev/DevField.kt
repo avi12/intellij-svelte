@@ -1,0 +1,32 @@
+package com.avi12.intellijsvelte.dev
+
+/** The member names of the files `dev` and the host exchange, and of the contributions `prepare --dev` writes. */
+internal object DevField {
+  const val CONTRIBUTIONS = "contributions"
+  const val KIND = "kind"
+  const val XML = "xml"
+  const val IS_STATIC = "isStatic"
+  const val POINT = "point"
+  const val AREA = "area"
+  const val BEAN_CLASS = "beanClass"
+  const val TOPIC_CLASS = "topicClass"
+  const val TOPIC_FIELD = "topicField"
+  const val IS_OPTIONAL = "isOptional"
+  const val IS_DYNAMIC = "isDynamic"
+  const val POINT_STAMP = "pointStamp"
+  const val RESOURCE_STAMP = "resourceStamp"
+  const val STAMP = "stamp"
+  const val RESOURCES = "resources"
+  const val APP_FILES = "appFiles"
+  const val IS_CODE_OLD = "isCodeOld"
+  const val FAILURE = "failure"
+  const val REASON = "reason"
+  const val DETAIL = "detail"
+  const val REGISTERED = "registered"
+  const val DISPOSED = "disposed"
+  const val NOTES = "notes"
+  const val ERRORS = "errors"
+  const val NOTICE = "notice"
+  const val TITLE = "title"
+  const val TEXT = "text"
+}

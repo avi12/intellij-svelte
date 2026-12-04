@@ -5,24 +5,31 @@ import type { Readable, Writable } from "node:stream";
 
 import { z } from "zod";
 
+/** The kinds of message the protocol has. */
+const DapMessageType = {
+  RESPONSE: "response",
+  EVENT: "event",
+  REQUEST: "request"
+} as const;
+
 const HEADER_END = "\r\n\r\n";
 const LENGTH_HEADER = /Content-Length: *(?<length>\d+)/iu;
 
 const messageSchema = z.discriminatedUnion("type", [
   z.object({
-    type: z.literal("response"),
+    type: z.literal(DapMessageType.RESPONSE),
     request_seq: z.int(),
     success: z.boolean(),
     message: z.string().optional(),
     body: z.unknown().optional()
   }),
   z.object({
-    type: z.literal("event"),
+    type: z.literal(DapMessageType.EVENT),
     event: z.string(),
     body: z.unknown().optional()
   }),
   z.object({
-    type: z.literal("request"),
+    type: z.literal(DapMessageType.REQUEST),
     seq: z.int(),
     command: z.string()
   })
@@ -87,7 +94,7 @@ export function connectDebugAdapter({
     }
 
     const message = parsed.data;
-    if (message.type === "event") {
+    if (message.type === DapMessageType.EVENT) {
       onEvent({
         event: message.event,
         body: message.body
@@ -96,9 +103,9 @@ export function connectDebugAdapter({
     }
 
     // A request of the adapter's own (`runInTerminal`, `startDebugging`) is refused, which it must expect
-    if (message.type === "request") {
+    if (message.type === DapMessageType.REQUEST) {
       send({
-        type: "response",
+        type: DapMessageType.RESPONSE,
         request_seq: message.seq,
         command: message.command,
         success: false,
@@ -162,7 +169,7 @@ export function connectDebugAdapter({
         reject
       });
       send({
-        type: "request",
+        type: DapMessageType.REQUEST,
         command,
         arguments: args
       });

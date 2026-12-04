@@ -15,9 +15,9 @@ import com.intellij.openapi.application.ApplicationInfo
  * @return Whether the request was such a notice, which then asks for nothing to be applied.
  */
 internal fun showNotice(request: JsonValue): Boolean {
-  val notice = request.member("notice")
-  val title = notice.member("title").stringOrNull() ?: return false
-  val text = notice.member("text").stringOrNull() ?: return false
+  val notice = request.member(DevField.NOTICE)
+  val title = notice.member(DevField.TITLE).stringOrNull() ?: return false
+  val text = notice.member(DevField.TEXT).stringOrNull() ?: return false
   warn(title, text)
   return true
 }

@@ -113,17 +113,17 @@ internal class DevContributions(
       return
     }
     val document = JsonReader(request.readText()).readDocument()
-    val stamp = document.member("stamp").doubleOrNull()?.toLong() ?: return
+    val stamp = document.member(DevField.STAMP).doubleOrNull()?.toLong() ?: return
     val isHandled = stamp == handledStamp
     if (isHandled) {
       return
     }
     handledStamp = stamp
-    val changed = document.member("resources").stringsOrEmpty()
-    val appFiles = document.member("appFiles").stringsOrEmpty()
-    val isCodeOld = document.member("isCodeOld").booleanOrNull() ?: false
+    val changed = document.member(DevField.RESOURCES).stringsOrEmpty()
+    val appFiles = document.member(DevField.APP_FILES).stringsOrEmpty()
+    val isCodeOld = document.member(DevField.IS_CODE_OLD).booleanOrNull() ?: false
     // Received now, applied once no modal dialog is open: `dev` then waits instead of reloading the plugin
-    val receipt = JsonWriter.write(jsonObject("stamp" to JsonNumber(stamp.toDouble())))
+    val receipt = JsonWriter.write(jsonObject(DevField.STAMP to JsonNumber(stamp.toDouble())))
     writeAtomically(exchange.resolve(RECEIPT_FILE), receipt)
     ApplicationManager.getApplication().invokeLater({
       val nothing = ApplyOutcome(0, 0, emptyList(), emptyList())
@@ -141,15 +141,20 @@ internal class DevContributions(
   ) {
     val failure =
       outcome.failure?.let {
-        "failure" to jsonObject("reason" to JsonString(it.reason.wireName), "detail" to JsonString(it.detail))
+        val reported =
+          jsonObject(
+            DevField.REASON to JsonString(it.reason.wireName),
+            DevField.DETAIL to JsonString(it.detail)
+          )
+        DevField.FAILURE to reported
       }
     val members =
       listOfNotNull(
-        "stamp" to JsonNumber(stamp.toDouble()),
-        "registered" to outcome.registered.toJson(),
-        "disposed" to outcome.disposed.toJson(),
-        "notes" to JsonArray(outcome.notes.map(::JsonString)),
-        "errors" to JsonArray(outcome.errors.map(::JsonString)),
+        DevField.STAMP to JsonNumber(stamp.toDouble()),
+        DevField.REGISTERED to outcome.registered.toJson(),
+        DevField.DISPOSED to outcome.disposed.toJson(),
+        DevField.NOTES to JsonArray(outcome.notes.map(::JsonString)),
+        DevField.ERRORS to JsonArray(outcome.errors.map(::JsonString)),
         failure
       )
     val text = JsonWriter.write(JsonObject(members.toMap()))

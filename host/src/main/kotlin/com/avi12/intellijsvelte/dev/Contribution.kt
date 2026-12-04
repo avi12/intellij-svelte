@@ -67,22 +67,22 @@ internal data class ContributionChange(
 )
 
 internal fun readContributions(document: JsonValue): List<Contribution> =
-  document.member("contributions").itemsOrEmpty().mapNotNull { item ->
-    val kind = ContributionKind.of(item.member("kind").stringOrNull()) ?: return@mapNotNull null
-    val xml = item.member("xml").stringOrNull() ?: return@mapNotNull null
+  document.member(DevField.CONTRIBUTIONS).itemsOrEmpty().mapNotNull { item ->
+    val kind = ContributionKind.of(item.member(DevField.KIND).stringOrNull()) ?: return@mapNotNull null
+    val xml = item.member(DevField.XML).stringOrNull() ?: return@mapNotNull null
     Contribution(
       kind = kind,
       xml = xml,
-      isStatic = item.member("isStatic").booleanOrNull() ?: false,
-      point = item.member("point").stringOrNull(),
-      area = item.member("area").stringOrNull(),
-      beanClass = item.member("beanClass").stringOrNull(),
-      topicClass = item.member("topicClass").stringOrNull(),
-      topicField = item.member("topicField").stringOrNull(),
-      isOptional = item.member("isOptional").booleanOrNull() ?: false,
-      isDynamic = item.member("isDynamic").booleanOrNull() ?: true,
-      pointStamp = item.member("pointStamp").stringOrNull(),
-      resourceStamp = item.member("resourceStamp").stringOrNull()
+      isStatic = item.member(DevField.IS_STATIC).booleanOrNull() ?: false,
+      point = item.member(DevField.POINT).stringOrNull(),
+      area = item.member(DevField.AREA).stringOrNull(),
+      beanClass = item.member(DevField.BEAN_CLASS).stringOrNull(),
+      topicClass = item.member(DevField.TOPIC_CLASS).stringOrNull(),
+      topicField = item.member(DevField.TOPIC_FIELD).stringOrNull(),
+      isOptional = item.member(DevField.IS_OPTIONAL).booleanOrNull() ?: false,
+      isDynamic = item.member(DevField.IS_DYNAMIC).booleanOrNull() ?: true,
+      pointStamp = item.member(DevField.POINT_STAMP).stringOrNull(),
+      resourceStamp = item.member(DevField.RESOURCE_STAMP).stringOrNull()
     )
   }
 
