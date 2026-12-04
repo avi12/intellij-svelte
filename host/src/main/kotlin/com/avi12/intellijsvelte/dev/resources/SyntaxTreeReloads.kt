@@ -1,9 +1,8 @@
 package com.avi12.intellijsvelte.dev.resources
 
 import com.avi12.intellijsvelte.dev.openProjects
+import com.avi12.intellijsvelte.dev.pluginLoader
 import com.avi12.intellijsvelte.language.grammar.isGrammarChange
-import com.avi12.intellijsvelte.language.syntax.GrammarParserDefinition
-import com.intellij.lang.LanguageParserDefinitions
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.WriteAction
 import com.intellij.openapi.components.service
@@ -11,7 +10,6 @@ import com.intellij.openapi.editor.EditorFactory
 import com.intellij.openapi.editor.ex.EditorEx
 import com.intellij.openapi.editor.highlighter.EditorHighlighterFactory
 import com.intellij.openapi.fileEditor.FileEditorManager
-import com.intellij.openapi.fileTypes.LanguageFileType
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.util.FileContentUtilCore
@@ -27,14 +25,15 @@ internal fun grammarGeneration(): Int {
   return generations().current
 }
 
-private fun isParsedHere(file: VirtualFile): Boolean {
-  val language = (file.fileType as? LanguageFileType)?.language ?: return false
-  return LanguageParserDefinitions.INSTANCE.forLanguage(language) is GrammarParserDefinition
-}
+/**
+ * Whether the file is of a language of this plugin: the ones that parse here now, and the ones that just lost their
+ * grammar, whose new file type is this plugin's too.
+ */
+private fun isOfThisPlugin(file: VirtualFile): Boolean = file.fileType.javaClass.classLoader === pluginLoader
 
-/** Parses the open files of this plugin's grammars again, and has their editors lex them anew. */
+/** Parses the open files of this plugin's languages again, and has their editors lex them anew. */
 private fun reparseOpenFiles(project: Project) {
-  val files = FileEditorManager.getInstance(project).openFiles.filter(::isParsedHere)
+  val files = FileEditorManager.getInstance(project).openFiles.filter(::isOfThisPlugin)
   if (files.isEmpty()) {
     return
   }
