@@ -3,6 +3,7 @@
 
 use std::collections::HashMap;
 
+use rayon::prelude::*;
 use serde::Deserialize;
 
 use crate::extensions::jvm::signature::{
@@ -158,36 +159,75 @@ fn library_arity(name: &str) -> usize {
 #[derive(Debug)]
 pub(crate) struct IndexedModel {
     pub(crate) model: Model,
-    /// The first type of each name (what `find` gives).
-    first_type: HashMap<String, usize>,
-    /// The last type of each name (what a `Map` built from the list gives).
-    last_type: HashMap<String, usize>,
+    types: HashMap<String, TypeEntry>,
     first_point: HashMap<String, usize>,
-    class_signatures: Vec<Option<Result<ClassSignature, ParseError>>>,
-    member_signatures: Vec<Vec<Result<MethodSignature, ParseError>>>,
+    signatures: Vec<TypeSignatures>,
     /// The first class signature that could not be read, which fails every surface as the TypeScript one did.
     pub(crate) malformed: Option<ParseError>,
-    arities: HashMap<String, usize>,
+}
+
+/// Where the types of one name are.
+#[derive(Debug)]
+struct TypeEntry {
+    /// The first type of the name (what `find` gives).
+    first: usize,
+    /// The last type of the name (what a `Map` built from the list gives).
+    last: usize,
+    /// How many type arguments the last one takes.
+    arity: usize,
+}
+
+/// The signatures of one type, read.
+#[derive(Debug)]
+struct TypeSignatures {
+    class: Option<Result<ClassSignature, ParseError>>,
+    members: Vec<Result<MethodSignature, ParseError>>,
+}
+
+impl TypeSignatures {
+    fn read(model_type: &ModelType, names: &mut Interner) -> Self {
+        let class = model_type
+            .signature
+            .as_deref()
+            .map(|text| parse_class_signature(text, names));
+        let members = model_type
+            .members
+            .iter()
+            .map(|member| {
+                let text = member
+                    .signature
+                    .as_deref()
+                    .unwrap_or(&member.jvm_descriptor);
+                parse_method_signature(text, names)
+            })
+            .collect();
+        Self { class, members }
+    }
+}
+
+// Reading signatures is most of indexing a real model, so each thread reads a run of types with
+// its own interner; a name is then stored at most once per thread.
+fn read_signatures(types: &[ModelType]) -> Vec<TypeSignatures> {
+    let run = types.len().div_ceil(rayon::current_num_threads()).max(1);
+    types
+        .par_chunks(run)
+        .flat_map_iter(|chunk| {
+            let mut names = Interner::default();
+            chunk
+                .iter()
+                .map(move |model_type| TypeSignatures::read(model_type, &mut names))
+        })
+        .collect()
 }
 
 impl IndexedModel {
     /// Indexes a model and reads its signatures.
     pub(crate) fn new(model: Model) -> Self {
-        let mut names = Interner::default();
-        let mut first_type = HashMap::with_capacity(model.types.len());
-        let mut last_type = HashMap::with_capacity(model.types.len());
-        let mut class_signatures = Vec::with_capacity(model.types.len());
-        let mut member_signatures = Vec::with_capacity(model.types.len());
-        let mut arities = HashMap::with_capacity(model.types.len());
+        let signatures = read_signatures(&model.types);
+        let mut types: HashMap<String, TypeEntry> = HashMap::with_capacity(model.types.len());
         let mut malformed = None;
-        for (i_type, model_type) in model.types.iter().enumerate() {
-            first_type.entry(model_type.name.clone()).or_insert(i_type);
-            last_type.insert(model_type.name.clone(), i_type);
-            let class = model_type
-                .signature
-                .as_deref()
-                .map(|text| parse_class_signature(text, &mut names));
-            let arity = match &class {
+        for (i_type, (model_type, read)) in model.types.iter().zip(&signatures).enumerate() {
+            let arity = match &read.class {
                 Some(Ok(signature)) => signature.formals.len(),
                 Some(Err(error)) => {
                     malformed.get_or_insert_with(|| error.clone());
@@ -195,21 +235,17 @@ impl IndexedModel {
                 }
                 None => 0,
             };
-            arities.insert(model_type.name.clone(), arity);
-            class_signatures.push(class);
-            member_signatures.push(
-                model_type
-                    .members
-                    .iter()
-                    .map(|member| {
-                        let text = member
-                            .signature
-                            .as_deref()
-                            .unwrap_or(&member.jvm_descriptor);
-                        parse_method_signature(text, &mut names)
-                    })
-                    .collect(),
-            );
+            types
+                .entry(model_type.name.clone())
+                .and_modify(|entry| {
+                    entry.last = i_type;
+                    entry.arity = arity;
+                })
+                .or_insert(TypeEntry {
+                    first: i_type,
+                    last: i_type,
+                    arity,
+                });
         }
         let mut first_point = HashMap::with_capacity(model.extension_points.len());
         for (i_point, point) in model.extension_points.iter().enumerate() {
@@ -217,26 +253,23 @@ impl IndexedModel {
         }
         Self {
             model,
-            first_type,
-            last_type,
+            types,
             first_point,
-            class_signatures,
-            member_signatures,
+            signatures,
             malformed,
-            arities,
         }
     }
 
     /// The first type of the name, as `model.types.find` gives it.
     pub(crate) fn find_type(&self, name: &str) -> Option<&ModelType> {
-        self.first_type
+        self.types
             .get(name)
-            .and_then(|position| self.model.types.get(*position))
+            .and_then(|entry| self.model.types.get(entry.first))
     }
 
     /// The last type of the name with its position, as a map of the types gives it.
     pub(crate) fn mapped_type(&self, name: &str) -> Option<usize> {
-        self.last_type.get(name).copied()
+        self.types.get(name).map(|entry| entry.last)
     }
 
     /// The type at a position.
@@ -256,7 +289,9 @@ impl IndexedModel {
         &self,
         position: usize,
     ) -> Option<&Result<ClassSignature, ParseError>> {
-        self.class_signatures.get(position).and_then(Option::as_ref)
+        self.signatures
+            .get(position)
+            .and_then(|read| read.class.as_ref())
     }
 
     /// The signature of a member of the type at a position.
@@ -265,17 +300,16 @@ impl IndexedModel {
         position: usize,
         member: usize,
     ) -> Option<&Result<MethodSignature, ParseError>> {
-        self.member_signatures
+        self.signatures
             .get(position)
-            .and_then(|members| members.get(member))
+            .and_then(|read| read.members.get(member))
     }
 
     /// How many type arguments a class takes: the model's classes by their signature, a few Java library classes by
     /// table, else none.
     pub(crate) fn arity(&self, name: &str) -> usize {
-        self.arities
+        self.types
             .get(name)
-            .copied()
-            .unwrap_or_else(|| library_arity(name))
+            .map_or_else(|| library_arity(name), |entry| entry.arity)
     }
 }
