@@ -7,6 +7,8 @@
 
 mod jvm;
 mod model;
+#[cfg(test)]
+mod parity;
 mod plan;
 mod policy;
 mod shape;
