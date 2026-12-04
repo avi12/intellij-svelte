@@ -1,4 +1,6 @@
 // chrome.storage, navigator.credentials and chrome.alarms, beside the web storage: what this folder gives plugins.
+export { alarms } from "./alarms.ts";
+export type { Alarm, AlarmCreateInfo } from "./alarms.ts";
 export { storage } from "./chrome-storage.ts";
 export type { StorageArea, StorageChange, StorageChanges, StorageKeys } from "./chrome-storage.ts";
 export { credentials, PasswordCredential } from "./credentials.ts";
