@@ -37,6 +37,7 @@
     "native/Cargo.toml",
     "native/Cargo.lock",
     "native/crates",
+    "native/prebuilt",
     "README.md",
     "web-types.json",
     "css-data.json",
@@ -84,6 +85,10 @@
     "./bridge/types/*": {
       "types": "./dist/bridge/generated/*.d.ts",
       "default": "./dist/bridge/generated/*.js"
+    },
+    "./native-addon": {
+      "types": "./dist/native-addon/index.d.ts",
+      "default": "./dist/native-addon/index.js"
     },
     "./ide": {
       "types": "./dist/ide/index.d.ts",
