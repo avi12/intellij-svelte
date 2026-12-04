@@ -37,6 +37,11 @@
   },
   "overrides": [
     {
+      // The fixture recorder reads the TypeScript engine's internals from the outside, untyped, to write them as JSON.
+      "files": ["scripts/style-engine/dump-fixtures.ts"],
+      "rules": { "typescript/consistent-type-assertions": "off" }
+    },
+    {
       // `import.meta.hot` is Vite's API: `accept(dependencies, callback)` is positional.
       "files": ["native/crates/web-hot/browser/client.js"],
       "rules": { "house/positional-parameters": "off" }

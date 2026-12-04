@@ -150,6 +150,7 @@
   "scripts": {
     "build": "node scripts/pack/build.ts",
     "check": "tsrs --noEmit && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "style-engine:fixtures": "node --import ./scripts/style-engine/record-hooks.ts --import ./scripts/test/register.ts scripts/style-engine/dump-fixtures.ts",
     "test": "node --import ./scripts/test/register.ts --test \"src/**/*.test.ts\" \"examples/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "lint": "node scripts/lint/lint.ts",
     "lint:fix": "avi12-lint --fix",
