@@ -218,3 +218,22 @@ fn an_added_or_removed_grammar_swaps_its_classes_and_applies_the_rest() {
     let found = changed(&files, (&walk, &walk), true);
     assert_eq!(found.action, Action::Swap { is_applied: true });
 }
+
+#[test]
+fn a_new_name_or_version_is_said_and_stops_nothing() {
+    let before = format!(
+        "<name>A</name>
+<version>1</version>
+{}",
+        walk("t")
+    );
+    let after = format!(
+        "<name>B</name>
+<version>2</version>
+{}",
+        walk("t")
+    );
+    let found = changed(&[DESCRIPTOR], (&before, &after), true);
+    assert_eq!(found.stale_identity, ["name", "version"]);
+    assert_eq!(found.action, Action::Apply);
+}

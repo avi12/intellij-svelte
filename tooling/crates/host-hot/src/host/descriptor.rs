@@ -5,6 +5,13 @@ use std::collections::BTreeSet;
 const PLUGIN_ID: (&str, &str) = ("<id>", "</id>");
 const IDEA_VERSION: (&str, &str) = ("<idea-version", "/>");
 const DEPENDS: (&str, &str) = ("<depends", "</depends>");
+/// What the IDE shows of the plugin and reads once, none of which stops anything else applying.
+const IDENTITY: [(&str, (&str, &str)); 4] = [
+    ("name", ("<name>", "</name>")),
+    ("version", ("<version>", "</version>")),
+    ("vendor", ("<vendor", "</vendor>")),
+    ("description", ("<description>", "</description>")),
+];
 const EXTENSIONS: (&str, &str) = ("<extensions defaultExtensionNs=\"", "</extensions>");
 /// `element()` writes a plugin's descriptor with its extensions one level inside `<extensions>`.
 const EXTENSION_LINE: &str = "    <";
@@ -59,6 +66,15 @@ fn extension_names(descriptor: &str) -> BTreeSet<String> {
         }
     }
     names
+}
+
+/// Which parts of the plugin's identity differ: the IDE keeps what it read at start.
+pub(super) fn changed_identity(before: &str, after: &str) -> Vec<&'static str> {
+    IDENTITY
+        .iter()
+        .filter(|(_, tags)| facts(before, *tags) != facts(after, *tags))
+        .map(|&(subject, _)| subject)
+        .collect()
 }
 
 /// A descriptor but for its dependencies and the space they leave.

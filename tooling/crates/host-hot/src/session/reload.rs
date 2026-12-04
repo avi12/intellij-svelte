@@ -117,6 +117,12 @@ impl Session<'_> {
         let points = &self.report.non_dynamic_points;
         let is_non_dynamic = |name: &str| points.iter().any(|point| point == name);
         let plan = plan(&self.running, &after, &is_non_dynamic, true);
+        if !plan.stale_identity.is_empty() {
+            println!(
+                "The plugin's {} changed: the IDE reads that only as it starts, and shows the                  new one at its next run",
+                plan.stale_identity.join(", ")
+            );
+        }
         match &plan.action {
             Action::None => self.said_pending = None,
             Action::Live => {

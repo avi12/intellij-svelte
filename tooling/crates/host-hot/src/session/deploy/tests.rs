@@ -8,6 +8,7 @@ fn plan(action: Action, has_new_dependencies: bool) -> Plan {
         changed: vec!["build.gradle.kts".to_owned()],
         forced_by: vec!["build.gradle.kts".to_owned()],
         has_new_dependencies,
+        stale_identity: Vec::new(),
     }
 }
 

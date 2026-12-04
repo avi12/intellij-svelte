@@ -4,7 +4,9 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use crate::contract::{LSP_FOLDER, PLUGIN_XML_FILE, RESOURCES, TEXTMATE_FOLDER};
-use crate::host::descriptor::{has_same_dependencies, restart_reason, without_dependencies};
+use crate::host::descriptor::{
+    changed_identity, has_same_dependencies, restart_reason, without_dependencies,
+};
 use crate::host::snapshot::Host;
 
 const CODE_FOLDERS: [&str; 2] = ["src/main/kotlin/", "src/main/java/"];
@@ -43,6 +45,8 @@ pub(crate) struct Plan {
     pub(crate) forced_by: Vec<String>,
     /// Whether the dependencies plugin.xml declares changed.
     pub(crate) has_new_dependencies: bool,
+    /// The parts of the plugin's identity the IDE keeps showing as they were.
+    pub(crate) stale_identity: Vec<&'static str>,
 }
 
 impl Plan {
@@ -169,6 +173,7 @@ pub(crate) fn plan(
         changed: changed.clone(),
         forced_by,
         has_new_dependencies,
+        stale_identity: changed_identity(&before.descriptor, &after.descriptor),
     };
     if changed.is_empty() {
         return made(Action::None, Vec::new());
