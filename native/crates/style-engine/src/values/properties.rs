@@ -2,7 +2,7 @@
 //! inherited, and the translator that turns its value into style keys.
 
 mod explain;
-mod table;
+pub(crate) mod table;
 
 use crate::values::keys::engine;
 use crate::values::keys::wire;

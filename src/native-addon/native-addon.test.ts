@@ -26,6 +26,11 @@ function openFixture(file: string) {
   const version = readFileSync(file, "utf8");
   return {
     addonVersion: () => version,
+    cssRegistry: () => "",
+    declarationProblem: () => null,
+    declarationWarning: () => null,
+    checkStylesheet: () => null,
+    matchMedia: () => null,
     StyleEngine: class {
       version() {
         return version;

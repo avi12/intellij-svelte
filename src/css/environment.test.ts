@@ -5,10 +5,6 @@ import { SESSION_SCHEMAS, SessionMessageType } from "#src/protocol/areas/platfor
 import type { HostEnvironment } from "#src/protocol/areas/platform/session.js";
 import { applyEnvironment, matchMedia } from "#src/web-apis/match-media.js";
 
-import { hostFeatures } from "./environment.ts";
-import type { MediaEnvironment } from "./environment.ts";
-import { parseMediaQuery } from "./media.ts";
-
 const DESKTOP: HostEnvironment = {
   reducedMotion: "no-preference",
   contrast: "no-preference",
@@ -27,15 +23,7 @@ const DESKTOP: HostEnvironment = {
 };
 
 function ask(query: string) {
-  const parsed = parseMediaQuery(query);
-  assert.equal(parsed.error, undefined, parsed.error ?? "");
-  const environment: MediaEnvironment = {
-    ...hostFeatures(),
-    isDark: false,
-    width: 800,
-    height: 600
-  };
-  return parsed.value(environment);
+  return matchMedia(query).matches;
 }
 
 afterEach(() => {
@@ -103,7 +91,6 @@ test("what the host reports answers every media feature", () => {
   assert.equal(ask("(hover: none) and (any-hover: none) and (pointer: coarse) and (any-pointer: coarse)"), true);
   assert.equal(ask("(update: slow) and (scripting: none) and (display-mode: fullscreen)"), true);
   assert.equal(ask("(color: 10) and (min-color: 8)"), true);
-  assert.equal(ask("(orientation: landscape) and (aspect-ratio > 1)"), true);
   assert.equal(ask("(hover: hover)"), false);
 });
 

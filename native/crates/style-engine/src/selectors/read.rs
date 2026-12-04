@@ -1,7 +1,7 @@
 //! Parses selectors the tree can answer: tags, classes, ids, `*`, the state pseudo-classes,
 //! `[attribute]` tests, the parts' pseudo-elements, `:is()`, `:where()`, `:not()`, `:has()` and the
 //! descendant and child combinators. A selector it cannot answer is an error that names the reason,
-//! word for word as `src/css/selectors/selector.ts` says it.
+//! word for word as the frozen fixtures record it.
 
 use crate::javascript::number::js_trim;
 use crate::selectors::list::{collapse, split_list, strip_globals};

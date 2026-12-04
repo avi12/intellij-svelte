@@ -1,5 +1,5 @@
 //! The runtime CSS engine of intellij-svelte in Rust: stylesheets, selectors, the cascade and the
-//! styled tree's invalidation, answering exactly as the TypeScript engine in `src/css/` does.
+//! styled tree's invalidation, the one place that says what the CSS of a plugin means.
 
 pub mod javascript;
 pub mod values;

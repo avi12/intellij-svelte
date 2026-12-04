@@ -2,14 +2,14 @@
 // buffered and cross into the addon once per flush; the engine's state is a cache of the DOM, so a swapped
 // addon is rebuilt from a snapshot of it.
 
-import { hostReport, isDarkScheme, onEnvironmentChange } from "#src/css/resolve/environment.js";
-import type { HostState } from "#src/css/selectors/parts.js";
+import { hostReport, isDarkScheme, onEnvironmentChange } from "#src/css/environment.js";
 import { onStylesheetsChange, stylesheetSources } from "#src/css/stylesheet/registry.js";
 import type { StylesheetSource } from "#src/css/stylesheet/registry.js";
 import { flushSchema } from "#src/native-addon/exports.js";
 import type { StyleEngine } from "#src/native-addon/exports.js";
 import { onAddonSwap, runtimeAddon } from "#src/native-addon/index.js";
 import type { Operation } from "#src/protocol/names/ops.js";
+import type { HostState } from "#src/protocol/names/parts.js";
 
 /** A size the host reported, in CSS pixels. */
 interface BoxSize {

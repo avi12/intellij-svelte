@@ -37,11 +37,6 @@
   },
   "overrides": [
     {
-      // The fixture recorder reads the TypeScript engine's internals from the outside, untyped, to write them as JSON.
-      "files": ["scripts/style-engine/dump-fixtures.ts"],
-      "rules": { "typescript/consistent-type-assertions": "off" }
-    },
-    {
       // `import.meta.hot` is Vite's API: `accept(dependencies, callback)` is positional.
       "files": ["native/crates/web-hot/browser/client.js"],
       "rules": { "house/positional-parameters": "off" }
@@ -106,15 +101,13 @@
     },
     {
       // Recursive functions of the extension shims (the JVM signature reader, the Kotlin and TypeScript type writers, the
-      // media query parser, whose conditions nest, the tree's wire form,
+      // tree's wire form,
       // answer shapes): TypeScript cannot infer the type of a function that returns itself, so they write their return types.
       "files": [
         "src/extensions/jvm/jvm-signature.ts",
         "src/extensions/jvm/kotlin-types.ts",
         "src/extensions/shape/shape.ts",
         "src/extensions/shape/shape-kotlin.ts",
-        "src/css/resolve/media.ts",
-        "src/css/values/value.ts",
         "src/extensions/shape/ts-types.ts",
         "src/components/widget/tree-nodes.ts"
       ],

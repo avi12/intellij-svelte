@@ -2,11 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { HOST_STATES, Part } from "#src/css/selectors/parts.js";
-import { WireKey } from "#src/css/values/properties.js";
-
 import { MessageType, PROTOCOL_VERSION } from "./names/message-type.ts";
+import { HOST_STATES, Part } from "./names/parts.ts";
 import { Tag } from "./names/tag.ts";
+import { WireKey } from "./names/wire-keys.ts";
 
 const KOTLIN_ROOT = new URL("../../host/src/main/kotlin/com/avi12/intellijsvelte/", import.meta.url);
 

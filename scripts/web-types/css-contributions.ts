@@ -1,42 +1,24 @@
-import { acceptedValues } from "#src/css/catalog.js";
-import { parseSelector } from "#src/css/selectors/selector.js";
-import { describeProperties } from "#src/css/values/properties.js";
+import { cssProperties as engineProperties, cssPseudoClasses as enginePseudoClasses } from "#src/css/catalog.js";
 
-// What the CSS engine understands, read from its own public surface so this stays true as the registry changes:
-// the properties (and what they accept and do) from `describeProperties`, the pseudo-classes from the message the
-// selector parser gives for one it does not know. Anything the engine does not list is not offered.
+// What the CSS engine understands, read from its registry so this stays true as the engine changes. Anything the
+// engine does not list is not offered.
 
-const NAME_PATTERN = /`([^`]+)`/gu;
-const SUPPORTED_PATTERN = /supported: (?<list>.*)$/u;
-const PSEUDO_PATTERN = /:([a-z-]+)(?![\w(-])/gu;
 const CUSTOM_DATA_VERSION = 1.1;
-const PROBE = ":unsupported-probe";
 
 /** Every property the engine supports, with the values it accepts and what it does. */
 export function cssProperties() {
-  const rows = describeProperties()
-    .split("\n")
-    .filter(line => line.startsWith("| `"));
-  return rows.flatMap(row => {
-    const [names = "", accepts = "", effect = ""] = row
-      .slice(1, -1)
-      .split(" | ")
-      .map(cell => cell.trim());
-    return [...names.matchAll(NAME_PATTERN)].map(match => ({
-      name: match[1] ?? "",
-      description: effect,
-      values: acceptedValues(accepts)
-    }));
-  });
+  return engineProperties().map(({ name, effect, values }) => ({
+    name,
+    description: effect,
+    values
+  }));
 }
 
 /** Every pseudo-class the selector parser admits. */
 export function cssPseudoClasses() {
-  const message = parseSelector(PROBE).error ?? "";
-  const list = SUPPORTED_PATTERN.exec(message)?.groups?.["list"] ?? "";
-  return [...list.matchAll(PSEUDO_PATTERN)].map(match => ({
-    name: match[1] ?? "",
-    description: `The :${match[1]} selector, as the engine's selector parser admits it.`
+  return enginePseudoClasses().map(({ name }) => ({
+    name,
+    description: `The :${name} selector, as the engine's selector parser admits it.`
   }));
 }
 

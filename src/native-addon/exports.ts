@@ -15,6 +15,51 @@ export const flushSchema = z.strictObject({
   problems: z.array(z.string())
 });
 
+const namesSchema = z.array(z.string()).readonly();
+
+/** What the engine understands, as `cssRegistry` answers it. */
+export const cssRegistrySchema = z.strictObject({
+  properties: z.array(
+    z.strictObject({
+      name: z.string(),
+      accepts: z.string(),
+      effect: z.string(),
+      tags: namesSchema.optional(),
+      keys: namesSchema
+    })
+  ),
+  pseudoClasses: z.array(
+    z.strictObject({
+      name: z.string(),
+      description: z.string(),
+      tags: namesSchema.optional()
+    })
+  ),
+  pseudoElements: z.array(
+    z.strictObject({
+      name: z.string(),
+      part: z.string(),
+      tags: namesSchema,
+      keys: namesSchema
+    })
+  )
+});
+
+/** What `declarationProblem` and `declarationWarning` answer. */
+export const declarationProblemSchema = z.string().nullable();
+
+/** What `checkStylesheet` answers. */
+export const stylesheetCheckSchema = z.strictObject({
+  scope: z.string().optional(),
+  warnings: z.array(z.string())
+});
+
+/** What `matchMedia` answers. */
+export const mediaAnswerSchema = z.strictObject({
+  isMatching: z.boolean(),
+  unanswered: z.array(z.string())
+});
+
 /** The style engine of one plugin. Its state is a cache: rebuild it from your own data after a swap. */
 export interface StyleEngine {
   /** Registers or replaces a stylesheet; `scope` is a component's scope class. */
@@ -45,9 +90,23 @@ export interface StyleEngine {
 /** A class the addon exports: constructed with `new`. */
 type AddonClass<Instance> = new () => Instance;
 
+// A function the addon must export; the check names it when a library lacks it
+function addonFunction<Signature>(name: string) {
+  return z.custom<Signature>(value => typeof value === "function", `${name} is not a function`);
+}
+
 /** What a loaded addon must export; the check runs on every load, so a stale or foreign library fails by name. */
 const addonExportsSchema = z.looseObject({
-  addonVersion: z.custom<() => string>(value => typeof value === "function", "addonVersion is not a function"),
+  addonVersion: addonFunction<() => string>("addonVersion"),
+  cssRegistry: addonFunction<() => string>("cssRegistry"),
+  declarationProblem: addonFunction<(property: string, value: string) => unknown>("declarationProblem"),
+  declarationWarning:
+    addonFunction<(input: { file: string; selector: string; property: string; value: string }) => unknown>(
+      "declarationWarning"
+    ),
+  checkStylesheet:
+    addonFunction<(input: { file: string; css: string; isScoped: boolean }) => unknown>("checkStylesheet"),
+  matchMedia: addonFunction<(query: string, isDark: boolean, environment?: string) => unknown>("matchMedia"),
   StyleEngine: z.custom<AddonClass<StyleEngine>>(value => typeof value === "function", "StyleEngine is not a class")
 });
 

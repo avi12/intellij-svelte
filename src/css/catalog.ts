@@ -1,12 +1,8 @@
+import { cssRegistrySchema, declarationProblemSchema, runtimeAddon } from "#src/native-addon/index.js";
 import { Tag } from "#src/protocol/names/tag.js";
 
-import { PART_KEYS, PART_TAGS, PSEUDO_ELEMENTS } from "./selectors/parts.ts";
-import { PSEUDO_CLASS_TAGS, SIMPLE_PSEUDOS } from "./selectors/selector.ts";
-import type { SimplePseudo } from "./selectors/selector.ts";
-import { explainDeclaration, listProperties } from "./values/properties.ts";
-
-// What the CSS engine understands, as data for an editor: the registry in this folder is the only source, so a
-// completion, a hover or an inspection written on top of this stays true as the registry changes.
+// What the CSS engine understands, as data for an editor: the engine's registry is the only source, so a
+// completion, a hover or an inspection written on top of this stays true as the engine changes.
 
 const KEYWORD_PATTERN = /^[a-z][a-z-]*$/u;
 const FUNCTION_PATTERN = /^[a-z-]+\(\)$/u;
@@ -14,17 +10,6 @@ const NOT_KEYWORDS: ReadonlySet<string> = new Set(["px", "number", "color", "fr"
 const CUSTOM_VALUES = ["var()"];
 const COLOR_VALUES = ["light-dark()"];
 const UPPER_CASE = /[A-Z]/gu;
-
-const PSEUDO_CLASS_DESCRIPTIONS: Readonly<Record<SimplePseudo, string>> = {
-  root: "The root of the tool window or page",
-  disabled: "A component that is not enabled",
-  enabled: "A component that is enabled",
-  hover: "The pointer is over the component (the IDE reports it only when a rule asks)",
-  active: "The component is being pressed (the IDE reports it only when a rule asks)",
-  focus: "The component has the keyboard focus (the IDE reports it only when a rule asks)",
-  checked: "A checked box, or the selected tab",
-  indeterminate: "A progress bar that shows motion alone, for work of unknown length"
-};
 
 /**
  * The values a property takes, from the description of what it accepts: its keywords, its functions, `light-dark()`
@@ -51,19 +36,25 @@ export function cssTags() {
   return tags;
 }
 
+function registry() {
+  return cssRegistrySchema.parse(JSON.parse(runtimeAddon().cssRegistry()));
+}
+
 /**
  * Every property the engine supports, with what it accepts and does, the values to offer, and the tags that read
  * it. `keys` are the style keys it writes: a part of a component reads only the properties that write a key it has.
  *
  * @returns One row per property; `tags` is `undefined` when every tag reads it.
+ * @example
+ *   const names = cssProperties().map(({ name }) => name);
  */
 export function cssProperties() {
-  return listProperties().map(({ name, accepts, effect, appliesTo, keys }) => ({
+  return registry().properties.map(({ name, accepts, effect, tags, keys }) => ({
     name,
     accepts,
     effect,
     values: acceptedValues(accepts),
-    tags: appliesTo,
+    tags,
     keys
   }));
 }
@@ -72,12 +63,14 @@ export function cssProperties() {
  * Every pseudo-class a selector may name, with what it means and the tags it is about.
  *
  * @returns One row per pseudo-class; `tags` is `undefined` when it is about every tag.
+ * @example
+ *   const names = cssPseudoClasses().map(({ name }) => name);
  */
 export function cssPseudoClasses() {
-  return SIMPLE_PSEUDOS.map(name => ({
+  return registry().pseudoClasses.map(({ name, description, tags }) => ({
     name,
-    description: PSEUDO_CLASS_DESCRIPTIONS[name],
-    tags: PSEUDO_CLASS_TAGS[name]
+    description,
+    tags
   }));
 }
 
@@ -85,15 +78,17 @@ export function cssPseudoClasses() {
  * Every pseudo-element a selector may name: the parts of a component, with what each reads and the tags it is on.
  *
  * @returns One row per pseudo-element, written without its colons.
+ * @example
+ *   const names = cssPseudoElements().map(({ name }) => name);
  */
 export function cssPseudoElements() {
-  return Object.entries(PSEUDO_ELEMENTS).map(([name, part]) => {
-    const reads = PART_KEYS[part].map(key => key.replaceAll(UPPER_CASE, letter => `-${letter.toLowerCase()}`));
+  return registry().pseudoElements.map(({ name, part, tags, keys }) => {
+    const reads = keys.map(key => key.replaceAll(UPPER_CASE, letter => `-${letter.toLowerCase()}`));
     return {
       name,
       description: `The ${part} of the component; it reads ${reads.join(", ")}`,
-      tags: PART_TAGS[part],
-      keys: PART_KEYS[part]
+      tags,
+      keys
     };
   });
 }
@@ -104,31 +99,21 @@ export function cssPseudoElements() {
  *
  * @param options - Where the declaration is, and what it says.
  * @returns The warning, or `null` when the host understands the declaration.
+ * @example
+ *   declarationWarning({ file: "a.css", selector: ".a", property: "position", value: "absolute" });
  */
-export function declarationWarning({
-  file,
-  selector,
-  property,
-  value
-}: {
-  file: string;
-  selector: string;
-  property: string;
-  value: string;
-}) {
-  const reason = explainDeclaration({
-    property,
-    value
-  });
-  return reason === null ? null : `${file}: ${selector} { ${property}: ${value} } ${reason}`;
+export function declarationWarning(options: { file: string; selector: string; property: string; value: string }) {
+  return declarationProblemSchema.parse(runtimeAddon().declarationWarning(options));
 }
 
 /**
  * Why the host does nothing with a declaration, without the file and the selector.
  *
- * @example
- * declarationProblem({ property: "position", value: "absolute" }); // "the property \"position\" does nothing here: ..."
  * @param options - The property and its value.
  * @returns The reason, or `null` when the host understands it.
+ * @example
+ * declarationProblem({ property: "position", value: "absolute" }); // "the property \"position\" does nothing here: ..."
  */
-export { explainDeclaration as declarationProblem } from "./values/properties.ts";
+export function declarationProblem({ property, value }: { property: string; value: string }) {
+  return declarationProblemSchema.parse(runtimeAddon().declarationProblem(property, value));
+}

@@ -5,7 +5,7 @@ import test from "node:test";
 import { z } from "zod";
 
 import { cssProperties, cssPseudoClasses } from "#scripts/web-types/css-contributions.ts";
-import { propertyOf } from "#src/css/values/properties.js";
+import { declarationProblem } from "#src/css/catalog.js";
 
 // The editor completes only what the CSS engine understands: the registry is the source, the files are generated.
 
@@ -34,14 +34,22 @@ test("every property of the registry is in web-types with its values", () => {
   const properties = cssProperties();
   assert.ok(properties.length > 0);
   for (const { name, values } of properties) {
-    assert.ok(propertyOf(name), `${name} is not in the registry`);
+    const problem = declarationProblem({
+      property: name,
+      value: ""
+    });
+    assert.doesNotMatch(problem ?? "", /is not supported \(the README/u, `${name} is not in the registry`);
     assert.deepEqual(listed.get(name), values, name);
     assert.ok(values.includes("var()"), `${name} takes var()`);
   }
 });
 
 test("a property the engine does not support is not offered", () => {
-  assert.equal(propertyOf(UNSUPPORTED_PROPERTY), undefined);
+  const problem = declarationProblem({
+    property: UNSUPPORTED_PROPERTY,
+    value: "left"
+  });
+  assert.match(problem ?? "", /is not supported/u);
   assert.ok(!webTypesCss().properties.some(({ name }) => name === UNSUPPORTED_PROPERTY));
 });
 

@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { registerStylesheet } from "#src/css/stylesheet/registry.js";
-import { EngineKey, WireKey } from "#src/css/values/properties.js";
 import { OpKind } from "#src/protocol/names/ops.js";
 import type { Commit } from "#src/protocol/names/ops.js";
+import { WireKey } from "#src/protocol/names/wire-keys.js";
 import { createOpsHost } from "#src/renderer/ops-host.js";
 
 // A tree in a surface, styled by the real styler: the host reports a container's size as its `resize` event, and
@@ -79,7 +79,7 @@ test("a container is listened to for its size, and its descendants are styled ag
   settle();
   assert.ok(listens(box.native) >= 1, "the host is asked to report the container's size");
   assert.equal(styleOf(box.native)[WireKey.ROW_GAP], 1);
-  assert.equal(styleOf(box.native)[EngineKey.CONTAINER_TYPE], undefined, "engine keys stay home");
+  assert.equal(styleOf(box.native)["containerType"], undefined, "engine keys stay home");
   assert.equal(styleOf(item.native)[WireKey.PADDING_TOP], 1, "no size yet: the rule is off");
 
   host.dispatch({

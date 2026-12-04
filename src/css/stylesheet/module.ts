@@ -1,10 +1,9 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { declarationWarning } from "#src/css/catalog.js";
+import { stylesheetCheckSchema } from "#src/native-addon/index.js";
 
-import { parseStylesheet } from "./parse.ts";
-import { scopeClassOf } from "./scope.ts";
+import { buildAddon } from "./build-addon.ts";
 
 /** The import the generated code of a stylesheet makes; the Vite plugin and the Node loader resolve it. */
 export const STYLESHEETS_SPECIFIER = "intellij-svelte:stylesheets";
@@ -27,28 +26,15 @@ const IMPORT_RULE = /@import\s+(?:url\(\s*)?["']?([^"')\s;]+)["']?\s*\)?[^;]*;/g
  */
 export function stylesheetModule({ file, css, isScoped = false }: { file: string; css: string; isScoped?: boolean }) {
   const name = path.relative(process.cwd(), file).replaceAll("\\", "/") || file;
-  const scope = isScoped ? scopeClassOf(name) : undefined;
   const imports = [...css.matchAll(IMPORT_RULE)].map(([, specifier = ""]) => specifier);
   const ownCss = css.replaceAll(IMPORT_RULE, "");
-  const parsed = parseStylesheet({
-    css: ownCss,
-    file: name,
-    scope
-  });
-  const warnings = [...parsed.problems];
-  for (const { selectorText, declarations } of parsed.rules) {
-    for (const { property, value } of declarations) {
-      const warning = declarationWarning({
-        file: name,
-        selector: selectorText,
-        property,
-        value
-      });
-      if (warning !== null) {
-        warnings.push(warning);
-      }
-    }
-  }
+  const { scope, warnings } = stylesheetCheckSchema.parse(
+    buildAddon().checkStylesheet({
+      file: name,
+      css: ownCss,
+      isScoped
+    })
+  );
 
   return {
     scope,
