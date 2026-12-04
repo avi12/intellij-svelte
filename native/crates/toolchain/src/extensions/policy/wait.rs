@@ -40,7 +40,7 @@ pub(crate) struct CuratedPolicy {
 
 /// What an extension's `waits` option may say about one method.
 #[derive(Debug, Clone, Copy, Default, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct WaitOverride {
     pub(crate) wait: Option<Wait>,
     pub(crate) timeout_ms: Option<f64>,

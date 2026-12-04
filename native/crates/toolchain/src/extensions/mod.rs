@@ -21,7 +21,7 @@ use serde::Deserialize;
 use model::{IndexedModel, Model};
 use plan::{plan_extension, PointRules, RawExtension};
 use typings::render_extension_typings;
-use typings::sample::{plan_sample, CatalogEntry};
+use typings::sample::{dummy_attributes, plan_sample, CatalogEntry};
 
 /// Why an entry failed: input that is not the JSON it expects, or an extension that cannot be built (the message
 /// names the extension, the point and the fix, as the TypeScript build words it).
@@ -38,7 +38,7 @@ pub enum ExtensionError {
 /// `planExtension`'s input: the extension as its file gives it (a method given as a function is
 /// `{ "$function": true }`), its id, the config's rules, and whether it is a real extension file.
 #[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct PlanRequest {
     extension: RawExtension,
     id: String,
@@ -49,6 +49,7 @@ struct PlanRequest {
 
 /// `planSample`'s input: how many classes to build, and the catalog whose working points are always in.
 #[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct SampleRequest {
     count: usize,
     catalog: Vec<CatalogEntry>,
@@ -85,6 +86,11 @@ impl ExtensionModel {
         )
         .map_err(ExtensionError::Refused)?;
         Ok(serde_json::to_string(&planned)?)
+    }
+
+    /// The attributes a point cannot do without, with placeholder values, to plan it without an extension file.
+    pub fn dummy_attributes(&self, point: &str) -> Result<String, ExtensionError> {
+        Ok(serde_json::to_string(&dummy_attributes(&self.0, point))?)
     }
 
     /// The text of `generated/extension-points.ts` for this model.

@@ -58,6 +58,7 @@ impl<'de, V: Deserialize<'de>> Deserialize<'de> for JsMap<V> {
 
 /// A placeholder of a message: `$name$` in the message stands for its content.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Placeholder {
     /// What `$name$` becomes; it may hold `$1` to `$9`.
     pub content: String,
@@ -68,6 +69,7 @@ pub struct Placeholder {
 
 /// One message of a catalog.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct CatalogEntry {
     /// The text, with `$1` to `$9`, `$name$` placeholders and `$$` for a dollar sign.
     pub message: String,
