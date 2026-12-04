@@ -5,6 +5,7 @@ import type { EditorProtocolMap } from "./areas/editor/editor.ts";
 import type { EmbedsProtocolMap } from "./areas/editor/embeds.ts";
 import type { FoldingProtocolMap } from "./areas/editor/folding.ts";
 import type { LineMarkersProtocolMap } from "./areas/editor/line-markers.ts";
+import type { SyntaxTreeProtocolMap } from "./areas/editor/syntax-tree.ts";
 import type { WorkspaceProtocolMap } from "./areas/editor/workspace.ts";
 import type { DebugProtocolMap } from "./areas/execution/debug.ts";
 import type { RunProtocolMap } from "./areas/execution/run.ts";
@@ -58,6 +59,7 @@ export interface IdeProtocolMap
     DialogsProtocolMap,
     EditorProtocolMap,
     DocumentsProtocolMap,
+    SyntaxTreeProtocolMap,
     DecorationsProtocolMap,
     WebViewProtocolMap,
     EmbedsProtocolMap,

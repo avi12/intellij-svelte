@@ -5,6 +5,7 @@ import { EditorMessageType } from "#src/protocol/areas/editor/editor.js";
 import { EmbedsMessageType } from "#src/protocol/areas/editor/embeds.js";
 import { FoldingMessageType } from "#src/protocol/areas/editor/folding.js";
 import { LineMarkersMessageType } from "#src/protocol/areas/editor/line-markers.js";
+import { SyntaxTreeMessageType } from "#src/protocol/areas/editor/syntax-tree.js";
 import { WorkspaceMessageType } from "#src/protocol/areas/editor/workspace.js";
 import { DebugMessageType } from "#src/protocol/areas/execution/debug.js";
 import { RunMessageType } from "#src/protocol/areas/execution/run.js";
@@ -55,6 +56,7 @@ export const MessageType = {
   ...DialogsMessageType,
   ...EditorMessageType,
   ...DocumentsMessageType,
+  ...SyntaxTreeMessageType,
   ...DecorationsMessageType,
   ...WebViewMessageType,
   ...EmbedsMessageType,
