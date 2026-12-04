@@ -7,13 +7,13 @@ use toolchain::i18n;
 use crate::answer::answer;
 
 /// `{ root, config }` to `{ catalogs, prelude }`.
-#[napi]
+#[napi(js_name = "readI18n")]
 pub fn read_i18n(input: String) -> Result<String> {
     answer(i18n::read_i18n_json(&input))
 }
 
 /// `{ pluginXml, catalogs, config }` to `{ pluginXml, files }`.
-#[napi]
+#[napi(js_name = "applyI18n")]
 pub fn apply_i18n(input: String) -> Result<String> {
     answer(i18n::apply_i18n_json(&input))
 }
