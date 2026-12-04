@@ -132,3 +132,31 @@ test("what the theme engine refuses stops the build in its own words, naming the
     /dusk\.theme\.ts: ui has no key "Button\.nope"/u
   );
 });
+
+// What the dev loop compares: a change rewrites theme files alone, which apply on screen; a theme that appears or goes
+// also changes plugin.xml and the ids the host reads, which the running host applies (`host-hot`'s plan tests)
+test("an edit of a theme planned again shows in its files, and one that adds or removes a side in plugin.xml", async () => {
+  const dark = {
+    name: "Dusk",
+    isDark: true,
+    ui: {
+      "ToolWindow.background": "#101010"
+    }
+  };
+  const before = await planTheme(dark);
+  const edited = await planTheme({
+    ...dark,
+    ui: {
+      "ToolWindow.background": "#202020"
+    }
+  });
+  assert.deepEqual(edited.pluginXml, before.pluginXml);
+  assert.deepEqual(edited.hostProperties, before.hostProperties);
+  assert.deepEqual(Object.keys(edited.hostFiles), Object.keys(before.hostFiles));
+  assert.notDeepEqual(edited.hostFiles, before.hostFiles);
+
+  const both = await planTheme({ name: "Dusk" });
+  assert.equal(both.pluginXml.extensions?.length, 2);
+  assert.equal(before.pluginXml.extensions?.length, 1);
+  assert.notDeepEqual(both.hostProperties, before.hostProperties);
+});
