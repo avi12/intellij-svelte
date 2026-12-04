@@ -19,6 +19,7 @@ class RunSpecsTest {
     assertEquals(setOf("script"), specs.keys)
     assertEquals(listOf("*.mjs"), specs.getValue("script").filePatterns)
     assertNull(specs.getValue("script").editorSurface)
+    assertEquals(emptyList<String>(), specs.getValue("script").debugFilePatterns)
     assertEquals(emptyMap<String, RunSpec>(), RunSpec.parseAll(null))
   }
 

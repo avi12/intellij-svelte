@@ -15,6 +15,22 @@ private object RunSettings {
   }
 }
 
+/**
+ * The description of one type, read at each question so an edit applies live. The last one read is kept: the IDE
+ * still asks a type's id as it removes it, by when a development run may have removed its settings.
+ */
+internal class RunSpecHandle(
+  private val type: String
+) {
+  private var last: RunSpec? = null
+
+  val spec: RunSpec
+    get() =
+      RunSettings.specs[type]?.also { last = it }
+        ?: last
+        ?: error("intellij-svelte.properties does not describe the run configuration $type: rebuild the plugin")
+}
+
 /** The type of run configuration an extension of the plugin registered, by its entrypoint's name. */
 internal fun configurationTypeOf(type: String): HostConfigurationType =
   ConfigurationType.CONFIGURATION_TYPE_EP.extensionList
@@ -32,14 +48,9 @@ open class HostConfigurationType(
 ) : ConfigurationType {
   private val factory = HostConfigurationFactory(this)
 
-  // The IDE still asks a type's id as it removes it, by when a development run may have removed its settings
-  private var lastSpec: RunSpec? = null
+  private val handle = RunSpecHandle(type)
 
-  internal val spec: RunSpec
-    get() =
-      RunSettings.specs[type]?.also { lastSpec = it }
-        ?: lastSpec
-        ?: error("intellij-svelte.properties does not describe the run configuration $type: rebuild the plugin")
+  internal val spec: RunSpec get() = handle.spec
 
   override fun getDisplayName(): String = spec.name
 
