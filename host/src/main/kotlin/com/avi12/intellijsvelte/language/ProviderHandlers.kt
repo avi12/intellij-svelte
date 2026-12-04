@@ -2,13 +2,11 @@ package com.avi12.intellijsvelte.language
 
 import com.avi12.intellijsvelte.ide.IdeContext
 import com.avi12.intellijsvelte.ide.IdeHandler
-import com.avi12.intellijsvelte.inlays.InlayController
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
-import com.intellij.codeInsight.daemon.DaemonCodeAnalyzer
 import com.intellij.openapi.components.service
 
 /**
@@ -20,8 +18,7 @@ internal fun providerHandlers(context: IdeContext): Map<String, IdeHandler> =
     MessageType.REFRESH_PROVIDERS to { data ->
       val named = data.member(Field.KIND).stringOrNull()?.let(LanguageKind::named)
       (named?.let(::listOf) ?: LanguageKind.entries).forEach(LanguageKind::refresh)
-      context.project.service<InlayController>().refreshAll()
-      DaemonCodeAnalyzer.getInstance(context.project).restart("the app refreshed its providers")
+      context.project.service<ProviderChanges>().changed()
       JsonNull
     }
   )

@@ -4,6 +4,7 @@ import com.avi12.intellijsvelte.cosmetics.IconResolver
 import com.avi12.intellijsvelte.dev.DevProperties
 import com.avi12.intellijsvelte.dev.openProjects
 import com.avi12.intellijsvelte.dev.pluginLoader
+import com.avi12.intellijsvelte.language.ProviderChanges
 import com.intellij.ide.projectView.ProjectView
 import com.intellij.ide.ui.UISettings
 import com.intellij.openapi.application.ApplicationManager
@@ -72,6 +73,9 @@ internal object DevResources {
     }
     for (project in openProjects()) {
       ProjectView.getInstance(project).refresh()
+      if (isPresentationStale) {
+        project.service<ProviderChanges>().changed()
+      }
       EditorNotifications.getInstance(project).updateAllNotifications()
       // Tab colours and tooltips are kept per open file until its presentation is asked for again
       val editors = FileEditorManager.getInstance(project)
