@@ -12,7 +12,7 @@ pub(crate) fn is_js_space(character: char) -> bool {
 }
 
 /// `String.prototype.trim()`.
-pub(crate) fn js_trim(text: &str) -> &str {
+pub fn js_trim(text: &str) -> &str {
     text.trim_matches(is_js_space)
 }
 
@@ -79,7 +79,7 @@ fn radix_number(text: &str) -> Option<f64> {
 }
 
 /// `Number(text)`: the whole text as a number, `NaN` when it is not one, `0` when it is blank.
-pub(crate) fn js_number(text: &str) -> f64 {
+pub fn js_number(text: &str) -> f64 {
     let trimmed = js_trim(text);
     if trimmed.is_empty() {
         return 0.0;
@@ -166,7 +166,7 @@ pub(crate) fn parse_float(text: &str) -> f64 {
 }
 
 /// `Math.round(value)`: to the nearest integer, a half up.
-pub(crate) fn js_round(value: f64) -> f64 {
+pub fn js_round(value: f64) -> f64 {
     if !value.is_finite() {
         return value;
     }
@@ -209,7 +209,7 @@ const MAX_PLAIN_EXPONENT: i32 = 21;
 const MIN_PLAIN_EXPONENT: i32 = -6;
 
 /// `String(value)`: the shortest digits that read back as the number, written as JavaScript does.
-pub(crate) fn format_number(value: f64) -> String {
+pub fn format_number(value: f64) -> String {
     if value.is_nan() {
         return "NaN".to_owned();
     }

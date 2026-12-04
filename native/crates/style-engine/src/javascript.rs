@@ -5,7 +5,7 @@ pub mod object;
 
 use serde_json::Value;
 
-use number::format_number;
+pub use number::{format_number, js_number, js_round, js_trim};
 
 /// `String(value)` of an attribute's JSON value; `None` for `null`.
 pub(crate) fn js_string(value: &Value) -> Option<String> {

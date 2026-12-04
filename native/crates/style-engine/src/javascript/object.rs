@@ -147,8 +147,8 @@ impl WireValue {
     }
 }
 
-// A canonical array index (`0`, `12`, never `012`), which JavaScript lists before the other keys.
-fn array_index(key: &str) -> Option<u32> {
+/// A canonical array index (`0`, `12`, never `012`), which JavaScript lists before the other keys.
+pub fn array_index(key: &str) -> Option<u32> {
     let is_canonical = !key.is_empty()
         && key.bytes().all(|byte| byte.is_ascii_digit())
         && (key == "0" || !key.starts_with('0'));
