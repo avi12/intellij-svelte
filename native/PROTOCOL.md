@@ -167,8 +167,9 @@ public folder changed: the open pages fetch it again where they show it.
 
 - Only local `Host` names, and only web view or local origins, are answered; only the project's files are read
 - A command with a module that does not build is not sent: the pages keep what runs
-- A module that imports `mount` from `svelte` is its own boundary: it unmounts and mounts again, typed text kept, and
-  every component is loaded afresh for the new mount
+- A module that imports `mount` from `svelte` is its own boundary: it mounts again, typed text kept, and every
+  component is loaded afresh for the new mount. What is shown is unmounted only once the new mount is up, so code that
+  fails to run leaves the page as it was
 - A server started again under an open page runs the page's entry anew in it
 - A dependency added during a run is bundled then; if it shares code that changed chunks, the open page may hold two
   copies until the user reloads it (the server says so)

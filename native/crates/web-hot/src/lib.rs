@@ -17,6 +17,7 @@ mod app;
 mod args;
 mod bundle;
 mod error;
+mod remount;
 mod serve;
 mod urls;
 mod wire;
