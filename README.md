@@ -403,8 +403,18 @@ What a browser has, backed by the IDE, as globals or from `intellij-svelte/web-a
 Bookmarks differ from Chrome where the IDE does: groups don't nest or move, a URL takes a line as `#L12`, a new URL or folder
 gives a bookmark a new `id`, and `mnemonic` and `isDefault` are IntelliJ's own. The IDE keeps no dates or visit counts
 
-Sound has no web equivalent in the IDE's own UI: `intellij-svelte/audio` plays and records PCM through the host's speakers and
-microphone (`AudioPlayer`, `AudioOutput`, `AudioInput`); see [API.md](API.md#audio)
+Media uses the standard names, from `intellij-svelte/web-apis` or the globals:
+
+| API                                           | Behind it                                                            |
+| --------------------------------------------- | -------------------------------------------------------------------- |
+| `navigator.mediaDevices`                      | Microphones, speakers, `devicechange`, screen and IDE window sharing |
+| `MediaStreamTrackProcessor`, `MediaRecorder`  | Microphone audio as PCM chunks, or a WAV file                        |
+| `ImageCapture`                                | A PNG of the shared screen or window, when asked                     |
+| `speechSynthesis`, `SpeechSynthesisUtterance` | The system's voices (SAPI, `say`, Speech Dispatcher)                 |
+
+A plugin cannot open a camera itself: `<WebView allow="camera">` lets its page call `getUserMedia({ video: true })`.
+There is no video recording, system audio, other programs' windows or speech recognition. `intellij-svelte/audio` plays
+PCM through the host's speakers (`AudioPlayer`, with `setSinkId`, and `AudioOutput`); see [API.md](API.md#audio)
 
 ## IDE APIs
 
