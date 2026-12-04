@@ -61,6 +61,22 @@ test("a provider added, edited or removed answers at once, and the IDE is told t
   await ide.stop();
 });
 
+test("a postfix entrypoint, which has templates and no run of its own, is taken", context => {
+  const errors = context.mock.method(console, "error", () => {});
+  provideInDevelopment({
+    "../entrypoints/notes.postfix.ts": {
+      postfix: {
+        templates: {
+          bold: {
+            run: () => "**a**"
+          }
+        }
+      }
+    }
+  });
+  assert.equal(errors.mock.callCount(), 0);
+});
+
 test("the development entry imports no provider, so an edit of one never reaches it", () => {
   const entry = renderDevelopmentEntryModule(LANGUAGE_KINDS.slice(0, 1).map(kind => kind.contribute([])));
   assert.match(entry, /import "\.\/providers\.js";/u);

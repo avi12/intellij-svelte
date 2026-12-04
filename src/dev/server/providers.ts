@@ -27,12 +27,23 @@ import { refreshProviders } from "#src/ide/project/providers.js";
 const PROVIDER_FILE = /\/(?<name>[\w-]+)\.(?<kind>[a-z]+)(?:\.[jt]s|\/index\.[jt]s)$/u;
 
 const providerSchema = z.looseObject({
-  run: z.custom<(input: never) => unknown>(value => typeof value === "function")
+  run: z.custom<(input: never) => unknown>(value => typeof value === "function", "run is not a function")
 });
+/** A postfix entrypoint has no `run` of its own: each of its templates has one. */
+const templatesSchema = z.looseObject({ templates: z.record(z.string(), providerSchema) });
 
-function table<Options>(feature: (providers: Readonly<Record<string, Options>>) => PluginFeature) {
+function table<Options>({
+  feature,
+  shape = providerSchema
+}: {
+  feature: (providers: Readonly<Record<string, Options>>) => PluginFeature;
+  shape?: z.ZodType;
+}) {
   const providers: Record<string, Options> = {};
-  const optionsSchema = z.custom<Options>(value => providerSchema.safeParse(value).success, "run is not a function");
+  function isShaped(value: unknown) {
+    return shape.safeParse(value).success;
+  }
+  const optionsSchema = z.custom<Options>(isShaped, "a run function is missing");
   return {
     feature: feature(providers),
     clear() {
@@ -48,22 +59,25 @@ function table<Options>(feature: (providers: Readonly<Record<string, Options>>) 
 
 /** One table per language kind, under the name of its files' second extension, which is also what they export. */
 const TABLES = {
-  diagnostics: table(diagnosticsFeature),
-  inlays: table(inlaysFeature),
-  completion: table(completionFeature),
-  hover: table(hoverFeature),
-  references: table(referencesFeature),
-  intentions: table(intentionsFeature),
-  folding: table(foldingFeature),
-  markers: table(markersFeature),
-  banner: table(bannerFeature),
-  postfix: table(postfixFeature),
-  rename: table(renameFeature),
-  formatter: table(formatterFeature),
-  colors: table(colorsFeature),
-  structure: table(structureFeature),
-  symbols: table(symbolsFeature),
-  search: table(searchFeature)
+  diagnostics: table({ feature: diagnosticsFeature }),
+  inlays: table({ feature: inlaysFeature }),
+  completion: table({ feature: completionFeature }),
+  hover: table({ feature: hoverFeature }),
+  references: table({ feature: referencesFeature }),
+  intentions: table({ feature: intentionsFeature }),
+  folding: table({ feature: foldingFeature }),
+  markers: table({ feature: markersFeature }),
+  banner: table({ feature: bannerFeature }),
+  postfix: table({
+    feature: postfixFeature,
+    shape: templatesSchema
+  }),
+  rename: table({ feature: renameFeature }),
+  formatter: table({ feature: formatterFeature }),
+  colors: table({ feature: colorsFeature }),
+  structure: table({ feature: structureFeature }),
+  symbols: table({ feature: symbolsFeature }),
+  search: table({ feature: searchFeature })
 };
 
 /** The kinds `dev` swaps providers of; a test holds it to the language kinds. */
@@ -96,7 +110,7 @@ export function provideInDevelopment(modules: Readonly<Record<string, unknown>>)
     try {
       TABLES[kind].add(name, exports.data?.[kind]);
     } catch (error) {
-      console.error(`${file}: export "${kind}" with a run function, as define*() returns it (${String(error)})`);
+      console.error(`${file}: export "${kind}" as define*() returns it (${String(error)})`);
     }
   }
 
