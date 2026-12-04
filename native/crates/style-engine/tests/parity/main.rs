@@ -1,4 +1,5 @@
-//! The engine answers what the TypeScript engine answered, as `scripts/style-engine` recorded it.
+//! The engine answers what the TypeScript engine it replaced answered, as recorded in the frozen
+//! fixtures.
 
 #![expect(
     clippy::unwrap_used,

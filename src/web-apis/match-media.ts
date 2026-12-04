@@ -1,12 +1,13 @@
 import {
-  hostFeatures,
+  hostReport,
   isDarkScheme,
   onEnvironmentChange,
   setDarkScheme,
-  setHostEnvironment
-} from "#src/css/resolve/environment.js";
-import { parseMediaQuery } from "#src/css/resolve/media.js";
+  setHostEnvironment,
+  warnUnknownFeature
+} from "#src/css/environment.js";
 import { setUILanguage } from "#src/i18n/ui-language.js";
+import { mediaAnswerSchema, onAddonSwap, runtimeAddon } from "#src/native-addon/index.js";
 import type { HostEnvironment, Theme } from "#src/protocol/areas/platform/session.js";
 
 const CHANGE_EVENT = "change";
@@ -26,7 +27,7 @@ export class MediaQueryListEvent extends Event {
 }
 
 /**
- * The web's `MediaQueryList`, answered by the evaluator of the stylesheets' `@media` (`src/css/resolve/media.ts`): the IDE
+ * The web's `MediaQueryList`, answered by the style engine as the stylesheets' `@media` is: the IDE
  * theme and setup, and the desktop's pointer and screen; a feature of a surface's size (`width`) is not known to
  * a window of its own, and a query the IDE cannot answer never matches.
  */
@@ -45,22 +46,21 @@ export class MediaQueryList extends EventTarget {
   }
 
   get matches() {
-    const query = parseMediaQuery(this.media);
-    return (
-      query.error === undefined &&
-      query.value({
-        ...hostFeatures(),
-        isDark: isDarkScheme(),
-        width: Number.NaN,
-        height: Number.NaN
-      })
+    const report = hostReport();
+    const { isMatching, unanswered } = mediaAnswerSchema.parse(
+      runtimeAddon().matchMedia(this.media, isDarkScheme(), report && JSON.stringify(report))
     );
+    for (const feature of unanswered) {
+      warnUnknownFeature(feature);
+    }
+
+    return isMatching;
   }
 }
 
 let isListening = false;
 
-// Every live list re-asks the evaluator when the theme or a feature of the setup changed, and says so when its
+// Every live list asks the engine again when the theme, the setup or the engine itself changed, and says so when its
 // answer changed.
 function notifyLists() {
   for (const reference of lists) {
@@ -91,6 +91,7 @@ export function matchMedia(query: string) {
   if (!isListening) {
     isListening = true;
     onEnvironmentChange(notifyLists);
+    onAddonSwap(notifyLists);
   }
 
   return list;

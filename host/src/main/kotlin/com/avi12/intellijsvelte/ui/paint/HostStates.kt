@@ -12,7 +12,7 @@ import java.awt.event.MouseEvent
 import javax.swing.JComponent
 import javax.swing.SwingUtilities
 
-/** The states of a component only the IDE sees; mirrors `HOST_STATES` in `src/css/parts.ts`. */
+/** The states of a component only the IDE sees; mirrors `HOST_STATES` in `src/protocol/names/parts.ts`. */
 internal enum class HostState(
   val wireName: String
 ) {

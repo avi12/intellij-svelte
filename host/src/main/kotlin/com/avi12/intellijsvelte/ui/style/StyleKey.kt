@@ -1,6 +1,6 @@
 package com.avi12.intellijsvelte.ui.style
 
-/** Every key of the `style` attribute's object; mirrors `WireKey` in `src/css/properties.ts`. */
+/** Every key of the `style` attribute's object; mirrors `WireKey` in `src/protocol/names/wire-keys.ts`. */
 internal object StyleKey {
   const val DISPLAY = "display"
   const val FLEX_DIRECTION = "flexDirection"

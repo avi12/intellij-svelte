@@ -30,7 +30,7 @@ export function isSvelteFile(location: string) {
   return SVELTE_COMPONENT.test(location) || SVELTE_MODULE.test(location);
 }
 
-// A component's `<style>` is not Svelte's: it is a stylesheet of the whole tree, read by `src/css`, and Svelte
+// A component's `<style>` is not Svelte's: it is a stylesheet of the whole tree, read by the style engine, and Svelte
 // would drop the selectors it cannot find an element for (every component of the tree is a component, not an
 // element). It is blanked out, keeping the lines, and registered by the module the component imports.
 function splitStyle({ filename, source, compiler }: { filename: string; source: string; compiler: SvelteCompiler }) {
@@ -59,7 +59,7 @@ function mapComment({ map }: { map: { toUrl(): string } }) {
 /**
  * Compiles a component, or a module that uses runes, to the JavaScript the
  * client runtime runs. A `<style>` block becomes a call that registers its
- * stylesheet (`src/css`), and a stylesheet's unsupported selectors and properties are reported to `onWarning`.
+ * stylesheet (the style engine), and a stylesheet's unsupported selectors and properties are reported to `onWarning`.
  *
  * @param options - The file's name and source, whether it is compiled for the development server (hot updates on),
  *   whether the code carries its source map,

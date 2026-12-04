@@ -399,7 +399,7 @@ the [README](README.md) for the supported selectors, `@media` features and prope
 - A `<style>` block (scoped to its component with a `svelte-<hash>` class the build adds to the component's instances)
   and an imported `.css` file (global) register the same kind of stylesheet (named by its file in every warning);
   `intellijDiagnostics()` from `intellij-svelte/preprocess` keeps the editor from calling a selector unused
-- The host reads each element's resolved style from the `style` attribute (`WireKey` in `src/css/values/properties.ts`), and
+- The host reads each element's resolved style from the `style` attribute (`WireKey` in `src/protocol/names/wire-keys.ts`), and
   reports the size of each root as a `resize` event, so `@media (width)` has something to compare with
 - Sizes: `width`, `min-width` and `max-width` take `px` or `N%`; the layout resolves a percent against the parent's width,
   so a component never measures itself (a wrapping text pane takes its width from `width: 100%`). `align-self`

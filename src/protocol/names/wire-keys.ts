@@ -1,4 +1,5 @@
-// Every key of the `style` attribute's object, mirrored by `ui/style/StyleKey.kt`.
+// The keys of the `style` attribute, as the host reads them. The style engine writes them
+// (`native/crates/style-engine/src/values/keys.rs`, whose tests check the two agree), and Kotlin mirrors them.
 
 /** The keys of the `style` attribute's object; `null` takes a key back out. */
 export const WireKey = {
@@ -53,15 +54,4 @@ export const WireKey = {
   ANIMATION_FILL: "animationFill",
   KEYFRAMES: "keyframes",
   PARTS: "parts"
-} as const;
-
-/**
- * The keys the engine reads itself and never sends to the host: what a container is, the ratio that sizes a box and
- * the name of the animation whose steps it looks up. The cascade takes them out of the resolved object.
- */
-export const EngineKey = {
-  CONTAINER_TYPE: "containerType",
-  CONTAINER_NAME: "containerName",
-  ASPECT_RATIO: "aspectRatio",
-  ANIMATION_NAME: "animationName"
 } as const;

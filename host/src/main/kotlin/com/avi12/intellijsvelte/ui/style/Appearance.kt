@@ -13,7 +13,7 @@ internal enum class ScrollbarWidth(
   NONE("none")
 }
 
-/** A part of a component a stylesheet reaches with a pseudo-element; mirrors `Part` in `src/css/parts.ts`. */
+/** A part of a component a stylesheet reaches with a pseudo-element; mirrors `Part` in `src/protocol/names/parts.ts`. */
 internal enum class Part(
   val wireName: String
 ) {

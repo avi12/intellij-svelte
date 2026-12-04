@@ -5,12 +5,12 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { registerStylesheet } from "#src/css/stylesheet/registry.js";
-import { WireKey } from "#src/css/values/properties.js";
 import { WORKSPACE } from "#src/dev/native/binary.js";
 import { watchAddonBuild } from "#src/native-addon/dev-watch.js";
 import { cargoArtifactName } from "#src/native-addon/platform.js";
 import { OpKind } from "#src/protocol/names/ops.js";
 import type { Commit } from "#src/protocol/names/ops.js";
+import { WireKey } from "#src/protocol/names/wire-keys.js";
 import { createOpsHost } from "#src/renderer/ops-host.js";
 
 // A rebuilt addon starts with nothing: the styler teaches it the tree, the sizes and the states again.

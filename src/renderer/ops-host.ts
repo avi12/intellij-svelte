@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-import { HOST_STATES } from "#src/css/selectors/parts.js";
 import type { NativeValue } from "#src/dom/native-value.js";
 import { NO_ROOT, OpKind } from "#src/protocol/names/ops.js";
 import type { Commit, Operation } from "#src/protocol/names/ops.js";
+import { HOST_STATES } from "#src/protocol/names/parts.js";
 import { createEngineStyler } from "#src/renderer/engine-styler.js";
 import { elementIdsOf, jsonValueSchema, snapshotOf, surfaceOperation, textOf } from "#src/renderer/tree-reads.js";
 import { createTreeRenderer, NodeType } from "#src/renderer/tree.js";

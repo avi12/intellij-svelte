@@ -1,0 +1,121 @@
+//! Pseudo-elements, host states in the engine, and the properties a tag reads.
+
+use serde_json::json;
+use serde_json::Value;
+use style_engine::engine::Engine;
+use style_engine::engine::Operation;
+use style_engine::engine::Source;
+use style_engine::selectors::parse_selector;
+use style_engine::selectors::parts::HostState;
+use style_engine::selectors::parts::HostStates;
+
+use crate::support::contains;
+use crate::support::styled;
+use crate::support::wire_of;
+use crate::support::Dom;
+use crate::support::Styling;
+
+fn wants_states(css: &str) -> bool {
+    let mut engine = Engine::new();
+    engine.set_stylesheets(&[Source {
+        file: "hover.css",
+        css,
+        scope: None,
+    }]);
+    let operations: Vec<Operation> = serde_json::from_value(json!([
+        {"op": "create", "id": 1, "tag": "button"},
+        {"op": "surface", "surface": "tool", "children": [1]}
+    ]))
+    .unwrap();
+    engine.apply(operations);
+    !engine.flush().states_wanted.is_empty()
+}
+
+#[test]
+fn only_a_stylesheet_with_a_host_state_asks_the_host_to_report() {
+    assert!(!wants_states("button { color: red }"));
+    assert!(wants_states("button:hover { color: red }"));
+}
+
+#[test]
+fn pseudo_elements_resolve_into_the_parts_of_the_style() {
+    let css = "progress-bar { height: 6px; border-radius: 3px }
+        progress-bar::-webkit-progress-bar { background-color: #eee; border-radius: 3px }
+        progress-bar::-webkit-progress-value { background-color: #08f }";
+    let mut dom = Dom::default();
+    let bar = dom.add("progress-bar", &json!({}), None);
+    let result = Styling::from_css(css).compute(&dom, bar);
+    assert!(result.problems.is_empty(), "{:?}", result.problems);
+    let wire = wire_of(&result);
+    assert_eq!(wire["height"], 6);
+    assert_eq!(
+        wire["parts"],
+        json!({
+            "track": {"backgroundColor": "#eeeeee", "borderRadius": 3},
+            "fill": {"backgroundColor": "#0088ff"}
+        })
+    );
+}
+
+#[test]
+fn a_part_keeps_what_the_host_reads_and_warns_about_the_rest() {
+    let mut dom = Dom::default();
+    let bar = dom.add("progress-bar", &json!({}), None);
+    let label = dom.add("label", &json!({}), None);
+    let value = "progress-bar::-webkit-progress-value { background-color: #08f; color: red }";
+    let filled = Styling::from_css(value).compute(&dom, bar);
+    contains(
+        &filled.problems.join("\n"),
+        "color: red } does nothing: this part reads only",
+    );
+    let placeholder = Styling::from_css("label::placeholder { color: red }").compute(&dom, label);
+    contains(
+        &placeholder.problems.join("\n"),
+        "<label> has no ::placeholder",
+    );
+    assert_eq!(wire_of(&placeholder).get("parts"), None);
+    let refusal = parse_selector("button::after").err().unwrap_or_default();
+    contains(&refusal, "::after is not supported");
+}
+
+#[test]
+fn a_state_decides_the_rule_and_a_property_the_tag_does_not_read_warns_once_named() {
+    let mut dom = Dom::default();
+    let button = dom.add("button", &json!({}), None);
+    dom.tree
+        .set_states(button, HostStates::from_states(&[HostState::Hover]));
+    let css = "button { background-color: #eee } button:hover { background-color: #ddd; accent-color: red }";
+    let hovered = Styling::from_css(css).compute(&dom, button);
+    let wire = wire_of(&hovered);
+    assert_eq!(wire["backgroundColor"], "#dddddd");
+    assert_eq!(wire.get("accentColor"), None);
+    contains(
+        &hovered.problems.join("\n"),
+        "accent-color: red } does nothing: <button> does not read it",
+    );
+    let broad = Styling::from_css("* { accent-color: red }").compute(&dom, button);
+    assert!(broad.problems.is_empty(), "{:?}", broad.problems);
+}
+
+#[test]
+fn the_border_shorthand_scrollbar_and_text_decoration_translate() {
+    let css = "text-field { border: 1px solid #888; caret-color: #f00 }
+        scroll-pane { scrollbar-color: #444 #111; scrollbar-width: thin }
+        link { text-decoration: underline }";
+    let mut dom = Dom::default();
+    let field = dom.add("text-field", &json!({}), None);
+    let pane = dom.add("scroll-pane", &json!({}), None);
+    let button = dom.add("button", &json!({}), None);
+    let wire: Value = styled(css, &dom, field);
+    assert_eq!(wire["borderWidth"], 1);
+    assert_eq!(wire["borderColor"], "#888888");
+    assert_eq!(wire["caretColor"], "#ff0000");
+    let scrolled = styled(css, &dom, pane);
+    assert_eq!(scrolled["scrollbarThumb"], "#444444");
+    assert_eq!(scrolled["scrollbarTrack"], "#111111");
+    assert_eq!(scrolled["scrollbarWidth"], "thin");
+    assert_eq!(
+        styled("button { border: none }", &dom, button)["borderWidth"],
+        0
+    );
+}
