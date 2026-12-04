@@ -69,6 +69,19 @@ private fun extensionOf(
   return bean
 }
 
+/** An interface point's extension with an id: the platform matches such by the id of its registration. */
+private fun namedOf(
+  contribution: Contribution,
+  element: Element
+): NamedExtension? {
+  if (contribution.beanClass != null) {
+    return null
+  }
+  val implementation = element.getAttributeValue("implementation") ?: return null
+  val id = element.getAttributeValue("id") ?: return null
+  return NamedExtension(implementation, id, element.getAttributeValue("order"))
+}
+
 private fun register(
   point: ExtensionPoint<Any>,
   extension: Any,
@@ -116,9 +129,15 @@ internal fun registerExtension(
           contribution.isOptional -> continue
           else -> error("this IDE has no extension point $name: check the name and that its plugin is enabled")
         }
-    val extension = extensionOf(contribution, element, plugin, project)
-    register(point, extension, element.getAttributeValue("order"), plugin, parent)
-    registered += extension
+    val named = namedOf(contribution, element)
+    val extension =
+      if (named == null) {
+        extensionOf(contribution, element, plugin, project)
+          .also { register(point, it, element.getAttributeValue("order"), plugin, parent) }
+      } else {
+        namedExtensions.register(point, named, plugin, parent)
+      }
+    extension?.let(registered::add)
   }
   return registered
 }
