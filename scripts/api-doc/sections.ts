@@ -19,7 +19,8 @@ export const PUBLIC_ENTRIES = [
   "./testing",
   "./vite",
   "./preprocess",
-  "./pages"
+  "./pages",
+  "./grammar"
 ] as const;
 
 /** The subpaths only the generated entry module and the framework itself import. */

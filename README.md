@@ -436,6 +436,42 @@ languages: [{ id: "Toy", fileExtensions: ["toy"], lineComment: "#", textMateGram
 All keys are in [API.md](API.md#languages-without-code); `examples/language-data` is a language, a theme, a live
 template and a keymap with no code
 
+### A language with its own parser
+
+`grammar` gives a language a lexer, a parser and a PSI syntax tree, in place of `textMateGrammar`: highlighting,
+syntax errors, folding, the structure view and brace matching, all run by the IDE itself, so typing never waits for
+Node. The words are tree-sitter's; `examples/language-grammar` is a whole small language
+
+```ts
+import { choice, cut, defineGrammar, repeat, seq, TokenColor } from "intellij-svelte/grammar";
+
+export const toy = defineGrammar({
+  tokens: {
+    space: { pattern: /\s+/, isSkipped: true },
+    comment: { pattern: /#.*/, isSkipped: true, color: TokenColor.LINE_COMMENT },
+    number: { pattern: /\d+/, color: TokenColor.NUMBER },
+    name: /[a-z]+/
+  },
+  rules: {
+    file: ref => repeat(ref.statement),
+    statement: ref => seq("let", cut, ref.name, "=", ref.value, ";"),
+    value: ref => choice(ref.number, ref.name)
+  },
+  hidden: ["value"]
+});
+// intellij-svelte.config.ts: languages: [{ id: "Toy", fileExtensions: ["toy"], grammar: toy }]
+```
+
+- Tokens are regular expressions: the longest match wins, then a literal of the rules, then the order written. A lazy
+  quantifier ends the token at its first end; anchors, `\b`, lookarounds and back references are refused
+- Rules: a string is a literal, `seq`, `choice` (the first that matches wins), `repeat`, `repeat1`, `optional`,
+  `operators` for binary operators by precedence. Left recursion is refused at build time
+- `cut` commits: after it a missing part is an error on this node rather than a reason to try something else, and a
+  `repeat` of rules inside skips what starts none of them. The first rule recovers this way without it
+- Every rule but the first makes a node, unless `hidden` lists it; `folds` and `structure` name rules
+- The providers (`<name>.completion.ts` and the rest) still receive text: the tree is the IDE's, not Node's
+- `dev` applies every edit live and parses open files again
+
 ## Any extension point
 
 `defineExtension(point, methods)` implements an extension point of the IDE in TypeScript: the point's name and its methods
