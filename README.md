@@ -81,6 +81,10 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.intentions.ts`     | Alt+Enter actions at the caret, each a title and text edits: `defineIntentions({ filePatterns, run })`                                                               |
 | `<name>.intentions.ts`     | Alt+Enter actions at the caret, each a title and text edits: `defineIntentions({ filePatterns, run })`                                                               |
 | `<name>.references.ts`     | Links to files and places: `defineReferences({ filePatterns, run })`                                                                                                 |
+| `<name>.structure.ts`      | Structure view and breadcrumbs from ranges: `defineStructure({ filePatterns, languages?, run })`                                                                     |
+| `<name>.colors.ts`         | Gutter swatches that open the color picker: `defineColors({ filePatterns, run, present? })`                                                                          |
+| `<name>.symbols.ts`        | Names for Go to Class, Symbol and File: `defineSymbols({ run })`                                                                                                     |
+| `<name>.search.ts`         | A tab of Search Everywhere, one per plugin: `defineSearch({ title?, run })`                                                                                          |
 | `<name>.statusbar.ts`      | A status bar widget, live from Node: `export const statusBar = defineStatusBarWidget({ text }); statusBar.update({ text })` (`.svelte`: a click opens it as a popup) |
 | `<name>.icons.ts`          | The icon of the files whose name matches a pattern: `export const icons = defineFileIcons({ "*.toy": "icons/toy.svg" })`                                             |
 | `<name>.tabs.ts`           | The colour and tooltip of editor tabs by file name: `export const tabs = defineEditorTabs({ "*.test.*": "#2e7d32" })`                                                |
