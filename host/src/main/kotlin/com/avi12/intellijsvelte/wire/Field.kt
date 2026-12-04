@@ -64,7 +64,6 @@ internal object Field {
   const val START = "start"
   const val END = "end"
   const val COMMAND_NAME = "commandName"
-  const val IS_WATCHING = "isWatching"
 
   const val RANGES = "ranges"
   const val START_LINE = "startLine"
@@ -82,9 +81,12 @@ internal object Field {
   const val KEY = "key"
   const val IS_GLOBAL = "isGlobal"
 
-  const val PATHS = "paths"
   const val KEYS = "keys"
   const val URL = "url"
+  const val FAMILY = "family"
+  const val FULL_NAME = "fullName"
+  const val POSTSCRIPT_NAME = "postscriptName"
+  const val IS_WATCHING = "isWatching"
 
   const val DEPENDS_ON = "dependsOn"
   const val FILE_EXISTS = "fileExists"

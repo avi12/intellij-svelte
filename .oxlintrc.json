@@ -24,6 +24,10 @@
             "names": ["matches", "requireInteraction"]
           },
           {
+            "reason": "Options of the File System API and the clipboard keep the spec's names, and showHiddenFiles keeps IntelliJ's FileChooserDescriptor.withShowHiddenFiles",
+            "names": ["recursive", "create", "keepExistingData", "multiple", "showHiddenFiles"]
+          },
+          {
             "reason": "The prototype key of an object literal is the language's own spelling",
             "names": ["__proto__"]
           },

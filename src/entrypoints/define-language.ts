@@ -161,7 +161,7 @@ export function defineMarkers(options: MarkersOptions) {
  * @example
  * export const banner = defineBanner({
  *   filePatterns: ["*.env"],
- *   run: ({ path }) => ({ message: "Secrets live here", status: "warning", actions: [{ title: "Learn more", onClick: () => openInBrowser("https://example.com") }] })
+ *   run: ({ path }) => ({ message: "Secrets live here", status: "warning", actions: [{ title: "Learn more", onClick: () => open("https://example.com") }] })
  * });
  * @param options - The files and the banner of one.
  * @returns The options.

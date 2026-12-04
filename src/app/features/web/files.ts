@@ -1,4 +1,16 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
+import { MessageType } from "#src/protocol/names/message-type.js";
+import { document } from "#src/web-apis/page/document.js";
 
-/** What the file system pickers, FileSystemObserver and the other drop-in web globals listens to and starts with the plugin. */
-export function filesFeature(_context: PluginFeatureContext) {}
+/** Keeps `document.visibilityState` and `document.hasFocus()` in step with the IDE's window. */
+export function filesFeature({ link, connected }: PluginFeatureContext) {
+  link.onMessage(MessageType.WINDOW_STATE_CHANGED, ({ data }) => document.apply(data));
+
+  async function readState() {
+    await connected;
+    document.apply(await link.sendMessage(MessageType.READ_WINDOW_STATE));
+  }
+
+  // A plugin that stopped before the answer, or a test's host without one, keeps the state it has.
+  readState().catch(() => {});
+}

@@ -3,7 +3,7 @@
 Formatted text, drawn by Swing's HTML support.
 
 @example
-<HtmlPane html="<b>3</b> open" onlinkclick={({ href }) => openInBrowser(href)} />
+<HtmlPane html="<b>3</b> open" onlinkclick={({ href }) => open(href)} />
 -->
 <script lang="ts">
   import { parsedHandler } from "#src/components/widget/payload.js";

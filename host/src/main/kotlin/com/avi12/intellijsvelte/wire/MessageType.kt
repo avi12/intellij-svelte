@@ -57,6 +57,7 @@ internal object MessageType {
   const val READ_SYNTAX_TREE = "readSyntaxTree"
 
   const val READ_CLIPBOARD = "readClipboard"
+  const val READ_CLIPBOARD_ITEMS = "readClipboardItems"
   const val WRITE_CLIPBOARD = "writeClipboard"
 
   const val READ_PROPERTY = "readProperty"
@@ -66,8 +67,6 @@ internal object MessageType {
   const val READ_SECRET = "readSecret"
   const val WRITE_SECRET = "writeSecret"
 
-  const val WATCH_FILES = "watchFiles"
-  const val FILES_CHANGED = "filesChanged"
   const val LIST_FONTS = "listFonts"
   const val READ_THEME_COLORS = "readThemeColors"
   const val RESOLVE_REFERENCES = "resolveReferences"

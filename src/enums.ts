@@ -32,6 +32,7 @@ export * from "./web-apis/tabs/enums.ts";
 export * from "./web-apis/commands/enums.ts";
 export * from "./web-apis/storage/enums.ts";
 export * from "./web-apis/files/enums.ts";
+export * from "./web-apis/page/enums.ts";
 export * from "./web-apis/bookmarks/enums.ts";
 export * from "./web-apis/runtime/enums.ts";
 export * from "./web-apis/media/enums.ts";

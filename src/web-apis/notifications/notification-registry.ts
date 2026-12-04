@@ -3,6 +3,8 @@ import type { NotificationEvent } from "#src/protocol/areas/ui/notifications.js"
 
 interface LiveNotification {
   readonly notificationId: number;
+  readonly tag: string;
+  close(): void;
   onAction(iAction: number): void;
   onClose(): void;
 }
@@ -11,6 +13,15 @@ const live = new Map<number, LiveNotification>();
 
 /** Keeps a shown notification reachable until the host says it is gone. */
 export function trackNotification(notification: LiveNotification) {
+  // As on the web, a tag names one notification: showing it again takes the older one away.
+  if (notification.tag !== "") {
+    for (const older of live.values()) {
+      if (older.tag === notification.tag) {
+        older.close();
+      }
+    }
+  }
+
   live.set(notification.notificationId, notification);
 }
 

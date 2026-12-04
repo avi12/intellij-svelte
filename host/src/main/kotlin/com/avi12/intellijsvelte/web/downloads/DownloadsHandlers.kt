@@ -9,21 +9,18 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.requireInt
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.toJson
+import com.avi12.intellijsvelte.web.files.chooseSavePath
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.web.DownloadsField
 import com.avi12.intellijsvelte.wire.web.DownloadsMessage
 import com.intellij.ide.BrowserUtil
 import com.intellij.ide.actions.RevealFileAction
 import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.application.EDT
 import com.intellij.openapi.components.service
-import com.intellij.openapi.fileChooser.FileChooserFactory
 import com.intellij.openapi.fileChooser.FileSaverDescriptor
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.progress.Task
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.awt.Desktop
 import java.nio.file.Files
 import java.nio.file.Path
@@ -77,11 +74,7 @@ private fun IdeContext.startTransfer(
 }
 
 private suspend fun IdeContext.choosePath(suggested: Path): JsonValue =
-  withContext(Dispatchers.EDT) {
-    val descriptor = FileSaverDescriptor(SAVE_TITLE, "")
-    val dialog = FileChooserFactory.getInstance().createSaveFileDialog(descriptor, project)
-    dialog.save(suggested.parent, suggested.fileName.toString())?.file?.absolutePath
-  }.toJson()
+  chooseSavePath(FileSaverDescriptor(SAVE_TITLE, ""), suggested.parent, suggested.fileName.toString()).toJson()
 
 private fun openWithSystem(file: Path) {
   val canOpen = Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.OPEN)
