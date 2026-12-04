@@ -6,9 +6,10 @@ import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.popup.JBPopupFactory
 import com.intellij.openapi.vfs.LocalFileSystem
-import com.intellij.ui.SimpleListCellRenderer
+import com.intellij.ui.ColoredListCellRenderer
 import com.intellij.ui.awt.RelativePoint
 import java.awt.event.MouseEvent
+import javax.swing.JList
 
 /** A click on a gutter icon: the one place opens, or the several are listed under the pointer to choose from. */
 internal fun navigate(
@@ -23,13 +24,22 @@ internal fun navigate(
   JBPopupFactory
     .getInstance()
     .createPopupChooserBuilder(targets)
-    .setRenderer(
-      SimpleListCellRenderer.create<LinkTarget> { label, target, _ ->
-        label.text = labelOf(target)
-      }
-    ).setItemChosenCallback { open(project, it) }
+    .setRenderer(TargetRenderer())
+    .setItemChosenCallback { open(project, it) }
     .createPopup()
     .show(RelativePoint(event))
+}
+
+private class TargetRenderer : ColoredListCellRenderer<LinkTarget>() {
+  override fun customizeCellRenderer(
+    list: JList<out LinkTarget>,
+    value: LinkTarget,
+    index: Int,
+    isSelected: Boolean,
+    hasFocus: Boolean
+  ) {
+    append(labelOf(value))
+  }
 }
 
 private fun open(
