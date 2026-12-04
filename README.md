@@ -47,7 +47,7 @@ The folders are those of vscode-svelte and WXT; each is optional
 | `components/`        | Svelte components shared between entrypoints                                                    |
 | `utils/`             | All other shared code                                                                           |
 | `assets/`            | Files the sources import (an import is the file's path where the plugin runs) and the icons     |
-| `public/`            | Files shipped as they are, which `publicPath` finds                                             |
+| `public/`            | Files shipped as they are, which `runtime.getURL` finds                                         |
 
 `@/` imports resolve from the plugin folder, in discovery, `dev` and `build`; the type checker reads it from the
 `tsconfig.json` `create` writes (`"paths": { "@/*": ["./*"] }`). A plugin that maps `@/` itself sets `rootAlias: false`
@@ -417,10 +417,10 @@ What an IDE has and a browser does not, from `intellij-svelte/ide`; each area is
 | Decorations and embeds | `addHighlighters`, `mountEmbed`                                                                                         |
 | Settings               | `defineSettings` (from `intellij-svelte/settings`)                                                                      |
 | Progress, status bar   | `withProgress({ title }, async progress => { progress.report({ value }) })`, `setStatusBarMessage`, `showHint`          |
-| Providers, lifecycle   | `refreshProviders(kind?)`, `onStop(callback)`                                                                           |
+| Providers, lifecycle   | `refreshProviders(kind?)`, `addEventListener("pagehide", listener)` (from `intellij-svelte/web-apis`)                   |
 | Workspace              | `readThemeColors`, `resolveReferences`, `sendKeys`                                                                      |
 | Icons and images       | `readIcon({ name, size })`, `readImage({ source, width, height })`: a PNG or SVG of any icon, for inlays and completion |
-| Static files           | `publicPath("page/index.html")`: a file of `<project>/public/`, shipped beside the bundle                               |
+| Static files           | `runtime.getURL("page/index.html")`: the `file:` URL of a file of `<project>/public/`                                   |
 
 Everything a call makes in the IDE (highlighters, embeds, listeners) is removed when the plugin stops, so a re-run under
 `dev` starts clean
