@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.webview.assets
 
+import com.avi12.intellijsvelte.web.runtime.pathOfAddress
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -47,13 +48,15 @@ internal sealed interface WebViewSource {
       path: String,
       root: String?
     ): WebViewSource =
-      runCatching { file(Path.of(path), root?.let(Path::of)) }.getOrElse { Invalid("'$path' is not a path") }
+      runCatching {
+        file(pathOfAddress(path), root?.let(::pathOfAddress))
+      }.getOrElse { Invalid("'$path' is not a path") }
 
     private fun inline(
       html: String,
       root: String?
     ): WebViewSource =
-      runCatching { Local(root?.let(Path::of), "/$INDEX", html) }.getOrElse { Invalid("'$root' is not a path") }
+      runCatching { Local(root?.let(::pathOfAddress), "/$INDEX", html) }.getOrElse { Invalid("'$root' is not a path") }
 
     private fun file(
       path: Path,

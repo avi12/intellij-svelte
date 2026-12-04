@@ -1,6 +1,58 @@
+import type { HostProxy, WatchIdle } from "#src/protocol/areas/web/runtime.js";
+import { MessageType } from "#src/protocol/names/message-type.js";
+import { ProxyMode } from "#src/web-apis/runtime/enums.js";
+import type { UserIdleState } from "#src/web-apis/runtime/enums.js";
+import { PLUGIN_ENV } from "#src/web-apis/runtime/plugin-info.js";
+import type { PluginInfo } from "#src/web-apis/runtime/plugin-info.js";
+
 import type { FakeAreaContext } from "./context.ts";
 
-/** What the fake IDE answers, and the moves a test can make, for chrome.runtime, chrome.management, chrome.idle and chrome.proxy. */
-export function runtimeFake(_context: FakeAreaContext) {
-  return {};
+const PLUGIN: PluginInfo = {
+  id: "com.example.plugin",
+  name: "Example",
+  version: "1.0.0",
+  description: "",
+  vendor: "",
+  isDevelopment: false,
+  ideSession: "1"
+};
+
+/** What the fake IDE answers, and the moves a test can make, for chrome.runtime, chrome.management, IdleDetector and chrome.proxy. */
+export function runtimeFake({ host, settle }: FakeAreaContext) {
+  const idleWatches: WatchIdle[] = [];
+  let hasOptionsPage = true;
+  let proxy: HostProxy = {
+    mode: ProxyMode.DIRECT,
+    pacUrl: null,
+    server: null
+  };
+  host.onMessage(MessageType.OPEN_OPTIONS_PAGE, () => hasOptionsPage);
+  host.onMessage(MessageType.WATCH_IDLE, ({ data }) => {
+    idleWatches.push(data);
+  });
+  host.onMessage(MessageType.READ_PROXY, () => proxy);
+  return {
+    /** Has `runtime` and `management` see this plugin, as the host would have said at the app's start. */
+    setPlugin(changes: Partial<PluginInfo> = {}) {
+      process.env[PLUGIN_ENV] = JSON.stringify({
+        ...PLUGIN,
+        ...changes
+      });
+    },
+    setOptionsPage(isThere: boolean) {
+      hasOptionsPage = isThere;
+    },
+    setProxy(next: HostProxy) {
+      proxy = next;
+    },
+    /** What each detector asked for, in order; a `null` threshold stopped its reports. */
+    idleWatches,
+    async changeIdleState(state: UserIdleState, watchId = idleWatches.at(-1)?.watchId ?? 0) {
+      await host.sendMessage(MessageType.IDLE_STATE_CHANGED, {
+        watchId,
+        state
+      });
+      await settle();
+    }
+  };
 }

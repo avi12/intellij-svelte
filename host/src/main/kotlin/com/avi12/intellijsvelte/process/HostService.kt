@@ -10,6 +10,7 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.language.ProviderChanges
 import com.avi12.intellijsvelte.surface.SurfaceRegistry
 import com.avi12.intellijsvelte.ui.UiHost
+import com.avi12.intellijsvelte.web.runtime.RuntimeEnvironment
 import com.avi12.intellijsvelte.wire.LineTransport
 import com.avi12.intellijsvelte.wire.MessageType
 import com.avi12.intellijsvelte.wire.Messenger
@@ -91,7 +92,8 @@ class HostService(
   private fun start() {
     // The default project runs the app only for the New Project wizard, so the app skips what runs on a project
     val isWizardRun = project.isDefault
-    val environment = mapOf(NodeProcess.WIZARD_ENVIRONMENT to isWizardRun.toString())
+    val environment =
+      mapOf(NodeProcess.WIZARD_ENVIRONMENT to isWizardRun.toString()) + RuntimeEnvironment.variables(coroutineScope)
     val started = NodeProcess.start(pluginPath(), environment) { log.info("[app] $it") }
     process = started
     started.onExit { exitCode ->

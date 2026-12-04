@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { publicPath } from "#src/ide/public-files.js";
 
@@ -21,7 +22,9 @@ export function readIconSource(icon: string) {
     return icon;
   }
 
-  const file = path.isAbsolute(icon) ? icon : publicPath(icon);
+  const isUrl = icon.startsWith("file:");
+  const local = isUrl ? fileURLToPath(icon) : icon;
+  const file = path.isAbsolute(local) ? local : publicPath(local);
   const extension = path.extname(file).toLowerCase();
   if (extension === ".svg") {
     return { svg: readFileSync(file, "utf8") };

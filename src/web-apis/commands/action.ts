@@ -17,7 +17,7 @@ function setState({ name, ...state }: Omit<ActionState, "actionId"> & { name: st
 
 // A relative path is a file of public/; the host reads the file itself, so the IDE picks its `_dark` sibling
 function iconNameOf(path: string) {
-  const isAsIs = path.startsWith(IDE_ICON_PREFIX) || /^(?:[A-Za-z]:)?[/\\]/u.test(path);
+  const isAsIs = path.startsWith(IDE_ICON_PREFIX) || path.startsWith("file:") || /^(?:[A-Za-z]:)?[/\\]/u.test(path);
   return isAsIs ? path : publicPath(path);
 }
 
