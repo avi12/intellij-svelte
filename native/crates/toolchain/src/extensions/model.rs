@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use serde::Deserialize;
 
-use super::jvm::signature::{
+use crate::extensions::jvm::signature::{
     parse_class_signature, parse_method_signature, ClassSignature, Interner, MethodSignature,
     ParseError,
 };
@@ -180,11 +180,9 @@ impl IndexedModel {
         let mut member_signatures = Vec::with_capacity(model.types.len());
         let mut arities = HashMap::with_capacity(model.types.len());
         let mut malformed = None;
-        for (position, model_type) in model.types.iter().enumerate() {
-            first_type
-                .entry(model_type.name.clone())
-                .or_insert(position);
-            last_type.insert(model_type.name.clone(), position);
+        for (i_type, model_type) in model.types.iter().enumerate() {
+            first_type.entry(model_type.name.clone()).or_insert(i_type);
+            last_type.insert(model_type.name.clone(), i_type);
             let class = model_type
                 .signature
                 .as_deref()
@@ -214,8 +212,8 @@ impl IndexedModel {
             );
         }
         let mut first_point = HashMap::with_capacity(model.extension_points.len());
-        for (position, point) in model.extension_points.iter().enumerate() {
-            first_point.entry(point.name.clone()).or_insert(position);
+        for (i_point, point) in model.extension_points.iter().enumerate() {
+            first_point.entry(point.name.clone()).or_insert(i_point);
         }
         Self {
             model,

@@ -1,9 +1,9 @@
 //! A TypeScript object has one function per name, the JVM may have several: the
 //! methods a point's extension can give are one member per name.
 
-use super::super::shape::adapters::Adapter;
-use super::member::SurfaceMember;
-use super::Surface;
+use crate::extensions::shape::adapters::Adapter;
+use crate::extensions::surface::member::SurfaceMember;
+use crate::extensions::surface::Surface;
 
 /// The names an extension may implement, each with the one JVM method it stands for, in the order of the surface.
 #[derive(Debug)]
@@ -54,12 +54,12 @@ pub(crate) fn expose_members<'s, 'm>(
         if let Some(chosen) = chosen {
             members.push(chosen);
         }
-        if candidates
+        let is_ambiguous = candidates
             .iter()
             .filter(|candidate| candidate.is_abstract)
             .count()
-            > 1
-        {
+            > 1;
+        if is_ambiguous {
             ambiguous.push(name);
         }
     }

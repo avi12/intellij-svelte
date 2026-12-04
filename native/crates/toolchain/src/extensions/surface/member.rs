@@ -2,10 +2,10 @@
 
 use std::borrow::Cow;
 
-use super::super::jvm::kotlin_types::{write_kotlin_type, KotlinContext, Unsupported};
-use super::super::jvm::signature::{JvmType, MethodSignature};
-use super::super::model::{ApiStatus, ModelMember};
-use super::super::policy::table::{is_kotlin_extension_member, is_kotlin_property_member};
+use crate::extensions::jvm::kotlin_types::{write_kotlin_type, KotlinContext, Unsupported};
+use crate::extensions::jvm::signature::{JvmType, MethodSignature};
+use crate::extensions::model::{ApiStatus, ModelMember};
+use crate::extensions::policy::table::{is_kotlin_extension_member, is_kotlin_property_member};
 
 const CONTINUATION: &str = "kotlin.coroutines.Continuation";
 const RESERVED_NAMES: [&str; 23] = [
@@ -108,11 +108,13 @@ fn property_of<'m>(
     let name = member.name.as_str();
     let is_listed =
         member.is_kotlin_property == Some(true) || is_kotlin_property_member(owner, name);
-    if !is_listed || parameter_count > 0 || result.is_primitive('V') {
+    let is_not_getter = !is_listed || parameter_count > 0 || result.is_primitive('V');
+    if is_not_getter {
         return None;
     }
     let (prefix, rest) = getter_rest(name)?;
-    if prefix == "is" {
+    let is_boolean_getter = prefix == "is";
+    if is_boolean_getter {
         return Some(Cow::Borrowed(name));
     }
     let mut characters = rest.chars();
@@ -143,17 +145,20 @@ fn written(
         ));
     }
     let mut written_parameters = Vec::with_capacity(parameters.len());
-    for (index, jvm_type) in parameters.iter().enumerate() {
+    for (i_parameter, jvm_type) in parameters.iter().enumerate() {
         let mut text = String::new();
         write_kotlin_type(&mut text, jvm_type, context)?;
-        if !matches!(jvm_type, JvmType::Primitive { .. }) && member.is_parameter_nullable(index) {
+        let is_nullable_object = !matches!(jvm_type, JvmType::Primitive { .. })
+            && member.is_parameter_nullable(i_parameter);
+        if is_nullable_object {
             text.push('?');
         }
         written_parameters.push(text);
     }
     let mut text = String::new();
     write_kotlin_type(&mut text, result, context)?;
-    if is_result_nullable && !matches!(result, JvmType::Primitive { .. }) {
+    let is_nullable_result = is_result_nullable && !matches!(result, JvmType::Primitive { .. });
+    if is_nullable_result {
         text.push('?');
     }
     Ok(KotlinSpelling {

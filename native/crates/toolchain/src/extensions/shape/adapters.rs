@@ -3,7 +3,7 @@
 //! generated class builds the object from a runtime class of the host, and the
 //! extension answers a few plain questions in its place.
 
-use super::{Shape, ShapeKind};
+use crate::extensions::shape::{Shape, ShapeKind};
 
 /// A method the extension implements in place of the ones the adapter replaces.
 #[derive(Debug)]

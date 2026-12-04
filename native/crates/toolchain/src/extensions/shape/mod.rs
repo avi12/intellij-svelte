@@ -10,8 +10,8 @@ use std::sync::Arc;
 
 use serde::Serialize;
 
-use super::jvm::signature::JvmType;
-use super::model::{IndexedModel, TypeKind};
+use crate::extensions::jvm::signature::JvmType;
+use crate::extensions::model::{IndexedModel, TypeKind};
 
 /// The closed set of answers that cross by value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -112,7 +112,8 @@ pub(crate) fn shape_of(
                 .ok_or_else(|| "an unknown primitive".to_owned())
         }
         JvmType::Array { element } => {
-            if element.class_name() == Some("java.lang.String") {
+            let is_string_array = element.class_name() == Some("java.lang.String");
+            if is_string_array {
                 Ok(Shape::plain(ShapeKind::StringArray, is_nullable))
             } else {
                 Err("an array of anything but strings cannot cross by value".to_owned())
@@ -133,7 +134,8 @@ pub(crate) fn shape_of(
                         "a list whose element type is not known cannot cross by value".to_owned()
                     })?;
                 let item = shape_of(item_type, false, model)?;
-                if item.kind == ShapeKind::Void {
+                let is_void_item = item.kind == ShapeKind::Void;
+                if is_void_item {
                     return Err("a list of nothing cannot cross by value".to_owned());
                 }
                 return Ok(Shape {

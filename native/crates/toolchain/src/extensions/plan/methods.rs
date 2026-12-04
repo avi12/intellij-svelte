@@ -2,16 +2,16 @@
 
 use serde_json::Value;
 
-use super::super::model::IndexedModel;
-use super::super::policy::wait::{MethodPolicy, Wait, WaitOverride};
-use super::super::policy::{resolve_policy, substitute_for};
-use super::super::shape::adapters::Adapter;
-use super::super::shape::kotlin::kotlin_literal;
-use super::super::shape::{shape_of, Shape};
-use super::super::surface::exposed::Exposed;
-use super::super::surface::member::{KotlinSpelling, SurfaceMember};
-use super::super::text::ordered::OrderedMap;
-use super::PlanError;
+use crate::extensions::model::IndexedModel;
+use crate::extensions::plan::PlanError;
+use crate::extensions::policy::wait::{MethodPolicy, Wait, WaitOverride};
+use crate::extensions::policy::{resolve_policy, substitute_for};
+use crate::extensions::shape::adapters::Adapter;
+use crate::extensions::shape::kotlin::kotlin_literal;
+use crate::extensions::shape::{shape_of, Shape};
+use crate::extensions::surface::exposed::Exposed;
+use crate::extensions::surface::member::{KotlinSpelling, SurfaceMember};
+use crate::extensions::text::ordered::OrderedMap;
 
 /// The key a method given as a function carries across JSON: `{ "$function": true }`.
 const FUNCTION_MARKER: &str = "$function";
@@ -62,7 +62,8 @@ fn plan_method<'s, 'm>(
         Ok(policy) => policy,
         Err(reason) => return Ok(Err(reason)),
     };
-    let constant = if policy.wait == Wait::Constant {
+    let is_constant_wait = policy.wait == Wait::Constant;
+    let constant = if is_constant_wait {
         let literal =
             kotlin_literal(value.unwrap_or(&Value::Null), &shape).map_err(PlanError::Fatal)?;
         Some(literal)
@@ -105,7 +106,8 @@ pub(crate) fn plan_methods<'s, 'm>(
     for &member in &exposed.members {
         let name = member.name;
         let is_given = implementation.has(name) || !given.is_strict;
-        if !is_given && !member.is_abstract {
+        let is_left_alone = !is_given && !member.is_abstract;
+        if is_left_alone {
             continue;
         }
         if !is_given {
@@ -135,7 +137,8 @@ pub(crate) fn plan_methods<'s, 'm>(
         .filter(|method| method.is_required && !implementation.has(method.name))
         .map(|method| method.name)
         .collect();
-    if given.is_strict && !missing.is_empty() {
+    let is_missing_adapter_method = given.is_strict && !missing.is_empty();
+    if is_missing_adapter_method {
         return Err(PlanError::Refused(format!(
             "{} must be implemented",
             missing.join(", ")

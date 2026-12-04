@@ -2,7 +2,7 @@
 //! from a method's signature. A method that is not here is decided by its
 //! signature (`resolve_policy`).
 
-use super::wait::{CuratedPolicy, Wait};
+use crate::extensions::policy::wait::{CuratedPolicy, Wait};
 
 const TOOL_WINDOW_FACTORY: &str = "com.intellij.openapi.wm.ToolWindowFactory";
 const STATUS_BAR_FACTORY: &str = "com.intellij.openapi.wm.StatusBarWidgetFactory";

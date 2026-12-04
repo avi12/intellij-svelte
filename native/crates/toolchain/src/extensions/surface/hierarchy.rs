@@ -3,12 +3,12 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use super::super::jvm::kotlin_types::{
+use crate::extensions::jvm::kotlin_types::{
     kotlin_type, no_arity, Arity, KotlinContext, TypeEnvironment, Unsupported,
 };
-use super::super::jvm::signature::{ClassSignature, JvmType};
-use super::super::model::IndexedModel;
-use super::SurfaceError;
+use crate::extensions::jvm::signature::{ClassSignature, JvmType};
+use crate::extensions::model::IndexedModel;
+use crate::extensions::surface::SurfaceError;
 
 /// Types that carry no abstract member a generated class would have to implement.
 const MARKER_TYPES: [&str; 3] = [

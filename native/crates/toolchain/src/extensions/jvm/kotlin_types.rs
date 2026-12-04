@@ -3,7 +3,7 @@
 use std::borrow::Cow;
 use std::sync::Arc;
 
-use super::signature::{JvmType, TypeArgument, Variance};
+use crate::extensions::jvm::signature::{JvmType, TypeArgument, Variance};
 
 /// How many type arguments a class takes; a raw use of a generic class is written with stars.
 pub(crate) type Arity<'a> = &'a (dyn Fn(&str) -> usize + Sync);
@@ -136,11 +136,8 @@ fn write_argument(
         || argument.variance == Variance::Invariant
         || (argument.variance == Variance::Covariant && style.is_covariant);
     if !is_plain {
-        out.push_str(if argument.variance == Variance::Covariant {
-            "out "
-        } else {
-            "in "
-        });
+        let is_covariant = argument.variance == Variance::Covariant;
+        out.push_str(if is_covariant { "out " } else { "in " });
     }
     write_kotlin_type(out, jvm_type, context)
 }
@@ -159,8 +156,9 @@ fn write_function_type(
         Some((last, parameters)) => (Some(last), parameters),
         None => (None, args),
     };
-    for (index, argument) in parameters.iter().enumerate() {
-        if index > 0 {
+    for (i_argument, argument) in parameters.iter().enumerate() {
+        let is_later = i_argument > 0;
+        if is_later {
             out.push_str(", ");
         }
         write_argument(out, argument, context, &style)?;
@@ -187,7 +185,8 @@ fn write_class(
     if args.is_empty() {
         out.push_str(&kotlin);
         let stars = (context.arity)(name);
-        if stars > 0 {
+        let is_raw_generic = stars > 0;
+        if is_raw_generic {
             out.push('<');
             out.push_str(&vec!["*"; stars].join(", "));
             out.push('>');
@@ -208,8 +207,9 @@ fn write_class(
     };
     out.push_str(written.unwrap_or(&kotlin));
     out.push('<');
-    for (index, argument) in args.iter().enumerate() {
-        if index > 0 {
+    for (i_argument, argument) in args.iter().enumerate() {
+        let is_later = i_argument > 0;
+        if is_later {
             out.push_str(", ");
         }
         write_argument(out, argument, context, &style)?;

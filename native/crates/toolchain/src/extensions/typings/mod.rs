@@ -6,16 +6,16 @@ pub(crate) mod sample;
 
 use rayon::prelude::*;
 
-use super::model::{AttributeType, BeanAttribute, ExtensionPoint, IndexedModel};
-use super::plan::point::{resolve_point, ResolvedPoint};
-use super::shape::adapters::adapter_for;
-use super::shape::ts_types::{shape_type, ts_type};
-use super::shape::{shape_of, ShapeKind};
-use super::surface::build_surface;
-use super::surface::constructor::base_constructor_arguments;
-use super::surface::exposed::expose_members;
-use super::surface::member::SurfaceMember;
-use super::text::javascript::quoted;
+use crate::extensions::model::{AttributeType, BeanAttribute, ExtensionPoint, IndexedModel};
+use crate::extensions::plan::point::{resolve_point, ResolvedPoint};
+use crate::extensions::shape::adapters::adapter_for;
+use crate::extensions::shape::ts_types::{shape_type, ts_type};
+use crate::extensions::shape::{shape_of, ShapeKind};
+use crate::extensions::surface::build_surface;
+use crate::extensions::surface::constructor::base_constructor_arguments;
+use crate::extensions::surface::exposed::expose_members;
+use crate::extensions::surface::member::SurfaceMember;
+use crate::extensions::text::javascript::quoted;
 
 const INDENT: &str = "  ";
 
@@ -92,7 +92,8 @@ fn member_type(member: &SurfaceMember<'_>, model: &IndexedModel) -> Option<Strin
                 .parameter_names
                 .get(index)
                 .map_or("", |name| name.as_ref());
-            if member.nullable_parameters.get(index) == Some(&true) {
+            let is_nullable = member.nullable_parameters.get(index) == Some(&true);
+            if is_nullable {
                 format!("{name}: {text} | null")
             } else {
                 format!("{name}: {text}")

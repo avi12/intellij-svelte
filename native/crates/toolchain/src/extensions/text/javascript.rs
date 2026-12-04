@@ -25,10 +25,12 @@ pub(crate) fn write_number(out: &mut String, value: f64) {
         return;
     }
     if value.is_infinite() {
-        out.push_str(if value > 0.0 { "Infinity" } else { "-Infinity" });
+        let is_positive = value > 0.0;
+        out.push_str(if is_positive { "Infinity" } else { "-Infinity" });
         return;
     }
-    if value == 0.0 {
+    let is_zero = value == 0.0;
+    if is_zero {
         out.push('0');
         return;
     }
@@ -43,7 +45,8 @@ pub(crate) fn write_number(out: &mut String, value: f64) {
         out.push_str(&scientific);
         return;
     };
-    if value < 0.0 {
+    let is_negative = value < 0.0;
+    if is_negative {
         out.push('-');
     }
     layout(out, &digits, exponent + 1);
@@ -52,12 +55,14 @@ pub(crate) fn write_number(out: &mut String, value: f64) {
 /// JavaScript's `Number::toString` for the digits `digits` times ten to `point - digits.len()`.
 fn layout(out: &mut String, digits: &str, point: i32) {
     let count = i32::try_from(digits.len()).unwrap_or(i32::MAX);
-    if count <= point && point <= MAX_PLAIN_EXPONENT {
+    let is_whole = count <= point && point <= MAX_PLAIN_EXPONENT;
+    if is_whole {
         out.push_str(digits);
         (count..point).for_each(|_| out.push('0'));
         return;
     }
-    if 0 < point && point <= MAX_PLAIN_EXPONENT {
+    let is_split = 0 < point && point <= MAX_PLAIN_EXPONENT;
+    if is_split {
         let split = usize::try_from(point).unwrap_or(0);
         let (whole, fraction) = digits.split_at(split.min(digits.len()));
         out.push_str(whole);
@@ -65,7 +70,8 @@ fn layout(out: &mut String, digits: &str, point: i32) {
         out.push_str(fraction);
         return;
     }
-    if MIN_PLAIN_EXPONENT < point && point <= 0 {
+    let is_small = MIN_PLAIN_EXPONENT < point && point <= 0;
+    if is_small {
         out.push_str("0.");
         (point..0).for_each(|_| out.push('0'));
         out.push_str(digits);
@@ -81,7 +87,8 @@ fn layout(out: &mut String, digits: &str, point: i32) {
         out.push_str(rest);
     }
     let exponent = point - 1;
-    let sign = if exponent < 0 { '-' } else { '+' };
+    let is_negative_exponent = exponent < 0;
+    let sign = if is_negative_exponent { '-' } else { '+' };
     let _ = write!(out, "e{sign}{}", exponent.abs());
 }
 
@@ -142,21 +149,22 @@ pub(crate) fn stringify(value: &Value) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::number;
+    use crate::extensions::text::javascript::number;
+
+    const CASES: [(f64, &str); 8] = [
+        (1.0, "1"),
+        (-2.5, "-2.5"),
+        (0.1, "0.1"),
+        (1e21, "1e+21"),
+        (1.5e-7, "1.5e-7"),
+        (0.000_001, "0.000001"),
+        (123_456_789_012.0, "123456789012"),
+        (-0.0, "0"),
+    ];
 
     #[test]
     fn numbers_read_as_javascript_writes_them() {
-        let cases = [
-            (1.0, "1"),
-            (-2.5, "-2.5"),
-            (0.1, "0.1"),
-            (1e21, "1e+21"),
-            (1.5e-7, "1.5e-7"),
-            (0.000_001, "0.000001"),
-            (123_456_789_012.0, "123456789012"),
-            (-0.0, "0"),
-        ];
-        for (value, text) in cases {
+        for (value, text) in CASES {
             assert_eq!(number(value), text, "{value}");
         }
     }

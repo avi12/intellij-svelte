@@ -1,9 +1,9 @@
 //! The TypeScript spelling of what crosses: parameters by their JVM type, and
 //! answers by their shape.
 
-use super::{Shape, ShapeKind};
 use crate::extensions::jvm::signature::JvmType;
 use crate::extensions::model::{IndexedModel, TypeKind};
+use crate::extensions::shape::{Shape, ShapeKind};
 use crate::extensions::text::javascript;
 
 fn is_boxed_number(name: &str) -> bool {
@@ -57,22 +57,26 @@ fn class_type(name: &str, args: &[Option<&JvmType>], model: &IndexedModel) -> St
     if is_text(name) {
         return "string".to_owned();
     }
-    if name == "java.lang.Boolean" {
+    let is_boolean = name == "java.lang.Boolean";
+    if is_boolean {
         return "boolean".to_owned();
     }
     if is_boxed_number(name) {
         return "number".to_owned();
     }
-    if name == "java.lang.Object" {
+    let is_object = name == "java.lang.Object";
+    if is_object {
         return "unknown".to_owned();
     }
-    if name == "kotlin.Unit" {
+    let is_unit = name == "kotlin.Unit";
+    if is_unit {
         return "void".to_owned();
     }
     if is_list(name) {
         return format!("readonly {}[]", wrapped(&argument(0)));
     }
-    if name == "java.util.Map" {
+    let is_map = name == "java.util.Map";
+    if is_map {
         return format!("TaggedMap<{}, {}>", argument(0), argument(1));
     }
     if model

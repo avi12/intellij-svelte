@@ -1,10 +1,10 @@
 //! Which extension point an extension is for, and what the model says it takes:
 //! every refusal names the point and the fix.
 
-use super::super::model::{
+use crate::extensions::model::{
     ApiStatus, BeanAttribute, ExtensionPoint, IndexedModel, PointKind, TypeKind,
 };
-use super::super::policy::table::{unusable_base_type, HOT_BASE_TYPES};
+use crate::extensions::policy::table::{unusable_base_type, HOT_BASE_TYPES};
 
 const PLATFORM_PREFIX: &str = "com.intellij.";
 const DEFAULT_CLASS_ATTRIBUTE: &str = "implementation";
@@ -125,7 +125,9 @@ pub(crate) fn resolve_point<'m>(
             point.declaring_plugin
         )));
     };
-    if point.api_status.contains(&ApiStatus::Internal) && !is_internal_allowed {
+    let is_refused_internal =
+        point.api_status.contains(&ApiStatus::Internal) && !is_internal_allowed;
+    if is_refused_internal {
         return Err(refuse(
             "it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway".to_owned(),
         ));
@@ -145,7 +147,8 @@ pub(crate) fn resolve_point<'m>(
         || point.kind == PointKind::AbstractClass
         || class_attribute.is_some();
     let Some(base_type) = base_type.filter(|_| is_class) else {
-        return Err(refuse(if point.kind == PointKind::Class {
+        let is_concrete = point.kind == PointKind::Class;
+        return Err(refuse(if is_concrete {
             "its base type is a concrete class, which the model does not say is open; extend it with a Kotlin class of your own".to_owned()
         } else {
             "it takes XML attributes only, no class: declare it under `declarative` in intellij-svelte.config.ts".to_owned()
@@ -158,7 +161,9 @@ pub(crate) fn resolve_point<'m>(
             "{base_type} is @ApiStatus.NonExtendable: the platform forbids implementing it"
         )));
     }
-    if base_status.contains(&ApiStatus::Internal) && !is_internal_allowed {
+    let is_refused_internal_base =
+        base_status.contains(&ApiStatus::Internal) && !is_internal_allowed;
+    if is_refused_internal_base {
         return Err(refuse(format!(
             "{base_type} is @ApiStatus.Internal; set `extensions: {{ allowInternal: true }}` in the config to use it anyway"
         )));

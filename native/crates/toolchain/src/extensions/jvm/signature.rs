@@ -115,6 +115,10 @@ struct Reader<'t, 'i> {
 }
 
 impl Reader<'_, '_> {
+    fn is_next(&self, wanted: char) -> bool {
+        self.peek() == Some(wanted)
+    }
+
     fn peek(&self) -> Option<char> {
         self.text
             .get(self.position..)
@@ -151,7 +155,8 @@ impl Reader<'_, '_> {
             }
             Some(marker @ ('+' | '-')) => {
                 self.take()?;
-                let variance = if marker == '+' {
+                let is_covariant = marker == '+';
+                let variance = if is_covariant {
                     Variance::Covariant
                 } else {
                     Variance::Contravariant
@@ -171,7 +176,7 @@ impl Reader<'_, '_> {
     fn arguments(&mut self) -> Result<Vec<TypeArgument>, ParseError> {
         self.take()?;
         let mut args = Vec::new();
-        while self.peek() != Some('>') {
+        while !self.is_next('>') {
             args.push(self.argument()?);
         }
         self.take()?;
@@ -182,8 +187,8 @@ impl Reader<'_, '_> {
         self.take()?;
         let mut name = self.until(&['<', ';', '.']).replace('/', ".");
         let mut args = Vec::new();
-        while self.peek() != Some(';') {
-            if self.peek() == Some('<') {
+        while !self.is_next(';') {
+            if self.is_next('<') {
                 args = self.arguments()?;
             } else {
                 self.take()?;
@@ -230,11 +235,11 @@ impl Reader<'_, '_> {
 
     fn formals(&mut self) -> Result<Vec<FormalParameter>, ParseError> {
         let mut formals = Vec::new();
-        if self.peek() != Some('<') {
+        if !self.is_next('<') {
             return Ok(formals);
         }
         self.take()?;
-        while self.peek() != Some('>') {
+        while !self.is_next('>') {
             if self.is_at_end() {
                 return Err(format!(
                     "the signature {} ends before it is complete",
@@ -243,9 +248,9 @@ impl Reader<'_, '_> {
             }
             let name = self.until(&[':']).to_owned();
             let mut bounds = Vec::new();
-            while self.peek() == Some(':') {
+            while self.is_next(':') {
                 self.take()?;
-                if self.peek() != Some(':') {
+                if !self.is_next(':') {
                     bounds.push(self.read_type()?);
                 }
             }
@@ -272,7 +277,7 @@ pub(crate) fn parse_method_signature(
     let formals = reader.formals()?;
     reader.take()?;
     let mut parameters = Vec::new();
-    while reader.peek() != Some(')') {
+    while !reader.is_next(')') {
         parameters.push(reader.read_type()?);
     }
     reader.take()?;

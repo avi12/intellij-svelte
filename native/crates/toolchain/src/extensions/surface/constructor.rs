@@ -2,7 +2,7 @@
 //! simplest of the shapes the platform accepts for an extension (`()`, `(CoroutineScope)`, `(Application)`,
 //! `(Application, CoroutineScope)`), which every point accepts.
 
-use super::Surface;
+use crate::extensions::surface::Surface;
 
 /// The zero of a Kotlin type a constructor argument can be made up of.
 fn zero(jvm_type: &str) -> Option<&'static str> {
@@ -27,7 +27,9 @@ pub(crate) fn base_constructor_arguments(
     surface: &Surface<'_>,
 ) -> Result<Vec<&'static str>, String> {
     let constructors = &surface.constructors;
-    if constructors.is_empty() || constructors.iter().any(Vec::is_empty) {
+    let has_constructor_without_parameters =
+        constructors.is_empty() || constructors.iter().any(Vec::is_empty);
+    if has_constructor_without_parameters {
         return Ok(Vec::new());
     }
     for parameters in constructors {

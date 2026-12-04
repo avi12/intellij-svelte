@@ -3,7 +3,7 @@
 
 use serde_json::Value;
 
-use super::{Shape, ShapeKind};
+use crate::extensions::shape::{Shape, ShapeKind};
 use crate::extensions::text::javascript;
 use crate::extensions::text::kotlin::{kotlin_string, write_kotlin_string};
 
@@ -88,8 +88,9 @@ fn joined(
     mut write: impl FnMut(&mut String, &Value) -> Result<(), String>,
 ) -> Result<String, String> {
     let mut out = String::new();
-    for (index, item) in items.iter().enumerate() {
-        if index > 0 {
+    for (i_item, item) in items.iter().enumerate() {
+        let is_later = i_item > 0;
+        if is_later {
             out.push_str(", ");
         }
         write(&mut out, item)?;

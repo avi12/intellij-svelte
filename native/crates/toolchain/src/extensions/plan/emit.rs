@@ -2,11 +2,11 @@
 //! it overrides forwards to Node under its wait policy. Everything is spelled
 //! out by the metadata and the policy table; nothing here knows a point.
 
-use super::super::policy::wait::Wait;
-use super::super::shape::kotlin::write_kotlin_reader;
-use super::super::text::javascript;
-use super::super::text::kotlin::{kotlin_file, write_kotlin_string, KotlinFile};
-use super::methods::PlannedMethod;
+use crate::extensions::plan::methods::PlannedMethod;
+use crate::extensions::policy::wait::Wait;
+use crate::extensions::shape::kotlin::write_kotlin_reader;
+use crate::extensions::text::javascript;
+use crate::extensions::text::kotlin::{kotlin_file, write_kotlin_string, KotlinFile};
 
 const KEYWORDS: [&str; 12] = [
     "in", "is", "as", "fun", "val", "var", "when", "object", "typeof", "null", "true", "false",
@@ -16,6 +16,8 @@ const IMPORTS: [&str; 3] = [
     "com.avi12.intellijsvelte.shims.ValueKind",
     "com.avi12.intellijsvelte.shims.Waiting",
 ];
+/// The lines of the class around its members: the comment, the header and the closing brace.
+const FRAME_LINES: usize = 6;
 const INDENT: &str = "  ";
 const BODY_INDENT: &str = "    ";
 
@@ -65,12 +67,13 @@ fn write_call(out: &mut String, extension_id: &str, method: &PlannedMethod<'_, '
     out.push_str(", ");
     write_kotlin_string(out, method.member.name);
     out.push_str(", listOf<Any?>(");
-    for index in 0..method.member.parameters.len() {
-        if index > 0 {
+    for i_parameter in 0..method.member.parameters.len() {
+        let is_later = i_parameter > 0;
+        if is_later {
             out.push_str(", ");
         }
         out.push('p');
-        out.push_str(&index.to_string());
+        out.push_str(&i_parameter.to_string());
     }
     out.push(')');
 }
@@ -121,24 +124,27 @@ fn write_override(out: &mut String, extension_id: &str, method: &PlannedMethod<'
         return;
     }
     out.push_str(INDENT);
-    out.push_str(if policy.wait == Wait::Suspend {
+    let is_suspend = policy.wait == Wait::Suspend;
+    out.push_str(if is_suspend {
         "override suspend fun "
     } else {
         "override fun "
     });
     write_member_name(out, member.name);
     out.push('(');
-    for (index, jvm_type) in kotlin.parameters.iter().enumerate() {
-        if index > 0 {
+    for (i_parameter, jvm_type) in kotlin.parameters.iter().enumerate() {
+        let is_later = i_parameter > 0;
+        if is_later {
             out.push_str(", ");
         }
         out.push('p');
-        out.push_str(&index.to_string());
+        out.push_str(&i_parameter.to_string());
         out.push_str(": ");
         out.push_str(jvm_type);
     }
     out.push(')');
-    if policy.wait == Wait::Notify {
+    let is_notify = policy.wait == Wait::Notify;
+    if is_notify {
         out.push_str(" {\n");
         out.push_str(BODY_INDENT);
         out.push_str("ExtensionCall.tell(");
@@ -177,7 +183,7 @@ pub(crate) fn render_extension_class(spec: ExtensionClass<'_, '_, '_>) -> Kotlin
     } else {
         format!("{supertype}({})", base_arguments.join(", "))
     };
-    let mut declaration = Vec::with_capacity(methods.len() + extra_members.len() + 6);
+    let mut declaration = Vec::with_capacity(methods.len() + extra_members.len() + FRAME_LINES);
     declaration.push("/**".to_owned());
     declaration.push(format!(" * The extension {extension_id} of {point_name}: each method forwards to the plugin's app."));
     declaration.push(

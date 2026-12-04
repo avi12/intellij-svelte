@@ -3,9 +3,9 @@
 pub(crate) mod table;
 pub(crate) mod wait;
 
-use super::shape::kotlin::kotlin_zero;
-use super::shape::{Shape, ShapeKind};
-use super::surface::member::SurfaceMember;
+use crate::extensions::shape::kotlin::kotlin_zero;
+use crate::extensions::shape::{Shape, ShapeKind};
+use crate::extensions::surface::member::SurfaceMember;
 use table::{curated_policy, substitutes};
 use wait::{MethodPolicy, Wait, WaitOverride, CANCELLABLE_TIMEOUT_MS, EDT_BOUNDED_TIMEOUT_MS};
 
@@ -28,7 +28,8 @@ fn signature_wait(member: &SurfaceMember<'_>, shape: &Shape) -> Wait {
     if member.is_suspend {
         return Wait::Suspend;
     }
-    if shape.kind == ShapeKind::Void {
+    let is_void = shape.kind == ShapeKind::Void;
+    if is_void {
         Wait::Notify
     } else {
         Wait::Cancellable
@@ -58,7 +59,8 @@ pub(crate) fn resolve_policy(
         .map(str::to_owned)
         .or_else(|| kotlin_zero(shape).map(str::to_owned));
     let is_waiting = wait != Wait::Notify && wait != Wait::Constant;
-    if is_waiting && default_answer.is_none() {
+    let is_missing_default = is_waiting && default_answer.is_none();
+    if is_missing_default {
         return Err(format!(
             "its {} answer has no default for when Node does not answer in time",
             shape.kind.as_str()

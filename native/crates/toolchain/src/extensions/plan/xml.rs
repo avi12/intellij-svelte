@@ -2,10 +2,10 @@
 
 use serde_json::Value;
 
-use super::super::text::javascript;
-use super::super::text::ordered::OrderedMap;
-use super::super::text::xml::empty_element;
-use super::point::ResolvedPoint;
+use crate::extensions::plan::point::ResolvedPoint;
+use crate::extensions::text::javascript;
+use crate::extensions::text::ordered::OrderedMap;
+use crate::extensions::text::xml::empty_element;
 
 /// The lines of the element, from the point, the generated class's full name and the attributes the extension file
 /// gives; or the reason they do not fit the point.

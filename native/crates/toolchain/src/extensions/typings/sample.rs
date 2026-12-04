@@ -9,12 +9,12 @@ use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use super::super::model::IndexedModel;
-use super::super::plan::point::resolve_point;
-use super::super::plan::{plan_extension, PlannedExtension, PointRules, RawExtension};
-use super::super::surface::build_surface;
-use super::super::text::ordered::OrderedMap;
-use super::sorted_points;
+use crate::extensions::model::IndexedModel;
+use crate::extensions::plan::point::resolve_point;
+use crate::extensions::plan::{plan_extension, PlannedExtension, PointRules, RawExtension};
+use crate::extensions::surface::build_surface;
+use crate::extensions::text::ordered::OrderedMap;
+use crate::extensions::typings::sorted_points;
 
 const REFUSED: &str = "refused";
 const DUMMY_VALUE: &str = "sample";
@@ -71,25 +71,25 @@ fn category_of(model: &IndexedModel, name: &str) -> Option<Category> {
     let constructors = &surface.constructors;
     let has_only_constructors_with_arguments =
         !constructors.is_empty() && constructors.iter().all(|parameters| !parameters.is_empty());
-    Some(
-        if point.is_abstract_class && has_only_constructors_with_arguments {
-            Category::ConstructorArguments
-        } else if surface.supertype.contains('<') {
-            Category::Generic
-        } else if surface.members.iter().any(|member| member.is_suspend) {
-            Category::Suspend
-        } else if point.is_abstract_class {
-            Category::AbstractClass
-        } else if surface
-            .members
-            .iter()
-            .all(|member| member.result.is_primitive('V'))
-        {
-            Category::VoidOnly
-        } else {
-            Category::Interface
-        },
-    )
+    let is_constructed_with_arguments =
+        point.is_abstract_class && has_only_constructors_with_arguments;
+    Some(if is_constructed_with_arguments {
+        Category::ConstructorArguments
+    } else if surface.supertype.contains('<') {
+        Category::Generic
+    } else if surface.members.iter().any(|member| member.is_suspend) {
+        Category::Suspend
+    } else if point.is_abstract_class {
+        Category::AbstractClass
+    } else if surface
+        .members
+        .iter()
+        .all(|member| member.result.is_primitive('V'))
+    {
+        Category::VoidOnly
+    } else {
+        Category::Interface
+    })
 }
 
 /// The reason a refusal is grouped by: the message without the point, cut short.
@@ -139,7 +139,8 @@ pub(crate) fn dummy_attributes(model: &IndexedModel, name: &str) -> OrderedMap<V
         .find_point(name)
         .map_or(&[][..], |point| point.attributes.as_slice())
     {
-        if attribute.is_required && attribute.implements.is_none() {
+        let is_plain_required = attribute.is_required && attribute.implements.is_none();
+        if is_plain_required {
             attributes.set(
                 attribute.name.clone(),
                 Value::String(DUMMY_VALUE.to_owned()),
@@ -211,12 +212,16 @@ pub(crate) fn plan_sample(
     }));
     let mut results = Vec::with_capacity(count);
     let mut seen = HashSet::new();
-    while results.len() < count && queues.iter().any(|queue| !queue.is_empty()) {
+    let is_unfinished = |results: &Vec<SampleResult>, queues: &[VecDeque<&str>]| {
+        results.len() < count && queues.iter().any(|queue| !queue.is_empty())
+    };
+    while is_unfinished(&results, &queues) {
         for queue in &mut queues {
             let Some(next) = queue.pop_front() else {
                 continue;
             };
-            if results.len() >= count || !seen.insert(next) {
+            let is_skipped = results.len() >= count || !seen.insert(next);
+            if is_skipped {
                 continue;
             }
             let result = try_plan(model, next);

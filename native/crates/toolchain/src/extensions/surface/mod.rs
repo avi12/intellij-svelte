@@ -8,8 +8,10 @@ pub(crate) mod member;
 
 use std::collections::{HashMap, HashSet};
 
-use super::jvm::kotlin_types::{kotlin_type, Arity, KotlinContext, TypeEnvironment, Unsupported};
-use super::model::{IndexedModel, TypeKind};
+use crate::extensions::jvm::kotlin_types::{
+    kotlin_type, Arity, KotlinContext, TypeEnvironment, Unsupported,
+};
+use crate::extensions::model::{IndexedModel, TypeKind};
 use hierarchy::{bound_texts, environment_of, visit_hierarchy, Visit};
 use member::{describe_member, SurfaceMember};
 
@@ -86,7 +88,7 @@ fn collect<'m>(
             environment: &visit.environment,
             arity,
         };
-        for (index, member) in model_type.members.iter().enumerate() {
+        for (i_member, member) in model_type.members.iter().enumerate() {
             let mut key = String::with_capacity(member.name.len() + member.jvm_descriptor.len());
             key.push_str(&member.name);
             key.push_str(parameter_part(&member.jvm_descriptor));
@@ -110,10 +112,11 @@ fn collect<'m>(
                 && from_interface.contains(&key)
                 && !member.is_abstract
                 && !is_interface;
-            if known.is_some() && !is_implemented_by_a_class {
+            let is_kept = known.is_some() && !is_implemented_by_a_class;
+            if is_kept {
                 continue;
             }
-            let signature = match model.member_signature(visit.position, index) {
+            let signature = match model.member_signature(visit.position, i_member) {
                 Some(Ok(signature)) => signature,
                 Some(Err(error)) => return Err(SurfaceError::Malformed(error.clone())),
                 None => continue,
@@ -144,11 +147,12 @@ fn constructors_of(
         return Ok(Vec::new());
     };
     let mut constructors = Vec::new();
-    for (index, member) in base.members.iter().enumerate() {
-        if member.name != CONSTRUCTOR {
+    for (i_member, member) in base.members.iter().enumerate() {
+        let is_constructor = member.name == CONSTRUCTOR;
+        if !is_constructor {
             continue;
         }
-        let signature = match model.member_signature(position, index) {
+        let signature = match model.member_signature(position, i_member) {
             Some(Ok(signature)) => signature,
             Some(Err(error)) => return Err(SurfaceError::Malformed(error.clone())),
             None => continue,
