@@ -6,6 +6,18 @@ import { MessageType } from "#src/protocol/names/message-type.js";
 const PROPERTY_KEY = "intellij-svelte.storage";
 const entriesSchema = z.record(z.string(), z.string());
 
+/** What changed under one key of a `Storage`; a side is left out where the key was not there. */
+export interface StorageItemChange {
+  readonly oldValue?: string;
+  readonly newValue?: string;
+}
+
+/** Hears the keys of a `Storage` that changed. */
+export type StorageListener = (changes: Readonly<Record<string, StorageItemChange>>) => void;
+
+/** The writes of one `update`, in order. */
+type StorageWrites = readonly (readonly [key: string, value: string | undefined])[];
+
 function parseEntries(stored: string) {
   return entriesSchema.safeParse(JSON.parse(stored)).data;
 }
@@ -37,6 +49,7 @@ export class Storage {
   private readonly entries = new Map<string, string>();
   private readonly scope: StorageScope;
   private readonly listeners = new Set<() => void>();
+  private readonly changeListeners = new Set<StorageListener>();
 
   constructor(scope: StorageScope) {
     this.scope = scope;
@@ -56,18 +69,30 @@ export class Storage {
 
   // Positional, as the web's Storage is.
   setItem(key: string, value: string) {
-    this.entries.set(key, String(value));
-    this.persist();
+    this.update([[key, String(value)]]);
   }
 
   removeItem(key: string) {
-    this.entries.delete(key);
-    this.persist();
+    this.update([[key, undefined]]);
   }
 
   clear() {
-    this.entries.clear();
+    this.update([...this.entries.keys()].map(key => [key, undefined] as const));
+  }
+
+  /** Writes several keys at once (`undefined` removes one): saved once, and the listeners are told once. */
+  update(items: StorageWrites) {
+    const changes = this.apply(items);
     this.persist();
+    this.tellChanges(changes);
+  }
+
+  /** Hears every change of this area, this plugin's and another project's; returns what stops it. */
+  onChange(listener: StorageListener) {
+    this.changeListeners.add(listener);
+    return () => {
+      this.changeListeners.delete(listener);
+    };
   }
 
   /** Hears of a change another open project made to this area; returns what stops it. */
@@ -85,10 +110,9 @@ export class Storage {
       return;
     }
 
-    this.entries.clear();
-    for (const [key, value] of Object.entries(parsed)) {
-      this.entries.set(key, value);
-    }
+    const removed = [...this.entries.keys()].filter(key => !Object.hasOwn(parsed, key));
+    const changes = this.apply([...removed.map(key => [key, undefined] as const), ...Object.entries(parsed)]);
+    this.tellChanges(changes);
     for (const listener of this.listeners) {
       listener();
     }
@@ -103,6 +127,38 @@ export class Storage {
     const stored = await ideLink().sendMessage(MessageType.READ_PROPERTY, this.property);
     for (const [key, value] of Object.entries(parseEntries(stored ?? "{}") ?? {})) {
       this.entries.set(key, value);
+    }
+  }
+
+  private apply(items: StorageWrites) {
+    const changes: Record<string, StorageItemChange> = {};
+    for (const [key, value] of items) {
+      const oldValue = this.entries.get(key);
+      if (value === oldValue) {
+        continue;
+      }
+
+      if (value === undefined) {
+        this.entries.delete(key);
+      } else {
+        this.entries.set(key, value);
+      }
+
+      changes[key] = {
+        ...(oldValue === undefined ? {} : { oldValue }),
+        ...(value === undefined ? {} : { newValue: value })
+      };
+    }
+    return changes;
+  }
+
+  private tellChanges(changes: Readonly<Record<string, StorageItemChange>>) {
+    if (Object.keys(changes).length === 0) {
+      return;
+    }
+
+    for (const listener of this.changeListeners) {
+      listener(changes);
     }
   }
 

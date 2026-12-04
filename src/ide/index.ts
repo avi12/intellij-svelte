@@ -38,7 +38,6 @@ export type { ProviderKind } from "#src/protocol/areas/language/providers.js";
 export { withProgress } from "./ui/progress.ts";
 export type { Progress, ProgressOptions } from "./ui/progress.ts";
 export { ProgressLocation } from "#src/protocol/areas/ui/progress.js";
-export { secrets } from "./project/secrets.ts";
 export { setStatusBarMessage, showHint } from "./ui/status-bar.ts";
 export type { StatusBarWidget, StatusBarWidgetUpdate } from "./ui/status-bar.ts";
 export {

@@ -47,6 +47,9 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `AddHighlighters`                      | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `AddonExports`                         | type      | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
 | `AddonSwapListener`                    | type      | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `Alarm`                                | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `AlarmCreateInfo`                      | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `alarms`                               | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `alert`                                | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `applyEdits`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `ApplyEdits`                           | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -113,6 +116,10 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ContextType`                          | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `createFakeIde`                        | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
 | `CreateProperties`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `CredentialRequestOptions`             | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `credentials`                          | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `CredentialType`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `CredentialType`                       | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `cssProperties`                        | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
 | `cssPseudoClasses`                     | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
 | `cssPseudoElements`                    | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
@@ -336,6 +343,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `Panel`                                | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `PanelProps`                           | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `parseCatalog`                         | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `PasswordCredential`                   | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `PasswordCredentialData`               | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `PcmFormat`                            | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
 | `Pending`                              | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `PluginDefinition`                     | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
@@ -431,7 +440,6 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `SearchFieldProps`                     | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `SearchOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `SearchResult`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `secrets`                              | const     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `SendArguments`                        | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `sendKeys`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `SentMessage`                          | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
@@ -462,7 +470,16 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `StatusBarWidgetOptions`               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `statusBarWidgetsFeature`              | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `StatusBarWidgetUpdate`                | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `storage`                              | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Storage`                              | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `StorageArea`                          | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `StorageAreaName`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `StorageAreaName`                      | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `StorageChange`                        | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `StorageChanges`                       | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `StorageItemChange`                    | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `StorageKeys`                          | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `StorageListener`                      | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `StorageScope`                         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `StorageScope`                         | enum      | [intellij-svelte/settings](#reference-intellij-sveltesettings)                          |
 | `StorageScope`                         | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -5641,26 +5658,6 @@ Example:
 await scrollTo({ path: "C:/project/src/main.ts", line: 41 });
 ```
 
-### `secrets`
-
-const. Tokens and passwords, kept by the IDE's password store (the system keychain, or KeePass) under the plugin's own name, never in a settings file. Each call is a round trip, so all three return promises.
-
-```ts
-const secrets: {
-    readonly get: (key: string) => Promise<string | null>;
-    readonly set: (key: string, value: string) => Promise<void>;
-    readonly delete: (key: string) => Promise<void>;
-};
-```
-
-Example:
-
-```ts
-await secrets.set("apiToken", "t0ken");
-const token = await secrets.get("apiToken"); // null when there is none
-await secrets.delete("apiToken");
-```
-
 ### `sendKeys`
 
 function. Types keystrokes into whatever has the keyboard focus. This injects input at the level of the operating system (`java.awt.Robot`): it reaches another application when the IDE is not in front, so use it for what no action can do, and prefer `commands.execute`.
@@ -5844,6 +5841,16 @@ const ContextType = {
 } as const;
 ```
 
+### `CredentialType`
+
+enum. What a `Credential` is: the IDE's password store holds passwords only. One of `CredentialType`'s values.
+
+```ts
+const CredentialType = {
+  PASSWORD: "password"
+} as const;
+```
+
 ### `DiagnosticSeverity`
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
@@ -5984,6 +5991,18 @@ Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-
 ### `StatusBarPosition`
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `StorageAreaName`
+
+enum. The areas of `storage`, as `storage.onChanged` names them; `PROJECT` is the IDE's own, beside Chrome's two. One of `StorageAreaName`'s values.
+
+```ts
+const StorageAreaName = {
+  LOCAL: "local",
+  SESSION: "session",
+  PROJECT: "project"
+} as const;
+```
 
 ### `StorageScope`
 
@@ -6179,6 +6198,72 @@ type ActionClickInfo = ActionContext & {
 };
 ```
 
+### `Alarm`
+
+type. An alarm, as `chrome.alarms.Alarm`.
+
+```ts
+type Alarm = {
+  name: string;
+  scheduledTime: number;
+  periodInMinutes?: number;
+};
+```
+
+### `AlarmCreateInfo`
+
+type. When an alarm goes off: at `when` or after `delayInMinutes`, then every `periodInMinutes` if given.
+
+```ts
+type AlarmCreateInfo = {
+  when?: number;
+  delayInMinutes?: number;
+  periodInMinutes?: number;
+};
+```
+
+### `alarms`
+
+const. `chrome.alarms`, on timers of the plugin's process, kept with the open project. An alarm does not go off while the project is closed: one that was due then goes off once when the plugin next listens or asks.
+
+```ts
+const alarms: {
+    readonly create: (...parameters: [
+        info: AlarmCreateInfo
+    ] | [
+        name: string,
+        info: AlarmCreateInfo
+    ]) => Promise<void>;
+    readonly get: (name?: string) => Promise<Readonly<{
+        name: string;
+        scheduledTime: number;
+        periodInMinutes?: number | undefined;
+    }> | undefined>;
+    readonly getAll: () => Promise<Readonly<{
+        name: string;
+        scheduledTime: number;
+        periodInMinutes?: number | undefined;
+    }>[]>;
+    readonly clear: (name?: string) => Promise<boolean>;
+    readonly clearAll: () => Promise<boolean>;
+    readonly onAlarm: import("../events.js").ChromeEvent<[
+        alarm: Readonly<{
+            name: string;
+            scheduledTime: number;
+            periodInMinutes?: number | undefined;
+        }>
+    ]>;
+};
+```
+
+Example:
+
+```ts
+alarms.onAlarm.addListener(({ name }) => console.error(name));
+await alarms.create("refresh", { periodInMinutes: 5 });
+await alarms.clear("refresh");
+```
+
 ### `alert`
 
 function. The web's `alert`, as a modal IDE message; resolves when it is closed.
@@ -6317,6 +6402,44 @@ interface CreateProperties extends UpdateProperties {
   id?: MenuItemId; // The item's id; one is made when left out.
 }
 ```
+
+### `CredentialRequestOptions`
+
+interface. Which credential to read: the one of `id`, or without it the one stored last.
+
+```ts
+interface CredentialRequestOptions {
+  password: true;
+  id?: string;
+}
+```
+
+### `credentials`
+
+const. `navigator.credentials` over the IDE's password store (the system keychain, or KeePass), under the plugin's own name, never in a settings file. `delete` is the IDE's addition. The store cannot be listed, so `get` without an `id` answers with the credential stored last.
+
+```ts
+const credentials: {
+    readonly create: ({ password }: {
+        password: PasswordCredentialData;
+    }) => Promise<PasswordCredential>;
+    readonly get: ({ id }: CredentialRequestOptions) => Promise<PasswordCredential | null>;
+    readonly store: (credential: PasswordCredential) => Promise<PasswordCredential>;
+    readonly delete: (id: string) => Promise<void>;
+};
+```
+
+Example:
+
+```ts
+await credentials.store(new PasswordCredential({ id: "apiToken", password: "t0ken" }));
+const saved = await credentials.get({ password: true, id: "apiToken" }); // null when there is none
+await credentials.delete("apiToken");
+```
+
+### `CredentialType`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
 ### `ItemType`
 
@@ -6470,6 +6593,37 @@ interface OnClickData extends Omit<MenuClick, "id" | "selectionText"> {
 }
 ```
 
+### `PasswordCredential`
+
+class. The web's `PasswordCredential`: an id (a user name, or the name of a token) and its password.
+
+```ts
+class PasswordCredential {
+  readonly type: "password";
+  readonly id: string;
+  readonly password: string;
+  constructor(data: PasswordCredentialData);
+}
+```
+
+Example:
+
+```ts
+const credential = new PasswordCredential({ id: "apiToken", password: "t0ken" });
+await credentials.store(credential);
+```
+
+### `PasswordCredentialData`
+
+type. What a `PasswordCredential` is made from.
+
+```ts
+type PasswordCredentialData = {
+  id: string;
+  password: string;
+};
+```
+
 ### `projectStorage`
 
 const. What the web has no word for: storage that belongs to the open project.
@@ -6512,6 +6666,30 @@ Example:
 sessionStorage.setItem("lastRun", String(Date.now()));
 ```
 
+### `storage`
+
+const. `chrome.storage`: `local` (every project), `session` (until the project closes) and `project` (the open project, which Chrome has no word for). The same entries as `localStorage`, `sessionStorage` and `projectStorage`, as JSON values.
+
+```ts
+const storage: {
+    readonly local: StorageArea;
+    readonly session: StorageArea;
+    readonly project: StorageArea;
+    readonly onChanged: ChromeEvent<[
+        changes: Readonly<Record<string, StorageChange>>,
+        areaName: StorageAreaName
+    ]>;
+};
+```
+
+Example:
+
+```ts
+await storage.local.set({ filter: { isOpen: true } });
+const { filter } = await storage.local.get("filter");
+storage.onChanged.addListener((changes, areaName) => console.error(areaName, changes));
+```
+
 ### `Storage`
 
 class. The web's `Storage`: synchronous `getItem`, `setItem`, `removeItem`, `clear`, `key` and `length`, over a copy held in memory. A persistent area is read from the IDE once, before any component mounts, and every change is written back in the background.
@@ -6525,10 +6703,78 @@ class Storage {
   setItem(key: string, value: string): void;
   removeItem(key: string): void;
   clear(): void;
+  update(items: StorageWrites): void;
+  onChange(listener: StorageListener): () => void;
   onExternalChange(listener: () => void): () => void;
   receive(stored: string): void;
   load(): Promise<void>;
 }
+```
+
+### `StorageArea`
+
+interface. One area of `storage`, with the members of `chrome.storage.StorageArea`. Values are kept as JSON.
+
+```ts
+interface StorageArea {
+  get: (keys?: StorageKeys) => Promise<Record<string, unknown>>;
+  getKeys: () => Promise<string[]>;
+  getBytesInUse: (keys?: string | readonly string[] | null) => Promise<number>;
+  set: (items: Readonly<Record<string, unknown>>) => Promise<void>;
+  remove: (keys: string | readonly string[]) => Promise<void>;
+  clear: () => Promise<void>;
+  onChanged: ChromeEvent<[changes: StorageChanges]>;
+}
+```
+
+### `StorageAreaName`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `StorageChange`
+
+interface. What changed under one key, as `chrome.storage.StorageChange`.
+
+```ts
+interface StorageChange {
+  oldValue?: unknown;
+  newValue?: unknown;
+}
+```
+
+### `StorageChanges`
+
+type. The changes of one write, by key.
+
+```ts
+type StorageChanges = Readonly<Record<string, StorageChange>>;
+```
+
+### `StorageItemChange`
+
+interface. What changed under one key of a `Storage`; a side is left out where the key was not there.
+
+```ts
+interface StorageItemChange {
+  oldValue?: string;
+  newValue?: string;
+}
+```
+
+### `StorageKeys`
+
+type. Which keys to read: one, several, an object of defaults, or everything.
+
+```ts
+type StorageKeys = string | readonly string[] | Readonly<Record<string, unknown>> | null;
+```
+
+### `StorageListener`
+
+type. Hears the keys of a `Storage` that changed.
+
+```ts
+type StorageListener = (changes: Readonly<Record<string, StorageItemChange>>) => void;
 ```
 
 ### `StorageScope`
@@ -7799,6 +8045,10 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
   >;
   changeDocument(path: string, text: string): Promise<void>;
   closeEditor(path: string): Promise<void>;
+  keepStorage(): {
+    properties: Map<string, string>;
+    secrets: Map<string, string>;
+  };
   host: import("../protocol/link.js").IdeLink;
   commits: {
     ops: (
