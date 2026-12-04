@@ -592,8 +592,35 @@ export const toy = defineGrammar({
 - `cut` commits: after it a missing part is an error on this node rather than a reason to try something else, and a
   `repeat` of rules inside skips what starts none of them. The first rule recovers this way without it
 - Every rule but the first makes a node, unless `hidden` lists it; `folds` and `structure` name rules
-- The providers (`<name>.completion.ts` and the rest) still receive text: the tree is the IDE's, not Node's
+- The providers (`<name>.completion.ts` and the rest) receive text; `readSyntaxTree(path)` of `intellij-svelte/ide`
+  gives them the IDE's tree of it
 - `dev` applies every edit live and parses open files again
+
+#### Names, formatting, quotes and colors
+
+More of the same data, each optional; `dev` applies an edit of any of it live
+
+```ts
+defineGrammar({
+  // tokens, rules ...
+  declarations: { function: "name", let: "name" },
+  references: { call: "name", variable: "name" },
+  scopes: ["function", "block"],
+  exports: ["function"],
+  format: { indent: ["block"], spaceAround: ["=", "+"], noSpaceBefore: [",", ";"] },
+  quotes: ['"'],
+  sample: `let area = 2;`
+});
+```
+
+- `declarations` and `references` name a rule and the token of its node that is the name: Go to Declaration, Rename,
+  Find Usages and completion of names. A rule that declares or uses a name needs a node of its own, so write
+  `variable: ref => seq(ref.name)` rather than using `ref.name` bare
+- A name is seen in the innermost rule of `scopes` around it, or the whole file; declarations of `exports` at the
+  top of a file are seen from every file of the language (found through the IDE's word index; there are no stubs)
+- `format` is Reformat Code and the indent of Enter: `indent` rules, and `spaceAround`, `spaceBefore`, `spaceAfter`,
+  `noSpaceBefore`, `noSpaceAfter` tokens (literals or token names). What it does not list stays as written
+- `quotes` are typed in pairs; every `grammar` language has a color settings page, showing `sample`
 
 ## Any extension point
 

@@ -209,6 +209,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `GoTo`                                 | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `GoTo`                                 | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `Grammar`                              | type      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `GrammarFormat`                        | type      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `GroupAnchor`                          | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `GroupAnchor`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `GutterClick`                          | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -367,6 +368,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `readIcon`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `readImage`                            | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `readProjectInfo`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `readSyntaxTree`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `readThemeColors`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `Reference`                            | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `References`                           | type      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
@@ -466,6 +468,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `SwitchProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `symbolsFeature`                       | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `SymbolsOptions`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `SyntaxNode`                           | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `Tab`                                  | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `Table`                                | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `TableCellInfo`                        | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -5552,6 +5555,21 @@ const { name, basePath } = await readProjectInfo();
 console.error(name, "lives in", basePath ?? "no folder");
 ```
 
+### `readSyntaxTree`
+
+function. The syntax tree the IDE parsed a file into, with the text as it is typed: a `grammar` language's rules and tokens by name, and any other language's element types.
+
+```ts
+function readSyntaxTree(path: string): Promise<import("../index.ts").SyntaxNode | null>;
+```
+
+Example:
+
+```ts
+const tree = await readSyntaxTree(file.path);
+const functions = tree?.children.filter(node => node.type === "function") ?? [];
+```
+
 ### `readThemeColors`
 
 function. The colours of the IDE as it looks now, one for every `ThemeColorKey`: the editor's colour scheme gives `background`, `foreground`, `selection`, `caret`, `lineNumber` and `gutterBackground`, the UI theme the rest.
@@ -5774,6 +5792,18 @@ type. What `update` may change of a widget; a part left out keeps what it had, `
 
 ```ts
 type StatusBarWidgetUpdate = Omit<WidgetState, "widgetId">;
+```
+
+### `SyntaxNode`
+
+type. A node or token of a file's syntax tree; `start..end` are offsets of the file's text.
+
+```ts
+type SyntaxNode = TextRange & {
+  readonly type: string;
+  readonly error: string | null;
+  readonly children: readonly SyntaxNode[];
+};
 ```
 
 ### `TextEdit`
@@ -7945,13 +7975,29 @@ function defineGrammar<TokenName extends string, RuleName extends string>({
   rules,
   hidden,
   folds,
-  structure
+  structure,
+  declarations,
+  references: uses,
+  scopes,
+  exports,
+  format,
+  quotes,
+  sample
 }: {
   tokens: Readonly<Record<TokenName, RegExp | TokenDefinition>>;
   rules: Readonly<Record<RuleName, (references: References<NoInfer<TokenName | RuleName>>) => RuleInput>>;
   hidden?: readonly NoInfer<RuleName>[];
   folds?: readonly NoInfer<RuleName>[];
   structure?: Readonly<Partial<Record<NoInfer<RuleName>, NoInfer<TokenName | RuleName>>>>;
+  declarations?: Readonly<Partial<Record<NoInfer<RuleName>, NoInfer<TokenName>>>>;
+  references?: Readonly<Partial<Record<NoInfer<RuleName>, NoInfer<TokenName>>>>;
+  scopes?: readonly NoInfer<RuleName>[];
+  exports?: readonly NoInfer<RuleName>[];
+  format?: Omit<GrammarFormat, "indent"> & {
+    readonly indent?: NoInfer<RuleName>[];
+  };
+  quotes?: readonly string[];
+  sample?: string;
 }): {
   tokens: {
     name: string;
@@ -7999,6 +8045,26 @@ function defineGrammar<TokenName extends string, RuleName extends string>({
     rule: string;
     name: string;
   }[];
+  declarations: {
+    rule: string;
+    name: string;
+  }[];
+  references: {
+    rule: string;
+    name: string;
+  }[];
+  scopes: string[];
+  exports: string[];
+  format: {
+    indent: string[];
+    spaceAround: string[];
+    spaceBefore: string[];
+    spaceAfter: string[];
+    noSpaceBefore: string[];
+    noSpaceAfter: string[];
+  } | null;
+  quotes: string[];
+  sample: string | null;
 };
 ```
 
@@ -8007,7 +8073,8 @@ Example:
 ```ts
 export const toy = defineGrammar({
   tokens: { space: { pattern: /\s+/, isSkipped: true }, name: /[a-z]+/ },
-  rules: { file: ref => repeat(ref.set), set: ref => seq(ref.name, "=", cut, ref.name, ";") }
+  rules: { file: ref => repeat(ref.set), set: ref => seq("set", cut, ref.name, ";") },
+  declarations: { set: "name" }
 });
 ```
 
@@ -8021,6 +8088,28 @@ type Grammar = {
   rules: { name: string; isHidden: boolean; body: RuleExpression; }[];
   folds: string[];
   structure: { rule: string; name: string; }[];
+  declarations: { rule: string; name: string; }[]; // (default: [])
+  references: { rule: string; name: string; }[]; // (default: [])
+  scopes: string[]; // (default: [])
+  exports: string[]; // (default: [])
+  format: { indent: string[]; spaceAround: string[]; spaceBefore: string[]; spaceAfter: string[]; noSpaceBefore: string[]; noSpaceAfter: string[]; } | null; // (default: null)
+  quotes: string[]; // (default: [])
+  sample: string | null; // (default: null)
+};
+```
+
+### `GrammarFormat`
+
+type. How the IDE's formatter lays a language out.
+
+```ts
+type GrammarFormat = {
+  indent?: string[]; // (default: [])
+  spaceAround?: string[];
+  spaceBefore?: string[];
+  spaceAfter?: string[];
+  noSpaceBefore?: string[];
+  noSpaceAfter?: string[];
 };
 ```
 
