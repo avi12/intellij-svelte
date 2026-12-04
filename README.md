@@ -85,7 +85,7 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.structure.ts`           | Structure view and breadcrumbs from ranges: `defineStructure({ filePatterns, languages?, run })`                                                                     |
 | `<name>.colors.ts`              | Gutter swatches that open the color picker: `defineColors({ filePatterns, run, present? })`                                                                          |
 | `<name>.symbols.ts`             | Names for Go to Class, Symbol and File: `defineSymbols({ run })`                                                                                                     |
-| `<name>.search.ts`              | A tab of Search Everywhere, one per plugin: `defineSearch({ title?, run })`                                                                                          |
+| `<name>.search.ts`              | A tab of Search Everywhere, one per plugin: `defineSearch({ title?, run? })`                                                                                         |
 | `<name>.statusbar.ts`           | A status bar widget, live from Node: `export const statusBar = defineStatusBarWidget({ text }); statusBar.update({ text })` (`.svelte`: a click opens it as a popup) |
 | `<name>.icons.ts`               | The icon of the files whose name matches a pattern: `export const icons = defineFileIcons({ "*.toy": "icons/toy.svg" })`                                             |
 | `<name>.tabs.ts`                | The colour and tooltip of editor tabs by file name: `export const tabs = defineEditorTabs({ "*.test.*": "#2e7d32" })`                                                |
@@ -399,9 +399,17 @@ What a browser has, backed by the IDE, as globals or from `intellij-svelte/web-a
 | `commands`, `action`, `contextMenus`               | As in `chrome.*`, over the IDE's actions and menus                |
 | `bookmarks`                                        | `chrome.bookmarks`: folders are bookmark groups, URLs are `file:` |
 | `history`, `sessions`, `topSites`                  | Recent files, closed editor files, recent projects                |
+| `sidePanel`                                        | `chrome.sidePanel` over tool windows, by `id`; `close` too        |
+| `omnibox`                                          | Suggestions in your `<name>.search.ts` tab of Search Everywhere   |
+| `search.query`                                     | Search Everywhere or Find in Files, with the text filled in       |
+| `identity`                                         | `launchWebAuthFlow` over the browser and a loopback redirect      |
 
 Bookmarks differ from Chrome where the IDE does: groups don't nest or move, a URL takes a line as `#L12`, a new URL or folder
 gives a bookmark a new `id`, and `mnemonic` and `isDefault` are IntelliJ's own. The IDE keeps no dates or visit counts
+
+Where these differ from Chrome: the redirect URL is `http://127.0.0.1:52871/<path>` (register it with the provider) and
+`launchWebAuthFlow` is always `interactive: true`; `omnibox` has no address-bar keyword, and `onInputEntered` gets only
+the text
 
 Sound has no web equivalent in the IDE's own UI: `intellij-svelte/audio` plays and records PCM through the host's speakers and
 microphone (`AudioPlayer`, `AudioOutput`, `AudioInput`); see [API.md](API.md#audio)
@@ -412,7 +420,7 @@ What an IDE has and a browser does not, from `intellij-svelte/ide`; each area is
 
 | Area                   | Calls                                                                                                                   |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Editor and project     | `openFile`, `readEditor`, `replaceSelection`, `readProjectInfo`, `showToolWindow`, `isProjectActive`                    |
+| Editor and project     | `openFile`, `readEditor`, `replaceSelection`, `readProjectInfo`, `isProjectActive`                                      |
 | Documents              | `readDocument`, `applyEdits`, `scrollTo`, `onDocumentChanged`, `onEditorClosed`                                         |
 | Decorations and embeds | `addHighlighters`, `mountEmbed`                                                                                         |
 | Settings               | `defineSettings` (from `intellij-svelte/settings`)                                                                      |

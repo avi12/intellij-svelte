@@ -290,6 +290,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `IconName`                             | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `IconProps`                            | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `IdeNotConnectedError`                 | class     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `identity`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ImageBox`                             | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `Inlay`                                | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `inlaysFeature`                        | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
@@ -365,6 +366,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `NumberField`                          | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `NumberFieldProps`                     | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `offsetAt`                             | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `omnibox`                              | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `onAddonSwap`                          | function  | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
 | `OnClickData`                          | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `onDocumentChanged`                    | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -480,11 +482,14 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ScrollPaneProps`                      | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ScrollTarget`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `scrollTo`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `search`                               | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `searchFeature`                        | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `SearchField`                          | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `SearchFieldProps`                     | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `SearchOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `SearchResult`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `SearchView`                           | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `SearchView`                           | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `SendArguments`                        | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `sendKeys`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `SentMessage`                          | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
@@ -505,7 +510,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `showHint`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `showOpenFilePicker`                   | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `showSaveFilePicker`                   | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `showToolWindow`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `sidePanel`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `SidePanelTarget`                      | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Slider`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `SliderProps`                          | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `Spinner`                              | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -538,6 +544,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `StyleEngine`                          | interface | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
 | `stylesheetCheckSchema`                | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
 | `Substitutions`                        | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `SuggestResult`                        | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `SvgImage`                             | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `SvgImageProps`                        | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `Switch`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -1162,7 +1169,6 @@ From `intellij-svelte/ide`:
 comes from the UI theme; the host tells the app (`themeChanged`) and re-reads, after the UI theme and the editor scheme
 settled, whenever either changes. `readThemeColors` is not cached: call it again on `matchMedia("(prefers-color-scheme: dark)")`'s
 `change`, or use theme-aware colours for highlighters
-| `showToolWindow(id)` | Shows and focuses a tool window of the plugin (its `title`, or its file's name) |
 | `onStop(callback)` | Runs a function when the plugin stops (a process or timer it started); returns what lets go of it |
 
 `meta` (or `win`, `cmd`) in `sendKeys` is the Windows key on Windows
@@ -2632,16 +2638,18 @@ export const runConfiguration = defineRunConfiguration({
 
 ### `defineSearch`
 
-function. The plugin's own tab of Search Everywhere, from `<name>.search.ts`: `run` answers the query the user typed.
+function. The plugin's own tab of Search Everywhere, from `<name>.search.ts`: `run` answers the query the user typed, and `omnibox` (from `intellij-svelte/web-apis`) adds suggestions to it; with those alone `run` may be left out.
 
 ```ts
 function defineSearch(options: SearchOptions): {
   title?: string | undefined;
-  run: (search: {
-    readonly query: string;
-  }) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-    readonly import("../protocol/areas/navigation/search.js").SearchResult[]
-  >;
+  run?:
+    | ((search: {
+        readonly query: string;
+      }) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+        readonly import("../protocol/areas/navigation/search.js").SearchResult[]
+      >)
+    | undefined;
 };
 ```
 
@@ -2687,7 +2695,7 @@ function defineStatusBarWidget(options: StatusBarWidgetOptions): import("../ide/
 Example:
 
 ```ts
-export const statusBar = defineStatusBarWidget({ text: "Todo: 0", onClick: () => showToolWindow("Todo") });
+export const statusBar = defineStatusBarWidget({ text: "Todo: 0", onClick: () => sidePanel.open({ id: "Todo" }) });
 statusBar.update({ text: "Todo: 3", tooltip: "3 open" });
 ```
 
@@ -3407,8 +3415,8 @@ type. The options of a search provider as an entrypoint writes them.
 
 ```ts
 type SearchOptions = {
-  run: SearchRun;
   title?: string; // The tab's name in Search Everywhere; left out, the file's name in words.
+  run?: SearchRun; // Left out, the tab shows only what `omnibox` suggests.
 };
 ```
 
@@ -5716,20 +5724,6 @@ Example:
 await showHint("No todos in this file");
 ```
 
-### `showToolWindow`
-
-function. Shows a tool window of the plugin and gives it the focus, opening it when it is closed.
-
-```ts
-function showToolWindow(id: string): Promise<void>;
-```
-
-Example:
-
-```ts
-await showToolWindow("Chat"); // the `title` of defineToolWindow, or the file name when there is none
-```
-
 ### `StatusBarWidget`
 
 interface. A status bar widget the plugin defined: its options, and `update` to change how it looks, live.
@@ -6140,6 +6134,17 @@ Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteid
 ### `ProviderKind`
 
 Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteide)
+
+### `SearchView`
+
+enum. Which of the IDE's searches `search.query` opens. One of `SearchView`'s values.
+
+```ts
+const SearchView = {
+  SEARCH_EVERYWHERE: "searchEverywhere",
+  FIND_IN_FILES: "findInFiles"
+} as const;
+```
 
 ### `SettingsParent`
 
@@ -7276,6 +7281,23 @@ interface HistoryItem {
 }
 ```
 
+### `identity`
+
+const. `chrome.identity`'s web authorization flow over a loopback server and the user's browser.
+
+```ts
+const identity: {
+    readonly getRedirectURL: typeof getRedirectURL;
+    readonly launchWebAuthFlow: typeof launchWebAuthFlow;
+};
+```
+
+Example:
+
+```ts
+const redirected = await identity.launchWebAuthFlow({ url: authorizationUrl, interactive: true });
+```
+
 ### `InterruptReason`
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
@@ -7429,6 +7451,34 @@ interface NotificationOptions {
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
+### `omnibox`
+
+const. `chrome.omnibox` as the second face of the plugin's Search Everywhere tab, which a `<name>.search.ts` entrypoint declares (its `run` may be left out).
+
+```ts
+const omnibox: {
+    readonly setDefaultSuggestion: typeof setDefaultSuggestion;
+    readonly onInputStarted: import("../events.js").ChromeEvent<[
+    ]>;
+    readonly onInputChanged: import("../events.js").ChromeEvent<[
+        text: string,
+        suggest: Suggest
+    ]>;
+    readonly onInputEntered: import("../events.js").ChromeEvent<[
+        text: string
+    ]>;
+    readonly onInputCancelled: import("../events.js").ChromeEvent<[
+    ]>;
+};
+```
+
+Example:
+
+```ts
+omnibox.onInputChanged.addListener((text, suggest) => suggest([{ content: text, description: `Open ${text}` }]));
+omnibox.onInputEntered.addListener(content => open(`https://example.com/?q=${content}`));
+```
+
 ### `OnClickData`
 
 interface. What `onClicked` is given, as `chrome.contextMenus.OnClickData`, with where the IDE says the user was.
@@ -7566,6 +7616,26 @@ interface SaveFilePickerOptions extends PickerOptions {
 }
 ```
 
+### `search`
+
+const. `chrome.search` over Search Everywhere and Find in Files.
+
+```ts
+const search: {
+    readonly query: typeof query;
+};
+```
+
+Example:
+
+```ts
+await search.query({ text: "TODO" });
+```
+
+### `SearchView`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
 ### `Session`
 
 interface. A file closed since the plugin's IDE project opened, as `chrome.sessions.Session`.
@@ -7656,6 +7726,36 @@ Example:
 
 ```ts
 const handle = await showSaveFilePicker({ suggestedName: "report.txt" });
+```
+
+### `sidePanel`
+
+const. `chrome.sidePanel` over the IDE's tool windows.
+
+```ts
+const sidePanel: {
+    readonly open: typeof open;
+    readonly close: typeof close;
+    readonly setOptions: typeof setOptions;
+    readonly getOptions: typeof getOptions;
+};
+```
+
+Example:
+
+```ts
+await sidePanel.open({ id: "Chat" });
+```
+
+### `SidePanelTarget`
+
+interface. Which side panel: a tool window of the plugin (or of the IDE), in one project window.
+
+```ts
+interface SidePanelTarget {
+  id: string; // The tool window's id: its `title`, or the name of its file when it has none.
+  windowId?: number; // The project window, as `windows` numbers it; the plugin's own when left out.
+}
 ```
 
 ### `storage`
@@ -7772,6 +7872,17 @@ type StorageListener = (changes: Readonly<Record<string, StorageItemChange>>) =>
 ### `StorageScope`
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `SuggestResult`
+
+interface. A suggestion for what the user typed: `content` is what `onInputEntered` gets when it is chosen.
+
+```ts
+interface SuggestResult {
+  content: string;
+  description: string; // The text shown; Chrome's `<match>`, `<dim>` and `<url>` markup is shown as plain text.
+}
+```
 
 ### `Tab`
 
@@ -9358,6 +9469,13 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
   }[];
   chooseFiles(...paths: string[]): void;
   setWindowState(state: Partial<import("../protocol/areas/web/files.ts").WindowState>): Promise<void>;
+  openSidePanels: Set<string>;
+  searchQueries: {
+    text: string;
+    view: import("../enums.ts").SearchView;
+  }[];
+  enterOmnibox(text: string): Promise<void>;
+  cancelOmnibox(): Promise<void>;
   keepStorage(): {
     properties: Map<string, string>;
     secrets: Map<string, string>;
