@@ -1,0 +1,102 @@
+# Builds the Node addons (native/crates/runtime-addon, which plugins ship, and native/crates/toolchain-addon, which
+# the build runs) for every target, named as src/native-addon/platform.ts names them. The `native-prebuilt` artifact
+# is the folder native/prebuilt/ of a release: `bun run release:prebuilt` fetches it before packing.
+name: native-addons
+
+on:
+  push:
+    branches: [main]
+    paths: &sources
+      - "native/**"
+      # The theme engine compiles these in
+      - "src/theme/types.ts"
+      - "src/theme/generated/**"
+      - ".github/workflows/native-addons.yml"
+  pull_request:
+    paths: *sources
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: win32-x64
+            runner: windows-latest
+            rust: x86_64-pc-windows-msvc
+            prefix: ""
+            suffix: .dll
+          - target: win32-arm64
+            runner: windows-latest
+            rust: aarch64-pc-windows-msvc
+            prefix: ""
+            suffix: .dll
+          - target: darwin-x64
+            runner: macos-latest
+            rust: x86_64-apple-darwin
+            prefix: lib
+            suffix: .dylib
+          - target: darwin-arm64
+            runner: macos-latest
+            rust: aarch64-apple-darwin
+            prefix: lib
+            suffix: .dylib
+          - target: linux-x64
+            runner: ubuntu-24.04
+            rust: x86_64-unknown-linux-gnu
+            prefix: lib
+            suffix: .so
+          - target: linux-arm64
+            runner: ubuntu-24.04-arm
+            rust: aarch64-unknown-linux-gnu
+            prefix: lib
+            suffix: .so
+    defaults:
+      run:
+        shell: bash
+        working-directory: native
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal --target ${{ matrix.rust }}
+      - uses: Swatinem/rust-cache@v2.7.8
+        with:
+          workspaces: native
+          key: ${{ matrix.rust }}
+      - name: Build
+        run: >
+          cargo build --release --locked --package runtime-addon --package toolchain-addon --target ${{ matrix.rust }}
+      - name: Name them as they ship
+        run: |
+          mkdir -p prebuilt
+          for addon in runtime toolchain; do
+            built="target/${{ matrix.rust }}/release/${{ matrix.prefix }}${addon}_addon${{ matrix.suffix }}"
+            cp "$built" "prebuilt/${addon}-addon.${{ matrix.target }}.node"
+          done
+      - uses: actions/upload-artifact@v4.6.2
+        with:
+          name: addons.${{ matrix.target }}
+          path: native/prebuilt/*.node
+          if-no-files-found: error
+
+  prebuilt:
+    name: native-prebuilt
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4.3.0
+        with:
+          pattern: addons.*
+          path: prebuilt
+          merge-multiple: true
+      - uses: actions/upload-artifact@v4.6.2
+        with:
+          name: native-prebuilt
+          path: prebuilt/*.node
+          if-no-files-found: error

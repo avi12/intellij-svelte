@@ -167,7 +167,9 @@
     "host:check": "cd host && gradlew compileKotlin test",
     "example": "node scripts/example/example.ts",
     "lint:rules": "avi12-lint",
-    "prepare": "simple-git-hooks"
+    "prepare": "simple-git-hooks",
+    "release:prebuilt": "node scripts/release/prebuilt.ts",
+    "prepublishOnly": "node scripts/release/prebuilt.ts --check"
   },
   "dependencies": {
     "es-module-lexer": "^3.0.5",
