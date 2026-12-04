@@ -10,6 +10,9 @@ export { referencesFeature } from "#src/app/features/language/references.js";
 export { postfixFeature } from "#src/app/features/language/editing/postfix.js";
 export { renameFeature } from "#src/app/features/language/editing/rename.js";
 export { formatterFeature } from "#src/app/features/language/editing/formatter.js";
+export { foldingFeature } from "#src/app/features/language/folding.js";
+export { markersFeature } from "#src/app/features/language/line-markers.js";
+export { bannerFeature } from "#src/app/features/language/banner.js";
 
 export { matchRanges, offsetAt, positionAt, wordAt } from "./text.ts";
 export type { DocumentPosition, LanguageDocument } from "#src/protocol/areas/language/language-document.js";

@@ -40,6 +40,9 @@ export type HostFile =
 
 /** The lines a kind adds to the generated entry module. */
 export interface EntryModuleContribution {
+  /** Under `dev`, the imports and features are left out of the entry: `providers.js` swaps these in. */
+  readonly isProvidedByDevelopment?: boolean;
+
   /** Whole `import` statements: the entrypoint files, and the features they need. */
   readonly imports?: readonly string[];
 

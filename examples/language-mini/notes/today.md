@@ -6,3 +6,7 @@
 
 Type `TO` and ask for completion, rest the pointer on a long word, and
 Ctrl+click the link
+
+## Later
+
+Fold this section from the gutter

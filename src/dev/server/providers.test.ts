@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { setImmediate as nextTick } from "node:timers/promises";
+
+import { renderDevelopmentEntryModule, renderProvidersModule } from "#src/pipeline/bundle/entry-module.js";
+import { PROVIDER_KINDS } from "#src/pipeline/kinds/language/editing/editing-kinds.js";
+import { LANGUAGE_KINDS } from "#src/pipeline/kinds/language/language-kinds.js";
+import { MessageType } from "#src/protocol/names/message-type.js";
+import { createFakeIde } from "#src/testing/fake-ide.js";
+
+import { DEVELOPMENT_PROVIDER_KINDS, provideInDevelopment, providersInDevelopment } from "./providers.ts";
+
+const REQUEST = {
+  provider: "notes",
+  path: "/a.md",
+  languageId: "markdown",
+  text: "say hello",
+  version: 1
+};
+const FILE = "../entrypoints/notes.folding.ts";
+
+function folding(placeholder: string) {
+  return {
+    folding: {
+      filePatterns: ["*.md"],
+      run: () => [
+        {
+          start: 0,
+          end: 3,
+          placeholder
+        }
+      ]
+    }
+  };
+}
+
+test("dev swaps providers of every language kind", () => {
+  assert.deepEqual(DEVELOPMENT_PROVIDER_KINDS.toSorted(), PROVIDER_KINDS.toSorted());
+});
+
+test("a provider added, edited or removed answers at once, and the IDE is told to ask again", async () => {
+  const ide = await createFakeIde({ features: [providersInDevelopment] });
+  let refreshes = 0;
+  ide.host.onMessage(MessageType.REFRESH_PROVIDERS, () => {
+    refreshes += 1;
+  });
+
+  async function placeholders(modules: Readonly<Record<string, unknown>>) {
+    provideInDevelopment(modules);
+    await nextTick();
+    const ranges = await ide.host.sendMessage(MessageType.FOLDING_RANGES, REQUEST);
+    return ranges.map(({ placeholder }) => placeholder);
+  }
+
+  assert.deepEqual(await placeholders({}), []);
+  assert.deepEqual(await placeholders({ [FILE]: folding("added") }), ["added"]);
+  assert.deepEqual(await placeholders({ [FILE]: folding("edited") }), ["edited"]);
+  assert.deepEqual(await placeholders({ "../entrypoints/notes.folding/index.ts": folding("folder") }), ["folder"]);
+  assert.deepEqual(await placeholders({}), []);
+  assert.equal(refreshes, 5);
+  await ide.stop();
+});
+
+test("the development entry imports no provider, so an edit of one never reaches it", () => {
+  const entry = renderDevelopmentEntryModule(LANGUAGE_KINDS.slice(0, 1).map(kind => kind.contribute([])));
+  assert.match(entry, /import "\.\/providers\.js";/u);
+  assert.match(entry, /features: \[providersInDevelopment\]/u);
+  const providers = renderProvidersModule({
+    kinds: ["folding", "banner"],
+    entrypoints: "../entrypoints"
+  });
+  assert.match(providers, /\.\.\/entrypoints\/\*\.\{folding,banner\}\.\{ts,js\}/u);
+  assert.match(providers, /import\.meta\.hot\?\.accept\(\);/u);
+});

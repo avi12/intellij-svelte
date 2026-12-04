@@ -122,4 +122,10 @@ internal object MessageType {
   const val PREPARE_RENAME = "prepareRename"
   const val RENAME_EDITS = "renameEdits"
   const val FORMAT_DOCUMENT = "formatDocument"
+  const val FOLDING_RANGES = "foldingRanges"
+
+  const val LINE_MARKERS = "lineMarkers"
+
+  const val BANNER = "banner"
+  const val BANNER_ACTION_CLICKED = "bannerActionClicked"
 }

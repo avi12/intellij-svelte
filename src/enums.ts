@@ -7,6 +7,7 @@
 
 export { ActionGroup, GroupAnchor } from "./pipeline/kinds/actions/action-groups.ts";
 export { ActionPlace } from "./protocol/areas/ui/actions.ts";
+export { BannerStatus } from "./protocol/areas/editor/banner.ts";
 export { DiagnosticSeverity, FixScope } from "./protocol/areas/language/diagnostics.ts";
 export { ExtensionOs } from "./manifest/point-schema.ts";
 export { ExtensionPointArea } from "./manifest/declarative.ts";

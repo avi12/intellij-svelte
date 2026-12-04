@@ -1,5 +1,8 @@
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKind } from "#src/pipeline/kinds/definition.js";
+import { bannerKind } from "#src/pipeline/kinds/editor/banner.js";
+import { foldingKind } from "#src/pipeline/kinds/editor/folding.js";
+import { markersKind } from "#src/pipeline/kinds/editor/line-markers.js";
 
 import { completionKind } from "./completion.ts";
 import { diagnosticsKind } from "./diagnostics.ts";
@@ -15,5 +18,8 @@ export const LANGUAGE_KINDS: readonly EntrypointKind[] = [
   bindKind(completionKind),
   bindKind(hoverKind),
   bindKind(referencesKind),
-  bindKind(intentionsKind)
+  bindKind(intentionsKind),
+  bindKind(foldingKind),
+  bindKind(markersKind),
+  bindKind(bannerKind)
 ];

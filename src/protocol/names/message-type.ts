@@ -1,7 +1,10 @@
+import { BannerMessageType } from "#src/protocol/areas/editor/banner.js";
 import { DecorationsMessageType } from "#src/protocol/areas/editor/decorations.js";
 import { DocumentsMessageType } from "#src/protocol/areas/editor/documents.js";
 import { EditorMessageType } from "#src/protocol/areas/editor/editor.js";
 import { EmbedsMessageType } from "#src/protocol/areas/editor/embeds.js";
+import { FoldingMessageType } from "#src/protocol/areas/editor/folding.js";
+import { LineMarkersMessageType } from "#src/protocol/areas/editor/line-markers.js";
 import { WorkspaceMessageType } from "#src/protocol/areas/editor/workspace.js";
 import { CompletionMessageType } from "#src/protocol/areas/language/completion.js";
 import { DiagnosticsMessageType } from "#src/protocol/areas/language/diagnostics.js";
@@ -64,7 +67,10 @@ export const MessageType = {
   ...AudioMessageType,
   ...PostfixMessageType,
   ...RenameMessageType,
-  ...FormatterMessageType
+  ...FormatterMessageType,
+  ...FoldingMessageType,
+  ...LineMarkersMessageType,
+  ...BannerMessageType
 } as const;
 
 /** One member of `MessageType`. */

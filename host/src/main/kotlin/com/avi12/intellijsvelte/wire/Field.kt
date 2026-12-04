@@ -198,4 +198,9 @@ internal object Field {
   const val LANGUAGES = "languages"
   const val TEMPLATES = "templates"
   const val EXAMPLE = "example"
+  const val PLACEHOLDER = "placeholder"
+  const val IS_COLLAPSED = "isCollapsed"
+  const val BANNER_ID = "bannerId"
+  const val STATUS = "status"
+  const val IS_DISMISSIBLE = "isDismissible"
 }

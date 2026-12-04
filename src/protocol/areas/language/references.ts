@@ -11,17 +11,23 @@ export const ReferencesMessageType = {
   REFERENCES: "references"
 } as const;
 
+/** A place a link leads: a file, and where in it. With no offsets it is the file itself. */
+export const linkTargetSchema = z.object({
+  path: z.string().min(1),
+  start: nonNegativeSchema.default(0),
+  end: nonNegativeSchema.default(0)
+});
+
+/** A place a link leads: a file, and where in it. */
+export type LinkTarget = z.input<typeof linkTargetSchema>;
+
 /**
  * A stretch of the document that names something elsewhere: the file it is
  * in and, when it is a part of that file, where. A target with no range is
  * the file itself.
  */
 const referenceSchema = textRangeSchema.extend({
-  target: z.object({
-    path: z.string().min(1),
-    start: nonNegativeSchema.default(0),
-    end: nonNegativeSchema.default(0)
-  }),
+  target: linkTargetSchema,
   /** Renaming the target replaces `start..end` with the new name; for a link whose whole range is that name. */
   canRename: z.boolean().default(false)
 });

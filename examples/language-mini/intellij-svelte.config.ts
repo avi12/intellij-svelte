@@ -8,7 +8,7 @@ export const config = defineConfig({
       name: "Avi",
       url: "https://avi12.com"
     },
-    description: "The language and editing features over Markdown files, written with intellij-svelte",
+    description: "One provider of each language and editor feature over Markdown files, written with intellij-svelte",
     version: "0.0.1"
   }
 });

@@ -64,7 +64,7 @@ function plan({
   });
 }
 
-test("the language kinds are the five providers, each named by its file", () => {
+test("the language kinds are the providers, each named by its file", () => {
   assert.deepEqual(
     LANGUAGE_KINDS.map(kind => kind.kind),
     [
@@ -73,7 +73,10 @@ test("the language kinds are the five providers, each named by its file", () => 
       completionKind.kind,
       hoverKind.kind,
       referencesKind.kind,
-      intentionsKind.kind
+      intentionsKind.kind,
+      "folding",
+      "markers",
+      "banner"
     ]
   );
   for (const kind of LANGUAGE_KINDS) {
@@ -95,6 +98,7 @@ test("a provider needs only filePatterns and run: the entry imports it and hands
     assert.deepEqual(
       entryModule,
       {
+        isProvidedByDevelopment: true,
         imports: [
           `import { ${kind.kind} as ${kind.kind}0 } from "/app/entrypoints/todo-lines.${kind.kind}.ts";`,
           `import { ${kind.kind}Feature } from "intellij-svelte/language";`

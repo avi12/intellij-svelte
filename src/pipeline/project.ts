@@ -293,6 +293,7 @@ export async function prepareProject({
         prelude: i18nPrelude,
         source: renderDevelopmentEntryModule(plan)
       }),
+      entrypointsDirectory: path.resolve(root, config.entrypointsDir),
       outDir,
       ignoredFolders: [path.basename(path.resolve(root, config.outDir))],
       alias: pluginAliases(config)

@@ -372,7 +372,8 @@ Everything a call makes in the IDE (highlighters, embeds, listeners) is removed 
 
 ## Language features
 
-The five editor kinds are **providers**: each names the files it covers with `filePatterns` and answers for one file at a
+The language and editor kinds are **providers** (diagnostics, inlays, completion, hover, references, intentions,
+folding, line markers and editor banners): each names the files it covers with `filePatterns` and answers for one file at a
 time, from its text alone
 
 ```ts
@@ -387,7 +388,11 @@ export const diagnostics = defineDiagnostics({
 });
 ```
 
+`<name>.folding.ts` (`defineFolding(...)`) gives ranges to fold, `<name>.markers.ts` (`defineMarkers(...)`) gutter
+icons with where a click leads, and `<name>.banner.ts` (`defineBanner(...)`) a message with actions above the editor
+
 The IDE never waits for a provider on the UI thread, and a provider that fails is reported once in the log
+Under `dev`, a provider added, edited or removed applies at once, in the same Node process
 The options of each kind, what `run` gets and returns, and what references can and cannot do are in [API.md](API.md#language-features)
 
 ## Testing
@@ -508,6 +513,7 @@ Everything else applies to the running IDE too, without reloading the plugin or 
 | You edit                                                                   | The IDE                                                                   |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | a `.svelte` component                                                      | swaps it in place (Svelte's hot update)                                   |
+| a language or editor provider added, edited or removed                     | swaps it in the running process and asks the editors again                |
 | any other module, an entrypoint's code                                     | runs the plugin again over the same link                                  |
 | an entrypoint added, removed or with new options, `declarative`, listeners | registers or removes just that contribution (`Applied live in N s: ...`)  |
 | the host's settings, an icon                                               | reads them again from disk and repaints                                   |

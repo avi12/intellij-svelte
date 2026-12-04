@@ -23,7 +23,10 @@ internal enum class LanguageKind(
   INTENTIONS("intentions", MessageType.INTENTIONS),
   POSTFIX("postfix", MessageType.EXPAND_POSTFIX),
   RENAME("rename", MessageType.PREPARE_RENAME),
-  FORMATTER("formatter", MessageType.FORMAT_DOCUMENT);
+  FORMATTER("formatter", MessageType.FORMAT_DOCUMENT),
+  FOLDING("folding", MessageType.FOLDING_RANGES),
+  MARKERS("markers", MessageType.LINE_MARKERS),
+  BANNER("banner", MessageType.BANNER);
 
   /** Every provider of this kind; read once, since the properties are part of the plugin. */
   val providers: List<ProviderSpec> by HostSettings.derived { ProviderSpec.parseAll(HostSettings.valueOf(property)) }
