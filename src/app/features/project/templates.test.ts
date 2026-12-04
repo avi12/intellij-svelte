@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
 import Counter from "#src/app/fixtures/Counter.svelte";
-import { liveFixture } from "#src/dev/server/live-fixture.js";
+import { liveFixture } from "#src/dev/server/live/live-fixture.js";
 import { openDevelopmentSession, runPluginInDevelopment } from "#src/dev/server/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import type { TemplateOptions } from "#src/pipeline/kinds/project/template.js";

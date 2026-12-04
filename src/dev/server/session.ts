@@ -4,7 +4,7 @@ import type { Frame } from "#src/messaging/frame.js";
 import type { ActionHandler } from "#src/pipeline/kinds/actions/action.js";
 import type { Transport } from "#src/transport/transport.js";
 
-import { createLivePlugin, type LiveDefinition } from "./live-plugin.ts";
+import { createLivePlugin, type LiveDefinition } from "./live/live-plugin.ts";
 
 // The development server and the plugin it runs are loaded by different
 // module systems (Node's and Vite's), so they cannot share a module: what

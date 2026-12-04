@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { liveFixture } from "#src/dev/server/live-fixture.js";
+import { liveFixture } from "#src/dev/server/live/live-fixture.js";
 import { openDevelopmentSession, runPluginInDevelopment } from "#src/dev/server/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import { checkinKind } from "#src/pipeline/kinds/project/checkin.js";

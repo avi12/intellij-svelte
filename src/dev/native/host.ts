@@ -2,8 +2,8 @@ import { spawn } from "node:child_process";
 import path from "node:path";
 
 import { STYLESHEETS_FILE, STYLESHEETS_SPECIFIER } from "#src/css/stylesheet/module.js";
-import { createCurrentTransport } from "#src/dev/server/current-transport.js";
 import { keepAliveThroughErrors } from "#src/dev/server/keep-alive.js";
+import { createCurrentTransport } from "#src/dev/server/live/current-transport.js";
 import { createReplayTransport } from "#src/dev/server/replay-transport.js";
 import { openDevelopmentSession } from "#src/dev/server/session.js";
 import type { Frame } from "#src/messaging/frame.js";

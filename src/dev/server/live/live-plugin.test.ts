@@ -3,13 +3,12 @@ import { test } from "node:test";
 import { setImmediate as nextTick } from "node:timers/promises";
 
 import { checkinFeature } from "#src/app/features/project/checkin.js";
+import { openDevelopmentSession, runPluginInDevelopment } from "#src/dev/server/session.js";
 import { onStop } from "#src/ide/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import { createIdeLink } from "#src/protocol/link.js";
 import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
-
-import { openDevelopmentSession, runPluginInDevelopment } from "./session.ts";
 
 const COMMIT = {
   provider: "lint",

@@ -72,7 +72,7 @@ inline source map. A project module is any file outside `node_modules`, a linked
 - server: `{"type":"restart","invalidated":["id"],"modules":[...]}`: no boundary; run dispose callbacks, drop them,
   import the entry again
 - The runtime applies a `restart` the same way while the plugin runs: the entry runs again and updates the running
-  plugin in place (`src/dev/server/live-plugin.ts`)
+  plugin in place (`src/dev/server/live/live-plugin.ts`)
 - runtime: `{"type":"sync","requestId":1}`; server: `{"type":"synced","requestId":1}` once every change seen before
   the `sync` has had its command sent. The runtime holds a request of the IDE until then and until its commands ran
 - runtime: `{"type":"accepts","id":"..."}` for `import.meta.hot.accept()` (self-accepting), with
