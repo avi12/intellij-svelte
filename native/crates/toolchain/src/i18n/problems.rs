@@ -57,16 +57,18 @@ pub fn catalog_problems(catalogs: &Catalogs, default_locale: &str) -> Vec<String
 
 /// The messages of a catalog no source names as `"name"`, `'name'` or `__MSG_name__`.
 pub fn unused_messages(catalog: &Catalog, sources: &[String]) -> Vec<String> {
-    let text = sources.join("\n");
     catalog
-        .keys()
+        .par_keys()
         .filter(|name| {
             let quoted = [
                 format!("\"{name}\""),
                 format!("'{name}'"),
                 format!("__MSG_{name}__"),
             ];
-            !quoted.iter().any(|needle| text.contains(needle.as_str()))
+            let is_named = sources
+                .iter()
+                .any(|source| quoted.iter().any(|needle| source.contains(needle.as_str())));
+            !is_named
         })
         .cloned()
         .collect()
