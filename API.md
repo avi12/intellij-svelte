@@ -72,6 +72,13 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `BatchBuilder`                         | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `BidiDirection`                        | enum      | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
 | `bidiOf`                               | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `BookmarkCreateArg`                    | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `BookmarkMnemonic`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `BookmarkMnemonic`                     | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `bookmarks`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `BookmarkSearchQuery`                  | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `BookmarkTreeNode`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `BookmarkUpdateArg`                    | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `bridge`                               | const     | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `BridgeValueError`                     | class     | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `BuildReload`                          | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -93,9 +100,6 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ChromeEvent`                          | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ClickableProps`                       | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `clipboard`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `ClipboardItem`                        | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `ClipboardMimeType`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `ClipboardMimeType`                    | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ClosedEditor`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `CodeStyleOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `ColorChange`                          | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -185,14 +189,11 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `DiagnosticsOptions`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Dialog`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `DialogProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `document`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `DocumentChange`                       | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `DocumentPosition`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `DocumentPosition`                     | type      | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `DocumentSymbol`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `DocumentText`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `DocumentVisibilityState`              | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `DocumentVisibilityState`              | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `DownloadDelta`                        | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `DownloadHttpMethod`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `DownloadHttpMethod`                   | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -219,20 +220,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `FileIconsOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `FilenameConflictAction`               | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `FilenameConflictAction`               | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `FilePickerAcceptType`                 | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `FileSystemChangeRecord`               | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `FileSystemChangeType`                 | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `FileSystemChangeType`                 | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `FileSystemDirectoryHandle`            | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `FileSystemFileHandle`                 | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `FileSystemHandle`                     | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `FileSystemHandleKind`                 | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `FileSystemHandleKind`                 | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `FileSystemObserver`                   | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `FileSystemWritableFileStream`         | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `FileSystemWriteChunk`                 | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `FilesChanged`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `fileTemplatesFeature`                 | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
-| `findFileByPath`                       | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `findPadeSession`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `findUnnamedWidgets`                   | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
 | `FixScope`                             | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -241,8 +230,6 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `foldingFeature`                       | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `FoldingOptions`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `FoldingRange`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `FontData`                             | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `FontQueryOptions`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `FontStyle`                            | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `FontStyle`                            | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `FormatContext`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -268,6 +255,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `HighlightersStyle`                    | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `HighlighterStyle`                     | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `HighlightRange`                       | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `history`                              | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `HistoryItem`                          | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Hover`                                | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `hoverFeature`                         | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
 | `HoverOptions`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -317,6 +306,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `LinkTarget`                           | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `List`                                 | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `listAudioInputs`                      | function  | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `listFonts`                            | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `ListProps`                            | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ListRowInfo`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `LiveMode`                             | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -341,6 +331,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `MessagingError`                       | class     | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `MessagingOptions`                     | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `MessagingSetup`                       | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `MostVisitedURL`                       | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `mountEmbed`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `NAMED_TAGS`                           | const     | [intellij-svelte/testing (internal)](#internal-intellij-sveltetesting)                  |
 | `normalizeLocale`                      | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
@@ -359,12 +350,12 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `OnClickData`                          | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `onDocumentChanged`                    | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `onEditorClosed`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `onFilesChanged`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `onStop`                               | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `onUILanguageChanged`                  | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
-| `open`                                 | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `openFile`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `OpenFile`                             | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `OpenFilePickerOptions`                | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `openInBrowser`                        | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `operators`                            | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `optional`                             | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `PadeSendResult`                       | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -379,7 +370,6 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `PasswordCredentialData`               | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `PcmFormat`                            | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
 | `Pending`                              | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
-| `PickerOptions`                        | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `PluginDefinition`                     | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `PluginFeature`                        | type      | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `PluginFeatureContext`                 | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
@@ -416,7 +406,6 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ProviderKind`                         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `providersInDevelopment`               | function  | [intellij-svelte/dev (internal)](#internal-intellij-sveltedev)                          |
 | `publicPath`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `queryLocalFonts`                      | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `readDocument`                         | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `readEditor`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `readIcon`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -465,7 +454,6 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `RunProducer`                          | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `runProvider`                          | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
 | `runtimeAddon`                         | function  | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
-| `SaveFilePickerOptions`                | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ScrollPane`                           | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ScrollPaneProps`                      | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ScrollTarget`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -481,6 +469,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `Separator`                            | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `seq`                                  | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `servePages`                           | function  | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
+| `Session`                              | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `sessions`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `sessionStorage`                       | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `setStatusBarMessage`                  | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `SettingsDefaultsError`                | class     | [intellij-svelte/settings](#reference-intellij-sveltesettings)                          |
@@ -489,10 +479,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `SettingsParent`                       | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `SettingsParent`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `setUILanguage`                        | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
-| `showDirectoryPicker`                  | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `showHint`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `showOpenFilePicker`                   | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `showSaveFilePicker`                   | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `showToolWindow`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `Slider`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `SliderProps`                          | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -577,6 +564,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ToolWindowExtractorMode`              | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `ToolWindowOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Topic`                                | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `topSites`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Tree`                                 | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `TreeNode`                             | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `TreeProps`                            | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -586,14 +574,10 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `WebView`                              | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `WebViewPermission`                    | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `WebViewProps`                         | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `WellKnownDirectory`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `WellKnownDirectory`                   | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `WidgetProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `withProgress`                         | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `wordAt`                               | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `WorkspaceSymbol`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `WriteCommandType`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `WriteCommandType`                     | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 
 <!-- /api:index -->
 
@@ -2048,7 +2032,7 @@ export const banner = defineBanner({
   run: ({ path }) => ({
     message: "Secrets live here",
     status: "warning",
-    actions: [{ title: "Learn more", onClick: () => open("https://example.com") }]
+    actions: [{ title: "Learn more", onClick: () => openInBrowser("https://example.com") }]
   })
 });
 ```
@@ -3877,7 +3861,7 @@ component. Formatted text, drawn by Swing's HTML support.
 Example:
 
 ```svelte
-<HtmlPane html="<b>3</b> open" onlinkclick={({ href }) => open(href)} />
+<HtmlPane html="<b>3</b> open" onlinkclick={({ href }) => openInBrowser(href)} />
 ```
 
 ### `HtmlPaneProps`
@@ -3981,7 +3965,7 @@ component. A clickable link.
 Example:
 
 ```svelte
-<Link onclick={() => open("https://example.com")}>Docs</Link>
+<Link onclick={() => openInBrowser("https://example.com")}>Docs</Link>
 ```
 
 ### `List`
@@ -4961,6 +4945,16 @@ type EmbedOptions<Props extends object> = {
     });
 ```
 
+### `FilesChanged`
+
+type. The report of changed files: their absolute paths, each once.
+
+```ts
+type FilesChanged = {
+  paths: string[];
+};
+```
+
 ### `findPadeSession`
 
 function. The PADE agent session offering this project, when PADE (the agent workspace) opened it in this IDE and still runs. A message sent there lands in the agent's terminal as if typed. Look it up again before each send: PADE follows the user to another session, and stops offering a closed one.
@@ -5170,6 +5164,21 @@ const LineStatus = {
 } as const;
 ```
 
+### `listFonts`
+
+function. The font families installed on the machine, as the IDE's Java runtime lists them.
+
+```ts
+function listFonts(): Promise<string[]>;
+```
+
+Example:
+
+```ts
+const fonts = await listFonts();
+const hasFiraCode = fonts.includes("Fira Code");
+```
+
 ### `mountEmbed`
 
 function. Shows a component inside the editor of a file, as a block under one of its lines: as wide as the editor, as tall as its content. The file must be open in an editor; the embed goes when that editor closes or the plugin stops.
@@ -5227,6 +5236,22 @@ const stop = onEditorClosed(({ path }) => console.log(`closed ${path}`));
 stop();
 ```
 
+### `onFilesChanged`
+
+function. Hears files of the project being created, changed, moved or deleted, on disk or by the IDE. The IDE watches only while someone listens, and gathers what changes within a moment into one call.
+
+```ts
+function onFilesChanged(listener: FilesListener): () => void;
+```
+
+Example:
+
+```ts
+const stop = onFilesChanged(({ paths }) => console.error(paths.length, "files changed"));
+// later
+stop();
+```
+
 ### `onStop`
 
 function. Runs a function when the plugin stops (the IDE closed, or the development server ran it again): for what the plugin started itself, like a process or a timer.
@@ -5266,6 +5291,20 @@ type OpenFile = {
   line?: number;
   column?: number;
 };
+```
+
+### `openInBrowser`
+
+function. Opens a web page in the user's browser.
+
+```ts
+function openInBrowser(url: string): Promise<void>;
+```
+
+Example:
+
+```ts
+await openInBrowser("https://svelte.dev/docs");
 ```
 
 ### `PadeSendResult`
@@ -5814,15 +5853,48 @@ Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteid
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
-### `ClipboardMimeType`
+### `BookmarkMnemonic`
 
-enum. The formats a `ClipboardItem` can have. One of `ClipboardMimeType`'s values.
+enum. The mnemonic of an IntelliJ bookmark: the digit or letter that jumps to it. One of `BookmarkMnemonic`'s values.
 
 ```ts
-const ClipboardMimeType = {
-  TEXT: "text/plain",
-  HTML: "text/html",
-  PNG: "image/png"
+const BookmarkMnemonic = {
+  DIGIT_0: "0",
+  DIGIT_1: "1",
+  DIGIT_2: "2",
+  DIGIT_3: "3",
+  DIGIT_4: "4",
+  DIGIT_5: "5",
+  DIGIT_6: "6",
+  DIGIT_7: "7",
+  DIGIT_8: "8",
+  DIGIT_9: "9",
+  LETTER_A: "A",
+  LETTER_B: "B",
+  LETTER_C: "C",
+  LETTER_D: "D",
+  LETTER_E: "E",
+  LETTER_F: "F",
+  LETTER_G: "G",
+  LETTER_H: "H",
+  LETTER_I: "I",
+  LETTER_J: "J",
+  LETTER_K: "K",
+  LETTER_L: "L",
+  LETTER_M: "M",
+  LETTER_N: "N",
+  LETTER_O: "O",
+  LETTER_P: "P",
+  LETTER_Q: "Q",
+  LETTER_R: "R",
+  LETTER_S: "S",
+  LETTER_T: "T",
+  LETTER_U: "U",
+  LETTER_V: "V",
+  LETTER_W: "W",
+  LETTER_X: "X",
+  LETTER_Y: "Y",
+  LETTER_Z: "Z"
 } as const;
 ```
 
@@ -5853,17 +5925,6 @@ const CredentialType = {
 ### `DiagnosticSeverity`
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
-
-### `DocumentVisibilityState`
-
-enum. `document.visibilityState`: `hidden` while the project's window is minimized. One of `DocumentVisibilityState`'s values.
-
-```ts
-const DocumentVisibilityState = {
-  VISIBLE: "visible",
-  HIDDEN: "hidden"
-} as const;
-```
 
 ### `DownloadHttpMethod`
 
@@ -5922,30 +5983,6 @@ const FilenameConflictAction = {
   UNIQUIFY: "uniquify",
   OVERWRITE: "overwrite",
   PROMPT: "prompt"
-} as const;
-```
-
-### `FileSystemChangeType`
-
-enum. `FileSystemChangeRecord.type`. A move is a `disappeared` and an `appeared`: Node cannot pair them. One of `FileSystemChangeType`'s values.
-
-```ts
-const FileSystemChangeType = {
-  APPEARED: "appeared",
-  DISAPPEARED: "disappeared",
-  MODIFIED: "modified",
-  ERRORED: "errored"
-} as const;
-```
-
-### `FileSystemHandleKind`
-
-enum. `FileSystemHandle.kind`. One of `FileSystemHandleKind`'s values.
-
-```ts
-const FileSystemHandleKind = {
-  FILE: "file",
-  DIRECTORY: "directory"
 } as const;
 ```
 
@@ -6200,33 +6237,6 @@ const ToolWindowExtractorMode = {
 } as const;
 ```
 
-### `WellKnownDirectory`
-
-enum. A picker's `startIn` by name, a folder of the user's home. One of `WellKnownDirectory`'s values.
-
-```ts
-const WellKnownDirectory = {
-  DESKTOP: "desktop",
-  DOCUMENTS: "documents",
-  DOWNLOADS: "downloads",
-  MUSIC: "music",
-  PICTURES: "pictures",
-  VIDEOS: "videos"
-} as const;
-```
-
-### `WriteCommandType`
-
-enum. The `type` of the object a `FileSystemWritableFileStream` takes as a command. One of `WriteCommandType`'s values.
-
-```ts
-const WriteCommandType = {
-  WRITE: "write",
-  SEEK: "seek",
-  TRUNCATE: "truncate"
-} as const;
-```
-
 ## Reference `intellij-svelte/settings`
 
 ### `defineSettings`
@@ -6393,6 +6403,183 @@ Example:
 await alert("Saved");
 ```
 
+### `BookmarkCreateArg`
+
+type. What `create` takes: a bookmark with a `url`, a folder without one.
+
+```ts
+type BookmarkCreateArg = {
+  parentId?: string;
+  title?: string;
+  url?: string;
+  mnemonic?:
+    | "0"
+    | "1"
+    | "2"
+    | "3"
+    | "4"
+    | "5"
+    | "6"
+    | "7"
+    | "8"
+    | "9"
+    | "A"
+    | "B"
+    | "C"
+    | "D"
+    | "E"
+    | "F"
+    | "G"
+    | "H"
+    | "I"
+    | "J"
+    | "K"
+    | "L"
+    | "M"
+    | "N"
+    | "O"
+    | "P"
+    | "Q"
+    | "R"
+    | "S"
+    | "T"
+    | "U"
+    | "V"
+    | "W"
+    | "X"
+    | "Y"
+    | "Z";
+};
+```
+
+### `BookmarkMnemonic`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `bookmarks`
+
+const. `chrome.bookmarks` over IntelliJ's bookmarks: folders are bookmark groups (one level), URLs are `file:` with `#L12`.
+
+```ts
+const bookmarks: {
+    getTree: () => Promise<BookmarkTreeNode[]>;
+    getSubTree: (id: string) => Promise<BookmarkTreeNode[]>;
+    getChildren(id: string): Promise<BookmarkTreeNode[]>;
+    get(idOrIdList: string | string[]): Promise<BookmarkTreeNode[]>;
+    search: (query: string | BookmarkSearchQuery) => Promise<BookmarkTreeNode[]>;
+    create: typeof create;
+    update: typeof update;
+    move: typeof move;
+    remove: (id: string) => Promise<void>;
+    removeTree: (id: string) => Promise<void>;
+    onCreated: import("../events.ts").ChromeEvent<[
+        id: string,
+        bookmark: BookmarkTreeNode
+    ]>;
+    onRemoved: import("../events.ts").ChromeEvent<[
+        id: string,
+        removeInfo: {
+            parentId: string;
+            index: number;
+            node: BookmarkTreeNode;
+        }
+    ]>;
+    onChanged: import("../events.ts").ChromeEvent<[
+        id: string,
+        changeInfo: {
+            title: string;
+            url?: string;
+        }
+    ]>;
+};
+```
+
+Example:
+
+```ts
+const [folder] = await bookmarks.search({ title: "My project" });
+await bookmarks.create({ parentId: folder?.id, url: "file:///C:/project/main.ts#L12", title: "Entry" });
+bookmarks.onCreated.addListener((id, node) => console.error(id, node.url));
+```
+
+### `BookmarkSearchQuery`
+
+interface. What `search` takes besides a string: `url` and `title` match exactly, `query` by words.
+
+```ts
+interface BookmarkSearchQuery {
+  query?: string;
+  url?: string;
+  title?: string;
+}
+```
+
+### `BookmarkTreeNode`
+
+interface. A node of `chrome.bookmarks`: the root, a folder (an IntelliJ bookmark group) or a bookmark.
+
+```ts
+interface BookmarkTreeNode {
+  id: string; // Derived from the group's name (and the URL), so it lasts across restarts and changes with either.
+  parentId?: string;
+  index?: number;
+  title: string; // A group's name, or a bookmark's description (empty when it has none).
+  url?: string; // A `file:` URL, with `#L12` for a line; folders have none.
+  children?: BookmarkTreeNode[];
+  isDefault?: boolean; // IntelliJ's: whether new bookmarks go to this group.
+  mnemonic?: BookmarkMnemonic; // IntelliJ's: the digit or letter that jumps to the bookmark.
+}
+```
+
+### `BookmarkUpdateArg`
+
+type. What `update` changes; `mnemonic: null` takes it away, `isDefault` applies to folders.
+
+```ts
+type BookmarkUpdateArg = {
+  title?: string;
+  url?: string;
+  mnemonic?:
+    | "0"
+    | "1"
+    | "2"
+    | "3"
+    | "4"
+    | "5"
+    | "6"
+    | "7"
+    | "8"
+    | "9"
+    | "A"
+    | "B"
+    | "C"
+    | "D"
+    | "E"
+    | "F"
+    | "G"
+    | "H"
+    | "I"
+    | "J"
+    | "K"
+    | "L"
+    | "M"
+    | "N"
+    | "O"
+    | "P"
+    | "Q"
+    | "R"
+    | "S"
+    | "T"
+    | "U"
+    | "V"
+    | "W"
+    | "X"
+    | "Y"
+    | "Z";
+  isDefault?: true;
+};
+```
+
 ### `ChromeEvent`
 
 interface. An event in the shape of `chrome.events.Event`: listeners are removed by hand, or when the plugin stops.
@@ -6408,14 +6595,12 @@ interface ChromeEvent<Args extends unknown[]> {
 
 ### `clipboard`
 
-const. The web's `navigator.clipboard` over the IDE's clipboard: `readText`, `writeText`, and `read` and `write` with `ClipboardItem`s of `text/plain`, `text/html` and `image/png`.
+const. The web's `navigator.clipboard`, text only: `readText()` and `writeText(text)` over the IDE's clipboard.
 
 ```ts
 const clipboard: {
     readonly readText: () => Promise<string>;
     readonly writeText: (text: string) => Promise<void>;
-    readonly read: () => Promise<ClipboardItem[]>;
-    readonly write: (items: readonly ClipboardItem[]) => Promise<void>;
 };
 ```
 
@@ -6423,32 +6608,7 @@ Example:
 
 ```ts
 await clipboard.writeText("copied");
-const [item] = await clipboard.read();
-const html = item?.types.includes("text/html") ? await (await item.getType("text/html")).text() : "";
 ```
-
-### `ClipboardItem`
-
-class. The web's `ClipboardItem`: one thing on the clipboard in one or more formats.
-
-```ts
-class ClipboardItem {
-  readonly types: readonly string[];
-  constructor(items: Readonly<Record<string, ClipboardData | PromiseLike<ClipboardData>>>);
-  static supports(type: string): boolean;
-  getType(type: string): Promise<Blob>;
-}
-```
-
-Example:
-
-```ts
-await clipboard.write([new ClipboardItem({ "text/plain": "a", "text/html": "<b>a</b>" })]);
-```
-
-### `ClipboardMimeType`
-
-Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
 ### `Command`
 
@@ -6583,25 +6743,6 @@ await credentials.delete("apiToken");
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
-### `document`
-
-const. The part of the web's `document` an IDE has: `visibilityState`, `hidden`, `hasFocus()` and the `visibilitychange`, `focus` and `blur` events. Imported, not global: the plugin has no page.
-
-```ts
-const document: IdeDocument;
-```
-
-Example:
-
-```ts
-import { document } from "intellij-svelte/web-apis";
-document.addEventListener("visibilitychange", () => console.error(document.visibilityState));
-```
-
-### `DocumentVisibilityState`
-
-Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
-
 ### `DownloadDelta`
 
 type. `chrome.downloads.DownloadDelta`: the id, and the old and new value of each member that changed.
@@ -6732,238 +6873,40 @@ Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelte
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
-### `FilePickerAcceptType`
+### `history`
 
-interface. The web's `FilePickerAcceptType`; the IDE filters by the extensions, so a MIME type alone filters nothing.
-
-```ts
-interface FilePickerAcceptType {
-  description?: string;
-  accept: Readonly<Record<string, `.${string}` | readonly `.${string}`[]>>;
-}
-```
-
-### `FileSystemChangeRecord`
-
-interface. The web's `FileSystemChangeRecord`.
+const. `chrome.history` over the editor's recent files, the latest first.
 
 ```ts
-interface FileSystemChangeRecord {
-  root: FileSystemHandle; // The handle that was observed.
-  changedHandle: FileSystemFileHandle | FileSystemDirectoryHandle | null; // What changed; `null` once it is gone, as there is no telling what it was.
-  relativePathComponents: readonly string[]; // The names from `root` down to what changed; empty for `root` itself.
-  type: FileSystemChangeType;
-}
-```
-
-### `FileSystemChangeType`
-
-Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
-
-### `FileSystemDirectoryHandle`
-
-class. The web's `FileSystemDirectoryHandle`.
-
-```ts
-class FileSystemDirectoryHandle extends FileSystemHandle {
-  readonly kind: "directory";
-  getFileHandle(
-    name: string,
-    {
-      create
-    }?: {
-      create?: boolean;
-    }
-  ): Promise<FileSystemFileHandle>;
-  getDirectoryHandle(
-    name: string,
-    {
-      create
-    }?: {
-      create?: boolean;
-    }
-  ): Promise<FileSystemDirectoryHandle>;
-  removeEntry(
-    name: string,
-    options?: {
-      recursive?: boolean;
-    }
-  ): Promise<void>;
-  resolve(descendant: FileSystemHandle): Promise<string[] | null>;
-  entries(): AsyncGenerator<readonly [string, FileSystemDirectoryHandle | FileSystemFileHandle], void, unknown>;
-  keys(): AsyncGenerator<string, void, unknown>;
-  values(): AsyncGenerator<FileSystemDirectoryHandle | FileSystemFileHandle, void, unknown>;
-  [Symbol.asyncIterator](): AsyncGenerator<
-    readonly [string, FileSystemDirectoryHandle | FileSystemFileHandle],
-    void,
-    unknown
-  >;
-}
+const history: {
+    search: typeof search;
+    deleteUrl({ url }: {
+        url: string;
+    }): Promise<void>;
+    deleteAll(): Promise<void>;
+    onVisited: import("../events.js").ChromeEvent<[
+        result: HistoryItem
+    ]>;
+};
 ```
 
 Example:
 
 ```ts
-const folder = await showDirectoryPicker();
-for await (const [name, handle] of folder) console.error(handle.kind, name);
+const recent = await history.search({ text: ".svelte", maxResults: 5 });
+history.onVisited.addListener(item => console.error(item.title));
+await history.deleteUrl({ url: recent[0]!.url });
 ```
 
-### `FileSystemFileHandle`
+### `HistoryItem`
 
-class. The web's `FileSystemFileHandle`: `getFile()` reads, `createWritable()` writes.
-
-```ts
-class FileSystemFileHandle extends FileSystemHandle {
-  readonly kind: "file";
-  getFile(): Promise<File>;
-  createWritable({ keepExistingData }?: { keepExistingData?: boolean }): Promise<FileSystemWritableFileStream>;
-}
-```
-
-Example:
+interface. A file the editor remembers; IntelliJ keeps no visit times or counts.
 
 ```ts
-const [handle] = await showOpenFilePicker();
-const text = await (await handle.getFile()).text();
-```
-
-### `FileSystemHandle`
-
-class. The web's `FileSystemHandle`. `path` is the IDE's addition (the absolute path, which `openFile` takes). There is no permission model: a plugin reads and writes as the user.
-
-```ts
-class FileSystemHandle {
-  abstract readonly kind: FileSystemHandleKind;
-  readonly name: string;
-  readonly path: string;
-  constructor(path: string);
-  isSameEntry(other: FileSystemHandle): Promise<boolean>;
-  remove({ recursive }?: { recursive?: boolean }): Promise<void>;
-}
-```
-
-Example:
-
-```ts
-const [handle] = await showOpenFilePicker();
-console.error(handle.kind, handle.name, handle.path);
-```
-
-### `FileSystemHandleKind`
-
-Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
-
-### `FileSystemObserver`
-
-class. The web's `FileSystemObserver`: hears files being created, changed or deleted, by the IDE or anything else. Every observation ends with `disconnect()` or when the plugin stops.
-
-```ts
-class FileSystemObserver {
-  constructor(callback: Callback);
-  observe(
-    handle: FileSystemHandle,
-    {
-      recursive
-    }?: {
-      recursive?: boolean;
-    }
-  ): Promise<void>;
-  unobserve(handle: FileSystemHandle): Promise<void>;
-  disconnect(): void;
-}
-```
-
-Example:
-
-```ts
-const observer = new FileSystemObserver(records => console.error(records.length, "changes"));
-await observer.observe(await showDirectoryPicker(), { recursive: true });
-```
-
-### `FileSystemWritableFileStream`
-
-class. The web's `FileSystemWritableFileStream`: writes go to a swap file that replaces the file on `close()`. `createWritable()` makes one.
-
-```ts
-class FileSystemWritableFileStream extends WritableStream<FileSystemWriteChunk> {
-  static create({
-    target,
-    keepExistingData
-  }: {
-    target: string;
-    keepExistingData: boolean;
-  }): Promise<FileSystemWritableFileStream>;
-  write(data: FileSystemWriteChunk): Promise<void>;
-  seek(position: number): Promise<void>;
-  truncate(size: number): Promise<void>;
-}
-```
-
-Example:
-
-```ts
-const writable = await handle.createWritable();
-await writable.write("hello");
-await writable.close();
-```
-
-### `FileSystemWriteChunk`
-
-type. What `write` takes: data written at the cursor, or one of the web's `WriteParams`.
-
-```ts
-type FileSystemWriteChunk =
-  | WriteData
-  | {
-      readonly type: typeof WriteCommandType.WRITE;
-      readonly data: WriteData;
-      readonly position?: number;
-    }
-  | {
-      readonly type: typeof WriteCommandType.SEEK;
-      readonly position: number;
-    }
-  | {
-      readonly type: typeof WriteCommandType.TRUNCATE;
-      readonly size: number;
-    };
-```
-
-### `findFileByPath`
-
-function. The handle of a file or folder whose path is known, like the project's, without asking the user: the IDE's `LocalFileSystem.findFileByPath`. `null` when there is nothing there.
-
-```ts
-function findFileByPath(path: string): Promise<FileSystemDirectoryHandle | FileSystemFileHandle | null>;
-```
-
-Example:
-
-```ts
-const { basePath } = await readProjectInfo();
-const project = basePath === null ? null : await findFileByPath(basePath);
-```
-
-### `FontData`
-
-interface. The web's `FontData`, without `blob()`: the IDE's Java runtime gives no font files.
-
-```ts
-interface FontData {
-  family: string;
-  fullName: string;
-  postscriptName: string;
-  style: string;
-}
-```
-
-### `FontQueryOptions`
-
-interface. The web's `QueryOptions`.
-
-```ts
-interface FontQueryOptions {
-  postscriptNames?: readonly string[]; // Answer only the fonts with these PostScript names.
+interface HistoryItem {
+  id: string; // The same as `url`.
+  url: string;
+  title: string; // The file's name.
 }
 ```
 
@@ -7037,6 +6980,17 @@ type. The id of a context menu item.
 type MenuItemId = string | number;
 ```
 
+### `MostVisitedURL`
+
+interface. A recent project, as `chrome.topSites.MostVisitedURL`.
+
+```ts
+interface MostVisitedURL {
+  url: string; // The `file:` URL of the project's folder.
+  title: string;
+}
+```
+
 ### `Notification`
 
 class. The web's `Notification`, shown as an IDE balloon: `new Notification(title, { body })` shows it, `close()` dismisses it, and `onclick` / `onclose` (or `addEventListener`) hear of an action being pressed and of it going away. Permission is always granted: the IDE's own notification settings govern what the user sees.
@@ -7096,7 +7050,7 @@ interface. The web's `NotificationOptions`, with what the IDE adds: `type` picks
 ```ts
 interface NotificationOptions {
   body?: string; // The text of the balloon, under the title.
-  tag?: string; // The web's `tag`: showing a notification closes the older one that has the same tag.
+  tag?: string; // The web's `tag`: a name for the notification.
   data?: unknown; // Anything the page wants back on the notification's events.
   requireInteraction?: boolean; // Whether the balloon stays until dismissed (the platform's sticky balloon) instead of going away on its own.
   type?: NotificationType; // What severity the notification has: `information`, `warning` or `error`.
@@ -7120,31 +7074,6 @@ interface OnClickData extends Omit<MenuClick, "id" | "selectionText"> {
   checked?: boolean; // For a checkbox, what it is now.
   wasChecked?: boolean; // For a checkbox, what it was before the click.
   selectionText?: string;
-}
-```
-
-### `open`
-
-function. The web's `window.open`: opens a page in the user's browser. Resolves `null`, as the web does for a window the opener gets no handle to.
-
-```ts
-function open(url: string | URL): Promise<null>;
-```
-
-Example:
-
-```ts
-await open("https://svelte.dev/docs");
-```
-
-### `OpenFilePickerOptions`
-
-interface. The web's `OpenFilePickerOptions`.
-
-```ts
-interface OpenFilePickerOptions extends PickerOptions {
-  multiple?: boolean;
-  types?: readonly FilePickerAcceptType[]; // What may be chosen; every file when left out.
 }
 ```
 
@@ -7179,19 +7108,6 @@ type PasswordCredentialData = {
 };
 ```
 
-### `PickerOptions`
-
-interface. What every picker takes. `title`, `description` and `showHiddenFiles` are the IDE's `FileChooserDescriptor`'s.
-
-```ts
-interface PickerOptions {
-  startIn?: FileSystemHandle | WellKnownDirectory; // Where the dialog opens: a handle or a folder of the user's home; the project's folder when left out.
-  title?: string;
-  description?: string;
-  showHiddenFiles?: boolean;
-}
-```
-
 ### `projectStorage`
 
 const. What the web has no word for: storage that belongs to the open project.
@@ -7220,30 +7136,37 @@ Example:
 const name = await prompt("Name", "todo");
 ```
 
-### `queryLocalFonts`
+### `Session`
 
-function. The web's `queryLocalFonts`: the fonts installed on the machine, as the IDE's Java runtime lists them.
+interface. A file closed since the plugin's IDE project opened, as `chrome.sessions.Session`.
 
 ```ts
-function queryLocalFonts({ postscriptNames }?: FontQueryOptions): Promise<FontData[]>;
+interface Session {
+  lastModified: number; // When it was closed, in seconds since the epoch.
+  tab: { sessionId: string; url: string; title: string };
+}
+```
+
+### `sessions`
+
+const. `chrome.sessions` over closed editor files.
+
+```ts
+const sessions: {
+    MAX_SESSION_RESULTS: number;
+    getRecentlyClosed(filter?: z.input<typeof filterSchema>): Promise<Session[]>;
+    restore(sessionId?: string): Promise<Session>;
+    onChanged: import("../events.js").ChromeEvent<[
+    ]>;
+};
 ```
 
 Example:
 
 ```ts
-const fonts = await queryLocalFonts();
-const hasFiraCode = fonts.some(({ family }) => family === "Fira Code");
-```
-
-### `SaveFilePickerOptions`
-
-interface. The web's `SaveFilePickerOptions`.
-
-```ts
-interface SaveFilePickerOptions extends PickerOptions {
-  suggestedName?: string;
-  types?: readonly FilePickerAcceptType[];
-}
+const [latest] = await sessions.getRecentlyClosed({ maxResults: 1 });
+await sessions.restore(latest?.tab.sessionId);
+sessions.onChanged.addListener(() => console.error("closed files changed"));
 ```
 
 ### `sessionStorage`
@@ -7258,51 +7181,6 @@ Example:
 
 ```ts
 sessionStorage.setItem("lastRun", String(Date.now()));
-```
-
-### `showDirectoryPicker`
-
-function. The web's `showDirectoryPicker`, as the IDE's folder chooser.
-
-```ts
-function showDirectoryPicker(options?: PickerOptions): Promise<FileSystemDirectoryHandle>;
-```
-
-Example:
-
-```ts
-const folder = await showDirectoryPicker({ startIn: "documents" });
-```
-
-### `showOpenFilePicker`
-
-function. The web's `showOpenFilePicker`, as the IDE's file chooser.
-
-```ts
-function showOpenFilePicker({
-  multiple,
-  ...options
-}?: OpenFilePickerOptions): Promise<readonly [FileSystemFileHandle, ...FileSystemFileHandle[]]>;
-```
-
-Example:
-
-```ts
-const [handle] = await showOpenFilePicker({ types: [{ accept: { "application/json": ".json" } }] });
-```
-
-### `showSaveFilePicker`
-
-function. The web's `showSaveFilePicker`, as the IDE's save dialog. A new file is created empty, as in a browser.
-
-```ts
-function showSaveFilePicker(options?: SaveFilePickerOptions): Promise<FileSystemFileHandle>;
-```
-
-Example:
-
-```ts
-const handle = await showSaveFilePicker({ suggestedName: "report.txt" });
 ```
 
 ### `storage`
@@ -7420,6 +7298,23 @@ type StorageListener = (changes: Readonly<Record<string, StorageItemChange>>) =>
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
+### `topSites`
+
+const. `chrome.topSites` over the IDE's recent projects, without the open one.
+
+```ts
+const topSites: {
+    get(): Promise<MostVisitedURL[]>;
+};
+```
+
+Example:
+
+```ts
+const projects = await topSites.get();
+console.error(projects.map(({ title }) => title));
+```
+
 ### `UnknownCommandError`
 
 class. What naming one of the plugin's own commands throws when it has no such action entrypoint.
@@ -7446,14 +7341,6 @@ interface UpdateProperties {
   parentId?: MenuItemId; // The item this one is in a submenu of.
 }
 ```
-
-### `WellKnownDirectory`
-
-Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
-
-### `WriteCommandType`
-
-Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
 ## Reference `intellij-svelte/bridge`
 
@@ -8669,6 +8556,60 @@ function. A plugin running against an IDE that is a few lines of code, over an i
 
 ```ts
 function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): Promise<{
+  bookmarks: {
+    groups: {
+      name: string;
+      isDefault: boolean;
+      bookmarks: {
+        path: string;
+        line: number | null;
+        title: string;
+        mnemonic:
+          | "0"
+          | "1"
+          | "2"
+          | "3"
+          | "4"
+          | "5"
+          | "6"
+          | "7"
+          | "8"
+          | "9"
+          | "A"
+          | "B"
+          | "C"
+          | "D"
+          | "E"
+          | "F"
+          | "G"
+          | "H"
+          | "I"
+          | "J"
+          | "K"
+          | "L"
+          | "M"
+          | "N"
+          | "O"
+          | "P"
+          | "Q"
+          | "R"
+          | "S"
+          | "T"
+          | "U"
+          | "V"
+          | "W"
+          | "X"
+          | "Y"
+          | "Z"
+          | null;
+      }[];
+    }[];
+    watched: Set<import("../protocol/areas/web/bookmarks.ts").WatchTopic>;
+    changed(): Promise<void>;
+    visit(file: string): Promise<void>;
+    closeFile(file: string, closedAt?: number): Promise<void>;
+    setRecentProjects(recent: import("../protocol/areas/web/bookmarks.ts").RecentProject[]): void;
+  };
   contextMenuItems: () => {
     id: string;
     parentId: string | null;
@@ -8733,18 +8674,6 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
       status?: number;
     }): Promise<void>;
   };
-  choosers: {
-    mode: "directory" | "open" | "save";
-    isMultiple: boolean;
-    extensions: string[];
-    showHiddenFiles: boolean;
-    title?: string | undefined;
-    description?: string | undefined;
-    startPath?: string | undefined;
-    suggestedName?: string | undefined;
-  }[];
-  chooseFiles(...paths: string[]): void;
-  setWindowState(state: Partial<import("../protocol/areas/web/files.ts").WindowState>): Promise<void>;
   keepStorage(): {
     properties: Map<string, string>;
     secrets: Map<string, string>;
@@ -9428,7 +9357,7 @@ Framework plumbing: the generated entry module and the framework call it. A plug
 
 ### `installWebApis`
 
-function. Puts the web APIs where a browser has them: `Notification`, `localStorage`, `sessionStorage`, `matchMedia`, `alert`, `confirm`, `prompt`, `open`, the file pickers and their handles on the global scope and `navigator.clipboard`. The entry the build generates calls this once; a plugin that prefers explicit imports takes the same objects from `intellij-svelte/web-apis` and bundles only those.
+function. Puts the web APIs where a browser has them: `Notification`, `localStorage`, `sessionStorage`, `matchMedia`, `alert`, `confirm`, `prompt` on the global scope and `navigator.clipboard`. The entry the build generates calls this once; a plugin that prefers explicit imports takes the same objects from `intellij-svelte/web-apis` and bundles only those.
 
 ```ts
 function installWebApis(): void;
