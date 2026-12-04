@@ -644,7 +644,8 @@ handle lets go of its Java object when it is garbage collected or on `bridge.rel
 
 `intellij-svelte dev` installs the plugin into your own IDE (the one `--ide` picks) and runs it from source on
 `svelte-hot`, the Rust dev server: an edited `.svelte` file is swapped in place by Svelte's hot update, and an edit to
-any other module runs the plugin again over the same link, so the interface changes without restarting the IDE. `dev`
+any other module runs the entry again, which replaces only the parts of the running plugin that changed, so what is
+open stays open. A request the IDE sends while an edit is being applied waits for the new code. `dev`
 never restarts your IDE: one that does not show the plugin yet loads it at its next start
 
 - `--sandbox` runs a sandbox IDE instead; `--open <project folder>`, which needs it, picks the project it opens

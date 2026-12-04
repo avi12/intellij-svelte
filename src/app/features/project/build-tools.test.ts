@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
+import { liveFixture } from "#src/dev/server/live-fixture.js";
 import { openDevelopmentSession, runPluginInDevelopment } from "#src/dev/server/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import type { BuildToolOptions } from "#src/pipeline/kinds/project/build-tool.js";
@@ -37,7 +38,7 @@ test("build tools added, edited and removed apply to a development run", async (
   }
 
   async function run(tools: Record<string, BuildToolOptions>) {
-    await runPluginInDevelopment({ features: [buildToolsFeature(tools)] });
+    await runPluginInDevelopment({ liveFeatures: [liveFixture(buildToolsFeature(tools))] });
     await delay(0);
   }
 
@@ -58,5 +59,5 @@ test("build tools added, edited and removed apply to a development run", async (
   await runPluginInDevelopment({});
   await delay(0);
   assert.deepEqual(announced.at(-1), []);
-  globalThis.intellijSvelteDevelopmentSession?.stop?.();
+  globalThis.intellijSvelteDevelopmentSession?.running?.stop();
 });

@@ -9,11 +9,12 @@ use notify::event::{EventKind, ModifyKind};
 use notify::{RecommendedWatcher, RecursiveMode, Watcher};
 
 use crate::error::Result;
+use crate::protocol::RequestId;
 
 mod batch;
 
-pub(crate) use batch::Batch;
-use batch::{next_batch, Change};
+use batch::{next_delivery, Change, Signal};
+pub(crate) use batch::{Batch, Delivery};
 
 /// How long the files must be quiet before a batch is delivered.
 const QUIET: Duration = Duration::from_millis(1);
@@ -38,15 +39,32 @@ pub(crate) struct Watched<'a> {
     pub(crate) others: &'a [PathBuf],
     /// More directory names to ignore under the root.
     pub(crate) ignored: &'a [String],
+    /// A folder whose own scripts count even inside an ignored one: the generated entry's.
+    pub(crate) generated: Option<&'a Path>,
 }
 
-/// Watches until the returned watchers are dropped. `deliver` runs on the debounce thread;
+/// The watch under way: it lasts until this is dropped.
+pub(crate) struct Watching {
+    _watchers: Vec<RecommendedWatcher>,
+    marks: Sender<Signal>,
+}
+
+impl Watching {
+    /// Has `mark` delivered once the changes seen so far have been.
+    pub(crate) fn mark(&self, mark: RequestId) {
+        // The thread ends only with the server
+        let _ = self.marks.send(Signal::Mark(mark));
+    }
+}
+
+/// Watches until what is returned is dropped. `deliver` runs on the debounce thread;
 /// returning `false` ends it.
 pub(crate) fn watch(
     watched: &Watched<'_>,
-    deliver: impl Fn(Batch) -> bool + Send + 'static,
-) -> Result<Vec<RecommendedWatcher>> {
+    deliver: impl Fn(Delivery) -> bool + Send + 'static,
+) -> Result<Watching> {
     let (sender, changes) = mpsc::channel();
+    let marks = sender.clone();
     let ignored: Vec<String> = IGNORED_DIRECTORIES
         .iter()
         .map(ToString::to_string)
@@ -56,12 +74,15 @@ pub(crate) fn watch(
     for folder in std::iter::once(watched.root).chain(watched.others.iter().map(PathBuf::as_path)) {
         let base = folder.to_path_buf();
         let ignored = ignored.clone();
+        let generated = watched.generated.map(Path::to_path_buf);
         watchers.push(observe(
             folder,
             sender.clone(),
             QUIET,
             DependencyEdits::Counted,
-            move |path| !is_ignored(&base, path, &ignored),
+            move |path| {
+                !is_ignored(&base, path, &ignored) || is_generated(generated.as_deref(), path)
+            },
         )?);
     }
     let framework = watched
@@ -78,13 +99,16 @@ pub(crate) fn watch(
         )?);
     }
     thread::spawn(move || {
-        while let Some(batch) = next_batch(&changes) {
-            if !deliver(batch) {
+        while let Some(delivery) = next_delivery(&changes) {
+            if !deliver(delivery) {
                 return;
             }
         }
     });
-    Ok(watchers)
+    Ok(Watching {
+        _watchers: watchers,
+        marks,
+    })
 }
 
 /// Whether a file of a dependency, edited in place, counts as a change.
@@ -96,7 +120,7 @@ enum DependencyEdits {
 
 fn observe(
     folder: &Path,
-    sender: Sender<Change>,
+    sender: Sender<Signal>,
     quiet: Duration,
     dependency_edits: DependencyEdits,
     is_wanted: impl Fn(&Path) -> bool + Send + 'static,
@@ -119,11 +143,11 @@ fn observe(
         for path in event.paths.into_iter().filter(|path| is_counted(path)) {
             let is_structural = is_structural || is_config(&path);
             // The receiver is gone only while the server shuts down
-            let _ = sender.send(Change {
+            let _ = sender.send(Signal::Change(Change {
                 path,
                 is_structural,
                 quiet,
-            });
+            }));
         }
     })?;
     watcher.watch(folder, RecursiveMode::Recursive)?;
@@ -167,6 +191,10 @@ fn is_ignored(root: &Path, path: &Path, ignored: &[String]) -> bool {
     })
 }
 
+fn is_generated(folder: Option<&Path>, path: &Path) -> bool {
+    path.parent() == folder && path.extension().is_some_and(|found| found == "js")
+}
+
 /// Whether a change of the file's content alone changes what other modules become.
 fn is_config(path: &Path) -> bool {
     let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
@@ -207,6 +235,15 @@ mod tests {
             "/p/node_modules/a/readme.md"
         )));
         assert!(!is_edited_dependency(Path::new("/p/src/a.js")));
+    }
+
+    #[test]
+    fn a_generated_script_counts_but_not_what_is_beside_or_under_it() {
+        let folder = Some(Path::new("/p/.out/app"));
+        assert!(is_generated(folder, Path::new("/p/.out/app/entry.js")));
+        assert!(!is_generated(folder, Path::new("/p/.out/app/a.json")));
+        assert!(!is_generated(folder, Path::new("/p/.out/app/x/b.js")));
+        assert!(!is_generated(None, Path::new("/p/.out/app/entry.js")));
     }
 
     #[test]

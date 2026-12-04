@@ -8669,10 +8669,16 @@ function replaceActionInDevelopment({ id, run }: { id: string; run: ActionHandle
 
 ### `runPluginInDevelopment`
 
-function. `runPlugin` for the development server: the plugin talks over the link the server keeps, and a run that follows an edit first unmounts the run before it, so the IDE sees one plugin whose interface changed.
+function. `runPlugin` for the development server: the plugin talks over the link the server keeps, and a run of the entry that follows an edit updates the plugin that runs, replacing only what changed. What is open stays open. Only a change of the framework's own modules unmounts the plugin and starts it again, over the same link.
 
 ```ts
-function runPluginInDevelopment(definition: PluginDefinition & RunOptions): Promise<void>;
+function runPluginInDevelopment(definition: LiveDefinition & RunOptions): Promise<void>;
+```
+
+Example:
+
+```ts
+await runPluginInDevelopment({ toolWindows: { Todo }, liveFeatures: [] });
 ```
 
 ## Internal `intellij-svelte/native-addon`

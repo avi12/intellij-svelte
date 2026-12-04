@@ -6,6 +6,8 @@ use std::sync::mpsc::Receiver;
 use std::thread;
 use std::time::{Duration, Instant};
 
+use crate::protocol::RequestId;
+
 /// A batch is delivered after this long even if writes keep coming.
 const LONGEST_BATCH: Duration = Duration::from_millis(500);
 /// A batch that waits longer than usual may take this many of its quiet windows.
@@ -36,6 +38,21 @@ impl Batch {
     }
 }
 
+/// What the debounce thread is sent.
+pub(super) enum Signal {
+    Change(Change),
+    /// Asks to be told once the changes sent before it have been delivered.
+    Mark(RequestId),
+}
+
+/// What the debounce thread delivers, in this order.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(crate) struct Delivery {
+    pub(crate) batch: Option<Batch>,
+    /// The marks that arrived before or while the batch was gathered.
+    pub(crate) marks: Vec<RequestId>,
+}
+
 /// One changed path, and how long the files must be quiet before it is delivered.
 pub(super) struct Change {
     pub(super) path: PathBuf,
@@ -48,9 +65,18 @@ pub(super) struct Change {
 ///
 /// The wait is a sleep rather than a timed receive: on Windows a sleep ends on time, a timed
 /// receive only at the next tick of a 15 ms clock.
-pub(super) fn next_batch(changes: &Receiver<Change>) -> Option<Batch> {
+pub(super) fn next_delivery(signals: &Receiver<Signal>) -> Option<Delivery> {
+    let mut marks = Vec::new();
     let mut batch = Batch::default();
-    let mut arrived = vec![changes.recv().ok()?];
+    let mut arrived = Vec::new();
+    sort(signals.recv().ok()?, &mut arrived, &mut marks);
+    // Marks sent just after a change are answered with it
+    for signal in signals.try_iter() {
+        sort(signal, &mut arrived, &mut marks);
+    }
+    if arrived.is_empty() {
+        return Some(Delivery { batch: None, marks });
+    }
     let started = Instant::now();
     let mut quiet = Duration::ZERO;
     loop {
@@ -64,15 +90,28 @@ pub(super) fn next_batch(changes: &Receiver<Change>) -> Option<Batch> {
         }
         let is_overdue = started.elapsed() >= LONGEST_BATCH.max(quiet * LONGEST_WINDOWS);
         if is_overdue {
-            return Some(batch);
+            break;
         }
         thread::sleep(quiet);
-        arrived.extend(changes.try_iter());
+        for signal in signals.try_iter() {
+            sort(signal, &mut arrived, &mut marks);
+        }
         let is_mid_write = started.elapsed() < LONGEST_EMPTY && batch.has_empty_file();
         let is_done = arrived.is_empty() && !is_mid_write;
         if is_done {
-            return Some(batch);
+            break;
         }
+    }
+    Some(Delivery {
+        batch: Some(batch),
+        marks,
+    })
+}
+
+fn sort(signal: Signal, changes: &mut Vec<Change>, marks: &mut Vec<RequestId>) {
+    match signal {
+        Signal::Change(change) => changes.push(change),
+        Signal::Mark(mark) => marks.push(mark),
     }
 }
 
@@ -85,12 +124,30 @@ mod tests {
 
     use crate::files::watch::batch::*;
 
-    fn change(path: &str, is_structural: bool, quiet: u64) -> Change {
-        Change {
+    fn change(path: &str, is_structural: bool, quiet: u64) -> Signal {
+        Signal::Change(Change {
             path: PathBuf::from(path),
             is_structural,
             quiet: Duration::from_millis(quiet),
-        }
+        })
+    }
+
+    fn next_batch(signals: &Receiver<Signal>) -> Option<Batch> {
+        next_delivery(signals)?.batch
+    }
+
+    #[test]
+    fn a_mark_is_delivered_with_the_changes_before_it_or_alone() {
+        let (sender, signals) = mpsc::channel();
+        sender.send(change("a.ts", false, 1)).unwrap();
+        sender.send(Signal::Mark(RequestId(1))).unwrap();
+        let delivery = next_delivery(&signals).unwrap();
+        assert_eq!(delivery.batch.unwrap().paths.len(), 1);
+        assert_eq!(delivery.marks, [RequestId(1)]);
+        sender.send(Signal::Mark(RequestId(2))).unwrap();
+        let delivery = next_delivery(&signals).unwrap();
+        assert_eq!(delivery.batch, None);
+        assert_eq!(delivery.marks, [RequestId(2)]);
     }
 
     #[test]

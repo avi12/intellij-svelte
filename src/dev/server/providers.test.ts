@@ -64,7 +64,7 @@ test("a provider added, edited or removed answers at once, and the IDE is told t
 test("the development entry imports no provider, so an edit of one never reaches it", () => {
   const entry = renderDevelopmentEntryModule(LANGUAGE_KINDS.slice(0, 1).map(kind => kind.contribute([])));
   assert.match(entry, /import "\.\/providers\.js";/u);
-  assert.match(entry, /features: \[providersInDevelopment\]/u);
+  assert.match(entry, /feature: providersInDevelopment \}/u);
   const providers = renderProvidersModule({
     kinds: ["folding", "banner"],
     entrypoints: "../entrypoints"

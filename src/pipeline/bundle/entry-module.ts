@@ -24,6 +24,29 @@ const DEVELOPMENT_STARTER: Starter = {
   isHot: true
 };
 
+/** The names an `import` statement binds. */
+function bindingsOf(statement: string) {
+  const clause = /^import\s+(?<clause>[^"']+?)\s+from\s/u.exec(statement)?.groups?.["clause"] ?? "";
+  return clause
+    .replaceAll(/[{}]/gu, ",")
+    .split(",")
+    .flatMap(
+      part =>
+        part
+          .trim()
+          .split(/\s+as\s+/u)
+          .at(-1) || []
+    );
+}
+
+/**
+ * A feature of the development entry with what it is made from, so a run of the entry that follows an edit replaces
+ * only the features the edit changed.
+ */
+function liveFeature({ source, inputs }: { source: string; inputs: readonly string[] }) {
+  return `{ key: ${JSON.stringify(source)}, inputs: [${inputs.join(", ")}], feature: ${source} }`;
+}
+
 function render({ plan, starter }: { plan: BuildPlan; starter: Starter }) {
   const contributions = plan
     .map(kind => kind.entryModule)
@@ -35,13 +58,27 @@ function render({ plan, starter }: { plan: BuildPlan; starter: Starter }) {
     `import { loadStorage } from "${PACKAGE_NAME}/web-apis/storage";`,
     ...contributions.flatMap(contribution => contribution.imports ?? [])
   ];
-  const features = [
-    ...contributions.flatMap(contribution => contribution.features ?? []),
-    ...(starter.isHot ? ["providersInDevelopment"] : [])
-  ];
+  const features = starter.isHot
+    ? [
+        ...contributions.flatMap(contribution => {
+          const inputs = (contribution.imports ?? []).flatMap(statement => bindingsOf(statement));
+          return (contribution.features ?? []).map(source =>
+            liveFeature({
+              source,
+              inputs
+            })
+          );
+        }),
+        liveFeature({
+          source: "providersInDevelopment",
+          inputs: ["providersInDevelopment"]
+        })
+      ]
+    : contributions.flatMap(contribution => contribution.features ?? []);
+  const featuresMember = starter.isHot ? "liveFeatures" : "features";
   const definition = [
     ...plan.flatMap(kind => kind.entryModule.definition ?? []),
-    ...(features.length === 0 ? [] : [`features: [${features.join(", ")}]`])
+    ...(features.length === 0 ? [] : [`${featuresMember}: [${features.join(", ")}]`])
   ];
   return [
     ...imports,

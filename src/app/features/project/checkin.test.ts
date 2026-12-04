@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { liveFixture } from "#src/dev/server/live-fixture.js";
 import { openDevelopmentSession, runPluginInDevelopment } from "#src/dev/server/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import { checkinKind } from "#src/pipeline/kinds/project/checkin.js";
@@ -28,28 +29,32 @@ test("check-in handlers added, edited and removed apply to a development run", a
   }
 
   await runPluginInDevelopment({
-    features: [
-      checkinFeature({
-        wip: {
-          beforeCheckin: () => "first"
-        }
-      })
+    liveFeatures: [
+      liveFixture(
+        checkinFeature({
+          wip: {
+            beforeCheckin: () => "first"
+          }
+        })
+      )
     ]
   });
   assert.deepEqual(await check("wip"), { problem: "first" });
 
   await runPluginInDevelopment({
-    features: [
-      checkinFeature({
-        wip: {
-          beforeCheckin: () => undefined
-        },
-        broken: {
-          beforeCheckin() {
-            throw new Error("boom");
+    liveFeatures: [
+      liveFixture(
+        checkinFeature({
+          wip: {
+            beforeCheckin: () => undefined
+          },
+          broken: {
+            beforeCheckin() {
+              throw new Error("boom");
+            }
           }
-        }
-      })
+        })
+      )
     ]
   });
   assert.deepEqual(await check("wip"), { problem: null });
@@ -57,7 +62,7 @@ test("check-in handlers added, edited and removed apply to a development run", a
 
   await runPluginInDevelopment({});
   await assert.rejects(check("wip"));
-  globalThis.intellijSvelteDevelopmentSession?.stop?.();
+  globalThis.intellijSvelteDevelopmentSession?.running?.stop();
 });
 
 test("the host reads the handlers from a property, and one factory serves all of them", () => {

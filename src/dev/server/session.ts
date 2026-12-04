@@ -1,20 +1,31 @@
 import { runPlugin } from "#src/app/run-plugin.js";
-import type { PluginDefinition, RunOptions } from "#src/app/run-plugin.js";
+import type { RunOptions } from "#src/app/run-plugin.js";
 import type { Frame } from "#src/messaging/frame.js";
 import type { ActionHandler } from "#src/pipeline/kinds/actions/action.js";
 import type { Transport } from "#src/transport/transport.js";
+
+import { createLivePlugin, type LiveDefinition } from "./live-plugin.ts";
 
 // The development server and the plugin it runs are loaded by different
 // module systems (Node's and Vite's), so they cannot share a module: what
 // they share sits on the global scope under one name.
 
-/** What outlives a re-run of the plugin: the link to the IDE, and how to stop the run before it. */
+/** The plugin that runs, which an edit updates in place. */
+interface Running {
+  /** The `runPlugin` that started it: another one means the framework itself changed. */
+  readonly run: typeof runPlugin;
+  readonly live: ReturnType<typeof createLivePlugin>;
+  setup: RunOptions["setup"];
+  stop(): void;
+}
+
+/** What outlives a re-run of the entry: the link to the IDE and the running plugin. */
 interface DevelopmentSession {
   readonly transport: Transport<Frame>;
-  stop: (() => void) | null;
+  running: Running | null;
 
   /** The run under way or last made: the next one starts when it has ended. */
-  running: Promise<void>;
+  queue: Promise<void>;
 
   /** The action handlers of the run, by id: the running plugin reads each one from here as it is invoked. */
   actions: Record<string, ActionHandler>;
@@ -31,8 +42,8 @@ declare global {
 export function openDevelopmentSession({ transport, reload }: { transport: Transport<Frame>; reload(): void }) {
   const session: DevelopmentSession = {
     transport,
-    stop: null,
-    running: Promise.resolve(),
+    running: null,
+    queue: Promise.resolve(),
     actions: {},
     reload
   };
@@ -40,34 +51,71 @@ export function openDevelopmentSession({ transport, reload }: { transport: Trans
   return session;
 }
 
+async function startPlugin({
+  session,
+  definition
+}: {
+  session: DevelopmentSession;
+  definition: LiveDefinition & RunOptions;
+}) {
+  const live = createLivePlugin(session.actions);
+  live.update(definition);
+  const stop = await runPlugin({
+    actions: session.actions,
+    features: [live.feature],
+    background: live.background,
+    transport: session.transport,
+    ...(definition.setup && {
+      setup: definition.setup
+    }),
+    // The server owns the link and the process; a re-run must not end either.
+    onClosed() {}
+  });
+  session.running = {
+    run: runPlugin,
+    live,
+    setup: definition.setup,
+    stop
+  };
+}
+
 /**
- * `runPlugin` for the development server: the plugin talks over the link the
- * server keeps, and a run that follows an edit first unmounts the run before
- * it, so the IDE sees one plugin whose interface changed.
+ * `runPlugin` for the development server: the plugin talks over the link the server keeps, and a run of the entry that
+ * follows an edit updates the plugin that runs, replacing only what changed. What is open stays open. Only a change of
+ * the framework's own modules unmounts the plugin and starts it again, over the same link.
  *
- * @param definition - The components, action handlers and options `runPlugin` takes.
+ * @param definition - The components, action handlers, features and options of the entry.
+ * @example
+ *   await runPluginInDevelopment({ toolWindows: { Todo }, liveFeatures: [] });
  */
-export async function runPluginInDevelopment(definition: PluginDefinition & RunOptions) {
+export async function runPluginInDevelopment(definition: LiveDefinition & RunOptions) {
   const session = globalThis.intellijSvelteDevelopmentSession;
   if (!session) {
     throw new Error("no development session is open: start the plugin with `intellij-svelte dev`");
   }
 
   // One at a time: stopping a run disconnects the IDE, which a run still starting would then find gone.
-  const run = session.running.then(async () => {
-    session.stop?.();
-    session.stop = null;
-    session.actions = { ...definition.actions };
-    session.stop = await runPlugin({
-      ...definition,
-      actions: session.actions,
-      transport: session.transport,
-      // The server owns the link and the process; a re-run must not end either.
-      onClosed() {}
+  const run = session.queue.then(async () => {
+    const { running } = session;
+    if (running?.run === runPlugin) {
+      if (running.setup !== definition.setup) {
+        running.setup = definition.setup;
+        await definition.setup?.();
+      }
+
+      running.live.update(definition);
+      return;
+    }
+
+    running?.stop();
+    session.running = null;
+    await startPlugin({
+      session,
+      definition
     });
   });
   // A run that failed must not keep the next one from starting.
-  session.running = run.catch(() => {});
+  session.queue = run.catch(() => {});
   await run;
 }
 

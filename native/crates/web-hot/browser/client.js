@@ -119,6 +119,17 @@ function updateStyle(id, css) {
   style.textContent = css;
 }
 
+/** What the modules `ids` accept, and how to give it back when their new code fails. */
+function keepAccepted(ids) {
+  const accepted = ids.map(id => [recordOf(id), [...recordOf(id).self], new Map(recordOf(id).dependencies)]);
+  return () => {
+    for (const [record, self, dependencies] of accepted) {
+      record.self = self;
+      record.dependencies = dependencies;
+    }
+  };
+}
+
 /** Runs the dispose callbacks of the modules about to be replaced, and forgets what they accepted. */
 async function retire(ids) {
   for (const id of ids) {
@@ -167,7 +178,7 @@ async function update({ boundaries, invalidated }) {
   // A module that only accepts a dependency keeps running, with what it accepted
   const keeping = new Set(boundaries.map(boundary => boundary.acceptedBy).filter(id => !invalidated.includes(id)));
   const retired = invalidated.filter(id => !keeping.has(id));
-  const accepted = retired.map(id => [recordOf(id), [...recordOf(id).self], new Map(recordOf(id).dependencies)]);
+  const restore = keepAccepted(retired);
   await retire(retired);
   try {
     for (const { url, callbacks } of waiting) {
@@ -178,18 +189,20 @@ async function update({ boundaries, invalidated }) {
     }
   } catch (error) {
     // What ran before keeps running, so it still takes the next update
-    for (const [record, self, dependencies] of accepted) {
-      record.self = self;
-      record.dependencies = dependencies;
-    }
-
+    restore();
     throw error;
   }
 }
 
 async function restart({ invalidated, entry }) {
+  const restore = keepAccepted(invalidated);
   await retire(invalidated);
-  await import(`${origin}${entry}`);
+  try {
+    await import(`${origin}${entry}`);
+  } catch (error) {
+    restore();
+    throw error;
+  }
 }
 
 function command(message) {
@@ -198,6 +211,7 @@ function command(message) {
     emit("web-hot:beforeUpdate");
     try {
       await (message.type === "update" ? update(message) : restart(message));
+      globalThis.webHotDropStale?.();
       reopenPopovers(open);
       emit("web-hot:afterUpdate");
       await report({
@@ -206,7 +220,7 @@ function command(message) {
         message: null
       });
     } catch (error) {
-      console.error("web-hot: the update failed; the page keeps what ran before", error);
+      console.error("web-hot: the update is pending until it runs; the page keeps what ran before", error);
       await report({
         type: "applied",
         isOk: false,
@@ -309,6 +323,7 @@ function greet(hello) {
       }
 
       await import(`${origin}${hello.entry}`);
+      globalThis.webHotDropStale?.();
     } catch (error) {
       console.error("web-hot: the page did not start; the next change starts it", error);
       await report({ type: "broken" });

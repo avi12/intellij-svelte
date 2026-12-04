@@ -8,8 +8,8 @@ use std::time::{Duration, Instant};
 use crate::config::Config;
 use crate::error::{Error, Result};
 use crate::files::store::ModuleStore;
-use crate::files::watch::{watch, Batch, Watched};
-use crate::protocol::{FromHost, ToHost};
+use crate::files::watch::{watch, Batch, Delivery, Watched, Watching};
+use crate::protocol::{FromHost, RequestId, ToHost};
 use crate::session::{Outbox, Session};
 
 /// How long an update during which nothing happens holds back the next one.
@@ -18,7 +18,7 @@ const APPLY_TIMEOUT: Duration = Duration::from_secs(10);
 enum Event {
     /// A line from the host, or `None` once it has closed the pipe.
     Host(Option<String>),
-    Changed(Batch),
+    Changed(Delivery),
 }
 
 /// The host at the end of a pipe.
@@ -48,9 +48,10 @@ pub(crate) fn serve(
         framework: config.framework.as_deref(),
         others: &config.watched,
         ignored: &config.ignored,
+        generated: config.entry.as_path().parent(),
     };
-    let _watchers = watch(&watched, move |batch| {
-        changes.send(Event::Changed(batch)).is_ok()
+    let watching = watch(&watched, move |delivery| {
+        changes.send(Event::Changed(delivery)).is_ok()
     })?;
     let store = ModuleStore::new(&config);
     thread::spawn(move || {
@@ -65,13 +66,19 @@ pub(crate) fn serve(
     });
     let mut session = Session::new(config.entry, store, Pipe(output));
     session.start()?;
-    run_loop(&events, &mut session)
+    run_loop(&events, &watching, &mut session)
 }
 
 /// Changes wait while a command is being applied: its modules have not yet said what they accept.
 /// Returns once the host closes the pipe.
-fn run_loop<O: Outbox>(events: &Receiver<Event>, session: &mut Session<O>) -> Result<()> {
+fn run_loop<O: Outbox>(
+    events: &Receiver<Event>,
+    watching: &Watching,
+    session: &mut Session<O>,
+) -> Result<()> {
     let mut waiting: Option<Batch> = None;
+    // Syncs whose changes are taken in, answered once their commands are sent
+    let mut marked: Vec<RequestId> = Vec::new();
     let mut last_progress = Instant::now();
     loop {
         let now = Instant::now();
@@ -90,6 +97,12 @@ fn run_loop<O: Outbox>(events: &Receiver<Event>, session: &mut Session<O>) -> Re
                 continue;
             }
         }
+        let is_all_sent = waiting.is_none() && !session.is_preparing();
+        if is_all_sent {
+            for request in marked.drain(..) {
+                session.synced(request)?;
+            }
+        }
         let apply_deadline = session.is_busy().then(|| last_progress + APPLY_TIMEOUT);
         let event = match compile_deadline.or(apply_deadline) {
             Some(deadline) => events.recv_timeout(deadline.saturating_duration_since(now)),
@@ -98,10 +111,16 @@ fn run_loop<O: Outbox>(events: &Receiver<Event>, session: &mut Session<O>) -> Re
         match event {
             Err(RecvTimeoutError::Timeout) => {}
             Err(RecvTimeoutError::Disconnected) | Ok(Event::Host(None)) => return Ok(()),
-            Ok(Event::Changed(batch)) => waiting.get_or_insert_with(Batch::default).merge(batch),
+            Ok(Event::Changed(Delivery { batch, marks })) => {
+                if let Some(batch) = batch {
+                    waiting.get_or_insert_with(Batch::default).merge(batch);
+                }
+                marked.extend(marks);
+            }
             Ok(Event::Host(Some(line))) => {
                 last_progress = Instant::now();
                 match serde_json::from_str::<FromHost>(&line) {
+                    Ok(FromHost::Sync { request_id }) => watching.mark(request_id),
                     Ok(message) => session.receive(message)?,
                     Err(error) => eprintln!("hot-core: unreadable host message: {error}"),
                 }

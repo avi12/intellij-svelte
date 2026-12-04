@@ -13,6 +13,7 @@
     "src/dev/server/entry.ts",
     "native/crates/web-hot/browser/client.js",
     "native/crates/web-hot/browser/mounts.js",
+    "native/crates/web-hot/browser/mounts.test.mjs",
     "native/crates/web-hot/browser/compiler.mjs",
     "src/cli/main.ts",
     "src/dev/native/host.ts",

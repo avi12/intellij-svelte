@@ -69,6 +69,15 @@ impl<O: Outbox> Session<O> {
         self.unapplied > 0 || !self.compiling.is_empty() || !self.preparing.is_empty()
     }
 
+    /// Whether a command a change called for is not yet sent.
+    pub(crate) fn is_preparing(&self) -> bool {
+        !self.preparing.is_empty()
+    }
+
+    pub(crate) fn synced(&mut self, request_id: RequestId) -> Result<()> {
+        self.host.deliver(&ToHost::Synced { request_id })
+    }
+
     /// Stops waiting for a host that never answered.
     pub(crate) fn give_up_waiting(&mut self) {
         self.unapplied = 0;
@@ -91,6 +100,8 @@ impl<O: Outbox> Session<O> {
                 self.applied(is_ok, message);
                 Ok(())
             }
+            // The server answers it: only it knows which changes are still on their way
+            FromHost::Sync { .. } => Ok(()),
             FromHost::Broken => {
                 self.is_restart_needed = true;
                 Ok(())

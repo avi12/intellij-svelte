@@ -1,8 +1,10 @@
-// Keeps what a page's module mounted, so an update can take it down before the module runs again, and carries what
+// Keeps what a page's module mounted, so an update can take it down once the module mounted again, and carries what
 // the user typed over to the page that comes up. The page's own Svelte is passed in: this module imports nothing
 const FIELDS = "input, textarea, select";
 /** What was typed, by field, waiting for the next mount; it outlives an update. */
 const typed = new Map();
+/** What a retired run mounted: it stays on screen until something takes its place. */
+const stale = [];
 
 /** The page's fields by what names each across a remount, which builds new elements under new ids. */
 function fields() {
@@ -41,11 +43,27 @@ function remember() {
   }
 }
 
-/** A `mount` that remembers, and what unmounts all it mounted. */
+function unmountStale() {
+  for (const { instance, unmount } of stale.splice(0)) {
+    void unmount(instance);
+  }
+}
+
+/** For the client, once a run succeeded: one that mounted nothing leaves nothing of the old one. */
+globalThis.webHotDropStale = unmountStale;
+
+/** A `mount` that remembers, and what retires all it mounted. */
 export function createMounts({ mount: mountComponent, tick, unmount }) {
   const mounted = [];
   function mount(...parts) {
+    // Read before the new fields stand beside the old ones
+    if (stale.length > 0) {
+      remember();
+    }
+
+    // A mount that throws leaves what is shown
     const instance = mountComponent(...parts);
+    unmountStale();
     mounted.push(instance);
     void tick().then(restore);
     return instance;
@@ -53,11 +71,13 @@ export function createMounts({ mount: mountComponent, tick, unmount }) {
 
   return {
     mount,
-    async unmountAll() {
-      remember();
-      for (const instance of mounted.splice(0)) {
-        await unmount(instance);
-      }
+    unmountAll() {
+      stale.push(
+        ...mounted.splice(0).map(instance => ({
+          instance,
+          unmount
+        }))
+      );
     }
   };
 }

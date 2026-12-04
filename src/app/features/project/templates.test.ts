@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
 import Counter from "#src/app/fixtures/Counter.svelte";
+import { liveFixture } from "#src/dev/server/live-fixture.js";
 import { openDevelopmentSession, runPluginInDevelopment } from "#src/dev/server/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import type { TemplateOptions } from "#src/pipeline/kinds/project/template.js";
@@ -58,13 +59,15 @@ test("templates added, edited and removed apply to a development run without res
   }
 
   await runPluginInDevelopment({
-    features: [
-      projectTemplatesFeature({
-        app: template({
-          title: "App",
-          file: "a.txt"
+    liveFeatures: [
+      liveFixture(
+        projectTemplatesFeature({
+          app: template({
+            title: "App",
+            file: "a.txt"
+          })
         })
-      })
+      )
     ]
   });
   await host.sendMessage(MessageType.SURFACE_OPENED, { surface: "projecttemplate:app" });
@@ -82,17 +85,19 @@ test("templates added, edited and removed apply to a development run without res
 
   // One template edited, one added
   await runPluginInDevelopment({
-    features: [
-      projectTemplatesFeature({
-        app: template({
-          title: "App",
-          file: "b.txt"
-        }),
-        library: template({
-          title: "Library",
-          file: "../escape"
+    liveFeatures: [
+      liveFixture(
+        projectTemplatesFeature({
+          app: template({
+            title: "App",
+            file: "b.txt"
+          }),
+          library: template({
+            title: "Library",
+            file: "../escape"
+          })
         })
-      })
+      )
     ]
   });
   assert.equal((await generate("app")).files[0]?.path, "b.txt");
@@ -100,13 +105,15 @@ test("templates added, edited and removed apply to a development run without res
 
   // The first removed, and a new-file wizard added
   await runPluginInDevelopment({
-    features: [
-      fileTemplatesFeature({
-        "id.new.store": template({
-          title: "Store",
-          file: "s.ts"
+    liveFeatures: [
+      liveFixture(
+        fileTemplatesFeature({
+          "id.new.store": template({
+            title: "Store",
+            file: "s.ts"
+          })
         })
-      })
+      )
     ]
   });
   await assert.rejects(generate("app"));
@@ -140,5 +147,5 @@ test("templates added, edited and removed apply to a development run without res
     }),
     /no handler/u
   );
-  globalThis.intellijSvelteDevelopmentSession?.stop?.();
+  globalThis.intellijSvelteDevelopmentSession?.running?.stop();
 });

@@ -11,6 +11,7 @@ use crate::args::Args;
 use crate::bundle::compiler::Compiler;
 use crate::bundle::deps::Dependencies;
 use crate::error::{Error, Result};
+use crate::remount::remounting;
 use crate::serve::assets::{self, Style};
 use crate::serve::page::{Compile, Page};
 use crate::urls::{dependency_file, slashed, split};
@@ -31,7 +32,6 @@ const ENV_PREFIX: &str = "VITE_";
 const MODE: &str = "development";
 /// Where the server answers with [`browser/mounts.js`].
 pub(crate) const MOUNTS_PATH: &str = "/@web-hot/mounts.js";
-const MOUNT_IMPORT: &str = "import { mount } from \"external:";
 const STYLESHEET: &str = ".css";
 
 fn profile() -> Profile {
@@ -70,22 +70,6 @@ fn compile_file(compiler: &Compiler, origin: &str, id: &str, source: &str) -> Re
         Some("json") => assets::json(source),
         _ => assets::file_url(origin, id),
     }
-}
-
-/// The mount import of a module that mounts a page, made one that remembers, and the module made
-/// its own boundary: what it imports that cannot swap by itself unmounts and mounts again.
-fn remounting(code: &str) -> Option<String> {
-    let (before, rest) = code.split_once(MOUNT_IMPORT)?;
-    let (target, after) = rest.split_once("\";")?;
-    if !target.contains("/svelte/") {
-        return None;
-    }
-    Some(format!(
-        "{before}import {{ mount as mountPage, tick, unmount }} from \"external:{target}\";\
-         import {{ createMounts }} from \"{MOUNTS_PATH}\";const {{ mount, unmountAll }} = \
-         createMounts({{ mount: mountPage, tick, unmount }});\
-         import.meta.hot.accept();import.meta.hot.dispose(unmountAll);{after}"
-    ))
 }
 
 impl App {
