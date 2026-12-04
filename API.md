@@ -1254,7 +1254,7 @@ export const theme = defineTheme({
 
 The keys come from the IDE the plugin builds for (`IntelliJPlatform.themeMetadata.json` and the bundled themes, `DefaultColorSchemesManager.xml`), cached per build in `~/.intellij-svelte/themes`; `bun run gen:theme --ide <IDE folder>` regenerates the typings. A wrong key or colour fails `tsrs` and the build, naming the file and the key
 
-Under `dev` an edit of a theme applies live: the IDE reloads the plugin and, if one of its themes was on screen, shows the new version of it. Choose the theme once in the sandbox's settings
+Under `dev` an edit of a theme applies live: the running IDE reads it again and, if that theme is on screen, repaints with the new version; nothing is reloaded. Choose the theme once in the sandbox's settings
 
 ### A theme in CSS
 
