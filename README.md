@@ -87,12 +87,16 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.badges.ts`         | A text after the name of files and folders in the project view: `export const badges = defineProjectBadges({ "*.test.*": "test" })`                                  |
 | `<name>.extension.ts`      | Any extension point of the IDE: `export const extension = defineExtension("com.intellij.<point>", { ... })`                                                          |
 | `<name>.theme.ts`          | A theme: `export const theme = defineTheme({ name, colors, ui, editorScheme })`; no `isDark` makes light and dark                                                    |
+| `<name>.postfix.ts`        | Postfix completion, `expr.key`: `definePostfixTemplates({ filePatterns, languages, templates })`                                                                     |
+| `<name>.rename.ts`         | Shift+F6 as text edits: `defineRename({ filePatterns, prepare, run })`                                                                                               |
+| `<name>.formatter.ts`      | Reformat Code of a whole file, given the code style: `defineFormatter({ filePatterns, run })`                                                                        |
+| `<name>.code-style.ts`     | Indentation of the files, no code runs: `defineCodeStyle({ filePatterns, tabWidth, useTabs })`                                                                       |
 
 `intellij-svelte.config.ts` exports `config = defineConfig({ manifest, ... })`: the manifest is the plugin's identity;
 `declarative`, `resources` and `languages` hold what needs no code (below)
 Entrypoints are read through the bundler's own resolver, so `vite.resolve.alias`, `tsconfig` `paths`, `.ts` and `.svelte`
 imports resolve the same in discovery, `dev` and `build`: what builds also discovers
-Each kind is detailed in [API.md](API.md); `examples/todo` uses the first four, `examples/language-mini` the five editor kinds, `examples/css-completion` the CSS of the components in the editor, `examples/cosmetics` the icons, tabs and badges, gutter icons and a styled notification
+Each kind is detailed in [API.md](API.md); `examples/todo` uses the first four, `examples/language-mini` the five editor kinds and the editing kinds, `examples/css-completion` the CSS of the components in the editor, `examples/cosmetics` the icons, tabs and badges, gutter icons and a styled notification
 
 An option or a call that takes a closed set (a tool window's `anchor`, a page's `parent`, a highlighter's `layer`)
 takes a member of `intellij-svelte/enums`, named as the IntelliJ Platform names it: `anchor: ToolWindowAnchor.LEFT`, the
