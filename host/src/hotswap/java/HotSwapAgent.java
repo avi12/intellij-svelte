@@ -50,10 +50,24 @@ public final class HotSwapAgent {
 
   private HotSwapAgent() {}
 
+  /** An exception out of here would stop the IDE's JVM from starting, so none leaves. */
   public static void premain(String argument, Instrumentation instrumentation) {
-    Path folder = Path.of(argument);
+    try {
+      start(Path.of(argument), instrumentation);
+    } catch (Throwable error) {
+      System.err.println("intellij-svelte hotswap: did not start: " + error);
+      try {
+        Files.writeString(Path.of(argument).resolve("failed.txt"), String.valueOf(error));
+      } catch (Throwable unwritten) {
+        System.err.println("intellij-svelte hotswap: " + unwritten);
+      }
+    }
+  }
+
+  private static void start(Path folder, Instrumentation instrumentation) throws IOException {
     boolean isOwner = own(folder);
     if (isOwner) {
+      Files.deleteIfExists(folder.resolve("failed.txt"));
       install(folder);
     }
     Thread watcher = new Thread(() -> {
@@ -136,9 +150,10 @@ public final class HotSwapAgent {
           String answer;
           try {
             answer = "ok " + swap(instrumentation, running, built);
+          } catch (Refusal refusal) {
+            answer = "failed " + refusal.getMessage();
           } catch (Throwable error) {
-            // `dev` reloads the plugin then, so this build is what runs either way
-            answer = "failed " + error;
+            answer = "failed redefinitionFailed " + error;
           }
           running = built;
           Files.writeString(folder.resolve("result.txt"), seen.toMillis() + " " + answer);
@@ -174,6 +189,13 @@ public final class HotSwapAgent {
     return classes;
   }
 
+  /** Why nothing was swapped: a reason `dev` knows (`host/failure.rs`), then what was seen. */
+  private static final class Refusal extends Exception {
+    Refusal(String reason, String detail) {
+      super(reason + " " + detail);
+    }
+  }
+
   /** The number the IDE gives each plugin class loader, which grows with every load; zero for any other loader. */
   private static long instanceOf(ClassLoader loader) {
     Matcher matcher = INSTANCE.matcher(String.valueOf(loader));
@@ -203,7 +225,10 @@ public final class HotSwapAgent {
   private static String swap(Instrumentation instrumentation, Map<String, byte[]> running, Map<String, byte[]> built)
     throws Exception {
     if (ManagementFactory.getRuntimeMXBean().getInputArguments().contains(ENHANCED_FLAG)) {
-      throw new IllegalStateException("remove " + ENHANCED_FLAG + " from the IDE's VM options: it can crash the IDE");
+      throw new Refusal("enhancedRedefinition", ENHANCED_FLAG);
+    }
+    if (!instrumentation.isRedefineClassesSupported()) {
+      throw new Refusal("redefinitionUnsupported", System.getProperty("java.vm.version"));
     }
     Map<String, List<Class<?>>> loaded = new HashMap<>();
     Class<?>[] all = instrumentation.getAllLoadedClasses();
@@ -222,7 +247,7 @@ public final class HotSwapAgent {
       }
     }
     if (pluginLoader == null) {
-      throw new IllegalStateException("no class of the plugin is loaded");
+      throw new Refusal("pluginNotLoaded", "no class of the plugin is loaded");
     }
     List<String> pending = new ArrayList<>();
     for (var entry : built.entrySet()) {
@@ -231,7 +256,20 @@ public final class HotSwapAgent {
         pending.add(entry.getKey());
       }
     }
-    Method define = defineClassOf(instrumentation);
+    // Everything that can be asked is asked before the first class is defined
+    for (var entry : loaded.entrySet()) {
+      for (Class<?> type : entry.getValue()) {
+        if (!instrumentation.isModifiableClass(type)) {
+          throw new Refusal("redefinitionUnsupported", type.getName() + " cannot be modified");
+        }
+      }
+    }
+    Method define;
+    try {
+      define = defineClassOf(instrumentation);
+    } catch (Throwable error) {
+      throw new Refusal("reflectionDenied", String.valueOf(error));
+    }
     int added = 0;
     boolean isProgressing = true;
     while (!pending.isEmpty() && isProgressing) {

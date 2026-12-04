@@ -7,13 +7,15 @@ use std::time::{Duration, Instant, SystemTime};
 use crate::build::output::gradle_failure;
 use crate::build::process::{self, GradleTask};
 use crate::error::Result;
+use crate::host::failure::{Failure, Reason};
 use crate::host::loaded::{rebuilt_since_ms, wait_until_loaded, Probe};
 use crate::host::plan::{forced_by_text, Action, Plan};
 use crate::host::snapshot::Host;
-use crate::jvm::attach::ide::is_ide_running;
+use crate::jvm::attach::ide::{is_agent_alive, is_ide_running};
 use crate::jvm::attach::install::{installed_jar, move_jars_aside, sandbox_jar, swap_folder};
 use crate::jvm::attach::sandbox::{composed_jar, jar_times_ms, load_stamp_ms, millis, touch_jars};
 use crate::jvm::attach::swap::{held_lines, swap, Swapped};
+use crate::session::reload::LiveApply;
 use crate::session::Session;
 
 /// What Gradle says when only the copy into the sandbox failed: the IDE holds the old jar.
@@ -112,6 +114,12 @@ impl Session<'_> {
                 Some((installed, built)) => swap(&exchange, &installed, &built)?,
                 None => Swapped::Refused,
             };
+            if let Swapped::Failed(failure) = &swapped {
+                // Nothing else applies: a contribution could need the classes that did not arrive
+                self.install_once_closed();
+                self.say_failure(failure)?;
+                return Ok(true);
+            }
             self.report_swap(swapped);
         }
         // The swap comes first: a new class is then defined for the contributions that name it
@@ -122,7 +130,8 @@ impl Session<'_> {
             .as_ref()
             .is_some_and(|ide_home| is_ide_running(&exchange, ide_home));
         let is_to_apply = !applied.is_empty() && is_running && plan.action != Action::Apply;
-        let is_unapplied = is_to_apply && !self.apply_live(&applied, started)?;
+        let is_unapplied =
+            is_to_apply && self.apply_live(&applied, started)? == LiveApply::Unanswered;
         if is_unapplied {
             println!("The running host did not apply the edit");
         }
@@ -157,8 +166,14 @@ impl Session<'_> {
         let Some(built) = composed_jar(&self.report.host_directory) else {
             return Ok(false);
         };
-        let Swapped::Yes { said, held } = swap(&self.report.exchange, &installed, &built)? else {
-            return Ok(false);
+        let (said, held) = match swap(&self.report.exchange, &installed, &built)? {
+            Swapped::Yes { said, held } => (said, held),
+            Swapped::Refused => return Ok(false),
+            Swapped::Failed(failure) => {
+                self.say_failure(&failure)?;
+                self.attempted = Some(after.clone());
+                return Ok(true);
+            }
         };
         if let Some(said) = said {
             println!("Host classes swapped in {}: {said}", seconds(started));
@@ -171,12 +186,17 @@ impl Session<'_> {
             );
         }
         // A new class (a generated shim) is defined now, so what names it can be registered
-        let is_applied = plan.action != Action::Swap { is_applied: true }
-            || self.apply_live(&plan.changed, started)?;
-        if is_applied {
-            self.took(after.clone());
+        let applied = if plan.action == (Action::Swap { is_applied: true }) {
+            self.apply_live(&plan.changed, started)?
+        } else {
+            LiveApply::Applied
+        };
+        match applied {
+            LiveApply::Applied => self.took(after.clone()),
+            LiveApply::Failed => self.attempted = Some(after.clone()),
+            LiveApply::Unanswered => return Ok(false),
         }
-        Ok(is_applied)
+        Ok(true)
     }
 
     fn deploy_sandbox(&mut self, plan: &Plan, after: Host, started: Instant) -> Result<()> {
@@ -202,6 +222,9 @@ impl Session<'_> {
         let since = rebuilt_since_ms(started_ms, &jar_times_ms(host));
         if wait_until_loaded(&mut Sandbox(host), since) {
             println!("Host reloaded in the IDE");
+        } else if is_agent_alive(&self.report.exchange) {
+            let detail = "it has not reported loading the new one";
+            self.say_failure(&Failure::new(Reason::UnloadRefused, detail))?;
         } else {
             println!("The IDE has not reported the reload yet; carrying on");
         }

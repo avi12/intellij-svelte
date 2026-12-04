@@ -1,0 +1,111 @@
+//! Why an edit could not get into the running IDE, and what to tell the developer. The IDE keeps
+//! the old code then: nothing is reloaded or restarted for them.
+
+use std::path::Path;
+
+use serde::Deserialize;
+
+const BUILD_FILE: &str = "build.txt";
+pub(crate) const NOTICE_TITLE: &str = "Hot swap did not happen";
+
+/// The reasons, by the names the host (`dev/compat/SwapFailure.kt`) and the agent
+/// (`host/src/hotswap`) write.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum Reason {
+    ApiMissing,
+    ApplyFailed,
+    AgentUnavailable,
+    AgentSilent,
+    RedefinitionUnsupported,
+    EnhancedRedefinition,
+    ReflectionDenied,
+    RedefinitionFailed,
+    UnloadRefused,
+}
+
+impl Reason {
+    const fn what(self) -> &'static str {
+        match self {
+            Self::ApiMissing => "this IDE build lacks an API the live apply calls",
+            Self::ApplyFailed => "applying the edit failed in this IDE build",
+            Self::AgentUnavailable => "the hot-swap agent did not start in the IDE",
+            Self::AgentSilent => "the hot-swap agent did not answer",
+            Self::RedefinitionUnsupported => "the IDE's Java runtime cannot redefine the classes",
+            Self::EnhancedRedefinition => {
+                "enhanced class redefinition is on, which can crash the IDE"
+            }
+            Self::ReflectionDenied => "the IDE's Java runtime refused to define new classes",
+            Self::RedefinitionFailed => "redefining the classes failed",
+            Self::UnloadRefused => "the IDE did not unload the old plugin",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub(crate) struct Failure {
+    pub(crate) reason: Reason,
+    pub(crate) detail: String,
+}
+
+/// Whose IDE it is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Ide {
+    Sandbox,
+    Attached,
+}
+
+impl Failure {
+    pub(crate) fn new(reason: Reason, detail: impl Into<String>) -> Self {
+        Self {
+            reason,
+            detail: detail.into(),
+        }
+    }
+
+    /// What the agent answered after `failed`; nothing when the plugin is merely not loaded yet,
+    /// which is no failure of the build.
+    pub(crate) fn of_agent(said: &str) -> Option<Self> {
+        let (name, detail) = said.split_once(' ').unwrap_or((said, ""));
+        let reason = match name {
+            "pluginNotLoaded" => return None,
+            "redefinitionUnsupported" => Reason::RedefinitionUnsupported,
+            "enhancedRedefinition" => Reason::EnhancedRedefinition,
+            "reflectionDenied" => Reason::ReflectionDenied,
+            "redefinitionFailed" => Reason::RedefinitionFailed,
+            _ => return Some(Self::new(Reason::RedefinitionFailed, said)),
+        };
+        Some(Self::new(reason, detail))
+    }
+
+    /// What failed, in which build, and the exact step.
+    pub(crate) fn message(&self, build: &str, ide: Ide) -> String {
+        let restart = match ide {
+            Ide::Sandbox => "stop `dev` (Ctrl+C) and run it again",
+            Ide::Attached => {
+                "quit your IDE, wait for `dev` to say the new host is installed, then start it"
+            }
+        };
+        let first = if self.reason == Reason::EnhancedRedefinition {
+            "remove that option under Help | Edit Custom VM Options, then "
+        } else {
+            ""
+        };
+        format!(
+            "{} ({}). IDE build {build}. The IDE keeps running the old code. To run the updated \
+             code: {first}{restart}.",
+            self.reason.what(),
+            self.detail
+        )
+    }
+}
+
+/// The build of the IDE at `ide_home`, as its `build.txt` says it.
+pub(crate) fn ide_build(ide_home: Option<&Path>) -> String {
+    ide_home
+        .and_then(|home| std::fs::read_to_string(home.join(BUILD_FILE)).ok())
+        .map_or_else(|| "unknown".to_owned(), |build| build.trim().to_owned())
+}
+
+#[cfg(test)]
+mod tests;

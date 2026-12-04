@@ -4,11 +4,27 @@ use std::time::Instant;
 
 use crate::error::Result;
 use crate::host::changes::fingerprint;
-use crate::host::live_apply::{apply_live, summary, TIMING};
+use crate::host::failure::{ide_build, Failure, Ide, NOTICE_TITLE};
+use crate::host::live_apply::{apply_live, notify, summary, Notice, Timing, TIMING};
 use crate::host::plan::{forced_by_text, plan, Action, Plan};
 use crate::host::snapshot::{self, Host};
 use crate::session::batch::Batch;
 use crate::session::{prepare, Session};
+
+/// A host that does not read a notice soon is not running, and the console already said it.
+const NOTICE_TIMING: Timing = Timing {
+    receipt: std::time::Duration::from_secs(2),
+    ..TIMING
+};
+
+/// What a request to apply came to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum LiveApply {
+    Applied,
+    /// The host could not, and said why; the developer was told.
+    Failed,
+    Unanswered,
+}
 
 impl Session<'_> {
     pub(super) fn run_batch(&mut self, batch: &Batch) -> Result<()> {
@@ -28,22 +44,41 @@ impl Session<'_> {
         Ok(())
     }
 
-    /// Has the running host apply the changed files, and prints what it did; false when it did
-    /// not answer.
-    pub(super) fn apply_live(&self, changed: &[String], started: Instant) -> Result<bool> {
+    /// Has the running host apply the changed files, and prints what it did.
+    pub(super) fn apply_live(&self, changed: &[String], started: Instant) -> Result<LiveApply> {
         let mut on_waiting = || println!("The IDE applies the edit once its open dialog closes");
         let Some(applied) = apply_live(&self.report.exchange, changed, &mut on_waiting, TIMING)?
         else {
-            return Ok(false);
+            return Ok(LiveApply::Unanswered);
         };
+        for error in &applied.errors {
+            eprintln!("  {error}");
+        }
+        if let Some(failure) = &applied.failure {
+            self.say_failure(failure)?;
+            return Ok(LiveApply::Failed);
+        }
         println!("{}", summary(&applied, started.elapsed()));
         for note in &applied.notes {
             println!("  {note}");
         }
-        for error in &applied.errors {
-            eprintln!("  {error}");
-        }
-        Ok(true)
+        Ok(LiveApply::Applied)
+    }
+
+    /// Says in the console and in the IDE why the old code still runs, and what to do.
+    pub(super) fn say_failure(&self, failure: &Failure) -> Result<()> {
+        let ide = if self.report.plugins_folder.is_some() {
+            Ide::Attached
+        } else {
+            Ide::Sandbox
+        };
+        let text = failure.message(&ide_build(self.report.ide_home.as_deref()), ide);
+        eprintln!("{NOTICE_TITLE}: {text}");
+        let notice = Notice {
+            title: NOTICE_TITLE,
+            text: &text,
+        };
+        notify(&self.report.exchange, notice, NOTICE_TIMING)
     }
 
     /// The IDE now runs `host`.
@@ -107,9 +142,16 @@ impl Session<'_> {
                 }
             }
             Action::Apply => {
-                if self.apply_live(&plan.changed, started)? {
-                    self.took(after);
-                    return Ok(());
+                match self.apply_live(&plan.changed, started)? {
+                    LiveApply::Applied => {
+                        self.took(after);
+                        return Ok(());
+                    }
+                    LiveApply::Failed => {
+                        self.attempted = Some(after);
+                        return Ok(());
+                    }
+                    LiveApply::Unanswered => {}
                 }
                 if is_attached {
                     println!("The running host did not apply the edit");

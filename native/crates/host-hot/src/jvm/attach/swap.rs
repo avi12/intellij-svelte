@@ -7,14 +7,17 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::error::{Error, Result};
+use crate::host::failure::{Failure, Reason};
 use crate::host::live_apply::rename_when_free;
-use crate::jvm::attach::ide::is_agent_alive;
+use crate::jvm::attach::ide::{is_agent_alive, is_lock_held};
 use crate::jvm::classes::{hold, jar};
 
 const INSTALLED_FILE: &str = "installed.txt";
 const NEXT_FILE: &str = "next.jar";
 const PENDING_FILE: &str = "next.jar.tmp";
 const ANSWER_FILE: &str = "result.txt";
+/// What an agent that could not start leaves behind.
+const FAILED_FILE: &str = "failed.txt";
 const AGENT_LOAD: Duration = Duration::from_millis(1500);
 const ANSWER_TIMEOUT: Duration = Duration::from_secs(15);
 const ANSWER_POLL: Duration = Duration::from_millis(250);
@@ -23,8 +26,10 @@ const ANSWER_PARTS: usize = 3;
 
 #[derive(Debug)]
 pub(crate) enum Swapped {
-    /// No agent runs, or it could not swap.
+    /// No agent runs, or the plugin is not loaded yet.
     Refused,
+    /// The IDE could not take the classes; it keeps the ones it runs.
+    Failed(Failure),
     /// What the agent did, if there was anything to hand it, and the classes that wait.
     Yes {
         said: Option<String>,
@@ -86,10 +91,21 @@ fn answer(exchange: &Path) -> Option<std::result::Result<String, String>> {
     None
 }
 
+/// Why no live agent answers for an IDE that was started with one; nothing for no IDE at all.
+fn missing_agent(exchange: &Path) -> Swapped {
+    let said = std::fs::read_to_string(exchange.join(FAILED_FILE)).ok();
+    let detail = said.or_else(|| {
+        is_lock_held(exchange).then(|| "it holds its lock but stopped watching".to_owned())
+    });
+    detail.map_or(Swapped::Refused, |detail| {
+        Swapped::Failed(Failure::new(Reason::AgentUnavailable, detail))
+    })
+}
+
 /// Swaps into the JVM that loaded `installed` everything of the `built` jar it can take.
 pub(crate) fn swap(exchange: &Path, installed: &Path, built: &Path) -> Result<Swapped> {
     if !is_agent_alive(exchange) {
-        return Ok(Swapped::Refused);
+        return Ok(missing_agent(exchange));
     }
     let installed =
         std::path::absolute(installed).map_err(|source| Error::file(installed, source))?;
@@ -116,12 +132,14 @@ pub(crate) fn swap(exchange: &Path, installed: &Path, built: &Path) -> Result<Sw
             held,
         }),
         Some(Err(why)) => {
-            eprintln!("The running IDE could not swap the classes: {why}");
             // The agent takes a failed jar for what runs; handing back what does corrects it
             hand(exchange, &previous)?;
-            Ok(Swapped::Refused)
+            Ok(Failure::of_agent(&why).map_or(Swapped::Refused, Swapped::Failed))
         }
-        None => Ok(Swapped::Refused),
+        None => Ok(Swapped::Failed(Failure::new(
+            Reason::AgentSilent,
+            format!("no answer in {} s", ANSWER_TIMEOUT.as_secs()),
+        ))),
     }
 }
 
@@ -160,6 +178,18 @@ mod tests {
         thread::sleep(TICK);
         fs::write(&installed, "installed after the IDE closed")?;
         assert_eq!(running_jar(folder.path(), &installed), installed);
+        Ok(())
+    }
+
+    #[test]
+    fn an_agent_that_did_not_start_is_a_typed_failure() -> std::io::Result<()> {
+        let folder = tempfile::tempdir()?;
+        fs::write(
+            folder.path().join(FAILED_FILE),
+            "java.lang.NoSuchMethodError",
+        )?;
+        let failed = Failure::new(Reason::AgentUnavailable, "java.lang.NoSuchMethodError");
+        assert!(matches!(missing_agent(folder.path()), Swapped::Failed(found) if found == failed));
         Ok(())
     }
 

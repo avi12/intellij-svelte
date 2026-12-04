@@ -71,6 +71,7 @@ fn the_console_line_counts_what_was_registered_and_removed() {
         disposed: 1,
         notes: Vec::new(),
         errors: Vec::new(),
+        failure: None,
     };
     assert_eq!(
         summary(&applied, Duration::from_millis(4500)),

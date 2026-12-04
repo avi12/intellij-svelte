@@ -18,7 +18,7 @@ pub(crate) fn is_agent_alive(exchange: &Path) -> bool {
         .is_ok_and(|touched| touched.elapsed().is_ok_and(|since| since < ALIVE_WITHIN))
 }
 
-fn is_lock_held(exchange: &Path) -> bool {
+pub(crate) fn is_lock_held(exchange: &Path) -> bool {
     let Ok(file) = File::options().write(true).open(exchange.join(OWNER_LOCK)) else {
         return false;
     };

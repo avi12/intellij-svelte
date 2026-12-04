@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::contract::{APP, RESOURCES};
 use crate::error::{Error, Result};
+use crate::host::failure::Failure;
 
 const REQUEST_FILE: &str = "apply.json";
 const PENDING_FILE: &str = "apply.json.tmp";
@@ -41,6 +42,15 @@ struct Request<'a> {
     stamp: u128,
     resources: Vec<&'a str>,
     app_files: Vec<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    notice: Option<Notice<'a>>,
+}
+
+/// An IDE notification the host shows instead of applying anything.
+#[derive(Debug, Clone, Copy, Serialize)]
+pub(crate) struct Notice<'a> {
+    pub(crate) title: &'a str,
+    pub(crate) text: &'a str,
 }
 
 #[derive(Deserialize)]
@@ -57,6 +67,9 @@ pub(crate) struct Applied {
     pub(crate) notes: Vec<String>,
     /// What could not apply, each naming the element and the fix.
     pub(crate) errors: Vec<String>,
+    /// Why nothing applied: the IDE keeps what it had.
+    #[serde(default)]
+    pub(crate) failure: Option<Failure>,
 }
 
 /// Replaces a file the host may have open, which Windows refuses for a moment.
@@ -91,12 +104,18 @@ fn below<'a>(files: &'a [String], folder: &str) -> Vec<&'a str> {
 }
 
 /// Writes the request, renamed into place so the host never reads half of one.
-fn request(exchange: &Path, stamp: u128, changed: &[String]) -> Result<()> {
+fn request(
+    exchange: &Path,
+    stamp: u128,
+    changed: &[String],
+    notice: Option<Notice<'_>>,
+) -> Result<()> {
     let file = exchange.join(REQUEST_FILE);
     let body = serde_json::to_vec(&Request {
         stamp,
         resources: below(changed, RESOURCES),
         app_files: below(changed, APP),
+        notice,
     })
     .map_err(|source| Error::Json {
         path: file.clone(),
@@ -115,6 +134,21 @@ pub(crate) fn apply_live(
     on_waiting: &mut dyn FnMut(),
     timing: Timing,
 ) -> Result<Option<Applied>> {
+    send(exchange, changed, None, on_waiting, timing)
+}
+
+/// Has the running host show a notification; nothing happens where none runs.
+pub(crate) fn notify(exchange: &Path, notice: Notice<'_>, timing: Timing) -> Result<()> {
+    send(exchange, &[], Some(notice), &mut || {}, timing).map(drop)
+}
+
+fn send(
+    exchange: &Path,
+    changed: &[String],
+    notice: Option<Notice<'_>>,
+    on_waiting: &mut dyn FnMut(),
+    timing: Timing,
+) -> Result<Option<Applied>> {
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |since| since.as_millis());
@@ -123,7 +157,7 @@ pub(crate) fn apply_live(
     // Either may well not be there
     let _ = std::fs::remove_file(&answer);
     let _ = std::fs::remove_file(&receipt);
-    request(exchange, stamp, changed)?;
+    request(exchange, stamp, changed, notice)?;
     let started = Instant::now();
     let mut timeout = timing.receipt;
     let mut is_noticed = false;
