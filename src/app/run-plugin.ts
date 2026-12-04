@@ -60,7 +60,7 @@ function stdioTransport() {
 }
 
 /** A tool window's key as the descriptor spells it: a `__MSG_name__` reference is its default-locale text. */
-function descriptorText(key: string) {
+export function descriptorText(key: string) {
   const name = /^__MSG_([\w@]+)__$/u.exec(key)?.[1];
   return name === undefined ? key : i18n.getDefaultMessage(name);
 }

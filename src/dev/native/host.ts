@@ -100,7 +100,7 @@ export async function startDevelopmentServer({
     console.error(`svelte-hot stopped (exit ${code}): edits no longer show; run \`intellij-svelte dev\` again`);
   });
   void closing.promise.then(() => {
-    session.stop?.();
+    session.running?.stop();
     addonWatch?.close();
     server.removeAllListeners("exit");
     // The end of its input is what ends the server.
