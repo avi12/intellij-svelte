@@ -1,0 +1,95 @@
+[
+  {
+    "text": "{\"a-b\":{\"message\":\"x\"}}",
+    "error": "F: a-b: Invalid key in record"
+  },
+  {
+    "text": "{\"a-b\":{\"message\":1}}",
+    "error": "F: a-b: Invalid key in record"
+  },
+  {
+    "text": "{\"a\":{\"message\":1}}",
+    "error": "F: a.message: Invalid input: expected string, received number"
+  },
+  {
+    "text": "{\"a\":{\"message\":\"x\",\"extra\":1,\"zz\":2}}",
+    "error": "F: a: Unrecognized keys: \"extra\", \"zz\""
+  },
+  {
+    "text": "{\"a\":{}}",
+    "error": "F: a.message: Invalid input: expected string, received undefined"
+  },
+  {
+    "text": "[]",
+    "error": "F: : Invalid input: expected record, received array"
+  },
+  {
+    "text": "{\"a\":{\"message\":\"x\",\"placeholders\":{\"p\":{\"content\":3,\"q\":1}}}}",
+    "error": "F: a.placeholders.p.content: Invalid input: expected string, received number; a.placeholders.p: Unrecognized key: \"q\""
+  },
+  {
+    "text": "{\"a\":5}",
+    "error": "F: a: Invalid input: expected object, received number"
+  },
+  {
+    "text": "{\"a\":{\"message\":\"x\",\"description\":null}}",
+    "error": "F: a.description: Invalid input: expected string, received null"
+  },
+  {
+    "text": "\"s\"",
+    "error": "F: : Invalid input: expected record, received string"
+  },
+  {
+    "text": "null",
+    "error": "F: : Invalid input: expected record, received null"
+  },
+  {
+    "text": "true",
+    "error": "F: : Invalid input: expected record, received boolean"
+  },
+  {
+    "text": "1",
+    "error": "F: : Invalid input: expected record, received number"
+  },
+  {
+    "text": "{\"a\":{\"message\":\"x\",\"placeholders\":[]}}",
+    "error": "F: a.placeholders: Invalid input: expected record, received array"
+  },
+  {
+    "text": "{\"2\":{\"message\":\"x\"},\"1\":{\"message\":\"y\"},\"b\":{\"message\":\"z\"},\"@@a\":{\"message\":\"w\"}}",
+    "ok": {
+      "1": {
+        "message": "y"
+      },
+      "2": {
+        "message": "x"
+      },
+      "b": {
+        "message": "z"
+      },
+      "@@a": {
+        "message": "w"
+      }
+    }
+  },
+  {
+    "text": "{\"a\":{\"message\":\"x\",\"placeholders\":{\"p\":{}}}}",
+    "error": "F: a.placeholders.p.content: Invalid input: expected string, received undefined"
+  },
+  {
+    "text": "{\"a\":{\"message\":true,\"description\":2,\"x\":1}}",
+    "error": "F: a.message: Invalid input: expected string, received boolean; a.description: Invalid input: expected string, received number; a: Unrecognized key: \"x\""
+  },
+  {
+    "text": "{\"\":{\"message\":\"x\"}}",
+    "error": "F: : Invalid key in record"
+  },
+  {
+    "text": "{\"a\":{\"message\":[],\"placeholders\":{\"p\":{\"content\":\"c\",\"example\":\"e\"}}}}",
+    "error": "F: a.message: Invalid input: expected string, received array"
+  },
+  {
+    "text": "{\"a\":{\"message\":{}},\"b c\":{\"message\":\"d\"}}",
+    "error": "F: a.message: Invalid input: expected string, received object; b c: Invalid key in record"
+  }
+]

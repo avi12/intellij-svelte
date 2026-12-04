@@ -1,0 +1,4424 @@
+[
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "substitutions": "Avi",
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "substitutions": "x",
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "substitutions": "Avi",
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "substitutions": "x",
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hello"
+    },
+    "out": "Hello"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "substitutions": "Avi",
+    "out": "Hi Avi, you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "Hi Avi, you have 3 items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "Hi 1, you have 2 items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "substitutions": "x",
+    "out": "Hi x, you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "Hi Avi, you have 3 items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "substitutions": "Avi",
+    "out": "Hi Avi, you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "Hi 1, you have 2 items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "substitutions": "x",
+    "out": "Hi x, you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "Hi $1, you have $COUNT$ items, $$5",
+      "placeholders": {
+        "count": {
+          "content": "$2"
+        }
+      }
+    },
+    "out": "Hi , you have  items, $5"
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "substitutions": "Avi",
+    "out": "Avi"
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "Avi3"
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "123456789"
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "substitutions": "x",
+    "out": "x"
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "Avi3"
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "substitutions": "Avi",
+    "out": "Avi"
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "123456789"
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "substitutions": "x",
+    "out": "x"
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$1$2$3$4$5$6$7$8$9"
+    },
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "substitutions": "Avi",
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "substitutions": "x",
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "substitutions": "Avi",
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "substitutions": "x",
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "Cost: $$1, $0, $name"
+    },
+    "out": "Cost: $1, $0, $name"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "substitutions": "Avi",
+    "out": "Avi-Avi"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "Avi-Avi"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "1-1"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "substitutions": "x",
+    "out": "x-x"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "Avi-Avi"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "substitutions": "Avi",
+    "out": "Avi-Avi"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "1-1"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "substitutions": "x",
+    "out": "x-x"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "$Count$-$count$",
+      "placeholders": {
+        "Count": {
+          "content": "$1"
+        }
+      }
+    },
+    "out": "-"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "substitutions": "Avi",
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "substitutions": "x",
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "substitutions": "Avi",
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "substitutions": "x",
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "[$nope$]"
+    },
+    "out": "[]"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "substitutions": "Avi",
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "substitutions": "x",
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "substitutions": "Avi",
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "substitutions": "x",
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "English only"
+    },
+    "out": "English only"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "substitutions": "Avi",
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "substitutions": "x",
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "substitutions": "Avi",
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "substitutions": "x",
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Mixed"
+    },
+    "out": "Mixed"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "substitutions": "Avi",
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "substitutions": "x",
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "substitutions": "Avi",
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "substitutions": "x",
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Ola"
+    },
+    "out": "Ola"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "substitutions": "Avi",
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "substitutions": "x",
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "substitutions": "Avi",
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "substitutions": "x",
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "Oi"
+    },
+    "out": "Oi"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "substitutions": "Avi",
+    "out": "cd$ Aviabc$ $$ $ $x Avi0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "cd$ Aviabc$ $$ $ $x Avi0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "cd$ 1abc$ $$ $ 9$x 10"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "substitutions": "x",
+    "out": "cd$ xabc$ $$ $ $x x0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "cd$ Aviabc$ $$ $ $x Avi0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "substitutions": "Avi",
+    "out": "cd$ Aviabc$ $$ $ $x Avi0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "cd$ 1abc$ $$ $ 9$x 10"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "substitutions": "x",
+    "out": "cd$ xabc$ $$ $ $x x0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$ab$cd$ $1abc$ $$$ $ $9$x $10"
+    },
+    "out": "cd$ abc$ $$ $ $x 0"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "substitutions": "Avi",
+    "out": "last  $Avi"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "last  $Avi"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "last 3 $1"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "substitutions": "x",
+    "out": "last  $x"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "last  $Avi"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "substitutions": "Avi",
+    "out": "last  $Avi"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "last 3 $1"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "substitutions": "x",
+    "out": "last  $x"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "$P$ $q$",
+      "placeholders": {
+        "p": {
+          "content": "[$1|$2|$0]"
+        },
+        "P": {
+          "content": "last $3"
+        },
+        "Q": {
+          "content": "$$1"
+        }
+      }
+    },
+    "out": "last  $"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "substitutions": "Avi",
+    "out": "It's Avi and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "It's Avi and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "It's 1 and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "substitutions": "x",
+    "out": "It's x and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "It's Avi and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "substitutions": "Avi",
+    "out": "It's Avi and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "It's 1 and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "substitutions": "x",
+    "out": "It's x and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "It's $1 and {0}"
+    },
+    "out": "It's  and {0}"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "substitutions": "Avi",
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "substitutions": "x",
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "substitutions": "Avi",
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "substitutions": "x",
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "Don't"
+    },
+    "out": "Don't"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "substitutions": "Avi",
+    "out": "שלום Avi 😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "שלום Avi 😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "שלום 1 😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "substitutions": "x",
+    "out": "שלום x 😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "substitutions": [
+      "Avi",
+      "3"
+    ],
+    "out": "שלום Avi 😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "substitutions": "Avi",
+    "out": "שלום Avi 😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "out": "שלום 1 😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "substitutions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "out": ""
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "substitutions": "x",
+    "out": "שלום x 😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  },
+  {
+    "entry": {
+      "message": "שלום $1 😀"
+    },
+    "out": "שלום  😀"
+  }
+]

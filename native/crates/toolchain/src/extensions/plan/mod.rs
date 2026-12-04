@@ -1,0 +1,180 @@
+//! Plans one extension: checks it against the model and writes its class, its
+//! line of `plugin.xml` and the shapes of its answers.
+
+mod emit;
+mod methods;
+pub(crate) mod point;
+mod xml;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use crate::extensions::model::IndexedModel;
+use crate::extensions::policy::wait::{Wait, WaitOverride};
+use crate::extensions::shape::adapters::adapter_for;
+use crate::extensions::shape::Shape;
+use crate::extensions::surface::build_surface;
+use crate::extensions::surface::constructor::base_constructor_arguments;
+use crate::extensions::surface::exposed::expose_members;
+use crate::extensions::text::kotlin::{generated_class, KotlinFile};
+use crate::extensions::text::ordered::OrderedMap;
+use emit::{render_extension_class, ExtensionClass};
+use methods::{plan_methods, Given};
+use point::resolve_point;
+
+/// Why an extension cannot be planned: a refusal the extension's name prefixes, or an error that stands as it is.
+#[derive(Debug)]
+pub(crate) enum PlanError {
+    Refused(String),
+    Fatal(String),
+}
+
+/// What `extensions: { ... }` in the config may say.
+#[derive(Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PointRules {
+    /// Allows points and base types marked `@ApiStatus.Internal`, which the Marketplace verifier rejects.
+    #[serde(default)]
+    pub(crate) allow_internal: Option<bool>,
+}
+
+/// The options an extension file gives besides its methods.
+#[derive(Debug, Default, Deserialize)]
+pub(crate) struct RawOptions {
+    #[serde(default)]
+    attributes: Option<OrderedMap<Value>>,
+    #[serde(default)]
+    waits: Option<OrderedMap<WaitOverride>>,
+}
+
+/// An extension as the extension file gives it; a method given as a function is `{ "$function": true }`.
+#[derive(Debug, Deserialize)]
+pub(crate) struct RawExtension {
+    pub(crate) point: String,
+    implementation: OrderedMap<Value>,
+    #[serde(default)]
+    options: Option<RawOptions>,
+}
+
+impl RawExtension {
+    /// An extension that gives no method, with the attributes it is planned with.
+    pub(crate) fn bare(point: String, attributes: OrderedMap<Value>) -> Self {
+        Self {
+            point,
+            implementation: OrderedMap::default(),
+            options: Some(RawOptions {
+                attributes: Some(attributes),
+                waits: None,
+            }),
+        }
+    }
+}
+
+/// What the build keeps of one extension.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PlannedExtension {
+    id: String,
+    point: String,
+    /// A module the descriptor must depend on for the point.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    dependency: Option<&'static str>,
+    class_name: String,
+    /// The Kotlin file for the host project.
+    kotlin: KotlinFile,
+    /// The `<extensions>` child that registers the class.
+    xml: Vec<String>,
+    /// The shape of every answer Node gives, by method, which the app checks answers against.
+    shapes: OrderedMap<Shape>,
+}
+
+fn pascal(id: &str) -> String {
+    let mut out = String::with_capacity(id.len());
+    for word in id
+        .split(|character: char| !character.is_ascii_alphanumeric())
+        .filter(|word| !word.is_empty())
+    {
+        let mut characters = word.chars();
+        if let Some(first) = characters.next() {
+            out.push(first.to_ascii_uppercase());
+            out.push_str(characters.as_str());
+        }
+    }
+    out
+}
+
+/// Plans one extension: `is_strict` for an extension file (only the methods it gives are overridden and anything it
+/// cannot answer is an error), else every method that can be answered is, which is how the catalog is proven. The
+/// error names the extension, the point and the fix.
+pub(crate) fn plan_extension(
+    model: &IndexedModel,
+    extension: &RawExtension,
+    id: &str,
+    rules: &PointRules,
+    is_strict: bool,
+) -> Result<PlannedExtension, String> {
+    let point = resolve_point(model, &extension.point, rules.allow_internal == Some(true))?;
+    let refuse = |reason: &str| format!("extension \"{id}\" of {}: {reason}", point.name);
+    let surface =
+        build_surface(model, point.base_type).map_err(|error| refuse(&error.message()))?;
+    let base_arguments = base_constructor_arguments(&surface).map_err(|reason| refuse(&reason))?;
+    let adapter = adapter_for(point.base_type);
+    let exposed = expose_members(&surface, adapter);
+    if !exposed.ambiguous.is_empty() {
+        return Err(refuse(&format!(
+            "{} has several abstract overloads, which one function cannot implement",
+            exposed.ambiguous.join(", ")
+        )));
+    }
+    let empty_waits = OrderedMap::default();
+    let empty_attributes = OrderedMap::default();
+    let options = extension.options.as_ref();
+    let given = Given {
+        implementation: &extension.implementation,
+        waits: options
+            .and_then(|options| options.waits.as_ref())
+            .unwrap_or(&empty_waits),
+        is_strict,
+    };
+    let planned = plan_methods(model, point.base_type, &exposed, adapter, &given).map_err(
+        |error| match error {
+            PlanError::Refused(reason) => refuse(&reason),
+            PlanError::Fatal(message) => message,
+        },
+    )?;
+    let class_name = format!("Ext{}", pascal(id));
+    let kotlin = render_extension_class(ExtensionClass {
+        class_name: &class_name,
+        extension_id: id,
+        point_name: point.name,
+        supertype: &surface.supertype,
+        is_interface: point.is_interface,
+        base_arguments: &base_arguments,
+        methods: &planned,
+        extra_members: adapter.map_or_else(Vec::new, |adapter| adapter.members(id)),
+    });
+    let attributes = options
+        .and_then(|options| options.attributes.as_ref())
+        .unwrap_or(&empty_attributes);
+    let xml = xml::render_point_element(&point, generated_class(&class_name), attributes)
+        .map_err(|reason| refuse(&reason))?;
+    let mut shapes = OrderedMap::default();
+    for method in planned
+        .into_iter()
+        .filter(|method| method.policy.wait != Wait::Constant)
+    {
+        shapes.set(method.member.name.to_owned(), method.shape);
+    }
+    for method in adapter.map_or(&[][..], |adapter| adapter.methods) {
+        shapes.set(method.name.to_owned(), method.shape());
+    }
+    Ok(PlannedExtension {
+        id: id.to_owned(),
+        point: point.name.to_owned(),
+        dependency: point.dependency,
+        class_name,
+        kotlin,
+        xml,
+        shapes,
+    })
+}

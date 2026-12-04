@@ -1,0 +1,195 @@
+//! Which extension point an extension is for, and what the model says it takes:
+//! every refusal names the point and the fix.
+
+use crate::extensions::model::{
+    ApiStatus, BeanAttribute, ExtensionPoint, IndexedModel, PointKind, TypeKind,
+};
+use crate::extensions::policy::table::{unusable_base_type, HOT_BASE_TYPES};
+
+const PLATFORM_PREFIX: &str = "com.intellij.";
+const DEFAULT_CLASS_ATTRIBUTE: &str = "implementation";
+const NEAREST_COUNT: usize = 4;
+// Sorts a name that contains what was written before every one that merely resembles it.
+const CONTAINS_BONUS: i64 = 100;
+
+/// A module of the platform's own that declares points.
+#[derive(Debug, Clone, Copy)]
+struct PlatformModule {
+    /// The module a plugin using its points depends on; none for the core.
+    dependency: Option<&'static str>,
+}
+
+/// The platform module a plugin is, when it is one.
+fn platform_module(plugin: &str) -> Option<PlatformModule> {
+    match plugin {
+        "com.intellij" => Some(PlatformModule { dependency: None }),
+        "com.intellij.platform.vcs" => Some(PlatformModule {
+            dependency: Some("com.intellij.modules.vcs"),
+        }),
+        _ => None,
+    }
+}
+
+/// An extension point as the generated class needs it.
+#[derive(Debug)]
+pub(crate) struct ResolvedPoint<'m> {
+    pub(crate) name: &'m str,
+    pub(crate) base_type: &'m str,
+    pub(crate) is_abstract_class: bool,
+    /// Whether the generated class implements the base type, or else extends it and calls its constructor.
+    pub(crate) is_interface: bool,
+    /// The element of `plugin.xml`, inside `<extensions defaultExtensionNs="com.intellij">`.
+    pub(crate) element: &'m str,
+    /// The attribute that names the generated class (`implementation`, or a bean's `factoryClass`).
+    pub(crate) class_attribute: &'m str,
+    /// The other attributes of the element: what the extension must give and what it may.
+    pub(crate) attributes: Vec<&'m BeanAttribute>,
+    /// A module the plugin must depend on to use the point, when the point is not in the core.
+    pub(crate) dependency: Option<&'static str>,
+}
+
+fn distance(left: &str, right: &str) -> usize {
+    let mut row: Vec<usize> = (0..=right.chars().count()).collect();
+    for (i, left_character) in left.chars().enumerate() {
+        let mut diagonal = row.first().copied().unwrap_or(0);
+        if let Some(first) = row.first_mut() {
+            *first = i + 1;
+        }
+        for (j, right_character) in right.chars().enumerate() {
+            let above = row.get(j + 1).copied().unwrap_or(0);
+            let before = row.get(j).copied().unwrap_or(0);
+            let cost = usize::from(left_character != right_character);
+            if let Some(cell) = row.get_mut(j + 1) {
+                *cell = (above + 1).min(before + 1).min(diagonal + cost);
+            }
+            diagonal = above;
+        }
+    }
+    row.last().copied().unwrap_or(0)
+}
+
+/// The point names closest to one that is not in the model: up to four.
+fn nearest_names(model: &IndexedModel, name: &str) -> Vec<String> {
+    let wanted = name.to_lowercase();
+    let mut scored: Vec<(i64, &str)> = model
+        .model
+        .extension_points
+        .iter()
+        .map(|point| {
+            let lower = point.name.to_lowercase();
+            let edits = i64::try_from(distance(&lower, &wanted)).unwrap_or(i64::MAX);
+            let bonus = if lower.contains(&wanted) {
+                CONTAINS_BONUS
+            } else {
+                0
+            };
+            (edits - bonus, point.name.as_str())
+        })
+        .collect();
+    scored.sort_by_key(|(score, _)| *score);
+    scored
+        .into_iter()
+        .take(NEAREST_COUNT)
+        .map(|(_, name)| name.to_owned())
+        .collect()
+}
+
+fn class_attribute_of(point: &ExtensionPoint) -> Option<&BeanAttribute> {
+    let mut classes = point
+        .attributes
+        .iter()
+        .filter(|attribute| attribute.implements.is_some());
+    let first = classes.next()?;
+    classes.next().is_none().then_some(first)
+}
+
+/// Looks a point up and checks it can be implemented; the error names the point and the fix when it is unknown,
+/// internal, not a class, or declared outside the platform.
+pub(crate) fn resolve_point<'m>(
+    model: &'m IndexedModel,
+    name: &str,
+    is_internal_allowed: bool,
+) -> Result<ResolvedPoint<'m>, String> {
+    let refuse = |reason: String| format!("extension point {name}: {reason}");
+    let Some(point) = model.find_point(name) else {
+        return Err(refuse(format!(
+            "the IDE ({}) has no such point; did you mean {}?",
+            model.model.build,
+            nearest_names(model, name).join(", ")
+        )));
+    };
+    let module = platform_module(&point.declaring_plugin);
+    let Some(element) = module.and(point.name.strip_prefix(PLATFORM_PREFIX)) else {
+        return Err(refuse(format!(
+            "it is declared by {}; only points of the platform core and its VCS module are supported, since the generated class compiles against the platform alone",
+            point.declaring_plugin
+        )));
+    };
+    let is_refused_internal =
+        point.api_status.contains(&ApiStatus::Internal) && !is_internal_allowed;
+    if is_refused_internal {
+        return Err(refuse(
+            "it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway".to_owned(),
+        ));
+    }
+    let is_bean = point.kind == PointKind::Bean;
+    let class_attribute = if is_bean {
+        class_attribute_of(point)
+    } else {
+        None
+    };
+    let base_type = if is_bean {
+        class_attribute.and_then(|attribute| attribute.implements.as_deref())
+    } else {
+        point.base_type.as_deref()
+    };
+    let is_class = point.kind == PointKind::Interface
+        || point.kind == PointKind::AbstractClass
+        || class_attribute.is_some();
+    let Some(base_type) = base_type.filter(|_| is_class) else {
+        let is_concrete = point.kind == PointKind::Class;
+        return Err(refuse(if is_concrete {
+            "its base type is a concrete class, which the model does not say is open; extend it with a Kotlin class of your own".to_owned()
+        } else {
+            "it takes XML attributes only, no class: declare it under `declarative` in intellij-svelte.config.ts".to_owned()
+        }));
+    };
+    let base_model = model.find_type(base_type);
+    let base_status = base_model.map_or(&[][..], |base| base.api_status.as_slice());
+    if base_status.contains(&ApiStatus::NonExtendable) {
+        return Err(refuse(format!(
+            "{base_type} is @ApiStatus.NonExtendable: the platform forbids implementing it"
+        )));
+    }
+    let is_refused_internal_base =
+        base_status.contains(&ApiStatus::Internal) && !is_internal_allowed;
+    if is_refused_internal_base {
+        return Err(refuse(format!(
+            "{base_type} is @ApiStatus.Internal; set `extensions: {{ allowInternal: true }}` in the config to use it anyway"
+        )));
+    }
+    if let Some(unusable) = unusable_base_type(base_type) {
+        return Err(refuse(format!("{base_type} {unusable}")));
+    }
+    if let Some(hot) = HOT_BASE_TYPES.iter().find(|rule| rule.matches(base_type)) {
+        return Err(refuse(format!(
+            "{base_type} is called on every keystroke, token or element, so it cannot wait for Node; use {}",
+            hot.substitute
+        )));
+    }
+    let class_name = class_attribute.map(|attribute| attribute.name.as_str());
+    Ok(ResolvedPoint {
+        name: &point.name,
+        base_type,
+        is_abstract_class: base_model.is_some_and(|base| base.kind == TypeKind::AbstractClass),
+        is_interface: base_model.is_some_and(|base| base.kind == TypeKind::Interface),
+        element,
+        class_attribute: class_name.unwrap_or(DEFAULT_CLASS_ATTRIBUTE),
+        attributes: point
+            .attributes
+            .iter()
+            .filter(|attribute| Some(attribute.name.as_str()) != class_name)
+            .collect(),
+        dependency: module.and_then(|module| module.dependency),
+    })
+}

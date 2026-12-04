@@ -202,3 +202,24 @@ is newer than the installed jar (the agent installs it then, at the IDE's start)
 held back, and named with the reason, when it adds, removes or reshapes a member or changes its hierarchy or nest; when
 it uses a class, calls a member or makes a lambda that only a held class would bring; or when it cannot be read. The
 jar handed to the agent is the built one with the held classes as they run. Enhanced class redefinition is never used
+
+## runtime-addon: the Node addon every plugin ships
+
+`crates/runtime-addon` is a napi-rs `cdylib` the plugin's Node process loads (`src/native-addon/`); unlike the servers
+it ships. Plugin code reads it through `runtimeAddon()` of `intellij-svelte/native-addon` on every use and rebuilds what
+it derived from it in `onAddonSwap(listener)`: state the addon holds is a cache, rebuilt from the plugin's own data.
+
+- Shipped: `.github/workflows/runtime-addon.yml` builds `runtime-addon.<platform>-<arch>.node` for Windows, macOS and
+  Linux on x64 and arm64; a release puts them in `native/prebuilt/` of the package. `prepare` copies every one there
+  into `app/native/` beside `app/main.mjs`, and builds this machine's with cargo when the package holds none. The
+  loader opens `native/<file>` beside the file Node runs, or the file `INTELLIJ_SVELTE_ADDON` names
+- Dev: `prepare --dev` builds `target/release/<library>` with `cargo build --release --locked` when it is missing (as it
+  does `svelte-hot`) and names it in the dev entry; `startDevelopmentServer` loads it before the plugin's modules run
+- Swap: the seam is the addon's own build output, not the svelte-hot protocol. The server ignores `target` and the
+  addon is no module of the graph, so no message carries it; instead the runtime watches the library's folder, and
+  300 ms after cargo last wrote it, when its content hash differs, copies it to
+  `<tmp>/intellij-svelte-addon/runtime-addon-<hash>.node`, opens that with `process.dlopen`, checks its exports, makes
+  it current and calls the listeners. Node never unloads a `.node` and Windows locks a loaded one; a copy per build
+  sidesteps both, so cargo always writes freely and the old build stays loaded, unused. A build that does not load is
+  reported and the previous one keeps running. Nothing reloads: not the plugin, the IDE or Node. Run
+  `cargo build --release -p runtime-addon` (or `cargo watch` doing that) in `native/` beside `intellij-svelte dev`

@@ -6,6 +6,7 @@ import { keepAliveThroughErrors } from "#src/dev/server/keep-alive.js";
 import { createReplayTransport } from "#src/dev/server/replay-transport.js";
 import { openDevelopmentSession } from "#src/dev/server/session.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { watchAddonBuild } from "#src/native-addon/dev-watch.js";
 import { bundlerResolve } from "#src/pipeline/bundle/aliases.js";
 import { PUBLIC_DIRECTORY, PUBLIC_ENV } from "#src/pipeline/host/host-contract.js";
 import { createStdioTransport, reserveStdout } from "#src/transport/stdio.js";
@@ -53,7 +54,7 @@ function serverArguments({
  * to swap. The server talks over its own pipes, so the IDE's stay the protocol's.
  *
  * @param options - The project folder, the entry module's file, the folders whose changes are not the plugin's,
- *   and the config's import aliases.
+ *   the config's import aliases, and the runtime addon's cargo build, which is loaded and swapped on every rebuild.
  * @example
  *   await startDevelopmentServer({ root, entryFile, ignoredFolders: [".intellij-svelte"] });
  */
@@ -61,15 +62,18 @@ export async function startDevelopmentServer({
   root,
   entryFile,
   ignoredFolders,
-  alias = {}
+  alias = {},
+  addonArtifact
 }: {
   root: string;
   entryFile: string;
   ignoredFolders: readonly string[];
   alias?: Readonly<Record<string, string>>;
+  addonArtifact?: string;
 }) {
   process.env[PUBLIC_ENV] = path.join(root, PUBLIC_DIRECTORY);
   reserveStdout();
+  const addonWatch = addonArtifact === undefined ? undefined : watchAddonBuild({ artifact: addonArtifact });
   const closing = Promise.withResolvers<undefined>();
   const session = openDevelopmentSession({
     transport: createReplayTransport({
@@ -97,6 +101,7 @@ export async function startDevelopmentServer({
   });
   void closing.promise.then(() => {
     session.stop?.();
+    addonWatch?.close();
     server.removeAllListeners("exit");
     // The end of its input is what ends the server.
     server.stdin.end();

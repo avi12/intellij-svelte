@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { ensureServerBinary } from "#src/dev/native/binary.js";
+import { ensureAddonBuild } from "#src/native-addon/build.js";
 import { BUNDLE_FILE } from "#src/pipeline/host/host-contract.js";
 
 /** The entry module's file, which the dev server reads from disk. */
@@ -15,7 +16,7 @@ const RUNTIME_MODULE = new URL("../../dev/native/host.js", import.meta.url).href
  *
  * @param options - The project folder, the source of the entry module, the folder the host reads
  *   and the folders the server does not watch.
- * @throws {Error} When the server's binary is missing and cannot be built.
+ * @throws {Error} When the server's binary or the runtime addon is missing and cannot be built.
  */
 export function writeDevelopmentEntry({
   root,
@@ -32,6 +33,7 @@ export function writeDevelopmentEntry({
 }) {
   // Built, or failed, here in the terminal rather than in the IDE
   ensureServerBinary();
+  const addonArtifact = ensureAddonBuild();
   const entryFile = path.resolve(outDir, ENTRY_FILE);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(entryFile, entrySource);
@@ -40,7 +42,8 @@ export function writeDevelopmentEntry({
     root: path.resolve(root),
     entryFile,
     ignoredFolders,
-    alias
+    alias,
+    addonArtifact
   });
   writeFileSync(
     path.join(outDir, BUNDLE_FILE),
