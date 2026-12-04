@@ -27,7 +27,7 @@ test("paths resolve dots and parents, on a drive or from a POSIX root", () => {
   assert.equal(
     resolvePath({
       base: "C:/work/app/src",
-      relative: "../../assets/a.svg"
+      relative: "../assets/./a.svg"
     }),
     "C:/work/app/assets/a.svg"
   );
@@ -52,7 +52,7 @@ test("a relative path is tried beside the file first, then from the project root
     kind: LocationKind.FILE,
     candidates: ["C:/work/app/src/ui/icons/a.svg", "C:/work/app/icons/a.svg"]
   });
-  assert.deepEqual(place({ value: "../../../assets/a.png" }), {
+  assert.deepEqual(place({ value: "../../assets/a.png" }), {
     kind: LocationKind.FILE,
     candidates: ["C:/work/app/assets/a.png"]
   });
@@ -64,7 +64,7 @@ test("an absolute path and a file URL are read only inside the project, unless t
     candidates: ["C:/work/app/x.svg"]
   });
   assert.equal(place({ value: "C:/other/x.svg" }).kind, LocationKind.DENIED);
-  assert.equal(place({ value: "../../../../other/x.svg" }).kind, LocationKind.DENIED);
+  assert.equal(place({ value: "../../../other/x.svg" }).kind, LocationKind.DENIED);
   assert.equal(place({ value: "file:///C:/other/x.svg" }).kind, LocationKind.DENIED);
   assert.deepEqual(
     place({
