@@ -10,7 +10,7 @@ An icon alone, one of the IDE's or an image file.
   import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
 
-  // `<Icon name="AllIcons.Actions.Copy" />` or `<Icon src={publicPath("icons/run.svg")} />`
+  // `<Icon name="AllIcons.Actions.Copy" />` or `<Icon src={runtime.getURL("icons/run.svg")} />`
   const { name, src, ...props }: IconProps = $props();
 </script>
 

@@ -40,7 +40,7 @@ export function holdUntilStop(release: () => void) {
  *
  * @example
  *   const scope = createReleaseScope();
- *   scope.run(() => onStop(() => child.kill()));
+ *   scope.run(() => holdUntilStop(() => child.kill()));
  *   scope.release();
  *
  * @returns `run`, which runs code in the scope, and `release`, which undoes what that code held.
@@ -63,21 +63,6 @@ export function createReleaseScope() {
       scope.held.clear();
     }
   };
-}
-
-/**
- * Runs a function when the plugin stops (the IDE closed, or the development server ran it again): for what the plugin
- * started itself, like a process or a timer.
- *
- * @example
- * const child = spawn("server");
- * onStop(() => child.kill());
- *
- * @param callback - What runs at the stop, unless it was let go of first.
- * @returns What lets go of it.
- */
-export function onStop(callback: () => void) {
-  return holdUntilStop(callback);
 }
 
 /** The running plugin's renderer and surfaces; throws `IdeNotConnectedError` outside `runPlugin`. */

@@ -9,7 +9,7 @@ import { copyProjectFiles } from "#src/pipeline/bundle/project-files.js";
 
 import { publicPathIn } from "./public-files.ts";
 
-test("publicPath is the absolute path of a file in the folder, with forward slashes", () => {
+test("a public file is the absolute path of a file in the folder, with forward slashes", () => {
   const directory = path.resolve("some", "public");
   assert.equal(
     publicPathIn({
@@ -20,7 +20,7 @@ test("publicPath is the absolute path of a file in the folder, with forward slas
   );
 });
 
-test("publicPath refuses a name that leaves the folder", () => {
+test("a public path refuses a name that leaves the folder", () => {
   assert.throws(
     () =>
       publicPathIn({

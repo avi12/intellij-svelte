@@ -1,0 +1,62 @@
+import { pathToFileURL } from "node:url";
+
+import { ideLink } from "#src/ide/connection.js";
+import { publicPath } from "#src/ide/public-files.js";
+import { MessageType } from "#src/protocol/names/message-type.js";
+
+import { onInstalled, onStartup } from "./lifecycle.ts";
+import { pluginInfo } from "./plugin-info.ts";
+
+/**
+ * `chrome.runtime`: the plugin itself. `getURL` answers a `file:` URL, which `<WebView src>`, `<Icon src>` and
+ * `action.setIcon` take; `node:url`'s `fileURLToPath` gives the path a process takes.
+ *
+ * @example
+ *   const page = runtime.getURL("page/index.html");
+ *   const { version } = runtime.getManifest();
+ */
+export const runtime = {
+  /** The plugin's id, as `manifest.id` of the config. */
+  get id() {
+    return pluginInfo().id;
+  },
+  /**
+   * The plugin as the IDE loaded it.
+   *
+   * @example
+   *   const { name, version } = runtime.getManifest();
+   */
+  getManifest() {
+    const { name, version, description } = pluginInfo();
+    return {
+      name,
+      version,
+      description
+    };
+  },
+  /**
+   * The `file:` URL of a file of the project's `public/` folder, where the plugin runs.
+   *
+   * @example
+   *   <WebView src={runtime.getURL("page/index.html")} />
+   */
+  getURL(path: string) {
+    return pathToFileURL(publicPath(path.replace(/^\/+/u, ""))).href;
+  },
+  /**
+   * Opens the Settings dialog on the plugin's page; rejects when the plugin has none.
+   *
+   * @example
+   *   await runtime.openOptionsPage();
+   */
+  async openOptionsPage() {
+    const isOpened = await ideLink().sendMessage(MessageType.OPEN_OPTIONS_PAGE);
+    if (!isOpened) {
+      throw new Error("Could not open an options page: add entrypoints/<name>.settings.svelte");
+    }
+  },
+  /** The plugin was installed, or runs in a new version. */
+  onInstalled,
+  /** The first run since the IDE started. */
+  onStartup
+};

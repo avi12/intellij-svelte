@@ -7,6 +7,7 @@ import { alert, confirm, prompt } from "./page/dialogs.ts";
 import { queryLocalFonts } from "./page/fonts.ts";
 import { matchMedia } from "./page/match-media.ts";
 import { open } from "./page/window.ts";
+import { RUNTIME_GLOBALS } from "./runtime/globals.ts";
 import { STORAGE_GLOBALS } from "./storage/globals.ts";
 import { localStorage, sessionStorage } from "./storage/storage.ts";
 import type { WebGlobals } from "./web-globals.ts";
@@ -47,6 +48,7 @@ export function installWebApis() {
     },
     FILES_GLOBALS,
     MEDIA_GLOBALS,
+    RUNTIME_GLOBALS,
     STORAGE_GLOBALS
   ];
   for (const group of groups) {

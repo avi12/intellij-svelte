@@ -32,12 +32,12 @@ export function publicPathIn({ directory, name }: { directory: string; name: str
 
 /**
  * The absolute path of a file of the project's `public/` folder, as it is where the plugin runs: the folder itself
- * under `dev`, the copy beside the bundle in the built plugin. Pass it to `<WebView src>` or read it with `node:fs`.
+ * under `dev`, the copy beside the bundle in the built plugin. Plugins reach it as `runtime.getURL`.
  *
- * @example
- * <WebView src={publicPath("page/index.html")} />
  * @param name - A path inside `public/`, with forward slashes.
  * @returns The absolute path, with forward slashes.
+ * @example
+ *   publicPath("page/index.html");
  */
 export function publicPath(name: string) {
   return publicPathIn({

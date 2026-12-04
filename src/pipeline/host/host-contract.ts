@@ -19,7 +19,7 @@ export const PACKAGE_NAME = "intellij-svelte";
 export const BUNDLE_DIRECTORY = "app";
 export const BUNDLE_FILE = "main.mjs";
 
-/** The folder of the project whose files ship beside the bundle as they are, and where `publicPath` finds them. */
+/** The folder of the project whose files ship beside the bundle as they are, and where `runtime.getURL` finds them. */
 export const PUBLIC_DIRECTORY = "public";
 /** The folder of the files the sources import: an import of one is its path where the plugin runs. */
 export const ASSETS_DIRECTORY = "assets";
