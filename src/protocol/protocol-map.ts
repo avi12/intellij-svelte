@@ -3,6 +3,7 @@ import type { DocumentsProtocolMap } from "./areas/editor/documents.ts";
 import type { EditorProtocolMap } from "./areas/editor/editor.ts";
 import type { EmbedsProtocolMap } from "./areas/editor/embeds.ts";
 import type { WorkspaceProtocolMap } from "./areas/editor/workspace.ts";
+import type { DebugProtocolMap } from "./areas/execution/debug.ts";
 import type { RunProtocolMap } from "./areas/execution/run.ts";
 import type { CompletionProtocolMap } from "./areas/language/completion.ts";
 import type { DiagnosticsProtocolMap } from "./areas/language/diagnostics.ts";
@@ -63,4 +64,5 @@ export interface IdeProtocolMap
     ProgressProtocolMap,
     StatusBarProtocolMap,
     AudioProtocolMap,
-    RunProtocolMap {}
+    RunProtocolMap,
+    DebugProtocolMap {}

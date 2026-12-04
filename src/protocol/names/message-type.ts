@@ -3,6 +3,7 @@ import { DocumentsMessageType } from "#src/protocol/areas/editor/documents.js";
 import { EditorMessageType } from "#src/protocol/areas/editor/editor.js";
 import { EmbedsMessageType } from "#src/protocol/areas/editor/embeds.js";
 import { WorkspaceMessageType } from "#src/protocol/areas/editor/workspace.js";
+import { DebugMessageType } from "#src/protocol/areas/execution/debug.js";
 import { RunMessageType } from "#src/protocol/areas/execution/run.js";
 import { CompletionMessageType } from "#src/protocol/areas/language/completion.js";
 import { DiagnosticsMessageType } from "#src/protocol/areas/language/diagnostics.js";
@@ -60,7 +61,8 @@ export const MessageType = {
   ...ProgressMessageType,
   ...StatusBarMessageType,
   ...AudioMessageType,
-  ...RunMessageType
+  ...RunMessageType,
+  ...DebugMessageType
 } as const;
 
 /** One member of `MessageType`. */

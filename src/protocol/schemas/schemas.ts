@@ -3,6 +3,7 @@ import { DOCUMENTS_SCHEMAS } from "#src/protocol/areas/editor/documents.js";
 import { EDITOR_SCHEMAS } from "#src/protocol/areas/editor/editor.js";
 import { EMBEDS_SCHEMAS } from "#src/protocol/areas/editor/embeds.js";
 import { WORKSPACE_SCHEMAS } from "#src/protocol/areas/editor/workspace.js";
+import { DEBUG_SCHEMAS } from "#src/protocol/areas/execution/debug.js";
 import { RUN_SCHEMAS } from "#src/protocol/areas/execution/run.js";
 import { COMPLETION_SCHEMAS } from "#src/protocol/areas/language/completion.js";
 import { DIAGNOSTICS_SCHEMAS } from "#src/protocol/areas/language/diagnostics.js";
@@ -64,5 +65,6 @@ export const MESSAGE_SCHEMAS = {
   ...PROGRESS_SCHEMAS,
   ...STATUS_BAR_SCHEMAS,
   ...AUDIO_SCHEMAS,
-  ...RUN_SCHEMAS
+  ...RUN_SCHEMAS,
+  ...DEBUG_SCHEMAS
 } as const satisfies Record<keyof IdeProtocolMap, MessageSchemas>;

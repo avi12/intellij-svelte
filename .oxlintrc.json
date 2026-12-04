@@ -37,6 +37,11 @@
   },
   "overrides": [
     {
+      // The Debug Adapter Protocol's own keys (`request_seq`) are written as it spells them.
+      "files": ["src/app/features/execution/dap/connection.ts", "examples/runner-mini/public/steps-adapter.mjs"],
+      "rules": { "naming/convention": "off" }
+    },
+    {
       // `import.meta.hot` is Vite's API: `accept(dependencies, callback)` is positional.
       "files": ["native/crates/web-hot/browser/client.js"],
       "rules": { "house/positional-parameters": "off" }
