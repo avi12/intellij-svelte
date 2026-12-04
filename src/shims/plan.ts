@@ -4,6 +4,7 @@ import { HostPlace } from "#src/manifest/files.js";
 import type { PlannedFile } from "#src/manifest/files.js";
 import { element } from "#src/pipeline/descriptor/xml.js";
 
+import { GRAMMAR_FOLDER, planGrammars } from "./grammar.ts";
 import { iconResource, renderLanguageClasses } from "./language-classes.ts";
 import type { Language } from "./language.ts";
 import { LSP_FOLDER, planLanguageServers } from "./lsp.ts";
@@ -11,7 +12,7 @@ import { nameLanguages } from "./names.ts";
 import { planTextMateBundle, renderBundleProvider, TEXTMATE_FOLDER, TEXTMATE_PLUGIN } from "./textmate.ts";
 
 /** The folders of the host project the shims own: each build clears them, so a removed language leaves nothing. */
-export const SHIM_FOLDERS: readonly string[] = [TEXTMATE_FOLDER, LSP_FOLDER];
+export const SHIM_FOLDERS: readonly string[] = [TEXTMATE_FOLDER, LSP_FOLDER, GRAMMAR_FOLDER];
 
 /**
  * Plans everything `languages` adds to a build: the generated classes, the
@@ -32,12 +33,20 @@ export function planLanguages({ languages, root }: { languages: readonly Languag
 
   const named = nameLanguages(languages);
   const classes = named.map(renderLanguageClasses);
-  const provider = renderBundleProvider(named);
+  // A language with a grammar of its own has no TextMate bundle
+  const highlighted = named.filter(({ language }) => language.grammar === undefined);
+  const provider = renderBundleProvider(highlighted);
+  const grammars = planGrammars(named);
   const servers = planLanguageServers({
     languages: named,
     root
   });
-  const kotlin = [...classes.flatMap(rendered => rendered.kotlin), provider.kotlin, ...servers.kotlin];
+  const kotlin = [
+    ...classes.flatMap(rendered => rendered.kotlin),
+    ...grammars.kotlin,
+    provider.kotlin,
+    ...servers.kotlin
+  ];
   const icons: PlannedFile[] = named.flatMap(language =>
     language.language.icon === undefined
       ? []
@@ -48,7 +57,7 @@ export function planLanguages({ languages, root }: { languages: readonly Languag
           }
         ]
   );
-  const bundles = named.flatMap(language =>
+  const bundles = highlighted.flatMap(language =>
     planTextMateBundle({
       named: language,
       root,
@@ -62,6 +71,7 @@ export function planLanguages({ languages, root }: { languages: readonly Languag
     })),
     ...icons,
     ...bundles,
+    ...grammars.files,
     ...servers.files
   ];
   return {
@@ -78,7 +88,7 @@ export function planLanguages({ languages, root }: { languages: readonly Languag
         attributes: {
           defaultExtensionNs: "com.intellij"
         },
-        body: [...classes.flatMap(rendered => rendered.extensions), ...provider.extensions]
+        body: [...classes.flatMap(rendered => rendered.extensions), ...provider.extensions, ...grammars.extensions]
       })
     ],
     bundledPlugins: [TEXTMATE_PLUGIN]

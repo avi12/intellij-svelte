@@ -214,12 +214,10 @@ export function renderBundleProvider(languages: readonly NamedLanguage[]) {
         ),
         `class ${PROVIDER} : TextMateBundleProvider {`,
         "  override fun getBundles(): List<PluginBundle> {",
-        `    val folder = appPath()?.resolve(${kotlinString(BUNDLES_FOLDER)})`,
-        "    return BUNDLES.mapNotNull { name -> folder?.let { PluginBundle(name, it.resolve(name)) } }",
-        "  }",
-        "",
-        "  private companion object {",
-        `    val BUNDLES = ${kotlinList(languages.map(({ slug }) => slug))}`,
+        `    val folder = appPath()?.resolve(${kotlinString(BUNDLES_FOLDER)}) ?: return emptyList()`,
+        // Written inside the method, so a hot swap of this class takes a language added or removed
+        `    val names: List<String> = ${kotlinList(languages.map(({ slug }) => slug))}`,
+        "    return names.map { name -> PluginBundle(name, folder.resolve(name)) }",
         "  }",
         "}"
       ]

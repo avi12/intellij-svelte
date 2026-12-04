@@ -1,6 +1,6 @@
 //! The grammar as `defineGrammar` of `intellij-svelte/grammar` writes it.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 /// A whole grammar: tokens, rules (the first is the whole file) and what the editor does with them.
 #[derive(Debug, Deserialize)]
@@ -29,7 +29,40 @@ pub struct Token {
     /// Whether the parser never sees it, as whitespace and comments.
     pub is_skipped: bool,
     /// The editor's color for it.
-    pub color: Option<String>,
+    pub color: Option<TokenColor>,
+}
+
+/// The colors of `TokenColor` of `intellij-svelte/grammar`, named as the platform names them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[expect(missing_docs, reason = "each is the platform's color of the same name")]
+pub enum TokenColor {
+    BlockComment,
+    Braces,
+    Brackets,
+    ClassName,
+    Comma,
+    Constant,
+    DocComment,
+    Dot,
+    FunctionCall,
+    FunctionDeclaration,
+    Identifier,
+    Keyword,
+    Label,
+    LineComment,
+    LocalVariable,
+    MarkupAttribute,
+    MarkupTag,
+    Metadata,
+    Number,
+    OperationSign,
+    Parameter,
+    Parentheses,
+    PredefinedSymbol,
+    Semicolon,
+    String,
+    ValidStringEscape,
 }
 
 /// A JavaScript regular expression: `source` and `flags`.
@@ -44,10 +77,13 @@ pub struct Pattern {
 
 /// One named rule.
 #[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Rule {
-    /// Its name, the type of the nodes it makes; a leading `_` makes none.
+    /// Its name, the type of the nodes it makes.
     pub name: String,
+    /// Whether it makes no node of its own.
+    #[serde(default)]
+    pub is_hidden: bool,
     /// What it matches.
     pub body: RuleExpr,
 }

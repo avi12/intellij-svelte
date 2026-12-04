@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { grammarSchema } from "#src/grammar/schema.js";
+
 // `languages` in intellij-svelte.config.ts: a language described by data
 // alone. `{ id, fileExtensions }` is a whole language; everything else has a
 // default or adds a feature.
@@ -55,11 +57,19 @@ const languageSchema = z
      * that is a whole bundle. Left out, comments and strings are highlighted from the values above.
      */
     textMateGrammar: z.string().min(1).optional(),
+    /**
+     * The language's own lexer, parser and syntax tree, from `defineGrammar` of `intellij-svelte/grammar`: it
+     * highlights, marks syntax errors, folds and fills the structure view, in place of a TextMate grammar.
+     */
+    grammar: grammarSchema.optional(),
     /** A language server; it runs where the IDE has the LSP API (the commercial IDEs) and is skipped elsewhere. */
     lsp: lspSchema.optional()
   })
   .refine(language => language.fileExtensions.length + language.fileNames.length > 0, {
     error: 'a language needs files: give fileExtensions (like ["toy"]) or fileNames'
+  })
+  .refine(language => language.grammar === undefined || language.textMateGrammar === undefined, {
+    error: "a language is highlighted by either grammar (parsed by the IDE) or textMateGrammar; remove one"
   });
 
 /** `languages` in the config. */

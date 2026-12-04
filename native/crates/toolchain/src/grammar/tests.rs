@@ -1,6 +1,6 @@
 use serde_json::{json, Value};
 
-use super::{compile, compile_json, Lexer};
+use crate::grammar::{compile, compile_json, Lexer};
 
 fn grammar(tokens: &Value, rules: &Value) -> String {
     json!({ "key": "grammar", "grammar": { "tokens": tokens, "rules": rules } }).to_string()
@@ -26,7 +26,7 @@ fn refusal(input: &str) -> String {
 fn longest(lexer: &Lexer, text: &str) -> Option<(i64, usize)> {
     let mut state = 0_usize;
     let mut found = None;
-    for (read, character) in text.chars().enumerate() {
+    for (i_char, character) in text.chars().enumerate() {
         let code_point = u32::from(character);
         let interval = lexer
             .interval_starts
@@ -39,8 +39,9 @@ fn longest(lexer: &Lexer, text: &str) -> Option<(i64, usize)> {
         };
         state = next;
         let ended = *lexer.accepts.get(state)?;
-        if ended >= 0 {
-            found = Some((ended, read + 1));
+        let is_end = ended >= 0;
+        if is_end {
+            found = Some((ended, i_char + 1));
         }
     }
     found
@@ -51,7 +52,7 @@ fn lexer_of(tokens: &Value, literal: &str) -> crate::error::Result<Lexer> {
         "tokens": tokens,
         "rules": [rule("file", &json!({ "type": "literal", "value": literal }))],
     }))?;
-    Ok(compile(&input, "grammar")?.lexer)
+    Ok(compile(&input, &[], "grammar")?.lexer)
 }
 
 #[test]

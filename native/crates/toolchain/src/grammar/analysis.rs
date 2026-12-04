@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use super::tables::{CompiledRule, Expr};
+use crate::grammar::tables::{CompiledRule, Expr};
 
 type Set = BTreeSet<usize>;
 
@@ -139,19 +139,19 @@ impl Facts {
         let mut is_changing = true;
         while is_changing {
             is_changing = false;
-            for (index, rule) in rules.iter().enumerate() {
+            for (i_rule, rule) in rules.iter().enumerate() {
                 let is_nullable = self.is_nullable(&rule.body);
                 let first = self.first_of(&rule.body);
-                let is_same = self.nullable.get(index) == Some(&is_nullable)
-                    && self.first.get(index) == Some(&first);
+                let is_same = self.nullable.get(i_rule) == Some(&is_nullable)
+                    && self.first.get(i_rule) == Some(&first);
                 if is_same {
                     continue;
                 }
                 is_changing = true;
-                if let Some(slot) = self.nullable.get_mut(index) {
+                if let Some(slot) = self.nullable.get_mut(i_rule) {
                     *slot = is_nullable;
                 }
-                if let Some(slot) = self.first.get_mut(index) {
+                if let Some(slot) = self.first.get_mut(i_rule) {
                     *slot = first;
                 }
             }
@@ -162,8 +162,8 @@ impl Facts {
         let mut is_changing = true;
         while is_changing {
             let before = self.follow.clone();
-            for (index, rule) in rules.iter_mut().enumerate() {
-                let after = self.follow.get(index).cloned().unwrap_or_default();
+            for (i_rule, rule) in rules.iter_mut().enumerate() {
+                let after = self.follow.get(i_rule).cloned().unwrap_or_default();
                 self.follow_in(&mut rule.body, &after);
             }
             is_changing = before != self.follow;
@@ -210,9 +210,9 @@ fn check_left_recursion(facts: &Facts, rules: &[CompiledRule]) -> Result<(), Str
         })
         .collect();
     let mut done = Set::new();
-    for start in 0..rules.len() {
+    for i_rule in 0..rules.len() {
         let mut path = Vec::new();
-        if find_cycle(&edges, start, &mut path, &mut done) {
+        if find_cycle(&edges, i_rule, &mut path, &mut done) {
             let names: Vec<&str> = path
                 .iter()
                 .filter_map(|index| rules.get(*index))

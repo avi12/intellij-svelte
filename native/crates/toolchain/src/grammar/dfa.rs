@@ -3,8 +3,8 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use super::nfa::Nfa;
-use super::tables::Lexer;
+use crate::grammar::nfa::Nfa;
+use crate::grammar::tables::Lexer;
 
 /// The most states a lexer may have, far above any real language's.
 const MOST_STATES: usize = 4096;
@@ -51,7 +51,8 @@ fn interval_starts(nfa: &Nfa) -> Vec<u32> {
     for (low, high, _) in nfa.states.iter().flat_map(|state| &state.edges) {
         starts.insert(*low);
         let after = high.saturating_add(1);
-        if after < CODE_POINTS {
+        let is_code_point = after < CODE_POINTS;
+        if is_code_point {
             starts.insert(after);
         }
     }
@@ -92,7 +93,8 @@ pub(super) fn build(nfa: &Nfa) -> Result<Lexer, String> {
             let known = ids.get(&target).copied();
             let id = known.unwrap_or(sets.len());
             if known.is_none() {
-                if id >= MOST_STATES {
+                let is_too_large = id >= MOST_STATES;
+                if is_too_large {
                     return Err(format!(
                         "the tokens need more than {MOST_STATES} lexer states; bound the counted repetitions"
                     ));

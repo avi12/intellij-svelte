@@ -4,7 +4,7 @@
 use regex_syntax::hir::Hir;
 use regex_syntax::ParserBuilder;
 
-use super::input::Pattern;
+use crate::grammar::input::Pattern;
 
 const DIGIT: &str = "0-9";
 const WORD: &str = "0-9A-Za-z_";

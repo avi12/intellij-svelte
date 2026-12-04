@@ -116,7 +116,8 @@ impl Nfa {
 
     fn repetition(&mut self, repetition: &Repetition, from: usize) -> Result<usize, String> {
         let copies = repetition.max.unwrap_or(repetition.min);
-        if copies > MOST_COPIES || repetition.min > MOST_COPIES {
+        let is_too_many = copies > MOST_COPIES || repetition.min > MOST_COPIES;
+        if is_too_many {
             return Err(format!(
                 "a token repeats a part at most {MOST_COPIES} times"
             ));

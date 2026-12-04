@@ -4,15 +4,34 @@ use std::collections::{BTreeSet, HashMap};
 
 use regex_syntax::hir::Hir;
 
-use super::input::{Grammar, Level, RuleExpr, Token};
-use super::nfa::Nfa;
-use super::tables::{
+use crate::grammar::input::{Grammar, Level, RuleExpr, Token, TokenColor};
+use crate::grammar::nfa::Nfa;
+use crate::grammar::tables::{
     CompiledLevel, CompiledRule, Expr, Structure, Tables, TokenInfo, TokenKind, TABLES_VERSION,
 };
-use super::{analysis, dfa, pattern};
+use crate::grammar::{analysis, dfa, pattern};
 
-const HIDDEN_PREFIX: char = '_';
-const COMMENT_COLORS: [&str; 3] = ["LINE_COMMENT", "BLOCK_COMMENT", "DOC_COMMENT"];
+const COMMENT_COLORS: [TokenColor; 3] = [
+    TokenColor::LineComment,
+    TokenColor::BlockComment,
+    TokenColor::DocComment,
+];
+
+/// The color of a literal of the rules, which has no declaration to give one.
+fn literal_color(text: &str) -> TokenColor {
+    match text {
+        "(" | ")" => TokenColor::Parentheses,
+        "{" | "}" => TokenColor::Braces,
+        "[" | "]" => TokenColor::Brackets,
+        "," => TokenColor::Comma,
+        ";" => TokenColor::Semicolon,
+        "." => TokenColor::Dot,
+        word if word.starts_with(|first: char| first.is_alphabetic() || first == '_') => {
+            TokenColor::Keyword
+        }
+        _ => TokenColor::OperationSign,
+    }
+}
 
 /// The literals of an expression, in the order they appear.
 fn literals<'grammar>(expr: &'grammar RuleExpr, out: &mut Vec<&'grammar str>) {
@@ -88,6 +107,9 @@ impl Names<'_> {
     }
 
     fn sequence(&self, members: &[RuleExpr]) -> Result<Expr, String> {
+        if matches!(members.first(), Some(RuleExpr::Cut {})) {
+            return Err("cut comes after what identifies the construct, not first".to_owned());
+        }
         let mut compiled = Vec::with_capacity(members.len());
         let mut commit = None;
         for member in members {
@@ -123,8 +145,7 @@ impl Names<'_> {
     fn rule_body(&self, body: &RuleExpr, is_hidden: bool) -> Result<Expr, String> {
         match body {
             RuleExpr::Operators { .. } if is_hidden => Err(
-                "operators() makes nodes named after its rule, which cannot start with _"
-                    .to_owned(),
+                "operators() makes nodes named after its rule, which cannot be hidden".to_owned(),
             ),
             RuleExpr::Operators { operand, levels } => self.operators(operand, levels),
             other => self.expr(other),
@@ -133,8 +154,9 @@ impl Names<'_> {
 }
 
 fn token_info(token: &Token) -> TokenInfo {
-    let color = token.color.as_deref();
-    let is_comment = color.is_some_and(|color| COMMENT_COLORS.contains(&color));
+    let is_comment = token
+        .color
+        .is_some_and(|color| COMMENT_COLORS.contains(&color));
     let kind = match (token.is_skipped, is_comment) {
         (false, _) => TokenKind::Token,
         (true, true) => TokenKind::Comment,
@@ -144,7 +166,7 @@ fn token_info(token: &Token) -> TokenInfo {
         name: token.name.clone(),
         kind,
         is_literal: false,
-        color: token.color.clone(),
+        color: token.color,
     }
 }
 
@@ -168,13 +190,12 @@ fn check_names(grammar: &Grammar) -> Result<(), String> {
 
 /// A rule an editor feature lists must be one that makes nodes.
 fn check_node(grammar: &Grammar, name: &str, key: &str) -> Result<(), String> {
-    let is_node = !name.starts_with(HIDDEN_PREFIX)
-        && grammar.rules.iter().skip(1).any(|rule| rule.name == name);
-    if is_node {
+    let mut named = grammar.rules.iter().skip(1);
+    if named.any(|rule| rule.name == name && !rule.is_hidden) {
         return Ok(());
     }
     Err(format!(
-        "{key}: \"{name}\" makes no node; name a rule other than the first that does not start with _"
+        "{key}: \"{name}\" makes no node; name a rule other than the first that is not hidden"
     ))
 }
 
@@ -220,14 +241,15 @@ fn lex_tables<'grammar>(
             name: text.to_owned(),
             kind: TokenKind::Token,
             is_literal: true,
-            color: None,
+            color: Some(literal_color(text)),
         });
         nfa.add(&Hir::literal(text.as_bytes()))?;
     }
     for token in &grammar.tokens {
         let in_token = |problem| format!("tokens.{}: {problem}", token.name);
         let hir = pattern::parse(&token.pattern).map_err(in_token)?;
-        if hir.properties().minimum_len() == Some(0) {
+        let is_empty_match = hir.properties().minimum_len() == Some(0);
+        if is_empty_match {
             let problem = "the pattern matches empty text; a token needs at least one character";
             return Err(in_token(problem.to_owned()));
         }
@@ -246,7 +268,7 @@ fn compile_rules(grammar: &Grammar, names: &Names<'_>) -> Result<Vec<CompiledRul
         .iter()
         .enumerate()
         .map(|(index, rule)| {
-            let is_hidden = rule.name.starts_with(HIDDEN_PREFIX);
+            let is_hidden = rule.is_hidden;
             let body = names
                 .rule_body(&rule.body, is_hidden)
                 .map_err(|problem| format!("rules.{}: {problem}", rule.name))?;
@@ -262,7 +284,7 @@ fn compile_rules(grammar: &Grammar, names: &Names<'_>) -> Result<Vec<CompiledRul
 }
 
 /// Compiles the grammar; a refusal says what to change, without the config key.
-pub(super) fn lower(grammar: &Grammar) -> Result<Tables, String> {
+pub(super) fn lower(grammar: &Grammar, brace_pairs: &[[String; 2]]) -> Result<Tables, String> {
     check_names(grammar)?;
     check_features(grammar)?;
     let rule_names = grammar.rules.iter().enumerate();
@@ -280,7 +302,13 @@ pub(super) fn lower(grammar: &Grammar) -> Result<Tables, String> {
         rule: entry.rule.clone(),
         name: entry.name.clone(),
     });
+    let braces = brace_pairs.iter().filter_map(|[open, close]| {
+        let open = names.literals.get(open.as_str())?;
+        Some([*open, *names.literals.get(close.as_str())?])
+    });
+    let braces = braces.collect();
     Ok(Tables {
+        braces,
         version: TABLES_VERSION,
         tokens,
         lexer: dfa::build(&nfa)?,

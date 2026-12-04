@@ -130,6 +130,10 @@
       "types": "./dist/extensions/index.d.ts",
       "default": "./dist/extensions/index.js"
     },
+    "./grammar": {
+      "types": "./dist/grammar/index.d.ts",
+      "default": "./dist/grammar/index.js"
+    },
     "./language": {
       "types": "./dist/language/index.d.ts",
       "default": "./dist/language/index.js"

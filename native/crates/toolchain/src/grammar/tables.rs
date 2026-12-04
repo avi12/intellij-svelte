@@ -2,6 +2,8 @@
 
 use serde::Serialize;
 
+use crate::grammar::input::TokenColor;
+
 /// The format of the tables, which the host checks.
 pub(super) const TABLES_VERSION: u32 = 1;
 
@@ -19,6 +21,8 @@ pub struct Tables {
     pub folds: Vec<String>,
     /// Node types of the structure view.
     pub structure: Vec<Structure>,
+    /// Opening and closing tokens the editor matches.
+    pub braces: Vec<[usize; 2]>,
 }
 
 /// What the parser does with a token.
@@ -45,7 +49,7 @@ pub struct TokenInfo {
     pub is_literal: bool,
     /// The editor's color.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub color: Option<String>,
+    pub color: Option<TokenColor>,
 }
 
 /// A deterministic automaton over code points; state 0 starts every token.
