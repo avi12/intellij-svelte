@@ -7,3 +7,4 @@ export { statusBarWidgetsFeature } from "./ide/ui/status-bar.ts";
 export { fileTemplatesFeature } from "./app/features/project/file-templates.ts";
 export { projectTemplatesFeature } from "./app/features/project/project-templates.ts";
 export { checkinFeature } from "./app/features/project/checkin.ts";
+export { buildToolsFeature } from "./app/features/project/build-tools.ts";

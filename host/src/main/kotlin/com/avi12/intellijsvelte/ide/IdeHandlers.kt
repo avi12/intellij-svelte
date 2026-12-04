@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.ide
 
 import com.avi12.intellijsvelte.actions.actionHandlers
 import com.avi12.intellijsvelte.audio.audioHandlers
+import com.avi12.intellijsvelte.buildtool.buildToolHandlers
 import com.avi12.intellijsvelte.clipboard.clipboardHandlers
 import com.avi12.intellijsvelte.decorations.decorationHandlers
 import com.avi12.intellijsvelte.dialogs.dialogHandlers
@@ -41,5 +42,6 @@ internal fun ideHandlers(context: IdeContext): Map<String, IdeHandler> =
     iconHandlers(),
     audioHandlers(context),
     templateHandlers(context),
-    licensingHandlers()
+    licensingHandlers(),
+    buildToolHandlers(context)
   ).fold(emptyMap()) { handlers, area -> handlers + area }

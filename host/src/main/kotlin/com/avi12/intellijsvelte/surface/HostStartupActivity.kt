@@ -7,7 +7,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.startup.ProjectActivity
 
 /** Starts the app with the project, for a plugin that has work to do before any of its surfaces is opened. */
-class HostStartupActivity :
+open class HostStartupActivity :
   ProjectActivity,
   StartsWithProject {
   override suspend fun execute(project: Project) {
@@ -18,3 +18,6 @@ class HostStartupActivity :
     project.service<HostService>().ensureStarted()
   }
 }
+
+/** The same start for a plugin with a build tool, declared apart so each is added and removed on its own. */
+class BuildToolStartupActivity : HostStartupActivity()

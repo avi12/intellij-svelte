@@ -1,3 +1,4 @@
+import type { BuildToolOptions } from "#src/pipeline/kinds/project/build-tool.js";
 import type { CheckinOptions } from "#src/pipeline/kinds/project/checkin.js";
 import type { TemplateOptions } from "#src/pipeline/kinds/project/template.js";
 
@@ -41,5 +42,19 @@ export function defineFileTemplate<Values extends object>(options: TemplateOptio
  * @see https://plugins.jetbrains.com/docs/intellij/vcs-integration-for-plugins.html
  */
 export function defineCheckinHandler(options: CheckinOptions) {
+  return options;
+}
+
+/**
+ * A build tool, from `<name>.buildtool.ts`: the IDE watches its files and offers to reload the project when one
+ * changes.
+ *
+ * @example
+ * export const buildTool = defineBuildTool({
+ *   name: "Make", settingsFiles: ["Makefile"], reload: ({ projectPath }) => readTargets(projectPath)
+ * });
+ * @see https://plugins.jetbrains.com/docs/intellij/external-system-integration.html
+ */
+export function defineBuildTool(options: BuildToolOptions) {
   return options;
 }

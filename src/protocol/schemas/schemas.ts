@@ -18,6 +18,7 @@ import { LICENSING_SCHEMAS } from "#src/protocol/areas/platform/licensing.js";
 import { PROPERTIES_SCHEMAS } from "#src/protocol/areas/platform/properties.js";
 import { SECRETS_SCHEMAS } from "#src/protocol/areas/platform/secrets.js";
 import { SESSION_SCHEMAS } from "#src/protocol/areas/platform/session.js";
+import { BUILD_TOOL_SCHEMAS } from "#src/protocol/areas/project/build-tool.js";
 import { CHECKIN_SCHEMAS } from "#src/protocol/areas/project/checkin.js";
 import { TEMPLATES_SCHEMAS } from "#src/protocol/areas/project/templates.js";
 import { ACTIONS_SCHEMAS } from "#src/protocol/areas/ui/actions.js";
@@ -68,5 +69,6 @@ export const MESSAGE_SCHEMAS = {
   ...AUDIO_SCHEMAS,
   ...TEMPLATES_SCHEMAS,
   ...CHECKIN_SCHEMAS,
-  ...LICENSING_SCHEMAS
+  ...LICENSING_SCHEMAS,
+  ...BUILD_TOOL_SCHEMAS
 } as const satisfies Record<keyof IdeProtocolMap, MessageSchemas>;

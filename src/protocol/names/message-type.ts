@@ -18,6 +18,7 @@ import { LicensingMessageType } from "#src/protocol/areas/platform/licensing.js"
 import { PropertiesMessageType } from "#src/protocol/areas/platform/properties.js";
 import { SecretsMessageType } from "#src/protocol/areas/platform/secrets.js";
 import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
+import { BuildToolMessageType } from "#src/protocol/areas/project/build-tool.js";
 import { CheckinMessageType } from "#src/protocol/areas/project/checkin.js";
 import { TemplatesMessageType } from "#src/protocol/areas/project/templates.js";
 import { ActionsMessageType } from "#src/protocol/areas/ui/actions.js";
@@ -64,7 +65,8 @@ export const MessageType = {
   ...AudioMessageType,
   ...TemplatesMessageType,
   ...CheckinMessageType,
-  ...LicensingMessageType
+  ...LicensingMessageType,
+  ...BuildToolMessageType
 } as const;
 
 /** One member of `MessageType`. */

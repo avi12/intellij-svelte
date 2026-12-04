@@ -127,4 +127,7 @@ internal object MessageType {
 
   const val GET_LICENSE = "getLicense"
   const val REQUEST_LICENSE = "requestLicense"
+
+  const val SET_BUILD_TOOLS = "setBuildTools"
+  const val RELOAD_BUILD_TOOL = "reloadBuildTool"
 }
