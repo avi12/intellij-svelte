@@ -1,3 +1,5 @@
+import { createSubscriber } from "svelte/reactivity";
+
 import type { Catalogs } from "./catalog/catalog.ts";
 import type { Substitutions } from "./catalog/format.ts";
 import { detectLanguage } from "./language/detect.ts";
@@ -20,6 +22,15 @@ function create(options: { catalogs: Catalogs; defaultLocale: string; extensionI
 }
 
 let defaultLocale = "en";
+let announce = ignore;
+function ignore() {}
+/** Makes what reads a message in a component or an effect read it again once the catalogs are replaced. */
+const readCatalogs = createSubscriber(update => {
+  announce = update;
+  return () => {
+    announce = ignore;
+  };
+});
 let current = create({
   catalogs: {},
   defaultLocale
@@ -41,6 +52,7 @@ export const i18n = {
   configure(options: { catalogs: Catalogs; defaultLocale: string; extensionId?: string }) {
     defaultLocale = options.defaultLocale;
     current = create(options);
+    announce();
   },
   /**
    * The text of `name` in the developer's default locale, whatever the IDE's language: what the descriptor (`plugin.xml`)
@@ -50,6 +62,7 @@ export const i18n = {
    * @returns The text.
    */
   getDefaultMessage(name: MessageName) {
+    readCatalogs();
     return current.getMessageIn({
       name,
       locale: defaultLocale
@@ -63,6 +76,7 @@ export const i18n = {
    * @returns The text.
    */
   getMessage(name: MessageName, substitutions?: Substitutions) {
+    readCatalogs();
     return current.getMessage(name, substitutions);
   },
   getUILanguage,
