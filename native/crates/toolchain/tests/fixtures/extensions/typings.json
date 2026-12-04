@@ -1,0 +1,196 @@
+{
+  "text": "// Generated from the metadata model of XX-1.2.3. Do not edit: run `bun run gen:extensions`.\n// 7 extension points an extension can be written for; 5 left out (see the catalog in API.md).\nimport type { EnumValue, ExtensionPoint, Handle, MaybePromise, TaggedMap } from \"../types.ts\";\n\ninterface Required_demo_Checker {\n  readonly isReady: (arg0: Handle<\"com.intellij.openapi.project.Project\">) => MaybePromise<boolean>;\n  readonly getTitle: string | (() => MaybePromise<string>);\n}\ninterface Optional_demo_Checker {\n  readonly names?: readonly string[] | (() => MaybePromise<readonly string[]>);\n  readonly level?: string | (() => MaybePromise<string>);\n}\n\ninterface Required_demo_Generic {\n  readonly handle: (arg0: unknown) => MaybePromise<void>;\n}\ntype Optional_demo_Generic = Record<never, never>;\n\ninterface Required_demo_Listener {\n  readonly changed: (arg0: string, arg1: number) => MaybePromise<void>;\n}\ninterface Optional_demo_Listener {\n  readonly closed?: () => MaybePromise<void>;\n}\n\ninterface Required_demo_Needy {\n  readonly work: () => MaybePromise<void>;\n}\ntype Optional_demo_Needy = Record<never, never>;\n\ninterface Required_demo_Startup {\n  readonly execute: (arg0: Handle<\"com.intellij.openapi.project.Project\">) => MaybePromise<void>;\n}\ntype Optional_demo_Startup = Record<never, never>;\n\ninterface Required_demo_Worker {\n  readonly work: () => MaybePromise<void>;\n}\ntype Optional_demo_Worker = Record<never, never>;\n\n/** Every extension point `defineExtension` accepts, with the methods and attributes an extension of it has. */\nexport interface ExtensionPoints {\n  \"com.intellij.checker\": ExtensionPoint<Required_demo_Checker, Optional_demo_Checker, Record<never, never>>;\n  \"com.intellij.generic\": ExtensionPoint<Required_demo_Generic, Optional_demo_Generic, Record<never, never>>;\n  \"com.intellij.listener\": ExtensionPoint<Required_demo_Listener, Optional_demo_Listener, Record<never, never>>;\n  \"com.intellij.needy\": ExtensionPoint<Required_demo_Needy, Optional_demo_Needy, Record<never, never>>;\n  \"com.intellij.panel\": ExtensionPoint<Required_demo_Listener, Optional_demo_Listener, { readonly id: string }>;\n  \"com.intellij.startup\": ExtensionPoint<Required_demo_Startup, Optional_demo_Startup, Record<never, never>>;\n  \"com.intellij.worker\": ExtensionPoint<Required_demo_Worker, Optional_demo_Worker, Record<never, never>>;\n}\n",
+  "catalog": [
+    {
+      "point": "com.intellij.postStartupActivity",
+      "status": "works",
+      "note": "execute(project) is a suspend method: Node is awaited, nothing blocks"
+    },
+    {
+      "point": "com.intellij.backgroundPostStartupActivity",
+      "status": "works",
+      "note": "the same, after the IDE is idle"
+    },
+    {
+      "point": "com.intellij.editorFactoryListener",
+      "status": "works",
+      "note": "editorCreated and editorReleased notify Node; the event arrives as a handle"
+    },
+    {
+      "point": "com.intellij.spellchecker.bundledDictionaryProvider",
+      "status": "works",
+      "note": "getBundledDictionaries answers a list of strings"
+    },
+    {
+      "point": "com.intellij.toolWindow",
+      "status": "works with policy",
+      "note": "shouldBeAvailable and isApplicable are cached; createToolWindowContent notifies; `id` is an attribute"
+    },
+    {
+      "point": "com.intellij.statusBarWidgetFactory",
+      "status": "works with policy",
+      "note": "an adapter builds a text widget: give getId, getDisplayName and widgetText(project), cached and refreshed every 2 s"
+    },
+    {
+      "point": "com.intellij.checkinHandlerFactory",
+      "status": "works with policy",
+      "note": "an adapter builds the handler: beforeCheckin(commit) answers the reason to stop a commit, waited for 2 s on the UI thread"
+    },
+    {
+      "point": "com.intellij.errorHandler",
+      "status": "works with policy",
+      "note": "submit waits cancellably and answers a boolean; the callback it is given is a handle until the bridge can call it"
+    },
+    {
+      "point": "com.intellij.fileEditorProvider",
+      "status": "refused",
+      "note": "createEditor returns a FileEditor: use a tool window with a web view"
+    },
+    {
+      "point": "com.intellij.configurationType",
+      "status": "refused",
+      "note": "its icon and factories are objects of the IDE: no adapter yet"
+    },
+    {
+      "point": "com.intellij.fileBasedIndex",
+      "status": "refused",
+      "note": "indexers run on indexing threads over every file: keep the index in Node behind a language server"
+    },
+    {
+      "point": "com.intellij.typedHandler",
+      "status": "refused",
+      "note": "called on every keystroke: use the `languages` data shims for pairs and quotes"
+    },
+    {
+      "point": "com.intellij.iconProvider",
+      "status": "refused",
+      "note": "painting never crosses to Node: use SVG or PNG icons"
+    }
+  ],
+  "sample": [
+    {
+      "point": "com.intellij.checker",
+      "category": "interface",
+      "planned": {
+        "id": "sample-com-intellij-checker",
+        "point": "com.intellij.checker",
+        "className": "ExtSampleComIntellijChecker",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijChecker.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-checker of com.intellij.checker: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijChecker : demo.Checker {\n  override fun isReady(p0: com.intellij.openapi.project.Project): Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-checker\", \"isReady\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun getTitle(): String =\n    ExtensionCall.ask(\"sample-com-intellij-checker\", \"getTitle\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun names(): List<String> =\n    ExtensionCall.ask(\"sample-com-intellij-checker\", \"names\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.listOf(ValueKind.TEXT)) ?: emptyList()\n}\n"
+        },
+        "xml": [
+          "<checker implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijChecker\"/>"
+        ],
+        "shapes": {
+          "isReady": {
+            "kind": "boolean",
+            "isNullable": false
+          },
+          "getTitle": {
+            "kind": "string",
+            "isNullable": false
+          },
+          "names": {
+            "kind": "list",
+            "isNullable": false,
+            "item": {
+              "kind": "string",
+              "isNullable": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "point": "com.intellij.generic",
+      "category": "generic base type",
+      "planned": {
+        "id": "sample-com-intellij-generic",
+        "point": "com.intellij.generic",
+        "className": "ExtSampleComIntellijGeneric",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijGeneric.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-generic of com.intellij.generic: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijGeneric : demo.Generic<CharSequence> {\n  override fun handle(p0: CharSequence) {\n    ExtensionCall.tell(\"sample-com-intellij-generic\", \"handle\", listOf<Any?>(p0))\n  }\n}\n"
+        },
+        "xml": [
+          "<generic implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijGeneric\"/>"
+        ],
+        "shapes": {
+          "handle": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
+    },
+    {
+      "point": "com.intellij.listener",
+      "category": "interface with void methods only",
+      "planned": {
+        "id": "sample-com-intellij-listener",
+        "point": "com.intellij.listener",
+        "className": "ExtSampleComIntellijListener",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijListener.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-listener of com.intellij.listener: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijListener : demo.Listener {\n  override fun changed(p0: String, p1: Int) {\n    ExtensionCall.tell(\"sample-com-intellij-listener\", \"changed\", listOf<Any?>(p0, p1))\n  }\n  override fun closed() {\n    ExtensionCall.tell(\"sample-com-intellij-listener\", \"closed\", listOf<Any?>())\n  }\n}\n"
+        },
+        "xml": [
+          "<listener implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijListener\"/>"
+        ],
+        "shapes": {
+          "changed": {
+            "kind": "void",
+            "isNullable": false
+          },
+          "closed": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
+    },
+    {
+      "point": "com.intellij.needy",
+      "category": "abstract class whose constructor takes arguments",
+      "planned": {
+        "id": "sample-com-intellij-needy",
+        "point": "com.intellij.needy",
+        "className": "ExtSampleComIntellijNeedy",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijNeedy.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-needy of com.intellij.needy: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijNeedy : demo.Needy(\"\", 0) {\n  override fun work() {\n    ExtensionCall.tell(\"sample-com-intellij-needy\", \"work\", listOf<Any?>())\n  }\n}\n"
+        },
+        "xml": [
+          "<needy implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijNeedy\"/>"
+        ],
+        "shapes": {
+          "work": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
+    },
+    {
+      "point": "com.intellij.secret",
+      "category": "refused",
+      "reason": "extension point com.intellij.secret: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
+      "point": "com.intellij.sealed",
+      "category": "refused",
+      "reason": "extension point com.intellij.sealed: demo.Sealed is @ApiStatus.NonExtendable: the platform forbids implementing it"
+    },
+    {
+      "point": "org.other.foreign",
+      "category": "refused",
+      "reason": "extension point org.other.foreign: it is declared by org.other; only points of the platform core and its VCS module are supported, since the generated class compiles against the platform alone"
+    },
+    {
+      "point": "com.intellij.data",
+      "category": "refused",
+      "reason": "extension point com.intellij.data: it takes XML attributes only, no class: declare it under `declarative` in intellij-svelte.config.ts"
+    }
+  ]
+}

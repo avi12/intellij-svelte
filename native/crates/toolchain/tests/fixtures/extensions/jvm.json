@@ -1,0 +1,387 @@
+{
+  "methods": [
+    {
+      "signature": "(Lfoo/Bar;I[Ljava/lang/String;)Z",
+      "result": {
+        "ok": {
+          "formals": [],
+          "parameters": [
+            {
+              "kind": "class",
+              "name": "foo.Bar",
+              "args": []
+            },
+            {
+              "kind": "primitive",
+              "code": "I"
+            },
+            {
+              "kind": "array",
+              "element": {
+                "kind": "class",
+                "name": "java.lang.String",
+                "args": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "code": "Z"
+          }
+        }
+      }
+    },
+    {
+      "signature": "<T:Ljava/lang/Object;>(Ljava/util/List<+TT;>;Ljava/lang/Class<*>;)TT;",
+      "result": {
+        "ok": {
+          "formals": [
+            {
+              "name": "T",
+              "bounds": [
+                {
+                  "kind": "class",
+                  "name": "java.lang.Object",
+                  "args": []
+                }
+              ]
+            }
+          ],
+          "parameters": [
+            {
+              "kind": "class",
+              "name": "java.util.List",
+              "args": [
+                {
+                  "variance": "out",
+                  "type": {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "class",
+              "name": "java.lang.Class",
+              "args": [
+                {
+                  "variance": "star"
+                }
+              ]
+            }
+          ],
+          "result": {
+            "kind": "variable",
+            "name": "T"
+          }
+        }
+      }
+    },
+    {
+      "signature": "(Lkotlin/coroutines/Continuation<-Lkotlin/Unit;>;)Ljava/lang/Object;",
+      "result": {
+        "ok": {
+          "formals": [],
+          "parameters": [
+            {
+              "kind": "class",
+              "name": "kotlin.coroutines.Continuation",
+              "args": [
+                {
+                  "variance": "in",
+                  "type": {
+                    "kind": "class",
+                    "name": "kotlin.Unit",
+                    "args": []
+                  }
+                }
+              ]
+            }
+          ],
+          "result": {
+            "kind": "class",
+            "name": "java.lang.Object",
+            "args": []
+          }
+        }
+      }
+    },
+    {
+      "signature": "()Ljava/util/Map$Entry<Ljava/lang/String;Ljava/lang/Integer;>;",
+      "result": {
+        "ok": {
+          "formals": [],
+          "parameters": [],
+          "result": {
+            "kind": "class",
+            "name": "java.util.Map$Entry",
+            "args": [
+              {
+                "variance": "invariant",
+                "type": {
+                  "kind": "class",
+                  "name": "java.lang.String",
+                  "args": []
+                }
+              },
+              {
+                "variance": "invariant",
+                "type": {
+                  "kind": "class",
+                  "name": "java.lang.Integer",
+                  "args": []
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "signature": "(Q)V",
+      "result": {
+        "error": "\"Q\" is not the start of a JVM type"
+      }
+    },
+    {
+      "signature": "()Lfoo/Box<Ljava/lang/String;>.Inner<Ljava/lang/Integer;>;",
+      "result": {
+        "ok": {
+          "formals": [],
+          "parameters": [],
+          "result": {
+            "kind": "class",
+            "name": "foo.Box$Inner",
+            "args": [
+              {
+                "variance": "invariant",
+                "type": {
+                  "kind": "class",
+                  "name": "java.lang.Integer",
+                  "args": []
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "classes": [
+    {
+      "signature": "<T::Ljava/lang/CharSequence;>Ljava/lang/Object;Lfoo/Outer<TT;>.Inner;",
+      "result": {
+        "ok": {
+          "formals": [
+            {
+              "name": "T",
+              "bounds": [
+                {
+                  "kind": "class",
+                  "name": "java.lang.CharSequence",
+                  "args": []
+                }
+              ]
+            }
+          ],
+          "superTypes": [
+            {
+              "kind": "class",
+              "name": "java.lang.Object",
+              "args": []
+            },
+            {
+              "kind": "class",
+              "name": "foo.Outer$Inner",
+              "args": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "signature": "<K:Ljava/lang/Object;V::Ljava/lang/Comparable<TV;>;>Ljava/lang/Object;Ljava/util/Map<TK;TV;>;",
+      "result": {
+        "ok": {
+          "formals": [
+            {
+              "name": "K",
+              "bounds": [
+                {
+                  "kind": "class",
+                  "name": "java.lang.Object",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "name": "V",
+              "bounds": [
+                {
+                  "kind": "class",
+                  "name": "java.lang.Comparable",
+                  "args": [
+                    {
+                      "variance": "invariant",
+                      "type": {
+                        "kind": "variable",
+                        "name": "V"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "superTypes": [
+            {
+              "kind": "class",
+              "name": "java.lang.Object",
+              "args": []
+            },
+            {
+              "kind": "class",
+              "name": "java.util.Map",
+              "args": [
+                {
+                  "variance": "invariant",
+                  "type": {
+                    "kind": "variable",
+                    "name": "K"
+                  }
+                },
+                {
+                  "variance": "invariant",
+                  "type": {
+                    "kind": "variable",
+                    "name": "V"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "signature": "<T:Ljava/lang/Object;>Ljava/lang/Object;Qx;",
+      "result": {
+        "error": "\"Q\" is not the start of a JVM type"
+      }
+    }
+  ],
+  "kotlin": [
+    {
+      "descriptor": "Ljava/lang/String;",
+      "result": {
+        "ok": "String"
+      }
+    },
+    {
+      "descriptor": "Ljava/lang/Object;",
+      "result": {
+        "ok": "Any"
+      }
+    },
+    {
+      "descriptor": "[I",
+      "result": {
+        "ok": "IntArray"
+      }
+    },
+    {
+      "descriptor": "[Ljava/lang/String;",
+      "result": {
+        "ok": "Array<String>"
+      }
+    },
+    {
+      "descriptor": "Ljava/util/Map$Entry<Ljava/lang/String;Ljava/lang/Integer;>;",
+      "result": {
+        "ok": "Map.Entry<String, Int>"
+      }
+    },
+    {
+      "descriptor": "Lfoo/Outer$Inner;",
+      "result": {
+        "ok": "foo.Outer.Inner"
+      }
+    },
+    {
+      "descriptor": "Ljava/util/List<+Ljava/lang/String;>;",
+      "result": {
+        "ok": "List<String>"
+      }
+    },
+    {
+      "descriptor": "Ljava/util/Comparator<-Ljava/lang/String;>;",
+      "result": {
+        "ok": "java.util.Comparator<in String>"
+      }
+    },
+    {
+      "descriptor": "Ljava/util/Collection<-Lfoo/Item;>;",
+      "result": {
+        "ok": "MutableCollection<in foo.Item>"
+      }
+    },
+    {
+      "descriptor": "Ljava/lang/Class<*>;",
+      "result": {
+        "ok": "java.lang.Class<*>"
+      }
+    },
+    {
+      "descriptor": "Lkotlin/jvm/functions/Function1<-Ljava/lang/String;+Lkotlin/Unit;>;",
+      "result": {
+        "ok": "(String) -> Unit"
+      }
+    },
+    {
+      "descriptor": "Lkotlin/jvm/functions/Function0<Ljava/lang/Integer;>;",
+      "result": {
+        "ok": "() -> Int"
+      }
+    },
+    {
+      "descriptor": "Ljava/util/Map<Ljava/lang/String;+Ljava/util/List<Ljava/lang/Long;>;>;",
+      "result": {
+        "ok": "Map<String, out List<Long>>"
+      }
+    },
+    {
+      "descriptor": "Ljava/util/Iterator<*>;",
+      "result": {
+        "ok": "Iterator<*>"
+      }
+    },
+    {
+      "descriptor": "TT;",
+      "result": {
+        "error": "the type variable T belongs to a generic method"
+      }
+    },
+    {
+      "descriptor": "C",
+      "result": {
+        "ok": "Char"
+      }
+    },
+    {
+      "descriptor": "V",
+      "result": {
+        "ok": "Unit"
+      }
+    },
+    {
+      "descriptor": "Lfoo/Box;",
+      "arity": {
+        "foo.Box": 2
+      },
+      "result": {
+        "ok": "foo.Box<*, *>"
+      }
+    }
+  ]
+}

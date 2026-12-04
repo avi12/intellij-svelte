@@ -1,0 +1,1047 @@
+[
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.startup",
+        "implementation": {
+          "execute": {
+            "$function": true
+          }
+        }
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.startup",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.startup: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Startup {\n  override suspend fun execute(p0: com.intellij.openapi.project.Project): Unit =\n    ExtensionCall.suspending(\"demo\", \"execute\", listOf<Any?>(p0), ValueKind.UNIT) ?: Unit\n}\n"
+        },
+        "xml": [
+          "<startup implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "execute": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.listener",
+        "implementation": {
+          "changed": {
+            "$function": true
+          }
+        }
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.listener",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.listener: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Listener {\n  override fun changed(p0: String, p1: Int) {\n    ExtensionCall.tell(\"demo\", \"changed\", listOf<Any?>(p0, p1))\n  }\n}\n"
+        },
+        "xml": [
+          "<listener implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "changed": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.checker",
+        "implementation": {
+          "isReady": {
+            "$function": true
+          },
+          "getTitle": "Demo",
+          "names": {
+            "$function": true
+          }
+        }
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.checker",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.checker: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Checker {\n  override fun isReady(p0: com.intellij.openapi.project.Project): Boolean =\n    ExtensionCall.ask(\"demo\", \"isReady\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun getTitle(): String = \"Demo\"\n  override fun names(): List<String> =\n    ExtensionCall.ask(\"demo\", \"names\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.listOf(ValueKind.TEXT)) ?: emptyList()\n}\n"
+        },
+        "xml": [
+          "<checker implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "isReady": {
+            "kind": "boolean",
+            "isNullable": false
+          },
+          "names": {
+            "kind": "list",
+            "isNullable": false,
+            "item": {
+              "kind": "string",
+              "isNullable": false
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.checker",
+        "implementation": {
+          "isReady": {
+            "$function": true
+          },
+          "getTitle": "t"
+        },
+        "options": {
+          "waits": {
+            "isReady": {
+              "wait": "wait-edt-bounded",
+              "timeoutMs": 30
+            }
+          }
+        }
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.checker",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.checker: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Checker {\n  override fun isReady(p0: com.intellij.openapi.project.Project): Boolean =\n    ExtensionCall.ask(\"demo\", \"isReady\", listOf<Any?>(p0), Waiting.edtBounded(30), ValueKind.BOOLEAN) ?: false\n  override fun getTitle(): String = \"t\"\n}\n"
+        },
+        "xml": [
+          "<checker implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "isReady": {
+            "kind": "boolean",
+            "isNullable": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.checker",
+        "implementation": {
+          "isReady": {
+            "$function": true
+          },
+          "getTitle": "t",
+          "names": [
+            "a"
+          ]
+        },
+        "options": {
+          "waits": {
+            "isReady": {
+              "wait": "cached"
+            },
+            "names": {
+              "timeoutMs": 1500
+            }
+          }
+        }
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.checker",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.checker: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Checker {\n  override fun isReady(p0: com.intellij.openapi.project.Project): Boolean =\n    ExtensionCall.ask(\"demo\", \"isReady\", listOf<Any?>(p0), Waiting.cached(), ValueKind.BOOLEAN) ?: false\n  override fun getTitle(): String = \"t\"\n  override fun names(): List<String> = listOf(\"a\")\n}\n"
+        },
+        "xml": [
+          "<checker implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "isReady": {
+            "kind": "boolean",
+            "isNullable": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.checker",
+        "implementation": {
+          "isReady": {
+            "$function": true
+          },
+          "getTitle": "t",
+          "level": {
+            "$function": true
+          }
+        }
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "error": "extension \"demo\" of com.intellij.checker: level cannot be answered from TypeScript: its enum answer has no default for when Node does not answer in time; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.checker",
+        "implementation": {
+          "isReady": {
+            "$function": true
+          },
+          "getTitle": 3
+        }
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "error": "3 is not a string"
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.worker",
+        "implementation": {
+          "work": {
+            "$function": true
+          }
+        }
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.worker",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.worker: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Worker() {\n  override fun work() {\n    ExtensionCall.tell(\"demo\", \"work\", listOf<Any?>())\n  }\n}\n"
+        },
+        "xml": [
+          "<worker implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "work": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.needy",
+        "implementation": {
+          "work": {
+            "$function": true
+          }
+        }
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.needy",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.needy: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Needy(\"\", 0) {\n  override fun work() {\n    ExtensionCall.tell(\"demo\", \"work\", listOf<Any?>())\n  }\n}\n"
+        },
+        "xml": [
+          "<needy implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "work": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.generic",
+        "implementation": {
+          "handle": {
+            "$function": true
+          }
+        }
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.generic",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.generic: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Generic<CharSequence> {\n  override fun handle(p0: CharSequence) {\n    ExtensionCall.tell(\"demo\", \"handle\", listOf<Any?>(p0))\n  }\n}\n"
+        },
+        "xml": [
+          "<generic implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "handle": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.checker",
+        "implementation": {
+          "isReady": {
+            "$function": true
+          },
+          "getTitle": "Demo"
+        }
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.checker",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.checker: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Checker {\n  override fun isReady(p0: com.intellij.openapi.project.Project): Boolean =\n    ExtensionCall.ask(\"demo\", \"isReady\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun getTitle(): String = \"Demo\"\n}\n"
+        },
+        "xml": [
+          "<checker implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "isReady": {
+            "kind": "boolean",
+            "isNullable": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.panel",
+        "implementation": {
+          "changed": {
+            "$function": true
+          }
+        },
+        "options": {
+          "id": "ignored",
+          "attributes": {
+            "id": "main <&\"> 1"
+          }
+        }
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.panel",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.panel: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Listener {\n  override fun changed(p0: String, p1: Int) {\n    ExtensionCall.tell(\"demo\", \"changed\", listOf<Any?>(p0, p1))\n  }\n}\n"
+        },
+        "xml": [
+          "<panel factoryClass=\"com.avi12.intellijsvelte.generated.ExtDemo\" id=\"main &lt;&amp;&quot;&gt; 1\"/>"
+        ],
+        "shapes": {
+          "changed": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.panel",
+        "implementation": {
+          "changed": {
+            "$function": true
+          }
+        }
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "error": "extension \"demo\" of com.intellij.panel: <panel> needs the attribute id: add `attributes: { id: ... }` to the options"
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.panel",
+        "implementation": {
+          "changed": {
+            "$function": true
+          }
+        },
+        "options": {
+          "attributes": {
+            "id": "x",
+            "nope": "y"
+          }
+        }
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "error": "extension \"demo\" of com.intellij.panel: nope is not an attribute of <panel>; its attributes are id"
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.listnr",
+        "implementation": {}
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "error": "extension point com.intellij.listnr: the IDE (XX-1.2.3) has no such point; did you mean com.intellij.listener, com.intellij.painter, com.intellij.worker, com.intellij.data?"
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.secret",
+        "implementation": {}
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "error": "extension point com.intellij.secret: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.secret",
+        "implementation": {
+          "changed": {
+            "$function": true
+          }
+        }
+      },
+      "id": "demo",
+      "isStrict": true,
+      "rules": {
+        "allowInternal": true
+      }
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.secret",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.secret: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Listener {\n  override fun changed(p0: String, p1: Int) {\n    ExtensionCall.tell(\"demo\", \"changed\", listOf<Any?>(p0, p1))\n  }\n}\n"
+        },
+        "xml": [
+          "<secret implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "changed": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.sealed",
+        "implementation": {}
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "error": "extension point com.intellij.sealed: demo.Sealed is @ApiStatus.NonExtendable: the platform forbids implementing it"
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "org.other.foreign",
+        "implementation": {}
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "error": "extension point org.other.foreign: it is declared by org.other; only points of the platform core and its VCS module are supported, since the generated class compiles against the platform alone"
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.data",
+        "implementation": {}
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "error": "extension point com.intellij.data: it takes XML attributes only, no class: declare it under `declarative` in intellij-svelte.config.ts"
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.painter",
+        "implementation": {
+          "icon": {
+            "$function": true
+          }
+        }
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "error": "extension \"demo\" of com.intellij.painter: icon cannot be answered from TypeScript: javax.swing.Icon is an object of the IDE, which cannot be answered from TypeScript by value; use an SVG or PNG icon in the manifest, or a native widget; painting and icons never cross to Node"
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.listener",
+        "implementation": {}
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "error": "extension \"demo\" of com.intellij.listener: changed must be implemented: demo.Listener declares it abstract"
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.listener",
+        "implementation": {
+          "changed": {
+            "$function": true
+          },
+          "closd": {
+            "$function": true
+          }
+        }
+      },
+      "id": "demo",
+      "isStrict": true
+    },
+    "result": {
+      "error": "extension \"demo\" of com.intellij.listener: closd is not a method of demo.Listener; its methods are changed, closed"
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.checker",
+        "implementation": {}
+      },
+      "id": "demo",
+      "isStrict": false
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.checker",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.checker: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Checker {\n  override fun isReady(p0: com.intellij.openapi.project.Project): Boolean =\n    ExtensionCall.ask(\"demo\", \"isReady\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun getTitle(): String =\n    ExtensionCall.ask(\"demo\", \"getTitle\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun names(): List<String> =\n    ExtensionCall.ask(\"demo\", \"names\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.listOf(ValueKind.TEXT)) ?: emptyList()\n}\n"
+        },
+        "xml": [
+          "<checker implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "isReady": {
+            "kind": "boolean",
+            "isNullable": false
+          },
+          "getTitle": {
+            "kind": "string",
+            "isNullable": false
+          },
+          "names": {
+            "kind": "list",
+            "isNullable": false,
+            "item": {
+              "kind": "string",
+              "isNullable": false
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.startup",
+        "implementation": {},
+        "options": {
+          "attributes": {}
+        }
+      },
+      "id": "demo",
+      "isStrict": false,
+      "rules": {
+        "allowInternal": true
+      }
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.startup",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.startup: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Startup {\n  override suspend fun execute(p0: com.intellij.openapi.project.Project): Unit =\n    ExtensionCall.suspending(\"demo\", \"execute\", listOf<Any?>(p0), ValueKind.UNIT) ?: Unit\n}\n"
+        },
+        "xml": [
+          "<startup implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "execute": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.listener",
+        "implementation": {},
+        "options": {
+          "attributes": {}
+        }
+      },
+      "id": "demo",
+      "isStrict": false,
+      "rules": {
+        "allowInternal": true
+      }
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.listener",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.listener: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Listener {\n  override fun changed(p0: String, p1: Int) {\n    ExtensionCall.tell(\"demo\", \"changed\", listOf<Any?>(p0, p1))\n  }\n  override fun closed() {\n    ExtensionCall.tell(\"demo\", \"closed\", listOf<Any?>())\n  }\n}\n"
+        },
+        "xml": [
+          "<listener implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "changed": {
+            "kind": "void",
+            "isNullable": false
+          },
+          "closed": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.checker",
+        "implementation": {},
+        "options": {
+          "attributes": {}
+        }
+      },
+      "id": "demo",
+      "isStrict": false,
+      "rules": {
+        "allowInternal": true
+      }
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.checker",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.checker: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Checker {\n  override fun isReady(p0: com.intellij.openapi.project.Project): Boolean =\n    ExtensionCall.ask(\"demo\", \"isReady\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun getTitle(): String =\n    ExtensionCall.ask(\"demo\", \"getTitle\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun names(): List<String> =\n    ExtensionCall.ask(\"demo\", \"names\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.listOf(ValueKind.TEXT)) ?: emptyList()\n}\n"
+        },
+        "xml": [
+          "<checker implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "isReady": {
+            "kind": "boolean",
+            "isNullable": false
+          },
+          "getTitle": {
+            "kind": "string",
+            "isNullable": false
+          },
+          "names": {
+            "kind": "list",
+            "isNullable": false,
+            "item": {
+              "kind": "string",
+              "isNullable": false
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.worker",
+        "implementation": {},
+        "options": {
+          "attributes": {}
+        }
+      },
+      "id": "demo",
+      "isStrict": false,
+      "rules": {
+        "allowInternal": true
+      }
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.worker",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.worker: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Worker() {\n  override fun work() {\n    ExtensionCall.tell(\"demo\", \"work\", listOf<Any?>())\n  }\n}\n"
+        },
+        "xml": [
+          "<worker implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "work": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.needy",
+        "implementation": {},
+        "options": {
+          "attributes": {}
+        }
+      },
+      "id": "demo",
+      "isStrict": false,
+      "rules": {
+        "allowInternal": true
+      }
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.needy",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.needy: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Needy(\"\", 0) {\n  override fun work() {\n    ExtensionCall.tell(\"demo\", \"work\", listOf<Any?>())\n  }\n}\n"
+        },
+        "xml": [
+          "<needy implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "work": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.generic",
+        "implementation": {},
+        "options": {
+          "attributes": {}
+        }
+      },
+      "id": "demo",
+      "isStrict": false,
+      "rules": {
+        "allowInternal": true
+      }
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.generic",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.generic: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Generic<CharSequence> {\n  override fun handle(p0: CharSequence) {\n    ExtensionCall.tell(\"demo\", \"handle\", listOf<Any?>(p0))\n  }\n}\n"
+        },
+        "xml": [
+          "<generic implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "handle": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.painter",
+        "implementation": {},
+        "options": {
+          "attributes": {}
+        }
+      },
+      "id": "demo",
+      "isStrict": false,
+      "rules": {
+        "allowInternal": true
+      }
+    },
+    "result": {
+      "error": "extension \"demo\" of com.intellij.painter: icon cannot be answered from TypeScript: javax.swing.Icon is an object of the IDE, which cannot be answered from TypeScript by value; use an SVG or PNG icon in the manifest, or a native widget; painting and icons never cross to Node"
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.secret",
+        "implementation": {},
+        "options": {
+          "attributes": {}
+        }
+      },
+      "id": "demo",
+      "isStrict": false,
+      "rules": {
+        "allowInternal": true
+      }
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.secret",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.secret: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Listener {\n  override fun changed(p0: String, p1: Int) {\n    ExtensionCall.tell(\"demo\", \"changed\", listOf<Any?>(p0, p1))\n  }\n  override fun closed() {\n    ExtensionCall.tell(\"demo\", \"closed\", listOf<Any?>())\n  }\n}\n"
+        },
+        "xml": [
+          "<secret implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "changed": {
+            "kind": "void",
+            "isNullable": false
+          },
+          "closed": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.sealed",
+        "implementation": {},
+        "options": {
+          "attributes": {}
+        }
+      },
+      "id": "demo",
+      "isStrict": false,
+      "rules": {
+        "allowInternal": true
+      }
+    },
+    "result": {
+      "error": "extension point com.intellij.sealed: demo.Sealed is @ApiStatus.NonExtendable: the platform forbids implementing it"
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "org.other.foreign",
+        "implementation": {},
+        "options": {
+          "attributes": {}
+        }
+      },
+      "id": "demo",
+      "isStrict": false,
+      "rules": {
+        "allowInternal": true
+      }
+    },
+    "result": {
+      "error": "extension point org.other.foreign: it is declared by org.other; only points of the platform core and its VCS module are supported, since the generated class compiles against the platform alone"
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.data",
+        "implementation": {},
+        "options": {
+          "attributes": {}
+        }
+      },
+      "id": "demo",
+      "isStrict": false,
+      "rules": {
+        "allowInternal": true
+      }
+    },
+    "result": {
+      "error": "extension point com.intellij.data: it takes XML attributes only, no class: declare it under `declarative` in intellij-svelte.config.ts"
+    }
+  },
+  {
+    "request": {
+      "extension": {
+        "point": "com.intellij.panel",
+        "implementation": {},
+        "options": {
+          "attributes": {
+            "id": "sample"
+          }
+        }
+      },
+      "id": "demo",
+      "isStrict": false,
+      "rules": {
+        "allowInternal": true
+      }
+    },
+    "result": {
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.panel",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.panel: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Listener {\n  override fun changed(p0: String, p1: Int) {\n    ExtensionCall.tell(\"demo\", \"changed\", listOf<Any?>(p0, p1))\n  }\n  override fun closed() {\n    ExtensionCall.tell(\"demo\", \"closed\", listOf<Any?>())\n  }\n}\n"
+        },
+        "xml": [
+          "<panel factoryClass=\"com.avi12.intellijsvelte.generated.ExtDemo\" id=\"sample\"/>"
+        ],
+        "shapes": {
+          "changed": {
+            "kind": "void",
+            "isNullable": false
+          },
+          "closed": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
+    }
+  }
+]

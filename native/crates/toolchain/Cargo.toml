@@ -1,6 +1,6 @@
 [package]
 name = "toolchain"
-description = "The build steps of intellij-svelte in Rust, answering what the TypeScript ones answer: i18n bundles and the declarative manifest"
+description = "The build steps of intellij-svelte in Rust, answering what the TypeScript ones answer: i18n bundles, the declarative manifest and extension planning, JSON in and JSON out"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,7 +10,7 @@ publish.workspace = true
 icu_collator.workspace = true
 indexmap.workspace = true
 rayon.workspace = true
-serde.workspace = true
+serde = { workspace = true, features = ["rc"] }
 serde_json.workspace = true
 thiserror.workspace = true
 
