@@ -159,7 +159,6 @@
     "gen:manifest": "node scripts/metadata/gen-manifest.ts",
     "gen:theme": "node scripts/theme/gen-theme-keys.ts",
     "gen:api": "node scripts/api-doc/generate.ts",
-    "theme-engine:fixtures": "node --import ./scripts/test/register.ts scripts/theme/dump-engine-fixtures.ts",
     "gen:bridge": "node scripts/bridge/gen-bridge.ts",
     "gen:extensions": "node scripts/extensions/generate.ts",
     "test:extensions": "node scripts/extensions/compile-sample.ts",
@@ -168,7 +167,9 @@
     "host:check": "cd host && gradlew compileKotlin test",
     "example": "node scripts/example/example.ts",
     "lint:rules": "avi12-lint",
-    "prepare": "simple-git-hooks"
+    "prepare": "simple-git-hooks",
+    "release:prebuilt": "node scripts/release/prebuilt.ts",
+    "prepublishOnly": "node scripts/release/prebuilt.ts --check"
   },
   "dependencies": {
     "es-module-lexer": "^3.0.5",

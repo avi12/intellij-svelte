@@ -83,7 +83,7 @@ fn icon_palette(theme: &ThemeOptions, context: Context<'_>) -> Result<Object> {
 }
 
 // The scheme written in the theme; a per-side object with no file for the light side counts as one,
-// an empty one, as it does for the TypeScript.
+// an empty one.
 fn written_scheme(
     request: &ThemeRequest,
     name: &str,

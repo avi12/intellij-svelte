@@ -1,4 +1,4 @@
-//! JSON in, JSON out: what a Node addon or the CLI calls in place of the TypeScript. Every input is
+//! JSON in, JSON out: what the toolchain addon calls. Every input is
 //! a type that refuses a field it does not know.
 
 use rayon::prelude::*;
@@ -7,6 +7,7 @@ use serde_json::Value;
 
 use crate::json::{js_ordered_object, js_string, Object};
 use crate::keys::PARENT_THEMES;
+use crate::model::{scheme_path, theme_path};
 use crate::options::ThemeOptions;
 use crate::{
     read_theme_style, render_scheme_xml, render_theme_json, resolve_themes, Error, ResolvedScheme,
@@ -44,13 +45,17 @@ struct ThemeFile {
     file: String,
 }
 
-// A resolved theme with the texts the build writes for it.
+// A resolved theme with the texts the build writes for it and where the plugin keeps them.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct BuiltTheme {
     #[serde(flatten)]
     theme: ResolvedTheme,
     theme_json: String,
+    theme_path: String,
+    // Without `.xml`, as `bundledColorScheme` names it; present when the theme has a scheme
+    #[serde(skip_serializing_if = "Option::is_none")]
+    color_scheme_path: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     scheme_xml: Option<String>,
 }
@@ -146,7 +151,8 @@ fn build_theme(input: ThemeFile) -> Result<Vec<BuiltTheme>> {
         None => input.theme,
     };
     check_name(&options)?;
-    let theme: ThemeOptions = serde_json::from_value(Value::Object(options))?;
+    let theme: ThemeOptions = serde_json::from_value(Value::Object(options))
+        .map_err(|error| Error::Build(format!("{}: {error}", input.file)))?;
     check_parent(&theme, &input.file)?;
     let request = ThemeRequest {
         theme,
@@ -159,6 +165,9 @@ fn build_theme(input: ThemeFile) -> Result<Vec<BuiltTheme>> {
         .into_iter()
         .map(|theme| BuiltTheme {
             theme_json: render_theme_json(&theme.json),
+            theme_path: theme_path(&theme.slug),
+            color_scheme_path: (theme.scheme.is_some() || theme.scheme_file.is_some())
+                .then(|| scheme_path(&theme.slug)),
             scheme_xml: theme.scheme.as_ref().map(render_scheme_xml),
             theme,
         });

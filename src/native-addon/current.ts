@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import type { AddonExports } from "./exports.ts";
 import { loadAddonFile, RUNTIME_ADDON } from "./load.ts";
-import { Addon, ADDON_DIRECTORY, addonFileName, cargoArtifactName } from "./platform.ts";
+import { Addon, ADDON_DIRECTORY, addonFileName, cargoArtifactName, PREBUILT_DIRECTORY } from "./platform.ts";
 
 /** Called with the new addon after a swap. */
 export type AddonSwapListener = (addon: AddonExports) => void;
@@ -46,8 +46,8 @@ function shippedAddonFile({ env = process.env, entry = process.argv[1] ?? "" } =
   // Outside a plugin (a test of the project's components) the package's own builds answer
   const workspace = fileURLToPath(new URL("../../native", import.meta.url));
   const fallbacks = [
-    path.join(workspace, "prebuilt", addonFileName()),
-    path.join(workspace, "target", "release", cargoArtifactName())
+    path.join(workspace, "target", "release", cargoArtifactName()),
+    path.join(workspace, PREBUILT_DIRECTORY, addonFileName())
   ];
   return [shipped, ...fallbacks].find(file => existsSync(file)) ?? shipped;
 }
@@ -70,6 +70,17 @@ export function runtimeAddon() {
     kind: RUNTIME_ADDON
   });
   return state.current;
+}
+
+/**
+ * Whether this process has the addon loaded already, as a dev run does: it follows rebuilds by itself, so nothing there
+ * runs cargo.
+ *
+ * @example
+ *   ensureAddonBuild({ isStaleRebuilt: !isAddonInstalled() });
+ */
+export function isAddonInstalled() {
+  return addonState().current !== undefined;
 }
 
 /**

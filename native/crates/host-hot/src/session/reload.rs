@@ -19,7 +19,9 @@ impl Session<'_> {
         // Taken even when the host is rebuilt anyway, so the next batch compares with this one
         let is_plugin_changed =
             batch.is_plugin_edited && self.edits.take(fingerprint(&self.report.sources));
-        let is_reload_needed = batch.is_host_edited || is_plugin_changed;
+        // Preparing is what rebuilds a stale addon: the toolchain one for itself, the runtime one for
+        // the dev server, which swaps it in
+        let is_reload_needed = batch.is_generator_edited || is_plugin_changed;
         if is_reload_needed {
             self.reload()?;
         }

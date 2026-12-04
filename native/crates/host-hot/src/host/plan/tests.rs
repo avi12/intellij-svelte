@@ -163,3 +163,23 @@ fn a_languages_classes_and_classpath_are_swapped_in() {
     let found = changed(&files, ("", ""), true);
     assert_eq!(found.action, Action::Swap { is_applied: true });
 }
+
+// A theme that appears or goes changes plugin.xml, the ids the host reads and its own files
+#[test]
+fn a_sandbox_applies_a_theme_added_or_removed() {
+    let files = [
+        DESCRIPTOR,
+        "src/main/resources/intellij-svelte.properties",
+        "src/main/resources/themes/ember.theme.json",
+        "src/main/resources/colorSchemes/ember.xml",
+    ];
+    let without = walk("Walk");
+    let with = without.replace(
+        "<toolWindow id=\"x\"/>",
+        "<toolWindow id=\"x\"/><themeProvider id=\"ember\" path=\"/themes/ember.theme.json\"/>",
+    );
+    for (before, after) in [(&without, &with), (&with, &without)] {
+        let found = changed(&files, (before, after), true);
+        assert_eq!(found.action, Action::Apply);
+    }
+}

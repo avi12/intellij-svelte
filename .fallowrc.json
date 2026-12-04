@@ -26,8 +26,13 @@
   ],
   // src/bridge/generated: every class is one module, reached through the package.json export pattern, not by import
   // registerStylesheet is called by the code the build writes for every `<style>` and `.css` file (src/css/stylesheet/module.ts)
+  // The theme key tables: the Rust theme engine reads them from the file's text, and their types are derived from them
   // TextArea and TextField each give `bind:this` a `focus()`, and each is its own named export of the index
   "ignoreExports": [
+    {
+      "file": "src/theme/generated/theme-keys.ts",
+      "exports": ["THEME_UI_KEYS", "THEME_WILDCARD_KEYS", "EDITOR_COLOR_KEYS", "TEXT_ATTRIBUTES_KEYS"]
+    },
     { "file": "src/css/stylesheet/registry.ts", "exports": ["registerStylesheet"] },
     { "file": "src/components/input/TextArea.svelte", "exports": ["focus"] },
     { "file": "src/components/input/TextField.svelte", "exports": ["focus"] }

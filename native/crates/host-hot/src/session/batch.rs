@@ -20,6 +20,8 @@ const NOT_WATCHED: [&str; 7] = [
 ];
 /// The host's tests are not part of the plugin, so editing one builds nothing.
 const HOST_NOT_WATCHED: [&str; 1] = ["test"];
+/// What cargo writes, and builds CI made: neither is a source of an addon.
+const NATIVE_NOT_WATCHED: [&str; 2] = ["target", "prebuilt"];
 /// What the framework's build does not take.
 const FRAMEWORK_NOT_WATCHED: [&str; 2] = ["fixtures", "node_modules"];
 const TEST_SUFFIX: &str = ".test.ts";
@@ -36,6 +38,7 @@ pub(super) struct Trees {
     plugin: Vec<Tree>,
     host: Tree,
     framework: Option<Tree>,
+    native: Vec<Tree>,
     restart: Vec<(Tree, RestartInput)>,
 }
 
@@ -61,6 +64,12 @@ impl Trees {
             .as_deref()
             .filter(|_| is_linked)
             .map(|sources| tree(sources, &FRAMEWORK_NOT_WATCHED));
+        let native: Vec<Tree> = report
+            .framework
+            .native_sources
+            .iter()
+            .map(|source| tree(source, &NATIVE_NOT_WATCHED))
+            .collect();
         let restart: Vec<(Tree, RestartInput)> = report
             .restart_inputs
             .iter()
@@ -70,6 +79,7 @@ impl Trees {
             .iter()
             .chain(std::iter::once(&host))
             .chain(&framework)
+            .chain(&native)
             .chain(restart.iter().map(|(tree, _)| tree))
             .cloned()
             .collect();
@@ -78,6 +88,7 @@ impl Trees {
             plugin,
             host,
             framework,
+            native,
             restart,
         }
     }
@@ -91,7 +102,8 @@ pub(super) struct Notices(BTreeSet<PathBuf>);
 #[derive(Debug, Default)]
 pub(super) struct Batch {
     pub(super) is_framework_edited: bool,
-    pub(super) is_host_edited: bool,
+    /// The Kotlin host's sources, or what a build addon is made from: either prepares again.
+    pub(super) is_generator_edited: bool,
     pub(super) is_plugin_edited: bool,
 }
 
@@ -123,12 +135,16 @@ impl Batch {
                 .is_some_and(|tree| tree.holds(file));
         let is_host = trees.host.holds(file);
         let is_plugin = trees.plugin.iter().any(|tree| tree.holds(file));
+        let is_native = trees.native.iter().any(|tree| tree.holds(file));
         self.is_framework_edited |= is_framework;
-        self.is_host_edited |= is_host;
+        self.is_generator_edited |= is_host || is_native;
         self.is_plugin_edited |= is_plugin;
         if is_plugin {
             edits.note(file, change, entrypoints_directory);
         }
-        is_framework || is_host || is_plugin
+        is_framework || is_host || is_plugin || is_native
     }
 }
+
+#[cfg(test)]
+mod tests;

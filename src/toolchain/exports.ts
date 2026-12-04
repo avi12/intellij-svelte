@@ -19,6 +19,7 @@ function exportedFunction<Exported>(name: string) {
 }
 
 const toolchainExportsSchema = z.looseObject({
+  buildThemes: exportedFunction<Step>("buildThemes"),
   readI18n: exportedFunction<Step>("readI18n"),
   applyI18n: exportedFunction<Step>("applyI18n"),
   localizePluginXml: exportedFunction<Step>("localizePluginXml"),

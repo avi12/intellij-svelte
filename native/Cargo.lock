@@ -3331,6 +3331,7 @@ dependencies = [
  "napi",
  "napi-build",
  "napi-derive",
+ "theme-engine",
  "toolchain",
 ]
 

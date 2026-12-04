@@ -213,12 +213,14 @@ environment and the reported sizes and states, so a rebuilt engine needs no relo
 it ships. Plugin code reads it through `runtimeAddon()` of `intellij-svelte/native-addon` on every use and rebuilds what
 it derived from it in `onAddonSwap(listener)`: state the addon holds is a cache, rebuilt from the plugin's own data.
 
-- Shipped: `.github/workflows/runtime-addon.yml` builds `runtime-addon.<platform>-<arch>.node` for Windows, macOS and
-  Linux on x64 and arm64; a release puts them in `native/prebuilt/` of the package. `prepare` copies every one there
+- Shipped: `.github/workflows/native-addons.yml` builds `runtime-addon.<platform>-<arch>.node` and the build's
+  `toolchain-addon.<platform>-<arch>.node` for Windows, macOS and Linux on x64 and arm64; `bun run release:prebuilt`
+  puts them in `native/prebuilt/` of the package. `prepare` copies every one there
   into `app/native/` beside `app/main.mjs`, and builds this machine's with cargo when the package holds none. The
   loader opens `native/<file>` beside the file Node runs, or the file `INTELLIJ_SVELTE_ADDON` names
-- Dev: `prepare --dev` builds `target/release/<library>` with `cargo build --release --locked` when it is missing (as it
-  does `svelte-hot`) and names it in the dev entry; `startDevelopmentServer` loads it before the plugin's modules run
+- Dev: `prepare --dev` builds `target/release/<library>` with `cargo build --release --locked` when it is missing or
+  older than its sources (cargo's dep-info, the manifests, the lock file) and names it, or the prebuilt one when there
+  is no build, in the dev entry; a linked framework's `dev` prepares again when `native/` changes; `startDevelopmentServer` loads it before the plugin's modules run
 - Swap: the seam is the addon's own build output, not the svelte-hot protocol. The server ignores `target` and the
   addon is no module of the graph, so no message carries it; instead the runtime watches the library's folder, and
   300 ms after cargo last wrote it, when its content hash differs, copies it to

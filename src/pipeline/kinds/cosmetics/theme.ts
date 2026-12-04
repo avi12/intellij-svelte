@@ -5,12 +5,8 @@ import { z } from "zod";
 import { HostPlace } from "#src/manifest/files.js";
 import { element } from "#src/pipeline/descriptor/xml.js";
 import type { EntrypointKindDefinition, HostFile } from "#src/pipeline/kinds/definition.js";
-import { renderSchemeXml, renderThemeJson } from "#src/theme/render.js";
-import { resolveThemes, schemePath, themePath } from "#src/theme/resolve.js";
-import type { ResolvedTheme } from "#src/theme/resolve.js";
-import { readThemeStyle } from "#src/theme/stylesheet.js";
-import { ThemeParent } from "#src/theme/types.js";
 import type { ThemeOptions } from "#src/theme/types.js";
+import { buildThemes, type BuiltTheme } from "#src/toolchain/themes.js";
 
 const EXPORT_NAME = "theme";
 
@@ -31,28 +27,7 @@ const themeOptionsSchema = z.custom<ThemeOptions>(
 /** One theme file as the build keeps it: the themes it makes. */
 interface PlannedThemeFile {
   readonly file: string;
-  readonly themes: readonly ResolvedTheme[];
-}
-
-/** The IDE's own themes a theme may name as `parent`, for the error of a parent that is none of them. */
-const PARENT_NAMES = Object.values(ThemeParent).join(", ");
-const PARENTS: ReadonlySet<string> = new Set(Object.values(ThemeParent));
-
-/** What a `.theme.svelte` file says: its options, and the look its `<style>` holds, each key in one of them. */
-async function withStyle({ theme, file }: { theme: ThemeOptions; file: string }) {
-  const style = readThemeStyle({
-    source: await readFile(file, "utf8"),
-    file
-  });
-  const twice = Object.keys(style).find(key => key in theme);
-  if (twice !== undefined) {
-    throw new Error(`${file}: "${twice}" is in both defineTheme and <style>: keep it in one of them`);
-  }
-
-  return themeOptionsSchema.parse({
-    ...theme,
-    ...style
-  });
+  readonly themes: readonly BuiltTheme[];
 }
 
 function createThemeKind({ kind, indexFile, isStyled }: { kind: string; indexFile: string; isStyled: boolean }) {
@@ -63,25 +38,11 @@ function createThemeKind({ kind, indexFile, isStyled }: { kind: string; indexFil
     exportName: EXPORT_NAME,
     optionsSchema: themeOptionsSchema,
     async plan({ entrypoint: { name, file }, config, readOptions }) {
-      const options = await readOptions();
-      const theme = isStyled
-        ? await withStyle({
-            theme: options,
-            file
-          })
-        : options;
-      const parents = typeof theme.parent === "object" ? [theme.parent.light, theme.parent.dark] : [theme.parent];
-      const unknownParent = parents.find(parent => parent !== undefined && !PARENTS.has(parent));
-      if (unknownParent !== undefined) {
-        throw new Error(
-          `${file}: parent is "${unknownParent}", which is none of the IDE's themes: use ${PARENT_NAMES}`
-        );
-      }
-
       const planned: PlannedThemeFile = {
         file,
-        themes: resolveThemes({
-          theme,
+        themes: buildThemes({
+          theme: await readOptions(),
+          source: isStyled ? await readFile(file, "utf8") : undefined,
           entrypointName: name,
           pluginId: config.manifest.id,
           vendor: config.manifest.vendor.name,
@@ -92,22 +53,22 @@ function createThemeKind({ kind, indexFile, isStyled }: { kind: string; indexFil
     },
     pluginXml: planned => ({
       extensions: planned.flatMap(({ themes }) =>
-        themes.flatMap(({ id, slug, name, scheme, schemeFile }) => [
+        themes.flatMap(({ id, name, themePath, colorSchemePath }) => [
           ...element({
             name: "themeProvider",
             attributes: {
               id,
-              path: themePath(slug)
+              path: themePath
             }
           }),
-          ...(scheme === undefined && schemeFile === undefined
+          ...(colorSchemePath === undefined
             ? []
             : element({
                 name: "bundledColorScheme",
                 attributes: {
                   // The IDE warns about a bundled scheme with no id
                   id: name,
-                  path: schemePath(slug)
+                  path: colorSchemePath
                 }
               }))
         ])
@@ -124,7 +85,7 @@ function createThemeKind({ kind, indexFile, isStyled }: { kind: string; indexFil
         planned.flatMap(({ file, themes }) =>
           themes.flatMap(theme => {
             const files: [string, HostFile][] = [
-              [`${HostPlace.RESOURCES}${themePath(theme.slug)}`, { content: renderThemeJson(theme) }]
+              [`${HostPlace.RESOURCES}${theme.themePath}`, { content: theme.themeJson }]
             ];
             for (const { source, resource } of theme.files) {
               files.push([
@@ -136,11 +97,8 @@ function createThemeKind({ kind, indexFile, isStyled }: { kind: string; indexFil
               ]);
             }
 
-            if (theme.scheme !== undefined) {
-              files.push([
-                `${HostPlace.RESOURCES}${schemePath(theme.slug)}.xml`,
-                { content: renderSchemeXml(theme.scheme) }
-              ]);
+            if (theme.schemeXml !== undefined) {
+              files.push([`${HostPlace.RESOURCES}${theme.colorSchemePath}.xml`, { content: theme.schemeXml }]);
             }
 
             return files;

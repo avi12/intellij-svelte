@@ -18,7 +18,8 @@ interface LoadedAddon {
 let loaded: LoadedAddon | undefined;
 
 /**
- * The toolchain addon's current exports, built with `cargo` when missing. A rebuild is loaded by the next call, from a
+ * The toolchain addon's current exports, built with `cargo` when missing or older than
+ * its sources. A rebuild is loaded by the next call, from a
  * copy named by its hash, so cargo can write the library while a dev run holds the previous one.
  *
  * @returns The exports.

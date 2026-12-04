@@ -12,6 +12,7 @@ crate-type = ["cdylib"]
 [dependencies]
 napi = { version = "=3.16.3", default-features = false, features = ["napi8"] }
 napi-derive = "=3.7.2"
+theme-engine.workspace = true
 toolchain.workspace = true
 
 [build-dependencies]

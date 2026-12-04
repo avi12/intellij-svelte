@@ -1,5 +1,5 @@
-//! The engine answers what the TypeScript answered, key order and message included: the fixtures
-//! come from `scripts/theme/dump-engine-fixtures.ts`.
+//! The engine answers what the fixtures record, key order and message included. They began as the
+//! answers of the TypeScript build this crate replaced; edit them with a deliberate change.
 
 #![expect(
     clippy::unwrap_used,
@@ -49,7 +49,7 @@ fn check(name: &str, answer: impl Fn(&Value) -> String) {
     );
 }
 
-// The first theme file's themes, as the TypeScript lists them for one file.
+// The first theme file's themes.
 fn built(input: &Value) -> Result<String> {
     let answer = build_themes_json(&json!([input]).to_string())?;
     let files: Vec<Value> = serde_json::from_str(&answer)?;
@@ -57,12 +57,12 @@ fn built(input: &Value) -> Result<String> {
 }
 
 #[test]
-fn builds_theme_files_as_typescript_does() {
+fn builds_theme_files_as_recorded() {
     check("builds", |input| outcome(built(input)));
 }
 
 #[test]
-fn reads_stylesheets_as_typescript_does() {
+fn reads_stylesheets_as_recorded() {
     check("styles", |input| {
         outcome(read_theme_style_json(&input.to_string()))
     });
@@ -96,7 +96,7 @@ fn resolves_and_renders_each_step_as_the_whole_does() {
     }
 }
 
-// The golden files of the TypeScript test: the first case is its both-sides theme.
+// The golden files `src/theme/theme.test.ts` checks too: the first case is its both-sides theme.
 #[test]
 fn matches_the_golden_files() {
     let input = &cases("builds")[0]["input"];

@@ -21,8 +21,9 @@ Coding agents start at [API.md](API.md#for-coding-agents)
 
 ## Quick start
 
-You need Node 24 or newer, [Bun](https://bun.sh), [Rust](https://rustup.rs) (`cargo` compiles the build's own Node addon on
-your machine the first time, as nothing is prebuilt for it), and an IDE of build 262 or newer (WebStorm, IntelliJ IDEA...) to build against
+You need Node 24 or newer, [Bun](https://bun.sh), [Rust](https://rustup.rs) (`dev` compiles its
+servers on your machine the first time; the build's Node addons come prebuilt in a release, and are compiled only where
+the package holds none), and an IDE of build 262 or newer (WebStorm, IntelliJ IDEA...) to build against
 
 ```sh
 npx intellij-svelte create my-plugin      # a folder with one tool window, ready to run
@@ -586,7 +587,8 @@ bun run lint                                   # also ktlint and detekt for host
 bun run example todo
 ```
 
-Building needs [Rust](https://rustup.rs). An addon or dev server of `native/` is built only when it is missing, so after
-editing a crate run `cargo build --release` in `native/`
+Working on the repository needs [Rust](https://rustup.rs). A Node addon of `native/` is rebuilt when its sources or data
+change, also under a running `dev`; a dev server only when it is missing, so after editing one run
+`cargo build --release` in `native/`. A release takes the addons CI built: `bun run release:prebuilt` fetches them
 
 `native/crates/` holds the Rust parts (the CSS engine is `style-engine`), `host/` is the Kotlin host, `tools/metadata/` reads the IDE's metadata, and `src/protocol` is the contract both sides follow

@@ -9,12 +9,11 @@ import {
   ADDON_TARGETS,
   addonFileName,
   addonTargetFileName,
-  cargoArtifactName
+  cargoArtifactName,
+  PREBUILT_DIRECTORY
 } from "./platform.ts";
 import type { AddonDescription } from "./platform.ts";
-
-/** The folder of the package that holds the addons CI built for every target, named as they ship. */
-const PREBUILT_DIRECTORY = "prebuilt";
+import { isBuildStale, stampBuild } from "./stale.ts";
 
 /** Where the addon comes from, which tests replace. */
 export interface AddonSource {
@@ -24,11 +23,13 @@ export interface AddonSource {
 }
 
 /**
- * An addon for this machine, the runtime addon unless `addon` says: built with `cargo` when the package's own is
- * missing; one its variable names is never built.
+ * An addon for this machine, the runtime addon unless `addon` says: the one its variable names; else the package's own
+ * build, rebuilt when its sources or data changed; else the prebuilt one the package holds; else one `cargo` builds
+ * now. So only a machine with no prebuilt addon needs Rust.
  *
+ * @param options - Which addon, where it comes from, and `isStaleRebuilt: false` where cargo must not run.
  * @returns The library's absolute path: the one a dev run watches.
- * @throws {Error} When it is missing and cannot be built, saying what to install or run.
+ * @throws {Error} When it is missing or stale and cannot be built, saying what to install or run.
  * @example
  *   const artifact = ensureAddonBuild({ addon: Addon.TOOLCHAIN });
  */
@@ -36,8 +37,12 @@ export function ensureAddonBuild({
   addon = Addon.RUNTIME,
   env = process.env,
   workspace = WORKSPACE,
-  cargo = runCargo
-}: AddonSource & { addon?: AddonDescription } = {}) {
+  cargo = runCargo,
+  isStaleRebuilt = true
+}: AddonSource & {
+  addon?: AddonDescription;
+  isStaleRebuilt?: boolean;
+} = {}) {
   const { name, variable, what } = addon;
   const named = env[variable];
   if (named !== undefined) {
@@ -49,20 +54,42 @@ export function ensureAddonBuild({
   }
 
   const built = path.join(workspace, "target", "release", cargoArtifactName({ addon }));
-  if (!existsSync(built)) {
-    buildPackage({
-      name,
-      workspace,
-      cargo,
-      variable,
-      what
-    });
+  const isBuilt = existsSync(built);
+  if (!isBuilt) {
+    const prebuilt = path.join(workspace, PREBUILT_DIRECTORY, addonFileName({ addon }));
+    if (existsSync(prebuilt)) {
+      return prebuilt;
+    }
   }
+
+  const isCurrent =
+    isBuilt &&
+    (!isStaleRebuilt ||
+      !isBuildStale({
+        workspace,
+        built
+      }));
+  if (isCurrent) {
+    return built;
+  }
+
+  const startedAt = Date.now();
+  buildPackage({
+    name,
+    workspace,
+    cargo,
+    variable,
+    what
+  });
 
   if (!existsSync(built)) {
     throw new Error(`cargo built ${name} but wrote no ${built}`);
   }
 
+  stampBuild({
+    built,
+    startedAt
+  });
   return built;
 }
 
@@ -83,20 +110,21 @@ export function copyAddons({ outDir, ...source }: AddonSource & { outDir: string
   const host = addonFileName();
   const copied: string[] = [];
   for (const target of ADDON_TARGETS) {
-    const name = addonTargetFileName(target);
+    const name = addonTargetFileName({ target });
     const prebuilt = path.join(workspace, PREBUILT_DIRECTORY, name);
-    const isPrebuilt = existsSync(prebuilt);
-    const isOtherTarget = !isPrebuilt && name !== host;
-    if (isOtherTarget) {
+    // This machine's own build, when it has one, is newer than what CI built
+    const isHost = name === host;
+    const isMissing = !isHost && !existsSync(prebuilt);
+    if (isMissing) {
       continue;
     }
 
-    const file = isPrebuilt
-      ? prebuilt
-      : ensureAddonBuild({
+    const file = isHost
+      ? ensureAddonBuild({
           ...source,
           workspace
-        });
+        })
+      : prebuilt;
     copyFileSync(file, path.join(directory, name));
     copied.push(target);
   }
