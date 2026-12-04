@@ -6,12 +6,12 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { Arguments } from "./arguments.ts";
+import type { Arguments } from "#src/cli/arguments.js";
 
 const BINARY = "host-hot";
 /** The environment variable that names a `host-hot` binary built elsewhere. */
 const BINARY_VARIABLE = "INTELLIJ_SVELTE_HOST_HOT";
-const WORKSPACE = fileURLToPath(new URL("../../native", import.meta.url));
+const WORKSPACE = fileURLToPath(new URL("../../../native", import.meta.url));
 
 function loopBinary() {
   const named = process.env[BINARY_VARIABLE];

@@ -21,7 +21,7 @@ async function main() {
   const cli = fileURLToPath(import.meta.url);
   const isLoop = positionals[0] === Command.DEV && values.report === undefined;
   if (isLoop) {
-    const { runDevLoop } = await import("./native-loop.ts");
+    const { runDevLoop } = await import("./dev/native-loop.ts");
     runDevLoop({
       values,
       cli

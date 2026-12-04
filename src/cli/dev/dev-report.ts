@@ -14,8 +14,8 @@ import { HOST_TEMPLATE } from "#src/pipeline/host/host-project.js";
 import type { prepareProject } from "#src/pipeline/project.js";
 
 /** The framework's own sources and build, which only a linked (not an installed) package has. */
-const FRAMEWORK_SOURCES = fileURLToPath(new URL("../../src", import.meta.url));
-const FRAMEWORK_BUILD = fileURLToPath(new URL("../../scripts/pack/build.ts", import.meta.url));
+const FRAMEWORK_SOURCES = fileURLToPath(new URL("../../../src", import.meta.url));
+const FRAMEWORK_BUILD = fileURLToPath(new URL("../../../scripts/pack/build.ts", import.meta.url));
 
 /** What `devReport` is made from. */
 export interface Prepared {

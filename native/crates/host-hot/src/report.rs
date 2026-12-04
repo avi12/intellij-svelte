@@ -1,5 +1,5 @@
 //! What the preparing child found, which only JavaScript can: the project's config, its entrypoints
-//! and the IDE (`src/cli/dev-report.ts`; `tests/report.json` is the example both sides check).
+//! and the IDE (`src/cli/dev/dev-report.ts`; `tests/report.json` is the example both sides check).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
