@@ -1,5 +1,5 @@
-use crate::resolve::{ProjectResolver, Target};
-use crate::store::fixture::Project;
+use crate::files::resolve::{ProjectResolver, Target};
+use crate::files::store::fixture::Project;
 
 fn project() -> Project {
     Project::new(&[

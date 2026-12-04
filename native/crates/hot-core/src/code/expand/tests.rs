@@ -1,6 +1,6 @@
-use crate::expand::Expander;
-use crate::store::fixture::{profile, Project};
-use crate::transform::Language;
+use crate::code::expand::Expander;
+use crate::code::transform::Language;
+use crate::files::store::fixture::{profile, Project};
 
 fn expanded(project: &Project, file: &str, source: &str) -> String {
     let expander = Expander::new(project.root(), &profile());

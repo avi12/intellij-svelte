@@ -8,11 +8,11 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::hash::{Hash, Hasher};
 use std::path::PathBuf;
 
+use crate::code::slice::module::{Depth, Export, Module, Use};
 use crate::config::{canonical, Config};
 use crate::error::{Error, Result};
+use crate::files::resolve::{ProjectResolver, Target};
 use crate::module_id::ModuleId;
-use crate::resolve::{ProjectResolver, Target};
-use crate::slice::module::{Depth, Export, Module, Use};
 
 mod module;
 mod references;

@@ -1,8 +1,8 @@
 use std::path::PathBuf;
 
+use crate::code::slice::fingerprint;
 use crate::config::{canonical, Config, Profile};
 use crate::module_id::ModuleId;
-use crate::slice::fingerprint;
 
 type Outcome = Result<(), Box<dyn std::error::Error>>;
 

@@ -7,8 +7,8 @@ use oxc::ast::ast::{
 };
 use oxc::ast_visit::{walk_mut, VisitMut};
 
+use crate::code::transform::{Edit, Rewrite};
 use crate::error::Error;
-use crate::transform::{Edit, Rewrite};
 
 /// Passes every static specifier, every literal dynamic one and every dependency of
 /// `import.meta.hot.accept` through a [`Rewrite`], noting each literal that was replaced.

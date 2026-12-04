@@ -8,9 +8,9 @@ use oxc::semantic::SemanticBuilder;
 use oxc::span::{SourceType, Span};
 use oxc::transformer::{TransformOptions, Transformer};
 
+use crate::code::transform::rewrite::Rewriter;
 use crate::error::{Error, Result};
 use crate::module_id::ModuleId;
-use crate::transform::rewrite::Rewriter;
 
 mod rewrite;
 
@@ -134,9 +134,9 @@ pub(crate) fn splice(source: &str, mut edits: Vec<Edit>) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    use crate::code::transform::*;
     use crate::error::Error;
     use crate::module_id::ModuleId;
-    use crate::transform::*;
 
     fn id() -> ModuleId {
         serde_json::from_str(r#""C:/project/main.ts""#).unwrap()

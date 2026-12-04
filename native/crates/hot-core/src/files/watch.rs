@@ -181,7 +181,7 @@ fn is_config(path: &Path) -> bool {
 mod tests {
     use std::path::Path;
 
-    use crate::watch::*;
+    use crate::files::watch::*;
 
     #[test]
     fn dependencies_are_ignored_but_not_the_root_location() {

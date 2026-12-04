@@ -12,9 +12,9 @@ use oxc::ast_visit::Visit;
 use oxc::parser::Parser;
 use oxc::span::{GetSpan, SourceType, Span};
 
+use crate::code::slice::references::References;
 use crate::error::{Error, Result};
 use crate::module_id::ModuleId;
-use crate::slice::references::References;
 
 const SCRIPT_EXTENSIONS: [&str; 6] = ["ts", "js", "mts", "mjs", "cts", "svelte"];
 const COMPONENT_EXTENSION: &str = "svelte";

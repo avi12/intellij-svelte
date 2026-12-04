@@ -10,24 +10,19 @@ use std::path::Path;
 use std::process::ExitCode;
 
 mod cli;
+mod code;
 mod config;
 mod error;
-mod expand;
-mod graph;
+mod files;
 mod module_id;
 pub mod protocol;
-mod resolve;
 mod server;
 mod session;
-mod slice;
-mod store;
-mod transform;
-mod watch;
 
 pub use cli::outside_folders;
 pub use config::{canonical, Config, Mapping, Profile};
 pub use error::{Error, Result};
-pub use graph::Boundary;
+pub use files::graph::Boundary;
 pub use module_id::ModuleId;
 
 /// Returns the `JavaScript` of a served module with each import specifier, each literal dynamic one
@@ -42,10 +37,10 @@ pub fn rewrite_imports(
     code: &str,
     mut rewrite: impl FnMut(&str) -> Result<String>,
 ) -> Result<String> {
-    transform::transform(
+    code::transform::transform(
         id,
         code,
-        transform::Language::JavaScript,
+        code::transform::Language::JavaScript,
         Some(&mut rewrite),
     )
 }
@@ -72,7 +67,7 @@ pub fn serve(
 /// When the arguments name no project, or a source does not parse.
 pub fn fingerprint(profile: Profile, arguments: impl IntoIterator<Item = OsString>) -> Result<u64> {
     let (config, inputs) = cli::parse(arguments, profile)?;
-    slice::fingerprint(&config, &inputs)
+    code::slice::fingerprint(&config, &inputs)
 }
 
 /// The first argument that asks for a project's fingerprint (see [`run`]).

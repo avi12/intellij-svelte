@@ -83,7 +83,7 @@ mod tests {
     use std::thread;
     use std::time::Duration;
 
-    use crate::watch::batch::*;
+    use crate::files::watch::batch::*;
 
     fn change(path: &str, is_structural: bool, quiet: u64) -> Change {
         Change {

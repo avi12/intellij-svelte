@@ -10,7 +10,7 @@ use oxc::ast_visit::{walk, Visit};
 use oxc::semantic::ScopeFlags;
 use oxc::span::{GetSpan, Span};
 
-use crate::slice::module::Depth;
+use crate::code::slice::module::Depth;
 
 /// Finds the names a statement refers to, apart from those only a function body reaches.
 #[derive(Default)]

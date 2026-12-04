@@ -11,10 +11,10 @@ use oxc::ast_visit::{walk, Visit};
 use oxc::parser::Parser;
 use oxc::span::Span;
 
+use crate::code::transform::{splice, Edit, Language};
 use crate::config::Profile;
 use crate::error::{Error, Result};
 use crate::module_id::ModuleId;
-use crate::transform::{splice, Edit, Language};
 
 mod env;
 mod glob;

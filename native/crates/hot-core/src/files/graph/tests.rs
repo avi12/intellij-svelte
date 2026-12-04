@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use crate::graph::{Boundary, ModuleGraph, Propagation};
+use crate::files::graph::{Boundary, ModuleGraph, Propagation};
 use crate::module_id::ModuleId;
 
 fn id(name: &str) -> ModuleId {

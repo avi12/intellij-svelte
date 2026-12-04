@@ -1,6 +1,6 @@
 use serde_json::Value;
 
-use crate::graph::Boundary;
+use crate::files::graph::Boundary;
 use crate::module_id::ModuleId;
 use crate::protocol::{FromHost, PushedModule, RequestId, ToHost};
 

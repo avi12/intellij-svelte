@@ -7,10 +7,10 @@ use std::time::{Duration, Instant};
 
 use crate::config::Config;
 use crate::error::{Error, Result};
+use crate::files::store::ModuleStore;
+use crate::files::watch::{watch, Batch, Watched};
 use crate::protocol::{FromHost, ToHost};
 use crate::session::{Outbox, Session};
-use crate::store::ModuleStore;
-use crate::watch::{watch, Batch, Watched};
 
 /// How long an update during which nothing happens holds back the next one.
 const APPLY_TIMEOUT: Duration = Duration::from_secs(10);

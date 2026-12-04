@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::graph::Boundary;
+use crate::files::graph::Boundary;
 use crate::module_id::ModuleId;
 
 /// Matches a response to its request.

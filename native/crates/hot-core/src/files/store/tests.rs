@@ -1,7 +1,7 @@
 use crate::error::{Error, Result};
+use crate::files::store::fixture::Project;
+use crate::files::store::{Load, ModuleStore};
 use crate::module_id::ModuleId;
-use crate::store::fixture::Project;
-use crate::store::{Load, ModuleStore};
 
 fn store(project: &Project) -> ModuleStore {
     ModuleStore::new(&project.config())

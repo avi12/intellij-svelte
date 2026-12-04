@@ -4,11 +4,11 @@ use std::collections::{BTreeSet, HashMap, VecDeque};
 use std::time::Instant;
 
 use crate::error::{Error, Result};
-use crate::graph::{Acceptance, ModuleGraph, Propagation};
+use crate::files::graph::{Acceptance, ModuleGraph, Propagation};
+use crate::files::store::ModuleStore;
+use crate::files::watch::Batch;
 use crate::module_id::ModuleId;
 use crate::protocol::{FromHost, RequestId, ToHost};
-use crate::store::ModuleStore;
-use crate::watch::Batch;
 
 mod compile;
 mod update;

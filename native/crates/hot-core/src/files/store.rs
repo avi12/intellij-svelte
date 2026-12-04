@@ -3,13 +3,13 @@
 
 use std::collections::{BTreeSet, HashMap};
 
+use crate::code::expand::Expander;
+use crate::code::transform::{transform, Language};
 use crate::config::{Config, Profile};
 use crate::error::{Error, Result};
-use crate::expand::Expander;
+use crate::files::resolve::{ProjectResolver, Target};
+use crate::files::store::kind::Kind;
 use crate::module_id::{ModuleId, Query};
-use crate::resolve::{ProjectResolver, Target};
-use crate::store::kind::Kind;
-use crate::transform::{transform, Language};
 
 mod kind;
 

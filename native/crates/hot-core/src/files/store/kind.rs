@@ -1,7 +1,7 @@
 //! What an import is decides how it becomes runnable code.
 
+use crate::code::transform::Language;
 use crate::module_id::{ModuleId, Query};
-use crate::transform::Language;
 
 const SCRIPTS: [(&str, Language); 4] = [
     (".ts", Language::TypeScript),
