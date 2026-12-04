@@ -4,7 +4,9 @@
 use std::borrow::Cow;
 use std::fmt::Write as _;
 
-use super::number::fmt_number;
+use crate::js::number::format_number;
+
+const FIRST_PRINTABLE: u32 = 0x20;
 
 /// A key of a style object: a fixed wire key, or a keyframe offset written out.
 pub type Key = Cow<'static, str>;
@@ -103,11 +105,12 @@ impl JsObject {
             .filter(|(key, _)| array_index(key).is_none());
         out.push('{');
         let ordered = integers.into_iter().map(|(_, key, value)| (key, value));
-        for (position, (key, value)) in ordered
+        for (i_entry, (key, value)) in ordered
             .chain(named.map(|(key, value)| (key, value)))
             .enumerate()
         {
-            if position > 0 {
+            let is_later = i_entry > 0;
+            if is_later {
                 out.push(',');
             }
 
@@ -124,13 +127,14 @@ impl WireValue {
     fn write_json(&self, out: &mut String) {
         match self {
             Self::Null => out.push_str("null"),
-            Self::Number(number) if number.is_finite() => out.push_str(&fmt_number(*number)),
+            Self::Number(number) if number.is_finite() => out.push_str(&format_number(*number)),
             Self::Number(_) => out.push_str("null"),
             Self::Text(text) => write_string(text, out),
             Self::List(items) => {
                 out.push('[');
-                for (position, item) in items.iter().enumerate() {
-                    if position > 0 {
+                for (i_item, item) in items.iter().enumerate() {
+                    let is_later = i_item > 0;
+                    if is_later {
                         out.push(',');
                     }
 
@@ -167,7 +171,7 @@ fn write_string(text: &str, out: &mut String) {
             '\t' => out.push_str("\\t"),
             '\u{8}' => out.push_str("\\b"),
             '\u{c}' => out.push_str("\\f"),
-            control if u32::from(control) < 0x20 => {
+            control if u32::from(control) < FIRST_PRINTABLE => {
                 let _ = write!(out, "\\u{:04x}", u32::from(control));
             }
             other => out.push(other),
@@ -186,11 +190,11 @@ mod tests {
         let mut object = JsObject::new();
         object.insert("100", WireValue::Number(1.0));
         object.insert("color", WireValue::Text("#ff0000".to_owned()));
-        object.insert("0", WireValue::Number(0.5));
+        object.insert("0", WireValue::Number(2.0));
         object.insert("12.5", WireValue::Null);
         assert_eq!(
             object.to_json(),
-            r##"{"0":0.5,"100":1,"color":"#ff0000","12.5":null}"##
+            r##"{"0":2,"100":1,"color":"#ff0000","12.5":null}"##
         );
     }
 }

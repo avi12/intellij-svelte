@@ -1,11 +1,11 @@
 //! `transition` and `animation`: what moves, for how long and along which curve; the host runs it.
 
-use super::evaluate::top_level_arguments;
-use super::keys::{engine, wire};
-use super::value::split_value;
-use super::Translation;
-use crate::js::number::{fmt_number, is_decimal, js_number, js_trim};
+use crate::js::number::{format_number, is_decimal, js_number, js_trim};
 use crate::js::object::{JsObject, WireValue};
+use crate::values::evaluate::top_level_arguments;
+use crate::values::keys::{engine, wire};
+use crate::values::value::split_value;
+use crate::values::Translation;
 
 const MILLISECONDS_PER_SECOND: f64 = 1000.0;
 const BEZIER_POINTS: usize = 4;
@@ -102,14 +102,15 @@ fn easing_points(text: &str) -> Option<Vec<f64>> {
 }
 
 fn words(numbers: &[f64]) -> Vec<String> {
-    numbers.iter().copied().map(fmt_number).collect()
+    numbers.iter().copied().map(format_number).collect()
 }
 
 /// `transition`: one line per moved key, `key duration x1 y1 x2 y2 delay`.
 pub(crate) fn transition(value: &str) -> Translation {
     let lower = js_trim(value).to_lowercase();
     let mut object = JsObject::new();
-    if lower == NO_ANIMATION {
+    let is_none = lower == NO_ANIMATION;
+    if is_none {
         object.insert(wire::TRANSITIONS, WireValue::Null);
         return Ok(object);
     }
@@ -150,7 +151,8 @@ fn transition_entry(item: &str) -> Result<Vec<String>, String> {
         return Err("a property and a time are needed".to_owned());
     };
     let delay = times.get(1).copied().unwrap_or(0.0);
-    let keys: &[&str] = if property == ALL {
+    let is_all = property == ALL;
+    let keys: &[&str] = if is_all {
         &[ALL]
     } else {
         let Some((_, keys)) = ANIMATABLE.iter().find(|(name, _)| *name == property) else {
@@ -166,9 +168,9 @@ fn transition_entry(item: &str) -> Result<Vec<String>, String> {
     Ok(keys
         .iter()
         .map(|key| {
-            let mut line = vec![(*key).to_owned(), fmt_number(duration)];
+            let mut line = vec![(*key).to_owned(), format_number(duration)];
             line.extend(words(&easing));
-            line.push(fmt_number(delay));
+            line.push(format_number(delay));
             line.join(" ")
         })
         .collect())
@@ -196,7 +198,8 @@ fn read_animation_word(
     } else if let Some(points) = easing_points(&part) {
         parts.easing = points;
     } else if is_count(&part) {
-        parts.iterations = if part == INFINITE {
+        let is_infinite = part == INFINITE;
+        parts.iterations = if is_infinite {
             None
         } else {
             Some(js_number(&part))
@@ -218,7 +221,8 @@ fn read_animation_word(
 
 /// `animation`: one animation, its name kept for the engine and its timing for the host.
 pub(crate) fn animation(value: &str) -> Translation {
-    if top_level_arguments(value).len() > 1 {
+    let is_list = top_level_arguments(value).len() > 1;
+    if is_list {
         return Err("only one animation is supported, not a list".to_owned());
     }
 
@@ -235,7 +239,8 @@ pub(crate) fn animation(value: &str) -> Translation {
         read_animation_word(part, &mut parts, &mut times)?;
     }
 
-    if lower == NO_ANIMATION {
+    let is_none = lower == NO_ANIMATION;
+    if is_none {
         parts.name = Some(NO_ANIMATION.to_owned());
     }
 
@@ -243,7 +248,8 @@ pub(crate) fn animation(value: &str) -> Translation {
         return Err("an animation needs a @keyframes name".to_owned());
     };
     let mut object = JsObject::new();
-    let name = if name == NO_ANIMATION {
+    let is_none = name == NO_ANIMATION;
+    let name = if is_none {
         WireValue::Null
     } else {
         WireValue::Text(name)
@@ -263,7 +269,7 @@ pub(crate) fn animation(value: &str) -> Translation {
     );
     let iterations = parts
         .iterations
-        .map_or_else(|| INFINITE.to_owned(), fmt_number);
+        .map_or_else(|| INFINITE.to_owned(), format_number);
     object.insert(wire::ANIMATION_ITERATIONS, WireValue::Text(iterations));
     object.insert(wire::ANIMATION_DIRECTION, WireValue::Text(parts.direction));
     object.insert(wire::ANIMATION_FILL, WireValue::Text(parts.fill));
@@ -298,10 +304,11 @@ fn keyword_of(key: &'static str, list: &[&str], text: &str) -> Translation {
 /// One `animation-*` longhand, written to its one key.
 pub(crate) fn animation_longhand(key: &'static str, value: &str) -> Translation {
     let text = js_trim(value).to_lowercase();
+    let is_none = text == NO_ANIMATION;
     match key {
         engine::ANIMATION_NAME if is_name(&text) => single(
             key,
-            if text == NO_ANIMATION {
+            if is_none {
                 WireValue::Null
             } else {
                 WireValue::Text(text)

@@ -4,16 +4,16 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
-use super::evaluate::evaluate_value;
-use super::keys::{engine, wire};
-use super::motion::{animation, animation_longhand, transition};
-use super::translate::{
+use crate::values::evaluate::evaluate_value;
+use crate::values::keys::{engine, wire};
+use crate::values::motion::{animation, animation_longhand, transition};
+use crate::values::translate::{
     align_self, aspect_ratio, border, box_sides, color, container, container_name, container_type,
     cursor, flex_grow, font_family, font_weight, grid_columns, keyword, pair, pixels,
     scrollbar_color, size, text_decoration, ALIGNS, DIRECTIONS, DISPLAYS, FONT_STYLES, JUSTIFIES,
     SCROLLBAR_WIDTHS,
 };
-use super::Translation;
+use crate::values::Translation;
 
 const TEXT_INPUTS: &[&str] = &["text-field", "password-field", "number-field", "text-area"];
 const BORDERED: &[&str] = &[

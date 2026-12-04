@@ -1,10 +1,10 @@
 //! `calc()`, `min()`, `max()`, `clamp()`, `light-dark()` and `color-mix()`: the functions of a value
 //! the engine works out before a property reads it.
 
-use super::value::{channels_of, hex_of};
 use crate::js::number::{
-    fmt_number, is_decimal, is_js_space, js_extreme, js_number, js_round, js_trim, parse_float,
+    format_number, is_decimal, is_js_space, js_extreme, js_number, js_round, js_trim, parse_float,
 };
+use crate::values::value::{channels_of, hex_of};
 
 const CALLS: [&str; 6] = ["calc", "min", "max", "clamp", "light-dark", "color-mix"];
 const HELD: char = '\u{1}';
@@ -13,6 +13,7 @@ const HALF: f64 = 50.0;
 const FULL_PERCENT: f64 = 100.0;
 const BYTE: f64 = 255.0;
 const CLAMP_ARGUMENTS: usize = 3;
+const COLOR_CHANNELS: usize = 3;
 const PIXEL_UNIT: &str = "px";
 
 struct Quantity {
@@ -24,15 +25,18 @@ struct Quantity {
 pub(crate) fn close_paren_of(text: &str, open: usize) -> usize {
     let mut depth = 0_i32;
     for (index, byte) in text.bytes().enumerate().skip(open) {
-        if byte == b'(' {
+        let is_open = byte == b'(';
+        if is_open {
             depth += 1;
         }
 
-        if byte == b')' {
+        let is_close = byte == b')';
+        if is_close {
             depth -= 1;
         }
 
-        if depth == 0 {
+        let is_balanced = depth == 0;
+        if is_balanced {
             return index;
         }
     }
@@ -45,18 +49,21 @@ pub(crate) fn top_level_arguments(text: &str) -> Vec<&str> {
     let mut parts = Vec::new();
     let mut depth = 0_i32;
     let mut start = 0;
-    for (index, byte) in text.bytes().enumerate() {
-        if byte == b'(' {
+    for (i_byte, byte) in text.bytes().enumerate() {
+        let is_open = byte == b'(';
+        if is_open {
             depth += 1;
         }
 
-        if byte == b')' {
+        let is_close = byte == b')';
+        if is_close {
             depth -= 1;
         }
 
-        if byte == b',' && depth == 0 {
-            parts.push(js_trim(text.get(start..index).unwrap_or("")));
-            start = index + 1;
+        let is_separator = byte == b',' && depth == 0;
+        if is_separator {
+            parts.push(js_trim(text.get(start..i_byte).unwrap_or("")));
+            start = i_byte + 1;
         }
     }
 
@@ -78,9 +85,10 @@ impl ExpressionReader<'_> {
     }
 
     fn skip(&mut self) {
-        while self.bytes.get(self.cursor) == Some(&b' ') {
-            self.cursor += 1;
-        }
+        let spaces = self.bytes.get(self.cursor..).map_or(0, |rest| {
+            rest.iter().take_while(|byte| **byte == b' ').count()
+        });
+        self.cursor += spaces;
     }
 
     fn peek(&mut self) -> Option<u8> {
@@ -100,20 +108,27 @@ impl ExpressionReader<'_> {
     // `-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?` then `[a-z%]*`: where the number ends and where the unit does.
     fn number_token(&self) -> Option<(usize, usize)> {
         let mut end = self.cursor;
-        if self.bytes.get(end) == Some(&b'-') {
+        let is_signed = self.bytes.get(end) == Some(&b'-');
+        if is_signed {
             end += 1;
         }
 
         let whole_end = self.digits(end);
-        if whole_end > end {
+        let has_whole = whole_end > end;
+        if has_whole {
             end = whole_end;
-            if self.bytes.get(end) == Some(&b'.') {
+            let has_point = self.bytes.get(end) == Some(&b'.');
+            if has_point {
                 end = self.digits(end + 1);
             }
-        } else if self.bytes.get(end) == Some(&b'.') && self.digits(end + 1) > end + 1 {
-            end = self.digits(end + 1);
         } else {
-            return None;
+            let fraction_end = self.digits(end + 1);
+            let is_fraction = self.bytes.get(end) == Some(&b'.') && fraction_end > end + 1;
+            if !is_fraction {
+                return None;
+            }
+
+            end = fraction_end;
         }
 
         if matches!(self.bytes.get(end), Some(b'e' | b'E')) {
@@ -123,7 +138,8 @@ impl ExpressionReader<'_> {
             }
 
             let exponent_end = self.digits(exponent);
-            if exponent_end > exponent {
+            let has_exponent = exponent_end > exponent;
+            if has_exponent {
                 end = exponent_end;
             }
         }
@@ -141,7 +157,8 @@ impl ExpressionReader<'_> {
     }
 
     fn factor(&mut self) -> Option<Quantity> {
-        if self.peek() == Some(b'(') {
+        let is_call = self.peek() == Some(b'(');
+        if is_call {
             self.cursor += 1;
             let inner = self.sum()?;
             self.skip();
@@ -196,11 +213,13 @@ impl ExpressionReader<'_> {
         while let Some(operator @ (b'+' | b'-')) = self.peek() {
             self.cursor += 1;
             let right = self.product()?;
-            if right.unit != left.unit {
+            let is_mixed = right.unit != left.unit;
+            if is_mixed {
                 return None;
             }
 
-            left.amount += if operator == b'-' {
+            let is_minus = operator == b'-';
+            left.amount += if is_minus {
                 -right.amount
             } else {
                 right.amount
@@ -223,7 +242,7 @@ fn quantity_of(expression: &str) -> Option<Quantity> {
 fn format_quantity(quantity: &Quantity) -> String {
     format!(
         "{}{}",
-        fmt_number(js_round(quantity.amount * PRECISION) / PRECISION),
+        format_number(js_round(quantity.amount * PRECISION) / PRECISION),
         quantity.unit
     )
 }
@@ -273,9 +292,10 @@ fn color_mix(parts: &[&str]) -> Option<String> {
     let [_, _, _, alpha_b] = second;
     let alpha = alpha_a * first_weight + alpha_b * second_weight;
     let mut out = String::from("#");
-    for (left, right) in first.iter().zip(second.iter()).take(3) {
+    for (left, right) in first.iter().zip(second.iter()).take(COLOR_CHANNELS) {
         let premultiplied = left * alpha_a * first_weight + right * alpha_b * second_weight;
-        let channel = if alpha == 0.0 {
+        let is_transparent = alpha == 0.0;
+        let channel = if is_transparent {
             0.0
         } else {
             js_round(premultiplied / alpha).clamp(0.0, BYTE)
@@ -283,7 +303,8 @@ fn color_mix(parts: &[&str]) -> Option<String> {
         out.push_str(&hex_of(channel));
     }
 
-    if js_round(alpha) != BYTE {
+    let is_translucent = js_round(alpha) != BYTE;
+    if is_translucent {
         out.push_str(&hex_of(js_round(alpha).clamp(0.0, BYTE)));
     }
 
@@ -311,7 +332,8 @@ fn call_result(name: &str, inner: &str, is_dark: bool) -> Option<String> {
     let is_same_unit = quantities
         .iter()
         .all(|quantity| quantity.unit == first.unit);
-    if !is_same_unit || (name == "clamp" && quantities.len() != CLAMP_ARGUMENTS) {
+    let is_unusable = !is_same_unit || (name == "clamp" && quantities.len() != CLAMP_ARGUMENTS);
+    if is_unusable {
         return None;
     }
 
@@ -333,7 +355,12 @@ fn last_call(text: &str) -> Option<(usize, &'static str)> {
     let bytes = text.as_bytes();
     let mut found = None;
     let mut index = 0;
-    while index < bytes.len() {
+    loop {
+        let is_inside = index < bytes.len();
+        if !is_inside {
+            break;
+        }
+
         let is_start = index == 0
             || bytes.get(index - 1).is_none_or(|before| {
                 !(before.is_ascii_alphanumeric() || *before == b'_' || *before == b'-')

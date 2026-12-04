@@ -1,12 +1,13 @@
 //! The translators: a declaration's value in, the style keys it writes out, or the reason it cannot.
 
-use super::keys::{engine, wire};
-use super::value::{parse_color, parse_length, split_value};
-use super::Translation;
 use crate::js::number::{is_decimal, js_number, js_trim};
 use crate::js::object::{JsObject, WireValue};
+use crate::values::keys::{engine, wire};
+use crate::values::value::{parse_color, parse_length, split_value};
+use crate::values::Translation;
 
 const MAX_BOX_VALUES: usize = 4;
+const LEFT_SIDE: usize = 3;
 const MAX_GAP_VALUES: usize = 2;
 const BOLD_FROM: u32 = 600;
 const NORMAL_WEIGHT: f64 = 400.0;
@@ -98,14 +99,15 @@ pub(crate) fn box_sides(keys: &[&'static str; 4], value: &str) -> Translation {
     let parts = split_value(value);
     let lengths = lengths_of(&parts);
     let is_count_valid = (1..=MAX_BOX_VALUES).contains(&parts.len());
-    if !is_count_valid || lengths.len() != parts.len() {
+    let is_malformed = !is_count_valid || lengths.len() != parts.len();
+    if is_malformed {
         return Err(format!("\"{value}\" is not one to four lengths in px"));
     }
 
     let top = lengths.first().copied().unwrap_or(0.0);
     let right = lengths.get(1).copied().unwrap_or(top);
     let bottom = lengths.get(2).copied().unwrap_or(top);
-    let left = lengths.get(3).copied().unwrap_or(right);
+    let left = lengths.get(LEFT_SIDE).copied().unwrap_or(right);
     let mut object = JsObject::new();
     for (key, side) in keys.iter().zip([top, right, bottom, left]) {
         object.insert(*key, WireValue::Number(side));
@@ -136,11 +138,13 @@ pub(crate) fn pair(keys: [&'static str; 2], value: &str) -> Translation {
 pub(crate) fn flex_grow(value: &str) -> Translation {
     let parts = split_value(value);
     let lower = js_trim(value).to_lowercase();
-    if lower == "none" {
+    let is_none = lower == "none";
+    if is_none {
         return single(wire::FLEX_GROW, WireValue::Number(0.0));
     }
 
-    if lower == AUTO {
+    let is_auto = lower == AUTO;
+    if is_auto {
         return single(wire::FLEX_GROW, WireValue::Number(1.0));
     }
 
@@ -152,7 +156,8 @@ pub(crate) fn flex_grow(value: &str) -> Translation {
             || part.bytes().all(|byte| byte.is_ascii_digit()) && !part.is_empty()
     });
     let number = js_number(grow);
-    if grow.is_empty() || number.is_nan() || number < 0.0 || !is_basis_zero {
+    let is_unusable = grow.is_empty() || number.is_nan() || number < 0.0 || !is_basis_zero;
+    if is_unusable {
         return Err(format!(
             "\"{value}\" is not supported (supported: a number, \"none\", \"auto\", or \"<grow> <shrink> <basis>\" with a basis of 0 or auto)"
         ));
@@ -187,14 +192,20 @@ pub(crate) fn grid_columns(value: &str) -> Translation {
     let mut tracks = Vec::new();
     for part in split_value(value) {
         let (count, track) = repeat_of(&part).unwrap_or((1.0, part.as_str()));
-        if !is_track(track) || count < 1.0 {
+        let is_unusable = !is_track(track) || count < 1.0;
+        if is_unusable {
             return Err(format!(
                 "\"{part}\" is not supported (supported: \"<n>fr\", \"auto\" and \"repeat(<count>, <n>fr|auto)\")"
             ));
         }
 
         let mut written = 0.0;
-        while written < count {
+        loop {
+            let is_short = written < count;
+            if !is_short {
+                break;
+            }
+
             tracks.push(track.to_owned());
             written += 1.0;
         }
@@ -224,7 +235,8 @@ pub(crate) fn size(
         return Ok(object);
     }
 
-    if lower == AUTO {
+    let is_auto = lower == AUTO;
+    if is_auto {
         object.insert(key, WireValue::Null);
     } else {
         object = pixels(key, value)?;
@@ -253,7 +265,8 @@ pub(crate) fn font_weight(value: &str) -> Translation {
         "bold" => BOLD_WEIGHT,
         other => js_number(other),
     };
-    if weight.is_nan() || weight < 1.0 {
+    let is_unusable = weight.is_nan() || weight < 1.0;
+    if is_unusable {
         return Err(format!("\"{value}\" is not a weight (supported: normal, bold and a number; {BOLD_FROM} and up is bold)"));
     }
 
@@ -262,7 +275,7 @@ pub(crate) fn font_weight(value: &str) -> Translation {
 
 /// `font-family`: the first family, a generic one by the IDE's name for it.
 pub(crate) fn font_family(value: &str) -> Translation {
-    let first = value.split(',').next().map(js_trim).unwrap_or("");
+    let first = value.split(',').next().map_or("", js_trim);
     let unquoted = first.strip_prefix(['"', '\'']).unwrap_or(first);
     let unquoted = unquoted.strip_suffix(['"', '\'']).unwrap_or(unquoted);
     let lower = unquoted.to_lowercase();
@@ -276,7 +289,8 @@ pub(crate) fn font_family(value: &str) -> Translation {
 /// `border`: a width, `solid` or `none`, and a color.
 pub(crate) fn border(value: &str) -> Translation {
     let parts = split_value(value);
-    if parts.is_empty() || parts.len() > BORDER_PARTS {
+    let is_malformed = parts.is_empty() || parts.len() > BORDER_PARTS;
+    if is_malformed {
         return Err(format!(
             "\"{value}\" is not \"<width> <style> <color>\" (the style is solid or none)"
         ));
@@ -289,15 +303,14 @@ pub(crate) fn border(value: &str) -> Translation {
             Some(WireValue::Number(width)) => Some(*width),
             _ => None,
         };
-        if lower == "solid" || lower == "none" {
-            let width = if lower == "none" {
-                0.0
-            } else {
-                current.unwrap_or(1.0)
-            };
+        let is_plain_style = lower == "solid" || lower == "none";
+        if is_plain_style {
+            let is_none = lower == "none";
+            let width = if is_none { 0.0 } else { current.unwrap_or(1.0) };
             object.insert(wire::BORDER_WIDTH, WireValue::Number(width));
         } else if let Some(width) = parse_length(&lower) {
-            let width = if current == Some(0.0) { 0.0 } else { width };
+            let is_hidden = current == Some(0.0);
+            let width = if is_hidden { 0.0 } else { width };
             object.insert(wire::BORDER_WIDTH, WireValue::Number(width));
         } else if let Some(color) = parse_color(&lower) {
             object.insert(wire::BORDER_COLOR, WireValue::Text(color));
@@ -315,11 +328,11 @@ pub(crate) fn border(value: &str) -> Translation {
 pub(crate) fn scrollbar_color(value: &str) -> Translation {
     let parts = split_value(value);
     let mut object = JsObject::new();
-    if parts.len() == 1
+    let is_auto = parts.len() == 1
         && parts
             .first()
-            .is_some_and(|part| part.to_lowercase() == AUTO)
-    {
+            .is_some_and(|part| part.to_lowercase() == AUTO);
+    if is_auto {
         object.insert(wire::SCROLLBAR_THUMB, WireValue::Null);
         object.insert(wire::SCROLLBAR_TRACK, WireValue::Null);
         return Ok(object);
@@ -331,7 +344,8 @@ pub(crate) fn scrollbar_color(value: &str) -> Translation {
             "\"{value}\" is not \"auto\" or \"<thumb color> <track color>\""
         ));
     };
-    if parts.len() != 2 {
+    let is_unpaired = parts.len() != 2;
+    if is_unpaired {
         return Err(format!(
             "\"{value}\" is not \"auto\" or \"<thumb color> <track color>\""
         ));
@@ -355,7 +369,8 @@ pub(crate) fn text_decoration(value: &str) -> Translation {
 
 /// `cursor`: a keyword; `inherit` writes nothing, so the inherited one stays.
 pub(crate) fn cursor(value: &str) -> Translation {
-    if js_trim(value).to_lowercase() == INHERIT {
+    let is_inherit = js_trim(value).to_lowercase() == INHERIT;
+    if is_inherit {
         return Ok(JsObject::new());
     }
 
@@ -364,7 +379,8 @@ pub(crate) fn cursor(value: &str) -> Translation {
 
 /// `align-self`: `auto` takes it back out.
 pub(crate) fn align_self(value: &str) -> Translation {
-    if js_trim(value).to_lowercase() == AUTO {
+    let is_auto = js_trim(value).to_lowercase() == AUTO;
+    if is_auto {
         return single(wire::ALIGN_SELF, WireValue::Null);
     }
 
@@ -381,9 +397,10 @@ pub(crate) fn container_type(value: &str) -> Translation {
         ));
     }
 
+    let is_normal = lower == "normal";
     single(
         engine::CONTAINER_TYPE,
-        if lower == "normal" {
+        if is_normal {
             WireValue::Null
         } else {
             WireValue::Text(lower)
@@ -455,7 +472,8 @@ pub(crate) fn aspect_ratio(value: &str) -> Translation {
     let ratio = match text.split_once('/') {
         Some((top, bottom)) => {
             let (top, bottom) = (top.trim_end(), bottom.trim_start());
-            if is_decimal(top, false) && is_decimal(bottom, false) {
+            let is_ratio = is_decimal(top, false) && is_decimal(bottom, false);
+            if is_ratio {
                 js_number(top) / js_number(bottom)
             } else {
                 f64::NAN
@@ -464,7 +482,8 @@ pub(crate) fn aspect_ratio(value: &str) -> Translation {
         None if is_decimal(text, false) => js_number(text),
         None => f64::NAN,
     };
-    if ratio.is_finite() && ratio > 0.0 {
+    let is_usable = ratio.is_finite() && ratio > 0.0;
+    if is_usable {
         return single(engine::ASPECT_RATIO, WireValue::Number(ratio));
     }
 

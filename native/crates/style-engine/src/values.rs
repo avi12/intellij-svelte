@@ -9,9 +9,7 @@ mod translate;
 mod value;
 
 pub use evaluate::evaluate_value;
-pub(crate) use evaluate::{close_paren_of, top_level_arguments};
 pub use properties::{explain_declaration, property_of, unsupported_reason, Property};
-pub(crate) use properties::{is_engine_key, is_inherited_key};
 pub use value::{parse_color, parse_length, split_value};
 
 use crate::js::object::JsObject;

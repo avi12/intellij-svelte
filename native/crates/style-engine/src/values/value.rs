@@ -7,6 +7,8 @@ use crate::js::number::{
 const BYTE: f64 = 255.0;
 const FULL_PERCENT: f64 = 100.0;
 const HEX_RADIX: u32 = 16;
+const ALPHA_PART: usize = 3;
+const SHORT_HEX_DIGITS: usize = 4;
 
 const NAMED_COLORS: [(&str, &str); 10] = [
     ("black", "#000000"),
@@ -28,7 +30,8 @@ pub fn split_value(value: &str) -> Vec<String> {
     let mut quote: Option<char> = None;
     let mut current = String::new();
     for character in js_trim(value).chars() {
-        if character == '"' || character == '\'' {
+        let is_quote = character == '"' || character == '\'';
+        if is_quote {
             quote = match quote {
                 Some(open) if open == character => None,
                 Some(open) => Some(open),
@@ -37,11 +40,13 @@ pub fn split_value(value: &str) -> Vec<String> {
         }
 
         let is_outside = quote.is_none();
-        if is_outside && character == '(' {
+        let is_opening = is_outside && character == '(';
+        if is_opening {
             depth += 1;
         }
 
-        if is_outside && character == ')' {
+        let is_closing = is_outside && character == ')';
+        if is_closing {
             depth -= 1;
         }
 
@@ -65,7 +70,8 @@ pub fn split_value(value: &str) -> Vec<String> {
 
 /// Reads a length: `0` or a number of `px`, the one unit the IDE's scale can take.
 pub fn parse_length(text: &str) -> Option<f64> {
-    if text == "0" {
+    let is_zero = text == "0";
+    if is_zero {
         return Some(0.0);
     }
 
@@ -119,8 +125,9 @@ fn parse_function_color(body: &str) -> Option<String> {
     let red = channel_of(parts.first()?)?;
     let green = channel_of(parts.get(1)?)?;
     let blue = channel_of(parts.get(2)?)?;
-    let alpha = alpha_of(parts.get(3).copied())?;
-    let suffix = if (alpha - BYTE).abs() < f64::EPSILON {
+    let alpha = alpha_of(parts.get(ALPHA_PART).copied())?;
+    let is_opaque = (alpha - BYTE).abs() < f64::EPSILON;
+    let suffix = if is_opaque {
         String::new()
     } else {
         hex_of(alpha)
@@ -149,7 +156,8 @@ pub fn parse_color(text: &str) -> Option<String> {
             return None;
         }
 
-        if digits.len() <= 4 {
+        let is_short = digits.len() <= SHORT_HEX_DIGITS;
+        if is_short {
             return Some(format!(
                 "#{}",
                 digits
@@ -166,7 +174,8 @@ pub fn parse_color(text: &str) -> Option<String> {
         .strip_prefix("rgba(")
         .or_else(|| value.strip_prefix("rgb("))?
         .strip_suffix(')')?;
-    if body.is_empty() || body.contains('\n') {
+    let is_unreadable = body.is_empty() || body.contains('\n');
+    if is_unreadable {
         return None;
     }
 
@@ -178,8 +187,8 @@ pub(crate) fn channels_of(text: &str) -> Option<[f64; 4]> {
     let color = parse_color(text)?;
     let digits = color.get(1..)?;
     let mut bytes = [BYTE; 4];
-    for (index, byte) in bytes.iter_mut().enumerate() {
-        let offset = index * 2;
+    for (i_channel, byte) in bytes.iter_mut().enumerate() {
+        let offset = i_channel * 2;
         if let Some(pair) = digits.get(offset..offset + 2) {
             *byte = u8::from_str_radix(pair, HEX_RADIX).map_or(f64::NAN, f64::from);
         }

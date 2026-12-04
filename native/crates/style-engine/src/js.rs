@@ -5,7 +5,7 @@ pub mod object;
 
 use serde_json::Value;
 
-use number::fmt_number;
+use number::format_number;
 
 /// `String(value)` of an attribute's JSON value; `None` for `null`.
 pub(crate) fn js_string(value: &Value) -> Option<String> {
@@ -19,7 +19,7 @@ fn stringify(value: &Value) -> String {
     match value {
         Value::Null => String::new(),
         Value::Bool(flag) => flag.to_string(),
-        Value::Number(number) => number.as_f64().map(fmt_number).unwrap_or_default(),
+        Value::Number(number) => number.as_f64().map_or_default(format_number),
         Value::String(text) => text.clone(),
         Value::Array(items) => items.iter().map(stringify).collect::<Vec<_>>().join(","),
         Value::Object(_) => "[object Object]".to_owned(),
@@ -32,14 +32,16 @@ pub(crate) fn split_runs(text: &str, separator: char) -> Vec<&str> {
     let mut start = 0;
     let mut chars = text.char_indices().peekable();
     while let Some((index, character)) = chars.next() {
-        if character != separator {
+        let is_other = character != separator;
+        if is_other {
             continue;
         }
 
         pieces.push(text.get(start..index).unwrap_or(""));
         let mut end = index + character.len_utf8();
         while let Some(&(next, following)) = chars.peek() {
-            if following != separator {
+            let is_run_over = following != separator;
+            if is_run_over {
                 break;
             }
 
