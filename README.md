@@ -74,6 +74,7 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.action.ts`         | An action: `export const action = defineAction({ text, shortcut, run() {} })`                                                                                        |
 | `<name>.settings.svelte`   | A page of the Settings dialog; `export const settingsPage = defineSettingsPage({ title, parent })` is optional                                                       |
 | `background.ts`            | Runs when a project opens: `export const background = defineBackground(() => {})`                                                                                    |
+| `<name>.run.ts`            | A run configuration type: `export const runConfiguration = defineRunConfiguration({ options, editor, run, producer })`                                               |
 | `<name>.diagnostics.ts`    | Problems underlined in the editor, with fixes: `defineDiagnostics({ filePatterns, run })`                                                                            |
 | `<name>.inlays.ts`         | Small pictures inside a line: `defineInlays({ filePatterns, run })`                                                                                                  |
 | `<name>.completion.ts`     | Suggestions at the caret: `defineCompletion({ filePatterns, run })`                                                                                                  |
@@ -364,6 +365,28 @@ What an IDE has and a browser does not, from `intellij-svelte/ide`; each area is
 
 Everything a call makes in the IDE (highlighters, embeds, listeners) is removed when the plugin stops, so a re-run under
 `dev` starts clean
+
+## Run configurations
+
+`<name>.run.ts` adds a type to Run/Debug Configurations. Only `run` is required: it names the program, and its
+output shows in the Run tool window
+
+```ts
+export const runConfiguration = defineRunConfiguration({
+  options: z.object({ script: z.string().default("dev") }),
+  editor: ScriptEditor,
+  run: ({ options }) => ({ command: "npm", args: ["run", options.script] }),
+  producer: { filePatterns: ["package.json"], produce: () => ({ name: "dev" }) }
+});
+```
+
+- `options` are saved with each configuration; every one needs a default
+- `editor` is a Svelte component with `let { options }: RunEditorProps<Options> = $props()`; bind fields to
+  `$options.script`
+- `validate(options)` returns why a configuration cannot run
+- Under `dev`, adding, editing and removing a `.run.ts` file applies live
+
+See `examples/runner-mini`
 
 ## Language features
 
