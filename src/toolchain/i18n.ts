@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { type Catalog, type CatalogEntry, type Catalogs, catalogSchema } from "#src/i18n/catalog.js";
+import { type Catalog, type CatalogEntry, type Catalogs, catalogSchema } from "#src/i18n/catalog/catalog.js";
 import type { I18nConfig } from "#src/i18n/config.js";
 import { plannedFileSchema } from "#src/manifest/files.js";
 

@@ -1,9 +1,9 @@
-import type { CatalogEntry, Catalogs } from "./catalog.ts";
-import { detectLanguage } from "./detect.ts";
-import { formatMessage } from "./format.ts";
-import type { Substitutions } from "./format.ts";
-import { BidiDirection, bidiOf, localeChain, normalizeLocale } from "./locale.ts";
-import { getUILanguage, onUILanguageChanged } from "./ui-language.ts";
+import type { CatalogEntry, Catalogs } from "./catalog/catalog.ts";
+import { formatMessage } from "./catalog/format.ts";
+import type { Substitutions } from "./catalog/format.ts";
+import { detectLanguage } from "./language/detect.ts";
+import { BidiDirection, bidiOf, localeChain, normalizeLocale } from "./language/locale.ts";
+import { getUILanguage, onUILanguageChanged } from "./language/ui-language.ts";
 
 /** The names every catalog answers, as in `chrome.i18n`. */
 export const PredefinedMessage = {

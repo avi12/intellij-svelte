@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { CATALOGS, DETECT_CASES, EXTENSION_ID, MESSAGE_CASES, UI_LANGUAGE_CASES } from "./conformance.cases.ts";
+import { getUILanguage, setUILanguage } from "./language/ui-language.ts";
 import { defineI18n } from "./messages.ts";
-import { getUILanguage, setUILanguage } from "./ui-language.ts";
 
 const i18n = defineI18n({
   catalogs: CATALOGS,

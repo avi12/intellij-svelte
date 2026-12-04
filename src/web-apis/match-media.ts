@@ -6,7 +6,7 @@ import {
   setHostEnvironment
 } from "#src/css/resolve/environment.js";
 import { parseMediaQuery } from "#src/css/resolve/media.js";
-import { setUILanguage } from "#src/i18n/ui-language.js";
+import { setUILanguage } from "#src/i18n/language/ui-language.js";
 import type { HostEnvironment, Theme } from "#src/protocol/areas/platform/session.js";
 
 const CHANGE_EVENT = "change";

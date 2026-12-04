@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { i18n as globalI18n } from "./global.ts";
-import { bidiOf, localeChain } from "./locale.ts";
+import { bidiOf, localeChain } from "./language/locale.ts";
+import { setUILanguage } from "./language/ui-language.ts";
 import { defineI18n } from "./messages.ts";
-import { setUILanguage } from "./ui-language.ts";
 
 const english = {
   hello: {
