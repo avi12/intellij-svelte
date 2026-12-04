@@ -6,6 +6,7 @@ import { init, parse } from "es-module-lexer";
 
 import { createHotContext, type HotRegistrations } from "./hot.ts";
 import type { PushedModule, RuntimeMessage } from "./protocol.ts";
+import { trackTimers } from "./timers.ts";
 
 // The project modules the runtime holds. Node evaluates each version under its own URL, the file's own with a
 // version query, so `import.meta.url` and the paths read from it stay right. Node's module map never forgets a URL,
@@ -33,6 +34,8 @@ export interface ModuleVersion extends HotRegistrations {
   url: string;
   /** The project modules it imports, statically or through `import("...")` with a literal. */
   imports: string[];
+  /** The timers its code started, which end when it is replaced. */
+  timers: Set<NodeJS.Timeout>;
 }
 
 function projectImportsOf(code: string) {
@@ -67,6 +70,9 @@ export async function createModuleGraph({
   const unloaded = new Map<string, string>();
   const unevaluated = new Map<string, ModuleVersion>();
   const hotData = new Map<string, Record<string, unknown>>();
+  /** The timers of every version, by its URL. */
+  const timersByUrl = new Map<string, Set<NodeJS.Timeout>>();
+  trackTimers(url => timersByUrl.get(url));
 
   function dataOf(id: string) {
     const data = hotData.get(id) ?? {};
@@ -102,8 +108,10 @@ export async function createModuleGraph({
       imports: projectImportsOf(code),
       accepts: [],
       dependencyAccepts: new Map(),
-      disposes: []
+      disposes: [],
+      timers: new Set()
     };
+    timersByUrl.set(version.url, version.timers);
     unloaded.set(version.url, PREAMBLE + code);
     unevaluated.set(version.url, version);
     versions.set(id, version);

@@ -4,7 +4,12 @@ import type { Boundary, PushedModule } from "./protocol.ts";
 type ModuleGraph = Awaited<ReturnType<typeof createModuleGraph>>;
 
 async function disposeAll({ graph, versions }: { graph: ModuleGraph; versions: ModuleVersion[] }) {
-  for (const { id, disposes } of versions) {
+  for (const { id, disposes, timers } of versions) {
+    for (const timer of timers) {
+      clearTimeout(timer);
+    }
+
+    timers.clear();
     const data = graph.dataOf(id);
     for (const dispose of disposes) {
       await dispose(data);
