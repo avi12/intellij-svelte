@@ -12,6 +12,7 @@
 
 mod answer;
 pub mod extensions;
+pub mod grammar;
 pub mod i18n;
 pub mod manifest;
 pub mod theme;

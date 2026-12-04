@@ -27,395 +27,500 @@ The deep reference; the [README](README.md) has the quick start and the overview
 
 Every export by name; find its entry with a search for `### \`name\``. The IDE's generated classes are not listed here: see [Reference `intellij-svelte/bridge/types`](#reference-intellij-sveltebridgetypes)
 
-| Name                             | Kind      | Import from                                                                             |
-| -------------------------------- | --------- | --------------------------------------------------------------------------------------- |
-| `acceptedValues`                 | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
-| `ActionContext`                  | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `ActionGroup`                    | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `ActionGroup`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `ActionGroupId`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `ActionGroupOptions`             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `ActionHandler`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `actionId`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `actionIdsFeature`               | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
-| `actionNamesFeature`             | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
-| `ActionOptions`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `ActionPlace`                    | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `ActionPlace`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `ActionState`                    | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `addHighlighters`                | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `AddHighlighters`                | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `AddonExports`                   | type      | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
-| `AddonSwapListener`              | type      | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
-| `alert`                          | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `applyEdits`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `ApplyEdits`                     | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `AudioClip`                      | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
-| `AudioDevice`                    | type      | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
-| `AudioInput`                     | class     | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
-| `AudioInputData`                 | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
-| `AudioInputError`                | class     | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
-| `AudioInputFailure`              | enum      | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
-| `AudioInputOptions`              | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
-| `AudioOutput`                    | class     | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
-| `AudioPlayer`                    | class     | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
-| `AudioPlayerOptions`             | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
-| `BatchBuilder`                   | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
-| `BidiDirection`                  | enum      | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
-| `bidiOf`                         | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
-| `bridge`                         | const     | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
-| `BridgeValueError`               | class     | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
-| `Button`                         | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `ButtonProps`                    | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `CallOptions`                    | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
-| `CallSpec`                       | type      | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
-| `Catalog`                        | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
-| `Catalogs`                       | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
-| `catalogSchema`                  | const     | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
-| `CheckBox`                       | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `CheckBoxProps`                  | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `ClickableProps`                 | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `clipboard`                      | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `ClosedEditor`                   | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `ComboBox`                       | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `ComboBoxProps`                  | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `completionFeature`              | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
-| `CompletionItem`                 | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `CompletionOptions`              | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `CompletionResult`               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `Config`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `confirm`                        | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `ContainerProps`                 | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `createFakeIde`                  | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
-| `cssProperties`                  | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
-| `cssPseudoClasses`               | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
-| `cssPseudoElements`              | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
-| `cssRegistrySchema`              | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
-| `cssTags`                        | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
-| `currentApplication`             | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
-| `currentProject`                 | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
-| `declarationProblem`             | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
-| `declarationProblemSchema`       | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
-| `declarationWarning`             | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
-| `defineAction`                   | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineBackground`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineCompletion`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineConfig`                   | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineDiagnostics`              | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineEditorTabs`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineExtension`                | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineExtension`                | function  | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
-| `defineFileIcons`                | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineHover`                    | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineI18n`                     | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
-| `defineInlays`                   | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineIntentions`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineMessaging`                | function  | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
-| `defineProjectBadges`            | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineReferences`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineSettings`                 | function  | [intellij-svelte/settings](#reference-intellij-sveltesettings)                          |
-| `defineSettingsPage`             | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineStatusBarWidget`          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineTheme`                    | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineToolWindow`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `DetectedLanguage`               | interface | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
-| `detectLanguage`                 | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
-| `Diagnostic`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `DiagnosticFix`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `DiagnosticSeverity`             | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `DiagnosticSeverity`             | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `diagnosticsFeature`             | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
-| `DiagnosticsOptions`             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `Dialog`                         | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `DialogProps`                    | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `DocumentChange`                 | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `DocumentPosition`               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `DocumentPosition`               | type      | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
-| `DocumentText`                   | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `EditorState`                    | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `EditorTabsOptions`              | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `EmbedOptions`                   | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `EnumValue`                      | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
-| `ExtensionBinding`               | interface | [intellij-svelte/extensions (internal)](#internal-intellij-svelteextensions)            |
-| `ExtensionDefinition`            | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `ExtensionDefinition`            | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
-| `ExtensionImplementation`        | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
-| `ExtensionOptions`               | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `ExtensionOptions`               | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
-| `ExtensionOs`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `ExtensionPointArea`             | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `extensionsFeature`              | function  | [intellij-svelte/extensions (internal)](#internal-intellij-svelteextensions)            |
-| `FakeIdeOptions`                 | type      | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
-| `FileIconsOptions`               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `FilesChanged`                   | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `findPadeSession`                | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `findUnnamedWidgets`             | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
-| `FixScope`                       | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `FixScope`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `flushSchema`                    | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
-| `FontStyle`                      | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `FontStyle`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `formatMessage`                  | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
-| `GetDataType`                    | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
-| `GetReturnType`                  | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
-| `getUILanguage`                  | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
-| `GroupAnchor`                    | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `GroupAnchor`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `GutterClick`                    | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `Handle`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `Handle`                         | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
-| `HexColor`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `HighlighterLayer`               | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `HighlighterLayer`               | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `HighlightersOptions`            | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `HighlightersStyle`              | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `HighlighterStyle`               | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `HighlightRange`                 | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `Hover`                          | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `hoverFeature`                   | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
-| `HoverOptions`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `HtmlPane`                       | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `HtmlPaneProps`                  | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `i18n`                           | const     | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
-| `I18nOptions`                    | interface | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
-| `Icon`                           | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `ICON_NAMES`                     | const     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `IconedProps`                    | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `IconName`                       | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `IconProps`                      | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `IdeNotConnectedError`           | class     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `ImageBox`                       | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `Inlay`                          | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `inlaysFeature`                  | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
-| `InlaysOptions`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `installWebApis`                 | function  | [intellij-svelte/web-apis (internal)](#internal-intellij-svelteweb-apis)                |
-| `intellijDiagnostics`            | function  | [intellij-svelte/preprocess](#reference-intellij-sveltepreprocess)                      |
-| `intellijSvelte`                 | function  | [intellij-svelte/vite](#reference-intellij-sveltevite)                                  |
-| `Intention`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `intentionsFeature`              | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
-| `IntentionsOptions`              | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `isJavaObject`                   | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
-| `isProjectActive`                | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `javaClass`                      | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
-| `javaClassName`                  | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
-| `JavaObject`                     | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
-| `Label`                          | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `LabelProps`                     | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `LanguageDocument`               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `LanguageDocument`               | type      | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
-| `LanguageImage`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `LightDark`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `LineStatus`                     | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `LineStatus`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `Link`                           | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `List`                           | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `listAudioInputs`                | function  | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
-| `listFonts`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `ListProps`                      | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `ListRowInfo`                    | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `LiveMode`                       | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `loadStorage`                    | function  | [intellij-svelte/web-apis/storage (internal)](#internal-intellij-svelteweb-apisstorage) |
-| `localeChain`                    | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
-| `localStorage`                   | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `Manifest`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `matchMedia`                     | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `matchRanges`                    | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
-| `MaybePromise`                   | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
-| `mediaAnswerSchema`              | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
-| `MediaQueryList`                 | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `MediaQueryListEvent`            | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `Message`                        | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
-| `MessageHandler`                 | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
-| `MessageIcon`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `Messaging`                      | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
-| `MessagingClosedError`           | class     | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
-| `MessagingError`                 | class     | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
-| `MessagingOptions`               | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
-| `MessagingSetup`                 | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
-| `mountEmbed`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `NAMED_TAGS`                     | const     | [intellij-svelte/testing (internal)](#internal-intellij-sveltetesting)                  |
-| `NoActionsError`                 | class     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `normalizeLocale`                | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
-| `noticeRestartInputs`            | function  | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
-| `Notification`                   | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `NotificationAction`             | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `NotificationClickEvent`         | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `NotificationGroupDisplayType`   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `NotificationOptions`            | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `NotificationType`               | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `NotificationType`               | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `NumberField`                    | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `NumberFieldProps`               | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `offsetAt`                       | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
-| `onAddonSwap`                    | function  | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
-| `onDocumentChanged`              | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `onEditorClosed`                 | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `onFilesChanged`                 | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `onStop`                         | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `onUILanguageChanged`            | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
-| `openFile`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `OpenFile`                       | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `openInBrowser`                  | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `PadeSendResult`                 | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `PadeSendStatus`                 | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `PadeSession`                    | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `PadeSessionOptions`             | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `PagesOptions`                   | interface | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
-| `Panel`                          | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `PanelProps`                     | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `parseCatalog`                   | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
-| `PcmFormat`                      | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
-| `Pending`                        | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
-| `PluginDefinition`               | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
-| `PluginFeature`                  | type      | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
-| `PluginFeatureContext`           | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
-| `PointName`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `PointName`                      | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
-| `PolySymbolReferenceProblemKind` | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `Popup`                          | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `PopupPlacement`                 | enum      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `PopupProps`                     | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `positionAt`                     | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
-| `PredefinedMessage`              | enum      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
-| `Progress`                       | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `ProgressBar`                    | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `ProgressBarProps`               | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `ProgressLocation`               | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `ProgressLocation`               | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `ProgressOptions`                | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `ProjectBadgesOptions`           | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `ProjectInfo`                    | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `projectStorage`                 | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `prompt`                         | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `ProtocolVersionError`           | class     | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
-| `ProtocolWithReturn`             | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
-| `ProviderKind`                   | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `ProviderKind`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `publicPath`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `readDocument`                   | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `readEditor`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `readIcon`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `readImage`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `readProjectInfo`                | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `readThemeColors`                | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `Reference`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `referencesFeature`              | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
-| `ReferencesOptions`              | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `refreshProviders`               | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `Register`                       | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `Register`                       | interface | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
-| `RemoveListener`                 | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
-| `replaceActionInDevelopment`     | function  | [intellij-svelte/dev (internal)](#internal-intellij-sveltedev)                          |
-| `replaceSelection`               | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `RequestFrame`                   | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
-| `requestFrameSchema`             | const     | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
-| `resolveReferences`              | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `ResponseFrame`                  | type      | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
-| `responseFrameSchema`            | const     | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
-| `RestartInput`                   | interface | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
-| `Reveal`                         | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `RevealProps`                    | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `runAction`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `RunOptions`                     | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
-| `runPlugin`                      | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
-| `runPluginInDevelopment`         | function  | [intellij-svelte/dev (internal)](#internal-intellij-sveltedev)                          |
-| `runProvider`                    | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
-| `runtimeAddon`                   | function  | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
-| `ScrollPane`                     | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `ScrollPaneProps`                | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `ScrollTarget`                   | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `scrollTo`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `SearchField`                    | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `SearchFieldProps`               | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `secrets`                        | const     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `SendArguments`                  | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
-| `sendKeys`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `SentMessage`                    | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
-| `Separator`                      | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `servePages`                     | function  | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
-| `sessionStorage`                 | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `setActionState`                 | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `setStatusBarMessage`            | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `SettingsDefaultsError`          | class     | [intellij-svelte/settings](#reference-intellij-sveltesettings)                          |
-| `SettingsPageOptions`            | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `settingsPagesFeature`           | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
-| `SettingsParent`                 | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `SettingsParent`                 | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `setUILanguage`                  | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
-| `showHint`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `showToolWindow`                 | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `Slider`                         | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `SliderProps`                    | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `Spinner`                        | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `SpinnerProps`                   | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `Splitter`                       | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `SplitterProps`                  | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `StatusBarAnchor`                | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `StatusBarAnchor`                | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `StatusBarPosition`              | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `StatusBarPosition`              | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `StatusBarWidget`                | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `StatusBarWidgetOptions`         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `statusBarWidgetsFeature`        | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
-| `StatusBarWidgetUpdate`          | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `Storage`                        | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `StorageScope`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `StorageScope`                   | enum      | [intellij-svelte/settings](#reference-intellij-sveltesettings)                          |
-| `StorageScope`                   | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `StyleEngine`                    | interface | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
-| `stylesheetCheckSchema`          | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
-| `Substitutions`                  | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
-| `SvgImage`                       | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `SvgImageProps`                  | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `Switch`                         | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `SwitchProps`                    | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `Tab`                            | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `Table`                          | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `TableCellInfo`                  | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `TableColumn`                    | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `TableProps`                     | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `TabProps`                       | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `Tabs`                           | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `TabsProps`                      | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `TaggedMap`                      | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
-| `TargetUIType`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `TestDocument`                   | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
-| `TextArea`                       | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `TextAreaProps`                  | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `TextEdit`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `TextEdit`                       | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `TextField`                      | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `TextFieldProps`                 | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `TextProps`                      | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `TextRange`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `ThemeColorKey`                  | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `ThemeColorKey`                  | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `ThemeColors`                    | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `ThemeEditorScheme`              | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `ThemeEffect`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `ThemeOptions`                   | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `ThemeParent`                    | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `ThemeParent`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `ThemeTextAttributes`            | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `ThreadDirective`                | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `ThreadDirective`                | enum      | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
-| `Tooltip`                        | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `TooltipProps`                   | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `ToolWindowAnchor`               | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `ToolWindowAnchor`               | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `ToolWindowExtractorMode`        | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `ToolWindowOptions`              | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `Topic`                          | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
-| `Tree`                           | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `TreeNode`                       | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `TreeProps`                      | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `UnnamedWidget`                  | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
-| `WebView`                        | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `WebViewPermission`              | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `WebViewProps`                   | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `WidgetProps`                    | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `withProgress`                   | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
-| `wordAt`                         | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| Name                                   | Kind      | Import from                                                                             |
+| -------------------------------------- | --------- | --------------------------------------------------------------------------------------- |
+| `acceptedValues`                       | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
+| `ActionContext`                        | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ActionGroup`                          | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ActionGroup`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ActionGroupId`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ActionGroupOptions`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ActionHandler`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `actionId`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `actionIdsFeature`                     | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `actionNamesFeature`                   | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `ActionOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ActionPlace`                          | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ActionPlace`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ActionState`                          | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `addHighlighters`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `AddHighlighters`                      | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `AddonExports`                         | type      | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `AddonSwapListener`                    | type      | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `alert`                                | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `applyEdits`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ApplyEdits`                           | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `AudioClip`                            | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioDevice`                          | type      | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioInput`                           | class     | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioInputData`                       | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioInputError`                      | class     | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioInputFailure`                    | enum      | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioInputOptions`                    | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioOutput`                          | class     | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioPlayer`                          | class     | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioPlayerOptions`                   | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `Banner`                               | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `BannerAction`                         | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `bannerFeature`                        | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `BannerOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `BannerStatus`                         | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `BannerStatus`                         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `BatchBuilder`                         | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `BidiDirection`                        | enum      | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `bidiOf`                               | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `bridge`                               | const     | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `BridgeValueError`                     | class     | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `BuildReload`                          | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `BuildToolOptions`                     | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `buildToolsFeature`                    | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `Button`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ButtonProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CallOptions`                          | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `CallSpec`                             | type      | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `Catalog`                              | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `Catalogs`                             | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `catalogSchema`                        | const     | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `CheckBox`                             | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CheckBoxProps`                        | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CheckinCommit`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `checkinFeature`                       | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `CheckinOptions`                       | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `choice`                               | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `ClickableProps`                       | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `clipboard`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `ClosedEditor`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `CodeStyleOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ColorChange`                          | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ColorInformation`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `colorsFeature`                        | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `ColorsOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ComboBox`                             | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ComboBoxProps`                        | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `completionFeature`                    | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
+| `CompletionItem`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `CompletionOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `CompletionResult`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `Config`                               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `confirm`                              | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `ContainerProps`                       | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `createFakeIde`                        | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `cssProperties`                        | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
+| `cssPseudoClasses`                     | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
+| `cssPseudoElements`                    | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
+| `cssRegistrySchema`                    | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `cssTags`                              | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
+| `currentApplication`                   | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `currentProject`                       | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `cut`                                  | const     | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `DebugAdapter`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DebugConfiguration`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DebugRequest`                         | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `declarationProblem`                   | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
+| `declarationProblemSchema`             | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `declarationWarning`                   | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
+| `defineAction`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineBackground`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineBanner`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineBuildTool`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineCheckinHandler`                 | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineCodeStyle`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineColors`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineCompletion`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineConfig`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineDiagnostics`                    | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineEditorTabs`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineExtension`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineExtension`                      | function  | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `defineFileIcons`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineFileTemplate`                   | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineFolding`                        | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineFormatter`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineGrammar`                        | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `defineHover`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineI18n`                           | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `defineInlays`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineIntentions`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineMarkers`                        | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineMessaging`                      | function  | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `definePostfixTemplates`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineProjectBadges`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineProjectTemplate`                | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineReferences`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineRename`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineRunConfiguration`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineSearch`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineSettings`                       | function  | [intellij-svelte/settings](#reference-intellij-sveltesettings)                          |
+| `defineSettingsPage`                   | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineStatusBarWidget`                | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineStructure`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineSymbols`                        | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineTheme`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineToolWindow`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DetectedLanguage`                     | interface | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `detectLanguage`                       | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `Diagnostic`                           | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DiagnosticFix`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DiagnosticSeverity`                   | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DiagnosticSeverity`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `diagnosticsFeature`                   | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
+| `DiagnosticsOptions`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `Dialog`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `DialogProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `DocumentChange`                       | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `DocumentPosition`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DocumentPosition`                     | type      | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `DocumentSymbol`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DocumentText`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `EditorState`                          | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `EditorTabsOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `EmbedOptions`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `EnumValue`                            | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `ExtensionBinding`                     | interface | [intellij-svelte/extensions (internal)](#internal-intellij-svelteextensions)            |
+| `ExtensionDefinition`                  | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ExtensionDefinition`                  | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `ExtensionImplementation`              | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `ExtensionOptions`                     | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ExtensionOptions`                     | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `ExtensionOs`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ExtensionPointArea`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `extensionsFeature`                    | function  | [intellij-svelte/extensions (internal)](#internal-intellij-svelteextensions)            |
+| `FakeIdeOptions`                       | type      | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `FileIconsOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `FilesChanged`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `fileTemplatesFeature`                 | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `findPadeSession`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `findUnnamedWidgets`                   | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `FixScope`                             | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `FixScope`                             | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `flushSchema`                          | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `foldingFeature`                       | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `FoldingOptions`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `FoldingRange`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `FontStyle`                            | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `FontStyle`                            | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `FormatContext`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `formatMessage`                        | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `formatterFeature`                     | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `FormatterOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `GetDataType`                          | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `GetReturnType`                        | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `getUILanguage`                        | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `GoTo`                                 | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `GoTo`                                 | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `Grammar`                              | type      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `GroupAnchor`                          | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `GroupAnchor`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `GutterClick`                          | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `Handle`                               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `Handle`                               | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `HexColor`                             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `HighlighterLayer`                     | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `HighlighterLayer`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `HighlightersOptions`                  | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `HighlightersStyle`                    | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `HighlighterStyle`                     | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `HighlightRange`                       | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `Hover`                                | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `hoverFeature`                         | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
+| `HoverOptions`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `HtmlPane`                             | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `HtmlPaneProps`                        | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `i18n`                                 | const     | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `I18nOptions`                          | interface | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `Icon`                                 | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ICON_NAMES`                           | const     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `IconedProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `IconName`                             | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `IconProps`                            | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `IdeNotConnectedError`                 | class     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ImageBox`                             | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `Inlay`                                | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `inlaysFeature`                        | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
+| `InlaysOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `installWebApis`                       | function  | [intellij-svelte/web-apis (internal)](#internal-intellij-svelteweb-apis)                |
+| `intellijDiagnostics`                  | function  | [intellij-svelte/preprocess](#reference-intellij-sveltepreprocess)                      |
+| `intellijSvelte`                       | function  | [intellij-svelte/vite](#reference-intellij-sveltevite)                                  |
+| `Intention`                            | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `intentionsFeature`                    | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
+| `IntentionsOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `isJavaObject`                         | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `isProjectActive`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `javaClass`                            | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `javaClassName`                        | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `JavaObject`                           | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `Label`                                | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `LabelProps`                           | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `LanguageDocument`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `LanguageDocument`                     | type      | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `LanguageImage`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `license`                              | const     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `License`                              | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `LicenseState`                         | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `LicenseState`                         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `LightDark`                            | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `LineMarker`                           | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `LineStatus`                           | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `LineStatus`                           | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `Link`                                 | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `LinkTarget`                           | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `List`                                 | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `listAudioInputs`                      | function  | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `listFonts`                            | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ListProps`                            | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ListRowInfo`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `LiveMode`                             | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `loadStorage`                          | function  | [intellij-svelte/web-apis/storage (internal)](#internal-intellij-svelteweb-apisstorage) |
+| `localeChain`                          | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `localStorage`                         | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `Manifest`                             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `markersFeature`                       | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `MarkersOptions`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `matchMedia`                           | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `matchRanges`                          | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `MaybePromise`                         | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `mediaAnswerSchema`                    | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `MediaQueryList`                       | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `MediaQueryListEvent`                  | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `Message`                              | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `MessageHandler`                       | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `MessageIcon`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `Messaging`                            | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `MessagingClosedError`                 | class     | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `MessagingError`                       | class     | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `MessagingOptions`                     | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `MessagingSetup`                       | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `mountEmbed`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `NAMED_TAGS`                           | const     | [intellij-svelte/testing (internal)](#internal-intellij-sveltetesting)                  |
+| `NoActionsError`                       | class     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `normalizeLocale`                      | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `noticeRestartInputs`                  | function  | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
+| `Notification`                         | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `NotificationAction`                   | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `NotificationClickEvent`               | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `NotificationGroupDisplayType`         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `NotificationOptions`                  | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `NotificationType`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `NotificationType`                     | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `NumberField`                          | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `NumberFieldProps`                     | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `offsetAt`                             | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `onAddonSwap`                          | function  | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `onDocumentChanged`                    | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `onEditorClosed`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `onFilesChanged`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `onStop`                               | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `onUILanguageChanged`                  | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `openFile`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `OpenFile`                             | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `openInBrowser`                        | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `operators`                            | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `optional`                             | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `PadeSendResult`                       | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `PadeSendStatus`                       | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `PadeSession`                          | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `PadeSessionOptions`                   | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `PagesOptions`                         | interface | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
+| `Panel`                                | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `PanelProps`                           | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `parseCatalog`                         | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `PcmFormat`                            | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `Pending`                              | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `PluginDefinition`                     | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `PluginFeature`                        | type      | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `PluginFeatureContext`                 | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `PointName`                            | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `PointName`                            | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `PolySymbolReferenceProblemKind`       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `Popup`                                | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `PopupPlacement`                       | enum      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `PopupProps`                           | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `positionAt`                           | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `PostfixContext`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `postfixFeature`                       | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `PostfixOptions`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `PostfixResult`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `Precedence`                           | type      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `PredefinedMessage`                    | enum      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `ProducedConfiguration`                | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ProducerFile`                         | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `Progress`                             | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ProgressBar`                          | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ProgressBarProps`                     | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ProgressLocation`                     | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ProgressLocation`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ProgressOptions`                      | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ProjectBadgesOptions`                 | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ProjectInfo`                          | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `projectStorage`                       | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `projectTemplatesFeature`              | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `prompt`                               | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `ProtocolVersionError`                 | class     | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `ProtocolWithReturn`                   | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `provideInDevelopment`                 | function  | [intellij-svelte/dev (internal)](#internal-intellij-sveltedev)                          |
+| `ProviderKind`                         | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ProviderKind`                         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `providersInDevelopment`               | function  | [intellij-svelte/dev (internal)](#internal-intellij-sveltedev)                          |
+| `publicPath`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `readDocument`                         | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `readEditor`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `readIcon`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `readImage`                            | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `readProjectInfo`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `readThemeColors`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `Reference`                            | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `References`                           | type      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `referencesFeature`                    | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
+| `ReferencesOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `refreshProviders`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `Register`                             | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `Register`                             | interface | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `RemoveListener`                       | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `RenameContext`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `RenameEdit`                           | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `renameFeature`                        | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `RenameOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `RenamePreparation`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `RenameTarget`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `repeat`                               | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `repeat1`                              | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `replaceActionInDevelopment`           | function  | [intellij-svelte/dev (internal)](#internal-intellij-sveltedev)                          |
+| `replaceRunConfigurationInDevelopment` | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `replaceSelection`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `RequestFrame`                         | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `requestFrameSchema`                   | const     | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
+| `resolveReferences`                    | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ResponseFrame`                        | type      | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
+| `responseFrameSchema`                  | const     | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
+| `RestartInput`                         | interface | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
+| `Reveal`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `RevealProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `RuleExpression`                       | type      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `RuleInput`                            | type      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `runAction`                            | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `RunCommand`                           | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `RunConfigurationDefinition`           | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `runConfigurationsFeature`             | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `RunContext`                           | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `RunDebugger`                          | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `RunEditorProps`                       | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `RunOptions`                           | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `runPlugin`                            | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `runPluginInDevelopment`               | function  | [intellij-svelte/dev (internal)](#internal-intellij-sveltedev)                          |
+| `RunProducer`                          | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `runProvider`                          | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `runtimeAddon`                         | function  | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `ScrollPane`                           | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ScrollPaneProps`                      | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ScrollTarget`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `scrollTo`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `searchFeature`                        | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `SearchField`                          | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `SearchFieldProps`                     | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `SearchOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `SearchResult`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `secrets`                              | const     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `SendArguments`                        | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `sendKeys`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `SentMessage`                          | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `Separator`                            | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `seq`                                  | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `servePages`                           | function  | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
+| `sessionStorage`                       | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `setActionState`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `setStatusBarMessage`                  | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `SettingsDefaultsError`                | class     | [intellij-svelte/settings](#reference-intellij-sveltesettings)                          |
+| `SettingsPageOptions`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `settingsPagesFeature`                 | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `SettingsParent`                       | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `SettingsParent`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `setUILanguage`                        | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `showHint`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `showToolWindow`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `Slider`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `SliderProps`                          | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `Spinner`                              | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `SpinnerProps`                         | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `Splitter`                             | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `SplitterProps`                        | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `StatusBarAnchor`                      | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `StatusBarAnchor`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `StatusBarPosition`                    | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `StatusBarPosition`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `StatusBarWidget`                      | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `StatusBarWidgetOptions`               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `statusBarWidgetsFeature`              | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `StatusBarWidgetUpdate`                | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `Storage`                              | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `StorageScope`                         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `StorageScope`                         | enum      | [intellij-svelte/settings](#reference-intellij-sveltesettings)                          |
+| `StorageScope`                         | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `structureFeature`                     | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `StructureOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `StyleEngine`                          | interface | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `stylesheetCheckSchema`                | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `Substitutions`                        | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `SvgImage`                             | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `SvgImageProps`                        | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `Switch`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `SwitchProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `symbolsFeature`                       | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `SymbolsOptions`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `Tab`                                  | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `Table`                                | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TableCellInfo`                        | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TableColumn`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TableProps`                           | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TabProps`                             | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `Tabs`                                 | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TabsProps`                            | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TaggedMap`                            | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `TargetUIType`                         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `TemplateContext`                      | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `TemplateFiles`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `TemplateOptions`                      | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `TemplateProps`                        | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `TestDocument`                         | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `TextArea`                             | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TextAreaProps`                        | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TextEdit`                             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `TextEdit`                             | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `TextField`                            | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TextFieldProps`                       | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TextProps`                            | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TextRange`                            | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ThemeColorKey`                        | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ThemeColorKey`                        | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ThemeColors`                          | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ThemeEditorScheme`                    | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ThemeEffect`                          | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ThemeOptions`                         | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ThemeParent`                          | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ThemeParent`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ThemeTextAttributes`                  | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ThreadDirective`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ThreadDirective`                      | enum      | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `TokenColor`                           | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `TokenColor`                           | enum      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `TokenDefinition`                      | interface | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `Tooltip`                              | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TooltipProps`                         | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ToolWindowAnchor`                     | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ToolWindowAnchor`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ToolWindowExtractorMode`              | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ToolWindowOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `Topic`                                | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `Tree`                                 | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TreeNode`                             | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TreeProps`                            | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `UnnamedWidget`                        | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `WebView`                              | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `WebViewPermission`                    | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `WebViewProps`                         | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `WidgetProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `withProgress`                         | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `wordAt`                               | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `WorkspaceSymbol`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 
 <!-- /api:index -->
 
@@ -1546,6 +1651,146 @@ type ActionOptions = {
 };
 ```
 
+### `Banner`
+
+interface. The strip above a file's editor.
+
+```ts
+interface Banner {
+  message: string;
+  status?: BannerStatus; // The colour and icon; `info` when left out.
+  icon?: IconSource;
+  actions?: readonly BannerAction[];
+  isDismissible?: boolean; // Shows a close button; a closed banner stays closed until the IDE restarts or its message changes.
+}
+```
+
+### `BannerAction`
+
+interface. A link at the end of a banner: its text, and what a click does.
+
+```ts
+interface BannerAction {
+  title: string;
+  onClick: () => MaybePromise<unknown>;
+}
+```
+
+### `BannerOptions`
+
+type. The options of a banner provider as an entrypoint writes them.
+
+```ts
+type BannerOptions = {
+  filePatterns: string[];
+  run: BannerRun;
+};
+```
+
+### `BannerStatus`
+
+enum. The colour and icon of an editor banner, as `EditorNotificationPanel.Status` of the IntelliJ Platform. One of `BannerStatus`'s values.
+
+```ts
+const BannerStatus = {
+  INFO: "info",
+  SUCCESS: "success",
+  WARNING: "warning",
+  ERROR: "error",
+  PROMO: "promo"
+} as const;
+```
+
+### `BuildReload`
+
+type. What `reload` of a build tool is given: the project's folder, and whether the user asked for the reload.
+
+```ts
+type BuildReload = {
+  projectPath: string;
+  isExplicit: boolean;
+};
+```
+
+### `BuildToolOptions`
+
+interface. A build tool the IDE watches the files of.
+
+```ts
+interface BuildToolOptions {
+  name: string; // The name the IDE shows, like "Make".
+  settingsFiles: readonly string[]; // The files that define the project, relative to its folder; a change of one offers to reload.
+  reload: (context: BuildReload) => MaybePromise<void>; // Reads the project again: runs when the user presses the IDE's reload button, or auto-reload does.
+}
+```
+
+### `CheckinCommit`
+
+type. A commit as a check sees it: its message and the absolute paths of the files in it.
+
+```ts
+type CheckinCommit = {
+  message: string;
+  files: string[];
+};
+```
+
+### `CheckinOptions`
+
+interface. What a check-in handler does, both parts optional but not both left out.
+
+```ts
+interface CheckinOptions {
+  beforeCheckin?: (commit: CheckinCommit) => MaybePromise<string | null | undefined | void>; // Checks a commit before it is made: return why it should not be, or nothing. May be asynchronous.
+  afterCheckin?: (commit: CheckinCommit & { readonly isSuccessful: boolean }) => MaybePromise<void>; // Runs after the commit was made, or failed.
+}
+```
+
+### `CodeStyleOptions`
+
+type. The options of a code style entrypoint as it writes them.
+
+```ts
+type CodeStyleOptions = {
+  filePatterns: string[];
+  tabWidth?: number; // The columns of one indent step and of a tab character.
+  useTabs?: boolean; // Indent with tab characters instead of spaces.
+  continuationWidth?: number; // The columns a continued line is indented by.
+};
+```
+
+### `ColorChange`
+
+type. The color the user picked for a stretch of a document, which `present` writes as text.
+
+```ts
+type ColorChange = LanguageDocument & TextRange & Pick<ColorInformation, "color">;
+```
+
+### `ColorInformation`
+
+type. A stretch of the document that stands for a color, and the color as `#rrggbb` or `#rrggbbaa`.
+
+```ts
+type ColorInformation = {
+  start: number;
+  end: number;
+  color: `#${string}`;
+};
+```
+
+### `ColorsOptions`
+
+type. The options of a colors provider as an entrypoint writes them.
+
+```ts
+type ColorsOptions = {
+  filePatterns: string[];
+  run: ColorsRun;
+  present?: ColorsPresent; // The text for a picked color; left out, the color as `#rrggbb` (`#rrggbbaa` when it is not opaque).
+};
+```
+
 ### `CompletionItem`
 
 type. One suggestion: only `label` is required.
@@ -1626,13 +1871,54 @@ type Config = {
   bridge?: { allowInternal?: boolean | undefined; classes?: readonly string[] | undefined; }; // The reflective bridge: whether `@ApiStatus.Internal` members may be called, and classes to write typings for.
   declarative?: { extensions?: { "com.intellij.additionalTextAttributes"?: { id?: string | undefined; order?: string | undefined; os?: "freebsd" | "linux" | "mac" | "unix" | "windows" | undefined; file?: string | undefined; scheme?: string | undefined; }[] | undefined; ... 55 more ...; "org.intellij.intelliLang.injectionConfig"?: {...; // What the plugin says in `plugin.xml` with no code: extensions of data-only points, dependencies, listeners...
   resources?: (string | { from: string; to?: string | undefined; })[]; // Files of the project that go into the plugin's resources: themes, keymaps, templates, bundles.
-  languages?: { id: string; displayName?: string | undefined; fileExtensions?: string[] | undefined; fileNames?: string[] | undefined; icon?: string | undefined; lineComment?: string | undefined; blockComment?: [...] | undefined; bracePairs?: [...][] | undefined; quotePairs?: (string | [...])[] | undefined; textMateGrammar?: stri...; // Languages described by data: file type, comments, brackets, a TextMate grammar, a language server.
+  languages?: { id: string; displayName?: string | undefined; fileExtensions?: string[] | undefined; fileNames?: string[] | undefined; icon?: string | undefined; lineComment?: string | undefined; blockComment?: [...] | undefined; ... 4 more ...; lsp?: { ...; } | undefined; }[]; // Languages described by data: file type, comments, brackets, a TextMate grammar, a language server.
   extensions?: { allowInternal?: boolean | undefined; }; // Rules for `<name>.extension.ts` entrypoints: `allowInternal` admits points marked `@ApiStatus.Internal`, which the verifier rejects.
   activeWhen?: { dependsOn?: string | readonly string[] | undefined; fileExists?: string | readonly string[] | undefined; }; // When the plugin is active: its actions, tool windows and providers are hidden in a project where this does not hold.
   actionGroups?: readonly { id: string; text: string; parent?: string | undefined; isPopup?: boolean | undefined; anchor?: "first" | "last" | undefined; }[]; // Groups of the plugin's own for its actions: each a submenu of `parent` (the Tools menu when left out). (default: [])
   externalActionGroups?: readonly string[]; // Groups of the IDE or of another plugin that are not in `ActionGroup`, which actions and groups may also be put in. (default: [])
   vite?: { resolve?: { alias?: Record<string, string> | undefined; } | undefined; }; // What the bundler is told beyond the project's own `tsconfig` `paths`, which it honours already.
 };
+```
+
+### `DebugAdapter`
+
+type. The adapter of a debug session.
+
+```ts
+type DebugAdapter =
+  | { command: string; args?: string[] | undefined; cwd?: string | undefined; env?: Record<string, string> | undefined }
+  | { port: number; host?: string | undefined };
+```
+
+### `DebugConfiguration`
+
+type. The adapter to debug with and what to ask of it.
+
+```ts
+type DebugConfiguration = {
+  adapter:
+    | {
+        command: string;
+        args?: string[] | undefined;
+        cwd?: string | undefined;
+        env?: Record<string, string> | undefined;
+      }
+    | { port: number; host?: string | undefined };
+  request?: "launch" | "attach";
+  arguments?: Record<string, z.core.util.JSONType>; // The arguments of the request, as the adapter documents them (`program`, `cwd`, `stopOnEntry`...).
+  adapterId?: string; // The `adapterID` of the `initialize` request, for an adapter that reads it.
+};
+```
+
+### `DebugRequest`
+
+enum. Whether the adapter starts the program or joins one that runs: the Debug Adapter Protocol's two requests. One of `DebugRequest`'s values.
+
+```ts
+const DebugRequest = {
+  LAUNCH: "launch",
+  ATTACH: "attach"
+} as const;
 ```
 
 ### `defineAction`
@@ -1664,6 +1950,121 @@ Example:
 
 ```ts
 export const background = defineBackground(() => console.log("project opened"));
+```
+
+### `defineBanner`
+
+function. A message with actions above a file's editor, from `<name>.banner.ts`: `run` returns nothing for no banner, and it runs again as the file changes, or when `refreshProviders("banner")` says something else did.
+
+```ts
+function defineBanner(options: BannerOptions): {
+  filePatterns: string[];
+  run: (
+    document: import("./language.ts").LanguageDocument
+  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    import("../pipeline/kinds/editor/banner.js").Banner | null | undefined
+  >;
+};
+```
+
+Example:
+
+```ts
+export const banner = defineBanner({
+  filePatterns: ["*.env"],
+  run: ({ path }) => ({
+    message: "Secrets live here",
+    status: "warning",
+    actions: [{ title: "Learn more", onClick: () => openInBrowser("https://example.com") }]
+  })
+});
+```
+
+### `defineBuildTool`
+
+function. A build tool, from `<name>.buildtool.ts`: the IDE watches its files and offers to reload the project when one changes.
+
+```ts
+function defineBuildTool(options: BuildToolOptions): BuildToolOptions;
+```
+
+Example:
+
+```ts
+export const buildTool = defineBuildTool({
+  name: "Make",
+  settingsFiles: ["Makefile"],
+  reload: ({ projectPath }) => readTargets(projectPath)
+});
+```
+
+### `defineCheckinHandler`
+
+function. A check-in handler, from `<name>.checkin.ts`: it can stop a commit with a reason, and hear how it ended.
+
+```ts
+function defineCheckinHandler(options: CheckinOptions): CheckinOptions;
+```
+
+Example:
+
+```ts
+export const checkin = defineCheckinHandler({
+  beforeCheckin: ({ message }) => (message.length > 72 ? "The message is too long" : null)
+});
+```
+
+### `defineCodeStyle`
+
+function. The indentation of the files it covers, from `<name>.code-style.ts`: what the editor uses for Enter, Tab and Reformat Code, and what a formatter is given. A project's `.editorconfig` still wins.
+
+```ts
+function defineCodeStyle(options: CodeStyleOptions): {
+  filePatterns: string[];
+  tabWidth?: number | undefined;
+  useTabs?: boolean | undefined;
+  continuationWidth?: number | undefined;
+};
+```
+
+Example:
+
+```ts
+export const codeStyle = defineCodeStyle({
+  filePatterns: ["*.toy"],
+  tabWidth: 2,
+  useTabs: false
+});
+```
+
+### `defineColors`
+
+function. The colors a document names, from `<name>.colors.ts`: each has a swatch in the gutter that opens the color picker, and `present` writes the picked color back (left out, as `#rrggbb`).
+
+```ts
+function defineColors(options: ColorsOptions): {
+  filePatterns: string[];
+  run: (
+    document: import("./language.ts").LanguageDocument
+  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    readonly import("../protocol/areas/language/colors.js").ColorInformation[]
+  >;
+  present?:
+    | ((
+        change: import("../pipeline/kinds/language/colors.js").ColorChange
+      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<string | null>)
+    | undefined;
+};
+```
+
+Example:
+
+```ts
+export const colors = defineColors({
+  filePatterns: ["*.toy"],
+  run: ({ text }) =>
+    matchRanges({ text, pattern: /#[0-9a-f]{6}\b/i }).map(({ start, end, text: color }) => ({ start, end, color }))
+});
 ```
 
 ### `defineCompletion`
@@ -1798,6 +2199,72 @@ export const icons = defineFileIcons({
 });
 ```
 
+### `defineFileTemplate`
+
+function. A new-file wizard, from the module script of `<name>.filetemplate.svelte`: an entry of the New menu that asks for values in a dialog and creates the files `generate` returns in the chosen folder.
+
+```ts
+function defineFileTemplate<Values extends object>(options: TemplateOptions<Values>): TemplateOptions<Values>;
+```
+
+Example:
+
+```ts
+export const fileTemplate = defineFileTemplate({
+  title: "Svelte store",
+  values: { name: "" },
+  generate: ({ values }) => ({ [`${values.name}.ts`]: "export {};" })
+});
+```
+
+### `defineFolding`
+
+function. Stretches of a file the editor can fold, from `<name>.folding.ts`: each is folded behind its `placeholder` (`...` when left out), and folded as the file opens with `isCollapsed`.
+
+```ts
+function defineFolding(options: FoldingOptions): {
+  filePatterns: string[];
+  run: (
+    document: import("./language.ts").LanguageDocument
+  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    readonly import("./language.ts").FoldingRange[] | null | undefined
+  >;
+};
+```
+
+Example:
+
+```ts
+export const folding = defineFolding({
+  filePatterns: ["*.md"],
+  run: ({ text }) =>
+    matchRanges({ text, pattern: /<!--[\s\S]*?-->/ }).map(({ start, end }) => ({ start, end, placeholder: "<!-- -->" }))
+});
+```
+
+### `defineFormatter`
+
+function. The formatter of Reformat Code, from `<name>.formatter.ts`: `run` is given the file and the IDE's code style as `tabWidth`, `useTabs` and `printWidth`, and returns the whole new text, or nothing to leave it. A selection is not formatted on its own.
+
+```ts
+function defineFormatter(options: FormatterOptions): {
+  filePatterns: string[];
+  name?: string | undefined;
+  run: (
+    context: import("../pipeline/kinds/language/editing/formatter.js").FormatContext
+  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<string | null | undefined>;
+};
+```
+
+Example:
+
+```ts
+export const formatter = defineFormatter({
+  filePatterns: ["*.md"],
+  run: ({ text }) => text.replaceAll(/[ \t]+$/gm, "")
+});
+```
+
 ### `defineHover`
 
 function. The documentation of the text under the pointer, or at the caret on quick documentation, from `<name>.hover.ts`: HTML for a range, or nothing.
@@ -1876,6 +2343,64 @@ export const intentions = defineIntentions({
 });
 ```
 
+### `defineMarkers`
+
+function. Icons in the gutter beside lines, from `<name>.markers.ts`: a click opens the `target`, or lists them to choose from when there are several.
+
+```ts
+function defineMarkers(options: MarkersOptions): {
+  filePatterns: string[];
+  run: (
+    document: import("./language.ts").LanguageDocument
+  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    readonly import("./language.ts").LineMarker[] | null | undefined
+  >;
+};
+```
+
+Example:
+
+```ts
+export const markers = defineMarkers({
+  filePatterns: ["*.md"],
+  run: ({ text, path }) =>
+    matchRanges({ text, pattern: /^# /m }).map(({ start }) => ({ offset: start, tooltip: "A title", target: { path } }))
+});
+```
+
+### `definePostfixTemplates`
+
+function. Postfix completion templates, from `<name>.postfix.ts`: typing `expression.key` and Tab turns the expression into what the key's `run` returns, as text or as `{ text, caret }`. `languages` are the IDE's ids of the files' languages.
+
+```ts
+function definePostfixTemplates(options: PostfixOptions): {
+  filePatterns: string[];
+  languages: string[];
+  templates: Record<
+    string,
+    {
+      example: string;
+      description?: string | undefined;
+      run: (
+        context: import("../pipeline/kinds/language/editing/postfix.js").PostfixContext
+      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+        string | import("./language.ts").PostfixResult | null | undefined
+      >;
+    }
+  >;
+};
+```
+
+Example:
+
+```ts
+export const postfix = definePostfixTemplates({
+  filePatterns: ["*.txt"],
+  languages: ["TEXT"],
+  templates: { quote: { example: '"expr"', run: ({ expression }) => `"${expression}"` } }
+});
+```
+
 ### `defineProjectBadges`
 
 function. A short text after the name of the files and folders in the project view whose name matches a pattern, from `<name>.badges.ts`.
@@ -1899,6 +2424,24 @@ Example:
 export const badges = defineProjectBadges({
   "*.test.ts": "test",
   generated: { text: "generated", color: "#8d6e63" }
+});
+```
+
+### `defineProjectTemplate`
+
+function. A template of the New Project wizard, from the module script of `<name>.projecttemplate.svelte`. The component is the wizard step; it gets `values` to bind to (`TemplateProps<typeof projectTemplate>`).
+
+```ts
+function defineProjectTemplate<Values extends object>(options: TemplateOptions<Values>): TemplateOptions<Values>;
+```
+
+Example:
+
+```ts
+export const projectTemplate = defineProjectTemplate({
+  title: "Todo app",
+  values: { name: "todo" },
+  generate: ({ values }) => ({ "README.md": `# ${values.name}` })
 });
 ```
 
@@ -1927,6 +2470,88 @@ export const references = defineReferences({
       end,
       target: { path: sibling(path, `${name}.md`) }
     }))
+});
+```
+
+### `defineRename`
+
+function. Rename (Shift+F6), from `<name>.rename.ts`: `prepare` says what is renamed at the caret (left out, the word there) and `run` returns the edits, each in this file or in the one its `path` names, or `{ error }` to refuse the name. They are made as one step to undo.
+
+```ts
+function defineRename(options: RenameOptions): {
+  filePatterns: string[];
+  prepare?:
+    | ((
+        position: import("./language.ts").DocumentPosition
+      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+        import("../pipeline/kinds/language/editing/rename.js").RenamePreparation | null | undefined
+      >)
+    | undefined;
+  run: (
+    context: import("../pipeline/kinds/language/editing/rename.js").RenameContext
+  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    | readonly import("./language.ts").RenameEdit[]
+    | {
+        readonly error: string;
+      }
+    | null
+    | undefined
+  >;
+};
+```
+
+Example:
+
+```ts
+export const rename = defineRename({
+  filePatterns: ["*.md"],
+  run: ({ text, name, newName }) =>
+    matchRanges({ text, pattern: new RegExp(`\\b${name}\\b`) }).map(range => ({ ...range, text: newName }))
+});
+```
+
+### `defineRunConfiguration`
+
+function. A type of run configuration, from `<name>.run.ts`; only `run` is required. The options are persisted with each configuration and typed everywhere; `editor` is a Svelte component bound to them; `producer` offers configurations for files; the output of what `run` names shows in the Run tool window.
+
+```ts
+function defineRunConfiguration<Schema extends z.ZodObject>(
+  definition: RunConfigurationDefinition<Schema>
+): RunConfigurationDefinition<Schema>;
+```
+
+Example:
+
+```ts
+export const runConfiguration = defineRunConfiguration({
+  options: z.object({ script: z.string().default("dev") }),
+  run: ({ options }) => ({ command: "npm", args: ["run", options.script] })
+});
+```
+
+### `defineSearch`
+
+function. The plugin's own tab of Search Everywhere, from `<name>.search.ts`: `run` answers the query the user typed.
+
+```ts
+function defineSearch(options: SearchOptions): {
+  title?: string | undefined;
+  run: (search: {
+    readonly query: string;
+  }) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    readonly import("../protocol/areas/navigation/search.js").SearchResult[]
+  >;
+};
+```
+
+Example:
+
+```ts
+export const search = defineSearch({
+  title: "Docs",
+  run: ({ query }) => [
+    { label: `Search the docs for ${query}`, url: `https://example.com/?q=${encodeURIComponent(query)}` }
+  ]
 });
 ```
 
@@ -1963,6 +2588,52 @@ Example:
 ```ts
 export const statusBar = defineStatusBarWidget({ text: "Todo: 0", onClick: () => showToolWindow("Todo") });
 statusBar.update({ text: "Todo: 3", tooltip: "3 open" });
+```
+
+### `defineStructure`
+
+function. The outline of a document, from `<name>.structure.ts`: the Structure tool window and the breadcrumbs show it.
+
+```ts
+function defineStructure(options: StructureOptions): {
+  filePatterns: string[];
+  languages?: string[] | undefined;
+  run: (
+    document: import("./language.ts").LanguageDocument
+  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    readonly import("../protocol/areas/navigation/document-symbols.js").DocumentSymbol[]
+  >;
+};
+```
+
+Example:
+
+```ts
+export const structure = defineStructure({
+  filePatterns: ["*.toy"],
+  run: ({ text }) =>
+    matchRanges({ text, pattern: /^task (\w+)$/m }).map(({ start, end, captures: [name] }) => ({ name, start, end }))
+});
+```
+
+### `defineSymbols`
+
+function. Names for Go to Class, Symbol and File (and Search Everywhere), from `<name>.symbols.ts`. Return every name: the IDE does the matching, and asks again after files change.
+
+```ts
+function defineSymbols(options: SymbolsOptions): {
+  run: () => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    readonly import("../protocol/areas/navigation/workspace-symbols.js").WorkspaceSymbol[]
+  >;
+};
+```
+
+Example:
+
+```ts
+export const symbols = defineSymbols({
+  run: () => [{ name: "Alpha", path: "/notes/a.md", start: 0, goTo: GoTo.CLASS }]
+});
 ```
 
 ### `defineTheme`
@@ -2012,7 +2683,7 @@ type Diagnostic = {
   start: number;
   end: number;
   message: string;
-  severity?: "error" | "warning" | "weakWarning" | "information";
+  severity?: "warning" | "error" | "weakWarning" | "information";
   fixes?: {
     title: string;
     edits: { start: number; end: number; text: string }[];
@@ -2057,7 +2728,7 @@ type DiagnosticsOptions = {
   shortName?: string; // The `shortName` of the inspection, unique in the IDE; by default the plugin's id and the file's name.
   displayName?: string; // The `displayName` in Settings > Editor > Inspections; by default the file's name in words.
   description?: string; // HTML shown beside the inspection in the settings: its inspection description.
-  level?: "error" | "warning" | "weakWarning" | "information"; // The `level` of the inspection: the severity of a problem that names none, until the user changes it in the settings. (default: DiagnosticSeverity.WARNING)
+  level?: "warning" | "error" | "weakWarning" | "information"; // The `level` of the inspection: the severity of a problem that names none, until the user changes it in the settings. (default: DiagnosticSeverity.WARNING)
   isEnabledByDefault?: boolean; // The `enabledByDefault` of the inspection: whether it is on until the user turns it off in the settings. (default: true)
 };
 ```
@@ -2069,6 +2740,20 @@ type. A document and a place in it: what the `run` of a completion or hover prov
 ```ts
 type DocumentPosition = LanguageDocument & {
   readonly offset: number;
+};
+```
+
+### `DocumentSymbol`
+
+type. A part of a document that has a name (a heading, a block, a function) and the parts inside it. `start..end` is the whole part, which breadcrumbs follow the caret by; `nameStart` is where navigating to it puts the caret.
+
+```ts
+type DocumentSymbol = TextRange & {
+  readonly name: string;
+  readonly detail?: string | undefined;
+  readonly icon?: IconSource | undefined;
+  readonly nameStart?: number | undefined;
+  readonly children?: readonly DocumentSymbol[] | undefined;
 };
 ```
 
@@ -2125,6 +2810,30 @@ const FixScope = {
 } as const;
 ```
 
+### `FoldingOptions`
+
+type. The options of a folding provider as an entrypoint writes them.
+
+```ts
+type FoldingOptions = {
+  filePatterns: string[];
+  run: FoldingRun;
+};
+```
+
+### `FoldingRange`
+
+type. A stretch of the document the editor can fold, from `start` up to but not including `end`.
+
+```ts
+type FoldingRange = {
+  start: number;
+  end: number;
+  placeholder?: string; // What stands for the text while it is folded. (default: "...")
+  isCollapsed?: boolean; // Folded when the file opens. (default: false)
+};
+```
+
 ### `FontStyle`
 
 enum. The font style of text, as the `fontType` of `TextAttributes` (`Font.PLAIN`, `BOLD`, `ITALIC` and both) in the CSS words. One of `FontStyle`'s values: each colour of a text attribute is a hex colour or a name of `colors`.
@@ -2135,6 +2844,38 @@ const FontStyle = {
   BOLD: "bold",
   ITALIC: "italic",
   BOLD_ITALIC: "bold italic"
+} as const;
+```
+
+### `FormatContext`
+
+type. What a formatter's `run` is given: the document and the IDE's code style for its file.
+
+```ts
+type FormatContext = LanguageDocument & Readonly<FormatStyle>;
+```
+
+### `FormatterOptions`
+
+type. The options of a formatter entrypoint as it writes them.
+
+```ts
+type FormatterOptions = {
+  filePatterns: string[];
+  run: FormatterRun;
+  name?: string; // What the IDE calls the formatter in its messages; left out, the entrypoint's name.
+};
+```
+
+### `GoTo`
+
+enum. Which of the IDE's Go to lists a symbol is in. A class is in Go to Symbol too, as the IDE's own are. One of `GoTo`'s values.
+
+```ts
+const GoTo = {
+  SYMBOL: "symbol",
+  CLASS: "class",
+  FILE: "file"
 } as const;
 ```
 
@@ -2269,6 +3010,33 @@ type. Two colours for one value, CSS-shaped: `light-dark(#ffffff, #1e1f22)` is t
 type LightDark = `light-dark(${string}, ${string})`;
 ```
 
+### `LineMarker`
+
+type. An icon in the gutter beside a line, with where a click on it leads.
+
+```ts
+type LineMarker = {
+  offset: number; // Any place in the line the icon stands beside.
+  icon?: string | { svg: string } | { png: string }; // (default: "AllIcons.Gutter.ImplementedMethod")
+  tooltip?: string;
+  target?:
+    | { path: string; start?: number | undefined; end?: number | undefined }
+    | { path: string; start?: number | undefined; end?: number | undefined }[]; // Where a click leads: one place, or several to choose from. Without one the icon only informs.
+};
+```
+
+### `LinkTarget`
+
+type. A place a link leads: a file, and where in it.
+
+```ts
+type LinkTarget = {
+  path: string;
+  start?: number; // (default: 0)
+  end?: number; // (default: 0)
+};
+```
+
 ### `Manifest`
 
 type. The manifest once checked, with every default filled in.
@@ -2284,12 +3052,79 @@ type Manifest = {
 };
 ```
 
+### `MarkersOptions`
+
+type. The options of a line markers provider as an entrypoint writes them.
+
+```ts
+type MarkersOptions = {
+  filePatterns: string[];
+  run: MarkersRun;
+};
+```
+
 ### `PointName`
 
 type. The name of an extension point the IDE has and an extension can implement.
 
 ```ts
 type PointName = keyof ExtensionPoints;
+```
+
+### `PostfixContext`
+
+type. What a template's `run` is given: the document, and the expression before `.key`, which ends at `offset`.
+
+```ts
+type PostfixContext = DocumentPosition & {
+  readonly expression: string;
+  readonly start: number;
+};
+```
+
+### `PostfixOptions`
+
+type. The options of a postfix entrypoint as it writes them.
+
+```ts
+type PostfixOptions = {
+  filePatterns: string[];
+  languages: string[]; // Ids of the IDE's languages the files have, such as `TEXT`, `JavaScript` or a language of the config.
+  templates: Record<string, { example: string; run: PostfixRun; description?: string | undefined }>;
+};
+```
+
+### `PostfixResult`
+
+type. What takes the expression's place: the text, and where in it the caret goes.
+
+```ts
+type PostfixResult = {
+  text: string;
+  caret?: number; // Where the caret goes, counted from the start of `text`; left out, at its end.
+};
+```
+
+### `ProducedConfiguration`
+
+interface. The configuration a producer offers for a file; options left out take their defaults.
+
+```ts
+interface ProducedConfiguration<Input> {
+  name: string; // The name of the type; the file's name when left out.
+  options?: Input; // The persisted options, a zod object with a default for each. (default: z.object({}))
+}
+```
+
+### `ProducerFile`
+
+interface. The file a producer is asked about.
+
+```ts
+interface ProducerFile {
+  path: string;
+  projectPath: string | null;
+}
 ```
 
 ### `ProjectBadgesOptions`
@@ -2308,7 +3143,7 @@ type. A link from a stretch of the document to a file, or to a stretch of one.
 type Reference = {
   start: number; // (default: 0)
   end: number; // (default: 0)
-  target: { path: string; start?: number | undefined; end?: number | undefined }; // (default: 0)
+  target: { path: string; start?: number | undefined; end?: number | undefined };
   canRename?: boolean; // Renaming the target replaces `start..end` with the new name; for a link whose whole range is that name. (default: false)
 };
 ```
@@ -2331,6 +3166,170 @@ interface. What a plugin tells the types about itself, so its entrypoints are ch
 
 ```ts
 interface Register {}
+```
+
+### `RenameContext`
+
+type. What `run` is given: the document, what is renamed and the name the user typed.
+
+```ts
+type RenameContext = DocumentPosition &
+  RenameTarget & {
+    readonly newName: string;
+  };
+```
+
+### `RenameEdit`
+
+type. One replacement a rename makes, in the renamed file or, with `path`, in another one.
+
+```ts
+type RenameEdit = {
+  start: number;
+  end: number;
+  text: string;
+  path?: string; // The absolute path of another file; left out, the file the rename was asked in.
+};
+```
+
+### `RenameOptions`
+
+type. The options of a rename entrypoint as it writes them.
+
+```ts
+type RenameOptions = {
+  filePatterns: string[];
+  run: RenameRun;
+  prepare?: RenamePrepare; // What is renamed at the caret; left out, the word there. Nothing means it cannot be renamed.
+};
+```
+
+### `RenamePreparation`
+
+type. What `prepare` answers: the range that is renamed, and the name the dialog starts with (the range's text).
+
+```ts
+type RenamePreparation = TextRange & {
+  readonly placeholder?: string;
+};
+```
+
+### `RenameTarget`
+
+type. What can be renamed at the caret: its range and the name the dialog starts with.
+
+```ts
+type RenameTarget = {
+  start: number;
+  end: number;
+  name: string;
+};
+```
+
+### `RunCommand`
+
+type. What a run starts: the program, its arguments, its working directory (the project's) and extra environment.
+
+```ts
+type RunCommand = {
+  command: string;
+  args?: string[];
+  cwd?: string;
+  env?: Record<string, string>;
+};
+```
+
+### `RunConfigurationDefinition`
+
+interface. A run configuration as `<name>.run.ts` writes it; only `run` is required.
+
+```ts
+interface RunConfigurationDefinition<Schema extends z.ZodObject = z.ZodObject> {
+  name?: string; // The name of the type in the Run/Debug Configurations dialog; the file's name when left out.
+  description?: string; // The description of the type.
+  icon?: string; // An icon of the IDE (`"AllIcons.Actions.Execute"`) or an `.svg`/`.png` file, relative to the project.
+  options?: Schema; // The persisted options of a configuration, as a zod object in which every option has a default. (default: z.object({}))
+  editor?: Component<RunEditorProps<z.output<Schema>>>; // The settings editor of a configuration; its props are `RunEditorProps`.
+  validate?: (options: z.output<Schema>) => string | undefined; // Why the configuration cannot run, shown in the dialog; `undefined` when it can.
+  run: (context: RunContext<z.output<Schema>>) => MaybePromise<RunCommand>; // What the Run button starts, with its output in the Run tool window.
+  producer?: RunProducer<Partial<z.input<Schema>>>; // Offers configurations for files.
+  debug?: RunDebugger<z.output<Schema>>; // What the Debug button does; without it the type cannot be debugged.
+}
+```
+
+### `RunContext`
+
+interface. What `run` and `debug` are given: the configuration's options, checked, and the folder of the project.
+
+```ts
+interface RunContext<Options> {
+  options: Options; // The persisted options, a zod object with a default for each. (default: z.object({}))
+  projectPath: string | null;
+}
+```
+
+### `RunDebugger`
+
+interface. Debugs configurations with a Debug Adapter Protocol adapter: breakpoints, stepping, frames and variables.
+
+```ts
+interface RunDebugger<Options> {
+  filePatterns: readonly string[]; // Globs on the names of the files a breakpoint can be set in (`*.py`).
+  start: (context: RunContext<Options>) => MaybePromise<DebugConfiguration>; // The adapter to start or join for a configuration, and the arguments of its `launch` or `attach`.
+}
+```
+
+### `RunEditorProps`
+
+interface. The props of a run configuration's editor component.
+
+```ts
+interface RunEditorProps<Options> {
+  options: Writable<Options>; // The options as a store: bind a field to `$options.name`, and the dialog hears every change. (default: z.object({}))
+}
+```
+
+### `RunProducer`
+
+interface. Offers a configuration for a file: "Run 'x'" in its context menu and gutter.
+
+```ts
+interface RunProducer<Input> {
+  filePatterns: readonly string[]; // Globs on the file's name (`package.json`, `*.todo`); the IDE asks only about files one of them matches.
+  produce: (file: ProducerFile) => MaybePromise<ProducedConfiguration<Input> | null>; // What to offer for the file, or `null` for nothing.
+}
+```
+
+### `SearchOptions`
+
+type. The options of a search provider as an entrypoint writes them.
+
+```ts
+type SearchOptions = {
+  run: SearchRun;
+  title?: string; // The tab's name in Search Everywhere; left out, the file's name in words.
+};
+```
+
+### `SearchResult`
+
+type. A result of a search: choosing it opens a file at `start`, or a URL in the browser.
+
+```ts
+type SearchResult =
+  | {
+      label: string;
+      path: string;
+      detail?: string | undefined;
+      icon?: string | { svg: string } | { png: string } | undefined;
+      start?: number | undefined;
+    }
+  | {
+      label: string;
+      url: string;
+      detail?: string | undefined;
+      icon?: string | { svg: string } | { png: string } | undefined;
+    };
 ```
 
 ### `SettingsPageOptions`
@@ -2400,6 +3399,83 @@ type StatusBarWidgetOptions = {
   icon?: string; // The icon it starts with: a field of the IDE's icons (`"AllIcons.General.Information"`) or an `.svg` or `.png` file.
   onClick?: () => void | Promise<void>; // Runs when the user clicks it (a `.statusbar.ts` widget; a `.statusbar.svelte` widget opens its component instead).
 };
+```
+
+### `StructureOptions`
+
+type. The options of a structure provider as an entrypoint writes them.
+
+```ts
+type StructureOptions = {
+  filePatterns: string[];
+  run: StructureRun;
+  languages?: string[]; // The IDE's ids of the languages of those files (`Markdown`, `JSON`), which the Structure tool window finds an outline by, and its breadcrumbs appear by. Left out, plain text and TextMate files. (default: ["TEXT", "textmate"])
+};
+```
+
+### `SymbolsOptions`
+
+type. The options of a symbols provider as an entrypoint writes them.
+
+```ts
+type SymbolsOptions = {
+  run: SymbolsRun; // Asked again after a file changes, and after `refreshProviders("symbols")`.
+};
+```
+
+### `TemplateContext`
+
+interface. What `generate` is given: what the user chose in the step, and the folder the files go into.
+
+```ts
+interface TemplateContext<Values> {
+  values: Values;
+  directory: string;
+}
+```
+
+### `TemplateFiles`
+
+type. The files a template creates: each key is a path relative to the folder, each value the text of the file.
+
+```ts
+type TemplateFiles = Readonly<Record<string, string>>;
+```
+
+### `TemplateOptions`
+
+interface. What every template says: its name in the wizard, the values its step starts with and what it creates.
+
+```ts
+interface TemplateOptions<Values extends object = Record<string, unknown>> {
+  title: string; // The name the wizard lists the template under.
+  description?: string; // The line under the name.
+  icon?: string; // An icon of the IDE (`"AllIcons.Nodes.Module"`) or an `.svg`/`.png` file of the project.
+  values: Values; // What the step starts with; the component gets a reactive copy as its `values` prop and binds to it.
+  validate?: (values: Values) => string | null | undefined; // Why the user cannot continue yet, or nothing when the values are fine.
+  generate: (context: TemplateContext<Values>) => MaybePromise<TemplateFiles>; // The files to create; may be asynchronous.
+}
+```
+
+### `TemplateProps`
+
+interface. The props of a template's step component.
+
+```ts
+interface TemplateProps<
+  Template extends {
+    values: object;
+  }
+> {
+  values: Template["values"];
+}
+```
+
+Example:
+
+```ts
+export const fileTemplate = defineFileTemplate({ title: "Store", values: { name: "" }, generate: () => ({}) });
+let { values }: TemplateProps<typeof fileTemplate> = $props();
 ```
 
 ### `TextEdit`
@@ -2539,6 +3615,21 @@ type ToolWindowOptions = {
   title?: string; // The `id` of the tool window: the text displayed on the tool window button.
   anchor?: "left" | "right" | "bottom"; // The side of the screen the tool window is displayed on (`right` when left out). (default: ToolWindowAnchor.RIGHT)
   icon?: string; // The `icon` to display on the tool window button: an `AllIcons.` name, or an `.svg` or `.png` file relative to the project (a `name_dark.svg` beside it is used in dark themes).
+};
+```
+
+### `WorkspaceSymbol`
+
+type. One entry of Go to Class, Symbol or File: a name, and the place in a file it leads to.
+
+```ts
+type WorkspaceSymbol = {
+  name: string;
+  path: string;
+  start?: number; // (default: 0)
+  container?: string; // What it is part of (a module, a section), shown beside the name.
+  icon?: string | { svg: string } | { png: string };
+  goTo?: "symbol" | "file" | "class"; // (default: GoTo.SYMBOL)
 };
 ```
 
@@ -3730,7 +4821,7 @@ type. What `addHighlighters` takes.
 type AddHighlighters = {
   path: string;
   ranges: ({ startLine: number; endLine: number; } | { start: number; end: number; })[];
-  style?: { background?: string | undefined; gutterColor?: string | undefined; stripeColor?: string | undefined; layer?: "last" | "error" | "warning" | "caretRow" | "syntax" | "additionalSyntax" | "selection" | undefined; gutterIcon?: string | ... 2 more ... | undefined; tooltip?: string | undefined; isClickable?: boolean | u...;
+  style?: { background?: string | undefined; gutterColor?: string | undefined; stripeColor?: string | undefined; layer?: "last" | "warning" | "error" | "caretRow" | "syntax" | "additionalSyntax" | "selection" | undefined; gutterIcon?: string | ... 2 more ... | undefined; tooltip?: string | undefined; isClickable?: boolean | u...;
 };
 ```
 
@@ -3922,7 +5013,7 @@ type HighlighterStyle = {
   background?: string;
   gutterColor?: string;
   stripeColor?: string; // A mark in the editor's overview ruler (the error stripe at the right edge), in this colour.
-  layer?: "last" | "error" | "warning" | "caretRow" | "syntax" | "additionalSyntax" | "selection";
+  layer?: "last" | "warning" | "error" | "caretRow" | "syntax" | "additionalSyntax" | "selection";
   gutterIcon?: string | { svg: string } | { png: string };
   tooltip?: string;
   isClickable?: boolean;
@@ -3987,6 +5078,50 @@ Example:
 
 ```ts
 if (!(await isProjectActive())) return;
+```
+
+### `license`
+
+const. The plugin's JetBrains Marketplace license. The config's `manifest.productDescriptor` names the product code; the IDE's license is verified against JetBrains' certificates, as the Marketplace asks of a paid plugin.
+
+```ts
+const license: {
+    check: () => Promise<{
+        state: "licensed" | "unknown" | "unlicensed";
+        expiresAt: number | null;
+    }>;
+    requestRegistration(message?: string): Promise<void>;
+};
+```
+
+Example:
+
+```ts
+const { state } = await license.check();
+if (state === LicenseState.UNLICENSED) await license.requestRegistration("Sync needs a license");
+```
+
+### `License`
+
+type. The license of the plugin, as `license.check()` answers.
+
+```ts
+type License = {
+  state: "unknown" | "licensed" | "unlicensed";
+  expiresAt: number | null; // When the license ends, in milliseconds since 1970, when the IDE says.
+};
+```
+
+### `LicenseState`
+
+enum. What the IDE's license check says of the plugin. One of `LicenseState`'s values.
+
+```ts
+const LicenseState = {
+  LICENSED: "licensed",
+  UNLICENSED: "unlicensed",
+  UNKNOWN: "unknown"
+} as const;
 ```
 
 ### `LineStatus`
@@ -4261,7 +5396,14 @@ const ProviderKind = {
   INLAYS: "inlays",
   COMPLETION: "completion",
   HOVER: "hover",
-  REFERENCES: "references"
+  REFERENCES: "references",
+  FOLDING: "folding",
+  MARKERS: "markers",
+  BANNER: "banner",
+  STRUCTURE: "structure",
+  COLORS: "colors",
+  SYMBOLS: "symbols",
+  SEARCH: "search"
 } as const;
 ```
 
@@ -4665,16 +5807,16 @@ type. The answer about the theme: a colour for every `ThemeColorKey`.
 
 ```ts
 type ThemeColors = {
-  link: string;
-  error: string;
+  info: string;
   warning: string;
+  error: string;
+  link: string;
+  caret: string;
   background: string;
   selection: string;
   foreground: string;
-  caret: string;
   accent: string;
   border: string;
-  info: string;
   lineNumber: string;
   gutterBackground: string;
 };
@@ -4711,6 +5853,10 @@ Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-
 ### `ActionPlace`
 
 Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteide)
+
+### `BannerStatus`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
 ### `DiagnosticSeverity`
 
@@ -4749,11 +5895,19 @@ Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
+### `GoTo`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
 ### `GroupAnchor`
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
 ### `HighlighterLayer`
+
+Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteide)
+
+### `LicenseState`
 
 Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteide)
 
@@ -4878,6 +6032,47 @@ const ThreadDirective = {
   WRITE_COMMAND: "writeCommand",
   BACKGROUND: "background"
 } as const;
+```
+
+### `TokenColor`
+
+enum. The color of a token in the editor: the key of the same name in the IDE's default language colors, so a theme colors a custom language as it colors the others. A comment color also marks a skipped token as a comment. One color of {@link TokenColor}.
+
+```ts
+const TokenColor = {
+  BLOCK_COMMENT: "BLOCK_COMMENT",
+  BRACES: "BRACES",
+  BRACKETS: "BRACKETS",
+  CLASS_NAME: "CLASS_NAME",
+  COMMA: "COMMA",
+  CONSTANT: "CONSTANT",
+  DOC_COMMENT: "DOC_COMMENT",
+  DOT: "DOT",
+  FUNCTION_CALL: "FUNCTION_CALL",
+  FUNCTION_DECLARATION: "FUNCTION_DECLARATION",
+  IDENTIFIER: "IDENTIFIER",
+  KEYWORD: "KEYWORD",
+  LABEL: "LABEL",
+  LINE_COMMENT: "LINE_COMMENT",
+  LOCAL_VARIABLE: "LOCAL_VARIABLE",
+  MARKUP_ATTRIBUTE: "MARKUP_ATTRIBUTE",
+  MARKUP_TAG: "MARKUP_TAG",
+  METADATA: "METADATA",
+  NUMBER: "NUMBER",
+  OPERATION_SIGN: "OPERATION_SIGN",
+  PARAMETER: "PARAMETER",
+  PARENTHESES: "PARENTHESES",
+  PREDEFINED_SYMBOL: "PREDEFINED_SYMBOL",
+  SEMICOLON: "SEMICOLON",
+  STRING: "STRING",
+  VALID_STRING_ESCAPE: "VALID_STRING_ESCAPE"
+} as const;
+```
+
+Example:
+
+```ts
+const number = token(/\d+/, { color: TokenColor.NUMBER });
 ```
 
 ### `ToolWindowAnchor`
@@ -5599,13 +6794,93 @@ interface PcmFormat {
 
 ## Reference `intellij-svelte/language`
 
+### `bannerFeature`
+
+function. Answers the host's `banner` with a provider's banner for a document, and runs the function of the action the user clicks.
+
+```ts
+function bannerFeature(
+  providers: Readonly<Record<string, Pick<BannerOptions, "run">>>
+): ({ link, connected }: PluginFeatureContext) => () => void;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [bannerFeature({ todos: { run: () => ({ message: "A todo is left" }) } })] });
+```
+
+### `colorsFeature`
+
+function. Answers the host's `documentColors` and `colorPresentation` with the colors a provider finds in a document.
+
+```ts
+function colorsFeature(
+  providers: Readonly<Record<string, Provider>>
+): ({ link, connected }: PluginFeatureContext) => () => void;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [colorsFeature({ palette: { run: () => [] } })] });
+```
+
 ### `DocumentPosition`
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
+### `foldingFeature`
+
+function. Answers the host's `foldingRanges` with the ranges a provider lets the editor fold.
+
+```ts
+function foldingFeature(
+  providers: Readonly<Record<string, Pick<FoldingOptions, "run">>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [foldingFeature({ sections: { run: () => [{ start: 0, end: 10 }] } })] });
+```
+
+### `formatterFeature`
+
+function. Answers the host's `formatDocument` with a formatter's text.
+
+```ts
+function formatterFeature(
+  providers: Readonly<Record<string, Pick<FormatterOptions, "run">>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [formatterFeature({ markdown: formatter })] });
+```
+
 ### `LanguageDocument`
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `markersFeature`
+
+function. Answers the host's `lineMarkers` with a provider's gutter icons for a document.
+
+```ts
+function markersFeature(
+  providers: Readonly<Record<string, Pick<MarkersOptions, "run">>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [markersFeature({ links: { run: () => [{ offset: 0 }] } })] });
+```
 
 ### `matchRanges`
 
@@ -5660,6 +6935,86 @@ Example:
 
 ```ts
 positionAt({ text: "one\ntwo", offset: 5 }); // { line: 1, column: 1 }
+```
+
+### `postfixFeature`
+
+function. Answers the host's `expandPostfix` with what a template makes of the expression before it.
+
+```ts
+function postfixFeature(
+  providers: Readonly<Record<string, Pick<PostfixOptions, "templates">>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [postfixFeature({ snippets: postfix })] });
+```
+
+### `renameFeature`
+
+function. Answers the host's `prepareRename` and `renameEdits` with a rename entrypoint's answers.
+
+```ts
+function renameFeature(
+  providers: Readonly<Record<string, RenameProvider>>
+): ({ link, connected }: PluginFeatureContext) => () => void;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [renameFeature({ headings: rename })] });
+```
+
+### `searchFeature`
+
+function. Answers the host's `search` with what the Search Everywhere provider finds for a query.
+
+```ts
+function searchFeature(
+  providers: Readonly<Record<string, Pick<SearchOptions, "run">>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [searchFeature({ notes: { run: () => [] } })] });
+```
+
+### `structureFeature`
+
+function. Answers the host's `documentSymbols` with the outline a provider makes of a document.
+
+```ts
+function structureFeature(
+  providers: Readonly<Record<string, Pick<StructureOptions, "run">>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [structureFeature({ headings: { run: () => [] } })] });
+```
+
+### `symbolsFeature`
+
+function. Answers the host's `workspaceSymbols` with every name a provider knows.
+
+```ts
+function symbolsFeature(
+  providers: Readonly<Record<string, Pick<SymbolsOptions, "run">>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [symbolsFeature({ notes: { run: () => [] } })] });
 ```
 
 ### `wordAt`
@@ -6547,6 +7902,312 @@ Example:
 const server = await servePages({ root: ".", pages: "webview", port: 5199 });
 ```
 
+## Reference `intellij-svelte/grammar`
+
+### `choice`
+
+function. The first alternative that matches, tried in the order written, so write the longer of two that start alike first.
+
+```ts
+function choice(...members: readonly RuleInput[]): {
+  type: "choice";
+  members: RuleExpression[];
+};
+```
+
+Example:
+
+```ts
+choice(ref.call, ref.identifier);
+```
+
+### `cut`
+
+const. Inside `seq`: what came before is enough to know this is the construct. From here on a missing part is reported as an error on this node, instead of giving up on it, so write it after a keyword or an opening bracket.
+
+```ts
+const cut: RuleExpression;
+```
+
+Example:
+
+```ts
+seq("if", cut, "(", ref.expression, ")", ref.block);
+```
+
+### `defineGrammar`
+
+function. A language's grammar, for `languages[].grammar`. Tokens are regular expressions: the longest match wins, a literal of the rules wins a tie, then the order written. The first rule is the whole file; every other rule makes a node of the syntax tree unless `hidden` lists it.
+
+```ts
+function defineGrammar<TokenName extends string, RuleName extends string>({
+  tokens,
+  rules,
+  hidden,
+  folds,
+  structure
+}: {
+  tokens: Readonly<Record<TokenName, RegExp | TokenDefinition>>;
+  rules: Readonly<Record<RuleName, (references: References<NoInfer<TokenName | RuleName>>) => RuleInput>>;
+  hidden?: readonly NoInfer<RuleName>[];
+  folds?: readonly NoInfer<RuleName>[];
+  structure?: Readonly<Partial<Record<NoInfer<RuleName>, NoInfer<TokenName | RuleName>>>>;
+}): {
+  tokens: {
+    name: string;
+    pattern: {
+      source: string;
+      flags: string;
+    };
+    isSkipped: boolean;
+    color:
+      | "BLOCK_COMMENT"
+      | "BRACES"
+      | "BRACKETS"
+      | "CLASS_NAME"
+      | "COMMA"
+      | "CONSTANT"
+      | "DOC_COMMENT"
+      | "DOT"
+      | "FUNCTION_CALL"
+      | "FUNCTION_DECLARATION"
+      | "IDENTIFIER"
+      | "KEYWORD"
+      | "LABEL"
+      | "LINE_COMMENT"
+      | "LOCAL_VARIABLE"
+      | "MARKUP_ATTRIBUTE"
+      | "MARKUP_TAG"
+      | "METADATA"
+      | "NUMBER"
+      | "OPERATION_SIGN"
+      | "PARAMETER"
+      | "PARENTHESES"
+      | "PREDEFINED_SYMBOL"
+      | "SEMICOLON"
+      | "STRING"
+      | "VALID_STRING_ESCAPE"
+      | null;
+  }[];
+  rules: {
+    name: string;
+    isHidden: boolean;
+    body: RuleExpression;
+  }[];
+  folds: string[];
+  structure: {
+    rule: string;
+    name: string;
+  }[];
+};
+```
+
+Example:
+
+```ts
+export const toy = defineGrammar({
+  tokens: { space: { pattern: /\s+/, isSkipped: true }, name: /[a-z]+/ },
+  rules: { file: ref => repeat(ref.set), set: ref => seq(ref.name, "=", cut, ref.name, ";") }
+});
+```
+
+### `Grammar`
+
+type. A grammar as data, as `defineGrammar` returns it.
+
+```ts
+type Grammar = {
+  tokens: { name: string; pattern: { source: string; flags: string; }; isSkipped: boolean; color: "BLOCK_COMMENT" | "BRACES" | "BRACKETS" | "CLASS_NAME" | "COMMA" | "CONSTANT" | "DOC_COMMENT" | "DOT" | ... 18 more ... | null; }[];
+  rules: { name: string; isHidden: boolean; body: RuleExpression; }[];
+  folds: string[];
+  structure: { rule: string; name: string; }[];
+};
+```
+
+### `operators`
+
+function. Binary operators over an operand, loosest level first. It is a whole rule, and makes a node named after the rule for each operator applied: `1 + 2 * 3` is a `binary` of `1` and a `binary` of `2 * 3`.
+
+```ts
+function operators({ operand, levels }: { operand: RuleInput; levels: readonly Precedence[] }): {
+  type: "operators";
+  operand: RuleExpression;
+  levels: (
+    | {
+        operators: readonly string[];
+        isRightAssociative: false;
+      }
+    | {
+        operators: readonly string[];
+        isRightAssociative: true;
+      }
+  )[];
+};
+```
+
+Example:
+
+```ts
+binary: ref => operators({ operand: ref.primary, levels: [{ left: ["+", "-"] }, { right: ["**"] }] });
+```
+
+### `optional`
+
+function. The content or nothing.
+
+```ts
+function optional(content: RuleInput): {
+  type: "optional";
+  content: RuleExpression;
+};
+```
+
+Example:
+
+```ts
+seq("return", optional(ref.expression), ";");
+```
+
+### `Precedence`
+
+type. One precedence level of {@link operators}: the operators and the way a chain of them groups.
+
+```ts
+type Precedence =
+  | {
+      readonly left: readonly string[];
+    }
+  | {
+      readonly right: readonly string[];
+    };
+```
+
+### `References`
+
+type. What a rule function gets: a reference to each token and rule, by name.
+
+```ts
+type References<Name extends string> = Readonly<Record<Name, RuleExpression>>;
+```
+
+### `repeat`
+
+function. The content any number of times, none included. A repeat of rules, such as statements, also recovers: text that starts none of them is marked as an error and parsing goes on after it.
+
+```ts
+function repeat(content: RuleInput): {
+  type: "repeat";
+  content: RuleExpression;
+  min: 0;
+};
+```
+
+Example:
+
+```ts
+seq("{", repeat(ref.statement), "}");
+```
+
+### `repeat1`
+
+function. The content one time or more.
+
+```ts
+function repeat1(content: RuleInput): {
+  type: "repeat";
+  content: RuleExpression;
+  min: 1;
+};
+```
+
+Example:
+
+```ts
+repeat1(ref.digit);
+```
+
+### `RuleExpression`
+
+type. What a rule matches.
+
+```ts
+type RuleExpression =
+  | {
+      readonly type: typeof RuleType.LITERAL;
+      readonly value: string;
+    }
+  | {
+      readonly type: typeof RuleType.REF;
+      readonly name: string;
+    }
+  | {
+      readonly type: typeof RuleType.SEQ;
+      readonly members: readonly RuleExpression[];
+    }
+  | {
+      readonly type: typeof RuleType.CHOICE;
+      readonly members: readonly RuleExpression[];
+    }
+  | {
+      readonly type: typeof RuleType.REPEAT;
+      readonly content: RuleExpression;
+      readonly min: 0 | 1;
+    }
+  | {
+      readonly type: typeof RuleType.OPTIONAL;
+      readonly content: RuleExpression;
+    }
+  | {
+      readonly type: typeof RuleType.CUT;
+    }
+  | {
+      readonly type: typeof RuleType.OPERATORS;
+      readonly operand: RuleExpression;
+      readonly levels: readonly OperatorLevel[];
+    };
+```
+
+### `RuleInput`
+
+type. What a rule helper takes: a literal as a string, a `ref.name` reference, or another helper's result.
+
+```ts
+type RuleInput = string | RuleExpression;
+```
+
+### `seq`
+
+function. Each part, one after the other.
+
+```ts
+function seq(...members: readonly RuleInput[]): {
+  type: "seq";
+  members: RuleExpression[];
+};
+```
+
+Example:
+
+```ts
+seq("let", cut, ref.identifier, "=", ref.expression, ";");
+```
+
+### `TokenColor`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `TokenDefinition`
+
+interface. A token with more to say than its pattern.
+
+```ts
+interface TokenDefinition {
+  pattern: RegExp;
+  color?: TokenColor; // The editor's color for it. A comment color also makes a skipped token a comment.
+  isSkipped?: boolean; // The rules never see it: spacing and comments.
+}
+```
+
 ## Internal `intellij-svelte/web-apis`
 
 Framework plumbing: the generated entry module and the framework call it. A plugin does not.
@@ -6800,6 +8461,36 @@ function. Tells `actionId` which plugin is running; the entry the build generate
 function actionNamesFeature(pluginId: string): () => () => void;
 ```
 
+### `buildToolsFeature`
+
+function. Tells the IDE which build tools the app has, and runs the reload of the one it asks for. A run that ends takes its tools back, so one removed in a development run is gone from the IDE.
+
+```ts
+function buildToolsFeature(
+  tools: Readonly<Record<string, BuildToolOptions>>
+): ({ link, connected }: PluginFeatureContext) => () => void;
+```
+
+### `checkinFeature`
+
+function. Answers the IDE's Commit with each handler's check and tells it how the commit ended. A check that throws is reported as the commit's problem, so the user decides instead of committing unchecked.
+
+```ts
+function checkinFeature(
+  handlers: Readonly<Record<string, CheckinOptions>>
+): ({ link, connected }: PluginFeatureContext) => () => void;
+```
+
+### `fileTemplatesFeature`
+
+function. Runs each new-file wizard when its entry of the New menu is chosen: a dialog with the template's step, then the files `generate` returns, written by the IDE as one undoable command.
+
+```ts
+function fileTemplatesFeature(
+  templates: Readonly<Record<string, TemplateEntry>>
+): ({ link, host, actions }: PluginFeatureContext) => () => void;
+```
+
 ### `PluginDefinition`
 
 interface. What a plugin is made of, every part optional: a component per tool window and a handler per action, keyed by the ids in plugin.xml, and what runs once when the project opens.
@@ -6831,7 +8522,19 @@ interface PluginFeatureContext {
   host: ReturnType<typeof createOpsHost>; // The renderer and its commits, for a feature that mounts components.
   connected: Promise<undefined>; // Settles once the host has answered and `setup` has run; a handler that runs the plugin's code awaits it.
   surfaces: Map<string, Component>; // The component of each surface the host may open, by surface id; a feature that owns surfaces adds its own.
+  actions: Map<string, ActionHandler>; // What a feature that owns actions of its own runs for each, by action id.
+  surfaceResolvers: Set<SurfaceResolver>; // What finds the component of a surface `surfaces` does not name, for surfaces made as the IDE asks.
 }
+```
+
+### `projectTemplatesFeature`
+
+function. Makes each project template's step a surface of the New Project wizard, reports whether its values are valid and answers with the files once the new project exists.
+
+```ts
+function projectTemplatesFeature(
+  templates: Readonly<Record<string, TemplateEntry>>
+): ({ link, connected, surfaces }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
 ```
 
 ### `ProtocolVersionError`
@@ -6844,6 +8547,36 @@ class ProtocolVersionError extends Error {
 }
 ```
 
+### `replaceRunConfigurationInDevelopment`
+
+function. Swaps one edited run configuration into the running plugin; what is open and the other types stay. The build lists this in the generated entry of a development run; plugin code never calls it.
+
+```ts
+function replaceRunConfigurationInDevelopment({ type, definition }: { type: string; definition: unknown }): void;
+```
+
+Example:
+
+```ts
+replaceRunConfigurationInDevelopment({ type: "script", definition: module?.runConfiguration });
+```
+
+### `runConfigurationsFeature`
+
+function. Answers the IDE's questions about run configurations and mounts their editors. The build lists this in the generated entry for the `.run.ts` entrypoints; plugin code never calls it.
+
+```ts
+function runConfigurationsFeature(
+  definitions: Readonly<Record<string, unknown>>
+): (context: PluginFeatureContext) => () => void;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [runConfigurationsFeature({ script: runConfiguration })] });
+```
+
 ### `RunOptions`
 
 interface. How the plugin reaches the host: stdin and stdout of the process, unless a test passes a link of its own.
@@ -6854,6 +8587,7 @@ interface RunOptions {
   setup?: () => Promise<void>; // Runs once the host has answered, before any component mounts or action runs (loading storage, say).
   onError?: (error: Error) => void;
   onClosed?: () => void;
+  isWizardRun?: boolean; // The app serves the New Project wizard, with no project: `background` does not run. The host says so.
 }
 ```
 
@@ -6870,7 +8604,8 @@ function runPlugin({
   transport,
   setup,
   onError,
-  onClosed
+  onClosed,
+  isWizardRun
 }: PluginDefinition & RunOptions): Promise<() => void>;
 ```
 
@@ -6895,6 +8630,34 @@ function statusBarWidgetsFeature(
 ## Internal `intellij-svelte/dev`
 
 Framework plumbing: the generated entry module and the framework call it. A plugin does not.
+
+### `provideInDevelopment`
+
+function. Replaces the providers of every language kind with those of the entrypoint files as they are now, and has the IDE ask again. The generated `providers.js` calls it as it runs, and again after each edit.
+
+```ts
+function provideInDevelopment(modules: Readonly<Record<string, unknown>>): void;
+```
+
+Example:
+
+```ts
+provideInDevelopment(import.meta.glob("../entrypoints/*.folding.ts", { eager: true }));
+```
+
+### `providersInDevelopment`
+
+function. The one feature of a development run that answers for every language kind, with whatever providers there are.
+
+```ts
+function providersInDevelopment(context: PluginFeatureContext): () => void;
+```
+
+Example:
+
+```ts
+runPluginInDevelopment({ features: [providersInDevelopment] });
+```
 
 ### `replaceActionInDevelopment`
 

@@ -198,3 +198,23 @@ fn a_sandbox_never_reloads_for_an_added_edited_or_removed_run_configuration() {
     assert_eq!(action(&added, &none), Action::Swap { is_applied: true });
     assert_eq!(changed(&[files[2]], ("", ""), true).action, Action::Apply);
 }
+
+const GRAMMAR_TABLES: &str = "src/main/resources/grammars/toy.json";
+const GRAMMAR_CLASSES: &str = "src/main/kotlin/com/avi12/intellijsvelte/generated/ToyGrammar.kt";
+const CONTRIBUTIONS: &str = "src/main/resources/intellij-svelte-dev.json";
+
+#[test]
+fn an_edited_grammar_applies_as_data() {
+    let walk = walk("Walk");
+    let found = changed(&[GRAMMAR_TABLES], (&walk, &walk), true);
+    assert_eq!(found.action, Action::Apply);
+    assert_eq!(found.applied(), [GRAMMAR_TABLES]);
+}
+
+#[test]
+fn an_added_or_removed_grammar_swaps_its_classes_and_applies_the_rest() {
+    let walk = walk("Walk");
+    let files = [GRAMMAR_TABLES, GRAMMAR_CLASSES, CONTRIBUTIONS];
+    let found = changed(&files, (&walk, &walk), true);
+    assert_eq!(found.action, Action::Swap { is_applied: true });
+}

@@ -102,12 +102,9 @@ import org.jetbrains.plugins.textmate.api.TextMateBundleProvider.PluginBundle
  */
 class LanguageBundleProvider : TextMateBundleProvider {
   override fun getBundles(): List<PluginBundle> {
-    val folder = appPath()?.resolve("textmate")
-    return BUNDLES.mapNotNull { name -> folder?.let { PluginBundle(name, it.resolve(name)) } }
-  }
-
-  private companion object {
-    val BUNDLES = listOf("toy")
+    val folder = appPath()?.resolve("textmate") ?: return emptyList()
+    val names: List<String> = listOf("toy")
+    return names.map { name -> PluginBundle(name, folder.resolve(name)) }
   }
 }
 `;

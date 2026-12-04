@@ -26,3 +26,4 @@ export { ThreadDirective } from "./protocol/areas/platform/bridge.ts";
 export { ToolWindowAnchor } from "./pipeline/kinds/views/tool-window.ts";
 export { GoTo } from "./protocol/areas/navigation/workspace-symbols.ts";
 export { LicenseState } from "./protocol/areas/platform/licensing.ts";
+export { TokenColor } from "./grammar/token-color.ts";

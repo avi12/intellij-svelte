@@ -1,0 +1,7 @@
+# Functions, lets and sums
+fn area(width, height) {
+  let size = width * height;
+  print("area", size);
+}
+
+let total = area(2, 3) + 4 ^ 2;

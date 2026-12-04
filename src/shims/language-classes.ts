@@ -24,21 +24,30 @@ function renderLanguage({ className, language, displayName }: NamedLanguage) {
   });
 }
 
+/** The class of a language's file type: one of its own when it parses, so a development run registers it anew. */
+function fileTypeName({ className, language }: NamedLanguage) {
+  return language.grammar === undefined ? `${className}FileType` : `${className}ParsedFileType`;
+}
+
 function renderFileType(named: NamedLanguage) {
   const { className, language, displayName, extensions } = named;
   const hasIcon = language.icon !== undefined;
   const iconPath = kotlinString(`/${iconResource(named)}`);
+  const isTextMate = language.grammar === undefined;
+  const typeName = fileTypeName(named);
   return kotlinFile({
-    name: `${className}FileType`,
+    name: typeName,
     imports: [
       "com.intellij.openapi.fileTypes.LanguageFileType",
-      "org.jetbrains.plugins.textmate.TextMateBackedFileType",
+      ...(isTextMate ? ["org.jetbrains.plugins.textmate.TextMateBackedFileType"] : []),
       "javax.swing.Icon",
       ...(hasIcon ? ["com.intellij.openapi.util.IconLoader"] : [])
     ],
     declaration: [
-      ...generatedDoc(`The files of ${language.id}, highlighted by its TextMate grammar.`),
-      `object ${className}FileType : LanguageFileType(${className}Language), TextMateBackedFileType {`,
+      ...generatedDoc(
+        `The files of ${language.id}, highlighted by its ${isTextMate ? "TextMate grammar" : "own lexer"}.`
+      ),
+      `object ${typeName} : LanguageFileType(${className}Language)${isTextMate ? ", TextMateBackedFileType" : ""} {`,
       `  override fun getName(): String = ${kotlinString(language.id)}`,
       "",
       `  override fun getDescription(): String = ${kotlinString(displayName)}`,
@@ -46,7 +55,7 @@ function renderFileType(named: NamedLanguage) {
       `  override fun getDefaultExtension(): String = ${kotlinString(extensions[0] ?? "")}`,
       "",
       hasIcon
-        ? `  override fun getIcon(): Icon = IconLoader.getIcon(${iconPath}, ${className}FileType::class.java)`
+        ? `  override fun getIcon(): Icon = IconLoader.getIcon(${iconPath}, ${typeName}::class.java)`
         : "  override fun getIcon(): Icon? = null",
       "}"
     ]
@@ -95,7 +104,7 @@ export function renderLanguageClasses(named: NamedLanguage) {
         name: "fileType",
         attributes: {
           name: language.id,
-          implementationClass: generatedClass(`${className}FileType`),
+          implementationClass: generatedClass(fileTypeName(named)),
           fieldName: "INSTANCE",
           language: language.id,
           extensions: extensions.length === 0 ? undefined : extensions.join(";"),

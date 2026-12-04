@@ -3318,6 +3318,7 @@ dependencies = [
  "icu_collator",
  "indexmap",
  "rayon",
+ "regex-syntax",
  "serde",
  "serde_json",
  "tempfile",

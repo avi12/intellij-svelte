@@ -5,6 +5,7 @@ import com.avi12.intellijsvelte.dev.register.ContributionRegistry
 import com.avi12.intellijsvelte.dev.resources.DevResources
 import com.avi12.intellijsvelte.dev.resources.diskResources
 import com.avi12.intellijsvelte.dev.resources.reloadLanguages
+import com.avi12.intellijsvelte.dev.resources.reloadSyntaxTrees
 import com.avi12.intellijsvelte.json.JsonArray
 import com.avi12.intellijsvelte.json.JsonNumber
 import com.avi12.intellijsvelte.json.JsonReader
@@ -119,6 +120,7 @@ internal class DevContributions(
     wanted = next
     DevResources.refresh(changed, isProviderChanged = outcome.registered + outcome.disposed > 0)
     reloadLanguages(appFiles)
+    reloadSyntaxTrees(changed)
     return outcome
   }
 

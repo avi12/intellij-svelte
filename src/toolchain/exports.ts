@@ -30,6 +30,7 @@ const toolchainExportsSchema = z.looseObject({
   renderDeclarative: exportedFunction<Step>("renderDeclarative"),
   planResources: exportedFunction<Step>("planResources"),
   planDeclared: exportedFunction<Step>("planDeclared"),
+  compileGrammar: exportedFunction<Step>("compileGrammar"),
   withPrelude: exportedFunction<(prelude: string | undefined, source: string) => string>("withPrelude"),
   ExtensionModel: exportedFunction<new (modelJson: string) => NativeExtensionModel>("ExtensionModel")
 });

@@ -128,3 +128,22 @@ start();
     assert_ne!(fingerprint(&config, &inputs)?, before);
     Ok(())
 }
+
+const GRAMMAR: &str = "import { defineGrammar, seq } from \"intellij-svelte/grammar\";
+export const toy = defineGrammar({ rules: { file: ref => seq(\"set\", ref.name) } });
+";
+const GRAMMAR_ENTRY: &str = "import { toy } from \"./toy.ts\";
+export const config = { grammar: toy };
+";
+
+#[test]
+fn a_rule_of_a_grammar_counts_though_it_is_written_as_a_function() -> Outcome {
+    let (folder, config) = project()?;
+    std::fs::write(folder.path().join("toy.ts"), GRAMMAR)?;
+    std::fs::write(folder.path().join(ENTRY), GRAMMAR_ENTRY)?;
+    let inputs = [PathBuf::from(ENTRY)];
+    let before = fingerprint(&config, &inputs)?;
+    std::fs::write(folder.path().join("toy.ts"), GRAMMAR.replace("set", "let"))?;
+    assert_ne!(fingerprint(&config, &inputs)?, before);
+    Ok(())
+}

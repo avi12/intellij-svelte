@@ -4,6 +4,7 @@
 
 pub mod error;
 pub mod extensions;
+pub mod grammar;
 pub mod i18n;
 mod javascript;
 pub mod manifest;
