@@ -82,7 +82,10 @@ internal class DevContributions(
     disposeBeforeUnload(plugin)
     // The contributions file counts as changed, so the resources are read from disk before anything registers
     val outcome = created.apply(folder, ChangedFiles(listOf(LiveApplier.CONTRIBUTIONS_FILE)))
-    outcome.failure?.let { log.warn("Nothing applied live: ${it.reason.wireName} ${it.detail}") }
+    outcome.failure?.let {
+      log.warn("Nothing applied live: ${it.reason.wireName} ${it.detail}")
+      showStartFailure(it)
+    }
     log.info("Registered ${outcome.registered} contributions of the descriptor live")
     outcome.errors.forEach { log.warn("A contribution did not register: $it") }
     val exchange = DevProperties.valueOf(EXCHANGE_PROPERTY)?.let { Path.of(it) } ?: return

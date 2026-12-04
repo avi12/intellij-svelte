@@ -89,7 +89,8 @@ impl Session<'_> {
         );
     }
 
-    /// Gets what the developer's running IDE can take into it; false when the build failed.
+    /// Gets what the developer's running IDE can take into it; false when the build or the swap
+    /// failed.
     pub(super) fn deploy_attached(&mut self, plan: &Plan, started: Instant) -> Result<bool> {
         let Some(plugins) = self.report.plugins_folder.clone() else {
             return Ok(false);
@@ -118,7 +119,7 @@ impl Session<'_> {
                 // Nothing else applies: a contribution could need the classes that did not arrive
                 self.install_once_closed();
                 self.say_failure(failure)?;
-                return Ok(true);
+                return Ok(false);
             }
             self.report_swap(swapped);
         }
@@ -186,7 +187,8 @@ impl Session<'_> {
             );
         }
         // A new class (a generated shim) is defined now, so what names it can be registered
-        let applied = if plan.action == (Action::Swap { is_applied: true }) {
+        let is_apply_due = plan.action == (Action::Swap { is_applied: true });
+        let applied = if is_apply_due {
             self.apply_live(&plan.changed, started)?
         } else {
             LiveApply::Applied

@@ -86,7 +86,8 @@ impl Failure {
                 "quit your IDE, wait for `dev` to say the new host is installed, then start it"
             }
         };
-        let first = if self.reason == Reason::EnhancedRedefinition {
+        let is_enhanced = self.reason == Reason::EnhancedRedefinition;
+        let first = if is_enhanced {
             "remove that option under Help | Edit Custom VM Options, then "
         } else {
             ""

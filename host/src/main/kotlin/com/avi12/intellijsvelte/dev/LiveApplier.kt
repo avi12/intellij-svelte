@@ -30,7 +30,7 @@ private fun capabilitiesFor(
     Capability.RESOURCES.takeIf { changed.resources.isNotEmpty() },
     Capability.REGISTRATION.takeIf { change.registered.isNotEmpty() },
     Capability.WITHDRAWAL.takeIf { change.withdrawn.isNotEmpty() },
-    Capability.OWN_POINTS.takeIf { change.registered.any { it.kind == ContributionKind.EXTENSION_POINT } }
+    Capability.OWN_POINTS.takeIf { change.registered.any { added -> added.kind == ContributionKind.EXTENSION_POINT } }
   )
 
 private fun failed(failure: SwapFailure) = ApplyOutcome(0, 0, emptyList(), emptyList(), failure = failure)
@@ -71,7 +71,8 @@ internal class LiveApplier(
     // As the IDE loads a plugin: a contribution such as a file type changes models that only a write action may touch
     val outcome = WriteAction.compute<ApplyOutcome, RuntimeException> { registry.apply(change) }
     jarHeld = jarHeld - outcome.withdrawn.toSet()
-    if (outcome.failure != null) {
+    val hasFailed = outcome.failure != null
+    if (hasFailed) {
       return outcome
     }
     wanted = next
