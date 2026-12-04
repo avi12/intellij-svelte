@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { sentenceOf, titleWords } from "#src/lib/title.js";
 import { element } from "#src/pipeline/descriptor/xml.js";
 import { hostClass } from "#src/pipeline/host/host-contract.js";
 import type { EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js";
@@ -88,14 +89,6 @@ const INSPECTION_LEVELS: Readonly<Record<DiagnosticSeverity, string>> = {
   [DiagnosticSeverity.INFORMATION]: "INFORMATION"
 };
 
-function words(name: string) {
-  return name.split(/[^A-Za-z0-9]+/u).filter(word => word.length > 0);
-}
-
-function capitalize(word: string) {
-  return `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
-}
-
 function inspectionElement({ shortName, displayName, groupName, level, isEnabledByDefault }: PlannedDiagnostics) {
   return element({
     name: "localInspection",
@@ -123,12 +116,12 @@ export const diagnosticsKind = {
   optionsSchema: diagnosticsOptionsSchema,
   async plan({ entrypoint: { name, file }, config: { manifest }, readOptions }) {
     const { filePatterns, shortName, displayName, description, level, isEnabledByDefault } = await readOptions();
-    const title = displayName ?? capitalize(words(name).join(" "));
+    const title = displayName ?? sentenceOf(name);
     return {
       name,
       file,
       filePatterns,
-      shortName: shortName ?? words(`${manifest.id} ${name}`).map(capitalize).join(""),
+      shortName: shortName ?? titleWords(`${manifest.id} ${name}`).join(""),
       displayName: title,
       description: description ?? title,
       groupName: manifest.name,

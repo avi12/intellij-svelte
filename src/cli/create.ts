@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
 
+import { titleOf } from "#src/lib/title.js";
+
 const PACKAGE_FILE = fileURLToPath(new URL("../../package.json", import.meta.url));
 const NAME_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
 const packageSchema = z.object({
@@ -14,14 +16,6 @@ const packageSchema = z.object({
     vite: z.string()
   })
 });
-
-/** What a plugin that has not been written yet is called, from its folder name: `my-plugin` is `My Plugin`. */
-function titleOf(name: string) {
-  return name
-    .split("-")
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
 
 function json(value: unknown) {
   return `${JSON.stringify(value, null, 2)}\n`;
