@@ -47,7 +47,14 @@ fn a_host_held_by_a_dialog_is_waited_for_and_why_is_said_once() {
         "app/textmate/toy/toy.json".to_owned(),
     ];
     let mut notices = 0;
-    let applied = apply_live(&exchange, &changed, &mut || notices += 1, TEST_TIMING).unwrap();
+    let applied = apply_live(
+        &exchange,
+        &changed,
+        false,
+        &mut || notices += 1,
+        TEST_TIMING,
+    )
+    .unwrap();
     answering.join().unwrap();
     assert_eq!(applied.unwrap().registered, 1);
     assert_eq!(notices, 1);
@@ -59,7 +66,7 @@ fn a_host_held_by_a_dialog_is_waited_for_and_why_is_said_once() {
 #[test]
 fn with_no_host_to_read_the_request_the_wait_ends() {
     let folder = tempfile::tempdir().unwrap();
-    let applied = apply_live(folder.path(), &[], &mut || {}, TEST_TIMING).unwrap();
+    let applied = apply_live(folder.path(), &[], false, &mut || {}, TEST_TIMING).unwrap();
     assert!(applied.is_none());
 }
 

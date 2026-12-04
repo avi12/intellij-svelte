@@ -70,11 +70,11 @@ fn hand(exchange: &Path, bytes: &[u8]) -> Result<()> {
 }
 
 /// What the agent answered: `<stamp> ok <what it did>` or `<stamp> failed <why>`.
-fn answer(exchange: &Path) -> Option<std::result::Result<String, String>> {
+fn answer(exchange: &Path, timeout: Duration) -> Option<std::result::Result<String, String>> {
     let file = exchange.join(ANSWER_FILE);
     let started = Instant::now();
     loop {
-        let is_waiting = started.elapsed() < ANSWER_TIMEOUT;
+        let is_waiting = started.elapsed() < timeout;
         if !is_waiting {
             break;
         }
@@ -126,20 +126,44 @@ pub(crate) fn swap(exchange: &Path, installed: &Path, built: &Path) -> Result<Sw
     // There may be none yet
     let _ = std::fs::remove_file(exchange.join(ANSWER_FILE));
     hand(exchange, &handed)?;
-    match answer(exchange) {
-        Some(Ok(said)) => Ok(Swapped::Yes {
+    let said = answer(exchange, ANSWER_TIMEOUT);
+    let is_refused = matches!(said, Some(Err(_)));
+    if is_refused {
+        // The agent takes a failed jar for what runs; handing back what does corrects it
+        hand(exchange, &previous)?;
+    }
+    Ok(outcome(said, held))
+}
+
+/// What the agent's answer, or its silence, means.
+fn outcome(
+    said: Option<std::result::Result<String, String>>,
+    held: BTreeMap<String, String>,
+) -> Swapped {
+    match said {
+        Some(Ok(said)) => Swapped::Yes {
             said: Some(said),
             held,
-        }),
-        Some(Err(why)) => {
-            // The agent takes a failed jar for what runs; handing back what does corrects it
-            hand(exchange, &previous)?;
-            Ok(Failure::of_agent(&why).map_or(Swapped::Refused, Swapped::Failed))
-        }
-        None => Ok(Swapped::Failed(Failure::new(
+        },
+        Some(Err(why)) => Failure::of_agent(&why).map_or(Swapped::Refused, Swapped::Failed),
+        None => Swapped::Failed(Failure::new(
             Reason::AgentSilent,
             format!("no answer in {} s", ANSWER_TIMEOUT.as_secs()),
-        ))),
+        )),
+    }
+}
+
+/// Why the classes did not all arrive, if they did not.
+pub(crate) fn shortfall(swapped: &Swapped) -> Option<Failure> {
+    match swapped {
+        Swapped::Yes { held, .. } => {
+            (!held.is_empty()).then(|| Failure::new(Reason::ClassesHeld, held_lines(held)))
+        }
+        Swapped::Refused => Some(Failure::new(
+            Reason::AgentUnavailable,
+            "no running agent took the classes",
+        )),
+        Swapped::Failed(failure) => Some(failure.clone()),
     }
 }
 
@@ -191,6 +215,28 @@ mod tests {
         let failed = Failure::new(Reason::AgentUnavailable, "java.lang.NoSuchMethodError");
         assert!(matches!(missing_agent(folder.path()), Swapped::Failed(found) if found == failed));
         Ok(())
+    }
+
+    #[test]
+    fn a_silent_agent_is_waited_for_and_then_a_typed_failure() -> std::io::Result<()> {
+        let folder = tempfile::tempdir()?;
+        let said = answer(folder.path(), ANSWER_POLL);
+        assert!(said.is_none());
+        let found = shortfall(&outcome(said, BTreeMap::new()));
+        assert_eq!(
+            found.map(|failure| failure.reason),
+            Some(Reason::AgentSilent)
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn no_agent_at_all_leaves_the_classes_pending() {
+        let found = shortfall(&Swapped::Refused);
+        assert_eq!(
+            found.map(|failure| failure.reason),
+            Some(Reason::AgentUnavailable)
+        );
     }
 
     #[test]

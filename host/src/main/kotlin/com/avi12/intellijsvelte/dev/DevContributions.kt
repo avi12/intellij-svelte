@@ -9,6 +9,7 @@ import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.JsonReader
 import com.avi12.intellijsvelte.json.JsonString
 import com.avi12.intellijsvelte.json.JsonWriter
+import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.doubleOrNull
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.member
@@ -120,6 +121,7 @@ internal class DevContributions(
     handledStamp = stamp
     val changed = document.member("resources").stringsOrEmpty()
     val appFiles = document.member("appFiles").stringsOrEmpty()
+    val isCodeOld = document.member("isCodeOld").booleanOrNull() ?: false
     // Received now, applied once no modal dialog is open: `dev` then waits instead of reloading the plugin
     val receipt = JsonWriter.write(jsonObject("stamp" to JsonNumber(stamp.toDouble())))
     writeAtomically(exchange.resolve(RECEIPT_FILE), receipt)
@@ -127,7 +129,7 @@ internal class DevContributions(
       val nothing = ApplyOutcome(0, 0, emptyList(), emptyList())
       val isNotice = showNotice(document)
       val current = applier.takeUnless { isNotice }
-      val outcome = current?.apply(folder, ChangedFiles(changed, appFiles)) ?: nothing
+      val outcome = current?.apply(folder, ChangedFiles(changed, appFiles, isCodeOld)) ?: nothing
       answer(exchange, stamp, outcome)
     }, ModalityState.nonModal())
   }

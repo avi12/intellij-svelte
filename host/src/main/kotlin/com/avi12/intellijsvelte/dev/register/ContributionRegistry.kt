@@ -5,7 +5,7 @@ import com.avi12.intellijsvelte.dev.ContributionChange
 import com.avi12.intellijsvelte.dev.ContributionKind
 import com.avi12.intellijsvelte.dev.compat.SwapFailure
 import com.avi12.intellijsvelte.dev.compat.SwapFailureReason
-import com.avi12.intellijsvelte.dev.compat.isBuildChange
+import com.avi12.intellijsvelte.dev.compat.addOrUndo
 import com.avi12.intellijsvelte.dev.openProjects
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.extensions.PluginDescriptor
@@ -55,28 +55,16 @@ internal class ContributionRegistry(
           contribution
         }
       }
-    var buildChange: Throwable? = null
     // Before registering, so a changed element never stands beside the jar's old one
     val attempts =
       change.withdrawn.map { it to runCatching { withdrawals.withdraw(it, openProjects()) }.exceptionOrNull() }
     val failures = attempts.mapNotNull { (contribution, failure) -> failure?.let { describe(contribution, it) } }
-    val errors =
-      change.registered.mapNotNull { contribution ->
-        add(contribution)
-          ?.also {
-            if (isBuildChange(it)) {
-              buildChange = it
-            }
-          }?.let { describe(contribution, it) }
-      }
     val withdrawn = attempts.filter { (_, failure) -> failure == null }.map { (contribution, _) -> contribution }
-    buildChange?.let { failure ->
-      // Back to what ran: the new ones go, the old ones and the jar's withdrawn ones return
-      change.registered.forEach { added ->
-        registrations.remove(added.key)?.let { (_, disposable) -> Disposer.dispose(disposable) }
-      }
-      val lost = (removed.reversed() + withdrawn).mapNotNull { old -> add(old)?.let { describe(old, it) } }
-      val reason = SwapFailure(SwapFailureReason.APPLY_FAILED, errors.firstOrNull() ?: failure.toString())
+    val addition = addOrUndo(change.registered, removed.reversed() + withdrawn, ::add, ::remove)
+    val errors = addition.failures.map { (contribution, failure) -> describe(contribution, failure) }
+    addition.buildChange?.let { buildChange ->
+      val lost = addition.lost.map { (contribution, failure) -> describe(contribution, failure) }
+      val reason = SwapFailure(SwapFailureReason.APPLY_FAILED, errors.firstOrNull() ?: buildChange.toString())
       return ApplyOutcome(0, 0, emptyList(), lost, withdrawn, reason)
     }
     return ApplyOutcome(
@@ -86,6 +74,10 @@ internal class ContributionRegistry(
       errors = failures + errors,
       withdrawn = withdrawn
     )
+  }
+
+  private fun remove(contribution: Contribution) {
+    registrations.remove(contribution.key)?.let { (_, disposable) -> Disposer.dispose(disposable) }
   }
 
   private fun add(contribution: Contribution): Throwable? {

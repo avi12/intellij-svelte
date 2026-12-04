@@ -124,7 +124,7 @@ fn a_sandbox_applies_an_optional_descriptor_resources_and_languages() {
 }
 
 #[test]
-fn host_code_alone_is_swapped_and_a_resource_beside_it_reloads() {
+fn host_code_alone_is_swapped_and_a_resource_beside_it_is_pending() {
     let code = changed(&["src/main/kotlin/A.kt"], ("", ""), false);
     assert_eq!(code.action, Action::Swap { is_applied: false });
     let files = [
@@ -132,22 +132,22 @@ fn host_code_alone_is_swapped_and_a_resource_beside_it_reloads() {
         "src/main/resources/intellij-svelte.properties",
     ];
     let with_resource = changed(&files, ("", ""), false);
-    assert_eq!(with_resource.action, Action::Reload);
+    assert_eq!(with_resource.action, Action::Pending);
     assert_eq!(with_resource.applied(), Vec::<String>::new());
 }
 
 #[test]
-fn a_sandbox_reload_names_the_files_that_forced_it() {
+fn a_pending_change_names_the_files_that_forced_it() {
     let after = descriptor("org.jetbrains.plugins.textmate", "Walk", "toolWindow");
     let files = [DESCRIPTOR, "build.gradle.kts"];
     let found = changed(&files, (&walk("Walk"), &after), true);
-    assert_eq!(found.action, Action::Reload);
+    assert_eq!(found.action, Action::Pending);
     assert_eq!(found.forced_by, ["build.gradle.kts"]);
     assert!(found.has_new_dependencies);
 }
 
 #[test]
-fn a_sandbox_reload_with_a_changed_jar_descriptor_is_a_restart() {
+fn a_pending_change_with_a_changed_jar_descriptor_is_a_restart() {
     let files = [DESCRIPTOR, "build.gradle.kts"];
     let found = changed(&files, (&walk("Walk"), &walk("Walk again")), true);
     assert!(matches!(found.action, Action::Restart { .. }));

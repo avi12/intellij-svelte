@@ -21,7 +21,11 @@ pub(crate) enum Reason {
     EnhancedRedefinition,
     ReflectionDenied,
     RedefinitionFailed,
-    UnloadRefused,
+    HostSilent,
+    ClassesHeld,
+    NewDependencies,
+    BuildSettingsChanged,
+    DescriptorChanged,
 }
 
 impl Reason {
@@ -37,7 +41,11 @@ impl Reason {
             }
             Self::ReflectionDenied => "the IDE's Java runtime refused to define new classes",
             Self::RedefinitionFailed => "redefining the classes failed",
-            Self::UnloadRefused => "the IDE did not unload the old plugin",
+            Self::HostSilent => "the running host did not answer",
+            Self::ClassesHeld => "some classes cannot be swapped into a running IDE",
+            Self::NewDependencies => "plugin.xml's dependencies changed, which a class could need",
+            Self::BuildSettingsChanged => "files read only as the plugin loads changed",
+            Self::DescriptorChanged => "the descriptor the IDE read at start is out of date",
         }
     }
 }

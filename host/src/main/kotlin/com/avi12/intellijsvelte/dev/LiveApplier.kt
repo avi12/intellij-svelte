@@ -19,7 +19,9 @@ import kotlin.io.path.readText
 /** One `dev` request: the changed files of the host project's resources and of its app folder. */
 internal data class ChangedFiles(
   val resources: List<String>,
-  val app: List<String> = emptyList()
+  val app: List<String> = emptyList(),
+  /** The classes did not arrive, so what the contributions name may not exist. */
+  val isCodeOld: Boolean = false
 )
 
 private fun capabilitiesFor(
@@ -49,13 +51,23 @@ internal class LiveApplier(
     changed: ChangedFiles
   ): ApplyOutcome {
     val next =
-      runCatching { readContributions(JsonReader(folder.resolve(CONTRIBUTIONS_FILE).readText()).readDocument()) }
+      runCatching { wantedFrom(folder, changed.isCodeOld) }
         .getOrElse { return ApplyOutcome(0, 0, emptyList(), listOf("$CONTRIBUTIONS_FILE: ${it.message}")) }
     val change = planContributions(jarHeld, registry.keys, wanted, next)
     // Before anything changes: what this build lacks leaves the old code running
     probe(capabilitiesFor(change, changed)) { isPresent(it, pluginLoader) }?.let { return failed(it) }
     return runCatching { carryOut(folder, next, change, changed) }
       .getOrElse { failed(SwapFailure(SwapFailureReason.APPLY_FAILED, it.toString())) }
+  }
+
+  private fun wantedFrom(
+    folder: Path,
+    isCodeOld: Boolean
+  ): List<Contribution> {
+    if (isCodeOld) {
+      return wanted
+    }
+    return readContributions(JsonReader(folder.resolve(CONTRIBUTIONS_FILE).readText()).readDocument())
   }
 
   private fun carryOut(

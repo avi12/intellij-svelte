@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 use crate::build::process::{self, GradleTask, Priority};
 use crate::error::{Error, Result};
 use crate::host::changes::{fingerprint, Edits};
+use crate::host::failure::Failure;
 use crate::host::snapshot::{self, Host};
 use crate::jvm::attach::ide::is_ide_running;
 use crate::jvm::attach::install::{attach_plugin, installed_jar, swap_folder};
@@ -37,7 +38,7 @@ pub(crate) struct Session<'a> {
     running: Host,
     /// The last host project an attached IDE took what it could of, while a restart is needed.
     attempted: Option<Host>,
-    reported_restart: Option<String>,
+    said_pending: Option<Failure>,
     edits: Edits,
     /// When to look next whether the IDE closed, while a build waits for that.
     install_check: Option<Instant>,
@@ -50,7 +51,7 @@ impl<'a> Session<'a> {
             priority,
             running: snapshot::read(&report.host_directory),
             attempted: None,
-            reported_restart: None,
+            said_pending: None,
             edits: Edits::new(fingerprint(&report.sources)),
             install_check: None,
             report,

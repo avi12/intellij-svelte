@@ -42,6 +42,8 @@ struct Request<'a> {
     stamp: u128,
     resources: Vec<&'a str>,
     app_files: Vec<&'a str>,
+    /// The classes did not arrive, so the host keeps the contributions it has.
+    is_code_old: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     notice: Option<Notice<'a>>,
 }
@@ -103,19 +105,22 @@ fn below<'a>(files: &'a [String], folder: &str) -> Vec<&'a str> {
         .collect()
 }
 
+/// What a request asks for.
+struct Body<'a> {
+    changed: &'a [String],
+    is_code_old: bool,
+    notice: Option<Notice<'a>>,
+}
+
 /// Writes the request, renamed into place so the host never reads half of one.
-fn request(
-    exchange: &Path,
-    stamp: u128,
-    changed: &[String],
-    notice: Option<Notice<'_>>,
-) -> Result<()> {
+fn request(exchange: &Path, stamp: u128, body: &Body<'_>) -> Result<()> {
     let file = exchange.join(REQUEST_FILE);
     let body = serde_json::to_vec(&Request {
         stamp,
-        resources: below(changed, RESOURCES),
-        app_files: below(changed, APP),
-        notice,
+        resources: below(body.changed, RESOURCES),
+        app_files: below(body.changed, APP),
+        is_code_old: body.is_code_old,
+        notice: body.notice,
     })
     .map_err(|source| Error::Json {
         path: file.clone(),
@@ -131,21 +136,31 @@ fn request(
 pub(crate) fn apply_live(
     exchange: &Path,
     changed: &[String],
+    is_code_old: bool,
     on_waiting: &mut dyn FnMut(),
     timing: Timing,
 ) -> Result<Option<Applied>> {
-    send(exchange, changed, None, on_waiting, timing)
+    let body = Body {
+        changed,
+        is_code_old,
+        notice: None,
+    };
+    send(exchange, &body, on_waiting, timing)
 }
 
-/// Has the running host show a notification; nothing happens where none runs.
+/// Has the running host show a notification; where none answers, the request stays for it.
 pub(crate) fn notify(exchange: &Path, notice: Notice<'_>, timing: Timing) -> Result<()> {
-    send(exchange, &[], Some(notice), &mut || {}, timing).map(drop)
+    let body = Body {
+        changed: &[],
+        is_code_old: false,
+        notice: Some(notice),
+    };
+    send(exchange, &body, &mut || {}, timing).map(drop)
 }
 
 fn send(
     exchange: &Path,
-    changed: &[String],
-    notice: Option<Notice<'_>>,
+    body: &Body<'_>,
     on_waiting: &mut dyn FnMut(),
     timing: Timing,
 ) -> Result<Option<Applied>> {
@@ -157,7 +172,7 @@ fn send(
     // Either may well not be there
     let _ = std::fs::remove_file(&answer);
     let _ = std::fs::remove_file(&receipt);
-    request(exchange, stamp, changed, notice)?;
+    request(exchange, stamp, body)?;
     let started = Instant::now();
     let mut timeout = timing.receipt;
     let mut is_noticed = false;
