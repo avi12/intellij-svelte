@@ -68,8 +68,8 @@ function isStaticExtension({ point, xml }: { point: ExtensionPoint | undefined; 
 }
 
 /** An attribute that names a message by its key (`key`, `groupKey`), and one that names the bundle it is in. */
-const KEY_ATTRIBUTE = /^(?:key|w+Key)$/u;
-const BUNDLE_ATTRIBUTE = /^(?:bundle|w+Bundle)$/u;
+const KEY_ATTRIBUTE = /^(?:key|\w+Key)$/u;
+const BUNDLE_ATTRIBUTE = /^(?:bundle|\w+Bundle)$/u;
 
 /** Whether an element reads a message of the plugin's own bundle: it gives a key, and names no bundle to read it from. */
 function isReadingPluginBundle(item: Span) {

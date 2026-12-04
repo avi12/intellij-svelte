@@ -212,6 +212,8 @@ test("an extension that gives a key and names no bundle is stamped with the plug
     <fileType name="Toy" key="toy.name"/>
     <fileType name="Other" key="other.name" bundle="messages.Other"/>
     <fileType name="Plain"/>
+    <fileType name="Described" descriptionKey="toy.description"/>
+    <fileType name="Elsewhere" titleKey="toy.title" titleBundle="messages.Other"/>
   </extensions>
 </idea-plugin>`;
   const { contributions } = splitForDevelopment({
@@ -229,7 +231,7 @@ test("an extension that gives a key and names no bundle is stamped with the plug
   });
   assert.deepEqual(
     contributions.map(contribution => ("resourceStamp" in contribution ? contribution.resourceStamp : undefined)),
-    ["toy-fr toy", "other", undefined]
+    ["toy-fr toy", "other", undefined, "toy-fr toy", "other"]
   );
 });
 

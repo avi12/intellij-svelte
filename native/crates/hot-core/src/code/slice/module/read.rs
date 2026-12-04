@@ -37,16 +37,8 @@ fn scripts_of(component: &str) -> Scripts<'_> {
     for (script, _) in tags {
         // A `>` ends the tag where a line ends; inside `generics="..."` it does not
         let tag = script
-            .split_once(
-                ">
-",
-            )
-            .or_else(|| {
-                script.split_once(
-                    ">
-",
-                )
-            });
+            .split_once(">\n")
+            .or_else(|| script.split_once(">\r\n"));
         let Some((attributes, body)) = tag.or_else(|| script.split_once('>')) else {
             continue;
         };
