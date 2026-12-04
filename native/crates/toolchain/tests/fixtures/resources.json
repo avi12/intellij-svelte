@@ -1,0 +1,154 @@
+[
+  {
+    "resources": [
+      "themes",
+      {
+        "from": "Keys.xml",
+        "to": "/keymaps/Keys.xml"
+      },
+      {
+        "from": "a.xml",
+        "to": "\\\\x\\..\\y/./a.xml"
+      }
+    ],
+    "ok": [
+      {
+        "from": "<root>\\themes",
+        "to": "src/main/resources/themes"
+      },
+      {
+        "from": "<root>\\Keys.xml",
+        "to": "src/main/resources/keymaps/Keys.xml"
+      },
+      {
+        "from": "<root>\\a.xml",
+        "to": "src/main/resources/y/a.xml"
+      }
+    ]
+  },
+  {
+    "resources": [
+      "missing.json"
+    ],
+    "error": "resources[0].from: <root>\\missing.json does not exist; a resource is a file or folder relative to <root>"
+  },
+  {
+    "resources": [
+      {
+        "from": "a.xml",
+        "to": "../a.xml"
+      }
+    ],
+    "error": "resources[0]: \"../a.xml\" is outside the plugin's resources; give `to` a relative path like themes/my.theme.json"
+  },
+  {
+    "resources": [
+      {
+        "from": "a.xml",
+        "to": "a/../../b"
+      }
+    ],
+    "error": "resources[0]: \"a/../../b\" is outside the plugin's resources; give `to` a relative path like themes/my.theme.json"
+  },
+  {
+    "resources": [
+      {
+        "from": "a.xml",
+        "to": "..b"
+      }
+    ],
+    "error": "resources[0]: \"..b\" is outside the plugin's resources; give `to` a relative path like themes/my.theme.json"
+  },
+  {
+    "resources": [
+      {
+        "from": "a.xml",
+        "to": "./"
+      }
+    ],
+    "ok": [
+      {
+        "from": "<root>\\a.xml",
+        "to": "src/main/resources/./"
+      }
+    ]
+  },
+  {
+    "resources": [
+      {
+        "from": "a.xml",
+        "to": "/"
+      }
+    ],
+    "ok": [
+      {
+        "from": "<root>\\a.xml",
+        "to": "src/main/resources/"
+      }
+    ]
+  },
+  {
+    "resources": [
+      {
+        "from": "a.xml",
+        "to": "C:/x"
+      }
+    ],
+    "error": "resources[0]: \"C:/x\" is outside the plugin's resources; give `to` a relative path like themes/my.theme.json"
+  },
+  {
+    "resources": [
+      {
+        "from": "a.xml",
+        "to": "META-INF/plugin.xml"
+      }
+    ],
+    "error": "resources[0]: META-INF/plugin.xml is written by the build; say it through `manifest` and `declarative`"
+  },
+  {
+    "resources": [
+      {
+        "from": "a.xml",
+        "to": "META-INF//x/../plugin.xml"
+      }
+    ],
+    "error": "resources[0]: META-INF/plugin.xml is written by the build; say it through `manifest` and `declarative`"
+  },
+  {
+    "resources": [
+      "a.xml",
+      {
+        "from": "a.xml",
+        "to": "a.xml"
+      }
+    ],
+    "error": "resources[1]: another resource already goes to \"a.xml\"; give one of them a different `to`"
+  },
+  {
+    "resources": [
+      "a.xml",
+      {
+        "from": "themes/../a.xml",
+        "to": "b/"
+      },
+      {
+        "from": "a.xml",
+        "to": "b"
+      }
+    ],
+    "ok": [
+      {
+        "from": "<root>\\a.xml",
+        "to": "src/main/resources/a.xml"
+      },
+      {
+        "from": "<root>\\a.xml",
+        "to": "src/main/resources/b/"
+      },
+      {
+        "from": "<root>\\a.xml",
+        "to": "src/main/resources/b"
+      }
+    ]
+  }
+]

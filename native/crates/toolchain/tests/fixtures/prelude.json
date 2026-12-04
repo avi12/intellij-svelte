@@ -1,0 +1,11 @@
+[
+  {
+    "prelude": "a;",
+    "source": "b;",
+    "out": "a;\nb;"
+  },
+  {
+    "source": "b;",
+    "out": "b;"
+  }
+]

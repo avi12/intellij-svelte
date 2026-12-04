@@ -1,0 +1,333 @@
+[
+  {
+    "input": {
+      "extensions": {
+        "com.intellij.notificationGroup": [
+          {
+            "id": "Tom & \"Jerry\"",
+            "displayType": "BALLOON",
+            "isLogByDefault": false,
+            "order": "first"
+          }
+        ],
+        "com.intellij.experimentalFeature": [
+          {
+            "id": "todo.fast",
+            "percentOfUsers": 50,
+            "description": "Faster <lists>"
+          }
+        ]
+      }
+    },
+    "parsed": {
+      "extensions": {
+        "com.intellij.experimentalFeature": [
+          {
+            "id": "todo.fast",
+            "description": "Faster <lists>",
+            "percentOfUsers": 50
+          }
+        ],
+        "com.intellij.notificationGroup": [
+          {
+            "id": "Tom & \"Jerry\"",
+            "order": "first",
+            "displayType": "BALLOON",
+            "isLogByDefault": false
+          }
+        ]
+      }
+    },
+    "out": {
+      "rootAttributes": {},
+      "lines": [
+        "<extensions>",
+        "  <com.intellij.experimentalFeature id=\"todo.fast\" percentOfUsers=\"50\">",
+        "    <description>Faster &lt;lists&gt;</description>",
+        "  </com.intellij.experimentalFeature>",
+        "  <com.intellij.notificationGroup id=\"Tom &amp; &quot;Jerry&quot;\" order=\"first\" displayType=\"BALLOON\" isLogByDefault=\"false\"/>",
+        "</extensions>"
+      ],
+      "files": []
+    }
+  },
+  {
+    "input": {
+      "url": "https://example.com",
+      "isRestartRequired": true,
+      "changeNotes": "<b>New</b>",
+      "resourceBundle": "messages.Todo",
+      "incompatibleWith": [
+        "com.other",
+        "a&b"
+      ],
+      "productDescriptor": {
+        "code": "PTODO",
+        "releaseDate": "20260131",
+        "releaseVersion": "20261",
+        "isOptional": true,
+        "isEap": false
+      },
+      "depends": [
+        "com.intellij.modules.platform",
+        {
+          "plugin": "com.intellij.modules.json"
+        },
+        {
+          "plugin": "com.intellij.css",
+          "isOptional": true,
+          "extensions": {
+            "com.intellij.registryKey": [
+              {
+                "key": "todo.css",
+                "defaultValue": "true",
+                "description": "CSS"
+              }
+            ]
+          }
+        },
+        {
+          "plugin": "org.jetbrains.plugins.yaml",
+          "isOptional": true,
+          "configFile": "todo-yaml.xml"
+        },
+        {
+          "plugin": "empty",
+          "isOptional": true,
+          "extensions": {}
+        }
+      ],
+      "applicationListeners": [
+        {
+          "topic": "com.intellij.ide.AppLifecycleListener",
+          "class": "com.example.Listener",
+          "activeInHeadlessMode": false,
+          "os": "mac"
+        }
+      ],
+      "projectListeners": [
+        {
+          "topic": "T",
+          "class": "C",
+          "activeInTestMode": true
+        }
+      ],
+      "extensionPoints": [
+        {
+          "name": "exporter",
+          "beanClass": "com.example.ExporterBean",
+          "with": [
+            {
+              "attribute": "implementationClass",
+              "implements": "com.example.Exporter"
+            }
+          ]
+        },
+        {
+          "name": "plain",
+          "interface": "com.example.Plain",
+          "isDynamic": false,
+          "area": "IDEA_PROJECT",
+          "with": []
+        }
+      ]
+    },
+    "parsed": {
+      "depends": [
+        {
+          "plugin": "com.intellij.modules.platform",
+          "isOptional": false
+        },
+        {
+          "plugin": "com.intellij.modules.json",
+          "isOptional": false
+        },
+        {
+          "plugin": "com.intellij.css",
+          "isOptional": true,
+          "extensions": {
+            "com.intellij.registryKey": [
+              {
+                "defaultValue": "true",
+                "description": "CSS",
+                "key": "todo.css"
+              }
+            ]
+          }
+        },
+        {
+          "plugin": "org.jetbrains.plugins.yaml",
+          "isOptional": true,
+          "configFile": "todo-yaml.xml"
+        },
+        {
+          "plugin": "empty",
+          "isOptional": true,
+          "extensions": {}
+        }
+      ],
+      "incompatibleWith": [
+        "com.other",
+        "a&b"
+      ],
+      "resourceBundle": "messages.Todo",
+      "changeNotes": "<b>New</b>",
+      "url": "https://example.com",
+      "isRestartRequired": true,
+      "productDescriptor": {
+        "code": "PTODO",
+        "releaseDate": "20260131",
+        "releaseVersion": "20261",
+        "isOptional": true,
+        "isEap": false
+      },
+      "applicationListeners": [
+        {
+          "topic": "com.intellij.ide.AppLifecycleListener",
+          "class": "com.example.Listener",
+          "os": "mac",
+          "activeInHeadlessMode": false
+        }
+      ],
+      "projectListeners": [
+        {
+          "topic": "T",
+          "class": "C",
+          "activeInTestMode": true
+        }
+      ],
+      "extensionPoints": [
+        {
+          "name": "exporter",
+          "beanClass": "com.example.ExporterBean",
+          "isDynamic": true,
+          "with": [
+            {
+              "attribute": "implementationClass",
+              "implements": "com.example.Exporter"
+            }
+          ]
+        },
+        {
+          "name": "plain",
+          "interface": "com.example.Plain",
+          "isDynamic": false,
+          "area": "IDEA_PROJECT",
+          "with": []
+        }
+      ]
+    },
+    "out": {
+      "rootAttributes": {
+        "url": "https://example.com",
+        "require-restart": "true"
+      },
+      "lines": [
+        "<product-descriptor code=\"PTODO\" release-date=\"20260131\" release-version=\"20261\" optional=\"true\" eap=\"false\"/>",
+        "<change-notes>&lt;b&gt;New&lt;/b&gt;</change-notes>",
+        "<depends>com.intellij.modules.platform</depends>",
+        "<depends>com.intellij.modules.json</depends>",
+        "<depends optional=\"true\" config-file=\"com.intellij.css.xml\">com.intellij.css</depends>",
+        "<depends optional=\"true\" config-file=\"todo-yaml.xml\">org.jetbrains.plugins.yaml</depends>",
+        "<depends optional=\"true\" config-file=\"empty.xml\">empty</depends>",
+        "<incompatible-with>com.other</incompatible-with>",
+        "<incompatible-with>a&amp;b</incompatible-with>",
+        "<resource-bundle>messages.Todo</resource-bundle>",
+        "<extensionPoints>",
+        "  <extensionPoint name=\"exporter\" beanClass=\"com.example.ExporterBean\" dynamic=\"true\">",
+        "    <with attribute=\"implementationClass\" implements=\"com.example.Exporter\"/>",
+        "  </extensionPoint>",
+        "  <extensionPoint name=\"plain\" interface=\"com.example.Plain\" dynamic=\"false\" area=\"IDEA_PROJECT\"/>",
+        "</extensionPoints>",
+        "<applicationListeners>",
+        "  <listener topic=\"com.intellij.ide.AppLifecycleListener\" class=\"com.example.Listener\" os=\"mac\" activeInHeadlessMode=\"false\"/>",
+        "</applicationListeners>",
+        "<projectListeners>",
+        "  <listener topic=\"T\" class=\"C\" activeInTestMode=\"true\"/>",
+        "</projectListeners>"
+      ],
+      "files": [
+        {
+          "to": "src/main/resources/META-INF/com.intellij.css.xml",
+          "text": "<idea-plugin>\n  <extensions>\n    <com.intellij.registryKey defaultValue=\"true\" description=\"CSS\" key=\"todo.css\"/>\n  </extensions>\n</idea-plugin>\n"
+        },
+        {
+          "to": "src/main/resources/META-INF/empty.xml",
+          "text": "<idea-plugin>\n</idea-plugin>\n"
+        }
+      ]
+    }
+  },
+  {
+    "input": {},
+    "parsed": {},
+    "out": {
+      "rootAttributes": {},
+      "lines": [],
+      "files": []
+    }
+  },
+  {
+    "input": {
+      "applicationListeners": [],
+      "extensionPoints": [],
+      "extensions": {}
+    },
+    "parsed": {
+      "extensions": {},
+      "applicationListeners": [],
+      "extensionPoints": []
+    },
+    "out": {
+      "rootAttributes": {},
+      "lines": [],
+      "files": []
+    }
+  },
+  {
+    "input": {
+      "isRestartRequired": false,
+      "extensions": {
+        "com.intellij.experimentalFeature": [
+          {
+            "id": "f",
+            "percentOfUsers": 0
+          },
+          {
+            "id": "g",
+            "percentOfUsers": -7,
+            "os": "windows"
+          }
+        ]
+      }
+    },
+    "parsed": {
+      "extensions": {
+        "com.intellij.experimentalFeature": [
+          {
+            "id": "f",
+            "percentOfUsers": 0
+          },
+          {
+            "id": "g",
+            "os": "windows",
+            "percentOfUsers": -7
+          }
+        ]
+      },
+      "isRestartRequired": false
+    },
+    "out": {
+      "rootAttributes": {
+        "require-restart": "false"
+      },
+      "lines": [
+        "<extensions>",
+        "  <com.intellij.experimentalFeature id=\"f\" percentOfUsers=\"0\"/>",
+        "  <com.intellij.experimentalFeature id=\"g\" os=\"windows\" percentOfUsers=\"-7\"/>",
+        "</extensions>"
+      ],
+      "files": []
+    }
+  }
+]

@@ -1,0 +1,299 @@
+[
+  {
+    "catalogs": {
+      "en": {
+        "10": {
+          "message": "ten"
+        },
+        "run": {
+          "message": "Run it"
+        },
+        "runDescription": {
+          "message": "Runs the \"thing\""
+        },
+        "greet": {
+          "message": "It's $1",
+          "description": "needs a name"
+        },
+        "settings": {
+          "message": "Todo"
+        },
+        "tool": {
+          "message": "Todo & $$ List"
+        },
+        "Zeta": {
+          "message": "z\\n\nline é 😀"
+        },
+        "a__b__": {
+          "message": "ab $ &amp;"
+        }
+      },
+      "he": {
+        "10": {
+          "message": "עשר"
+        },
+        "run": {
+          "message": "הרץ"
+        },
+        "runDescription": {
+          "message": "מריץ"
+        },
+        "greet": {
+          "message": "זה $1"
+        },
+        "settings": {
+          "message": "משימות"
+        },
+        "tool": {
+          "message": "כלי"
+        },
+        "Zeta": {
+          "message": "ז"
+        },
+        "a__b__": {
+          "message": "אב"
+        }
+      },
+      "he_IL": {
+        "run": {
+          "message": "ישראל"
+        }
+      },
+      "fr": {
+        "run": {
+          "message": "Lance"
+        }
+      }
+    },
+    "defaultLocale": "en",
+    "out": [
+      "he_IL: missing \"10\", which en has",
+      "he_IL: missing \"runDescription\", which en has",
+      "he_IL: missing \"greet\", which en has",
+      "he_IL: missing \"settings\", which en has",
+      "he_IL: missing \"tool\", which en has",
+      "he_IL: missing \"Zeta\", which en has",
+      "he_IL: missing \"a__b__\", which en has",
+      "fr: missing \"10\", which en has",
+      "fr: missing \"runDescription\", which en has",
+      "fr: missing \"greet\", which en has",
+      "fr: missing \"settings\", which en has",
+      "fr: missing \"tool\", which en has",
+      "fr: missing \"Zeta\", which en has",
+      "fr: missing \"a__b__\", which en has"
+    ]
+  },
+  {
+    "catalogs": {
+      "en": {
+        "10": {
+          "message": "ten"
+        },
+        "run": {
+          "message": "Run it"
+        },
+        "runDescription": {
+          "message": "Runs the \"thing\""
+        },
+        "greet": {
+          "message": "It's $1",
+          "description": "needs a name"
+        },
+        "settings": {
+          "message": "Todo"
+        },
+        "tool": {
+          "message": "Todo & $$ List"
+        },
+        "Zeta": {
+          "message": "z\\n\nline é 😀"
+        },
+        "a__b__": {
+          "message": "ab $ &amp;"
+        }
+      },
+      "he": {
+        "run": {
+          "message": "x"
+        },
+        "greet": {
+          "message": "זה $2",
+          "placeholders": {
+            "p": {
+              "content": "$0"
+            }
+          }
+        },
+        "extra": {
+          "message": "y"
+        }
+      },
+      "fr": {
+        "run": {
+          "message": "$1"
+        },
+        "greet": {
+          "message": "$1"
+        }
+      }
+    },
+    "defaultLocale": "en",
+    "out": [
+      "he: missing \"10\", which en has",
+      "he: missing \"runDescription\", which en has",
+      "he: missing \"settings\", which en has",
+      "he: missing \"tool\", which en has",
+      "he: missing \"Zeta\", which en has",
+      "he: missing \"a__b__\", which en has",
+      "he: \"extra\" is not in en, the default locale",
+      "he: \"greet\" uses $n slots that en does not",
+      "fr: missing \"10\", which en has",
+      "fr: missing \"runDescription\", which en has",
+      "fr: missing \"settings\", which en has",
+      "fr: missing \"tool\", which en has",
+      "fr: missing \"Zeta\", which en has",
+      "fr: missing \"a__b__\", which en has",
+      "fr: \"run\" uses $n slots that en does not"
+    ]
+  },
+  {
+    "catalogs": {
+      "en": {
+        "10": {
+          "message": "ten"
+        },
+        "run": {
+          "message": "Run it"
+        },
+        "runDescription": {
+          "message": "Runs the \"thing\""
+        },
+        "greet": {
+          "message": "It's $1",
+          "description": "needs a name"
+        },
+        "settings": {
+          "message": "Todo"
+        },
+        "tool": {
+          "message": "Todo & $$ List"
+        },
+        "Zeta": {
+          "message": "z\\n\nline é 😀"
+        },
+        "a__b__": {
+          "message": "ab $ &amp;"
+        }
+      },
+      "he": {
+        "run": {
+          "message": "x"
+        },
+        "greet": {
+          "message": "זה $2",
+          "placeholders": {
+            "p": {
+              "content": "$0"
+            }
+          }
+        },
+        "extra": {
+          "message": "y"
+        }
+      },
+      "fr": {
+        "run": {
+          "message": "$1"
+        },
+        "greet": {
+          "message": "$1"
+        }
+      }
+    },
+    "defaultLocale": "he",
+    "out": [
+      "en: missing \"extra\", which he has",
+      "en: \"10\" is not in he, the default locale",
+      "en: \"runDescription\" is not in he, the default locale",
+      "en: \"settings\" is not in he, the default locale",
+      "en: \"tool\" is not in he, the default locale",
+      "en: \"Zeta\" is not in he, the default locale",
+      "en: \"a__b__\" is not in he, the default locale",
+      "en: \"greet\" uses $n slots that he does not",
+      "fr: missing \"extra\", which he has",
+      "fr: \"run\" uses $n slots that he does not",
+      "fr: \"greet\" uses $n slots that he does not"
+    ]
+  },
+  {
+    "catalogs": {
+      "en": {
+        "10": {
+          "message": "ten"
+        },
+        "run": {
+          "message": "Run it"
+        },
+        "runDescription": {
+          "message": "Runs the \"thing\""
+        },
+        "greet": {
+          "message": "It's $1",
+          "description": "needs a name"
+        },
+        "settings": {
+          "message": "Todo"
+        },
+        "tool": {
+          "message": "Todo & $$ List"
+        },
+        "Zeta": {
+          "message": "z\\n\nline é 😀"
+        },
+        "a__b__": {
+          "message": "ab $ &amp;"
+        }
+      },
+      "he": {
+        "run": {
+          "message": "x"
+        },
+        "greet": {
+          "message": "זה $2",
+          "placeholders": {
+            "p": {
+              "content": "$0"
+            }
+          }
+        },
+        "extra": {
+          "message": "y"
+        }
+      },
+      "fr": {
+        "run": {
+          "message": "$1"
+        },
+        "greet": {
+          "message": "$1"
+        }
+      }
+    },
+    "defaultLocale": "de",
+    "out": [
+      "en: \"10\" is not in de, the default locale",
+      "en: \"run\" is not in de, the default locale",
+      "en: \"runDescription\" is not in de, the default locale",
+      "en: \"greet\" is not in de, the default locale",
+      "en: \"settings\" is not in de, the default locale",
+      "en: \"tool\" is not in de, the default locale",
+      "en: \"Zeta\" is not in de, the default locale",
+      "en: \"a__b__\" is not in de, the default locale",
+      "he: \"run\" is not in de, the default locale",
+      "he: \"greet\" is not in de, the default locale",
+      "he: \"extra\" is not in de, the default locale",
+      "fr: \"run\" is not in de, the default locale",
+      "fr: \"greet\" is not in de, the default locale"
+    ]
+  }
+]

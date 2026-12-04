@@ -1,0 +1,1196 @@
+[
+  {
+    "xml": "<idea-plugin>\n<action id=\"a.run\" text=\"__MSG_run__\" description=\"__MSG_runDescription__\"/>\n<group id=\"g\" text=\"__MSG_greet__\" popup=\"true\">\n<applicationConfigurable id=\"s\" displayName=\"__MSG_settings__\"/>\n<projectConfigurable instance=\"x\" displayName=\"__MSG_settings__\" key=\"old\"/>\n<toolWindow id=\"__MSG_tool__\" anchor=\"right\" factoryClass=\"F\"/>\n<notification>__MSG_Zeta__ and __MSG_10__ and __MSG_a__b____</notification>\n<actionX text=\"__MSG_run__\"/>\n</idea-plugin>",
+    "catalogs": {
+      "en": {
+        "10": {
+          "message": "ten"
+        },
+        "run": {
+          "message": "Run it"
+        },
+        "runDescription": {
+          "message": "Runs the \"thing\""
+        },
+        "greet": {
+          "message": "It's $1",
+          "description": "needs a name"
+        },
+        "settings": {
+          "message": "Todo"
+        },
+        "tool": {
+          "message": "Todo & $$ List"
+        },
+        "Zeta": {
+          "message": "z\\n\nline é 😀"
+        },
+        "a__b__": {
+          "message": "ab $ &amp;"
+        }
+      },
+      "he": {
+        "10": {
+          "message": "עשר"
+        },
+        "run": {
+          "message": "הרץ"
+        },
+        "runDescription": {
+          "message": "מריץ"
+        },
+        "greet": {
+          "message": "זה $1"
+        },
+        "settings": {
+          "message": "משימות"
+        },
+        "tool": {
+          "message": "כלי"
+        },
+        "Zeta": {
+          "message": "ז"
+        },
+        "a__b__": {
+          "message": "אב"
+        }
+      },
+      "he_IL": {
+        "run": {
+          "message": "ישראל"
+        }
+      },
+      "fr": {
+        "run": {
+          "message": "Lance"
+        }
+      }
+    },
+    "defaultLocale": "en",
+    "bundle": "messages.PluginBundle",
+    "ok": {
+      "xml": "<idea-plugin>\n  <resource-bundle>messages.PluginBundle</resource-bundle>\n<action id=\"a.run\"/>\n<group id=\"g\" popup=\"true\">\n<applicationConfigurable id=\"s\" key=\"settings\"/>\n<projectConfigurable instance=\"x\" key=\"settings\" key=\"old\"/>\n<toolWindow id=\"Todo &amp; $ List\" anchor=\"right\" factoryClass=\"F\"/>\n<notification>z\\n\nline é 😀 and ten and ab $ &amp;amp;</notification>\n<actionX text=\"Run it\"/>\n</idea-plugin>",
+      "files": [
+        {
+          "to": "messages/PluginBundle.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\naction.a.run.description=Runs the \"thing\"\naction.a.run.text=Run it\ngreet=It''s {0}\ngroup.g.text=It''s {0}\nrun=Run it\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\ntoolwindow.stripe.Todo_&_$_List=Todo & $ List\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        },
+        {
+          "to": "messages/PluginBundle_he.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\naction.a.run.description=\\u05de\\u05e8\\u05d9\\u05e5\naction.a.run.text=\\u05d4\\u05e8\\u05e5\ngreet=\\u05d6\\u05d4 {0}\ngroup.g.text=\\u05d6\\u05d4 {0}\nrun=\\u05d4\\u05e8\\u05e5\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\ntoolwindow.stripe.Todo_&_$_List=\\u05db\\u05dc\\u05d9\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "messages/PluginBundle_he_IL.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\naction.a.run.description=\\u05de\\u05e8\\u05d9\\u05e5\naction.a.run.text=\\u05d9\\u05e9\\u05e8\\u05d0\\u05dc\ngreet=\\u05d6\\u05d4 {0}\ngroup.g.text=\\u05d6\\u05d4 {0}\nrun=\\u05d9\\u05e9\\u05e8\\u05d0\\u05dc\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\ntoolwindow.stripe.Todo_&_$_List=\\u05db\\u05dc\\u05d9\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "messages/PluginBundle_fr.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\naction.a.run.description=Runs the \"thing\"\naction.a.run.text=Lance\ngreet=It''s {0}\ngroup.g.text=It''s {0}\nrun=Lance\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\ntoolwindow.stripe.Todo_&_$_List=Todo & $ List\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        }
+      ]
+    }
+  },
+  {
+    "xml": "<idea-plugin>\n<action id=\"a.run\" text=\"__MSG_run__\" description=\"__MSG_runDescription__\"/>\n<group id=\"g\" text=\"__MSG_greet__\" popup=\"true\">\n<applicationConfigurable id=\"s\" displayName=\"__MSG_settings__\"/>\n<projectConfigurable instance=\"x\" displayName=\"__MSG_settings__\" key=\"old\"/>\n<toolWindow id=\"__MSG_tool__\" anchor=\"right\" factoryClass=\"F\"/>\n<notification>__MSG_Zeta__ and __MSG_10__ and __MSG_a__b____</notification>\n<actionX text=\"__MSG_run__\"/>\n</idea-plugin>",
+    "catalogs": {
+      "en": {
+        "10": {
+          "message": "ten"
+        },
+        "run": {
+          "message": "Run it"
+        },
+        "runDescription": {
+          "message": "Runs the \"thing\""
+        },
+        "greet": {
+          "message": "It's $1",
+          "description": "needs a name"
+        },
+        "settings": {
+          "message": "Todo"
+        },
+        "tool": {
+          "message": "Todo & $$ List"
+        },
+        "Zeta": {
+          "message": "z\\n\nline é 😀"
+        },
+        "a__b__": {
+          "message": "ab $ &amp;"
+        }
+      },
+      "he": {
+        "10": {
+          "message": "עשר"
+        },
+        "run": {
+          "message": "הרץ"
+        },
+        "runDescription": {
+          "message": "מריץ"
+        },
+        "greet": {
+          "message": "זה $1"
+        },
+        "settings": {
+          "message": "משימות"
+        },
+        "tool": {
+          "message": "כלי"
+        },
+        "Zeta": {
+          "message": "ז"
+        },
+        "a__b__": {
+          "message": "אב"
+        }
+      },
+      "he_IL": {
+        "run": {
+          "message": "ישראל"
+        }
+      },
+      "fr": {
+        "run": {
+          "message": "Lance"
+        }
+      }
+    },
+    "defaultLocale": "en",
+    "bundle": "B$&$1$$",
+    "ok": {
+      "xml": "<idea-plugin>\n  <resource-bundle>B<idea-plugin><idea-plugin>$</resource-bundle>\n<action id=\"a.run\"/>\n<group id=\"g\" popup=\"true\">\n<applicationConfigurable id=\"s\" key=\"settings\"/>\n<projectConfigurable instance=\"x\" key=\"settings\" key=\"old\"/>\n<toolWindow id=\"Todo &amp; $ List\" anchor=\"right\" factoryClass=\"F\"/>\n<notification>z\\n\nline é 😀 and ten and ab $ &amp;amp;</notification>\n<actionX text=\"Run it\"/>\n</idea-plugin>",
+      "files": [
+        {
+          "to": "B$&$1$$.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\naction.a.run.description=Runs the \"thing\"\naction.a.run.text=Run it\ngreet=It''s {0}\ngroup.g.text=It''s {0}\nrun=Run it\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\ntoolwindow.stripe.Todo_&_$_List=Todo & $ List\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        },
+        {
+          "to": "B$&$1$$_he.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\naction.a.run.description=\\u05de\\u05e8\\u05d9\\u05e5\naction.a.run.text=\\u05d4\\u05e8\\u05e5\ngreet=\\u05d6\\u05d4 {0}\ngroup.g.text=\\u05d6\\u05d4 {0}\nrun=\\u05d4\\u05e8\\u05e5\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\ntoolwindow.stripe.Todo_&_$_List=\\u05db\\u05dc\\u05d9\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "B$&$1$$_he_IL.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\naction.a.run.description=\\u05de\\u05e8\\u05d9\\u05e5\naction.a.run.text=\\u05d9\\u05e9\\u05e8\\u05d0\\u05dc\ngreet=\\u05d6\\u05d4 {0}\ngroup.g.text=\\u05d6\\u05d4 {0}\nrun=\\u05d9\\u05e9\\u05e8\\u05d0\\u05dc\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\ntoolwindow.stripe.Todo_&_$_List=\\u05db\\u05dc\\u05d9\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "B$&$1$$_fr.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\naction.a.run.description=Runs the \"thing\"\naction.a.run.text=Lance\ngreet=It''s {0}\ngroup.g.text=It''s {0}\nrun=Lance\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\ntoolwindow.stripe.Todo_&_$_List=Todo & $ List\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        }
+      ]
+    }
+  },
+  {
+    "xml": "<idea-plugin url=\"x\"><resource-bundle>own</resource-bundle><action id=\"a\" text=\"__MSG_run__\" text=\"__MSG_run__\"/></idea-plugin>",
+    "catalogs": {
+      "en": {
+        "10": {
+          "message": "ten"
+        },
+        "run": {
+          "message": "Run it"
+        },
+        "runDescription": {
+          "message": "Runs the \"thing\""
+        },
+        "greet": {
+          "message": "It's $1",
+          "description": "needs a name"
+        },
+        "settings": {
+          "message": "Todo"
+        },
+        "tool": {
+          "message": "Todo & $$ List"
+        },
+        "Zeta": {
+          "message": "z\\n\nline é 😀"
+        },
+        "a__b__": {
+          "message": "ab $ &amp;"
+        }
+      },
+      "he": {
+        "10": {
+          "message": "עשר"
+        },
+        "run": {
+          "message": "הרץ"
+        },
+        "runDescription": {
+          "message": "מריץ"
+        },
+        "greet": {
+          "message": "זה $1"
+        },
+        "settings": {
+          "message": "משימות"
+        },
+        "tool": {
+          "message": "כלי"
+        },
+        "Zeta": {
+          "message": "ז"
+        },
+        "a__b__": {
+          "message": "אב"
+        }
+      },
+      "he_IL": {
+        "run": {
+          "message": "ישראל"
+        }
+      },
+      "fr": {
+        "run": {
+          "message": "Lance"
+        }
+      }
+    },
+    "defaultLocale": "en",
+    "bundle": "messages.PluginBundle",
+    "ok": {
+      "xml": "<idea-plugin url=\"x\"><resource-bundle>own</resource-bundle><action id=\"a\"/></idea-plugin>",
+      "files": [
+        {
+          "to": "messages/PluginBundle.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\naction.a.text=Run it\ngreet=It''s {0}\nrun=Run it\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        },
+        {
+          "to": "messages/PluginBundle_he.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\naction.a.text=\\u05d4\\u05e8\\u05e5\ngreet=\\u05d6\\u05d4 {0}\nrun=\\u05d4\\u05e8\\u05e5\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "messages/PluginBundle_he_IL.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\naction.a.text=\\u05d9\\u05e9\\u05e8\\u05d0\\u05dc\ngreet=\\u05d6\\u05d4 {0}\nrun=\\u05d9\\u05e9\\u05e8\\u05d0\\u05dc\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "messages/PluginBundle_fr.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\naction.a.text=Lance\ngreet=It''s {0}\nrun=Lance\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        }
+      ]
+    }
+  },
+  {
+    "xml": "<idea-plugin url=\"x\"><resource-bundle>own</resource-bundle><action id=\"a\" text=\"__MSG_run__\" text=\"__MSG_run__\"/></idea-plugin>",
+    "catalogs": {
+      "en": {
+        "10": {
+          "message": "ten"
+        },
+        "run": {
+          "message": "Run it"
+        },
+        "runDescription": {
+          "message": "Runs the \"thing\""
+        },
+        "greet": {
+          "message": "It's $1",
+          "description": "needs a name"
+        },
+        "settings": {
+          "message": "Todo"
+        },
+        "tool": {
+          "message": "Todo & $$ List"
+        },
+        "Zeta": {
+          "message": "z\\n\nline é 😀"
+        },
+        "a__b__": {
+          "message": "ab $ &amp;"
+        }
+      },
+      "he": {
+        "10": {
+          "message": "עשר"
+        },
+        "run": {
+          "message": "הרץ"
+        },
+        "runDescription": {
+          "message": "מריץ"
+        },
+        "greet": {
+          "message": "זה $1"
+        },
+        "settings": {
+          "message": "משימות"
+        },
+        "tool": {
+          "message": "כלי"
+        },
+        "Zeta": {
+          "message": "ז"
+        },
+        "a__b__": {
+          "message": "אב"
+        }
+      },
+      "he_IL": {
+        "run": {
+          "message": "ישראל"
+        }
+      },
+      "fr": {
+        "run": {
+          "message": "Lance"
+        }
+      }
+    },
+    "defaultLocale": "en",
+    "bundle": "B$&$1$$",
+    "ok": {
+      "xml": "<idea-plugin url=\"x\"><resource-bundle>own</resource-bundle><action id=\"a\"/></idea-plugin>",
+      "files": [
+        {
+          "to": "B$&$1$$.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\naction.a.text=Run it\ngreet=It''s {0}\nrun=Run it\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        },
+        {
+          "to": "B$&$1$$_he.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\naction.a.text=\\u05d4\\u05e8\\u05e5\ngreet=\\u05d6\\u05d4 {0}\nrun=\\u05d4\\u05e8\\u05e5\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "B$&$1$$_he_IL.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\naction.a.text=\\u05d9\\u05e9\\u05e8\\u05d0\\u05dc\ngreet=\\u05d6\\u05d4 {0}\nrun=\\u05d9\\u05e9\\u05e8\\u05d0\\u05dc\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "B$&$1$$_fr.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\naction.a.text=Lance\ngreet=It''s {0}\nrun=Lance\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        }
+      ]
+    }
+  },
+  {
+    "xml": "<idea-plugin><action id=\"a\" text=\"__MSG_nope__\"/></idea-plugin>",
+    "catalogs": {
+      "en": {
+        "10": {
+          "message": "ten"
+        },
+        "run": {
+          "message": "Run it"
+        },
+        "runDescription": {
+          "message": "Runs the \"thing\""
+        },
+        "greet": {
+          "message": "It's $1",
+          "description": "needs a name"
+        },
+        "settings": {
+          "message": "Todo"
+        },
+        "tool": {
+          "message": "Todo & $$ List"
+        },
+        "Zeta": {
+          "message": "z\\n\nline é 😀"
+        },
+        "a__b__": {
+          "message": "ab $ &amp;"
+        }
+      },
+      "he": {
+        "10": {
+          "message": "עשר"
+        },
+        "run": {
+          "message": "הרץ"
+        },
+        "runDescription": {
+          "message": "מריץ"
+        },
+        "greet": {
+          "message": "זה $1"
+        },
+        "settings": {
+          "message": "משימות"
+        },
+        "tool": {
+          "message": "כלי"
+        },
+        "Zeta": {
+          "message": "ז"
+        },
+        "a__b__": {
+          "message": "אב"
+        }
+      },
+      "he_IL": {
+        "run": {
+          "message": "ישראל"
+        }
+      },
+      "fr": {
+        "run": {
+          "message": "Lance"
+        }
+      }
+    },
+    "defaultLocale": "en",
+    "bundle": "messages.PluginBundle",
+    "error": "__MSG_nope__ is not in _locales/en/messages.json; add the message there"
+  },
+  {
+    "xml": "<idea-plugin><action id=\"a\" text=\"__MSG_nope__\"/></idea-plugin>",
+    "catalogs": {
+      "en": {
+        "10": {
+          "message": "ten"
+        },
+        "run": {
+          "message": "Run it"
+        },
+        "runDescription": {
+          "message": "Runs the \"thing\""
+        },
+        "greet": {
+          "message": "It's $1",
+          "description": "needs a name"
+        },
+        "settings": {
+          "message": "Todo"
+        },
+        "tool": {
+          "message": "Todo & $$ List"
+        },
+        "Zeta": {
+          "message": "z\\n\nline é 😀"
+        },
+        "a__b__": {
+          "message": "ab $ &amp;"
+        }
+      },
+      "he": {
+        "10": {
+          "message": "עשר"
+        },
+        "run": {
+          "message": "הרץ"
+        },
+        "runDescription": {
+          "message": "מריץ"
+        },
+        "greet": {
+          "message": "זה $1"
+        },
+        "settings": {
+          "message": "משימות"
+        },
+        "tool": {
+          "message": "כלי"
+        },
+        "Zeta": {
+          "message": "ז"
+        },
+        "a__b__": {
+          "message": "אב"
+        }
+      },
+      "he_IL": {
+        "run": {
+          "message": "ישראל"
+        }
+      },
+      "fr": {
+        "run": {
+          "message": "Lance"
+        }
+      }
+    },
+    "defaultLocale": "en",
+    "bundle": "B$&$1$$",
+    "error": "__MSG_nope__ is not in _locales/en/messages.json; add the message there"
+  },
+  {
+    "xml": "<idea-plugin><group text=\"__MSG_nope2__\"/></idea-plugin>",
+    "catalogs": {
+      "en": {
+        "10": {
+          "message": "ten"
+        },
+        "run": {
+          "message": "Run it"
+        },
+        "runDescription": {
+          "message": "Runs the \"thing\""
+        },
+        "greet": {
+          "message": "It's $1",
+          "description": "needs a name"
+        },
+        "settings": {
+          "message": "Todo"
+        },
+        "tool": {
+          "message": "Todo & $$ List"
+        },
+        "Zeta": {
+          "message": "z\\n\nline é 😀"
+        },
+        "a__b__": {
+          "message": "ab $ &amp;"
+        }
+      },
+      "he": {
+        "10": {
+          "message": "עשר"
+        },
+        "run": {
+          "message": "הרץ"
+        },
+        "runDescription": {
+          "message": "מריץ"
+        },
+        "greet": {
+          "message": "זה $1"
+        },
+        "settings": {
+          "message": "משימות"
+        },
+        "tool": {
+          "message": "כלי"
+        },
+        "Zeta": {
+          "message": "ז"
+        },
+        "a__b__": {
+          "message": "אב"
+        }
+      },
+      "he_IL": {
+        "run": {
+          "message": "ישראל"
+        }
+      },
+      "fr": {
+        "run": {
+          "message": "Lance"
+        }
+      }
+    },
+    "defaultLocale": "en",
+    "bundle": "messages.PluginBundle",
+    "error": "__MSG_nope2__ is not in _locales/en/messages.json; add the message there"
+  },
+  {
+    "xml": "<idea-plugin><group text=\"__MSG_nope2__\"/></idea-plugin>",
+    "catalogs": {
+      "en": {
+        "10": {
+          "message": "ten"
+        },
+        "run": {
+          "message": "Run it"
+        },
+        "runDescription": {
+          "message": "Runs the \"thing\""
+        },
+        "greet": {
+          "message": "It's $1",
+          "description": "needs a name"
+        },
+        "settings": {
+          "message": "Todo"
+        },
+        "tool": {
+          "message": "Todo & $$ List"
+        },
+        "Zeta": {
+          "message": "z\\n\nline é 😀"
+        },
+        "a__b__": {
+          "message": "ab $ &amp;"
+        }
+      },
+      "he": {
+        "10": {
+          "message": "עשר"
+        },
+        "run": {
+          "message": "הרץ"
+        },
+        "runDescription": {
+          "message": "מריץ"
+        },
+        "greet": {
+          "message": "זה $1"
+        },
+        "settings": {
+          "message": "משימות"
+        },
+        "tool": {
+          "message": "כלי"
+        },
+        "Zeta": {
+          "message": "ז"
+        },
+        "a__b__": {
+          "message": "אב"
+        }
+      },
+      "he_IL": {
+        "run": {
+          "message": "ישראל"
+        }
+      },
+      "fr": {
+        "run": {
+          "message": "Lance"
+        }
+      }
+    },
+    "defaultLocale": "en",
+    "bundle": "B$&$1$$",
+    "error": "__MSG_nope2__ is not in _locales/en/messages.json; add the message there"
+  },
+  {
+    "xml": "<plugin>__MSG_run__</plugin>",
+    "catalogs": {
+      "en": {
+        "10": {
+          "message": "ten"
+        },
+        "run": {
+          "message": "Run it"
+        },
+        "runDescription": {
+          "message": "Runs the \"thing\""
+        },
+        "greet": {
+          "message": "It's $1",
+          "description": "needs a name"
+        },
+        "settings": {
+          "message": "Todo"
+        },
+        "tool": {
+          "message": "Todo & $$ List"
+        },
+        "Zeta": {
+          "message": "z\\n\nline é 😀"
+        },
+        "a__b__": {
+          "message": "ab $ &amp;"
+        }
+      },
+      "he": {
+        "10": {
+          "message": "עשר"
+        },
+        "run": {
+          "message": "הרץ"
+        },
+        "runDescription": {
+          "message": "מריץ"
+        },
+        "greet": {
+          "message": "זה $1"
+        },
+        "settings": {
+          "message": "משימות"
+        },
+        "tool": {
+          "message": "כלי"
+        },
+        "Zeta": {
+          "message": "ז"
+        },
+        "a__b__": {
+          "message": "אב"
+        }
+      },
+      "he_IL": {
+        "run": {
+          "message": "ישראל"
+        }
+      },
+      "fr": {
+        "run": {
+          "message": "Lance"
+        }
+      }
+    },
+    "defaultLocale": "en",
+    "bundle": "messages.PluginBundle",
+    "ok": {
+      "xml": "<plugin>Run it</plugin>",
+      "files": [
+        {
+          "to": "messages/PluginBundle.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\ngreet=It''s {0}\nrun=Run it\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        },
+        {
+          "to": "messages/PluginBundle_he.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\ngreet=\\u05d6\\u05d4 {0}\nrun=\\u05d4\\u05e8\\u05e5\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "messages/PluginBundle_he_IL.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\ngreet=\\u05d6\\u05d4 {0}\nrun=\\u05d9\\u05e9\\u05e8\\u05d0\\u05dc\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "messages/PluginBundle_fr.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\ngreet=It''s {0}\nrun=Lance\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        }
+      ]
+    }
+  },
+  {
+    "xml": "<plugin>__MSG_run__</plugin>",
+    "catalogs": {
+      "en": {
+        "10": {
+          "message": "ten"
+        },
+        "run": {
+          "message": "Run it"
+        },
+        "runDescription": {
+          "message": "Runs the \"thing\""
+        },
+        "greet": {
+          "message": "It's $1",
+          "description": "needs a name"
+        },
+        "settings": {
+          "message": "Todo"
+        },
+        "tool": {
+          "message": "Todo & $$ List"
+        },
+        "Zeta": {
+          "message": "z\\n\nline é 😀"
+        },
+        "a__b__": {
+          "message": "ab $ &amp;"
+        }
+      },
+      "he": {
+        "10": {
+          "message": "עשר"
+        },
+        "run": {
+          "message": "הרץ"
+        },
+        "runDescription": {
+          "message": "מריץ"
+        },
+        "greet": {
+          "message": "זה $1"
+        },
+        "settings": {
+          "message": "משימות"
+        },
+        "tool": {
+          "message": "כלי"
+        },
+        "Zeta": {
+          "message": "ז"
+        },
+        "a__b__": {
+          "message": "אב"
+        }
+      },
+      "he_IL": {
+        "run": {
+          "message": "ישראל"
+        }
+      },
+      "fr": {
+        "run": {
+          "message": "Lance"
+        }
+      }
+    },
+    "defaultLocale": "en",
+    "bundle": "B$&$1$$",
+    "ok": {
+      "xml": "<plugin>Run it</plugin>",
+      "files": [
+        {
+          "to": "B$&$1$$.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\ngreet=It''s {0}\nrun=Run it\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        },
+        {
+          "to": "B$&$1$$_he.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\ngreet=\\u05d6\\u05d4 {0}\nrun=\\u05d4\\u05e8\\u05e5\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "B$&$1$$_he_IL.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\ngreet=\\u05d6\\u05d4 {0}\nrun=\\u05d9\\u05e9\\u05e8\\u05d0\\u05dc\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "B$&$1$$_fr.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\ngreet=It''s {0}\nrun=Lance\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        }
+      ]
+    }
+  },
+  {
+    "xml": "<idea-plugin\n  require-restart=\"true\"><toolWindow id=\"__MSG_Zeta__\"/></idea-plugin>",
+    "catalogs": {
+      "en": {
+        "10": {
+          "message": "ten"
+        },
+        "run": {
+          "message": "Run it"
+        },
+        "runDescription": {
+          "message": "Runs the \"thing\""
+        },
+        "greet": {
+          "message": "It's $1",
+          "description": "needs a name"
+        },
+        "settings": {
+          "message": "Todo"
+        },
+        "tool": {
+          "message": "Todo & $$ List"
+        },
+        "Zeta": {
+          "message": "z\\n\nline é 😀"
+        },
+        "a__b__": {
+          "message": "ab $ &amp;"
+        }
+      },
+      "he": {
+        "10": {
+          "message": "עשר"
+        },
+        "run": {
+          "message": "הרץ"
+        },
+        "runDescription": {
+          "message": "מריץ"
+        },
+        "greet": {
+          "message": "זה $1"
+        },
+        "settings": {
+          "message": "משימות"
+        },
+        "tool": {
+          "message": "כלי"
+        },
+        "Zeta": {
+          "message": "ז"
+        },
+        "a__b__": {
+          "message": "אב"
+        }
+      },
+      "he_IL": {
+        "run": {
+          "message": "ישראל"
+        }
+      },
+      "fr": {
+        "run": {
+          "message": "Lance"
+        }
+      }
+    },
+    "defaultLocale": "en",
+    "bundle": "messages.PluginBundle",
+    "ok": {
+      "xml": "<idea-plugin\n  require-restart=\"true\">\n  <resource-bundle>messages.PluginBundle</resource-bundle><toolWindow id=\"z\\n\nline é 😀\"/></idea-plugin>",
+      "files": [
+        {
+          "to": "messages/PluginBundle.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\ngreet=It''s {0}\nrun=Run it\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\ntoolwindow.stripe.z\\n\nline_é_😀=z\\\\n\\nline \\u00e9 \\u1f600\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        },
+        {
+          "to": "messages/PluginBundle_he.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\ngreet=\\u05d6\\u05d4 {0}\nrun=\\u05d4\\u05e8\\u05e5\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\ntoolwindow.stripe.z\\n\nline_é_😀=\\u05d6\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "messages/PluginBundle_he_IL.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\ngreet=\\u05d6\\u05d4 {0}\nrun=\\u05d9\\u05e9\\u05e8\\u05d0\\u05dc\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\ntoolwindow.stripe.z\\n\nline_é_😀=\\u05d6\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "messages/PluginBundle_fr.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\ngreet=It''s {0}\nrun=Lance\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\ntoolwindow.stripe.z\\n\nline_é_😀=z\\\\n\\nline \\u00e9 \\u1f600\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        }
+      ]
+    }
+  },
+  {
+    "xml": "<idea-plugin\n  require-restart=\"true\"><toolWindow id=\"__MSG_Zeta__\"/></idea-plugin>",
+    "catalogs": {
+      "en": {
+        "10": {
+          "message": "ten"
+        },
+        "run": {
+          "message": "Run it"
+        },
+        "runDescription": {
+          "message": "Runs the \"thing\""
+        },
+        "greet": {
+          "message": "It's $1",
+          "description": "needs a name"
+        },
+        "settings": {
+          "message": "Todo"
+        },
+        "tool": {
+          "message": "Todo & $$ List"
+        },
+        "Zeta": {
+          "message": "z\\n\nline é 😀"
+        },
+        "a__b__": {
+          "message": "ab $ &amp;"
+        }
+      },
+      "he": {
+        "10": {
+          "message": "עשר"
+        },
+        "run": {
+          "message": "הרץ"
+        },
+        "runDescription": {
+          "message": "מריץ"
+        },
+        "greet": {
+          "message": "זה $1"
+        },
+        "settings": {
+          "message": "משימות"
+        },
+        "tool": {
+          "message": "כלי"
+        },
+        "Zeta": {
+          "message": "ז"
+        },
+        "a__b__": {
+          "message": "אב"
+        }
+      },
+      "he_IL": {
+        "run": {
+          "message": "ישראל"
+        }
+      },
+      "fr": {
+        "run": {
+          "message": "Lance"
+        }
+      }
+    },
+    "defaultLocale": "en",
+    "bundle": "B$&$1$$",
+    "ok": {
+      "xml": "<idea-plugin\n  require-restart=\"true\">\n  <resource-bundle>B<idea-plugin\n  require-restart=\"true\"><idea-plugin\n  require-restart=\"true\">$</resource-bundle><toolWindow id=\"z\\n\nline é 😀\"/></idea-plugin>",
+      "files": [
+        {
+          "to": "B$&$1$$.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\ngreet=It''s {0}\nrun=Run it\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\ntoolwindow.stripe.z\\n\nline_é_😀=z\\\\n\\nline \\u00e9 \\u1f600\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        },
+        {
+          "to": "B$&$1$$_he.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\ngreet=\\u05d6\\u05d4 {0}\nrun=\\u05d4\\u05e8\\u05e5\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\ntoolwindow.stripe.z\\n\nline_é_😀=\\u05d6\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "B$&$1$$_he_IL.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\ngreet=\\u05d6\\u05d4 {0}\nrun=\\u05d9\\u05e9\\u05e8\\u05d0\\u05dc\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\ntoolwindow.stripe.z\\n\nline_é_😀=\\u05d6\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "B$&$1$$_fr.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\ngreet=It''s {0}\nrun=Lance\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\ntoolwindow.stripe.z\\n\nline_é_😀=z\\\\n\\nline \\u00e9 \\u1f600\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        }
+      ]
+    }
+  },
+  {
+    "xml": "<idea-plugin><action\tid=\"x\"  text=\"__MSG_run__\"\ndescription=\"__MSG_greet__\" icon=\"__MSG_run__ \"></action></idea-plugin>",
+    "catalogs": {
+      "en": {
+        "10": {
+          "message": "ten"
+        },
+        "run": {
+          "message": "Run it"
+        },
+        "runDescription": {
+          "message": "Runs the \"thing\""
+        },
+        "greet": {
+          "message": "It's $1",
+          "description": "needs a name"
+        },
+        "settings": {
+          "message": "Todo"
+        },
+        "tool": {
+          "message": "Todo & $$ List"
+        },
+        "Zeta": {
+          "message": "z\\n\nline é 😀"
+        },
+        "a__b__": {
+          "message": "ab $ &amp;"
+        }
+      },
+      "he": {
+        "10": {
+          "message": "עשר"
+        },
+        "run": {
+          "message": "הרץ"
+        },
+        "runDescription": {
+          "message": "מריץ"
+        },
+        "greet": {
+          "message": "זה $1"
+        },
+        "settings": {
+          "message": "משימות"
+        },
+        "tool": {
+          "message": "כלי"
+        },
+        "Zeta": {
+          "message": "ז"
+        },
+        "a__b__": {
+          "message": "אב"
+        }
+      },
+      "he_IL": {
+        "run": {
+          "message": "ישראל"
+        }
+      },
+      "fr": {
+        "run": {
+          "message": "Lance"
+        }
+      }
+    },
+    "defaultLocale": "en",
+    "bundle": "messages.PluginBundle",
+    "ok": {
+      "xml": "<idea-plugin>\n  <resource-bundle>messages.PluginBundle</resource-bundle><action\tid=\"x\"  icon=\"Run it \"></action></idea-plugin>",
+      "files": [
+        {
+          "to": "messages/PluginBundle.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\naction.x.description=It''s {0}\naction.x.text=Run it\ngreet=It''s {0}\nrun=Run it\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        },
+        {
+          "to": "messages/PluginBundle_he.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\naction.x.description=\\u05d6\\u05d4 {0}\naction.x.text=\\u05d4\\u05e8\\u05e5\ngreet=\\u05d6\\u05d4 {0}\nrun=\\u05d4\\u05e8\\u05e5\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "messages/PluginBundle_he_IL.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\naction.x.description=\\u05d6\\u05d4 {0}\naction.x.text=\\u05d9\\u05e9\\u05e8\\u05d0\\u05dc\ngreet=\\u05d6\\u05d4 {0}\nrun=\\u05d9\\u05e9\\u05e8\\u05d0\\u05dc\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "messages/PluginBundle_fr.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\naction.x.description=It''s {0}\naction.x.text=Lance\ngreet=It''s {0}\nrun=Lance\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        }
+      ]
+    }
+  },
+  {
+    "xml": "<idea-plugin><action\tid=\"x\"  text=\"__MSG_run__\"\ndescription=\"__MSG_greet__\" icon=\"__MSG_run__ \"></action></idea-plugin>",
+    "catalogs": {
+      "en": {
+        "10": {
+          "message": "ten"
+        },
+        "run": {
+          "message": "Run it"
+        },
+        "runDescription": {
+          "message": "Runs the \"thing\""
+        },
+        "greet": {
+          "message": "It's $1",
+          "description": "needs a name"
+        },
+        "settings": {
+          "message": "Todo"
+        },
+        "tool": {
+          "message": "Todo & $$ List"
+        },
+        "Zeta": {
+          "message": "z\\n\nline é 😀"
+        },
+        "a__b__": {
+          "message": "ab $ &amp;"
+        }
+      },
+      "he": {
+        "10": {
+          "message": "עשר"
+        },
+        "run": {
+          "message": "הרץ"
+        },
+        "runDescription": {
+          "message": "מריץ"
+        },
+        "greet": {
+          "message": "זה $1"
+        },
+        "settings": {
+          "message": "משימות"
+        },
+        "tool": {
+          "message": "כלי"
+        },
+        "Zeta": {
+          "message": "ז"
+        },
+        "a__b__": {
+          "message": "אב"
+        }
+      },
+      "he_IL": {
+        "run": {
+          "message": "ישראל"
+        }
+      },
+      "fr": {
+        "run": {
+          "message": "Lance"
+        }
+      }
+    },
+    "defaultLocale": "en",
+    "bundle": "B$&$1$$",
+    "ok": {
+      "xml": "<idea-plugin>\n  <resource-bundle>B<idea-plugin><idea-plugin>$</resource-bundle><action\tid=\"x\"  icon=\"Run it \"></action></idea-plugin>",
+      "files": [
+        {
+          "to": "B$&$1$$.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\naction.x.description=It''s {0}\naction.x.text=Run it\ngreet=It''s {0}\nrun=Run it\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        },
+        {
+          "to": "B$&$1$$_he.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\naction.x.description=\\u05d6\\u05d4 {0}\naction.x.text=\\u05d4\\u05e8\\u05e5\ngreet=\\u05d6\\u05d4 {0}\nrun=\\u05d4\\u05e8\\u05e5\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "B$&$1$$_he_IL.properties",
+          "text": "10=\\u05e2\\u05e9\\u05e8\na__b__=\\u05d0\\u05d1\naction.x.description=\\u05d6\\u05d4 {0}\naction.x.text=\\u05d9\\u05e9\\u05e8\\u05d0\\u05dc\ngreet=\\u05d6\\u05d4 {0}\nrun=\\u05d9\\u05e9\\u05e8\\u05d0\\u05dc\nrunDescription=\\u05de\\u05e8\\u05d9\\u05e5\nsettings=\\u05de\\u05e9\\u05d9\\u05de\\u05d5\\u05ea\ntool=\\u05db\\u05dc\\u05d9\nZeta=\\u05d6\n"
+        },
+        {
+          "to": "B$&$1$$_fr.properties",
+          "text": "10=ten\na__b__=ab $ &amp;\naction.x.description=It''s {0}\naction.x.text=Lance\ngreet=It''s {0}\nrun=Lance\nrunDescription=Runs the \"thing\"\nsettings=Todo\ntool=Todo & $ List\nZeta=z\\\\n\\nline \\u00e9 \\u1f600\n"
+        }
+      ]
+    }
+  }
+]

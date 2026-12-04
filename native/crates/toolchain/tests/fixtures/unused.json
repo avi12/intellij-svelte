@@ -1,0 +1,123 @@
+[
+  {
+    "catalog": {
+      "10": {
+        "message": "ten"
+      },
+      "run": {
+        "message": "Run it"
+      },
+      "runDescription": {
+        "message": "Runs the \"thing\""
+      },
+      "greet": {
+        "message": "It's $1",
+        "description": "needs a name"
+      },
+      "settings": {
+        "message": "Todo"
+      },
+      "tool": {
+        "message": "Todo & $$ List"
+      },
+      "Zeta": {
+        "message": "z\\n\nline é 😀"
+      },
+      "a__b__": {
+        "message": "ab $ &amp;"
+      }
+    },
+    "sources": [
+      "getMessage(\"run\")",
+      "__MSG_greet__"
+    ],
+    "out": [
+      "10",
+      "runDescription",
+      "settings",
+      "tool",
+      "Zeta",
+      "a__b__"
+    ]
+  },
+  {
+    "catalog": {
+      "10": {
+        "message": "ten"
+      },
+      "run": {
+        "message": "Run it"
+      },
+      "runDescription": {
+        "message": "Runs the \"thing\""
+      },
+      "greet": {
+        "message": "It's $1",
+        "description": "needs a name"
+      },
+      "settings": {
+        "message": "Todo"
+      },
+      "tool": {
+        "message": "Todo & $$ List"
+      },
+      "Zeta": {
+        "message": "z\\n\nline é 😀"
+      },
+      "a__b__": {
+        "message": "ab $ &amp;"
+      }
+    },
+    "sources": [
+      "'settings' \"tool\"",
+      "__MSG_Zeta__ 10"
+    ],
+    "out": [
+      "10",
+      "run",
+      "runDescription",
+      "greet",
+      "a__b__"
+    ]
+  },
+  {
+    "catalog": {
+      "10": {
+        "message": "ten"
+      },
+      "run": {
+        "message": "Run it"
+      },
+      "runDescription": {
+        "message": "Runs the \"thing\""
+      },
+      "greet": {
+        "message": "It's $1",
+        "description": "needs a name"
+      },
+      "settings": {
+        "message": "Todo"
+      },
+      "tool": {
+        "message": "Todo & $$ List"
+      },
+      "Zeta": {
+        "message": "z\\n\nline é 😀"
+      },
+      "a__b__": {
+        "message": "ab $ &amp;"
+      }
+    },
+    "sources": [],
+    "out": [
+      "10",
+      "run",
+      "runDescription",
+      "greet",
+      "settings",
+      "tool",
+      "Zeta",
+      "a__b__"
+    ]
+  }
+]

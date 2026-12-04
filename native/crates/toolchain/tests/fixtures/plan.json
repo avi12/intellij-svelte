@@ -1,0 +1,81 @@
+[
+  {
+    "files": {
+      "_locales/en/messages.json": "{\"run\":{\"message\":\"Run\"}}",
+      "_locales/he/messages.json": "{\"run\":{\"message\":\"הרץ\"}}",
+      "_locales/notes.txt": "x",
+      "_locales/empty/x.json": "{}"
+    },
+    "config": {
+      "defaultLocale": "en",
+      "dir": "_locales",
+      "bundle": "messages.PluginBundle"
+    },
+    "xml": "<idea-plugin><action id=\"a\" text=\"__MSG_run__\"/></idea-plugin>",
+    "ok": {
+      "catalogs": {
+        "en": {
+          "run": {
+            "message": "Run"
+          }
+        },
+        "he": {
+          "run": {
+            "message": "הרץ"
+          }
+        }
+      },
+      "prelude": "import { i18n } from \"intellij-svelte/i18n\";\nimport catalog0 from \"<root>/_locales/en/messages.json\";\nimport catalog1 from \"<root>/_locales/he/messages.json\";\nconst catalogs = { \"en\": catalog0, \"he\": catalog1 };\ni18n.configure({ defaultLocale: \"en\", catalogs });\nimport.meta.hot?.accept([\"<root>/_locales/en/messages.json\", \"<root>/_locales/he/messages.json\"], modules => {\n  const locales = [\"en\", \"he\"];\n  for (const [index, module] of modules.entries()) {\n    const locale = locales[index];\n    if (module?.default && locale !== undefined) catalogs[locale] = module.default;\n  }\n  i18n.configure({ defaultLocale: \"en\", catalogs });\n});",
+      "applied": {
+        "pluginXml": "<idea-plugin>\n  <resource-bundle>messages.PluginBundle</resource-bundle><action id=\"a\"/></idea-plugin>",
+        "files": [
+          {
+            "to": "src/main/resources/messages/PluginBundle.properties",
+            "text": "action.a.text=Run\nrun=Run\n"
+          },
+          {
+            "to": "src/main/resources/messages/PluginBundle_he.properties",
+            "text": "action.a.text=\\u05d4\\u05e8\\u05e5\nrun=\\u05d4\\u05e8\\u05e5\n"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "files": {
+      "_locales/en/messages.json": "{\"run\":{\"message\":\"Run\"}}",
+      "_locales/he/messages.json": "{}"
+    },
+    "config": {
+      "defaultLocale": "en",
+      "dir": "_locales",
+      "bundle": "messages.PluginBundle"
+    },
+    "xml": "<idea-plugin><action id=\"a\" text=\"__MSG_run__\"/></idea-plugin>",
+    "error": "the catalogs in <root>\\_locales disagree:\n  he: missing \"run\", which en has"
+  },
+  {
+    "files": {
+      "_locales/he/messages.json": "{}"
+    },
+    "config": {
+      "defaultLocale": "en",
+      "dir": "_locales",
+      "bundle": "messages.PluginBundle"
+    },
+    "xml": "<idea-plugin><action id=\"a\" text=\"__MSG_run__\"/></idea-plugin>",
+    "error": "i18n.defaultLocale is \"en\" but <root>\\_locales\\en\\messages.json does not exist; write the default catalog there"
+  },
+  {
+    "files": {
+      "_locales/en/messages.json": "{\"run\":{\"message\":1}}"
+    },
+    "config": {
+      "defaultLocale": "en",
+      "dir": "_locales",
+      "bundle": "messages.PluginBundle"
+    },
+    "xml": "<idea-plugin><action id=\"a\" text=\"__MSG_run__\"/></idea-plugin>",
+    "error": "<root>\\_locales\\en\\messages.json: run.message: Invalid input: expected string, received number"
+  }
+]
