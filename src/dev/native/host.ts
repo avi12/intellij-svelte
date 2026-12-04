@@ -9,7 +9,7 @@ import { openDevelopmentSession } from "#src/dev/server/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import { watchAddonBuild } from "#src/native-addon/dev-watch.js";
 import { bundlerResolve } from "#src/pipeline/bundle/aliases.js";
-import { PUBLIC_DIRECTORY, PUBLIC_ENV } from "#src/pipeline/host/host-contract.js";
+import { DEV_MANIFEST_ENV, DEV_MANIFEST_FILE, PUBLIC_DIRECTORY, PUBLIC_ENV } from "#src/pipeline/host/host-contract.js";
 import { createStdioTransport, reserveStdout } from "#src/transport/stdio.js";
 
 import { serverBinary } from "./binary.ts";
@@ -73,6 +73,7 @@ export async function startDevelopmentServer({
   addonArtifact?: string;
 }) {
   process.env[PUBLIC_ENV] = path.join(root, PUBLIC_DIRECTORY);
+  process.env[DEV_MANIFEST_ENV] = path.join(path.dirname(entryFile), DEV_MANIFEST_FILE);
   reserveStdout();
   const addonWatch = addonArtifact === undefined ? undefined : watchAddonBuild({ artifact: addonArtifact });
   const closing = Promise.withResolvers<undefined>();

@@ -298,7 +298,14 @@ export async function prepareProject({
       entrypointsDirectory: path.resolve(root, config.entrypointsDir),
       outDir,
       ignoredFolders: [path.basename(path.resolve(root, config.outDir))],
-      alias: pluginAliases(config)
+      alias: pluginAliases(config),
+      manifest: {
+        id: manifest.id,
+        name: manifest.name,
+        version,
+        description: manifest.description,
+        vendor: manifest.vendor.name
+      }
     });
   }
 

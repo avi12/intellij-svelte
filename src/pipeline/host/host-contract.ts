@@ -19,6 +19,14 @@ export const PACKAGE_NAME = "intellij-svelte";
 export const BUNDLE_DIRECTORY = "app";
 export const BUNDLE_FILE = "main.mjs";
 
+/**
+ * Beside the development entry: the manifest as the last `prepare` read it. The IDE reads a plugin's descriptor only
+ * as it loads it, so `runtime` and `management` read an edit from here (`src/web-apis/runtime/plugin-info.ts`).
+ */
+export const DEV_MANIFEST_FILE = "manifest.json";
+/** Set by the development server to that file. */
+export const DEV_MANIFEST_ENV = "INTELLIJ_SVELTE_MANIFEST";
+
 /** The folder of the project whose files ship beside the bundle as they are, and where `runtime.getURL` finds them. */
 export const PUBLIC_DIRECTORY = "public";
 /** The folder of the files the sources import: an import of one is its path where the plugin runs. */

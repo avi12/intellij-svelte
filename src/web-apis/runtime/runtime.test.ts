@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { PUBLIC_ENV } from "#src/pipeline/host/host-contract.js";
+import { DEV_MANIFEST_ENV, DEV_MANIFEST_FILE, PUBLIC_ENV } from "#src/pipeline/host/host-contract.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
@@ -86,6 +88,44 @@ test("userAgentData names the system and, when asked, the processor", async () =
   const values = await userAgentData.getHighEntropyValues(["bitness"]);
   assert.equal(values.platform, userAgentData.platform);
   assert.equal("architecture" in values, false);
+});
+
+test("a development run answers with the manifest as last edited", async context => {
+  const folder = mkdtempSync(path.join(tmpdir(), "manifest-"));
+  const file = path.join(folder, DEV_MANIFEST_FILE);
+
+  function edit(version: string) {
+    const manifest = {
+      id: "com.example.edited",
+      name: "Edited",
+      version,
+      description: "<p>New words</p>",
+      vendor: "Someone"
+    };
+    writeFileSync(file, JSON.stringify(manifest));
+  }
+
+  context.after(() => {
+    delete process.env[DEV_MANIFEST_ENV];
+    rmSync(folder, {
+      recursive: true,
+      force: true
+    });
+  });
+  const ide = await createFakeIde();
+  edit("3.0.0");
+  process.env[DEV_MANIFEST_ENV] = file;
+  assert.equal(runtime.id, "com.example.edited");
+  assert.deepEqual(runtime.getManifest(), {
+    name: "Edited",
+    version: "3.0.0",
+    description: "New words"
+  });
+  edit("3.1.0");
+  assert.equal(runtime.getManifest().version, "3.1.0");
+  const { version, vendor } = await management.getSelf();
+  assert.deepEqual([version, vendor], ["3.1.0", "Someone"]);
+  await ide.stop();
 });
 
 test("management.getSelf is the running plugin", async () => {

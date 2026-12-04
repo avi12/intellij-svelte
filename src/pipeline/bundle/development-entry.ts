@@ -3,8 +3,9 @@ import path from "node:path";
 
 import { ensureServerBinary } from "#src/dev/native/binary.js";
 import { ensureAddonBuild } from "#src/native-addon/build.js";
-import { BUNDLE_FILE } from "#src/pipeline/host/host-contract.js";
+import { BUNDLE_FILE, DEV_MANIFEST_FILE } from "#src/pipeline/host/host-contract.js";
 import { PROVIDER_KINDS } from "#src/pipeline/kinds/provider-kinds.js";
+import type { DevelopmentManifest } from "#src/web-apis/runtime/plugin-info.js";
 
 import { PROVIDERS_FILE, renderProvidersModule } from "./entry-module.ts";
 
@@ -17,8 +18,8 @@ const RUNTIME_MODULE = new URL("../../dev/native/host.js", import.meta.url).href
  * development server instead: the IDE starts Node on it as it would on a
  * bundle, and the server runs the plugin from its source.
  *
- * @param options - The project folder, the source of the entry module, the folder the host reads
- *   and the folders the server does not watch.
+ * @param options - The project folder, the source of the entry module, the folder the host reads,
+ *   the folders the server does not watch and the manifest `runtime.getManifest` answers from.
  * @throws {Error} When the server's binary or the runtime addon is missing and cannot be built.
  */
 export function writeDevelopmentEntry({
@@ -27,7 +28,8 @@ export function writeDevelopmentEntry({
   entrypointsDirectory,
   outDir,
   ignoredFolders,
-  alias = {}
+  alias = {},
+  manifest
 }: {
   root: string;
   entrySource: string;
@@ -35,6 +37,7 @@ export function writeDevelopmentEntry({
   outDir: string;
   ignoredFolders: readonly string[];
   alias?: Readonly<Record<string, string>>;
+  manifest: DevelopmentManifest;
 }) {
   // Built, or failed, here in the terminal rather than in the IDE
   ensureServerBinary();
@@ -42,6 +45,7 @@ export function writeDevelopmentEntry({
   const entryFile = path.resolve(outDir, ENTRY_FILE);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(entryFile, entrySource);
+  writeFileSync(path.resolve(outDir, DEV_MANIFEST_FILE), `${JSON.stringify(manifest)}\n`);
   const relative = path.relative(path.dirname(entryFile), path.resolve(entrypointsDirectory)).replaceAll("\\", "/");
   writeFileSync(
     path.resolve(outDir, PROVIDERS_FILE),
