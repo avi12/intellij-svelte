@@ -66,7 +66,7 @@ export async function createCompiler(root: string) {
       return {
         type: NativeMessageType.COMPILE_FAILED,
         requestId,
-        message: errorMessage(error)
+        message: `${id}: ${errorMessage(error)}`
       } satisfies RuntimeMessage;
     }
   };

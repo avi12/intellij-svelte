@@ -209,6 +209,7 @@ describe("the runtime", () => {
     });
     assert.equal(reply.type, NativeMessageType.COMPILE_FAILED);
     assert.match(reply.message, /label/u);
+    assert.ok(reply.message.startsWith(`${PANEL}: `), "a compile error names its file");
   });
 
   it("runs the fixture", async () => {
