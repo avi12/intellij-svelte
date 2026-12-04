@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.ui.widgets
+package com.avi12.intellijsvelte.ui.widgets.picture
 
 import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.stringOrNull

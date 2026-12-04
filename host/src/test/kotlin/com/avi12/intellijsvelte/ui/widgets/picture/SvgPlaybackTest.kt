@@ -1,6 +1,5 @@
-package com.avi12.intellijsvelte.ui
+package com.avi12.intellijsvelte.ui.widgets.picture
 
-import com.avi12.intellijsvelte.ui.widgets.SvgPlayback
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test

@@ -1,7 +1,6 @@
-package com.avi12.intellijsvelte.ui
+package com.avi12.intellijsvelte.ui.widgets
 
-import com.avi12.intellijsvelte.ui.widgets.PressForwarding
-import com.avi12.intellijsvelte.ui.widgets.StyledButton
+import com.avi12.intellijsvelte.ui.widgets.button.StyledButton
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.awt.event.InputEvent

@@ -3,6 +3,9 @@ package com.avi12.intellijsvelte.ui.widgets
 import com.avi12.intellijsvelte.ui.Tag
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.widgets.button.ButtonWidget
+import com.avi12.intellijsvelte.ui.widgets.button.CheckBoxWidget
+import com.avi12.intellijsvelte.ui.widgets.button.SwitchWidget
 import com.avi12.intellijsvelte.ui.widgets.collection.CellWidget
 import com.avi12.intellijsvelte.ui.widgets.collection.ListWidget
 import com.avi12.intellijsvelte.ui.widgets.collection.TableWidget
@@ -23,6 +26,7 @@ import com.avi12.intellijsvelte.ui.widgets.layout.TabWidget
 import com.avi12.intellijsvelte.ui.widgets.layout.TabsWidget
 import com.avi12.intellijsvelte.ui.widgets.overlay.PopupWidget
 import com.avi12.intellijsvelte.ui.widgets.overlay.TooltipWidget
+import com.avi12.intellijsvelte.ui.widgets.picture.SvgImageWidget
 import com.avi12.intellijsvelte.webview.WebViewWidget
 
 /** The widget of every tag. A new widget is one entry here. */

@@ -1,14 +1,7 @@
-package com.avi12.intellijsvelte.ui
+package com.avi12.intellijsvelte.ui.paint
 
 import com.avi12.intellijsvelte.json.JsonReader
 import com.avi12.intellijsvelte.json.JsonWriter
-import com.avi12.intellijsvelte.ui.paint.BoxLook
-import com.avi12.intellijsvelte.ui.paint.HostState
-import com.avi12.intellijsvelte.ui.paint.HostStateSet
-import com.avi12.intellijsvelte.ui.paint.ProgressLook
-import com.avi12.intellijsvelte.ui.paint.ScrollbarLook
-import com.avi12.intellijsvelte.ui.paint.TextLook
-import com.avi12.intellijsvelte.ui.paint.readableOn
 import com.avi12.intellijsvelte.ui.style.Edges
 import com.avi12.intellijsvelte.ui.style.Part
 import com.avi12.intellijsvelte.ui.style.ScrollbarWidth

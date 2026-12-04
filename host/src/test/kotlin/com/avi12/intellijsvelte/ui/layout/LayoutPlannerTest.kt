@@ -1,7 +1,5 @@
-package com.avi12.intellijsvelte.ui
+package com.avi12.intellijsvelte.ui.layout
 
-import com.avi12.intellijsvelte.ui.layout.CellFill
-import com.avi12.intellijsvelte.ui.layout.LayoutPlanner
 import com.avi12.intellijsvelte.ui.style.Alignment
 import com.avi12.intellijsvelte.ui.style.Direction
 import com.avi12.intellijsvelte.ui.style.Display

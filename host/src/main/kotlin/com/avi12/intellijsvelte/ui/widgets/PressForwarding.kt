@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.widgets
 
+import com.avi12.intellijsvelte.ui.widgets.button.StyledButton
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import javax.swing.AbstractButton

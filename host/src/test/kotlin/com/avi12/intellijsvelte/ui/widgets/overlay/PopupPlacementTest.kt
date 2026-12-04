@@ -1,7 +1,5 @@
-package com.avi12.intellijsvelte.ui
+package com.avi12.intellijsvelte.ui.widgets.overlay
 
-import com.avi12.intellijsvelte.ui.widgets.overlay.PopupPlacement
-import com.avi12.intellijsvelte.ui.widgets.overlay.popupLocation
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.awt.Dimension

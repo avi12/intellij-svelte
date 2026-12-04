@@ -1,10 +1,5 @@
-package com.avi12.intellijsvelte.ui
+package com.avi12.intellijsvelte.ui.layout
 
-import com.avi12.intellijsvelte.ui.layout.Cell
-import com.avi12.intellijsvelte.ui.layout.CellAnchor
-import com.avi12.intellijsvelte.ui.layout.CellFill
-import com.avi12.intellijsvelte.ui.layout.FlexLayout
-import com.avi12.intellijsvelte.ui.layout.WidthShare
 import com.avi12.intellijsvelte.ui.style.Alignment
 import com.avi12.intellijsvelte.ui.style.Edges
 import com.avi12.intellijsvelte.ui.style.Style

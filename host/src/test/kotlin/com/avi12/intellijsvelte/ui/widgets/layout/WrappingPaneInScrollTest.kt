@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.ui
+package com.avi12.intellijsvelte.ui.widgets.layout
 
 import com.avi12.intellijsvelte.ui.layout.Cell
 import com.avi12.intellijsvelte.ui.layout.CellAnchor
@@ -7,7 +7,6 @@ import com.avi12.intellijsvelte.ui.layout.FlexLayout
 import com.avi12.intellijsvelte.ui.style.Alignment
 import com.avi12.intellijsvelte.ui.style.Edges
 import com.avi12.intellijsvelte.ui.widgets.WrappingEditorPane
-import com.avi12.intellijsvelte.ui.widgets.layout.FittedWidthView
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import javax.swing.JPanel

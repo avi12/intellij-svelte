@@ -1,7 +1,6 @@
-package com.avi12.intellijsvelte.ui
+package com.avi12.intellijsvelte.ui.widgets.picture
 
 import com.avi12.intellijsvelte.language.images.ImageSource
-import com.avi12.intellijsvelte.ui.widgets.ScaledPicture
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 

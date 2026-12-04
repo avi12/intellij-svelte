@@ -1,11 +1,5 @@
-package com.avi12.intellijsvelte.ui
+package com.avi12.intellijsvelte.ui.layout
 
-import com.avi12.intellijsvelte.ui.layout.Cell
-import com.avi12.intellijsvelte.ui.layout.CellAnchor
-import com.avi12.intellijsvelte.ui.layout.CellFill
-import com.avi12.intellijsvelte.ui.layout.FlexLayout
-import com.avi12.intellijsvelte.ui.layout.Segment
-import com.avi12.intellijsvelte.ui.layout.fitLine
 import com.avi12.intellijsvelte.ui.style.Alignment
 import com.avi12.intellijsvelte.ui.style.Edges
 import org.junit.jupiter.api.Assertions.assertEquals

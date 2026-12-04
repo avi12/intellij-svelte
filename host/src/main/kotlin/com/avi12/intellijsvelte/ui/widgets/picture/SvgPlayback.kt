@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.ui.widgets
+package com.avi12.intellijsvelte.ui.widgets.picture
 
 import com.github.weisj.jsvg.SVGDocument
 import com.github.weisj.jsvg.parser.LoaderContext

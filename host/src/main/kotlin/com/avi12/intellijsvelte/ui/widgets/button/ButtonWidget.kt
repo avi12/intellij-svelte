@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.ui.widgets
+package com.avi12.intellijsvelte.ui.widgets.button
 
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.booleanOrNull
@@ -15,6 +15,7 @@ import com.avi12.intellijsvelte.ui.paint.ButtonPainter
 import com.avi12.intellijsvelte.ui.style.SizedByStyle
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.bounded
+import com.avi12.intellijsvelte.ui.widgets.WidgetIcon
 import com.avi12.intellijsvelte.ui.widgets.layout.FlexChildren
 import com.intellij.ide.ui.laf.darcula.ui.DarculaButtonUI
 import com.intellij.util.ui.JBUI
