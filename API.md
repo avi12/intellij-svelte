@@ -2,6 +2,7 @@
 
 The deep reference; the [README](README.md) has the quick start and the overview
 
+- [Index of every export](#index)
 - [For coding agents](#for-coding-agents)
 - [Documents and decorations](#documents-and-decorations)
 - [Web views](#web-views)
@@ -19,6 +20,404 @@ The deep reference; the [README](README.md) has the quick start and the overview
 - [Languages without code](#languages-without-code)
 - [Testing](#testing)
 - [Closed sets](#closed-sets-intellij-svelteenums)
+
+<!-- api:index -->
+
+## Index
+
+Every export by name; find its entry with a search for `### \`name\``. The IDE's generated classes are not listed here: see [Reference `intellij-svelte/bridge/types`](#reference-intellij-sveltebridgetypes)
+
+| Name                             | Kind      | Import from                                                                             |
+| -------------------------------- | --------- | --------------------------------------------------------------------------------------- |
+| `acceptedValues`                 | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
+| `ActionContext`                  | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ActionGroup`                    | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ActionGroup`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ActionGroupId`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ActionGroupOptions`             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ActionHandler`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `actionId`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `actionIdsFeature`               | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `actionNamesFeature`             | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `ActionOptions`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ActionPlace`                    | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ActionPlace`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ActionState`                    | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `addHighlighters`                | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `AddHighlighters`                | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `AddonExports`                   | type      | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `AddonSwapListener`              | type      | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `alert`                          | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `applyEdits`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ApplyEdits`                     | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `AudioClip`                      | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioDevice`                    | type      | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioInput`                     | class     | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioInputData`                 | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioInputError`                | class     | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioInputFailure`              | enum      | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioInputOptions`              | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioOutput`                    | class     | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioPlayer`                    | class     | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioPlayerOptions`             | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `BatchBuilder`                   | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `BidiDirection`                  | enum      | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `bidiOf`                         | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `bridge`                         | const     | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `BridgeValueError`               | class     | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `Button`                         | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ButtonProps`                    | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CallOptions`                    | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `CallSpec`                       | type      | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `Catalog`                        | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `Catalogs`                       | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `catalogSchema`                  | const     | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `CheckBox`                       | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CheckBoxProps`                  | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ClickableProps`                 | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `clipboard`                      | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `ClosedEditor`                   | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ComboBox`                       | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ComboBoxProps`                  | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `completionFeature`              | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
+| `CompletionItem`                 | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `CompletionOptions`              | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `CompletionResult`               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `Config`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `confirm`                        | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `ContainerProps`                 | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `createFakeIde`                  | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `cssProperties`                  | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
+| `cssPseudoClasses`               | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
+| `cssPseudoElements`              | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
+| `cssRegistrySchema`              | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `cssTags`                        | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
+| `currentApplication`             | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `currentProject`                 | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `declarationProblem`             | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
+| `declarationProblemSchema`       | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `declarationWarning`             | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
+| `defineAction`                   | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineBackground`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineCompletion`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineConfig`                   | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineDiagnostics`              | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineEditorTabs`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineExtension`                | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineExtension`                | function  | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `defineFileIcons`                | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineHover`                    | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineI18n`                     | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `defineInlays`                   | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineIntentions`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineMessaging`                | function  | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `defineProjectBadges`            | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineReferences`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineSettings`                 | function  | [intellij-svelte/settings](#reference-intellij-sveltesettings)                          |
+| `defineSettingsPage`             | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineStatusBarWidget`          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineTheme`                    | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineToolWindow`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DetectedLanguage`               | interface | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `detectLanguage`                 | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `Diagnostic`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DiagnosticFix`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DiagnosticSeverity`             | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DiagnosticSeverity`             | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `diagnosticsFeature`             | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
+| `DiagnosticsOptions`             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `Dialog`                         | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `DialogProps`                    | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `DocumentChange`                 | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `DocumentPosition`               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DocumentPosition`               | type      | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `DocumentText`                   | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `EditorState`                    | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `EditorTabsOptions`              | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `EmbedOptions`                   | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `EnumValue`                      | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `ExtensionBinding`               | interface | [intellij-svelte/extensions (internal)](#internal-intellij-svelteextensions)            |
+| `ExtensionDefinition`            | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ExtensionDefinition`            | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `ExtensionImplementation`        | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `ExtensionOptions`               | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ExtensionOptions`               | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `ExtensionOs`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ExtensionPointArea`             | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `extensionsFeature`              | function  | [intellij-svelte/extensions (internal)](#internal-intellij-svelteextensions)            |
+| `FakeIdeOptions`                 | type      | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `FileIconsOptions`               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `FilesChanged`                   | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `findPadeSession`                | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `findUnnamedWidgets`             | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `FixScope`                       | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `FixScope`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `flushSchema`                    | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `FontStyle`                      | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `FontStyle`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `formatMessage`                  | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `GetDataType`                    | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `GetReturnType`                  | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `getUILanguage`                  | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `GroupAnchor`                    | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `GroupAnchor`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `GutterClick`                    | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `Handle`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `Handle`                         | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `HexColor`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `HighlighterLayer`               | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `HighlighterLayer`               | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `HighlightersOptions`            | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `HighlightersStyle`              | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `HighlighterStyle`               | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `HighlightRange`                 | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `Hover`                          | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `hoverFeature`                   | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
+| `HoverOptions`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `HtmlPane`                       | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `HtmlPaneProps`                  | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `i18n`                           | const     | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `I18nOptions`                    | interface | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `Icon`                           | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ICON_NAMES`                     | const     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `IconedProps`                    | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `IconName`                       | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `IconProps`                      | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `IdeNotConnectedError`           | class     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ImageBox`                       | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `Inlay`                          | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `inlaysFeature`                  | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
+| `InlaysOptions`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `installWebApis`                 | function  | [intellij-svelte/web-apis (internal)](#internal-intellij-svelteweb-apis)                |
+| `intellijDiagnostics`            | function  | [intellij-svelte/preprocess](#reference-intellij-sveltepreprocess)                      |
+| `intellijSvelte`                 | function  | [intellij-svelte/vite](#reference-intellij-sveltevite)                                  |
+| `Intention`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `intentionsFeature`              | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
+| `IntentionsOptions`              | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `isJavaObject`                   | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `isProjectActive`                | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `javaClass`                      | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `javaClassName`                  | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `JavaObject`                     | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `Label`                          | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `LabelProps`                     | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `LanguageDocument`               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `LanguageDocument`               | type      | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `LanguageImage`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `LightDark`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `LineStatus`                     | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `LineStatus`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `Link`                           | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `List`                           | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `listAudioInputs`                | function  | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `listFonts`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ListProps`                      | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ListRowInfo`                    | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `LiveMode`                       | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `loadStorage`                    | function  | [intellij-svelte/web-apis/storage (internal)](#internal-intellij-svelteweb-apisstorage) |
+| `localeChain`                    | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `localStorage`                   | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `Manifest`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `matchMedia`                     | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `matchRanges`                    | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `MaybePromise`                   | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `mediaAnswerSchema`              | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `MediaQueryList`                 | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `MediaQueryListEvent`            | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `Message`                        | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `MessageHandler`                 | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `MessageIcon`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `Messaging`                      | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `MessagingClosedError`           | class     | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `MessagingError`                 | class     | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `MessagingOptions`               | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `MessagingSetup`                 | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `mountEmbed`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `NAMED_TAGS`                     | const     | [intellij-svelte/testing (internal)](#internal-intellij-sveltetesting)                  |
+| `NoActionsError`                 | class     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `normalizeLocale`                | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `noticeRestartInputs`            | function  | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
+| `Notification`                   | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `NotificationAction`             | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `NotificationClickEvent`         | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `NotificationGroupDisplayType`   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `NotificationOptions`            | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `NotificationType`               | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `NotificationType`               | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `NumberField`                    | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `NumberFieldProps`               | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `offsetAt`                       | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `onAddonSwap`                    | function  | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `onDocumentChanged`              | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `onEditorClosed`                 | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `onFilesChanged`                 | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `onStop`                         | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `onUILanguageChanged`            | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `openFile`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `OpenFile`                       | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `openInBrowser`                  | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `PadeSendResult`                 | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `PadeSendStatus`                 | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `PadeSession`                    | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `PadeSessionOptions`             | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `PagesOptions`                   | interface | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
+| `Panel`                          | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `PanelProps`                     | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `parseCatalog`                   | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `PcmFormat`                      | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `Pending`                        | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `PluginDefinition`               | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `PluginFeature`                  | type      | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `PluginFeatureContext`           | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `PointName`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `PointName`                      | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `PolySymbolReferenceProblemKind` | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `Popup`                          | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `PopupPlacement`                 | enum      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `PopupProps`                     | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `positionAt`                     | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `PredefinedMessage`              | enum      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `Progress`                       | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ProgressBar`                    | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ProgressBarProps`               | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ProgressLocation`               | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ProgressLocation`               | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ProgressOptions`                | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ProjectBadgesOptions`           | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ProjectInfo`                    | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `projectStorage`                 | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `prompt`                         | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `ProtocolVersionError`           | class     | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `ProtocolWithReturn`             | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `ProviderKind`                   | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ProviderKind`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `publicPath`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `readDocument`                   | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `readEditor`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `readIcon`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `readImage`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `readProjectInfo`                | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `readThemeColors`                | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `Reference`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `referencesFeature`              | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
+| `ReferencesOptions`              | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `refreshProviders`               | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `Register`                       | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `Register`                       | interface | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `RemoveListener`                 | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `replaceActionInDevelopment`     | function  | [intellij-svelte/dev (internal)](#internal-intellij-sveltedev)                          |
+| `replaceSelection`               | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `RequestFrame`                   | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `requestFrameSchema`             | const     | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
+| `resolveReferences`              | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ResponseFrame`                  | type      | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
+| `responseFrameSchema`            | const     | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
+| `RestartInput`                   | interface | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
+| `Reveal`                         | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `RevealProps`                    | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `runAction`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `RunOptions`                     | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `runPlugin`                      | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `runPluginInDevelopment`         | function  | [intellij-svelte/dev (internal)](#internal-intellij-sveltedev)                          |
+| `runProvider`                    | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `runtimeAddon`                   | function  | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `ScrollPane`                     | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ScrollPaneProps`                | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ScrollTarget`                   | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `scrollTo`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `SearchField`                    | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `SearchFieldProps`               | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `secrets`                        | const     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `SendArguments`                  | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `sendKeys`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `SentMessage`                    | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `Separator`                      | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `servePages`                     | function  | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
+| `sessionStorage`                 | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `setActionState`                 | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `setStatusBarMessage`            | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `SettingsDefaultsError`          | class     | [intellij-svelte/settings](#reference-intellij-sveltesettings)                          |
+| `SettingsPageOptions`            | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `settingsPagesFeature`           | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `SettingsParent`                 | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `SettingsParent`                 | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `setUILanguage`                  | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `showHint`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `showToolWindow`                 | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `Slider`                         | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `SliderProps`                    | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `Spinner`                        | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `SpinnerProps`                   | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `Splitter`                       | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `SplitterProps`                  | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `StatusBarAnchor`                | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `StatusBarAnchor`                | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `StatusBarPosition`              | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `StatusBarPosition`              | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `StatusBarWidget`                | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `StatusBarWidgetOptions`         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `statusBarWidgetsFeature`        | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `StatusBarWidgetUpdate`          | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `Storage`                        | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `StorageScope`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `StorageScope`                   | enum      | [intellij-svelte/settings](#reference-intellij-sveltesettings)                          |
+| `StorageScope`                   | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `StyleEngine`                    | interface | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `stylesheetCheckSchema`          | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `Substitutions`                  | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `SvgImage`                       | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `SvgImageProps`                  | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `Switch`                         | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `SwitchProps`                    | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `Tab`                            | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `Table`                          | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TableCellInfo`                  | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TableColumn`                    | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TableProps`                     | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TabProps`                       | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `Tabs`                           | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TabsProps`                      | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TaggedMap`                      | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `TargetUIType`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `TestDocument`                   | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `TextArea`                       | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TextAreaProps`                  | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TextEdit`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `TextEdit`                       | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `TextField`                      | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TextFieldProps`                 | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TextProps`                      | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TextRange`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ThemeColorKey`                  | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ThemeColorKey`                  | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ThemeColors`                    | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ThemeEditorScheme`              | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ThemeEffect`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ThemeOptions`                   | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ThemeParent`                    | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ThemeParent`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ThemeTextAttributes`            | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ThreadDirective`                | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ThreadDirective`                | enum      | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `Tooltip`                        | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TooltipProps`                   | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ToolWindowAnchor`               | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ToolWindowAnchor`               | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ToolWindowExtractorMode`        | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ToolWindowOptions`              | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `Topic`                          | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `Tree`                           | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TreeNode`                       | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TreeProps`                      | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `UnnamedWidget`                  | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `WebView`                        | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `WebViewPermission`              | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `WebViewProps`                   | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `WidgetProps`                    | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `withProgress`                   | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `wordAt`                         | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+
+<!-- /api:index -->
 
 ## For coding agents
 
@@ -41,9 +440,14 @@ ignored without an error, which is how `entrypoints/shared/` works, and why a mi
 | `intellij-svelte/audio`              | [Speakers and microphones](#audio)                                      |
 | `intellij-svelte/testing`            | [Testing](#testing)                                                     |
 
-The full list is `exports` in `package.json`; each exported function's JSDoc and types are the reference
+Every export, with its signature and an example, is in the [Index](#index) and the `Reference` sections at the end;
+`Internal` sections are what the generated code calls, never a plugin
 
 **Web view pages** under development: [`intellij-svelte/pages`](README.md#web-view-pages)
+
+**Building needs Rust**: `prepare`, `build` and `dev` use a Node addon that cargo compiles the first time (nothing is
+prebuilt for it), so install [Rust](https://rustup.rs). It is built only when missing: after editing a crate under
+`native/`, run `cargo build --release` there
 
 **Commands**
 
@@ -871,7 +1275,7 @@ type WaitOverride = { wait?: "wait-cancellable" | "wait-edt-bounded" | "cached";
 
 ### How a method waits
 
-The table is filled from the signature, then refined by `src/extensions/policy/policy-table.ts`, then by `options.waits`
+The table is filled from the signature, then refined by `native/crates/toolchain/src/extensions/policy/table.rs`, then by `options.waits`
 
 | Policy             | When                                  | What happens                                                                                     |
 | ------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -996,7 +1400,7 @@ export const toolWindow = defineToolWindow({ anchor: ToolWindowAnchor.LEFT }); /
 | `HighlighterLayer`, `LineStatus`        | `HighlighterLayer`, the editor's change markers                    | `addHighlighters({ style: { layer } })`, `lineStatus`                                       |
 | `ProgressLocation`                      | a background or a modal `Task`                                     | `withProgress({ location })`                                                                |
 | `NotificationType`                      | `NotificationType`                                                 | `new Notification(title, { type })`                                                         |
-| `MessageIcon`                           | the icons of `Messages`                                            | `showMessage` of `intellij-svelte/protocol`                                                 |
+| `MessageIcon`                           | the icons of `Messages`                                            | the host's `showMessage` message                                                            |
 | `ThreadDirective`                       | the EDT, read and write actions, a background thread               | `thread` of a bridge call                                                                   |
 | `ExtensionOs`                           | `ExtensionDescriptor.Os`                                           | `os` of `declarative.extensions` and listeners                                              |
 | `ExtensionPointArea`                    | `area` of `<extensionPoint>`                                       | `area` of `declarative.extensionPoints`                                                     |
@@ -1051,7 +1455,5959 @@ i18n.getMessage("greeting", "Avi"); // "Hello, Avi"; "" for a missing name, as i
 - **Same as the others**: `src/i18n/conformance.cases.ts` is the same file in `vscode-svelte` and `winui-svelte`, and each runs it over its own `chrome.i18n`, so the three agree on substitution, fallback and the `@@` names
 - **Typed names**: declare `interface Register { messages: typeof import("./_locales/en/messages.json") }` in a `declare module "intellij-svelte/i18n"` block (like `Register` of `entrypoints`) and a wrong name fails `tsrs`. The build installs the catalogs for you: nothing to call.
 - **Manifest strings**: write `__MSG_name__` in an action's or group's `text` and `description`, a settings page's `title`, a tool window's `title`, and the build moves it into the IDE's own mechanism: `messages/PluginBundle.properties` (default) and `PluginBundle_he.properties`, a `<resource-bundle>`, the keys `action.<id>.text`, `group.<id>.text` and `toolwindow.stripe.<title>`, and `key="name"` on a settings page. Any other `__MSG_name__` in `plugin.xml` becomes the default locale's text. A name missing from the default catalog stops the build and names it.
-- **Checks**: the build fails when a locale lacks a name the default has, has one it does not, or uses a `$n` slot the default does not (a locale may leave one out). Tests can call `catalogProblems({ catalogs, defaultLocale })` and `unusedMessages({ catalog, sources })` (`src/i18n/build/problems.ts`).
+- **Checks**: the build fails when a locale lacks a name the default has, has one it does not, or uses a `$n` slot the default does not (a locale may leave one out).
 - **Dev**: the `_locales` folder is watched; an edit regenerates the host project, the `.properties` apply as every resource does, and the entry module re-runs `i18n.configure` through the usual hot path. The language itself changes only with the IDE (Settings, Appearance, Language and Region; the IDE restarts for it), and `environmentChanged` carries it on connect.
 - **Plurals and numbers**: Chrome has none, so write two names (`items_one`, `items_other`) and pick with `Intl.PluralRules`; format dates, numbers and relative times with `Intl` and `i18n.getUILanguage()`.
 - **Wire**: `environmentChanged` gained `locale`, so `PROTOCOL_VERSION` is 14.
+
+<!-- api:reference -->
+
+## Reference `intellij-svelte/entrypoints`
+
+### `ActionGroup`
+
+enum. The groups of the IDE an action or a group of the plugin can be put in without saying so in the config: the group ids of `PlatformActions.xml`, as `add-to-group` names them. One of `ActionGroup`'s values.
+
+```ts
+const ActionGroup = {
+  MAIN_MENU: "MainMenu",
+  FILE_MENU: "FileMenu",
+  EDIT_MENU: "EditMenu",
+  VIEW_MENU: "ViewMenu",
+  NAVIGATE_MENU: "GoToMenu",
+  CODE_MENU: "CodeMenu",
+  REFACTOR_MENU: "RefactoringMenu",
+  TOOLS_MENU: "ToolsMenu",
+  WINDOW_MENU: "WindowMenu",
+  HELP_MENU: "HelpMenu",
+  EDITOR_POPUP_MENU: "EditorPopupMenu",
+  EDITOR_TAB_POPUP_MENU: "EditorTabPopupMenu",
+  PROJECT_VIEW_POPUP_MENU: "ProjectViewPopupMenu",
+  NEW_GROUP: "NewGroup",
+  GENERATE_GROUP: "GenerateGroup",
+  MAIN_TOOLBAR: "MainToolbarRight",
+  MAIN_TOOLBAR_LEFT: "MainToolbarLeft",
+  MAIN_TOOLBAR_CENTER: "MainToolbarCenter"
+} as const;
+```
+
+### `ActionGroupId`
+
+type. A group an action can be put in: any string until the plugin registers its config, then only the groups that exist.
+
+```ts
+type ActionGroupId = [RegisteredConfig] extends [never]
+  ? ActionGroup | (string & Record<never, never>)
+  : ActionGroup | OwnGroupId | ExternalGroupId;
+```
+
+### `ActionGroupOptions`
+
+type. A group of the plugin as the config writes it, before the defaults are filled in.
+
+```ts
+type ActionGroupOptions = {
+  id: string; // The `id` of the group.
+  text: string; // The `text` of the group, as the menu shows it.
+  parent?: string; // The `group-id` of the group this one is added to: an `ActionGroup`, or any other group's id (Tools menu when left out). (default: ActionGroup.TOOLS_MENU)
+  isPopup?: boolean; // The `popup` attribute: the group is a submenu rather than an inline section. (default: true)
+  anchor?: "first" | "last"; // Where in `parent` the group goes (`last` when left out). (default: GroupAnchor.LAST)
+};
+```
+
+### `ActionHandler`
+
+type. What an action runs: it is given where the user was, and may be asynchronous.
+
+```ts
+type ActionHandler = (context: ActionContext) => void | Promise<void>;
+```
+
+### `ActionOptions`
+
+type. The options of an action as an entrypoint writes them; only `text` and `run` are required.
+
+```ts
+type ActionOptions = {
+  id?: string; // The id the action has in the IDE, to keep the id of an earlier plugin (so a keymap entry carries over); by default the plugin's id and the file's name. `actionId("name")` returns it.
+  text: string; // The `text` of the action, as the menu or toolbar shows it.
+  description?: string; // The `description` of the action, shown for it in the IDE.
+  enabledWhen?: {
+    hasEditor?: boolean | undefined;
+    hasSelection?: boolean | undefined;
+    hasSelectedFiles?: boolean | undefined;
+    filePatterns?: string[] | undefined;
+  }; // Where the action is available; decided by the host as the menu is drawn, and an unavailable action is hidden.
+  shortcut?: string | readonly string[]; // A keyboard shortcut, as the keymap writes it (`"control alt T"`), or several.
+  icon?: string; // The `icon` of the action: an icon of the IDE or an `.svg`/`.png` file of the project.
+  isToggle?: boolean; // Whether the action shows a check mark (a toggle action); `run` gets the state as `context.isSelected`. (default: false)
+  run: ActionHandler; // What the action runs, given where the user was.
+  group?: ActionGroupId | readonly ActionGroupId[]; // The group (`group-id` of `add-to-group`) the action is added to; a list adds it to several. Tools menu when left out. (default: ActionGroup.TOOLS_MENU)
+};
+```
+
+### `CompletionItem`
+
+type. One suggestion: only `label` is required.
+
+```ts
+type CompletionItem = {
+  label: string;
+  detail?: string; // Grey text at the right of the row.
+  image?: { svg: string } | { png: string }; // The icon of the row, drawn 16 by 16; identical icons are sent once, whatever the number of rows.
+  imageId?: string; // The icon of the row by its id in the answer's `images`: rows that share an icon name it instead of repeating it.
+  fontFamily?: string; // A font to show a sample of as the icon, when there is no image.
+  documentation?: string; // HTML for the quick documentation popup of the row.
+  insertText?: string;
+  replaceStart?: number;
+  replaceEnd?: number;
+};
+```
+
+### `CompletionOptions`
+
+type. The options of a completion provider as an entrypoint writes them, before the defaults are filled in.
+
+```ts
+type CompletionOptions = {
+  filePatterns: string[];
+  run: CompletionRun;
+  timeoutMs?: number; // How long the completion list waits for this provider before it shows without it. (default: 150)
+  triggerCharacters?: readonly string[]; // Characters that open the list as they are typed, besides the letters that always do: `["\"", ":", " "]`.
+};
+```
+
+### `CompletionResult`
+
+type. What a completion provider's `run` returns: the suggestions, or `{ items, images }` to share pictures by id.
+
+```ts
+type CompletionResult =
+  | {
+      label: string;
+      detail?: string | undefined;
+      image?: { svg: string } | { png: string } | undefined;
+      imageId?: string | undefined;
+      fontFamily?: string | undefined;
+      documentation?: string | undefined;
+      insertText?: string | undefined;
+      replaceStart?: number | undefined;
+      replaceEnd?: number | undefined;
+    }[]
+  | {
+      items: {
+        label: string;
+        detail?: string | undefined;
+        image?: { svg: string } | { png: string } | undefined;
+        imageId?: string | undefined;
+        fontFamily?: string | undefined;
+        documentation?: string | undefined;
+        insertText?: string | undefined;
+        replaceStart?: number | undefined;
+        replaceEnd?: number | undefined;
+      }[];
+      images?: Record<string, { svg: string } | { png: string }> | undefined;
+    };
+```
+
+### `Config`
+
+type. The config as `intellij-svelte.config.ts` writes it, before the defaults are filled in.
+
+```ts
+type Config = {
+  manifest: { id: string; name: string; vendor: { name: string; url?: string | undefined; email?: string | undefined; }; description: string; version?: string | undefined; sinceBuild?: string | undefined; }; // The identity of the plugin.
+  i18n?: { defaultLocale?: string | undefined; dir?: string | undefined; bundle?: string | undefined; }; // Messages in `chrome.i18n` shape: `_locales/<locale>/messages.json`, `__MSG_name__` in what the manifest shows.
+  entrypointsDir?: string; // The folder the entrypoints are in. (default: "entrypoints")
+  rootAlias?: boolean; // Whether `@/` imports resolve from the project folder; `false` for a plugin that maps `@/` itself. (default: true)
+  prebuild?: string; // A command run in the project folder before `prepare`, `build` and `dev` generate anything (web pages, shared bundles); `dev` runs it once, at start.
+  watch?: readonly string[]; // Folders beside the project (relative to it) whose sources the plugin imports, such as a `shared/` folder: `dev` generates the host again when a file in one changes. (default: [])
+  outDir?: string; // The folder the build writes to. (default: ".intellij-svelte")
+  bridge?: { allowInternal?: boolean | undefined; classes?: readonly string[] | undefined; }; // The reflective bridge: whether `@ApiStatus.Internal` members may be called, and classes to write typings for.
+  declarative?: { extensions?: { "com.intellij.additionalTextAttributes"?: { id?: string | undefined; order?: string | undefined; os?: "freebsd" | "linux" | "mac" | "unix" | "windows" | undefined; file?: string | undefined; scheme?: string | undefined; }[] | undefined; ... 55 more ...; "org.intellij.intelliLang.injectionConfig"?: {...; // What the plugin says in `plugin.xml` with no code: extensions of data-only points, dependencies, listeners...
+  resources?: (string | { from: string; to?: string | undefined; })[]; // Files of the project that go into the plugin's resources: themes, keymaps, templates, bundles.
+  languages?: { id: string; displayName?: string | undefined; fileExtensions?: string[] | undefined; fileNames?: string[] | undefined; icon?: string | undefined; lineComment?: string | undefined; blockComment?: [...] | undefined; bracePairs?: [...][] | undefined; quotePairs?: (string | [...])[] | undefined; textMateGrammar?: stri...; // Languages described by data: file type, comments, brackets, a TextMate grammar, a language server.
+  extensions?: { allowInternal?: boolean | undefined; }; // Rules for `<name>.extension.ts` entrypoints: `allowInternal` admits points marked `@ApiStatus.Internal`, which the verifier rejects.
+  activeWhen?: { dependsOn?: string | readonly string[] | undefined; fileExists?: string | readonly string[] | undefined; }; // When the plugin is active: its actions, tool windows and providers are hidden in a project where this does not hold.
+  actionGroups?: readonly { id: string; text: string; parent?: string | undefined; isPopup?: boolean | undefined; anchor?: "first" | "last" | undefined; }[]; // Groups of the plugin's own for its actions: each a submenu of `parent` (the Tools menu when left out). (default: [])
+  externalActionGroups?: readonly string[]; // Groups of the IDE or of another plugin that are not in `ActionGroup`, which actions and groups may also be put in. (default: [])
+  vite?: { resolve?: { alias?: Record<string, string> | undefined; } | undefined; }; // What the bundler is told beyond the project's own `tsconfig` `paths`, which it honours already.
+};
+```
+
+### `defineAction`
+
+function. An action, from `<name>.action.ts`; only `text` and `run` are required.
+
+```ts
+function defineAction(options: ActionOptions): ActionOptions;
+```
+
+Example:
+
+```ts
+export const action = defineAction({
+  text: "Copy Path",
+  run: ({ path }) => navigator.clipboard.writeText(path ?? "")
+});
+```
+
+### `defineBackground`
+
+function. What runs once when a project opens, from `background.ts`: `export const background = defineBackground(() => { ... })`. It is a `ProjectActivity`, which the platform registers in the `com.intellij.postStartupActivity` extension point.
+
+```ts
+function defineBackground(main: BackgroundMain): () => void | Promise<void>;
+```
+
+Example:
+
+```ts
+export const background = defineBackground(() => console.log("project opened"));
+```
+
+### `defineCompletion`
+
+function. Suggestions at the caret, from `<name>.completion.ts`. An item needs only a `label`: choosing it replaces the word that ends at the caret, unless it names `insertText`, `replaceStart` and `replaceEnd`.
+
+```ts
+function defineCompletion(options: CompletionOptions): {
+  filePatterns: string[];
+  timeoutMs?: number | undefined;
+  triggerCharacters?: readonly string[] | undefined;
+  run: (
+    position: import("./language.ts").DocumentPosition
+  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<import("./language.ts").CompletionResult>;
+};
+```
+
+Example:
+
+```ts
+export const completion = defineCompletion({
+  filePatterns: ["*.md"],
+  run: () => ["alpha", "beta"].map(label => ({ label }))
+});
+```
+
+### `defineConfig`
+
+function. The config of the project: `export const config = defineConfig({ manifest: { ... } })` in `intellij-svelte.config.ts`. It keeps the ids of `actionGroups` as written, so registering the config (see `Register`) types every action's `group`.
+
+```ts
+function defineConfig<const Options extends Config>(config: Options): Options;
+```
+
+Example:
+
+```ts
+export const config = defineConfig({
+  manifest: { id: "com.example.todo", name: "Todo", vendor: { name: "Me" }, description: "Todos in the IDE" }
+});
+```
+
+### `defineDiagnostics`
+
+function. Problems the editor underlines, from `<name>.diagnostics.ts`. Each provider is an inspection: it is listed in Settings > Editor > Inspections and runs in Code > Inspect Code. A problem with no `severity` has the inspection's level.
+
+```ts
+function defineDiagnostics(options: DiagnosticsOptions): {
+  filePatterns: string[];
+  shortName?: string | undefined;
+  displayName?: string | undefined;
+  description?: string | undefined;
+  level?: "error" | "information" | "warning" | "weakWarning" | undefined;
+  isEnabledByDefault?: boolean | undefined;
+  run: (
+    document: import("./language.ts").LanguageDocument
+  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    readonly import("./language.ts").Diagnostic[]
+  >;
+};
+```
+
+Example:
+
+```ts
+export const diagnostics = defineDiagnostics({
+  filePatterns: ["*.md"],
+  run: ({ text }) => matchRanges({ text, pattern: /TODO/ }).map(range => ({ ...range, message: "A todo is left" }))
+});
+```
+
+### `defineEditorTabs`
+
+function. The colour and tooltip of the editor tabs of the files whose name matches a pattern, from `<name>.tabs.ts`. A colour alone is the background of the tab (`#rrggbb` or `#rrggbbaa`).
+
+```ts
+function defineEditorTabs(options: EditorTabsOptions): Readonly<
+  Record<
+    string,
+    | string
+    | {
+        color?: string | undefined;
+        tooltip?: string | undefined;
+      }
+  >
+>;
+```
+
+Example:
+
+```ts
+export const tabs = defineEditorTabs({
+  "*.test.ts": "#2e7d32",
+  "*.generated.*": { color: "#8d6e63", tooltip: "Generated, do not edit" }
+});
+```
+
+### `defineExtension`
+
+function. An extension of an IDE extension point, written in TypeScript, from the module of `<name>.extension.ts`. The build generates a Kotlin class that the IDE loads as the extension and that forwards each method to this object. A method with no parameters may be a plain value instead of a function (`getId: "my.widget"`): the build writes it into the class.
+
+```ts
+function defineExtension<Name extends PointName>(
+  point: Name,
+  implementation: ExtensionImplementation<Name>,
+  ...[options]: OptionsArgument<Name>
+): ExtensionDefinition<Name>;
+```
+
+Example:
+
+```ts
+export const extension = defineExtension("com.intellij.postStartupActivity", {
+  execute: project => console.log(`opened ${project.name}`)
+});
+```
+
+### `defineFileIcons`
+
+function. The icon of the files whose name matches a pattern, from `<name>.icons.ts`: a field of the IDE's icons (`"AllIcons.FileTypes.Json"`) or an `.svg`/`.png` file of the project. A `<name>_dark.svg` beside the file is used in dark themes.
+
+```ts
+function defineFileIcons(options: FileIconsOptions): Readonly<Record<string, string>>;
+```
+
+Example:
+
+```ts
+export const icons = defineFileIcons({
+  "*.toy": "icons/toy.svg",
+  "Dockerfile*": "AllIcons.FileTypes.Text"
+});
+```
+
+### `defineHover`
+
+function. The documentation of the text under the pointer, or at the caret on quick documentation, from `<name>.hover.ts`: HTML for a range, or nothing.
+
+```ts
+function defineHover(options: HoverOptions): {
+  filePatterns: string[];
+  run: (
+    position: import("./language.ts").DocumentPosition
+  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    import("./language.ts").Hover | null | undefined
+  >;
+};
+```
+
+Example:
+
+```ts
+export const hover = defineHover({
+  filePatterns: ["*.md"],
+  run({ text, offset }) {
+    const word = wordAt({ text, offset });
+    return word && { ...word, html: `<b>${word.text}</b>` };
+  }
+});
+```
+
+### `defineInlays`
+
+function. Small pictures inside the lines of a file, from `<name>.inlays.ts`: each is an SVG or a PNG drawn before the character at `offset`, 16 by 16 unless it says otherwise.
+
+```ts
+function defineInlays(options: InlaysOptions): {
+  filePatterns: string[];
+  run: (
+    document: import("./language.ts").LanguageDocument
+  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<readonly import("./language.ts").Inlay[]>;
+};
+```
+
+Example:
+
+```ts
+export const inlays = defineInlays({
+  filePatterns: ["*.css"],
+  run: ({ text }) =>
+    matchRanges({ text, pattern: /#[0-9a-f]{6}\b/i }).map(({ start, text: color }) => ({
+      offset: start,
+      image: { svg: swatch(color) }
+    }))
+});
+```
+
+### `defineIntentions`
+
+function. Actions of the Alt+Enter menu at the caret, from `<name>.intentions.ts`: each is a title and the text edits it makes, in one undoable step. The first is the menu entry and the others are listed under it.
+
+```ts
+function defineIntentions(options: IntentionsOptions): {
+  filePatterns: string[];
+  run: (
+    position: import("./language.ts").DocumentPosition
+  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    readonly import("./language.ts").Intention[] | null | undefined
+  >;
+};
+```
+
+Example:
+
+```ts
+export const intentions = defineIntentions({
+  filePatterns: ["*.md"],
+  run: ({ text, offset }) =>
+    text[offset] === "-" ? [{ title: "Make a task", edits: [{ start: offset, end: offset + 1, text: "- [ ]" }] }] : []
+});
+```
+
+### `defineProjectBadges`
+
+function. A short text after the name of the files and folders in the project view whose name matches a pattern, from `<name>.badges.ts`.
+
+```ts
+function defineProjectBadges(options: ProjectBadgesOptions): Readonly<
+  Record<
+    string,
+    | string
+    | {
+        text: string;
+        color?: string | undefined;
+      }
+  >
+>;
+```
+
+Example:
+
+```ts
+export const badges = defineProjectBadges({
+  "*.test.ts": "test",
+  generated: { text: "generated", color: "#8d6e63" }
+});
+```
+
+### `defineReferences`
+
+function. Links from stretches of text to files or places in files, from `<name>.references.ts`: Ctrl+click follows one, and find usages on the target lists them.
+
+```ts
+function defineReferences(options: ReferencesOptions): {
+  filePatterns: string[];
+  isCssUsage?: boolean | undefined;
+  run: (
+    document: import("./language.ts").LanguageDocument
+  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<readonly import("./language.ts").Reference[]>;
+};
+```
+
+Example:
+
+```ts
+export const references = defineReferences({
+  filePatterns: ["*.md"],
+  run: ({ text, path }) =>
+    matchRanges({ text, pattern: /\[\[(\w+)\]\]/ }).map(({ start, end, captures: [name] }) => ({
+      start,
+      end,
+      target: { path: sibling(path, `${name}.md`) }
+    }))
+});
+```
+
+### `defineSettingsPage`
+
+function. Options of a settings page, from the module script of `<name>.settings.svelte`; all optional. The component saves as the user changes things (see `defineSettings` in `intellij-svelte/settings`), so there is no Apply step.
+
+```ts
+function defineSettingsPage(options: SettingsPageOptions): {
+  title?: string | undefined;
+  parent?: "appearance" | "build" | "build.tools" | "editor" | "language" | "project" | "root" | "tools" | undefined;
+  isProjectLevel?: boolean | undefined;
+};
+```
+
+Example:
+
+```svelte
+<script lang="ts" module>
+  export const settingsPage = defineSettingsPage({ title: "Todo", parent: SettingsParent.TOOLS });
+</script>
+```
+
+### `defineStatusBarWidget`
+
+function. A status bar widget, from `<name>.statusbar.ts` or the module script of `<name>.statusbar.svelte`; every option is optional. The returned widget has `update`, which changes what the user sees at once (no polling).
+
+```ts
+function defineStatusBarWidget(options: StatusBarWidgetOptions): import("../ide/ui/status-bar.js").StatusBarWidget;
+```
+
+Example:
+
+```ts
+export const statusBar = defineStatusBarWidget({ text: "Todo: 0", onClick: () => showToolWindow("Todo") });
+statusBar.update({ text: "Todo: 3", tooltip: "3 open" });
+```
+
+### `defineTheme`
+
+function. A theme of the IDE, from `<name>.theme.ts`; only `name` is required. The build writes the `.theme.json`, the editor colour scheme and the `plugin.xml` lines. Leave `isDark` out and the file makes a light and a dark theme, each taking its side of every `light-dark(#light, #dark)` colour. Under `dev` an edit applies live. `<name>.theme.svelte` writes the look as CSS instead.
+
+```ts
+function defineTheme<const Palette extends ThemePalette = ThemePalette>(
+  options: ThemeOptions<Palette>
+): ThemeOptions<Palette>;
+```
+
+Example:
+
+```ts
+export const theme = defineTheme({
+  name: "Dusk",
+  colors: { accent: "light-dark(#3574f0, #548af7)" },
+  ui: { "Button.default.startBackground": "accent" }
+});
+```
+
+### `defineToolWindow`
+
+function. Options of a tool window, from the module script of `<name>.toolwindow.svelte`: `export const toolWindow = defineToolWindow({ title: "Todo", anchor: ToolWindowAnchor.RIGHT })`.
+
+```ts
+function defineToolWindow(options: ToolWindowOptions): {
+  title?: string | undefined;
+  anchor?: "bottom" | "left" | "right" | undefined;
+  icon?: string | undefined;
+};
+```
+
+Example:
+
+```ts
+export const toolWindow = defineToolWindow({ title: "Todo", anchor: ToolWindowAnchor.RIGHT });
+```
+
+### `Diagnostic`
+
+type. One problem in a document.
+
+```ts
+type Diagnostic = {
+  start: number;
+  end: number;
+  message: string;
+  severity?: "error" | "warning" | "weakWarning" | "information";
+  fixes?: {
+    title: string;
+    edits: { start: number; end: number; text: string }[];
+    scope?: "file" | "range" | undefined;
+  }[];
+};
+```
+
+### `DiagnosticFix`
+
+type. A way to repair a problem: a title for the Alt+Enter menu and the replacements it makes.
+
+```ts
+type DiagnosticFix = {
+  title: string;
+  edits: { start: number; end: number; text: string }[];
+  scope?: "file" | "range";
+};
+```
+
+### `DiagnosticSeverity`
+
+enum. How serious a problem is, as the editor shows it: the inspection `level` of the IntelliJ Platform. One of `DiagnosticSeverity`'s values.
+
+```ts
+const DiagnosticSeverity = {
+  ERROR: "error",
+  WARNING: "warning",
+  WEAK_WARNING: "weakWarning",
+  INFORMATION: "information"
+} as const;
+```
+
+### `DiagnosticsOptions`
+
+type. The options of a diagnostics provider as an entrypoint writes them, before the defaults are filled in.
+
+```ts
+type DiagnosticsOptions = {
+  filePatterns: string[]; // Globs naming the files the inspection covers, for example `["*.md"]`.
+  run: DiagnosticsRun; // Checks a document and returns its problems.
+  shortName?: string; // The `shortName` of the inspection, unique in the IDE; by default the plugin's id and the file's name.
+  displayName?: string; // The `displayName` in Settings > Editor > Inspections; by default the file's name in words.
+  description?: string; // HTML shown beside the inspection in the settings: its inspection description.
+  level?: "error" | "warning" | "weakWarning" | "information"; // The `level` of the inspection: the severity of a problem that names none, until the user changes it in the settings. (default: DiagnosticSeverity.WARNING)
+  isEnabledByDefault?: boolean; // The `enabledByDefault` of the inspection: whether it is on until the user turns it off in the settings. (default: true)
+};
+```
+
+### `DocumentPosition`
+
+type. A document and a place in it: what the `run` of a completion or hover provider is given.
+
+```ts
+type DocumentPosition = LanguageDocument & {
+  readonly offset: number;
+};
+```
+
+### `EditorTabsOptions`
+
+type. What an editor tabs entrypoint exports: file-name patterns, each mapped to a colour or `{ color, tooltip }`.
+
+```ts
+type EditorTabsOptions = {
+  readonly [x: string]: string | { color?: string | undefined; tooltip?: string | undefined };
+};
+```
+
+### `ExtensionDefinition`
+
+interface. An extension, as `defineExtension` returns it and the build reads it.
+
+```ts
+interface ExtensionDefinition<Name extends PointName = PointName> {
+  point: Name;
+  implementation: ExtensionImplementation<Name>;
+  options: ExtensionOptions<Name> | undefined;
+}
+```
+
+### `ExtensionOptions`
+
+interface. What an extension may say besides its methods.
+
+```ts
+interface ExtensionOptions<Name extends PointName> {
+  id?: string; // The id of the extension in logs and `plugin.xml`; by default the file's name.
+  attributes?: AttributesOf<Name>; // XML attributes of the point's element, such as a tool window's `id`.
+  waits?: MethodWaits<Name>;
+}
+```
+
+### `FileIconsOptions`
+
+type. What a file icons entrypoint exports: file-name patterns, each mapped to an icon; the first match wins.
+
+```ts
+type FileIconsOptions = { readonly [x: string]: string };
+```
+
+### `FixScope`
+
+enum. Where a fix is offered: on the problem it belongs to (the default), or anywhere in the file. One of `FixScope`'s values.
+
+```ts
+const FixScope = {
+  RANGE: "range",
+  FILE: "file"
+} as const;
+```
+
+### `FontStyle`
+
+enum. The font style of text, as the `fontType` of `TextAttributes` (`Font.PLAIN`, `BOLD`, `ITALIC` and both) in the CSS words. One of `FontStyle`'s values: each colour of a text attribute is a hex colour or a name of `colors`.
+
+```ts
+const FontStyle = {
+  PLAIN: "normal",
+  BOLD: "bold",
+  ITALIC: "italic",
+  BOLD_ITALIC: "bold italic"
+} as const;
+```
+
+### `GroupAnchor`
+
+enum. Where in its parent a group of the plugin goes: the `anchor` of `add-to-group`. One of `GroupAnchor`'s values.
+
+```ts
+const GroupAnchor = {
+  FIRST: "first",
+  LAST: "last"
+} as const;
+```
+
+### `Handle`
+
+type. An object of the IDE that cannot cross by value: the extension receives it and can pass it back, nothing more until the bridge lets it call into it. `Type` is the class the platform declares for it.
+
+```ts
+type Handle<Type extends string> = {
+  readonly $handle: number;
+  readonly class: string;
+  readonly [TYPE]?: Type;
+} & (Type extends keyof HandleProjections ? HandleProjections[Type] : unknown);
+```
+
+### `HexColor`
+
+type. A colour as the IDE reads it: `#rrggbb`, or `#rrggbbaa` where the IDE allows transparency.
+
+```ts
+type HexColor = `#${string}`;
+```
+
+### `Hover`
+
+type. The documentation of a stretch of text: `{ start, end, html }`.
+
+```ts
+type Hover = {
+  start: number;
+  end: number;
+  html: string;
+};
+```
+
+### `HoverOptions`
+
+type. The options of a hover provider as an entrypoint writes them.
+
+```ts
+type HoverOptions = {
+  filePatterns: string[];
+  run: HoverRun;
+};
+```
+
+### `Inlay`
+
+type. A picture shown inside a line, as a provider writes it: only `offset` and `image` are required.
+
+```ts
+type Inlay = {
+  offset: number;
+  image: { svg: string } | { png: string };
+  width?: number;
+  height?: number;
+  tooltip?: string;
+  onClickOpen?: { path: string; line?: number | undefined }; // The file a click on the picture opens; `line` counts from zero. (default: 0)
+};
+```
+
+### `InlaysOptions`
+
+type. The options of an inlays provider as an entrypoint writes them.
+
+```ts
+type InlaysOptions = {
+  filePatterns: string[];
+  run: InlaysRun;
+};
+```
+
+### `Intention`
+
+type. One action of the Alt+Enter menu: a title and the replacements it makes, counted in the text the provider saw.
+
+```ts
+type Intention = {
+  title: string;
+  edits: { start: number; end: number; text: string }[];
+};
+```
+
+### `IntentionsOptions`
+
+type. The options of an intentions provider as an entrypoint writes them.
+
+```ts
+type IntentionsOptions = {
+  filePatterns: string[];
+  run: IntentionsRun;
+};
+```
+
+### `LanguageDocument`
+
+type. The text of one file at one version: what a provider's `run` is given.
+
+```ts
+type LanguageDocument = {
+  path: string; // The absolute path of the file, with forward slashes.
+  languageId: string; // The id of the IDE's language for the file, in lower case (`markdown`, `typescript`, `text`).
+  text: string;
+  version: number; // Changes whenever the text does; an answer for an older version is dropped by the host.
+};
+```
+
+### `LanguageImage`
+
+type. A picture a provider draws: `{ svg: "<svg ...>" }` or `{ png: "<base64>" }`.
+
+```ts
+type LanguageImage = { svg: string } | { png: string };
+```
+
+### `LightDark`
+
+type. Two colours for one value, CSS-shaped: `light-dark(#ffffff, #1e1f22)` is the first in the light theme, the second in the dark one.
+
+```ts
+type LightDark = `light-dark(${string}, ${string})`;
+```
+
+### `Manifest`
+
+type. The manifest once checked, with every default filled in.
+
+```ts
+type Manifest = {
+  id: string; // The `id` of the plugin, dotted and unique.
+  name: string; // The `name` of the plugin, as the Marketplace shows it.
+  vendor: { name: string; url?: string | undefined; email?: string | undefined }; // The `vendor` of the plugin: its `name`, and optionally the `url` and `email`.
+  description: string; // The `description` of the plugin.
+  sinceBuild: string; // The `since-build` of the plugin: the first IDE build branch it works in. (default: "262")
+  version?: string; // The `version` of the plugin, semantic.
+};
+```
+
+### `PointName`
+
+type. The name of an extension point the IDE has and an extension can implement.
+
+```ts
+type PointName = keyof ExtensionPoints;
+```
+
+### `ProjectBadgesOptions`
+
+type. What a project badges entrypoint exports: file-name patterns, each mapped to a text or `{ text, color }`.
+
+```ts
+type ProjectBadgesOptions = { readonly [x: string]: string | { text: string; color?: string | undefined } };
+```
+
+### `Reference`
+
+type. A link from a stretch of the document to a file, or to a stretch of one.
+
+```ts
+type Reference = {
+  start: number; // (default: 0)
+  end: number; // (default: 0)
+  target: { path: string; start?: number | undefined; end?: number | undefined }; // (default: 0)
+  canRename?: boolean; // Renaming the target replaces `start..end` with the new name; for a link whose whole range is that name. (default: false)
+};
+```
+
+### `ReferencesOptions`
+
+type. The options of a references provider as an entrypoint writes them.
+
+```ts
+type ReferencesOptions = {
+  filePatterns: string[];
+  run: ReferencesRun;
+  isCssUsage?: boolean; // The links count as uses of the CSS classes and ids they lead to, which are then not reported as unused. (default: false)
+};
+```
+
+### `Register`
+
+interface. What a plugin tells the types about itself, so its entrypoints are checked against its own config. Add the config to it once, in `intellij-svelte.config.ts`:
+
+```ts
+interface Register {}
+```
+
+### `SettingsPageOptions`
+
+type. The options of a settings page as an entrypoint writes them; all optional.
+
+```ts
+type SettingsPageOptions = {
+  title?: string; // The `displayName` of the page: its name in the Settings tree (the file's name when left out).
+  parent?: "language" | "project" | "root" | "appearance" | "editor" | "build" | "build.tools" | "tools"; // The `parentId` of the page: the section it appears under (Tools when left out). (default: SettingsParent.TOOLS)
+  isProjectLevel?: boolean; // Whether the page is a `projectConfigurable` (settings of the open project) instead of an `applicationConfigurable` (the IDE's). (default: false)
+};
+```
+
+### `SettingsParent`
+
+enum. The section of the Settings dialog a page appears under: the `parentId` of the configurable. One of `SettingsParent`'s values.
+
+```ts
+const SettingsParent = {
+  ROOT: "root",
+  APPEARANCE: "appearance",
+  EDITOR: "editor",
+  PROJECT: "project",
+  BUILD: "build",
+  BUILD_TOOLS: "build.tools",
+  LANGUAGES: "language",
+  TOOLS: "tools"
+} as const;
+```
+
+### `StatusBarAnchor`
+
+enum. A built-in status bar widget a new widget is placed next to. One of `StatusBarAnchor`'s values.
+
+```ts
+const StatusBarAnchor = {
+  READ_ONLY: "readOnly",
+  POSITION: "position",
+  ENCODING: "encoding",
+  LINE_SEPARATOR: "lineSeparator"
+} as const;
+```
+
+### `StatusBarPosition`
+
+enum. Which side of the anchor the widget goes. One of `StatusBarPosition`'s values.
+
+```ts
+const StatusBarPosition = {
+  BEFORE: "before",
+  AFTER: "after"
+} as const;
+```
+
+### `StatusBarWidgetOptions`
+
+type. The options of a status bar widget as an entrypoint writes them; all optional.
+
+```ts
+type StatusBarWidgetOptions = {
+  displayName?: string; // The name in the status bar's context menu, where the user hides the widget (the file's name when left out).
+  anchor?: "readOnly" | "position" | "encoding" | "lineSeparator"; // The built-in widget this one is placed next to.
+  position?: "before" | "after"; // Which side of `anchor` it goes (`after` when left out).
+  text?: string; // The text it starts with; `update` changes it.
+  tooltip?: string; // The tooltip it starts with.
+  icon?: string; // The icon it starts with: a field of the IDE's icons (`"AllIcons.General.Information"`) or an `.svg` or `.png` file.
+  onClick?: () => void | Promise<void>; // Runs when the user clicks it (a `.statusbar.ts` widget; a `.statusbar.svelte` widget opens its component instead).
+};
+```
+
+### `TextEdit`
+
+type. One replacement of `applyEdits`: the range it replaces, and the text that goes there.
+
+```ts
+type TextEdit = {
+  start: number;
+  end: number;
+  text: string;
+};
+```
+
+### `TextRange`
+
+type. A stretch of a document, from `start` up to but not including `end`.
+
+```ts
+type TextRange = {
+  start: number;
+  end: number;
+};
+```
+
+### `ThemeEditorScheme`
+
+interface. The editor colour scheme of a theme.
+
+```ts
+interface ThemeEditorScheme<Color extends string> {
+  colors?: Partial<Record<EditorColorKey, Color | "none">>; // The named colours of the editor: `{ SELECTION_BACKGROUND: "#3d4b6b" }`.
+  attributes?: Partial<Record<TextAttributesKeyName, ThemeTextAttributes<Color>>>; // The text attributes: `{ DEFAULT_KEYWORD: { foreground: "#cf8e6d", fontStyle: "bold" } }`.
+}
+```
+
+### `ThemeEffect`
+
+type. The effect drawn with the text; give one: `{ underline: "#ff0000" }`, `{ wave: "#ff0000" }`, `{ boxed }`, `{ strikeout }`, `{ boldUnderline }` or `{ dotted }`, each with its colour.
+
+```ts
+type ThemeEffect<Color extends string> =
+  | {
+      readonly underline: Color;
+    }
+  | {
+      readonly wave: Color;
+    }
+  | {
+      readonly boxed: Color;
+    }
+  | {
+      readonly strikeout: Color;
+    }
+  | {
+      readonly boldUnderline: Color;
+    }
+  | {
+      readonly dotted: Color;
+    };
+```
+
+### `ThemeOptions`
+
+interface. What `defineTheme` takes; only `name` is required.
+
+```ts
+interface ThemeOptions<Palette extends ThemePalette = ThemePalette> {
+  name: string; // The name the IDE shows; a theme that makes both variants gets " Light" and " Dark" after it.
+  isDark?: boolean; // Whether the theme is dark. Left out, the file makes both: a light and a dark theme, each picking its side of every `light-dark(#light, #dark)` pair.
+  parent?: PerSide<ThemeParent>; // The theme to build on; left out, the IDE's own default for the kind of theme. A file that makes both themes can name one for each: `{ light: "Islands Light", dark: "Islands Dark" }`.
+  id?: PerSide<string>; // The id the IDE remembers the user's choice by; `<plugin id>.<file name>` when left out. Set it before renaming the file of a published theme. A file that makes both themes adds `-light` and `-dark` to a single id, or takes one for each: `{ light: "CyberpunkLight", dark: "CyberpunkDark" }`.
+  bevel?: ThemeBevel; // Buttons and inputs with two opposite corners cut on the diagonal, as CSS `corner-shape: bevel`: the top-left and bottom-right corners, outlined in the theme's border colours.
+  author?: string; // The author the IDE shows; the plugin's vendor when left out.
+  colors?: Palette; // Named colours, for `ui` and `editorScheme` to refer to by name.
+  ui?: ThemeUiOptions<ThemeColorRef<Palette>>; // The look of the IDE's own components (buttons, progress bars, tool windows).
+  editorScheme?: ThemeEditorScheme<ThemeColorRef<Palette>> | PerSide<`${string}.${"icls" | "xml"}`>; // The editor colour scheme: written here, or a scheme file of the project exported from the IDE (`"schemes/Dusk.icls"`).
+  undocumented?: ThemeUndocumented<ThemeColorRef<Palette>>; // Keys the IDE reads but does not list (see `ThemeUndocumented`); unchecked, so kept apart from `ui`.
+  background?: ThemeBackground; // A picture behind the editor and the tool windows.
+  emptyFrameBackground?: ThemeBackground; // A picture on the empty frame, shown when no file is open.
+  iconColors?: Readonly<Partial<Record<IconColorKey, ThemeColorRef<Palette>>>>; // The IDE's icons recoloured: `{ "Actions.Red": "accent", "#db5860": "#d61a26" }`.
+  icons?: Readonly<Record<string, string>>; // The IDE's icons replaced, by their path: `{ "/actions/compile.svg": "icons/factory.svg" }`. The new icon is an `.svg` file of the project, copied into the plugin; one that starts with `/` is already among its resources.
+}
+```
+
+### `ThemeParent`
+
+enum. One of the themes of the IDE a theme can build on, by its id: what the theme does not say, the parent says. One of `ThemeParent`'s values.
+
+```ts
+const ThemeParent = {
+  DARCULA: "Darcula",
+  INTELLIJ: "IntelliJ",
+  EXPERIMENTAL_DARK: "ExperimentalDark",
+  EXPERIMENTAL_LIGHT: "ExperimentalLight",
+  JETBRAINS_LIGHT: "JetBrainsLightTheme",
+  JETBRAINS_HIGH_CONTRAST: "JetBrainsHighContrastTheme",
+  ISLANDS_DARK: "Islands Dark",
+  ISLANDS_LIGHT: "Islands Light",
+  ISLANDS_DARCULA: "Islands Darcula"
+} as const;
+```
+
+### `ThemeTextAttributes`
+
+interface. What one text attribute of the editor looks like.
+
+```ts
+interface ThemeTextAttributes<Color extends string> {
+  foreground?: Color;
+  background?: Color;
+  fontStyle?: FontStyle;
+  effects?: ThemeEffect<Color>;
+  errorStripe?: Color; // The colour of the mark in the scroll bar's error stripe.
+  inheritsFrom?: TextAttributesKeyName; // The attribute this one takes what it does not say from.
+}
+```
+
+### `ToolWindowAnchor`
+
+enum. The side of the screen a tool window is displayed on: the `anchor` attribute of the `toolWindow` extension. One of `ToolWindowAnchor`'s values.
+
+```ts
+const ToolWindowAnchor = {
+  LEFT: "left",
+  RIGHT: "right",
+  BOTTOM: "bottom"
+} as const;
+```
+
+### `ToolWindowOptions`
+
+type. The options of a tool window as an entrypoint writes them, before the defaults are filled in.
+
+```ts
+type ToolWindowOptions = {
+  title?: string; // The `id` of the tool window: the text displayed on the tool window button.
+  anchor?: "left" | "right" | "bottom"; // The side of the screen the tool window is displayed on (`right` when left out). (default: ToolWindowAnchor.RIGHT)
+  icon?: string; // The `icon` to display on the tool window button: an `AllIcons.` name, or an `.svg` or `.png` file relative to the project (a `name_dark.svg` beside it is used in dark themes).
+};
+```
+
+## Reference `intellij-svelte/components`
+
+### `Button`
+
+component. A push button.
+
+```ts
+// props: ButtonProps, plus every WidgetProps
+{
+  isDefault?: boolean; // Whether Enter presses it.
+  onclick?: () => void; // Called when the user presses it.
+  children?: Snippet; // What is inside it.
+  icon?: IconName; // An icon of the IDE, named as code names it: `icon="AllIcons.Actions.Copy"`; the IDE draws its dark variant.
+  iconSrc?: string; // An `.svg`, `.png` or `.gif` file by absolute path, like `publicPath("icons/run.svg")`; a `_dark` sibling is used in dark themes.
+}
+```
+
+Example:
+
+```svelte
+<Button isDefault onclick={save}>Save</Button>
+```
+
+### `ButtonProps`
+
+interface. The props of `Button`; `isDefault` marks the one Enter presses.
+
+```ts
+interface ButtonProps extends ClickableProps {
+  isDefault?: boolean; // Whether Enter presses it.
+}
+```
+
+### `CheckBox`
+
+component. A check box with its text.
+
+```ts
+// props: CheckBoxProps, plus every WidgetProps
+{
+  isSelected?: boolean; // Whether the box is checked. (default: false) (bindable)
+  onchange?: (event: SelectedEvent) => void; // Called when the user checks or unchecks the box.
+  children?: Snippet; // What is inside it.
+}
+```
+
+Example:
+
+```svelte
+<CheckBox bind:isSelected={isDone}>Done</CheckBox>
+```
+
+### `CheckBoxProps`
+
+interface. The props of `CheckBox`; its child is the text beside the box.
+
+```ts
+interface CheckBoxProps extends TextProps {
+  isSelected?: boolean; // Whether the box is checked.
+  onchange?: (event: SelectedEvent) => void; // Called when the user checks or unchecks the box.
+}
+```
+
+### `ClickableProps`
+
+interface. What a component the user presses takes; `Link` takes exactly this.
+
+```ts
+interface ClickableProps extends TextProps, IconedProps {
+  onclick?: () => void; // Called when the user presses it.
+}
+```
+
+### `ComboBox`
+
+component. A drop-down that picks one item by index.
+
+```ts
+// props: ComboBoxProps, plus every WidgetProps
+{
+  items: readonly string[]; // The text of each item.
+  selectedIndex?: number; // The index of the selected item, from zero. (default: 0) (bindable)
+  isSearchable?: boolean; // Typing in the box jumps to the item that matches.
+  onchange?: (event: SelectedIndexEvent) => void; // Called when the user selects another item.
+}
+```
+
+Example:
+
+```svelte
+<ComboBox items={["All", "Open"]} bind:selectedIndex />
+```
+
+### `ComboBoxProps`
+
+interface. The props of `ComboBox`: a drop-down the user picks one item from, by index.
+
+```ts
+interface ComboBoxProps extends WidgetProps {
+  items: readonly string[]; // The text of each item.
+  selectedIndex?: number; // The index of the selected item, from zero.
+  isSearchable?: boolean; // Typing in the box jumps to the item that matches.
+  onchange?: (event: SelectedIndexEvent) => void; // Called when the user selects another item.
+}
+```
+
+### `ContainerProps`
+
+interface. A component with other components inside it.
+
+```ts
+interface ContainerProps extends WidgetProps {
+  children?: Snippet; // What is inside it.
+}
+```
+
+### `Dialog`
+
+component. The IDE's modal dialog.
+
+```ts
+// props: DialogProps, plus every WidgetProps
+{
+  title: string; // The title of the dialog window.
+  isOpen?: boolean; // Whether it is shown; the dialog sets it to false when the user ends it, so `bind:isOpen` follows. (default: false) (bindable)
+  okText?: string; // The text of the OK button; "OK" when left out.
+  cancelText?: string; // The text of the Cancel button; "Cancel" when left out.
+  error?: string | null; // Why OK cannot be pressed yet, shown in the dialog; null or an empty text means the input is valid. (default: null)
+  onok?: () => void; // Called when the user presses OK, which is only possible while there is no `error`.
+  oncancel?: () => void; // Called when the user cancels, with Cancel, Escape or the window's close button.
+  children?: Snippet; // What is inside it.
+}
+```
+
+Example:
+
+```svelte
+<Dialog title="Rename" bind:isOpen onok={rename}><TextField bind:value={name} /></Dialog>
+```
+
+### `DialogProps`
+
+interface. The props of `Dialog`: the IDE's modal dialog around your components, shown while `isOpen`.
+
+```ts
+interface DialogProps extends ContainerProps {
+  title: string; // The title of the dialog window.
+  isOpen?: boolean; // Whether it is shown; the dialog sets it to false when the user ends it, so `bind:isOpen` follows.
+  okText?: string; // The text of the OK button; "OK" when left out.
+  cancelText?: string; // The text of the Cancel button; "Cancel" when left out.
+  error?: string | null; // Why OK cannot be pressed yet, shown in the dialog; null or an empty text means the input is valid.
+  onok?: () => void; // Called when the user presses OK, which is only possible while there is no `error`.
+  oncancel?: () => void; // Called when the user cancels, with Cancel, Escape or the window's close button.
+}
+```
+
+### `HtmlPane`
+
+component. Formatted text, drawn by Swing's HTML support.
+
+```ts
+// props: HtmlPaneProps, plus every WidgetProps
+{
+  html: string; // The text, in the HTML Swing reads (HTML 3.2 with some CSS). Escape what you did not write yourself.
+  onlinkclick?: (event: LinkEvent) => void; // Called when the user clicks a link.
+}
+```
+
+Example:
+
+```svelte
+<HtmlPane html="<b>3</b> open" onlinkclick={({ href }) => openInBrowser(href)} />
+```
+
+### `HtmlPaneProps`
+
+interface. The props of `HtmlPane`: formatted text that wraps to its width.
+
+```ts
+interface HtmlPaneProps extends WidgetProps {
+  html: string; // The text, in the HTML Swing reads (HTML 3.2 with some CSS). Escape what you did not write yourself.
+  onlinkclick?: (event: LinkEvent) => void; // Called when the user clicks a link.
+}
+```
+
+### `Icon`
+
+component. An icon alone, one of the IDE's or an image file.
+
+```ts
+// props: IconProps (see its entry), plus every WidgetProps
+```
+
+Example:
+
+```svelte
+<Icon name="AllIcons.Actions.Copy" label="Copy" />
+```
+
+### `IconedProps`
+
+interface. What a component that can show an icon takes: one of the IDE's by name, or an image file by its path.
+
+```ts
+interface IconedProps {
+  icon?: IconName; // An icon of the IDE, named as code names it: `icon="AllIcons.Actions.Copy"`; the IDE draws its dark variant.
+  iconSrc?: string; // An `.svg`, `.png` or `.gif` file by absolute path, like `publicPath("icons/run.svg")`; a `_dark` sibling is used in dark themes.
+}
+```
+
+### `IconProps`
+
+type. The props of `Icon`: a picture alone, from `name` (one of the IDE's) or `src` (a file's absolute path).
+
+```ts
+type IconProps = WidgetProps &
+  (
+    | {
+        name: IconName;
+        src?: never;
+      }
+    | {
+        src: string;
+        name?: never;
+      }
+  );
+```
+
+### `Label`
+
+component. Text that is read, not pressed.
+
+```ts
+// props: LabelProps, plus every WidgetProps
+{
+  isBold?: boolean; // Whether the text is bold.
+  children?: Snippet; // What is inside it.
+  icon?: IconName; // An icon of the IDE, named as code names it: `icon="AllIcons.Actions.Copy"`; the IDE draws its dark variant.
+  iconSrc?: string; // An `.svg`, `.png` or `.gif` file by absolute path, like `publicPath("icons/run.svg")`; a `_dark` sibling is used in dark themes.
+}
+```
+
+Example:
+
+```svelte
+<Label isBold>Todos: {count}</Label>
+```
+
+### `LabelProps`
+
+interface. The props of `Label`: text that is read, not pressed.
+
+```ts
+interface LabelProps extends TextProps, IconedProps {
+  isBold?: boolean; // Whether the text is bold.
+}
+```
+
+### `Link`
+
+component. A clickable link.
+
+```ts
+// props: ClickableProps, plus every WidgetProps
+{
+  onclick?: () => void; // Called when the user presses it.
+  children?: Snippet; // What is inside it.
+  icon?: IconName; // An icon of the IDE, named as code names it: `icon="AllIcons.Actions.Copy"`; the IDE draws its dark variant.
+  iconSrc?: string; // An `.svg`, `.png` or `.gif` file by absolute path, like `publicPath("icons/run.svg")`; a `_dark` sibling is used in dark themes.
+}
+```
+
+Example:
+
+```svelte
+<Link onclick={() => openInBrowser("https://example.com")}>Docs</Link>
+```
+
+### `List`
+
+component. A list of texts with selection and activation.
+
+```ts
+// props: ListProps, plus every WidgetProps
+{
+  items: readonly string[]; // The text of each item.
+  selectedIndex?: number; // The index of the selected item, from zero. (default: -1) (bindable)
+  onselect?: (event: SelectedIndexEvent) => void; // Called when the user selects an item.
+  onactivate?: (event: SelectedIndexEvent) => void; // A double click or Enter on an item.
+  row?: Snippet<[ ListRowInfo ]>; // Draws one item with any component, in place of its text; the row grows to fit what it draws.
+}
+```
+
+Example:
+
+```svelte
+<List items={names} bind:selectedIndex onactivate={({ selectedIndex }) => open(selectedIndex)} />
+```
+
+### `ListProps`
+
+interface. The props of `List`: items shown all at once, where selecting and activating are separate events.
+
+```ts
+interface ListProps extends WidgetProps {
+  items: readonly string[]; // The text of each item.
+  selectedIndex?: number; // The index of the selected item, from zero.
+  onselect?: (event: SelectedIndexEvent) => void; // Called when the user selects an item.
+  onactivate?: (event: SelectedIndexEvent) => void; // A double click or Enter on an item.
+  row?: Snippet<[ListRowInfo]>; // Draws one item with any component, in place of its text; the row grows to fit what it draws.
+}
+```
+
+### `ListRowInfo`
+
+interface. What a `List`'s `row` snippet is given.
+
+```ts
+interface ListRowInfo {
+  item: string; // The text of the item.
+  index: number; // Its index.
+}
+```
+
+### `LiveMode`
+
+type. How soon a screen reader says a live component's change.
+
+```ts
+type LiveMode = "assertive" | "polite";
+```
+
+### `NumberField`
+
+component. A number the user types or steps.
+
+```ts
+// props: NumberFieldProps, plus every WidgetProps
+{
+  value?: number; // The number. (default: 0) (bindable)
+  min?: number; // The least the number may be.
+  max?: number; // The most the number may be.
+  step?: number; // How much the arrows change the number.
+  oninput?: (event: NumberEvent) => void; // Called as the user changes the number.
+}
+```
+
+Example:
+
+```svelte
+<NumberField bind:value={size} min={8} max={32} label="Size" />
+```
+
+### `NumberFieldProps`
+
+interface. The props of `NumberField`: a number the user types or steps by `step`, kept between `min` and `max`.
+
+```ts
+interface NumberFieldProps extends WidgetProps {
+  value?: number; // The number.
+  min?: number; // The least the number may be.
+  max?: number; // The most the number may be.
+  step?: number; // How much the arrows change the number.
+  oninput?: (event: NumberEvent) => void; // Called as the user changes the number.
+}
+```
+
+### `Panel`
+
+component. A container, laid out by its CSS.
+
+```ts
+// props: PanelProps, plus every WidgetProps
+{
+  children?: Snippet; // What is inside it.
+}
+```
+
+Example:
+
+```svelte
+<Panel style="display: flex; gap: 8px"><Button>Run</Button></Panel>
+```
+
+### `PanelProps`
+
+type. The props of `Panel`: how it arranges its children is its CSS (`display`, `gap`, `padding`), never a prop.
+
+```ts
+type PanelProps = ContainerProps;
+```
+
+### `Popup`
+
+component. The IDE's popup beside an anchor.
+
+```ts
+// props: PopupProps, plus every WidgetProps
+{
+  anchor: Snippet; // What the popup opens beside, usually the button that opens it.
+  children?: Snippet; // What is in the popup; its size and layout are its own CSS.
+  isOpen?: boolean; // Whether it is open; bind it to follow the user closing it. (default: false) (bindable)
+  placement?: PopupPlacement; // The side of the anchor it prefers; `"bottom"` when left out.
+  onclose?: () => void; // Called when the user closes it, with Escape or a press outside.
+}
+```
+
+Example:
+
+```svelte
+<Popup bind:isOpen>
+  {#snippet anchor()}<Button onclick={() => (isOpen = true)}>Filter</Button>{/snippet}
+  <CheckBox>Open only</CheckBox>
+</Popup>
+```
+
+### `PopupPlacement`
+
+enum. The side of its anchor a `Popup` prefers; the host flips it where there is no room. One member of `PopupPlacement`.
+
+```ts
+const PopupPlacement = {
+  BOTTOM: "bottom",
+  TOP: "top"
+} as const;
+```
+
+### `PopupProps`
+
+interface. The props of `Popup`: the IDE's popup, beside its anchor and inside the window.
+
+```ts
+interface PopupProps extends WidgetProps {
+  anchor: Snippet; // What the popup opens beside, usually the button that opens it.
+  children?: Snippet; // What is in the popup; its size and layout are its own CSS.
+  isOpen?: boolean; // Whether it is open; bind it to follow the user closing it.
+  placement?: PopupPlacement; // The side of the anchor it prefers; `"bottom"` when left out.
+  onclose?: () => void; // Called when the user closes it, with Escape or a press outside.
+}
+```
+
+### `ProgressBar`
+
+component. A progress bar.
+
+```ts
+// props: ProgressBarProps, plus every WidgetProps
+{
+  value?: number; // From 0 to 1.
+  isIndeterminate?: boolean; // Whether it shows motion alone, for work of unknown length.
+}
+```
+
+Example:
+
+```svelte
+<ProgressBar value={done / total} />
+```
+
+### `ProgressBarProps`
+
+interface. The props of `ProgressBar`: a known share of the work, or motion alone while the share is unknown.
+
+```ts
+interface ProgressBarProps extends WidgetProps {
+  value?: number; // From 0 to 1.
+  isIndeterminate?: boolean; // Whether it shows motion alone, for work of unknown length.
+}
+```
+
+### `Reveal`
+
+component. Slides its child in and out of view.
+
+```ts
+// props: RevealProps, plus every WidgetProps
+{
+  isOpen: boolean; // Whether the child is in view.
+  children?: Snippet; // What is inside it.
+}
+```
+
+Example:
+
+```svelte
+<Reveal {isOpen}><Label>Details</Label></Reveal>
+```
+
+### `RevealProps`
+
+interface. The props of `Reveal`: one child, which slides into view and out of it.
+
+```ts
+interface RevealProps extends ContainerProps {
+  isOpen: boolean; // Whether the child is in view.
+}
+```
+
+### `ScrollPane`
+
+component. Scrolls its child.
+
+```ts
+// props: ScrollPaneProps, plus every WidgetProps
+{
+  horizontalScrollBarPolicy?: "asNeeded" | "never"; // `"never"` holds the child at the pane's width, so its text wraps; `"asNeeded"` when left out.
+  isStickingToEnd?: boolean; // Keeps the end in view while the content grows, until the user scrolls away from it.
+  children?: Snippet; // What is inside it.
+}
+```
+
+Example:
+
+```svelte
+<ScrollPane isStickingToEnd><Label>{log}</Label></ScrollPane>
+```
+
+### `ScrollPaneProps`
+
+interface. The props of `ScrollPane`, named as `JScrollPane` names them.
+
+```ts
+interface ScrollPaneProps extends ContainerProps {
+  horizontalScrollBarPolicy?: "asNeeded" | "never"; // `"never"` holds the child at the pane's width, so its text wraps; `"asNeeded"` when left out.
+  isStickingToEnd?: boolean; // Keeps the end in view while the content grows, until the user scrolls away from it.
+}
+```
+
+### `SearchField`
+
+component. The IDE's search field.
+
+```ts
+// props: SearchFieldProps, plus every WidgetProps
+{
+  value?: string; // The text. (default: "") (bindable)
+  placeholder?: string; // The hint shown while the field is empty.
+  history?: readonly string[]; // The searches the history list offers, newest first; pressing Enter also adds the text to it.
+  oninput?: (event: ValueEvent) => void; // Called as the user types.
+  onsubmit?: (event: ValueEvent) => void; // Called when the user presses Enter.
+}
+```
+
+Example:
+
+```svelte
+<SearchField bind:value={query} placeholder="Search todos" />
+```
+
+### `SearchFieldProps`
+
+interface. The props of `SearchField`: the IDE's search field, with a magnifier, a clear button and a history list.
+
+```ts
+interface SearchFieldProps extends WidgetProps {
+  value?: string; // The text.
+  placeholder?: string; // The hint shown while the field is empty.
+  history?: readonly string[]; // The searches the history list offers, newest first; pressing Enter also adds the text to it.
+  oninput?: (event: ValueEvent) => void; // Called as the user types.
+  onsubmit?: (event: ValueEvent) => void; // Called when the user presses Enter.
+}
+```
+
+### `Separator`
+
+component. A separator line.
+
+```ts
+// props: WidgetProps, plus every WidgetProps
+```
+
+Example:
+
+```svelte
+<Separator />
+```
+
+### `Slider`
+
+component. A number picked by dragging.
+
+```ts
+// props: SliderProps, plus every WidgetProps
+{
+  value?: number; // The number. (default: 0) (bindable)
+  min?: number; // The least the number may be.
+  max?: number; // The most the number may be.
+  step?: number; // How much the arrows change the number.
+  oninput?: (event: NumberEvent) => void; // Called as the user changes the number.
+}
+```
+
+Example:
+
+```svelte
+<Slider bind:value={volume} min={0} max={100} label="Volume" />
+```
+
+### `SliderProps`
+
+type. The props of `Slider`: a number picked by dragging, reported when the drag ends.
+
+```ts
+type SliderProps = NumberFieldProps;
+```
+
+### `Spinner`
+
+component. The IDE's spinning icon.
+
+```ts
+// props: SpinnerProps, plus every WidgetProps
+```
+
+Example:
+
+```svelte
+<Spinner label="Loading" />
+```
+
+### `SpinnerProps`
+
+type. The props of `Spinner`: the IDE's spinning icon, for work of unknown length; it takes only what every component takes.
+
+```ts
+type SpinnerProps = WidgetProps;
+```
+
+### `Splitter`
+
+component. Two children with a draggable divider.
+
+```ts
+// props: SplitterProps, plus every WidgetProps
+{
+  isVertical?: boolean; // Whether the split is vertical (see `proportion` for where the divider sits).
+  proportion?: number; // The share of the first child, from 0 to 1.
+  children?: Snippet; // What is inside it.
+}
+```
+
+Example:
+
+```svelte
+<Splitter proportion={0.3}><List {items} /><Panel /></Splitter>
+```
+
+### `SplitterProps`
+
+interface. The props of `Splitter`: two children with a divider the user drags.
+
+```ts
+interface SplitterProps extends ContainerProps {
+  isVertical?: boolean; // Whether the split is vertical (see `proportion` for where the divider sits).
+  proportion?: number; // The share of the first child, from 0 to 1.
+}
+```
+
+### `SvgImage`
+
+component. A vector picture from SVG source.
+
+```ts
+// props: SvgImageProps, plus every WidgetProps
+{
+  svg: string; // The SVG source. Its `width` and `height` (or `viewBox`) are the largest size it is drawn at.
+  isAnimating?: boolean | undefined; // Plays the SVG's own animation (`<animate>`) while true; otherwise the picture is drawn still.
+}
+```
+
+Example:
+
+```svelte
+<SvgImage svg={chart} label="Open todos per file" />
+```
+
+### `SvgImageProps`
+
+interface. The props of `SvgImage`: a vector picture, drawn by the IDE and scaled down to the width it is given.
+
+```ts
+interface SvgImageProps extends WidgetProps {
+  svg: string; // The SVG source. Its `width` and `height` (or `viewBox`) are the largest size it is drawn at.
+  isAnimating?: boolean | undefined; // Plays the SVG's own animation (`<animate>`) while true; otherwise the picture is drawn still.
+  label: string; // What a screen reader calls the picture; required, because a picture carries meaning the user cannot read from text.
+}
+```
+
+### `Switch`
+
+component. An on/off switch with its text.
+
+```ts
+// props: SwitchProps, plus every WidgetProps
+{
+  isSelected?: boolean; // Whether the switch is on. (default: false) (bindable)
+  onchange?: (event: SelectedEvent) => void; // Called when the user flips the switch.
+  children?: Snippet; // What is inside it.
+}
+```
+
+Example:
+
+```svelte
+<Switch bind:isSelected={isLive}>Live updates</Switch>
+```
+
+### `SwitchProps`
+
+interface. The props of `Switch`; its child is the text beside the switch.
+
+```ts
+interface SwitchProps extends TextProps {
+  isSelected?: boolean; // Whether the switch is on.
+  onchange?: (event: SelectedEvent) => void; // Called when the user flips the switch.
+}
+```
+
+### `Tab`
+
+component. One page of a Tabs.
+
+```ts
+// props: TabProps, plus every WidgetProps
+{
+  title: string; // The text on the tab's header.
+  children?: Snippet; // What is inside it.
+  icon?: IconName; // An icon of the IDE, named as code names it: `icon="AllIcons.Actions.Copy"`; the IDE draws its dark variant.
+  iconSrc?: string; // An `.svg`, `.png` or `.gif` file by absolute path, like `publicPath("icons/run.svg")`; a `_dark` sibling is used in dark themes.
+}
+```
+
+Example:
+
+```svelte
+<Tabs><Tab title="Done" icon="AllIcons.Actions.Checked"><List {items} /></Tab></Tabs>
+```
+
+### `Table`
+
+component. The IDE's table.
+
+```ts
+// props: TableProps, plus every WidgetProps
+{
+  columns: readonly TableColumn<Row>[]; // The columns, left to right.
+  rows: readonly Row[]; // The rows, top to bottom.
+  cell?: Snippet<[ TableCellInfo<Row> ]>; // Draws one cell, with any component; the column's `text` is shown when left out.
+  selectedIndex?: number; // The index of the selected row, or -1 for none. (default: -1) (bindable)
+  onselect?: (event: SelectedIndexEvent) => void; // Called when the user selects a row.
+  onactivate?: (event: SelectedIndexEvent) => void; // A double click or Enter on a row.
+}
+```
+
+Example:
+
+```svelte
+<Table columns={[{ id: "name", title: "Name", text: row => row.name }]} rows={files} bind:selectedIndex />
+```
+
+### `TableCellInfo`
+
+interface. What a `Table`'s `cell` snippet is given.
+
+```ts
+interface TableCellInfo<Row> {
+  row: Row; // The row.
+  rowIndex: number; // Its index.
+  column: TableColumn<Row>; // The column.
+  columnIndex: number; // Its index.
+}
+```
+
+### `TableColumn`
+
+interface. One column of a `Table`.
+
+```ts
+interface TableColumn<Row> {
+  id: string; // Names the column.
+  title: string; // The text of its header.
+  width?: number; // Its width, in pixels the IDE scales; the table shares the room when left out.
+  text?: (row: Row) => string; // The text of the cell of a row, when the table has no `cell` snippet.
+}
+```
+
+### `TableProps`
+
+interface. The props of `Table`: the IDE's table, whose cells may be drawn with components of your own.
+
+```ts
+interface TableProps<Row> extends WidgetProps {
+  columns: readonly TableColumn<Row>[]; // The columns, left to right.
+  rows: readonly Row[]; // The rows, top to bottom.
+  cell?: Snippet<[TableCellInfo<Row>]>; // Draws one cell, with any component; the column's `text` is shown when left out.
+  selectedIndex?: number; // The index of the selected row, or -1 for none.
+  onselect?: (event: SelectedIndexEvent) => void; // Called when the user selects a row.
+  onactivate?: (event: SelectedIndexEvent) => void; // A double click or Enter on a row.
+}
+```
+
+### `TabProps`
+
+interface. What a tab takes: its title, and an icon if it has one.
+
+```ts
+interface TabProps extends ContainerProps, IconedProps {
+  title: string; // The text on the tab's header.
+}
+```
+
+### `Tabs`
+
+component. Tabs of which the selected one shows.
+
+```ts
+// props: TabsProps, plus every WidgetProps
+{
+  selectedIndex?: number; // The index of the selected item, from zero. (default: 0) (bindable)
+  onchange?: (event: SelectedIndexEvent) => void; // Called when the user selects another item.
+  onclick?: (event: SelectedIndexEvent) => void; // Called when the user clicks a title, the selected one included, with its index.
+  children?: Snippet; // What is inside it.
+}
+```
+
+Example:
+
+```svelte
+<Tabs bind:selectedIndex><Tab title="Open"><Label>None</Label></Tab></Tabs>
+```
+
+### `TabsProps`
+
+interface. The props of `Tabs`: `Tab` children, of which the selected one shows.
+
+```ts
+interface TabsProps extends ContainerProps {
+  selectedIndex?: number; // The index of the selected item, from zero.
+  onchange?: (event: SelectedIndexEvent) => void; // Called when the user selects another item.
+  onclick?: (event: SelectedIndexEvent) => void; // Called when the user clicks a title, the selected one included, with its index.
+}
+```
+
+### `TextArea`
+
+component. Text over several lines.
+
+```ts
+// props: TextAreaProps, plus every WidgetProps
+{
+  value?: string; // The text. (default: "") (bindable)
+  rows?: number; // How many lines are visible at once.
+  placeholder?: string; // The hint shown while the area is empty.
+  isReadOnly?: boolean; // Shows the text without letting it be changed; the user can still select and copy it.
+  oninput?: (event: ValueEvent) => void; // Called as the user types.
+  onsubmit?: (event: ValueEvent) => void; // Called when the user presses Enter without Shift.
+}
+// bind:this gives: focus()
+```
+
+Example:
+
+```svelte
+<TextArea bind:value={notes} rows={4} label="Notes" />
+```
+
+### `TextAreaProps`
+
+interface. The props of `TextArea`: text over several lines, wrapped to its width. Enter is a new line, unless `onsubmit` is given: then Enter submits and Shift+Enter is the new line.
+
+```ts
+interface TextAreaProps extends WidgetProps {
+  value?: string; // The text.
+  rows?: number; // How many lines are visible at once.
+  placeholder?: string; // The hint shown while the area is empty.
+  isReadOnly?: boolean; // Shows the text without letting it be changed; the user can still select and copy it.
+  oninput?: (event: ValueEvent) => void; // Called as the user types.
+  onsubmit?: (event: ValueEvent) => void; // Called when the user presses Enter without Shift.
+}
+```
+
+### `TextField`
+
+component. One line of text.
+
+```ts
+// props: TextFieldProps, plus every WidgetProps
+{
+  value?: string; // The text. (default: "") (bindable)
+  isPassword?: boolean; // Shows dots for what is typed (for a token or a key); `value` is still the text. (default: false)
+  placeholder?: string; // The hint shown while the field is empty.
+  suggestions?: readonly string[]; // Auto completion: a list of those that hold what is typed; choosing one reports it as `onsubmit`.
+  oninput?: (event: ValueEvent) => void; // Called as the user types.
+  onsubmit?: (event: ValueEvent) => void; // Called when the user presses Enter.
+}
+// bind:this gives: focus()
+```
+
+Example:
+
+```svelte
+<TextField bind:value={title} placeholder="New todo" onsubmit={add} />
+```
+
+### `TextFieldProps`
+
+interface. The props of `TextField`: one line of text, with Enter reported as `onsubmit`.
+
+```ts
+interface TextFieldProps extends WidgetProps {
+  value?: string; // The text.
+  isPassword?: boolean; // Shows dots for what is typed (for a token or a key); `value` is still the text.
+  placeholder?: string; // The hint shown while the field is empty.
+  suggestions?: readonly string[]; // Auto completion: a list of those that hold what is typed; choosing one reports it as `onsubmit`.
+  oninput?: (event: ValueEvent) => void; // Called as the user types.
+  onsubmit?: (event: ValueEvent) => void; // Called when the user presses Enter.
+}
+```
+
+### `TextProps`
+
+interface. A component whose text is its child: `<Button>Run</Button>`.
+
+```ts
+interface TextProps extends WidgetProps {
+  children?: Snippet; // What is inside it.
+}
+```
+
+### `Tooltip`
+
+component. A tooltip holding components.
+
+```ts
+// props: TooltipProps, plus every WidgetProps
+{
+  anchor: Snippet; // What the pointer rests on; the first component of the snippet is the one that shows the tooltip.
+  children?: Snippet; // What is inside it.
+}
+```
+
+Example:
+
+```svelte
+<Tooltip>
+  {#snippet anchor()}<Button>Info</Button>{/snippet}
+  <Label>Details</Label>
+</Tooltip>
+```
+
+### `TooltipProps`
+
+interface. The props of `Tooltip`: the IDE's tooltip with your components in it.
+
+```ts
+interface TooltipProps extends ContainerProps {
+  anchor: Snippet; // What the pointer rests on; the first component of the snippet is the one that shows the tooltip.
+}
+```
+
+### `Tree`
+
+component. The IDE's tree.
+
+```ts
+// props: TreeProps, plus every WidgetProps
+{
+  nodes: readonly TreeNode[]; // The top-level nodes.
+  node?: Snippet<[ TreeNode ]>; // Draws one node, with any component; the node's `label` is shown when left out.
+  selectedId?: string | null; // The id of the selected node, or null for none. (default: null) (bindable)
+  onselect?: (event: NodeEvent) => void; // Called when the user selects a node.
+  onactivate?: (event: NodeEvent) => void; // A double click or Enter on a node.
+}
+```
+
+Example:
+
+```svelte
+<Tree nodes={[{ id: "src", children: [{ id: "src/a.ts" }] }]} bind:selectedId />
+```
+
+### `TreeNode`
+
+interface. One node of a `Tree`: the id names it to the app, and the host keeps what the user opened across changes.
+
+```ts
+interface TreeNode {
+  id: string; // Names the node: unique in the tree, and what `selectedId` and the events carry.
+  label?: string; // The text of the node when the tree has no `node` snippet; the id when left out.
+  children?: readonly TreeNode[]; // The nodes below it.
+  isExpanded?: boolean; // Whether it starts open, the first time the tree sees it; the user's own opening and closing is kept after.
+}
+```
+
+### `TreeProps`
+
+interface. The props of `Tree`: the IDE's tree, whose nodes may be drawn with components of your own.
+
+```ts
+interface TreeProps extends WidgetProps {
+  nodes: readonly TreeNode[]; // The top-level nodes.
+  node?: Snippet<[TreeNode]>; // Draws one node, with any component; the node's `label` is shown when left out.
+  selectedId?: string | null; // The id of the selected node, or null for none.
+  onselect?: (event: NodeEvent) => void; // Called when the user selects a node.
+  onactivate?: (event: NodeEvent) => void; // A double click or Enter on a node.
+}
+```
+
+### `WebView`
+
+component. A web page inside the plugin's view.
+
+```ts
+// props: WebViewProps, plus every WidgetProps
+{
+  src?: string; // An absolute path to an HTML file, a folder holding `index.html`, or an `http(s)` URL.
+  html?: string; // The page itself, as HTML; its relative links are read from `assetsRoot`.
+  assetsRoot?: string; // The one folder local files are served from; the folder of `src` when left out.
+  height?: number; // The height of the view, in pixels the IDE scales, until the page reports its own.
+  isAutoHeight?: boolean; // The view takes the height of its page, which the injected script reports as the page grows and shrinks.
+  allow?: WebViewPermission | readonly WebViewPermission[]; // What the page may use of the machine, as an `iframe`'s `allow` says it: `"microphone"` lets a local page call `getUserMedia({ audio: true })`, `"camera"` `getUserMedia({ video: true })`, and `["microphone", "camera"]` both at once. Nothing when left out, and never for an `http(s)` page. Geolocation is not offered: the IDE's browser has no way to answer a page's location request, so `navigator.geolocation` stays refused.
+  onmessage?: (event: WebViewMessageEvent) => void; // What the page posted with `acquireVsCodeApi().postMessage(data)`.
+}
+// bind:this gives: postMessage(data: WebViewMessage | object)
+```
+
+Example:
+
+```svelte
+<WebView html="<p>Hi</p>" isAutoHeight onmessage={event => console.log(event.data)} />
+```
+
+### `WebViewPermission`
+
+type. A device of the machine a web view's page may be allowed to use.
+
+```ts
+type WebViewPermission = "microphone" | "camera";
+```
+
+### `WebViewProps`
+
+interface. The props of `WebView`: a web page, from `src` or from `html`, that talks to the plugin in JSON messages.
+
+```ts
+interface WebViewProps extends WidgetProps {
+  src?: string; // An absolute path to an HTML file, a folder holding `index.html`, or an `http(s)` URL.
+  html?: string; // The page itself, as HTML; its relative links are read from `assetsRoot`.
+  assetsRoot?: string; // The one folder local files are served from; the folder of `src` when left out.
+  height?: number; // The height of the view, in pixels the IDE scales, until the page reports its own.
+  isAutoHeight?: boolean; // The view takes the height of its page, which the injected script reports as the page grows and shrinks.
+  allow?: WebViewPermission | readonly WebViewPermission[]; // What the page may use of the machine, as an `iframe`'s `allow` says it: `"microphone"` lets a local page call `getUserMedia({ audio: true })`, `"camera"` `getUserMedia({ video: true })`, and `["microphone", "camera"]` both at once. Nothing when left out, and never for an `http(s)` page. Geolocation is not offered: the IDE's browser has no way to answer a page's location request, so `navigator.geolocation` stays refused.
+  onmessage?: (event: WebViewMessageEvent) => void; // What the page posted with `acquireVsCodeApi().postMessage(data)`.
+}
+```
+
+### `WidgetProps`
+
+interface. What every component takes.
+
+```ts
+interface WidgetProps {
+  isEnabled?: boolean; // Whether the user can use it; a disabled component is shown dimmed.
+  isVisible?: boolean; // Whether it is shown at all.
+  tooltip?: string; // The text shown when the pointer rests on it.
+  label?: string; // What a screen reader calls it, without its role ("Search", not "Search button"). When left out the name is the component's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only component with none of them has no name, which `findUnnamedWidgets` reports.
+  description?: string; // Extra words a screen reader says after the name; the `tooltip` when it says more than the name does.
+  live?: LiveMode; // Makes a screen reader say the component's name as soon as it changes, without taking the focus: `"polite"` waits for the reader to finish, `"assertive"` interrupts it.
+  id?: string; // What a stylesheet's `#name` selector picks it by.
+  class?: ClassValue; // The classes the stylesheets' `.name` selectors pick it by: `class="row"`, or the array and object forms.
+  style?: string; // Declarations for this component alone, written as in CSS: `style="flex: 1; width: 120px"`.
+}
+```
+
+## Reference `intellij-svelte/ide`
+
+### `ActionContext`
+
+type. What `run` of an action is given: the file the action was invoked on (the editor's, or the one picked in a tree), every file selected with it, the editor's selection as offsets, the place the IDE names (`ActionPlace.EDITOR_POPUP`, `ActionPlace.MAIN_MENU`), and for a toggle the state the click asked for.
+
+```ts
+type ActionContext = {
+  path: string | null;
+  selectedPaths: string[];
+  selectionStart: number | null;
+  selectionEnd: number | null;
+  place: string | null; // Where the action ran from: an `ActionPlace`, or a place another plugin names.
+  isSelected: boolean | null;
+};
+```
+
+### `actionId`
+
+function. The id of one of the plugin's own actions, from the name of its entrypoint file, so the plugin's id is never written twice.
+
+```ts
+function actionId<Name extends string>(name: Name): string;
+```
+
+Example:
+
+```ts
+// entrypoints/show-done.action.ts
+await setActionState({ actionId: actionId("show-done"), isSelected: true });
+```
+
+### `ActionPlace`
+
+enum. The places of the IDE an action runs from, as `ActionPlaces` of the IntelliJ Platform names them: what `context.place` holds. The IDE and other plugins add places of their own, so `place` is any text. One of `ActionPlace`'s values.
+
+```ts
+const ActionPlace = {
+  UNKNOWN: "unknown",
+  TOOLBAR: "toolbar",
+  POPUP: "popup",
+  KEYBOARD_SHORTCUT: "keyboard shortcut",
+  MOUSE_SHORTCUT: "mouse shortcut",
+  MAIN_MENU: "MainMenu",
+  MAIN_TOOLBAR: "MainToolbar",
+  EDITOR_POPUP: "EditorPopup",
+  EDITOR_TOOLBAR: "EditorToolbar",
+  EDITOR_FLOATING_TOOLBAR: "EditorFloatingToolbar",
+  EDITOR_TAB_POPUP: "EditorTabPopup",
+  EDITOR_TAB: "EditorTab",
+  EDITOR_GUTTER: "ICON_NAVIGATION",
+  EDITOR_GUTTER_POPUP: "ICON_NAVIGATION_SECONDARY_BUTTON",
+  EDITOR_INLAY: "EditorInlay",
+  PROJECT_VIEW_POPUP: "ProjectViewPopup",
+  PROJECT_VIEW_TOOLBAR: "ProjectViewToolbar",
+  TOOLWINDOW_TITLE: "ToolwindowTitle",
+  TOOLWINDOW_POPUP: "ToolwindowPopup",
+  TOOLWINDOW_CONTENT: "ToolwindowContent",
+  STATUS_BAR_PLACE: "StatusBarPlace",
+  ACTION_SEARCH: "GoToAction",
+  NAVIGATION_BAR_POPUP: "NavBar",
+  NAVIGATION_BAR_TOOLBAR: "NavBarToolbar",
+  WELCOME_SCREEN: "WelcomeScreen",
+  STRUCTURE_VIEW_POPUP: "StructureViewPopup",
+  CHANGES_VIEW_POPUP: "ChangesViewPopup",
+  USAGE_VIEW_POPUP: "UsageViewPopup",
+  BOOKMARKS_VIEW_POPUP: "BookmarksPopup"
+} as const;
+```
+
+### `ActionState`
+
+type. The payload that changes how one of the plugin's actions is presented.
+
+```ts
+type ActionState = {
+  actionId: string;
+  isEnabled?: boolean;
+  isVisible?: boolean;
+  isSelected?: boolean;
+  text?: string;
+};
+```
+
+### `addHighlighters`
+
+function. Marks ranges of a file's text: a background, a stripe in the gutter, an icon in the gutter, or all of them. A range is whole lines (`startLine` to `endLine`, both included, from zero) or offsets (`start` to `end`); a colour is `#rrggbb`, `#rrggbbaa` or the name of a colour of the IDE's theme. The marks follow the text as it is edited, and go when the plugin stops.
+
+```ts
+function addHighlighters(highlighters: HighlightersOptions): Promise<{
+  remove(): Promise<void>;
+}>;
+```
+
+Example:
+
+```ts
+const path = "C:/project/src/main.ts";
+const marks = await addHighlighters({
+  path,
+  ranges: [{ startLine: 4, endLine: 6 }],
+  style: { gutterIcon: "AllIcons.General.Warning", tooltip: "Check this", onClick: ({ line }) => console.log(line) }
+});
+await marks.remove();
+```
+
+### `AddHighlighters`
+
+type. What `addHighlighters` takes.
+
+```ts
+type AddHighlighters = {
+  path: string;
+  ranges: ({ startLine: number; endLine: number; } | { start: number; end: number; })[];
+  style?: { background?: string | undefined; gutterColor?: string | undefined; stripeColor?: string | undefined; layer?: "last" | "error" | "warning" | "caretRow" | "syntax" | "additionalSyntax" | "selection" | undefined; gutterIcon?: string | ... 2 more ... | undefined; tooltip?: string | undefined; isClickable?: boolean | u...;
+};
+```
+
+### `applyEdits`
+
+function. Replaces ranges of a file's text as one undoable command, in an editor or not. Offsets count UTF-16 code units in the text before any edit; ranges must not overlap.
+
+```ts
+function applyEdits(edits: ApplyEdits): Promise<{
+  version: number;
+}>;
+```
+
+Example:
+
+```ts
+const path = "C:/project/src/main.ts";
+await applyEdits({ path, edits: [{ start: 0, end: 0, text: "// checked " }] });
+```
+
+### `ApplyEdits`
+
+type. What `applyEdits` takes; with `version`, the edits are refused when the document has moved on from it.
+
+```ts
+type ApplyEdits = {
+  path: string;
+  edits: { start: number; end: number; text: string }[];
+  commandName?: string;
+  version?: number;
+};
+```
+
+### `ClosedEditor`
+
+type. What `onEditorClosed` hears: the file whose editor closed.
+
+```ts
+type ClosedEditor = DocumentPath;
+```
+
+### `DocumentChange`
+
+type. What `onDocumentChanged` hears.
+
+```ts
+type DocumentChange = {
+  path: string;
+  version: number;
+};
+```
+
+### `DocumentText`
+
+type. The answer about a file: its text, the version that text has, and the IDE's name for its language.
+
+```ts
+type DocumentText = { text: string; version: number; languageId: string } | null;
+```
+
+### `EditorState`
+
+type. The answer about the active editor: its file, text and selection, or null with no editor open.
+
+```ts
+type EditorState = {
+  path: string | null;
+  text: string;
+  selectedText: string;
+  selectionStart: number;
+  selectionEnd: number;
+  line: number;
+  column: number;
+} | null;
+```
+
+### `EmbedOptions`
+
+type. What `mountEmbed` takes; `props` may be left out only for a component that needs none.
+
+```ts
+type EmbedOptions<Props extends object> = {
+  component: Component<Props>;
+  path: string;
+  afterLine: number;
+  onDispose?: () => void;
+} & (Record<never, never> extends Props
+  ? {
+      props?: Props;
+    }
+  : {
+      props: Props;
+    });
+```
+
+### `FilesChanged`
+
+type. The report of changed files: their absolute paths, each once.
+
+```ts
+type FilesChanged = {
+  paths: string[];
+};
+```
+
+### `findPadeSession`
+
+function. The PADE agent session offering this project, when PADE (the agent workspace) opened it in this IDE and still runs. A message sent there lands in the agent's terminal as if typed. Look it up again before each send: PADE follows the user to another session, and stops offering a closed one.
+
+```ts
+function findPadeSession({ projectRoot, environment }?: PadeSessionOptions): Promise<
+  | {
+      agent: string;
+      send: (text: string) => Promise<
+        | {
+            status: "failed";
+            message: string;
+          }
+        | {
+            status: "delivered" | "sessionGone";
+          }
+      >;
+    }
+  | undefined
+>;
+```
+
+Example:
+
+```ts
+const session = await findPadeSession();
+const result = await session?.send("Explain the selected function");
+```
+
+### `GutterClick`
+
+interface. A press on a gutter icon: the line (from zero) whose icon was pressed.
+
+```ts
+interface GutterClick {
+  line: number;
+}
+```
+
+### `HighlighterLayer`
+
+enum. How far up the editor's stack of marks a highlighter is painted, as the constants of `HighlighterLayer` of the IntelliJ Platform name the layers; a higher one covers a lower one. One of `HighlighterLayer`'s values.
+
+```ts
+const HighlighterLayer = {
+  CARET_ROW: "caretRow",
+  SYNTAX: "syntax",
+  ADDITIONAL_SYNTAX: "additionalSyntax",
+  SELECTION: "selection",
+  WARNING: "warning",
+  ERROR: "error",
+  LAST: "last"
+} as const;
+```
+
+### `HighlightersOptions`
+
+interface. What `addHighlighters` takes: the file, the ranges, and optionally how they look.
+
+```ts
+interface HighlightersOptions extends Omit<AddHighlighters, "style"> {
+  style?: HighlightersStyle;
+}
+```
+
+### `HighlightersStyle`
+
+interface. How highlighters look: `background`, a stripe in the gutter (`gutterColor`, or `lineStatus` for the colours of the editor's own change markers), a `gutterIcon` with its `tooltip`, and the `layer` they are painted on.
+
+```ts
+interface HighlightersStyle extends Omit<HighlighterStyle, "gutterIcon" | "isClickable"> {
+  lineStatus?: LineStatus; // The stripe of a kind of change, in the theme's colour for it; `gutterColor` wins when both are given.
+  gutterIcon?: string; // An icon in the gutter beside each range: a field of the IDE's icons or an `.svg` or `.png` file of `public/`.
+  onClick?: (click: GutterClick) => void; // Called when the gutter icon is pressed, which also makes the pointer a hand over it.
+}
+```
+
+### `HighlighterStyle`
+
+type. The look of a set of highlighters: a background, a stripe in the gutter, and the layer they are painted on.
+
+```ts
+type HighlighterStyle = {
+  background?: string;
+  gutterColor?: string;
+  stripeColor?: string; // A mark in the editor's overview ruler (the error stripe at the right edge), in this colour.
+  layer?: "last" | "error" | "warning" | "caretRow" | "syntax" | "additionalSyntax" | "selection";
+  gutterIcon?: string | { svg: string } | { png: string };
+  tooltip?: string;
+  isClickable?: boolean;
+};
+```
+
+### `HighlightRange`
+
+type. One range to mark: whole lines (`startLine`, `endLine`) or offsets (`start`, `end`).
+
+```ts
+type HighlightRange = { startLine: number; endLine: number } | { start: number; end: number };
+```
+
+### `ICON_NAMES`
+
+const. Every icon the IDE names in code.
+
+```ts
+const ICON_NAMES: readonly string[]; // 1412 literal values
+```
+
+### `IconName`
+
+type. An icon of the IDE, named as code names it: `AllIcons.Actions.Copy`.
+
+```ts
+type IconName = (typeof ICON_NAMES)[number];
+```
+
+### `IdeNotConnectedError`
+
+class. What an IDE call throws when the plugin is not running inside the host.
+
+```ts
+class IdeNotConnectedError extends Error {
+  readonly name: string;
+  constructor();
+}
+```
+
+### `ImageBox`
+
+interface. What `readImage` fits a picture into, in logical pixels: a box, its proportions kept and never enlarged.
+
+```ts
+interface ImageBox {
+  width?: number;
+  height?: number;
+}
+```
+
+### `isProjectActive`
+
+function. Whether the plugin is active in the open project: the config's `activeWhen` holds, or there is none. The IDE already hides the plugin's actions, tool windows and providers where it does not; this is for the plugin's own code.
+
+```ts
+function isProjectActive(): Promise<boolean>;
+```
+
+Example:
+
+```ts
+if (!(await isProjectActive())) return;
+```
+
+### `LineStatus`
+
+enum. The kind of change a stripe in the gutter shows, as the editor's own change markers do: it takes the colour of the theme's added, modified or deleted lines. One of `LineStatus`'s values.
+
+```ts
+const LineStatus = {
+  ADDED: "added",
+  MODIFIED: "modified",
+  DELETED: "deleted"
+} as const;
+```
+
+### `listFonts`
+
+function. The font families installed on the machine, as the IDE's Java runtime lists them.
+
+```ts
+function listFonts(): Promise<string[]>;
+```
+
+Example:
+
+```ts
+const fonts = await listFonts();
+const hasFiraCode = fonts.includes("Fira Code");
+```
+
+### `mountEmbed`
+
+function. Shows a component inside the editor of a file, as a block under one of its lines: as wide as the editor, as tall as its content. The file must be open in an editor; the embed goes when that editor closes or the plugin stops.
+
+```ts
+function mountEmbed<Props extends object>({
+  component,
+  props,
+  path,
+  afterLine,
+  onDispose
+}: EmbedOptions<Props>): Promise<{
+  update(changes: Partial<Props>): void;
+  moveTo({ path: toPath, afterLine: toLine }: { path?: string; afterLine: number }): Promise<void>;
+  dispose(): Promise<void>;
+}>;
+```
+
+Example:
+
+```ts
+const path = "C:/project/src/main.ts";
+const embed = await mountEmbed({ component: Note, props: { text: "Start here" }, path, afterLine: 4 });
+embed.update({ text: "Now here" });
+await embed.dispose();
+```
+
+### `NoActionsError`
+
+class. What `actionId` throws when the plugin has no action entrypoint, so nothing told it the plugin's id.
+
+```ts
+class NoActionsError extends Error {
+  readonly name: string;
+  constructor();
+}
+```
+
+### `onDocumentChanged`
+
+function. Hears every change to a document's text, typed or made by a command.
+
+```ts
+function onDocumentChanged(listener: ChangeListener): () => void;
+```
+
+Example:
+
+```ts
+const stop = onDocumentChanged(({ path, version }) => console.log(path, version));
+stop();
+```
+
+### `onEditorClosed`
+
+function. Hears an editor of a file closing.
+
+```ts
+function onEditorClosed(listener: ClosedListener): () => void;
+```
+
+Example:
+
+```ts
+const stop = onEditorClosed(({ path }) => console.log(`closed ${path}`));
+stop();
+```
+
+### `onFilesChanged`
+
+function. Hears files of the project being created, changed, moved or deleted, on disk or by the IDE. The IDE watches only while someone listens, and gathers what changes within a moment into one call.
+
+```ts
+function onFilesChanged(listener: FilesListener): () => void;
+```
+
+Example:
+
+```ts
+const stop = onFilesChanged(({ paths }) => console.error(paths.length, "files changed"));
+// later
+stop();
+```
+
+### `onStop`
+
+function. Runs a function when the plugin stops (the IDE closed, or the development server ran it again): for what the plugin started itself, like a process or a timer.
+
+```ts
+function onStop(callback: () => void): () => void;
+```
+
+Example:
+
+```ts
+const child = spawn("server");
+onStop(() => child.kill());
+```
+
+### `openFile`
+
+function. Opens a file in the editor, at a line and column when given (both from zero).
+
+```ts
+function openFile(file: OpenFile): Promise<void>;
+```
+
+Example:
+
+```ts
+await openFile({ path: "/project/src/a.ts", line: 4 });
+```
+
+### `OpenFile`
+
+type. The payload naming a file to open, with the line and column to put the caret on when given.
+
+```ts
+type OpenFile = {
+  path: string;
+  line?: number;
+  column?: number;
+};
+```
+
+### `openInBrowser`
+
+function. Opens a web page in the user's browser.
+
+```ts
+function openInBrowser(url: string): Promise<void>;
+```
+
+Example:
+
+```ts
+await openInBrowser("https://svelte.dev/docs");
+```
+
+### `PadeSendResult`
+
+type. How a message to a PADE session ended: `status`, and for a failure the `message` to show the user.
+
+```ts
+type PadeSendResult =
+  | {
+      readonly status: typeof PadeSendStatus.DELIVERED | typeof PadeSendStatus.SESSION_GONE;
+    }
+  | {
+      readonly status: typeof PadeSendStatus.FAILED;
+      readonly message: string;
+    };
+```
+
+### `PadeSendStatus`
+
+enum. How a message to a PADE session ended.
+
+```ts
+const PadeSendStatus = {
+  DELIVERED: "delivered",
+  SESSION_GONE: "sessionGone",
+  FAILED: "failed"
+} as const;
+```
+
+### `PadeSession`
+
+interface. An agent session in PADE that takes text from the editor.
+
+```ts
+interface PadeSession {
+  agent: string; // PADE's agent id: `claude`, `codex`, `gemini`...
+  send: (text: string) => Promise<PadeSendResult>; // Types `text` into the session's composer and submits it, as if the user had typed it.
+}
+```
+
+### `PadeSessionOptions`
+
+interface. What `findPadeSession` looks for, and where; everything is found by default.
+
+```ts
+interface PadeSessionOptions {
+  projectRoot?: string; // The project folder to look for; the open project's by default.
+  environment?: PadeEnvironment; // Where to read PADE's discovery files from; this machine's by default. For tests.
+}
+```
+
+### `Progress`
+
+interface. What the work is given to report with and to hear a cancel from.
+
+```ts
+interface Progress {
+  signal: AbortSignal; // Aborts when the user presses Cancel, or when `options.signal` aborts; the work decides how to stop.
+  report: (update: Pick<ReportProgress, "value" | "message">) => void; // Moves the progress: `value` is a share from 0 to 1 (leave it out for work of unknown length), `message` what is happening.
+}
+```
+
+### `ProgressLocation`
+
+enum. Where a progress is shown, as the progress `Task` of the IntelliJ Platform decides it. One of `ProgressLocation`'s values.
+
+```ts
+const ProgressLocation = {
+  STATUS_BAR: "statusBar",
+  MODAL: "modal"
+} as const;
+```
+
+### `ProgressOptions`
+
+interface. What `withProgress` says about the work: only the title is required.
+
+```ts
+interface ProgressOptions {
+  title: string; // The name of the work, as the progress shows it.
+  location?: ProgressLocation; // Where the progress is shown: `"statusBar"` (the default) is a background task, `"modal"` blocks the IDE.
+  isCancellable?: boolean; // Whether the progress has a Cancel button, which aborts `progress.signal` (`false` when left out).
+  signal?: AbortSignal; // Another signal that aborts `progress.signal` too, such as one the plugin already holds.
+  notify?: boolean | string; // A balloon shown when the work succeeds: `true` for "<title> finished", or the text itself.
+}
+```
+
+### `ProjectInfo`
+
+type. The answer about the open project: its name and where it is on disk.
+
+```ts
+type ProjectInfo = {
+  name: string;
+  basePath: string | null;
+};
+```
+
+### `ProviderKind`
+
+enum. The language-feature kinds a refresh may name: the ones the host asks about a document. One of `ProviderKind`'s values.
+
+```ts
+const ProviderKind = {
+  DIAGNOSTICS: "diagnostics",
+  INLAYS: "inlays",
+  COMPLETION: "completion",
+  HOVER: "hover",
+  REFERENCES: "references"
+} as const;
+```
+
+### `publicPath`
+
+function. The absolute path of a file of the project's `public/` folder, as it is where the plugin runs: the folder itself under `dev`, the copy beside the bundle in the built plugin. Pass it to `<WebView src>` or read it with `node:fs`.
+
+```ts
+function publicPath(name: string): string;
+```
+
+Example:
+
+```svelte
+<WebView src={publicPath("page/index.html")} />
+```
+
+### `readDocument`
+
+function. A file's text as the IDE holds it, unsaved changes included, whether or not an editor shows it.
+
+```ts
+function readDocument(path: string): Promise<{
+  text: string;
+  version: number;
+  languageId: string;
+} | null>;
+```
+
+Example:
+
+```ts
+const document = await readDocument("C:/project/src/main.ts");
+console.log(document?.text.length, document?.languageId);
+```
+
+### `readEditor`
+
+function. The active text editor: file, text, selection and caret, or `null` when no editor is open.
+
+```ts
+function readEditor(): Promise<{
+  path: string | null;
+  text: string;
+  selectedText: string;
+  selectionStart: number;
+  selectionEnd: number;
+  line: number;
+  column: number;
+} | null>;
+```
+
+Example:
+
+```ts
+const editor = await readEditor();
+console.log(editor?.path, editor?.selectedText);
+```
+
+### `readIcon`
+
+function. Any icon of the IDE, drawn by the host in the IDE's current theme (a dark variant in a dark theme), as `{ png }` to put in an inlay, a completion item or a web view. `null` when the name is not an icon or the file cannot be read.
+
+```ts
+function readIcon(
+  options: (
+    | {
+        name: IconName;
+      }
+    | {
+        path: string;
+      }
+  ) & {
+    size?: number;
+  }
+): Promise<
+  | {
+      svg: string;
+    }
+  | {
+      png: string;
+    }
+  | null
+>;
+```
+
+Example:
+
+```ts
+const image = await readIcon({ name: "AllIcons.Actions.Copy", size: 16 });
+if (image) return [{ offset, image }]; // an inlay
+await readIcon({ path: publicPath("icons/run.svg") }); // an image file of the plugin
+```
+
+### `readImage`
+
+function. Fits a picture the host can decode into a box, for a place that takes only `{ svg }` or `{ png }`: it returns the picture as the host draws it and the size it has there. An SVG stays SVG, sized; a PNG, GIF or JPEG is rasterised as PNG. `null` when the host cannot read it (a WebP, say).
+
+```ts
+function readImage(
+  options: ImageBox & {
+    source:
+      | {
+          svg: string;
+        }
+      | {
+          data: string;
+        };
+  }
+): Promise<{
+  image:
+    | {
+        svg: string;
+      }
+    | {
+        png: string;
+      };
+  width: number;
+  height: number;
+} | null>;
+```
+
+Example:
+
+```ts
+const source = { data: Buffer.from(bytes).toString("base64") }; // or { svg: "<svg ...>" }
+const picture = await readImage({ source, height: 16 });
+if (picture) return [{ offset, image: picture.image, width: picture.width, height: picture.height }];
+```
+
+### `readProjectInfo`
+
+function. The name and folder of the open project.
+
+```ts
+function readProjectInfo(): Promise<{
+  name: string;
+  basePath: string | null;
+}>;
+```
+
+Example:
+
+```ts
+const { name, basePath } = await readProjectInfo();
+console.error(name, "lives in", basePath ?? "no folder");
+```
+
+### `readThemeColors`
+
+function. The colours of the IDE as it looks now, one for every `ThemeColorKey`: the editor's colour scheme gives `background`, `foreground`, `selection`, `caret`, `lineNumber` and `gutterBackground`, the UI theme the rest.
+
+```ts
+function readThemeColors(): Promise<
+  Record<
+    | "accent"
+    | "background"
+    | "border"
+    | "caret"
+    | "error"
+    | "foreground"
+    | "gutterBackground"
+    | "info"
+    | "lineNumber"
+    | "link"
+    | "selection"
+    | "warning",
+    string
+  >
+>;
+```
+
+Example:
+
+```ts
+const { background, accent } = await readThemeColors();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => void readThemeColors());
+```
+
+### `refreshProviders`
+
+function. Makes the IDE ask the language providers again: it forgets what it kept for the open files and re-runs the highlighting, the inlays and the completion state. Call it when something a provider reads has changed that the text does not show: a remote picture that arrived, a setting. Where the IDE is not connected (a dev server, a unit test) there is nothing to refresh, so it does nothing instead of throwing.
+
+```ts
+function refreshProviders(kind?: ProviderKind): Promise<void>;
+```
+
+Example:
+
+```ts
+settings.subscribe(() => void refreshProviders("inlays"));
+await refreshProviders(); // every kind
+```
+
+### `replaceSelection`
+
+function. Replaces the selection of the active editor (or inserts at the caret) as one undoable command.
+
+```ts
+function replaceSelection(text: string): Promise<void>;
+```
+
+Example:
+
+```ts
+await replaceSelection("// TODO: ");
+```
+
+### `resolveReferences`
+
+function. The files a file refers to (its imports, the classes and assets it names), as the IDE's own code insight resolves them. It waits for indexing; when that takes too long the answer is empty.
+
+```ts
+function resolveReferences(path: string): Promise<string[]>;
+```
+
+Example:
+
+```ts
+const imported = await resolveReferences("C:/app/src/main.ts");
+```
+
+### `runAction`
+
+function. Runs any action of the IDE, as if the user had picked it, in whatever has the focus.
+
+```ts
+function runAction(id: string): Promise<void>;
+```
+
+Example:
+
+```ts
+await runAction("EditorCopy");
+await runAction("ReformatCode");
+```
+
+### `ScrollTarget`
+
+type. What `scrollTo` takes.
+
+```ts
+type ScrollTarget = {
+  path: string;
+  line: number;
+  column?: number;
+};
+```
+
+### `scrollTo`
+
+function. Brings a line of a file (and a column of it, both from zero) into view, opening the file when no editor shows it.
+
+```ts
+function scrollTo(target: ScrollTarget): Promise<void>;
+```
+
+Example:
+
+```ts
+await scrollTo({ path: "C:/project/src/main.ts", line: 41 });
+```
+
+### `secrets`
+
+const. Tokens and passwords, kept by the IDE's password store (the system keychain, or KeePass) under the plugin's own name, never in a settings file. Each call is a round trip, so all three return promises.
+
+```ts
+const secrets: {
+    readonly get: (key: string) => Promise<string | null>;
+    readonly set: (key: string, value: string) => Promise<void>;
+    readonly delete: (key: string) => Promise<void>;
+};
+```
+
+Example:
+
+```ts
+await secrets.set("apiToken", "t0ken");
+const token = await secrets.get("apiToken"); // null when there is none
+await secrets.delete("apiToken");
+```
+
+### `sendKeys`
+
+function. Types keystrokes into whatever has the keyboard focus. This injects input at the level of the operating system (`java.awt.Robot`): it reaches another application when the IDE is not in front, so use it for what no action can do, and prefer `runAction`.
+
+```ts
+function sendKeys(...keys: readonly string[]): Promise<void>;
+```
+
+Example:
+
+```ts
+await sendKeys("control shift P");
+await sendKeys("H", "I", "ENTER");
+```
+
+### `setActionState`
+
+function. Changes how one of the plugin's actions is presented from now on: greyed out, hidden, checked, or renamed. The IDE reads this each time it draws the action; a part left out keeps what it had.
+
+```ts
+function setActionState(state: ActionState): Promise<void>;
+```
+
+Example:
+
+```ts
+await setActionState({ actionId: actionId("sync"), isEnabled: false, text: "Syncing…" });
+```
+
+### `setStatusBarMessage`
+
+function. Shows `text` in the status bar's message slot (the left side), the way the IDE reports "Build completed"; an empty text clears it.
+
+```ts
+function setStatusBarMessage(text: string): Promise<void>;
+```
+
+Example:
+
+```ts
+await setStatusBarMessage("Synced 12 todos");
+```
+
+### `showHint`
+
+function. Shows a short hint over the active editor's caret, which goes away when the user moves on; nothing happens when no editor is open.
+
+```ts
+function showHint(text: string): Promise<void>;
+```
+
+Example:
+
+```ts
+await showHint("No todos in this file");
+```
+
+### `showToolWindow`
+
+function. Shows a tool window of the plugin and gives it the focus, opening it when it is closed.
+
+```ts
+function showToolWindow(id: string): Promise<void>;
+```
+
+Example:
+
+```ts
+await showToolWindow("Chat"); // the `title` of defineToolWindow, or the file name when there is none
+```
+
+### `StatusBarWidget`
+
+interface. A status bar widget the plugin defined: its options, and `update` to change how it looks, live.
+
+```ts
+interface StatusBarWidget extends StatusBarWidgetOptions {
+  update: (state: StatusBarWidgetUpdate) => void; // Changes the text, tooltip, icon or visibility the user sees; the status bar redraws at once.
+}
+```
+
+### `StatusBarWidgetUpdate`
+
+type. What `update` may change of a widget; a part left out keeps what it had, `null` clears it.
+
+```ts
+type StatusBarWidgetUpdate = Omit<WidgetState, "widgetId">;
+```
+
+### `TextEdit`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `ThemeColorKey`
+
+enum. The colours `readThemeColors` answers with: always these, each from the editor's colour scheme or the UI theme. One of `ThemeColorKey`'s values.
+
+```ts
+const ThemeColorKey = {
+  BACKGROUND: "background",
+  FOREGROUND: "foreground",
+  SELECTION: "selection",
+  CARET: "caret",
+  ACCENT: "accent",
+  BORDER: "border",
+  ERROR: "error",
+  WARNING: "warning",
+  INFO: "info",
+  LINK: "link",
+  LINE_NUMBER: "lineNumber",
+  GUTTER_BACKGROUND: "gutterBackground"
+} as const;
+```
+
+### `ThemeColors`
+
+type. The answer about the theme: a colour for every `ThemeColorKey`.
+
+```ts
+type ThemeColors = {
+  link: string;
+  error: string;
+  warning: string;
+  background: string;
+  selection: string;
+  foreground: string;
+  caret: string;
+  accent: string;
+  border: string;
+  info: string;
+  lineNumber: string;
+  gutterBackground: string;
+};
+```
+
+### `withProgress`
+
+function. Shows a progress while `task` runs and returns what it returns; an error it throws propagates, and the progress ends either way. Cancel aborts `progress.signal`, as a `fetch` is cancelled in the browser.
+
+```ts
+function withProgress<Result>(
+  { title, location, isCancellable, signal, notify }: ProgressOptions,
+  task: (progress: Progress) => Result | Promise<Result>
+): Promise<Result>;
+```
+
+Example:
+
+```ts
+await withProgress({ title: "Indexing", isCancellable: true }, async progress => {
+  for (const [i, file] of files.entries()) {
+    progress.signal.throwIfAborted();
+    progress.report({ value: i / files.length, message: file });
+  }
+});
+```
+
+## Reference `intellij-svelte/enums`
+
+### `ActionGroup`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `ActionPlace`
+
+Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteide)
+
+### `DiagnosticSeverity`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `ExtensionOs`
+
+enum. The operating systems an extension or a listener can be limited to: the `os` attribute, as `ExtensionDescriptor.Os` of the IntelliJ Platform names them. One of `ExtensionOs`'s values.
+
+```ts
+const ExtensionOs = {
+  FREEBSD: "freebsd",
+  LINUX: "linux",
+  MAC: "mac",
+  UNIX: "unix",
+  WINDOWS: "windows"
+} as const;
+```
+
+### `ExtensionPointArea`
+
+enum. Where the extensions of a plugin's own extension point live: the `area` attribute of `<extensionPoint>`. One of `ExtensionPointArea`'s values.
+
+```ts
+const ExtensionPointArea = {
+  APPLICATION: "IDEA_APPLICATION",
+  PROJECT: "IDEA_PROJECT"
+} as const;
+```
+
+### `FixScope`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `FontStyle`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `GroupAnchor`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `HighlighterLayer`
+
+Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteide)
+
+### `LineStatus`
+
+Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteide)
+
+### `MessageIcon`
+
+enum. The icon of a message dialog. One of `MessageIcon`'s values.
+
+```ts
+const MessageIcon = {
+  INFORMATION: "information",
+  WARNING: "warning",
+  ERROR: "error",
+  QUESTION: "question"
+} as const;
+```
+
+### `NotificationGroupDisplayType`
+
+enum. Enum `com.intellij.notification.impl.NotificationGroupEP$DisplayType` What `displayType` of `com.intellij.notificationGroup` takes One of `NotificationGroupDisplayType`'s values.
+
+```ts
+const NotificationGroupDisplayType = {
+  NONE: "NONE",
+  BALLOON: "BALLOON",
+  STICKY_BALLOON: "STICKY_BALLOON",
+  TOOL_WINDOW: "TOOL_WINDOW"
+} as const;
+```
+
+### `NotificationType`
+
+enum. The type of a notification, as `NotificationType` of the IntelliJ Platform. One of `NotificationType`'s values.
+
+```ts
+const NotificationType = {
+  INFORMATION: "information",
+  WARNING: "warning",
+  ERROR: "error"
+} as const;
+```
+
+### `PolySymbolReferenceProblemKind`
+
+enum. Enum `com.intellij.polySymbols.references.PolySymbolReferenceProblem$ProblemKind` What `problemKind` of `com.intellij.polySymbols.inspectionToolMapping` takes One of `PolySymbolReferenceProblemKind`'s values.
+
+```ts
+const PolySymbolReferenceProblemKind = {
+  DEPRECATED_SYMBOL: "DeprecatedSymbol",
+  OBSOLETE_SYMBOL: "ObsoleteSymbol",
+  UNKNOWN_SYMBOL: "UnknownSymbol",
+  MISSING_REQUIRED_PART: "MissingRequiredPart",
+  DUPLICATED_PART: "DuplicatedPart"
+} as const;
+```
+
+### `ProgressLocation`
+
+Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteide)
+
+### `ProviderKind`
+
+Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteide)
+
+### `SettingsParent`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `StatusBarAnchor`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `StatusBarPosition`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `StorageScope`
+
+enum. Where a storage area is kept: nowhere (the session), the IDE (every project) or the open project. One of `StorageScope`'s values.
+
+```ts
+const StorageScope = {
+  SESSION: "session",
+  APPLICATION: "application",
+  PROJECT: "project"
+} as const;
+```
+
+### `TargetUIType`
+
+enum. Enum `com.intellij.ide.ui.TargetUIType` What `targetUi` of `com.intellij.themeProvider` takes One of `TargetUIType`'s values.
+
+```ts
+const TargetUIType = {
+  NEW: "NEW",
+  CLASSIC: "CLASSIC",
+  NEXT: "NEXT",
+  UNSPECIFIED: "UNSPECIFIED",
+  ISLANDS: "ISLANDS"
+} as const;
+```
+
+### `ThemeColorKey`
+
+Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteide)
+
+### `ThemeParent`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `ThreadDirective`
+
+enum. The thread a call runs on; one of the IntelliJ Platform's own threading models. One of `ThreadDirective`'s values.
+
+```ts
+const ThreadDirective = {
+  EDT: "edt",
+  READ_ACTION: "readAction",
+  WRITE_COMMAND: "writeCommand",
+  BACKGROUND: "background"
+} as const;
+```
+
+### `ToolWindowAnchor`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `ToolWindowExtractorMode`
+
+enum. Enum `com.intellij.ui.viewModel.extraction.ToolWindowExtractorMode` What `mode` of `com.intellij.toolWindowExtractorMode` takes One of `ToolWindowExtractorMode`'s values.
+
+```ts
+const ToolWindowExtractorMode = {
+  DISABLE: "DISABLE",
+  FALLBACK: "FALLBACK",
+  MIRROR: "MIRROR",
+  PER_CLIENT: "PER_CLIENT",
+  PROJECTOR_INSTANCING: "PROJECTOR_INSTANCING",
+  PROJECTOR_STEALING: "PROJECTOR_STEALING",
+  UNSUPPORTED: "UNSUPPORTED"
+} as const;
+```
+
+## Reference `intellij-svelte/settings`
+
+### `defineSettings`
+
+function. The plugin's settings as one typed object, kept in the IDE's storage and checked by a zod schema: what is missing or no longer fits falls back to the schema's defaults. Define it once in a module and import it wherever the settings are read: a settings page, an action, a provider. It is also a Svelte store, so a component reads `$settings.name` and binds to it.
+
+```ts
+function defineSettings<Schema extends z.ZodObject>({
+  schema,
+  scope,
+  key
+}: {
+  schema: Schema;
+  scope?: StorageScope;
+  key?: string;
+}): {
+  get: () => z.infer<Schema>;
+  set(changes: Partial<z.input<Schema>>): void;
+  subscribe(listener: (settings: z.output<Schema>) => void): () => void;
+};
+```
+
+Example:
+
+```ts
+export const settings = defineSettings({ schema: z.object({ isCompact: z.boolean().default(false) }) });
+settings.set({ isCompact: true });
+const { isCompact } = settings.get();
+```
+
+### `SettingsDefaultsError`
+
+class. What `defineSettings` throws for a schema that cannot fill in a setting nobody has saved yet.
+
+```ts
+class SettingsDefaultsError extends Error {
+  readonly name: string;
+}
+```
+
+### `StorageScope`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+## Reference `intellij-svelte/web-apis`
+
+### `alert`
+
+function. The web's `alert`, as a modal IDE message; resolves when it is closed.
+
+```ts
+function alert(message: string): Promise<void>;
+```
+
+Example:
+
+```ts
+await alert("Saved");
+```
+
+### `clipboard`
+
+const. The web's `navigator.clipboard`, text only: `readText()` and `writeText(text)` over the IDE's clipboard.
+
+```ts
+const clipboard: {
+    readonly readText: () => Promise<string>;
+    readonly writeText: (text: string) => Promise<void>;
+};
+```
+
+Example:
+
+```ts
+await clipboard.writeText("copied");
+```
+
+### `confirm`
+
+function. The web's `confirm`; resolves `true` when the user pressed OK.
+
+```ts
+function confirm(message: string): Promise<boolean>;
+```
+
+Example:
+
+```ts
+if (await confirm("Delete all?")) clear();
+```
+
+### `localStorage`
+
+const. The web's `localStorage`, kept by the IDE for every project.
+
+```ts
+const localStorage: Storage;
+```
+
+Example:
+
+```ts
+localStorage.setItem("filter", "open");
+```
+
+### `matchMedia`
+
+function. The web's `matchMedia`: `matchMedia("(prefers-color-scheme: dark)").matches` is whether the IDE theme is dark.
+
+```ts
+function matchMedia(query: string): MediaQueryList;
+```
+
+Example:
+
+```ts
+const isDark = matchMedia("(prefers-color-scheme: dark)").matches;
+```
+
+### `MediaQueryList`
+
+class. The web's `MediaQueryList`, answered by the style engine as the stylesheets' `@media` is: the IDE theme and setup, and the desktop's pointer and screen; a feature of a surface's size (`width`) is not known to a window of its own, and a query the IDE cannot answer never matches.
+
+```ts
+class MediaQueryList extends EventTarget {
+  readonly media: string;
+  isLastMatching: boolean;
+  onchange: ((event: MediaQueryListEvent) => void) | null;
+  constructor(media: string);
+  get matches(): boolean;
+}
+```
+
+### `MediaQueryListEvent`
+
+class. The `change` event of a media query list, as the web's `MediaQueryListEvent`.
+
+```ts
+class MediaQueryListEvent extends Event {
+  readonly matches: boolean;
+  readonly media: string;
+  constructor({ matches: isMatching, media }: { matches: boolean; media: string });
+}
+```
+
+### `Notification`
+
+class. The web's `Notification`, shown as an IDE balloon: `new Notification(title, { body })` shows it, `close()` dismisses it, and `onclick` / `onclose` (or `addEventListener`) hear of an action being pressed and of it going away. Permission is always granted: the IDE's own notification settings govern what the user sees.
+
+```ts
+class Notification extends EventTarget {
+  static readonly permission = "granted";
+  readonly title: string;
+  readonly body: string;
+  readonly tag: string;
+  readonly data: unknown;
+  readonly requireInteraction: boolean;
+  readonly actions: readonly NotificationAction[];
+  readonly icon: string;
+  onclick: ((event: NotificationClickEvent) => void) | null;
+  onclose: ((event: Event) => void) | null;
+  onshow: ((event: Event) => void) | null;
+  onerror: ((event: Event) => void) | null;
+  constructor(title: string, options?: NotificationOptions);
+  static requestPermission(): Promise<string>;
+  close(): void;
+}
+```
+
+Example:
+
+```ts
+new Notification("Build finished", { body: "3 warnings" });
+```
+
+### `NotificationAction`
+
+interface. A button on a notification, as the web's `NotificationAction`: `action` names it, `title` is its label.
+
+```ts
+interface NotificationAction {
+  action: string; // The name `onclick` hears when the button is pressed.
+  title: string; // The label of the button. The SDK says anything beyond two actions gets hidden in a More menu.
+}
+```
+
+### `NotificationClickEvent`
+
+class. The `click` event of a notification; `action` is the pressed action's name, as in `notificationclick`.
+
+```ts
+class NotificationClickEvent extends Event {
+  readonly action: string;
+  constructor(action: string);
+}
+```
+
+### `NotificationOptions`
+
+interface. The web's `NotificationOptions`, with what the IDE adds: `type` picks the icon (information, warning, error) and `actions` are available on any notification, not only a service worker's. `icon` replaces the type's icon: a field of the IDE's icons (`"AllIcons.General.Information"`) or an `.svg` or `.png` file of `public/`. `requireInteraction` keeps the balloon until it is dismissed (the IDE's sticky balloon).
+
+```ts
+interface NotificationOptions {
+  body?: string; // The text of the balloon, under the title.
+  tag?: string; // The web's `tag`: a name for the notification.
+  data?: unknown; // Anything the page wants back on the notification's events.
+  requireInteraction?: boolean; // Whether the balloon stays until dismissed (the platform's sticky balloon) instead of going away on its own.
+  type?: NotificationType; // What severity the notification has: `information`, `warning` or `error`.
+  actions?: readonly NotificationAction[]; // The buttons of the notification, most important first.
+  icon?: string; // The icon in place of the type's: `"AllIcons.General.Information"`, or an `.svg` or `.png` file of `public/`.
+}
+```
+
+### `NotificationType`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `projectStorage`
+
+const. What the web has no word for: storage that belongs to the open project.
+
+```ts
+const projectStorage: Storage;
+```
+
+Example:
+
+```ts
+const filter = projectStorage.getItem("filter") ?? "all";
+```
+
+### `prompt`
+
+function. The web's `prompt`; resolves with the text, or `null` when cancelled.
+
+```ts
+function prompt(message: string, initialValue?: string): Promise<string | null>;
+```
+
+Example:
+
+```ts
+const name = await prompt("Name", "todo");
+```
+
+### `sessionStorage`
+
+const. The web's `sessionStorage`: gone when the IDE closes the project.
+
+```ts
+const sessionStorage: Storage;
+```
+
+Example:
+
+```ts
+sessionStorage.setItem("lastRun", String(Date.now()));
+```
+
+### `Storage`
+
+class. The web's `Storage`: synchronous `getItem`, `setItem`, `removeItem`, `clear`, `key` and `length`, over a copy held in memory. A persistent area is read from the IDE once, before any component mounts, and every change is written back in the background.
+
+```ts
+class Storage {
+  constructor(scope: StorageScope);
+  get length(): number;
+  key(iKey: number): string | null;
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+  clear(): void;
+  onExternalChange(listener: () => void): () => void;
+  receive(stored: string): void;
+  load(): Promise<void>;
+}
+```
+
+### `StorageScope`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+## Reference `intellij-svelte/bridge`
+
+### `BatchBuilder`
+
+interface. What a batch's recording function is given: it records calls instead of making them, and chains them.
+
+```ts
+interface BatchBuilder {
+  <Statics extends object>(statics: Statics, options?: ThreadOption): Recorded<Statics>;
+  of: <Handle extends object>(handle: Handle, options?: ThreadOption) => Recorded<Handle>; // The methods of a handle, as calls to record.
+  call: <Value = unknown>(spec: CallSpec) => PendingOf<Value>; // Any call, by name, as a result later calls may use; `Value` says what it answers, to type the calls on it.
+  project: () => PendingOf<unknown>; // The open project, as a result later calls may use.
+  application: () => PendingOf<unknown>; // The application, as a result later calls may use.
+}
+```
+
+### `bridge`
+
+const. The reflective bridge: call anything the IDE has, typed through `intellij-svelte/bridge/types`.
+
+```ts
+const bridge: {
+    readonly call: typeof call;
+    readonly batch: typeof batch;
+    readonly subscribe: typeof subscribe;
+    readonly on: typeof on;
+    readonly release: typeof releaseHandle;
+};
+```
+
+Example:
+
+```ts
+const project = await currentProject();
+const manager = await FileEditorManager.getInstance(project);
+const files = await manager.getOpenFiles();
+```
+
+### `BridgeValueError`
+
+class. An error for a value that cannot cross: a function, a symbol, a number that is not finite.
+
+```ts
+class BridgeValueError extends TypeError {
+  readonly name: string;
+}
+```
+
+### `CallOptions`
+
+interface. The options every call takes.
+
+```ts
+interface CallOptions {
+  thread?: ThreadDirective; // The thread the call runs on; the platform's annotations decide when left out, else a background thread.
+  signal?: AbortSignal; // Cancels the call: a call not yet started does not start, a blocked background call is interrupted.
+}
+```
+
+### `CallSpec`
+
+type. One call, for `bridge.call` and `bridge.batch`: what to call and with what, when the exact descriptor matters.
+
+```ts
+type CallSpec = CallOptions & {
+  readonly args?: readonly unknown[];
+  readonly descriptor?: string;
+} & (
+    | {
+        readonly kind: "root";
+        readonly member: "project" | "application";
+      }
+    | {
+        readonly kind: "static";
+        readonly class: string;
+        readonly member: string;
+      }
+    | {
+        readonly kind: "new";
+        readonly class: string;
+      }
+    | {
+        readonly kind: "method";
+        readonly target: unknown;
+        readonly member: string;
+        readonly class?: string;
+      }
+    | {
+        readonly kind: "getField";
+        readonly class?: string;
+        readonly target?: unknown;
+        readonly member: string;
+      }
+    | {
+        readonly kind: "setField";
+        readonly class?: string;
+        readonly target?: unknown;
+        readonly member: string;
+      }
+  );
+```
+
+### `currentApplication`
+
+function. The application, as a handle: the IDE itself, which application services hang from.
+
+```ts
+function currentApplication(): Promise<Application>;
+```
+
+Example:
+
+```ts
+const application = await currentApplication();
+const isHeadless = await application.isHeadlessEnvironment();
+```
+
+### `currentProject`
+
+function. The open project, as a handle: where most of the IDE's services are reached from.
+
+```ts
+function currentProject(): Promise<Project>;
+```
+
+Example:
+
+```ts
+const project = await currentProject();
+const manager = await FileEditorManager.getInstance(project);
+```
+
+### `isJavaObject`
+
+function. Whether a value is a handle: a Java object that stays in the IDE.
+
+```ts
+function isJavaObject(value: unknown): value is JavaObject;
+```
+
+Example:
+
+```ts
+const [file] = await manager.getOpenFiles();
+if (isJavaObject(file)) console.error(javaClassName(file));
+```
+
+### `javaClass`
+
+function. The object of a Java class for the typed layer: each static method and the constructor (`new`) is a call, and `TOPIC` is the class's listener topic, when it has one. The generated typings call this; a plugin rarely needs to.
+
+```ts
+function javaClass<Statics extends object>({
+  className,
+  descriptors,
+  topic
+}: {
+  className: string;
+  descriptors?: Readonly<Record<string, readonly string[]>>;
+  topic?: Topic<unknown>;
+}): Statics;
+```
+
+Example:
+
+```ts
+const FileEditorManager = javaClass<{ getInstance(project: object): Promise<object> }>({
+  className: "com.intellij.openapi.fileEditor.FileEditorManager",
+  descriptors: {
+    getInstance: ["(Lcom/intellij/openapi/project/Project;)Lcom/intellij/openapi/fileEditor/FileEditorManager;"]
+  }
+});
+```
+
+### `javaClassName`
+
+function. The Java class of a handle's object, as the IDE reported it: the object's own class, which may be an implementation behind the interface its type says.
+
+```ts
+function javaClassName(handle: unknown): string | undefined;
+```
+
+Example:
+
+```ts
+console.error(javaClassName(project)); // com.intellij.openapi.project.impl.ProjectImpl
+```
+
+### `JavaObject`
+
+interface. A Java object that stays in the IDE: a value of this type is a handle, and its methods are calls that answer with a promise. The class name is only for the type checker.
+
+```ts
+interface JavaObject<ClassName extends string = string> {
+  $class?: ClassName;
+}
+```
+
+### `Pending`
+
+interface. What a method of a handle turns into inside `bridge.batch`: not a promise but a value the next call can use.
+
+```ts
+interface Pending<Value> {
+  $pending?: Value;
+}
+```
+
+### `ThreadDirective`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `Topic`
+
+interface. A listener topic of the IDE's message bus; `Events` is what a listener of it may implement.
+
+```ts
+interface Topic<Events> {
+  topicClass: string;
+  topicField: string;
+  listenerClass: string; // The listener interface the topic delivers to; the IDE's `Topic` object does not tell it to plugins.
+  scope: (typeof TopicScope)[keyof typeof TopicScope];
+  $events?: Events;
+}
+```
+
+## Reference `intellij-svelte/audio`
+
+### `AudioClip`
+
+interface. A clip to play: 16-bit little-endian PCM, the channels interleaved.
+
+```ts
+interface AudioClip extends PcmFormat {
+  pcm: Uint8Array;
+}
+```
+
+### `AudioDevice`
+
+type. A microphone as the host lists it.
+
+```ts
+type AudioDevice = {
+  id: string;
+  name: string;
+};
+```
+
+### `AudioInput`
+
+class. A microphone line of the host (a `javax.sound.sampled` `TargetDataLine`): mono 16-bit PCM arrives in `ondata` about every 50 ms with its level, until `close`.
+
+```ts
+class AudioInput {
+  ondata: ((event: AudioInputData) => void) | null;
+  onerror: ((error: AudioInputError) => void) | null;
+  static open({ sampleRate, deviceId }?: AudioInputOptions): Promise<AudioInput>;
+  close(): void;
+  fail(error: AudioInputError): void;
+}
+```
+
+Example:
+
+```ts
+const input = await AudioInput.open({ sampleRate: 16_000 });
+input.ondata = ({ pcm, level }) => send(pcm, level);
+input.onerror = error => notify(error.message);
+```
+
+### `AudioInputData`
+
+interface. One chunk of microphone audio: mono 16-bit little-endian PCM and how loud it was, 0 (silence) to 1 (full scale).
+
+```ts
+interface AudioInputData {
+  pcm: Uint8Array;
+  level: number;
+}
+```
+
+### `AudioInputError`
+
+class. A microphone that could not be opened or stopped; `reason` says which of the closed set, `message` is for the user.
+
+```ts
+class AudioInputError extends Error {
+  readonly name: string;
+  readonly reason: AudioInputFailure;
+  constructor({ reason, message }: AudioFailure);
+}
+```
+
+### `AudioInputFailure`
+
+enum. Why a microphone could not be opened, or stopped. One of `AudioInputFailure`'s values.
+
+```ts
+const AudioInputFailure = {
+  DENIED: "denied",
+  MISSING: "missing",
+  BUSY: "busy",
+  FAILED: "failed"
+} as const;
+```
+
+### `AudioInputOptions`
+
+interface. What `AudioInput.open` takes.
+
+```ts
+interface AudioInputOptions {
+  sampleRate?: number; // Frames per second, 16 000 by default.
+  deviceId?: string; // The `id` of a device from `listAudioInputs`; the system's default microphone when left out.
+}
+```
+
+### `AudioOutput`
+
+class. A speaker line of the IDE's host (a `javax.sound.sampled` `SourceDataLine`): PCM goes in with `write`, plays in order and is never decoded or resampled here. Open one with `AudioOutput.open`; it holds a line until `close`.
+
+```ts
+class AudioOutput {
+  readonly format: PcmFormat;
+  static open(format: PcmFormat): Promise<AudioOutput>;
+  write(pcm: Uint8Array): void;
+  flush(): void;
+  pause(): void;
+  resume(): void;
+  status(): Promise<{
+    playedFrames: number;
+    writtenFrames: number;
+  }>;
+  close(): void;
+}
+```
+
+Example:
+
+```ts
+const output = await AudioOutput.open({ sampleRate: 24_000, channels: 1 });
+output.write(pcm);
+const { playedFrames } = await output.status();
+```
+
+### `AudioPlayer`
+
+class. Plays one clip through the host's speakers with the surface of an `HTMLAudioElement`: `play()`, `pause()`, `currentTime` (assign it to seek), `duration`, `paused`, `ended`, and the events `play`, `pause`, `ended` and `timeupdate`. Code written for a browser's audio element, such as a karaoke highlight that follows `currentTime`, runs on it unchanged. After `ended`, `paused` is true, and `play()` starts the clip again.
+
+```ts
+class AudioPlayer extends EventTarget {
+  constructor({ pollIntervalMs }?: AudioPlayerOptions);
+  get duration(): number;
+  get paused(): boolean;
+  get ended(): boolean;
+  get currentTime(): number;
+  set currentTime(seconds: number);
+  load(clip: AudioClip): Promise<void>;
+  play(): Promise<void>;
+  pause(): void;
+  close(): void;
+}
+```
+
+Example:
+
+```ts
+const player = new AudioPlayer();
+await player.load({ pcm, sampleRate: 24_000, channels: 1 });
+player.addEventListener("timeupdate", () => highlight(player.currentTime));
+await player.play();
+```
+
+### `AudioPlayerOptions`
+
+interface. What `new AudioPlayer` takes.
+
+```ts
+interface AudioPlayerOptions {
+  pollIntervalMs?: number; // How often the player asks the host how far the speakers have got, 40 ms by default.
+}
+```
+
+### `listAudioInputs`
+
+function. The microphones of the host, by the name the system gives them.
+
+```ts
+function listAudioInputs(): Promise<
+  {
+    id: string;
+    name: string;
+  }[]
+>;
+```
+
+Example:
+
+```ts
+const devices = await listAudioInputs();
+const input = await AudioInput.open({ deviceId: devices[0]?.id });
+```
+
+### `PcmFormat`
+
+interface. How PCM is laid out: 16-bit little-endian samples, the channels interleaved.
+
+```ts
+interface PcmFormat {
+  sampleRate: number; // Frames per second.
+  channels: number; // Samples per frame: 1 for mono, 2 for stereo.
+}
+```
+
+## Reference `intellij-svelte/language`
+
+### `DocumentPosition`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `LanguageDocument`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `matchRanges`
+
+function. Every match of a pattern in a text, each with its range; what a provider that finds things by a regular expression returns ranges from.
+
+```ts
+function matchRanges({ text, pattern }: { text: string; pattern: RegExp }): {
+  start: number;
+  end: number;
+  text: string;
+  captures: string[];
+  groups: {
+    [key: string]: string;
+  };
+}[];
+```
+
+Example:
+
+```ts
+for (const { start, end, groups } of matchRanges({ text, pattern: /#(?<hex>[0-9a-f]{6})\b/i })) {
+  // text.slice(start, end) is the match, groups.hex its named group
+}
+```
+
+### `offsetAt`
+
+function. The offset of a line and column, both from zero.
+
+```ts
+function offsetAt({ text, line, column }: { text: string; line: number; column?: number }): number;
+```
+
+Example:
+
+```ts
+offsetAt({ text: "one\ntwo", line: 1, column: 1 }); // 5
+```
+
+### `positionAt`
+
+function. The line and column of an offset, both from zero.
+
+```ts
+function positionAt({ text, offset }: { text: string; offset: number }): {
+  line: number;
+  column: number;
+};
+```
+
+Example:
+
+```ts
+positionAt({ text: "one\ntwo", offset: 5 }); // { line: 1, column: 1 }
+```
+
+### `wordAt`
+
+function. The word an offset is in or touches: letters, digits and underscores.
+
+```ts
+function wordAt({ text, offset }: { text: string; offset: number }): {
+  start: number;
+  end: number;
+  text: string;
+} | null;
+```
+
+Example:
+
+```ts
+wordAt({ text: "say hello", offset: 6 }); // { start: 4, end: 9, text: "hello" }
+```
+
+## Reference `intellij-svelte/i18n`
+
+### `Catalog`
+
+type. The catalog of one locale, checked.
+
+```ts
+type Catalog = {
+  [x: string]: {
+    message: string;
+    description?: string | undefined;
+    placeholders?: Record<string, { content: string; example?: string | undefined }> | undefined;
+  };
+};
+```
+
+### `Catalogs`
+
+type. The catalogs of a plugin by locale: `{ en, he }`, each a `messages.json`.
+
+```ts
+type Catalogs = Readonly<Record<string, Catalog>>;
+```
+
+### `defineI18n`
+
+function. The `chrome.i18n` of a plugin: its catalogs, with the names typed from the default locale so a wrong one fails `tsrs`. The UI language follows the IDE.
+
+```ts
+function defineI18n<const Catalog extends Catalogs, const Default extends keyof Catalog & string>({
+  catalogs,
+  defaultLocale,
+  extensionId
+}: I18nOptions<Catalog, Default>): {
+  getMessage(name: (keyof Catalog[Default] & string) | PredefinedMessage, substitutions?: Substitutions): string;
+  getMessageIn(options: MessageRequest): string;
+  getUILanguage: typeof getUILanguage;
+  getAcceptLanguages(): string[];
+  detectLanguage: typeof detectLanguage;
+  onLanguageChanged: typeof onUILanguageChanged;
+};
+```
+
+Example:
+
+```ts
+const i18n = defineI18n({ catalogs: { en, he }, defaultLocale: "en" });
+i18n.getMessage("greeting", "Avi"); // "Hello, Avi"
+```
+
+### `DetectedLanguage`
+
+interface. One language `detectLanguage` found: its BCP 47 code and the share of the letters it covers, in percent.
+
+```ts
+interface DetectedLanguage {
+  language: string;
+  percentage: number;
+}
+```
+
+### `detectLanguage`
+
+function. Guesses the languages of `text`, as `chrome.i18n.detectLanguage` answers: by script (Hebrew, Cyrillic, Han...), and for Latin script by the common words and accents of a few languages. A heuristic, not a model.
+
+```ts
+function detectLanguage(text: string): {
+  isReliable: boolean;
+  languages: DetectedLanguage[];
+};
+```
+
+Example:
+
+```ts
+const { languages } = detectLanguage("שלום עולם"); // languages[0].language === "he"
+```
+
+### `getUILanguage`
+
+function. The language the IDE shows its own UI in, as a BCP 47 tag (`en-US`, `he`); `en` until the host reports it.
+
+```ts
+function getUILanguage(): string;
+```
+
+Example:
+
+```ts
+const language = getUILanguage(); // "en-US"
+```
+
+### `i18n`
+
+const. The plugin's `chrome.i18n`: call `configure` once with the catalogs (the generated `i18n-catalogs.ts` does), then `i18n.getMessage("name")` anywhere, in Svelte or TypeScript.
+
+```ts
+const i18n: {
+    configure(options: {
+        catalogs: Catalogs;
+        defaultLocale: string;
+        extensionId?: string;
+    }): void;
+    getDefaultMessage(name: MessageName): string;
+    getMessage(name: MessageName, substitutions?: Substitutions): string;
+    getUILanguage: typeof getUILanguage;
+    getAcceptLanguages: () => string[];
+    detectLanguage: typeof detectLanguage;
+    onLanguageChanged: typeof onUILanguageChanged;
+};
+```
+
+Example:
+
+```ts
+i18n.getMessage("greeting", ["Avi"]); // "Hello, Avi"
+```
+
+### `I18nOptions`
+
+interface. What `defineI18n` takes.
+
+```ts
+interface I18nOptions<Catalog extends Catalogs, Default extends keyof Catalog & string> {
+  catalogs: Catalog; // The catalogs by locale folder name: `{ en, he, pt_BR }`, each the content of a `messages.json`.
+  defaultLocale: Default; // The `default_locale`: the catalog every other falls back to, and the one that types the names.
+  extensionId?: string; // What `@@extension_id` answers: the plugin's id.
+}
+```
+
+### `onUILanguageChanged`
+
+function. Calls `listener` whenever the IDE's language changes.
+
+```ts
+function onUILanguageChanged(listener: (language: string) => void): () => void;
+```
+
+Example:
+
+```ts
+const stop = onUILanguageChanged(language => console.log(language));
+```
+
+### `PredefinedMessage`
+
+enum. The names every catalog answers, as in `chrome.i18n`. One of `PredefinedMessage`'s values.
+
+```ts
+const PredefinedMessage = {
+  UI_LOCALE: "@@ui_locale",
+  BIDI_DIR: "@@bidi_dir",
+  BIDI_REVERSED_DIR: "@@bidi_reversed_dir",
+  BIDI_START_EDGE: "@@bidi_start_edge",
+  BIDI_END_EDGE: "@@bidi_end_edge",
+  EXTENSION_ID: "@@extension_id"
+} as const;
+```
+
+### `Register`
+
+interface. Names the plugin's default-locale catalog so `i18n.getMessage` is typed by it: in any `.d.ts` or module of the plugin write `declare module "intellij-svelte/i18n" { interface Register { messages: typeof import("./_locales/en/messages.json") } }`.
+
+```ts
+interface Register {}
+```
+
+### `Substitutions`
+
+type. The substitutions of `getMessage`: one string fills `$1`, a list fills `$1`..`$9`.
+
+```ts
+type Substitutions = string | readonly string[];
+```
+
+## Reference `intellij-svelte/messaging`
+
+### `defineMessaging`
+
+function. `defineExtensionMessaging` from webext-core for any link the state channel's transports provide (stdio, a worker's MessagePort, memory): `sendMessage(type, data)` resolves with what the other end's `onMessage(type, handler)` returns, and rejects with what it threw.
+
+```ts
+function defineMessaging<TProtocolMap>({
+  transport,
+  now,
+  onError,
+  onUnhandled,
+  onClosed,
+  timeoutMilliseconds
+}: MessagingSetup): Messaging<TProtocolMap>;
+```
+
+Example:
+
+```ts
+const messaging = defineMessaging<{ add(todo: string): number }>({ transport });
+const count = await messaging.sendMessage("add", "Write docs");
+```
+
+### `GetDataType`
+
+type. The data of a message in a protocol map. A map may also be written with functions, as webext-core allows: `greet(data: { name: string }): string`.
+
+```ts
+type GetDataType<TProtocol> = TProtocol extends (data: infer TData extends WireValue) => WireValue
+  ? TData
+  : TProtocol extends ProtocolWithReturn<infer TData, WireValue>
+    ? TData
+    : never;
+```
+
+### `GetReturnType`
+
+type. What answering a message in a protocol map returns.
+
+```ts
+type GetReturnType<TProtocol> = TProtocol extends ((data: never) => infer TReturn extends WireValue)
+  ? TReturn
+  : TProtocol extends ProtocolWithReturn<WireValue, infer TReturn>
+    ? TReturn
+    : never;
+```
+
+### `Message`
+
+interface. What a handler is given: the data with the frame's identity.
+
+```ts
+interface Message<TProtocolMap, TType extends keyof TProtocolMap> {
+  id: number;
+  type: TType;
+  data: GetDataType<TProtocolMap[TType]>;
+  timestamp: number;
+}
+```
+
+### `MessageHandler`
+
+type. A function that answers one message type.
+
+```ts
+type MessageHandler<TProtocolMap, TType extends keyof TProtocolMap> = (
+  message: Message<TProtocolMap, TType>
+) => GetReturnType<TProtocolMap[TType]> | Promise<GetReturnType<TProtocolMap[TType]>>;
+```
+
+### `Messaging`
+
+interface. One end of a typed link, as `defineMessaging` returns it.
+
+```ts
+interface Messaging<TProtocolMap> {
+  sendMessage: <TType extends keyof TProtocolMap & string>(
+    ...parameters: SendArguments<TProtocolMap, TType>
+  ) => Promise<GetReturnType<TProtocolMap[TType]>>; // Sends a message and resolves with what the other end's handler returns. Rejects with what that handler threw, with a timeout, or when the link closes.
+  onMessage: <TType extends keyof TProtocolMap & string>(
+    type: TType,
+    handler: MessageHandler<TProtocolMap, TType>
+  ) => RemoveListener; // Answers messages of one type. A type takes one handler; the returned function removes it.
+  notify: <TType extends keyof TProtocolMap & string>(...parameters: SendArguments<TProtocolMap, TType>) => void; // Sends a message and does not wait for the answer. A link that is closed, or closes before the other end answers, is no error: the other end is gone and there is no one to tell, so nothing is left to reject unhandled. Any other failure goes to `onError`.
+  removeAllListeners: () => void; // Removes every handler, leaving the link open.
+  close: () => void; // Stops listening and rejects what is still waiting.
+}
+```
+
+### `MessagingClosedError`
+
+class. What a pending `sendMessage` rejects with when the link closes first.
+
+```ts
+class MessagingClosedError extends MessagingError {
+  readonly name: string;
+  constructor();
+}
+```
+
+### `MessagingError`
+
+class. What goes wrong at the messaging layer: a handler that threw (the sender rejects with its message), a message nobody handles, a timeout, or a frame that is not a message.
+
+```ts
+class MessagingError extends Error {
+  readonly name: string;
+}
+```
+
+### `MessagingOptions`
+
+interface. How one end of a link reacts to what it cannot answer.
+
+```ts
+interface MessagingOptions {
+  timeoutMilliseconds?: number; // A request unanswered for this long rejects; unlimited when absent.
+  onUnhandled?: (frame: RequestFrame) => void; // A request whose type has no handler here is answered with an error; this also reports it.
+  onError?: (error: Error) => void; // A frame that is neither a request nor a response, or a handler that threw.
+  now?: () => number; // The current time for a request's timestamp.
+  onClosed?: () => void; // The link closed: nothing more arrives, and what was waiting has been rejected.
+}
+```
+
+### `MessagingSetup`
+
+interface. One end of a link: the link's transport, and how that end reacts.
+
+```ts
+interface MessagingSetup extends MessagingOptions {
+  transport: Transport<Frame>;
+}
+```
+
+### `ProtocolWithReturn`
+
+interface. A message whose data is `TData` and whose handler answers `TReturn`, both JSON values or `void`, since they cross a link. The members only carry the types; they never exist at run time.
+
+```ts
+interface ProtocolWithReturn<TData extends WireValue, TReturn extends WireValue> {
+  dataType?: TData;
+  returnType?: TReturn;
+}
+```
+
+Example:
+
+```ts
+enum PingType {
+  greet = "greet",
+  count = "count"
+}
+interface PingProtocol {
+  [PingType.greet]: ProtocolWithReturn<{ name: string }, string>;
+  [PingType.count]: ProtocolWithReturn<void, number>;
+}
+```
+
+### `RemoveListener`
+
+type. Removes the handler `onMessage` registered.
+
+```ts
+type RemoveListener = () => void;
+```
+
+### `RequestFrame`
+
+type. A request frame, as `requestFrameSchema` parses it.
+
+```ts
+type RequestFrame = {
+  id: number;
+  type: string;
+  data?: string | number | boolean | z.core.util.JSONType[] | { [key: string]: z.core.util.JSONType };
+  timestamp?: number;
+};
+```
+
+### `SendArguments`
+
+type. `sendMessage("refresh")` for a message with no data, `sendMessage("greet", data)` for one with.
+
+```ts
+type SendArguments<TProtocolMap, TType extends keyof TProtocolMap> = [GetDataType<TProtocolMap[TType]>] extends [
+  void | undefined
+]
+  ? [type: TType, data?: undefined]
+  : [type: TType, data: GetDataType<TProtocolMap[TType]>];
+```
+
+## Reference `intellij-svelte/extensions`
+
+### `defineExtension`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `EnumValue`
+
+interface. An enum constant the platform passes: its name and the class it belongs to.
+
+```ts
+interface EnumValue<Type extends string> {
+  $enum: string;
+  class: string;
+}
+```
+
+### `ExtensionDefinition`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `ExtensionImplementation`
+
+type. The methods an extension of a point gives: the abstract ones, and any other the platform lets it override.
+
+```ts
+type ExtensionImplementation<Name extends PointName> = ExtensionPoints[Name]["required"] &
+  Partial<ExtensionPoints[Name]["optional"]>;
+```
+
+### `ExtensionOptions`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `Handle`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `MaybePromise`
+
+type. What a method may return: the value, or a promise of it.
+
+```ts
+type MaybePromise<Value> = Value | Promise<Value>;
+```
+
+### `PointName`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `TaggedMap`
+
+interface. A `Map` the platform passes: its entries, as the bridge encodes maps.
+
+```ts
+interface TaggedMap<Key, Value> {
+  $map: readonly (readonly [Key, Value])[];
+}
+```
+
+## Reference `intellij-svelte/css`
+
+### `acceptedValues`
+
+function. The values a property takes, from the description of what it accepts: its keywords, its functions, `light-dark()` for a color, and `var()` for every property.
+
+```ts
+function acceptedValues(accepts: string): string[];
+```
+
+Example:
+
+```ts
+const values = acceptedValues("none | block | flex");
+```
+
+### `cssProperties`
+
+function. Every property the engine supports, with what it accepts and does, the values to offer, and the tags that read it. `keys` are the style keys it writes: a part of a component reads only the properties that write a key it has.
+
+```ts
+function cssProperties(): {
+  name: string;
+  accepts: string;
+  effect: string;
+  values: string[];
+  tags: readonly string[] | undefined;
+  keys: readonly string[];
+}[];
+```
+
+Example:
+
+```ts
+const names = cssProperties().map(({ name }) => name);
+```
+
+### `cssPseudoClasses`
+
+function. Every pseudo-class a selector may name, with what it means and the tags it is about.
+
+```ts
+function cssPseudoClasses(): {
+  name: string;
+  description: string;
+  tags: readonly string[] | undefined;
+}[];
+```
+
+Example:
+
+```ts
+const names = cssPseudoClasses().map(({ name }) => name);
+```
+
+### `cssPseudoElements`
+
+function. Every pseudo-element a selector may name: the parts of a component, with what each reads and the tags it is on.
+
+```ts
+function cssPseudoElements(): {
+  name: string;
+  description: string;
+  tags: readonly string[];
+  keys: readonly string[];
+}[];
+```
+
+Example:
+
+```ts
+const names = cssPseudoElements().map(({ name }) => name);
+```
+
+### `cssTags`
+
+function. The tags a stylesheet can use as selectors: one per component.
+
+```ts
+function cssTags(): readonly string[];
+```
+
+Example:
+
+```ts
+const tags = cssTags();
+```
+
+### `declarationProblem`
+
+function. Why the host does nothing with a declaration, without the file and the selector.
+
+```ts
+function declarationProblem({ property, value }: { property: string; value: string }): string | null;
+```
+
+Example:
+
+```ts
+declarationProblem({ property: "position", value: "absolute" }); // "the property \"position\" does nothing here: ..."
+```
+
+### `declarationWarning`
+
+function. The warning the build gives for a declaration the host does not understand, word for word: the file, the selector and the property, then the reason.
+
+```ts
+function declarationWarning(options: {
+  file: string;
+  selector: string;
+  property: string;
+  value: string;
+}): string | null;
+```
+
+Example:
+
+```ts
+declarationWarning({ file: "a.css", selector: ".a", property: "position", value: "absolute" });
+```
+
+## Reference `intellij-svelte/testing`
+
+### `createFakeIde`
+
+function. A plugin running against an IDE that is a few lines of code, over an in-memory link: the host's end records everything the plugin sends and lets a test play the IDE (open a tool window, click, run an action, change a file).
+
+```ts
+function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): Promise<{
+  host: import("../protocol/link.js").IdeLink;
+  commits: {
+    ops: (
+      | {
+          op: "create";
+          id: number;
+          tag: string;
+        }
+      | {
+          op: "set";
+          id: number;
+          name: string;
+          value: import("zod").JSONType;
+        }
+      | {
+          op: "unset";
+          id: number;
+          name: string;
+        }
+      | {
+          op: "children";
+          id: number;
+          children: number[];
+        }
+      | {
+          op: "listen";
+          id: number;
+          event: string;
+        }
+      | {
+          op: "unlisten";
+          id: number;
+          event: string;
+        }
+      | {
+          op: "dispose";
+          id: number;
+        }
+    )[];
+    root?:
+      | {
+          surface: string;
+          id: number;
+        }
+      | undefined;
+  }[];
+  messages: SentMessage[];
+  unanswered: string[];
+  readonly ops: (
+    | {
+        op: "create";
+        id: number;
+        tag: string;
+      }
+    | {
+        op: "set";
+        id: number;
+        name: string;
+        value: import("zod").JSONType;
+      }
+    | {
+        op: "unset";
+        id: number;
+        name: string;
+      }
+    | {
+        op: "children";
+        id: number;
+        children: number[];
+      }
+    | {
+        op: "listen";
+        id: number;
+        event: string;
+      }
+    | {
+        op: "unlisten";
+        id: number;
+        event: string;
+      }
+    | {
+        op: "dispose";
+        id: number;
+      }
+  )[];
+  sent(type: string): unknown[];
+  answer<Type extends keyof IdeProtocolMap>(
+    type: Type,
+    handler: MessageHandler<IdeProtocolMap, Type>
+  ): import("../messaging/protocol-map.js").RemoveListener;
+  files: Map<string, FakeFile>;
+  openSurface(surface: string): Promise<void>;
+  closeSurface(surface: string): Promise<void>;
+  fireEvent({ id, name, payload }: { id: number; name: string; payload?: Json }): Promise<void>;
+  performAction(actionId: string, context?: Partial<ActionContext>): Promise<void>;
+  changeDocument(path: string, text: string): Promise<void>;
+  closeEditor(path: string): Promise<void>;
+  settle: () => Promise<void>;
+  stop(): Promise<void>;
+}>;
+```
+
+Example:
+
+```ts
+const ide = await createFakeIde({ actions: { greet: () => notify("hi") }, documents: { "/a.txt": "hello" } });
+await ide.performAction("greet");
+console.log(ide.messages.map(({ type }) => type));
+await ide.stop();
+```
+
+### `FakeIdeOptions`
+
+type. What `createFakeIde` takes: what the plugin is made of, and the files the fake IDE holds.
+
+```ts
+type FakeIdeOptions = PluginDefinition &
+  Pick<RunOptions, "onError" | "setup"> & {
+    readonly documents?: Readonly<Record<string, string>>;
+    readonly answers?: FakeIdeAnswers;
+  };
+```
+
+### `findUnnamedWidgets`
+
+function. Replays what a plugin drew and returns every button, field, list or other element the user operates that has no `label`, text, `tooltip`, `placeholder` or icon: the ones a screen reader says nothing about.
+
+```ts
+function findUnnamedWidgets(operations: readonly Operation[]): {
+  id: number;
+  tag: Tag;
+}[];
+```
+
+Example:
+
+```ts
+assert.deepEqual(findUnnamedWidgets(ide.ops), []);
+```
+
+### `runProvider`
+
+function. Asks a provider what the IDE would ask it, over the real message and schema, so a test sees what the host would: defaults filled in, a wrong shape refused, a failing provider answered with nothing. Host calls the provider makes are answered from `answers`; `readDocument` serves the document under test and `readSecret` finds nothing, and any other call nobody answered makes this throw, naming the call.
+
+```ts
+function runProvider(request: ProviderRequest<"diagnostics">): Promise<Answer<typeof MessageType.DIAGNOSE>>;
+function runProvider(request: ProviderRequest<"inlays">): Promise<Answer<typeof MessageType.INLAYS>>;
+function runProvider(request: ProviderRequest<"completion">): Promise<Answer<typeof MessageType.COMPLETE>>;
+function runProvider(request: ProviderRequest<"hover">): Promise<Answer<typeof MessageType.HOVER>>;
+function runProvider(request: ProviderRequest<"references">): Promise<Answer<typeof MessageType.REFERENCES>>;
+```
+
+Example:
+
+```ts
+const found = await runProvider({ kind: "diagnostics", provider: diagnostics, document: { text: "a TODO" } });
+assert.equal(found[0]?.message, "A todo is left");
+// a provider that reads the theme: answer the host call
+await runProvider({
+  kind: "inlays",
+  provider: inlays,
+  document: { text: "" },
+  answers: { readThemeColors: () => colors }
+});
+```
+
+### `SentMessage`
+
+interface. A message the plugin sent to the IDE, in the order it was sent.
+
+```ts
+interface SentMessage {
+  type: string;
+  data: unknown;
+}
+```
+
+### `TestDocument`
+
+interface. A file for a provider to look at; only the text is required.
+
+```ts
+interface TestDocument {
+  text: string;
+  path?: string; // The absolute path; `/test/file.txt` when left out.
+  languageId?: string; // The id of the IDE's language for the file; `text` when left out.
+  version?: number;
+  offset?: number; // Where the caret or the pointer is, for completion and hover; the end of the text when left out.
+}
+```
+
+### `UnnamedWidget`
+
+interface. An element the user operates that a screen reader would find without a name.
+
+```ts
+interface UnnamedWidget {
+  id: number; // The element's id in the host's tree.
+  tag: Tag; // What it is.
+}
+```
+
+## Reference `intellij-svelte/vite`
+
+### `intellijSvelte`
+
+function. The Vite plugin that turns a plugin's sources into what the Node process runs: `.svelte` files and rune modules are compiled for the client runtime, Svelte resolves to its browser build, and the files of its runtime that assume a real DOM are read with the edits of `runtime-patch.ts`.
+
+```ts
+function intellijSvelte(): Plugin<any>;
+```
+
+Example:
+
+```ts
+export default { plugins: [intellijSvelte()] };
+```
+
+## Reference `intellij-svelte/preprocess`
+
+### `intellijDiagnostics`
+
+function. The two halves of the editor setup for a plugin's `<style>`: Svelte's plain compiler cannot see that `<Panel class="row">` is the element `.row` styles, so it warns `css_unused_selector` for every rule. The preprocessor checks each component with its instances written as elements, and the `warningFilter` keeps only the warning for a selector that matches nothing even so; it drops the accessibility warnings, which are about HTML. One call in `svelte.config.js`:
+
+```ts
+function intellijDiagnostics(): {
+  preprocess: {
+    name: string;
+    style({
+      markup,
+      filename
+    }: {
+      content: string;
+      attributes: Record<string, string | boolean>;
+      markup: string;
+      filename?: string;
+    }): undefined;
+  };
+  warningFilter: ({ code, message, filename }: Warning) => boolean;
+};
+```
+
+Example:
+
+```ts
+export default { preprocess: [intellijDiagnostics()] };
+```
+
+## Reference `intellij-svelte/pages`
+
+### `noticeRestartInputs`
+
+function. Says one line, once per input, when a file a running dev server cannot apply changes; nothing is reloaded or restarted. A path that does not exist is left out.
+
+```ts
+function noticeRestartInputs({ inputs, say }: { inputs: readonly RestartInput[]; say?: (line: string) => void }): {
+  stop(): void;
+};
+```
+
+Example:
+
+```ts
+noticeRestartInputs({ inputs: [{ path: "scripts/dev.ts", advice: "restart `dev` to apply it" }] });
+```
+
+### `PagesOptions`
+
+interface. What the dev server of web view pages serves.
+
+```ts
+interface PagesOptions {
+  root: string; // The project: dependencies resolve from it, and its files are watched.
+  pages: string; // The folder the root of the server's URLs is.
+  port: number;
+  alias?: Readonly<Record<string, string>>; // Import specifiers or prefixes and the files or folders they stand for; the first that matches wins.
+  watch?: readonly string[]; // Folders outside the root that hold sources of the pages.
+  publicFolder?: string; // A folder of files served as they are.
+  routes?: Readonly<Record<string, string>>; // URL path suffixes answered by one file each.
+}
+```
+
+### `RestartInput`
+
+interface. An input a running dev server cannot apply: where it is, and what to do about a change to it.
+
+```ts
+interface RestartInput {
+  path: string; // A file, or a folder watched with everything under it.
+  advice: string; // What to do, said after the changed file's name.
+}
+```
+
+### `servePages`
+
+function. Serves web view pages with hot swapping, on `web-hot` (built with `cargo` when missing). An open page is never reloaded.
+
+```ts
+function servePages(options: PagesOptions): Promise<{
+  origin: string;
+  exited: Promise<number | null>;
+  close(): Promise<void>;
+}>;
+```
+
+Example:
+
+```ts
+const server = await servePages({ root: ".", pages: "webview", port: 5199 });
+```
+
+## Internal `intellij-svelte/web-apis`
+
+Framework plumbing: the generated entry module and the framework call it. A plugin does not.
+
+### `installWebApis`
+
+function. Puts the web APIs where a browser has them: `Notification`, `localStorage`, `sessionStorage`, `matchMedia`, `alert`, `confirm`, `prompt` on the global scope and `navigator.clipboard`. The entry the build generates calls this once; a plugin that prefers explicit imports takes the same objects from `intellij-svelte/web-apis` and bundles only those.
+
+```ts
+function installWebApis(): void;
+```
+
+## Internal `intellij-svelte/language`
+
+Framework plumbing: the generated entry module and the framework call it. A plugin does not.
+
+### `completionFeature`
+
+function. Answers the host's `complete` with a provider's suggestions; one that does not say what it replaces replaces the word that ends at the caret, with its label.
+
+```ts
+function completionFeature(
+  providers: Readonly<Record<string, Pick<CompletionOptions, "run">>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+### `diagnosticsFeature`
+
+function. Answers the host's `diagnose` with the problems a provider finds.
+
+```ts
+function diagnosticsFeature(
+  providers: Readonly<Record<string, Pick<DiagnosticsOptions, "run">>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+### `hoverFeature`
+
+function. Answers the host's `hover` with a provider's documentation for a place in a document.
+
+```ts
+function hoverFeature(
+  providers: Readonly<Record<string, Pick<HoverOptions, "run">>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+### `inlaysFeature`
+
+function. Answers the host's `inlays` with the pictures a provider puts in a document.
+
+```ts
+function inlaysFeature(
+  providers: Readonly<Record<string, Pick<InlaysOptions, "run">>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+### `intentionsFeature`
+
+function. Answers the host's `intentions` with a provider's actions for the caret.
+
+```ts
+function intentionsFeature(
+  providers: Readonly<Record<string, Pick<IntentionsOptions, "run">>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+### `referencesFeature`
+
+function. Answers the host's `references` with the links a provider finds in a document.
+
+```ts
+function referencesFeature(
+  providers: Readonly<Record<string, Pick<ReferencesOptions, "run">>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+## Internal `intellij-svelte/i18n`
+
+Framework plumbing: the generated entry module and the framework call it. A plugin does not.
+
+### `BidiDirection`
+
+enum. The `@@bidi_dir` values. One of `BidiDirection`'s values.
+
+```ts
+const BidiDirection = {
+  LTR: "ltr",
+  RTL: "rtl"
+} as const;
+```
+
+### `bidiOf`
+
+function. Which way text of `locale` runs.
+
+```ts
+function bidiOf(locale: string): "ltr" | "rtl";
+```
+
+### `catalogSchema`
+
+const. A `_locales/<locale>/messages.json`: message name to entry, the shape `chrome.i18n` reads.
+
+```ts
+const catalogSchema: ZodRecord;
+```
+
+### `formatMessage`
+
+function. Fills one message the way `chrome.i18n.getMessage` does: `$name$` is the placeholder of that name (matched without regard to case) whose `content` may itself hold `$1`..`$9`, `$1`..`$9` is a substitution, `$$` is a dollar sign.
+
+```ts
+function formatMessage({ entry, substitutions }: { entry: CatalogEntry; substitutions?: Substitutions }): string;
+```
+
+### `localeChain`
+
+function. The locales to try for `locale`, as Chrome does: `xx_YY`, then `xx`, then the default locale.
+
+```ts
+function localeChain({ locale, defaultLocale }: { locale: string; defaultLocale: string }): string[];
+```
+
+### `normalizeLocale`
+
+function. A locale as `_locales` folders spell it: `en_US`, `he`, `pt_BR`.
+
+```ts
+function normalizeLocale(locale: string): string;
+```
+
+### `parseCatalog`
+
+function. Checks the text of a `messages.json`.
+
+```ts
+function parseCatalog({ text, file }: { text: string; file: string }): Record<
+  string,
+  {
+    message: string;
+    description?: string | undefined;
+    placeholders?:
+      | Record<
+          string,
+          {
+            content: string;
+            example?: string | undefined;
+          }
+        >
+      | undefined;
+  }
+>;
+```
+
+### `setUILanguage`
+
+function. Records the language the host reported and tells everyone who listens; the host calls it on connect.
+
+```ts
+function setUILanguage(language: string): void;
+```
+
+## Internal `intellij-svelte/messaging`
+
+Framework plumbing: the generated entry module and the framework call it. A plugin does not.
+
+### `requestFrameSchema`
+
+const. A request as it travels over a transport, as
+
+```ts
+const requestFrameSchema: ZodObject;
+```
+
+### `ResponseFrame`
+
+type. A response frame, as `responseFrameSchema` parses it.
+
+```ts
+type ResponseFrame = {
+  id: number;
+  type?: never;
+  response?: string | number | boolean | z.core.util.JSONType[] | { [key: string]: z.core.util.JSONType };
+  error?: string;
+};
+```
+
+### `responseFrameSchema`
+
+const. The answer to the request with the same `id`: `{ id, response }` or `{ id, error }`. A frame without a `type` is a response.
+
+```ts
+const responseFrameSchema: ZodObject;
+```
+
+## Internal `intellij-svelte/extensions`
+
+Framework plumbing: the generated entry module and the framework call it. A plugin does not.
+
+### `ExtensionBinding`
+
+interface. One extension of the running plugin: what the generated entry hands over for each.
+
+```ts
+interface ExtensionBinding {
+  id: string;
+  shapes: Readonly<Record<string, Shape>>;
+  definition: { readonly implementation: Readonly<Record<string, unknown>> };
+}
+```
+
+### `extensionsFeature`
+
+function. Answers the platform's calls to the extensions of the plugin. An extension that throws, or answers what its method's shape does not accept, is reported once (to stderr, which the IDE logs) and answered for with nothing, so the generated class falls back to its default and the platform never sees the failure. Bindings are looked up by id on every call, so a development run that loads the extensions again replaces them.
+
+```ts
+function extensionsFeature(
+  bindings: readonly ExtensionBinding[]
+): ({ link, connected }: PluginFeatureContext) => () => void;
+```
+
+## Internal `intellij-svelte/testing`
+
+Framework plumbing: the generated entry module and the framework call it. A plugin does not.
+
+### `NAMED_TAGS`
+
+const. The tags a user operates, which therefore need a name a screen reader can say.
+
+```ts
+const NAMED_TAGS: ReadonlySet<Tag>;
+```
+
+## Internal `intellij-svelte`
+
+Framework plumbing: the generated entry module and the framework call it. A plugin does not.
+
+### `actionIdsFeature`
+
+function. Tells `actionId` the ids of the actions that name one of their own (`defineAction({ id })`), by entrypoint name.
+
+```ts
+function actionIdsFeature(ids: Readonly<Record<string, string>>): () => () => void;
+```
+
+### `actionNamesFeature`
+
+function. Tells `actionId` which plugin is running; the entry the build generates lists it when the plugin has actions.
+
+```ts
+function actionNamesFeature(pluginId: string): () => () => void;
+```
+
+### `PluginDefinition`
+
+interface. What a plugin is made of, every part optional: a component per tool window and a handler per action, keyed by the ids in plugin.xml, and what runs once when the project opens.
+
+```ts
+interface PluginDefinition {
+  toolWindows?: Readonly<Record<string, Component>>;
+  actions?: Readonly<Record<string, ActionHandler>>;
+  background?: Task;
+  features?: readonly PluginFeature[]; // What else listens to the host: one per area the plugin uses, attached before the handshake.
+}
+```
+
+### `PluginFeature`
+
+type. One area's share of a running plugin: it is called once, before the handshake, attaches its inbound handlers, and may return what undoes it when the plugin stops. An entrypoint kind lists the features its entrypoints need in the generated entry, so an unused one is not bundled.
+
+```ts
+type PluginFeature = (context: PluginFeatureContext) => void | (() => void);
+```
+
+### `PluginFeatureContext`
+
+interface. What a feature is given to attach itself to a running plugin.
+
+```ts
+interface PluginFeatureContext {
+  link: IdeLink; // The link to the host: a feature listens with `onMessage` to the messages of its area.
+  host: ReturnType<typeof createOpsHost>; // The renderer and its commits, for a feature that mounts components.
+  connected: Promise<undefined>; // Settles once the host has answered and `setup` has run; a handler that runs the plugin's code awaits it.
+  surfaces: Map<string, Component>; // The component of each surface the host may open, by surface id; a feature that owns surfaces adds its own.
+}
+```
+
+### `ProtocolVersionError`
+
+class. The error for a host that speaks another version of the protocol.
+
+```ts
+class ProtocolVersionError extends Error {
+  readonly name: string;
+}
+```
+
+### `RunOptions`
+
+interface. How the plugin reaches the host: stdin and stdout of the process, unless a test passes a link of its own.
+
+```ts
+interface RunOptions {
+  transport?: Transport<Frame>;
+  setup?: () => Promise<void>; // Runs once the host has answered, before any component mounts or action runs (loading storage, say).
+  onError?: (error: Error) => void;
+  onClosed?: () => void;
+}
+```
+
+### `runPlugin`
+
+function. Starts the plugin: connects to the host, then mounts the component of each tool window when the IDE opens it and runs each action when the user invokes it. Call it once, from the entry of the bundle.
+
+```ts
+function runPlugin({
+  toolWindows,
+  actions,
+  background,
+  features,
+  transport,
+  setup,
+  onError,
+  onClosed
+}: PluginDefinition & RunOptions): Promise<() => void>;
+```
+
+### `settingsPagesFeature`
+
+function. Makes each settings page a surface the host may open: the page mounts when the Settings dialog shows it and unmounts when the dialog closes, as a tool window does.
+
+```ts
+function settingsPagesFeature(pages: Readonly<Record<string, Component>>): ({ surfaces }: PluginFeatureContext) => void;
+```
+
+### `statusBarWidgetsFeature`
+
+function. Connects the widgets of the `.statusbar` files: sends what each starts with and what `update` says, and runs `onClick`. The build lists this in the generated entry; plugin code never calls it.
+
+```ts
+function statusBarWidgetsFeature(
+  bindings: readonly WidgetBinding[]
+): ({ link, connected, surfaces }: Pick<PluginFeatureContext, "link" | "connected" | "surfaces">) => () => void;
+```
+
+## Internal `intellij-svelte/dev`
+
+Framework plumbing: the generated entry module and the framework call it. A plugin does not.
+
+### `replaceActionInDevelopment`
+
+function. Swaps the handler of one edited action into the running plugin; the other entrypoints and their state stay.
+
+```ts
+function replaceActionInDevelopment({ id, run }: { id: string; run: ActionHandler | undefined }): void;
+```
+
+### `runPluginInDevelopment`
+
+function. `runPlugin` for the development server: the plugin talks over the link the server keeps, and a run that follows an edit first unmounts the run before it, so the IDE sees one plugin whose interface changed.
+
+```ts
+function runPluginInDevelopment(definition: PluginDefinition & RunOptions): Promise<void>;
+```
+
+## Internal `intellij-svelte/native-addon`
+
+Framework plumbing: the generated entry module and the framework call it. A plugin does not.
+
+### `AddonExports`
+
+type. The exports of the runtime addon.
+
+```ts
+type AddonExports = {
+  addonVersion: () => string;
+  cssRegistry: () => string;
+  declarationProblem: (property: string, value: string) => unknown;
+  declarationWarning: (input: { file: string; selector: string; property: string; value: string }) => unknown;
+  checkStylesheet: (input: { file: string; css: string; isScoped: boolean }) => unknown;
+  matchMedia: (query: string, isDark: boolean, environment?: string) => unknown;
+  StyleEngine: AddonClass<StyleEngine>;
+};
+```
+
+### `AddonSwapListener`
+
+type. Called with the new addon after a swap.
+
+```ts
+type AddonSwapListener = (addon: AddonExports) => void;
+```
+
+### `cssRegistrySchema`
+
+const. What the engine understands, as `cssRegistry` answers it.
+
+```ts
+const cssRegistrySchema: ZodObject;
+```
+
+### `declarationProblemSchema`
+
+const. What `declarationProblem` and `declarationWarning` answer.
+
+```ts
+const declarationProblemSchema: ZodNullable;
+```
+
+### `flushSchema`
+
+const. What the engine's `flush` answers; checked on the way out of the addon, as every loose boundary is.
+
+```ts
+const flushSchema: ZodObject;
+```
+
+### `mediaAnswerSchema`
+
+const. What `matchMedia` answers.
+
+```ts
+const mediaAnswerSchema: ZodObject;
+```
+
+### `onAddonSwap`
+
+function. Calls `listener` with the new exports whenever a dev run swaps in a rebuilt addon. Objects made by the old one (a `StyleEngine`) keep working on the old code; rebuild them from your own data, which is the state that matters.
+
+```ts
+function onAddonSwap(listener: AddonSwapListener): () => void;
+```
+
+Example:
+
+```ts
+let engine = new (runtimeAddon().StyleEngine)();
+const stop = onAddonSwap(addon => {
+  engine = new addon.StyleEngine();
+});
+```
+
+### `runtimeAddon`
+
+function. The runtime addon's current exports. The first call loads the one shipped beside the bundle; in a dev run the dev server has loaded the build already, and a rebuild replaces it (see {@link onAddonSwap}). Read it on every use rather than keeping it: what it returns changes on a swap.
+
+```ts
+function runtimeAddon(): {
+  [x: string]: unknown;
+  addonVersion: () => string;
+  cssRegistry: () => string;
+  declarationProblem: (property: string, value: string) => unknown;
+  declarationWarning: (input: { file: string; selector: string; property: string; value: string }) => unknown;
+  checkStylesheet: (input: { file: string; css: string; isScoped: boolean }) => unknown;
+  matchMedia: (query: string, isDark: boolean, environment?: string) => unknown;
+  StyleEngine: new () => import("./exports.ts").StyleEngine;
+};
+```
+
+Example:
+
+```ts
+import { runtimeAddon } from "intellij-svelte/native-addon";
+console.log(runtimeAddon().addonVersion());
+```
+
+### `StyleEngine`
+
+interface. The style engine of one plugin. Its state is a cache: rebuild it from your own data after a swap.
+
+```ts
+interface StyleEngine {
+  setStylesheet: (file: string, css: string, scope?: string) => void; // Registers or replaces a stylesheet; `scope` is a component's scope class.
+  removeStylesheet: (file: string) => void; // Forgets a stylesheet.
+  setDark: (isDark: boolean) => void; // Whether the IDE's theme is dark.
+  setEnvironment: (json: string) => void; // Takes the host's `environmentChanged` payload as JSON.
+  apply: (json: string) => void; // Follows a batch of tree operations, a JSON array.
+  resize: (id: number, width: number, height: number) => void; // Records a size the host reported.
+  setStates: (id: number, json: string) => void; // Records the states the host reported, a JSON array.
+  flush: () => unknown; // Styles what was invalidated; parse the answer with {@link flushSchema}.
+}
+```
+
+### `stylesheetCheckSchema`
+
+const. What `checkStylesheet` answers.
+
+```ts
+const stylesheetCheckSchema: ZodObject;
+```
+
+## Internal `intellij-svelte/web-apis/storage`
+
+Framework plumbing: the generated entry module and the framework call it. A plugin does not.
+
+### `loadStorage`
+
+function. Reads the persistent areas from the IDE; `runPlugin` awaits it before the first component mounts.
+
+```ts
+function loadStorage(): Promise<void>;
+```
+
+Example:
+
+```ts
+await loadStorage();
+```
+
+## Reference `intellij-svelte/bridge/types`
+
+Generated handles of the IDE's classes, 339 of them. Import by name from `intellij-svelte/bridge/types`, or one class from `intellij-svelte/bridge/types/<Java path>` (`intellij-svelte/bridge/types/com/intellij/openapi/project/Project`). "class and type" has static methods and constructors on the value; "type" only types a handle. Every method returns a promise; the members are the ones of the Java class, declared in `dist/bridge/generated/<Java path>.d.ts`
+
+```ts
+import { currentProject } from "intellij-svelte/bridge";
+import { FileEditorManager } from "intellij-svelte/bridge/types";
+
+const manager = await FileEditorManager.getInstance(await currentProject());
+const files = await manager.getOpenFiles();
+```
+
+| Name                                                   | Kind           | Java class                                                                     |
+| ------------------------------------------------------ | -------------- | ------------------------------------------------------------------------------ |
+| `AccessToken`                                          | class and type | `com.intellij.openapi.application.AccessToken`                                 |
+| `ActionGroup`                                          | type           | `com.intellij.openapi.actionSystem.ActionGroup`                                |
+| `ActionManager`                                        | class and type | `com.intellij.openapi.actionSystem.ActionManager`                              |
+| `ActionPopupMenu`                                      | type           | `com.intellij.openapi.actionSystem.ActionPopupMenu`                            |
+| `ActionPromoter`                                       | type           | `com.intellij.openapi.actionSystem.ActionPromoter`                             |
+| `ActionToolbar`                                        | class and type | `com.intellij.openapi.actionSystem.ActionToolbar`                              |
+| `ActionUpdateThreadAware`                              | type           | `com.intellij.openapi.actionSystem.ActionUpdateThreadAware`                    |
+| `ActiveGutterRenderer`                                 | type           | `com.intellij.openapi.editor.markup.ActiveGutterRenderer`                      |
+| `AdditionalLibraryRootsListener`                       | class and type | `com.intellij.openapi.roots.AdditionalLibraryRootsListener`                    |
+| `AdditionalLibraryRootsListenerEvents`                 | type           | `com.intellij.openapi.roots.AdditionalLibraryRootsListener`                    |
+| `AdditionalLibraryRootsProvider`                       | type           | `com.intellij.openapi.roots.AdditionalLibraryRootsProvider`                    |
+| `AnAction`                                             | class and type | `com.intellij.openapi.actionSystem.AnAction`                                   |
+| `AnActionEvent`                                        | class and type | `com.intellij.openapi.actionSystem.AnActionEvent`                              |
+| `AnActionExtensionProvider`                            | type           | `com.intellij.openapi.actionSystem.AnActionExtensionProvider`                  |
+| `AnActionResult`                                       | type           | `com.intellij.openapi.actionSystem.AnActionResult`                             |
+| `Application`                                          | type           | `com.intellij.openapi.application.Application`                                 |
+| `ApplicationActivationListener`                        | class and type | `com.intellij.openapi.application.ApplicationActivationListener`               |
+| `ApplicationActivationListenerEvents`                  | type           | `com.intellij.openapi.application.ApplicationActivationListener`               |
+| `ApplicationManager`                                   | class and type | `com.intellij.openapi.application.ApplicationManager`                          |
+| `ApplicationStarter`                                   | type           | `com.intellij.openapi.application.ApplicationStarter`                          |
+| `ApplicationStarterEP`                                 | type           | `com.intellij.openapi.application.ApplicationStarterEP`                        |
+| `AreaInstance`                                         | type           | `com.intellij.openapi.extensions.AreaInstance`                                 |
+| `AsyncFileListener`                                    | type           | `com.intellij.openapi.vfs.AsyncFileListener`                                   |
+| `AsyncFileListener_ChangeApplier`                      | type           | `com.intellij.openapi.vfs.AsyncFileListener$ChangeApplier`                     |
+| `BaseKeyedLazyInstance`                                | type           | `com.intellij.serviceContainer.BaseKeyedLazyInstance`                          |
+| `BaseProjectDirectoriesDiff`                           | class and type | `com.intellij.openapi.project.BaseProjectDirectoriesDiff`                      |
+| `BaseProjectDirectoriesListener`                       | class and type | `com.intellij.openapi.project.BaseProjectDirectoriesListener`                  |
+| `BaseProjectDirectoriesListenerEvents`                 | type           | `com.intellij.openapi.project.BaseProjectDirectoriesListener`                  |
+| `BasicInspectionVisitorBean`                           | class and type | `com.intellij.psi.BasicInspectionVisitorBean`                                  |
+| `BulkFileListener`                                     | class and type | `com.intellij.openapi.vfs.newvfs.BulkFileListener`                             |
+| `BulkFileListenerBackgroundable`                       | class and type | `com.intellij.openapi.vfs.newvfs.BulkFileListenerBackgroundable`               |
+| `BulkFileListenerBackgroundableEvents`                 | type           | `com.intellij.openapi.vfs.newvfs.BulkFileListenerBackgroundable`               |
+| `BulkFileListenerEvents`                               | type           | `com.intellij.openapi.vfs.newvfs.BulkFileListener`                             |
+| `BusyObject`                                           | type           | `com.intellij.openapi.util.BusyObject`                                         |
+| `CachingVirtualFileSystem`                             | type           | `com.intellij.openapi.vfs.newvfs.CachingVirtualFileSystem`                     |
+| `Caret`                                                | type           | `com.intellij.openapi.editor.Caret`                                            |
+| `CaretActionListener`                                  | type           | `com.intellij.openapi.editor.CaretActionListener`                              |
+| `CaretListener`                                        | type           | `com.intellij.openapi.editor.event.CaretListener`                              |
+| `ComponentManager`                                     | type           | `com.intellij.openapi.components.ComponentManager`                             |
+| `Configurable`                                         | class and type | `com.intellij.openapi.options.Configurable`                                    |
+| `ContentEntry`                                         | type           | `com.intellij.openapi.roots.ContentEntry`                                      |
+| `ContentFolder`                                        | type           | `com.intellij.openapi.roots.ContentFolder`                                     |
+| `CustomFileDropHandler`                                | type           | `com.intellij.openapi.editor.CustomFileDropHandler`                            |
+| `CustomShortcutSet`                                    | class and type | `com.intellij.openapi.actionSystem.CustomShortcutSet`                          |
+| `DataContext`                                          | type           | `com.intellij.openapi.actionSystem.DataContext`                                |
+| `DataKey`                                              | class and type | `com.intellij.openapi.actionSystem.DataKey`                                    |
+| `DataMap`                                              | type           | `com.intellij.openapi.actionSystem.DataMap`                                    |
+| `DataProvider`                                         | type           | `com.intellij.openapi.actionSystem.DataProvider`                               |
+| `DataSink`                                             | class and type | `com.intellij.openapi.actionSystem.DataSink`                                   |
+| `DataSnapshot`                                         | type           | `com.intellij.openapi.actionSystem.DataSnapshot`                               |
+| `DefaultActionGroup`                                   | class and type | `com.intellij.openapi.actionSystem.DefaultActionGroup`                         |
+| `Disposable`                                           | type           | `com.intellij.openapi.Disposable`                                              |
+| `Document`                                             | type           | `com.intellij.openapi.editor.Document`                                         |
+| `DocumentEvent`                                        | type           | `com.intellij.openapi.editor.event.DocumentEvent`                              |
+| `DocumentListener`                                     | type           | `com.intellij.openapi.editor.event.DocumentListener`                           |
+| `DumbAware`                                            | type           | `com.intellij.openapi.project.DumbAware`                                       |
+| `DumbAwareAction`                                      | class and type | `com.intellij.openapi.project.DumbAwareAction`                                 |
+| `DumbModeListenerBackgroundable`                       | class and type | `com.intellij.openapi.project.DumbModeListenerBackgroundable`                  |
+| `DumbModeListenerBackgroundableEvents`                 | type           | `com.intellij.openapi.project.DumbModeListenerBackgroundable`                  |
+| `DumbService_DumbModeListener`                         | class and type | `com.intellij.openapi.project.DumbService$DumbModeListener`                    |
+| `DumbService_DumbModeListenerEvents`                   | type           | `com.intellij.openapi.project.DumbService$DumbModeListener`                    |
+| `Editor`                                               | type           | `com.intellij.openapi.editor.Editor`                                           |
+| `EditorCustomElementRenderer`                          | type           | `com.intellij.openapi.editor.EditorCustomElementRenderer`                      |
+| `EditorEventMulticaster`                               | type           | `com.intellij.openapi.editor.event.EditorEventMulticaster`                     |
+| `EditorFactory`                                        | class and type | `com.intellij.openapi.editor.EditorFactory`                                    |
+| `EditorFactoryEvent`                                   | class and type | `com.intellij.openapi.editor.event.EditorFactoryEvent`                         |
+| `EditorFactoryListener`                                | type           | `com.intellij.openapi.editor.event.EditorFactoryListener`                      |
+| `EditorLinePainter`                                    | type           | `com.intellij.openapi.editor.EditorLinePainter`                                |
+| `EditorMouseEvent`                                     | class and type | `com.intellij.openapi.editor.event.EditorMouseEvent`                           |
+| `EditorMouseListener`                                  | type           | `com.intellij.openapi.editor.event.EditorMouseListener`                        |
+| `EditorMouseMotionListener`                            | type           | `com.intellij.openapi.editor.event.EditorMouseMotionListener`                  |
+| `EditorNavigationDelegate`                             | type           | `com.intellij.openapi.editor.EditorNavigationDelegate`                         |
+| `ElementColorProvider`                                 | type           | `com.intellij.openapi.editor.ElementColorProvider`                             |
+| `ElementDescriptionLocation`                           | class and type | `com.intellij.psi.ElementDescriptionLocation`                                  |
+| `ElementDescriptionProvider`                           | type           | `com.intellij.psi.ElementDescriptionProvider`                                  |
+| `ElementManipulator`                                   | type           | `com.intellij.psi.ElementManipulator`                                          |
+| `ElfDocumentListener`                                  | type           | `com.intellij.openapi.editor.elf.ElfDocumentListener`                          |
+| `ErrorStripeRenderer`                                  | type           | `com.intellij.openapi.editor.markup.ErrorStripeRenderer`                       |
+| `EventLogCategory`                                     | type           | `com.intellij.notification.EventLogCategory`                                   |
+| `ExperimentalFeature`                                  | type           | `com.intellij.openapi.application.ExperimentalFeature`                         |
+| `ExperimentalFeatureImpl`                              | type           | `com.intellij.openapi.application.ExperimentalFeatureImpl`                     |
+| `FileContextProvider`                                  | class and type | `com.intellij.psi.FileContextProvider`                                         |
+| `FileDocumentManager`                                  | class and type | `com.intellij.openapi.fileEditor.FileDocumentManager`                          |
+| `FileDocumentManagerListener`                          | class and type | `com.intellij.openapi.fileEditor.FileDocumentManagerListener`                  |
+| `FileDocumentManagerListenerBackgroundable`            | class and type | `com.intellij.openapi.fileEditor.FileDocumentManagerListenerBackgroundable`    |
+| `FileDocumentManagerListenerBackgroundableEvents`      | type           | `com.intellij.openapi.fileEditor.FileDocumentManagerListenerBackgroundable`    |
+| `FileDocumentManagerListenerEvents`                    | type           | `com.intellij.openapi.fileEditor.FileDocumentManagerListener`                  |
+| `FileDocumentSynchronizationVetoer`                    | type           | `com.intellij.openapi.fileEditor.FileDocumentSynchronizationVetoer`            |
+| `FileDropEvent`                                        | class and type | `com.intellij.openapi.editor.FileDropEvent`                                    |
+| `FileDropHandler`                                      | type           | `com.intellij.openapi.editor.FileDropHandler`                                  |
+| `FileEditor`                                           | class and type | `com.intellij.openapi.fileEditor.FileEditor`                                   |
+| `FileEditorComposite`                                  | type           | `com.intellij.openapi.fileEditor.FileEditorComposite`                          |
+| `FileEditorManager`                                    | class and type | `com.intellij.openapi.fileEditor.FileEditorManager`                            |
+| `FileEditorManagerEvent`                               | class and type | `com.intellij.openapi.fileEditor.FileEditorManagerEvent`                       |
+| `FileEditorManagerListener`                            | class and type | `com.intellij.openapi.fileEditor.FileEditorManagerListener`                    |
+| `FileEditorManagerListener_Before`                     | class and type | `com.intellij.openapi.fileEditor.FileEditorManagerListener$Before`             |
+| `FileEditorManagerListener_BeforeEvents`               | type           | `com.intellij.openapi.fileEditor.FileEditorManagerListener$Before`             |
+| `FileEditorManagerListenerEvents`                      | type           | `com.intellij.openapi.fileEditor.FileEditorManagerListener`                    |
+| `FileEditorNavigatable`                                | type           | `com.intellij.openapi.fileEditor.FileEditorNavigatable`                        |
+| `FileEditorOpenRequest`                                | class and type | `com.intellij.openapi.fileEditor.FileEditorOpenRequest`                        |
+| `FileEditorProvider`                                   | type           | `com.intellij.openapi.fileEditor.FileEditorProvider`                           |
+| `FileEditorState`                                      | type           | `com.intellij.openapi.fileEditor.FileEditorState`                              |
+| `FileIndex`                                            | type           | `com.intellij.openapi.roots.FileIndex`                                         |
+| `FileOpenedSyncListener`                               | class and type | `com.intellij.openapi.fileEditor.FileOpenedSyncListener`                       |
+| `FileOpenedSyncListenerEvents`                         | type           | `com.intellij.openapi.fileEditor.FileOpenedSyncListener`                       |
+| `FilePropertyKey`                                      | type           | `com.intellij.psi.FilePropertyKey`                                             |
+| `FileResolveScopeProvider`                             | type           | `com.intellij.psi.FileResolveScopeProvider`                                    |
+| `FileSystemInterface`                                  | type           | `com.intellij.openapi.vfs.newvfs.FileSystemInterface`                          |
+| `FileTypeIndex_IndexChangeListener`                    | class and type | `com.intellij.psi.search.FileTypeIndex$IndexChangeListener`                    |
+| `FileTypeIndex_IndexChangeListenerEvents`              | type           | `com.intellij.psi.search.FileTypeIndex$IndexChangeListener`                    |
+| `FileViewProvider`                                     | type           | `com.intellij.psi.FileViewProvider`                                            |
+| `FileViewProviderFactory`                              | type           | `com.intellij.psi.FileViewProviderFactory`                                     |
+| `FileVisibilityProvider`                               | type           | `com.intellij.openapi.vfs.FileVisibilityProvider`                              |
+| `FillingLineMarkerRenderer`                            | type           | `com.intellij.openapi.editor.markup.FillingLineMarkerRenderer`                 |
+| `FilteredTraverserBase`                                | type           | `com.intellij.util.containers.FilteredTraverserBase`                           |
+| `Function_`                                            | type           | `com.intellij.util.Function`                                                   |
+| `GeneratedSourcesFilter`                               | class and type | `com.intellij.openapi.roots.GeneratedSourcesFilter`                            |
+| `GlobalSearchScope`                                    | class and type | `com.intellij.psi.search.GlobalSearchScope`                                    |
+| `GutterMarkPreprocessor`                               | type           | `com.intellij.openapi.editor.GutterMarkPreprocessor`                           |
+| `HectorComponentPanel`                                 | type           | `com.intellij.openapi.editor.HectorComponentPanel`                             |
+| `HectorComponentPanelsProvider`                        | type           | `com.intellij.openapi.editor.HectorComponentPanelsProvider`                    |
+| `Iconable`                                             | type           | `com.intellij.openapi.util.Iconable`                                           |
+| `IdeFrame`                                             | type           | `com.intellij.openapi.wm.IdeFrame`                                             |
+| `IdeRootPaneNorthExtension`                            | type           | `com.intellij.openapi.wm.IdeRootPaneNorthExtension`                            |
+| `IndentGuideDescriptor`                                | class and type | `com.intellij.openapi.editor.IndentGuideDescriptor`                            |
+| `IndentStrategy`                                       | type           | `com.intellij.openapi.editor.IndentStrategy`                                   |
+| `IndexPattern`                                         | class and type | `com.intellij.psi.search.IndexPattern`                                         |
+| `IndexPatternProvider`                                 | type           | `com.intellij.psi.search.IndexPatternProvider`                                 |
+| `InjectedLanguagePlaces`                               | type           | `com.intellij.psi.InjectedLanguagePlaces`                                      |
+| `Inlay`                                                | type           | `com.intellij.openapi.editor.Inlay`                                            |
+| `InspectionWidgetActionProvider`                       | type           | `com.intellij.openapi.editor.markup.InspectionWidgetActionProvider`            |
+| `InteractiveCourseData`                                | type           | `com.intellij.openapi.wm.InteractiveCourseData`                                |
+| `InteractiveCourseFactory`                             | type           | `com.intellij.openapi.wm.InteractiveCourseFactory`                             |
+| `JBProtocolCommand`                                    | type           | `com.intellij.openapi.application.JBProtocolCommand`                           |
+| `KeyboardShortcut`                                     | class and type | `com.intellij.openapi.actionSystem.KeyboardShortcut`                           |
+| `KeyedLazyInstance`                                    | type           | `com.intellij.util.KeyedLazyInstance`                                          |
+| `LanguageInjector`                                     | type           | `com.intellij.psi.LanguageInjector`                                            |
+| `LanguageSubstitutor`                                  | type           | `com.intellij.psi.LanguageSubstitutor`                                         |
+| `LazyExtensionInstance`                                | type           | `com.intellij.serviceContainer.LazyExtensionInstance`                          |
+| `LineMarkerRenderer`                                   | type           | `com.intellij.openapi.editor.markup.LineMarkerRenderer`                        |
+| `LineMarkerRendererEx`                                 | type           | `com.intellij.openapi.editor.markup.LineMarkerRendererEx`                      |
+| `LineWrapPositionStrategy`                             | type           | `com.intellij.openapi.editor.LineWrapPositionStrategy`                         |
+| `LocalFileOperationsHandler`                           | type           | `com.intellij.openapi.vfs.LocalFileOperationsHandler`                          |
+| `LocalFileSystem`                                      | class and type | `com.intellij.openapi.vfs.LocalFileSystem`                                     |
+| `LocalFileSystem_WatchRequest`                         | type           | `com.intellij.openapi.vfs.LocalFileSystem$WatchRequest`                        |
+| `MarkupModel`                                          | type           | `com.intellij.openapi.editor.markup.MarkupModel`                               |
+| `ModalityState`                                        | class and type | `com.intellij.openapi.application.ModalityState`                               |
+| `ModalityStateListener`                                | class and type | `com.intellij.openapi.application.ModalityStateListener`                       |
+| `ModalityStateListenerEvents`                          | type           | `com.intellij.openapi.application.ModalityStateListener`                       |
+| `ModifiableModuleModel`                                | type           | `com.intellij.openapi.module.ModifiableModuleModel`                            |
+| `ModifiableRootModel`                                  | type           | `com.intellij.openapi.roots.ModifiableRootModel`                               |
+| `ModificationTracker`                                  | type           | `com.intellij.openapi.util.ModificationTracker`                                |
+| `ModNavigator`                                         | type           | `com.intellij.openapi.editor.ModNavigator`                                     |
+| `Module`                                               | type           | `com.intellij.openapi.module.Module`                                           |
+| `ModuleConfigurationEditor`                            | type           | `com.intellij.openapi.module.ModuleConfigurationEditor`                        |
+| `ModuleDescription`                                    | type           | `com.intellij.openapi.module.ModuleDescription`                                |
+| `ModuleExtension`                                      | type           | `com.intellij.openapi.roots.ModuleExtension`                                   |
+| `ModuleExtensionEp`                                    | type           | `com.intellij.openapi.roots.ModuleExtensionEp`                                 |
+| `ModuleGrouper`                                        | class and type | `com.intellij.openapi.module.ModuleGrouper`                                    |
+| `ModuleListener`                                       | class and type | `com.intellij.openapi.project.ModuleListener`                                  |
+| `ModuleListenerEvents`                                 | type           | `com.intellij.openapi.project.ModuleListener`                                  |
+| `ModuleManager`                                        | class and type | `com.intellij.openapi.module.ModuleManager`                                    |
+| `ModuleRootEvent`                                      | type           | `com.intellij.openapi.roots.ModuleRootEvent`                                   |
+| `ModuleRootListener`                                   | class and type | `com.intellij.openapi.roots.ModuleRootListener`                                |
+| `ModuleRootListenerEvents`                             | type           | `com.intellij.openapi.roots.ModuleRootListener`                                |
+| `ModuleRootManager`                                    | class and type | `com.intellij.openapi.roots.ModuleRootManager`                                 |
+| `ModuleRootModel`                                      | type           | `com.intellij.openapi.roots.ModuleRootModel`                                   |
+| `ModuleType`                                           | class and type | `com.intellij.openapi.module.ModuleType`                                       |
+| `ModuleTypeEP`                                         | class and type | `com.intellij.openapi.module.ModuleTypeEP`                                     |
+| `Navigatable`                                          | type           | `com.intellij.pom.Navigatable`                                                 |
+| `NavigatableFileEditor`                                | type           | `com.intellij.openapi.fileEditor.NavigatableFileEditor`                        |
+| `NavigatablePsiElement`                                | type           | `com.intellij.psi.NavigatablePsiElement`                                       |
+| `NavigationItem`                                       | type           | `com.intellij.navigation.NavigationItem`                                       |
+| `NewVirtualFile`                                       | type           | `com.intellij.openapi.vfs.newvfs.NewVirtualFile`                               |
+| `NewVirtualFileSystem`                                 | class and type | `com.intellij.openapi.vfs.newvfs.NewVirtualFileSystem`                         |
+| `Notification`                                         | class and type | `com.intellij.notification.Notification`                                       |
+| `NotificationGroup`                                    | class and type | `com.intellij.notification.NotificationGroup`                                  |
+| `NotificationGroupManager`                             | class and type | `com.intellij.notification.NotificationGroupManager`                           |
+| `NotificationRemindLaterHandler`                       | class and type | `com.intellij.notification.NotificationRemindLaterHandler`                     |
+| `Notifications`                                        | class and type | `com.intellij.notification.Notifications`                                      |
+| `NotificationsEvents`                                  | type           | `com.intellij.notification.Notifications`                                      |
+| `OpenFileDescriptor`                                   | class and type | `com.intellij.openapi.fileEditor.OpenFileDescriptor`                           |
+| `OrderEnumerationHandler`                              | type           | `com.intellij.openapi.roots.OrderEnumerationHandler`                           |
+| `OrderEnumerationHandler_Factory`                      | type           | `com.intellij.openapi.roots.OrderEnumerationHandler$Factory`                   |
+| `OrderEnumerator`                                      | class and type | `com.intellij.openapi.roots.OrderEnumerator`                                   |
+| `OrderRootType`                                        | class and type | `com.intellij.openapi.roots.OrderRootType`                                     |
+| `PathMacroContributor`                                 | type           | `com.intellij.openapi.application.PathMacroContributor`                        |
+| `PathMacroFilter`                                      | type           | `com.intellij.openapi.application.PathMacroFilter`                             |
+| `PersistentOrderRootType`                              | class and type | `com.intellij.openapi.roots.PersistentOrderRootType`                           |
+| `PlaceProvider`                                        | type           | `com.intellij.ui.PlaceProvider`                                                |
+| `PluginAware`                                          | type           | `com.intellij.openapi.extensions.PluginAware`                                  |
+| `Pointer`                                              | class and type | `com.intellij.model.Pointer`                                                   |
+| `PossiblyDumbAware`                                    | type           | `com.intellij.openapi.project.PossiblyDumbAware`                               |
+| `Presentation`                                         | class and type | `com.intellij.openapi.actionSystem.Presentation`                               |
+| `PrimaryModuleManager`                                 | class and type | `com.intellij.openapi.module.PrimaryModuleManager`                             |
+| `ProgressIndicator`                                    | type           | `com.intellij.openapi.progress.ProgressIndicator`                              |
+| `Progressive`                                          | type           | `com.intellij.openapi.progress.Progressive`                                    |
+| `Project`                                              | type           | `com.intellij.openapi.project.Project`                                         |
+| `ProjectAwareFileFilter`                               | type           | `com.intellij.psi.search.ProjectAwareFileFilter`                               |
+| `ProjectCloseHandler`                                  | type           | `com.intellij.openapi.project.ProjectCloseHandler`                             |
+| `ProjectCloseListener`                                 | class and type | `com.intellij.openapi.project.ProjectCloseListener`                            |
+| `ProjectCloseListenerEvents`                           | type           | `com.intellij.openapi.project.ProjectCloseListener`                            |
+| `ProjectCustomDataSynchronizer`                        | type           | `com.intellij.openapi.project.ProjectCustomDataSynchronizer`                   |
+| `ProjectFileIndex`                                     | class and type | `com.intellij.openapi.roots.ProjectFileIndex`                                  |
+| `ProjectManager`                                       | class and type | `com.intellij.openapi.project.ProjectManager`                                  |
+| `ProjectManagerListener`                               | class and type | `com.intellij.openapi.project.ProjectManagerListener`                          |
+| `ProjectManagerListenerEvents`                         | type           | `com.intellij.openapi.project.ProjectManagerListener`                          |
+| `ProjectModelElement`                                  | type           | `com.intellij.openapi.roots.ProjectModelElement`                               |
+| `ProjectNameListener`                                  | class and type | `com.intellij.openapi.project.ProjectNameListener`                             |
+| `ProjectNameListenerEvents`                            | type           | `com.intellij.openapi.project.ProjectNameListener`                             |
+| `ProjectRootManager`                                   | class and type | `com.intellij.openapi.roots.ProjectRootManager`                                |
+| `ProjectType`                                          | class and type | `com.intellij.openapi.project.ProjectType`                                     |
+| `ProjectTypesProvider`                                 | type           | `com.intellij.openapi.project.ProjectTypesProvider`                            |
+| `PsiBinaryFile`                                        | type           | `com.intellij.psi.PsiBinaryFile`                                               |
+| `PsiCheckedRenameElement`                              | type           | `com.intellij.psi.PsiCheckedRenameElement`                                     |
+| `PsiCodeFragment`                                      | type           | `com.intellij.psi.PsiCodeFragment`                                             |
+| `PsiComment`                                           | type           | `com.intellij.psi.PsiComment`                                                  |
+| `PsiDirectory`                                         | type           | `com.intellij.psi.PsiDirectory`                                                |
+| `PsiDocCommentBase`                                    | type           | `com.intellij.psi.PsiDocCommentBase`                                           |
+| `PsiDocumentListener`                                  | class and type | `com.intellij.psi.PsiDocumentListener`                                         |
+| `PsiDocumentListenerEvents`                            | type           | `com.intellij.psi.PsiDocumentListener`                                         |
+| `PsiElement`                                           | type           | `com.intellij.psi.PsiElement`                                                  |
+| `PsiElementVisitor`                                    | type           | `com.intellij.psi.PsiElementVisitor`                                           |
+| `PsiErrorElement`                                      | type           | `com.intellij.psi.PsiErrorElement`                                             |
+| `PsiExternalReferenceHost`                             | type           | `com.intellij.model.psi.PsiExternalReferenceHost`                              |
+| `PsiFile`                                              | type           | `com.intellij.psi.PsiFile`                                                     |
+| `PsiFileSystemItem`                                    | type           | `com.intellij.psi.PsiFileSystemItem`                                           |
+| `PsiLanguageInjectionHost`                             | type           | `com.intellij.psi.PsiLanguageInjectionHost`                                    |
+| `PsiLiteralValue`                                      | type           | `com.intellij.psi.PsiLiteralValue`                                             |
+| `PsiManager`                                           | class and type | `com.intellij.psi.PsiManager`                                                  |
+| `PsiNamedElement`                                      | type           | `com.intellij.psi.PsiNamedElement`                                             |
+| `PsiNameIdentifierOwner`                               | type           | `com.intellij.psi.PsiNameIdentifierOwner`                                      |
+| `PsiPlainText`                                         | type           | `com.intellij.psi.PsiPlainText`                                                |
+| `PsiPlainTextFile`                                     | type           | `com.intellij.psi.PsiPlainTextFile`                                            |
+| `PsiPolyVariantReference`                              | type           | `com.intellij.psi.PsiPolyVariantReference`                                     |
+| `PsiQualifiedReference`                                | type           | `com.intellij.psi.PsiQualifiedReference`                                       |
+| `PsiQualifiedReferenceElement`                         | type           | `com.intellij.psi.PsiQualifiedReferenceElement`                                |
+| `PsiRecursiveVisitor`                                  | type           | `com.intellij.psi.PsiRecursiveVisitor`                                         |
+| `PsiReference`                                         | type           | `com.intellij.psi.PsiReference`                                                |
+| `PsiReferenceContributor`                              | type           | `com.intellij.psi.PsiReferenceContributor`                                     |
+| `PsiReferenceProvider`                                 | type           | `com.intellij.psi.PsiReferenceProvider`                                        |
+| `PsiReferenceProviderBean`                             | class and type | `com.intellij.psi.PsiReferenceProviderBean`                                    |
+| `PsiReferenceRegistrar`                                | type           | `com.intellij.psi.PsiReferenceRegistrar`                                       |
+| `PsiReferenceService_Hints`                            | class and type | `com.intellij.psi.PsiReferenceService$Hints`                                   |
+| `PsiTreeChangeEvent`                                   | type           | `com.intellij.psi.PsiTreeChangeEvent`                                          |
+| `PsiTreeChangeListener`                                | type           | `com.intellij.psi.PsiTreeChangeListener`                                       |
+| `PsiWhiteSpace`                                        | type           | `com.intellij.psi.PsiWhiteSpace`                                               |
+| `RangeHighlighter`                                     | type           | `com.intellij.openapi.editor.markup.RangeHighlighter`                          |
+| `RangeMarker`                                          | type           | `com.intellij.openapi.editor.RangeMarker`                                      |
+| `RawText`                                              | class and type | `com.intellij.openapi.editor.RawText`                                          |
+| `ResolveResult`                                        | type           | `com.intellij.psi.ResolveResult`                                               |
+| `ResolveScopeEnlarger`                                 | type           | `com.intellij.psi.ResolveScopeEnlarger`                                        |
+| `ResolveScopeProvider`                                 | type           | `com.intellij.psi.ResolveScopeProvider`                                        |
+| `ResolveState`                                         | class and type | `com.intellij.psi.ResolveState`                                                |
+| `RootModelProvider`                                    | type           | `com.intellij.openapi.roots.RootModelProvider`                                 |
+| `SavingRequestor`                                      | type           | `com.intellij.openapi.vfs.SavingRequestor`                                     |
+| `ScopeOptimizer`                                       | class and type | `com.intellij.psi.search.ScopeOptimizer`                                       |
+| `SearchCandidateBatcher_CandidateFilesBatchesIterator` | type           | `com.intellij.psi.search.SearchCandidateBatcher$CandidateFilesBatchesIterator` |
+| `SearchScope`                                          | class and type | `com.intellij.psi.search.SearchScope`                                          |
+| `SearchScopeProvider`                                  | type           | `com.intellij.psi.search.SearchScopeProvider`                                  |
+| `Segment`                                              | type           | `com.intellij.openapi.util.Segment`                                            |
+| `SelectionListener`                                    | type           | `com.intellij.openapi.editor.event.SelectionListener`                          |
+| `SeverityStatusItem`                                   | class and type | `com.intellij.openapi.editor.markup.SeverityStatusItem`                        |
+| `Shortcut`                                             | type           | `com.intellij.openapi.actionSystem.Shortcut`                                   |
+| `ShortcutSet`                                          | type           | `com.intellij.openapi.actionSystem.ShortcutSet`                                |
+| `SimpleAccessible`                                     | type           | `com.intellij.util.ui.accessibility.SimpleAccessible`                          |
+| `SimpleModificationTracker`                            | class and type | `com.intellij.openapi.util.SimpleModificationTracker`                          |
+| `SmartPsiElementPointer`                               | type           | `com.intellij.psi.SmartPsiElementPointer`                                      |
+| `SourceFolder`                                         | type           | `com.intellij.openapi.roots.SourceFolder`                                      |
+| `StandardProgressIndicator`                            | type           | `com.intellij.openapi.progress.StandardProgressIndicator`                      |
+| `StatusBar`                                            | type           | `com.intellij.openapi.wm.StatusBar`                                            |
+| `StatusBarInfo`                                        | class and type | `com.intellij.openapi.wm.StatusBarInfo`                                        |
+| `StatusBarInfoEvents`                                  | type           | `com.intellij.openapi.wm.StatusBarInfo`                                        |
+| `StatusBarWidget`                                      | type           | `com.intellij.openapi.wm.StatusBarWidget`                                      |
+| `StatusBarWidgetFactory`                               | type           | `com.intellij.openapi.wm.StatusBarWidgetFactory`                               |
+| `StatusBarWidgetProvider`                              | type           | `com.intellij.openapi.wm.StatusBarWidgetProvider`                              |
+| `StripTrailingSpacesFilter`                            | type           | `com.intellij.openapi.editor.StripTrailingSpacesFilter`                        |
+| `StripTrailingSpacesFilterFactory`                     | type           | `com.intellij.openapi.editor.StripTrailingSpacesFilterFactory`                 |
+| `StubBasedPsiElement`                                  | type           | `com.intellij.psi.StubBasedPsiElement`                                         |
+| `StubBuilder`                                          | type           | `com.intellij.psi.StubBuilder`                                                 |
+| `SyntaxTraverser`                                      | class and type | `com.intellij.psi.SyntaxTraverser`                                             |
+| `SyntaxTraverser_Api`                                  | type           | `com.intellij.psi.SyntaxTraverser$Api`                                         |
+| `Synthetic`                                            | type           | `com.intellij.openapi.roots.Synthetic`                                         |
+| `Task`                                                 | type           | `com.intellij.openapi.progress.Task`                                           |
+| `TaskInfo`                                             | type           | `com.intellij.openapi.progress.TaskInfo`                                       |
+| `TestSourcesFilter`                                    | class and type | `com.intellij.openapi.roots.TestSourcesFilter`                                 |
+| `TextAttributes`                                       | class and type | `com.intellij.openapi.editor.markup.TextAttributes`                            |
+| `TextEditor`                                           | type           | `com.intellij.openapi.fileEditor.TextEditor`                                   |
+| `TextRange`                                            | class and type | `com.intellij.openapi.util.TextRange`                                          |
+| `TimerListener`                                        | type           | `com.intellij.openapi.actionSystem.TimerListener`                              |
+| `Toggleable`                                           | class and type | `com.intellij.openapi.actionSystem.Toggleable`                                 |
+| `ToggleAction`                                         | type           | `com.intellij.openapi.actionSystem.ToggleAction`                               |
+| `ToolWindow`                                           | type           | `com.intellij.openapi.wm.ToolWindow`                                           |
+| `ToolWindowAllowlistEP`                                | class and type | `com.intellij.openapi.wm.ToolWindowAllowlistEP`                                |
+| `ToolWindowAnchor`                                     | class and type | `com.intellij.openapi.wm.ToolWindowAnchor`                                     |
+| `ToolWindowEP`                                         | class and type | `com.intellij.openapi.wm.ToolWindowEP`                                         |
+| `ToolWindowFactory`                                    | type           | `com.intellij.openapi.wm.ToolWindowFactory`                                    |
+| `ToolWindowManager`                                    | class and type | `com.intellij.openapi.wm.ToolWindowManager`                                    |
+| `Topic_`                                               | class and type | `com.intellij.util.messages.Topic`                                             |
+| `TrailingSpacesOptionsProvider`                        | type           | `com.intellij.openapi.fileEditor.TrailingSpacesOptionsProvider`                |
+| `TrailingSpacesOptionsProvider_Options`                | type           | `com.intellij.openapi.fileEditor.TrailingSpacesOptionsProvider$Options`        |
+| `UiCompatibleDataProvider`                             | type           | `com.intellij.openapi.actionSystem.UiCompatibleDataProvider`                   |
+| `UiDataProvider`                                       | class and type | `com.intellij.openapi.actionSystem.UiDataProvider`                             |
+| `UiDataRule`                                           | class and type | `com.intellij.openapi.actionSystem.UiDataRule`                                 |
+| `UnloadedModuleDescription`                            | type           | `com.intellij.openapi.module.UnloadedModuleDescription`                        |
+| `UnnamedConfigurable`                                  | type           | `com.intellij.openapi.options.UnnamedConfigurable`                             |
+| `UrlReferenceHost`                                     | type           | `com.intellij.model.psi.UrlReferenceHost`                                      |
+| `UserDataHolder`                                       | type           | `com.intellij.openapi.util.UserDataHolder`                                     |
+| `UserDataHolderBase`                                   | class and type | `com.intellij.openapi.util.UserDataHolderBase`                                 |
+| `UserDataHolderEx`                                     | type           | `com.intellij.openapi.util.UserDataHolderEx`                                   |
+| `UseScopeEnlarger`                                     | type           | `com.intellij.psi.search.UseScopeEnlarger`                                     |
+| `VetoableProjectManagerListener`                       | type           | `com.intellij.openapi.project.VetoableProjectManagerListener`                  |
+| `VirtualFile`                                          | type           | `com.intellij.openapi.vfs.VirtualFile`                                         |
+| `VirtualFileCustomDataConsumer`                        | type           | `com.intellij.openapi.vfs.VirtualFileCustomDataConsumer`                       |
+| `VirtualFileCustomDataProvider`                        | type           | `com.intellij.openapi.vfs.VirtualFileCustomDataProvider`                       |
+| `VirtualFileCustomDataSynchronizer`                    | type           | `com.intellij.openapi.vfs.VirtualFileCustomDataSynchronizer`                   |
+| `VirtualFileFilter`                                    | type           | `com.intellij.openapi.vfs.VirtualFileFilter`                                   |
+| `VirtualFileListener`                                  | type           | `com.intellij.openapi.vfs.VirtualFileListener`                                 |
+| `VirtualFileManager`                                   | class and type | `com.intellij.openapi.vfs.VirtualFileManager`                                  |
+| `VirtualFileManagerListener`                           | class and type | `com.intellij.openapi.vfs.VirtualFileManagerListener`                          |
+| `VirtualFileManagerListenerEvents`                     | type           | `com.intellij.openapi.vfs.VirtualFileManagerListener`                          |
+| `VirtualFilePreCloseCheck`                             | type           | `com.intellij.openapi.vfs.VirtualFilePreCloseCheck`                            |
+| `VirtualFileSystem`                                    | type           | `com.intellij.openapi.vfs.VirtualFileSystem`                                   |
+| `VirtualFileWithId`                                    | type           | `com.intellij.openapi.vfs.VirtualFileWithId`                                   |
+| `VisibleAreaListener`                                  | type           | `com.intellij.openapi.editor.event.VisibleAreaListener`                        |
+| `WatchedRootsProvider`                                 | type           | `com.intellij.openapi.roots.WatchedRootsProvider`                              |
+| `Weigher`                                              | type           | `com.intellij.psi.Weigher`                                                     |
+| `WeigherExtensionPoint`                                | class and type | `com.intellij.psi.WeigherExtensionPoint`                                       |
+| `WelcomeFrameProvider`                                 | type           | `com.intellij.openapi.wm.WelcomeFrameProvider`                                 |
+| `WelcomeScreen`                                        | type           | `com.intellij.openapi.wm.WelcomeScreen`                                        |
+| `WelcomeScreenCustomization`                           | type           | `com.intellij.openapi.wm.WelcomeScreenCustomization`                           |
+| `WelcomeScreenProvider`                                | type           | `com.intellij.openapi.wm.WelcomeScreenProvider`                                |
+| `WelcomeScreenTab`                                     | type           | `com.intellij.openapi.wm.WelcomeScreenTab`                                     |
+| `WelcomeTabFactory`                                    | type           | `com.intellij.openapi.wm.WelcomeTabFactory`                                    |
+| `WorkingDirectoryProvider`                             | type           | `com.intellij.openapi.module.WorkingDirectoryProvider`                         |
+| `WriteActionAware`                                     | type           | `com.intellij.openapi.application.WriteActionAware`                            |
+| `WritingAccessProvider`                                | class and type | `com.intellij.openapi.vfs.WritingAccessProvider`                               |
+| `XmlCustomTagHighlightingStrategy`                     | type           | `com.intellij.openapi.editor.XmlCustomTagHighlightingStrategy`                 |
+| `XmlTypedHandlersAdditionalSupport`                    | class and type | `com.intellij.openapi.editor.XmlTypedHandlersAdditionalSupport`                |
+
+<!-- /api:reference -->
