@@ -1,0 +1,159 @@
+//! Styles what was invalidated: subtrees are computed in parallel, then recorded in tree order.
+
+use rayon::prelude::*;
+
+use crate::cascade::{compute_style, Computation, ComputedStyle, Input};
+use crate::engine::{Engine, FlushResult};
+use crate::environment::{Environment, UNKNOWN_SIZE};
+
+const EMPTY_STYLE: &str = "{}";
+
+struct Resolved {
+    id: u32,
+    computation: Computation,
+    children: Vec<Resolved>,
+}
+
+impl Engine {
+    fn environment_of(&self, id: u32) -> Environment {
+        let size = self.sizes.get(&self.tree.top_of(id));
+        let mut environment = self.environment.clone();
+        environment.width = size.map_or(UNKNOWN_SIZE, |found| found.width);
+        environment.height = size.map_or(UNKNOWN_SIZE, |found| found.height);
+        environment
+    }
+
+    fn compute(
+        &self,
+        id: u32,
+        parent: Option<&ComputedStyle>,
+        environment: &Environment,
+    ) -> Computation {
+        compute_style(Input {
+            tree: &self.tree,
+            id,
+            container_id: id,
+            parent,
+            sheets: &self.sheets.list,
+            environment,
+            sizes: &self.sizes,
+        })
+    }
+
+    // Siblings depend only on their parent, so they are computed side by side.
+    fn resolve_subtree(
+        &self,
+        id: u32,
+        parent: Option<&ComputedStyle>,
+        environment: &Environment,
+    ) -> Resolved {
+        let computation = self.compute(id, parent, environment);
+        let children = self
+            .tree
+            .children(id)
+            .par_iter()
+            .filter(|child| self.tree.contains(**child))
+            .map(|child| self.resolve_subtree(*child, Some(&computation.style), environment))
+            .collect();
+        Resolved {
+            id,
+            computation,
+            children,
+        }
+    }
+
+    fn report(&mut self, computation: &Computation, out: &mut FlushResult) {
+        let unanswered = computation.unanswered.iter().map(|name| {
+            format!(
+                "the IDE cannot answer the media feature \"{name}\" on this platform; a query on it matches nothing"
+            )
+        });
+        for message in unanswered.chain(computation.problems.iter().cloned()) {
+            if self.reported.insert(message.clone()) {
+                out.problems.push(message);
+            }
+        }
+    }
+
+    // The style an element's parent resolved to; ancestors not resolved yet are resolved first.
+    fn ensure(&mut self, id: u32, out: &mut FlushResult) -> ComputedStyle {
+        if let Some(found) = self.computed.get(&id) {
+            return found.clone();
+        }
+
+        let parent = self.tree.parent(id).map(|above| self.ensure(above, out));
+        let environment = self.environment_of(id);
+        let computation = self.compute(id, parent.as_ref(), &environment);
+        self.report(&computation, out);
+        self.computed.insert(id, computation.style.clone());
+        computation.style
+    }
+
+    fn record(&mut self, resolved: Resolved, should_want_states: bool, out: &mut FlushResult) {
+        let Resolved {
+            id,
+            computation,
+            children,
+        } = resolved;
+        let is_new = self.known.insert(id);
+        let should_watch = should_want_states && self.watched.insert(id);
+        if should_watch {
+            out.states_wanted.push(id);
+        }
+
+        self.report(&computation, out);
+        let style = computation.style;
+        let is_own_container = style.containers.first().is_some_and(|first| first.id == id);
+        let is_new_container = is_own_container && self.containers.insert(id);
+        if is_new_container {
+            out.containers.push(id);
+        }
+
+        let json = style.wire.to_json();
+        let before = self.sent.get(&id).map_or(EMPTY_STYLE, String::as_str);
+        let has_changed = before != json;
+        if has_changed {
+            out.styles
+                .push((id, (!style.wire.is_empty()).then(|| json.clone())));
+            self.sent.insert(id, json);
+        }
+
+        let is_new_root = is_new && self.tree.parent(id).is_none();
+        if is_new_root {
+            out.roots.push(id);
+        }
+
+        self.computed.insert(id, style);
+        for child in children {
+            self.record(child, should_want_states, out);
+        }
+    }
+
+    /// Styles every invalidated element that is in a surface, and says what changed.
+    pub fn flush(&mut self) -> FlushResult {
+        let dirty = std::mem::take(&mut self.dirty);
+        let pending: Vec<u32> = dirty
+            .iter()
+            .copied()
+            .filter(|id| !self.has_dirty_ancestor(*id, &dirty))
+            .collect();
+        let should_want_states = self.sheets.uses_host_states();
+        let mut out = FlushResult::default();
+        for id in pending {
+            let is_shown = self.is_in_surface(id);
+            if !is_shown {
+                continue;
+            }
+
+            let parent = self
+                .tree
+                .parent(id)
+                .map(|above| self.ensure(above, &mut out));
+            let environment = self.environment_of(id);
+            let resolved = self.resolve_subtree(id, parent.as_ref(), &environment);
+            self.record(resolved, should_want_states, &mut out);
+        }
+
+        out
+    }
+}

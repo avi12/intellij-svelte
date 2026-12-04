@@ -3,7 +3,7 @@
 //! descendant and child combinators. A selector it cannot answer is an error that names the reason,
 //! word for word as `src/css/selectors/selector.ts` says it.
 
-use crate::js::number::js_trim;
+use crate::javascript::number::js_trim;
 use crate::selectors::list::{collapse, split_list, strip_globals};
 use crate::selectors::parts::PSEUDO_ELEMENTS;
 use crate::selectors::selector::{
@@ -19,7 +19,7 @@ fn is_name_byte(byte: u8) -> bool {
     byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-'
 }
 
-// `/^-?[_a-z][\w-]*/iu`: the length of the identifier at the start of the text.
+// `/^-?[_a-z][\w-]*/iu`: the length of the identifier position the start of the text.
 fn identifier_length(text: &str) -> Option<usize> {
     let bytes = text.as_bytes();
     let sign = usize::from(bytes.first() == Some(&b'-'));
@@ -33,8 +33,8 @@ fn identifier_length(text: &str) -> Option<usize> {
     Some(sign + 1 + rest.iter().take_while(|byte| is_name_byte(**byte)).count())
 }
 
-fn read_name(text: &str, at: usize) -> Read<&str> {
-    let rest = text.get(at..).unwrap_or("");
+fn read_name(text: &str, position: usize) -> Read<&str> {
+    let rest = text.get(position..).unwrap_or("");
     identifier_length(rest)
         .and_then(|length| rest.get(..length))
         .ok_or_else(|| format!("cannot read \"{rest}\""))
@@ -59,8 +59,8 @@ fn group_end(text: &str, start: usize) -> Read<usize> {
     Err(format!("\"{text}\" has a \"(\" that is never closed"))
 }
 
-fn read_pseudo_element(text: &str, at: usize, compound: &mut Compound) -> Read<usize> {
-    let name = read_name(text, at + PSEUDO_ELEMENT_PREFIX)?;
+fn read_pseudo_element(text: &str, position: usize, compound: &mut Compound) -> Read<usize> {
+    let name = read_name(text, position + PSEUDO_ELEMENT_PREFIX)?;
     let lower = name.to_lowercase();
     let Some((_, part)) = PSEUDO_ELEMENTS
         .iter()
@@ -77,13 +77,13 @@ fn read_pseudo_element(text: &str, at: usize, compound: &mut Compound) -> Read<u
     };
 
     compound.pseudo_element = Some(*part);
-    Ok(at + PSEUDO_ELEMENT_PREFIX + name.len())
+    Ok(position + PSEUDO_ELEMENT_PREFIX + name.len())
 }
 
 // The value of an attribute test after its operator: `"a"`, `'a'` or a bare word, and its end.
 fn attribute_value(bytes: &[u8], start: usize) -> Vec<(usize, usize, usize)> {
     let mut options = Vec::new();
-    for quote in [b'"', b'\''] {
+    for quote in *b"\"'" {
         let is_quoted = bytes.get(start) == Some(&quote);
         if !is_quoted {
             continue;
@@ -104,13 +104,14 @@ fn attribute_value(bytes: &[u8], start: usize) -> Vec<(usize, usize, usize)> {
     options
 }
 
-fn skip_spaces(bytes: &[u8], at: usize) -> usize {
-    at + bytes
-        .get(at..)
-        .unwrap_or(&[])
-        .iter()
-        .take_while(|byte| byte.is_ascii_whitespace())
-        .count()
+fn skip_spaces(bytes: &[u8], position: usize) -> usize {
+    position
+        + bytes
+            .get(position..)
+            .unwrap_or(&[])
+            .iter()
+            .take_while(|byte| byte.is_ascii_whitespace())
+            .count()
 }
 
 // `/^\[\s*([\w-]+)\s*(?:([~|^$*]?=)\s*(?:"([^"]*)"|'([^']*)'|([^\s\]]*))\s*)?\]/u`, read by hand.
@@ -141,48 +142,48 @@ fn attribute_test(text: &str) -> Option<(AttributeTest, usize)> {
             let close = skip_spaces(bytes, end);
             let is_closed = bytes.get(close) == Some(&b']');
             if is_closed {
-                let test = AttributeTest {
+                let attribute = AttributeTest {
                     name,
                     operator: Some(operator),
                     expected: text.get(from..to)?.to_owned(),
                 };
-                return Some((test, close + 1));
+                return Some((attribute, close + 1));
             }
         }
     }
 
     let is_closed = bytes.get(after_name) == Some(&b']');
     is_closed.then(|| {
-        let test = AttributeTest {
+        let attribute = AttributeTest {
             name,
             operator: None,
             expected: String::new(),
         };
-        (test, after_name + 1)
+        (attribute, after_name + 1)
     })
 }
 
-fn read_attribute(text: &str, at: usize, compound: &mut Compound) -> Read<usize> {
-    let rest = text.get(at..).unwrap_or("");
-    let Some((test, length)) = attribute_test(rest) else {
+fn read_attribute(text: &str, position: usize, compound: &mut Compound) -> Read<usize> {
+    let rest = text.get(position..).unwrap_or("");
+    let Some((attribute, length)) = attribute_test(rest) else {
         return Err(format!(
             "cannot read \"{rest}\" as [attribute], [attribute=value], ^=, $=, *=, ~= or |="
         ));
     };
 
-    compound.attributes.push(test);
-    Ok(at + length)
+    compound.attributes.push(attribute);
+    Ok(position + length)
 }
 
-fn read_pseudo(text: &str, at: usize, compound: &mut Compound) -> Read<usize> {
+fn read_pseudo(text: &str, position: usize, compound: &mut Compound) -> Read<usize> {
     let bytes = text.as_bytes();
-    let is_element = bytes.get(at + 1) == Some(&b':');
+    let is_element = bytes.get(position + 1) == Some(&b':');
     if is_element {
-        return read_pseudo_element(text, at, compound);
+        return read_pseudo_element(text, position, compound);
     }
 
-    let name = read_name(text, at + 1)?;
-    let end = at + 1 + name.len();
+    let name = read_name(text, position + 1)?;
+    let end = position + 1 + name.len();
     let is_call = bytes.get(end) == Some(&b'(');
     let is_has = name == "has" && is_call;
     if is_has {
@@ -225,28 +226,28 @@ fn read_pseudo(text: &str, at: usize, compound: &mut Compound) -> Read<usize> {
     Ok(end)
 }
 
-fn read_compound_part(text: &str, at: usize, compound: &mut Compound) -> Read<usize> {
-    match text.as_bytes().get(at) {
-        Some(b'[') => read_attribute(text, at, compound),
-        Some(b':') => read_pseudo(text, at, compound),
+fn read_compound_part(text: &str, position: usize, compound: &mut Compound) -> Read<usize> {
+    match text.as_bytes().get(position) {
+        Some(b'[') => read_attribute(text, position, compound),
+        Some(b':') => read_pseudo(text, position, compound),
         Some(b'*') => {
             compound.tag = None;
-            Ok(at + 1)
+            Ok(position + 1)
         }
         Some(b'.') => {
-            let name = read_name(text, at + 1)?;
+            let name = read_name(text, position + 1)?;
             compound.classes.push(name.to_owned());
-            Ok(at + 1 + name.len())
+            Ok(position + 1 + name.len())
         }
         Some(b'#') => {
-            let name = read_name(text, at + 1)?;
+            let name = read_name(text, position + 1)?;
             compound.id = Some(name.to_owned());
-            Ok(at + 1 + name.len())
+            Ok(position + 1 + name.len())
         }
         _ => {
-            let tag = read_name(text, at)?;
+            let tag = read_name(text, position)?;
             compound.tag = Some(tag.to_lowercase());
-            Ok(at + tag.len())
+            Ok(position + tag.len())
         }
     }
 }

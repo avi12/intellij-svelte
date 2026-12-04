@@ -4,7 +4,7 @@
 use std::borrow::Cow;
 use std::fmt::Write as _;
 
-use crate::js::number::format_number;
+use crate::javascript::number::format_number;
 
 const FIRST_PRINTABLE: u32 = 0x20;
 
@@ -126,9 +126,8 @@ impl JsObject {
 impl WireValue {
     fn write_json(&self, out: &mut String) {
         match self {
-            Self::Null => out.push_str("null"),
             Self::Number(number) if number.is_finite() => out.push_str(&format_number(*number)),
-            Self::Number(_) => out.push_str("null"),
+            Self::Null | Self::Number(_) => out.push_str("null"),
             Self::Text(text) => write_string(text, out),
             Self::List(items) => {
                 out.push('[');

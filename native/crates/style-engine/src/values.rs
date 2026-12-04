@@ -4,7 +4,7 @@
 mod evaluate;
 pub mod keys;
 pub(crate) mod motion;
-mod properties;
+pub(crate) mod properties;
 mod translate;
 mod value;
 
@@ -12,7 +12,7 @@ pub use evaluate::evaluate_value;
 pub use properties::{explain_declaration, property_of, unsupported_reason, Property};
 pub use value::{parse_color, parse_length, split_value};
 
-use crate::js::object::JsObject;
+use crate::javascript::object::JsObject;
 
 /// What a translator writes, or the reason the value is not one it reads.
 pub type Translation = Result<JsObject, String>;

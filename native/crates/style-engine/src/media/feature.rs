@@ -1,7 +1,7 @@
 //! The media features the engine answers, and how each one's values are read.
 
 use crate::environment::Environment;
-use crate::js::number::js_trim;
+use crate::javascript::number::js_trim;
 use crate::values::parse_length;
 
 const DPI: f64 = 96.0;

@@ -1,7 +1,7 @@
 //! `transition` and `animation`: what moves, for how long and along which curve; the host runs it.
 
-use crate::js::number::{format_number, is_decimal, js_number, js_trim};
-use crate::js::object::{JsObject, WireValue};
+use crate::javascript::number::{format_number, is_decimal, js_number, js_trim};
+use crate::javascript::object::{JsObject, WireValue};
 use crate::values::evaluate::top_level_arguments;
 use crate::values::keys::{engine, wire};
 use crate::values::value::split_value;
@@ -287,6 +287,10 @@ fn is_name(text: &str) -> bool {
         })
 }
 
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "every translator answers a `Translation`"
+)]
 fn single(key: &'static str, value: WireValue) -> Translation {
     let mut object = JsObject::new();
     object.insert(key, value);

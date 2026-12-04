@@ -3,7 +3,7 @@
 
 use indexmap::IndexMap;
 
-use crate::js::number::js_trim;
+use crate::javascript::number::js_trim;
 use crate::media::{ContainerQuery, MediaQuery};
 use crate::selectors::{parse_selector_list, split_list, ComplexSelector};
 use crate::stylesheet::declarations::{

@@ -7,8 +7,8 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use crate::js::js_string;
-use crate::js::number::is_js_space;
+use crate::javascript::js_string;
+use crate::javascript::number::is_js_space;
 use crate::selectors::parts::HostStates;
 
 const CLASS: &str = "class";
@@ -161,6 +161,11 @@ impl Tree {
     /// The tag of an element.
     pub fn tag(&self, id: u32) -> Option<&str> {
         self.nodes.get(&id).map(|node| &*node.tag)
+    }
+
+    /// An attribute whose value is a string.
+    pub fn text_attribute(&self, id: u32, name: &str) -> Option<&str> {
+        self.nodes.get(&id)?.attributes.get(name)?.as_str()
     }
 
     /// The element's parent element.

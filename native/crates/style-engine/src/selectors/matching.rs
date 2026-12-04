@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use crate::js::{js_string, split_runs};
+use crate::javascript::{js_string, split_runs};
 use crate::selectors::parts::HostState;
 use crate::selectors::selector::{
     AttributeTest, Combinator, ComplexSelector, Compound, SimplePseudo,
@@ -29,14 +29,14 @@ struct Subject<'a> {
 }
 
 impl<'a> Subject<'a> {
-    fn of(tree: &'a Tree, id: u32) -> Option<Self> {
+    fn lookup(tree: &'a Tree, id: u32) -> Option<Self> {
         tree.node(id).map(|node| Self { tree, id, node })
     }
 
     fn parent(self) -> Option<Self> {
         self.node
             .parent
-            .and_then(|parent| Self::of(self.tree, parent))
+            .and_then(|parent| Self::lookup(self.tree, parent))
     }
 }
 
@@ -66,8 +66,7 @@ fn is_selected_tab(subject: Subject<'_>) -> bool {
         .get("selectedIndex")
         .and_then(Value::as_f64);
     let position = u32::try_from(index).map(f64::from).ok();
-    let is_selected = selected.is_some() && selected == position;
-    is_selected
+    selected.is_some() && selected == position
 }
 
 fn attribute_of(subject: Subject<'_>, name: &str) -> Option<String> {
@@ -145,7 +144,7 @@ fn matches_simple(compound: &Compound, subject: Subject<'_>) -> bool {
 fn has_descendant_matching(selector: &ComplexSelector, anchor: Anchor, tree: &Tree) -> bool {
     let mut pending: Vec<u32> = tree.children(anchor.element).to_vec();
     while let Some(current) = pending.pop() {
-        let Some(subject) = Subject::of(tree, current) else {
+        let Some(subject) = Subject::lookup(tree, current) else {
             continue;
         };
 
@@ -258,7 +257,7 @@ fn matches_from(
 
 /// Whether the element with the id is one the selector picks.
 pub fn matches_selector(selector: &ComplexSelector, tree: &Tree, id: u32) -> bool {
-    Subject::of(tree, id).is_some_and(|subject| {
+    Subject::lookup(tree, id).is_some_and(|subject| {
         matches_from(
             selector,
             selector.compounds.len().checked_sub(1),

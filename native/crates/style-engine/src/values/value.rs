@@ -1,6 +1,6 @@
 //! The words of a value: spaces outside parentheses, lengths in px and colors.
 
-use crate::js::number::{
+use crate::javascript::number::{
     byte_of, is_decimal, is_js_space, js_number, js_round, js_trim, parse_float,
 };
 

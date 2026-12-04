@@ -1,6 +1,6 @@
 //! Reads `@media` and `@container` preludes into query trees.
 
-use crate::js::number::js_trim;
+use crate::javascript::number::js_trim;
 use crate::media::feature::{supported_features, Feature, Kind};
 use crate::media::{Comparison, ContainerQuery, MediaQuery, Operand, Test};
 use crate::selectors::split_list;
@@ -205,8 +205,7 @@ fn operand_test(token: &str) -> Result<Test, String> {
 fn condition_test(tokens: &[String]) -> Result<Test, String> {
     let first = tokens
         .first()
-        .map(|token| token.to_lowercase())
-        .unwrap_or_default();
+        .map_or_else(String::new, |token| token.to_lowercase());
     let is_negated = first == "not";
     let is_prefixed = is_negated || first == "only";
     let words = tokens.get(usize::from(is_prefixed)..).unwrap_or_default();

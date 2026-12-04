@@ -142,7 +142,7 @@ pub struct HostStates(u8);
 
 impl HostStates {
     /// The states of a list.
-    pub fn of(states: &[HostState]) -> Self {
+    pub fn from_states(states: &[HostState]) -> Self {
         Self(states.iter().fold(0, |bits, state| bits | state.bit()))
     }
 

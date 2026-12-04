@@ -1,7 +1,7 @@
 //! A component's `<style>` reaches only that component's elements: every compound of its selectors
 //! asks for the file's scope class (`svelte-<hash>`), except what `:global` escapes, as Svelte does.
 
-use crate::js::number::js_trim;
+use crate::javascript::number::js_trim;
 use crate::selectors::{collapse, remove_bare_globals, split_list};
 use crate::stylesheet::declarations::cut;
 

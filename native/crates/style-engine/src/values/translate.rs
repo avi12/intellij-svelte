@@ -1,7 +1,7 @@
 //! The translators: a declaration's value in, the style keys it writes out, or the reason it cannot.
 
-use crate::js::number::{is_decimal, js_number, js_trim};
-use crate::js::object::{JsObject, WireValue};
+use crate::javascript::number::{is_decimal, js_number, js_trim};
+use crate::javascript::object::{JsObject, WireValue};
 use crate::values::keys::{engine, wire};
 use crate::values::value::{parse_color, parse_length, split_value};
 use crate::values::Translation;
@@ -49,9 +49,10 @@ const GENERIC_FAMILIES: [(&str, &str); 3] = [
     ("serif", "Serif"),
 ];
 
-/// The four sides, in the order a box shorthand writes them.
-pub(crate) const SIDES: [&str; 4] = ["Top", "Right", "Bottom", "Left"];
-
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "every translator answers a `Translation`"
+)]
 fn single(key: &'static str, value: WireValue) -> Translation {
     let mut object = JsObject::new();
     object.insert(key, value);

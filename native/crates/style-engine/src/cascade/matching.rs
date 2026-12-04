@@ -1,0 +1,228 @@
+//! Which declarations apply to an element, in the order they win.
+
+use std::borrow::Cow;
+use std::cmp::Ordering;
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use crate::cascade::{BoxSize, ContainerRef, Input};
+use crate::selectors::parts::Part;
+use crate::selectors::{matches_selector, ComplexSelector};
+use crate::stylesheet::{
+    parse_declarations, ContainerQuery, Declaration, Rule, ScopeBounds, Stylesheet,
+};
+
+const INLINE_SPECIFICITY: u64 = u64::MAX;
+const UNLAYERED: usize = usize::MAX;
+const STYLE_ATTRIBUTE: &str = "style";
+
+/// Where a declaration was written, for the problem that names it.
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum Source<'a> {
+    Rule { file: &'a str, selector: &'a str },
+    Inline(&'a str),
+}
+
+impl Source<'_> {
+    pub(crate) fn written(self) -> String {
+        match self {
+            Self::Rule { file, selector } => format!("{file}: {selector}"),
+            Self::Inline(text) => format!("style=\"{text}\""),
+        }
+    }
+}
+
+pub(crate) struct Match<'a> {
+    pub(crate) declaration: Cow<'a, Declaration>,
+    specificity: u64,
+    order: usize,
+    pub(crate) source: Source<'a>,
+    layer: usize,
+    pub(crate) part: Option<Part>,
+    pub(crate) is_broad: bool,
+}
+
+// A layer's rank is the last place its name is written across the sheets.
+fn layer_ranks(sheets: &[Arc<Stylesheet>]) -> HashMap<&str, usize> {
+    sheets
+        .iter()
+        .flat_map(|sheet| sheet.layers.iter())
+        .enumerate()
+        .map(|(i_layer, name)| (name.as_str(), i_layer))
+        .collect()
+}
+
+fn is_container_matching(
+    query: &ContainerQuery,
+    containers: &[ContainerRef],
+    input: &Input<'_>,
+    unanswered: &mut Vec<&'static str>,
+) -> bool {
+    let found = containers.iter().find(|candidate| {
+        query
+            .name
+            .as_ref()
+            .is_none_or(|name| candidate.names.contains(name))
+    });
+    let Some(container) = found else {
+        return false;
+    };
+
+    let Some(&BoxSize { width, height }) = input.sizes.get(&container.id) else {
+        return false;
+    };
+
+    let mut environment = input.environment.clone();
+    environment.width = width;
+    environment.height = if container.is_inline_only {
+        f64::NAN
+    } else {
+        height
+    };
+    query.test.matches(&environment, unanswered)
+}
+
+fn is_matched_by_any(selectors: &[ComplexSelector], input: &Input<'_>, id: u32) -> bool {
+    selectors
+        .iter()
+        .any(|selector| matches_selector(selector, input.tree, id))
+}
+
+fn is_in_scope(scope: &ScopeBounds, input: &Input<'_>) -> bool {
+    let mut current = Some(input.id);
+    while let Some(id) = current {
+        if is_matched_by_any(&scope.limits, input, id) {
+            return false;
+        }
+
+        if is_matched_by_any(&scope.roots, input, id) {
+            return true;
+        }
+
+        current = input.tree.parent(id);
+    }
+
+    false
+}
+
+fn is_active(
+    rule: &Rule,
+    containers: &[ContainerRef],
+    input: &Input<'_>,
+    unanswered: &mut Vec<&'static str>,
+) -> bool {
+    let is_media = rule
+        .media
+        .iter()
+        .all(|query| query.matches(input.environment, unanswered));
+    is_media
+        && rule
+            .containers
+            .iter()
+            .all(|query| is_container_matching(query, containers, input, unanswered))
+        && rule
+            .scope
+            .as_ref()
+            .is_none_or(|scope| is_in_scope(scope, input))
+}
+
+// The rule's matches: one set per part its matching selectors name, in the order they name them.
+fn matches_of<'a>(
+    file: &'a str,
+    rule: &'a Rule,
+    selected: &[&ComplexSelector],
+    (order, layer): (usize, usize),
+    out: &mut Vec<Match<'a>>,
+) {
+    let mut parts: Vec<Option<Part>> = Vec::new();
+    for selector in selected {
+        if !parts.contains(&selector.pseudo_element) {
+            parts.push(selector.pseudo_element);
+        }
+    }
+
+    for part in parts {
+        let subject = || {
+            selected
+                .iter()
+                .filter(move |selector| selector.pseudo_element == part)
+        };
+        let specificity = subject()
+            .map(|selector| selector.specificity)
+            .max()
+            .unwrap_or(0);
+        let is_broad = subject().all(|selector| selector.is_broad());
+        out.extend(rule.declarations.iter().map(|declaration| Match {
+            declaration: Cow::Borrowed(declaration),
+            specificity,
+            order,
+            source: Source::Rule {
+                file,
+                selector: &rule.selector_text,
+            },
+            layer,
+            part,
+            is_broad,
+        }));
+    }
+}
+
+fn by_precedence(left: &Match<'_>, right: &Match<'_>) -> Ordering {
+    let is_important = left.declaration.is_important;
+    let layers = if is_important {
+        right.layer.cmp(&left.layer)
+    } else {
+        left.layer.cmp(&right.layer)
+    };
+    is_important
+        .cmp(&right.declaration.is_important)
+        .then(layers)
+        .then(left.specificity.cmp(&right.specificity))
+        .then(left.order.cmp(&right.order))
+}
+
+/// Every declaration that applies, the sheets' and the `style` attribute's, weakest first.
+pub(crate) fn collect<'a>(
+    input: &Input<'a>,
+    containers: &[ContainerRef],
+    unanswered: &mut Vec<&'static str>,
+) -> Vec<Match<'a>> {
+    let ranks = layer_ranks(input.sheets);
+    let mut matches = Vec::new();
+    let rules = input
+        .sheets
+        .iter()
+        .flat_map(|sheet| sheet.rules.iter().map(move |rule| (sheet, rule)));
+    for (i_rule, (sheet, rule)) in rules.enumerate() {
+        if !is_active(rule, containers, input, unanswered) {
+            continue;
+        }
+
+        let selected: Vec<&ComplexSelector> = rule
+            .selectors
+            .iter()
+            .filter(|selector| matches_selector(selector, input.tree, input.id))
+            .collect();
+        let layer = rule.layer.as_ref().map_or(UNLAYERED, |name| {
+            ranks.get(name.as_str()).copied().unwrap_or(0)
+        });
+        matches_of(&sheet.file, rule, &selected, (i_rule, layer), &mut matches);
+    }
+
+    if let Some(text) = input.tree.text_attribute(input.id, STYLE_ATTRIBUTE) {
+        let inline = parse_declarations(text).into_iter().enumerate();
+        matches.extend(inline.map(|(i_declaration, declaration)| Match {
+            declaration: Cow::Owned(declaration),
+            specificity: INLINE_SPECIFICITY,
+            order: i_declaration,
+            source: Source::Inline(text),
+            layer: UNLAYERED,
+            part: None,
+            is_broad: false,
+        }));
+    }
+
+    // Stable, as JavaScript's sort is.
+    matches.sort_by(by_precedence);
+    matches
+}

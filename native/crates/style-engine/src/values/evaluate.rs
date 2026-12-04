@@ -1,7 +1,7 @@
 //! `calc()`, `min()`, `max()`, `clamp()`, `light-dark()` and `color-mix()`: the functions of a value
 //! the engine works out before a property reads it.
 
-use crate::js::number::{
+use crate::javascript::number::{
     format_number, is_decimal, is_js_space, js_extreme, js_number, js_round, js_trim, parse_float,
 };
 use crate::values::value::{channels_of, hex_of};

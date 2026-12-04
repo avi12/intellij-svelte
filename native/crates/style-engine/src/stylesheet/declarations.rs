@@ -1,6 +1,6 @@
 //! The declarations of a block, and the text helpers the stylesheet reader shares.
 
-use crate::js::number::{is_js_space, js_trim};
+use crate::javascript::number::{is_js_space, js_trim};
 
 const IMPORTANT: &str = "important";
 const CUSTOM_PREFIX: &str = "--";

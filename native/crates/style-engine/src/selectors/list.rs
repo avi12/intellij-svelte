@@ -1,7 +1,7 @@
 //! Reading a selector's text: lists split at their top-level commas, whitespace collapsed around
 //! the combinators, and the `:global` wrappers taken off.
 
-use crate::js::number::{is_js_space, js_trim};
+use crate::javascript::number::{is_js_space, js_trim};
 
 const GLOBAL: &str = ":global";
 const GLOBAL_CALL: &str = ":global(";

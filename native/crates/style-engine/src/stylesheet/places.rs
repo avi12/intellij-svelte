@@ -1,6 +1,6 @@
 //! The at-rules that decide where their content sits: `@media`, `@container`, `@layer`, `@scope`.
 
-use crate::js::number::js_trim;
+use crate::javascript::number::js_trim;
 use crate::media::{parse_container_query, parse_media_query, ContainerQuery, MediaQuery};
 use crate::selectors::{parse_selector_list, split_list};
 use crate::stylesheet::parse::{Reader, ScopeBounds};
@@ -86,7 +86,7 @@ fn scope_of(reader: &mut Reader<'_>, prelude: &str, place: &Place) -> Option<Pla
         (Ok(roots), Ok(limits)) => Some(Place {
             scope: Some(Scoping {
                 root: root_text,
-                bounds: (!limits.is_empty()).then(|| ScopeBounds { roots, limits }),
+                bounds: (!limits.is_empty()).then_some(ScopeBounds { roots, limits }),
             }),
             ..place.clone()
         }),
