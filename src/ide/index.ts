@@ -6,9 +6,8 @@ import { MessageType } from "#src/protocol/names/message-type.js";
 import { ideLink } from "./connection.ts";
 
 // One group per area, in the order of the protocol's areas.
-export { actionId, NoActionsError, runAction, setActionState } from "./ui/actions.ts";
 export { ActionPlace } from "#src/protocol/areas/ui/actions.js";
-export type { ActionContext, ActionState } from "#src/protocol/areas/ui/actions.js";
+export type { ActionContext } from "#src/protocol/areas/ui/actions.js";
 export { IdeNotConnectedError } from "./connection.ts";
 export { publicPath } from "./public-files.ts";
 export { addHighlighters } from "./editor/decorations.ts";

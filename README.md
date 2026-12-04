@@ -393,6 +393,7 @@ What a browser has, backed by the IDE, as globals or from `intellij-svelte/web-a
 | `navigator.clipboard.readText()` / `writeText()`   | The clipboard                                           |
 | `matchMedia("(prefers-color-scheme: dark)")`       | The IDE theme, with `change` events                     |
 | `alert`, `confirm`, `prompt`                       | Modal dialogs; each returns a promise                   |
+| `commands`, `action`, `contextMenus`               | As in `chrome.*`, over the IDE's actions and menus      |
 
 Sound has no web equivalent in the IDE's own UI: `intellij-svelte/audio` plays and records PCM through the host's speakers and
 microphone (`AudioPlayer`, `AudioOutput`, `AudioInput`); see [API.md](API.md#audio)
@@ -406,7 +407,6 @@ What an IDE has and a browser does not, from `intellij-svelte/ide`; each area is
 | Editor and project     | `openFile`, `readEditor`, `replaceSelection`, `readProjectInfo`, `showToolWindow`, `isProjectActive`                    |
 | Documents              | `readDocument`, `applyEdits`, `scrollTo`, `onDocumentChanged`, `onEditorClosed`                                         |
 | Decorations and embeds | `addHighlighters`, `mountEmbed`                                                                                         |
-| Actions                | `actionId`, `setActionState`, `runAction`                                                                               |
 | Settings and secrets   | `defineSettings` (from `intellij-svelte/settings`), `secrets.get` / `set` / `delete`                                    |
 | Progress, status bar   | `withProgress({ title }, async progress => { progress.report({ value }) })`, `setStatusBarMessage`, `showHint`          |
 | Providers, lifecycle   | `refreshProviders(kind?)`, `onStop(callback)`                                                                           |

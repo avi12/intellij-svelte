@@ -121,7 +121,7 @@ export function resolveReferences(path: string) {
 /**
  * Types keystrokes into whatever has the keyboard focus. This injects input at the level of the operating system
  * (`java.awt.Robot`): it reaches another application when the IDE is not in front, so use it for what no action
- * can do, and prefer `runAction`.
+ * can do, and prefer `commands.execute`.
  *
  * @example
  * await sendKeys("control shift P");

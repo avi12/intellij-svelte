@@ -40,7 +40,7 @@ const enabledWhenSchema = z.object({
 const actionOptionsSchema = z.object({
   /**
    * The id the action has in the IDE, to keep the id of an earlier plugin (so a keymap entry carries over); by default
-   * the plugin's id and the file's name. `actionId("name")` returns it.
+   * the plugin's id and the file's name. `commands.getAll()` lists it.
    */
   id: z
     .string()

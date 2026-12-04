@@ -30,19 +30,19 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | Name                                   | Kind      | Import from                                                                             |
 | -------------------------------------- | --------- | --------------------------------------------------------------------------------------- |
 | `acceptedValues`                       | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
+| `action`                               | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `ActionClickInfo`                      | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ActionContext`                        | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `ActionGroup`                          | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `ActionGroup`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `ActionGroupId`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `ActionGroupOptions`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `ActionHandler`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `actionId`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `actionIdsFeature`                     | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `actionNamesFeature`                   | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `ActionOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `ActionPlace`                          | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `ActionPlace`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `ActionState`                          | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `addHighlighters`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `AddHighlighters`                      | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `AddonExports`                         | type      | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
@@ -98,6 +98,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ColorsOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `ComboBox`                             | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ComboBoxProps`                        | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `Command`                              | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `commands`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `completionFeature`                    | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
 | `CompletionItem`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `CompletionOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -105,7 +107,12 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `Config`                               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `confirm`                              | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ContainerProps`                       | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ContextMenuError`                     | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `contextMenus`                         | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `ContextType`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ContextType`                          | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `createFakeIde`                        | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `CreateProperties`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `cssProperties`                        | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
 | `cssPseudoClasses`                     | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
 | `cssPseudoElements`                    | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
@@ -248,6 +255,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `IntentionsOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `isJavaObject`                         | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `isProjectActive`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ItemType`                             | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ItemType`                             | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `javaClass`                            | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `javaClassName`                        | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `JavaObject`                           | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
@@ -284,6 +293,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `mediaAnswerSchema`                    | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
 | `MediaQueryList`                       | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `MediaQueryListEvent`                  | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `MenuItemId`                           | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Message`                              | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `MessageHandler`                       | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `MessageIcon`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
@@ -294,7 +304,6 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `MessagingSetup`                       | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `mountEmbed`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `NAMED_TAGS`                           | const     | [intellij-svelte/testing (internal)](#internal-intellij-sveltetesting)                  |
-| `NoActionsError`                       | class     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `normalizeLocale`                      | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
 | `noticeRestartInputs`                  | function  | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
 | `Notification`                         | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -308,6 +317,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `NumberFieldProps`                     | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `offsetAt`                             | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `onAddonSwap`                          | function  | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `OnClickData`                          | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `onDocumentChanged`                    | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `onEditorClosed`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `onFilesChanged`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -400,7 +410,6 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `RevealProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `RuleExpression`                       | type      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `RuleInput`                            | type      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
-| `runAction`                            | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `RunCommand`                           | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `RunConfigurationDefinition`           | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `runConfigurationsFeature`             | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
@@ -430,7 +439,6 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `seq`                                  | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `servePages`                           | function  | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
 | `sessionStorage`                       | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `setActionState`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `setStatusBarMessage`                  | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `SettingsDefaultsError`                | class     | [intellij-svelte/settings](#reference-intellij-sveltesettings)                          |
 | `SettingsPageOptions`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -517,7 +525,9 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `Tree`                                 | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `TreeNode`                             | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `TreeProps`                            | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `UnknownCommandError`                  | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `UnnamedWidget`                        | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `UpdateProperties`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `WebView`                              | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `WebViewPermission`                    | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `WebViewProps`                         | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -1638,7 +1648,7 @@ type. The options of an action as an entrypoint writes them; only `text` and `ru
 
 ```ts
 type ActionOptions = {
-  id?: string; // The id the action has in the IDE, to keep the id of an earlier plugin (so a keymap entry carries over); by default the plugin's id and the file's name. `actionId("name")` returns it.
+  id?: string; // The id the action has in the IDE, to keep the id of an earlier plugin (so a keymap entry carries over); by default the plugin's id and the file's name. `commands.getAll()` lists it.
   text: string; // The `text` of the action, as the menu or toolbar shows it.
   description?: string; // The `description` of the action, shown for it in the IDE.
   enabledWhen?: {
@@ -4728,21 +4738,6 @@ type ActionContext = {
 };
 ```
 
-### `actionId`
-
-function. The id of one of the plugin's own actions, from the name of its entrypoint file, so the plugin's id is never written twice.
-
-```ts
-function actionId<Name extends string>(name: Name): string;
-```
-
-Example:
-
-```ts
-// entrypoints/show-done.action.ts
-await setActionState({ actionId: actionId("show-done"), isSelected: true });
-```
-
 ### `ActionPlace`
 
 enum. The places of the IDE an action runs from, as `ActionPlaces` of the IntelliJ Platform names them: what `context.place` holds. The IDE and other plugins add places of their own, so `place` is any text. One of `ActionPlace`'s values.
@@ -4779,20 +4774,6 @@ const ActionPlace = {
   USAGE_VIEW_POPUP: "UsageViewPopup",
   BOOKMARKS_VIEW_POPUP: "BookmarksPopup"
 } as const;
-```
-
-### `ActionState`
-
-type. The payload that changes how one of the plugin's actions is presented.
-
-```ts
-type ActionState = {
-  actionId: string;
-  isEnabled?: boolean;
-  isVisible?: boolean;
-  isSelected?: boolean;
-  text?: string;
-};
 ```
 
 ### `addHighlighters`
@@ -5180,17 +5161,6 @@ const path = "C:/project/src/main.ts";
 const embed = await mountEmbed({ component: Note, props: { text: "Start here" }, path, afterLine: 4 });
 embed.update({ text: "Now here" });
 await embed.dispose();
-```
-
-### `NoActionsError`
-
-class. What `actionId` throws when the plugin has no action entrypoint, so nothing told it the plugin's id.
-
-```ts
-class NoActionsError extends Error {
-  readonly name: string;
-  constructor();
-}
 ```
 
 ### `onDocumentChanged`
@@ -5645,21 +5615,6 @@ Example:
 const imported = await resolveReferences("C:/app/src/main.ts");
 ```
 
-### `runAction`
-
-function. Runs any action of the IDE, as if the user had picked it, in whatever has the focus.
-
-```ts
-function runAction(id: string): Promise<void>;
-```
-
-Example:
-
-```ts
-await runAction("EditorCopy");
-await runAction("ReformatCode");
-```
-
 ### `ScrollTarget`
 
 type. What `scrollTo` takes.
@@ -5708,7 +5663,7 @@ await secrets.delete("apiToken");
 
 ### `sendKeys`
 
-function. Types keystrokes into whatever has the keyboard focus. This injects input at the level of the operating system (`java.awt.Robot`): it reaches another application when the IDE is not in front, so use it for what no action can do, and prefer `runAction`.
+function. Types keystrokes into whatever has the keyboard focus. This injects input at the level of the operating system (`java.awt.Robot`): it reaches another application when the IDE is not in front, so use it for what no action can do, and prefer `commands.execute`.
 
 ```ts
 function sendKeys(...keys: readonly string[]): Promise<void>;
@@ -5719,20 +5674,6 @@ Example:
 ```ts
 await sendKeys("control shift P");
 await sendKeys("H", "I", "ENTER");
-```
-
-### `setActionState`
-
-function. Changes how one of the plugin's actions is presented from now on: greyed out, hidden, checked, or renamed. The IDE reads this each time it draws the action; a part left out keeps what it had.
-
-```ts
-function setActionState(state: ActionState): Promise<void>;
-```
-
-Example:
-
-```ts
-await setActionState({ actionId: actionId("sync"), isEnabled: false, text: "Syncing…" });
 ```
 
 ### `setStatusBarMessage`
@@ -5889,6 +5830,20 @@ Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteid
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
+### `ContextType`
+
+enum. Where a context menu item shows, as `chrome.contextMenus.ContextType` names it, with the IDE's own places. One of `ContextType`'s values.
+
+```ts
+const ContextType = {
+  ALL: "all",
+  EDITOR: "editor",
+  SELECTION: "selection",
+  FILE: "file",
+  TAB: "tab"
+} as const;
+```
+
 ### `DiagnosticSeverity`
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
@@ -5937,6 +5892,18 @@ Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-
 ### `HighlighterLayer`
 
 Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteide)
+
+### `ItemType`
+
+enum. What a context menu item is, as `chrome.contextMenus.ItemType` names it; the IDE's menus have no radio items. One of `ItemType`'s values.
+
+```ts
+const ItemType = {
+  NORMAL: "normal",
+  CHECKBOX: "checkbox",
+  SEPARATOR: "separator"
+} as const;
+```
 
 ### `LicenseState`
 
@@ -6172,6 +6139,46 @@ Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelte
 
 ## Reference `intellij-svelte/web-apis`
 
+### `action`
+
+const. `chrome.action`: how the plugin's actions look. Where Chrome has one button, the IDE has an action per `<name>.action.ts`, so each call takes the entrypoint's `name`.
+
+```ts
+const action: {
+    setTitle({ name, title }: {
+        name: string;
+        title: string;
+    }): Promise<void>;
+    setIcon({ name, path }: {
+        name: string;
+        path: string;
+    }): Promise<void>;
+    enable(name: string): Promise<void>;
+    disable(name: string): Promise<void>;
+    setVisible({ name, isVisible }: {
+        name: string;
+        isVisible: boolean;
+    }): Promise<void>;
+    setSelected({ name, isSelected }: {
+        name: string;
+        isSelected: boolean;
+    }): Promise<void>;
+    onClicked: import("../events.ts").ChromeEvent<[
+        info: import("./events.ts").ActionClickInfo
+    ]>;
+};
+```
+
+### `ActionClickInfo`
+
+type. Where the user was when one of the plugin's actions ran, and its name.
+
+```ts
+type ActionClickInfo = ActionContext & {
+  name: string;
+};
+```
+
 ### `alert`
 
 function. The web's `alert`, as a modal IDE message; resolves when it is closed.
@@ -6216,6 +6223,47 @@ Example:
 await clipboard.writeText("copied");
 ```
 
+### `Command`
+
+interface. One of the plugin's actions, as `chrome.commands.Command` describes it.
+
+```ts
+interface Command {
+  name: string; // The entrypoint's name: `show-done` for `show-done.action.ts`.
+  id: string; // The id the action has in the IDE.
+  description: string; // The text the IDE shows for it.
+  shortcut: string; // The first keyboard shortcut of the active keymap, empty when it has none.
+}
+```
+
+### `commands`
+
+const. `chrome.commands`: the plugin's actions, and running any action of the IDE.
+
+```ts
+const commands: {
+    getAll(): Promise<{
+        id: string;
+        description: string;
+        shortcut: string;
+        name: string;
+    }[]>;
+    execute(command: string): Promise<void>;
+    openShortcutSettings(): Promise<void>;
+    onCommand: import("../events.ts").ChromeEvent<[
+        name: string,
+        context: {
+            path: string | null;
+            selectedPaths: string[];
+            selectionStart: number | null;
+            selectionEnd: number | null;
+            place: string | null;
+            isSelected: boolean | null;
+        }
+    ]>;
+};
+```
+
 ### `confirm`
 
 function. The web's `confirm`; resolves `true` when the user pressed OK.
@@ -6229,6 +6277,50 @@ Example:
 ```ts
 if (await confirm("Delete all?")) clear();
 ```
+
+### `ContextMenuError`
+
+class. What a call to `contextMenus` rejects with when the items would not make a menu.
+
+```ts
+class ContextMenuError extends Error {
+  readonly name: string;
+}
+```
+
+### `contextMenus`
+
+const. `chrome.contextMenus`: items in the context menus of the editor, the Project view and editor tabs. They last until removed or the plugin stops.
+
+```ts
+const contextMenus: {
+    create({ id: given, ...properties }: CreateProperties): Promise<MenuItemId>;
+    update(id: MenuItemId, changes: UpdateProperties): Promise<void>;
+    remove: typeof remove;
+    removeAll(): Promise<void>;
+    onClicked: import("../events.js").ChromeEvent<[
+        info: OnClickData
+    ]>;
+};
+```
+
+### `ContextType`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `CreateProperties`
+
+interface. What `chrome.contextMenus.create` takes.
+
+```ts
+interface CreateProperties extends UpdateProperties {
+  id?: MenuItemId; // The item's id; one is made when left out.
+}
+```
+
+### `ItemType`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
 ### `localStorage`
 
@@ -6282,6 +6374,14 @@ class MediaQueryListEvent extends Event {
   readonly media: string;
   constructor({ matches: isMatching, media }: { matches: boolean; media: string });
 }
+```
+
+### `MenuItemId`
+
+type. The id of a context menu item.
+
+```ts
+type MenuItemId = string | number;
 ```
 
 ### `Notification`
@@ -6356,6 +6456,20 @@ interface NotificationOptions {
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
+### `OnClickData`
+
+interface. What `onClicked` is given, as `chrome.contextMenus.OnClickData`, with where the IDE says the user was.
+
+```ts
+interface OnClickData extends Omit<MenuClick, "id" | "selectionText"> {
+  menuItemId: MenuItemId;
+  parentMenuItemId?: MenuItemId;
+  checked?: boolean; // For a checkbox, what it is now.
+  wasChecked?: boolean; // For a checkbox, what it was before the click.
+  selectionText?: string;
+}
+```
+
 ### `projectStorage`
 
 const. What the web has no word for: storage that belongs to the open project.
@@ -6420,6 +6534,33 @@ class Storage {
 ### `StorageScope`
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `UnknownCommandError`
+
+class. What naming one of the plugin's own commands throws when it has no such action entrypoint.
+
+```ts
+class UnknownCommandError extends Error {
+  readonly name: string;
+  constructor(name: string);
+}
+```
+
+### `UpdateProperties`
+
+interface. What changes an item, as `chrome.contextMenus.update` takes it; a part left out keeps what it had.
+
+```ts
+interface UpdateProperties {
+  title?: string; // What the menu shows; a separator has none.
+  type?: ItemType;
+  checked?: boolean; // Whether a checkbox is checked.
+  contexts?: readonly ContextType[]; // Where the item shows; the editor when left out.
+  enabled?: boolean;
+  visible?: boolean;
+  parentId?: MenuItemId; // The item this one is in a submenu of.
+}
+```
 
 ## Reference `intellij-svelte/bridge`
 
@@ -7635,6 +7776,20 @@ function. A plugin running against an IDE that is a few lines of code, over an i
 
 ```ts
 function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): Promise<{
+  contextMenuItems: () => {
+    id: string;
+    parentId: string | null;
+    type: "checkbox" | "normal" | "separator";
+    title: string;
+    contexts: ("all" | "editor" | "file" | "selection" | "tab")[];
+    isSelected: boolean;
+    isEnabled: boolean;
+    isVisible: boolean;
+  }[];
+  clickContextMenu(
+    id: string,
+    place?: Partial<Omit<import("../protocol/areas/web/commands.ts").MenuClick, "id">>
+  ): Promise<void>;
   files: Map<
     string,
     {
@@ -8556,7 +8711,7 @@ Framework plumbing: the generated entry module and the framework call it. A plug
 
 ### `actionIdsFeature`
 
-function. Tells `actionId` the ids of the actions that name one of their own (`defineAction({ id })`), by entrypoint name.
+function. Tells the ids of the actions that name one of their own (`defineAction({ id })`), by entrypoint name.
 
 ```ts
 function actionIdsFeature(ids: Readonly<Record<string, string>>): () => () => void;
@@ -8564,7 +8719,7 @@ function actionIdsFeature(ids: Readonly<Record<string, string>>): () => () => vo
 
 ### `actionNamesFeature`
 
-function. Tells `actionId` which plugin is running; the entry the build generates lists it when the plugin has actions.
+function. Tells which plugin is running; the entry the build generates lists it when the plugin has actions.
 
 ```ts
 function actionNamesFeature(pluginId: string): () => () => void;
