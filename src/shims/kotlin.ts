@@ -45,6 +45,13 @@ export function kotlinString(text: string) {
   return `"${escaped.join("")}"`;
 }
 
+/** A name as part of a Kotlin class name: `my-script` is `MyScript`. */
+export function pascalCase(name: string) {
+  const words = name.split(/[^A-Za-z0-9]+/u).filter(Boolean);
+  const pascal = words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join("");
+  return /^\d/u.test(pascal) ? `W${pascal}` : pascal;
+}
+
 /** A list of strings as a Kotlin `listOf(...)`. */
 export function kotlinList(values: readonly string[]) {
   return values.length === 0 ? "emptyList()" : `listOf(${values.map(kotlinString).join(", ")})`;

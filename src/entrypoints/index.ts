@@ -44,3 +44,16 @@ export type { CheckinOptions } from "#src/pipeline/kinds/project/checkin.js";
 export type { CheckinCommit } from "#src/protocol/areas/project/checkin.js";
 export type { BuildToolOptions } from "#src/pipeline/kinds/project/build-tool.js";
 export type { BuildReload } from "#src/protocol/areas/project/build-tool.js";
+export type {
+  ProducedConfiguration,
+  ProducerFile,
+  RunCommand,
+  RunConfigurationDefinition,
+  RunContext,
+  RunEditorProps,
+  RunProducer
+} from "#src/pipeline/kinds/execution/run-definition.js";
+export { defineRunConfiguration } from "./run.ts";
+export { DebugRequest } from "#src/pipeline/kinds/execution/debug-definition.js";
+export type { DebugAdapter, DebugConfiguration } from "#src/pipeline/kinds/execution/debug-definition.js";
+export type { RunDebugger } from "#src/pipeline/kinds/execution/run-definition.js";

@@ -8,3 +8,7 @@ export { fileTemplatesFeature } from "./app/features/project/file-templates.ts";
 export { projectTemplatesFeature } from "./app/features/project/project-templates.ts";
 export { checkinFeature } from "./app/features/project/checkin.ts";
 export { buildToolsFeature } from "./app/features/project/build-tools.ts";
+export {
+  replaceRunConfigurationInDevelopment,
+  runConfigurationsFeature
+} from "./app/features/execution/run-configurations.ts";

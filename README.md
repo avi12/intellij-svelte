@@ -119,6 +119,26 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.filetemplate.svelte`    | A New menu wizard: `defineFileTemplate({ title, values, generate })`; the component is the dialog                                                                    |
 | `<name>.checkin.ts`             | A check the Commit runs: `export const checkin = defineCheckinHandler({ beforeCheckin, afterCheckin })`                                                              |
 | `<name>.buildtool.ts`           | A build tool whose files the IDE watches: `export const buildTool = defineBuildTool({ name, settingsFiles, reload })`                                                |
+| File                            | What it is                                                                                                                                                           |
+| --------------------------      | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<name>.toolwindow.svelte`      | A tool window: `export const toolWindow = defineToolWindow({ title, anchor, icon })` in its module script                                                            |
+| `<name>.action.ts`              | An action: `export const action = defineAction({ text, shortcut, run() {} })`                                                                                        |
+| `<name>.settings.svelte`        | A page of the Settings dialog; `export const settingsPage = defineSettingsPage({ title, parent })` is optional                                                       |
+| `background.ts`                 | Runs when a project opens: `export const background = defineBackground(() => {})`                                                                                    |
+| `<name>.run.ts`                 | A run configuration type: `export const runConfiguration = defineRunConfiguration({ options, editor, run, producer })`                                               |
+| `<name>.diagnostics.ts`         | Problems underlined in the editor, with fixes: `defineDiagnostics({ filePatterns, run })`                                                                            |
+| `<name>.inlays.ts`              | Small pictures inside a line: `defineInlays({ filePatterns, run })`                                                                                                  |
+| `<name>.completion.ts`          | Suggestions at the caret: `defineCompletion({ filePatterns, run })`                                                                                                  |
+| `<name>.hover.ts`               | Documentation under the pointer: `defineHover({ filePatterns, run })`                                                                                                |
+| `<name>.intentions.ts`          | Alt+Enter actions at the caret, each a title and text edits: `defineIntentions({ filePatterns, run })`                                                               |
+| `<name>.intentions.ts`          | Alt+Enter actions at the caret, each a title and text edits: `defineIntentions({ filePatterns, run })`                                                               |
+| `<name>.references.ts`          | Links to files and places: `defineReferences({ filePatterns, run })`                                                                                                 |
+| `<name>.statusbar.ts`           | A status bar widget, live from Node: `export const statusBar = defineStatusBarWidget({ text }); statusBar.update({ text })` (`.svelte`: a click opens it as a popup) |
+| `<name>.icons.ts`               | The icon of the files whose name matches a pattern: `export const icons = defineFileIcons({ "*.toy": "icons/toy.svg" })`                                             |
+| `<name>.tabs.ts`                | The colour and tooltip of editor tabs by file name: `export const tabs = defineEditorTabs({ "*.test.*": "#2e7d32" })`                                                |
+| `<name>.badges.ts`              | A text after the name of files and folders in the project view: `export const badges = defineProjectBadges({ "*.test.*": "test" })`                                  |
+| `<name>.extension.ts`           | Any extension point of the IDE: `export const extension = defineExtension("com.intellij.<point>", { ... })`                                                          |
+| `<name>.theme.ts`               | A theme: `export const theme = defineTheme({ name, colors, ui, editorScheme })`; no `isDark` makes light and dark                                                    |
 
 `intellij-svelte.config.ts` exports `config = defineConfig({ manifest, ... })`: the manifest is the plugin's identity;
 `declarative`, `resources` and `languages` hold what needs no code (below)
@@ -416,6 +436,52 @@ if (state === LicenseState.UNLICENSED) {
 ```
 
 Each applies live under `dev`
+
+## Run configurations
+
+`<name>.run.ts` adds a type to Run/Debug Configurations. Only `run` is required: it names the program, and its
+output shows in the Run tool window
+
+```ts
+export const runConfiguration = defineRunConfiguration({
+  options: z.object({ script: z.string().default("dev") }),
+  editor: ScriptEditor,
+  run: ({ options }) => ({ command: "npm", args: ["run", options.script] }),
+  producer: { filePatterns: ["package.json"], produce: () => ({ name: "dev" }) }
+});
+```
+
+- `options` are saved with each configuration; every one needs a default
+- `editor` is a Svelte component with `let { options }: RunEditorProps<Options> = $props()`; bind fields to
+  `$options.script`
+- `validate(options)` returns why a configuration cannot run
+- Under `dev`, adding, editing and removing a `.run.ts` file applies live
+
+### Debugging
+
+Add `debug` and the Debug button, breakpoints, stepping, frames, variables and "Evaluate Expression" work. The
+framework speaks the [Debug Adapter Protocol](https://microsoft.github.io/debug-adapter-protocol/), so name your
+language's adapter instead of writing a debugger
+
+```ts
+debug: {
+  filePatterns: ["*.py"],
+  start: ({ options }) => ({
+    adapter: { command: "python", args: ["-m", "debugpy.adapter"] },
+    arguments: { program: options.program }
+  })
+}
+```
+
+- `filePatterns` are the files that take breakpoints
+- `adapter` is `{ command, args }` for a process on stdin and stdout, or `{ port }` for one already listening
+- `request: "attach"` joins a running program; `launch` is the default
+- Conditions go to the adapter; a breakpoint that only logs is a log point
+- Not supported: adapters that ask the client to open child sessions or a terminal (`startDebugging`,
+  `runInTerminal`), data and function breakpoints, setting a variable's value
+- Under `dev`, adding, editing and removing `debug` applies live; a session already running keeps its adapter
+
+See `examples/runner-mini`, whose `public/steps-adapter.mjs` debugs a toy language
 
 ## Language features
 

@@ -1,0 +1,221 @@
+import type { Component } from "svelte";
+import { writable } from "svelte/store";
+import { z } from "zod";
+
+import type { PluginFeatureContext } from "#src/app/feature.js";
+import { trackEmbedClose } from "#src/ide/editor/embed-closes.js";
+import { runConfigurationSchema } from "#src/pipeline/kinds/execution/run-definition.js";
+import type { RunConfiguration } from "#src/pipeline/kinds/execution/run-definition.js";
+import { RUN_EDITOR_SURFACE_PREFIX, runCommandSchema } from "#src/protocol/areas/execution/run.js";
+import { MessageType } from "#src/protocol/names/message-type.js";
+
+import { attachDebugging } from "./debug-sessions.ts";
+
+type Options = Record<string, unknown>;
+
+const jsonOptionsSchema = z.record(z.string(), z.json());
+
+/** The definitions of the running plugin, by run type: read as the IDE asks, so a replaced one is the next answer. */
+const registry = new Map<string, RunConfiguration>();
+
+function checked({ type, definition }: { type: string; definition: unknown }) {
+  const parsed = runConfigurationSchema.safeParse(definition);
+  if (!parsed.success) {
+    throw new Error(`${type}.run: ${z.prettifyError(parsed.error)}`);
+  }
+
+  return parsed.data;
+}
+
+function definitionOf(type: string) {
+  const definition = registry.get(type);
+  if (!definition) {
+    throw new Error(`no run configuration "${type}" is registered: is there a ${type}.run.ts entrypoint?`);
+  }
+
+  return definition;
+}
+
+/** The stored options checked by the schema: one that no longer fits takes its default, the others are kept. */
+function readOptions({ schema, stored }: { schema: z.ZodObject; stored: Options }) {
+  const parsed = schema.safeParse(stored);
+  if (parsed.success) {
+    return parsed.data;
+  }
+
+  const unfit = new Set(parsed.error.issues.map(issue => String(issue.path[0])));
+  const kept = schema.safeParse(Object.fromEntries(Object.entries(stored).filter(([key]) => !unfit.has(key))));
+  return kept.success ? kept.data : schema.parse({});
+}
+
+function problemOf({ definition, options }: { definition: RunConfiguration; options: Options }) {
+  const parsed = definition.options.safeParse(options);
+  return parsed.success ? (definition.validate?.(parsed.data) ?? null) : z.prettifyError(parsed.error);
+}
+
+/**
+ * Swaps one edited run configuration into the running plugin; what is open and the other types stay. The build
+ * lists this in the generated entry of a development run; plugin code never calls it.
+ *
+ * @param options - The run type, and the new definition, or nothing when the edited module did not load, which keeps
+ *   the one before it.
+ * @example
+ *   replaceRunConfigurationInDevelopment({ type: "script", definition: module?.runConfiguration });
+ */
+export function replaceRunConfigurationInDevelopment({ type, definition }: { type: string; definition: unknown }) {
+  if (definition === undefined) {
+    return;
+  }
+
+  registry.set(
+    type,
+    checked({
+      type,
+      definition
+    })
+  );
+  console.error(`[hot] run configuration ${type} replaced`);
+}
+
+/**
+ * Answers the IDE's questions about run configurations and mounts their editors. The build lists this in the
+ * generated entry for the `.run.ts` entrypoints; plugin code never calls it.
+ *
+ * @param definitions - The export of each `.run.ts` file, by the file's name.
+ * @returns The feature `runPlugin` attaches.
+ * @example
+ *   runPlugin({ features: [runConfigurationsFeature({ script: runConfiguration })] });
+ */
+export function runConfigurationsFeature(definitions: Readonly<Record<string, unknown>>) {
+  return (context: PluginFeatureContext) => {
+    const { link, connected, surfaceResolvers } = context;
+    const editors = new Map<string, (stored: Options) => void>();
+    registry.clear();
+    for (const [type, definition] of Object.entries(definitions)) {
+      registry.set(
+        type,
+        checked({
+          type,
+          definition
+        })
+      );
+    }
+
+    async function openEditor(surface: string) {
+      const { type, options: stored } = await link.sendMessage(MessageType.READ_RUN_EDITOR, { surface });
+      const definition = definitionOf(type);
+      const { editor, options: schema } = definition;
+      if (!editor) {
+        return undefined;
+      }
+
+      const store = writable(
+        readOptions({
+          schema,
+          stored
+        })
+      );
+      // What the host sets (opening, Reset) is not an edit of the user's
+      let isFromHost = true;
+      function report(options: Options) {
+        const current = definitionOf(type);
+        link.notify(MessageType.CHANGE_RUN_EDITOR, {
+          surface,
+          options: jsonOptionsSchema.parse(options),
+          problem: problemOf({
+            definition: current,
+            options
+          }),
+          isEdit: !isFromHost
+        });
+      }
+
+      const unsubscribe = store.subscribe(report);
+      isFromHost = false;
+      editors.set(surface, next => {
+        isFromHost = true;
+        store.set(
+          readOptions({
+            schema: definitionOf(type).options,
+            stored: next
+          })
+        );
+        isFromHost = false;
+      });
+      trackEmbedClose({
+        surface,
+        onClose() {
+          unsubscribe();
+          editors.delete(surface);
+        }
+      });
+      const component = editor;
+      function bound(...[internals]: Parameters<Component>) {
+        return component(internals, { options: store });
+      }
+
+      return bound;
+    }
+
+    function resolveEditor(surface: string) {
+      return surface.startsWith(RUN_EDITOR_SURFACE_PREFIX) ? openEditor(surface) : undefined;
+    }
+
+    surfaceResolvers.add(resolveEditor);
+    const detachDebugging = attachDebugging({
+      context,
+      definitionOf
+    });
+    const listeners = [
+      link.onMessage(MessageType.RUN_COMMAND, async ({ data: { type, options: stored, projectPath } }) => {
+        await connected;
+        const definition = definitionOf(type);
+        const options = readOptions({
+          schema: definition.options,
+          stored
+        });
+        const problem = definition.validate?.(options);
+        if (problem !== undefined) {
+          throw new Error(problem);
+        }
+
+        return runCommandSchema.parse(
+          await definition.run({
+            options,
+            projectPath
+          })
+        );
+      }),
+      link.onMessage(MessageType.PRODUCE_RUN_CONFIGURATION, async ({ data: { type, path, projectPath } }) => {
+        await connected;
+        const { producer, options: schema } = definitionOf(type);
+        const produced = await producer?.produce({
+          path,
+          projectPath
+        });
+        if (!produced) {
+          return { produced: null };
+        }
+
+        return {
+          produced: {
+            name: produced.name,
+            options: jsonOptionsSchema.parse(schema.parse(produced.options ?? {}))
+          }
+        };
+      }),
+      link.onMessage(MessageType.RESET_RUN_EDITOR, ({ data: { surface, options } }) => {
+        editors.get(surface)?.(options);
+      })
+    ];
+
+    return () => {
+      detachDebugging();
+      surfaceResolvers.delete(resolveEditor);
+      editors.clear();
+      for (const stop of listeners) {
+        stop();
+      }
+    };
+  };
+}

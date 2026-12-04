@@ -5,7 +5,7 @@ import { element } from "#src/pipeline/descriptor/xml.js";
 import { hostClass, PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js";
-import { generatedClass, kotlinFile, kotlinString } from "#src/shims/kotlin.js";
+import { generatedClass, kotlinFile, kotlinString, pascalCase } from "#src/shims/kotlin.js";
 
 /**
  * A built-in status bar widget a new widget is placed next to.
@@ -100,12 +100,6 @@ interface PlannedStatusBar {
     readonly path: string;
     readonly text: string;
   };
-}
-
-function pascalCase(name: string) {
-  const words = name.split(/[^A-Za-z0-9]+/u).filter(Boolean);
-  const pascal = words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join("");
-  return /^\d/u.test(pascal) ? `W${pascal}` : pascal;
 }
 
 function orderOf({

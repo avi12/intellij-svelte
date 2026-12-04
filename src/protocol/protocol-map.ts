@@ -6,6 +6,8 @@ import type { EmbedsProtocolMap } from "./areas/editor/embeds.ts";
 import type { FoldingProtocolMap } from "./areas/editor/folding.ts";
 import type { LineMarkersProtocolMap } from "./areas/editor/line-markers.ts";
 import type { WorkspaceProtocolMap } from "./areas/editor/workspace.ts";
+import type { DebugProtocolMap } from "./areas/execution/debug.ts";
+import type { RunProtocolMap } from "./areas/execution/run.ts";
 import type { ColorsProtocolMap } from "./areas/language/colors.ts";
 import type { CompletionProtocolMap } from "./areas/language/completion.ts";
 import type { DiagnosticsProtocolMap } from "./areas/language/diagnostics.ts";
@@ -89,4 +91,6 @@ export interface IdeProtocolMap
     TemplatesProtocolMap,
     CheckinProtocolMap,
     LicensingProtocolMap,
-    BuildToolProtocolMap {}
+    BuildToolProtocolMap,
+    RunProtocolMap,
+    DebugProtocolMap {}

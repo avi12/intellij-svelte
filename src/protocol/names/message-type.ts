@@ -6,6 +6,8 @@ import { EmbedsMessageType } from "#src/protocol/areas/editor/embeds.js";
 import { FoldingMessageType } from "#src/protocol/areas/editor/folding.js";
 import { LineMarkersMessageType } from "#src/protocol/areas/editor/line-markers.js";
 import { WorkspaceMessageType } from "#src/protocol/areas/editor/workspace.js";
+import { DebugMessageType } from "#src/protocol/areas/execution/debug.js";
+import { RunMessageType } from "#src/protocol/areas/execution/run.js";
 import { ColorsMessageType } from "#src/protocol/areas/language/colors.js";
 import { CompletionMessageType } from "#src/protocol/areas/language/completion.js";
 import { DiagnosticsMessageType } from "#src/protocol/areas/language/diagnostics.js";
@@ -86,7 +88,9 @@ export const MessageType = {
   ...TemplatesMessageType,
   ...CheckinMessageType,
   ...LicensingMessageType,
-  ...BuildToolMessageType
+  ...BuildToolMessageType,
+  ...RunMessageType,
+  ...DebugMessageType
 } as const;
 
 /** One member of `MessageType`. */

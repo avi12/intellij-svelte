@@ -185,7 +185,8 @@ test("an edited feature takes the old one's place on the same link, and a remove
       host: createOpsHost({ send() {} }),
       connected: Promise.resolve(undefined),
       surfaces: new Map(),
-      actions: new Map()
+      actions: new Map(),
+      surfaceResolvers: new Set()
     });
   }
 

@@ -20,7 +20,13 @@ export interface PluginFeatureContext {
 
   /** What a feature that owns actions of its own runs for each, by action id. */
   readonly actions: Map<string, ActionHandler>;
+
+  /** What finds the component of a surface `surfaces` does not name, for surfaces made as the IDE asks. */
+  readonly surfaceResolvers: Set<SurfaceResolver>;
 }
+
+/** The component of a surface, or `undefined` for a surface that is not the resolver's. */
+export type SurfaceResolver = (surface: string) => Promise<Component | undefined> | undefined;
 
 /**
  * One area's share of a running plugin: it is called once, before the

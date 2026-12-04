@@ -148,4 +148,21 @@ internal object MessageType {
 
   const val SET_BUILD_TOOLS = "setBuildTools"
   const val RELOAD_BUILD_TOOL = "reloadBuildTool"
+  const val RUN_COMMAND = "runCommand"
+  const val PRODUCE_RUN_CONFIGURATION = "produceRunConfiguration"
+  const val READ_RUN_EDITOR = "readRunEditor"
+  const val RESET_RUN_EDITOR = "resetRunEditor"
+  const val CHANGE_RUN_EDITOR = "changeRunEditor"
+
+  const val START_DEBUG_SESSION = "startDebugSession"
+  const val SET_DEBUG_BREAKPOINTS = "setDebugBreakpoints"
+  const val CONTROL_DEBUG_SESSION = "controlDebugSession"
+  const val READ_DEBUG_FRAMES = "readDebugFrames"
+  const val READ_DEBUG_SCOPES = "readDebugScopes"
+  const val READ_DEBUG_VARIABLES = "readDebugVariables"
+  const val EVALUATE_IN_DEBUG_SESSION = "evaluateInDebugSession"
+  const val DEBUG_OUTPUT = "debugOutput"
+  const val DEBUG_STOPPED = "debugStopped"
+  const val DEBUG_CONTINUED = "debugContinued"
+  const val DEBUG_ENDED = "debugEnded"
 }

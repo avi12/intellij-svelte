@@ -183,3 +183,18 @@ fn a_sandbox_applies_a_theme_added_or_removed() {
         assert_eq!(found.action, Action::Apply);
     }
 }
+
+/// What `prepare --dev` writes for a `.run.ts` entrypoint: generated classes, contributions, properties.
+#[test]
+fn a_sandbox_never_reloads_for_an_added_edited_or_removed_run_configuration() {
+    let files = [
+        "src/main/kotlin/com/avi12/intellijsvelte/generated/ARunConfigurationType.kt",
+        "src/main/resources/intellij-svelte-dev.json",
+        "src/main/resources/intellij-svelte.properties",
+    ];
+    let (none, added) = (host(&[], 1, ""), host(&files, 1, ""));
+    let action = |before, after| plan(before, after, &is_non_dynamic, true).action;
+    assert_eq!(action(&none, &added), Action::Swap { is_applied: true });
+    assert_eq!(action(&added, &none), Action::Swap { is_applied: true });
+    assert_eq!(changed(&[files[2]], ("", ""), true).action, Action::Apply);
+}

@@ -10,6 +10,7 @@ import { fileIconsKind } from "./cosmetics/file-icons.ts";
 import { projectBadgesKind } from "./cosmetics/project-badges.ts";
 import { styledThemeKind, themeKind } from "./cosmetics/theme.ts";
 import { bindKind } from "./definition.ts";
+import { runConfigurationKind } from "./execution/run-configuration.ts";
 import { extensionKind } from "./extension.ts";
 import { KINDS } from "./kinds.ts";
 import { EDITING_KINDS } from "./language/editing/editing-kinds.ts";
@@ -55,7 +56,8 @@ test("the registry lists every kind once, each naming its entrypoints by a `name
     projectTemplateKind.kind,
     fileTemplateKind.kind,
     checkinKind.kind,
-    buildToolKind.kind
+    buildToolKind.kind,
+    runConfigurationKind.kind
   ]);
   assert.equal(new Set(names).size, names.length);
   for (const { kind, pattern, indexFile } of KINDS) {

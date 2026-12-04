@@ -97,7 +97,8 @@ test("a feature detaches its handler, so a run that follows an edit replaces the
     host: createOpsHost({ send() {} }),
     connected: Promise.resolve(undefined),
     surfaces: new Map(),
-    actions: new Map()
+    actions: new Map(),
+    surfaceResolvers: new Set()
   };
   function attach(html: string) {
     return hoverFeature({

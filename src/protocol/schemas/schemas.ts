@@ -6,6 +6,8 @@ import { EMBEDS_SCHEMAS } from "#src/protocol/areas/editor/embeds.js";
 import { FOLDING_SCHEMAS } from "#src/protocol/areas/editor/folding.js";
 import { LINE_MARKERS_SCHEMAS } from "#src/protocol/areas/editor/line-markers.js";
 import { WORKSPACE_SCHEMAS } from "#src/protocol/areas/editor/workspace.js";
+import { DEBUG_SCHEMAS } from "#src/protocol/areas/execution/debug.js";
+import { RUN_SCHEMAS } from "#src/protocol/areas/execution/run.js";
 import { COLORS_SCHEMAS } from "#src/protocol/areas/language/colors.js";
 import { COMPLETION_SCHEMAS } from "#src/protocol/areas/language/completion.js";
 import { DIAGNOSTICS_SCHEMAS } from "#src/protocol/areas/language/diagnostics.js";
@@ -90,5 +92,7 @@ export const MESSAGE_SCHEMAS = {
   ...TEMPLATES_SCHEMAS,
   ...CHECKIN_SCHEMAS,
   ...LICENSING_SCHEMAS,
-  ...BUILD_TOOL_SCHEMAS
+  ...BUILD_TOOL_SCHEMAS,
+  ...RUN_SCHEMAS,
+  ...DEBUG_SCHEMAS
 } as const satisfies Record<keyof IdeProtocolMap, MessageSchemas>;
