@@ -1,5 +1,5 @@
 //! The parts of a component a stylesheet can reach with a pseudo-element, and the states only the
-//! host knows: the one place that says which exist, as `src/css/selectors/parts.ts` does.
+//! host knows: the one place that says which exist; `src/protocol/names/parts.ts` mirrors the names.
 
 use serde::{Deserialize, Serialize};
 

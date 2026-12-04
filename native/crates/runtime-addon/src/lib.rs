@@ -4,6 +4,8 @@
 //! no state that JavaScript cannot give again, so a swap loses nothing. What crosses as JSON is
 //! read into the engine's own types, which reject what they do not know.
 
+pub mod css;
+
 use napi::{Error, Result, Status};
 use napi_derive::napi;
 use serde::de::DeserializeOwned;

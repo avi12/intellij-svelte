@@ -6,6 +6,7 @@ mod parse;
 use std::cmp::Ordering;
 
 use crate::environment::Environment;
+use crate::environment::HostEnvironment;
 use feature::{Feature, Reading};
 
 pub use parse::{parse_container_query, parse_media_query};
@@ -135,6 +136,31 @@ impl MediaQuery {
             .iter()
             .any(|query| query.matches(environment, unanswered))
     }
+}
+
+/// The web's `matchMedia`: whether a query matches the user's setup, and the features it asked
+/// that the host cannot answer. A window has no size of its own, so `width` and `height` match
+/// nothing, and a query that cannot be read never matches.
+pub fn match_media(
+    query: &str,
+    is_dark: bool,
+    host: Option<&HostEnvironment>,
+) -> (bool, Vec<&'static str>) {
+    let mut unanswered = Vec::new();
+    let Ok(parsed) = parse_media_query(query) else {
+        return (false, unanswered);
+    };
+
+    let mut environment = Environment::default();
+    if let Some(host) = host {
+        environment.apply_host(host);
+    }
+
+    environment.is_dark = is_dark;
+    environment.width = f64::NAN;
+    environment.height = f64::NAN;
+    let is_matching = parsed.matches(&environment, &mut unanswered);
+    (is_matching, unanswered)
 }
 
 /// One `@container`: which container it asks, and what about its size.
