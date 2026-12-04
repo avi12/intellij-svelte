@@ -49,10 +49,17 @@ internal object NodeQuery {
     spec: ProviderSpec,
     snapshot: DocumentSnapshot,
     offset: Int? = null
+  ): CompletableFuture<JsonValue> = send(project, kind.messageType, snapshot.toRequest(spec.provider, offset))
+
+  /** Sends a request that is more than a document and an offset; the app is started when it was not. Never waits. */
+  fun send(
+    project: Project,
+    messageType: String,
+    request: JsonValue
   ): CompletableFuture<JsonValue> {
     val host = project.service<HostService>()
     host.ensureStarted()
-    return host.messenger.request(kind.messageType, snapshot.toRequest(spec.provider, offset))
+    return host.messenger.request(messageType, request)
   }
 
   /**

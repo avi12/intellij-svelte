@@ -99,7 +99,7 @@ export function providerProperties<Planned extends PlannedProvider>({
 }: {
   key: string;
   planned: readonly Planned[];
-  describe?(provider: Planned): Readonly<Record<string, string | number | boolean>>;
+  describe?(provider: Planned): Readonly<Record<string, unknown>>;
 }) {
   if (planned.length === 0) {
     return {};

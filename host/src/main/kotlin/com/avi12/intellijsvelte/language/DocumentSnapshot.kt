@@ -16,10 +16,14 @@ internal class DocumentSnapshot(
   val text: String,
   val version: Long
 ) {
-  /** The document as the app's schema spells it, for [provider], with the caret or pointer [offset] when there is one. */
+  /**
+   * The document as the app's schema spells it, for [provider], with the caret or pointer [offset] when there is one
+   * and what else the message carries.
+   */
   fun toRequest(
     provider: String,
-    offset: Int?
+    offset: Int?,
+    extras: Map<String, JsonValue> = emptyMap()
   ): JsonValue {
     val members =
       linkedMapOf(
@@ -30,6 +34,7 @@ internal class DocumentSnapshot(
         Field.VERSION to JsonNumber(version.toDouble())
       )
     offset?.let { members[Field.OFFSET] = it.toJson() }
+    members.putAll(extras)
     return JsonObject(members)
   }
 
