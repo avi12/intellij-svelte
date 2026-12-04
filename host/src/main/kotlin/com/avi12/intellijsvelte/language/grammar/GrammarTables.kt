@@ -104,7 +104,8 @@ internal data class GrammarRule(
   val body: Expression
 )
 
-internal data class StructureRule(
+/** A node type and the child type that is its name. */
+internal data class NamedRule(
   val rule: String,
   val name: String
 )
@@ -114,11 +115,42 @@ internal data class BracePairTokens(
   val close: Int
 )
 
+/** The formatter's rules: the node types indented and the tokens spaced. */
+internal data class FormatRules(
+  val indent: Set<String>,
+  val spaceBefore: Set<Int>,
+  val spaceAfter: Set<Int>,
+  val noSpaceBefore: Set<Int>,
+  val noSpaceAfter: Set<Int>
+)
+
+/** What names are: who declares and uses them, and how far they are seen. */
+internal data class NamingRules(
+  val declarations: List<NamedRule> = emptyList(),
+  val references: List<NamedRule> = emptyList(),
+  val scopes: Set<String> = emptySet(),
+  val exports: Set<String> = emptySet()
+)
+
+/** The parts of the tree the editor folds, lists and matches. */
+internal data class OutlineRules(
+  val folds: Set<String> = emptySet(),
+  val structure: List<NamedRule> = emptyList(),
+  val braces: List<BracePairTokens> = emptyList()
+)
+
+/** What typing and its settings page follow. */
+internal data class EditingRules(
+  val format: FormatRules? = null,
+  val quotes: Set<Char> = emptySet(),
+  val sample: String? = null
+)
+
 internal class GrammarTables(
   val tokens: List<TokenInfo>,
   val lexer: LexerTable,
   val rules: List<GrammarRule>,
-  val folds: Set<String>,
-  val structure: List<StructureRule>,
-  val braces: List<BracePairTokens>
+  val outline: OutlineRules = OutlineRules(),
+  val naming: NamingRules = NamingRules(),
+  val editing: EditingRules = EditingRules()
 )

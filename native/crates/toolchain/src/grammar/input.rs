@@ -15,7 +15,46 @@ pub struct Grammar {
     pub folds: Vec<String>,
     /// Rules listed in the structure view.
     #[serde(default)]
-    pub structure: Vec<StructureEntry>,
+    pub structure: Vec<NamedRule>,
+    /// Rules whose nodes declare a name.
+    #[serde(default)]
+    pub declarations: Vec<NamedRule>,
+    /// Rules whose nodes use a declared name.
+    #[serde(default)]
+    pub references: Vec<NamedRule>,
+    /// Rules whose names are seen only inside their node.
+    #[serde(default)]
+    pub scopes: Vec<String>,
+    /// Declaring rules whose top-level names other files see.
+    #[serde(default)]
+    pub exports: Vec<String>,
+    /// How the formatter lays the language out.
+    #[serde(default)]
+    pub format: Option<Format>,
+    /// Characters typed in pairs.
+    #[serde(default)]
+    pub quotes: Vec<char>,
+    /// The text of the color settings page.
+    #[serde(default)]
+    pub sample: Option<String>,
+}
+
+/// What the formatter does: the rules it indents and the tokens, literals or named, it spaces.
+#[derive(Debug, Default, Deserialize)]
+#[serde(default, deny_unknown_fields, rename_all = "camelCase")]
+pub struct Format {
+    /// Rules whose contents are indented.
+    pub indent: Vec<String>,
+    /// Tokens with one space on both sides.
+    pub space_around: Vec<String>,
+    /// Tokens with one space before.
+    pub space_before: Vec<String>,
+    /// Tokens with one space after.
+    pub space_after: Vec<String>,
+    /// Tokens with nothing before.
+    pub no_space_before: Vec<String>,
+    /// Tokens with nothing after.
+    pub no_space_after: Vec<String>,
 }
 
 /// A token matched by a regular expression.
@@ -145,12 +184,12 @@ pub struct Level {
     pub is_right_associative: bool,
 }
 
-/// A rule listed in the structure view, and the child that names its entry.
-#[derive(Debug, Deserialize)]
+/// A rule and the child of its node that names it: a structure view entry, a declaration or a use.
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
-pub struct StructureEntry {
+pub struct NamedRule {
     /// The rule.
     pub rule: String,
-    /// The token or rule whose text names the entry.
+    /// The token or rule whose text is the name.
     pub name: String,
 }

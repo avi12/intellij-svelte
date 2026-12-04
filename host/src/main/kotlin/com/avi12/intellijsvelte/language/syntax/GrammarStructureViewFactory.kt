@@ -19,7 +19,8 @@ open class GrammarStructureViewFactory(
   private val grammar: HostGrammar
 ) : PsiStructureViewFactory {
   override fun getStructureViewBuilder(psiFile: PsiFile): StructureViewBuilder? {
-    if (grammar.tables.structure.isEmpty()) {
+    val outline = grammar.tables.outline
+    if (outline.structure.isEmpty()) {
       return null
     }
     return object : TreeBasedStructureViewBuilder() {
@@ -47,7 +48,8 @@ private class GrammarStructureElement(
       return element.name
     }
     val type = element.node.elementType as? GrammarElementType ?: return null
-    val named = grammar.tables.structure.firstOrNull { it.rule == type.name } ?: return type.name
+    val outline = grammar.tables.outline
+    val named = outline.structure.firstOrNull { it.rule == type.name } ?: return type.name
     return nameChild(named.name)?.text ?: type.name
   }
 
@@ -56,7 +58,7 @@ private class GrammarStructureElement(
   /** The listed nodes inside this one that no other listed node holds. */
   override fun getChildren(): Array<TreeElement> {
     val listed =
-      grammar.tables.structure
+      grammar.tables.outline.structure
         .map { grammar.nodeType(it.rule) }
         .toSet()
     val found = ArrayList<TreeElement>()

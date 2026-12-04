@@ -1,9 +1,8 @@
 package com.avi12.intellijsvelte.language.syntax
 
 import com.avi12.intellijsvelte.language.grammar.TokenColor
-import com.avi12.intellijsvelte.language.grammar.TokenInfo
 import com.avi12.intellijsvelte.language.grammar.TokenKind
-import com.intellij.extapi.psi.ASTWrapperPsiElement
+import com.avi12.intellijsvelte.language.naming.createGrammarElement
 import com.intellij.extapi.psi.PsiFileBase
 import com.intellij.lang.ASTNode
 import com.intellij.lang.ParserDefinition
@@ -27,27 +26,13 @@ open class GrammarParserDefinition(
 
   override fun getFileNodeType(): IFileElementType = grammar.fileType
 
-  override fun getCommentTokens(): TokenSet =
-    tokenSet {
-      it.kind == TokenKind.COMMENT
-    }
+  override fun getCommentTokens(): TokenSet = grammar.tokenSet { it.kind == TokenKind.COMMENT }
 
-  override fun getStringLiteralElements(): TokenSet =
-    tokenSet {
-      it.color == TokenColor.STRING
-    }
+  override fun getStringLiteralElements(): TokenSet = grammar.tokenSet { it.color == TokenColor.STRING }
 
-  override fun createElement(node: ASTNode): PsiElement = ASTWrapperPsiElement(node)
+  override fun createElement(node: ASTNode): PsiElement = createGrammarElement(grammar, node)
 
   override fun createFile(viewProvider: FileViewProvider): PsiFile = GrammarFile(viewProvider, grammar)
-
-  private fun tokenSet(isIncluded: (TokenInfo) -> Boolean): TokenSet {
-    val types =
-      grammar.tables.tokens
-        .filter(isIncluded)
-        .map(grammar::tokenType)
-    return types.fold(TokenSet.EMPTY) { set, type -> TokenSet.orSet(set, TokenSet.create(type)) }
-  }
 }
 
 private class GrammarFile(

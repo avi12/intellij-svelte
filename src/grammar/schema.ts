@@ -102,6 +102,26 @@ const ruleExpressionSchema: z.ZodType<RuleExpression> = z.lazy(() =>
 
 const nameSchema = z.string().regex(/^[A-Za-z_]\w*$/u, "a token or rule name is letters, digits and _");
 
+/** A rule and the token of its node that is a name. */
+const namedRuleSchema = z.strictObject({
+  rule: z.string(),
+  name: z.string()
+});
+
+const spacedSchema = z.array(z.string().min(1)).default([]);
+
+const formatSchema = z.strictObject({
+  indent: z.array(z.string()).default([]),
+  spaceAround: spacedSchema,
+  spaceBefore: spacedSchema,
+  spaceAfter: spacedSchema,
+  noSpaceBefore: spacedSchema,
+  noSpaceAfter: spacedSchema
+});
+
+/** How the IDE's formatter lays a language out. */
+export type GrammarFormat = z.input<typeof formatSchema>;
+
 const tokenSchema = z.strictObject({
   name: nameSchema,
   pattern: z.strictObject({
@@ -125,12 +145,14 @@ export const grammarSchema = z.strictObject({
     )
     .min(1, "a grammar needs at least one rule; the first one is the whole file"),
   folds: z.array(z.string()),
-  structure: z.array(
-    z.strictObject({
-      rule: z.string(),
-      name: z.string()
-    })
-  )
+  structure: z.array(namedRuleSchema),
+  declarations: z.array(namedRuleSchema).default([]),
+  references: z.array(namedRuleSchema).default([]),
+  scopes: z.array(z.string()).default([]),
+  exports: z.array(z.string()).default([]),
+  format: formatSchema.nullable().default(null),
+  quotes: z.array(z.string().length(1, "a quote is one character")).default([]),
+  sample: z.string().nullable().default(null)
 });
 
 /** A grammar as data, as `defineGrammar` returns it. */

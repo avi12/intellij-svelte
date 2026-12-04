@@ -2,10 +2,10 @@
 
 use serde::Serialize;
 
-use crate::grammar::input::TokenColor;
+use crate::grammar::input::{NamedRule, TokenColor};
 
 /// The format of the tables, which the host checks.
-pub(super) const TABLES_VERSION: u32 = 1;
+pub(super) const TABLES_VERSION: u32 = 2;
 
 /// Everything the host needs to lex, parse and present a language.
 #[derive(Debug, Serialize)]
@@ -20,9 +20,41 @@ pub struct Tables {
     /// Names of the node types that fold.
     pub folds: Vec<String>,
     /// Node types of the structure view.
-    pub structure: Vec<Structure>,
+    pub structure: Vec<NamedRule>,
     /// Opening and closing tokens the editor matches.
     pub braces: Vec<[usize; 2]>,
+    /// Node types that declare a name.
+    pub declarations: Vec<NamedRule>,
+    /// Node types that use a name.
+    pub references: Vec<NamedRule>,
+    /// Node types that scope names.
+    pub scopes: Vec<String>,
+    /// Declaring node types seen from other files.
+    pub exports: Vec<String>,
+    /// The formatter's rules.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub format: Option<CompiledFormat>,
+    /// Characters typed in pairs.
+    pub quotes: Vec<char>,
+    /// The text of the color settings page.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sample: Option<String>,
+}
+
+/// The formatter's rules, with the tokens resolved to indexes.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CompiledFormat {
+    /// Node types whose contents are indented.
+    pub indent: Vec<String>,
+    /// Tokens with one space before.
+    pub space_before: Vec<usize>,
+    /// Tokens with one space after.
+    pub space_after: Vec<usize>,
+    /// Tokens with nothing before.
+    pub no_space_before: Vec<usize>,
+    /// Tokens with nothing after.
+    pub no_space_after: Vec<usize>,
 }
 
 /// What the parser does with a token.
@@ -143,13 +175,4 @@ pub struct CompiledLevel {
     pub tokens: Vec<usize>,
     /// Whether it groups to the right.
     pub is_right_associative: bool,
-}
-
-/// A node type of the structure view.
-#[derive(Debug, Serialize)]
-pub struct Structure {
-    /// The node type listed.
-    pub rule: String,
-    /// The child type that names it.
-    pub name: String,
 }

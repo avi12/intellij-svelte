@@ -139,3 +139,39 @@ fn a_list_of_rules_knows_what_follows_it() -> crate::error::Result<()> {
     );
     Ok(())
 }
+
+fn with_features(features: &Value) -> String {
+    let tokens = json!([token("name", "[a-z]+")]);
+    let rules = json!([
+        rule("file", &reference("set")),
+        rule("set", &reference("name"))
+    ]);
+    let mut input = json!({ "tokens": tokens, "rules": rules });
+    if let (Some(grammar), Some(more)) = (input.as_object_mut(), features.as_object()) {
+        grammar.extend(more.clone());
+    }
+    json!({ "key": "grammar", "grammar": input }).to_string()
+}
+
+#[test]
+fn a_name_that_would_do_nothing_is_refused() {
+    let cases = [
+        (
+            json!({ "declarations": [{ "rule": "file", "name": "name" }] }),
+            "declarations: \"file\" makes no node",
+        ),
+        (
+            json!({ "declarations": [{ "rule": "set", "name": "set" }] }),
+            "\"set\" is not a token",
+        ),
+        (json!({ "exports": ["set"] }), "\"set\" declares nothing"),
+        (
+            json!({ "format": { "spaceAfter": ["="] } }),
+            "format.spaceAfter: \"=\" is not a literal",
+        ),
+    ];
+    for (features, expected) in cases {
+        let message = refusal(&with_features(&features));
+        assert!(message.contains(expected), "{message}");
+    }
+}

@@ -4,7 +4,7 @@
 import { z } from "zod";
 
 import { type RuleInput, toRule } from "./rules.ts";
-import { grammarSchema, type RuleExpression, RuleType } from "./schema.ts";
+import { type GrammarFormat, grammarSchema, type RuleExpression, RuleType } from "./schema.ts";
 import type { TokenColor } from "./token-color.ts";
 
 /** A token with more to say than its pattern. */
@@ -51,6 +51,13 @@ function keysOf<Name extends string>(record: Readonly<Record<Name, unknown>>) {
   return Object.keys(record).filter((key): key is Name => key in record);
 }
 
+function namedRules(record: Readonly<Partial<Record<string, string>>>) {
+  return Object.entries(record).map(([rule, name]) => ({
+    rule,
+    name
+  }));
+}
+
 /**
  * A language's grammar, for `languages[].grammar`. Tokens are regular expressions: the longest match wins, a literal
  * of the rules wins a tie, then the order written. The first rule is the whole file; every other rule makes a node of
@@ -59,7 +66,8 @@ function keysOf<Name extends string>(record: Readonly<Record<Name, unknown>>) {
  * @example
  *   export const toy = defineGrammar({
  *     tokens: { space: { pattern: /\s+/, isSkipped: true }, name: /[a-z]+/ },
- *     rules: { file: ref => repeat(ref.set), set: ref => seq(ref.name, "=", cut, ref.name, ";") }
+ *     rules: { file: ref => repeat(ref.set), set: ref => seq("set", cut, ref.name, ";") },
+ *     declarations: { set: "name" }
  *   });
  * @returns The grammar as data.
  * @throws {z.ZodError} When a name or a color is not one a grammar can have.
@@ -69,7 +77,14 @@ export function defineGrammar<TokenName extends string, RuleName extends string>
   rules,
   hidden = [],
   folds = [],
-  structure
+  structure,
+  declarations,
+  references: uses,
+  scopes = [],
+  exports = [],
+  format,
+  quotes = [],
+  sample
 }: {
   /** The tokens, by name: a regular expression, or one with a color or skipped. */
   tokens: Readonly<Record<TokenName, RegExp | TokenDefinition>>;
@@ -81,21 +96,39 @@ export function defineGrammar<TokenName extends string, RuleName extends string>
   folds?: readonly NoInfer<RuleName>[];
   /** The rules the structure view lists, each with the token or rule inside it that names the entry. */
   structure?: Readonly<Partial<Record<NoInfer<RuleName>, NoInfer<TokenName | RuleName>>>>;
+  /** The rules that declare a name, each with the token that is the name: they resolve, rename and find usages. */
+  declarations?: Readonly<Partial<Record<NoInfer<RuleName>, NoInfer<TokenName>>>>;
+  /** The rules that use a declared name, each with the token that is the name. */
+  references?: Readonly<Partial<Record<NoInfer<RuleName>, NoInfer<TokenName>>>>;
+  /** The rules whose names are seen only inside their node; the file is always one. */
+  scopes?: readonly NoInfer<RuleName>[];
+  /** The declaring rules whose names at the top of a file are seen from the language's other files. */
+  exports?: readonly NoInfer<RuleName>[];
+  /** What Reformat Code and Enter do; left out, they leave the text as it is. */
+  format?: Omit<GrammarFormat, "indent"> & { readonly indent?: NoInfer<RuleName>[] };
+  /** The characters typed in pairs, such as `"`. */
+  quotes?: readonly string[];
+  /** The text of the language's color settings page. */
+  sample?: string;
 }) {
   const ruleNames = keysOf(rules);
-  const references = referencesTo<TokenName | RuleName>([...keysOf(tokens), ...ruleNames]);
+  const ruleReferences = referencesTo<TokenName | RuleName>([...keysOf(tokens), ...ruleNames]);
   const hiddenNames: ReadonlySet<string> = new Set(hidden);
   return grammarSchema.parse({
     tokens: Object.entries<RegExp | TokenDefinition>(tokens).map(serializeToken),
     rules: ruleNames.map(name => ({
       name,
       isHidden: hiddenNames.has(name),
-      body: toRule(rules[name](references))
+      body: toRule(rules[name](ruleReferences))
     })),
     folds,
-    structure: Object.entries(structure ?? {}).map(([rule, name]) => ({
-      rule,
-      name
-    }))
+    structure: namedRules(structure ?? {}),
+    declarations: namedRules(declarations ?? {}),
+    references: namedRules(uses ?? {}),
+    scopes,
+    exports,
+    format: format ?? null,
+    quotes,
+    sample: sample ?? null
   });
 }

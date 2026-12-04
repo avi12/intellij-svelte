@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "tokens": [
     { "name": "fn", "kind": "token", "isLiteral": true, "color": "KEYWORD" },
     { "name": "(", "kind": "token", "isLiteral": true, "color": "PARENTHESES" },
@@ -85,8 +85,8 @@
         "type": "choice",
         "members": [
           { "type": "rule", "rule": 2 },
-          { "type": "rule", "rule": 5 },
-          { "type": "rule", "rule": 6 }
+          { "type": "rule", "rule": 6 },
+          { "type": "rule", "rule": 7 }
         ]
       }
     },
@@ -101,7 +101,7 @@
           { "type": "token", "token": 1 },
           { "type": "optional", "content": { "type": "rule", "rule": 3 } },
           { "type": "token", "token": 2 },
-          { "type": "rule", "rule": 4 }
+          { "type": "rule", "rule": 5 }
         ],
         "commit": 1
       }
@@ -112,14 +112,14 @@
       "body": {
         "type": "seq",
         "members": [
-          { "type": "token", "token": 18 },
+          { "type": "rule", "rule": 4 },
           {
             "type": "repeat",
             "content": {
               "type": "seq",
               "members": [
                 { "type": "token", "token": 3 },
-                { "type": "token", "token": 18 }
+                { "type": "rule", "rule": 4 }
               ]
             },
             "min": 0
@@ -127,6 +127,7 @@
         ]
       }
     },
+    { "name": "parameter", "isNode": true, "body": { "type": "seq", "members": [{ "type": "token", "token": 18 }] } },
     {
       "name": "block",
       "isNode": true,
@@ -149,7 +150,7 @@
           { "type": "token", "token": 6 },
           { "type": "token", "token": 18 },
           { "type": "token", "token": 7 },
-          { "type": "rule", "rule": 7 },
+          { "type": "rule", "rule": 8 },
           { "type": "token", "token": 8 }
         ],
         "commit": 1
@@ -161,7 +162,7 @@
       "body": {
         "type": "seq",
         "members": [
-          { "type": "rule", "rule": 7 },
+          { "type": "rule", "rule": 8 },
           { "type": "token", "token": 8 }
         ],
         "commit": 1
@@ -173,8 +174,8 @@
       "body": {
         "type": "choice",
         "members": [
-          { "type": "rule", "rule": 8 },
-          { "type": "rule", "rule": 9 }
+          { "type": "rule", "rule": 9 },
+          { "type": "rule", "rule": 10 }
         ]
       }
     },
@@ -183,7 +184,7 @@
       "isNode": false,
       "body": {
         "type": "operators",
-        "operand": { "type": "rule", "rule": 9 },
+        "operand": { "type": "rule", "rule": 10 },
         "levels": [
           { "tokens": [9, 10], "isRightAssociative": false },
           { "tokens": [11, 12], "isRightAssociative": false },
@@ -197,14 +198,15 @@
       "body": {
         "type": "choice",
         "members": [
-          { "type": "rule", "rule": 10 },
+          { "type": "rule", "rule": 12 },
           { "type": "token", "token": 16 },
           { "type": "token", "token": 17 },
-          { "type": "token", "token": 18 },
-          { "type": "rule", "rule": 12 }
+          { "type": "rule", "rule": 11 },
+          { "type": "rule", "rule": 14 }
         ]
       }
     },
+    { "name": "variable", "isNode": true, "body": { "type": "seq", "members": [{ "type": "token", "token": 18 }] } },
     {
       "name": "call",
       "isNode": true,
@@ -213,7 +215,7 @@
         "members": [
           { "type": "token", "token": 18 },
           { "type": "token", "token": 1 },
-          { "type": "optional", "content": { "type": "rule", "rule": 11 } },
+          { "type": "optional", "content": { "type": "rule", "rule": 13 } },
           { "type": "token", "token": 2 }
         ],
         "commit": 2
@@ -225,14 +227,14 @@
       "body": {
         "type": "seq",
         "members": [
-          { "type": "rule", "rule": 7 },
+          { "type": "rule", "rule": 8 },
           {
             "type": "repeat",
             "content": {
               "type": "seq",
               "members": [
                 { "type": "token", "token": 3 },
-                { "type": "rule", "rule": 7 }
+                { "type": "rule", "rule": 8 }
               ]
             },
             "min": 0
@@ -247,7 +249,7 @@
         "type": "seq",
         "members": [
           { "type": "token", "token": 1 },
-          { "type": "rule", "rule": 7 },
+          { "type": "rule", "rule": 8 },
           { "type": "token", "token": 2 }
         ],
         "commit": 1
@@ -262,5 +264,25 @@
   "braces": [
     [1, 2],
     [4, 5]
-  ]
+  ],
+  "declarations": [
+    { "rule": "function", "name": "name" },
+    { "rule": "parameter", "name": "name" },
+    { "rule": "let", "name": "name" }
+  ],
+  "references": [
+    { "rule": "call", "name": "name" },
+    { "rule": "variable", "name": "name" }
+  ],
+  "scopes": ["function", "block"],
+  "exports": ["function", "let"],
+  "format": {
+    "indent": ["block"],
+    "spaceBefore": [4, 7, 9, 10, 11, 12, 13],
+    "spaceAfter": [3, 0, 6, 7, 9, 10, 11, 12, 13],
+    "noSpaceBefore": [3, 8, 2],
+    "noSpaceAfter": [1]
+  },
+  "quotes": ["\""],
+  "sample": "# The colors of Calc\nfn area(width, height) {\n  print(\"area\", width * height);\n}\nlet total = area(2, 3) + 4;"
 }

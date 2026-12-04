@@ -7,9 +7,9 @@ use regex_syntax::hir::Hir;
 use crate::grammar::input::{Grammar, Level, RuleExpr, Token, TokenColor};
 use crate::grammar::nfa::Nfa;
 use crate::grammar::tables::{
-    CompiledLevel, CompiledRule, Expr, Structure, Tables, TokenInfo, TokenKind, TABLES_VERSION,
+    CompiledLevel, CompiledRule, Expr, Tables, TokenInfo, TokenKind, TABLES_VERSION,
 };
-use crate::grammar::{analysis, dfa, pattern};
+use crate::grammar::{analysis, dfa, features, pattern};
 
 const COMMENT_COLORS: [TokenColor; 3] = [
     TokenColor::LineComment,
@@ -188,36 +188,6 @@ fn check_names(grammar: &Grammar) -> Result<(), String> {
     Ok(())
 }
 
-/// A rule an editor feature lists must be one that makes nodes.
-fn check_node(grammar: &Grammar, name: &str, key: &str) -> Result<(), String> {
-    let mut named = grammar.rules.iter().skip(1);
-    if named.any(|rule| rule.name == name && !rule.is_hidden) {
-        return Ok(());
-    }
-    Err(format!(
-        "{key}: \"{name}\" makes no node; name a rule other than the first that is not hidden"
-    ))
-}
-
-fn check_features(grammar: &Grammar) -> Result<(), String> {
-    for fold in &grammar.folds {
-        check_node(grammar, fold, "folds")?;
-    }
-    for entry in &grammar.structure {
-        check_node(grammar, &entry.rule, "structure")?;
-        let name = &entry.name;
-        let is_known = grammar.tokens.iter().any(|token| &token.name == name)
-            || grammar.rules.iter().any(|rule| &rule.name == name);
-        if !is_known {
-            return Err(format!(
-                "structure.{}: \"{name}\" is not a token or a rule",
-                entry.rule
-            ));
-        }
-    }
-    Ok(())
-}
-
 /// The literal and named tokens, literals first, and their automaton.
 fn lex_tables<'grammar>(
     grammar: &'grammar Grammar,
@@ -286,7 +256,7 @@ fn compile_rules(grammar: &Grammar, names: &Names<'_>) -> Result<Vec<CompiledRul
 /// Compiles the grammar; a refusal says what to change, without the config key.
 pub(super) fn lower(grammar: &Grammar, brace_pairs: &[[String; 2]]) -> Result<Tables, String> {
     check_names(grammar)?;
-    check_features(grammar)?;
+    features::check(grammar)?;
     let rule_names = grammar.rules.iter().enumerate();
     let mut names = Names {
         literals: HashMap::new(),
@@ -298,10 +268,13 @@ pub(super) fn lower(grammar: &Grammar, brace_pairs: &[[String; 2]]) -> Result<Ta
     let (tokens, nfa) = lex_tables(grammar, &mut names)?;
     let mut rules = compile_rules(grammar, &names)?;
     analysis::analyze(&mut rules)?;
-    let structure = grammar.structure.iter().map(|entry| Structure {
-        rule: entry.rule.clone(),
-        name: entry.name.clone(),
+    let format = grammar.format.as_ref().map(|format| {
+        features::compile_format(format, |name| {
+            let declared = names.tokens.get(name).map(|(token, _)| *token);
+            names.literals.get(name).copied().or(declared)
+        })
     });
+    let format = format.transpose()?;
     let braces = brace_pairs.iter().filter_map(|[open, close]| {
         let open = names.literals.get(open.as_str())?;
         Some([*open, *names.literals.get(close.as_str())?])
@@ -314,6 +287,13 @@ pub(super) fn lower(grammar: &Grammar, brace_pairs: &[[String; 2]]) -> Result<Ta
         lexer: dfa::build(&nfa)?,
         rules,
         folds: grammar.folds.clone(),
-        structure: structure.collect(),
+        structure: grammar.structure.clone(),
+        declarations: grammar.declarations.clone(),
+        references: grammar.references.clone(),
+        scopes: grammar.scopes.clone(),
+        exports: grammar.exports.clone(),
+        format,
+        quotes: grammar.quotes.clone(),
+        sample: grammar.sample.clone(),
     })
 }

@@ -11,12 +11,11 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireInt
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.stringOrNull
-import com.avi12.intellijsvelte.json.stringsOrEmpty
 
 /** The format this host reads, `TABLES_VERSION` of the toolchain. */
-private const val TABLES_VERSION = 1
+private const val TABLES_VERSION = 2
 
-private fun JsonValue.ints(name: String): IntArray =
+internal fun JsonValue.ints(name: String): IntArray =
   member(name)
     .itemsOrEmpty()
     .map { it.intOrNull() ?: throw JsonShapeException("'$name' must hold integers") }
@@ -108,15 +107,8 @@ internal fun readGrammarTables(text: String): GrammarTables {
         val isNode = it.member("isNode").booleanOrNull() ?: false
         GrammarRule(it.requireString("name"), isNode, readExpression(it.member("body")))
       },
-    folds = document.member("folds").stringsOrEmpty().toSet(),
-    structure =
-      document.member("structure").itemsOrEmpty().map {
-        StructureRule(it.requireString("rule"), it.requireString("name"))
-      },
-    braces =
-      document.member("braces").itemsOrEmpty().mapNotNull { pair ->
-        val tokens = pair.itemsOrEmpty().mapNotNull { it.intOrNull() }
-        tokens.takeIf { it.size == 2 }?.let { (open, close) -> BracePairTokens(open, close) }
-      }
+    outline = readOutline(document),
+    naming = readNaming(document),
+    editing = readEditing(document)
   )
 }
