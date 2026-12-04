@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.dev.internal
 
 import com.avi12.intellijsvelte.dev.pluginLoader
 import com.avi12.intellijsvelte.dev.resources.DiskResources
+import com.intellij.DynamicBundle
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.ProjectManager
@@ -9,6 +10,7 @@ import com.intellij.util.lang.ClassPath
 import com.intellij.util.lang.UrlClassLoader
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.ResourceBundle
 import java.util.jar.JarEntry
 import java.util.jar.JarOutputStream
 import kotlin.io.path.ExperimentalPathApi
@@ -34,6 +36,9 @@ internal class InternalDiskResources : DiskResources {
   ) {
     val path = (pluginLoader as? UrlClassLoader)?.classPath ?: error("The plugin's class loader holds no class path")
     reset(path, pack(folder))
+    // Bundles are cached per class loader, so an edited one would otherwise be read as it was
+    ResourceBundle.clearCache(pluginLoader)
+    DynamicBundle.clearCache()
     reloadFileTemplates(projects)
   }
 
