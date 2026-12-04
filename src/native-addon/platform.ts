@@ -1,13 +1,27 @@
-// Names of the addon's files: the shipped `.node` of each platform and the library cargo builds
+// Names of the addons' files: the shipped `.node` of each platform and the library cargo builds
 
-/** The addon's cargo package. */
-export const ADDON_PACKAGE = "runtime-addon";
+/**
+ * The package's Node addons: the cargo package of each, the environment variable that names one built elsewhere and what
+ * it is, for the messages. Only the runtime addon ships in a plugin; the toolchain addon is what the build itself runs.
+ */
+export const Addon = {
+  RUNTIME: {
+    name: "runtime-addon",
+    variable: "INTELLIJ_SVELTE_ADDON",
+    what: "the plugin's Node addon"
+  },
+  TOOLCHAIN: {
+    name: "toolchain-addon",
+    variable: "INTELLIJ_SVELTE_TOOLCHAIN",
+    what: "the build's Node addon"
+  }
+} as const;
+
+/** One of the package's addons. */
+export type AddonDescription = (typeof Addon)[keyof typeof Addon];
 
 /** The folder beside the bundle that holds the shipped addon files. */
 export const ADDON_DIRECTORY = "native";
-
-/** The environment variable that names an addon built elsewhere, used instead of the package's own build. */
-export const ADDON_ENV = "INTELLIJ_SVELTE_ADDON";
 
 /** The platforms and architectures an addon is shipped for, which CI builds. */
 export const ADDON_TARGETS = [
@@ -26,7 +40,7 @@ export interface AddonPlatform {
 }
 
 /**
- * The shipped addon's file name for a platform, the running one by default.
+ * The shipped runtime addon's file name for a platform, the running one by default.
  *
  * @returns Such as `runtime-addon.win32-x64.node`.
  * @example
@@ -37,24 +51,27 @@ export function addonFileName({ platform = process.platform, arch = process.arch
 }
 
 /**
- * The shipped addon's file name for a target such as `linux-arm64`.
+ * The shipped runtime addon's file name for a target such as `linux-arm64`.
  *
  * @example
  *   const names = ADDON_TARGETS.map(addonTargetFileName);
  */
 export function addonTargetFileName(target: string) {
-  return `${ADDON_PACKAGE}.${target}.node`;
+  return `${Addon.RUNTIME.name}.${target}.node`;
 }
 
 /**
- * The file `cargo build` writes for the addon on a platform, the running one by default.
+ * The file `cargo build` writes for an addon on a platform: the runtime addon on the running one by default.
  *
  * @returns Such as `runtime_addon.dll` or `libruntime_addon.so`.
  * @example
  *   const built = path.join(workspace, "target", "release", cargoArtifactName());
  */
-export function cargoArtifactName({ platform = process.platform }: AddonPlatform = {}) {
-  const stem = ADDON_PACKAGE.replaceAll("-", "_");
+export function cargoArtifactName({
+  platform = process.platform,
+  addon = Addon.RUNTIME
+}: AddonPlatform & { addon?: AddonDescription } = {}) {
+  const stem = addon.name.replaceAll("-", "_");
   if (platform === "win32") {
     return `${stem}.dll`;
   }
