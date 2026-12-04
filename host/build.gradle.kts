@@ -58,6 +58,11 @@ kotlin {
   compilerOptions {
     // Without this every default method of a platform interface is overridden here, deprecated and experimental ones too
     freeCompilerArgs.add("-jvm-default=no-compatibility")
+    // In a development run a lambda is a class of its own: a method per lambda would change its class's shape, which
+    // the JVM refuses to redefine, while a new class is simply defined
+    if (providers.gradleProperty("intellij.svelte.hotswap").isPresent) {
+      freeCompilerArgs.addAll("-Xlambdas=class", "-Xsam-conversions=class")
+    }
   }
 }
 
