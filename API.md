@@ -509,13 +509,19 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `SymbolsOptions`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `SyntaxNode`                           | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `Tab`                                  | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `Tab`                                  | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `TabChangeInfo`                        | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `TabCreateProperties`                  | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Table`                                | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `TableCellInfo`                        | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `TableColumn`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `TableProps`                           | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `TabProps`                             | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TabQueryInfo`                         | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `tabs`                                 | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Tabs`                                 | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `TabsProps`                            | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TabUpdateProperties`                  | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `TaggedMap`                            | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
 | `TargetUIType`                         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `TemplateContext`                      | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -562,6 +568,15 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `WebViewPermission`                    | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `WebViewProps`                         | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `WidgetProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `Window`                               | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `WindowCreateData`                     | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `WindowQueryOptions`                   | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `windows`                              | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `WindowState`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `WindowState`                          | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `WindowType`                           | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `WindowType`                           | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `WindowUpdateInfo`                     | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `withProgress`                         | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `wordAt`                               | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `WorkspaceSymbol`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -6179,6 +6194,28 @@ const ToolWindowExtractorMode = {
 } as const;
 ```
 
+### `WindowState`
+
+enum. How a window is shown, as `chrome.windows.WindowState`; the IDE does not tell its full screen apart. One of `WindowState`'s values.
+
+```ts
+const WindowState = {
+  NORMAL: "normal",
+  MINIMIZED: "minimized",
+  MAXIMIZED: "maximized"
+} as const;
+```
+
+### `WindowType`
+
+enum. The kind of a window, as `chrome.windows.WindowType`: every project window is a normal one. One of `WindowType`'s values.
+
+```ts
+const WindowType = {
+  NORMAL: "normal"
+} as const;
+```
+
 ## Reference `intellij-svelte/settings`
 
 ### `defineSettings`
@@ -6982,6 +7019,108 @@ type StorageListener = (changes: Readonly<Record<string, StorageItemChange>>) =>
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
+### `Tab`
+
+interface. A file open in a window, as `chrome.tabs.Tab`; `path` and `fileType` are the IDE's own.
+
+```ts
+interface Tab extends HostTab {
+  windowId: number;
+}
+```
+
+### `TabChangeInfo`
+
+type. What `tabs.onUpdated` says changed.
+
+```ts
+type TabChangeInfo = Partial<Pick<Tab, "pinned" | "title" | "url">>;
+```
+
+### `TabCreateProperties`
+
+type. What `tabs.create` takes: `url` is a file's path or `file:` URI.
+
+```ts
+type TabCreateProperties = {
+  url: string;
+  active?: boolean;
+  pinned?: boolean;
+  windowId?: number;
+};
+```
+
+### `TabQueryInfo`
+
+type. What `tabs.query` matches; `url` and `title` take `*` patterns.
+
+```ts
+type TabQueryInfo = {
+  active?: boolean;
+  pinned?: boolean;
+  currentWindow?: boolean;
+  lastFocusedWindow?: boolean;
+  windowId?: number;
+  index?: number;
+  title?: string;
+  url?: string | string[];
+};
+```
+
+### `tabs`
+
+const. `chrome.tabs`: the files open in the editors of the IDE's project windows.
+
+```ts
+const tabs: {
+    TAB_ID_NONE: number;
+    query: typeof query;
+    get: typeof get;
+    create: typeof create;
+    update: typeof update;
+    remove: typeof remove;
+    reload: typeof reload;
+    onCreated: import("../events.ts").ChromeEvent<[
+        tab: Tab
+    ]>;
+    onActivated: import("../events.ts").ChromeEvent<[
+        activeInfo: {
+            tabId: number;
+            windowId: number;
+        }
+    ]>;
+    onUpdated: import("../events.ts").ChromeEvent<[
+        tabId: number,
+        changeInfo: Partial<Pick<Tab, "pinned" | "title" | "url">>,
+        tab: Tab
+    ]>;
+    onRemoved: import("../events.ts").ChromeEvent<[
+        tabId: number,
+        removeInfo: {
+            windowId: number;
+            isWindowClosing: boolean;
+        }
+    ]>;
+};
+```
+
+Example:
+
+```ts
+tabs.onActivated.addListener(({ tabId }) => console.error(tabId));
+```
+
+### `TabUpdateProperties`
+
+type. What `tabs.update` can change.
+
+```ts
+type TabUpdateProperties = {
+  active?: boolean;
+  pinned?: boolean;
+};
+```
+
 ### `UnknownCommandError`
 
 class. What naming one of the plugin's own commands throws when it has no such action entrypoint.
@@ -7007,6 +7146,93 @@ interface UpdateProperties {
   visible?: boolean;
   parentId?: MenuItemId; // The item this one is in a submenu of.
 }
+```
+
+### `Window`
+
+interface. An open project, as `chrome.windows.Window`; `name` and `basePath` are the project's.
+
+```ts
+interface Window extends Omit<HostWindow, "tabs"> {
+  type: typeof WindowType.NORMAL;
+  tabs?: Tab[]; // Only when asked for with `populate`.
+}
+```
+
+### `WindowCreateData`
+
+type. What `windows.create` takes: `url` is a project folder's path or `file:` URI.
+
+```ts
+type WindowCreateData = {
+  url: string;
+};
+```
+
+### `WindowQueryOptions`
+
+interface. Whether `windows.get` and its siblings also give each window's tabs.
+
+```ts
+interface WindowQueryOptions {
+  populate?: boolean | undefined;
+}
+```
+
+### `windows`
+
+const. `chrome.windows`: one window per open project.
+
+```ts
+const windows: {
+    WINDOW_ID_NONE: number;
+    WINDOW_ID_CURRENT: number;
+    get: typeof get;
+    getAll: typeof getAll;
+    getCurrent: typeof getCurrent;
+    getLastFocused: typeof getLastFocused;
+    create: typeof create;
+    update: typeof update;
+    remove: typeof remove;
+    onCreated: import("../events.ts").ChromeEvent<[
+        window: import("./types.ts").Window
+    ]>;
+    onRemoved: import("../events.ts").ChromeEvent<[
+        windowId: number
+    ]>;
+    onFocusChanged: import("../events.ts").ChromeEvent<[
+        windowId: number
+    ]>;
+};
+```
+
+Example:
+
+```ts
+windows.onFocusChanged.addListener(windowId => console.error(windowId));
+```
+
+### `WindowState`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `WindowType`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `WindowUpdateInfo`
+
+type. What `windows.update` can change.
+
+```ts
+type WindowUpdateInfo = {
+  focused?: boolean;
+  state?: "normal" | "minimized" | "maximized";
+  left?: number;
+  top?: number;
+  width?: number;
+  height?: number;
+};
 ```
 
 ## Reference `intellij-svelte/bridge`
@@ -8290,6 +8516,11 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
   keepStorage(): {
     properties: Map<string, string>;
     secrets: Map<string, string>;
+  };
+  tabs: {
+    reloaded: number[];
+    open(file: string): Promise<number>;
+    close(tabId: number): Promise<void>;
   };
   host: import("../protocol/link.js").IdeLink;
   commits: {
