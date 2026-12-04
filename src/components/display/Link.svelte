@@ -3,7 +3,7 @@
 A clickable link.
 
 @example
-<Link onclick={() => openInBrowser("https://example.com")}>Docs</Link>
+<Link onclick={() => open("https://example.com")}>Docs</Link>
 -->
 <script lang="ts">
   import type { ClickableProps } from "#src/components/widget/props/base.js";

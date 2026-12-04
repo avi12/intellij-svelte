@@ -4,10 +4,8 @@ import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
 import { nothingSchema } from "#src/protocol/schemas/message-schemas.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
-/** The workspace: the host sends `filesChanged` (only while watched); the app sends the rest. */
+/** The workspace: the app sends them all. */
 export const WorkspaceMessageType = {
-  WATCH_FILES: "watchFiles",
-  FILES_CHANGED: "filesChanged",
   LIST_FONTS: "listFonts",
   READ_THEME_COLORS: "readThemeColors",
   RESOLVE_REFERENCES: "resolveReferences",
@@ -36,11 +34,12 @@ export type ThemeColorKey = (typeof ThemeColorKey)[keyof typeof ThemeColorKey];
 
 const pathsSchema = z.array(z.string());
 
-/** Whether the host reports the files that change from now on. */
-const watchFilesSchema = z.object({ isWatching: z.boolean() });
-
-/** Files of the project that were created, changed, moved or deleted, gathered over a moment. */
-const filesChangedSchema = z.object({ paths: pathsSchema });
+/** One installed font, as the web's `FontData` names it. */
+const fontSchema = z.object({
+  family: z.string(),
+  fullName: z.string(),
+  postscriptName: z.string()
+});
 
 /** `#rrggbb`, or `#rrggbbaa` for a colour that is not opaque. */
 const hexColorSchema = z.string().regex(/^#(?:[\da-f]{6}|[\da-f]{8})$/u);
@@ -55,10 +54,8 @@ const sendKeysSchema = z.object({ keys: z.array(z.string().min(1)).min(1) });
 /** A page for the user's browser; only the web's own schemes are opened. */
 const openInBrowserSchema = z.object({ url: z.url({ protocol: /^https?$/u }) });
 
-/** The payload that starts or stops the reports of changed files. */
-type WatchFiles = z.infer<typeof watchFilesSchema>;
-/** The report of changed files: their absolute paths, each once. */
-export type FilesChanged = z.infer<typeof filesChangedSchema>;
+/** An installed font as the host lists it. */
+type InstalledFont = z.infer<typeof fontSchema>;
 /** The answer about the theme: a colour for every `ThemeColorKey`. */
 export type ThemeColors = z.infer<typeof themeColorsSchema>;
 /** The payload naming the file whose references are resolved. */
@@ -70,9 +67,7 @@ type OpenInBrowser = z.infer<typeof openInBrowserSchema>;
 
 /** What each message of this area carries and what answering it returns. */
 export interface WorkspaceProtocolMap {
-  [WorkspaceMessageType.WATCH_FILES]: ProtocolWithReturn<WatchFiles, void>;
-  [WorkspaceMessageType.FILES_CHANGED]: ProtocolWithReturn<FilesChanged, void>;
-  [WorkspaceMessageType.LIST_FONTS]: ProtocolWithReturn<void, string[]>;
+  [WorkspaceMessageType.LIST_FONTS]: ProtocolWithReturn<void, InstalledFont[]>;
   [WorkspaceMessageType.READ_THEME_COLORS]: ProtocolWithReturn<void, ThemeColors>;
   [WorkspaceMessageType.RESOLVE_REFERENCES]: ProtocolWithReturn<ResolveReferences, string[]>;
   [WorkspaceMessageType.SEND_KEYS]: ProtocolWithReturn<SendKeys, void>;
@@ -80,17 +75,9 @@ export interface WorkspaceProtocolMap {
 }
 
 export const WORKSPACE_SCHEMAS = {
-  [WorkspaceMessageType.WATCH_FILES]: {
-    data: watchFilesSchema,
-    returns: nothingSchema
-  },
-  [WorkspaceMessageType.FILES_CHANGED]: {
-    data: filesChangedSchema,
-    returns: nothingSchema
-  },
   [WorkspaceMessageType.LIST_FONTS]: {
     data: nothingSchema,
-    returns: pathsSchema
+    returns: z.array(fontSchema)
   },
   [WorkspaceMessageType.READ_THEME_COLORS]: {
     data: nothingSchema,

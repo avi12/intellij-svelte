@@ -413,7 +413,7 @@ What an IDE has and a browser does not, from `intellij-svelte/ide`; each area is
 | Settings               | `defineSettings` (from `intellij-svelte/settings`)                                                                      |
 | Progress, status bar   | `withProgress({ title }, async progress => { progress.report({ value }) })`, `setStatusBarMessage`, `showHint`          |
 | Providers, lifecycle   | `refreshProviders(kind?)`, `onStop(callback)`                                                                           |
-| Workspace              | `onFilesChanged`, `listFonts`, `readThemeColors`, `resolveReferences`, `sendKeys`, `openInBrowser`                      |
+| Workspace              | `readThemeColors`, `resolveReferences`, `sendKeys`                                                                      |
 | Icons and images       | `readIcon({ name, size })`, `readImage({ source, width, height })`: a PNG or SVG of any icon, for inlays and completion |
 | Static files           | `publicPath("page/index.html")`: a file of `<project>/public/`, shipped beside the bundle                               |
 

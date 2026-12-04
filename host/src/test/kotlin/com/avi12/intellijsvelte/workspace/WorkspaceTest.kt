@@ -2,7 +2,6 @@ package com.avi12.intellijsvelte.workspace
 
 import com.avi12.intellijsvelte.json.JsonWriter
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -96,23 +95,5 @@ class WorkspaceTest {
         }
       assertTrue(json.contains("\"$key\":\"$expected\""), key)
     }
-  }
-
-  @Test
-  fun `changed paths are handed over once each, in the order they first changed`() {
-    val batch = PathBatch()
-    batch.add(listOf("/app/a.ts", "/app/b.ts"))
-    batch.add(listOf("/app/a.ts", "/app/c.ts"))
-    assertEquals(listOf("/app/a.ts", "/app/b.ts", "/app/c.ts"), batch.drain())
-    assertEquals(emptyList<String>(), batch.drain())
-  }
-
-  @Test
-  fun `only the folder and what is in it count as inside`() {
-    assertTrue(isInside("/app/src/a.ts", "/app"))
-    assertTrue(isInside("/app", "/app"))
-    assertTrue(isInside("/app/a.ts", "/app/"))
-    assertFalse(isInside("/application/a.ts", "/app"))
-    assertFalse(isInside("/other/a.ts", "/app"))
   }
 }

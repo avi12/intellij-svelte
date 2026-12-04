@@ -7,7 +7,7 @@ import com.avi12.intellijsvelte.ide.blocking
 import com.avi12.intellijsvelte.json.JsonArray
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonValue
-import com.avi12.intellijsvelte.json.booleanOrNull
+import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.stringsOrEmpty
@@ -32,7 +32,16 @@ private fun strings(values: List<String>): JsonValue = JsonArray(values.map { it
 /** Asking the system for its fonts can take a second the first time, so it is done off the UI thread. */
 private suspend fun listFonts(): JsonValue =
   blocking {
-    strings(GraphicsEnvironment.getLocalGraphicsEnvironment().availableFontFamilyNames.toList())
+    val fonts = GraphicsEnvironment.getLocalGraphicsEnvironment().allFonts
+    JsonArray(
+      fonts.map {
+        jsonObject(
+          Field.FAMILY to it.family.toJson(),
+          Field.FULL_NAME to it.fontName.toJson(),
+          Field.POSTSCRIPT_NAME to it.psName.toJson()
+        )
+      }
+    )
   }
 
 /** Read on the UI thread whatever dialog is open, so a settings page can ask too. */
@@ -74,14 +83,9 @@ private fun openInBrowser(data: JsonValue): JsonValue {
   return JsonNull
 }
 
-/** What the workspace has: changed files, fonts, the theme's colours, a file's references, the keyboard, the browser. */
-internal fun workspaceHandlers(context: IdeContext): Map<String, IdeHandler> {
-  val watcher = FileWatcher(context)
-  return mapOf(
-    MessageType.WATCH_FILES to { data ->
-      watcher.watch(data.member(Field.IS_WATCHING).booleanOrNull() ?: false)
-      JsonNull
-    },
+/** What the workspace has: fonts, the theme's colours, a file's references, the keyboard, the browser. */
+internal fun workspaceHandlers(context: IdeContext): Map<String, IdeHandler> =
+  mapOf(
     MessageType.LIST_FONTS to { listFonts() },
     MessageType.READ_THEME_COLORS to { readThemeColors() },
     MessageType.RESOLVE_REFERENCES to { data ->
@@ -90,4 +94,3 @@ internal fun workspaceHandlers(context: IdeContext): Map<String, IdeHandler> {
     MessageType.SEND_KEYS to { data -> sendKeys(data) },
     MessageType.OPEN_IN_BROWSER to { data -> openInBrowser(data) }
   )
-}

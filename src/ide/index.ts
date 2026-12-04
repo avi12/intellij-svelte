@@ -40,17 +40,9 @@ export type { Progress, ProgressOptions } from "./ui/progress.ts";
 export { ProgressLocation } from "#src/protocol/areas/ui/progress.js";
 export { setStatusBarMessage, showHint } from "./ui/status-bar.ts";
 export type { StatusBarWidget, StatusBarWidgetUpdate } from "./ui/status-bar.ts";
-export {
-  listFonts,
-  onFilesChanged,
-  openInBrowser,
-  readProjectInfo,
-  readThemeColors,
-  resolveReferences,
-  sendKeys
-} from "./project/workspace.ts";
+export { readProjectInfo, readThemeColors, resolveReferences, sendKeys } from "./project/workspace.ts";
 export { ThemeColorKey } from "#src/protocol/areas/editor/workspace.js";
-export type { FilesChanged, ThemeColors } from "#src/protocol/areas/editor/workspace.js";
+export type { ThemeColors } from "#src/protocol/areas/editor/workspace.js";
 export { findPadeSession } from "./project/pade.ts";
 export type { PadeSessionOptions } from "./project/pade.ts";
 export { PadeSendStatus } from "pade-ide-bridge";

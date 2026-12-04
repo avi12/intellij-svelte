@@ -2,6 +2,12 @@
 // is a named export of its own module, so a plugin bundles only what it uses.
 
 export { clipboard } from "./page/clipboard.ts";
+export { ClipboardItem } from "./page/clipboard-item.ts";
+export { document } from "./page/document.ts";
+export * from "./page/enums.ts";
+export { queryLocalFonts } from "./page/fonts.ts";
+export type { FontData, FontQueryOptions } from "./page/fonts.ts";
+export { open } from "./page/window.ts";
 export { alert, confirm, prompt } from "./page/dialogs.ts";
 export { installWebApis } from "./install.ts";
 export { matchMedia, MediaQueryList, MediaQueryListEvent } from "./page/match-media.ts";
