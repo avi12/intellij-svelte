@@ -3,7 +3,7 @@
 use serde_json::Value;
 
 use crate::extensions::plan::point::ResolvedPoint;
-use crate::extensions::text::javascript;
+use crate::javascript::value as javascript;
 use crate::extensions::text::ordered::OrderedMap;
 use crate::extensions::text::xml::empty_element;
 

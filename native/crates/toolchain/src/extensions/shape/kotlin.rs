@@ -4,7 +4,7 @@
 use serde_json::Value;
 
 use crate::extensions::shape::{Shape, ShapeKind};
-use crate::extensions::text::javascript;
+use crate::javascript::value as javascript;
 use crate::extensions::text::kotlin::{kotlin_string, write_kotlin_string};
 
 /// The Kotlin name of an enum class from its binary name.
