@@ -397,6 +397,11 @@ What a browser has, backed by the IDE, as globals or from `intellij-svelte/web-a
 | `matchMedia("(prefers-color-scheme: dark)")`       | The IDE theme, with `change` events                               |
 | `alert`, `confirm`, `prompt`                       | Modal dialogs; each returns a promise                             |
 | `commands`, `action`, `contextMenus`               | As in `chrome.*`, over the IDE's actions and menus                |
+| `bookmarks`                                        | `chrome.bookmarks`: folders are bookmark groups, URLs are `file:` |
+| `history`, `sessions`, `topSites`                  | Recent files, closed editor files, recent projects                |
+
+Bookmarks differ from Chrome where the IDE does: groups don't nest or move, a URL takes a line as `#L12`, a new URL or folder
+gives a bookmark a new `id`, and `mnemonic` and `isDefault` are IntelliJ's own. The IDE keeps no dates or visit counts
 
 Sound has no web equivalent in the IDE's own UI: `intellij-svelte/audio` plays and records PCM through the host's speakers and
 microphone (`AudioPlayer`, `AudioOutput`, `AudioInput`); see [API.md](API.md#audio)

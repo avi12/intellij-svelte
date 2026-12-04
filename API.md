@@ -72,6 +72,13 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `BatchBuilder`                         | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `BidiDirection`                        | enum      | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
 | `bidiOf`                               | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `BookmarkCreateArg`                    | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `BookmarkMnemonic`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `BookmarkMnemonic`                     | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `bookmarks`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `BookmarkSearchQuery`                  | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `BookmarkTreeNode`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `BookmarkUpdateArg`                    | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `bridge`                               | const     | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `BridgeValueError`                     | class     | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `BuildReload`                          | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -248,6 +255,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `HighlightersStyle`                    | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `HighlighterStyle`                     | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `HighlightRange`                       | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `history`                              | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `HistoryItem`                          | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Hover`                                | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `hoverFeature`                         | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
 | `HoverOptions`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -322,6 +331,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `MessagingError`                       | class     | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `MessagingOptions`                     | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `MessagingSetup`                       | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `MostVisitedURL`                       | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `mountEmbed`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `NAMED_TAGS`                           | const     | [intellij-svelte/testing (internal)](#internal-intellij-sveltetesting)                  |
 | `normalizeLocale`                      | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
@@ -459,6 +469,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `Separator`                            | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `seq`                                  | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `servePages`                           | function  | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
+| `Session`                              | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `sessions`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `sessionStorage`                       | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `setStatusBarMessage`                  | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `SettingsDefaultsError`                | class     | [intellij-svelte/settings](#reference-intellij-sveltesettings)                          |
@@ -552,6 +564,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ToolWindowExtractorMode`              | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `ToolWindowOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Topic`                                | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `topSites`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Tree`                                 | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `TreeNode`                             | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `TreeProps`                            | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -5840,6 +5853,51 @@ Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteid
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
+### `BookmarkMnemonic`
+
+enum. The mnemonic of an IntelliJ bookmark: the digit or letter that jumps to it. One of `BookmarkMnemonic`'s values.
+
+```ts
+const BookmarkMnemonic = {
+  DIGIT_0: "0",
+  DIGIT_1: "1",
+  DIGIT_2: "2",
+  DIGIT_3: "3",
+  DIGIT_4: "4",
+  DIGIT_5: "5",
+  DIGIT_6: "6",
+  DIGIT_7: "7",
+  DIGIT_8: "8",
+  DIGIT_9: "9",
+  LETTER_A: "A",
+  LETTER_B: "B",
+  LETTER_C: "C",
+  LETTER_D: "D",
+  LETTER_E: "E",
+  LETTER_F: "F",
+  LETTER_G: "G",
+  LETTER_H: "H",
+  LETTER_I: "I",
+  LETTER_J: "J",
+  LETTER_K: "K",
+  LETTER_L: "L",
+  LETTER_M: "M",
+  LETTER_N: "N",
+  LETTER_O: "O",
+  LETTER_P: "P",
+  LETTER_Q: "Q",
+  LETTER_R: "R",
+  LETTER_S: "S",
+  LETTER_T: "T",
+  LETTER_U: "U",
+  LETTER_V: "V",
+  LETTER_W: "W",
+  LETTER_X: "X",
+  LETTER_Y: "Y",
+  LETTER_Z: "Z"
+} as const;
+```
+
 ### `ContextType`
 
 enum. Where a context menu item shows, as `chrome.contextMenus.ContextType` names it, with the IDE's own places. One of `ContextType`'s values.
@@ -6345,6 +6403,183 @@ Example:
 await alert("Saved");
 ```
 
+### `BookmarkCreateArg`
+
+type. What `create` takes: a bookmark with a `url`, a folder without one.
+
+```ts
+type BookmarkCreateArg = {
+  parentId?: string;
+  title?: string;
+  url?: string;
+  mnemonic?:
+    | "0"
+    | "1"
+    | "2"
+    | "3"
+    | "4"
+    | "5"
+    | "6"
+    | "7"
+    | "8"
+    | "9"
+    | "A"
+    | "B"
+    | "C"
+    | "D"
+    | "E"
+    | "F"
+    | "G"
+    | "H"
+    | "I"
+    | "J"
+    | "K"
+    | "L"
+    | "M"
+    | "N"
+    | "O"
+    | "P"
+    | "Q"
+    | "R"
+    | "S"
+    | "T"
+    | "U"
+    | "V"
+    | "W"
+    | "X"
+    | "Y"
+    | "Z";
+};
+```
+
+### `BookmarkMnemonic`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `bookmarks`
+
+const. `chrome.bookmarks` over IntelliJ's bookmarks: folders are bookmark groups (one level), URLs are `file:` with `#L12`.
+
+```ts
+const bookmarks: {
+    getTree: () => Promise<BookmarkTreeNode[]>;
+    getSubTree: (id: string) => Promise<BookmarkTreeNode[]>;
+    getChildren(id: string): Promise<BookmarkTreeNode[]>;
+    get(idOrIdList: string | string[]): Promise<BookmarkTreeNode[]>;
+    search: (query: string | BookmarkSearchQuery) => Promise<BookmarkTreeNode[]>;
+    create: typeof create;
+    update: typeof update;
+    move: typeof move;
+    remove: (id: string) => Promise<void>;
+    removeTree: (id: string) => Promise<void>;
+    onCreated: import("../events.ts").ChromeEvent<[
+        id: string,
+        bookmark: BookmarkTreeNode
+    ]>;
+    onRemoved: import("../events.ts").ChromeEvent<[
+        id: string,
+        removeInfo: {
+            parentId: string;
+            index: number;
+            node: BookmarkTreeNode;
+        }
+    ]>;
+    onChanged: import("../events.ts").ChromeEvent<[
+        id: string,
+        changeInfo: {
+            title: string;
+            url?: string;
+        }
+    ]>;
+};
+```
+
+Example:
+
+```ts
+const [folder] = await bookmarks.search({ title: "My project" });
+await bookmarks.create({ parentId: folder?.id, url: "file:///C:/project/main.ts#L12", title: "Entry" });
+bookmarks.onCreated.addListener((id, node) => console.error(id, node.url));
+```
+
+### `BookmarkSearchQuery`
+
+interface. What `search` takes besides a string: `url` and `title` match exactly, `query` by words.
+
+```ts
+interface BookmarkSearchQuery {
+  query?: string;
+  url?: string;
+  title?: string;
+}
+```
+
+### `BookmarkTreeNode`
+
+interface. A node of `chrome.bookmarks`: the root, a folder (an IntelliJ bookmark group) or a bookmark.
+
+```ts
+interface BookmarkTreeNode {
+  id: string; // Derived from the group's name (and the URL), so it lasts across restarts and changes with either.
+  parentId?: string;
+  index?: number;
+  title: string; // A group's name, or a bookmark's description (empty when it has none).
+  url?: string; // A `file:` URL, with `#L12` for a line; folders have none.
+  children?: BookmarkTreeNode[];
+  isDefault?: boolean; // IntelliJ's: whether new bookmarks go to this group.
+  mnemonic?: BookmarkMnemonic; // IntelliJ's: the digit or letter that jumps to the bookmark.
+}
+```
+
+### `BookmarkUpdateArg`
+
+type. What `update` changes; `mnemonic: null` takes it away, `isDefault` applies to folders.
+
+```ts
+type BookmarkUpdateArg = {
+  title?: string;
+  url?: string;
+  mnemonic?:
+    | "0"
+    | "1"
+    | "2"
+    | "3"
+    | "4"
+    | "5"
+    | "6"
+    | "7"
+    | "8"
+    | "9"
+    | "A"
+    | "B"
+    | "C"
+    | "D"
+    | "E"
+    | "F"
+    | "G"
+    | "H"
+    | "I"
+    | "J"
+    | "K"
+    | "L"
+    | "M"
+    | "N"
+    | "O"
+    | "P"
+    | "Q"
+    | "R"
+    | "S"
+    | "T"
+    | "U"
+    | "V"
+    | "W"
+    | "X"
+    | "Y"
+    | "Z";
+  isDefault?: true;
+};
+```
+
 ### `ChromeEvent`
 
 interface. An event in the shape of `chrome.events.Event`: listeners are removed by hand, or when the plugin stops.
@@ -6638,6 +6873,43 @@ Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelte
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
+### `history`
+
+const. `chrome.history` over the editor's recent files, the latest first.
+
+```ts
+const history: {
+    search: typeof search;
+    deleteUrl({ url }: {
+        url: string;
+    }): Promise<void>;
+    deleteAll(): Promise<void>;
+    onVisited: import("../events.js").ChromeEvent<[
+        result: HistoryItem
+    ]>;
+};
+```
+
+Example:
+
+```ts
+const recent = await history.search({ text: ".svelte", maxResults: 5 });
+history.onVisited.addListener(item => console.error(item.title));
+await history.deleteUrl({ url: recent[0]!.url });
+```
+
+### `HistoryItem`
+
+interface. A file the editor remembers; IntelliJ keeps no visit times or counts.
+
+```ts
+interface HistoryItem {
+  id: string; // The same as `url`.
+  url: string;
+  title: string; // The file's name.
+}
+```
+
 ### `InterruptReason`
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
@@ -6706,6 +6978,17 @@ type. The id of a context menu item.
 
 ```ts
 type MenuItemId = string | number;
+```
+
+### `MostVisitedURL`
+
+interface. A recent project, as `chrome.topSites.MostVisitedURL`.
+
+```ts
+interface MostVisitedURL {
+  url: string; // The `file:` URL of the project's folder.
+  title: string;
+}
 ```
 
 ### `Notification`
@@ -6853,6 +7136,39 @@ Example:
 const name = await prompt("Name", "todo");
 ```
 
+### `Session`
+
+interface. A file closed since the plugin's IDE project opened, as `chrome.sessions.Session`.
+
+```ts
+interface Session {
+  lastModified: number; // When it was closed, in seconds since the epoch.
+  tab: { sessionId: string; url: string; title: string };
+}
+```
+
+### `sessions`
+
+const. `chrome.sessions` over closed editor files.
+
+```ts
+const sessions: {
+    MAX_SESSION_RESULTS: number;
+    getRecentlyClosed(filter?: z.input<typeof filterSchema>): Promise<Session[]>;
+    restore(sessionId?: string): Promise<Session>;
+    onChanged: import("../events.js").ChromeEvent<[
+    ]>;
+};
+```
+
+Example:
+
+```ts
+const [latest] = await sessions.getRecentlyClosed({ maxResults: 1 });
+await sessions.restore(latest?.tab.sessionId);
+sessions.onChanged.addListener(() => console.error("closed files changed"));
+```
+
 ### `sessionStorage`
 
 const. The web's `sessionStorage`: gone when the IDE closes the project.
@@ -6981,6 +7297,23 @@ type StorageListener = (changes: Readonly<Record<string, StorageItemChange>>) =>
 ### `StorageScope`
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `topSites`
+
+const. `chrome.topSites` over the IDE's recent projects, without the open one.
+
+```ts
+const topSites: {
+    get(): Promise<MostVisitedURL[]>;
+};
+```
+
+Example:
+
+```ts
+const projects = await topSites.get();
+console.error(projects.map(({ title }) => title));
+```
 
 ### `UnknownCommandError`
 
@@ -8223,6 +8556,60 @@ function. A plugin running against an IDE that is a few lines of code, over an i
 
 ```ts
 function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): Promise<{
+  bookmarks: {
+    groups: {
+      name: string;
+      isDefault: boolean;
+      bookmarks: {
+        path: string;
+        line: number | null;
+        title: string;
+        mnemonic:
+          | "0"
+          | "1"
+          | "2"
+          | "3"
+          | "4"
+          | "5"
+          | "6"
+          | "7"
+          | "8"
+          | "9"
+          | "A"
+          | "B"
+          | "C"
+          | "D"
+          | "E"
+          | "F"
+          | "G"
+          | "H"
+          | "I"
+          | "J"
+          | "K"
+          | "L"
+          | "M"
+          | "N"
+          | "O"
+          | "P"
+          | "Q"
+          | "R"
+          | "S"
+          | "T"
+          | "U"
+          | "V"
+          | "W"
+          | "X"
+          | "Y"
+          | "Z"
+          | null;
+      }[];
+    }[];
+    watched: Set<import("../protocol/areas/web/bookmarks.ts").WatchTopic>;
+    changed(): Promise<void>;
+    visit(file: string): Promise<void>;
+    closeFile(file: string, closedAt?: number): Promise<void>;
+    setRecentProjects(recent: import("../protocol/areas/web/bookmarks.ts").RecentProject[]): void;
+  };
   contextMenuItems: () => {
     id: string;
     parentId: string | null;
