@@ -1,9 +1,10 @@
-package com.avi12.intellijsvelte.ui.style
+package com.avi12.intellijsvelte.ui.style.motion
 
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.ui.style.StyleKey
 import kotlin.math.abs
 
 private const val CONTROL_POINTS = 4

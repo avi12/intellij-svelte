@@ -1,5 +1,7 @@
-package com.avi12.intellijsvelte.ui.style
+package com.avi12.intellijsvelte.ui.style.motion
 
+import com.avi12.intellijsvelte.ui.style.Style
+import com.avi12.intellijsvelte.ui.style.StyleKey
 import kotlin.math.roundToInt
 
 private const val BYTE_MASK = 0xFF

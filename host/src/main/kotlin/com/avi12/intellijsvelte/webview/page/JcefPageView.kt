@@ -2,7 +2,7 @@ package com.avi12.intellijsvelte.webview.page
 
 import com.avi12.intellijsvelte.ide.appearance.ThemeWatcher
 import com.avi12.intellijsvelte.json.JsonValue
-import com.avi12.intellijsvelte.ui.style.Cursors
+import com.avi12.intellijsvelte.ui.style.cursor.Cursors
 import com.avi12.intellijsvelte.webview.assets.AssetResourceHandler
 import com.avi12.intellijsvelte.webview.assets.AssetServer
 import com.avi12.intellijsvelte.webview.assets.WebViewSource

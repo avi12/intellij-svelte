@@ -7,6 +7,10 @@ import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.ui.style.cursor.CursorKind
+import com.avi12.intellijsvelte.ui.style.cursor.Cursors
+import com.avi12.intellijsvelte.ui.style.motion.Animation
+import com.avi12.intellijsvelte.ui.style.motion.Transitions
 
 internal enum class Display(
   val wireName: String

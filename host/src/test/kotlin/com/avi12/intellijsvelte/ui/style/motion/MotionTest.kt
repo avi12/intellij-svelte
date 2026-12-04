@@ -1,14 +1,8 @@
-package com.avi12.intellijsvelte.ui
+package com.avi12.intellijsvelte.ui.style.motion
 
 import com.avi12.intellijsvelte.json.JsonReader
-import com.avi12.intellijsvelte.ui.style.Animation
-import com.avi12.intellijsvelte.ui.style.Channel
-import com.avi12.intellijsvelte.ui.style.FillMode
-import com.avi12.intellijsvelte.ui.style.Motion
-import com.avi12.intellijsvelte.ui.style.PlayDirection
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.StyleKey
-import com.avi12.intellijsvelte.ui.style.Transitions
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull

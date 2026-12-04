@@ -1,4 +1,6 @@
-package com.avi12.intellijsvelte.ui.style
+package com.avi12.intellijsvelte.ui.style.motion
+
+import com.avi12.intellijsvelte.ui.style.Style
 
 /** What a node shows at one moment of its motion, and whether the motion is over. */
 internal data class MotionSample(

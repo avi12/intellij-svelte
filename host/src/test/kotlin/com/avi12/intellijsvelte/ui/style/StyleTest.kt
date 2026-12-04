@@ -1,12 +1,7 @@
-package com.avi12.intellijsvelte.ui
+package com.avi12.intellijsvelte.ui.style
 
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonReader
-import com.avi12.intellijsvelte.ui.style.Alignment
-import com.avi12.intellijsvelte.ui.style.Direction
-import com.avi12.intellijsvelte.ui.style.Display
-import com.avi12.intellijsvelte.ui.style.Edges
-import com.avi12.intellijsvelte.ui.style.Style
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue

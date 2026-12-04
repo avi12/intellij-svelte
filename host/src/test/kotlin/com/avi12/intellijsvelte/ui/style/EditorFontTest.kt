@@ -1,6 +1,5 @@
-package com.avi12.intellijsvelte.ui
+package com.avi12.intellijsvelte.ui.style
 
-import com.avi12.intellijsvelte.ui.style.EditorFont
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test

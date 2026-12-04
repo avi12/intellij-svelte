@@ -1,6 +1,7 @@
-package com.avi12.intellijsvelte.ui.style
+package com.avi12.intellijsvelte.ui.style.motion
 
 import com.avi12.intellijsvelte.ui.UiNode
+import com.avi12.intellijsvelte.ui.style.Style
 import com.intellij.util.ui.accessibility.ScreenReader
 import java.awt.event.HierarchyEvent
 import java.util.WeakHashMap

@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.ui.style
+package com.avi12.intellijsvelte.ui.style.cursor
 
 import com.avi12.intellijsvelte.ui.Tag
 import java.awt.Component

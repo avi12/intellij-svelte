@@ -1,6 +1,5 @@
-package com.avi12.intellijsvelte.ui
+package com.avi12.intellijsvelte.ui.style.cursor
 
-import com.avi12.intellijsvelte.ui.style.DisabledCursor
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.awt.Cursor

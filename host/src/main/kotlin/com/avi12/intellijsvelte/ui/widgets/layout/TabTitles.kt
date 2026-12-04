@@ -1,6 +1,6 @@
 package com.avi12.intellijsvelte.ui.widgets.layout
 
-import com.avi12.intellijsvelte.ui.style.CursorKind
+import com.avi12.intellijsvelte.ui.style.cursor.CursorKind
 import java.awt.Component
 import java.awt.Container
 import java.awt.Cursor

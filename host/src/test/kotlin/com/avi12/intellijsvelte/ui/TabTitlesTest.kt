@@ -1,7 +1,7 @@
 package com.avi12.intellijsvelte.ui
 
-import com.avi12.intellijsvelte.ui.style.CursorKind
-import com.avi12.intellijsvelte.ui.style.Cursors
+import com.avi12.intellijsvelte.ui.style.cursor.CursorKind
+import com.avi12.intellijsvelte.ui.style.cursor.Cursors
 import com.avi12.intellijsvelte.ui.widgets.layout.TabTitles
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
