@@ -1,7 +1,7 @@
 package com.avi12.intellijsvelte.templates
 
 import com.intellij.openapi.command.WriteCommandAction
-import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VirtualFile
@@ -33,7 +33,7 @@ internal object TemplateWriter {
     WriteCommandAction.runWriteCommandAction(project, COMMAND_NAME, null, {
       targets.forEach { (target, content) -> written += create(target, content) }
     })
-    written.firstOrNull()?.let { FileEditorManager.getInstance(project).openFile(it, true) }
+    written.firstOrNull()?.let { OpenFileDescriptor(project, it).navigate(true) }
   }
 
   private fun create(

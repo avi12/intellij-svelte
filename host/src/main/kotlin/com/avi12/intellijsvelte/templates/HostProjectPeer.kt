@@ -4,6 +4,7 @@ import com.avi12.intellijsvelte.process.HostService
 import com.intellij.ide.util.projectWizard.SettingsStep
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.ProjectManager
+import com.intellij.openapi.ui.TextFieldWithBrowseButton
 import com.intellij.openapi.ui.ValidationInfo
 import com.intellij.platform.ProjectGeneratorPeer
 import com.intellij.ui.components.JBPanel
@@ -30,7 +31,10 @@ internal class HostProjectPeer(
     }
   }
 
-  override fun getComponent(): JComponent = panel
+  override fun getComponent(
+    myLocationField: TextFieldWithBrowseButton,
+    checkValid: Runnable
+  ): JComponent = panel
 
   override fun buildUI(settingsStep: SettingsStep) = settingsStep.addSettingsComponent(panel)
 
