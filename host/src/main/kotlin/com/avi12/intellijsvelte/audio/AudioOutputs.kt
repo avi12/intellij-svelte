@@ -7,8 +7,10 @@ import com.avi12.intellijsvelte.json.JsonNumber
 import com.avi12.intellijsvelte.json.JsonShapeException
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.jsonObject
+import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireInt
 import com.avi12.intellijsvelte.json.requireString
+import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
 import java.util.Base64
@@ -39,9 +41,10 @@ internal class AudioOutputs {
     val audioId = data.requireInt(Field.AUDIO_ID)
     val sampleRate = data.requireInt(Field.SAMPLE_RATE)
     val channels = data.requireInt(Field.CHANNELS)
+    val deviceName = data.member(Field.DEVICE_ID).stringOrNull()
     val line =
       blocking {
-        runCatching { AudioOutputLine.open(sampleRate, channels) }
+        runCatching { AudioOutputLine.open(sampleRate, channels, deviceName) }
       }.getOrElse { error(NO_OUTPUT_MESSAGE) }
     lines.put(audioId, line)?.close()
     return JsonNull

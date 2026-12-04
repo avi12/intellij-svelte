@@ -11,7 +11,6 @@ export const AudioMessageType = {
   CONTROL_AUDIO_OUTPUT: "controlAudioOutput",
   AUDIO_OUTPUT_STATUS: "audioOutputStatus",
   CLOSE_AUDIO: "closeAudio",
-  LIST_AUDIO_INPUTS: "listAudioInputs",
   OPEN_AUDIO_INPUT: "openAudioInput",
   AUDIO_INPUT_EVENT: "audioInputEvent"
 } as const;
@@ -27,9 +26,6 @@ export const AudioInputFailure = {
   /** Anything else; the message says what. */
   FAILED: "failed"
 } as const;
-
-/** One of `AudioInputFailure`'s values. */
-export type AudioInputFailure = (typeof AudioInputFailure)[keyof typeof AudioInputFailure];
 
 /** What the app asks of a speaker line besides writing to it. */
 export const AudioOutputCommand = {
@@ -47,17 +43,14 @@ export type AudioOutputCommand = (typeof AudioOutputCommand)[keyof typeof AudioO
 const audioIdSchema = z.object({ audioId: nonNegativeSchema });
 const openOutputSchema = audioIdSchema.extend({
   sampleRate: z.int().positive(),
-  channels: z.int().positive()
+  channels: z.int().positive(),
+  deviceId: z.string().nullable()
 });
 const writeOutputSchema = audioIdSchema.extend({ pcm: z.string() });
 const controlOutputSchema = audioIdSchema.extend({ command: z.enum(AudioOutputCommand) });
 const outputStatusSchema = z.object({
   playedFrames: nonNegativeSchema,
   writtenFrames: nonNegativeSchema
-});
-const deviceSchema = z.object({
-  id: z.string(),
-  name: z.string()
 });
 const openInputSchema = audioIdSchema.extend({
   sampleRate: z.int().positive(),
@@ -84,8 +77,6 @@ type WriteOutput = z.infer<typeof writeOutputSchema>;
 type ControlOutput = z.infer<typeof controlOutputSchema>;
 /** How far a speaker line has got. */
 export type AudioOutputStatus = z.infer<typeof outputStatusSchema>;
-/** A microphone as the host lists it. */
-export type AudioDevice = z.infer<typeof deviceSchema>;
 /** The payload that opens a microphone line. */
 type OpenInput = z.infer<typeof openInputSchema>;
 /** Why a microphone failed, with the message to show. */
@@ -102,7 +93,6 @@ export interface AudioProtocolMap {
   [AudioMessageType.CONTROL_AUDIO_OUTPUT]: ProtocolWithReturn<ControlOutput, void>;
   [AudioMessageType.AUDIO_OUTPUT_STATUS]: ProtocolWithReturn<AudioId, AudioOutputStatus>;
   [AudioMessageType.CLOSE_AUDIO]: ProtocolWithReturn<AudioId, void>;
-  [AudioMessageType.LIST_AUDIO_INPUTS]: ProtocolWithReturn<void, AudioDevice[]>;
   [AudioMessageType.OPEN_AUDIO_INPUT]: ProtocolWithReturn<OpenInput, OpenInputResult>;
   [AudioMessageType.AUDIO_INPUT_EVENT]: ProtocolWithReturn<AudioInputEvent, void>;
 }
@@ -127,10 +117,6 @@ export const AUDIO_SCHEMAS = {
   [AudioMessageType.CLOSE_AUDIO]: {
     data: audioIdSchema,
     returns: nothingSchema
-  },
-  [AudioMessageType.LIST_AUDIO_INPUTS]: {
-    data: nothingSchema,
-    returns: z.array(deviceSchema)
   },
   [AudioMessageType.OPEN_AUDIO_INPUT]: {
     data: openInputSchema,

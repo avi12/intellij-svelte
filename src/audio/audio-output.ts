@@ -12,6 +12,12 @@ export interface PcmFormat {
   readonly channels: number;
 }
 
+/** What `AudioOutput.open` takes. */
+export interface AudioOutputOptions extends PcmFormat {
+  /** The `deviceId` of a speaker from `navigator.mediaDevices.enumerateDevices()`; the default one when left out. */
+  readonly deviceId?: string;
+}
+
 /** The most bytes one message to the host carries, so a long clip never stalls the link or the IDE. */
 const MAX_WRITE_BYTES = 32_768;
 
@@ -38,12 +44,13 @@ export class AudioOutput {
    * Opens the default speakers for a format. It rejects with a message that names the fix when the host has no
    * output device, or none that plays the format.
    */
-  static async open(format: PcmFormat) {
+  static async open({ deviceId, ...format }: AudioOutputOptions) {
     const audioId = nextAudioId();
     await ideLink().sendMessage(MessageType.OPEN_AUDIO_OUTPUT, {
       audioId,
       sampleRate: format.sampleRate,
-      channels: format.channels
+      channels: format.channels,
+      deviceId: deviceId || null
     });
     return new AudioOutput({
       audioId,

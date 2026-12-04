@@ -15,7 +15,7 @@ import type { PluginFeature, PluginFeatureContext } from "./feature.ts";
 import { actionsFeature } from "./features/actions.ts";
 import { highlighterClicksFeature } from "./features/decorations.ts";
 import { surfacesFeature } from "./features/surfaces.ts";
-import { audioEventsFeature, notificationEventsFeature, themeFeature } from "./features/web-apis.ts";
+import { notificationEventsFeature, themeFeature } from "./features/web-apis.ts";
 import { bookmarksFeature } from "./features/web/bookmarks.ts";
 import { commandsFeature } from "./features/web/commands.ts";
 import { downloadsFeature } from "./features/web/downloads.ts";
@@ -116,7 +116,6 @@ export async function runPlugin({
     actionsFeature(actions),
     themeFeature,
     notificationEventsFeature,
-    audioEventsFeature,
     highlighterClicksFeature,
     downloadsFeature,
     tabsFeature,
