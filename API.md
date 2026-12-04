@@ -173,6 +173,15 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `DocumentPosition`                     | type      | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `DocumentSymbol`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `DocumentText`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `DownloadDelta`                        | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `DownloadHttpMethod`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `DownloadHttpMethod`                   | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `DownloadItem`                         | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `DownloadOptions`                      | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `DownloadQuery`                        | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `downloads`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `DownloadState`                        | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `DownloadState`                        | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `EditorState`                          | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `EditorTabsOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `EmbedOptions`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -188,6 +197,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `extensionsFeature`                    | function  | [intellij-svelte/extensions (internal)](#internal-intellij-svelteextensions)            |
 | `FakeIdeOptions`                       | type      | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
 | `FileIconsOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `FilenameConflictAction`               | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `FilenameConflictAction`               | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `FilesChanged`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `fileTemplatesFeature`                 | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `findPadeSession`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -246,6 +257,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `Intention`                            | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `intentionsFeature`                    | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
 | `IntentionsOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `InterruptReason`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `InterruptReason`                      | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `isJavaObject`                         | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `isProjectActive`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `javaClass`                            | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
@@ -5893,6 +5906,29 @@ Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
+### `DownloadHttpMethod`
+
+enum. The methods a download may use, as `chrome.downloads.HttpMethod`. One of `DownloadHttpMethod`'s values.
+
+```ts
+const DownloadHttpMethod = {
+  GET: "GET",
+  POST: "POST"
+} as const;
+```
+
+### `DownloadState`
+
+enum. Where a download stands, as `chrome.downloads.State`. One of `DownloadState`'s values.
+
+```ts
+const DownloadState = {
+  IN_PROGRESS: "in_progress",
+  INTERRUPTED: "interrupted",
+  COMPLETE: "complete"
+} as const;
+```
+
 ### `ExtensionOs`
 
 enum. The operating systems an extension or a listener can be limited to: the `os` attribute, as `ExtensionDescriptor.Os` of the IntelliJ Platform names them. One of `ExtensionOs`'s values.
@@ -5918,6 +5954,18 @@ const ExtensionPointArea = {
 } as const;
 ```
 
+### `FilenameConflictAction`
+
+enum. What to do when the file exists, as `chrome.downloads.FilenameConflictAction`. One of `FilenameConflictAction`'s values.
+
+```ts
+const FilenameConflictAction = {
+  UNIQUIFY: "uniquify",
+  OVERWRITE: "overwrite",
+  PROMPT: "prompt"
+} as const;
+```
+
 ### `FixScope`
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
@@ -5937,6 +5985,25 @@ Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-
 ### `HighlighterLayer`
 
 Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteide)
+
+### `InterruptReason`
+
+enum. Why a download was interrupted: the `chrome.downloads.InterruptReason`s the IDE can tell apart. One of `InterruptReason`'s values.
+
+```ts
+const InterruptReason = {
+  FILE_FAILED: "FILE_FAILED",
+  FILE_ACCESS_DENIED: "FILE_ACCESS_DENIED",
+  NETWORK_FAILED: "NETWORK_FAILED",
+  NETWORK_TIMEOUT: "NETWORK_TIMEOUT",
+  SERVER_FAILED: "SERVER_FAILED",
+  SERVER_BAD_CONTENT: "SERVER_BAD_CONTENT",
+  SERVER_NO_RANGE: "SERVER_NO_RANGE",
+  SERVER_UNAUTHORIZED: "SERVER_UNAUTHORIZED",
+  SERVER_FORBIDDEN: "SERVER_FORBIDDEN",
+  USER_CANCELED: "USER_CANCELED"
+} as const;
+```
 
 ### `LicenseState`
 
@@ -6229,6 +6296,140 @@ Example:
 ```ts
 if (await confirm("Delete all?")) clear();
 ```
+
+### `DownloadDelta`
+
+type. `chrome.downloads.DownloadDelta`: the id, and the old and new value of each member that changed.
+
+```ts
+type DownloadDelta = {
+  readonly id: number;
+} & {
+  readonly [Key in (typeof DELTA_KEYS)[number]]?: {
+    readonly previous?: DownloadItem[Key];
+    readonly current?: DownloadItem[Key];
+  };
+};
+```
+
+### `DownloadHttpMethod`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `DownloadItem`
+
+interface. `chrome.downloads.DownloadItem`, without the browser's own members.
+
+```ts
+interface DownloadItem {
+  id: number; // The number of the download.
+  url: string; // The address asked for.
+  finalUrl: string; // The address after redirects.
+  filename: string; // The absolute path of the file.
+  mime: string; // The type the server named, or empty.
+  startTime: string; // When it started, ISO 8601.
+  endTime?: string; // When it completed or was interrupted, ISO 8601.
+  state: DownloadState; // Where it stands.
+  paused: boolean; // Whether it was paused.
+  canResume: boolean; // Whether the server can continue it where it stopped.
+  error?: InterruptReason; // Why it was interrupted.
+  bytesReceived: number; // How many bytes arrived.
+  totalBytes: number; // The size of the whole file, -1 while unknown.
+  fileSize: number; // The size of the finished file, -1 until then.
+  exists: boolean; // Whether the file was still there at the last `search`.
+}
+```
+
+### `DownloadOptions`
+
+interface. `chrome.downloads.DownloadOptions`, with what the IDE's `HttpRequests` adds, under its names.
+
+```ts
+interface DownloadOptions {
+  url: string; // The http or https address to download.
+  filename?: string; // A path relative to the Downloads folder; without it the server or the URL names the file.
+  saveAs?: boolean; // Whether the IDE's save dialog picks the path.
+  conflictAction?: FilenameConflictAction; // What happens when the file exists; `uniquify` unless given.
+  method?: DownloadHttpMethod; // `GET` unless given.
+  headers?: readonly { readonly name: string; readonly value: string }[]; // Headers of the request.
+  body?: string; // The body of a `POST`.
+  connectTimeout?: number; // `HttpRequests`' connect timeout, in milliseconds.
+  readTimeout?: number; // `HttpRequests`' read timeout, in milliseconds.
+  redirectLimit?: number; // `HttpRequests`' limit of redirects followed.
+  useProxy?: boolean; // Whether the IDE's proxy settings apply; they do unless `false`.
+  forceHttps?: boolean; // Whether an `http:` address is upgraded to `https:`.
+}
+```
+
+### `DownloadQuery`
+
+type. `chrome.downloads.DownloadQuery`.
+
+```ts
+type DownloadQuery = {
+  readonly [Key in (typeof EXACT_KEYS)[number]]?: DownloadItem[Key];
+} & {
+  readonly query?: readonly string[];
+  readonly urlRegex?: string;
+  readonly finalUrlRegex?: string;
+  readonly filenameRegex?: string;
+  readonly startedBefore?: string;
+  readonly startedAfter?: string;
+  readonly endedBefore?: string;
+  readonly endedAfter?: string;
+  readonly totalBytesGreater?: number;
+  readonly totalBytesLess?: number;
+  readonly orderBy?: readonly `${"" | "-"}${keyof DownloadItem}`[];
+  readonly limit?: number;
+};
+```
+
+### `downloads`
+
+const. `chrome.downloads` over the IDE: transfers go through its HTTP client, and the list lasts while the plugin runs.
+
+```ts
+const downloads: {
+    readonly download: typeof download;
+    readonly search: typeof search;
+    readonly pause: typeof pause;
+    readonly resume: typeof resume;
+    readonly cancel: typeof cancel;
+    readonly erase: typeof erase;
+    readonly removeFile: typeof removeFile;
+    readonly open: typeof open;
+    readonly show: typeof show;
+    readonly showDefaultFolder: typeof showDefaultFolder;
+    readonly onCreated: import("../events.ts").ChromeEvent<[
+        downloadItem: import("./types.ts").DownloadItem
+    ]>;
+    readonly onChanged: import("../events.ts").ChromeEvent<[
+        downloadDelta: import("./types.ts").DownloadDelta
+    ]>;
+    readonly onErased: import("../events.ts").ChromeEvent<[
+        downloadId: number
+    ]>;
+};
+```
+
+Example:
+
+```ts
+downloads.onChanged.addListener(({ state }) => console.error(state?.current));
+await downloads.download({ url: "https://example.com/a.zip", saveAs: true });
+```
+
+### `DownloadState`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `FilenameConflictAction`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `InterruptReason`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
 ### `localStorage`
 
@@ -7644,6 +7845,47 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
   >;
   changeDocument(path: string, text: string): Promise<void>;
   closeEditor(path: string): Promise<void>;
+  downloads: {
+    transfers: {
+      transferId: number;
+      title: string;
+      url: string;
+      path: string;
+      method: string;
+      headers: {
+        name: string;
+        value: string;
+      }[];
+      body: string | null;
+      offset: number;
+      connectTimeout?: number | undefined;
+      readTimeout?: number | undefined;
+      redirectLimit?: number | undefined;
+      useProxy?: boolean | undefined;
+      forceHttps?: boolean | undefined;
+    }[];
+    opened: string[];
+    shown: string[];
+    pickSavePath(savePath: string | null): void;
+    respond({
+      content,
+      contentDisposition,
+      totalBytes,
+      isPartial
+    }: {
+      content: string;
+      contentDisposition?: string | null;
+      totalBytes?: number;
+      isPartial?: boolean;
+    }): Promise<void>;
+    fail({
+      failure,
+      status
+    }: {
+      failure: import("../protocol/areas/web/downloads.ts").TransferFailure;
+      status?: number;
+    }): Promise<void>;
+  };
   host: import("../protocol/link.js").IdeLink;
   commits: {
     ops: (
