@@ -42,7 +42,9 @@ describe("what the compiler answers", () => {
       file: "Row.svelte",
       source: "<script>let a = 1;</script><p>{a}</p>"
     });
-    assert.match(code, /Row = import\.meta\.hot\.data\.component \?\?= made;/u);
+    assert.match(code, /Row = data\.component \?\?= made;/u);
+    // Drawn again only when the code or an import changed, so an edit of the style keeps the state
+    assert.match(code, /Row !== made && !isSame/u);
     assert.doesNotMatch(code, /update\(module\.default\)/u);
   });
 

@@ -74,7 +74,8 @@ private fun namedOf(
   contribution: Contribution,
   element: Element
 ): NamedExtension? {
-  if (contribution.beanClass != null) {
+  val isBeanPoint = contribution.beanClass != null
+  if (isBeanPoint) {
     return null
   }
   val implementation = element.getAttributeValue("implementation") ?: return null
@@ -130,8 +131,9 @@ internal fun registerExtension(
           else -> error("this IDE has no extension point $name: check the name and that its plugin is enabled")
         }
     val named = namedOf(contribution, element)
+    val isUnnamed = named == null
     val extension =
-      if (named == null) {
+      if (isUnnamed) {
         extensionOf(contribution, element, plugin, project)
           .also { register(point, it, element.getAttributeValue("order"), plugin, parent) }
       } else {

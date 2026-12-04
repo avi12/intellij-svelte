@@ -155,7 +155,11 @@ pub(super) fn rewrite(
     let count = reader.short()?;
     let mut written = bytes.get(..offset(&reader))?.to_vec();
     let mut index = 1;
-    while index < count {
+    loop {
+        let is_listed = index < count;
+        if !is_listed {
+            break;
+        }
         let start = offset(&reader);
         let tag = reader.byte()?;
         let found = constant(tag, &mut reader)?;

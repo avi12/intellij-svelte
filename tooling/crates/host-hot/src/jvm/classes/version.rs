@@ -67,7 +67,8 @@ impl Renames {
                 let is_start = written.is_empty() || written.ends_with('L');
                 let is_nested = after.starts_with('$') && !after.starts_with(MARK);
                 let is_end = after.is_empty() || after.starts_with([';', '<']) || is_nested;
-                written.push_str(if is_start && is_end { &target } else { source });
+                let is_class_name = is_start && is_end;
+                written.push_str(if is_class_name { &target } else { source });
                 rest = after;
             }
             written.push_str(rest);

@@ -217,13 +217,15 @@ fn keeps_superclass(old: &Class, new: &Class, built: &BTreeMap<&str, Class>) -> 
     let Some(wanted) = old.shape.parent.as_deref() else {
         return true;
     };
-    if wanted == OBJECT {
+    let is_root = wanted == OBJECT;
+    if is_root {
         return true;
     }
     let mut next = new.shape.parent.as_deref();
     let mut seen = BTreeSet::new();
     while let Some(name) = next {
-        if name == wanted {
+        let is_found = name == wanted;
+        if is_found {
             return true;
         }
         if !seen.insert(name) {
@@ -302,7 +304,8 @@ fn split_enhanced(running: &Entries, built: &Entries) -> Split {
         let Some(name) = class_name(entry) else {
             continue;
         };
-        if running.get(entry) == Some(bytes) {
+        let is_unchanged = running.get(entry) == Some(bytes);
+        if is_unchanged {
             continue;
         }
         let is_unread = !after.contains_key(name)

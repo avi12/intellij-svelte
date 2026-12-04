@@ -1,5 +1,6 @@
 // What the compiler answers for each kind of file the server cannot read itself.
 
+import { createHash } from "node:crypto";
 import path from "node:path";
 
 import { z } from "zod";
@@ -18,21 +19,40 @@ const ACCEPT_OWN_UPDATE = "import.meta.hot?.accept();\n";
 const SVELTE_HOT_BLOCK =
   /if \(import\.meta\.hot\) \{\s+([\w$]+) = \$\.hmr\(\1\);\s+import\.meta\.hot\.accept\(\(module\) => \{\s+\1\[\$\.HMR\]\.update\(module\.default\);\s+\}\);\s+\}/u;
 
+const IMPORT_CLAUSE = /^import\s+([^"';]+?)\s+from\s/gmu;
+
+/** The local names a module's imports bind. */
+function importedNames(code: string) {
+  return [...code.matchAll(IMPORT_CLAUSE)].flatMap(([, clause = ""]) =>
+    clause
+      .replaceAll(/[{}]/gu, "")
+      .split(",")
+      .map(part => part.trim().split(/\s+/u).at(-1) ?? "")
+      .filter(name => name !== "")
+  );
+}
+
 /**
  * Keeps one wrapper per component for as long as it is loaded. Svelte's wrapper redraws only what it drew itself, so a
  * parent imported again would take the child's newest wrapper, and later edits of the child, told to the first one,
- * would never reach what is on screen. The lines stay as many as before, which keeps the source map true.
+ * would never reach what is on screen. The component is drawn again only when its code or something it imports changed:
+ * after an edit of its `<style>` alone, the new stylesheet registers and what was typed or counted stays. The lines
+ * stay no more than before, which keeps the source map true.
  *
  * @param code - The compiled component.
- * @returns The component, every version of which exports the first wrapper and hands it the new function.
+ * @returns The component, every version of which exports the first wrapper and hands it a changed function.
  */
 function keepOneWrapper(code: string) {
-  return code.replace(SVELTE_HOT_BLOCK, (block, name: string) => {
+  return code.replace(SVELTE_HOT_BLOCK, (block, name: string, offset: number) => {
+    const script = code.slice(0, offset);
+    const shape = createHash("sha1").update(script).digest("hex");
+    const used = `["${shape}", ${importedNames(script).join(", ")}]`;
     const lines = [
       "if (import.meta.hot) {",
-      `  const made = $.hmr(${name});`,
-      `  ${name} = import.meta.hot.data.component ??= made;`,
-      `  if (${name} !== made) ${name}[$.HMR].update(made);`,
+      `  const made = $.hmr(${name}), data = import.meta.hot.data, used = ${used}, previous = data.used ?? [];`,
+      `  const isSame = used.length === previous.length && used.every((value, index) => value === previous[index]);`,
+      `  data.used = used; ${name} = data.component ??= made;`,
+      `  if (${name} !== made && !isSame) ${name}[$.HMR].update(made);`,
       "  import.meta.hot.accept();",
       "}"
     ];

@@ -45,7 +45,8 @@ pub(crate) enum Swapped {
 
 fn redefinition(exchange: &Path) -> Redefinition {
     let said = std::fs::read_to_string(exchange.join(CAPABILITY_FILE)).unwrap_or_default();
-    if said.trim() == ENHANCED {
+    let is_enhanced = said.trim() == ENHANCED;
+    if is_enhanced {
         Redefinition::Enhanced
     } else {
         Redefinition::Standard

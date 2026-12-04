@@ -139,7 +139,8 @@ tasks.runIde {
           .redirectErrorStream(true)
           .redirectOutput(ProcessBuilder.Redirect.DISCARD)
           .start()
-      if (probe.waitFor() == 0) {
+      val isSupported = probe.waitFor() == 0
+      if (isSupported) {
         (this as JavaExec).jvmArgs(enhancedRedefinition)
       } else {
         logger.warn("This Java runtime has no enhanced class redefinition: a hot swap takes method bodies only")
