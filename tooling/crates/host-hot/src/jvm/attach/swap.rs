@@ -127,9 +127,10 @@ pub(crate) fn swap(exchange: &Path, installed: &Path, built: &Path) -> Result<Sw
     target(exchange, &installed)?;
     let baseline = running_jar(exchange, &installed);
     let previous = std::fs::read(&baseline).map_err(|source| Error::file(&baseline, source))?;
+    let built_entries = jar::read(built)?;
     let split = hold::split(
         &jar::read(&baseline)?,
-        &jar::read(built)?,
+        &built_entries,
         redefinition(exchange),
     );
     let held = split.held;
@@ -142,7 +143,8 @@ pub(crate) fn swap(exchange: &Path, installed: &Path, built: &Path) -> Result<Sw
             renewed: BTreeMap::new(),
         });
     }
-    let is_as_built = held.is_empty() && renewed.is_empty();
+    // A class that waits or has a new name makes the merged jar differ from the built one
+    let is_as_built = split.merged == built_entries;
     let handed = if is_as_built {
         std::fs::read(built).map_err(|source| Error::file(built, source))?
     } else {

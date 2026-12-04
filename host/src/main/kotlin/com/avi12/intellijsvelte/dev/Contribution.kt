@@ -79,7 +79,7 @@ internal fun Contribution.renewedBy(renewed: Map<String, RenewedClass>): Contrib
   }
   val rewritten =
     named.entries.fold(xml) { text, (source, found) ->
-      namePattern(source).replace(text) { Regex.escapeReplacement(found.name) }
+      namePattern(source).replace(text) { found.name }
     }
   return copy(xml = rewritten, isStatic = false, classStamp = named.values.maxOf { it.stamp }.toString())
 }

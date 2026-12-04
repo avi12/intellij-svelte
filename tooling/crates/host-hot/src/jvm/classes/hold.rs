@@ -279,6 +279,18 @@ fn dotted(name: &str) -> String {
     name.replace('/', ".")
 }
 
+/// Whether `name`, or a class above it in the jar, is a renewed one.
+fn inherits(
+    name: &str,
+    classes: &BTreeMap<&str, Class>,
+    renewed: &BTreeMap<String, String>,
+) -> bool {
+    renewed.contains_key(&dotted(source_name(name)))
+        || classes
+            .get(name)
+            .is_some_and(|class| supertypes(class).any(|found| inherits(found, classes, renewed)))
+}
+
 fn split_enhanced(running: &Entries, built: &Entries) -> Split {
     let (rewritten, versions) = versioned(running, built);
     let before = classes_of(running);
@@ -306,6 +318,15 @@ fn split_enhanced(running: &Entries, built: &Entries) -> Split {
             .is_some_and(|(old, new)| old.shape != new.shape);
         if is_reshaped {
             renewed.insert(dotted(source_name(name)), dotted(name));
+        }
+    }
+    // What extends a reshaped class is as new as it is: a descriptor names the subclass
+    for (name, class) in &after {
+        let is_below = supertypes(class).any(|found| inherits(found, &after, &renewed));
+        if is_below {
+            renewed
+                .entry(dotted(source_name(name)))
+                .or_insert_with(|| dotted(name));
         }
     }
     for (from, to) in versions.changed_since(&current_renames(running)) {

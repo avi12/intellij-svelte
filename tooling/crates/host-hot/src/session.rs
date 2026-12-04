@@ -215,6 +215,8 @@ pub(crate) fn run(options: &Options) -> Result<ExitCode> {
     contents.scan(&trees.all);
     let mut session = Session::new(options, report, priority);
     let sandbox = if is_sandbox {
+        // A jar handed over in an earlier run is older code than the build the IDE starts with now
+        forget_handed(&session.report.exchange);
         // The IDE a developer tries the plugin in is theirs to use: it is not slowed down
         let mut gradle = process::gradle(&session.report, GradleTask::RunIde, priority);
         gradle.args(
