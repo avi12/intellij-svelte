@@ -6,7 +6,7 @@ import type { EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js
 import { iconHostFiles, planIcon } from "#src/pipeline/kinds/icon-resource.js";
 import { actionIdOf } from "#src/protocol/areas/ui/actions.js";
 
-import { templateSchema } from "./template.ts";
+import { TemplateKind, templateSchema } from "./template.ts";
 
 const EXPORT_NAME = "fileTemplate";
 const FEATURE = "fileTemplatesFeature";
@@ -28,7 +28,7 @@ interface PlannedFileTemplate {
  * creates what `generate` returns in the chosen folder.
  */
 export const fileTemplateKind = {
-  kind: "filetemplate",
+  kind: TemplateKind.FILE,
   pattern: /^(?<name>[\w-]+)\.filetemplate$/u,
   indexFile: "index.svelte",
   exportName: EXPORT_NAME,

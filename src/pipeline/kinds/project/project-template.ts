@@ -5,7 +5,7 @@ import type { EntrypointKindDefinition, HostFile } from "#src/pipeline/kinds/def
 import { iconHostFiles, planIcon } from "#src/pipeline/kinds/icon-resource.js";
 import { kotlinString } from "#src/pipeline/kinds/views/settings.js";
 
-import { templateSchema } from "./template.ts";
+import { TemplateKind, templateSchema } from "./template.ts";
 
 /** The key of `intellij-svelte.properties` the host reads each template's title, description and icon from. */
 const PROJECT_TEMPLATES_PROPERTY = "projectTemplates";
@@ -47,7 +47,7 @@ function classSource(name: string) {
  * the component and whose files `generate` returns.
  */
 export const projectTemplateKind = {
-  kind: "projecttemplate",
+  kind: TemplateKind.PROJECT,
   pattern: /^(?<name>[\w-]+)\.projecttemplate$/u,
   indexFile: "index.svelte",
   exportName: EXPORT_NAME,

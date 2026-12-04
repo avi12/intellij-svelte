@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import * as compiler from "svelte/compiler";
+
+import { moduleSource } from "#src/dev/native/module-source.js";
 import { templatePathSchema } from "#src/protocol/areas/project/templates.js";
 
 import { projectTemplateKind } from "./project-template.ts";
-import { templateSchema } from "./template.ts";
+import { isTemplateModule, templateSchema } from "./template.ts";
 
 function planned({ name, title = name }: { name: string; title?: string }) {
   return {
@@ -52,4 +55,22 @@ test("a template path stays inside its folder", () => {
   }
 
   assert.ok(templatePathSchema.safeParse("src/..hidden/index.ts").success);
+});
+
+test("an edited template runs the plugin again instead of swapping its component alone", () => {
+  assert.ok(isTemplateModule("C:/app/entrypoints/store.filetemplate.svelte"));
+  assert.ok(isTemplateModule("C:/app/entrypoints/app.projecttemplate/index.svelte"));
+  assert.equal(isTemplateModule("C:/app/entrypoints/app.toolwindow.svelte"), false);
+
+  function compiled(file: string) {
+    return moduleSource({
+      id: `${process.cwd().replaceAll("\\", "/")}/${file}`,
+      source: "<script module>export const fileTemplate = {};</script><p>a</p>",
+      root: process.cwd(),
+      compiler
+    });
+  }
+
+  assert.doesNotMatch(compiled("a.filetemplate.svelte"), /import\.meta\.hot\.accept/u);
+  assert.match(compiled("a.toolwindow.svelte"), /import\.meta\.hot\.accept/u);
 });

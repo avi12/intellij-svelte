@@ -38,6 +38,25 @@ export interface TemplateProps<Template extends { values: object }> {
   values: Template["values"];
 }
 
+// The names of the two template kinds, in their file names too (`<name>.filetemplate.svelte`, or a folder of that name)
+export const TemplateKind = {
+  PROJECT: "projecttemplate",
+  FILE: "filetemplate"
+} as const;
+
+const TEMPLATE_MODULE = new RegExp(`\\.(?:${Object.values(TemplateKind).join("|")})(?:/index)?\\.svelte$`, "u");
+
+/**
+ * Whether a file is a template's component. Its module script is part of the running plugin (`generate`, `values`),
+ * so a development run must not swap the component alone, which would keep the old export.
+ *
+ * @example
+ * isTemplateModule("C:/app/entrypoints/store.filetemplate.svelte"); // true
+ */
+export function isTemplateModule(file: string) {
+  return TEMPLATE_MODULE.test(file);
+}
+
 function isFunction(value: unknown) {
   return typeof value === "function";
 }
