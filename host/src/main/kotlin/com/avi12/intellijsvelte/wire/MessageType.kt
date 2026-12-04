@@ -117,4 +117,13 @@ internal object MessageType {
   const val LIST_AUDIO_INPUTS = "listAudioInputs"
   const val OPEN_AUDIO_INPUT = "openAudioInput"
   const val AUDIO_INPUT_EVENT = "audioInputEvent"
+
+  const val DOCUMENT_COLORS = "documentColors"
+  const val COLOR_PRESENTATION = "colorPresentation"
+
+  const val DOCUMENT_SYMBOLS = "documentSymbols"
+
+  const val WORKSPACE_SYMBOLS = "workspaceSymbols"
+
+  const val SEARCH = "search"
 }

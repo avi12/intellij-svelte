@@ -15,7 +15,11 @@ export const ProviderKind = {
   INLAYS: "inlays",
   COMPLETION: "completion",
   HOVER: "hover",
-  REFERENCES: "references"
+  REFERENCES: "references",
+  STRUCTURE: "structure",
+  COLORS: "colors",
+  SYMBOLS: "symbols",
+  SEARCH: "search"
 } as const;
 
 /** One of `ProviderKind`'s values. */

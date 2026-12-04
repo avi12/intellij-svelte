@@ -3,6 +3,7 @@ import { DOCUMENTS_SCHEMAS } from "#src/protocol/areas/editor/documents.js";
 import { EDITOR_SCHEMAS } from "#src/protocol/areas/editor/editor.js";
 import { EMBEDS_SCHEMAS } from "#src/protocol/areas/editor/embeds.js";
 import { WORKSPACE_SCHEMAS } from "#src/protocol/areas/editor/workspace.js";
+import { COLORS_SCHEMAS } from "#src/protocol/areas/language/colors.js";
 import { COMPLETION_SCHEMAS } from "#src/protocol/areas/language/completion.js";
 import { DIAGNOSTICS_SCHEMAS } from "#src/protocol/areas/language/diagnostics.js";
 import { HOVER_SCHEMAS } from "#src/protocol/areas/language/hover.js";
@@ -10,6 +11,9 @@ import { INLAYS_SCHEMAS } from "#src/protocol/areas/language/inlays.js";
 import { INTENTIONS_SCHEMAS } from "#src/protocol/areas/language/intentions.js";
 import { PROVIDERS_SCHEMAS } from "#src/protocol/areas/language/providers.js";
 import { REFERENCES_SCHEMAS } from "#src/protocol/areas/language/references.js";
+import { DOCUMENT_SYMBOLS_SCHEMAS } from "#src/protocol/areas/navigation/document-symbols.js";
+import { SEARCH_SCHEMAS } from "#src/protocol/areas/navigation/search.js";
+import { WORKSPACE_SYMBOLS_SCHEMAS } from "#src/protocol/areas/navigation/workspace-symbols.js";
 import { AUDIO_SCHEMAS } from "#src/protocol/areas/platform/audio.js";
 import { BRIDGE_SCHEMAS } from "#src/protocol/areas/platform/bridge.js";
 import { CLIPBOARD_SCHEMAS } from "#src/protocol/areas/platform/clipboard.js";
@@ -62,5 +66,9 @@ export const MESSAGE_SCHEMAS = {
   ...ICONS_SCHEMAS,
   ...PROGRESS_SCHEMAS,
   ...STATUS_BAR_SCHEMAS,
-  ...AUDIO_SCHEMAS
+  ...AUDIO_SCHEMAS,
+  ...COLORS_SCHEMAS,
+  ...DOCUMENT_SYMBOLS_SCHEMAS,
+  ...WORKSPACE_SYMBOLS_SCHEMAS,
+  ...SEARCH_SCHEMAS
 } as const satisfies Record<keyof IdeProtocolMap, MessageSchemas>;

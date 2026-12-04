@@ -3,6 +3,7 @@ import type { DocumentsProtocolMap } from "./areas/editor/documents.ts";
 import type { EditorProtocolMap } from "./areas/editor/editor.ts";
 import type { EmbedsProtocolMap } from "./areas/editor/embeds.ts";
 import type { WorkspaceProtocolMap } from "./areas/editor/workspace.ts";
+import type { ColorsProtocolMap } from "./areas/language/colors.ts";
 import type { CompletionProtocolMap } from "./areas/language/completion.ts";
 import type { DiagnosticsProtocolMap } from "./areas/language/diagnostics.ts";
 import type { HoverProtocolMap } from "./areas/language/hover.ts";
@@ -10,6 +11,9 @@ import type { InlaysProtocolMap } from "./areas/language/inlays.ts";
 import type { IntentionsProtocolMap } from "./areas/language/intentions.ts";
 import type { ProvidersProtocolMap } from "./areas/language/providers.ts";
 import type { ReferencesProtocolMap } from "./areas/language/references.ts";
+import type { DocumentSymbolsProtocolMap } from "./areas/navigation/document-symbols.ts";
+import type { SearchProtocolMap } from "./areas/navigation/search.ts";
+import type { WorkspaceSymbolsProtocolMap } from "./areas/navigation/workspace-symbols.ts";
 import type { AudioProtocolMap } from "./areas/platform/audio.ts";
 import type { BridgeProtocolMap } from "./areas/platform/bridge.ts";
 import type { ClipboardProtocolMap } from "./areas/platform/clipboard.ts";
@@ -61,4 +65,8 @@ export interface IdeProtocolMap
     IconsProtocolMap,
     ProgressProtocolMap,
     StatusBarProtocolMap,
-    AudioProtocolMap {}
+    AudioProtocolMap,
+    ColorsProtocolMap,
+    DocumentSymbolsProtocolMap,
+    WorkspaceSymbolsProtocolMap,
+    SearchProtocolMap {}

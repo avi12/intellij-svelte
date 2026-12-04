@@ -187,4 +187,10 @@ internal object Field {
   const val FAILURE = "failure"
   const val REASON = "reason"
   const val LEVEL = "level"
+
+  const val NAME_START = "nameStart"
+  const val CONTAINER = "container"
+  const val GO_TO = "goTo"
+  const val QUERY = "query"
+  const val LANGUAGES = "languages"
 }
