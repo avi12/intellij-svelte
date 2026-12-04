@@ -9,8 +9,8 @@ import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
-import com.avi12.intellijsvelte.ui.style.CursorKind
 import com.avi12.intellijsvelte.ui.style.Style
+import com.avi12.intellijsvelte.ui.style.cursor.CursorKind
 import com.avi12.intellijsvelte.ui.widgets.WidgetIcon
 import com.avi12.intellijsvelte.ui.widgets.input.SelectionReporter
 import com.avi12.intellijsvelte.ui.widgets.input.selectedIndexPayload

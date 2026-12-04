@@ -3,8 +3,8 @@ package com.avi12.intellijsvelte.ui
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.ui.ops.ChildrenDiff
 import com.avi12.intellijsvelte.ui.paint.HostStateReporter
-import com.avi12.intellijsvelte.ui.style.DisabledCursor
 import com.avi12.intellijsvelte.ui.style.StyleApplier
+import com.avi12.intellijsvelte.ui.style.cursor.DisabledCursor
 import com.avi12.intellijsvelte.ui.widgets.PressForwarding
 import com.avi12.intellijsvelte.ui.widgets.WidgetFactory
 

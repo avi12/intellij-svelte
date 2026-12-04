@@ -5,7 +5,7 @@ import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.StyleApplier
-import com.avi12.intellijsvelte.ui.style.StyleMotions
+import com.avi12.intellijsvelte.ui.style.motion.StyleMotions
 
 /** The attributes every tag has, and the style a parent lays its children out by. */
 internal class CommonAttributes(

@@ -54,7 +54,7 @@ export const OPEN_SURFACE_PROPERTY = "intellij.svelte.open";
 export const RESOURCES_PROPERTY = "intellij.svelte.resources";
 /**
  * Beside the host's properties in a development run: the descriptor's contributions the host registers itself
- * (`src/pipeline/descriptor/dev-descriptor.ts`), read by `host/.../dev/DevContributions.kt`.
+ * (`src/pipeline/descriptor/dev-contributions.ts`), read by `host/.../dev/DevContributions.kt`.
  */
 export const DEV_CONTRIBUTIONS_FILE = "intellij-svelte-dev.json";
 /** The empty descriptor a development run's optional dependencies name (`withOptionalDependencies`), in META-INF. */

@@ -4,12 +4,11 @@
 
 use std::process::ExitCode;
 
-mod attach;
 mod build;
-mod classes;
 mod contract;
 mod error;
 mod host;
+mod jvm;
 mod options;
 mod report;
 mod session;

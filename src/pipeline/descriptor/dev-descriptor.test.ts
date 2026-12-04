@@ -4,7 +4,8 @@ import { test } from "node:test";
 import type { ExtensionPoint, ListenerTopic } from "#src/metadata/model.js";
 import { DEV_OPTIONAL_DESCRIPTOR, DEV_SURFACE_OPENER_CLASS } from "#src/pipeline/host/host-contract.js";
 
-import { ContributionKind, splitForDevelopment, withOptionalDependencies } from "./dev-descriptor.ts";
+import { ContributionKind } from "./dev-contributions.ts";
+import { splitForDevelopment, withOptionalDependencies } from "./dev-descriptor.ts";
 
 function point({ name, isDynamic = true, beanClass }: { name: string; isDynamic?: boolean; beanClass?: string }) {
   const described: ExtensionPoint = {

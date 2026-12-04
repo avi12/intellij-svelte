@@ -1,0 +1,122 @@
+use crate::error::{Error, Result};
+use crate::files::store::fixture::Project;
+use crate::files::store::{Load, ModuleStore};
+use crate::module_id::ModuleId;
+
+fn store(project: &Project) -> ModuleStore {
+    ModuleStore::new(&project.config())
+}
+
+/// Loads with a compiler that returns what it is given; whether the code is new.
+fn load(store: &mut ModuleStore, id: &ModuleId) -> Result<bool> {
+    match store.load(id)? {
+        Load::Ready { is_new } => Ok(is_new),
+        Load::Compile { input, pending } => store.finish(pending, Ok(input)),
+    }
+}
+
+#[test]
+fn rewrites_to_ids_and_caches_until_the_source_changes() {
+    let project = Project::new(&[
+        ("main.ts", "import { a } from \"./a\"; a();"),
+        ("a.ts", "export const a = (): void => {};"),
+    ]);
+    let mut store = store(&project);
+    let main = project.id("main.ts");
+    let target = project.id("a.ts");
+    assert!(load(&mut store, &main).unwrap());
+    let module = store.module(&main).unwrap();
+    let rewritten = format!("\"{target}\"");
+    assert!(module.code.contains(&rewritten), "{}", module.code);
+    assert_eq!(module.imports.iter().collect::<Vec<_>>(), [&target]);
+    assert!(!load(&mut store, &main).unwrap());
+    assert!(!store.has_changed(&main));
+    project.write("main.ts", "export {};");
+    assert!(store.has_changed(&main));
+    assert!(load(&mut store, &main).unwrap());
+}
+
+#[test]
+fn the_compiler_gets_the_source_of_a_rune_module() {
+    let source = "export const count: number = $state(0);";
+    let project = Project::new(&[("main.ts", ""), ("a.svelte.ts", source)]);
+    let mut store = store(&project);
+    let Load::Compile { input, .. } = store.load(&project.id("a.svelte.ts")).unwrap() else {
+        unreachable!("a rune module needs the compiler");
+    };
+    assert_eq!(input, source);
+}
+
+#[test]
+fn queries_answer_with_the_text_or_the_place_of_a_file() {
+    let project = Project::new(&[
+        (
+            "main.ts",
+            "import a from \"./a.txt?raw\"; import b from \"./a.txt?url\"; export { a, b };",
+        ),
+        ("a.txt", "say \"hi\""),
+    ]);
+    let mut store = store(&project);
+    let main = project.id("main.ts");
+    load(&mut store, &main).unwrap();
+    let imports = store.module(&main).unwrap().imports.clone();
+    assert_eq!(imports.len(), 2);
+    let codes: Vec<String> = imports
+        .iter()
+        .map(|id| {
+            load(&mut store, id).unwrap();
+            store.module(id).unwrap().code.to_owned()
+        })
+        .collect();
+    assert_eq!(codes[0], "export default \"say \\\"hi\\\"\";");
+    assert!(codes[1].ends_with("/a.txt\";"), "{}", codes[1]);
+}
+
+#[test]
+fn a_new_file_or_variable_changes_the_modules_that_read_them() {
+    let project = Project::new(&[
+        (
+            "main.ts",
+            "export const pages = import.meta.glob(\"./pages/*.ts\");",
+        ),
+        ("env.ts", "export const name = import.meta.env.VITE_NAME;"),
+        ("pages/a.ts", ""),
+    ]);
+    let mut store = store(&project);
+    let (main, env) = (project.id("main.ts"), project.id("env.ts"));
+    load(&mut store, &main).unwrap();
+    load(&mut store, &env).unwrap();
+    assert!(store.refresh(true).is_empty());
+    project.write("pages/b.ts", "");
+    project.write(".env", "VITE_NAME=a");
+    assert_eq!(store.refresh(true).len(), 2);
+    assert!(load(&mut store, &main).unwrap());
+    assert_eq!(store.module(&main).unwrap().imports.len(), 2);
+}
+
+#[test]
+fn what_the_compiler_rejects_is_not_cached() {
+    let project = Project::new(&[("main.ts", ""), ("a.svelte", "<p>")]);
+    let mut store = store(&project);
+    let id = project.id("a.svelte");
+    let Load::Compile { pending, .. } = store.load(&id).unwrap() else {
+        unreachable!("a component needs the compiler");
+    };
+    let rejected = Err(Error::Compile("no".to_owned()));
+    assert!(store.finish(pending, rejected).is_err());
+    assert!(store.module(&id).is_none() && store.has_changed(&id));
+}
+
+#[test]
+fn a_failed_module_is_retried_when_files_appear() {
+    let project = Project::new(&[("main.ts", "import \"./later\";")]);
+    let mut store = store(&project);
+    let main = project.id("main.ts");
+    assert!(load(&mut store, &main).is_err());
+    project.write("later.ts", "");
+    assert_eq!(
+        store.refresh(true).into_iter().collect::<Vec<_>>(),
+        std::slice::from_ref(&main)
+    );
+    assert!(load(&mut store, &main).is_ok());
+}

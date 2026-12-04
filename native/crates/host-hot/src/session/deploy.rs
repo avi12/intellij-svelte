@@ -4,16 +4,16 @@ use std::path::Path;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime};
 
-use crate::attach::ide::is_ide_running;
-use crate::attach::install::{installed_jar, move_jars_aside, sandbox_jar, swap_folder};
-use crate::attach::sandbox::{composed_jar, jar_times_ms, load_stamp_ms, millis, touch_jars};
-use crate::attach::swap::{held_lines, swap, Swapped};
 use crate::build::output::gradle_failure;
 use crate::build::process::{self, GradleTask};
 use crate::error::Result;
 use crate::host::loaded::{rebuilt_since_ms, wait_until_loaded, Probe};
 use crate::host::plan::{forced_by_text, Action, Plan};
 use crate::host::snapshot::Host;
+use crate::jvm::attach::ide::is_ide_running;
+use crate::jvm::attach::install::{installed_jar, move_jars_aside, sandbox_jar, swap_folder};
+use crate::jvm::attach::sandbox::{composed_jar, jar_times_ms, load_stamp_ms, millis, touch_jars};
+use crate::jvm::attach::swap::{held_lines, swap, Swapped};
 use crate::session::Session;
 
 /// What Gradle says when only the copy into the sandbox failed: the IDE holds the old jar.

@@ -4,12 +4,12 @@
 use std::collections::HashSet;
 
 use crate::error::Result;
-use crate::graph::Propagation;
+use crate::files::graph::Propagation;
+use crate::files::store::Load;
 use crate::module_id::ModuleId;
 use crate::protocol::{PushedModule, RequestId, ToHost};
 use crate::session::compile::Waiter;
 use crate::session::{Outbox, Session};
-use crate::store::Load;
 
 /// A command whose modules are being built.
 pub(super) struct Preparing {

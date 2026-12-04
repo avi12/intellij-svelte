@@ -5,13 +5,13 @@ use std::process::{Child, ExitCode};
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
-use crate::attach::ide::is_ide_running;
-use crate::attach::install::{attach_plugin, installed_jar, swap_folder};
-use crate::attach::swap::forget_handed;
 use crate::build::process::{self, GradleTask, Priority};
 use crate::error::{Error, Result};
 use crate::host::changes::{fingerprint, Edits};
 use crate::host::snapshot::{self, Host};
+use crate::jvm::attach::ide::is_ide_running;
+use crate::jvm::attach::install::{attach_plugin, installed_jar, swap_folder};
+use crate::jvm::attach::swap::forget_handed;
 use crate::options::Options;
 use crate::report::Report;
 use crate::watch::content::Contents;

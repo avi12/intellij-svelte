@@ -8,7 +8,7 @@ import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.StyleKey
-import com.avi12.intellijsvelte.ui.style.Transition
+import com.avi12.intellijsvelte.ui.style.motion.Transition
 import com.intellij.util.ui.accessibility.ScreenReader
 import java.awt.Dimension
 import javax.swing.JPanel

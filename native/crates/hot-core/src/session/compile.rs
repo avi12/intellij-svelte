@@ -4,10 +4,10 @@
 use std::time::{Duration, Instant};
 
 use crate::error::{Error, Result};
+use crate::files::store::{Load, Pending};
 use crate::module_id::ModuleId;
 use crate::protocol::{RequestId, ToHost};
 use crate::session::{Outbox, Session};
-use crate::store::{Load, Pending};
 
 /// How long the compiler has for one module.
 const COMPILE_TIMEOUT: Duration = Duration::from_secs(60);

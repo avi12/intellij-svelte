@@ -2,7 +2,9 @@ package com.avi12.intellijsvelte.ui.style
 
 import com.avi12.intellijsvelte.ui.Tag
 import com.avi12.intellijsvelte.ui.UiNode
-import com.avi12.intellijsvelte.ui.widgets.StyledButton
+import com.avi12.intellijsvelte.ui.style.cursor.CursorKind
+import com.avi12.intellijsvelte.ui.style.cursor.Cursors
+import com.avi12.intellijsvelte.ui.widgets.button.StyledButton
 import com.intellij.util.ui.JBUI
 import java.awt.Color
 import java.awt.Font

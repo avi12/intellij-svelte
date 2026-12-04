@@ -2,11 +2,11 @@ import { ICON_NAMES, readIcon, readImage, readProjectInfo } from "intellij-svelt
 import type { IconName } from "intellij-svelte/ide";
 import type { LanguageDocument } from "intellij-svelte/language";
 
-import { locate } from "./locations.ts";
-import { createPictureLoader } from "./pictures.ts";
-import type { Picture } from "./pictures.ts";
-import { findReferences, ReferenceKind } from "./references.ts";
-import type { Reference } from "./references.ts";
+import { findReferences, ReferenceKind } from "./icons/references.ts";
+import type { Reference } from "./icons/references.ts";
+import { locate } from "./pictures/locations.ts";
+import { createPictureLoader } from "./pictures/pictures.ts";
+import type { Picture } from "./pictures/pictures.ts";
 import { settings } from "./settings.ts";
 
 // What the inlay and the hover share: the references of a document kept per version, and the picture of one,

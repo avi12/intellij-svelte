@@ -1,7 +1,7 @@
 import { defineCompletion } from "intellij-svelte/entrypoints";
 import { ICON_NAMES, readIcon } from "intellij-svelte/ide";
 
-import { suggestIconNames } from "./shared/icon-names.ts";
+import { suggestIconNames } from "./shared/icons/icon-names.ts";
 
 const MAX_ITEMS = 60;
 const SIZE = 16;

@@ -3,12 +3,12 @@ use std::collections::BTreeSet;
 use serde_json::Value;
 
 use crate::error::Result;
+use crate::files::store::fixture::Project;
+use crate::files::store::ModuleStore;
+use crate::files::watch::Batch;
 use crate::module_id::ModuleId;
 use crate::protocol::{FromHost, RequestId, ToHost};
 use crate::session::{Outbox, Session};
-use crate::store::fixture::Project;
-use crate::store::ModuleStore;
-use crate::watch::Batch;
 
 #[derive(Default)]
 struct Recorded(Vec<String>);
