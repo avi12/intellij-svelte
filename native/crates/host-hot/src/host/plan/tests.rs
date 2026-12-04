@@ -163,3 +163,23 @@ fn a_languages_classes_and_classpath_are_swapped_in() {
     let found = changed(&files, ("", ""), true);
     assert_eq!(found.action, Action::Swap { is_applied: true });
 }
+
+const GRAMMAR_TABLES: &str = "src/main/resources/grammars/toy.json";
+const GRAMMAR_CLASSES: &str = "src/main/kotlin/com/avi12/intellijsvelte/generated/ToyGrammar.kt";
+const CONTRIBUTIONS: &str = "src/main/resources/intellij-svelte-dev.json";
+
+#[test]
+fn an_edited_grammar_applies_as_data() {
+    let walk = walk("Walk");
+    let found = changed(&[GRAMMAR_TABLES], (&walk, &walk), true);
+    assert_eq!(found.action, Action::Apply);
+    assert_eq!(found.applied(), [GRAMMAR_TABLES]);
+}
+
+#[test]
+fn an_added_or_removed_grammar_swaps_its_classes_and_applies_the_rest() {
+    let walk = walk("Walk");
+    let files = [GRAMMAR_TABLES, GRAMMAR_CLASSES, CONTRIBUTIONS];
+    let found = changed(&files, (&walk, &walk), true);
+    assert_eq!(found.action, Action::Swap { is_applied: true });
+}
