@@ -1,0 +1,1300 @@
+[
+  {
+    "input": {
+      "theme": {
+        "name": "Dusk",
+        "colors": {
+          "accent": "light-dark(#3574f0, #5b7fd6)"
+        },
+        "ui": {
+          "*": {
+            "selectionBackground": "accent"
+          },
+          "ProgressBar.progressColor": "accent",
+          "Button.arc": 6
+        },
+        "editorScheme": {
+          "colors": {
+            "SELECTION_BACKGROUND": "accent"
+          },
+          "attributes": {
+            "DEFAULT_KEYWORD": {
+              "foreground": "#CF8E6D",
+              "fontStyle": "bold"
+            },
+            "ERRORS_ATTRIBUTES": {
+              "effects": {
+                "wave": "light-dark(#d93025, #ff6b68)"
+              }
+            },
+            "DEFAULT_STRING": {
+              "inheritsFrom": "DEFAULT_KEYWORD"
+            }
+          }
+        },
+        "icons": {
+          "/icons/old.svg": "/icons/new.svg"
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "ok": [
+        {
+          "id": "com.example.dusk.dusk-light",
+          "slug": "dusk-light",
+          "name": "Dusk Light",
+          "isDark": false,
+          "json": {
+            "name": "Dusk Light",
+            "dark": false,
+            "author": "Example",
+            "editorScheme": "/colorSchemes/dusk-light.xml",
+            "colors": {
+              "accent": "#3574f0"
+            },
+            "ui": {
+              "*": {
+                "selectionBackground": "accent"
+              },
+              "ProgressBar.progressColor": "accent",
+              "Button.arc": 6
+            },
+            "icons": {
+              "/icons/old.svg": "/icons/new.svg"
+            }
+          },
+          "scheme": {
+            "name": "Dusk Light",
+            "isDark": false,
+            "colors": {
+              "SELECTION_BACKGROUND": "3574f0"
+            },
+            "attributes": [
+              {
+                "name": "DEFAULT_KEYWORD",
+                "foreground": "cf8e6d",
+                "fontType": 1
+              },
+              {
+                "name": "ERRORS_ATTRIBUTES",
+                "effectType": 2,
+                "effectColor": "d93025"
+              },
+              {
+                "name": "DEFAULT_STRING",
+                "inheritsFrom": "DEFAULT_KEYWORD"
+              }
+            ]
+          },
+          "files": [],
+          "themeJson": "{\n  \"name\": \"Dusk Light\",\n  \"dark\": false,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk-light.xml\",\n  \"colors\": {\n    \"accent\": \"#3574f0\"\n  },\n  \"ui\": {\n    \"*\": {\n      \"selectionBackground\": \"accent\"\n    },\n    \"ProgressBar.progressColor\": \"accent\",\n    \"Button.arc\": 6\n  },\n  \"icons\": {\n    \"/icons/old.svg\": \"/icons/new.svg\"\n  }\n}\n",
+          "schemeXml": "<scheme name=\"Dusk Light\" version=\"142\" parent_scheme=\"Default\">\n  <colors>\n    <option name=\"SELECTION_BACKGROUND\" value=\"3574f0\"/>\n  </colors>\n  <attributes>\n    <option name=\"DEFAULT_KEYWORD\">\n      <value>\n        <option name=\"FOREGROUND\" value=\"cf8e6d\"/>\n        <option name=\"FONT_TYPE\" value=\"1\"/>\n      </value>\n    </option>\n    <option name=\"ERRORS_ATTRIBUTES\">\n      <value>\n        <option name=\"EFFECT_COLOR\" value=\"d93025\"/>\n        <option name=\"EFFECT_TYPE\" value=\"2\"/>\n      </value>\n    </option>\n    <option name=\"DEFAULT_STRING\" baseAttributes=\"DEFAULT_KEYWORD\"/>\n  </attributes>\n</scheme>\n"
+        },
+        {
+          "id": "com.example.dusk.dusk-dark",
+          "slug": "dusk-dark",
+          "name": "Dusk Dark",
+          "isDark": true,
+          "json": {
+            "name": "Dusk Dark",
+            "dark": true,
+            "author": "Example",
+            "editorScheme": "/colorSchemes/dusk-dark.xml",
+            "colors": {
+              "accent": "#5b7fd6"
+            },
+            "ui": {
+              "*": {
+                "selectionBackground": "accent"
+              },
+              "ProgressBar.progressColor": "accent",
+              "Button.arc": 6
+            },
+            "icons": {
+              "/icons/old.svg": "/icons/new.svg"
+            }
+          },
+          "scheme": {
+            "name": "Dusk Dark",
+            "isDark": true,
+            "colors": {
+              "SELECTION_BACKGROUND": "5b7fd6"
+            },
+            "attributes": [
+              {
+                "name": "DEFAULT_KEYWORD",
+                "foreground": "cf8e6d",
+                "fontType": 1
+              },
+              {
+                "name": "ERRORS_ATTRIBUTES",
+                "effectType": 2,
+                "effectColor": "ff6b68"
+              },
+              {
+                "name": "DEFAULT_STRING",
+                "inheritsFrom": "DEFAULT_KEYWORD"
+              }
+            ]
+          },
+          "files": [],
+          "themeJson": "{\n  \"name\": \"Dusk Dark\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk-dark.xml\",\n  \"colors\": {\n    \"accent\": \"#5b7fd6\"\n  },\n  \"ui\": {\n    \"*\": {\n      \"selectionBackground\": \"accent\"\n    },\n    \"ProgressBar.progressColor\": \"accent\",\n    \"Button.arc\": 6\n  },\n  \"icons\": {\n    \"/icons/old.svg\": \"/icons/new.svg\"\n  }\n}\n",
+          "schemeXml": "<scheme name=\"Dusk Dark\" version=\"142\" parent_scheme=\"Darcula\">\n  <colors>\n    <option name=\"SELECTION_BACKGROUND\" value=\"5b7fd6\"/>\n  </colors>\n  <attributes>\n    <option name=\"DEFAULT_KEYWORD\">\n      <value>\n        <option name=\"FOREGROUND\" value=\"cf8e6d\"/>\n        <option name=\"FONT_TYPE\" value=\"1\"/>\n      </value>\n    </option>\n    <option name=\"ERRORS_ATTRIBUTES\">\n      <value>\n        <option name=\"EFFECT_COLOR\" value=\"ff6b68\"/>\n        <option name=\"EFFECT_TYPE\" value=\"2\"/>\n      </value>\n    </option>\n    <option name=\"DEFAULT_STRING\" baseAttributes=\"DEFAULT_KEYWORD\"/>\n  </attributes>\n</scheme>\n"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "Toy Dusk",
+        "isDark": true,
+        "parent": "Darcula",
+        "ui": {
+          "Button.default.startBackground": "light-dark(#ffffff, #5b7fd6)"
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "ok": [
+        {
+          "id": "com.example.dusk.dusk",
+          "slug": "dusk",
+          "name": "Toy Dusk",
+          "isDark": true,
+          "json": {
+            "name": "Toy Dusk",
+            "dark": true,
+            "author": "Example",
+            "parentTheme": "Darcula",
+            "ui": {
+              "Button.default.startBackground": "#5b7fd6"
+            }
+          },
+          "files": [],
+          "themeJson": "{\n  \"name\": \"Toy Dusk\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"parentTheme\": \"Darcula\",\n  \"ui\": {\n    \"Button.default.startBackground\": \"#5b7fd6\"\n  }\n}\n"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "ui": {
+          "Button.nope": "#ffffff"
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: ui has no key \"Button.nope\": the IDE documents the keys in IntelliJPlatform.themeMetadata.json (autocomplete in ui lists them); run bun run gen:theme after changing the IDE"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "ui": {
+          "ProgressBar.progressColor": "#12"
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: ui[\"ProgressBar.progressColor\"] is \"#12\", which is not a colour: write #rrggbb, #rrggbbaa or light-dark(#light, #dark), or the name of an entry of colors"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "editorScheme": {
+          "attributes": {
+            "DEFAULT_KEYWORD": {
+              "foreground": "#11223344"
+            }
+          }
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: editorScheme.attributes.DEFAULT_KEYWORD.foreground is \"#11223344\", but the editor scheme has no transparency here: write #rrggbb"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "editorScheme": {
+          "attributes": {
+            "DEFAULT_KEYWORD": {
+              "effects": {
+                "wave": "#ff0000",
+                "underline": "#ff0000"
+              }
+            }
+          }
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: editorScheme.attributes.DEFAULT_KEYWORD.effects needs exactly one of boxed, underline, wave, strikeout, boldUnderline, dotted, for example { wave: \"#ff0000\" }"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "editorScheme": {
+          "attributes": {
+            "DEFAULT_KEYWORD": {
+              "fontStyle": "heavy"
+            }
+          }
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: editorScheme.attributes.DEFAULT_KEYWORD.fontStyle is \"heavy\": use one of FontStyle (\"normal\", \"bold\", \"italic\", \"bold italic\")"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "editorScheme": {
+          "attributes": {
+            "DEFAULT_KEYWORD": {
+              "effects": {}
+            }
+          }
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: editorScheme.attributes.DEFAULT_KEYWORD.effects needs exactly one of boxed, underline, wave, strikeout, boldUnderline, dotted, for example { wave: \"#ff0000\" }"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "editorScheme": {
+          "attributes": {
+            "DEFAULT_KEYWORD": {
+              "foreground": "#AbC",
+              "background": "light-dark(#000, #FFF)",
+              "errorStripe": "#123456",
+              "fontStyle": "bold italic",
+              "effects": {
+                "boxed": "#010203"
+              }
+            }
+          }
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "ok": [
+        {
+          "id": "com.example.dusk.dusk",
+          "slug": "dusk",
+          "name": "X",
+          "isDark": true,
+          "json": {
+            "name": "X",
+            "dark": true,
+            "author": "Example",
+            "editorScheme": "/colorSchemes/dusk.xml"
+          },
+          "scheme": {
+            "name": "X",
+            "isDark": true,
+            "colors": {},
+            "attributes": [
+              {
+                "name": "DEFAULT_KEYWORD",
+                "foreground": "aabbcc",
+                "background": "ffffff",
+                "fontType": 3,
+                "errorStripe": "123456",
+                "effectType": 0,
+                "effectColor": "010203"
+              }
+            ]
+          },
+          "files": [],
+          "themeJson": "{\n  \"name\": \"X\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk.xml\"\n}\n",
+          "schemeXml": "<scheme name=\"X\" version=\"142\" parent_scheme=\"Darcula\">\n  <attributes>\n    <option name=\"DEFAULT_KEYWORD\">\n      <value>\n        <option name=\"FOREGROUND\" value=\"aabbcc\"/>\n        <option name=\"BACKGROUND\" value=\"ffffff\"/>\n        <option name=\"FONT_TYPE\" value=\"3\"/>\n        <option name=\"EFFECT_COLOR\" value=\"010203\"/>\n        <option name=\"EFFECT_TYPE\" value=\"0\"/>\n        <option name=\"ERROR_STRIPE_COLOR\" value=\"123456\"/>\n      </value>\n    </option>\n  </attributes>\n</scheme>\n"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "parent": "Nope"
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: parent is \"Nope\", which is none of the IDE's themes: use Darcula, IntelliJ, ExperimentalDark, ExperimentalLight, JetBrainsLightTheme, JetBrainsHighContrastTheme, Islands Dark, Islands Light, Islands Darcula"
+    }
+  },
+  {
+    "input": {
+      "theme": {},
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "a theme file exports its options: export const theme = defineTheme({ name: \"My Theme\", isDark: true })"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "Dusk",
+        "isDark": true,
+        "colors": {
+          "accent": "#3574f0"
+        },
+        "background": {
+          "image": "images/hills.PNG"
+        },
+        "emptyFrameBackground": {
+          "image": "a.jpeg",
+          "opacity": 100
+        },
+        "iconColors": {
+          "Actions.Red": "accent",
+          "#db5860": "#d61a26"
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "ok": [
+        {
+          "id": "com.example.dusk.dusk",
+          "slug": "dusk",
+          "name": "Dusk",
+          "isDark": true,
+          "json": {
+            "name": "Dusk",
+            "dark": true,
+            "author": "Example",
+            "colors": {
+              "accent": "#3574f0"
+            },
+            "icons": {
+              "ColorPalette": {
+                "Actions.Red": "#3574f0",
+                "#db5860": "#d61a26"
+              }
+            },
+            "background": {
+              "image": "themes/dusk-background.png",
+              "transparency": 15,
+              "fill": "scale",
+              "anchor": "center"
+            },
+            "emptyFrameBackground": {
+              "image": "themes/dusk-emptyframebackground.jpeg",
+              "transparency": 100,
+              "fill": "scale",
+              "anchor": "center"
+            }
+          },
+          "files": [
+            {
+              "source": "images/hills.PNG",
+              "resource": "/themes/dusk-background.png"
+            },
+            {
+              "source": "a.jpeg",
+              "resource": "/themes/dusk-emptyframebackground.jpeg"
+            }
+          ],
+          "themeJson": "{\n  \"name\": \"Dusk\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"colors\": {\n    \"accent\": \"#3574f0\"\n  },\n  \"icons\": {\n    \"ColorPalette\": {\n      \"Actions.Red\": \"#3574f0\",\n      \"#db5860\": \"#d61a26\"\n    }\n  },\n  \"background\": {\n    \"image\": \"themes/dusk-background.png\",\n    \"transparency\": 15,\n    \"fill\": \"scale\",\n    \"anchor\": \"center\"\n  },\n  \"emptyFrameBackground\": {\n    \"image\": \"themes/dusk-emptyframebackground.jpeg\",\n    \"transparency\": 100,\n    \"fill\": \"scale\",\n    \"anchor\": \"center\"\n  }\n}\n"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "Dusk",
+        "background": {
+          "image": "hills.gif"
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: background.image is \"hills.gif\": name a .png, .jpg or .svg file of the project"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "background": {
+          "image": "hills.png",
+          "opacity": 1.5
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: background.opacity is 1.5: write a whole number from 1 to 100"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "background": {}
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: background.image is undefined: name a .png, .jpg or .svg file of the project"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "iconColors": {
+          "Red": "#3574f0"
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: iconColors has the key \"Red\": use Actions.<name>, Objects.<name> or #rrggbb"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "icons": {
+          "/a.svg": "icons/a.png"
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: icons[\"/a.svg\"] is \"icons/a.png\": name an .svg file of the project"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "editorScheme": "schemes/day.txt"
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: editorScheme is \"schemes/day.txt\": name an .icls or .xml file exported from the IDE"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "editorScheme": "schemes/day.ICLS"
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "ok": [
+        {
+          "id": "com.example.dusk.dusk",
+          "slug": "dusk",
+          "name": "X",
+          "isDark": true,
+          "json": {
+            "name": "X",
+            "dark": true,
+            "author": "Example",
+            "editorScheme": "/colorSchemes/dusk.xml"
+          },
+          "schemeFile": "schemes/day.ICLS",
+          "files": [
+            {
+              "source": "schemes/day.ICLS",
+              "resource": "/colorSchemes/dusk.xml"
+            }
+          ],
+          "themeJson": "{\n  \"name\": \"X\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk.xml\"\n}\n"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "editorScheme": {
+          "dark": "schemes/night.xml"
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "ok": [
+        {
+          "id": "com.example.dusk.dusk-light",
+          "slug": "dusk-light",
+          "name": "X Light",
+          "isDark": false,
+          "json": {
+            "name": "X Light",
+            "dark": false,
+            "author": "Example",
+            "editorScheme": "/colorSchemes/dusk-light.xml"
+          },
+          "scheme": {
+            "name": "X Light",
+            "isDark": false,
+            "colors": {},
+            "attributes": []
+          },
+          "files": [],
+          "themeJson": "{\n  \"name\": \"X Light\",\n  \"dark\": false,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk-light.xml\"\n}\n",
+          "schemeXml": "<scheme name=\"X Light\" version=\"142\" parent_scheme=\"Default\">\n</scheme>\n"
+        },
+        {
+          "id": "com.example.dusk.dusk-dark",
+          "slug": "dusk-dark",
+          "name": "X Dark",
+          "isDark": true,
+          "json": {
+            "name": "X Dark",
+            "dark": true,
+            "author": "Example",
+            "editorScheme": "/colorSchemes/dusk-dark.xml"
+          },
+          "schemeFile": "schemes/night.xml",
+          "files": [
+            {
+              "source": "schemes/night.xml",
+              "resource": "/colorSchemes/dusk-dark.xml"
+            }
+          ],
+          "themeJson": "{\n  \"name\": \"X Dark\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk-dark.xml\"\n}\n"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "editorScheme": {}
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "ok": [
+        {
+          "id": "com.example.dusk.dusk",
+          "slug": "dusk",
+          "name": "X",
+          "isDark": true,
+          "json": {
+            "name": "X",
+            "dark": true,
+            "author": "Example",
+            "editorScheme": "/colorSchemes/dusk.xml"
+          },
+          "scheme": {
+            "name": "X",
+            "isDark": true,
+            "colors": {},
+            "attributes": []
+          },
+          "files": [],
+          "themeJson": "{\n  \"name\": \"X\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk.xml\"\n}\n",
+          "schemeXml": "<scheme name=\"X\" version=\"142\" parent_scheme=\"Darcula\">\n</scheme>\n"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "editorScheme": {
+          "colors": {
+            "NOPE": "#3574f0"
+          }
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: editorScheme.colors has no key \"NOPE\": the IDE's colours are listed in autocomplete, and one the IDE reads without listing it goes in undocumented.editorColors"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "editorScheme": {
+          "attributes": {
+            "NOPE": {}
+          }
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: editorScheme.attributes has no key \"NOPE\": the IDE's text attribute keys are listed in autocomplete"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "ui": {
+          "*": {
+            "nope": "#3574f0"
+          }
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: ui[\"*\"] has no key \"nope\": use background, foreground, infoForeground, successForeground, selectionBackground, selectionForeground, selectionInactiveBackground, selectionBackgroundInactive, disabledBackground, inactiveBackground, disabledForeground, disabledText, inactiveForeground, acceleratorForeground, acceleratorSelectionForeground, errorForeground, borderColor, disabledBorderColor, focusColor, focusedBorderColor, hoverBorderColor, pressedBorderColor, separatorColor, lineSeparatorColor, textBackground, textForeground, caretForeground, selectionForegroundInactive, selectionInactiveForeground, lightSelectionBackground, hoverBackground, shortcutForeground, underlineColor, inactiveUnderlineColor, separatorForeground, modifiedItemForeground, selectedForeground"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "ui": {
+          "*": "#3574f0"
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: ui[\"*\"] is an object of colours: { selectionBackground: \"#3d4b6b\" }"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "ui": {
+          "Button.arc": 1.25
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "ok": [
+        {
+          "id": "com.example.dusk.dusk",
+          "slug": "dusk",
+          "name": "X",
+          "isDark": true,
+          "json": {
+            "name": "X",
+            "dark": true,
+            "author": "Example",
+            "ui": {
+              "Button.arc": 1.25
+            }
+          },
+          "files": [],
+          "themeJson": "{\n  \"name\": \"X\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"ui\": {\n    \"Button.arc\": 1.25\n  }\n}\n"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "colors": {
+          "accent": 3
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: colors.accent is 3, which is not a colour: write #rrggbb, #rrggbbaa or light-dark(#light, #dark), or the name of an entry of colors"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "bevel": {
+          "size": 0
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: bevel needs a whole number of pixels for size and width, for example { size: 7, width: 2 }"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "bevel": {
+          "size": 3,
+          "inputPadding": "1,2,3"
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.ts: bevel padding is \"1,2,3\": write top,left,bottom,right, for example \"3,14,3,14\""
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "X",
+        "isDark": true,
+        "id": "kept",
+        "author": "A <b> & \"c\"",
+        "bevel": {
+          "size": 3,
+          "inputPadding": "1,2,3,4"
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "ok": [
+        {
+          "id": "kept",
+          "slug": "dusk",
+          "name": "X",
+          "isDark": true,
+          "json": {
+            "name": "X",
+            "dark": true,
+            "author": "A <b> & \"c\"",
+            "ui": {
+              "Button.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "ComboBox.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "TextField.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "PasswordField.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "FormattedTextField.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "Spinner.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "SearchFieldWithExtension.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "IntellijSvelte.bevel.size": 3,
+              "IntellijSvelte.bevel.inputInsets": "1,2,3,4"
+            }
+          },
+          "files": [],
+          "themeJson": "{\n  \"name\": \"X\",\n  \"dark\": true,\n  \"author\": \"A <b> & \\\"c\\\"\",\n  \"ui\": {\n    \"Button.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"ComboBox.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"TextField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"PasswordField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"FormattedTextField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"Spinner.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"SearchFieldWithExtension.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"IntellijSvelte.bevel.size\": 3,\n    \"IntellijSvelte.bevel.inputInsets\": \"1,2,3,4\"\n  }\n}\n"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "Dusk",
+        "id": "com.example.kept",
+        "parent": {
+          "light": "Islands Light",
+          "dark": "Islands Dark"
+        },
+        "editorScheme": {
+          "light": "schemes/day.icls",
+          "dark": "schemes/night.xml"
+        },
+        "ui": {
+          "ToolWindow.background": "#101010"
+        },
+        "icons": {
+          "/actions/compile.svg": "icons/factory.svg"
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "ok": [
+        {
+          "id": "com.example.kept-light",
+          "slug": "dusk-light",
+          "name": "Dusk Light",
+          "isDark": false,
+          "json": {
+            "name": "Dusk Light",
+            "dark": false,
+            "author": "Example",
+            "parentTheme": "Islands Light",
+            "editorScheme": "/colorSchemes/dusk-light.xml",
+            "ui": {
+              "Island.borderColor": "#101010",
+              "ToolWindow.background": "#101010"
+            },
+            "icons": {
+              "/actions/compile.svg": "/themes/dusk-light-icons/0.svg"
+            }
+          },
+          "schemeFile": "schemes/day.icls",
+          "files": [
+            {
+              "source": "icons/factory.svg",
+              "resource": "/themes/dusk-light-icons/0.svg"
+            },
+            {
+              "source": "schemes/day.icls",
+              "resource": "/colorSchemes/dusk-light.xml"
+            }
+          ],
+          "themeJson": "{\n  \"name\": \"Dusk Light\",\n  \"dark\": false,\n  \"author\": \"Example\",\n  \"parentTheme\": \"Islands Light\",\n  \"editorScheme\": \"/colorSchemes/dusk-light.xml\",\n  \"ui\": {\n    \"Island.borderColor\": \"#101010\",\n    \"ToolWindow.background\": \"#101010\"\n  },\n  \"icons\": {\n    \"/actions/compile.svg\": \"/themes/dusk-light-icons/0.svg\"\n  }\n}\n"
+        },
+        {
+          "id": "com.example.kept-dark",
+          "slug": "dusk-dark",
+          "name": "Dusk Dark",
+          "isDark": true,
+          "json": {
+            "name": "Dusk Dark",
+            "dark": true,
+            "author": "Example",
+            "parentTheme": "Islands Dark",
+            "editorScheme": "/colorSchemes/dusk-dark.xml",
+            "ui": {
+              "Island.borderColor": "#101010",
+              "ToolWindow.background": "#101010"
+            },
+            "icons": {
+              "/actions/compile.svg": "/themes/dusk-dark-icons/0.svg"
+            }
+          },
+          "schemeFile": "schemes/night.xml",
+          "files": [
+            {
+              "source": "icons/factory.svg",
+              "resource": "/themes/dusk-dark-icons/0.svg"
+            },
+            {
+              "source": "schemes/night.xml",
+              "resource": "/colorSchemes/dusk-dark.xml"
+            }
+          ],
+          "themeJson": "{\n  \"name\": \"Dusk Dark\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"parentTheme\": \"Islands Dark\",\n  \"editorScheme\": \"/colorSchemes/dusk-dark.xml\",\n  \"ui\": {\n    \"Island.borderColor\": \"#101010\",\n    \"ToolWindow.background\": \"#101010\"\n  },\n  \"icons\": {\n    \"/actions/compile.svg\": \"/themes/dusk-dark-icons/0.svg\"\n  }\n}\n"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "Dusk",
+        "isDark": true,
+        "background": {
+          "image": "images/hills.png"
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "ok": [
+        {
+          "id": "com.example.dusk.dusk",
+          "slug": "dusk",
+          "name": "Dusk",
+          "isDark": true,
+          "json": {
+            "name": "Dusk",
+            "dark": true,
+            "author": "Example",
+            "background": {
+              "image": "themes/dusk-background.png",
+              "transparency": 15,
+              "fill": "scale",
+              "anchor": "center"
+            }
+          },
+          "files": [
+            {
+              "source": "images/hills.png",
+              "resource": "/themes/dusk-background.png"
+            }
+          ],
+          "themeJson": "{\n  \"name\": \"Dusk\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"background\": {\n    \"image\": \"themes/dusk-background.png\",\n    \"transparency\": 15,\n    \"fill\": \"scale\",\n    \"anchor\": \"center\"\n  }\n}\n"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "Cyberpunk",
+        "id": {
+          "light": "CyberpunkLight",
+          "dark": "CyberpunkDark"
+        },
+        "bevel": {
+          "size": 7,
+          "width": 2,
+          "buttonPadding": "3,14,3,14"
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "ok": [
+        {
+          "id": "CyberpunkLight",
+          "slug": "dusk-light",
+          "name": "Cyberpunk Light",
+          "isDark": false,
+          "json": {
+            "name": "Cyberpunk Light",
+            "dark": false,
+            "author": "Example",
+            "ui": {
+              "Button.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "ComboBox.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "TextField.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "PasswordField.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "FormattedTextField.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "Spinner.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "SearchFieldWithExtension.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "IntellijSvelte.bevel.size": 7,
+              "IntellijSvelte.bevel.width": 2,
+              "IntellijSvelte.bevel.buttonInsets": "3,14,3,14"
+            }
+          },
+          "files": [],
+          "themeJson": "{\n  \"name\": \"Cyberpunk Light\",\n  \"dark\": false,\n  \"author\": \"Example\",\n  \"ui\": {\n    \"Button.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"ComboBox.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"TextField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"PasswordField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"FormattedTextField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"Spinner.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"SearchFieldWithExtension.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"IntellijSvelte.bevel.size\": 7,\n    \"IntellijSvelte.bevel.width\": 2,\n    \"IntellijSvelte.bevel.buttonInsets\": \"3,14,3,14\"\n  }\n}\n"
+        },
+        {
+          "id": "CyberpunkDark",
+          "slug": "dusk-dark",
+          "name": "Cyberpunk Dark",
+          "isDark": true,
+          "json": {
+            "name": "Cyberpunk Dark",
+            "dark": true,
+            "author": "Example",
+            "ui": {
+              "Button.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "ComboBox.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "TextField.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "PasswordField.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "FormattedTextField.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "Spinner.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "SearchFieldWithExtension.border": "com.avi12.intellijsvelte.themes.BevelBorder",
+              "IntellijSvelte.bevel.size": 7,
+              "IntellijSvelte.bevel.width": 2,
+              "IntellijSvelte.bevel.buttonInsets": "3,14,3,14"
+            }
+          },
+          "files": [],
+          "themeJson": "{\n  \"name\": \"Cyberpunk Dark\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"ui\": {\n    \"Button.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"ComboBox.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"TextField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"PasswordField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"FormattedTextField.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"Spinner.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"SearchFieldWithExtension.border\": \"com.avi12.intellijsvelte.themes.BevelBorder\",\n    \"IntellijSvelte.bevel.size\": 7,\n    \"IntellijSvelte.bevel.width\": 2,\n    \"IntellijSvelte.bevel.buttonInsets\": \"3,14,3,14\"\n  }\n}\n"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "Dusk",
+        "colors": {
+          "accent": "#3574f0",
+          "deep": {
+            "dark": "#101010"
+          }
+        },
+        "ui": {
+          "Window.undecorated.border": {
+            "light": "1,1,1,1,ffffff",
+            "dark": "1,1,1,1,000000"
+          }
+        },
+        "editorScheme": {
+          "colors": {
+            "SELECTION_FOREGROUND": "none"
+          }
+        },
+        "undocumented": {
+          "ui": {
+            "2": true,
+            "10": "#101010",
+            "Popup.Border.color": "accent"
+          },
+          "editorColors": {
+            "PROMOTION_PANE": "#202020"
+          },
+          "editorAttributes": {
+            "DEFAULT_INSTANCE_METHOD": {
+              "foreground": "accent",
+              "effects": {
+                "underline": "accent"
+              }
+            }
+          }
+        }
+      },
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/entrypoints/dusk.theme.ts"
+    },
+    "expected": {
+      "ok": [
+        {
+          "id": "com.example.dusk.dusk-light",
+          "slug": "dusk-light",
+          "name": "Dusk Light",
+          "isDark": false,
+          "json": {
+            "name": "Dusk Light",
+            "dark": false,
+            "author": "Example",
+            "editorScheme": "/colorSchemes/dusk-light.xml",
+            "colors": {
+              "accent": "#3574f0"
+            },
+            "ui": {
+              "2": true,
+              "10": "#101010",
+              "Window.undecorated.border": "1,1,1,1,ffffff",
+              "Popup.Border.color": "accent"
+            }
+          },
+          "scheme": {
+            "name": "Dusk Light",
+            "isDark": false,
+            "colors": {
+              "SELECTION_FOREGROUND": "",
+              "PROMOTION_PANE": "202020"
+            },
+            "attributes": [
+              {
+                "name": "DEFAULT_INSTANCE_METHOD",
+                "foreground": "3574f0",
+                "effectType": 1,
+                "effectColor": "3574f0"
+              }
+            ]
+          },
+          "files": [],
+          "themeJson": "{\n  \"name\": \"Dusk Light\",\n  \"dark\": false,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk-light.xml\",\n  \"colors\": {\n    \"accent\": \"#3574f0\"\n  },\n  \"ui\": {\n    \"2\": true,\n    \"10\": \"#101010\",\n    \"Window.undecorated.border\": \"1,1,1,1,ffffff\",\n    \"Popup.Border.color\": \"accent\"\n  }\n}\n",
+          "schemeXml": "<scheme name=\"Dusk Light\" version=\"142\" parent_scheme=\"Default\">\n  <colors>\n    <option name=\"SELECTION_FOREGROUND\" value=\"\"/>\n    <option name=\"PROMOTION_PANE\" value=\"202020\"/>\n  </colors>\n  <attributes>\n    <option name=\"DEFAULT_INSTANCE_METHOD\">\n      <value>\n        <option name=\"FOREGROUND\" value=\"3574f0\"/>\n        <option name=\"EFFECT_COLOR\" value=\"3574f0\"/>\n        <option name=\"EFFECT_TYPE\" value=\"1\"/>\n      </value>\n    </option>\n  </attributes>\n</scheme>\n"
+        },
+        {
+          "id": "com.example.dusk.dusk-dark",
+          "slug": "dusk-dark",
+          "name": "Dusk Dark",
+          "isDark": true,
+          "json": {
+            "name": "Dusk Dark",
+            "dark": true,
+            "author": "Example",
+            "editorScheme": "/colorSchemes/dusk-dark.xml",
+            "colors": {
+              "accent": "#3574f0",
+              "deep": "#101010"
+            },
+            "ui": {
+              "2": true,
+              "10": "#101010",
+              "Window.undecorated.border": "1,1,1,1,000000",
+              "Popup.Border.color": "accent"
+            }
+          },
+          "scheme": {
+            "name": "Dusk Dark",
+            "isDark": true,
+            "colors": {
+              "SELECTION_FOREGROUND": "",
+              "PROMOTION_PANE": "202020"
+            },
+            "attributes": [
+              {
+                "name": "DEFAULT_INSTANCE_METHOD",
+                "foreground": "3574f0",
+                "effectType": 1,
+                "effectColor": "3574f0"
+              }
+            ]
+          },
+          "files": [],
+          "themeJson": "{\n  \"name\": \"Dusk Dark\",\n  \"dark\": true,\n  \"author\": \"Example\",\n  \"editorScheme\": \"/colorSchemes/dusk-dark.xml\",\n  \"colors\": {\n    \"accent\": \"#3574f0\",\n    \"deep\": \"#101010\"\n  },\n  \"ui\": {\n    \"2\": true,\n    \"10\": \"#101010\",\n    \"Window.undecorated.border\": \"1,1,1,1,000000\",\n    \"Popup.Border.color\": \"accent\"\n  }\n}\n",
+          "schemeXml": "<scheme name=\"Dusk Dark\" version=\"142\" parent_scheme=\"Darcula\">\n  <colors>\n    <option name=\"SELECTION_FOREGROUND\" value=\"\"/>\n    <option name=\"PROMOTION_PANE\" value=\"202020\"/>\n  </colors>\n  <attributes>\n    <option name=\"DEFAULT_INSTANCE_METHOD\">\n      <value>\n        <option name=\"FOREGROUND\" value=\"3574f0\"/>\n        <option name=\"EFFECT_COLOR\" value=\"3574f0\"/>\n        <option name=\"EFFECT_TYPE\" value=\"1\"/>\n      </value>\n    </option>\n  </attributes>\n</scheme>\n"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "Styled"
+      },
+      "source": "<script lang=\"ts\" module></script>\n<style>\n    :root { --accent: light-dark(#3574f0, #548af7); background-image: url(\"a.png\"); opacity: 20%; }\n    * { selectionBackground: var(--accent); }\n    Button.default, ProgressBar { startBackground: var(--accent); }\n    Button { arc: 6; }\n    ::editor { CARET_COLOR: var(--accent); }\n    ::editor(DEFAULT_KEYWORD) { font-weight: bold; text-decoration: underline wavy #ff0000; }\n  </style>\n",
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/0.theme.svelte"
+    },
+    "expected": {
+      "error": "/app/0.theme.svelte: ui has no key \"ProgressBar.startBackground\": the IDE documents the keys in IntelliJPlatform.themeMetadata.json (autocomplete in ui lists them); run bun run gen:theme after changing the IDE"
+    }
+  },
+  {
+    "input": {
+      "theme": {
+        "name": "Styled",
+        "ui": {}
+      },
+      "source": "<script lang=\"ts\" module></script>\n<style>\n    :root { --accent: light-dark(#3574f0, #548af7); background-image: url(\"a.png\"); opacity: 20%; }\n    * { selectionBackground: var(--accent); }\n    Button.default, ProgressBar { startBackground: var(--accent); }\n    Button { arc: 6; }\n    ::editor { CARET_COLOR: var(--accent); }\n    ::editor(DEFAULT_KEYWORD) { font-weight: bold; text-decoration: underline wavy #ff0000; }\n  </style>\n",
+      "entrypointName": "dusk",
+      "pluginId": "com.example.dusk",
+      "vendor": "Example",
+      "file": "/app/1.theme.svelte"
+    },
+    "expected": {
+      "error": "/app/1.theme.svelte: \"ui\" is in both defineTheme and <style>: keep it in one of them"
+    }
+  }
+]

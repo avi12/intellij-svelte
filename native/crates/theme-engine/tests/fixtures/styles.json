@@ -1,0 +1,139 @@
+[
+  {
+    "input": {
+      "source": "<!-- <style> -->\n<style lang=\"css\">\n    :root { --accent: light-dark(#3574f0, #548af7); background-image: url(\"a.png\"); opacity: 20%; }\n    * { selectionBackground: var(--accent); }\n    Button.default, ProgressBar { startBackground: var(--accent); }\n    Button { arc: 6; }\n    ::editor { CARET_COLOR: var(--accent); }\n    ::editor(DEFAULT_KEYWORD) { font-weight: bold; text-decoration: underline wavy #ff0000; }\n  </style>",
+      "file": "/app/entrypoints/dusk.theme.svelte"
+    },
+    "expected": {
+      "ok": {
+        "colors": {
+          "accent": "light-dark(#3574f0, #548af7)"
+        },
+        "ui": {
+          "Button.default.startBackground": "accent",
+          "ProgressBar.startBackground": "accent",
+          "Button.arc": 6,
+          "*": {
+            "selectionBackground": "accent"
+          }
+        },
+        "editorScheme": {
+          "colors": {
+            "CARET_COLOR": "accent"
+          },
+          "attributes": {
+            "DEFAULT_KEYWORD": {
+              "effects": {
+                "wave": "#ff0000"
+              },
+              "fontStyle": "bold"
+            }
+          }
+        },
+        "background": {
+          "image": "a.png",
+          "opacity": 20
+        }
+      }
+    }
+  },
+  {
+    "input": {
+      "source": "<!-- <style> -->\n<style lang=\"css\">.row { color: red; }</style>",
+      "file": "/app/entrypoints/dusk.theme.svelte"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.svelte: \".row\" is no selector of a theme: use :root, *, a component's name (Button.default), ::editor, ::editor(KEY) or ::empty-frame"
+    }
+  },
+  {
+    "input": {
+      "source": "<!-- <style> -->\n<style lang=\"css\">@media print {}</style>",
+      "file": "/app/entrypoints/dusk.theme.svelte"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.svelte: @media is not part of a theme: use light-dark() for the two themes"
+    }
+  },
+  {
+    "input": {
+      "source": "<!-- <style> -->\n<style lang=\"css\">::editor(DEFAULT_KEYWORD) { margin: 0; }</style>",
+      "file": "/app/entrypoints/dusk.theme.svelte"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.svelte: ::editor(DEFAULT_KEYWORD) has no property \"margin\": use color, background-color, font-weight, font-style, text-decoration, outline, --error-stripe or --inherits"
+    }
+  },
+  {
+    "input": {
+      "source": "<!-- <style> -->\n<style lang=\"css\">\n    /* a comment { */\n    :root { --a: #fff; --empty:; opacity: 0.255; background-image: url('data:image/png;base64,AA==') }\n    ::empty-frame { background-image: url( b.svg ); opacity: x }\n    Button /* between */ , Tree.row {\n      font: \"Mono; {bold}\"; /* gone */ arc: -1.50; on: true; off: false; insets: 1,2,3,4;\n      color: var( --a )\n    }\n    ::editor( console.NORMAL ) {\n      color: var(--a); background: #000; font-style: italic; font-weight: bold; outline: 1px solid var(--a);\n      --error-stripe: #111; --inherits: DEFAULT_KEYWORD\n    }\n    ::editor(A) { font-weight: normal; text-decoration: line-through solid #222 }\n    ::editor(B) { text-decoration: dotted underline #333 }\n    ::editor(C) { text-decoration: underline bold #444 }\n  </style>",
+      "file": "/app/entrypoints/dusk.theme.svelte"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.svelte: \"Button /* between */\" is no selector of a theme: use :root, *, a component's name (Button.default), ::editor, ::editor(KEY) or ::empty-frame"
+    }
+  },
+  {
+    "input": {
+      "source": "<!-- <style> -->\n<style lang=\"css\">::empty-frame { opacity: 5% }</style>",
+      "file": "/app/entrypoints/dusk.theme.svelte"
+    },
+    "expected": {
+      "ok": {}
+    }
+  },
+  {
+    "input": {
+      "source": "<!-- <style> -->\n<style lang=\"css\">::editor(KEY) { text-decoration: overline #fff }</style>",
+      "file": "/app/entrypoints/dusk.theme.svelte"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.svelte: ::editor(KEY) text-decoration is \"overline #fff\": write underline or line-through (an underline may be wavy, dotted or bold) and a colour"
+    }
+  },
+  {
+    "input": {
+      "source": "<!-- <style> -->\n<style lang=\"css\">::editor(KEY) { text-decoration: underline }</style>",
+      "file": "/app/entrypoints/dusk.theme.svelte"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.svelte: ::editor(KEY) text-decoration is \"underline\": write underline or line-through (an underline may be wavy, dotted or bold) and a colour"
+    }
+  },
+  {
+    "input": {
+      "source": "<!-- <style> -->\n<style lang=\"css\">:root { background-image: a.png }</style>",
+      "file": "/app/entrypoints/dusk.theme.svelte"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.svelte: :root background-image is a.png: write url(\"images/x.png\")"
+    }
+  },
+  {
+    "input": {
+      "source": "<!-- <style> -->\n<style lang=\"css\">:root { color: red }</style>",
+      "file": "/app/entrypoints/dusk.theme.svelte"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.svelte: :root has no property \"color\": use background-image and opacity"
+    }
+  },
+  {
+    "input": {
+      "source": "<!-- <style> -->\n<style lang=\"css\">Button { Inner { arc: 1 } }</style>",
+      "file": "/app/entrypoints/dusk.theme.svelte"
+    },
+    "expected": {
+      "error": "/app/entrypoints/dusk.theme.svelte: a rule of a theme cannot be nested"
+    }
+  },
+  {
+    "input": {
+      "source": "<!-- <style> -->\n<style lang=\"css\"></style>",
+      "file": "/app/entrypoints/dusk.theme.svelte"
+    },
+    "expected": {
+      "ok": {}
+    }
+  }
+]

@@ -163,6 +163,7 @@
     "gen:icons": "node scripts/icons/generate.ts",
     "gen:manifest": "node scripts/metadata/gen-manifest.ts",
     "gen:theme": "node scripts/theme/gen-theme-keys.ts",
+    "theme-engine:fixtures": "node --import ./scripts/test/register.ts scripts/theme/dump-engine-fixtures.ts",
     "gen:bridge": "node scripts/bridge/gen-bridge.ts",
     "gen:extensions": "node scripts/extensions/generate.ts",
     "test:extensions": "node scripts/extensions/compile-sample.ts",
