@@ -36,7 +36,8 @@ pub struct RuleSet {
 }
 
 fn file_under(bucket: &mut Vec<usize>, order: usize) {
-    if bucket.last() != Some(&order) {
+    let is_new = bucket.last() != Some(&order);
+    if is_new {
         bucket.push(order);
     }
 }

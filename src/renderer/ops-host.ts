@@ -5,7 +5,7 @@ import type { NativeValue } from "#src/dom/native-value.js";
 import { NO_ROOT, OpKind } from "#src/protocol/names/ops.js";
 import type { Commit, Operation } from "#src/protocol/names/ops.js";
 import { createEngineStyler } from "#src/renderer/engine-styler.js";
-import type { EngineOperation } from "#src/renderer/engine-styler.js";
+import { elementIdsOf, jsonValueSchema, snapshotOf, surfaceOperation, textOf } from "#src/renderer/tree-reads.js";
 import { createTreeRenderer, NodeType } from "#src/renderer/tree.js";
 import type { ElementNode, FragmentNode, TreeNode } from "#src/renderer/tree.js";
 
@@ -19,7 +19,6 @@ const resizeSchema = z.object({
   height: z.number()
 });
 const stateSchema = z.object({ states: z.array(z.enum(HOST_STATES)) });
-const jsonValueSchema = z.json();
 
 /** A handler as the app wrote it; the host's payload is its one argument. */
 type EventHandler = (payload: unknown) => void;
@@ -37,31 +36,6 @@ export interface OpsHostOptions {
 function sameIds({ left, right }: { left: readonly number[]; right: readonly number[] }) {
   const isSame = left.length === right.length && right.every((id, i) => id === left[i]);
   return isSame;
-}
-
-function textOf(children: readonly TreeNode<number>[]) {
-  let text = "";
-  for (const child of children) {
-    const isText = child.type === NodeType.TEXT;
-    if (isText) {
-      text += child.value;
-    }
-  }
-
-  const isBlank = text.trim().length === 0;
-  return isBlank ? "" : text;
-}
-
-function elementIdsOf(children: readonly TreeNode<number>[]) {
-  const ids: number[] = [];
-  for (const child of children) {
-    const isElement = child.type === NodeType.ELEMENT;
-    if (isElement) {
-      ids.push(child.native);
-    }
-  }
-
-  return ids;
 }
 
 /**
@@ -129,64 +103,6 @@ export function createOpsHost({ send, schedule = queueMicrotask }: OpsHostOption
     },
     onProblem: message => console.warn(`intellij-svelte: ${message}`)
   });
-
-  function surfaceOperation({ fragment, surface }: { fragment: FragmentNode<number>; surface: string }) {
-    const operation: EngineOperation = {
-      op: "surface",
-      surface,
-      children: elementIdsOf(fragment.children)
-    };
-    return operation;
-  }
-
-  // A surface's tree as the operations that build it: what a swapped addon learns it from.
-  function snapshotOf({ fragment, surface }: { fragment: FragmentNode<number>; surface: string }) {
-    const operations: EngineOperation[] = [];
-    const queue: TreeNode<number>[] = [...fragment.children];
-    for (const node of queue) {
-      if (node.type !== NodeType.ELEMENT) {
-        continue;
-      }
-
-      const id = node.native;
-      operations.push({
-        op: OpKind.CREATE,
-        id,
-        tag: node.name
-      });
-      for (const [name, value] of node.attributes) {
-        const json = jsonValueSchema.safeParse(value);
-        if (json.success) {
-          operations.push({
-            op: OpKind.SET,
-            id,
-            name,
-            value: json.data
-          });
-        }
-      }
-
-      queue.push(...node.children);
-    }
-
-    for (const node of queue) {
-      if (node.type === NodeType.ELEMENT) {
-        operations.push({
-          op: OpKind.CHILDREN,
-          id: node.native,
-          children: elementIdsOf(node.children)
-        });
-      }
-    }
-
-    operations.push(
-      surfaceOperation({
-        fragment,
-        surface
-      })
-    );
-    return operations;
-  }
 
   // The host reports the size of a surface's root and of every container as its `resize` event; the styler
   // re-resolves what the size decides. A handler the app added to the same event stays.
