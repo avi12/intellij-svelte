@@ -3,7 +3,6 @@ package com.avi12.intellijsvelte.audio
 import com.avi12.intellijsvelte.ide.HostSender
 import com.avi12.intellijsvelte.ide.IdeHandler
 import com.avi12.intellijsvelte.ide.blocking
-import com.avi12.intellijsvelte.json.JsonArray
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonNumber
 import com.avi12.intellijsvelte.json.JsonValue
@@ -28,7 +27,6 @@ internal class AudioInputs(
 
   val handlers: Map<String, IdeHandler> =
     mapOf(
-      MessageType.LIST_AUDIO_INPUTS to { list() },
       MessageType.OPEN_AUDIO_INPUT to { data -> open(data) }
     )
 
@@ -40,13 +38,6 @@ internal class AudioInputs(
     captures.values.forEach(AudioInputCapture::close)
     captures.clear()
   }
-
-  private suspend fun list(): JsonValue =
-    blocking {
-      JsonArray(
-        microphoneDevices().map { jsonObject(Field.ID to it.id.toJson(), Field.NAME to it.id.toJson()) }
-      )
-    }
 
   private suspend fun open(data: JsonValue): JsonValue {
     val audioId = data.requireInt(Field.AUDIO_ID)

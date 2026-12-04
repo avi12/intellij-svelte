@@ -36,6 +36,7 @@ export class AudioPlayer extends EventTarget {
   private readonly pollIntervalMs: number;
   private output: AudioOutput | undefined;
   private clip: AudioClip | undefined;
+  private sink = "";
   private isPaused = true;
   private isEnded = false;
   private isPolling = false;
@@ -53,6 +54,47 @@ export class AudioPlayer extends EventTarget {
   constructor({ pollIntervalMs = POLL_INTERVAL_MS }: AudioPlayerOptions = {}) {
     super();
     this.pollIntervalMs = pollIntervalMs;
+  }
+
+  /** The speaker playback goes to, as `HTMLMediaElement.sinkId`: empty for the default one. */
+  get sinkId() {
+    return this.sink;
+  }
+
+  /**
+   * The web's `setSinkId`: moves playback to a speaker from `enumerateDevices()` or `selectAudioOutput()`, keeping
+   * the position. It rejects when that speaker cannot play the clip.
+   *
+   * @example
+   * const speaker = await navigator.mediaDevices.selectAudioOutput();
+   * await player.setSinkId(speaker.deviceId);
+   */
+  async setSinkId(deviceId: string) {
+    if (deviceId === this.sink) {
+      return;
+    }
+
+    const { clip } = this;
+    if (!clip) {
+      this.sink = deviceId;
+      return;
+    }
+
+    const output = await AudioOutput.open({
+      sampleRate: clip.sampleRate,
+      channels: clip.channels,
+      deviceId
+    });
+    const frame = this.currentFrame();
+    this.sink = deviceId;
+    this.output?.close();
+    this.output = output;
+
+    if (this.isPaused) {
+      output.pause();
+    }
+
+    this.seek(frame);
   }
 
   /** How long the clip is, in seconds; 0 before a clip is loaded. */
@@ -96,7 +138,8 @@ export class AudioPlayer extends EventTarget {
       this.output = undefined;
       this.output = await AudioOutput.open({
         sampleRate,
-        channels
+        channels,
+        deviceId: this.sink
       });
     }
 

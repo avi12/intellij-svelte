@@ -116,7 +116,6 @@ internal object MessageType {
   const val CONTROL_AUDIO_OUTPUT = "controlAudioOutput"
   const val AUDIO_OUTPUT_STATUS = "audioOutputStatus"
   const val CLOSE_AUDIO = "closeAudio"
-  const val LIST_AUDIO_INPUTS = "listAudioInputs"
   const val OPEN_AUDIO_INPUT = "openAudioInput"
   const val AUDIO_INPUT_EVENT = "audioInputEvent"
 

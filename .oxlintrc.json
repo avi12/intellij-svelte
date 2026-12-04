@@ -24,6 +24,10 @@
             "names": ["matches", "requireInteraction"]
           },
           {
+            "reason": "MediaStreamTrack keeps the spec's member names",
+            "names": ["enabled", "muted"]
+          },
+          {
             "reason": "Options of the File System API and the clipboard keep the spec's names, and showHiddenFiles keeps IntelliJ's FileChooserDescriptor.withShowHiddenFiles",
             "names": ["recursive", "create", "keepExistingData", "multiple", "showHiddenFiles"]
           },

@@ -54,13 +54,9 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `applyEdits`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `ApplyEdits`                           | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `AudioClip`                            | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
-| `AudioDevice`                          | type      | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
-| `AudioInput`                           | class     | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
-| `AudioInputData`                       | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
-| `AudioInputError`                      | class     | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
-| `AudioInputFailure`                    | enum      | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
-| `AudioInputOptions`                    | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioData`                            | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `AudioOutput`                          | class     | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
+| `AudioOutputOptions`                   | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
 | `AudioPlayer`                          | class     | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
 | `AudioPlayerOptions`                   | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
 | `Banner`                               | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -72,6 +68,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `BatchBuilder`                         | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `BidiDirection`                        | enum      | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
 | `bidiOf`                               | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `BlobEvent`                            | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `BookmarkCreateArg`                    | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `BookmarkMnemonic`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `BookmarkMnemonic`                     | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -119,6 +116,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `CompletionResult`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Config`                               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `confirm`                              | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `Constraint`                           | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ContainerProps`                       | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ContextMenuError`                     | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `contextMenus`                         | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -192,6 +190,9 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `DiagnosticsOptions`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Dialog`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `DialogProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `DisplayCaptureSurfaceType`            | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `DisplayCaptureSurfaceType`            | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `DisplayMediaStreamOptions`            | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `document`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `DocumentChange`                       | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `DocumentPosition`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -291,6 +292,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `IconProps`                            | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `IdeNotConnectedError`                 | class     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `ImageBox`                             | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ImageCapture`                         | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Inlay`                                | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `inlaysFeature`                        | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
 | `InlaysOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -325,7 +327,6 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `Link`                                 | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `LinkTarget`                           | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `List`                                 | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
-| `listAudioInputs`                      | function  | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
 | `ListProps`                            | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ListRowInfo`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `LiveMode`                             | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -339,8 +340,24 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `matchRanges`                          | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `MaybePromise`                         | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
 | `mediaAnswerSchema`                    | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `MediaDeviceInfo`                      | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `MediaDeviceKind`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `MediaDeviceKind`                      | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `mediaDevices`                         | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `MediaQueryList`                       | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `MediaQueryListEvent`                  | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `MediaRecorder`                        | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `MediaRecorderOptions`                 | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `MediaStream`                          | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `MediaStreamConstraints`               | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `MediaStreamTrack`                     | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `MediaStreamTrackKind`                 | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `MediaStreamTrackKind`                 | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `MediaStreamTrackProcessor`            | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `MediaStreamTrackState`                | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `MediaStreamTrackState`                | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `MediaTrackConstraints`                | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `MediaTrackSettings`                   | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `MenuItemId`                           | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Message`                              | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `MessageHandler`                       | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
@@ -434,6 +451,10 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `readProjectInfo`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `readSyntaxTree`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `readThemeColors`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `RecorderMimeType`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `RecorderMimeType`                     | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `RecordingState`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `RecordingState`                       | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Reference`                            | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `References`                           | type      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `referencesFeature`                    | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
@@ -508,6 +529,13 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `showToolWindow`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `Slider`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `SliderProps`                          | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `speechSynthesis`                      | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `SpeechSynthesisErrorCode`             | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `SpeechSynthesisErrorCode`             | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `SpeechSynthesisErrorEvent`            | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `SpeechSynthesisEvent`                 | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `SpeechSynthesisUtterance`             | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `SpeechSynthesisVoice`                 | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Spinner`                              | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `SpinnerProps`                         | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `Splitter`                             | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -5927,6 +5955,17 @@ const CredentialType = {
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
+### `DisplayCaptureSurfaceType`
+
+enum. A shared video track's `displaySurface`: a whole screen, or one of the IDE's own windows. One of `DisplayCaptureSurfaceType`'s values.
+
+```ts
+const DisplayCaptureSurfaceType = {
+  MONITOR: "monitor",
+  WINDOW: "window"
+} as const;
+```
+
 ### `DocumentVisibilityState`
 
 enum. `document.visibilityState`: `hidden` while the project's window is minimized. One of `DocumentVisibilityState`'s values.
@@ -6081,6 +6120,39 @@ Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteid
 
 Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteide)
 
+### `MediaDeviceKind`
+
+enum. `MediaDeviceInfo.kind`. There is no `videoinput`: only a web view can see a camera. One of `MediaDeviceKind`'s values.
+
+```ts
+const MediaDeviceKind = {
+  AUDIO_INPUT: "audioinput",
+  AUDIO_OUTPUT: "audiooutput"
+} as const;
+```
+
+### `MediaStreamTrackKind`
+
+enum. `MediaStreamTrack.kind`. One of `MediaStreamTrackKind`'s values.
+
+```ts
+const MediaStreamTrackKind = {
+  AUDIO: "audio",
+  VIDEO: "video"
+} as const;
+```
+
+### `MediaStreamTrackState`
+
+enum. `MediaStreamTrack.readyState`. One of `MediaStreamTrackState`'s values.
+
+```ts
+const MediaStreamTrackState = {
+  LIVE: "live",
+  ENDED: "ended"
+} as const;
+```
+
 ### `MessageIcon`
 
 enum. The icon of a message dialog. One of `MessageIcon`'s values.
@@ -6141,9 +6213,45 @@ Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteid
 
 Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteide)
 
+### `RecorderMimeType`
+
+enum. What `MediaRecorder` can write: Node has no compressed encoder. One of `RecorderMimeType`'s values.
+
+```ts
+const RecorderMimeType = {
+  WAV: "audio/wav",
+  PCM: "audio/pcm"
+} as const;
+```
+
+### `RecordingState`
+
+enum. `MediaRecorder.state`. One of `RecordingState`'s values.
+
+```ts
+const RecordingState = {
+  INACTIVE: "inactive",
+  RECORDING: "recording",
+  PAUSED: "paused"
+} as const;
+```
+
 ### `SettingsParent`
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `SpeechSynthesisErrorCode`
+
+enum. `SpeechSynthesisErrorEvent.error`. One of `SpeechSynthesisErrorCode`'s values.
+
+```ts
+const SpeechSynthesisErrorCode = {
+  CANCELED: "canceled",
+  INTERRUPTED: "interrupted",
+  SYNTHESIS_FAILED: "synthesis-failed",
+  SYNTHESIS_UNAVAILABLE: "synthesis-unavailable"
+} as const;
+```
 
 ### `StatusBarAnchor`
 
@@ -6488,6 +6596,38 @@ Example:
 await alert("Saved");
 ```
 
+### `AudioData`
+
+class. The web's `AudioData` for a mono 16-bit chunk, with the host's extras `data` (the bytes) and `level`.
+
+```ts
+class AudioData {
+  readonly format = "s16";
+  readonly numberOfChannels = 1;
+  readonly numberOfFrames: number;
+  readonly sampleRate: number;
+  readonly timestamp: number;
+  readonly duration: number;
+  readonly data: Uint8Array<ArrayBuffer>;
+  readonly level: number;
+  constructor({ pcm, level, sampleRate, timestamp }: AudioChunk);
+  allocationSize(): number;
+  copyTo(destination: ArrayBufferView): void;
+  close(): void;
+}
+```
+
+### `BlobEvent`
+
+class. The web's `BlobEvent`: what `dataavailable` carries.
+
+```ts
+class BlobEvent extends Event {
+  readonly data: Blob;
+  constructor(data: Blob);
+}
+```
+
 ### `BookmarkCreateArg`
 
 type. What `create` takes: a bookmark with a `url`, a folder without one.
@@ -6777,6 +6917,19 @@ Example:
 if (await confirm("Delete all?")) clear();
 ```
 
+### `Constraint`
+
+type. A constraint as the web writes it: a value, or what is preferred (`ideal`) or required (`exact`).
+
+```ts
+type Constraint<Value> =
+  | Value
+  | {
+      readonly exact?: Value;
+      readonly ideal?: Value;
+    };
+```
+
 ### `ContextMenuError`
 
 class. What a call to `contextMenus` rejects with when the items would not make a menu.
@@ -6854,6 +7007,21 @@ await credentials.delete("apiToken");
 ### `CredentialType`
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `DisplayCaptureSurfaceType`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `DisplayMediaStreamOptions`
+
+interface. What `getDisplayMedia` takes. System audio cannot be captured.
+
+```ts
+interface DisplayMediaStreamOptions {
+  video?: true;
+  audio?: false;
+}
+```
 
 ### `document`
 
@@ -7276,6 +7444,26 @@ interface HistoryItem {
 }
 ```
 
+### `ImageCapture`
+
+class. The web's `ImageCapture` over a `getDisplayMedia` track: `takePhoto()` captures the shared screen or window now, as a PNG. Nothing is captured between calls.
+
+```ts
+class ImageCapture {
+  readonly track: MediaStreamTrack;
+  constructor(track: MediaStreamTrack);
+  takePhoto(): Promise<Blob>;
+}
+```
+
+Example:
+
+```ts
+const stream = await navigator.mediaDevices.getDisplayMedia();
+const [track] = stream.getVideoTracks();
+const png = track && (await new ImageCapture(track).takePhoto());
+```
+
 ### `InterruptReason`
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
@@ -7312,6 +7500,53 @@ Example:
 const isDark = matchMedia("(prefers-color-scheme: dark)").matches;
 ```
 
+### `MediaDeviceInfo`
+
+class. The web's `MediaDeviceInfo`.
+
+```ts
+class MediaDeviceInfo {
+  readonly deviceId: string;
+  readonly kind: MediaDeviceKind;
+  readonly label: string;
+  readonly groupId: string;
+  constructor({ id, kind, label }: MediaDevice);
+  toJSON(): {
+    deviceId: string;
+    kind: MediaDeviceKind;
+    label: string;
+    groupId: string;
+  };
+}
+```
+
+Example:
+
+```ts
+const [first] = await navigator.mediaDevices.enumerateDevices();
+console.log(first?.kind, first?.label);
+```
+
+### `MediaDeviceKind`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `mediaDevices`
+
+const. The web's `navigator.mediaDevices`.
+
+```ts
+const mediaDevices: MediaDevices;
+```
+
+Example:
+
+```ts
+const stream = await mediaDevices.getUserMedia({ audio: true });
+const devices = await mediaDevices.enumerateDevices();
+mediaDevices.addEventListener("devicechange", refresh);
+```
+
 ### `MediaQueryList`
 
 class. The web's `MediaQueryList`, answered by the style engine as the stylesheets' `@media` is: the IDE theme and setup, and the desktop's pointer and screen; a feature of a surface's size (`width`) is not known to a window of its own, and a query the IDE cannot answer never matches.
@@ -7335,6 +7570,172 @@ class MediaQueryListEvent extends Event {
   readonly matches: boolean;
   readonly media: string;
   constructor({ matches: isMatching, media }: { matches: boolean; media: string });
+}
+```
+
+### `MediaRecorder`
+
+class. The web's `MediaRecorder` for audio, writing WAV or bare PCM: `dataavailable` gives a `Blob` every `timeslice` milliseconds, or once at `stop()`. With a timeslice, the blobs joined in order are one file. Video cannot be recorded.
+
+```ts
+class MediaRecorder extends EventTarget {
+  static isTypeSupported(type: string): boolean;
+  readonly stream: MediaStream;
+  readonly mimeType: RecorderMimeType;
+  onstart: ((event: Event) => void) | null;
+  onstop: ((event: Event) => void) | null;
+  onpause: ((event: Event) => void) | null;
+  onresume: ((event: Event) => void) | null;
+  ondataavailable: ((event: BlobEvent) => void) | null;
+  constructor(stream: MediaStream, { mimeType }?: MediaRecorderOptions);
+  get state(): RecordingState;
+  start(timeslice?: number): void;
+  pause(): void;
+  resume(): void;
+  requestData(): void;
+  stop(): void;
+}
+```
+
+Example:
+
+```ts
+const recorder = new MediaRecorder(stream);
+recorder.ondataavailable = ({ data }) => save(data);
+recorder.start();
+```
+
+### `MediaRecorderOptions`
+
+interface. What `new MediaRecorder` takes besides the stream.
+
+```ts
+interface MediaRecorderOptions {
+  mimeType?: RecorderMimeType; // `audio/wav` by default.
+}
+```
+
+### `MediaStream`
+
+class. The web's `MediaStream`: a set of tracks.
+
+```ts
+class MediaStream extends EventTarget {
+  readonly id: `${string}-${string}-${string}-${string}-${string}`;
+  constructor(tracks?: MediaStream | readonly MediaStreamTrack[]);
+  get active(): boolean;
+  getTracks(): MediaStreamTrack[];
+  getAudioTracks(): MediaStreamTrack[];
+  getVideoTracks(): MediaStreamTrack[];
+  getTrackById(id: string): MediaStreamTrack | null;
+  addTrack(track: MediaStreamTrack): void;
+  removeTrack(track: MediaStreamTrack): void;
+}
+```
+
+Example:
+
+```ts
+const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+for (const track of stream.getTracks()) track.stop();
+```
+
+### `MediaStreamConstraints`
+
+interface. What `getUserMedia` takes. There is no `video`: a camera is reachable only from a page, so use `<WebView allow="camera">` and call `getUserMedia({ video: true })` there.
+
+```ts
+interface MediaStreamConstraints {
+  audio: true | MediaTrackConstraints;
+}
+```
+
+### `MediaStreamTrack`
+
+class. The web's `MediaStreamTrack`: a microphone, or a shared screen or window. `stop()` releases it; `ended` fires only when it ended on its own (the device went away).
+
+```ts
+class MediaStreamTrack extends EventTarget {
+  readonly id: `${string}-${string}-${string}-${string}-${string}`;
+  readonly kind: MediaStreamTrackKind;
+  readonly label: string;
+  enabled: boolean;
+  readonly muted = false;
+  onended: ((event: Event) => void) | null;
+  constructor({ kind, label, settings, release }: TrackInit);
+  get readyState(): MediaStreamTrackState;
+  getSettings(): {
+    deviceId?: string;
+    sampleRate?: number;
+    channelCount?: number;
+    sampleSize?: number;
+    width?: number;
+    height?: number;
+    displaySurface?: DisplayCaptureSurfaceType;
+  };
+  stop(): void;
+}
+```
+
+Example:
+
+```ts
+const [track] = stream.getAudioTracks();
+track?.addEventListener("ended", () => notify("The microphone went away"));
+track?.stop();
+```
+
+### `MediaStreamTrackKind`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `MediaStreamTrackProcessor`
+
+class. The web's `MediaStreamTrackProcessor` for an audio track: its `readable` gives `AudioData` about every 50 ms and closes when the track ends.
+
+```ts
+class MediaStreamTrackProcessor {
+  readonly readable: ReadableStream<AudioData>;
+  constructor({ track }: { track: MediaStreamTrack });
+}
+```
+
+Example:
+
+```ts
+const [track] = stream.getAudioTracks();
+if (track)
+  for await (const audio of new MediaStreamTrackProcessor({ track }).readable) send(audio.data, audio.level);
+```
+
+### `MediaStreamTrackState`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `MediaTrackConstraints`
+
+interface. The audio constraints this host honours.
+
+```ts
+interface MediaTrackConstraints {
+  deviceId?: Constraint<string>;
+  sampleRate?: Constraint<number>; // Frames per second, 16 000 by default (what speech engines take).
+}
+```
+
+### `MediaTrackSettings`
+
+interface. `MediaStreamTrack.getSettings()`: the members this host knows.
+
+```ts
+interface MediaTrackSettings {
+  deviceId?: string;
+  sampleRate?: number;
+  channelCount?: number;
+  sampleSize?: number;
+  width?: number;
+  height?: number;
+  displaySurface?: DisplayCaptureSurfaceType;
 }
 ```
 
@@ -7555,6 +7956,14 @@ const fonts = await queryLocalFonts();
 const hasFiraCode = fonts.some(({ family }) => family === "Fira Code");
 ```
 
+### `RecorderMimeType`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `RecordingState`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
 ### `SaveFilePickerOptions`
 
 interface. The web's `SaveFilePickerOptions`.
@@ -7656,6 +8065,90 @@ Example:
 
 ```ts
 const handle = await showSaveFilePicker({ suggestedName: "report.txt" });
+```
+
+### `speechSynthesis`
+
+const. The web's `speechSynthesis`.
+
+```ts
+const speechSynthesis: SpeechSynthesis;
+```
+
+Example:
+
+```ts
+speechSynthesis.speak(new SpeechSynthesisUtterance("Tests passed"));
+speechSynthesis.cancel();
+```
+
+### `SpeechSynthesisErrorCode`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `SpeechSynthesisErrorEvent`
+
+class. The web's `SpeechSynthesisErrorEvent`.
+
+```ts
+class SpeechSynthesisErrorEvent extends SpeechSynthesisEvent {
+  readonly error: SpeechSynthesisErrorCode;
+  constructor({ utterance, error }: { utterance: SpeechSynthesisUtterance; error: SpeechSynthesisErrorCode });
+}
+```
+
+### `SpeechSynthesisEvent`
+
+class. The web's `SpeechSynthesisEvent`.
+
+```ts
+class SpeechSynthesisEvent extends Event {
+  readonly utterance: SpeechSynthesisUtterance;
+  constructor({ type, utterance }: { type: string; utterance: SpeechSynthesisUtterance });
+}
+```
+
+### `SpeechSynthesisUtterance`
+
+class. The web's `SpeechSynthesisUtterance`: what to say and how. There are no `boundary` or `mark` events.
+
+```ts
+class SpeechSynthesisUtterance extends EventTarget {
+  text: string;
+  lang: string;
+  voice: SpeechSynthesisVoice | null;
+  volume: number;
+  rate: number;
+  pitch: number;
+  onstart: ((event: SpeechSynthesisEvent) => void) | null;
+  onend: ((event: SpeechSynthesisEvent) => void) | null;
+  onerror: ((event: SpeechSynthesisErrorEvent) => void) | null;
+  onpause: ((event: SpeechSynthesisEvent) => void) | null;
+  onresume: ((event: SpeechSynthesisEvent) => void) | null;
+  constructor(text?: string);
+}
+```
+
+Example:
+
+```ts
+const utterance = new SpeechSynthesisUtterance("Build finished");
+utterance.rate = 1.2;
+speechSynthesis.speak(utterance);
+```
+
+### `SpeechSynthesisVoice`
+
+interface. The web's `SpeechSynthesisVoice`: a voice the system has installed.
+
+```ts
+interface SpeechSynthesisVoice {
+  voiceURI: string;
+  name: string;
+  lang: string;
+  localService: boolean;
+  default: boolean;
+}
 ```
 
 ### `storage`
@@ -8252,86 +8745,6 @@ interface AudioClip extends PcmFormat {
 }
 ```
 
-### `AudioDevice`
-
-type. A microphone as the host lists it.
-
-```ts
-type AudioDevice = {
-  id: string;
-  name: string;
-};
-```
-
-### `AudioInput`
-
-class. A microphone line of the host (a `javax.sound.sampled` `TargetDataLine`): mono 16-bit PCM arrives in `ondata` about every 50 ms with its level, until `close`.
-
-```ts
-class AudioInput {
-  ondata: ((event: AudioInputData) => void) | null;
-  onerror: ((error: AudioInputError) => void) | null;
-  static open({ sampleRate, deviceId }?: AudioInputOptions): Promise<AudioInput>;
-  close(): void;
-  fail(error: AudioInputError): void;
-}
-```
-
-Example:
-
-```ts
-const input = await AudioInput.open({ sampleRate: 16_000 });
-input.ondata = ({ pcm, level }) => send(pcm, level);
-input.onerror = error => notify(error.message);
-```
-
-### `AudioInputData`
-
-interface. One chunk of microphone audio: mono 16-bit little-endian PCM and how loud it was, 0 (silence) to 1 (full scale).
-
-```ts
-interface AudioInputData {
-  pcm: Uint8Array;
-  level: number;
-}
-```
-
-### `AudioInputError`
-
-class. A microphone that could not be opened or stopped; `reason` says which of the closed set, `message` is for the user.
-
-```ts
-class AudioInputError extends Error {
-  readonly name: string;
-  readonly reason: AudioInputFailure;
-  constructor({ reason, message }: AudioFailure);
-}
-```
-
-### `AudioInputFailure`
-
-enum. Why a microphone could not be opened, or stopped. One of `AudioInputFailure`'s values.
-
-```ts
-const AudioInputFailure = {
-  DENIED: "denied",
-  MISSING: "missing",
-  BUSY: "busy",
-  FAILED: "failed"
-} as const;
-```
-
-### `AudioInputOptions`
-
-interface. What `AudioInput.open` takes.
-
-```ts
-interface AudioInputOptions {
-  sampleRate?: number; // Frames per second, 16 000 by default.
-  deviceId?: string; // The `id` of a device from `listAudioInputs`; the system's default microphone when left out.
-}
-```
-
 ### `AudioOutput`
 
 class. A speaker line of the IDE's host (a `javax.sound.sampled` `SourceDataLine`): PCM goes in with `write`, plays in order and is never decoded or resampled here. Open one with `AudioOutput.open`; it holds a line until `close`.
@@ -8339,7 +8752,7 @@ class. A speaker line of the IDE's host (a `javax.sound.sampled` `SourceDataLine
 ```ts
 class AudioOutput {
   readonly format: PcmFormat;
-  static open(format: PcmFormat): Promise<AudioOutput>;
+  static open({ deviceId, ...format }: AudioOutputOptions): Promise<AudioOutput>;
   write(pcm: Uint8Array): void;
   flush(): void;
   pause(): void;
@@ -8360,6 +8773,16 @@ output.write(pcm);
 const { playedFrames } = await output.status();
 ```
 
+### `AudioOutputOptions`
+
+interface. What `AudioOutput.open` takes.
+
+```ts
+interface AudioOutputOptions extends PcmFormat {
+  deviceId?: string; // The `deviceId` of a speaker from `navigator.mediaDevices.enumerateDevices()`; the default one when left out.
+}
+```
+
 ### `AudioPlayer`
 
 class. Plays one clip through the host's speakers with the surface of an `HTMLAudioElement`: `play()`, `pause()`, `currentTime` (assign it to seek), `duration`, `paused`, `ended`, and the events `play`, `pause`, `ended` and `timeupdate`. Code written for a browser's audio element, such as a karaoke highlight that follows `currentTime`, runs on it unchanged. After `ended`, `paused` is true, and `play()` starts the clip again.
@@ -8367,6 +8790,8 @@ class. Plays one clip through the host's speakers with the surface of an `HTMLAu
 ```ts
 class AudioPlayer extends EventTarget {
   constructor({ pollIntervalMs }?: AudioPlayerOptions);
+  get sinkId(): string;
+  setSinkId(deviceId: string): Promise<void>;
   get duration(): number;
   get paused(): boolean;
   get ended(): boolean;
@@ -8396,26 +8821,6 @@ interface. What `new AudioPlayer` takes.
 interface AudioPlayerOptions {
   pollIntervalMs?: number; // How often the player asks the host how far the speakers have got, 40 ms by default.
 }
-```
-
-### `listAudioInputs`
-
-function. The microphones of the host, by the name the system gives them.
-
-```ts
-function listAudioInputs(): Promise<
-  {
-    id: string;
-    name: string;
-  }[]
->;
-```
-
-Example:
-
-```ts
-const devices = await listAudioInputs();
-const input = await AudioInput.open({ deviceId: devices[0]?.id });
 ```
 
 ### `PcmFormat`
@@ -9358,6 +9763,18 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
   }[];
   chooseFiles(...paths: string[]): void;
   setWindowState(state: Partial<import("../protocol/areas/web/files.ts").WindowState>): Promise<void>;
+  microphones: {
+    audioId: number;
+    sampleRate: number;
+    deviceId: string | null;
+  }[];
+  closedAudio: number[];
+  setMediaDevices(...next: import("../protocol/areas/web/media.ts").MediaDevice[]): void;
+  chooseMediaSource(source: import("../protocol/areas/web/media.ts").MediaSource | null): void;
+  setDisplayFrame(png: Uint8Array | null): void;
+  failMicrophone(next: import("../protocol/areas/platform/audio.ts").AudioFailure | null): void;
+  sendMicrophoneAudio({ pcm, level }: { pcm: Uint8Array; level?: number }): Promise<void>;
+  endMicrophone(error: import("../protocol/areas/platform/audio.ts").AudioFailure): Promise<void>;
   keepStorage(): {
     properties: Map<string, string>;
     secrets: Map<string, string>;

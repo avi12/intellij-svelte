@@ -4,13 +4,11 @@ import { setTimeout as delay } from "node:timers/promises";
 
 import { connectIde } from "#src/ide/connection.js";
 import type { Frame } from "#src/messaging/frame.js";
-import { AudioInputFailure, AudioOutputCommand } from "#src/protocol/areas/platform/audio.js";
-import type { AudioFailure, AudioInputEvent } from "#src/protocol/areas/platform/audio.js";
+import { AudioOutputCommand } from "#src/protocol/areas/platform/audio.js";
 import { createIdeLink } from "#src/protocol/link.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
-import { AudioInput, AudioInputError, listAudioInputs, routeAudioInputEvent } from "./audio-input.ts";
 import { AudioOutput } from "./audio-output.ts";
 import { AudioPlayer } from "./audio-player.ts";
 
@@ -25,7 +23,7 @@ interface FakeLine {
 }
 
 /** A host that keeps what the app told its lines, and lets the test play frames by hand. */
-function startFakeHost({ openInput }: { openInput?: (deviceId: string | null) => AudioFailure | null } = {}) {
+function startFakeHost() {
   const [hostEnd, pluginEnd] = MemoryEnd.pair<Frame>();
   const host = createIdeLink({ transport: hostEnd });
   const plugin = createIdeLink({
@@ -34,7 +32,6 @@ function startFakeHost({ openInput }: { openInput?: (deviceId: string | null) =>
   });
   const lines = new Map<number, FakeLine>();
   const closed: number[] = [];
-  const inputIds: number[] = [];
   host.onMessage(MessageType.OPEN_AUDIO_OUTPUT, ({ data }) => {
     lines.set(data.audioId, {
       written: 0,
@@ -70,26 +67,10 @@ function startFakeHost({ openInput }: { openInput?: (deviceId: string | null) =>
   host.onMessage(MessageType.CLOSE_AUDIO, ({ data }) => {
     closed.push(data.audioId);
   });
-  host.onMessage(MessageType.LIST_AUDIO_INPUTS, () => [
-    {
-      id: "Mic A",
-      name: "Mic A"
-    }
-  ]);
-  host.onMessage(MessageType.OPEN_AUDIO_INPUT, ({ data }) => {
-    inputIds.push(data.audioId);
-    const failure = openInput?.(data.deviceId) ?? null;
-    return { failure };
-  });
-  plugin.onMessage(MessageType.AUDIO_INPUT_EVENT, ({ data }) => routeAudioInputEvent(data));
   connectIde(plugin);
   return {
     lines,
     closed,
-    inputIds,
-    sendInput(event: AudioInputEvent) {
-      return host.sendMessage(MessageType.AUDIO_INPUT_EVENT, event);
-    },
     stop() {
       connectIde(null);
       host.close();
@@ -143,66 +124,6 @@ test("a long write is cut into bounded messages", async () => {
   const [line] = [...host.lines.values()];
   assert.equal(line?.written, 40_000);
   assert.ok((line?.writes ?? 0) > 1);
-  host.stop();
-});
-
-test("a microphone hears its chunks, the level and the failure that ends it", async () => {
-  const host = startFakeHost();
-  const input = await AudioInput.open({ deviceId: "Mic A" });
-  const heard: number[] = [];
-  const failures: AudioInputError[] = [];
-  input.ondata = ({ pcm, level }) => heard.push(pcm.length, level);
-  input.onerror = error => failures.push(error);
-  await host.sendInput({
-    audioId: host.inputIds[0] ?? -1,
-    pcm: Buffer.from([1, 2, 3, 4]).toString("base64"),
-    level: 0.5,
-    error: null
-  });
-  await host.sendInput({
-    audioId: host.inputIds[0] ?? -1,
-    pcm: "",
-    level: 0,
-    error: {
-      reason: AudioInputFailure.MISSING,
-      message: "unplugged"
-    }
-  });
-  await host.sendInput({
-    audioId: host.inputIds[0] ?? -1,
-    pcm: "",
-    level: 0,
-    error: null
-  });
-  assert.deepEqual(heard, [4, 0.5]);
-  assert.equal(failures[0]?.reason, AudioInputFailure.MISSING);
-  host.stop();
-});
-
-test("a microphone that cannot open rejects with the host's reason", async () => {
-  const host = startFakeHost({
-    openInput: () => ({
-      reason: AudioInputFailure.DENIED,
-      message: "Allow the microphone"
-    })
-  });
-  await assert.rejects(AudioInput.open(), (error: unknown) => {
-    assert.ok(error instanceof AudioInputError);
-    assert.equal(error.reason, AudioInputFailure.DENIED);
-    assert.equal(error.message, "Allow the microphone");
-    return true;
-  });
-  host.stop();
-});
-
-test("the host's microphones are listed", async () => {
-  const host = startFakeHost();
-  assert.deepEqual(await listAudioInputs(), [
-    {
-      id: "Mic A",
-      name: "Mic A"
-    }
-  ]);
   host.stop();
 });
 
@@ -295,6 +216,25 @@ test("play after the end starts the clip again", async () => {
   assert.equal(player.ended, false);
   assert.equal(player.paused, false);
   assert.equal(player.currentTime < 0.1, true);
+  player.close();
+  host.stop();
+});
+
+test("setSinkId moves the player to another speaker and keeps the position", async () => {
+  const host = startFakeHost();
+  const player = new AudioPlayer();
+  await player.load({
+    pcm: pcmOf(5000),
+    sampleRate: SAMPLE_RATE,
+    channels: 1
+  });
+  player.currentTime = 2;
+  await player.setSinkId("Speaker B");
+  assert.equal(player.sinkId, "Speaker B");
+  assert.equal(player.currentTime, 2);
+  await delay(10);
+  assert.equal(host.lines.size, 2);
+  assert.equal(host.closed.length, 1);
   player.close();
   host.stop();
 });

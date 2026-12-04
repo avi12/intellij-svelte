@@ -83,13 +83,20 @@ internal class AudioOutputLine private constructor(
   }
 
   companion object {
-    /** Opens the default speakers for 16-bit little-endian PCM; it throws what Java Sound throws when it cannot. */
+    /** Opens the named speakers, or the default ones, for 16-bit little-endian PCM; it throws what Java Sound throws when it cannot. */
     fun open(
       sampleRate: Int,
-      channels: Int
+      channels: Int,
+      deviceName: String?
     ): AudioOutputLine {
       val format = AudioFormat(sampleRate.toFloat(), SAMPLE_BITS, channels, true, false)
-      val line = AudioSystem.getSourceDataLine(format)
+      val isDefaultDevice = deviceName == null
+      val line =
+        if (isDefaultDevice) {
+          AudioSystem.getSourceDataLine(format)
+        } else {
+          AudioSystem.getSourceDataLine(format, speakerDevices().first { it.name == deviceName })
+        }
       line.open(format, lineBufferBytes(sampleRate, channels))
       line.start()
       return AudioOutputLine(line, frameBytes(channels))
