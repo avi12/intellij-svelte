@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test
 class AudioLineSmokeTest {
   @Test
   fun `a silent clip is played and counted, and a flush starts the count again`() {
-    val line = runCatching { AudioOutputLine.open(SAMPLE_RATE, 1) }.getOrNull()
+    val line = runCatching { AudioOutputLine.open(SAMPLE_RATE, 1, null) }.getOrNull()
     assumeTrue(line != null, "no audio output device on this machine")
     checkNotNull(line)
     try {
