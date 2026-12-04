@@ -32,4 +32,4 @@ export { default as Dialog } from "./overlay/Dialog.svelte";
 export { default as Popup } from "./overlay/Popup.svelte";
 export { default as Tooltip } from "./overlay/Tooltip.svelte";
 export { PopupPlacement } from "#src/protocol/names/popup.js";
-export type * from "./widget/props.ts";
+export type * from "./widget/props/index.ts";

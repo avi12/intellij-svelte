@@ -7,7 +7,7 @@ The IDE's modal dialog.
 -->
 <script lang="ts">
   import Panel from "#src/components/layout/Panel.svelte";
-  import type { DialogProps } from "#src/components/widget/props.js";
+  import type { DialogProps } from "#src/components/widget/props/overlay.js";
   import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
 

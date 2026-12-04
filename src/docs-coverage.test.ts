@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import typescript from "typescript";
@@ -25,7 +25,7 @@ const OPTION_SCHEMA_FILES = [
   "src/pipeline/kinds/views/tool-window.ts"
 ] as const;
 const OPTION_SCHEMA_NAME = /(?:OptionsSchema|^manifestSchema|^configSchema|^actionGroupSchema|^enabledWhenSchema)$/u;
-const PROPS_FILE = "src/components/widget/props.ts";
+const PROPS_FOLDER = "src/components/widget/props";
 const SDK_DOCS = "https://plugins.jetbrains.com/docs/intellij/";
 const SDK_MAPPED = [
   ["src/pipeline/kinds/views/tool-window.ts", "ToolWindowAnchor"],
@@ -68,13 +68,15 @@ test("every exported function of the public entry points has a JSDoc", () => {
 });
 
 test("every prop of a component has a JSDoc", () => {
-  const missing = sourceOf(PROPS_FILE).statements.flatMap(statement =>
-    typescript.isInterfaceDeclaration(statement)
-      ? statement.members
-          .filter(member => !hasDoc(member))
-          .map(member => `${statement.name.text}.${member.name?.getText() ?? "?"}`)
-      : []
-  );
+  const missing = readdirSync(PROPS_FOLDER)
+    .flatMap(file => [...sourceOf(`${PROPS_FOLDER}/${file}`).statements])
+    .flatMap(statement =>
+      typescript.isInterfaceDeclaration(statement)
+        ? statement.members
+            .filter(member => !hasDoc(member))
+            .map(member => `${statement.name.text}.${member.name?.getText() ?? "?"}`)
+        : []
+    );
   assert.deepEqual(missing, []);
 });
 

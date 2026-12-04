@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 
@@ -13,7 +13,7 @@ const packageSchema = z.object({
 });
 
 // Writes web-types.json, which WebStorm reads to autocomplete and document the components in Svelte markup, from
-// the props interfaces in src/components/widget/props.ts (their types and JSDoc are the only source):
+// the props interfaces in src/components/widget/props/ (their types and JSDoc are the only source):
 //   bun run gen:web-types           regenerate
 //   bun run gen:web-types --check   fail when the file is not what the prop types give
 
@@ -22,7 +22,8 @@ const OUTPUT = "web-types.json";
 const CSS_DATA_OUTPUT = "css-data.json";
 const COMPONENTS_INDEX = "src/components/index.ts";
 const COMPONENTS_FOLDER = "src/components";
-const PROPS_FILE = "src/components/widget/props.ts";
+const PROPS_FOLDER = "src/components/widget/props";
+const PROPS_FILES = readdirSync(PROPS_FOLDER).map(file => `${PROPS_FOLDER}/${file}`);
 const EXPORT_PATTERN = /export \{ default as (?<name>\w+) \} from "\.\/(?<file>[^"]+)"/gu;
 const PROPS_PATTERN = /:\s*(?<props>\w+Props)(?:<\w+>)?\s*=\s*\$props\(\)/u;
 const EVENT_PATTERN = /^on[a-z]+$/u;
@@ -118,7 +119,7 @@ function attributeOf({ checker, symbol }: { checker: typescript.TypeChecker; sym
 }
 
 function render() {
-  const program = typescript.createProgram([PROPS_FILE], {
+  const program = typescript.createProgram(PROPS_FILES, {
     target: typescript.ScriptTarget.ESNext,
     module: typescript.ModuleKind.NodeNext,
     moduleResolution: typescript.ModuleResolutionKind.NodeNext,
@@ -129,22 +130,19 @@ function render() {
     exactOptionalPropertyTypes: true
   });
   const checker = program.getTypeChecker();
-  const source = program.getSourceFile(PROPS_FILE);
-  if (source === undefined) {
-    throw new Error(`${PROPS_FILE} is missing`);
-  }
-
   const interfaces = new Map<string, typescript.Type>();
-  source.forEachChild(node => {
-    if (typescript.isInterfaceDeclaration(node) || typescript.isTypeAliasDeclaration(node)) {
-      interfaces.set(node.name.text, checker.getTypeAtLocation(node.name));
-    }
-  });
+  for (const file of PROPS_FILES) {
+    program.getSourceFile(file)?.forEachChild(node => {
+      if (typescript.isInterfaceDeclaration(node) || typescript.isTypeAliasDeclaration(node)) {
+        interfaces.set(node.name.text, checker.getTypeAtLocation(node.name));
+      }
+    });
+  }
   const packageJson = packageSchema.parse(JSON.parse(readFileSync("package.json", "utf8")));
   const elements = componentsAndProps().map(({ name, props }) => {
     const type = interfaces.get(props);
     if (type === undefined) {
-      throw new Error(`${PROPS_FILE} has no ${props}, which ${name} declares as its props`);
+      throw new Error(`${PROPS_FOLDER} has no ${props}, which ${name} declares as its props`);
     }
 
     const properties = checker.getPropertiesOfType(type);

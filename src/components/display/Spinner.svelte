@@ -6,7 +6,7 @@ The IDE's spinning icon.
 <Spinner label="Loading" />
 -->
 <script lang="ts">
-  import type { SpinnerProps } from "#src/components/widget/props.js";
+  import type { SpinnerProps } from "#src/components/widget/props/display.js";
   import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
 

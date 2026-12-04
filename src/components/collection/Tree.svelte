@@ -6,7 +6,7 @@ The IDE's tree.
 <Tree nodes={[{ id: "src", children: [{ id: "src/a.ts" }] }]} bind:selectedId />
 -->
 <script lang="ts">
-  import type { TreeProps } from "#src/components/widget/props.js";
+  import type { TreeProps } from "#src/components/widget/props/collection.js";
   import { parsedHandler } from "#src/components/widget/payload.js";
   import { flattenTree, wireTree } from "#src/components/widget/tree-nodes.js";
   import Widget from "#src/components/widget/Widget.svelte";

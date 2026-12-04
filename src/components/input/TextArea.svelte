@@ -8,7 +8,7 @@ Text over several lines.
 <script lang="ts">
   import { focusElement } from "#src/components/widget/focus.js";
   import { parsedHandler } from "#src/components/widget/payload.js";
-  import type { TextAreaProps } from "#src/components/widget/props.js";
+  import type { TextAreaProps } from "#src/components/widget/props/input.js";
   import { Tag } from "#src/protocol/names/tag.js";
   import { valueEventSchema } from "#src/protocol/names/widget-events.js";
 

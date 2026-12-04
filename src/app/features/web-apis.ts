@@ -1,9 +1,9 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { routeAudioInputEvent } from "#src/audio/audio-input.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
-import { applyEnvironment, applyTheme } from "#src/web-apis/match-media.js";
-import { routeNotificationEvent } from "#src/web-apis/notification-registry.js";
-import { applyPropertyChange } from "#src/web-apis/storage.js";
+import { routeNotificationEvent } from "#src/web-apis/notifications/notification-registry.js";
+import { applyEnvironment, applyTheme } from "#src/web-apis/page/match-media.js";
+import { applyPropertyChange } from "#src/web-apis/storage/storage.js";
 
 /** Keeps `matchMedia("(prefers-color-scheme: dark)")` and the other media features in step with the IDE. */
 export function themeFeature({ link }: PluginFeatureContext) {

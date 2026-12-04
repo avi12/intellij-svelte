@@ -7,7 +7,7 @@ The IDE's search field.
 -->
 <script lang="ts">
   import { parsedHandler } from "#src/components/widget/payload.js";
-  import type { SearchFieldProps } from "#src/components/widget/props.js";
+  import type { SearchFieldProps } from "#src/components/widget/props/input.js";
   import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
   import { valueEventSchema } from "#src/protocol/names/widget-events.js";

@@ -7,7 +7,7 @@ Formatted text, drawn by Swing's HTML support.
 -->
 <script lang="ts">
   import { parsedHandler } from "#src/components/widget/payload.js";
-  import type { HtmlPaneProps } from "#src/components/widget/props.js";
+  import type { HtmlPaneProps } from "#src/components/widget/props/display.js";
   import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
   import { linkEventSchema } from "#src/protocol/names/widget-events.js";

@@ -7,7 +7,7 @@ A web page inside the plugin's view.
 -->
 <script lang="ts">
   import { parsedHandler } from "#src/components/widget/payload.js";
-  import type { WebViewProps } from "#src/components/widget/props.js";
+  import type { WebViewProps } from "#src/components/widget/props/display.js";
   import { postToWebView } from "#src/components/widget/web-view-link.js";
   import { webViewMessageEventSchema } from "#src/protocol/areas/ui/web-view.js";
   import type { WebViewMessage } from "#src/protocol/areas/ui/web-view.js";

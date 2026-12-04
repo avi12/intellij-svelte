@@ -7,7 +7,7 @@ A number the user types or steps.
 -->
 <script lang="ts">
   import { parsedHandler } from "#src/components/widget/payload.js";
-  import type { NumberFieldProps } from "#src/components/widget/props.js";
+  import type { NumberFieldProps } from "#src/components/widget/props/input.js";
   import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
   import { numberEventSchema } from "#src/protocol/names/widget-events.js";

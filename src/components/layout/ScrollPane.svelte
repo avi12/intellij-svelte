@@ -6,7 +6,7 @@ Scrolls its child.
 <ScrollPane isStickingToEnd><Label>{log}</Label></ScrollPane>
 -->
 <script lang="ts">
-  import type { ScrollPaneProps } from "#src/components/widget/props.js";
+  import type { ScrollPaneProps } from "#src/components/widget/props/layout.js";
   import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
 

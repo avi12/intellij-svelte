@@ -8,7 +8,7 @@ One line of text.
 <script lang="ts">
   import { focusElement } from "#src/components/widget/focus.js";
   import { parsedHandler } from "#src/components/widget/payload.js";
-  import type { TextFieldProps } from "#src/components/widget/props.js";
+  import type { TextFieldProps } from "#src/components/widget/props/input.js";
   import { Tag } from "#src/protocol/names/tag.js";
   import { valueEventSchema } from "#src/protocol/names/widget-events.js";
 

@@ -6,7 +6,7 @@ The IDE's table.
 <Table columns={[{ id: "name", title: "Name", text: row => row.name }]} rows={files} bind:selectedIndex />
 -->
 <script generics="Row" lang="ts">
-  import type { TableProps } from "#src/components/widget/props.js";
+  import type { TableProps } from "#src/components/widget/props/collection.js";
   import { tableCellKey } from "#src/components/widget/cell-keys.js";
   import { parsedHandler } from "#src/components/widget/payload.js";
   import Widget from "#src/components/widget/Widget.svelte";

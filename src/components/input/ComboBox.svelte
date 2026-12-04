@@ -7,7 +7,7 @@ A drop-down that picks one item by index.
 -->
 <script lang="ts">
   import { parsedHandler } from "#src/components/widget/payload.js";
-  import type { ComboBoxProps } from "#src/components/widget/props.js";
+  import type { ComboBoxProps } from "#src/components/widget/props/input.js";
   import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
   import { selectedIndexEventSchema } from "#src/protocol/names/widget-events.js";

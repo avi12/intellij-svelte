@@ -8,7 +8,7 @@ A list of texts with selection and activation.
 <script lang="ts">
   import { itemCellKey } from "#src/components/widget/cell-keys.js";
   import { parsedHandler } from "#src/components/widget/payload.js";
-  import type { ListProps } from "#src/components/widget/props.js";
+  import type { ListProps } from "#src/components/widget/props/collection.js";
   import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
   import { selectedIndexEventSchema } from "#src/protocol/names/widget-events.js";

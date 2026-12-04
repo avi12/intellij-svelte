@@ -7,7 +7,7 @@ A number picked by dragging.
 -->
 <script lang="ts">
   import { parsedHandler } from "#src/components/widget/payload.js";
-  import type { SliderProps } from "#src/components/widget/props.js";
+  import type { SliderProps } from "#src/components/widget/props/input.js";
   import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
   import { numberEventSchema } from "#src/protocol/names/widget-events.js";

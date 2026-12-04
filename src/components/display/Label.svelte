@@ -6,7 +6,7 @@ Text that is read, not pressed.
 <Label isBold>Todos: {count}</Label>
 -->
 <script lang="ts">
-  import type { LabelProps } from "#src/components/widget/props.js";
+  import type { LabelProps } from "#src/components/widget/props/display.js";
   import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
 

@@ -1,0 +1,103 @@
+import type { NumberEvent, SelectedEvent, SelectedIndexEvent, ValueEvent } from "#src/protocol/names/widget-events.js";
+
+import type { ClickableProps, TextProps, WidgetProps } from "./base.ts";
+
+/** The props of `Button`; `isDefault` marks the one Enter presses. */
+export interface ButtonProps extends ClickableProps {
+  /** Whether Enter presses it. */
+  isDefault?: boolean;
+}
+
+/** The props of `TextField`: one line of text, with Enter reported as `onsubmit`. */
+export interface TextFieldProps extends WidgetProps {
+  /** The text. */
+  value?: string;
+  /** Shows dots for what is typed (for a token or a key); `value` is still the text. */
+  isPassword?: boolean;
+  /** The hint shown while the field is empty. */
+  placeholder?: string;
+  /** Auto completion: a list of those that hold what is typed; choosing one reports it as `onsubmit`. */
+  suggestions?: readonly string[];
+  /** Called as the user types. */
+  oninput?(event: ValueEvent): void;
+  /** Called when the user presses Enter. */
+  onsubmit?(event: ValueEvent): void;
+}
+
+/** The props of `NumberField`: a number the user types or steps by `step`, kept between `min` and `max`. */
+export interface NumberFieldProps extends WidgetProps {
+  /** The number. */
+  value?: number;
+  /** The least the number may be. */
+  min?: number;
+  /** The most the number may be. */
+  max?: number;
+  /** How much the arrows change the number. */
+  step?: number;
+  /** Called as the user changes the number. */
+  oninput?(event: NumberEvent): void;
+}
+
+/** The props of `Slider`: a number picked by dragging, reported when the drag ends. */
+export type SliderProps = NumberFieldProps;
+
+/**
+ * The props of `TextArea`: text over several lines, wrapped to its width. Enter is a new line, unless `onsubmit` is
+ * given: then Enter submits and Shift+Enter is the new line.
+ */
+export interface TextAreaProps extends WidgetProps {
+  /** The text. */
+  value?: string;
+  /** How many lines are visible at once. */
+  rows?: number;
+  /** The hint shown while the area is empty. */
+  placeholder?: string;
+  /** Shows the text without letting it be changed; the user can still select and copy it. */
+  isReadOnly?: boolean;
+  /** Called as the user types. */
+  oninput?(event: ValueEvent): void;
+  /** Called when the user presses Enter without Shift. */
+  onsubmit?(event: ValueEvent): void;
+}
+
+/** The props of `CheckBox`; its child is the text beside the box. */
+export interface CheckBoxProps extends TextProps {
+  /** Whether the box is checked. */
+  isSelected?: boolean;
+  /** Called when the user checks or unchecks the box. */
+  onchange?(event: SelectedEvent): void;
+}
+
+/** The props of `Switch`; its child is the text beside the switch. */
+export interface SwitchProps extends TextProps {
+  /** Whether the switch is on. */
+  isSelected?: boolean;
+  /** Called when the user flips the switch. */
+  onchange?(event: SelectedEvent): void;
+}
+
+/** The props of `ComboBox`: a drop-down the user picks one item from, by index. */
+export interface ComboBoxProps extends WidgetProps {
+  /** The text of each item. */
+  items: readonly string[];
+  /** The index of the selected item, from zero. */
+  selectedIndex?: number;
+  /** Typing in the box jumps to the item that matches. */
+  isSearchable?: boolean;
+  /** Called when the user selects another item. */
+  onchange?(event: SelectedIndexEvent): void;
+}
+
+/** The props of `SearchField`: the IDE's search field, with a magnifier, a clear button and a history list. */
+export interface SearchFieldProps extends WidgetProps {
+  /** The text. */
+  value?: string;
+  /** The hint shown while the field is empty. */
+  placeholder?: string;
+  /** The searches the history list offers, newest first; pressing Enter also adds the text to it. */
+  history?: readonly string[];
+  /** Called as the user types. */
+  oninput?(event: ValueEvent): void;
+  /** Called when the user presses Enter. */
+  onsubmit?(event: ValueEvent): void;
+}

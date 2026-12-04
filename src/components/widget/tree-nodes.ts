@@ -1,4 +1,4 @@
-import type { TreeNode } from "./props.ts";
+import type { TreeNode } from "./props/collection.ts";
 
 /**
  * Every node of a tree and all below it, parents first: the nodes a tree draws a cell for, since a closed node is

@@ -6,7 +6,7 @@ One page of a Tabs.
 <Tabs><Tab title="Done" icon="AllIcons.Actions.Checked"><List {items} /></Tab></Tabs>
 -->
 <script lang="ts">
-  import type { TabProps } from "#src/components/widget/props.js";
+  import type { TabProps } from "#src/components/widget/props/layout.js";
   import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
 

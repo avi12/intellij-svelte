@@ -6,7 +6,7 @@ A separator line.
 <Separator />
 -->
 <script lang="ts">
-  import type { WidgetProps } from "#src/components/widget/props.js";
+  import type { WidgetProps } from "#src/components/widget/props/base.js";
   import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
 

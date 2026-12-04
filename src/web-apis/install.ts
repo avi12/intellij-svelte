@@ -1,8 +1,8 @@
-import { clipboard } from "./clipboard.ts";
-import { alert, confirm, prompt } from "./dialogs.ts";
-import { matchMedia } from "./match-media.ts";
-import { Notification } from "./notification.ts";
-import { localStorage, sessionStorage } from "./storage.ts";
+import { Notification } from "./notifications/notification.ts";
+import { clipboard } from "./page/clipboard.ts";
+import { alert, confirm, prompt } from "./page/dialogs.ts";
+import { matchMedia } from "./page/match-media.ts";
+import { localStorage, sessionStorage } from "./storage/storage.ts";
 
 function defineGlobal({ target, name, value }: { target: object; name: string; value: unknown }) {
   Object.defineProperty(target, name, {
