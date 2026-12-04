@@ -24,11 +24,17 @@ internal class InternalNamedExtensions : NamedExtensions {
     impl.registerExtensions(listOf(descriptor), plugin, null)
     // The predicate keeps what it answers true for
     Disposer.register(parent) {
-      impl.unregisterExtensions({ _, adapter -> !isOurs(adapter.orderId, adapter.pluginDescriptor, extension, plugin) }, false)
+      impl.unregisterExtensions(
+        { _, adapter -> !isOurs(adapter.orderId, adapter.pluginDescriptor, extension, plugin) },
+        false
+      )
     }
     return impl.sortedAdapters
       .firstOrNull { isOurs(it.orderId, it.pluginDescriptor, extension, plugin) }
-      ?.createInstance(com.intellij.openapi.application.ApplicationManager.getApplication())
+      ?.createInstance(
+        com.intellij.openapi.application.ApplicationManager
+          .getApplication()
+      )
   }
 
   private fun isOurs(

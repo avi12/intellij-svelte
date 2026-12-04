@@ -1,0 +1,28 @@
+package com.avi12.intellijsvelte.dev
+
+import com.intellij.openapi.diagnostic.logger
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardOpenOption
+
+/**
+ * In a development run, what the app writes (its `console` output, a component that does not compile) also goes to the
+ * file `intellij-svelte dev` prints from: the IDE's log holds it where nobody looks while editing.
+ */
+internal object DevConsole {
+  /** In the exchange folder; `tooling/crates/host-hot/src/session/console.rs` reads it. */
+  private const val FILE = "app.log"
+  private val log = logger<DevConsole>()
+
+  private val file by lazy { DevProperties.valueOf("intellij.svelte.hotswap")?.let { Path.of(it).resolve(FILE) } }
+
+  fun say(line: String) {
+    val target = file ?: return
+    try {
+      Files.writeString(target, "$line\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND)
+    } catch (unwritten: IOException) {
+      log.debug(unwritten)
+    }
+  }
+}

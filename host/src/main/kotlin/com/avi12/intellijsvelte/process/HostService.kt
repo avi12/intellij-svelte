@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.process
 
+import com.avi12.intellijsvelte.dev.DevConsole
 import com.avi12.intellijsvelte.ide.IdeContext
 import com.avi12.intellijsvelte.ide.IdeQueue
 import com.avi12.intellijsvelte.ide.SessionResources
@@ -94,7 +95,11 @@ class HostService(
     val isWizardRun = project.isDefault
     val environment =
       mapOf(NodeProcess.WIZARD_ENVIRONMENT to isWizardRun.toString()) + RuntimeEnvironment.variables(coroutineScope)
-    val started = NodeProcess.start(pluginPath(), environment) { log.info("[app] $it") }
+    val started =
+      NodeProcess.start(pluginPath(), environment) {
+        log.info("[app] $it")
+        DevConsole.say(it)
+      }
     process = started
     started.onExit { exitCode ->
       // A stop comes with the service's disposal, which takes what the app made along; the service is gone by now

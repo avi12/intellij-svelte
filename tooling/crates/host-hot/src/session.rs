@@ -19,11 +19,13 @@ use crate::watch::content::Contents;
 use crate::watch::debounce::Debouncer;
 
 mod batch;
+mod console;
 mod deploy;
 mod prepare;
 mod reload;
 
 use batch::{Batch, Notices, Trees};
+use console::Console;
 
 const CLOSE_POLL: Duration = Duration::from_secs(5);
 const CHILD_POLL: Duration = Duration::from_millis(500);
@@ -135,7 +137,9 @@ impl<'a> Session<'a> {
             .into_iter()
             .flatten()
             .map(|due| due.saturating_duration_since(now))
+            // The app's output is printed as it comes, and a sandbox that ends is seen
             .chain(has_child.then_some(CHILD_POLL))
+            .chain(Some(CHILD_POLL))
             .min()
             .unwrap_or(IDLE)
     }
@@ -151,7 +155,10 @@ impl<'a> Session<'a> {
         let mut debouncer = Debouncer::default();
         let mut batch = Batch::default();
         let mut notices = Notices::default();
+        let exchange = self.report.plugins_folder.as_deref().map(swap_folder);
+        let mut console = Console::new(exchange.as_deref().unwrap_or(&self.report.exchange));
         loop {
+            console.print();
             let first = match events.recv_timeout(self.sleep_for(&debouncer, sandbox.is_some())) {
                 Ok(path) => Some(path),
                 Err(RecvTimeoutError::Timeout) => None,
