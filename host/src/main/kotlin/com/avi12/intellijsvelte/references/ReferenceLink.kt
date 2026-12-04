@@ -16,6 +16,17 @@ internal data class LinkTarget(
 ) {
   val isWholeFile: Boolean
     get() = start == 0 && end == 0
+
+  companion object {
+    /** Reads a target as the wire spells it; null with no path, or with offsets out of order. */
+    fun of(value: JsonValue): LinkTarget? {
+      val path = value.member(Field.PATH).stringOrNull()?.takeIf { it.isNotEmpty() } ?: return null
+      val start = value.member(Field.START).intOrNull() ?: 0
+      val end = value.member(Field.END).intOrNull().takeUnless { it == 0 } ?: start
+      val isOrdered = start in 0..end
+      return LinkTarget(path, start, end).takeIf { isOrdered }
+    }
+  }
 }
 
 /** One link the app found: a stretch of the document that names something elsewhere. */
@@ -40,15 +51,10 @@ internal data class ReferenceLink(
     ): ReferenceLink? {
       val start = value.member(Field.START).intOrNull() ?: return null
       val end = value.member(Field.END).intOrNull() ?: return null
-      val target = value.member(Field.TARGET)
-      val path = target.member(Field.PATH).stringOrNull()?.takeIf { it.isNotEmpty() } ?: return null
-      val targetStart = target.member(Field.START).intOrNull() ?: 0
-      val targetEnd = target.member(Field.END).intOrNull() ?: targetStart
+      val target = LinkTarget.of(value.member(Field.TARGET)) ?: return null
       val isInside = start in 0..<end && end <= textLength
-      val isTargetOrdered = targetStart in 0..targetEnd
       val canRename = value.member(Field.CAN_RENAME).booleanOrNull() == true
-      val link = ReferenceLink(start, end, LinkTarget(path, targetStart, targetEnd), canRename)
-      return link.takeIf { isInside && isTargetOrdered }
+      return ReferenceLink(start, end, target, canRename).takeIf { isInside }
     }
   }
 }

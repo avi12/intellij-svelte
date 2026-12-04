@@ -1,0 +1,52 @@
+package com.avi12.intellijsvelte.language
+
+import com.avi12.intellijsvelte.inlays.InlayController
+import com.avi12.intellijsvelte.process.onUiThread
+import com.intellij.codeInsight.daemon.DaemonCodeAnalyzer
+import com.intellij.codeInsight.folding.CodeFoldingManager
+import com.intellij.openapi.components.service
+import com.intellij.openapi.editor.EditorFactory
+import com.intellij.openapi.project.Project
+import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.psi.PsiElement
+import com.intellij.ui.EditorNotifications
+
+/**
+ * Has everything the editors show of these kinds asked for again: what was kept for them is stale from now on (the
+ * stamp of a cached answer carries the count), and the editors draw anew.
+ */
+internal fun askProvidersAgain(
+  project: Project,
+  kinds: List<LanguageKind> = LanguageKind.entries
+) {
+  kinds.forEach(LanguageKind::refresh)
+  project.service<InlayController>().refreshAll()
+  DaemonCodeAnalyzer.getInstance(project).restart("the app refreshed its providers")
+  EditorNotifications.getInstance(project).updateAllNotifications()
+  foldAgain(project)
+}
+
+/** The folding pass keeps its result until the document changes, so each editor is told to run it anew. */
+internal fun foldAgain(project: Project) {
+  onUiThread(project) {
+    val folding = CodeFoldingManager.getInstance(project)
+    EditorFactory
+      .getInstance()
+      .allEditors
+      .filter { it.project == project }
+      .forEach(folding::scheduleAsyncFoldingUpdate)
+  }
+}
+
+/**
+ * The file a pass over [element] answers for, or null: not a fragment injected into another file, and of a file with
+ * several syntax trees only the base language's, so each answer is shown once.
+ */
+internal fun coveredFileOf(element: PsiElement): VirtualFile? {
+  val psiFile = element.containingFile ?: return null
+  val viewProvider = psiFile.viewProvider
+  val isBaseTree = viewProvider.getPsi(viewProvider.baseLanguage) === psiFile
+  val isInjected = psiFile.context != null
+  val isSkipped = !isBaseTree || isInjected
+  return psiFile.originalFile.virtualFile.takeUnless { isSkipped }
+}
