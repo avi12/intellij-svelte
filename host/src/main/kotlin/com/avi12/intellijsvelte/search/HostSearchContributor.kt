@@ -10,7 +10,6 @@ import com.avi12.intellijsvelte.language.NodeQuery
 import com.avi12.intellijsvelte.language.ProviderSpec
 import com.avi12.intellijsvelte.wire.Field
 import com.intellij.ide.BrowserUtil
-import com.intellij.ide.actions.searcheverywhere.SearchEverywhereContributor
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.project.Project
@@ -27,9 +26,9 @@ import javax.swing.ListCellRenderer
  * The platform's replacement of this interface is not public API yet, so this is the supported way to add a tab.
  */
 internal class HostSearchContributor(
-  private val project: Project,
+  override val project: Project,
   private val spec: ProviderSpec
-) : SearchEverywhereContributor<Any> {
+) : OmniboxContributor() {
   private val title = spec.settings.member(Field.TITLE).stringOrNull() ?: spec.provider
 
   override fun getSearchProviderId(): String = "intellij-svelte.${spec.provider}.$title"
@@ -52,6 +51,7 @@ internal class HostSearchContributor(
     progressIndicator: ProgressIndicator,
     consumer: Processor<in Any>
   ) {
+    input.typed(pattern)
     val request = jsonObject(Field.PROVIDER to spec.provider.toJson(), Field.QUERY to pattern.toJson())
     val answer = NodeQuery.request(project, LanguageKind.SEARCH.messageType, request)
     val found = NodeQuery.await(answer.thenApply(SearchHit::parseAll), TIMEOUT_MS) ?: return
@@ -66,6 +66,10 @@ internal class HostSearchContributor(
   ): Boolean {
     val hit = selected as? SearchHit ?: return false
     when (val target = hit.target) {
+      is SearchTarget.Suggestion -> {
+        input.entered(target.content)
+      }
+
       is SearchTarget.Page -> {
         BrowserUtil.browse(target.url)
       }

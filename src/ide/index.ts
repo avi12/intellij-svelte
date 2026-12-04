@@ -89,18 +89,6 @@ export function replaceSelection(text: string) {
 export function isProjectActive() {
   return ideLink().sendMessage(MessageType.IS_PROJECT_ACTIVE);
 }
-
-/**
- * Shows a tool window of the plugin and gives it the focus, opening it when it is closed.
- *
- * @example
- * await showToolWindow("Chat"); // the `title` of defineToolWindow, or the file name when there is none
- *
- * @param id - The tool window's id: its `title`, or the name of its file when it has none.
- */
-export function showToolWindow(id: string) {
-  return ideLink().sendMessage(MessageType.SHOW_TOOL_WINDOW, { id });
-}
 export { license } from "./project/license.ts";
 export { LicenseState } from "#src/protocol/areas/platform/licensing.js";
 export type { License } from "#src/protocol/areas/platform/licensing.js";

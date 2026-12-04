@@ -35,7 +35,6 @@ internal object MessageType {
   const val REPLACE_SELECTION = "replaceSelection"
   const val READ_PROJECT_INFO = "readProjectInfo"
   const val IS_PROJECT_ACTIVE = "isProjectActive"
-  const val SHOW_TOOL_WINDOW = "showToolWindow"
 
   const val READ_DOCUMENT = "readDocument"
   const val APPLY_EDITS = "applyEdits"

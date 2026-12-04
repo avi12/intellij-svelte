@@ -22,7 +22,6 @@ import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.LocalFileSystem
-import com.intellij.openapi.wm.ToolWindowManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -44,17 +43,6 @@ private fun stateOf(editor: Editor): JsonValue {
     Field.LINE to caret.line.toJson(),
     Field.COLUMN to caret.column.toJson()
   )
-}
-
-private suspend fun showToolWindow(
-  project: Project,
-  id: String
-): JsonValue {
-  withContext(Dispatchers.EDT) {
-    val toolWindow = ToolWindowManager.getInstance(project).getToolWindow(id) ?: error("No tool window \"$id\"")
-    toolWindow.activate(null)
-  }
-  return JsonNull
 }
 
 private suspend fun openFile(
@@ -95,7 +83,6 @@ internal fun editorHandlers(context: IdeContext): Map<String, IdeHandler> {
     MessageType.OPEN_FILE to { data -> openFile(project, data) },
     MessageType.READ_EDITOR to { activeEditor(project)?.let { editor -> readAction { stateOf(editor) } } ?: JsonNull },
     MessageType.REPLACE_SELECTION to { data -> replaceSelection(project, data) },
-    MessageType.SHOW_TOOL_WINDOW to { data -> showToolWindow(project, data.requireString(Field.ID)) },
     MessageType.IS_PROJECT_ACTIVE to { JsonBoolean(project.service<ProjectGateService>().isActive) },
     MessageType.READ_PROJECT_INFO to {
       jsonObject(Field.NAME to project.name.toJson(), Field.BASE_PATH to project.basePath.toJson())

@@ -82,7 +82,7 @@ export function defineBackground(main: BackgroundMain) {
  * optional. The returned widget has `update`, which changes what the user sees at once (no polling).
  *
  * @example
- * export const statusBar = defineStatusBarWidget({ text: "Todo: 0", onClick: () => showToolWindow("Todo") });
+ * export const statusBar = defineStatusBarWidget({ text: "Todo: 0", onClick: () => sidePanel.open({ id: "Todo" }) });
  * statusBar.update({ text: "Todo: 3", tooltip: "3 open" });
  *
  * @see https://plugins.jetbrains.com/docs/intellij/status-bar-widgets.html

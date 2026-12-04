@@ -29,11 +29,17 @@ const searchResultSchema = z.union([
   })
 ]);
 
-/** What a search found, best first. */
-export const searchResultsSchema = z.array(searchResultSchema);
-
 /** A result of a search: choosing it opens a file at `start`, or a URL in the browser. */
 export type SearchResult = z.input<typeof searchResultSchema>;
+
+/** An `omnibox` suggestion: choosing it tells the app its `content`. */
+const omniboxSuggestionSchema = z.strictObject({
+  label: z.string(),
+  content: z.string()
+});
+
+/** What the host is answered: the omnibox's suggestions and what the provider found. */
+export const searchAnswerSchema = z.array(z.union([searchResultSchema, omniboxSuggestionSchema]));
 
 const searchRequestSchema = z.object({
   provider: z.string().min(1),
@@ -44,13 +50,13 @@ const searchRequestSchema = z.object({
 export interface SearchProtocolMap {
   [SearchMessageType.SEARCH]: ProtocolWithReturn<
     z.infer<typeof searchRequestSchema>,
-    z.infer<typeof searchResultsSchema>
+    z.infer<typeof searchAnswerSchema>
   >;
 }
 
 export const SEARCH_SCHEMAS = {
   [SearchMessageType.SEARCH]: {
     data: searchRequestSchema,
-    returns: searchResultsSchema
+    returns: searchAnswerSchema
   }
 } as const satisfies Record<keyof SearchProtocolMap, MessageSchemas>;

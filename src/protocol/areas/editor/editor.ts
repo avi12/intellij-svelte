@@ -10,8 +10,7 @@ export const EditorMessageType = {
   READ_EDITOR: "readEditor",
   REPLACE_SELECTION: "replaceSelection",
   READ_PROJECT_INFO: "readProjectInfo",
-  IS_PROJECT_ACTIVE: "isProjectActive",
-  SHOW_TOOL_WINDOW: "showToolWindow"
+  IS_PROJECT_ACTIVE: "isProjectActive"
 } as const;
 
 /** A file to open in the editor, optionally at a place in it. */
@@ -59,7 +58,6 @@ export interface EditorProtocolMap {
   [EditorMessageType.REPLACE_SELECTION]: ProtocolWithReturn<ReplaceSelection, void>;
   [EditorMessageType.READ_PROJECT_INFO]: ProtocolWithReturn<void, ProjectInfo>;
   [EditorMessageType.IS_PROJECT_ACTIVE]: ProtocolWithReturn<void, boolean>;
-  [EditorMessageType.SHOW_TOOL_WINDOW]: ProtocolWithReturn<{ id: string }, void>;
 }
 
 export const EDITOR_SCHEMAS = {
@@ -73,10 +71,6 @@ export const EDITOR_SCHEMAS = {
   },
   [EditorMessageType.REPLACE_SELECTION]: {
     data: replaceSelectionSchema,
-    returns: nothingSchema
-  },
-  [EditorMessageType.SHOW_TOOL_WINDOW]: {
-    data: z.object({ id: z.string().min(1) }),
     returns: nothingSchema
   },
   [EditorMessageType.IS_PROJECT_ACTIVE]: {

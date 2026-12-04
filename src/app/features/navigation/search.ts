@@ -1,7 +1,8 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
 import type { SearchOptions } from "#src/pipeline/kinds/navigation/search.js";
-import { SearchMessageType, searchResultsSchema } from "#src/protocol/areas/navigation/search.js";
+import { searchAnswerSchema, SearchMessageType } from "#src/protocol/areas/navigation/search.js";
+import { omniboxResults } from "#src/web-apis/panels/omnibox.js";
 
 /**
  * Answers the host's `search` with what the Search Everywhere provider finds for a query.
@@ -21,9 +22,12 @@ export function searchFeature(providers: Readonly<Record<string, Pick<SearchOpti
       await connected;
       return answer({
         provider,
-        schema: searchResultsSchema,
+        schema: searchAnswerSchema,
         fallback: [],
-        call: ({ run }) => run({ query })
+        async call({ run }) {
+          const [suggestions, found = []] = await Promise.all([omniboxResults(query), run?.({ query })]);
+          return [...suggestions, ...found];
+        }
       });
     });
   };

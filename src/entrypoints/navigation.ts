@@ -66,7 +66,8 @@ export function defineSymbols(options: SymbolsOptions) {
 }
 
 /**
- * The plugin's own tab of Search Everywhere, from `<name>.search.ts`: `run` answers the query the user typed.
+ * The plugin's own tab of Search Everywhere, from `<name>.search.ts`: `run` answers the query the user typed, and
+ * `omnibox` (from `intellij-svelte/web-apis`) adds suggestions to it; with those alone `run` may be left out.
  *
  * @example
  * export const search = defineSearch({

@@ -14,7 +14,8 @@ type SearchRun = (search: { readonly query: string }) => MaybePromise<readonly S
 const searchOptionsSchema = z.object({
   /** The tab's name in Search Everywhere; left out, the file's name in words. */
   title: z.string().min(1).optional(),
-  run: runSchema<SearchRun>()
+  /** Left out, the tab shows only what `omnibox` suggests. */
+  run: runSchema<SearchRun>().optional()
 });
 
 /** The options of a search provider as an entrypoint writes them. */

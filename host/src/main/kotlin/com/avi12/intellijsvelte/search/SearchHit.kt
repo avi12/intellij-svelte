@@ -6,6 +6,7 @@ import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.wire.Field
+import com.avi12.intellijsvelte.wire.web.PanelsField
 
 /** What choosing a result opens. */
 internal sealed interface SearchTarget {
@@ -16,6 +17,11 @@ internal sealed interface SearchTarget {
 
   data class Page(
     val url: String
+  ) : SearchTarget
+
+  /** An `omnibox` suggestion, which the app is told of. */
+  data class Suggestion(
+    val content: String
   ) : SearchTarget
 }
 
@@ -29,7 +35,7 @@ internal data class SearchHit(
   companion object {
     private val WEB_ADDRESS = Regex("https?://\\S+", RegexOption.IGNORE_CASE)
 
-    /** Reads the answer to `search`; a result with no label, or that opens neither a file nor a web page, is dropped. */
+    /** Reads the answer to `search`; a result with no label, or that does nothing, is dropped. */
     fun parseAll(answer: JsonValue): List<SearchHit> = answer.itemsOrEmpty().mapNotNull(::parse)
 
     private fun parse(value: JsonValue): SearchHit? {
@@ -43,6 +49,11 @@ internal data class SearchHit(
       val isPlace = path != null
       if (isPlace) {
         return SearchTarget.Place(path, value.member(Field.START).intOrNull()?.coerceAtLeast(0) ?: 0)
+      }
+      val content = value.member(PanelsField.CONTENT).stringOrNull()
+      val isSuggestion = content != null
+      if (isSuggestion) {
+        return SearchTarget.Suggestion(content)
       }
       return value
         .member(Field.URL)
