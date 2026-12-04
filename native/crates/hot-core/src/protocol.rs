@@ -67,6 +67,11 @@ pub enum ToHost<'a> {
         /// The new code of what is invalidated, as far as it could be built.
         modules: Vec<PushedModule<'a>>,
     },
+    /// Every change seen before the `sync` has had its command sent.
+    Synced {
+        /// The sync.
+        request_id: RequestId,
+    },
     /// Run the entry again.
     Restart {
         /// What to forget.
@@ -126,6 +131,11 @@ pub enum FromHost {
     },
     /// The running modules threw: the next change starts them afresh.
     Broken,
+    /// Ask to be told when the changes made so far have had their commands sent.
+    Sync {
+        /// Repeated by the answer.
+        request_id: RequestId,
+    },
 }
 
 #[cfg(test)]

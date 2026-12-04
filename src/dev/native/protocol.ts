@@ -18,7 +18,9 @@ export const NativeMessageType = {
   ACCEPTS: "accepts",
   INVALIDATE: "invalidate",
   BROKEN: "broken",
-  APPLIED: "applied"
+  APPLIED: "applied",
+  SYNC: "sync",
+  SYNCED: "synced"
 } as const;
 
 const requestId = z.number().int();
@@ -56,6 +58,10 @@ export const serverMessageSchema = z.discriminatedUnion("type", [
     message: z.string()
   }),
   compileRequestSchema,
+  z.object({
+    type: z.literal(NativeMessageType.SYNCED),
+    requestId
+  }),
   z.object({
     type: z.literal(NativeMessageType.START),
     entry: moduleId
@@ -100,6 +106,10 @@ export const runtimeMessageSchema = z.discriminatedUnion("type", [
     id: moduleId
   }),
   z.object({ type: z.literal(NativeMessageType.BROKEN) }),
+  z.object({
+    type: z.literal(NativeMessageType.SYNC),
+    requestId
+  }),
   z.discriminatedUnion("isOk", [
     z.object({
       type: z.literal(NativeMessageType.APPLIED),

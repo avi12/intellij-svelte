@@ -51,6 +51,7 @@ fn the_server_spells_every_message_as_the_examples_do() {
             invalidated: vec![module.clone()],
             modules: pushed(),
         },
+        ToHost::Synced { request_id },
         ToHost::Restart {
             invalidated: vec![module.clone()],
             modules: pushed(),
@@ -98,6 +99,7 @@ fn the_server_reads_every_example_of_the_host() {
         },
         FromHost::Invalidate { id: module },
         FromHost::Broken,
+        FromHost::Sync { request_id },
     ];
     let read: Vec<FromHost> = examples("fromHost")
         .into_iter()

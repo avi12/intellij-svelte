@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import path from "node:path";
 
 import { STYLESHEETS_FILE, STYLESHEETS_SPECIFIER } from "#src/css/stylesheet/module.js";
+import { createCurrentTransport } from "#src/dev/server/current-transport.js";
 import { keepAliveThroughErrors } from "#src/dev/server/keep-alive.js";
 import { createReplayTransport } from "#src/dev/server/replay-transport.js";
 import { openDevelopmentSession } from "#src/dev/server/session.js";
@@ -75,9 +76,14 @@ export async function startDevelopmentServer({
   reserveStdout();
   const addonWatch = addonArtifact === undefined ? undefined : watchAddonBuild({ artifact: addonArtifact });
   const closing = Promise.withResolvers<undefined>();
+  const connected: { runtime?: Awaited<ReturnType<typeof connectRuntime>> } = {};
   const session = openDevelopmentSession({
     transport: createReplayTransport({
-      link: createStdioTransport<Frame>(),
+      link: createCurrentTransport({
+        link: createStdioTransport<Frame>(),
+        // Nothing to wait for until the runtime is connected
+        sync: async () => connected.runtime?.sync()
+      }),
       onClosed: () => closing.resolve(undefined)
     }),
     // The server decides what runs again.
@@ -115,5 +121,6 @@ export async function startDevelopmentServer({
     }),
     onClosed() {}
   });
+  connected.runtime = runtime;
   keepAliveThroughErrors(runtime.reportBroken);
 }

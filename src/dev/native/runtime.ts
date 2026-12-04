@@ -20,7 +20,8 @@ type Command = Extract<ServerMessage, { type: "start" | "update" | "restart" }>;
  *
  * @param options - The link to the server, what answers its compile requests, and what runs when it closes the
  *   link.
- * @returns `reportBroken`, which has the server start the modules afresh on the next change.
+ * @returns `sync`, which waits for the edits made so far, and `reportBroken`, which has the server start the
+ *   modules afresh on the next change.
  * @example
  *   const runtime = await connectRuntime({ transport, compile, onClosed: () => process.exit(0) });
  */
@@ -35,8 +36,10 @@ export async function connectRuntime({
 }) {
   const fetches = new Map<number, PromiseWithResolvers<string>>();
   let fetchCount = 0;
+  const syncs = new Map<number, () => void>();
+  let syncCount = 0;
+  let isServerGone = false;
   let entry: string | undefined;
-  let isRunning = false;
 
   function send(message: RuntimeMessage) {
     transport.send(message);
@@ -64,35 +67,6 @@ export async function connectRuntime({
   registerHooks(dependencyHooks());
   registerHooks(graph.hooks);
 
-  /**
-   * Leaves everything running when the server asks to start over, which would empty what the user has open. The server
-   * forgot what the replaced modules accept, expecting them to run again, so it is told once more.
-   */
-  function hold(invalidated: readonly string[]) {
-    for (const id of invalidated) {
-      const version = graph.current(id);
-      if (version === undefined) {
-        continue;
-      }
-
-      const dependencies: (string | undefined)[] = [...version.dependencyAccepts.keys()];
-      const isSelfAccepting = version.accepts.length > 0;
-      for (const dependency of isSelfAccepting ? [undefined, ...dependencies] : dependencies) {
-        send({
-          type: NativeMessageType.ACCEPTS,
-          id,
-          ...(dependency !== undefined && {
-            dependency
-          })
-        });
-      }
-    }
-
-    console.error(
-      "Pending until you restart the IDE: this edit reaches the entry, so applying it would start the app again"
-    );
-  }
-
   async function apply(command: Command) {
     if (command.type === NativeMessageType.UPDATE) {
       await applyUpdate({
@@ -104,12 +78,8 @@ export async function connectRuntime({
       return;
     }
 
+    // A restart runs the entry again; the plugin it describes updates the one that runs
     const isStart = command.type === NativeMessageType.START;
-    if (!isStart && isRunning) {
-      hold(command.invalidated);
-      return;
-    }
-
     if (isStart) {
       entry = command.entry;
     }
@@ -124,7 +94,6 @@ export async function connectRuntime({
       invalidated: isStart ? [] : command.invalidated,
       modules: isStart ? [] : command.modules
     });
-    isRunning = true;
   }
 
   async function run(command: Command) {
@@ -160,6 +129,12 @@ export async function connectRuntime({
       return;
     }
 
+    if (message.type === NativeMessageType.SYNCED) {
+      syncs.get(message.requestId)?.();
+      syncs.delete(message.requestId);
+      return;
+    }
+
     // A compile is answered at once, ahead of the queue: the command that runs may be waiting for it.
     if (message.type === NativeMessageType.COMPILE) {
       send(compile(message));
@@ -179,9 +154,35 @@ export async function connectRuntime({
       }
     },
     malformed: reason => console.error(`svelte-hot runtime: unreadable line: ${reason}`),
-    closed: onClosed
+    closed() {
+      // A server that is gone has no edits left to send
+      for (const resolve of syncs.values()) {
+        resolve();
+      }
+
+      syncs.clear();
+      isServerGone = true;
+      onClosed();
+    }
   });
   return {
+    /** Settles once every edit made before the call is applied, or has failed to. */
+    async sync() {
+      if (isServerGone) {
+        return;
+      }
+
+      const { promise, resolve } = Promise.withResolvers<undefined>();
+      syncCount += 1;
+      syncs.set(syncCount, () => resolve(undefined));
+      send({
+        type: NativeMessageType.SYNC,
+        requestId: syncCount
+      });
+      await promise;
+      // The server sent what the edits call for ahead of its answer, so those commands are in the queue
+      await queue;
+    },
     reportBroken() {
       send({ type: NativeMessageType.BROKEN });
     }

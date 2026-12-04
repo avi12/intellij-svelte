@@ -38,6 +38,10 @@
       ]
     },
     {
+      "type": "synced",
+      "requestId": 1
+    },
+    {
       "type": "restart",
       "invalidated": ["C:/a/format.ts"],
       "modules": [
@@ -88,6 +92,10 @@
     },
     {
       "type": "broken"
+    },
+    {
+      "type": "sync",
+      "requestId": 1
     }
   ]
 }

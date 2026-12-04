@@ -301,17 +301,17 @@ describe("the runtime", () => {
     modules.set(MAIN, rewrittenMain);
   });
 
-  it("keeps what runs on a restart, and says what the running modules accept", async () => {
+  it("runs the entry again on a restart, keeping the modules that did not change", async () => {
     runtime.logs.length = 0;
     runtime.send({
       type: NativeMessageType.RESTART,
-      invalidated: [MAIN, FORMAT],
+      invalidated: [MAIN],
       modules: []
     });
-    const { applied, others } = await untilApplied();
+    const { applied } = await untilApplied();
     assert.equal(applied.isOk, true);
-    assert.ok(others.includes(`accepts ${FORMAT}`));
-    assert.ok(!runtime.logs.some(line => line.includes("sum: 1")));
+    await logged("Panel is a function");
+    assert.ok(!runtime.logs.some(line => line.startsWith("format loaded")));
   });
 
   it("runs the code sent with an update without asking for it", async () => {

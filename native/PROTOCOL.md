@@ -71,9 +71,10 @@ inline source map. A project module is any file outside `node_modules`, a linked
   those `acceptedBy` registered for that dependency
 - server: `{"type":"restart","invalidated":["id"],"modules":[...]}`: no boundary; run dispose callbacks, drop them,
   import the entry again
-- The Node runtime never applies a `restart` once the entry has run, since that would start the app again under the
-  user: it leaves everything running, sends `accepts` once more for what the invalidated modules accept, answers
-  `applied`, and says the edit is pending
+- The runtime applies a `restart` the same way while the plugin runs: the entry runs again and updates the running
+  plugin in place (`src/dev/server/live-plugin.ts`)
+- runtime: `{"type":"sync","requestId":1}`; server: `{"type":"synced","requestId":1}` once every change seen before
+  the `sync` has had its command sent. The runtime holds a request of the IDE until then and until its commands ran
 - runtime: `{"type":"accepts","id":"..."}` for `import.meta.hot.accept()` (self-accepting), with
   `"dependency":"..."` for `accept(dependency, callback)`
 - runtime: `{"type":"invalidate","id":"..."}`: the server continues propagation to the importers
