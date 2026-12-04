@@ -7,7 +7,6 @@ import type { ThemeOptions } from "#src/theme/types.js";
 
 export { schemePath, themePath } from "#src/theme/resolution/model.js";
 export type { ResolvedAttribute, ResolvedScheme, ResolvedTheme } from "#src/theme/resolution/model.js";
-export type { ThemeResource } from "#src/theme/resolution/assets.js";
 
 /**
  * Turns what a theme file exports into the themes the IDE gets: one when `isDark` is given, a light and a dark one
