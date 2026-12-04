@@ -16,7 +16,7 @@ export interface ImageBox {
  * @example
  * const image = await readIcon({ name: "AllIcons.Actions.Copy", size: 16 });
  * if (image) return [{ offset, image }]; // an inlay
- * await readIcon({ path: publicPath("icons/run.svg") }); // an image file of the plugin
+ * await readIcon({ path: runtime.getURL("icons/run.svg") }); // an image file of the plugin
  *
  * @param options - The icon's `name`, or the absolute `path` of an `.svg`, `.png` or `.gif` file; and the `size` of
  *   the square picture in logical pixels, 16 when left out.

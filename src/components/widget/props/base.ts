@@ -42,7 +42,7 @@ export interface ContainerProps extends WidgetProps {
 export interface IconedProps {
   /** An icon of the IDE, named as code names it: `icon="AllIcons.Actions.Copy"`; the IDE draws its dark variant. */
   icon?: IconName;
-  /** An `.svg`, `.png` or `.gif` file by absolute path, like `publicPath("icons/run.svg")`; a `_dark` sibling is used in dark themes. */
+  /** An `.svg`, `.png` or `.gif` file by absolute path or `file:` URL, like `runtime.getURL("icons/run.svg")`; a `_dark` sibling is used in dark themes. */
   iconSrc?: string;
 }
 

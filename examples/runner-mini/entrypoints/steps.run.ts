@@ -1,12 +1,13 @@
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { defineRunConfiguration } from "intellij-svelte/entrypoints";
-import { publicPath } from "intellij-svelte/ide";
+import { runtime } from "intellij-svelte/web-apis";
 import { z } from "zod";
 
 /** The toy language's runner and debug adapter, in `public/`. */
 function adapterScript() {
-  return publicPath("steps-adapter.mjs");
+  return fileURLToPath(runtime.getURL("steps-adapter.mjs"));
 }
 
 export const runConfiguration = defineRunConfiguration({

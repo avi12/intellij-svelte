@@ -4,7 +4,7 @@ import { setImmediate as nextTick } from "node:timers/promises";
 
 import { checkinFeature } from "#src/app/features/project/checkin.js";
 import { openDevelopmentSession, runPluginInDevelopment } from "#src/dev/server/session.js";
-import { onStop } from "#src/ide/session.js";
+import { holdUntilStop } from "#src/ide/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import { createIdeLink } from "#src/protocol/link.js";
 import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
@@ -65,7 +65,7 @@ test("a run of the entry that follows an edit replaces only what changed", async
   }
 
   function firstBackground() {
-    onStop(() => events.push("first background stopped"));
+    holdUntilStop(() => events.push("first background stopped"));
   }
 
   function secondBackground() {

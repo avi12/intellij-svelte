@@ -7,7 +7,7 @@ import { ASSETS_DIRECTORY, PUBLIC_DIRECTORY } from "#src/pipeline/host/host-cont
 const SHIPPED_FOLDERS = [PUBLIC_DIRECTORY, ASSETS_DIRECTORY];
 
 /**
- * Copies the project's `public` and `assets` folders next to the bundle, where `publicPath` and an import of an
+ * Copies the project's `public` and `assets` folders next to the bundle, where `runtime.getURL` and an import of an
  * asset find them at run time.
  *
  * @param options - The project folder and the folder the bundle is written to.
