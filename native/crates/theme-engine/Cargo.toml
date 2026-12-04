@@ -1,0 +1,21 @@
+[package]
+name = "theme-engine"
+description = "The build-time theme resolution of intellij-svelte in Rust, answering what src/theme/ answers: JSON in and JSON out, with no Node and no napi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+indexmap.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["preserve_order"] }
+style-engine.workspace = true
+thiserror.workspace = true
+zip.workspace = true
+
+# avi12-lint:begin rust-config (generated from lint-config rust-config; edit avi12-rust.local.toml)
+[lints]
+workspace = true
+# avi12-lint:end
