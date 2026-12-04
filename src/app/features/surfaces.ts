@@ -6,17 +6,36 @@ import { routeEmbedClose } from "#src/ide/editor/embed-closes.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 /** Mounts the component of a surface when the host opens it, and unmounts it when the host closes it. */
-export function surfacesFeature({ link, host, connected, surfaces }: PluginFeatureContext) {
+export function surfacesFeature({ link, host, connected, surfaces, surfaceResolvers }: PluginFeatureContext) {
   const mounted = new Map<string, () => void>();
+  /** The surfaces the host has open: one that closes while its component is being found is not mounted. */
+  const open = new Set<string>();
 
   function closeSurface(surface: string) {
     mounted.get(surface)?.();
     mounted.delete(surface);
   }
 
+  async function resolve(surface: string) {
+    for (const resolver of surfaceResolvers) {
+      const found = resolver(surface);
+      if (found) {
+        return found;
+      }
+    }
+
+    return undefined;
+  }
+
   link.onMessage(MessageType.SURFACE_OPENED, async ({ data: { surface } }) => {
+    open.add(surface);
     await connected;
-    const component = surfaces.get(surface);
+    const component = surfaces.get(surface) ?? (await resolve(surface));
+    if (!open.has(surface)) {
+      routeEmbedClose(surface);
+      return;
+    }
+
     if (!component) {
       throw new Error(`no component is registered for tool window "${surface}"`);
     }
@@ -39,6 +58,7 @@ export function surfacesFeature({ link, host, connected, surfaces }: PluginFeatu
     });
   });
   link.onMessage(MessageType.SURFACE_CLOSED, ({ data: { surface } }) => {
+    open.delete(surface);
     closeSurface(surface);
     routeEmbedClose(surface);
   });

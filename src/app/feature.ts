@@ -16,7 +16,13 @@ export interface PluginFeatureContext {
 
   /** The component of each surface the host may open, by surface id; a feature that owns surfaces adds its own. */
   readonly surfaces: Map<string, Component>;
+
+  /** What finds the component of a surface `surfaces` does not name, for surfaces made as the IDE asks. */
+  readonly surfaceResolvers: Set<SurfaceResolver>;
 }
+
+/** The component of a surface, or `undefined` for a surface that is not the resolver's. */
+export type SurfaceResolver = (surface: string) => Promise<Component | undefined> | undefined;
 
 /**
  * One area's share of a running plugin: it is called once, before the

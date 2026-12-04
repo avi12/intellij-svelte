@@ -88,7 +88,8 @@ export async function runPlugin({
     link,
     host,
     connected: connected.promise,
-    surfaces: new Map(Object.entries(toolWindows).map(([key, component]) => [descriptorText(key), component]))
+    surfaces: new Map(Object.entries(toolWindows).map(([key, component]) => [descriptorText(key), component])),
+    surfaceResolvers: new Set()
   };
   link.onMessage(MessageType.EVENT, ({ data }) => {
     host.dispatch(data);

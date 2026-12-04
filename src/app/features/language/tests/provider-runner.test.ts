@@ -96,7 +96,8 @@ test("a feature detaches its handler, so a run that follows an edit replaces the
     link: createIdeLink({ transport: pluginEnd }),
     host: createOpsHost({ send() {} }),
     connected: Promise.resolve(undefined),
-    surfaces: new Map()
+    surfaces: new Map(),
+    surfaceResolvers: new Set()
   };
   function attach(html: string) {
     return hoverFeature({
