@@ -183,7 +183,7 @@
     "eslint-plugin-svelte": "3.24.1",
     "fallow": "2.103.0",
     "globals": "^17.13.0",
-    "lint-config": "github:avi12/lint-config#v0.13.2",
+    "lint-config": "github:avi12/lint-config#v0.13.3",
     "lint-staged": "^17.6.0",
     "oxfmt": "^0.79.0",
     "oxlint": "1.94.0",
