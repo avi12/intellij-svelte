@@ -53,6 +53,8 @@ internal object MessageType {
   const val DISPOSE_EMBED = "disposeEmbed"
   const val MOVE_EMBED = "moveEmbed"
 
+  const val READ_SYNTAX_TREE = "readSyntaxTree"
+
   const val READ_CLIPBOARD = "readClipboard"
   const val WRITE_CLIPBOARD = "writeClipboard"
 

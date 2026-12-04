@@ -16,7 +16,7 @@ open class GrammarFoldingBuilder(
     document: Document
   ): Array<FoldingDescriptor> {
     val folds =
-      grammar.tables.folds
+      grammar.tables.outline.folds
         .map(grammar::nodeType)
         .toSet()
     val found = ArrayList<FoldingDescriptor>()

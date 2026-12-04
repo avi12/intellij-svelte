@@ -16,37 +16,90 @@ const TABLES_FOLDER = "grammars";
 /** The folder of the host project the tables go to, cleared before each build so a removed grammar leaves nothing. */
 export const GRAMMAR_FOLDER = `${HostPlace.RESOURCES}/${TABLES_FOLDER}`;
 
-/** Each class a parsed language has: its name's end, the host class it extends, and the point that takes it. */
+/**
+ * Each class a parsed language has: its name's end, the host class it extends and its package, and the point that
+ * takes it. Every one is written whatever the grammar describes, so describing more is an edit of data only.
+ */
 const GRAMMAR_CLASSES = [
   {
     suffix: "ParserDefinition",
     base: "GrammarParserDefinition",
+    area: "syntax",
     point: "lang.parserDefinition",
-    keyAttribute: "language"
+    keyAttribute: "language",
+    classAttribute: "implementationClass"
   },
   {
     suffix: "HighlighterFactory",
     base: "GrammarHighlighterFactory",
+    area: "syntax",
     point: "lang.syntaxHighlighterFactory",
-    keyAttribute: "language"
+    keyAttribute: "language",
+    classAttribute: "implementationClass"
   },
   {
     suffix: "FoldingBuilder",
     base: "GrammarFoldingBuilder",
+    area: "syntax",
     point: "lang.foldingBuilder",
-    keyAttribute: "language"
+    keyAttribute: "language",
+    classAttribute: "implementationClass"
   },
   {
     suffix: "StructureViewFactory",
     base: "GrammarStructureViewFactory",
+    area: "syntax",
     point: "lang.psiStructureViewFactory",
-    keyAttribute: "language"
+    keyAttribute: "language",
+    classAttribute: "implementationClass"
   },
   {
     suffix: "BraceMatcher",
     base: "GrammarBraceMatcher",
+    area: "syntax",
     point: "lang.braceMatcher",
-    keyAttribute: "language"
+    keyAttribute: "language",
+    classAttribute: "implementationClass"
+  },
+  {
+    suffix: "FindUsagesProvider",
+    base: "GrammarFindUsagesProvider",
+    area: "naming",
+    point: "lang.findUsagesProvider",
+    keyAttribute: "language",
+    classAttribute: "implementationClass"
+  },
+  {
+    suffix: "NamesValidator",
+    base: "GrammarNamesValidator",
+    area: "naming",
+    point: "lang.namesValidator",
+    keyAttribute: "language",
+    classAttribute: "implementationClass"
+  },
+  {
+    suffix: "FormattingModelBuilder",
+    base: "GrammarFormattingModelBuilder",
+    area: "editing",
+    point: "lang.formatter",
+    keyAttribute: "language",
+    classAttribute: "implementationClass"
+  },
+  {
+    suffix: "QuoteHandler",
+    base: "GrammarQuoteHandler",
+    area: "editing",
+    point: "lang.quoteHandler",
+    keyAttribute: "language",
+    classAttribute: "implementationClass"
+  },
+  {
+    suffix: "ColorSettingsPage",
+    base: "GrammarColorSettingsPage",
+    area: "editing",
+    point: "colorSettingsPage",
+    keyAttribute: undefined,
+    classAttribute: "implementation"
   }
 ] as const;
 
@@ -55,9 +108,15 @@ function renderClasses({ className, language, slug }: NamedLanguage) {
   const tables = kotlinString(`${TABLES_FOLDER}/${slug}.json`);
   return kotlinFile({
     name: holder,
-    imports: ["HostGrammar", ...GRAMMAR_CLASSES.map(({ base }) => base)].map(name =>
-      hostClass(`language.syntax.${name}`)
-    ),
+    imports: [
+      {
+        area: "syntax",
+        base: "HostGrammar"
+      },
+      ...GRAMMAR_CLASSES
+    ]
+      .map(({ area, base }) => hostClass(`language.${area}.${base}`))
+      .toSorted(),
     declaration: [
       ...generatedDoc(`The compiled grammar of ${language.id}.`),
       `internal object ${holder} : HostGrammar(${className}Language, ${tables})`,
@@ -71,12 +130,12 @@ function renderClasses({ className, language, slug }: NamedLanguage) {
 }
 
 function registrations({ className, language }: NamedLanguage) {
-  return GRAMMAR_CLASSES.flatMap(({ suffix, point, keyAttribute }) =>
+  return GRAMMAR_CLASSES.flatMap(({ suffix, point, keyAttribute, classAttribute }) =>
     element({
       name: point,
       attributes: {
-        [keyAttribute]: language.id,
-        implementationClass: generatedClass(`${className}${suffix}`)
+        ...(keyAttribute === undefined ? {} : { [keyAttribute]: language.id }),
+        [classAttribute]: generatedClass(`${className}${suffix}`)
       }
     })
   );

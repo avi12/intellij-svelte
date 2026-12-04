@@ -80,8 +80,8 @@ class TreeParserTest {
 
   @Test
   fun `an ordered choice backtracks until a rule commits`() {
-    assertEquals("(expressionStatement (call f ( (arguments a , b) )) ;)", tree("f(a, b);"))
-    assertEquals("(expressionStatement f ;)", tree("f;"))
+    assertEquals("(expressionStatement (call f ( (arguments (variable a) , (variable b)) )) ;)", tree("f(a, b);"))
+    assertEquals("(expressionStatement (variable f) ;)", tree("f;"))
   }
 
   @Test

@@ -5,6 +5,7 @@ import { EDITOR_SCHEMAS } from "#src/protocol/areas/editor/editor.js";
 import { EMBEDS_SCHEMAS } from "#src/protocol/areas/editor/embeds.js";
 import { FOLDING_SCHEMAS } from "#src/protocol/areas/editor/folding.js";
 import { LINE_MARKERS_SCHEMAS } from "#src/protocol/areas/editor/line-markers.js";
+import { SYNTAX_TREE_SCHEMAS } from "#src/protocol/areas/editor/syntax-tree.js";
 import { WORKSPACE_SCHEMAS } from "#src/protocol/areas/editor/workspace.js";
 import { DEBUG_SCHEMAS } from "#src/protocol/areas/execution/debug.js";
 import { RUN_SCHEMAS } from "#src/protocol/areas/execution/run.js";
@@ -59,6 +60,7 @@ export const MESSAGE_SCHEMAS = {
   ...DIALOGS_SCHEMAS,
   ...EDITOR_SCHEMAS,
   ...DOCUMENTS_SCHEMAS,
+  ...SYNTAX_TREE_SCHEMAS,
   ...DECORATIONS_SCHEMAS,
   ...WEB_VIEW_SCHEMAS,
   ...EMBEDS_SCHEMAS,

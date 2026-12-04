@@ -4,5 +4,5 @@ export { defineGrammar } from "./define-grammar.ts";
 export type { References, TokenDefinition } from "./define-grammar.ts";
 export { choice, cut, operators, optional, repeat, repeat1, seq } from "./rules.ts";
 export type { Precedence, RuleInput } from "./rules.ts";
-export type { Grammar, RuleExpression } from "./schema.ts";
+export type { Grammar, GrammarFormat, RuleExpression } from "./schema.ts";
 export { TokenColor } from "./token-color.ts";

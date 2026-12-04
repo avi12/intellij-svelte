@@ -4,6 +4,7 @@
 
 mod analysis;
 mod dfa;
+mod features;
 mod input;
 mod lower;
 mod nfa;
@@ -13,9 +14,9 @@ mod tables;
 #[cfg(test)]
 mod tests;
 
-pub use input::{Grammar, Level, Pattern, Rule, RuleExpr, StructureEntry, Token, TokenColor};
+pub use input::{Format, Grammar, Level, NamedRule, Pattern, Rule, RuleExpr, Token, TokenColor};
 pub use tables::{
-    CompiledLevel, CompiledRule, Expr, Lexer, Structure, Tables, TokenInfo, TokenKind,
+    CompiledFormat, CompiledLevel, CompiledRule, Expr, Lexer, Tables, TokenInfo, TokenKind,
 };
 
 use serde::Deserialize;

@@ -12,7 +12,7 @@ open class GrammarBraceMatcher(
   override fun getPairs(): Array<BracePair> {
     val tables = grammar.tables
     val pairs =
-      tables.braces.map { pair ->
+      tables.outline.braces.map { pair ->
         val open = tables.tokens[pair.open]
         BracePair(grammar.tokenType(open), grammar.tokenType(tables.tokens[pair.close]), open.name == "{")
       }

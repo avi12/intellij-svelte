@@ -20,6 +20,7 @@ import com.avi12.intellijsvelte.run.runHandlers
 import com.avi12.intellijsvelte.secrets.secretHandlers
 import com.avi12.intellijsvelte.statusbar.statusBarHandlers
 import com.avi12.intellijsvelte.templates.templateHandlers
+import com.avi12.intellijsvelte.tree.syntaxTreeHandlers
 import com.avi12.intellijsvelte.webview.webViewHandlers
 import com.avi12.intellijsvelte.workspace.workspaceHandlers
 
@@ -47,5 +48,6 @@ internal fun ideHandlers(context: IdeContext): Map<String, IdeHandler> =
     licensingHandlers(),
     buildToolHandlers(context),
     runHandlers(context),
-    debugHandlers(context)
+    debugHandlers(context),
+    syntaxTreeHandlers(context)
   ).fold(emptyMap()) { handlers, area -> handlers + area }

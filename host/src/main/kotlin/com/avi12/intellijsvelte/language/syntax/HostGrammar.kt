@@ -11,6 +11,7 @@ import com.intellij.lang.Language
 import com.intellij.psi.TokenType
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.tree.IFileElementType
+import com.intellij.psi.tree.TokenSet
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.io.path.readText
 
@@ -43,6 +44,11 @@ open class HostGrammar(
     }
     val key = "token ${token.isLiteral} ${token.name}"
     return types.computeIfAbsent(key) { GrammarElementType(token.name, false, token.isLiteral, language) }
+  }
+
+  internal fun tokenSet(isIncluded: (TokenInfo) -> Boolean): TokenSet {
+    val included = tables.tokens.filter(isIncluded).map(::tokenType)
+    return included.fold(TokenSet.EMPTY) { set, type -> TokenSet.orSet(set, TokenSet.create(type)) }
   }
 
   internal fun nodeType(name: String): IElementType =
