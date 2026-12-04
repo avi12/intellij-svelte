@@ -3,3 +3,7 @@
 [member.runtime-addon.rust]
 # napi-rs's #[napi] macros expand to the unsafe N-API registration and callback glue a Node addon needs; this crate writes no unsafe block of its own
 unsafe_code = "allow"
+
+[member.toolchain-addon.rust]
+# napi-rs's #[napi] macros expand to the unsafe N-API registration and callback glue a Node addon needs; this crate writes no unsafe block of its own
+unsafe_code = "allow"
