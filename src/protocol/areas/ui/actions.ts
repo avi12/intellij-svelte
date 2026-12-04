@@ -106,7 +106,9 @@ const actionStateSchema = z.object({
   isEnabled: z.boolean().optional(),
   isVisible: z.boolean().optional(),
   isSelected: z.boolean().optional(),
-  text: z.string().min(1).optional()
+  text: z.string().min(1).optional(),
+  /** An `AllIcons` name or the absolute path of an image file. */
+  icon: z.string().min(1).optional()
 });
 
 /** Any action of the IDE, by its id. */
