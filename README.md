@@ -369,6 +369,26 @@ What an IDE has and a browser does not, from `intellij-svelte/ide`; each area is
 Everything a call makes in the IDE (highlighters, embeds, listeners) is removed when the plugin stops, so a re-run under
 `dev` starts clean
 
+### Projects, commits, builds and licenses
+
+- `<name>.projecttemplate.svelte` and `<name>.filetemplate.svelte`: the component is the step, with `values` to bind
+  to; `generate({ values, directory })` returns `{ "relative/path": "text" }`. The project step runs before the project
+  exists, so its app is the IDE's default project's: `background` does not run there, and project APIs have no project
+- `<name>.checkin.ts`: `beforeCheckin({ message, files })` returns why a commit should wait, or nothing
+- `<name>.buildtool.ts`: a change of one of `settingsFiles` offers "Load changes", which runs `reload`
+- Paid plugins: set `declarative.productDescriptor`, then check the license
+
+```ts
+import { license, LicenseState } from "intellij-svelte/ide";
+
+const { state } = await license.check();
+if (state === LicenseState.UNLICENSED) {
+  await license.requestRegistration("Sync needs a license");
+}
+```
+
+Each applies live under `dev`
+
 ## Language features
 
 The five editor kinds are **providers**: each names the files it covers with `filePatterns` and answers for one file at a
