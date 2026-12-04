@@ -1,0 +1,18 @@
+[package]
+name = "toolchain"
+description = "The build-time toolchain of intellij-svelte as a pure library: extension planning and the other build steps, JSON in and JSON out"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rayon.workspace = true
+serde = { workspace = true, features = ["rc"] }
+serde_json.workspace = true
+thiserror.workspace = true
+
+# avi12-lint:begin rust-config (generated from lint-config rust-config; edit avi12-rust.local.toml)
+[lints]
+workspace = true
+# avi12-lint:end
