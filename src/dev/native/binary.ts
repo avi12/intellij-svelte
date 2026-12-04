@@ -149,7 +149,7 @@ export function buildPackage({
     throw new Error(`no ${name} sources in ${workspace}: reinstall intellij-svelte, or set ${variable} to a built one`);
   }
 
-  console.log(`Building ${name}, ${what}, in ${workspace} (once)`);
+  console.log(`Building ${name}, ${what}, in ${workspace}`);
   const { status, error } = cargo({
     // The target folder is named, so a CARGO_TARGET_DIR of the environment does not move the build elsewhere
     args: ["build", "--release", "--locked", "--package", name, "--target-dir", path.join(workspace, "target")],

@@ -23,6 +23,9 @@ export type AddonDescription = (typeof Addon)[keyof typeof Addon];
 /** The folder beside the bundle that holds the shipped addon files. */
 export const ADDON_DIRECTORY = "native";
 
+/** The folder of the package's `native/` that holds the addons CI built for every target, named as they ship. */
+export const PREBUILT_DIRECTORY = "prebuilt";
+
 /** The platforms and architectures an addon is shipped for, which CI builds. */
 export const ADDON_TARGETS = [
   "win32-x64",
@@ -40,24 +43,40 @@ export interface AddonPlatform {
 }
 
 /**
- * The shipped runtime addon's file name for a platform, the running one by default.
+ * The running platform as a target of {@link ADDON_TARGETS} names it.
+ *
+ * @example
+ *   const target = hostTarget(); // "win32-x64"
+ */
+function hostTarget({ platform = process.platform, arch = process.arch }: AddonPlatform = {}) {
+  return `${platform}-${arch}`;
+}
+
+/**
+ * An addon's shipped file name for a platform: the runtime addon on the running one by default.
  *
  * @returns Such as `runtime-addon.win32-x64.node`.
  * @example
  *   const file = path.join(directory, addonFileName());
  */
-export function addonFileName({ platform = process.platform, arch = process.arch }: AddonPlatform = {}) {
-  return addonTargetFileName(`${platform}-${arch}`);
+export function addonFileName({
+  addon = Addon.RUNTIME,
+  ...platform
+}: AddonPlatform & { addon?: AddonDescription } = {}) {
+  return addonTargetFileName({
+    addon,
+    target: hostTarget(platform)
+  });
 }
 
 /**
- * The shipped runtime addon's file name for a target such as `linux-arm64`.
+ * An addon's shipped file name for a target such as `linux-arm64`.
  *
  * @example
- *   const names = ADDON_TARGETS.map(addonTargetFileName);
+ *   const names = ADDON_TARGETS.map(target => addonTargetFileName({ target }));
  */
-export function addonTargetFileName(target: string) {
-  return `${Addon.RUNTIME.name}.${target}.node`;
+export function addonTargetFileName({ addon = Addon.RUNTIME, target }: { addon?: AddonDescription; target: string }) {
+  return `${addon.name}.${target}.node`;
 }
 
 /**
