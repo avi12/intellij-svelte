@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
 
-const SCRIPT: &str = include_str!("../browser/compiler.mjs");
+const SCRIPT: &str = include_str!("../../browser/compiler.mjs");
 const TIMEOUT: Duration = Duration::from_secs(60);
 
 #[derive(Serialize)]

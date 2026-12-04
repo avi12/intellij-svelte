@@ -8,11 +8,11 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use hot_core::{canonical, rewrite_imports, Config, ModuleId, Profile};
 
 use crate::args::Args;
-use crate::assets::{self, Style};
-use crate::compiler::Compiler;
-use crate::deps::Dependencies;
+use crate::bundle::compiler::Compiler;
+use crate::bundle::deps::Dependencies;
 use crate::error::{Error, Result};
-use crate::page::{Compile, Page};
+use crate::serve::assets::{self, Style};
+use crate::serve::page::{Compile, Page};
 use crate::urls::{dependency_file, slashed, split};
 use crate::wire::ToPage;
 

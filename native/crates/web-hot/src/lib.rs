@@ -15,12 +15,9 @@ use crate::wire::ToPage;
 
 mod app;
 mod args;
-mod assets;
-mod compiler;
-mod deps;
+mod bundle;
 mod error;
-mod http;
-mod page;
+mod serve;
 mod urls;
 mod wire;
 
@@ -44,7 +41,7 @@ pub fn run(program: &str, arguments: impl IntoIterator<Item = OsString>) -> Exit
 fn serve(arguments: impl IntoIterator<Item = OsString>) -> Result<()> {
     let args = Args::parse(arguments)?;
     let app = Arc::new(App::new(args)?);
-    http::listen(&app)?;
+    serve::http::listen(&app)?;
     // The parent holds the other end of stdin: its end is the end of the server
     let served = Arc::clone(&app);
     let ended = thread::spawn(move || {

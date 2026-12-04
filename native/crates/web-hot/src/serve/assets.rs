@@ -141,7 +141,7 @@ pub(crate) fn file_url(origin: &str, file: &str) -> Result<String> {
 mod tests {
     use std::path::Path;
 
-    use crate::assets::*;
+    use crate::serve::assets::*;
 
     #[test]
     fn urls_are_made_absolute_unless_they_are() {

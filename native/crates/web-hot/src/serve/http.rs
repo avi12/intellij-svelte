@@ -18,8 +18,8 @@ mod content;
 
 use content::{bootstrap, content_type, JAVASCRIPT};
 
-const CLIENT: &str = include_str!("../browser/client.js");
-const MOUNTS: &str = include_str!("../browser/mounts.js");
+const CLIENT: &str = include_str!("../../browser/client.js");
+const MOUNTS: &str = include_str!("../../browser/mounts.js");
 const CLIENT_PATH: &str = "/@web-hot/client.js";
 const EVENTS_PATH: &str = "/@web-hot/events";
 const MESSAGE_PATH: &str = "/@web-hot/message";
