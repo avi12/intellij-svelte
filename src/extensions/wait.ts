@@ -1,5 +1,4 @@
-// How the generated class waits for Node, per method: the policies of
-// `docs/universal-plan.md` layer 4 and the numbers they use.
+// How the generated class waits for Node, per method.
 
 /** What a generated method does when the platform calls it. */
 export const Wait = {
@@ -19,32 +18,8 @@ export const Wait = {
   UNSUPPORTED: "unsupported"
 } as const;
 
-/** One of `Wait`'s values. */
-export type Wait = (typeof Wait)[keyof typeof Wait];
-
-/** The waits that need a number of milliseconds, and the default of each. */
-export const DEFAULT_TIMEOUT_MS = {
-  [Wait.WAIT_CANCELLABLE]: 5000,
-  [Wait.WAIT_EDT_BOUNDED]: 50
-} as const;
-
-/** What the policy table says about one method; `defaultAnswer` is Kotlin source. */
-export interface CuratedPolicy {
-  readonly wait: Wait;
-  readonly timeoutMs?: number;
-  readonly defaultAnswer?: string;
-}
-
 /** What an extension's `waits` option may say about one method. */
 export interface WaitOverride {
   readonly wait?: typeof Wait.WAIT_CANCELLABLE | typeof Wait.WAIT_EDT_BOUNDED | typeof Wait.CACHED | undefined;
   readonly timeoutMs?: number | undefined;
-}
-
-/** The policy a method ends up with. */
-export interface MethodPolicy {
-  readonly wait: Wait;
-  readonly timeoutMs: number;
-  /** Kotlin source; absent for a method that needs none (`notify`, `suspend` of `Unit`, a constant). */
-  readonly defaultAnswer: string | undefined;
 }

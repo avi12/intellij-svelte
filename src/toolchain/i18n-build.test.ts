@@ -1,38 +1,36 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { localizePluginXml } from "./localize.ts";
-import { catalogProblems, unusedMessages } from "./problems.ts";
-import { bundleValue, renderProperties } from "./properties.ts";
+import { bundleValue, catalogProblems, localizePluginXml, renderProperties, unusedMessages } from "./i18n.ts";
 
 const catalogs = {
   en: {
     run: {
-       message: "Run it" 
+      message: "Run it"
     },
     runDescription: {
-       message: 'Runs the "thing"' 
+      message: 'Runs the "thing"'
     },
     greet: {
-       message: "It's $1",
-       description: "needs a name" 
+      message: "It's $1",
+      description: "needs a name"
     },
     settings: {
-       message: "Todo" 
+      message: "Todo"
     }
   },
   he: {
     run: {
-       message: "הרץ" 
+      message: "הרץ"
     },
     runDescription: {
-       message: "מריץ" 
+      message: "מריץ"
     },
     greet: {
-       message: "זה $1" 
+      message: "זה $1"
     },
     settings: {
-       message: "משימות" 
+      message: "משימות"
     }
   }
 };
@@ -40,46 +38,46 @@ const catalogs = {
 test("catalogs that agree have no problems; a missing, extra or reslotted message is named", () => {
   assert.deepEqual(
     catalogProblems({
-     catalogs,
-     defaultLocale: "en" 
-  }), []
+      catalogs,
+      defaultLocale: "en"
+    }),
+    []
   );
   const broken = {
-     en: catalogs.en,
-     he: {
-     run: {
-     message: "x" 
-  },
-     greet: {
-     message: "זה $2" 
-  },
-     extra: {
-     message: "y" 
-  } 
-  } 
+    en: catalogs.en,
+    he: {
+      run: {
+        message: "x"
+      },
+      greet: {
+        message: "זה $2"
+      },
+      extra: {
+        message: "y"
+      }
+    }
   };
   assert.deepEqual(
     catalogProblems({
-     catalogs: broken,
-     defaultLocale: "en" 
-  }), [
-    'he: missing "runDescription", which en has',
-    'he: missing "settings", which en has',
-    'he: "extra" is not in en, the default locale',
-    'he: "greet" uses $n slots that en does not'
-  ]
+      catalogs: broken,
+      defaultLocale: "en"
+    }),
+    [
+      'he: missing "runDescription", which en has',
+      'he: missing "settings", which en has',
+      'he: "extra" is not in en, the default locale',
+      'he: "greet" uses $n slots that en does not'
+    ]
   );
 });
 
 test("unused messages are the ones nothing names", () => {
   assert.deepEqual(
     unusedMessages({
-     catalog: catalogs.en,
-     sources: ['getMessage("run")', "__MSG_greet__"] 
-  }), [
-    "runDescription",
-    "settings"
-  ]
+      catalog: catalogs.en,
+      sources: ['getMessage("run")', "__MSG_greet__"]
+    }),
+    ["runDescription", "settings"]
   );
 });
 
@@ -96,10 +94,10 @@ test("references move into the bundle the IDE reads", () => {
     "</idea-plugin>"
   ].join("\n");
   const result = localizePluginXml({
-     xml,
-     catalogs,
-     defaultLocale: "en",
-     bundle: "messages.PluginBundle" 
+    xml,
+    catalogs,
+    defaultLocale: "en",
+    bundle: "messages.PluginBundle"
   });
   assert.ok(result.xml.includes("<resource-bundle>messages.PluginBundle</resource-bundle>"));
   assert.ok(result.xml.includes('<action id="a.run">') || result.xml.includes('<action id="a.run"/>'));
@@ -126,8 +124,9 @@ test("a reference to a message the default lacks stops the build", () => {
 test("properties are sorted and ASCII-safe", () => {
   assert.equal(
     renderProperties({
-     b: "é",
-     a: "x" 
-  }), "a=x\nb=\\u00e9\n"
+      b: "é",
+      a: "x"
+    }),
+    "a=x\nb=\\u00e9\n"
   );
 });

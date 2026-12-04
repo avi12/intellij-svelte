@@ -1,4 +1,4 @@
-import { IDE_HOME_VARIABLE, loadModel } from "#src/metadata/loader.js";
+import { IDE_HOME_VARIABLE, loadModel } from "./loader.ts";
 
 let model: ReturnType<typeof loadModel> | undefined;
 

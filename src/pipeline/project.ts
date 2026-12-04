@@ -6,12 +6,12 @@ import { z } from "zod";
 
 import { writeProjectBridgeTypes } from "#src/bridge/generate/project-types.js";
 import { configSchema } from "#src/entrypoints/options.js";
-import { extensionModel } from "#src/extensions/plan/model-source.js";
-import { applyI18n, readI18n, withPrelude } from "#src/i18n/build/plan.js";
 import { HostPlace } from "#src/manifest/files.js";
 import type { PlannedFile } from "#src/manifest/files.js";
 import { planDeclared, writeDeclared } from "#src/manifest/plan.js";
+import { extensionModel } from "#src/metadata/model-source.js";
 import { copyAddons } from "#src/native-addon/build.js";
+import { applyI18n, readI18n, withPrelude } from "#src/toolchain/i18n.js";
 
 import { bundlerResolve, pluginAliases } from "./bundle/aliases.ts";
 import { bundlePlugin } from "./bundle/bundle.ts";

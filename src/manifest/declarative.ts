@@ -147,7 +147,5 @@ export const resourcesSchema = z.array(
 
 /** `declarative` once checked. */
 export type Declarative = z.infer<typeof declarativeSchema>;
-/** The extensions of bean points once checked: lists of attribute objects by point name. */
-export type DeclaredExtensions = z.infer<typeof extensionsSchema>;
 /** `resources` once checked. */
 export type Resources = z.infer<typeof resourcesSchema>;

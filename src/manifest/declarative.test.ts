@@ -9,12 +9,11 @@ import { z } from "zod";
 import { configSchema } from "#src/entrypoints/options.js";
 import type { Config } from "#src/entrypoints/options.js";
 import { renderPluginXml } from "#src/pipeline/descriptor/plugin-xml.js";
+import { planResources, renderDeclarative } from "#src/toolchain/manifest.js";
 
 import { declarativeSchema } from "./declarative.ts";
 import { writePlannedFiles } from "./files.ts";
 import { planDeclared } from "./plan.ts";
-import { renderDeclarative } from "./render.ts";
-import { planResources } from "./resources.ts";
 
 const MANIFEST = {
   id: "com.example.todo",

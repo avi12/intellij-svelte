@@ -1,10 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { rmSync } from "node:fs";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 
-import { planSample } from "#src/extensions/typings/sample.js";
 import { IDE_HOME_VARIABLE, loadModel } from "#src/metadata/loader.js";
+import { planSample } from "#src/toolchain/extensions.js";
 
 // Proves the generator on shapes: plans a sample of the IDE's own extension
 // points, writes the classes, and has the host's Gradle build compile them.
@@ -40,18 +41,22 @@ rmSync(SAMPLE_DIRECTORY, {
   recursive: true,
   force: true
 });
-for (const result of results) {
-  if ("planned" in result) {
-    const file = path.join(SAMPLE_DIRECTORY, result.planned.kotlin.path);
-    mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, result.planned.kotlin.text);
-  }
-}
+await Promise.all(
+  results.map(async ({ planned }) => {
+    if (planned === undefined) {
+      return;
+    }
 
-const built = results.filter(result => "planned" in result);
-const refused = results.filter(result => "reason" in result);
+    const file = path.join(SAMPLE_DIRECTORY, planned.kotlin.path);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, planned.kotlin.text);
+  })
+);
+
+const built = results.filter(result => result.planned !== undefined);
+const refused = results.filter(result => result.reason !== undefined);
 const reasons = Map.groupBy(refused, result =>
-  ("reason" in result ? result.reason : "")
+  (result.reason ?? "")
     .replace(/^extension point \S+: /u, "")
     .replaceAll(/[\w.]+\.[\w.]+/gu, "_")
     .slice(0, 70)

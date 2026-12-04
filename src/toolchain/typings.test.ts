@@ -1,13 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { CATALOG, CatalogStatus } from "#src/extensions/catalog.js";
 import { EXTENSION_MODEL } from "#src/extensions/fixtures/model.js";
-import { planExtension } from "#src/extensions/plan/plan-extension.js";
 import { loadCachedModel } from "#src/metadata/loader.js";
 
-import { CATALOG, CatalogStatus } from "./catalog.ts";
-import { dummyAttributes, planSample } from "./sample.ts";
-import { renderExtensionTypings } from "./typings.ts";
+import { dummyAttributes, planExtension, planSample, renderExtensionTypings } from "./extensions.ts";
 
 const IDE_MODEL = loadCachedModel("WS-263.7307.202");
 const NEEDS_IDE_MODEL = {
@@ -86,13 +84,13 @@ test(
       model: IDE_MODEL,
       count: 40
     });
-    const built = results.filter(result => "planned" in result);
-    const refused = results.filter(result => "reason" in result);
+    const built = results.filter(result => result.planned !== undefined);
+    const refused = results.filter(result => result.reason !== undefined);
     assert.equal(built.length, 40);
     assert.ok(refused.length >= 4);
     for (const result of refused) {
       assert.match(
-        "reason" in result ? result.reason : "",
+        result.reason ?? "",
         /declared by|Internal|XML attributes only|every keystroke|concrete class|cannot be answered|must be implemented|needs the attribute|constructor needs|Kotlin internal/u,
         result.point
       );

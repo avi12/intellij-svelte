@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import { applyI18n, readI18n, withPrelude } from "./plan.ts";
+import { applyI18n, readI18n, withPrelude } from "./i18n.ts";
 
 const config = {
   defaultLocale: "en",
@@ -25,20 +25,20 @@ function project(catalogs: Readonly<Record<string, string>>) {
 test("a project's catalogs become a prelude and one bundle file per locale", () => {
   const root = project({
     en: JSON.stringify({
-       run: {
-       message: "Run" 
-    } 
+      run: {
+        message: "Run"
+      }
     }),
     he: JSON.stringify({
-       run: {
-       message: "הרץ" 
-    } 
+      run: {
+        message: "הרץ"
+      }
     })
   });
   try {
     const { catalogs, prelude } = readI18n({
-       root,
-       config 
+      root,
+      config
     });
     assert.match(prelude, /i18n\.configure\(\{ defaultLocale: "en"/u);
     const applied = applyI18n({
@@ -46,14 +46,14 @@ test("a project's catalogs become a prelude and one bundle file per locale", () 
       catalogs,
       config
     });
-    assert.deepEqual(
-      applied.files.map(({ to }) => to).toSorted(),
-      ["src/main/resources/messages/PluginBundle.properties", "src/main/resources/messages/PluginBundle_he.properties"]
-    );
+    assert.deepEqual(applied.files.map(({ to }) => to).toSorted(), [
+      "src/main/resources/messages/PluginBundle.properties",
+      "src/main/resources/messages/PluginBundle_he.properties"
+    ]);
   } finally {
     rmSync(root, {
-       recursive: true,
-       force: true 
+      recursive: true,
+      force: true
     });
   }
 });
@@ -61,21 +61,25 @@ test("a project's catalogs become a prelude and one bundle file per locale", () 
 test("a locale that disagrees with the default stops the build and names the message", () => {
   const root = project({
     en: JSON.stringify({
-       run: {
-       message: "Run" 
-    } 
+      run: {
+        message: "Run"
+      }
     }),
     he: JSON.stringify({})
   });
   try {
-    assert.throws(() => readI18n({
-       root,
-       config 
-    }), /he: missing "run"/u);
+    assert.throws(
+      () =>
+        readI18n({
+          root,
+          config
+        }),
+      /he: missing "run"/u
+    );
   } finally {
     rmSync(root, {
-       recursive: true,
-       force: true 
+      recursive: true,
+      force: true
     });
   }
 });
@@ -83,14 +87,18 @@ test("a locale that disagrees with the default stops the build and names the mes
 test("a missing default catalog names the file to write", () => {
   const root = project({ he: "{}" });
   try {
-    assert.throws(() => readI18n({
-       root,
-       config 
-    }), /does not exist; write the default catalog/u);
+    assert.throws(
+      () =>
+        readI18n({
+          root,
+          config
+        }),
+      /does not exist; write the default catalog/u
+    );
   } finally {
     rmSync(root, {
-       recursive: true,
-       force: true 
+      recursive: true,
+      force: true
     });
   }
 });
@@ -98,14 +106,16 @@ test("a missing default catalog names the file to write", () => {
 test("the prelude goes ahead of the entry module", () => {
   assert.equal(
     withPrelude({
-     prelude: "a;",
-     source: "b;" 
-  }), "a;\nb;"
+      prelude: "a;",
+      source: "b;"
+    }),
+    "a;\nb;"
   );
   assert.equal(
     withPrelude({
-     prelude: undefined,
-     source: "b;" 
-  }), "b;"
+      prelude: undefined,
+      source: "b;"
+    }),
+    "b;"
   );
 });

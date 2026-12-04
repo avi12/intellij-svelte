@@ -1,5 +1,5 @@
 import type { ExtensionPoints } from "./generated/extension-points.ts";
-import type { WaitOverride } from "./policy/wait.ts";
+import type { WaitOverride } from "./wait.ts";
 
 // The types an extension is written against. The per-point part is generated
 // from the metadata model (`generated/extension-points.ts`); this file is the

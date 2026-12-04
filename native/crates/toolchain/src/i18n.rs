@@ -1,6 +1,6 @@
 //! The i18n build: `chrome.i18n` catalogs (`_locales/<locale>/messages.json`) checked against the
 //! default locale's, and `plugin.xml`'s `__MSG_name__` references moved into `.properties` bundles.
-//! A port of `src/i18n/build` and the parts of `src/i18n` it uses.
+//! `src/toolchain/i18n.ts` calls it; the parts of `src/i18n` a plugin runs stay in TypeScript.
 
 mod catalog;
 mod format;

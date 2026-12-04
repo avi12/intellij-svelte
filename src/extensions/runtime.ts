@@ -4,8 +4,8 @@ import { jsonSchema } from "#src/messaging/json.js";
 import { ExtensionsMessageType } from "#src/protocol/areas/platform/extensions.js";
 import type { ExtensionCall } from "#src/protocol/areas/platform/extensions.js";
 
-import { ShapeKind, shapeSchema } from "./shape/shape.ts";
-import type { Shape } from "./shape/shape.ts";
+import { ShapeKind, shapeSchema } from "./shape.ts";
+import type { Shape } from "./shape.ts";
 
 /** One extension of the running plugin: what the generated entry hands over for each. */
 export interface ExtensionBinding {

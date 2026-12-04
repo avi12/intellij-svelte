@@ -3,11 +3,10 @@ import path from "node:path";
 
 import type { ResolvedConfig } from "#src/entrypoints/options.js";
 import { planLanguages, SHIM_FOLDERS } from "#src/shims/plan.js";
+import { planDeclaredFiles } from "#src/toolchain/manifest.js";
 
 import { writePlannedFiles } from "./files.ts";
 import type { PlannedFile } from "./files.ts";
-import { renderDeclarative } from "./render.ts";
-import { planResources } from "./resources.ts";
 
 const GRADLE_PROPERTIES = "gradle.properties";
 /** The Gradle property of the host project that lists the bundled plugins its classes compile against. */
@@ -33,24 +32,15 @@ export interface Declared {
  * @returns What to add to the descriptor and which files to write.
  */
 export function planDeclared({ config, root }: { config: ResolvedConfig; root: string }) {
-  const declarative = renderDeclarative(config.declarative ?? {});
-  const languages = planLanguages({
-    languages: config.languages ?? [],
-    root
+  const declared: Declared = planDeclaredFiles({
+    declarative: config.declarative ?? {},
+    resources: config.resources ?? [],
+    root,
+    languages: planLanguages({
+      languages: config.languages ?? [],
+      root
+    })
   });
-  const declared: Declared = {
-    rootAttributes: declarative.rootAttributes,
-    lines: [...declarative.lines, ...languages.lines],
-    files: [
-      ...planResources({
-        resources: config.resources ?? [],
-        root
-      }),
-      ...declarative.files,
-      ...languages.files
-    ],
-    bundledPlugins: languages.bundledPlugins
-  };
   return declared;
 }
 

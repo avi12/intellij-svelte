@@ -3,8 +3,8 @@ import { test } from "node:test";
 
 import { EXTENSION_MODEL } from "#src/extensions/fixtures/model.js";
 
-import { planExtension } from "./plan-extension.ts";
-import type { RawExtension } from "./plan-extension.ts";
+import { planExtension } from "./extensions.ts";
+import type { RawExtension } from "./extensions.ts";
 
 function plan({ extension, isStrict = true }: { extension: RawExtension; isStrict?: boolean }) {
   return planExtension({
