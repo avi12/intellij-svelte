@@ -161,7 +161,8 @@ pub(crate) fn swap(exchange: &Path, installed: &Path, built: &Path) -> Result<Sw
         hand(exchange, &previous)?;
     }
     let is_swapped = matches!(said, Some(Ok(_)));
-    if is_swapped && !split.unset.is_empty() {
+    let has_unset_to_say = is_swapped && !split.unset.is_empty();
+    if has_unset_to_say {
         println!("{}", unset_notice(&split.unset));
     }
     Ok(outcome(said, held, renewed))
@@ -170,7 +171,7 @@ pub(crate) fn swap(exchange: &Path, installed: &Path, built: &Path) -> Result<Sw
 /// Why added instance fields stay empty, and what fills them.
 fn unset_notice(fields: &[String]) -> String {
     format!(
-        "New instance fields stay null or zero on objects made before this edit: {}. The JVM runs          no constructor again. Contributions are registered again, but the IDE keeps its          services and other long-lived objects; to initialize them, stop `dev` (Ctrl+C) and run          it again.",
+ "New instance fields stay null or zero on objects made before this edit: {}. The JVM runs no constructor again. Contributions are registered again, but the IDE keeps its services and other long-lived objects; to initialize them, stop `dev` (Ctrl+C) and run it again.",
         fields.join(", ")
     )
 }
