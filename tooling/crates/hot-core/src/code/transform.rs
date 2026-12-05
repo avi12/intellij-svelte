@@ -62,7 +62,8 @@ pub(crate) fn transform(
     let mut program = parsed.program;
     let is_typescript = language == Language::TypeScript;
     let mut is_defined = false;
-    if is_typescript || defines.config().is_some() {
+    let needs_scoping = is_typescript || defines.config().is_some();
+    if needs_scoping {
         let mut scoping = SemanticBuilder::new()
             .with_excess_capacity(2.0)
             .build(&program)
@@ -104,7 +105,8 @@ pub(crate) fn transform(
         }
         edits = rewriter.edits;
     }
-    if !is_typescript && !is_defined {
+    let is_source_unchanged = !is_typescript && !is_defined;
+    if is_source_unchanged {
         return splice(source, edits).ok_or_else(|| failed(vec!["bad import position".to_owned()]));
     }
     // A bare file name resolves against the module's own URL
@@ -261,7 +263,8 @@ mod tests {
         let source = "const a: string = __VERSION__; const f = import.meta.env.FLAG;
                       function g(__VERSION__) { return __VERSION__; }";
         for language in [Language::TypeScript, Language::JavaScript] {
-            let source = if language == Language::TypeScript {
+            let is_typed = language == Language::TypeScript;
+            let source = if is_typed {
                 source.to_owned()
             } else {
                 source.replace(": string", "")

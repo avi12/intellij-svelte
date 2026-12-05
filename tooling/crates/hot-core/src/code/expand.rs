@@ -63,9 +63,9 @@ impl<'a> Visit<'a> for Finder<'a, '_> {
             return;
         }
         // A defined variable is left whole for the define, which wins over the environment
-        if is_meta_member(&member.object, "env")
-            && self.defines.is_env_defined(&member.property.name)
-        {
+        let is_defined_variable = is_meta_member(&member.object, "env")
+            && self.defines.is_env_defined(&member.property.name);
+        if is_defined_variable {
             return;
         }
         walk::walk_static_member_expression(self, member);
