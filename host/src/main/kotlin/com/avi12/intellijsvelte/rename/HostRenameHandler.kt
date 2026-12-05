@@ -62,15 +62,28 @@ private fun specFor(
   file: VirtualFile
 ): ProviderSpec? = LanguageKind.RENAME.covering(project, file.name).firstOrNull()
 
+private fun carryOut(
+  session: RenameSession,
+  edits: List<FileEdit>,
+  isPreviewed: Boolean
+): String? {
+  val current = session.editor.document
+  if (isPreviewed) {
+    return previewRename(session.project, current, edits, TITLE)
+  }
+  return applyRename(session.project, current, edits, TITLE)
+}
+
 private fun finish(
   session: RenameSession,
-  answer: JsonValue?
+  answer: JsonValue?,
+  isPreviewed: Boolean
 ) {
   val outcome = answer?.let(RenameOutcome::parse) ?: return session.hint("The plugin did not answer the rename")
   val failure =
     when (outcome) {
       is RenameOutcome.Refused -> outcome.reason
-      is RenameOutcome.Edits -> applyRename(session.project, session.editor.document, outcome.edits, TITLE)
+      is RenameOutcome.Edits -> carryOut(session, outcome.edits, isPreviewed)
     }
   failure?.let(session::hint)
 }
@@ -82,8 +95,18 @@ private fun askNewName(
   val target =
     answer?.let { RenameTarget.parse(it, session.snapshot.text.length) }
       ?: return session.hint("This cannot be renamed")
-  val newName =
-    Messages.showInputDialog(session.project, "Rename '${target.name}' to:", TITLE, null, target.name, null)
+  val asked =
+    Messages.showInputDialogWithCheckBox(
+      "Rename '${target.name}' to:",
+      TITLE,
+      "Preview the changes",
+      false,
+      true,
+      null,
+      target.name,
+      null
+    )
+  val newName = asked.first
   val isUnchanged = newName.isNullOrBlank() || newName == target.name
   val isDropped = isUnchanged || session.isStale
   if (isDropped) {
@@ -96,7 +119,7 @@ private fun askNewName(
       Field.NAME to target.name.toJson(),
       Field.NEW_NAME to newName.toJson()
     )
-  session.ask(MessageType.RENAME_EDITS, extras) { finish(session, it) }
+  session.ask(MessageType.RENAME_EDITS, extras) { finish(session, it, asked.second) }
 }
 
 /**
