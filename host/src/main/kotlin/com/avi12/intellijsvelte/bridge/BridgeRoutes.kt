@@ -6,8 +6,11 @@ import com.avi12.intellijsvelte.bridge.call.CallSpec
 import com.avi12.intellijsvelte.bridge.call.PlatformThreads
 import com.avi12.intellijsvelte.bridge.resolve.ApiPolicy
 import com.avi12.intellijsvelte.bridge.resolve.MemberResolver
+import com.avi12.intellijsvelte.bridge.resolve.USER_CLASSPATH_PROPERTY
+import com.avi12.intellijsvelte.bridge.resolve.UserClassPath
 import com.avi12.intellijsvelte.bridge.values.HandleTable
 import com.avi12.intellijsvelte.bridge.values.ValueEncoder
+import com.avi12.intellijsvelte.dev.DevProperties
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.avi12.intellijsvelte.ide.IdeContext
 import com.avi12.intellijsvelte.ide.SessionResources
@@ -32,6 +35,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
 
 /** The `bridge: { allowInternal }` of the config, as the build wrote it into the host's properties. */
@@ -51,7 +55,9 @@ private class BridgeRoutes(
   private val encoder = ValueEncoder(handles)
   private val jobs = ConcurrentHashMap<Int, Job>()
   private val policy = ApiPolicy(HostSettings.valueOf(ALLOW_INTERNAL_PROPERTY) == "true")
-  private val resolver = MemberResolver(BridgeRoutes::class.java.classLoader)
+  private val userClasses =
+    UserClassPath(BridgeRoutes::class.java.classLoader, DevProperties.valueOf(USER_CLASSPATH_PROPERTY)?.let(Path::of))
+  private val resolver = MemberResolver(userClasses::loader)
   private val runner by lazy {
     val engine = CallEngine(handles, resolver, policy, ::root)
     CallRunner(engine, encoder, PlatformThreads(context.project))

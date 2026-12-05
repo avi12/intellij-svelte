@@ -34,7 +34,7 @@ private class RecordingThreads : ThreadRunner {
 class CallRunnerTest {
   private val handles = HandleTable()
   private val threads = RecordingThreads()
-  private val resolver = MemberResolver(CallRunnerTest::class.java.classLoader)
+  private val resolver = MemberResolver { CallRunnerTest::class.java.classLoader }
   private val engine = CallEngine(handles, resolver, ApiPolicy(isInternalAllowed = false) { null }) { null }
   private val runner = CallRunner(engine, ValueEncoder(handles), threads)
 

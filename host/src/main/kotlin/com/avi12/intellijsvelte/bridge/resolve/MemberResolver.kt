@@ -14,17 +14,35 @@ import java.util.concurrent.ConcurrentHashMap
  * supertypes when the object's own class is not public (an `Impl` behind an interface), so a call never fails on access.
  */
 internal class MemberResolver(
-  private val classLoader: ClassLoader
+  private val loader: () -> ClassLoader
 ) {
   private val handles = ConcurrentHashMap<Any, MethodHandle>()
   private val classes = ConcurrentHashMap<String, Class<*>>()
+  private var cachedFrom: ClassLoader? = null
 
-  fun classNamed(name: String): Class<*> =
-    classes.getOrPut(name) {
+  fun classNamed(name: String): Class<*> {
+    val classLoader = current()
+    return classes.getOrPut(name) {
       runCatching { Class.forName(name, false, classLoader) }.getOrElse {
-        throw BridgeFailure("class $name is not on the IDE's class path (is it in a plugin this one depends on?)")
+        throw BridgeFailure(
+          "class $name is not on the IDE's class path (is it in a plugin this one depends on, or in `java`?)"
+        )
       }
     }
+  }
+
+  /** The loader to ask now; what an earlier one answered is dropped, so its classes can be collected. */
+  @Synchronized
+  private fun current(): ClassLoader {
+    val found = loader()
+    val isReplaced = found !== cachedFrom
+    if (isReplaced) {
+      classes.clear()
+      handles.clear()
+      cachedFrom = found
+    }
+    return found
+  }
 
   fun methods(
     owner: Class<*>,
