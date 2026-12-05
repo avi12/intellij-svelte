@@ -10,3 +10,5 @@ pub(crate) const PLUGIN_XML_FILE: &str = "META-INF/plugin.xml";
 pub(crate) const TEXTMATE_FOLDER: &str = "app/textmate";
 /// `LSP_FOLDER`.
 pub(crate) const LSP_FOLDER: &str = "app/lsp";
+/// `USER_CODE_FOLDER`.
+pub(crate) const USER_CODE_FOLDER: &str = "src/user";

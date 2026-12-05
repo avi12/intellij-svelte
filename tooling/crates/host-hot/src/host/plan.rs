@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use crate::contract::{LSP_FOLDER, PLUGIN_XML_FILE, RESOURCES, TEXTMATE_FOLDER};
+use crate::contract::{LSP_FOLDER, PLUGIN_XML_FILE, RESOURCES, TEXTMATE_FOLDER, USER_CODE_FOLDER};
 use crate::host::descriptor::{
     changed_identity, has_same_dependencies, restart_reason, without_dependencies,
 };
@@ -26,6 +26,9 @@ pub(crate) enum Action {
     None,
     /// Only theme files changed: the host applies them on screen.
     Live,
+    /// Only the plugin's own Java code or libraries changed: preparing built them, and the host loads
+    /// them anew from its next call.
+    UserCode,
     /// The running host registers, disposes or reads the files again from disk.
     Apply,
     /// The host's classes are swapped into the running plugin; `is_applied` says files apply too.
@@ -82,6 +85,12 @@ fn is_live_file(file: &str) -> bool {
         file.strip_prefix(folder)
             .is_some_and(|name| !name.contains('/') && name.ends_with(suffix))
     })
+}
+
+/// The plugin's Java code, which the host loads apart from its own classes: preparing already built it.
+fn is_user_code(file: &str) -> bool {
+    file.strip_prefix(USER_CODE_FOLDER)
+        .is_some_and(|rest| rest.starts_with('/'))
 }
 
 fn is_descriptor(file: &str) -> bool {
@@ -179,9 +188,18 @@ pub(crate) fn plan(
         return made(Action::None, Vec::new());
     }
     // The host applies theme files by itself, so they never stand in the way of a swap
-    let rest: Vec<&String> = changed.iter().filter(|file| !is_live_file(file)).collect();
+    let rest: Vec<&String> = changed
+        .iter()
+        .filter(|file| !is_live_file(file) && !is_user_code(file))
+        .collect();
     if rest.is_empty() {
-        return made(Action::Live, Vec::new());
+        let has_user_code = changed.iter().any(|file| is_user_code(file));
+        let action = if has_user_code {
+            Action::UserCode
+        } else {
+            Action::Live
+        };
+        return made(action, Vec::new());
     }
     let (applied, unapplied): (Vec<&String>, Vec<&String>) = rest
         .into_iter()

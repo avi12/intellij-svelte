@@ -128,6 +128,13 @@ impl Session<'_> {
                     started.elapsed().as_secs_f64()
                 );
             }
+            Action::UserCode => {
+                self.took(after);
+                println!(
+                    "Java classes replaced in {:.1} s: the next call loads them",
+                    started.elapsed().as_secs_f64()
+                );
+            }
             Action::Apply => {
                 let unchanged = BTreeMap::new();
                 let changes = Changes {

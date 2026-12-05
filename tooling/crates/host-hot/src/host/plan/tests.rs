@@ -237,3 +237,23 @@ fn a_new_name_or_version_is_said_and_stops_nothing() {
     assert_eq!(found.stale_identity, ["name", "version"]);
     assert_eq!(found.action, Action::Apply);
 }
+
+#[test]
+fn an_added_upgraded_or_edited_library_needs_nothing_but_preparing() {
+    let files = ["src/user/dependencies.txt", "src/user/sources/A.kt"];
+    let found = changed(&files, ("", ""), true);
+    assert_eq!(found.action, Action::UserCode);
+    assert!(!found.has_code());
+    let (none, one) = (host(&[], 1, ""), host(&["src/user/jars/a.jar"], 1, ""));
+    for (before, after) in [(&none, &one), (&one, &none)] {
+        let found = plan(before, after, &is_non_dynamic, true);
+        assert_eq!(found.action, Action::UserCode);
+    }
+}
+
+#[test]
+fn a_library_change_leaves_the_rest_of_an_edit_as_it_was() {
+    let files = ["src/main/kotlin/A.kt", "src/user/sources/A.java"];
+    let found = changed(&files, ("", ""), true);
+    assert_eq!(found.action, Action::Swap { is_applied: false });
+}

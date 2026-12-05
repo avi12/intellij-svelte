@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { z } from "zod";
 
 import { HostPlace } from "#src/manifest/files.js";
-import { PLUGIN_XML_FILE } from "#src/pipeline/host/host-contract.js";
+import { PLUGIN_XML_FILE, USER_CODE_FOLDER } from "#src/pipeline/host/host-contract.js";
 import { LSP_FOLDER } from "#src/shims/lsp.js";
 import { TEXTMATE_FOLDER } from "#src/shims/textmate.js";
 
@@ -26,7 +26,8 @@ test("the native loop's names are the ones this side writes", () => {
     APP: HostPlace.APP,
     PLUGIN_XML_FILE,
     TEXTMATE_FOLDER,
-    LSP_FOLDER
+    LSP_FOLDER,
+    USER_CODE_FOLDER
   });
 });
 
