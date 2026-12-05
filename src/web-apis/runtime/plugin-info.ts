@@ -14,6 +14,8 @@ const pluginInfoSchema = z.object({
   version: z.string(),
   description: z.string(),
   vendor: z.string(),
+  /** Where the plugin keeps its data: a folder under the IDE's system directory. */
+  dataPath: z.string().min(1),
   /** Whether this is a `dev` run. */
   isDevelopment: z.boolean(),
   /** Tells one run of the IDE from the next. */

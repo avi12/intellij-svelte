@@ -13,6 +13,7 @@ internal object RuntimeField {
   const val IS_DEVELOPMENT = "isDevelopment"
   const val VENDOR = "vendor"
   const val IDE_SESSION = "ideSession"
+  const val DATA_PATH = "dataPath"
   const val WATCH_ID = "watchId"
   const val THRESHOLD = "threshold"
   const val MODE = "mode"

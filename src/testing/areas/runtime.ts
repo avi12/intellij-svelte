@@ -1,3 +1,7 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import type { HostProxy, WatchIdle } from "#src/protocol/areas/web/runtime.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { ProxyMode } from "#src/web-apis/runtime/enums.js";
@@ -7,7 +11,7 @@ import type { PluginInfo } from "#src/web-apis/runtime/plugin-info.js";
 
 import type { FakeAreaContext } from "./context.ts";
 
-const PLUGIN: PluginInfo = {
+const PLUGIN: Omit<PluginInfo, "dataPath"> = {
   id: "com.example.plugin",
   name: "Example",
   version: "1.0.0",
@@ -36,6 +40,7 @@ export function runtimeFake({ host, settle }: FakeAreaContext) {
     setPlugin(changes: Partial<PluginInfo> = {}) {
       process.env[PLUGIN_ENV] = JSON.stringify({
         ...PLUGIN,
+        dataPath: changes.dataPath ?? mkdtempSync(join(tmpdir(), "intellij-svelte-data-")),
         ...changes
       });
     },

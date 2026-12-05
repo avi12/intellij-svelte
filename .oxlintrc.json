@@ -43,7 +43,11 @@
               "ignoreMethod",
               "ignoreVary",
               "persisted",
-              "withCredentials"
+              "withCredentials",
+              "lowerOpen",
+              "upperOpen",
+              "IDBObjectStoreParameters",
+              "IDBIndexParameters"
             ]
           },
           {
@@ -123,6 +127,7 @@
         "src/bridge/generate/signature.ts",
         "src/bridge/generate/ts-type.ts",
         "src/bridge/calls/values.ts",
+        "src/web-apis/indexeddb/sqlite/keys.ts",
         "src/bridge/calls/batch.ts"
       ],
       "rules": { "house/google-syntax": "off" }
@@ -162,6 +167,16 @@
       // The test's runtime is a process of its own: it runs when loaded.
       "files": ["src/dev/native/fixtures/runtime-child.ts"],
       "rules": { "house/tree-shaking": "off" }
+    },
+    {
+      // `IDBTransaction.db` is the web's own name for a transaction's database.
+      "files": ["src/web-apis/indexeddb/*.ts"],
+      "rules": {
+        "id-length": [
+          "error",
+          { "min": 3, "exceptions": ["_", "i", "j", "x", "y", "z", "id", "to", "on", "ok", "T", "db"] }
+        ]
+      }
     },
     {
       // The CLI entry is the one module whose job is to run when loaded.
