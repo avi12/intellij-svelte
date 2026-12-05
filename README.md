@@ -442,6 +442,7 @@ Media uses the standard names, from `intellij-svelte/web-apis` or the globals:
 | API                                           | Behind it                                                            |
 | --------------------------------------------- | -------------------------------------------------------------------- |
 | `navigator.mediaDevices`                      | Microphones, speakers, `devicechange`, screen and IDE window sharing |
+| `intellij-svelte/web-apis/gpu`                | WebGPU: compute, rendering and `Canvas.getContext("webgpu")`         |
 | `offscreen`, `runtime.sendMessage`            | A hidden page of `public/` with canvas, camera, WebCodecs, Web Audio |
 | `documentPictureInPicture`                    | An always-on-top window showing a page of `public/`                  |
 | `printing`                                    | `getPrinters`, `submitJob` (after the user agrees)                   |
@@ -889,6 +890,28 @@ const server = await servePages({ root: ".", pages: "webview", port: 5199 });
 - Not there: `arcTo`, shadows, `filter`, patterns, conic gradients, hit testing (`isPointInPath`), drawing a canvas
   onto a canvas, and composite operations beyond the Porter-Duff ones. `roundRect` takes one radius
 - `getContext` answers `null` for any other kind; WebGPU is meant to plug into the same element
+
+## 3D with WebGPU
+
+`intellij-svelte/web-apis/gpu` is the web's `navigator.gpu` over your GPU, with the standard types, and every
+`Canvas` then answers `getContext("webgpu")`. No browser is involved. `examples/gpu-mini` draws a turning triangle:
+
+```ts
+import { requestAnimationFrame } from "intellij-svelte/components";
+import { gpu } from "intellij-svelte/web-apis/gpu";
+
+const device = await (await gpu.requestAdapter())?.requestDevice();
+const context = canvas.getContext("webgpu"); // canvas is the <Canvas>'s `bind:this`
+context?.configure({ device, format: gpu.getPreferredCanvasFormat() });
+```
+
+- Only a plugin that imports it ships the addon (about 2 MB in the zip for each platform)
+- Devices, canvases and frame loops end with the plugin and with the code an edit replaces under `dev`
+- Frames reach the IDE through a temporary file, not the wire. The next one is written once the IDE has the last
+- The picture is `canvas.width` by `canvas.height` pixels; it is not scaled up for a dense screen by itself
+- For three.js call `installWebGpuGlobals()` first, then give `WebGPURenderer` the `context.canvas`
+- Not there: render bundles, query sets, external textures and images (`copyExternalImageToTexture`), so upload
+  pixels with `writeTexture`
 
 ## Extending
 
