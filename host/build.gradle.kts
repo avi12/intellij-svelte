@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 import java.util.zip.ZipFile
 
 plugins {
@@ -169,7 +170,8 @@ tasks.runIde {
       "intellij.svelte.node",
       "intellij.svelte.open",
       "intellij.svelte.resources",
-      "intellij.svelte.hotswap"
+      "intellij.svelte.hotswap",
+      "intellij.svelte.java"
     )
   // The sandbox opens the plugin's own folder on every run: asking to trust it each time helps nobody
   jvmArgs("-Didea.trust.all.projects=true")
@@ -186,6 +188,61 @@ tasks.runIde {
       }
     }
   )
+}
+
+// The plugin's own Java and Kotlin code (`java` in the config), which `src/java/host-files.ts` puts in `src/user`. A built
+// plugin ships it in `lib`; a development run keeps it out, and its host loads what `userClassPath` lists (`UserClassPath.kt`)
+val userFolder = layout.projectDirectory.dir("src/user")
+
+fun userLines(file: String): List<String> =
+  providers
+    .fileContents(userFolder.file(file))
+    .asText
+    .orNull
+    ?.lines()
+    ?.filter { it.isNotBlank() }
+    .orEmpty()
+
+if (userFolder.asFile.isDirectory) {
+  repositories {
+    userLines("repositories.txt").forEach { maven(it) }
+  }
+  val userCode = sourceSets.create("userCode")
+  userCode.java.setSrcDirs(listOf(userFolder.dir("sources")))
+  kotlin.sourceSets.named("userCode") { kotlin.setSrcDirs(listOf(userFolder.dir("sources"))) }
+  val userJars = fileTree(userFolder.dir("jars")) { include("*.jar") }
+  // Only the libraries the config names get typings, not what they bring along
+  val direct = configurations.create("userCodeDirect") { isTransitive = false }
+  userLines("dependencies.txt").forEach {
+    dependencies.add("userCodeImplementation", it)
+    dependencies.add(direct.name, it)
+  }
+  dependencies.add("userCodeImplementation", userJars)
+  dependencies.add("userCodeCompileOnly", fileTree("${ideHome.get()}/lib") { include("*.jar") })
+  // The IDE has its own copies, and a second one breaks against it
+  configurations.named("userCodeImplementation") {
+    exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
+    exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-core")
+    exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-core-jvm")
+  }
+  val userJar =
+    tasks.register<Jar>("userCodeJar") {
+      archiveFileName.set("user-code.jar")
+      from(userCode.output)
+      // The platform plugin puts the descriptor into every jar, and a second one makes the plugin invalid
+      exclude("META-INF/plugin.xml")
+      isPreserveFileTimestamps = false
+      isReproducibleFileOrder = true
+    }
+  if (!providers.gradleProperty("intellij.svelte.hotswap").isPresent) {
+    configurations.runtimeOnly { extendsFrom(configurations["userCodeImplementation"]) }
+    dependencies.add("runtimeOnly", files(userJar))
+  }
+  tasks.register<UserClassPath>("userClassPath") {
+    classPath.from(userJar, configurations["userCodeRuntimeClasspath"])
+    typed.from(userJar, userJars, direct)
+    output.set(layout.projectDirectory.dir(".intellijPlatform/java"))
+  }
 }
 
 ktlint {
@@ -223,4 +280,36 @@ tasks.register("ktLintFix") {
   group = "verification"
   description = "Auto-fix ktlint formatting, then run detekt."
   dependsOn("ktlintFormat", "detekt")
+}
+
+/** Lists the plugin's own jars, each copied into a folder named by its content: the IDE holds the old ones open. */
+abstract class UserClassPath : DefaultTask() {
+  @get:Classpath
+  abstract val classPath: ConfigurableFileCollection
+
+  @get:Classpath
+  abstract val typed: ConfigurableFileCollection
+
+  @get:Internal
+  abstract val output: DirectoryProperty
+
+  @TaskAction
+  fun write() {
+    val folder = output.get().asFile
+    folder.resolve("typed.txt").also { folder.mkdirs() }.writeText(copied(folder, typed.files))
+    folder.resolve("classpath.txt").writeText(copied(folder, classPath.files))
+  }
+
+  private fun copied(
+    folder: File,
+    jars: Set<File>
+  ): String =
+    jars.filter { it.isFile }.joinToString("") { jar ->
+      val digest = MessageDigest.getInstance("SHA-256").digest(jar.readBytes()).toHexString()
+      val target = folder.resolve("jars/$digest/${jar.name}")
+      if (!target.exists()) {
+        jar.copyTo(target)
+      }
+      "${target.invariantSeparatorsPath}\n"
+    }
 }

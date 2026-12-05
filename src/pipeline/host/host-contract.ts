@@ -82,3 +82,31 @@ export const HOTSWAP_PROPERTY = "intellij.svelte.hotswap";
  * which that IDE was not started with (`host/.../dev/DevProperties.kt`).
  */
 export const DEV_ATTACH_FILE = "intellij-svelte-attach.properties";
+
+/** Where the host project holds the plugin's own Java code (`java` in the config); `host/build.gradle.kts` reads it. */
+export const USER_CODE_FOLDER = "src/user";
+
+/** The names in `USER_CODE_FOLDER`. */
+export const UserCodeEntry = {
+  DEPENDENCIES: "dependencies.txt",
+  REPOSITORIES: "repositories.txt",
+  JARS: "jars",
+  SOURCES: "sources"
+} as const;
+
+/** Where the host's `userClassPath` task writes, in the host project. */
+export const USER_OUTPUT_FOLDER = ".intellijPlatform/java";
+
+/** The names in `USER_OUTPUT_FOLDER`. */
+export const UserOutput = {
+  CLASS_PATH: "classpath.txt",
+  TYPED_JARS: "typed.txt",
+  MODEL: "model.json",
+  STAMP: "stamp"
+} as const;
+
+/** The list of jars a development host loads the plugin's Java code from. */
+export const USER_CLASSPATH_FILE = `${USER_OUTPUT_FOLDER}/${UserOutput.CLASS_PATH}`;
+
+/** The property that names `USER_CLASSPATH_FILE` to a development host (`bridge/resolve/UserClassPath.kt`). */
+export const USER_CLASSPATH_PROPERTY = "intellij.svelte.java";

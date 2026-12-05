@@ -2,6 +2,8 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { writeProjectBridgeTypes } from "#src/bridge/generate/project-types.js";
+import { buildUserCode } from "#src/java/build.js";
+import type { JavaConfig } from "#src/java/config.js";
 import { HostPlace } from "#src/manifest/files.js";
 import type { PlannedFile } from "#src/manifest/files.js";
 import { planDeclared, writeDeclared } from "#src/manifest/plan.js";
@@ -150,6 +152,12 @@ function plannedFilesOf({ hostFiles, root }: { hostFiles: Readonly<Record<string
   return planned;
 }
 
+/** The folders of Java code outside the project, which `dev` has to watch by themselves. */
+function outsideJavaFolders({ root, java }: { root: string; java: JavaConfig | undefined }) {
+  const folders = [...(java?.jars ?? []).map(jar => path.dirname(jar)), ...(java?.sources ? [java.sources] : [])];
+  return folders.filter(folder => path.relative(root, path.resolve(root, folder)).startsWith(".."));
+}
+
 /** What tells the host in an IDE already running where this development run is. */
 function attachFiles(hostDirectory: string) {
   const properties = {
@@ -207,6 +215,14 @@ export async function prepareProject({
       classes: config.bridge.classes
     });
   }
+
+  // Before the entrypoints are read: they import the typings this writes
+  await buildUserCode({
+    root,
+    outDir: config.outDir,
+    hostDirectory: path.resolve(root, config.outDir, HOST_FOLDER),
+    java: config.java
+  });
 
   const version = pluginVersion({
     root,
@@ -360,9 +376,14 @@ export async function prepareProject({
         alias: pluginAliases(config)
       }).alias
     },
-    watchFolders: [...config.watch, ...(config.i18n === undefined ? [] : [config.i18n.dir])].map(folder =>
-      path.resolve(root, folder)
-    ),
+    watchFolders: [
+      ...config.watch,
+      ...(config.i18n === undefined ? [] : [config.i18n.dir]),
+      ...outsideJavaFolders({
+        root,
+        java: config.java
+      })
+    ].map(folder => path.resolve(root, folder)),
     devOpenHint: plan.map(kind => kind.devOpenHint).find(hint => hint !== undefined),
     properties: {
       pluginName: manifest.id,

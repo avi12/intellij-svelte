@@ -37,19 +37,21 @@ function topicsOf(model: Model) {
  * const { files } = generateBridge({ model, selection: { packages: ["com.intellij.openapi.project.*"] } });
  *
  * @param options - The model, which classes get typings, how modules import each other, and the classes whose typings
- * live elsewhere (the package's, when this is a plugin's own project).
+ * live elsewhere (the package's, when this is a plugin's own project), and whether statics name their overloads.
  * @returns The modules to write.
  */
 export function generateBridge({
   model,
   selection,
   style = PACKAGE_STYLE,
-  external = new Map()
+  external = new Map(),
+  isOverloadPinned = true
 }: {
   model: Model;
   selection: Selection;
   style?: ImportStyle;
   external?: ReadonlyMap<string, CoveredClass>;
+  isOverloadPinned?: boolean;
 }) {
   const covered = selectClasses({
     model,
@@ -76,7 +78,8 @@ export function generateBridge({
       style,
       enums,
       build: model.build,
-      topic
+      topic,
+      isOverloadPinned
     });
     files.set(`${entry.path}.ts`, text);
     memberCount += entry.type.members.length;

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { bridgeSchema } from "#src/bridge/config.js";
 import { publishSchema } from "#src/cli/release/channel.js";
 import { i18nSchema } from "#src/i18n/config.js";
+import { javaSchema } from "#src/java/config.js";
 import { declarativeSchema, resourcesSchema } from "#src/manifest/declarative.js";
 import { viteOptionsSchema } from "#src/pipeline/bundle/aliases.js";
 import { actionGroupSchema } from "#src/pipeline/kinds/actions/action-groups.js";
@@ -58,6 +59,8 @@ export const configSchema = z.object({
   outDir: z.string().min(1).default(".intellij-svelte"),
   /** The reflective bridge: whether `@ApiStatus.Internal` members may be called, and classes to write typings for. */
   bridge: bridgeSchema.optional(),
+  /** Java and Kotlin code the plugin calls through the bridge: Maven dependencies, jars, its own sources. */
+  java: javaSchema.optional(),
   /** What the plugin says in `plugin.xml` with no code: extensions of data-only points, dependencies, listeners... */
   declarative: declarativeSchema.optional(),
   /** Files of the project that go into the plugin's resources: themes, keymaps, templates, bundles. */

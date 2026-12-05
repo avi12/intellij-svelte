@@ -1,16 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
 
-import { GradleTask, runGradle } from "#src/pipeline/host/host-project.js";
+import { DUMPER_PROJECT, GradleTask, runGradle } from "#src/pipeline/host/host-project.js";
 
 import { modelSchema } from "./model.ts";
 
 const CACHE_DIRECTORY = path.join(homedir(), ".intellij-svelte", "models");
-const DUMPER_PROJECT = fileURLToPath(new URL("../../tooling/metadata", import.meta.url));
 const BUILD_FILE = "build.txt";
 
 /** The environment variable that names the IDE folder when no `--ide` flag does. */

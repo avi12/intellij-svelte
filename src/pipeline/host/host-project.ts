@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { constants, getPriority } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,11 +7,13 @@ import { fileURLToPath } from "node:url";
 import { gradleJavaHome } from "#src/pipeline/environment/java-home.js";
 import type { HostFile } from "#src/pipeline/kinds/definition.js";
 
-import { HOST_PROPERTIES_FILE, PLUGIN_XML_FILE } from "./host-contract.ts";
+import { HOST_PROPERTIES_FILE, PLUGIN_XML_FILE, USER_CODE_FOLDER } from "./host-contract.ts";
 import { renderProperties } from "./properties-file.ts";
 
 /** The Kotlin host the package ships; when the package is linked, the live source a contributor edits. */
 export const HOST_TEMPLATE = fileURLToPath(new URL("../../../host", import.meta.url));
+/** The JVM tool that reads class files into a metadata model. */
+export const DUMPER_PROJECT = fileURLToPath(new URL("../../../tooling/metadata", import.meta.url));
 const SOURCES = "src";
 const RESOURCES = path.join(SOURCES, "main", "resources");
 const SKIPPED_FOLDERS: ReadonlySet<string> = new Set(["build", ".gradle", ".kotlin", "app"]);
@@ -20,6 +22,8 @@ const GRADLE_WRAPPER = process.platform === "win32" ? "gradlew.bat" : "gradlew";
 /** The Gradle tasks the CLI runs; the dev loop (`tooling/crates/host-hot`) runs its own. */
 export const GradleTask = {
   BUILD_PLUGIN: "buildPlugin",
+  /** Compiles and resolves the plugin's own Java code. */
+  USER_CLASS_PATH: "userClassPath",
   /** The `application` plugin's task: how the metadata dumper in `tooling/metadata` is run. */
   RUN: "run"
 } as const;
@@ -66,6 +70,34 @@ function writeHostFile({ target, file, root }: { target: string; file: HostFile;
 }
 
 /**
+ * Copies the Kotlin host the package ships over a host project.
+ *
+ * @example
+ * copyHostTemplate({ hostDirectory: ".intellij-svelte/host", isBuildOnly: true });
+ *
+ * @param options - The host project, and whether only the build's own files are wanted, without the host's sources.
+ */
+export function copyHostTemplate({
+  hostDirectory,
+  isBuildOnly = false
+}: {
+  hostDirectory: string;
+  isBuildOnly?: boolean;
+}) {
+  cpSync(HOST_TEMPLATE, hostDirectory, {
+    recursive: true,
+    // A file the running Gradle holds open (its wrapper jar) cannot be replaced on Windows, and need not be when it is the same.
+    filter: (source, destination) =>
+      !SKIPPED_FOLDERS.has(path.basename(source)) &&
+      !(isBuildOnly && path.basename(source) === SOURCES) &&
+      !isSameFile({
+        source,
+        destination
+      })
+  });
+}
+
+/**
  * Copies the Kotlin host the package ships into the project's output folder
  * and writes the two files that make it this plugin: the descriptor and the
  * host's properties. The plugin author never opens it.
@@ -86,21 +118,20 @@ export function writeHostProject({
   root: string;
   files: Readonly<Record<string, HostFile>>;
 }) {
-  // A source the host no longer has must not stay from an earlier copy; Gradle's own folders are kept.
-  rmSync(path.join(hostDirectory, SOURCES), {
-    recursive: true,
-    force: true
-  });
-  cpSync(HOST_TEMPLATE, hostDirectory, {
-    recursive: true,
-    // A file the running Gradle holds open (its wrapper jar) cannot be replaced on Windows, and need not be when it is the same.
-    filter: (source, destination) =>
-      !SKIPPED_FOLDERS.has(path.basename(source)) &&
-      !isSameFile({
-        source,
-        destination
-      })
-  });
+  // A source the host no longer has must not stay from an earlier copy; Gradle's own folders are kept, and so is the
+  // plugin's own Java code, which `buildUserCode` wrote.
+  const sources = path.join(hostDirectory, SOURCES);
+  const stale = existsSync(sources) ? readdirSync(sources) : [];
+  for (const name of stale) {
+    if (path.join(SOURCES, name) !== path.normalize(USER_CODE_FOLDER)) {
+      rmSync(path.join(sources, name), {
+        recursive: true,
+        force: true
+      });
+    }
+  }
+
+  copyHostTemplate({ hostDirectory });
   const descriptor = path.join(hostDirectory, RESOURCES, PLUGIN_XML_FILE);
   mkdirSync(path.dirname(descriptor), { recursive: true });
   writeFileSync(descriptor, pluginXml);
