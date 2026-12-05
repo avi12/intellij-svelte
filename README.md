@@ -23,12 +23,13 @@ Coding agents start at [API.md](API.md#for-coding-agents)
 
 ## Quick start
 
-You need Node 24 or newer, [Bun](https://bun.sh), [Rust](https://rustup.rs) (`dev` compiles its
-servers on your machine the first time; the build's Node addons come prebuilt in a release, and are compiled only where
-the package holds none), and an IDE of build 262 or newer (WebStorm, IntelliJ IDEA...) to build against
+You need Node 24 or newer, [Bun](https://bun.sh) and an IDE of build 262 or newer (WebStorm, IntelliJ IDEA...) to build
+against. A release brings its Node addons and dev servers prebuilt for Windows, macOS and Linux (glibc) on x64 and
+arm64, the latter as optional dependencies named `intellij-svelte-<platform>-<arch>`; elsewhere, or when optional
+dependencies are skipped, they are compiled on first use, which needs [Rust](https://rustup.rs)
 
 ```sh
-npx intellij-svelte create my-plugin      # a folder with one tool window, ready to run
+bunx intellij-svelte create my-plugin     # a folder with one tool window, ready to run
 cd my-plugin
 bun install
 bun run dev --ide "C:/Program Files/JetBrains/WebStorm"      # installs into that IDE, updating as you edit
@@ -705,7 +706,8 @@ never restarts your IDE: one that does not show the plugin yet loads it at its n
 
 - `--sandbox` runs a sandbox IDE instead; `--open <project folder>`, which needs it, picks the project it opens
 - `--attach <plugins folder>` installs into that folder instead of the one found from the IDE's `product-info.json`
-- The binary is built with `cargo build --release` when it is missing; `INTELLIJ_SVELTE_HOT` names one built elsewhere
+- The binary comes with the platform package, else is built with `cargo build --release`; `INTELLIJ_SVELTE_HOT` names one
+  built elsewhere
 - Of the config's `vite`, only `resolve.alias` exists: any other option is an error. Imports support `?raw` and `?url`
   (a file path); Vite's other import queries, and alias patterns, `base` or an object `query` in `import.meta.glob`,
   are not supported ([PROTOCOL.md](tooling/PROTOCOL.md#differences-from-vite))
@@ -801,7 +803,7 @@ export const config = defineConfig({
 ## Web view pages
 
 A plugin whose `<WebView>` shows pages of its own can serve them with hot swapping while it develops. `servePages` from
-`intellij-svelte/pages` runs `web-hot` (Rust, built with cargo when missing; `INTELLIJ_SVELTE_WEB_HOT` names one built
+`intellij-svelte/pages` runs `web-hot` (Rust, prebuilt in a release, else built with cargo; `INTELLIJ_SVELTE_WEB_HOT` names one built
 elsewhere), which never reloads an open page; what it serves and supports is in
 [PROTOCOL.md](tooling/PROTOCOL.md#web-hot-browser-pages)
 
@@ -846,6 +848,13 @@ bun run example todo
 
 Working on the repository needs [Rust](https://rustup.rs). A Node addon is rebuilt when its sources or data
 change, also under a running `dev`; a dev server only when it is missing, so after editing one run
-`cargo build --release` at the root. A release takes the addons CI built: `bun run release:prebuilt` fetches them
+`cargo build --release` at the root
+
+## Releasing
+
+1. Set `version` in `package.json`, commit and push; the `native-addons` workflow builds every platform
+2. `bun run release:prebuilt` fetches what it built of that commit (needs the GitHub CLI)
+3. `bun run release:pack` writes every tarball into `release/`
+4. `npm publish` each tarball, the six platform packages before `intellij-svelte`
 
 `native/crates/` holds the Rust a plugin runs (the CSS engine is `style-engine`), `tooling/` the build and dev tools (`tooling/metadata/` reads the IDE's metadata), `host/` is the Kotlin host, and `src/protocol` is the contract both sides follow

@@ -1,38 +1,29 @@
-// The addons a release ships in `native/prebuilt/`, which CI builds (.github/workflows/native-addons.yml):
-// `bun run release:prebuilt` fetches those of the checked-out commit with the GitHub CLI, and `--check`, which
-// publishing runs, only says what is missing.
+// What CI (.github/workflows/native-addons.yml) built of the checked-out commit: the runtime addons of
+// `native/prebuilt/` and the platform packages of `native/tarballs/`. `bun run release:prebuilt` fetches them with the
+// GitHub CLI.
 import { execFileSync } from "node:child_process";
 import { existsSync, rmSync } from "node:fs";
 import path from "node:path";
-import { parseArgs } from "node:util";
 
 import { z } from "zod";
 
 import { WORKSPACE } from "#src/dev/native/binary.js";
-import { Addon, ADDON_TARGETS, addonTargetFileName, PREBUILT_DIRECTORY } from "#src/native-addon/platform.js";
+import { PREBUILT_DIRECTORY } from "#src/native-addon/platform.js";
 
-const DIRECTORY = path.join(WORKSPACE, PREBUILT_DIRECTORY);
+import { packageVersion, releaseFiles, TARBALL_DIRECTORY } from "./layout.ts";
+
 const WORKFLOW = "native-addons.yml";
-const ARTIFACT = "native-prebuilt";
+const ARTIFACT = "native-release";
 const runsSchema = z.array(z.object({ databaseId: z.number() }));
 
 /**
- * The addon files `directory` lacks: every addon for every target.
+ * The files of a release that `directory`, a copy of the package's folder, lacks.
  *
  * @example
- *   const missing = missingPrebuilt("native/prebuilt");
+ *   const missing = missingRelease({ directory: WORKSPACE, version: "0.1.0" });
  */
-export function missingPrebuilt(directory: string) {
-  return Object.values(Addon)
-    .flatMap(addon =>
-      ADDON_TARGETS.map(target =>
-        addonTargetFileName({
-          addon,
-          target
-        })
-      )
-    )
-    .filter(name => !existsSync(path.join(directory, name)));
+export function missingRelease({ directory, version }: { directory: string; version: string }) {
+  return releaseFiles(version).filter(file => !existsSync(path.join(directory, file)));
 }
 
 function output({ command, args }: { command: string; args: string[] }) {
@@ -55,31 +46,29 @@ function fetchPrebuilt() {
     throw new Error(`no successful ${WORKFLOW} run of ${commit}: run it with \`gh workflow run ${WORKFLOW}\``);
   }
 
-  // An addon of an earlier commit must not stay behind
-  rmSync(DIRECTORY, {
-    recursive: true,
-    force: true
-  });
-  execFileSync("gh", ["run", "download", String(run.databaseId), "--name", ARTIFACT, "--dir", DIRECTORY], {
-    stdio: "inherit"
-  });
+  // A file of an earlier commit must not stay behind
+  for (const folder of [PREBUILT_DIRECTORY, TARBALL_DIRECTORY]) {
+    rmSync(path.join(WORKSPACE, folder), {
+      recursive: true,
+      force: true
+    });
+  }
+
+  execFileSync(
+    "gh",
+    ["run", "download", String(run.databaseId), "--name", ARTIFACT, "--dir", path.join(WORKSPACE, "native")],
+    { stdio: "inherit" }
+  );
 }
 
 function main() {
-  const { values } = parseArgs({
-    options: {
-      check: {
-        type: "boolean"
-      }
-    }
+  fetchPrebuilt();
+  const missing = missingRelease({
+    directory: WORKSPACE,
+    version: packageVersion()
   });
-  if (!values.check) {
-    fetchPrebuilt();
-  }
-
-  const missing = missingPrebuilt(DIRECTORY);
   if (missing.length > 0) {
-    throw new Error(`${DIRECTORY} lacks ${missing.join(", ")}: run \`bun run release:prebuilt\``);
+    throw new Error(`the ${ARTIFACT} artifact lacks ${missing.join(", ")}: check its ${WORKFLOW} run`);
   }
 }
 

@@ -15,3 +15,6 @@ host/.gradle/
 .claude/
 target/
 native/prebuilt/
+native/platforms/
+native/tarballs/
+/release/

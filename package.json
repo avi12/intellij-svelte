@@ -180,7 +180,8 @@
     "lint:rules": "avi12-lint",
     "prepare": "simple-git-hooks",
     "release:prebuilt": "node scripts/release/prebuilt.ts",
-    "prepublishOnly": "node scripts/release/prebuilt.ts --check"
+    "prepublishOnly": "node scripts/release/pack.ts --refuse",
+    "release:pack": "node scripts/release/pack.ts"
   },
   "dependencies": {
     "es-module-lexer": "^3.0.5",

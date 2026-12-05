@@ -1,6 +1,8 @@
-# Builds the Node addons (native/crates/runtime-addon, which plugins ship, and tooling/crates/toolchain-addon, which
-# the build runs) for every target, named as src/native-addon/platform.ts names them. The `native-prebuilt` artifact
-# is the folder native/prebuilt/ of a release: `bun run release:prebuilt` fetches it before packing.
+# Builds what a release ships prebuilt, so installing needs no cargo: for every target the Node addons
+# (native/crates/runtime-addon, which plugins ship, and tooling/crates/toolchain-addon, which the build runs) and the dev
+# servers (svelte-hot, web-hot, host-hot), named as src/native-addon/platform.ts names them. The `native-release`
+# artifact is the runtime addons (native/prebuilt/ of the package) and the tarball of every platform package
+# (scripts/release/): `bun run release:prebuilt` fetches it before packing. Nothing here publishes.
 name: native-addons
 
 on:
@@ -14,6 +16,7 @@ on:
       # The theme engine compiles these in
       - "src/theme/types.ts"
       - "src/theme/generated/**"
+      - "scripts/release/**"
       - ".github/workflows/native-addons.yml"
   pull_request:
     paths: *sources
@@ -51,12 +54,12 @@ jobs:
             prefix: lib
             suffix: .dylib
           - target: linux-x64
-            runner: ubuntu-24.04
+            runner: ubuntu-22.04
             rust: x86_64-unknown-linux-gnu
             prefix: lib
             suffix: .so
           - target: linux-arm64
-            runner: ubuntu-24.04-arm
+            runner: ubuntu-22.04-arm
             rust: aarch64-unknown-linux-gnu
             prefix: lib
             suffix: .so
@@ -73,32 +76,51 @@ jobs:
           key: ${{ matrix.rust }}
       - name: Build
         run: >
-          cargo build --release --locked --package runtime-addon --package toolchain-addon --target ${{ matrix.rust }}
+          cargo build --release --locked --target ${{ matrix.rust }}
+          --package runtime-addon --package toolchain-addon
+          --package svelte-hot --package web-hot --package host-hot
       - name: Name them as they ship
         run: |
-          mkdir -p native/prebuilt
-          for addon in runtime toolchain; do
-            built="target/${{ matrix.rust }}/release/${{ matrix.prefix }}${addon}_addon${{ matrix.suffix }}"
-            cp "$built" "native/prebuilt/${addon}-addon.${{ matrix.target }}.node"
+          mkdir -p built/prebuilt built/platforms/${{ matrix.target }}
+          release="target/${{ matrix.rust }}/release"
+          cp "$release/${{ matrix.prefix }}runtime_addon${{ matrix.suffix }}" \
+            "built/prebuilt/runtime-addon.${{ matrix.target }}.node"
+          cp "$release/${{ matrix.prefix }}toolchain_addon${{ matrix.suffix }}" \
+            "built/platforms/${{ matrix.target }}/toolchain-addon.${{ matrix.target }}.node"
+          extension=""
+          if [[ "${{ matrix.target }}" == win32-* ]]; then extension=".exe"; fi
+          for program in svelte-hot web-hot host-hot; do
+            cp "$release/$program$extension" "built/platforms/${{ matrix.target }}/"
           done
       - uses: actions/upload-artifact@v4.6.2
         with:
-          name: addons.${{ matrix.target }}
-          path: native/prebuilt/*.node
+          name: native.${{ matrix.target }}
+          path: built
           if-no-files-found: error
 
-  prebuilt:
-    name: native-prebuilt
+  release:
+    name: native-release
     needs: build
+    # Packed here: a tarball made on Windows would lose the programs' executable bit
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: 24
       - uses: actions/download-artifact@v4.3.0
         with:
-          pattern: addons.*
-          path: prebuilt
+          pattern: native.*
+          path: built
           merge-multiple: true
+      - name: Pack the platform packages
+        run: |
+          node scripts/release/platform-packages.ts built/platforms
+          cp -r built/prebuilt native/prebuilt
       - uses: actions/upload-artifact@v4.6.2
         with:
-          name: native-prebuilt
-          path: prebuilt/*.node
+          name: native-release
+          path: |
+            native/prebuilt/*.node
+            native/tarballs/*.tgz
           if-no-files-found: error
