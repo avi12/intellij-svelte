@@ -272,7 +272,7 @@ fn what_no_running_plugin_holds_asks_for_nothing() {
         true,
     );
     assert_eq!(plan.action, Action::None);
-    assert!(plan.changed.is_empty());
+    assert_eq!(plan.changed, [] as [std::string::String; 0]);
 }
 
 #[test]

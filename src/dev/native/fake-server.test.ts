@@ -315,6 +315,72 @@ describe("the runtime", () => {
     assert.ok(!runtime.logs.some(line => line.startsWith("format loaded")));
   });
 
+  async function restart(invalidated: readonly string[]) {
+    runtime.send({
+      type: NativeMessageType.RESTART,
+      invalidated,
+      modules: []
+    });
+    const { applied } = await untilApplied();
+    return applied;
+  }
+
+  const watcherFile = `${FIXTURE}/watcher.ts`;
+  const ownerFile = `${FIXTURE}/owner.ts`;
+  const importsOwner = `import { owner } from ${JSON.stringify(ownerFile)};`;
+
+  it("applies an edit that reaches the entry, also one that needs an export added after a refused update", async () => {
+    modules.set(ownerFile, 'export const owner = "first";');
+    modules.set(MAIN, [importsOwner, 'console.log("owner " + owner);'].join("\n"));
+    assert.equal((await restart([MAIN, ownerFile])).isOk, true);
+    await logged("owner first");
+    // The importer arrives ahead of the export it names, so it does not link
+    modules.set(MAIN, [importsOwner.replace("owner }", "owner, added }"), "console.log(added);"].join("\n"));
+    assert.equal((await restart([MAIN])).isOk, false);
+    modules.set(ownerFile, 'export const owner = "first"; export const added = "added export";');
+    assert.equal((await restart([MAIN, ownerFile])).isOk, true);
+    await logged("added export");
+  });
+
+  it("builds a live object again when a class it constructs changes, running the new constructor", async () => {
+    function watcher(wiring: string) {
+      return `export class Watcher { constructor() { ${wiring} } }`;
+    }
+
+    const owner = [
+      `import { Watcher } from ${JSON.stringify(watcherFile)};`,
+      "export class Owner { watcher = new Watcher(); }"
+    ].join("\n");
+    modules.set(watcherFile, watcher('console.log("watching files");'));
+    modules.set(ownerFile, owner);
+    modules.set(
+      MAIN,
+      [
+        `import { Owner } from ${JSON.stringify(ownerFile)};`,
+        "new Owner();",
+        `import.meta.hot.accept(${JSON.stringify(ownerFile)}, next => new next.Owner());`
+      ].join("\n")
+    );
+    assert.equal((await restart([MAIN, ownerFile, watcherFile])).isOk, true);
+    await logged("watching files");
+    modules.set(watcherFile, watcher('console.log("watching files and branches");'));
+    runtime.send({
+      type: NativeMessageType.UPDATE,
+      boundaries: [
+        {
+          id: ownerFile,
+          acceptedBy: MAIN
+        }
+      ],
+      invalidated: [watcherFile, ownerFile],
+      modules: []
+    });
+    const { applied } = await untilApplied();
+    assert.equal(applied.isOk, true);
+    await logged("watching files and branches");
+    modules.set(MAIN, rewrittenMain);
+  });
+
   it("runs the code sent with an update without asking for it", async () => {
     runtime.send({
       type: NativeMessageType.UPDATE,
