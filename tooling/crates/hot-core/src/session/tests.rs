@@ -7,7 +7,7 @@ use crate::files::store::fixture::Project;
 use crate::files::store::ModuleStore;
 use crate::files::watch::Batch;
 use crate::module_id::ModuleId;
-use crate::protocol::{FromHost, RequestId, ToHost};
+use crate::protocol::{AdoptedModule, FromHost, RequestId, ToHost};
 use crate::session::{Outbox, Session};
 
 #[derive(Default)]
@@ -188,4 +188,53 @@ export default data;",
     compiled(&mut session, 2);
     let sent = last(&session);
     assert_eq!(sent["type"], "update", "{sent}");
+}
+
+/// A second server of the same project, told what the first one's host runs.
+fn taken_over(project: &Project, entry_code: &str, format_code: &str) -> Served {
+    let config = project.config();
+    let store = ModuleStore::new(&config);
+    let mut session = Session::new(config.entry, store, Recorded::default());
+    let held = |name: &str, code: String, is_self_accepting| AdoptedModule {
+        id: project.id(name),
+        code,
+        is_self_accepting,
+        accepted_dependencies: Vec::new(),
+    };
+    let modules = vec![
+        held("main.ts", entry_code.to_owned(), false),
+        held("format.ts", format_code.to_owned(), true),
+    ];
+    session.receive(FromHost::Adopt { modules }).unwrap();
+    session
+}
+
+#[test]
+fn a_takeover_runs_nothing_again_but_what_differs() {
+    let (project, first) = accepting();
+    let sent = |name: &str| {
+        let id = project.id(name);
+        let message = first.host.0.iter().find_map(|line| {
+            let message: Value = serde_json::from_str(line).unwrap();
+            let is_module = message["type"] == "module" && message["id"] == id.as_str();
+            is_module.then_some(message)
+        });
+        message.unwrap()["code"].as_str().unwrap().to_owned()
+    };
+    let (entry, running) = (sent("main.ts"), sent("format.ts"));
+
+    let stale = taken_over(&project, &entry, "export const a = 0;");
+    let update = last(&stale);
+    assert_eq!(update["type"], "update");
+    assert_eq!(
+        update["boundaries"][0]["id"],
+        project.id("format.ts").as_str()
+    );
+
+    let mut current = taken_over(&project, &entry, &running);
+    let is_restarting = current.host.0.iter().any(|line| line.contains("restart"));
+    assert!(!is_restarting);
+    project.write("format.ts", "export const a = 2;");
+    change(&mut current, &project, "format.ts");
+    assert_eq!(last(&current)["type"], "update");
 }

@@ -64,6 +64,10 @@ inline source map. A project module is any file outside `node_modules`, a linked
   while a command runs
 - runtime: `{"type":"compiled","requestId":1,"code":"..."}`
 - runtime: `{"type":"compileFailed","requestId":1,"message":"..."}`
+- `--adopt`: the runtime already runs the modules (this server replaces another), so no `start` is sent
+- runtime, to a server started with `--adopt`:
+  `{"type":"adopt","modules":[{"id":"...","code":"...","isSelfAccepting":true,"acceptedDependencies":[]}]}`: the server
+  builds each to rebuild its graph, runs nothing again, and updates only those whose code now differs
 - server: `{"type":"start","entry":"..."}` once
 - server: `{"type":"update","boundaries":[{"id":"...","acceptedBy":"..."}],"invalidated":["id"],"modules":[...]}`:
   drop `invalidated` from the cache, take `modules` (`{"id","code"}`) as the current code, import each boundary `id`

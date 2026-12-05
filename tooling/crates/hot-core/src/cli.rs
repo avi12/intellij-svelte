@@ -10,8 +10,10 @@ use crate::module_id::ModuleId;
 /// The arguments, as the usage line writes them after the program's name.
 pub(crate) const ARGUMENTS: &str = "--root <project> --entry <file> [--framework <folder>] \
     [--watch <folder>] [--ignore <name>] [--alias <prefix>=<path>] [--module <specifier>=<file>] \
-    [--input <file>]";
+    [--input <file>] [--adopt]";
 const ASSIGNMENT: char = '=';
+/// The one argument that takes no value.
+const ADOPT: &str = "--adopt";
 
 #[derive(Debug, Clone, Copy)]
 enum Flag {
@@ -61,6 +63,7 @@ struct Given {
     aliases: Vec<Mapping>,
     modules: Vec<Mapping>,
     inputs: Vec<PathBuf>,
+    is_adopting: bool,
 }
 
 impl Given {
@@ -113,6 +116,11 @@ pub(crate) fn parse(
     let mut given = Given::default();
     let mut remaining = arguments.into_iter();
     while let Some(argument) = remaining.next() {
+        let is_switch = argument == ADOPT;
+        if is_switch {
+            given.is_adopting = true;
+            continue;
+        }
         let Some(flag) = Flag::ALL.into_iter().find(|flag| argument == flag.name()) else {
             let message = format!("unknown argument {}", argument.display());
             return Err(Error::Usage(message));
@@ -142,6 +150,7 @@ pub(crate) fn parse(
         ignored: given.ignored,
         aliases: given.aliases,
         modules: given.modules,
+        is_adopting: given.is_adopting,
         profile,
     };
     Ok((config, given.inputs))

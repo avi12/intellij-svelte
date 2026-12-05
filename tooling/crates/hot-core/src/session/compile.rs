@@ -19,6 +19,8 @@ pub(super) enum Waiter {
     Fetch(RequestId),
     /// A command being prepared.
     Command,
+    /// The takeover of a running host.
+    Adoption,
 }
 
 /// A module that waits for the compiler.
@@ -82,6 +84,7 @@ impl<O: Outbox> Session<O> {
         let finished = self.store.finish(compiling.pending, code);
         match compiling.waiter {
             Waiter::Fetch(fetch) => self.answer(fetch, &id, finished),
+            Waiter::Adoption => self.adopted(request_id, &id, finished),
             Waiter::Command => {
                 self.prepared(request_id, &id, finished);
                 self.send_prepared()

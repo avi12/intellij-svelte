@@ -10,9 +10,11 @@ use crate::files::watch::Batch;
 use crate::module_id::ModuleId;
 use crate::protocol::{FromHost, RequestId, ToHost};
 
+mod adopt;
 mod compile;
 mod update;
 
+use adopt::Adopting;
 use compile::Compiling;
 use update::Preparing;
 
@@ -27,6 +29,8 @@ pub(crate) struct Session<O> {
     host: O,
     compiling: HashMap<RequestId, Compiling>,
     last_compile: u64,
+    /// The takeover of a running host, while its modules are built.
+    adopting: Option<Adopting>,
     /// Commands whose modules are still being built, oldest first.
     preparing: VecDeque<Preparing>,
     /// Modules whose acceptance was forgotten for new code, restored if that code fails to run.
@@ -48,6 +52,7 @@ impl<O: Outbox> Session<O> {
             host,
             compiling: HashMap::new(),
             last_compile: 0,
+            adopting: None,
             preparing: VecDeque::new(),
             replaced: Vec::new(),
             unsettled: BTreeSet::new(),
@@ -87,6 +92,7 @@ impl<O: Outbox> Session<O> {
     pub(crate) fn receive(&mut self, message: FromHost) -> Result<()> {
         match message {
             FromHost::Fetch { request_id, id } => self.fetch(request_id, &id),
+            FromHost::Adopt { modules } => self.take_over(modules),
             FromHost::Compiled { request_id, code } => self.compiled(request_id, Ok(code)),
             FromHost::CompileFailed {
                 request_id,

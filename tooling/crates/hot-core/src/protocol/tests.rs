@@ -2,7 +2,7 @@ use serde_json::Value;
 
 use crate::files::graph::Boundary;
 use crate::module_id::ModuleId;
-use crate::protocol::{FromHost, PushedModule, RequestId, ToHost};
+use crate::protocol::{AdoptedModule, FromHost, PushedModule, RequestId, ToHost};
 
 /// The examples the host's schemas are tested against too.
 const EXAMPLES: &str = include_str!("../../tests/wire.json");
@@ -97,9 +97,17 @@ fn the_server_reads_every_example_of_the_host() {
             is_ok: false,
             message: Some("no".to_owned()),
         },
-        FromHost::Invalidate { id: module },
+        FromHost::Invalidate { id: module.clone() },
         FromHost::Broken,
         FromHost::Sync { request_id },
+        FromHost::Adopt {
+            modules: vec![AdoptedModule {
+                id: module,
+                code: "export {};".to_owned(),
+                is_self_accepting: true,
+                accepted_dependencies: Vec::new(),
+            }],
+        },
     ];
     let read: Vec<FromHost> = examples("fromHost")
         .into_iter()

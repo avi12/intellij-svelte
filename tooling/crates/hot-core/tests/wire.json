@@ -96,6 +96,17 @@
     {
       "type": "sync",
       "requestId": 1
+    },
+    {
+      "type": "adopt",
+      "modules": [
+        {
+          "id": "C:/a/format.ts",
+          "code": "export {};",
+          "isSelfAccepting": true,
+          "acceptedDependencies": []
+        }
+      ]
     }
   ]
 }

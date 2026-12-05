@@ -20,7 +20,8 @@ export const NativeMessageType = {
   BROKEN: "broken",
   APPLIED: "applied",
   SYNC: "sync",
-  SYNCED: "synced"
+  SYNCED: "synced",
+  ADOPT: "adopt"
 } as const;
 
 const requestId = z.number().int();
@@ -35,6 +36,12 @@ const boundarySchema = z.object({
 const pushedModuleSchema = z.object({
   id: moduleId,
   code: z.string()
+});
+
+/** A module the runtime holds, as it tells a server that takes it over. */
+const adoptedModuleSchema = pushedModuleSchema.extend({
+  isSelfAccepting: z.boolean(),
+  acceptedDependencies: z.array(moduleId)
 });
 
 const compileRequestSchema = z.object({
@@ -106,6 +113,10 @@ export const runtimeMessageSchema = z.discriminatedUnion("type", [
     id: moduleId
   }),
   z.object({ type: z.literal(NativeMessageType.BROKEN) }),
+  z.object({
+    type: z.literal(NativeMessageType.ADOPT),
+    modules: z.array(adoptedModuleSchema)
+  }),
   z.object({
     type: z.literal(NativeMessageType.SYNC),
     requestId

@@ -46,6 +46,8 @@ pub struct Config {
     pub aliases: Vec<Mapping>,
     /// Exact specifiers that are no package, and the file each one is.
     pub modules: Vec<Mapping>,
+    /// Whether the host already runs the modules, so none is started: it says which they are.
+    pub is_adopting: bool,
     /// What the framework needs.
     pub profile: Profile,
 }

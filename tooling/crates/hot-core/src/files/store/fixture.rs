@@ -66,6 +66,7 @@ impl Project {
             ignored: Vec::new(),
             aliases: Vec::new(),
             modules: Vec::new(),
+            is_adopting: false,
             profile: profile(),
         }
     }

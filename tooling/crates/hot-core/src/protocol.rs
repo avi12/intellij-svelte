@@ -81,6 +81,20 @@ pub enum ToHost<'a> {
     },
 }
 
+/// A module the host runs, as it tells a server that takes it over.
+#[derive(Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AdoptedModule {
+    /// The module.
+    pub id: ModuleId,
+    /// The code it runs, as the previous server sent it.
+    pub code: String,
+    /// Whether it takes its own updates.
+    pub is_self_accepting: bool,
+    /// The imports whose updates it takes.
+    pub accepted_dependencies: Vec<ModuleId>,
+}
+
 /// Host to server.
 #[derive(Debug, PartialEq, Eq, Deserialize)]
 #[serde(
@@ -89,6 +103,11 @@ pub enum ToHost<'a> {
     rename_all_fields = "camelCase"
 )]
 pub enum FromHost {
+    /// What the host already runs: the answer to a server started with `--adopt`.
+    Adopt {
+        /// Every module it holds.
+        modules: Vec<AdoptedModule>,
+    },
     /// Ask for a module's code.
     Fetch {
         /// Repeated by the answer.

@@ -65,7 +65,10 @@ pub(crate) fn serve(
         let _ = sender.send(Event::Host(None));
     });
     let mut session = Session::new(config.entry, store, Pipe(output));
-    session.start()?;
+    // A host that is taken over says what it runs instead
+    if !config.is_adopting {
+        session.start()?;
+    }
     run_loop(&events, &watching, &mut session)
 }
 

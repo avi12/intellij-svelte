@@ -125,6 +125,7 @@ impl App {
             ignored: Vec::new(),
             aliases: self.args.aliases.clone(),
             modules: Vec::new(),
+            is_adopting: false,
             profile: profile(),
         };
         let page = Page::start(

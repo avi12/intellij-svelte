@@ -32,6 +32,7 @@ fn project() -> Result<(tempfile::TempDir, Config), Box<dyn std::error::Error>> 
         ignored: Vec::new(),
         aliases: Vec::new(),
         modules: Vec::new(),
+        is_adopting: false,
         profile: Profile {
             conditions: vec!["import".to_owned()],
             main_fields: vec!["main".to_owned()],
