@@ -19,6 +19,7 @@ export { NotificationType } from "#src/protocol/areas/ui/notifications.js";
 export type { ChromeEvent } from "./events.ts";
 export * from "./bookmarks/index.ts";
 export * from "./commands/index.ts";
+export * from "./device/index.ts";
 export * from "./downloads/index.ts";
 export * from "./files/index.ts";
 export * from "./media/index.ts";

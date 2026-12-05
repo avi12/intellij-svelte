@@ -1,3 +1,4 @@
+import { DEVICE_GLOBALS } from "./device/globals.ts";
 import { FILES_GLOBALS } from "./files/globals.ts";
 import { MEDIA_GLOBALS } from "./media/globals.ts";
 import { Notification } from "./notifications/notification.ts";
@@ -46,6 +47,7 @@ export function installWebApis() {
         clipboard
       }
     },
+    DEVICE_GLOBALS,
     FILES_GLOBALS,
     MEDIA_GLOBALS,
     RUNTIME_GLOBALS,
@@ -65,6 +67,13 @@ export function installWebApis() {
         target: globalThis.navigator,
         name,
         value
+      });
+    }
+
+    for (const [name, get] of Object.entries(group.navigatorGetters ?? {})) {
+      Object.defineProperty(globalThis.navigator, name, {
+        get,
+        configurable: true
       });
     }
   }

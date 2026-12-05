@@ -1,24 +1,34 @@
-// `pagehide`, the web's last word before a page goes: here, before the plugin stops.
+// The listeners of the global scope: `pagehide`, the web's last word before a page goes (here, before the plugin
+// stops), and `online`/`offline`.
 
 import { holdUntilStop } from "#src/ide/session.js";
+import { addConnectivityListener, removeConnectivityListener } from "#src/web-apis/device/connectivity.js";
+import type { ConnectivityEventType } from "#src/web-apis/device/enums.js";
 
 const PAGE_HIDE = "pagehide";
 
-type PageHideListener = (event: Event) => void;
+type GlobalEventType = typeof PAGE_HIDE | ConnectivityEventType;
+type GlobalListener = (event: Event) => void;
 
-const listening = new Map<PageHideListener, () => void>();
+const listening = new Map<GlobalListener, () => void>();
 
 /**
- * Runs a listener when the plugin is about to stop (the project closed, or `dev` runs it again): for what the plugin
- * started itself, like a process or a timer.
+ * `pagehide` runs a listener when the plugin is about to stop (the project closed, or `dev` runs it again): for what
+ * the plugin started itself, like a process or a timer. `online` and `offline` follow the machine's network.
  *
  * @example
  *   addEventListener("pagehide", () => child.kill());
  */
-export function addEventListener(type: typeof PAGE_HIDE, listener: PageHideListener) {
-  const isKnown = listening.has(listener);
-  const isIgnored = type !== PAGE_HIDE || isKnown;
-  if (isIgnored) {
+export function addEventListener(type: GlobalEventType, listener: GlobalListener) {
+  if (type !== PAGE_HIDE) {
+    addConnectivityListener({
+      type,
+      listener
+    });
+    return;
+  }
+
+  if (listening.has(listener)) {
     return;
   }
 
@@ -32,14 +42,14 @@ export function addEventListener(type: typeof PAGE_HIDE, listener: PageHideListe
 }
 
 /**
- * Takes a `pagehide` listener away.
+ * Takes a listener of the global scope away.
  *
  * @example
  *   removeEventListener("pagehide", onPageHide);
  */
-export function removeEventListener(type: typeof PAGE_HIDE, listener: PageHideListener) {
-  const isOtherType = type !== PAGE_HIDE;
-  if (isOtherType) {
+export function removeEventListener(type: GlobalEventType, listener: GlobalListener) {
+  if (type !== PAGE_HIDE) {
+    removeConnectivityListener(listener);
     return;
   }
 

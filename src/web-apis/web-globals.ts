@@ -2,4 +2,6 @@
 export interface WebGlobals {
   readonly global: Readonly<Record<string, unknown>>;
   readonly navigator: Readonly<Record<string, unknown>>;
+  /** The `navigator` properties read afresh each time. */
+  readonly navigatorGetters?: Readonly<Record<string, () => unknown>>;
 }

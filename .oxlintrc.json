@@ -32,6 +32,21 @@
             "names": ["recursive", "create", "keepExistingData", "multiple", "showHiddenFiles"]
           },
           {
+            "reason": "BatteryManager, WakeLockSentinel and the IndexedDB and Cache objects keep the spec's member names",
+            "names": [
+              "charging",
+              "released",
+              "unique",
+              "multiEntry",
+              "autoIncrement",
+              "ignoreSearch",
+              "ignoreMethod",
+              "ignoreVary",
+              "persisted",
+              "withCredentials"
+            ]
+          },
+          {
             "reason": "The prototype key of an object literal is the language's own spelling",
             "names": ["__proto__"]
           },
