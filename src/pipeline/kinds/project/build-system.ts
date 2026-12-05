@@ -6,11 +6,13 @@ import { hostClass } from "#src/pipeline/host/host-contract.js";
 import type { EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js";
 import { providerEntryModule } from "#src/pipeline/kinds/language/language-kind.js";
 import type { MaybePromise } from "#src/pipeline/kinds/language/language-kind.js";
-import type { BuildProject } from "#src/protocol/areas/project/build-system.js";
+import { BUILD_SYSTEM_EXPORT } from "#src/protocol/areas/project/build-system.js";
+import type { BuildProject, BuildTaskRun } from "#src/protocol/areas/project/build-system.js";
 import { templatePathSchema } from "#src/protocol/areas/project/templates.js";
 import { generatedClass, kotlinFile, kotlinString, pascalCase } from "#src/shims/kotlin.js";
 
 type Resolve = (context: { projectPath: string }) => MaybePromise<BuildProject>;
+type Run = (context: BuildTaskRun) => MaybePromise<void>;
 
 const buildSystemSchema = z.strictObject({
   /** The name the IDE shows, like "Make". */
@@ -21,7 +23,14 @@ const buildSystemSchema = z.strictObject({
   resolve: z.custom<Resolve>(
     value => typeof value === "function",
     "resolve is a function that returns the project: resolve({ projectPath }) { return { name, modules } }"
-  )
+  ),
+  /**
+   * Runs one task `resolve` listed, once for each task of a run, in order. Write the output as it comes, stop when
+   * `signal` aborts, and throw to fail the run.
+   */
+  run: z
+    .custom<Run>(value => typeof value === "function", "run is a function: async run({ task, write, signal }) {}")
+    .optional()
 });
 
 /** The options of a build system entrypoint as it writes them. */
@@ -31,7 +40,6 @@ const PACKAGE = "buildsystem";
 
 /** The key of `intellij-svelte.properties` the host reads the build systems from. */
 export const BUILD_SYSTEM_PROPERTY = "buildsystem";
-const EXPORT_NAME = "buildSystem";
 
 interface PlannedBuildSystem {
   readonly name: string;
@@ -48,7 +56,10 @@ const HOST_CLASSES = {
   RESOLVER: "HostBuildResolver",
   UNLINKED: "HostUnlinkedBuildAware",
   SETTINGS: "HostBuildSettings",
-  LOCAL_SETTINGS: "HostBuildLocalSettings"
+  LOCAL_SETTINGS: "HostBuildLocalSettings",
+  TASK_MANAGER: "HostBuildTaskManager",
+  CONFIGURATION_TYPE: "HostBuildConfigurationType",
+  TOOL_WINDOW: "HostBuildToolWindowFactory"
 } as const;
 
 // The IDE tells build systems apart by class: its settings are services, and it makes the resolver by reflection
@@ -73,9 +84,19 @@ function buildSystemClasses({ name, systemId, className }: PlannedBuildSystem) {
       `  override fun localSettingsOf(project: Project) = project.service<${className}LocalSettings>()`,
       "",
       `  override fun getProjectResolverClass() = ${className}Resolver::class.java`,
+      "",
+      `  override fun getTaskManagerClass() = ${className}TaskManager::class.java`,
       "}",
       "",
       `class ${className}Resolver : ${HOST_CLASSES.RESOLVER}(${system})`,
+      "",
+      `class ${className}TaskManager : ${HOST_CLASSES.TASK_MANAGER}(${kotlinString(name)})`,
+      "",
+      `class ${className}Configurations : ${HOST_CLASSES.CONFIGURATION_TYPE}(${system})`,
+      "",
+      `class ${className}ToolWindow : ${HOST_CLASSES.TOOL_WINDOW}(${system}) {`,
+      `  override fun settingsOf(project: Project) = project.service<${className}Settings>()`,
+      "}",
       "",
       `class ${className}Unlinked : ${HOST_CLASSES.UNLINKED}(${system}) {`,
       `  override fun settingsOf(project: Project) = project.service<${className}Settings>()`,
@@ -121,6 +142,22 @@ function contributionsOf({ title, systemId, className }: PlannedBuildSystem) {
       attributes: {
         implementation: generatedClass(`${className}Unlinked`)
       }
+    }),
+    element({
+      name: "configurationType",
+      attributes: {
+        implementation: generatedClass(`${className}Configurations`)
+      }
+    }),
+    // The IDE looks the tool window of an external system up by the system's name
+    element({
+      name: "toolWindow",
+      attributes: {
+        id: title,
+        anchor: "right",
+        icon: "AllIcons.Toolwindows.ToolWindowBuild",
+        factoryClass: generatedClass(`${className}ToolWindow`)
+      }
     })
   ].flat();
 }
@@ -133,7 +170,7 @@ export const buildSystemKind = {
   kind: "buildsystem",
   pattern: /^(?<name>[\w-]+)\.buildsystem$/u,
   indexFile: "index.ts",
-  exportName: EXPORT_NAME,
+  exportName: BUILD_SYSTEM_EXPORT,
   optionsSchema: buildSystemSchema,
   async plan({ entrypoint: { name, file }, config, readOptions }) {
     const { name: title, projectFile } = await readOptions();
@@ -153,7 +190,7 @@ export const buildSystemKind = {
         ...system,
         filePatterns: []
       })),
-      exportName: EXPORT_NAME,
+      exportName: BUILD_SYSTEM_EXPORT,
       feature: "buildSystemFeature"
     }),
   hostProperties(planned) {

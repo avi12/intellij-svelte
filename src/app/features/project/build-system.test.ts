@@ -79,3 +79,76 @@ test("a dependency on something the project does not list, a failure and a remov
   assert.deepEqual(failed, { error: "notes.json is not JSON" });
   assert.match("error" in removed ? removed.error : "", /"removed" is not part/u);
 });
+
+type Run = NonNullable<Parameters<typeof buildSystemFeature>[0][string]["run"]>;
+
+const RUN_REQUEST = {
+  runId: "build-1",
+  provider: PROVIDER,
+  projectPath: PROJECT_PATH,
+  tasks: ["first", "second"],
+  args: ["--all"],
+  env: {}
+};
+
+async function started(run?: Run) {
+  const { host, stop } = await startFakeHost([
+    buildSystemFeature({
+      [PROVIDER]: {
+        resolve: () => ({
+          name: "notes",
+          modules: [{ name: "notes" }]
+        }),
+        run
+      }
+    })
+  ]);
+  const output: string[] = [];
+  host.onMessage(MessageType.BUILD_TASK_OUTPUT, ({ data: { text, isError } }) => {
+    output.push(isError ? `! ${text}` : text);
+  });
+  return {
+    host,
+    stop,
+    output
+  };
+}
+
+test("the tasks run in order and stream their output; a failure or no run says why", async () => {
+  const { host, stop, output } = await started(({ task, args, write, writeError }) => {
+    write(`${task} ${args.join()}`);
+
+    if (task === "second") {
+      writeError("broken");
+      throw new Error("second failed");
+    }
+  });
+  const answer = await host.sendMessage(MessageType.RUN_BUILD_TASKS, RUN_REQUEST);
+  stop();
+  const bare = await started();
+  const unable = await bare.host.sendMessage(MessageType.RUN_BUILD_TASKS, RUN_REQUEST);
+  bare.stop();
+
+  assert.deepEqual(output, ["first --all", "second --all", "! broken"]);
+  assert.deepEqual(answer, { error: "second failed" });
+  assert.match(unable.error ?? "", /give defineBuildSystem a run function/u);
+});
+
+test("a cancel aborts the running task, and no later one starts", async () => {
+  const tasks: string[] = [];
+  const running = Promise.withResolvers<undefined>();
+  const { host, stop } = await started(async ({ task, signal }) => {
+    tasks.push(task);
+    const aborted = Promise.withResolvers<undefined>();
+    signal.addEventListener("abort", () => aborted.resolve(undefined));
+    running.resolve(undefined);
+    await aborted.promise;
+  });
+  const answer = host.sendMessage(MessageType.RUN_BUILD_TASKS, RUN_REQUEST);
+  await running.promise;
+  await host.sendMessage(MessageType.CANCEL_BUILD_TASKS, { runId: RUN_REQUEST.runId });
+
+  assert.match((await answer).error ?? "", /abort/iu);
+  assert.deepEqual(tasks, ["first"]);
+  stop();
+});

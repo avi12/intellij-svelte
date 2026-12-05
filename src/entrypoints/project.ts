@@ -79,12 +79,14 @@ export function defineLogColumn(options: LogColumnOptions) {
 
 /**
  * A build system, from `<name>.buildsystem.ts`: the IDE offers to load a folder that holds `projectFile`, and imports
- * the modules, folders, libraries and tasks `resolve` returns, again when the file changes.
+ * the modules, folders, libraries and tasks `resolve` returns, again when the file changes. `run` runs those tasks
+ * from the IDE's tool window and run configurations.
  *
  * @example
  * export const buildSystem = defineBuildSystem({
  *   name: "Notes", projectFile: "notes.json",
- *   resolve: () => ({ name: "notes", modules: [{ name: "notes", contentRoots: [{ path: ".", sources: ["src"] }] }] })
+ *   resolve: () => ({ name: "notes", modules: [{ name: "notes" }], tasks: [{ name: "count" }] }),
+ *   run: ({ task, write }) => write(`Ran ${task}\n`)
  * });
  * @param options - The name, the file that marks a project and how to read it.
  * @returns The options.

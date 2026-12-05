@@ -86,6 +86,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `BuildReload`                          | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `buildSystemFeature`                   | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `BuildSystemOptions`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `BuildTaskRun`                         | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `BuildToolOptions`                     | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `buildToolsFeature`                    | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `Button`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -2119,7 +2120,24 @@ type BuildSystemOptions = {
   name: string; // The name the IDE shows, like "Make".
   projectFile: string; // The file that marks a folder as a project of this build system, like "Makefile".
   resolve: Resolve; // Reads the project: runs when the IDE imports or reloads it, off the UI thread.
+  run?: Run; // Runs one task `resolve` listed, once for each task of a run, in order. Write the output as it comes, stop when `signal` aborts, and throw to fail the run.
 };
+```
+
+### `BuildTaskRun`
+
+interface. What a build system's `run` is given for one task.
+
+```ts
+interface BuildTaskRun {
+  task: string; // The task's name, as `resolve` listed it.
+  args: readonly string[]; // The script parameters of the run configuration.
+  env: Readonly<Record<string, string>>; // The environment variables of the run configuration, to add to `process.env`.
+  projectPath: string; // The folder that holds the project file, with forward slashes.
+  signal: AbortSignal; // Aborted when the user stops the run; pass it to `spawn`, `fetch` and the like.
+  write: (text: string) => void; // Adds text to the run's output as it comes; end a line with `\n`.
+  writeError: (text: string) => void; // Adds text to the run's error output.
+}
 ```
 
 ### `BuildToolOptions`
@@ -2395,7 +2413,7 @@ export const banner = defineBanner({
 
 ### `defineBuildSystem`
 
-function. A build system, from `<name>.buildsystem.ts`: the IDE offers to load a folder that holds `projectFile`, and imports the modules, folders, libraries and tasks `resolve` returns, again when the file changes.
+function. A build system, from `<name>.buildsystem.ts`: the IDE offers to load a folder that holds `projectFile`, and imports the modules, folders, libraries and tasks `resolve` returns, again when the file changes. `run` runs those tasks from the IDE's tool window and run configurations.
 
 ```ts
 function defineBuildSystem(options: BuildSystemOptions): {
@@ -2404,6 +2422,11 @@ function defineBuildSystem(options: BuildSystemOptions): {
   resolve: (context: {
     projectPath: string;
   }) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<import("./index.ts").BuildProject>;
+  run?:
+    | ((
+        context: import("./index.ts").BuildTaskRun
+      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<void>)
+    | undefined;
 };
 ```
 
@@ -2413,7 +2436,8 @@ Example:
 export const buildSystem = defineBuildSystem({
   name: "Notes",
   projectFile: "notes.json",
-  resolve: () => ({ name: "notes", modules: [{ name: "notes", contentRoots: [{ path: ".", sources: ["src"] }] }] })
+  resolve: () => ({ name: "notes", modules: [{ name: "notes" }], tasks: [{ name: "count" }] }),
+  run: ({ task, write }) => write(`Ran ${task}\n`)
 });
 ```
 
@@ -12112,12 +12136,10 @@ runPlugin({ features: [bannerFeature({ todos: { run: () => ({ message: "A todo i
 
 ### `buildSystemFeature`
 
-function. Answers the host's `resolveBuildProject` with a build system entrypoint's project. A failure is answered, not thrown, so the IDE's sync view says why.
+function. Answers the host's `resolveBuildProject` with a build system entrypoint's project, and runs its tasks on `runBuildTasks`. A failure is answered, not thrown, so the IDE's sync and run views say why.
 
 ```ts
-function buildSystemFeature(
-  providers: Resolvers
-): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+function buildSystemFeature(providers: Providers): ({ link, connected }: PluginFeatureContext) => () => void;
 ```
 
 Example:

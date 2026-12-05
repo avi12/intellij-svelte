@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.ide
 
 import com.avi12.intellijsvelte.actions.actionHandlers
 import com.avi12.intellijsvelte.audio.audioHandlers
+import com.avi12.intellijsvelte.buildsystem.buildSystemHandlers
 import com.avi12.intellijsvelte.buildtool.buildToolHandlers
 import com.avi12.intellijsvelte.clipboard.clipboardHandlers
 import com.avi12.intellijsvelte.debug.debugHandlers
@@ -64,6 +65,7 @@ internal fun ideHandlers(context: IdeContext): Map<String, IdeHandler> =
     licensingHandlers(),
     buildToolHandlers(context),
     runHandlers(context),
+    buildSystemHandlers(context),
     debugHandlers(context),
     syntaxTreeHandlers(context),
     context.downloadsHandlers(),

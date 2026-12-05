@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { defineBuildSystem } from "intellij-svelte/entrypoints";
@@ -8,13 +8,21 @@ interface NotesFile {
   folders: string[];
 }
 
-/** A folder with a `notes.project.json` is imported as a project: one module per folder the file lists. */
+async function readNotes(projectPath: string) {
+  const text = await readFile(join(projectPath, "notes.project.json"), "utf8");
+  const notes: NotesFile = JSON.parse(text);
+  return notes;
+}
+
+/**
+ * A folder with a `notes.project.json` is imported as a project: one module per folder the file lists, and a task
+ * that counts their notes.
+ */
 export const buildSystem = defineBuildSystem({
   name: "Notes",
   projectFile: "notes.project.json",
   async resolve({ projectPath }) {
-    const text = await readFile(join(projectPath, "notes.project.json"), "utf8");
-    const { name, folders }: NotesFile = JSON.parse(text);
+    const { name, folders } = await readNotes(projectPath);
     return {
       name,
       modules: folders.map(folder => ({
@@ -35,5 +43,13 @@ export const buildSystem = defineBuildSystem({
         }
       ]
     };
+  },
+  async run({ projectPath, signal, write }) {
+    const { folders } = await readNotes(projectPath);
+    for (const folder of folders) {
+      signal.throwIfAborted();
+      const notes = await readdir(join(projectPath, folder));
+      write(`${folder}: ${notes.length} notes\n`);
+    }
   }
 });

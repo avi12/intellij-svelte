@@ -3,21 +3,22 @@ import { z } from "zod";
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import type { BuildSystemOptions } from "#src/pipeline/kinds/project/build-system.js";
 import { buildProjectSchema, BuildSystemMessageType } from "#src/protocol/areas/project/build-system.js";
+import type { BuildTaskRun } from "#src/protocol/areas/project/build-system.js";
 
-type Resolvers = Readonly<Record<string, Pick<BuildSystemOptions, "resolve">>>;
+type Providers = Readonly<Record<string, Pick<BuildSystemOptions, "resolve" | "run">>>;
 
 async function resolveProject({
   providers,
   provider,
   projectPath
 }: {
-  providers: Resolvers;
+  providers: Providers;
   provider: string;
   projectPath: string;
 }) {
   const found = providers[provider];
   if (found === undefined) {
-    return { error: `The build system "${provider}" is not part of the running plugin: build it again` };
+    return { error: missing(provider) };
   }
 
   try {
@@ -26,26 +27,127 @@ async function resolveProject({
       ? { project: parsed.data }
       : { error: `resolve() of "${provider}" returned an invalid project:\n${z.prettifyError(parsed.error)}` };
   } catch (error) {
-    return { error: error instanceof Error ? error.message : String(error) };
+    return { error: messageOf(error) };
+  }
+}
+
+function missing(provider: string) {
+  return `The build system "${provider}" is not part of the running plugin: build it again`;
+}
+
+function messageOf(error: unknown) {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/** Runs the tasks one after the other, and says why the run failed instead of throwing. */
+async function runTasks({
+  providers,
+  provider,
+  tasks,
+  context
+}: {
+  providers: Providers;
+  provider: string;
+  tasks: readonly string[];
+  context: Omit<BuildTaskRun, "task">;
+}) {
+  const found = providers[provider];
+  if (found === undefined) {
+    return { error: missing(provider) };
+  }
+
+  if (found.run === undefined) {
+    return { error: `The build system "${provider}" cannot run tasks: give defineBuildSystem a run function` };
+  }
+
+  try {
+    for (const task of tasks) {
+      context.signal.throwIfAborted();
+      await found.run({
+        ...context,
+        task
+      });
+    }
+
+    return { error: null };
+  } catch (error) {
+    return { error: messageOf(error) };
   }
 }
 
 /**
- * Answers the host's `resolveBuildProject` with a build system entrypoint's project. A failure is answered, not
- * thrown, so the IDE's sync view says why.
+ * Answers the host's `resolveBuildProject` with a build system entrypoint's project, and runs its tasks on
+ * `runBuildTasks`. A failure is answered, not thrown, so the IDE's sync and run views say why.
  *
  * @example
  * runPlugin({ features: [buildSystemFeature({ notes: buildSystem })] });
  * @param providers - The build system entrypoints, by name.
  * @returns The feature `runPlugin` attaches.
  */
-export function buildSystemFeature(providers: Resolvers) {
-  return ({ link, connected }: PluginFeatureContext) =>
-    link.onMessage(BuildSystemMessageType.RESOLVE_BUILD_PROJECT, async ({ data }) => {
-      await connected;
-      return resolveProject({
-        providers,
-        ...data
-      });
-    });
+export function buildSystemFeature(providers: Providers) {
+  return ({ link, connected }: PluginFeatureContext) => {
+    const running = new Map<string, AbortController>();
+    const listeners = [
+      link.onMessage(BuildSystemMessageType.RESOLVE_BUILD_PROJECT, async ({ data }) => {
+        await connected;
+        return resolveProject({
+          providers,
+          ...data
+        });
+      }),
+      link.onMessage(BuildSystemMessageType.RUN_BUILD_TASKS, async ({ data }) => {
+        const { runId, provider, tasks, args, env, projectPath } = data;
+        const controller = new AbortController();
+        // Before anything is awaited, so a stop that follows right away finds it
+        running.set(runId, controller);
+        function send({ text, isError }: { text: string; isError: boolean }) {
+          link.notify(BuildSystemMessageType.BUILD_TASK_OUTPUT, {
+            runId,
+            text,
+            isError
+          });
+        }
+
+        try {
+          await connected;
+          return await runTasks({
+            providers,
+            provider,
+            tasks,
+            context: {
+              args,
+              env,
+              projectPath,
+              signal: controller.signal,
+              write: text =>
+                send({
+                  text,
+                  isError: false
+                }),
+              writeError: text =>
+                send({
+                  text,
+                  isError: true
+                })
+            }
+          });
+        } finally {
+          running.delete(runId);
+        }
+      }),
+      link.onMessage(BuildSystemMessageType.CANCEL_BUILD_TASKS, ({ data: { runId } }) => {
+        running.get(runId)?.abort();
+      })
+    ];
+
+    return () => {
+      for (const controller of running.values()) {
+        controller.abort();
+      }
+
+      for (const stop of listeners) {
+        stop();
+      }
+    };
+  };
 }

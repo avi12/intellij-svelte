@@ -57,7 +57,10 @@ abstract class HostUnlinkedBuildAware(
     listener: ExternalSystemProjectLinkListener,
     parentDisposable: Disposable
   ) {
-    settingsOf(project).subscribe(
+    val settings = settingsOf(project)
+    // Before listening: the IDE hears of the relink through its own listeners
+    settings.relinkWhenWatchedAgain()
+    settings.subscribe(
       object : ExternalSystemSettingsListener<HostBuildProjectSettings> {
         override fun onProjectsLinked(settings: Collection<HostBuildProjectSettings>) {
           settings.forEach { listener.onProjectLinked(it.externalProjectPath) }

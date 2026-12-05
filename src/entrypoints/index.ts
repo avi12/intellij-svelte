@@ -55,7 +55,7 @@ export type { LogCommit } from "#src/protocol/areas/project/log-column.js";
 export type { CheckinCommit } from "#src/protocol/areas/project/checkin.js";
 export type { BuildSystemOptions } from "#src/pipeline/kinds/project/build-system.js";
 export { BuildDependencyScope } from "#src/protocol/areas/project/build-system.js";
-export type { BuildProject } from "#src/protocol/areas/project/build-system.js";
+export type { BuildProject, BuildTaskRun } from "#src/protocol/areas/project/build-system.js";
 export type { BuildToolOptions } from "#src/pipeline/kinds/project/build-tool.js";
 export type { BuildReload } from "#src/protocol/areas/project/build-tool.js";
 export type {

@@ -2,12 +2,23 @@ import { z } from "zod";
 
 import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
 import { templatePathSchema } from "#src/protocol/areas/project/templates.js";
+import { nothingSchema } from "#src/protocol/schemas/message-schemas.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
-/** External build systems: the host sends `resolveBuildProject` when the IDE imports or reloads a project. */
+/**
+ * External build systems: the host sends `resolveBuildProject` when the IDE imports or reloads a project,
+ * `runBuildTasks` when it runs tasks and `cancelBuildTasks` when it stops them; the app streams their output with
+ * `buildTaskOutput`.
+ */
 export const BuildSystemMessageType = {
-  RESOLVE_BUILD_PROJECT: "resolveBuildProject"
+  RESOLVE_BUILD_PROJECT: "resolveBuildProject",
+  RUN_BUILD_TASKS: "runBuildTasks",
+  CANCEL_BUILD_TASKS: "cancelBuildTasks",
+  BUILD_TASK_OUTPUT: "buildTaskOutput"
 } as const;
+
+/** What a build system's entrypoint exports. */
+export const BUILD_SYSTEM_EXPORT = "buildSystem";
 
 /** Where a dependency is used, as the IDE names it. */
 export const BuildDependencyScope = {
@@ -124,17 +135,71 @@ const resolveRequestSchema = z.object({
 /** The project, or why it could not be read, which the IDE's sync view shows. */
 const buildAnswerSchema = z.union([z.object({ project: buildProjectSchema }), z.object({ error: z.string() })]);
 
+/** What a build system's `run` is given for one task. */
+export interface BuildTaskRun {
+  /** The task's name, as `resolve` listed it. */
+  readonly task: string;
+  /** The script parameters of the run configuration. */
+  readonly args: readonly string[];
+  /** The environment variables of the run configuration, to add to `process.env`. */
+  readonly env: Readonly<Record<string, string>>;
+  /** The folder that holds the project file, with forward slashes. */
+  readonly projectPath: string;
+  /** Aborted when the user stops the run; pass it to `spawn`, `fetch` and the like. */
+  readonly signal: AbortSignal;
+  /** Adds text to the run's output as it comes; end a line with `\n`. */
+  write(text: string): void;
+  /** Adds text to the run's error output. */
+  writeError(text: string): void;
+}
+
+const runIdSchema = z.object({ runId: nameSchema });
+
+const runTasksRequestSchema = runIdSchema.extend({
+  provider: nameSchema,
+  projectPath: nameSchema,
+  tasks: z.array(nameSchema),
+  args: z.array(z.string()),
+  env: z.record(z.string(), z.string())
+});
+
+/** Why the run failed, or null when every task finished. */
+const runTasksAnswerSchema = z.object({ error: z.string().nullable() });
+
+const taskOutputSchema = runIdSchema.extend({
+  text: z.string(),
+  isError: z.boolean()
+});
+
 /** What each message of this area carries and what answering it returns. */
 export interface BuildSystemProtocolMap {
   [BuildSystemMessageType.RESOLVE_BUILD_PROJECT]: ProtocolWithReturn<
     z.infer<typeof resolveRequestSchema>,
     z.infer<typeof buildAnswerSchema>
   >;
+  [BuildSystemMessageType.RUN_BUILD_TASKS]: ProtocolWithReturn<
+    z.infer<typeof runTasksRequestSchema>,
+    z.infer<typeof runTasksAnswerSchema>
+  >;
+  [BuildSystemMessageType.CANCEL_BUILD_TASKS]: ProtocolWithReturn<z.infer<typeof runIdSchema>, void>;
+  [BuildSystemMessageType.BUILD_TASK_OUTPUT]: ProtocolWithReturn<z.infer<typeof taskOutputSchema>, void>;
 }
 
 export const BUILD_SYSTEM_SCHEMAS = {
   [BuildSystemMessageType.RESOLVE_BUILD_PROJECT]: {
     data: resolveRequestSchema,
     returns: buildAnswerSchema
+  },
+  [BuildSystemMessageType.RUN_BUILD_TASKS]: {
+    data: runTasksRequestSchema,
+    returns: runTasksAnswerSchema
+  },
+  [BuildSystemMessageType.CANCEL_BUILD_TASKS]: {
+    data: runIdSchema,
+    returns: nothingSchema
+  },
+  [BuildSystemMessageType.BUILD_TASK_OUTPUT]: {
+    data: taskOutputSchema,
+    returns: nothingSchema
   }
 } as const satisfies Record<keyof BuildSystemProtocolMap, MessageSchemas>;

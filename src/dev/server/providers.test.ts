@@ -61,6 +61,44 @@ test("a provider added, edited or removed answers at once, and the IDE is told t
   await ide.stop();
 });
 
+test("a build system, which exports buildSystem, swaps its run as it is edited and goes when removed", async () => {
+  const ide = await createFakeIde({ features: [providersInDevelopment] });
+  const written: string[] = [];
+  ide.host.onMessage(MessageType.REFRESH_PROVIDERS, () => {});
+  ide.host.onMessage(MessageType.BUILD_TASK_OUTPUT, ({ data: { text } }) => {
+    written.push(text);
+  });
+
+  async function ran(text?: string) {
+    provideInDevelopment(
+      text === undefined
+        ? {}
+        : {
+            "../entrypoints/notes.buildsystem.ts": {
+              buildSystem: {
+                resolve: () => ({}),
+                run: ({ write }: { write(chunk: string): void }) => write(text)
+              }
+            }
+          }
+    );
+    return ide.host.sendMessage(MessageType.RUN_BUILD_TASKS, {
+      runId: "build-1",
+      provider: "notes",
+      projectPath: "C:/project",
+      tasks: ["count"],
+      args: [],
+      env: {}
+    });
+  }
+
+  assert.deepEqual(await ran("added"), { error: null });
+  assert.deepEqual(await ran("edited"), { error: null });
+  assert.match((await ran()).error ?? "", /not part of the running plugin/u);
+  assert.deepEqual(written, ["added", "edited"]);
+  await ide.stop();
+});
+
 test("a postfix entrypoint, which has templates and no run of its own, is taken", context => {
   const errors = context.mock.method(console, "error", () => {});
   provideInDevelopment({

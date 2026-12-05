@@ -10,6 +10,7 @@ import com.intellij.openapi.externalSystem.settings.ExternalSystemSettingsListen
 import com.intellij.openapi.project.Project
 import com.intellij.util.messages.Topic
 import com.intellij.util.xmlb.annotations.XCollection
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** What the IDE keeps of one linked project: nothing beyond what every external system keeps. */
 class HostBuildProjectSettings : ExternalProjectSettings() {
@@ -68,6 +69,24 @@ open class HostBuildSettings(
     project
   ),
   PersistentStateComponent<HostBuildSettingsState> {
+  private val isWatched = AtomicBoolean()
+
+  /**
+   * The IDE hangs the auto-reload of a linked project on the build system's extension, and gives it only when a
+   * project is linked or the settings are first read. A build system a development run takes out and adds again
+   * meets the same settings, so on the second watch each project is linked anew.
+   */
+  fun relinkWhenWatchedAgain() {
+    val isFirstWatch = isWatched.compareAndSet(false, true)
+    if (isFirstWatch) {
+      return
+    }
+    linkedProjectsSettings.toList().forEach {
+      unlinkExternalProject(it.externalProjectPath)
+      linkProject(it)
+    }
+  }
+
   override fun getState(): HostBuildSettingsState = HostBuildSettingsState().also(::fillState)
 
   override fun loadState(state: HostBuildSettingsState) {

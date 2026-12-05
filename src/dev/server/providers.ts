@@ -21,6 +21,7 @@ import { symbolsFeature } from "#src/app/features/navigation/symbols.js";
 import { buildSystemFeature } from "#src/app/features/project/build-system.js";
 import { logColumnFeature } from "#src/app/features/project/log-column.js";
 import { refreshProviders } from "#src/ide/project/providers.js";
+import { BUILD_SYSTEM_EXPORT } from "#src/protocol/areas/project/build-system.js";
 
 // Under `dev` the providers of the language kinds are not part of the entry: a
 // module that accepts its own updates imports them all by a glob, so adding,
@@ -36,14 +37,20 @@ const providerSchema = z.looseObject({
 const templatesSchema = z.looseObject({ templates: z.record(z.string(), providerSchema) });
 
 const columnSchema = z.looseObject({ values: providerSchema.shape.run });
-const buildSystemSchema = z.looseObject({ resolve: providerSchema.shape.run });
+const buildSystemSchema = z.looseObject({
+  resolve: providerSchema.shape.run,
+  run: providerSchema.shape.run.optional()
+});
 
 function table<Options>({
   feature,
-  shape = providerSchema
+  shape = providerSchema,
+  exportName
 }: {
   feature: (providers: Readonly<Record<string, Options>>) => PluginFeature;
   shape?: z.ZodType;
+  /** What the files export, when it is not their second extension. */
+  exportName?: string;
 }) {
   const providers: Record<string, Options> = {};
   function isShaped(value: unknown) {
@@ -51,6 +58,7 @@ function table<Options>({
   }
   const optionsSchema = z.custom<Options>(isShaped, "a run function is missing");
   return {
+    exportName,
     feature: feature(providers),
     clear() {
       for (const name of Object.keys(providers)) {
@@ -63,7 +71,7 @@ function table<Options>({
   };
 }
 
-/** One table per language kind, under the name of its files' second extension, which is also what they export. */
+/** One table per language kind, under the name of its files' second extension, which is mostly what they export. */
 const TABLES = {
   diagnostics: table({ feature: diagnosticsFeature }),
   inlays: table({ feature: inlaysFeature }),
@@ -87,7 +95,8 @@ const TABLES = {
   search: table({ feature: searchFeature }),
   buildsystem: table({
     feature: buildSystemFeature,
-    shape: buildSystemSchema
+    shape: buildSystemSchema,
+    exportName: BUILD_SYSTEM_EXPORT
   }),
   column: table({
     feature: logColumnFeature,
@@ -122,10 +131,11 @@ export function provideInDevelopment(modules: Readonly<Record<string, unknown>>)
     }
 
     const exports = z.record(z.string(), z.unknown()).safeParse(module);
+    const exportName = TABLES[kind].exportName ?? kind;
     try {
-      TABLES[kind].add(name, exports.data?.[kind]);
+      TABLES[kind].add(name, exports.data?.[exportName]);
     } catch (error) {
-      console.error(`${file}: export "${kind}" as define*() returns it (${String(error)})`);
+      console.error(`${file}: export "${exportName}" as define*() returns it (${String(error)})`);
     }
   }
 

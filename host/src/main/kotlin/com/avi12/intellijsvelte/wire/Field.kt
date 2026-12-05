@@ -276,4 +276,6 @@ internal object Field {
   const val CLASSES = "classes"
   const val TASKS = "tasks"
   const val GROUP = "group"
+  const val RUN_ID = "runId"
+  const val IS_ERROR = "isError"
 }

@@ -158,9 +158,12 @@ test("a build system's classes and registrations come and go live, and an edit c
   const edited = await planned("notes.toml");
   assert.equal(split(none.pluginXml).contributions.length, 0);
   const { contributions } = split(added.pluginXml);
-  assert.equal(contributions.length, 3);
+  assert.equal(contributions.length, 5);
   assert.ok(contributions.every(contribution => !contribution.isStatic));
-  assert.match(added.pluginXml.extensions?.join("") ?? "", /com\.example\.p\.notes\.system\.in\.process/u);
+  const extensions = added.pluginXml.extensions?.join("") ?? "";
+  assert.match(extensions, /com\.example\.p\.notes\.system\.in\.process/u);
+  assert.match(extensions, /<configurationType implementation="[\w.]+\.NotesBuildSystemConfigurations"/u);
+  assert.match(extensions, /<toolWindow id="Notes"[^>]* factoryClass="[\w.]+\.NotesBuildSystemToolWindow"/u);
   assert.deepEqual(edited.pluginXml, added.pluginXml);
   assert.deepEqual(edited.hostFiles, added.hostFiles);
   assert.notEqual(edited.hostProperties?.[BUILD_SYSTEM_PROPERTY], added.hostProperties?.[BUILD_SYSTEM_PROPERTY]);
