@@ -12,6 +12,7 @@ fn class(
         methods,
         calls,
         body,
+        fields: &[],
     }
 }
 
@@ -85,4 +86,15 @@ fn enhanced_redefinition_takes_a_reshaped_class_and_names_it_as_renewed() {
     assert_eq!(found.swapped, 2);
     let renewed = BTreeMap::from([("p.A".to_owned(), "p.A".to_owned())]);
     assert_eq!(found.renewed, renewed);
+}
+
+#[test]
+fn an_added_instance_field_is_reported_as_unset_and_a_static_one_is_not() {
+    let running = jar(&[class("p/A", &["a"], &[], 1)]);
+    let built = jar(&[Source {
+        fields: &[("cache", ACC_PRIVATE), ("SHARED", ACC_STATIC)],
+        ..class("p/A", &["a"], &[], 1)
+    }]);
+    let found = split(&running, &built, Redefinition::Enhanced);
+    assert_eq!(found.unset, ["p.A.cache"]);
 }

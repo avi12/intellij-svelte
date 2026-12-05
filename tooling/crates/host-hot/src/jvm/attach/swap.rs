@@ -160,7 +160,19 @@ pub(crate) fn swap(exchange: &Path, installed: &Path, built: &Path) -> Result<Sw
         // The agent takes a failed jar for what runs; handing back what does corrects it
         hand(exchange, &previous)?;
     }
+    let is_swapped = matches!(said, Some(Ok(_)));
+    if is_swapped && !split.unset.is_empty() {
+        println!("{}", unset_notice(&split.unset));
+    }
     Ok(outcome(said, held, renewed))
+}
+
+/// Why added instance fields stay empty, and what fills them.
+fn unset_notice(fields: &[String]) -> String {
+    format!(
+        "New instance fields stay null or zero on objects made before this edit: {}. The JVM runs          no constructor again. Contributions are registered again, but the IDE keeps its          services and other long-lived objects; to initialize them, stop `dev` (Ctrl+C) and run          it again.",
+        fields.join(", ")
+    )
 }
 
 /// What the agent's answer, or its silence, means.

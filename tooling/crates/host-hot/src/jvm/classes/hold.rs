@@ -36,6 +36,9 @@ pub(crate) struct Split {
     /// The classes whose shape changed, by dotted name, each with the name it now has: what holds
     /// an instance of one is made again.
     pub(crate) renewed: BTreeMap<String, String>,
+    /// The instance fields a swap adds to a class the JVM runs, as `p.C.field`: no constructor
+    /// runs again, so objects made before keep them null or zero.
+    pub(crate) unset: Vec<String>,
 }
 
 fn simple(name: &str) -> &str {
@@ -293,6 +296,20 @@ fn inherits(
             .is_some_and(|class| supertypes(class).any(|found| inherits(found, classes, renewed)))
 }
 
+/// The instance fields `new` has and `old` lacks.
+fn added_fields(name: &str, old: &Class, new: &Class) -> Vec<String> {
+    new.shape
+        .members
+        .iter()
+        .filter(|(member, access)| {
+            let is_field = !member.descriptor.starts_with('(');
+            let is_instance = *access & ACC_STATIC == 0;
+            is_field && is_instance && !old.shape.members.contains_key(member)
+        })
+        .map(|(member, _)| format!("{}.{}", dotted(name), member.name))
+        .collect()
+}
+
 fn split_enhanced(running: &Entries, built: &Entries) -> Split {
     let (rewritten, versions) = versioned(running, built);
     let before = classes_of(running);
@@ -300,6 +317,7 @@ fn split_enhanced(running: &Entries, built: &Entries) -> Split {
     let mut held = BTreeMap::new();
     let mut renewed = BTreeMap::new();
     let mut swapped = 0;
+    let mut unset = Vec::new();
     for (entry, bytes) in &rewritten {
         let Some(name) = class_name(entry) else {
             continue;
@@ -315,6 +333,9 @@ fn split_enhanced(running: &Entries, built: &Entries) -> Split {
             continue;
         }
         swapped += 1;
+        if let Some((old, new)) = before.get(name).zip(after.get(name)) {
+            unset.extend(added_fields(name, old, new));
+        }
         let is_reshaped = before
             .get(name)
             .zip(after.get(name))
@@ -340,6 +361,7 @@ fn split_enhanced(running: &Entries, built: &Entries) -> Split {
         merged,
         swapped,
         renewed,
+        unset,
         held: held
             .into_iter()
             .map(|(name, reason)| (dotted(name), reason))
@@ -395,6 +417,7 @@ fn split_standard(running: &Entries, built: &Entries) -> Split {
         merged: merge(running, built, &plugin.held),
         swapped: changed.len() - plugin.held.len(),
         renewed: BTreeMap::new(),
+        unset: Vec::new(),
         held: plugin
             .held
             .into_iter()

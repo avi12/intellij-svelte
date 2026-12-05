@@ -7,6 +7,8 @@ pub(super) struct Source {
     pub(super) calls: &'static [(&'static str, &'static str)],
     /// Stands for the method bodies: other bytes, same shape.
     pub(super) body: u32,
+    /// The fields, each with its access flags.
+    pub(super) fields: &'static [(&'static str, u16)],
 }
 
 /// Constant pool tags of the class file format.
@@ -52,6 +54,12 @@ pub(super) fn class_file(source: &Source) -> Vec<u8> {
     let parent = pool.class("java/lang/Object");
     let descriptor = pool.text("()V");
     let methods: Vec<u16> = source.methods.iter().map(|name| pool.text(name)).collect();
+    let int = pool.text("I");
+    let fields: Vec<(u16, u16)> = source
+        .fields
+        .iter()
+        .map(|(name, access)| (pool.text(name), *access))
+        .collect();
     for (owner, method) in source.calls {
         let owner = pool.class(owner);
         let name = pool.text(method);
@@ -65,10 +73,17 @@ pub(super) fn class_file(source: &Source) -> Vec<u8> {
     bytes.extend(u16::try_from(pool.0.len() + 1).unwrap().to_be_bytes());
     bytes.extend(pool.0.concat());
     let count = u16::try_from(methods.len()).unwrap();
-    // Access, this, super, no interfaces, no fields, the methods
-    for value in [1, this, parent, 0, 0, count] {
+    let field_count = u16::try_from(fields.len()).unwrap();
+    // Access, this, super, no interfaces, the fields, the methods
+    for value in [1, this, parent, 0, field_count] {
         bytes.extend(value.to_be_bytes());
     }
+    for (name, access) in fields {
+        for value in [access, name, int, 0] {
+            bytes.extend(value.to_be_bytes());
+        }
+    }
+    bytes.extend(count.to_be_bytes());
     for method in methods {
         for value in [1, method, descriptor, 0] {
             bytes.extend(value.to_be_bytes());

@@ -211,7 +211,7 @@ takes depends on what the agent wrote in `capability.txt`:
   and interfaces come and go. A class whose superclass is taken away or replaced, and an enum whose constants change,
   come under a new name (`p.C$$v1`), with every class that names them redefined to name it. Static fields a redefinition
   added are initialized from a second initialization of the new class; instance fields of objects that already exist
-  stay unset, so the apply request's `redefined` map makes the host register again every contribution that names a
+  stay unset (`dev` names them and says why), so the apply request's `redefined` map makes the host register again every contribution that names a
   reshaped class
 - `standard`: a class is held back, and named with the reason, when it adds, removes or reshapes a member or changes its
   hierarchy or nest, or when it uses what only a held class would bring. The jar handed to the agent is the built one
