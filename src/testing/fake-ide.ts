@@ -24,6 +24,7 @@ import { filesFake } from "./areas/files.ts";
 import { mediaFake } from "./areas/media.ts";
 import { panelsFake } from "./areas/panels.ts";
 import { runtimeFake } from "./areas/runtime.ts";
+import { screensFake } from "./areas/screens.ts";
 import { storageFake } from "./areas/storage.ts";
 import { tabsFake } from "./areas/tabs.ts";
 
@@ -133,6 +134,7 @@ export async function createFakeIde({ documents, answers, ...definition }: FakeI
     ...runtimeFake(context),
     ...mediaFake(context),
     ...badgeFake(context),
+    ...screensFake(context),
     ...panelsFake(context)
   };
 

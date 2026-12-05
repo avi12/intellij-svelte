@@ -50,6 +50,7 @@ import type { FilesProtocolMap } from "./areas/web/files.ts";
 import type { MediaProtocolMap } from "./areas/web/media.ts";
 import type { PanelsProtocolMap } from "./areas/web/panels.ts";
 import type { RuntimeProtocolMap } from "./areas/web/runtime.ts";
+import type { ScreensProtocolMap } from "./areas/web/screens.ts";
 import type { StorageProtocolMap } from "./areas/web/storage.ts";
 import type { TabsProtocolMap } from "./areas/web/tabs.ts";
 
@@ -115,4 +116,5 @@ export interface IdeProtocolMap
     RuntimeProtocolMap,
     MediaProtocolMap,
     BadgeProtocolMap,
+    ScreensProtocolMap,
     PanelsProtocolMap {}

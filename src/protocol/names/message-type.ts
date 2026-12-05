@@ -50,6 +50,7 @@ import { FilesMessageType } from "#src/protocol/areas/web/files.js";
 import { MediaMessageType } from "#src/protocol/areas/web/media.js";
 import { PanelsMessageType } from "#src/protocol/areas/web/panels.js";
 import { RuntimeMessageType } from "#src/protocol/areas/web/runtime.js";
+import { ScreensMessageType } from "#src/protocol/areas/web/screens.js";
 import { StorageMessageType } from "#src/protocol/areas/web/storage.js";
 import { TabsMessageType } from "#src/protocol/areas/web/tabs.js";
 
@@ -112,6 +113,7 @@ export const MessageType = {
   ...RuntimeMessageType,
   ...MediaMessageType,
   ...BadgeMessageType,
+  ...ScreensMessageType,
   ...PanelsMessageType
 } as const;
 

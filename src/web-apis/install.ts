@@ -13,6 +13,7 @@ import { queryLocalFonts } from "./page/fonts.ts";
 import { matchMedia } from "./page/match-media.ts";
 import { open } from "./page/window.ts";
 import { RUNTIME_GLOBALS } from "./runtime/globals.ts";
+import { SCREEN_GLOBALS } from "./screens/globals.ts";
 import { STORAGE_GLOBALS } from "./storage/globals.ts";
 import { localStorage, sessionStorage } from "./storage/storage.ts";
 import type { WebGlobals } from "./web-globals.ts";
@@ -60,6 +61,7 @@ export function installWebApis() {
     NETWORK_GLOBALS,
     ORIGIN_GLOBALS,
     RUNTIME_GLOBALS,
+    SCREEN_GLOBALS,
     STORAGE_GLOBALS,
     WORKER_GLOBALS
   ];

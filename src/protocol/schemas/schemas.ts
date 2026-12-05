@@ -50,6 +50,7 @@ import { FILES_SCHEMAS } from "#src/protocol/areas/web/files.js";
 import { MEDIA_SCHEMAS } from "#src/protocol/areas/web/media.js";
 import { PANELS_SCHEMAS } from "#src/protocol/areas/web/panels.js";
 import { RUNTIME_SCHEMAS } from "#src/protocol/areas/web/runtime.js";
+import { SCREENS_SCHEMAS } from "#src/protocol/areas/web/screens.js";
 import { STORAGE_SCHEMAS } from "#src/protocol/areas/web/storage.js";
 import { TABS_SCHEMAS } from "#src/protocol/areas/web/tabs.js";
 import type { IdeProtocolMap } from "#src/protocol/protocol-map.js";
@@ -116,5 +117,6 @@ export const MESSAGE_SCHEMAS = {
   ...RUNTIME_SCHEMAS,
   ...MEDIA_SCHEMAS,
   ...BADGE_SCHEMAS,
+  ...SCREENS_SCHEMAS,
   ...PANELS_SCHEMAS
 } as const satisfies Record<keyof IdeProtocolMap, MessageSchemas>;
