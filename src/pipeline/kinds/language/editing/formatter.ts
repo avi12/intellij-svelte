@@ -10,20 +10,38 @@ import {
   runSchema
 } from "#src/pipeline/kinds/language/language-kind.js";
 import type { MaybePromise, PlannedProvider } from "#src/pipeline/kinds/language/language-kind.js";
+import { FormatAction } from "#src/protocol/areas/language/editing/formatter.js";
 import type { FormatStyle } from "#src/protocol/areas/language/editing/formatter.js";
-import type { LanguageDocument } from "#src/protocol/areas/language/language-document.js";
+import type { LanguageDocument, TextRange } from "#src/protocol/areas/language/language-document.js";
 
 /** What a formatter's `run` is given: the document and the IDE's code style for its file. */
 export type FormatContext = LanguageDocument & Readonly<FormatStyle>;
 
+/** What `formatRange` is given: the formatter's context and the selection, as `start` and `end`. */
+export type FormatRangeContext = FormatContext & TextRange;
+
 type FormatterRun = (context: FormatContext) => MaybePromise<string | null | undefined>;
+
+type FormatterRangeRun = (context: FormatRangeContext) => MaybePromise<string | null | undefined>;
+
+function optionalRun<Run extends (input: never) => unknown>(message: string) {
+  return z.custom<Run>(value => typeof value === "function", message).optional();
+}
 
 /** What a formatter entrypoint says about itself: the files it formats, and how. */
 const formatterOptionsSchema = z.object({
   filePatterns: filePatternsSchema,
   /** What the IDE calls the formatter in its messages; left out, the entrypoint's name. */
   name: z.string().min(1).optional(),
-  run: runSchema<FormatterRun>()
+  run: runSchema<FormatterRun>(),
+  /** The text that takes a selection's place; left out, Reformat Code on a selection is not this formatter's. */
+  [FormatAction.SELECTION]: optionalRun<FormatterRangeRun>(
+    "formatRange is a function that returns the text of the selection: formatRange({ text, start, end }) { return x }"
+  ),
+  /** The whole text with its imports tidied, for Optimize Imports; left out, the action is not offered. */
+  [FormatAction.IMPORTS]: optionalRun<FormatterRun>(
+    "optimizeImports is a function that returns the whole text: optimizeImports({ text }) { return text }"
+  )
 });
 
 /** The options of a formatter entrypoint as it writes them. */
@@ -38,6 +56,8 @@ const EXPORT_NAME = "formatter";
 
 interface PlannedFormatter extends PlannedProvider {
   readonly displayName: string;
+  readonly formatsSelection: boolean;
+  readonly optimizesImports: boolean;
 }
 
 /** `<name>.formatter.ts`: what Reformat Code makes of the files it covers. */
@@ -48,8 +68,10 @@ export const formatterKind = {
   exportName: EXPORT_NAME,
   optionsSchema: formatterOptionsSchema,
   async plan({ entrypoint: { name, file }, readOptions }) {
-    const { filePatterns, name: displayName = name } = await readOptions();
+    const { filePatterns, name: displayName = name, formatRange, optimizeImports } = await readOptions();
     return {
+      formatsSelection: formatRange !== undefined,
+      optimizesImports: optimizeImports !== undefined,
       name,
       file,
       filePatterns,
@@ -77,6 +99,10 @@ export const formatterKind = {
     providerProperties({
       key: FORMATTER_PROPERTY,
       planned,
-      describe: ({ displayName }) => ({ name: displayName })
+      describe: ({ displayName, formatsSelection, optimizesImports }) => ({
+        name: displayName,
+        formatsSelection,
+        optimizesImports
+      })
     })
 } satisfies EntrypointKindDefinition<typeof formatterOptionsSchema, PlannedFormatter>;

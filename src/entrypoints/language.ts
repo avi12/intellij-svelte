@@ -40,7 +40,11 @@ export {
   defineReferences
 } from "./define-language.ts";
 export type { CodeStyleOptions } from "#src/pipeline/kinds/language/editing/code-style.js";
-export type { FormatContext, FormatterOptions } from "#src/pipeline/kinds/language/editing/formatter.js";
+export type {
+  FormatContext,
+  FormatRangeContext,
+  FormatterOptions
+} from "#src/pipeline/kinds/language/editing/formatter.js";
 export type { PostfixContext, PostfixOptions } from "#src/pipeline/kinds/language/editing/postfix.js";
 export type { RenameContext, RenameOptions, RenamePreparation } from "#src/pipeline/kinds/language/editing/rename.js";
 export type { PostfixResult } from "#src/protocol/areas/language/editing/postfix.js";

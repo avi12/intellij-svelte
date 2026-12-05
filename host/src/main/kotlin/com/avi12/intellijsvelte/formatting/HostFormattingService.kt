@@ -3,6 +3,8 @@ package com.avi12.intellijsvelte.formatting
 import com.avi12.intellijsvelte.documents.languageIdOf
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.booleanOrNull
+import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.toJson
@@ -15,14 +17,28 @@ import com.avi12.intellijsvelte.wire.MessageType
 import com.intellij.formatting.service.AsyncDocumentFormattingService
 import com.intellij.formatting.service.AsyncFormattingRequest
 import com.intellij.formatting.service.FormattingService
+import com.intellij.lang.ImportOptimizer
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiFile
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
 private const val ANSWER_TIMEOUT_SECONDS = 20L
 private const val SERVICE_NAME = "intellij-svelte"
+
+internal fun withLineFeeds(text: String): String = text.replace("\r\n", "\n").replace('\r', '\n')
+
+private fun ProviderSpec.supports(feature: FormattingService.Feature): Boolean {
+  val field =
+    when (feature) {
+      FormattingService.Feature.FORMAT_FRAGMENTS -> Field.FORMATS_SELECTION
+      FormattingService.Feature.OPTIMIZE_IMPORTS -> Field.OPTIMIZES_IMPORTS
+      else -> return false
+    }
+  return settings.member(field).booleanOrNull() == true
+}
 
 private fun specFor(
   project: Project,
@@ -34,6 +50,7 @@ private class HostFormattingTask(
   private val project: Project,
   private val request: AsyncFormattingRequest,
   private val spec: ProviderSpec,
+  private val selection: TextRange?,
   private val message: () -> JsonValue
 ) : AsyncDocumentFormattingService.FormattingTask {
   @Volatile private var pending: CompletableFuture<*>? = null
@@ -56,9 +73,14 @@ private class HostFormattingTask(
         request.onError(SERVICE_NAME, "The formatter $name did not answer")
         return@whenComplete
       }
-      val formatted = answer.stringOrNull()?.replace("\r\n", "\n")?.replace('\r', '\n')
-      request.onTextReady(formatted ?: request.documentText)
+      val formatted = answer.stringOrNull()?.let(::withLineFeeds)
+      request.onTextReady(formatted?.let(::placed) ?: request.documentText)
     }
+  }
+
+  private fun placed(formatted: String): String {
+    val range = selection ?: return formatted
+    return request.documentText.replaceRange(range.startOffset, range.endOffset, formatted)
   }
 
   override fun cancel(): Boolean {
@@ -70,9 +92,27 @@ private class HostFormattingTask(
   override fun isRunUnderProgress(): Boolean = true
 }
 
-/** Reformat Code in the files a formatter entrypoint covers: the whole file, as the app returns it. */
+/**
+ * Reformat Code, on a file or a selection, and Optimize Imports in the files a formatter entrypoint covers, as the app
+ * answers. What a formatter does is read at each action, so an edit of it applies at once.
+ */
 class HostFormattingService : AsyncDocumentFormattingService() {
-  override fun getFeatures(): MutableSet<FormattingService.Feature> = mutableSetOf()
+  override fun getFeatures(): MutableSet<FormattingService.Feature> =
+    mutableSetOf(FormattingService.Feature.FORMAT_FRAGMENTS, FormattingService.Feature.OPTIMIZE_IMPORTS)
+
+  // A selection of a file whose formatter has no formatRange stays with the IDE's own formatter
+  override fun canFormat(
+    file: PsiFile,
+    vararg features: FormattingService.Feature
+  ): Boolean {
+    val spec = specFor(file.project, file.name) ?: return false
+    return features.all { spec.supports(it) }
+  }
+
+  override fun getImportOptimizers(file: PsiFile): MutableSet<ImportOptimizer> {
+    val spec = specFor(file.project, file.name)?.takeIf { it.supports(FormattingService.Feature.OPTIMIZE_IMPORTS) }
+    return spec?.let { mutableSetOf<ImportOptimizer>(HostImportOptimizer(it)) } ?: mutableSetOf()
+  }
 
   override fun canFormat(file: PsiFile): Boolean = specFor(file.project, file.name) != null
 
@@ -93,8 +133,19 @@ class HostFormattingService : AsyncDocumentFormattingService() {
         Field.USE_TABS to indent.USE_TAB_CHARACTER.toJson(),
         Field.PRINT_WIDTH to settings.getRightMargin(context.containingFile.language).coerceAtLeast(1).toJson()
       )
+    val selection = request.formattingRanges.singleOrNull()?.takeIf { it.length < request.documentText.length }
+    val isForeignSelection = selection != null && !spec.supports(FormattingService.Feature.FORMAT_FRAGMENTS)
+    if (isForeignSelection) {
+      return null
+    }
+    val action = selection?.let { FormatAction.SELECTION } ?: FormatAction.DOCUMENT
+    val range =
+      selection?.let {
+        mapOf(Field.RANGE to jsonObject(Field.START to it.startOffset.toJson(), Field.END to it.endOffset.toJson()))
+      }
     val version = FileDocumentManager.getInstance().getDocument(file)?.modificationStamp ?: 0L
     val snapshot = DocumentSnapshot(file.path, languageIdOf(file), request.documentText, version)
-    return HostFormattingTask(project, request, spec) { snapshot.toRequest(spec.provider, null, extras) }
+    val asked = extras + (Field.ACTION to action.wireName.toJson()) + range.orEmpty()
+    return HostFormattingTask(project, request, spec, selection) { snapshot.toRequest(spec.provider, null, asked) }
   }
 }

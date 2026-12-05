@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import type { PluginFeature } from "#src/app/feature.js";
 import { DOCUMENT, PROVIDER, startFakeHost } from "#src/app/features/language/tests/fixtures.js";
+import { FormatAction } from "#src/protocol/areas/language/editing/formatter.js";
 import { createIdeLink } from "#src/protocol/link.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { createOpsHost } from "#src/renderer/ops-host.js";
@@ -37,7 +38,8 @@ const FORMATTING = {
   ...DOCUMENT,
   tabWidth: 2,
   useTabs: false,
-  printWidth: 120
+  printWidth: 120,
+  action: FormatAction.DOCUMENT
 };
 
 test("a template's text or { text, caret } is what takes the expression's place", async () => {
@@ -214,4 +216,32 @@ test("an edited feature takes the old one's place on the same link, and a remove
     attach(feature)?.();
     attach(feature)?.();
   }
+});
+
+test("a selection and the imports go to their own functions, and one a formatter lacks answers nothing", async () => {
+  const { host, stop } = await startFakeHost([
+    formatterFeature({
+      [PROVIDER]: {
+        run: () => "all",
+        formatRange: ({ start, end }) => `${start}-${end}`
+      }
+    })
+  ]);
+  const selected = {
+    ...FORMATTING,
+    action: FormatAction.SELECTION,
+    range: {
+      start: 1,
+      end: 3
+    }
+  };
+  assert.equal(await host.sendMessage(MessageType.FORMAT_DOCUMENT, selected), "1-3");
+  assert.equal(
+    await host.sendMessage(MessageType.FORMAT_DOCUMENT, {
+      ...FORMATTING,
+      action: FormatAction.IMPORTS
+    }),
+    null
+  );
+  stop();
 });

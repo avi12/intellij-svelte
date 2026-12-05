@@ -36,12 +36,7 @@ class HostIndentOptionsProvider : FileIndentOptionsProvider() {
     val rule = IndentRule.parse(style.settings)
     val options =
       settings.getIndentOptions(file.fileType).clone() as? CommonCodeStyleSettings.IndentOptions ?: return null
-    rule.tabWidth?.let {
-      options.INDENT_SIZE = it
-      options.TAB_SIZE = it
-    }
-    rule.isUsingTabs?.let { options.USE_TAB_CHARACTER = it }
-    rule.continuationWidth?.let { options.CONTINUATION_INDENT_SIZE = it }
+    rule.applyTo(options)
     return options
   }
 }

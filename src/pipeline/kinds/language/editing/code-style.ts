@@ -8,6 +8,7 @@ import type { PlannedProvider } from "#src/pipeline/kinds/language/language-kind
 
 const MAX_COLUMNS = 16;
 const columnsSchema = z.number().int().min(1).max(MAX_COLUMNS);
+const MAX_MARGIN = 1000;
 
 /** What a code style entrypoint says: the files, and how they are indented. */
 const codeStyleOptionsSchema = z
@@ -18,12 +19,14 @@ const codeStyleOptionsSchema = z
     /** Indent with tab characters instead of spaces. */
     useTabs: z.boolean().optional(),
     /** The columns a continued line is indented by. */
-    continuationWidth: columnsSchema.optional()
+    continuationWidth: columnsSchema.optional(),
+    /** The column of the editor's right margin, which Reformat Code wraps at; a formatter's `printWidth`. */
+    rightMargin: z.number().int().min(1).max(MAX_MARGIN).optional()
   })
   .refine(
-    ({ tabWidth, useTabs, continuationWidth }) =>
-      [tabWidth, useTabs, continuationWidth].some(value => value !== undefined),
-    "a code style sets at least one of tabWidth, useTabs and continuationWidth"
+    ({ tabWidth, useTabs, continuationWidth, rightMargin }) =>
+      [tabWidth, useTabs, continuationWidth, rightMargin].some(value => value !== undefined),
+    "a code style sets at least one of tabWidth, useTabs, continuationWidth and rightMargin"
   );
 
 /** The options of a code style entrypoint as it writes them. */
@@ -31,6 +34,9 @@ export type CodeStyleOptions = z.input<typeof codeStyleOptionsSchema>;
 
 /** The host's indent options provider, which answers for the files a code style covers. */
 export const INDENT_OPTIONS_CLASS = hostClass("formatting.HostIndentOptionsProvider");
+
+/** The host's code style modifier, which sets the right margin of the files a code style covers. */
+export const RIGHT_MARGIN_CLASS = hostClass("formatting.HostRightMarginModifier");
 
 /** The key of `intellij-svelte.properties` the host reads the code styles from. */
 export const CODE_STYLE_PROPERTY = "codeStyle";
@@ -60,14 +66,25 @@ export const codeStyleKind = {
     extensions:
       planned.length === 0
         ? []
-        : element({
-            name: "fileIndentOptionsProvider",
-            attributes: {
-              implementation: INDENT_OPTIONS_CLASS,
-              // Before the IDE's guess from a file's content, which otherwise always answers first
-              order: "first"
-            }
-          })
+        : [
+            element({
+              name: "fileIndentOptionsProvider",
+              attributes: {
+                implementation: INDENT_OPTIONS_CLASS,
+                // Before the IDE's guess from a file's content, which otherwise always answers first
+                order: "first"
+              }
+            }),
+            // Registered with every code style, so adding a margin later changes only what the host reads. Last, so
+            // that .editorconfig answers first
+            element({
+              name: "codeStyleSettingsModifier",
+              attributes: {
+                implementation: RIGHT_MARGIN_CLASS,
+                order: "last"
+              }
+            })
+          ].flat()
   }),
   entryModule: () => ({}),
   hostProperties: planned =>

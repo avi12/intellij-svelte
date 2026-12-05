@@ -26,7 +26,7 @@ export function definePostfixTemplates(options: PostfixOptions) {
 /**
  * Rename (Shift+F6), from `<name>.rename.ts`: `prepare` says what is renamed at the caret (left out, the word there)
  * and `run` returns the edits, each in this file or in the one its `path` names, or `{ error }` to refuse the name.
- * They are made as one step to undo.
+ * They are made as one step to undo, and the dialog's "Preview the changes" shows them in the IDE's usage view first.
  *
  * @example
  * export const rename = defineRename({
@@ -43,8 +43,9 @@ export function defineRename(options: RenameOptions) {
 
 /**
  * The formatter of Reformat Code, from `<name>.formatter.ts`: `run` is given the file and the IDE's code style as
- * `tabWidth`, `useTabs` and `printWidth`, and returns the whole new text, or nothing to leave it. A selection is not
- * formatted on its own.
+ * `tabWidth`, `useTabs` and `printWidth`, and returns the whole new text, or nothing to leave it. `formatRange` is
+ * also given the selection's `start` and `end` and returns the text that takes its place; `optimizeImports` returns the
+ * whole text for Optimize Imports. Without one, that action is not this formatter's.
  *
  * @example
  * export const formatter = defineFormatter({

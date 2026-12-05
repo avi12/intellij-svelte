@@ -9,7 +9,7 @@ import { splitForDevelopment } from "#src/pipeline/descriptor/dev-descriptor.js"
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKind } from "#src/pipeline/kinds/definition.js";
 
-import { CODE_STYLE_PROPERTY, codeStyleKind, INDENT_OPTIONS_CLASS } from "./code-style.ts";
+import { CODE_STYLE_PROPERTY, codeStyleKind, INDENT_OPTIONS_CLASS, RIGHT_MARGIN_CLASS } from "./code-style.ts";
 import { FORMATTER_PROPERTY, formatterKind, FORMATTING_SERVICE_CLASS } from "./formatter.ts";
 import { POSTFIX_PROPERTY, POSTFIX_PROVIDER_CLASS, postfixKind } from "./postfix.ts";
 import { RENAME_HANDLER_CLASS, RENAME_PROPERTY, renameKind } from "./rename.ts";
@@ -166,7 +166,36 @@ test("rename and formatter each register one host class and tell the host their 
       {
         provider: "notes",
         filePatterns: FILES,
-        name: "Tidy"
+        name: "Tidy",
+        formatsSelection: false,
+        optimizesImports: false
+      }
+    ]
+  );
+  // A function added or removed changes only what the host reads again, so it applies live
+  const extended = await plan({
+    kind: bindKind(formatterKind),
+    options: {
+      filePatterns: FILES,
+      name: "Tidy",
+      run,
+      formatRange: run,
+      optimizeImports: run
+    }
+  });
+  assert.deepEqual(extended.pluginXml, formatting.pluginXml);
+  assert.deepEqual(
+    property({
+      planned: extended,
+      key: FORMATTER_PROPERTY
+    }),
+    [
+      {
+        provider: "notes",
+        filePatterns: FILES,
+        name: "Tidy",
+        formatsSelection: true,
+        optimizesImports: true
       }
     ]
   );
@@ -197,6 +226,16 @@ test("a code style is data only, and sets at least one thing", async () => {
     ]
   );
   assert.match(planned.pluginXml.extensions?.join("") ?? "", new RegExp(INDENT_OPTIONS_CLASS, "u"));
+  // A margin added later changes only what the host reads, so it applies live
+  const wrapped = await plan({
+    kind: bindKind(codeStyleKind),
+    options: {
+      filePatterns: FILES,
+      rightMargin: 100
+    }
+  });
+  assert.deepEqual(wrapped.pluginXml, planned.pluginXml);
+  assert.match(wrapped.pluginXml.extensions?.join("") ?? "", new RegExp(RIGHT_MARGIN_CLASS, "u"));
   await assert.rejects(
     plan({
       kind: bindKind(codeStyleKind),
@@ -280,6 +319,8 @@ const EDITS = [
 ];
 
 for (const { kind, key, before, after } of EDITS) {
+  // A code style registers the indent options provider and the right margin modifier
+  const contributions = key === CODE_STYLE_PROPERTY ? 2 : 1;
   test(`adding, editing and removing a ${kind.kind} entrypoint apply live in a dev run`, async () => {
     const none = await plan({ kind });
     const added = await plan({
@@ -292,7 +333,7 @@ for (const { kind, key, before, after } of EDITS) {
     });
     // Added and removed: contributions the host registers and disposes itself, and a property it reads again
     assert.deepEqual(liveContributions(none.pluginXml.extensions ?? []), []);
-    assert.equal(liveContributions(added.pluginXml.extensions ?? []).length, 1);
+    assert.equal(liveContributions(added.pluginXml.extensions ?? []).length, contributions);
     assert.equal(
       property({
         planned: none,

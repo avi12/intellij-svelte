@@ -4,5 +4,6 @@ import { defineFormatter } from "intellij-svelte/entrypoints";
 export const formatter = defineFormatter({
   filePatterns: ["*.md"],
   name: "Tidy notes",
-  run: ({ text }) => `${text.replaceAll(/[ \t]+$/gmu, "").trimEnd()}\n`
+  run: ({ text }) => `${text.replaceAll(/[ \t]+$/gmu, "").trimEnd()}\n`,
+  formatRange: ({ text, start, end }) => text.slice(start, end).replaceAll(/[ \t]+$/gmu, "")
 });

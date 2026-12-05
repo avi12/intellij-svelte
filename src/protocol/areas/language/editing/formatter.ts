@@ -1,10 +1,20 @@
 import { z } from "zod";
 
 import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
-import { documentRequestSchema } from "#src/protocol/areas/language/language-document.js";
+import { documentRequestSchema, textRangeSchema } from "#src/protocol/areas/language/language-document.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
-/** Formatting: the host sends `formatDocument` on Reformat Code in a file a formatter covers. */
+/**
+ * What the host asks of a formatter, named after the function of the entrypoint that answers: the whole file, a
+ * selection, or the imports.
+ */
+export const FormatAction = {
+  DOCUMENT: "run",
+  SELECTION: "formatRange",
+  IMPORTS: "optimizeImports"
+} as const;
+
+/** Formatting: the host sends `formatDocument` on Reformat Code or Optimize Imports in a file a formatter covers. */
 export const FormatterMessageType = {
   FORMAT_DOCUMENT: "formatDocument"
 } as const;
@@ -14,10 +24,13 @@ const columnsSchema = z.number().int().positive();
 const formatRequestSchema = documentRequestSchema.extend({
   tabWidth: columnsSchema,
   useTabs: z.boolean(),
-  printWidth: columnsSchema
+  printWidth: columnsSchema,
+  action: z.enum(FormatAction),
+  /** The selection, with the selection action only. */
+  range: textRangeSchema.optional()
 });
 
-/** The whole text after formatting, or nothing to leave the file as it is. */
+/** The text after formatting (the whole file's, or the selection's), or nothing to leave it as it is. */
 export const formattedSchema = z.string().nullable();
 
 /** The IDE's code style for a file, in the words of Prettier's options. */
