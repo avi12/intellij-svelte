@@ -65,3 +65,12 @@ fn the_build_is_read_from_the_ide() -> std::io::Result<()> {
     assert_eq!(ide_build(Some(folder.path())), "WS-263.1");
     Ok(())
 }
+
+#[test]
+fn code_that_does_not_build_asks_for_a_fix_and_no_restart() {
+    let failure = Failure::new(Reason::UserCodeFailed, "Greeter.java:3 ';' expected");
+    let message = failure.message("WS-1", Ide::Sandbox);
+    assert!(message.contains("did not compile or resolve (Greeter.java:3 ';' expected)"));
+    assert!(message.contains("fix the error and save"));
+    assert!(!message.contains("Ctrl+C"));
+}

@@ -110,3 +110,6 @@ export const USER_CLASSPATH_FILE = `${USER_OUTPUT_FOLDER}/${UserOutput.CLASS_PAT
 
 /** The property that names `USER_CLASSPATH_FILE` to a development host (`bridge/resolve/UserClassPath.kt`). */
 export const USER_CLASSPATH_PROPERTY = "intellij.svelte.java";
+
+/** Starts the error of a build whose Java or Kotlin code did not compile or resolve. */
+export const USER_CODE_FAILURE = "Your Java or Kotlin code did not build";

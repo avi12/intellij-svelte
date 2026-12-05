@@ -7,6 +7,7 @@ import { IDE_HOME_VARIABLE, loadModel } from "#src/metadata/loader.js";
 import { modelSchema } from "#src/metadata/model.js";
 import {
   USER_CLASSPATH_FILE,
+  USER_CODE_FAILURE,
   USER_CODE_FOLDER,
   USER_OUTPUT_FOLDER,
   UserOutput
@@ -137,10 +138,16 @@ export async function buildUserCode({
       hostDirectory,
       java
     });
-    await compile({
-      typings,
-      hostDirectory
-    });
+    try {
+      await compile({
+        typings,
+        hostDirectory
+      });
+    } catch (error) {
+      // `dev` knows a failure of the developer's own code by this line, and says it in the IDE
+      throw new Error(`${USER_CODE_FAILURE}: ${String(error)}`, { cause: error });
+    }
+
     return;
   }
 

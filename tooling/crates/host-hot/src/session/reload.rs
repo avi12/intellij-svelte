@@ -10,7 +10,8 @@ use crate::host::live_apply::{apply_live, notify, summary, Changes, Notice, Timi
 use crate::host::plan::{plan, Action};
 use crate::host::snapshot::{self, Host};
 use crate::session::batch::Batch;
-use crate::session::{prepare, Session};
+use crate::session::prepare::{self, Prepared};
+use crate::session::Session;
 
 /// A host that does not read a notice soon is not running, and the console already said it.
 const NOTICE_TIMING: Timing = Timing {
@@ -97,8 +98,15 @@ impl Session<'_> {
 
     fn reload(&mut self) -> Result<()> {
         let started = Instant::now();
-        let Some(report) = prepare::again(self.options, self.priority, &self.report)? else {
-            return Ok(());
+        let report = match prepare::again(self.options, self.priority, &self.report)? {
+            Prepared::Ready(report) => {
+                // The code builds again: the same error later is news
+                self.said_pending
+                    .take_if(|said| said.reason == Reason::UserCodeFailed);
+                report
+            }
+            Prepared::UserCode(failure) => return self.say_pending(failure),
+            Prepared::Failed => return Ok(()),
         };
         self.report.sources = report.sources;
         self.report.non_dynamic_points = report.non_dynamic_points;

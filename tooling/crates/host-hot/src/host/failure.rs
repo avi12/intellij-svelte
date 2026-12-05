@@ -28,6 +28,7 @@ pub(crate) enum Reason {
     NewDependencies,
     BuildSettingsChanged,
     DescriptorChanged,
+    UserCodeFailed,
 }
 
 impl Reason {
@@ -45,6 +46,7 @@ impl Reason {
             Self::NewDependencies => "plugin.xml's dependencies changed, which a class could need",
             Self::BuildSettingsChanged => "files read only as the plugin loads changed",
             Self::DescriptorChanged => "the descriptor the IDE read at start is out of date",
+            Self::UserCodeFailed => "your Java or Kotlin code did not compile or resolve",
         }
     }
 }
@@ -93,9 +95,14 @@ impl Failure {
                 "quit your IDE, wait for `dev` to say the new host is installed, then start it"
             }
         };
+        // The developer's own error needs no restart: the next save builds again
+        let step = match self.reason {
+            Reason::UserCodeFailed => "fix the error and save",
+            _ => restart,
+        };
         format!(
             "{} ({}). IDE build {build}. The IDE keeps running the old code. To run the updated \
-             code: {restart}.",
+             code: {step}.",
             self.reason.what(),
             self.detail
         )

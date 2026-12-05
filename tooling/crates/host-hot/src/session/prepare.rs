@@ -3,9 +3,11 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-use crate::build::output::prepare_failure;
+use crate::build::output::{gradle_failure, prepare_failure};
 use crate::build::process::{self, Priority};
+use crate::contract::USER_CODE_FAILURE;
 use crate::error::Result;
+use crate::host::failure::{Failure, Reason};
 use crate::options::Options;
 use crate::report::{self, Report};
 
@@ -41,13 +43,24 @@ pub(super) fn initial(options: &Options, priority: Priority) -> Result<Option<Re
     read_and_remove(&file).map(Some)
 }
 
-/// Generates the host project again, in a fresh process that loads the config anew. Nothing when
-/// that failed, which is printed.
-pub(super) fn again(
-    options: &Options,
-    priority: Priority,
-    previous: &Report,
-) -> Result<Option<Report>> {
+/// What a `prepare` that did not finish says of the developer's own Java or Kotlin code; nothing
+/// for a failure of another kind.
+fn user_code_failure(output: &str) -> Option<Failure> {
+    let is_user_code = output.contains(USER_CODE_FAILURE);
+    is_user_code.then(|| Failure::new(Reason::UserCodeFailed, gradle_failure(output)))
+}
+
+/// What became of preparing again.
+pub(super) enum Prepared {
+    Ready(Box<Report>),
+    /// The developer's code did not build, which the IDE is to be told.
+    UserCode(Failure),
+    /// Failed otherwise, which is printed.
+    Failed,
+}
+
+/// Generates the host project again, in a fresh process that loads the config anew.
+pub(super) fn again(options: &Options, priority: Priority, previous: &Report) -> Result<Prepared> {
     let file = report_file();
     let mut command = node(options, priority, &options.cli);
     command
@@ -66,9 +79,9 @@ pub(super) fn again(
             "Host not regenerated, the IDE keeps the previous one:\n{}",
             prepare_failure(&output)
         );
-        return Ok(None);
+        return Ok(user_code_failure(&output).map_or(Prepared::Failed, Prepared::UserCode));
     }
-    read_and_remove(&file).map(Some)
+    read_and_remove(&file).map(|report| Prepared::Ready(Box::new(report)))
 }
 
 /// Builds a linked framework, so a plugin never meets a source change its package does not have.
@@ -78,5 +91,22 @@ pub(super) fn framework(options: &Options, priority: Priority, script: &std::pat
         println!("Framework rebuilt");
     } else {
         println!("Framework build failed:\n{output}");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::contract::USER_CODE_FAILURE;
+    use crate::host::failure::Reason;
+    use crate::session::prepare::user_code_failure;
+
+    #[test]
+    fn only_a_failure_of_the_developers_code_becomes_a_notice() {
+        let output = format!(
+            "* What went wrong:\nCould not resolve com.example:missing:1.\nError: {USER_CODE_FAILURE}"
+        );
+        let reason = user_code_failure(&output).map(|failure| failure.reason);
+        assert_eq!(reason, Some(Reason::UserCodeFailed));
+        assert_eq!(user_code_failure("Error: a config key is wrong"), None);
     }
 }
