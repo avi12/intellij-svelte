@@ -133,6 +133,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ContextType`                          | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `CpuArchitecture`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `CpuArchitecture`                      | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `CreateDocumentParameters`             | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `createFakeIde`                        | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
 | `CreateProperties`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `CredentialRequestOptions`             | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -207,6 +208,9 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `DisplayMediaStreamOptions`            | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `document`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `DocumentChange`                       | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `documentPictureInPicture`             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `DocumentPictureInPictureEvent`        | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `DocumentPictureInPictureOptions`      | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `DocumentPosition`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `DocumentPosition`                     | type      | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `DocumentSymbol`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -409,6 +413,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `Message`                              | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `MessageHandler`                       | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `MessageIcon`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `MessageListener`                      | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `MessageSender`                        | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Messaging`                            | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `MessagingClosedError`                 | class     | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `MessagingError`                       | class     | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
@@ -428,6 +434,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `NotificationType`                     | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `NumberField`                          | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `NumberFieldProps`                     | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `offscreen`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `OffscreenReason`                      | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `offsetAt`                             | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `omnibox`                              | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `onAddonSwap`                          | function  | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
@@ -456,6 +464,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `PcmFormat`                            | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
 | `Pending`                              | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `PickerOptions`                        | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `PictureInPictureEventType`            | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `PictureInPictureWindow`               | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `PluginDefinition`                     | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `PluginFeature`                        | type      | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `PluginFeatureContext`                 | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
@@ -472,6 +482,14 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `PostfixResult`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Precedence`                           | type      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `PredefinedMessage`                    | enum      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `PrintColorType`                       | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `PrintDuplexType`                      | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `Printer`                              | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `PrinterSource`                        | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `printing`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `PrintJobStatus`                       | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `PrintOrientationType`                 | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `PrintTicket`                          | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ProducedConfiguration`                | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `ProducerFile`                         | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Progress`                             | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -628,6 +646,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `StructureOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `StyleEngine`                          | interface | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
 | `stylesheetCheckSchema`                | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
+| `SubmitJobRequest`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Substitutions`                        | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `SuggestResult`                        | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `SvgImage`                             | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -7332,6 +7351,19 @@ Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelte
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
+### `CreateDocumentParameters`
+
+interface. What `chrome.offscreen.createDocument` takes.
+
+```ts
+interface CreateDocumentParameters {
+  url: string; // A page of `public/` (`"offscreen.html"`), an absolute path or a `file:` URL.
+  reasons: readonly OffscreenReason[]; // Why the plugin needs the document; at least one.
+  justification: string;
+  allow?: WebViewPermission | readonly WebViewPermission[]; // What the page may use of the machine, as `<WebView allow>`: nothing when left out.
+}
+```
+
 ### `CreateProperties`
 
 interface. What `chrome.contextMenus.create` takes.
@@ -7422,6 +7454,46 @@ Example:
 ```ts
 import { document } from "intellij-svelte/web-apis";
 document.addEventListener("visibilitychange", () => console.error(document.visibilityState));
+```
+
+### `documentPictureInPicture`
+
+const. The web's `documentPictureInPicture`.
+
+```ts
+const documentPictureInPicture: DocumentPictureInPicture;
+```
+
+Example:
+
+```ts
+const pip = await documentPictureInPicture.requestWindow({ url: "timer.html" });
+pip.postMessage({ seconds: 25 * 60 });
+```
+
+### `DocumentPictureInPictureEvent`
+
+class. The event of `onenter`, which carries the window.
+
+```ts
+class DocumentPictureInPictureEvent extends Event {
+  readonly window: PictureInPictureWindow;
+  constructor(opened: PictureInPictureWindow);
+}
+```
+
+### `DocumentPictureInPictureOptions`
+
+interface. What `requestWindow` takes.
+
+```ts
+interface DocumentPictureInPictureOptions {
+  url: string; // The page to show: a plugin cannot fill the window's DOM from Node. A name of `public/`, a path or a URL.
+  width?: number;
+  height?: number;
+  title?: string;
+  allow?: WebViewPermission | readonly WebViewPermission[]; // What the page may use of the machine, as `<WebView allow>`: nothing when left out.
+}
 ```
 
 ### `DocumentVisibilityState`
@@ -8656,6 +8728,24 @@ type. The id of a context menu item.
 type MenuItemId = string | number;
 ```
 
+### `MessageListener`
+
+type. A listener of `runtime.onMessage`: answer with `sendResponse` (return `true` to do it later) or return a promise.
+
+```ts
+type MessageListener = (message: unknown, sender: MessageSender, sendResponse: (response: unknown) => void) => unknown;
+```
+
+### `MessageSender`
+
+interface. Who sent a message: the plugin's id, as `chrome.runtime.MessageSender`.
+
+```ts
+interface MessageSender {
+  id: string;
+}
+```
+
 ### `MostVisitedURL`
 
 interface. A recent project, as `chrome.topSites.MostVisitedURL`.
@@ -8738,6 +8828,67 @@ interface NotificationOptions {
 ### `NotificationType`
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `offscreen`
+
+const. `chrome.offscreen`: one hidden document with a DOM, a canvas, the camera, WebCodecs and Web Audio. Talk to it with `runtime.sendMessage` and `runtime.onMessage`, which the page has too. Under `dev`, an edit of the page loads it again.
+
+```ts
+const offscreen: {
+    Reason: {
+        readonly TESTING: "TESTING";
+        readonly AUDIO_PLAYBACK: "AUDIO_PLAYBACK";
+        readonly IFRAME_SCRIPTING: "IFRAME_SCRIPTING";
+        readonly DOM_SCRAPING: "DOM_SCRAPING";
+        readonly BLOBS: "BLOBS";
+        readonly DOM_PARSER: "DOM_PARSER";
+        readonly USER_MEDIA: "USER_MEDIA";
+        readonly DISPLAY_MEDIA: "DISPLAY_MEDIA";
+        readonly WEB_RTC: "WEB_RTC";
+        readonly CLIPBOARD: "CLIPBOARD";
+        readonly LOCAL_STORAGE: "LOCAL_STORAGE";
+        readonly WORKERS: "WORKERS";
+        readonly BATTERY_STATUS: "BATTERY_STATUS";
+        readonly MATCH_MEDIA: "MATCH_MEDIA";
+        readonly GEOLOCATION: "GEOLOCATION";
+    };
+    createDocument({ url, reasons, justification, allow }: CreateDocumentParameters): Promise<void>;
+    closeDocument(): Promise<void>;
+    hasDocument(): Promise<boolean>;
+};
+```
+
+Example:
+
+```ts
+await offscreen.createDocument({ url: "offscreen.html", reasons: ["BLOBS"], justification: "Draw thumbnails" });
+const thumbnail = await runtime.sendMessage<string>({ draw: "logo" });
+await offscreen.closeDocument();
+```
+
+### `OffscreenReason`
+
+enum. `chrome.offscreen.Reason`: why a plugin wants a hidden document. One of the values of `OffscreenReason`.
+
+```ts
+const OffscreenReason = {
+  TESTING: "TESTING",
+  AUDIO_PLAYBACK: "AUDIO_PLAYBACK",
+  IFRAME_SCRIPTING: "IFRAME_SCRIPTING",
+  DOM_SCRAPING: "DOM_SCRAPING",
+  BLOBS: "BLOBS",
+  DOM_PARSER: "DOM_PARSER",
+  USER_MEDIA: "USER_MEDIA",
+  DISPLAY_MEDIA: "DISPLAY_MEDIA",
+  WEB_RTC: "WEB_RTC",
+  CLIPBOARD: "CLIPBOARD",
+  LOCAL_STORAGE: "LOCAL_STORAGE",
+  WORKERS: "WORKERS",
+  BATTERY_STATUS: "BATTERY_STATUS",
+  MATCH_MEDIA: "MATCH_MEDIA",
+  GEOLOCATION: "GEOLOCATION"
+} as const;
+```
 
 ### `omnibox`
 
@@ -8851,6 +9002,177 @@ interface PickerOptions {
   title?: string;
   description?: string;
   showHiddenFiles?: boolean;
+}
+```
+
+### `PictureInPictureEventType`
+
+enum. What the host reports of the floating window. One of the values of `PictureInPictureEventType`.
+
+```ts
+const PictureInPictureEventType = {
+  MESSAGE: "message",
+  RESIZE: "resize",
+  CLOSED: "closed"
+} as const;
+```
+
+### `PictureInPictureWindow`
+
+class. The floating window, shaped as the web's `Window` as far as a plugin can reach it: its page has a DOM of its own, which hears `postMessage` as `message` events and answers with `intellijSvelte.postMessage`.
+
+```ts
+class PictureInPictureWindow extends EventTarget {
+  closed: boolean;
+  innerWidth: number;
+  innerHeight: number;
+  onmessage: ((event: MessageEvent) => void) | null;
+  onresize: ((event: Event) => void) | null;
+  onpagehide: ((event: Event) => void) | null;
+  constructor({ width, height, release }: { width: number; height: number; release: () => void });
+  static get current(): PictureInPictureWindow | null;
+  postMessage(message: unknown): void;
+  close(): void;
+  static report({
+    type,
+    message,
+    width,
+    height
+  }: {
+    type: PictureInPictureEventType;
+    message: unknown;
+    width: number;
+    height: number;
+  }): void;
+}
+```
+
+Example:
+
+```ts
+pip.onmessage = ({ data }) => console.error(data);
+pip.postMessage({ title: "Build running" });
+pip.addEventListener("pagehide", () => console.error("closed"));
+```
+
+### `PrintColorType`
+
+enum. The `color.type` of a print ticket. One of the values of `PrintColorType`.
+
+```ts
+const PrintColorType = {
+  STANDARD_COLOR: "STANDARD_COLOR",
+  STANDARD_MONOCHROME: "STANDARD_MONOCHROME"
+} as const;
+```
+
+### `PrintDuplexType`
+
+enum. The `duplex.type` of a print ticket. One of the values of `PrintDuplexType`.
+
+```ts
+const PrintDuplexType = {
+  NO_DUPLEX: "NO_DUPLEX",
+  LONG_EDGE: "LONG_EDGE",
+  SHORT_EDGE: "SHORT_EDGE"
+} as const;
+```
+
+### `Printer`
+
+type. A printer of the machine, as `chrome.printing.getPrinters` gives it.
+
+```ts
+type Printer = {
+  id: string;
+  name: string;
+  description: string;
+  uri: string;
+  source: "USER" | "POLICY";
+  isDefault: boolean;
+  recentlyUsedRank: null;
+};
+```
+
+### `PrinterSource`
+
+enum. `chrome.printing.PrinterSource`: who added the printer. The IDE knows only the user's own. One of the values of `PrinterSource`.
+
+```ts
+const PrinterSource = {
+  USER: "USER",
+  POLICY: "POLICY"
+} as const;
+```
+
+### `printing`
+
+const. `chrome.printing`. A job is printed only after the user agrees in a dialog. A page prints itself with `window.print()`.
+
+```ts
+const printing: {
+    getPrinters(): Promise<{
+        id: string;
+        name: string;
+        description: string;
+        uri: string;
+        source: "POLICY" | "USER";
+        isDefault: boolean;
+        recentlyUsedRank: null;
+    }[]>;
+    submitJob({ job: { printerId, title, ticket, contentType, document } }: SubmitJobRequest): Promise<{
+        status: "OK" | "USER_REJECTED";
+        jobId: string | undefined;
+    }>;
+};
+```
+
+Example:
+
+```ts
+const [printer] = await printing.getPrinters();
+await printing.submitJob({
+  job: { printerId: printer.id, title: "Chart", contentType: "image/png", document: chart }
+});
+```
+
+### `PrintJobStatus`
+
+enum. `chrome.printing.SubmitJobStatus`. One of the values of `PrintJobStatus`.
+
+```ts
+const PrintJobStatus = {
+  OK: "OK",
+  USER_REJECTED: "USER_REJECTED"
+} as const;
+```
+
+### `PrintOrientationType`
+
+enum. The `page_orientation.type` of a print ticket. One of the values of `PrintOrientationType`.
+
+```ts
+const PrintOrientationType = {
+  PORTRAIT: "PORTRAIT",
+  LANDSCAPE: "LANDSCAPE"
+} as const;
+```
+
+### `PrintTicket`
+
+interface. The part of a Cloud Job Ticket this host honours.
+
+```ts
+interface PrintTicket {
+  version?: "1.0";
+  print: {
+    readonly copies?: { readonly copies: number };
+    readonly color?: { readonly type: PrintColorType };
+    readonly duplex?: { readonly type: PrintDuplexType };
+    readonly page_orientation?: { readonly type: PrintOrientationType };
+    readonly media_size?: { readonly width_microns: number; readonly height_microns: number };
+    readonly collate?: { readonly collate: boolean };
+  };
 }
 ```
 
@@ -8975,6 +9297,13 @@ const runtime: {
     };
     getURL(path: string): string;
     openOptionsPage(): Promise<void>;
+    sendMessage: typeof sendMessage;
+    onMessage: {
+        addListener(listener: import("../offscreen/messaging.js").MessageListener): void;
+        removeListener(listener: import("../offscreen/messaging.js").MessageListener): void;
+        hasListener: (listener: import("../offscreen/messaging.js").MessageListener) => boolean;
+        hasListeners: () => boolean;
+    };
     onInstalled: import("../events.ts").ChromeEvent<[
         details: import("./lifecycle.ts").InstalledDetails
     ]>;
@@ -9378,6 +9707,22 @@ const file = await root.getFileHandle("state.json", { create: true });
 ### `StorageScope`
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `SubmitJobRequest`
+
+interface. What `chrome.printing.submitJob` takes.
+
+```ts
+interface SubmitJobRequest {
+  job: {
+    readonly printerId: string;
+    readonly title: string;
+    readonly ticket?: PrintTicket;
+    readonly contentType: string;
+    readonly document: Blob;
+  };
+}
+```
 
 ### `SuggestResult`
 
@@ -11009,6 +11354,13 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
   failMicrophone(next: import("../protocol/areas/platform/audio.ts").AudioFailure | null): void;
   sendMicrophoneAudio({ pcm, level }: { pcm: Uint8Array; level?: number }): Promise<void>;
   endMicrophone(error: import("../protocol/areas/platform/audio.ts").AudioFailure): Promise<void>;
+  loadedDocuments: {
+    url: string;
+    allow: string[];
+  }[];
+  postedToDocument: unknown[];
+  closedDocuments: true[];
+  sendFromDocument(message: Record<string, string | number>): Promise<void>;
   openSidePanels: Set<string>;
   searchQueries: {
     text: string;
@@ -11016,6 +11368,20 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
   }[];
   enterOmnibox(text: string): Promise<void>;
   cancelOmnibox(): Promise<void>;
+  loadedWindows: {
+    url: string;
+    width: number;
+    height: number;
+  }[];
+  closedWindows: true[];
+  closeWindowByHand(): Promise<void>;
+  printJobs: {
+    printerId: string;
+    contentType: string;
+    document: string;
+    copies: number;
+  }[];
+  setPrinters(...next: import("../web-apis/index.ts").Printer[]): void;
   setPlugin(changes?: Partial<import("../web-apis/runtime/plugin-info.ts").PluginInfo>): void;
   setOptionsPage(isThere: boolean): void;
   setProxy(next: import("../protocol/areas/web/runtime.ts").HostProxy): void;

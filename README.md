@@ -439,6 +439,9 @@ Media uses the standard names, from `intellij-svelte/web-apis` or the globals:
 | API                                           | Behind it                                                            |
 | --------------------------------------------- | -------------------------------------------------------------------- |
 | `navigator.mediaDevices`                      | Microphones, speakers, `devicechange`, screen and IDE window sharing |
+| `offscreen`, `runtime.sendMessage`            | A hidden page of `public/` with canvas, camera, WebCodecs, Web Audio |
+| `documentPictureInPicture`                    | An always-on-top window showing a page of `public/`                  |
+| `printing`                                    | `getPrinters`, `submitJob` (after the user agrees)                   |
 | `MediaStreamTrackProcessor`, `MediaRecorder`  | Microphone audio as PCM chunks, or a WAV file                        |
 | `ImageCapture`                                | A PNG of the shared screen or window, when asked                     |
 | `speechSynthesis`, `SpeechSynthesisUtterance` | The system's voices (SAPI, `say`, Speech Dispatcher)                 |
