@@ -3,6 +3,9 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { executableName } from "#src/native-addon/platform.js";
+import { platformFile } from "#src/native-addon/prebuilt.js";
+
 /** The environment variable that names a `svelte-hot` binary built elsewhere. */
 const BINARY_ENV = "INTELLIJ_SVELTE_HOT";
 /** The Rust workspace of the package: the package's own folder. */
@@ -17,16 +20,18 @@ export const CargoLayout = {
   SERVER_CRATES: "tooling/crates"
 } as const;
 
-/** The package's binaries: the plugin's dev server and the dev server of web view pages. */
+/** The package's binaries: the plugin's dev server, that of web view pages and the dev loop of the host. */
 export const Binary = {
   PLUGIN: "svelte-hot",
-  PAGES: "web-hot"
+  PAGES: "web-hot",
+  LOOP: "host-hot"
 } as const;
 
 /** The environment variable that names each binary when it is built elsewhere. */
-const BINARY_VARIABLES = {
+export const BINARY_VARIABLES = {
   [Binary.PLUGIN]: BINARY_ENV,
-  [Binary.PAGES]: "INTELLIJ_SVELTE_WEB_HOT"
+  [Binary.PAGES]: "INTELLIJ_SVELTE_WEB_HOT",
+  [Binary.LOOP]: "INTELLIJ_SVELTE_HOST_HOT"
 } as const;
 
 /** Runs `cargo` in a folder, which tests replace. */
@@ -59,12 +64,30 @@ export function runCargo({ args, cwd }: { args: string[]; cwd: string }) {
 }
 
 function releaseBinary({ workspace, name }: { workspace: string; name: string }) {
-  const executable = process.platform === "win32" ? `${name}.exe` : name;
-  return path.join(workspace, "target", "release", executable);
+  return path.join(workspace, "target", "release", executableName({ name }));
+}
+
+/** The package's own build when there is one, else the platform package's, else where a build would write it. */
+function packagedBinary({ workspace, name }: { workspace: string; name: string }) {
+  const built = releaseBinary({
+    workspace,
+    name
+  });
+  if (existsSync(built)) {
+    return built;
+  }
+
+  return (
+    platformFile({
+      workspace,
+      fileName: executableName({ name })
+    }) ?? built
+  );
 }
 
 /**
- * A binary of the package, `svelte-hot` unless `name` says: the one its variable names, else the release build.
+ * A binary of the package, `svelte-hot` unless `name` says: the one its variable names, else the release build, else the
+ * platform package's.
  *
  * @returns Its absolute path.
  * @throws {Error} When there is none, saying how to build it.
@@ -76,7 +99,7 @@ export function serverBinary({ name = Binary.PLUGIN, env = process.env, workspac
   const named = env[variable];
   const binary =
     named ??
-    releaseBinary({
+    packagedBinary({
       workspace,
       name
     });
@@ -112,11 +135,14 @@ export function ensureServerBinary({
     workspace
   };
   const variable = BINARY_VARIABLES[name];
-  const built = releaseBinary({
-    workspace,
-    name
-  });
-  const isBuildNeeded = env[variable] === undefined && !existsSync(built);
+  const isBuildNeeded =
+    env[variable] === undefined &&
+    !existsSync(
+      packagedBinary({
+        workspace,
+        name
+      })
+    );
   if (!isBuildNeeded) {
     return serverBinary(source);
   }

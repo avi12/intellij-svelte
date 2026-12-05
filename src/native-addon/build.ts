@@ -13,6 +13,7 @@ import {
   PREBUILT_DIRECTORY
 } from "./platform.ts";
 import type { AddonDescription } from "./platform.ts";
+import { platformFile } from "./prebuilt.ts";
 import { isBuildStale, stampBuild } from "./stale.ts";
 
 /** Where the addon comes from, which tests replace. */
@@ -24,7 +25,8 @@ export interface AddonSource {
 
 /**
  * An addon for this machine, the runtime addon unless `addon` says: the one its variable names; else the package's own
- * build, rebuilt when its sources or data changed; else the prebuilt one the package holds; else one `cargo` builds
+ * build, rebuilt when its sources or data changed; else the prebuilt one the package or
+ * its platform package holds; else one `cargo` builds
  * now. So only a machine with no prebuilt addon needs Rust.
  *
  * @param options - Which addon, where it comes from, and `isStaleRebuilt: false` where cargo must not run.
@@ -59,6 +61,14 @@ export function ensureAddonBuild({
     const prebuilt = path.join(workspace, PREBUILT_DIRECTORY, addonFileName({ addon }));
     if (existsSync(prebuilt)) {
       return prebuilt;
+    }
+
+    const installed = platformFile({
+      workspace,
+      fileName: addonFileName({ addon })
+    });
+    if (installed !== undefined) {
+      return installed;
     }
   }
 

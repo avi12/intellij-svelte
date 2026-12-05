@@ -1,52 +1,12 @@
 // `dev` is a native program (`tooling/crates/host-hot`): it watches, and runs this CLI again only to
-// prepare the host project. This starts it, building it first when the package has none yet.
+// prepare the host project. This starts it, building it first when no package holds one.
 
-import { spawn, spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { spawn } from "node:child_process";
 import path from "node:path";
 
 import type { Arguments } from "#src/cli/arguments.js";
-import { WORKSPACE } from "#src/dev/native/binary.js";
+import { Binary, BINARY_VARIABLES, ensureServerBinary, WORKSPACE } from "#src/dev/native/binary.js";
 import { superviseBinary } from "#src/dev/native/supervise.js";
-
-const BINARY = "host-hot";
-/** The environment variable that names a `host-hot` binary built elsewhere. */
-const BINARY_VARIABLE = "INTELLIJ_SVELTE_HOST_HOT";
-
-function loopBinary() {
-  const named = process.env[BINARY_VARIABLE];
-  if (named !== undefined) {
-    return named;
-  }
-
-  const target = path.join(WORKSPACE, "target");
-  const executable = process.platform === "win32" ? `${BINARY}.exe` : BINARY;
-  const binary = path.join(target, "release", executable);
-  if (existsSync(binary)) {
-    return binary;
-  }
-
-  console.log(`Building ${BINARY}, the dev loop, in ${WORKSPACE} (once)`);
-  const { status, error } = spawnSync(
-    "cargo",
-    ["build", "--release", "--locked", "--package", BINARY, "--target-dir", target],
-    {
-      cwd: WORKSPACE,
-      stdio: "inherit"
-    }
-  );
-  if (error !== undefined) {
-    throw new Error(
-      `cannot build ${BINARY}: cargo did not start (${error.message}); install Rust from https://rustup.rs, or set ${BINARY_VARIABLE}`
-    );
-  }
-
-  if (status !== 0) {
-    throw new Error(`cannot build ${BINARY}: \`cargo build --release\` failed in ${WORKSPACE} (see its output above)`);
-  }
-
-  return binary;
-}
 
 /**
  * The arguments of the native loop for a `dev` command line.
@@ -78,8 +38,8 @@ export function runDevLoop({ values, cli }: { values: Arguments["values"]; cli: 
     node: process.execPath
   });
   const loops = superviseBinary({
-    name: BINARY,
-    binary: loopBinary(),
+    name: Binary.LOOP,
+    binary: ensureServerBinary({ name: Binary.LOOP }),
     start({ copy, isReplacement }) {
       // The end of its input asks a loop to hand over
       return spawn(copy, [...flags, "--supervised", ...(isReplacement ? ["--adopt"] : [])], {
@@ -92,6 +52,7 @@ export function runDevLoop({ values, cli }: { values: Arguments["values"]; cli: 
       loops.close();
       process.exitCode = code ?? 1;
     },
-    isWatched: process.env[BINARY_VARIABLE] === undefined && !WORKSPACE.split(path.sep).includes("node_modules")
+    isWatched:
+      process.env[BINARY_VARIABLES[Binary.LOOP]] === undefined && !WORKSPACE.split(path.sep).includes("node_modules")
   });
 }

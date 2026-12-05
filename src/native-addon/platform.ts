@@ -48,7 +48,7 @@ export interface AddonPlatform {
  * @example
  *   const target = hostTarget(); // "win32-x64"
  */
-function hostTarget({ platform = process.platform, arch = process.arch }: AddonPlatform = {}) {
+export function hostTarget({ platform = process.platform, arch = process.arch }: AddonPlatform = {}) {
   return `${platform}-${arch}`;
 }
 
@@ -96,4 +96,14 @@ export function cargoArtifactName({
   }
 
   return platform === "darwin" ? `lib${stem}.dylib` : `lib${stem}.so`;
+}
+
+/**
+ * A program's file name on a platform, the running one by default.
+ *
+ * @example
+ *   const file = executableName({ name: "svelte-hot" }); // "svelte-hot.exe" on Windows
+ */
+export function executableName({ name, platform = process.platform }: { name: string; platform?: string }) {
+  return platform === "win32" ? `${name}.exe` : name;
 }
