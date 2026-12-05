@@ -76,10 +76,12 @@ fn the_server_reads_every_example_of_the_host() {
         FromHost::Compiled {
             request_id,
             code: "export {};".to_owned(),
+            inputs: Vec::new(),
         },
         FromHost::CompileFailed {
             request_id,
             message: "no".to_owned(),
+            inputs: Vec::new(),
         },
         FromHost::Accepts {
             id: module.clone(),

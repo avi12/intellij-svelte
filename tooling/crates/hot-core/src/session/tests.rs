@@ -50,6 +50,7 @@ fn compiled(session: &mut Served, request: u64) {
     let message = FromHost::Compiled {
         request_id: RequestId(request),
         code: format!("export default {request};"),
+        inputs: Vec::new(),
     };
     session.receive(message).unwrap();
 }
@@ -237,4 +238,29 @@ fn a_takeover_runs_nothing_again_but_what_differs() {
     project.write("format.ts", "export const a = 2;");
     change(&mut current, &project, "format.ts");
     assert_eq!(last(&current)["type"], "update");
+}
+
+#[test]
+fn an_edit_of_an_input_compiles_its_module_again_and_a_touch_does_nothing() {
+    let project = Project::new(&[
+        ("main.ts", "import \"./a.svelte\";"),
+        ("a.svelte", ""),
+        ("data.txt", "1"),
+    ]);
+    let mut session = started(&project);
+    fetch(&mut session, project.id("main.ts"));
+    fetch(&mut session, project.id("a.svelte"));
+    let built = FromHost::Compiled {
+        request_id: RequestId(1),
+        code: "export default 1;".to_owned(),
+        inputs: vec![project.id("data.txt")],
+    };
+    session.receive(built).unwrap();
+    applied(&mut session, true);
+    change(&mut session, &project, "data.txt");
+    assert!(!session.is_busy());
+    project.write("data.txt", "2");
+    change(&mut session, &project, "data.txt");
+    assert_eq!(last(&session)["type"], "compile");
+    assert_eq!(last(&session)["id"], project.id("a.svelte").as_str());
 }

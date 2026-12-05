@@ -93,11 +93,25 @@ impl<O: Outbox> Session<O> {
         match message {
             FromHost::Fetch { request_id, id } => self.fetch(request_id, &id),
             FromHost::Adopt { modules } => self.take_over(modules),
-            FromHost::Compiled { request_id, code } => self.compiled(request_id, Ok(code)),
+            FromHost::Compiled {
+                request_id,
+                code,
+                inputs,
+            } => {
+                self.note_inputs(request_id, inputs);
+                self.compiled(request_id, Ok(code))
+            }
             FromHost::CompileFailed {
                 request_id,
                 message,
-            } => self.compiled(request_id, Err(Error::Compile(message))),
+                inputs,
+            } => {
+                // A failure that names none leaves those of the last build to mend it
+                if !inputs.is_empty() {
+                    self.note_inputs(request_id, inputs);
+                }
+                self.compiled(request_id, Err(Error::Compile(message)))
+            }
             FromHost::Accepts { id, dependency } => {
                 self.graph.accept(&id, dependency);
                 Ok(())
@@ -142,6 +156,7 @@ impl<O: Outbox> Session<O> {
         let mut changed = self.store.refresh(batch.is_structural);
         for path in &batch.paths {
             let path = ModuleId::from_path(path)?;
+            changed.extend(self.store.outdate(&path));
             let affected = self.graph.ids_within(&path);
             changed.extend(affected.filter(|id| self.store.has_changed(id)).cloned());
         }
