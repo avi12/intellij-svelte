@@ -1,29 +1,18 @@
 //! Splits a rebuilt jar into what the running JVM takes, what it takes under a new name and what
-//! waits for its restart.
+//! waits for its restart. The JVM is never asked to reshape a class: enhanced redefinition has
+//! crashed the IDE.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::jvm::classes::jar::{class_name, Entries};
 use crate::jvm::classes::parse::{
-    parse, Class, Member, ACC_ABSTRACT, ACC_ENUM, ACC_INTERFACE, ACC_PRIVATE, ACC_PROTECTED,
+    parse, Class, Member, ACC_ABSTRACT, ACC_FINAL, ACC_INTERFACE, ACC_PRIVATE, ACC_PROTECTED,
     ACC_PUBLIC, ACC_STATIC,
 };
 use crate::jvm::classes::version::{current_renames, rename_all, source_name, Renames};
 
 /// The flags a caller's instruction depends on.
 const LINKAGE: u16 = ACC_PUBLIC | ACC_PRIVATE | ACC_PROTECTED | ACC_STATIC | ACC_ABSTRACT;
-
-const OBJECT: &str = "java/lang/Object";
-
-/// What the running JVM's redefinition takes of a loaded class.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Redefinition {
-    /// Method bodies only.
-    Standard,
-    /// The `JetBrains` Runtime's enhanced redefinition: members and interfaces come and go, and a
-    /// superclass can be put in between, but never taken away.
-    Enhanced,
-}
 
 #[derive(Debug)]
 pub(crate) struct Split {
@@ -33,12 +22,9 @@ pub(crate) struct Split {
     pub(crate) held: BTreeMap<String, String>,
     /// How many new or changed classes the merged jar brings.
     pub(crate) swapped: usize,
-    /// The classes whose shape changed, by dotted name, each with the name it now has: what holds
-    /// an instance of one is made again.
+    /// The classes that come under a new name, by dotted name, each with that name: what holds an
+    /// instance of one is made again.
     pub(crate) renewed: BTreeMap<String, String>,
-    /// The instance fields a swap adds to a class the JVM runs, as `p.C.field`: no constructor
-    /// runs again, so objects made before keep them null or zero.
-    pub(crate) unset: Vec<String>,
 }
 
 fn simple(name: &str) -> &str {
@@ -215,64 +201,55 @@ fn merge(running: &Entries, built: &Entries, held: &BTreeMap<&str, String>) -> E
     merged
 }
 
-/// Whether `old`'s superclass is still above `new` in the rebuilt jar.
-fn keeps_superclass(old: &Class, new: &Class, built: &BTreeMap<&str, Class>) -> bool {
-    let Some(wanted) = old.shape.parent.as_deref() else {
-        return true;
-    };
-    let is_root = wanted == OBJECT;
-    if is_root {
-        return true;
-    }
-    let mut next = new.shape.parent.as_deref();
-    let mut seen = BTreeSet::new();
-    while let Some(name) = next {
-        let is_found = name == wanted;
-        if is_found {
-            return true;
-        }
-        if !seen.insert(name) {
-            break;
-        }
-        next = built
-            .get(name)
-            .and_then(|class| class.shape.parent.as_deref());
-    }
-    false
+/// Why `class` holds something a class of another name would not: only a constant, and a Kotlin
+/// object's own instance, are the same in both. `is_static_only` asks for what the class itself
+/// holds, and not its instances.
+fn state<'a>(name: &str, class: &'a Class, is_static_only: bool) -> Option<&'a str> {
+    let own = format!("L{name};");
+    class.shape.members.iter().find_map(|(member, access)| {
+        let is_method = member.descriptor.starts_with('(');
+        let is_static = access & ACC_STATIC != 0;
+        let is_skipped = is_method || (is_static_only && !is_static);
+        let is_constant_type =
+            !member.descriptor.starts_with(['L', '[']) || member.descriptor == "Ljava/lang/String;";
+        let is_same_in_both =
+            is_static && access & ACC_FINAL != 0 && (is_constant_type || member.descriptor == own);
+        (!is_skipped && !is_same_in_both).then_some(member.name.as_str())
+    })
 }
 
-/// The names of an enum's constants.
-fn constants(class: &Class) -> BTreeSet<&str> {
-    class
-        .shape
-        .members
+fn outermost(name: &str) -> &str {
+    let source = source_name(name);
+    source.split_once('$').map_or(source, |(outer, _)| outer)
+}
+
+/// The field that keeps `name` from coming under a new name: one it holds, or a static one of a
+/// class nested with it, which moves with it.
+fn kept_by<'a>(name: &str, running: &'a BTreeMap<&str, Class>) -> Option<&'a str> {
+    let moved = outermost(name);
+    running
         .iter()
-        .filter(|(_, access)| *access & ACC_ENUM != 0)
-        .map(|(member, _)| member.name.as_str())
-        .collect()
+        .filter(|(found, _)| outermost(found) == moved)
+        .find_map(|(found, class)| state(found, class, *found != name))
 }
 
-/// The classes even enhanced redefinition cannot change, so they come under a new name.
-fn refused(running: &Entries, built: &Entries) -> BTreeSet<String> {
-    let old = classes_of(running);
-    let new = classes_of(built);
-    new.iter()
-        .filter_map(|(name, class)| {
-            let before = old.get(name)?;
-            let is_enum = class.shape.access & ACC_ENUM != 0;
-            let has_other_constants = is_enum && constants(before) != constants(class);
-            let is_refused = has_other_constants || !keeps_superclass(before, class, &new);
-            is_refused.then(|| (*name).to_owned())
-        })
-        .collect()
-}
-
-/// Gives every class that cannot be redefined, and every class that must follow it, a new name.
+/// Gives a new name to every reshaped class that holds no state, and to every class that must
+/// follow it, since the JVM redefines method bodies only.
 fn versioned(running: &Entries, built: &Entries) -> (Entries, Renames) {
+    let old = classes_of(running);
     let mut renames = current_renames(running);
     loop {
         let candidate = rename_all(built, &renames);
-        let found = refused(running, &candidate);
+        let found: BTreeSet<String> = classes_of(&candidate)
+            .iter()
+            .filter(|(name, class)| {
+                let is_reshaped = old
+                    .get(*name)
+                    .is_some_and(|before| before.shape != class.shape);
+                is_reshaped && kept_by(name, &old).is_none()
+            })
+            .map(|(name, _)| (*name).to_owned())
+            .collect();
         if found.is_empty() {
             return (candidate, renames);
         }
@@ -284,108 +261,17 @@ fn dotted(name: &str) -> String {
     name.replace('/', ".")
 }
 
-/// Whether `name`, or a class above it in the jar, is a renewed one.
-fn inherits(
-    name: &str,
-    classes: &BTreeMap<&str, Class>,
-    renewed: &BTreeMap<String, String>,
-) -> bool {
-    renewed.contains_key(&dotted(source_name(name)))
-        || classes
-            .get(name)
-            .is_some_and(|class| supertypes(class).any(|found| inherits(found, classes, renewed)))
-}
-
-/// The instance fields `new` has and `old` lacks.
-fn added_fields(name: &str, old: &Class, new: &Class) -> Vec<String> {
-    new.shape
-        .members
-        .iter()
-        .filter(|(member, access)| {
-            let is_field = !member.descriptor.starts_with('(');
-            let is_instance = *access & ACC_STATIC == 0;
-            is_field && is_instance && !old.shape.members.contains_key(member)
-        })
-        .map(|(member, _)| format!("{}.{}", dotted(name), member.name))
-        .collect()
-}
-
-fn split_enhanced(running: &Entries, built: &Entries) -> Split {
-    let (rewritten, versions) = versioned(running, built);
-    let before = classes_of(running);
-    let after = classes_of(&rewritten);
-    let mut held = BTreeMap::new();
-    let mut renewed = BTreeMap::new();
-    let mut swapped = 0;
-    let mut unset = Vec::new();
-    for (entry, bytes) in &rewritten {
-        let Some(name) = class_name(entry) else {
-            continue;
-        };
-        let is_unchanged = running.get(entry) == Some(bytes);
-        if is_unchanged {
-            continue;
-        }
-        let is_unread = !after.contains_key(name)
-            || (running.contains_key(entry) && !before.contains_key(name));
-        if is_unread {
-            held.insert(name, "cannot be read".to_owned());
-            continue;
-        }
-        swapped += 1;
-        if let Some((old, new)) = before.get(name).zip(after.get(name)) {
-            unset.extend(added_fields(name, old, new));
-        }
-        let is_reshaped = before
-            .get(name)
-            .zip(after.get(name))
-            .is_some_and(|(old, new)| old.shape != new.shape);
-        if is_reshaped {
-            renewed.insert(dotted(source_name(name)), dotted(name));
-        }
-    }
-    // What extends a reshaped class is as new as it is: a descriptor names the subclass
-    for (name, class) in &after {
-        let is_below = supertypes(class).any(|found| inherits(found, &after, &renewed));
-        if is_below {
-            renewed
-                .entry(dotted(source_name(name)))
-                .or_insert_with(|| dotted(name));
-        }
-    }
-    for (from, to) in versions.changed_since(&current_renames(running)) {
-        renewed.insert(dotted(from), dotted(&to));
-    }
-    let merged = merge(running, &rewritten, &held);
-    Split {
-        merged,
-        swapped,
-        renewed,
-        unset,
-        held: held
-            .into_iter()
-            .map(|(name, reason)| (dotted(name), reason))
-            .collect(),
-    }
-}
-
 /// `running` is the jar the JVM's classes come from, and `built` the one just built.
-pub(crate) fn split(running: &Entries, built: &Entries, redefinition: Redefinition) -> Split {
-    match redefinition {
-        Redefinition::Standard => split_standard(running, built),
-        Redefinition::Enhanced => split_enhanced(running, built),
-    }
-}
-
-fn split_standard(running: &Entries, built: &Entries) -> Split {
-    let changed: Vec<&str> = built
+pub(crate) fn split(running: &Entries, built: &Entries) -> Split {
+    let (rewritten, versions) = versioned(running, built);
+    let changed: Vec<&str> = rewritten
         .iter()
         .filter(|(entry, bytes)| running.get(*entry) != Some(*bytes))
         .filter_map(|(entry, _)| class_name(entry))
         .collect();
     let mut plugin = Plugin {
         running: classes_of(running),
-        built: classes_of(built),
+        built: classes_of(&rewritten),
         held: BTreeMap::new(),
     };
     for &name in &changed {
@@ -399,7 +285,10 @@ fn split_standard(running: &Entries, built: &Entries) -> Split {
         }
         let pair = plugin.running.get(name).zip(plugin.built.get(name));
         if let Some(reason) = pair.and_then(|(old, new)| reshaped(old, new)) {
-            plugin.held.insert(name, reason);
+            let kept = kept_by(name, &plugin.running).map_or_else(String::new, |field| {
+                format!(", and a new class would lose what its field {field} holds")
+            });
+            plugin.held.insert(name, format!("{reason}{kept}"));
         }
     }
     // Holding one class can leave another without what it needs, until nothing more is held
@@ -413,11 +302,14 @@ fn split_standard(running: &Entries, built: &Entries) -> Split {
         };
         plugin.held.insert(name, reason);
     }
+    let renewed = versions
+        .changed_since(&current_renames(running))
+        .map(|(from, to)| (dotted(from), dotted(&to)))
+        .collect();
     Split {
-        merged: merge(running, built, &plugin.held),
+        merged: merge(running, &rewritten, &plugin.held),
         swapped: changed.len() - plugin.held.len(),
-        renewed: BTreeMap::new(),
-        unset: Vec::new(),
+        renewed,
         held: plugin
             .held
             .into_iter()

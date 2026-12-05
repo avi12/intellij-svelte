@@ -10,16 +10,12 @@ use crate::error::{Error, Result};
 use crate::host::failure::{Failure, Reason};
 use crate::host::live_apply::rename_when_free;
 use crate::jvm::attach::ide::{is_agent_alive, is_lock_held};
-use crate::jvm::classes::hold::Redefinition;
 use crate::jvm::classes::{hold, jar};
 
 const INSTALLED_FILE: &str = "installed.txt";
 const NEXT_FILE: &str = "next.jar";
 const PENDING_FILE: &str = "next.jar.tmp";
 const ANSWER_FILE: &str = "result.txt";
-/// What the agent found its JVM to redefine.
-const CAPABILITY_FILE: &str = "capability.txt";
-const ENHANCED: &str = "enhanced";
 /// What an agent that could not start leaves behind.
 const FAILED_FILE: &str = "failed.txt";
 const AGENT_LOAD: Duration = Duration::from_millis(1500);
@@ -41,16 +37,6 @@ pub(crate) enum Swapped {
         /// The classes whose shape changed, each with the name it now has.
         renewed: BTreeMap<String, String>,
     },
-}
-
-fn redefinition(exchange: &Path) -> Redefinition {
-    let said = std::fs::read_to_string(exchange.join(CAPABILITY_FILE)).unwrap_or_default();
-    let is_enhanced = said.trim() == ENHANCED;
-    if is_enhanced {
-        Redefinition::Enhanced
-    } else {
-        Redefinition::Standard
-    }
 }
 
 /// The jar the running JVM's classes come from, by the agent's own rule: at its start it installs
@@ -129,11 +115,7 @@ pub(crate) fn swap(exchange: &Path, installed: &Path, built: &Path) -> Result<Sw
     let baseline = running_jar(exchange, &installed);
     let previous = std::fs::read(&baseline).map_err(|source| Error::file(&baseline, source))?;
     let built_entries = jar::read(built)?;
-    let split = hold::split(
-        &jar::read(&baseline)?,
-        &built_entries,
-        redefinition(exchange),
-    );
+    let split = hold::split(&jar::read(&baseline)?, &built_entries);
     let held = split.held;
     let renewed = split.renewed;
     let is_all_held = split.swapped == 0 && !held.is_empty();
@@ -160,20 +142,7 @@ pub(crate) fn swap(exchange: &Path, installed: &Path, built: &Path) -> Result<Sw
         // The agent takes a failed jar for what runs; handing back what does corrects it
         hand(exchange, &previous)?;
     }
-    let is_swapped = matches!(said, Some(Ok(_)));
-    let has_unset_to_say = is_swapped && !split.unset.is_empty();
-    if has_unset_to_say {
-        println!("{}", unset_notice(&split.unset));
-    }
     Ok(outcome(said, held, renewed))
-}
-
-/// Why added instance fields stay empty, and what fills them.
-fn unset_notice(fields: &[String]) -> String {
-    format!(
- "New instance fields stay null or zero on objects made before this edit: {}. The JVM runs no constructor again. Contributions are registered again, but the IDE keeps its services and other long-lived objects; to initialize them, stop `dev` (Ctrl+C) and run it again.",
-        fields.join(", ")
-    )
 }
 
 /// What the agent's answer, or its silence, means.

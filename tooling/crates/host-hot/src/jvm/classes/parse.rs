@@ -6,12 +6,12 @@ mod pool;
 
 use pool::{described, Constant, Pool, Reader};
 
-pub(super) const ACC_ENUM: u16 = 0x4000;
 const MAGIC: u32 = 0xCAFE_BABE;
 pub(super) const ACC_PUBLIC: u16 = 0x0001;
 pub(super) const ACC_PRIVATE: u16 = 0x0002;
 pub(super) const ACC_PROTECTED: u16 = 0x0004;
 pub(super) const ACC_STATIC: u16 = 0x0008;
+pub(super) const ACC_FINAL: u16 = 0x0010;
 pub(super) const ACC_INTERFACE: u16 = 0x0200;
 pub(super) const ACC_ABSTRACT: u16 = 0x0400;
 /// The attributes redefinition refuses to see changed.
