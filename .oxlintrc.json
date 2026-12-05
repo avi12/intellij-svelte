@@ -24,6 +24,10 @@
             "names": ["closed"]
           },
           {
+            "reason": "chrome.printing's ticket is a Cloud Job Ticket, whose keys are written as it spells them",
+            "names": ["page_orientation", "media_size", "width_microns", "height_microns"]
+          },
+          {
             "reason": "Web platform members the Web API mirrors keep the spec's names (MediaQueryList.matches, Notification.requireInteraction)",
             "names": ["matches", "requireInteraction"]
           },

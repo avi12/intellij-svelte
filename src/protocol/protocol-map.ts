@@ -51,6 +51,7 @@ import type { MediaProtocolMap } from "./areas/web/media.ts";
 import type { OffscreenProtocolMap } from "./areas/web/offscreen.ts";
 import type { PanelsProtocolMap } from "./areas/web/panels.ts";
 import type { PictureInPictureProtocolMap } from "./areas/web/picture-in-picture.ts";
+import type { PrintingProtocolMap } from "./areas/web/printing.ts";
 import type { RuntimeProtocolMap } from "./areas/web/runtime.ts";
 import type { ScreensProtocolMap } from "./areas/web/screens.ts";
 import type { StorageProtocolMap } from "./areas/web/storage.ts";
@@ -121,4 +122,5 @@ export interface IdeProtocolMap
     ScreensProtocolMap,
     OffscreenProtocolMap,
     PictureInPictureProtocolMap,
+    PrintingProtocolMap,
     PanelsProtocolMap {}

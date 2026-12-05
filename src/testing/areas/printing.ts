@@ -1,0 +1,34 @@
+import type { Printer } from "#src/protocol/areas/web/printing.js";
+import { MessageType } from "#src/protocol/names/message-type.js";
+import { PrintJobStatus } from "#src/web-apis/printing/enums.js";
+
+import type { FakeAreaContext } from "./context.ts";
+
+/** The fake IDE for chrome.printing: nothing is ever sent to a printer. */
+export function printingFake({ host }: FakeAreaContext) {
+  let printers: Printer[] = [];
+  const printJobs: {
+    printerId: string;
+    contentType: string;
+    document: string;
+    copies: number;
+  }[] = [];
+  host.onMessage(MessageType.LIST_PRINTERS, () => printers);
+  host.onMessage(MessageType.SUBMIT_PRINT_JOB, ({ data }) => {
+    printJobs.push(data);
+    return {
+      status: PrintJobStatus.OK,
+      jobId: String(printJobs.length),
+      failure: null
+    };
+  });
+
+  return {
+    /** Every job the plugin submitted; `document` is base64. */
+    printJobs,
+    /** The printers the machine has. */
+    setPrinters(...next: Printer[]) {
+      printers = next;
+    }
+  };
+}
