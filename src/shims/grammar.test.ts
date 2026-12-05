@@ -100,6 +100,17 @@ test("dev: adding or removing a grammar swaps classes and registrations, on the 
   assert.ok(!resourceDigests(without.files).has("grammars/toy.json"));
 });
 
+test("dev: safe delete and in-place rename come and go with the grammar, and its edits keep them", () => {
+  function refactorings({ registered }: ReturnType<typeof plan>) {
+    return registered.filter(xml => xml.startsWith("<lang.refactoringSupport"));
+  }
+
+  const before = refactorings(plan(grammar("set")));
+  assert.equal(before.length, 1);
+  assert.deepEqual(refactorings(plan(grammar("let"))), before);
+  assert.deepEqual(refactorings(plan()), []);
+});
+
 test("a language has a grammar or a TextMate grammar, not both", () => {
   const parsed = languagesSchema.safeParse([
     {
