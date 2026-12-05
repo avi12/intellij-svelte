@@ -99,7 +99,7 @@ internal class InlayController(
         delay(QUIET_MS)
         refresh(file, document, specs)
       }
-    refreshes.put(document, refresh)?.cancel()
+    refreshes.put(document, refresh)?.cancel(null)
     refresh.invokeOnCompletion { refreshes.remove(document, refresh) }
   }
 

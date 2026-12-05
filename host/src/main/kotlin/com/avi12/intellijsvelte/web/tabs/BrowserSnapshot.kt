@@ -35,7 +35,7 @@ private fun tabsOf(
   ids: BrowserIds,
   project: Project
 ): JsonValue {
-  val manager = FileEditorManager.getInstance(project)
+  val manager = project.service<FileEditorManager>()
   val files = manager.openFiles
   ids.retainTabs(project, files.toSet())
   val selected = manager.selectedFiles.firstOrNull()

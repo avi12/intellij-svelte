@@ -29,7 +29,7 @@ internal fun statusBarHandlers(context: IdeContext): Map<String, IdeHandler> {
     MessageType.SHOW_HINT to { data ->
       val text = data.requireString(Field.TEXT)
       onUiThread {
-        val editor = FileEditorManager.getInstance(project).selectedTextEditor ?: return@onUiThread
+        val editor = project.service<FileEditorManager>().selectedTextEditor ?: return@onUiThread
         HintManager.getInstance().showInformationHint(editor, text)
       }
       JsonNull

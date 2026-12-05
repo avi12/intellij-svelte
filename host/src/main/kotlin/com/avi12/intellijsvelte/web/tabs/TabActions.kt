@@ -43,7 +43,7 @@ internal suspend fun openTab(
   return withContext(Dispatchers.EDT) {
     val ids = service<BrowserIds>()
     val project = windowId?.let(ids::requireProject) ?: current
-    val manager = FileEditorManager.getInstance(project)
+    val manager = project.service<FileEditorManager>()
     val previous = manager.selectedFiles.firstOrNull()
     OpenFileDescriptor(project, file).navigate(isActive)
     if (!manager.isFileOpen(file)) {
@@ -79,7 +79,7 @@ internal suspend fun closeTabs(tabIds: List<Int>) {
     val ids = service<BrowserIds>()
     // Every id is looked up first, so a wrong one closes nothing
     val found = tabIds.map(ids::requireTab)
-    found.forEach { (project, file) -> FileEditorManager.getInstance(project).closeFile(file) }
+    found.forEach { (project, file) -> project.service<FileEditorManager>().closeFile(file) }
   }
 }
 

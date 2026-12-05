@@ -43,7 +43,7 @@ internal class IdleWatcher(
 
   @Synchronized
   fun stop() {
-    waiting?.cancel()
+    waiting?.cancel(null)
     Disposer.dispose(life)
   }
 

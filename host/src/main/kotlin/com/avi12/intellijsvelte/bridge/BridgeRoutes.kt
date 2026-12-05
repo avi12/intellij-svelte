@@ -66,7 +66,7 @@ private class BridgeRoutes(
     Subscriptions(context.project, context.parent, resolver, policy, encoder, context.send).also {
       context.project.service<SessionResources>().onEnd {
         it.unsubscribeAll()
-        jobs.values.forEach { job -> job.cancel() }
+        jobs.values.forEach { job -> job.cancel(null) }
         handles.clear()
       }
     }
@@ -77,7 +77,7 @@ private class BridgeRoutes(
       MessageType.BRIDGE_CALL to answering { data -> callRequest(listOf(data.member(Field.CALL)), Field.VALUE) },
       MessageType.BRIDGE_BATCH to
         answering { data -> callRequest(data.member(Field.CALLS).itemsOrEmpty(), Field.VALUES) },
-      MessageType.BRIDGE_CANCEL to immediate { data -> jobs[data.requireInt(Field.CALL_ID)]?.cancel() },
+      MessageType.BRIDGE_CANCEL to immediate { data -> jobs[data.requireInt(Field.CALL_ID)]?.cancel(null) },
       MessageType.BRIDGE_RELEASE to immediate { data -> handles.release(data.member(Field.HANDLES).intItems()) },
       MessageType.BRIDGE_SUBSCRIBE to immediate(::subscribe),
       MessageType.BRIDGE_UNSUBSCRIBE to

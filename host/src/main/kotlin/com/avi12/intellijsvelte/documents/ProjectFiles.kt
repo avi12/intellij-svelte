@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.documents
 
 import com.avi12.intellijsvelte.json.JsonNumber
 import com.avi12.intellijsvelte.json.JsonValue
+import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.fileEditor.FileDocumentManager
@@ -34,7 +35,7 @@ internal fun textEditorsOf(
   project: Project,
   file: VirtualFile
 ): List<Editor> {
-  val manager = FileEditorManager.getInstance(project)
+  val manager = project.service<FileEditorManager>()
   val editors = manager.getAllEditors(file).filterIsInstance<TextEditor>().map { it.editor }
   val selected = manager.selectedTextEditor
   return editors.sortedByDescending { it === selected }

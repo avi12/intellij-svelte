@@ -66,7 +66,7 @@ class HostColorLineMarkerProvider : LineMarkerProvider {
     provider: String,
     color: DocumentColor
   ) {
-    val editor = FileEditorManager.getInstance(element.project).selectedTextEditor ?: return
+    val editor = element.project.service<FileEditorManager>().selectedTextEditor ?: return
     ColorPicking(element.project, editor, provider, color).open()
   }
 

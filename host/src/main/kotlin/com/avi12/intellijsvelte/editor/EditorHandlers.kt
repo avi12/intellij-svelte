@@ -26,7 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 private suspend fun activeEditor(project: Project): Editor? =
-  withContext(Dispatchers.EDT) { FileEditorManager.getInstance(project).selectedTextEditor }
+  withContext(Dispatchers.EDT) { project.service<FileEditorManager>().selectedTextEditor }
 
 private fun stateOf(editor: Editor): JsonValue {
   if (editor.isDisposed) {
@@ -64,7 +64,7 @@ private suspend fun replaceSelection(
 ): JsonValue {
   val text = data.requireString(Field.TEXT)
   withContext(Dispatchers.EDT) {
-    val editor = FileEditorManager.getInstance(project).selectedTextEditor ?: error("No text editor is active")
+    val editor = project.service<FileEditorManager>().selectedTextEditor ?: error("No text editor is active")
     WriteCommandAction.runWriteCommandAction(project) {
       val selection = editor.selectionModel
       editor.document.replaceString(selection.selectionStart, selection.selectionEnd, text)

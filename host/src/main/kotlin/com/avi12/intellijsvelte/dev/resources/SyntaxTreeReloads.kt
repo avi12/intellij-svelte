@@ -33,7 +33,7 @@ private fun isOfThisPlugin(file: VirtualFile): Boolean = file.fileType.javaClass
 
 /** Parses the open files of this plugin's languages again, and has their editors lex them anew. */
 private fun reparseOpenFiles(project: Project) {
-  val files = FileEditorManager.getInstance(project).openFiles.filter(::isOfThisPlugin)
+  val files = project.service<FileEditorManager>().openFiles.filter(::isOfThisPlugin)
   if (files.isEmpty()) {
     return
   }

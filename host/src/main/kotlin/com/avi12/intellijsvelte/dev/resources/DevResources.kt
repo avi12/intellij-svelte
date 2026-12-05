@@ -86,7 +86,7 @@ internal object DevResources {
         EditorNotifications.getInstance(project).updateAllNotifications()
       }
       // Tab colours and tooltips are kept per open file until its presentation is asked for again
-      val editors = FileEditorManager.getInstance(project)
+      val editors = project.service<FileEditorManager>()
       editors.openFiles.forEach(editors::updateFilePresentation)
       refreshToolWindowIcons(project)
       if (isPresentationStale) {

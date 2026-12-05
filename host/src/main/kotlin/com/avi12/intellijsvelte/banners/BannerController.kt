@@ -5,6 +5,7 @@ import com.avi12.intellijsvelte.language.ProviderAnswers
 import com.avi12.intellijsvelte.language.ProviderKey
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.Service
+import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.EditorFactory
 import com.intellij.openapi.editor.event.DocumentEvent
@@ -105,7 +106,7 @@ internal class BannerController(
     val file = FileDocumentManager.getInstance().getFile(document) ?: return
     val isShowing =
       LanguageKind.BANNER.covering(project, file.name).isNotEmpty() &&
-        FileEditorManager.getInstance(project).isFileOpen(file)
+        project.service<FileEditorManager>().isFileOpen(file)
     if (!isShowing) {
       return
     }
@@ -114,7 +115,7 @@ internal class BannerController(
         delay(QUIET_MS)
         update(file)
       }
-    updates.put(file, update)?.cancel()
+    updates.put(file, update)?.cancel(null)
     update.invokeOnCompletion { updates.remove(file, update) }
   }
 

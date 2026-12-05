@@ -35,6 +35,6 @@ internal fun ownPluginDescriptor(scope: CoroutineScope): PluginDescriptor? {
       }
     }
   )
-  probe.cancel()
+  probe.cancel(null)
   return found
 }
