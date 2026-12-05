@@ -90,7 +90,8 @@ export function renderMethod({ member, context, self }: { member: ModelMember; c
         isParameter: false
       });
   const answer = member.isReturnNullable && !isConstructor ? `${rendered} | null` : rendered;
-  const name = isConstructor ? "new" : member.name;
+  // Quoted: a bare `new()` in an interface is a construct signature, which no object property has
+  const name = isConstructor ? '"new"' : member.name;
   return [...describeStatus(member), `  ${name}(${parameters}): Promise<${answer}>;`].join("\n");
 }
 

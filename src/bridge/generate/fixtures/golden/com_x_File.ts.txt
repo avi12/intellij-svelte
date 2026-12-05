@@ -8,7 +8,7 @@ export interface File extends JavaObject {
 }
 
 interface FileStatics {
-  new(path: string): Promise<File>;
+  "new"(path: string): Promise<File>;
 }
 
 export const File = /* @__PURE__ */ javaClass<FileStatics>({ className: "com.x.File", descriptors: {"new": ["(Ljava/lang/String;)V"]} });
