@@ -2,12 +2,13 @@ package com.avi12.intellijsvelte.ui.widgets.canvas
 
 import com.avi12.intellijsvelte.json.JsonValue
 import java.awt.Graphics2D
+import java.awt.image.BufferedImage
 import javax.swing.JComponent
 import kotlin.math.roundToInt
 
 /**
- * The component of a canvas: it shows the picture of the context drawn on it. A context of another kind (WebGPU)
- * brings its own picture and painting; this component knows only the 2D one today.
+ * The component of a canvas: it shows the picture of the context drawn on it, the 2D one painted here or the frames a
+ * GPU drew.
  */
 internal class CanvasSurface(
   private val deviceScale: (JComponent) -> Pair<Double, Double>,
@@ -15,6 +16,14 @@ internal class CanvasSurface(
 ) : JComponent() {
   val raster = CanvasRaster(DEFAULT_WIDTH, DEFAULT_HEIGHT)
   val context2d = Context2d(raster)
+  val frames = FramePicture()
+  private var frame: BufferedImage? = null
+
+  /** Shows a frame [frames] read. */
+  fun show(picture: BufferedImage) {
+    frame = picture
+    repaint()
+  }
 
   fun draw(commands: List<JsonValue>) {
     matchScale()
@@ -43,7 +52,7 @@ internal class CanvasSurface(
     if (isRescaled) {
       onLost()
     }
-    val picture = raster.image ?: return
+    val picture = frame ?: raster.image ?: return
     val canvas = graphics.create() as? Graphics2D ?: return
     val size = preferredSize
     canvas.drawImage(picture, 0, 0, size.width, size.height, null)

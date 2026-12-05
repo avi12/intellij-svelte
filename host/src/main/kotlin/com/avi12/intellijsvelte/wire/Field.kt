@@ -113,6 +113,8 @@ internal object Field {
   const val SOURCE = "source"
   const val WIDTH = "width"
   const val HEIGHT = "height"
+  const val HALF = "half"
+  const val IS_OPAQUE = "isOpaque"
   const val TOOLTIP = "tooltip"
   const val ON_CLICK_OPEN = "onClickOpen"
   const val LABEL = "label"

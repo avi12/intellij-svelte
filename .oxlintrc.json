@@ -100,7 +100,8 @@
     },
     {
       // The addon's limits are wgpu's own, which hold every one of the standard's: no guard can prove the whole set
-      "files": ["src/web-apis/gpu/core/answers.ts"],
+      // Node has no HTMLCanvasElement: a context's `canvas` is what WebGPU code reads of one
+      "files": ["src/web-apis/gpu/core/answers.ts", "src/web-apis/gpu/canvas/canvas-context.ts"],
       "rules": { "typescript/consistent-type-assertions": "off" }
     },
     {

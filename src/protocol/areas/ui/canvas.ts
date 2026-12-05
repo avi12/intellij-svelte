@@ -4,11 +4,15 @@ import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
 import { nonNegativeSchema, nothingSchema } from "#src/protocol/schemas/message-schemas.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
-/** A canvas: the app sends a batch of drawing commands, and asks for text sizes and pixels. */
+/**
+ * A canvas: the app sends a batch of drawing commands, asks for text sizes and pixels, and says where a frame its GPU
+ * drew lies.
+ */
 export const CanvasMessageType = {
   DRAW_CANVAS: "drawCanvas",
   MEASURE_CANVAS_TEXT: "measureCanvasText",
-  READ_CANVAS_PIXELS: "readCanvasPixels"
+  READ_CANVAS_PIXELS: "readCanvasPixels",
+  PRESENT_CANVAS_FRAME: "presentCanvasFrame"
 } as const;
 
 const drawSchema = z.object({
@@ -41,6 +45,15 @@ const regionSchema = z.object({
   height: z.int().positive()
 });
 const pixelsSchema = z.object({ data: z.string() });
+// BGRA rows in one of the two halves of a file, so only this travels the wire for a frame
+const frameSchema = z.object({
+  id: nonNegativeSchema,
+  path: z.string(),
+  width: z.int().positive(),
+  height: z.int().positive(),
+  half: z.union([z.literal(0), z.literal(1)]),
+  isOpaque: z.boolean()
+});
 
 /** What a canvas reports of the pointer, in CSS pixels from its top left corner. */
 export const canvasPointerEventSchema = z.object({
@@ -76,6 +89,7 @@ export interface CanvasProtocolMap {
     z.infer<typeof regionSchema>,
     z.infer<typeof pixelsSchema>
   >;
+  [CanvasMessageType.PRESENT_CANVAS_FRAME]: ProtocolWithReturn<z.infer<typeof frameSchema>, void>;
 }
 
 export const CANVAS_SCHEMAS = {
@@ -90,5 +104,9 @@ export const CANVAS_SCHEMAS = {
   [CanvasMessageType.READ_CANVAS_PIXELS]: {
     data: regionSchema,
     returns: pixelsSchema
+  },
+  [CanvasMessageType.PRESENT_CANVAS_FRAME]: {
+    data: frameSchema,
+    returns: nothingSchema
   }
 } as const satisfies Record<keyof CanvasProtocolMap, MessageSchemas>;

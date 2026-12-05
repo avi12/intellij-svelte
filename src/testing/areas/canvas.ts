@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 import type { FakeAreaContext } from "./context.ts";
@@ -8,6 +10,25 @@ const BYTES_PER_PIXEL = 4;
 export function canvasFake({ host }: FakeAreaContext) {
   const canvasBatches: (number | string)[][] = [];
   const textMeasurements: string[] = [];
+  const canvasFrames: {
+    id: number;
+    width: number;
+    height: number;
+    isOpaque: boolean;
+    pixels: Uint8Array;
+  }[] = [];
+  host.onMessage(MessageType.PRESENT_CANVAS_FRAME, ({ data }) => {
+    const { id, path, width, height, half, isOpaque } = data;
+    const length = width * height * BYTES_PER_PIXEL;
+    // Read before answering, as the host does: the next frame may overwrite this half afterwards
+    canvasFrames.push({
+      id,
+      width,
+      height,
+      isOpaque,
+      pixels: new Uint8Array(readFileSync(path).subarray(half * length, (half + 1) * length))
+    });
+  });
   host.onMessage(MessageType.DRAW_CANVAS, ({ data }) => {
     canvasBatches.push(data.commands);
   });
@@ -29,6 +50,8 @@ export function canvasFake({ host }: FakeAreaContext) {
     /** Every batch of drawing commands, in order. */
     canvasBatches,
     /** The texts the plugin asked to measure. */
-    textMeasurements
+    textMeasurements,
+    /** Every WebGPU frame shown, with its BGRA pixels. */
+    canvasFrames
   };
 }

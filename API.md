@@ -316,17 +316,12 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `GoTo`                                 | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `GoTo`                                 | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `gpu`                                  | const     | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
-| `GPUBufferUsage`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `GPUBufferUsage`                       | enum      | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
-| `GPUColorWrite`                        | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `GPUColorWrite`                        | enum      | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
 | `GPUInternalError`                     | class     | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
-| `GPUMapMode`                           | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `GPUMapMode`                           | enum      | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
 | `GPUOutOfMemoryError`                  | class     | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
-| `GPUShaderStage`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `GPUShaderStage`                       | enum      | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
-| `GPUTextureUsage`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `GPUTextureUsage`                      | enum      | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
 | `GPUUncapturedErrorEvent`              | class     | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
 | `GPUValidationError`                   | class     | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
@@ -4088,6 +4083,8 @@ component. A 2D drawing surface painted by the IDE, with the web's canvas API.
   oncontextrestored?: () => void; // The picture was lost (the window moved to a screen of another density): paint it again.
 }
 // bind:this gives: getContext(contextId: "2d")
+// bind:this gives: getContext(contextId: "webgpu")
+// bind:this gives: getContext(contextId: "2d" | "webgpu")
 ```
 
 Example:
@@ -6725,76 +6722,6 @@ const GamepadMappingType = {
 ### `GoTo`
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
-
-### `GPUBufferUsage`
-
-enum. What a buffer may be used for.
-
-```ts
-const GPUBufferUsage = {
-  MAP_READ: 1,
-  MAP_WRITE: 2,
-  COPY_SRC: 4,
-  COPY_DST: 8,
-  INDEX: 16,
-  VERTEX: 32,
-  UNIFORM: 64,
-  STORAGE: 128,
-  INDIRECT: 256,
-  QUERY_RESOLVE: 512
-} as const;
-```
-
-### `GPUColorWrite`
-
-enum. The channels a render target writes.
-
-```ts
-const GPUColorWrite = {
-  RED: 1,
-  GREEN: 2,
-  BLUE: 4,
-  ALPHA: 8,
-  ALL: 15
-} as const;
-```
-
-### `GPUMapMode`
-
-enum. How a buffer is mapped.
-
-```ts
-const GPUMapMode = {
-  READ: 1,
-  WRITE: 2
-} as const;
-```
-
-### `GPUShaderStage`
-
-enum. The shader stages that see a binding.
-
-```ts
-const GPUShaderStage = {
-  VERTEX: 1,
-  FRAGMENT: 2,
-  COMPUTE: 4
-} as const;
-```
-
-### `GPUTextureUsage`
-
-enum. What a texture may be used for.
-
-```ts
-const GPUTextureUsage = {
-  COPY_SRC: 1,
-  COPY_DST: 2,
-  TEXTURE_BINDING: 4,
-  STORAGE_BINDING: 8,
-  RENDER_ATTACHMENT: 16
-} as const;
-```
 
 ### `GroupAnchor`
 
@@ -11340,11 +11267,36 @@ const device = await adapter?.requestDevice();
 
 ### `GPUBufferUsage`
 
-Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+enum. What a buffer may be used for.
+
+```ts
+const GPUBufferUsage = {
+  MAP_READ: 1,
+  MAP_WRITE: 2,
+  COPY_SRC: 4,
+  COPY_DST: 8,
+  INDEX: 16,
+  VERTEX: 32,
+  UNIFORM: 64,
+  STORAGE: 128,
+  INDIRECT: 256,
+  QUERY_RESOLVE: 512
+} as const;
+```
 
 ### `GPUColorWrite`
 
-Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+enum. The channels a render target writes.
+
+```ts
+const GPUColorWrite = {
+  RED: 1,
+  GREEN: 2,
+  BLUE: 4,
+  ALPHA: 8,
+  ALL: 15
+} as const;
+```
 
 ### `GPUInternalError`
 
@@ -11358,7 +11310,14 @@ class GPUInternalError extends GpuErrorBase {
 
 ### `GPUMapMode`
 
-Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+enum. How a buffer is mapped.
+
+```ts
+const GPUMapMode = {
+  READ: 1,
+  WRITE: 2
+} as const;
+```
 
 ### `GPUOutOfMemoryError`
 
@@ -11370,11 +11329,29 @@ class GPUOutOfMemoryError extends GpuErrorBase {}
 
 ### `GPUShaderStage`
 
-Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+enum. The shader stages that see a binding.
+
+```ts
+const GPUShaderStage = {
+  VERTEX: 1,
+  FRAGMENT: 2,
+  COMPUTE: 4
+} as const;
+```
 
 ### `GPUTextureUsage`
 
-Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+enum. What a texture may be used for.
+
+```ts
+const GPUTextureUsage = {
+  COPY_SRC: 1,
+  COPY_DST: 2,
+  TEXTURE_BINDING: 4,
+  STORAGE_BINDING: 8,
+  RENDER_ATTACHMENT: 16
+} as const;
+```
 
 ### `GPUUncapturedErrorEvent`
 
@@ -12579,6 +12556,13 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
   };
   canvasBatches: (string | number)[][];
   textMeasurements: string[];
+  canvasFrames: {
+    id: number;
+    width: number;
+    height: number;
+    isOpaque: boolean;
+    pixels: Uint8Array;
+  }[];
   contextMenuItems: () => {
     id: string;
     parentId: string | null;

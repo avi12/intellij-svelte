@@ -6,7 +6,7 @@ package com.avi12.intellijsvelte.wire
  * `wire/web/<Area>Wire.kt`, as `<Area>Message` and `<Area>Field` objects, so each is edited on its own.
  */
 internal object MessageType {
-  const val PROTOCOL_VERSION = 22
+  const val PROTOCOL_VERSION = 23
 
   const val HELLO = "hello"
   const val THEME_CHANGED = "themeChanged"
@@ -51,6 +51,7 @@ internal object MessageType {
   const val DRAW_CANVAS = "drawCanvas"
   const val MEASURE_CANVAS_TEXT = "measureCanvasText"
   const val READ_CANVAS_PIXELS = "readCanvasPixels"
+  const val PRESENT_CANVAS_FRAME = "presentCanvasFrame"
 
   const val EMBED_SURFACE = "embedSurface"
   const val DISPOSE_EMBED = "disposeEmbed"

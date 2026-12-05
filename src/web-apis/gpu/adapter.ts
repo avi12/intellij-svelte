@@ -1,9 +1,11 @@
 // The web's GPU and GPUAdapter.
 
+import { canvasContextRegistry } from "#src/canvas/context-registry.js";
 import { settleAddon } from "#src/native-addon/errors.js";
 
 import type { NativeGpuAdapter } from "./addon/exports.ts";
 import { gpuAddon } from "./addon/load.ts";
+import { GpuCanvasContext } from "./canvas/canvas-context.ts";
 import { adapterSchema, nativeLimits, webLimits } from "./core/answers.ts";
 import { GpuDevice } from "./device/device.ts";
 
@@ -49,6 +51,22 @@ class GpuAdapter implements GPUAdapter {
 
 const features: ReadonlySet<string> = new Set<string>();
 
+function createGpu() {
+  // A plugin that has `gpu` can ask any of its canvases for the "webgpu" context
+  canvasContextRegistry().set("webgpu", target => new GpuCanvasContext(target));
+  return {
+    __brand: "GPU",
+    wgslLanguageFeatures: features,
+    async requestAdapter(options: GPURequestAdapterOptions = {}) {
+      const native = await settleAddon(() => gpuAddon().requestAdapter(JSON.stringify(options)));
+      return native ? new GpuAdapter(native) : null;
+    },
+    getPreferredCanvasFormat(): GPUTextureFormat {
+      return "bgra8unorm";
+    }
+  } satisfies GPU;
+}
+
 /**
  * WebGPU's entry point, the web's `navigator.gpu`. Only a plugin that imports it ships the GPU addon.
  *
@@ -56,14 +74,4 @@ const features: ReadonlySet<string> = new Set<string>();
  *   const adapter = await gpu.requestAdapter();
  *   const device = await adapter?.requestDevice();
  */
-export const gpu = {
-  __brand: "GPU",
-  wgslLanguageFeatures: features,
-  async requestAdapter(options: GPURequestAdapterOptions = {}) {
-    const native = await settleAddon(() => gpuAddon().requestAdapter(JSON.stringify(options)));
-    return native ? new GpuAdapter(native) : null;
-  },
-  getPreferredCanvasFormat(): GPUTextureFormat {
-    return "bgra8unorm";
-  }
-} satisfies GPU;
+export const gpu = createGpu();

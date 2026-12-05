@@ -1,5 +1,5 @@
-// What ties one `Canvas` element to its contexts and to the host. A later context (WebGPU) is one more entry of
-// CONTEXTS, with its own commands.
+// What ties one `Canvas` element to its contexts and to the host. The 2D context is here; others register themselves
+// in `context-registry.ts`.
 
 import { ElementNode } from "#src/dom/dom.js";
 import { runningPlugin } from "#src/ide/session.js";
@@ -7,16 +7,22 @@ import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { CommandBatch } from "./batch.ts";
 import { CanvasRenderingContext2D } from "./context-2d.ts";
+import { canvasContextRegistry } from "./context-registry.ts";
+import type { CanvasTarget } from "./context-registry.ts";
 
-/** The ids `getContext` takes today. */
-const CanvasContextId = { TWO_D: "2d" } as const;
+/** The context every canvas has. */
+const TWO_D = "2d";
+const DEFAULT_SIZE = {
+  width: 300,
+  height: 150
+} as const;
 
 function idOf(element: unknown) {
   const id: unknown = element instanceof ElementNode ? element.native : null;
   return typeof id === "number" ? id : null;
 }
 
-function context2d(element: () => unknown) {
+function targetOf(element: () => unknown) {
   // A canvas that is gone takes no more drawing; one that is there must reach the host before what names it
   function mounted() {
     const id = idOf(element());
@@ -32,6 +38,22 @@ function context2d(element: () => unknown) {
     };
   }
 
+  function sizeOf(name: keyof typeof DEFAULT_SIZE) {
+    const node = element();
+    const value = node instanceof ElementNode ? Number(node.getAttribute(name) ?? Number.NaN) : Number.NaN;
+    return Number.isFinite(value) ? value : DEFAULT_SIZE[name];
+  }
+
+  return {
+    mounted,
+    size: () => ({
+      width: sizeOf("width"),
+      height: sizeOf("height")
+    })
+  } satisfies CanvasTarget;
+}
+
+function context2d({ mounted }: CanvasTarget) {
   const batch = new CommandBatch(commands => {
     const target = mounted();
     target?.link.notify(MessageType.DRAW_CANVAS, {
@@ -66,28 +88,48 @@ function context2d(element: () => unknown) {
   });
 }
 
-const CONTEXTS = { [CanvasContextId.TWO_D]: context2d };
-
 /**
  * The contexts of one canvas element: the first kind asked for is the canvas's, as on the web.
  *
  * @param element - Gives the element, once it is mounted.
- * @returns `getContext`, which answers `null` for a kind the canvas cannot be.
+ * @returns `getContext`, which answers `null` for a kind the canvas cannot be, and `restore`, after the IDE lost the
+ *   picture.
  * @example
  *   const { getContext } = createCanvasContexts(() => element);
  */
 export function createCanvasContexts(element: () => unknown) {
-  let made: CanvasRenderingContext2D | null = null;
+  const target = targetOf(element);
+  let made: {
+    id: string;
+    context: unknown;
+  } | null = null;
+  let twoD: CanvasRenderingContext2D | null = null;
+
   function getContext(contextId: "2d"): CanvasRenderingContext2D;
-  function getContext(contextId: string): CanvasRenderingContext2D | null;
+  function getContext(contextId: "webgpu"): GPUCanvasContext | null;
+  function getContext(contextId: string): unknown;
   function getContext(contextId: string) {
-    if (contextId !== CanvasContextId.TWO_D) {
-      return null;
+    if (made) {
+      return made.id === contextId ? made.context : null;
     }
 
-    made ??= CONTEXTS[contextId](element);
-    return made;
+    if (contextId === TWO_D) {
+      twoD = context2d(target);
+    }
+
+    const context = twoD ?? canvasContextRegistry().get(contextId)?.(target) ?? null;
+    if (context !== null) {
+      made = {
+        id: contextId,
+        context
+      };
+    }
+
+    return context;
   }
 
-  return { getContext };
+  return {
+    getContext,
+    restore: () => twoD?.forgetImages()
+  };
 }

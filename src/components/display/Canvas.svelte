@@ -8,6 +8,7 @@ A 2D drawing surface painted by the IDE, with the web's canvas API.
 <script lang="ts">
   import { cancelAnimationFrame, requestAnimationFrame } from "#src/canvas/animation-frame.js";
   import { createCanvasContexts } from "#src/canvas/canvas-link.js";
+  import type { CanvasRenderingContext2D } from "#src/canvas/context-2d.js";
   import { parsedHandler } from "#src/components/widget/payload.js";
   import type { CanvasProps } from "#src/components/widget/props/canvas.js";
   import { canvasPointerEventSchema, canvasWheelEventSchema } from "#src/protocol/areas/ui/canvas.js";
@@ -56,7 +57,7 @@ A 2D drawing surface painted by the IDE, with the web's canvas API.
           handler: onwheel
         }),
     oncontextrestored() {
-      contexts.getContext("2d").forgetImages();
+      contexts.restore();
       restored += 1;
       oncontextrestored?.();
     }
@@ -100,13 +101,17 @@ A 2D drawing surface painted by the IDE, with the web's canvas API.
   });
 
   /**
-   * The web's `getContext`: `"2d"`, or `null` for a kind the canvas cannot be; reach it with `bind:this`.
+   * The web's `getContext`: `"2d"`, or `"webgpu"` once the plugin imports `intellij-svelte/web-apis/gpu`; `null` for
+   * a kind the canvas cannot be. Reach it with `bind:this`.
    *
    * @example
    * let canvas: Canvas;
    * canvas.getContext("2d").fillRect(0, 0, 10, 10);
+   * const context = canvas.getContext("webgpu");
    */
-  export function getContext(contextId: "2d") {
+  export function getContext(contextId: "2d"): CanvasRenderingContext2D;
+  export function getContext(contextId: "webgpu"): GPUCanvasContext | null;
+  export function getContext(contextId: "2d" | "webgpu") {
     return contexts.getContext(contextId);
   }
 </script>

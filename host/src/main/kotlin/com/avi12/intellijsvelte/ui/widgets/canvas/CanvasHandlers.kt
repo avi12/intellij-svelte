@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.ui.widgets.canvas
 
 import com.avi12.intellijsvelte.ide.IdeContext
 import com.avi12.intellijsvelte.ide.IdeHandler
+import com.avi12.intellijsvelte.ide.blocking
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonNumber
 import com.avi12.intellijsvelte.json.JsonObject
@@ -20,6 +21,7 @@ import com.intellij.openapi.application.EDT
 import com.intellij.openapi.components.service
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.nio.file.Path
 
 private const val COMMANDS = "commands"
 private const val FONT = "font"
@@ -50,6 +52,14 @@ internal fun canvasHandlers(context: IdeContext): Map<String, IdeHandler> {
       withContext(Dispatchers.EDT) { host.ui.deliver(id, data.member(COMMANDS)) }
       JsonNull
     },
+    MessageType.PRESENT_CANVAS_FRAME to { data ->
+      val location = frameLocation(data)
+      val frames = onCanvas(data) { it.frames }
+      // The file is read off the UI thread; the answer tells the plugin it may write the next frame
+      val picture = blocking { frames.read(location) }
+      onCanvas(data) { it.show(picture) }
+      JsonNull
+    },
     MessageType.MEASURE_CANVAS_TEXT to { data -> measure(data) },
     MessageType.READ_CANVAS_PIXELS to { data ->
       val pixels =
@@ -65,6 +75,15 @@ internal fun canvasHandlers(context: IdeContext): Map<String, IdeHandler> {
     }
   )
 }
+
+private fun frameLocation(data: JsonValue) =
+  FrameLocation(
+    file = Path.of(data.requireString(Field.PATH)),
+    width = data.requireInt(Field.WIDTH),
+    height = data.requireInt(Field.HEIGHT),
+    half = data.requireInt(Field.HALF),
+    isOpaque = data.member(Field.IS_OPAQUE).booleanOrNull() == true
+  )
 
 /** The metrics of a text in the font the plugin read from its `font` shorthand. */
 private fun measure(data: JsonValue): JsonObject {
