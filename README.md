@@ -1,5 +1,7 @@
 # intellij-svelte
 
+![The intellij-svelte logo](assets/logo.svg)
+
 Svelte 5 UI for IntelliJ Platform plugins: tool windows, actions, settings pages, editor features and background work
 written in Svelte and TypeScript, shown as native Swing components, with no Kotlin to write
 
