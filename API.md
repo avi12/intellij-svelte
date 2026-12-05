@@ -68,6 +68,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `BannerStatus`                         | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `BannerStatus`                         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `BatchBuilder`                         | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `BatteryManager`                       | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `BidiDirection`                        | enum      | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
 | `bidiOf`                               | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
 | `BlobEvent`                            | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -85,6 +86,9 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `buildToolsFeature`                    | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `Button`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ButtonProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `Cache`                                | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `CacheQueryOptions`                    | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `caches`                               | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `CallOptions`                          | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `CallSpec`                             | type      | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `Catalog`                              | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
@@ -97,6 +101,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `CheckinOptions`                       | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `choice`                               | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `ChromeEvent`                          | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `clearAppBadge`                        | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ClickableProps`                       | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `clipboard`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ClipboardItem`                        | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -118,6 +123,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `CompletionResult`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Config`                               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `confirm`                              | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `ConnectivityEventType`                | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ConnectivityEventType`                | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Constraint`                           | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ContainerProps`                       | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ContextMenuError`                     | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -186,6 +193,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineToolWindow`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `DetectedLanguage`                     | interface | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `detectLanguage`                       | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `deviceMemory`                         | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Diagnostic`                           | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `DiagnosticFix`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `DiagnosticSeverity`                   | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -218,6 +226,10 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `EditorTabsOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `EmbedOptions`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `EnumValue`                            | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `EventSource`                          | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `EventSourceInit`                      | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `EventSourceState`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `EventSourceState`                     | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ExtensionBinding`                     | interface | [intellij-svelte/extensions (internal)](#internal-intellij-svelteextensions)            |
 | `ExtensionDefinition`                  | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `ExtensionDefinition`                  | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
@@ -231,10 +243,14 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ExtensionPointArea`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `extensionsFeature`                    | function  | [intellij-svelte/extensions (internal)](#internal-intellij-svelteextensions)            |
 | `FakeIdeOptions`                       | type      | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `fetch`                                | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `FileIconsOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `FilenameConflictAction`               | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `FilenameConflictAction`               | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `FilePickerAcceptType`                 | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `FileReader`                           | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `FileReaderState`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `FileReaderState`                      | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `FileSystemChangeRecord`               | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `FileSystemChangeType`                 | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `FileSystemChangeType`                 | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -264,8 +280,10 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `formatMessage`                        | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
 | `formatterFeature`                     | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `FormatterOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `getBattery`                           | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `GetDataType`                          | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `GetReturnType`                        | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `getScreenDetails`                     | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `getUILanguage`                        | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `GoTo`                                 | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `GoTo`                                 | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
@@ -297,12 +315,29 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `IconedProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `IconName`                             | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `IconProps`                            | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `IDBCursor`                            | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `IDBCursorDirection`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `IDBCursorDirection`                   | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `IDBDatabase`                          | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `IDBIndex`                             | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `IDBIndexParameters`                   | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `IDBKeyRange`                          | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `IDBObjectStore`                       | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `IDBObjectStoreParameters`             | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `IDBOpenDBRequest`                     | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `IDBRequest`                           | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `IDBTransaction`                       | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `IDBTransactionMode`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `IDBTransactionMode`                   | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `IDBValidKey`                          | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `IDBVersionChangeEvent`                | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `IdeNotConnectedError`                 | class     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `identity`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `IdleDetector`                         | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `IdleOptions`                          | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ImageBox`                             | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `ImageCapture`                         | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `indexedDB`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Inlay`                                | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `inlaysFeature`                        | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
 | `InlaysOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -544,6 +579,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `Session`                              | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `sessions`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `sessionStorage`                       | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `setAppBadge`                          | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `setStatusBarMessage`                  | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `SettingsDefaultsError`                | class     | [intellij-svelte/settings](#reference-intellij-sveltesettings)                          |
 | `SettingsPageOptions`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -588,6 +624,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `StorageItemChange`                    | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `StorageKeys`                          | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `StorageListener`                      | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `storageManager`                       | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `StorageScope`                         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `StorageScope`                         | enum      | [intellij-svelte/settings](#reference-intellij-sveltesettings)                          |
 | `StorageScope`                         | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -666,6 +703,10 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `UserAgentPlatform`                    | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `UserIdleState`                        | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `UserIdleState`                        | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `wakeLock`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `WakeLockSentinel`                     | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `WakeLockType`                         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `WakeLockType`                         | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `WebView`                              | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `WebViewPermission`                    | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `WebViewProps`                         | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -683,6 +724,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `WindowUpdateInfo`                     | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `withProgress`                         | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `wordAt`                               | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `Worker`                               | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `WorkerOptions`                        | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `WorkspaceSymbol`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `WriteCommandType`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `WriteCommandType`                     | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -5976,6 +6019,17 @@ const ClipboardMimeType = {
 } as const;
 ```
 
+### `ConnectivityEventType`
+
+enum. The events of the global scope that say whether the machine has a network. One of `ConnectivityEventType`'s values.
+
+```ts
+const ConnectivityEventType = {
+  ONLINE: "online",
+  OFFLINE: "offline"
+} as const;
+```
+
 ### `ContextType`
 
 enum. Where a context menu item shows, as `chrome.contextMenus.ContextType` names it, with the IDE's own places. One of `ContextType`'s values.
@@ -6060,6 +6114,18 @@ const DownloadState = {
 } as const;
 ```
 
+### `EventSourceState`
+
+enum. `EventSource.readyState`, with the web's numbers. One of `EventSourceState`'s values.
+
+```ts
+const EventSourceState = {
+  CONNECTING: 0,
+  OPEN: 1,
+  CLOSED: 2
+} as const;
+```
+
 ### `ExtensionInstallType`
 
 enum. How the plugin got into the IDE. One of `ExtensionInstallType`'s values.
@@ -6108,6 +6174,18 @@ const FilenameConflictAction = {
 } as const;
 ```
 
+### `FileReaderState`
+
+enum. A `FileReader`'s `readyState`, with the web's numbers. One of `FileReaderState`'s values.
+
+```ts
+const FileReaderState = {
+  EMPTY: 0,
+  LOADING: 1,
+  DONE: 2
+} as const;
+```
+
 ### `FileSystemChangeType`
 
 enum. `FileSystemChangeRecord.type`. A move is a `disappeared` and an `appeared`: Node cannot pair them. One of `FileSystemChangeType`'s values.
@@ -6151,6 +6229,31 @@ Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-
 ### `HighlighterLayer`
 
 Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteide)
+
+### `IDBCursorDirection`
+
+enum. The order a cursor walks in. One of `IDBCursorDirection`'s values.
+
+```ts
+const IDBCursorDirection = {
+  NEXT: "next",
+  NEXT_UNIQUE: "nextunique",
+  PREV: "prev",
+  PREV_UNIQUE: "prevunique"
+} as const;
+```
+
+### `IDBTransactionMode`
+
+enum. What a transaction may do. One of `IDBTransactionMode`'s values.
+
+```ts
+const IDBTransactionMode = {
+  READONLY: "readonly",
+  READWRITE: "readwrite",
+  VERSIONCHANGE: "versionchange"
+} as const;
+```
 
 ### `InterruptReason`
 
@@ -6549,6 +6652,16 @@ const UserIdleState = {
 } as const;
 ```
 
+### `WakeLockType`
+
+enum. What `navigator.wakeLock.request` keeps awake. One of `WakeLockType`'s values.
+
+```ts
+const WakeLockType = {
+  SCREEN: "screen"
+} as const;
+```
+
 ### `WellKnownDirectory`
 
 enum. A picker's `startIn` by name, a folder of the user's home. One of `WellKnownDirectory`'s values.
@@ -6686,10 +6799,10 @@ type ActionClickInfo = ActionContext & {
 
 ### `addEventListener`
 
-function. Runs a listener when the plugin is about to stop (the project closed, or `dev` runs it again): for what the plugin started itself, like a process or a timer.
+function. `pagehide` runs a listener when the plugin is about to stop (the project closed, or `dev` runs it again): for what the plugin started itself, like a process or a timer. `online` and `offline` follow the machine's network.
 
 ```ts
-function addEventListener(type: typeof PAGE_HIDE, listener: PageHideListener): void;
+function addEventListener(type: GlobalEventType, listener: GlobalListener): void;
 ```
 
 Example:
@@ -6797,6 +6910,31 @@ class AudioData {
   copyTo(destination: ArrayBufferView): void;
   close(): void;
 }
+```
+
+### `BatteryManager`
+
+class. The web's `BatteryManager`.
+
+```ts
+class BatteryManager extends EventTarget {
+  charging: boolean;
+  level: number;
+  chargingTime: number;
+  dischargingTime: number;
+  constructor(read?: () => Promise<BatteryReading>);
+  refresh(): Promise<void>;
+  addEventListener(type: string, listener: BatteryListener): void;
+  removeEventListener(type: string, listener: BatteryListener): void;
+  get isPolling(): boolean;
+}
+```
+
+Example:
+
+```ts
+const battery = await getBattery();
+battery.addEventListener("levelchange", () => console.error(battery.level));
 ```
 
 ### `BlobEvent`
@@ -6987,6 +7125,64 @@ type BookmarkUpdateArg = {
 };
 ```
 
+### `Cache`
+
+class. The web's `Cache`.
+
+```ts
+class Cache {
+  constructor(name: string);
+  match(request: Request | URL | string, options?: CacheQueryOptions): Promise<Response | undefined>;
+  matchAll(request?: Request | URL | string, options?: CacheQueryOptions): Promise<Response[]>;
+  keys(request?: Request | URL | string, options?: CacheQueryOptions): Promise<Request[]>;
+  put(request: Request | URL | string, response: Response): Promise<void>;
+  add(request: Request | URL | string): Promise<void>;
+  addAll(requests: readonly (Request | URL | string)[]): Promise<void>;
+  delete(request: Request | URL | string, options?: CacheQueryOptions): Promise<boolean>;
+}
+```
+
+Example:
+
+```ts
+const cache = await caches.open("v1");
+await cache.add("https://example.com/data.json");
+const response = await cache.match("https://example.com/data.json");
+```
+
+### `CacheQueryOptions`
+
+interface. How `match` and its kin compare requests.
+
+```ts
+interface CacheQueryOptions {
+  ignoreSearch?: boolean;
+  ignoreMethod?: boolean;
+  ignoreVary?: boolean;
+}
+```
+
+### `caches`
+
+const. The web's `CacheStorage`, kept in the plugin's data folder.
+
+```ts
+const caches: {
+    open(name: string): Promise<Cache>;
+    has(name: string): Promise<boolean>;
+    keys(): Promise<string[]>;
+    delete(name: string): Promise<boolean>;
+    match(request: Request | URL | string, options?: CacheQueryOptions): Promise<Response | undefined>;
+};
+```
+
+Example:
+
+```ts
+const cache = await caches.open("v1");
+const hit = await caches.match("https://example.com/data.json");
+```
+
 ### `ChromeEvent`
 
 interface. An event in the shape of `chrome.events.Event`: listeners are removed by hand, or when the plugin stops.
@@ -6998,6 +7194,20 @@ interface ChromeEvent<Args extends unknown[]> {
   hasListener: (listener: (...args: Args) => void) => boolean;
   hasListeners: () => boolean;
 }
+```
+
+### `clearAppBadge`
+
+function. Takes the badge away.
+
+```ts
+function clearAppBadge(): Promise<void>;
+```
+
+Example:
+
+```ts
+await clearAppBadge();
 ```
 
 ### `clipboard`
@@ -7099,6 +7309,10 @@ Example:
 if (await confirm("Delete all?")) clear();
 ```
 
+### `ConnectivityEventType`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
 ### `Constraint`
 
 type. A constraint as the web writes it: a value, or what is preferred (`ideal`) or required (`exact`).
@@ -7193,6 +7407,20 @@ await credentials.delete("apiToken");
 ### `CredentialType`
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `deviceMemory`
+
+const. `navigator.deviceMemory`: gibibytes, rounded to a power of two and capped at 8, as a browser reports them.
+
+```ts
+const deviceMemory: number;
+```
+
+Example:
+
+```ts
+const isSmall = deviceMemory < 4;
+```
 
 ### `DisplayCaptureSurfaceType`
 
@@ -7354,6 +7582,47 @@ await downloads.download({ url: "https://example.com/a.zip", saveAs: true });
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
+### `EventSource`
+
+class. The web's `EventSource`: reconnects with `Last-Event-ID`, and closes when the plugin stops.
+
+```ts
+class EventSource extends EventTarget {
+  static readonly CONNECTING: 0;
+  static readonly OPEN: 1;
+  static readonly CLOSED: 2;
+  readonly url: string;
+  readonly withCredentials: boolean;
+  readyState: EventSourceState;
+  onopen: SourceHandler;
+  onmessage: ((event: MessageEvent) => void) | null;
+  onerror: SourceHandler;
+  constructor(url: string | URL, { withCredentials }?: EventSourceInit);
+  close(): void;
+}
+```
+
+Example:
+
+```ts
+const source = new EventSource("https://example.com/events");
+source.onmessage = ({ data }) => console.error(data);
+```
+
+### `EventSourceInit`
+
+interface. What `new EventSource` takes.
+
+```ts
+interface EventSourceInit {
+  withCredentials?: boolean;
+}
+```
+
+### `EventSourceState`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
 ### `ExtensionInfo`
 
 interface. One plugin in `chrome.management`'s shape.
@@ -7374,6 +7643,20 @@ interface ExtensionInfo {
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
+### `fetch`
+
+function. The web's `fetch`, through the IDE's HTTP proxy when its settings name one. Needs a Node that has `http.setGlobalProxyFromEnv`; an older one connects directly.
+
+```ts
+function fetch(input: Parameters<typeof NativeRequestFetch>[0], init?: RequestInit): Promise<Response>;
+```
+
+Example:
+
+```ts
+const response = await fetch("https://example.com/data.json");
+```
+
 ### `FilenameConflictAction`
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
@@ -7388,6 +7671,42 @@ interface FilePickerAcceptType {
   accept: Readonly<Record<string, `.${string}` | readonly `.${string}`[]>>;
 }
 ```
+
+### `FileReader`
+
+class. The web's `FileReader`: reads a `Blob` or `File` and reports with `load`, `error`, `abort` and `loadend`. A read in flight is aborted when the plugin stops.
+
+```ts
+class FileReader extends EventTarget {
+  static readonly EMPTY: 0;
+  static readonly LOADING: 1;
+  static readonly DONE: 2;
+  readyState: FileReaderState;
+  result: string | ArrayBuffer | null;
+  error: DOMException | null;
+  onloadstart: ReaderHandler;
+  onload: ReaderHandler;
+  onerror: ReaderHandler;
+  onabort: ReaderHandler;
+  onloadend: ReaderHandler;
+  readAsArrayBuffer(blob: Blob): void;
+  readAsText(blob: Blob, encoding?: string): void;
+  readAsDataURL(blob: Blob): void;
+  abort(): void;
+}
+```
+
+Example:
+
+```ts
+const reader = new FileReader();
+reader.onload = () => console.error(reader.result);
+reader.readAsText(await handle.getFile());
+```
+
+### `FileReaderState`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
 ### `FileSystemChangeRecord`
 
@@ -7613,6 +7932,67 @@ interface FontQueryOptions {
 }
 ```
 
+### `getBattery`
+
+function. `navigator.getBattery()`. A machine without a battery reads as full and charging.
+
+```ts
+function getBattery(): Promise<BatteryManager>;
+```
+
+Example:
+
+```ts
+const { level, charging } = await getBattery();
+```
+
+### `getScreenDetails`
+
+function. The web's `getScreenDetails`, read when asked: call it again for what changed. `currentScreen` is the screen the project's window is on, and no screen is known to be built in.
+
+```ts
+function getScreenDetails(): Promise<{
+  screens: {
+    label: string;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+    availLeft: number;
+    availTop: number;
+    availWidth: number;
+    availHeight: number;
+    colorDepth: number;
+    devicePixelRatio: number;
+    isPrimary: boolean;
+    isInternal: boolean;
+  }[];
+  currentScreen:
+    | {
+        label: string;
+        left: number;
+        top: number;
+        width: number;
+        height: number;
+        availLeft: number;
+        availTop: number;
+        availWidth: number;
+        availHeight: number;
+        colorDepth: number;
+        devicePixelRatio: number;
+        isPrimary: boolean;
+        isInternal: boolean;
+      }
+    | undefined;
+}>;
+```
+
+Example:
+
+```ts
+const { screens, currentScreen } = await getScreenDetails();
+```
+
 ### `history`
 
 const. `chrome.history` over the editor's recent files, the latest first.
@@ -7647,6 +8027,260 @@ interface HistoryItem {
   id: string; // The same as `url`.
   url: string;
   title: string; // The file's name.
+}
+```
+
+### `IDBCursor`
+
+class. The web's `IDBCursor` (with `value` when opened by `openCursor`).
+
+```ts
+class IDBCursor {
+  key: IDBValidKey | undefined;
+  primaryKey: IDBValidKey | undefined;
+  value: unknown;
+  constructor(walk: CursorWalk);
+  get direction(): IDBCursorDirection;
+  continue(key?: IDBValidKey): void;
+  advance(count: number): void;
+  update(value: unknown): IDBRequest<unknown>;
+  delete(): IDBRequest<unknown>;
+  move({ target, count }: { target?: IDBValidKey | undefined; count?: number }): this | null;
+}
+```
+
+Example:
+
+```ts
+store.openCursor().onsuccess = event => event.target.result?.continue();
+```
+
+### `IDBCursorDirection`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `IDBDatabase`
+
+class. The web's `IDBDatabase`. It closes when the plugin stops, aborting what had not committed.
+
+```ts
+class IDBDatabase extends EventTarget {
+  readonly name: string;
+  readonly file: string;
+  readonly sqlite: DatabaseSync;
+  version: number;
+  onversionchange: DatabaseHandler;
+  onerror: DatabaseHandler;
+  onclose: DatabaseHandler;
+  constructor({ name, file }: { name: string; file: string });
+  get objectStoreNames(): string[];
+  transaction(storeNames: string | string[], mode?: IDBTransactionMode): IDBTransaction;
+  beginUpgrade(): IDBTransaction;
+  createObjectStore(name: string, { keyPath, autoIncrement }?: IDBObjectStoreParameters): IDBObjectStore;
+  deleteObjectStore(name: string): void;
+  close(): void;
+  forceClose(): void;
+  get isOpen(): boolean;
+  changeVersion(): void;
+}
+```
+
+Example:
+
+```ts
+database.transaction(["notes"], "readwrite").objectStore("notes").clear();
+database.close();
+```
+
+### `IDBIndex`
+
+class. The web's `IDBIndex`.
+
+```ts
+class IDBIndex extends IDBReadable {
+  readonly objectStore: IDBObjectStore;
+  readonly name: string;
+  constructor({ objectStore, name }: { objectStore: IDBObjectStore; name: string });
+  get transaction(): IDBTransaction;
+  get keyPath(): string | string[] | null;
+  protected get source(): {
+    store: string;
+    index: string;
+  };
+  protected get cursorStore(): IDBObjectStore;
+}
+```
+
+Example:
+
+```ts
+const request = store.index("byTag").getAll("work");
+```
+
+### `IDBIndexParameters`
+
+interface. What `createIndex` takes beside the name and the key path.
+
+```ts
+interface IDBIndexParameters {
+  unique?: boolean;
+  multiEntry?: boolean;
+}
+```
+
+### `IDBKeyRange`
+
+class. The web's `IDBKeyRange`.
+
+```ts
+class IDBKeyRange {
+  readonly lower: IDBValidKey | undefined;
+  readonly upper: IDBValidKey | undefined;
+  readonly lowerOpen: boolean;
+  readonly upperOpen: boolean;
+  static only(value: IDBValidKey): IDBKeyRange;
+  static lowerBound(lower: IDBValidKey, isOpen?: boolean): IDBKeyRange;
+  static upperBound(upper: IDBValidKey, isOpen?: boolean): IDBKeyRange;
+  static bound(lower: IDBValidKey, upper: IDBValidKey, isLowerOpen?: boolean, isUpperOpen?: boolean): IDBKeyRange;
+  includes(key: IDBValidKey): boolean;
+}
+```
+
+Example:
+
+```ts
+const range = IDBKeyRange.bound(1, 10, false, true);
+```
+
+### `IDBObjectStore`
+
+class. The web's `IDBObjectStore`.
+
+```ts
+class IDBObjectStore extends IDBReadable {
+  readonly transaction: IDBTransaction;
+  readonly name: string;
+  constructor({ transaction, name }: { transaction: IDBTransaction; name: string });
+  get keyPath(): string | string[] | null;
+  get autoIncrement(): boolean;
+  get indexNames(): string[];
+  put(value: unknown, key?: unknown): import("./request.ts").IDBRequest<{}>;
+  add(value: unknown, key?: unknown): import("./request.ts").IDBRequest<{}>;
+  delete(query: unknown): import("./request.ts").IDBRequest<void>;
+  clear(): import("./request.ts").IDBRequest<void>;
+  index(name: string): IDBIndex;
+  createIndex(name: string, keyPath: string | string[], { unique, multiEntry }?: IDBIndexParameters): IDBIndex;
+  deleteIndex(name: string): void;
+  protected get source(): Source;
+  protected get cursorStore(): this;
+}
+```
+
+Example:
+
+```ts
+const store = database.transaction("notes", "readwrite").objectStore("notes");
+store.put({ id: 1, text: "hi" });
+```
+
+### `IDBObjectStoreParameters`
+
+interface. What `createObjectStore` takes beside the name.
+
+```ts
+interface IDBObjectStoreParameters {
+  keyPath?: KeyPath;
+  autoIncrement?: boolean;
+}
+```
+
+### `IDBOpenDBRequest`
+
+class. The request of `indexedDB.open`: `onupgradeneeded` is where object stores are made.
+
+```ts
+class IDBOpenDBRequest extends IDBRequest<IDBDatabase> {
+  transaction: IDBTransaction | null;
+  onupgradeneeded: ((event: IDBVersionChangeEvent) => void) | null;
+}
+```
+
+### `IDBRequest`
+
+class. The web's `IDBRequest`: `onsuccess` reads `result`, `onerror` reads `error`.
+
+```ts
+class IDBRequest extends EventTarget {
+  readyState: "pending" | "done";
+  result: Result | undefined;
+  error: DOMException | null;
+  onsuccess: IDBHandler;
+  onerror: IDBHandler;
+  succeed(result: Result): void;
+  fail(error: DOMException): IDBEvent;
+}
+```
+
+Example:
+
+```ts
+const request = store.get(1);
+request.onsuccess = () => console.error(request.result);
+```
+
+### `IDBTransaction`
+
+class. The web's `IDBTransaction`. Transactions of one database run one after another, readonly ones included.
+
+```ts
+class IDBTransaction extends EventTarget {
+  readonly mode: IDBTransactionMode;
+  readonly db: TransactionHost;
+  readonly objectStoreNames: string[];
+  error: DOMException | null;
+  oncomplete: TransactionHandler;
+  onerror: TransactionHandler;
+  onabort: TransactionHandler;
+  constructor({ db, stores, mode }: { db: TransactionHost; stores: string[]; mode: IDBTransactionMode });
+  objectStore(name: string): IDBObjectStore;
+  request<Result>(task: () => Result): IDBRequest<Result>;
+  enqueue<Result>({ request, task }: { request: IDBRequest<Result>; task: () => Result }): void;
+  assertWritable(): void;
+  abort(): void;
+  rollBack(error: DOMException | null): void;
+  get isUpgrade(): boolean;
+  get isDone(): boolean;
+}
+```
+
+Example:
+
+```ts
+const transaction = database.transaction("notes", "readwrite");
+transaction.objectStore("notes").put({ id: 1 });
+```
+
+### `IDBTransactionMode`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `IDBValidKey`
+
+type. What may be a key.
+
+```ts
+type IDBValidKey = number | string | Date | Uint8Array | IDBValidKey[];
+```
+
+### `IDBVersionChangeEvent`
+
+class. The event of an upgrade: the version there was and the one asked for.
+
+```ts
+class IDBVersionChangeEvent extends IDBEvent {
+  readonly oldVersion: number;
+  readonly newVersion: number;
+  constructor({ source, oldVersion, newVersion }: { source: EventTarget; oldVersion: number; newVersion: number });
 }
 ```
 
@@ -7719,6 +8353,29 @@ Example:
 const stream = await navigator.mediaDevices.getDisplayMedia();
 const [track] = stream.getVideoTracks();
 const png = track && (await new ImageCapture(track).takePhoto());
+```
+
+### `indexedDB`
+
+const. The web's `indexedDB`, kept in SQLite files under the plugin's data folder, shared by the IDE's projects. Values are cloned as Node's `v8.serialize` does, so a `Blob` cannot be stored.
+
+```ts
+const indexedDB: {
+    open(name: string, version?: number): IDBOpenDBRequest;
+    deleteDatabase(name: string): IDBRequest<undefined>;
+    databases(): Promise<{
+        name: string;
+        version: number;
+    }[]>;
+    cmp(first: unknown, second: unknown): number;
+};
+```
+
+Example:
+
+```ts
+const request = indexedDB.open("notes", 1);
+request.onupgradeneeded = () => request.result?.createObjectStore("notes", { keyPath: "id" });
 ```
 
 ### `InstalledDetails`
@@ -8328,10 +8985,10 @@ Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelte
 
 ### `removeEventListener`
 
-function. Takes a `pagehide` listener away.
+function. Takes a listener of the global scope away.
 
 ```ts
-function removeEventListener(type: typeof PAGE_HIDE, listener: PageHideListener): void;
+function removeEventListener(type: GlobalEventType, listener: GlobalListener): void;
 ```
 
 Example:
@@ -8445,6 +9102,20 @@ Example:
 
 ```ts
 sessionStorage.setItem("lastRun", String(Date.now()));
+```
+
+### `setAppBadge`
+
+function. Puts a number on the IDE's icon, or a dot without one; `0` takes it away. Where the system draws no text badge, nothing shows.
+
+```ts
+function setAppBadge(contents?: number): Promise<void>;
+```
+
+Example:
+
+```ts
+await setAppBadge(3);
 ```
 
 ### `showDirectoryPicker`
@@ -8717,6 +9388,29 @@ type. Hears the keys of a `Storage` that changed.
 type StorageListener = (changes: Readonly<Record<string, StorageItemChange>>) => void;
 ```
 
+### `storageManager`
+
+const. `navigator.storage`. The data stays until something deletes it, so `persist` and `persisted` are always true.
+
+```ts
+const storageManager: {
+    estimate(): Promise<{
+        usage: number;
+        quota: number;
+    }>;
+    getDirectory(): Promise<FileSystemDirectoryHandle>;
+    persist(): Promise<boolean>;
+    persisted(): Promise<boolean>;
+};
+```
+
+Example:
+
+```ts
+const root = await storageManager.getDirectory();
+const file = await root.getFileHandle("state.json", { create: true });
+```
+
 ### `StorageScope`
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
@@ -8912,6 +9606,48 @@ Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelte
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
+### `wakeLock`
+
+const. `navigator.wakeLock`. The lock ends with `release()`, when the plugin stops or with the app's process.
+
+```ts
+const wakeLock: {
+    request(type?: WakeLockType): Promise<WakeLockSentinel>;
+};
+```
+
+Example:
+
+```ts
+const sentinel = await wakeLock.request("screen");
+```
+
+### `WakeLockSentinel`
+
+class. The web's `WakeLockSentinel`: `release()` lets the display sleep again, and the `release` event says it may.
+
+```ts
+class WakeLockSentinel extends EventTarget {
+  readonly type: WakeLockType;
+  released: boolean;
+  onrelease: ((event: Event) => void) | null;
+  constructor(end: () => void);
+  release(): Promise<void>;
+  settle(): void;
+}
+```
+
+Example:
+
+```ts
+const sentinel = await wakeLock.request();
+await sentinel.release();
+```
+
+### `WakeLockType`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
 ### `WellKnownDirectory`
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
@@ -9001,6 +9737,39 @@ type WindowUpdateInfo = {
   width?: number;
   height?: number;
 };
+```
+
+### `Worker`
+
+class. The web's dedicated `Worker`. The script is a module named by a `file:` URL; inside it, `self`, `postMessage`, `onmessage`, `addEventListener` and `close` work as in a browser. It is terminated when the plugin stops.
+
+```ts
+class Worker extends EventTarget {
+  onmessage: ((event: MessageEvent) => void) | null;
+  onerror: ((event: ErrorEvent) => void) | null;
+  constructor(scriptURL: string | URL, { name }?: WorkerOptions);
+  postMessage(message: unknown, transfer?: readonly ArrayBuffer[]): void;
+  terminate(): void;
+  get isTerminated(): boolean;
+}
+```
+
+Example:
+
+```ts
+const worker = new Worker(new URL("./count.js", import.meta.url));
+worker.onmessage = ({ data }) => console.error(data);
+worker.postMessage("start");
+```
+
+### `WorkerOptions`
+
+interface. What `new Worker` takes.
+
+```ts
+interface WorkerOptions {
+  name?: string;
+}
 ```
 
 ### `WriteCommandType`
@@ -10133,6 +10902,7 @@ function. A plugin running against an IDE that is a few lines of code, over an i
 
 ```ts
 function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): Promise<{
+  appBadges: (string | null)[];
   bookmarks: {
     groups: {
       name: string;
@@ -10290,6 +11060,7 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
     threshold: number | null;
   }[];
   changeIdleState(state: import("../enums.ts").UserIdleState, watchId?: number): Promise<void>;
+  setScreens(next: import("../protocol/areas/web/screens.ts").HostScreens): void;
   keepStorage(): {
     properties: Map<string, string>;
     secrets: Map<string, string>;

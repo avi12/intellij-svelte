@@ -414,6 +414,26 @@ Where these differ from Chrome: the redirect URL is `http://127.0.0.1:52871/<pat
 `launchWebAuthFlow` is always `interactive: true`; `omnibox` has no address-bar keyword, and `onInputEntered` gets only
 the text
 
+Data, network and system APIs, as globals or from `intellij-svelte/web-apis`:
+
+| API                                                | Behind it                                                        |
+| -------------------------------------------------- | ---------------------------------------------------------------- |
+| `indexedDB`                                        | SQLite files in the plugin's folder of the IDE's system data     |
+| `caches`                                           | The same folder                                                  |
+| `navigator.storage` (`storageManager`)             | `estimate`, and `getDirectory` for a private folder              |
+| `FileReader`                                       | Node's `Blob`                                                    |
+| `Worker`                                           | `worker_threads`; the script is a `file:` URL of a module        |
+| `fetch`, `EventSource`                             | Node's, through the HTTP proxy of the IDE's settings             |
+| `navigator.onLine`, `online` and `offline` events  | The machine's network interfaces                                 |
+| `navigator.getBattery()`, `navigator.deviceMemory` | The system's battery and memory                                  |
+| `navigator.wakeLock`                               | The system's own tool, for as long as the lock is held           |
+| `navigator.setAppBadge()`, `clearAppBadge()`       | Text on the IDE's icon, where the system draws it                |
+| `getScreenDetails()`                               | The screens as the IDE sees them, read when asked                |
+
+A replaced module or a stopped plugin closes its databases (rolling back open transactions), workers, streams and
+locks. `indexedDB` values are cloned with `v8.serialize` (no `Blob`) and its transactions run one at a time; proxy
+scripts, SOCKS proxies and a Node without `http.setGlobalProxyFromEnv` connect directly
+
 Media uses the standard names, from `intellij-svelte/web-apis` or the globals:
 
 | API                                           | Behind it                                                            |
