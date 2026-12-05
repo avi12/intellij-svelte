@@ -85,6 +85,14 @@ const GRAMMAR_CLASSES = [
     classAttribute: "implementationClass"
   },
   {
+    suffix: "RefactoringSupport",
+    base: "GrammarRefactoringSupport",
+    area: GrammarArea.NAMING,
+    point: "lang.refactoringSupport",
+    keyAttribute: "language",
+    classAttribute: "implementationClass"
+  },
+  {
     suffix: "FormattingModelBuilder",
     base: "GrammarFormattingModelBuilder",
     area: GrammarArea.EDITING,
