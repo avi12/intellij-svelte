@@ -6,6 +6,7 @@
 // it imports and `import type` costs nothing.
 
 export { ActionGroup, GroupAnchor } from "./pipeline/kinds/actions/action-groups.ts";
+export { Keymap } from "./pipeline/kinds/actions/shortcuts.ts";
 export { ActionPlace } from "./protocol/areas/ui/actions.ts";
 export { BannerStatus } from "./protocol/areas/editor/banner.ts";
 export { DiagnosticSeverity, FixScope } from "./protocol/areas/language/diagnostics.ts";

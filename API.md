@@ -43,6 +43,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ActionOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `ActionPlace`                          | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `ActionPlace`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ActionShortcut`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `addEventListener`                     | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `addHighlighters`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `AddHighlighters`                      | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -321,6 +322,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `javaClass`                            | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `javaClassName`                        | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `JavaObject`                           | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `Keymap`                               | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `Keymap`                               | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `Label`                                | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `LabelProps`                           | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `LanguageDocument`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -1798,18 +1801,45 @@ type ActionOptions = {
   id?: string; // The id the action has in the IDE, to keep the id of an earlier plugin (so a keymap entry carries over); by default the plugin's id and the file's name. `commands.getAll()` lists it.
   text: string; // The `text` of the action, as the menu or toolbar shows it.
   description?: string; // The `description` of the action, shown for it in the IDE.
-  enabledWhen?: {
-    hasEditor?: boolean | undefined;
-    hasSelection?: boolean | undefined;
-    hasSelectedFiles?: boolean | undefined;
-    filePatterns?: string[] | undefined;
-  }; // Where the action is available; decided by the host as the menu is drawn, and an unavailable action is hidden.
-  shortcut?: string | readonly string[]; // A keyboard shortcut, as the keymap writes it (`"control alt T"`), or several.
+  enabledWhen?: { hasEditor?: boolean | undefined; hasSelection?: boolean | undefined; hasSelectedFiles?: boolean | undefined; filePatterns?: string[] | undefined; }; // Where the action is available; decided by the host as the menu is drawn, and an unavailable action is hidden.
+  shortcut?: string | readonly string[] | Partial<Record<"$default" | "Mac OS X 10.5+" | "Mac OS X" | "macOS System Shortcuts" | "Default for XWin" | "Default for GNOME" | "Default for KDE" | "Emacs" | "Sublime Text" | ... 7 more ... | "VSCode OSX", string | readonly string[]>>; // A keyboard shortcut, as the keymap writes it (`"control alt T"`, or `"control K, control C"` for two in a row), or several; they go in the default keymap unless each names the `Keymap` it goes in.
   icon?: string; // The `icon` of the action: an icon of the IDE or an `.svg`/`.png` file of the project.
   isToggle?: boolean; // Whether the action shows a check mark (a toggle action); `run` gets the state as `context.isSelected`. (default: false)
   run: ActionHandler; // What the action runs, given where the user was.
   group?: ActionGroupId | readonly ActionGroupId[]; // The group (`group-id` of `add-to-group`) the action is added to; a list adds it to several. Tools menu when left out. (default: ActionGroup.TOOLS_MENU)
 };
+```
+
+### `ActionShortcut`
+
+type. The `shortcut` of an action as an entrypoint writes it.
+
+```ts
+type ActionShortcut =
+  | string
+  | readonly string[]
+  | Partial<
+      Record<
+        | "$default"
+        | "Mac OS X 10.5+"
+        | "Mac OS X"
+        | "macOS System Shortcuts"
+        | "Default for XWin"
+        | "Default for GNOME"
+        | "Default for KDE"
+        | "Emacs"
+        | "Sublime Text"
+        | "Sublime Text (Mac OS X)"
+        | "Eclipse"
+        | "Eclipse (Mac OS X)"
+        | "NetBeans 6.5"
+        | "Visual Studio"
+        | "Visual Studio OSX"
+        | "VSCode"
+        | "VSCode OSX",
+        string | readonly string[]
+      >
+    >;
 ```
 
 ### `Banner`
@@ -3142,6 +3172,32 @@ type IntentionsOptions = {
   filePatterns: string[];
   run: IntentionsRun;
 };
+```
+
+### `Keymap`
+
+enum. The keymaps of the IDE an action's shortcut can be put in, by the name `keyboard-shortcut` gives them. Every other keymap inherits from `DEFAULT`. The Eclipse, NetBeans, Visual Studio and VS Code ones come with their plugins. One of `Keymap`'s values.
+
+```ts
+const Keymap = {
+  DEFAULT: "$default",
+  MAC_OS: "Mac OS X 10.5+",
+  INTELLIJ_CLASSIC_MAC_OS: "Mac OS X",
+  MACOS_SYSTEM: "macOS System Shortcuts",
+  XWIN: "Default for XWin",
+  GNOME: "Default for GNOME",
+  KDE: "Default for KDE",
+  EMACS: "Emacs",
+  SUBLIME_TEXT: "Sublime Text",
+  SUBLIME_TEXT_MAC_OS: "Sublime Text (Mac OS X)",
+  ECLIPSE: "Eclipse",
+  ECLIPSE_MAC_OS: "Eclipse (Mac OS X)",
+  NETBEANS: "NetBeans 6.5",
+  VISUAL_STUDIO: "Visual Studio",
+  VISUAL_STUDIO_MAC_OS: "Visual Studio OSX",
+  VS_CODE: "VSCode",
+  VS_CODE_MAC_OS: "VSCode OSX"
+} as const;
 ```
 
 ### `LanguageDocument`
@@ -6124,6 +6180,10 @@ const ItemType = {
   SEPARATOR: "separator"
 } as const;
 ```
+
+### `Keymap`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
 ### `LevelOfControl`
 

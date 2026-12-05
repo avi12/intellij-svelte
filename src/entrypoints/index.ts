@@ -1,6 +1,8 @@
 export type { ActionHandler, ActionOptions } from "#src/pipeline/kinds/actions/action.js";
 export { ActionGroup, GroupAnchor } from "#src/pipeline/kinds/actions/action-groups.js";
 export type { ActionGroupOptions } from "#src/pipeline/kinds/actions/action-groups.js";
+export { Keymap } from "#src/pipeline/kinds/actions/shortcuts.js";
+export type { ActionShortcut } from "#src/pipeline/kinds/actions/shortcuts.js";
 export { SettingsParent } from "#src/pipeline/kinds/views/settings.js";
 export type { SettingsPageOptions } from "#src/pipeline/kinds/views/settings.js";
 export { StatusBarAnchor, StatusBarPosition } from "#src/pipeline/kinds/views/status-bar.js";

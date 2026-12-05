@@ -14,6 +14,7 @@ import {
   actionKind,
   TOGGLE_ACTION_CLASS
 } from "./action.ts";
+import { Keymap } from "./shortcuts.ts";
 
 const PLUGIN_ID = "com.example.todo";
 const MANIFEST = {
@@ -110,6 +111,37 @@ test("one shortcut or several each become a keystroke of the default keymap", as
   }
 
   assert.equal(xml.split("<keyboard-shortcut").length, 4);
+});
+
+test("a shortcut can name its keymap and take two keystrokes", async () => {
+  const xml = await xmlOf({
+    actions: {
+      one: {
+        shortcut: {
+          [Keymap.DEFAULT]: "control K, control C",
+          [Keymap.MAC_OS]: ["meta alt T"]
+        }
+      }
+    }
+  });
+  assert.ok(
+    xml.includes('<keyboard-shortcut keymap="$default" first-keystroke="control K" second-keystroke="control C"/>')
+  );
+  assert.ok(xml.includes('<keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="meta alt T"/>'));
+});
+
+test("a keymap the IDE does not have and a third keystroke are refused", async () => {
+  for (const shortcut of [{ "Mac OSX": "meta T" }, "control K, control C, control D"]) {
+    await assert.rejects(
+      planActions({
+        actions: {
+          one: {
+            shortcut
+          }
+        }
+      })
+    );
+  }
 });
 
 test("a toggle is declared with the host's toggle class, and an icon of the IDE is passed as written", async () => {

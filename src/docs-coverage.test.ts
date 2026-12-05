@@ -20,6 +20,7 @@ const OPTION_SCHEMA_FILES = [
   "src/entrypoints/options.ts",
   "src/pipeline/kinds/actions/action.ts",
   "src/pipeline/kinds/actions/action-groups.ts",
+  "src/pipeline/kinds/actions/shortcuts.ts",
   "src/pipeline/kinds/language/diagnostics.ts",
   "src/pipeline/kinds/views/settings.ts",
   "src/pipeline/kinds/views/tool-window.ts"
@@ -31,6 +32,7 @@ const SDK_MAPPED = [
   ["src/pipeline/kinds/views/tool-window.ts", "ToolWindowAnchor"],
   ["src/pipeline/kinds/actions/action-groups.ts", "ActionGroup"],
   ["src/pipeline/kinds/actions/action-groups.ts", "GroupAnchor"],
+  ["src/pipeline/kinds/actions/shortcuts.ts", "Keymap"],
   ["src/pipeline/kinds/views/settings.ts", "SettingsParent"],
   ["src/protocol/areas/ui/notifications.ts", "NotificationType"],
   ["src/protocol/areas/language/diagnostics.ts", "DiagnosticSeverity"],

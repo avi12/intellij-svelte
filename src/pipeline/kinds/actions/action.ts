@@ -12,11 +12,12 @@ import { actionIdOf } from "#src/protocol/areas/ui/actions.js";
 
 import { ActionGroup, resolveActionGroup } from "./action-groups.ts";
 import type { PlannedGroup } from "./action-groups.ts";
+import { planShortcuts, shortcutSchema } from "./shortcuts.ts";
+import type { PlannedShortcut } from "./shortcuts.ts";
 
 /** What an action runs: it is given where the user was, and may be asynchronous. */
 export type ActionHandler = (context: ActionContext) => void | Promise<void>;
 
-const shortcutSchema = z.string().min(1);
 const groupSchema = z.string().min(1);
 
 /**
@@ -67,11 +68,12 @@ const actionOptionsSchema = z.object({
   /** Where the action is available; decided by the host as the menu is drawn, and an unavailable action is hidden. */
   enabledWhen: enabledWhenSchema.optional(),
   /**
-   * A keyboard shortcut, as the keymap writes it (`"control alt T"`), or several.
+   * A keyboard shortcut, as the keymap writes it (`"control alt T"`, or `"control K, control C"` for two in a row),
+   * or several; they go in the default keymap unless each names the `Keymap` it goes in.
    *
    * @see https://plugins.jetbrains.com/docs/intellij/action-system.html
    */
-  shortcut: z.union([shortcutSchema, z.array(shortcutSchema).readonly()]).optional(),
+  shortcut: shortcutSchema.optional(),
   /**
    * The `icon` of the action: an icon of the IDE or an `.svg`/`.png` file of the project.
    *
@@ -91,7 +93,8 @@ const actionOptionsSchema = z.object({
  *   when left out); a list puts it in several
  * - `enabledWhen`: `{ hasEditor, hasSelection, hasSelectedFiles, filePatterns }`, checked by the IDE as the menu is
  *   drawn; an action that does not fit the place is hidden
- * - `shortcut`: one keystroke or several (`"control alt T"`, `["control alt T", "alt shift T"]`)
+ * - `shortcut`: one or several (`"control alt T"`, `["control alt T", "control K, control C"]`), or per keymap
+ *   (`{ [Keymap.DEFAULT]: "control alt T", [Keymap.MAC_OS]: "meta alt T" }`); a keymap also keeps what it inherits
  * - `icon`: an icon of the IDE (`"AllIcons.Actions.Execute"`) or an `.svg`/`.png` file, relative to the project
  * - `isToggle`: shows a check mark; `run` gets the state the click asked for as `context.isSelected`
  */
@@ -114,7 +117,7 @@ interface PlannedAction {
 
   /** The plugin's own groups that hold the action, outermost first; empty for a group of the IDE. */
   readonly groups: readonly PlannedGroup[];
-  readonly shortcuts: readonly string[];
+  readonly shortcuts: readonly PlannedShortcut[];
 
   /** The `icon` attribute: a field of the IDE's icons, or the resource the icon file is copied to. */
   readonly icon: string | undefined;
@@ -176,12 +179,13 @@ function actionElement({ id, text, description, groupIds, shortcuts, icon, isTog
           }
         })
       ),
-      ...shortcuts.flatMap(shortcut =>
+      ...shortcuts.flatMap(({ keymap, first, second }) =>
         element({
           name: "keyboard-shortcut",
           attributes: {
-            keymap: "$default",
-            "first-keystroke": shortcut
+            keymap,
+            "first-keystroke": first,
+            "second-keystroke": second
           }
         })
       )
@@ -223,7 +227,7 @@ export const actionKind = {
   exportName: EXPORT_NAME,
   optionsSchema: actionOptionsSchema,
   async plan({ entrypoint: { name, file }, config, readOptions }) {
-    const { id: customId, text, description, group, shortcut = [], icon, isToggle, enabledWhen } = await readOptions();
+    const { id: customId, text, description, group, shortcut, icon, isToggle, enabledWhen } = await readOptions();
     const pluginId = config.manifest.id;
     const resolved = [group].flat().map(name =>
       resolveActionGroup({
@@ -250,7 +254,7 @@ export const actionKind = {
       groupIds: resolved.map(({ id }) => id),
       groups: resolved.flatMap(({ chain }) => chain),
       ...(enabledWhen === undefined ? {} : { enabledWhen }),
-      shortcuts: typeof shortcut === "string" ? [shortcut] : shortcut,
+      shortcuts: planShortcuts(shortcut),
       ...planIcon({
         icon,
         name,

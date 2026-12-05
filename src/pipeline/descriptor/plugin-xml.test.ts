@@ -87,7 +87,13 @@ test("every part the plan has is declared against the host class of its kind", (
           description: undefined,
           pluginId: "com.example.todo",
           groupIds: ["ToolsMenu"],
-          shortcuts: ["control alt T"],
+          shortcuts: [
+            {
+              keymap: "$default",
+              first: "control alt T",
+              second: undefined
+            }
+          ],
           groups: [],
           icon: undefined,
           iconFile: undefined,
