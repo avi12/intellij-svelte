@@ -24,6 +24,7 @@ export const Tag = {
   SPINNER: "spinner",
   HTML_PANE: "html-pane",
   SVG_IMAGE: "svg-image",
+  CANVAS: "canvas",
   POPUP: "popup",
   TOOLTIP: "tooltip",
   CELL: "cell",

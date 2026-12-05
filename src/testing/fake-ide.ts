@@ -16,6 +16,7 @@ import type { Transport } from "#src/transport/transport.js";
 
 import { badgeFake } from "./areas/badge.ts";
 import { bookmarksFake } from "./areas/bookmarks.ts";
+import { canvasFake } from "./areas/canvas.ts";
 import { commandsFake } from "./areas/commands.ts";
 import type { FakeAreaContext } from "./areas/context.ts";
 import { documentsFake } from "./areas/documents.ts";
@@ -136,6 +137,7 @@ export async function createFakeIde({ documents, answers, ...definition }: FakeI
     ...bookmarksFake(context),
     ...runtimeFake(context),
     ...mediaFake(context),
+    ...canvasFake(context),
     ...badgeFake(context),
     ...screensFake(context),
     ...offscreenFake(context),

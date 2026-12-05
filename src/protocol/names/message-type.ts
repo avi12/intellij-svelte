@@ -35,6 +35,7 @@ import { BuildToolMessageType } from "#src/protocol/areas/project/build-tool.js"
 import { CheckinMessageType } from "#src/protocol/areas/project/checkin.js";
 import { TemplatesMessageType } from "#src/protocol/areas/project/templates.js";
 import { ActionsMessageType } from "#src/protocol/areas/ui/actions.js";
+import { CanvasMessageType } from "#src/protocol/areas/ui/canvas.js";
 import { DialogsMessageType } from "#src/protocol/areas/ui/dialogs.js";
 import { IconsMessageType } from "#src/protocol/areas/ui/icons.js";
 import { NotificationsMessageType } from "#src/protocol/areas/ui/notifications.js";
@@ -67,6 +68,7 @@ export const MessageType = {
   ...RenderingMessageType,
   ...ActionsMessageType,
   ...NotificationsMessageType,
+  ...CanvasMessageType,
   ...DialogsMessageType,
   ...EditorMessageType,
   ...DocumentsMessageType,
@@ -127,4 +129,4 @@ export const MessageType = {
 export type MessageType = (typeof MessageType)[keyof typeof MessageType];
 
 /** The version both ends must agree on in `hello`; bump it when a message changes shape. */
-export const PROTOCOL_VERSION = 21;
+export const PROTOCOL_VERSION = 22;

@@ -160,7 +160,7 @@ From `intellij-svelte/components`; inputs are bindable (`bind:value`, `bind:isSe
 | Kind    | Components                                                                                                                                |
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | Layout  | `Panel`, `ScrollPane`, `Splitter`, `Tabs`, `Tab`, `Separator`                                                                             |
-| Display | `HtmlPane`, `Icon`, `Label`, `Link`, `ProgressBar`, `Spinner`, `SvgImage`, `WebView`                                                      |
+| Display | `HtmlPane`, `Icon`, `Label`, `Link`, `ProgressBar`, `Spinner`, `SvgImage`, `Canvas`, `WebView`                                            |
 | Input   | `Button`, `TextField` (`isPassword`), `SearchField`, `NumberField`, `Slider`, `TextArea`, `CheckBox`, `ComboBox`, `List`, `Tree`, `Table` |
 | Overlay | `Popup`, `Tooltip`, `Dialog`                                                                                                              |
 
@@ -872,6 +872,23 @@ import { servePages } from "intellij-svelte/pages";
 
 const server = await servePages({ root: ".", pages: "webview", port: 5199 });
 ```
+
+## Drawing on a canvas
+
+`Canvas` is the web's 2D canvas painted by the IDE's Java2D: no browser, so it works in Android Studio too.
+`examples/canvas-mini` draws, animates and takes the pointer
+
+```svelte
+<Canvas label="Load" width={200} height={40} draw={({ context }) => context.fillRect(0, 0, load * 200, 40)} />
+```
+
+- `draw` repaints when the state it reads changes and after an edit under `dev`; `isAnimating` runs it every frame
+- With `bind:this`, `getContext("2d")` gives the context; `requestAnimationFrame` comes from the same import
+- The calls of one tick leave as one batch. Sizes are CSS pixels; the picture is as sharp as the screen
+- `measureText` and `getImageData` return promises: the IDE has the fonts and the pixels
+- Not there: `arcTo`, shadows, `filter`, patterns, conic gradients, hit testing (`isPointInPath`), drawing a canvas
+  onto a canvas, and composite operations beyond the Porter-Duff ones. `roundRect` takes one radius
+- `getContext` answers `null` for any other kind; WebGPU is meant to plug into the same element
 
 ## Extending
 

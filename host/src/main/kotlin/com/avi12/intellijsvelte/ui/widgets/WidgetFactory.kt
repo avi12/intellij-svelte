@@ -6,6 +6,7 @@ import com.avi12.intellijsvelte.ui.WidgetContext
 import com.avi12.intellijsvelte.ui.widgets.button.ButtonWidget
 import com.avi12.intellijsvelte.ui.widgets.button.CheckBoxWidget
 import com.avi12.intellijsvelte.ui.widgets.button.SwitchWidget
+import com.avi12.intellijsvelte.ui.widgets.canvas.CanvasWidget
 import com.avi12.intellijsvelte.ui.widgets.collection.CellWidget
 import com.avi12.intellijsvelte.ui.widgets.collection.ListWidget
 import com.avi12.intellijsvelte.ui.widgets.collection.TableWidget
@@ -57,6 +58,7 @@ internal object WidgetFactory {
       Tag.SPINNER to { SpinnerWidget() },
       Tag.HTML_PANE to ::HtmlPaneWidget,
       Tag.SVG_IMAGE to { SvgImageWidget() },
+      Tag.CANVAS to ::CanvasWidget,
       Tag.POPUP to ::PopupWidget,
       Tag.TOOLTIP to { TooltipWidget() },
       Tag.CELL to ::CellWidget,

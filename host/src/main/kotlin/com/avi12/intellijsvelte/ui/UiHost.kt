@@ -33,6 +33,9 @@ internal class UiHost(
     node.widget.receive(message)
   }
 
+  /** The Swing component of one element, for a message that only one kind of widget answers. */
+  fun component(id: Int) = nodes[id]?.component
+
   /** Gives the keyboard to the part of one component that takes it. */
   fun focus(id: Int) {
     val node = nodes[id] ?: error("No component has the id $id: it was disposed, or never created")

@@ -35,6 +35,7 @@ import { BUILD_TOOL_SCHEMAS } from "#src/protocol/areas/project/build-tool.js";
 import { CHECKIN_SCHEMAS } from "#src/protocol/areas/project/checkin.js";
 import { TEMPLATES_SCHEMAS } from "#src/protocol/areas/project/templates.js";
 import { ACTIONS_SCHEMAS } from "#src/protocol/areas/ui/actions.js";
+import { CANVAS_SCHEMAS } from "#src/protocol/areas/ui/canvas.js";
 import { DIALOGS_SCHEMAS } from "#src/protocol/areas/ui/dialogs.js";
 import { ICONS_SCHEMAS } from "#src/protocol/areas/ui/icons.js";
 import { NOTIFICATIONS_SCHEMAS } from "#src/protocol/areas/ui/notifications.js";
@@ -71,6 +72,7 @@ export const MESSAGE_SCHEMAS = {
   ...RENDERING_SCHEMAS,
   ...ACTIONS_SCHEMAS,
   ...NOTIFICATIONS_SCHEMAS,
+  ...CANVAS_SCHEMAS,
   ...DIALOGS_SCHEMAS,
   ...EDITOR_SCHEMAS,
   ...DOCUMENTS_SCHEMAS,

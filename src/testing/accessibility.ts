@@ -18,7 +18,8 @@ export const NAMED_TAGS: ReadonlySet<Tag> = new Set([
   Tag.TABLE,
   Tag.SEARCH_FIELD,
   Tag.WEB_VIEW,
-  Tag.SVG_IMAGE
+  Tag.SVG_IMAGE,
+  Tag.CANVAS
 ]);
 
 /** The attributes a name is read from, in the order the host reads them: see "Accessibility" in `API.md`. */

@@ -91,6 +91,19 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `caches`                               | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `CallOptions`                          | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `CallSpec`                             | type      | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `cancelAnimationFrame`                 | function  | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `Canvas`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasFillRule`                       | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasFrame`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasGradient`                       | class     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasLineCap`                        | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasLineJoin`                       | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasPointerEvent`                   | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasRenderingContext2D`             | class     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasTextAlign`                      | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasTextBaseline`                   | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasWheelEvent`                     | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `Catalog`                              | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `Catalogs`                             | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `catalogSchema`                        | const     | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
@@ -121,6 +134,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `CompletionItem`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `CompletionOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `CompletionResult`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `CompositeOperation`                   | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `Config`                               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `confirm`                              | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ConnectivityEventType`                | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
@@ -135,6 +149,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `CpuArchitecture`                      | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `CreateDocumentParameters`             | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `createFakeIde`                        | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `createImageBitmap`                    | function  | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `CreateProperties`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `CredentialRequestOptions`             | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `credentials`                          | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -353,8 +368,10 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `identity`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `IdleDetector`                         | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `IdleOptions`                          | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `ImageBitmap`                          | class     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ImageBox`                             | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `ImageCapture`                         | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `ImageData`                            | class     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `indexedDB`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Inlay`                                | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `inlaysFeature`                        | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
@@ -407,6 +424,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `MarkersOptions`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `matchMedia`                           | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `matchRanges`                          | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `Matrix`                               | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `MaybePromise`                         | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
 | `mediaAnswerSchema`                    | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
 | `MediaDeviceInfo`                      | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -580,6 +598,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `replaceActionInDevelopment`           | function  | [intellij-svelte/dev (internal)](#internal-intellij-sveltedev)                          |
 | `replaceRunConfigurationInDevelopment` | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `replaceSelection`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `requestAnimationFrame`                | function  | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `RequestFrame`                         | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `requestFrameSchema`                   | const     | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
 | `requestMIDIAccess`                    | function  | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
@@ -4020,6 +4039,242 @@ interface ButtonProps extends ClickableProps {
 }
 ```
 
+### `cancelAnimationFrame`
+
+function. The web's `cancelAnimationFrame`.
+
+```ts
+function cancelAnimationFrame(frame: number): void;
+```
+
+Example:
+
+```ts
+cancelAnimationFrame(frame);
+```
+
+### `Canvas`
+
+component. A 2D drawing surface painted by the IDE, with the web's canvas API.
+
+```ts
+// props: CanvasProps, plus every WidgetProps
+{
+  width?: number; // In CSS pixels, as the web's `canvas.width`; the IDE draws as sharp as the screen is. 300 when left out. (default: 300)
+  height?: number; // 150 when left out. (default: 150)
+  draw?: (frame: CanvasFrame) => void; // Paints the whole picture. It runs again when the state it reads changes, on a new size and after an edit under `dev`, each time on a cleared context.
+  isAnimating?: boolean; // Whether `draw` runs every animation frame. (default: false)
+  onpointerdown?: (event: CanvasPointerEvent) => void; // A button went down on the canvas.
+  onpointerup?: (event: CanvasPointerEvent) => void; // A button came up.
+  onpointermove?: (event: CanvasPointerEvent) => void; // The pointer moved, with or without a button held.
+  onpointerenter?: (event: CanvasPointerEvent) => void; // The pointer came over the canvas.
+  onpointerleave?: (event: CanvasPointerEvent) => void; // The pointer left it.
+  onwheel?: (event: CanvasWheelEvent) => void; // The wheel turned over it; a notch is 100 CSS pixels.
+  oncontextrestored?: () => void; // The picture was lost (the window moved to a screen of another density): paint it again.
+}
+// bind:this gives: getContext(contextId: "2d")
+```
+
+Example:
+
+```svelte
+<Canvas label="Load" width={200} height={40} draw={({ context }) => context.fillRect(0, 0, load * 200, 40)} />
+```
+
+### `CanvasFillRule`
+
+const. `fill` and `clip`'s rule. A fill rule.
+
+```ts
+const CanvasFillRule: readonly [
+    "nonzero",
+    "evenodd"
+];
+```
+
+### `CanvasFrame`
+
+interface. What `draw` is given: the context, and the time of the frame in milliseconds.
+
+```ts
+interface CanvasFrame {
+  context: CanvasRenderingContext2D; // What to draw on, cleared for this frame.
+  time: number; // The time of the frame in milliseconds, as `requestAnimationFrame` gives it.
+}
+```
+
+### `CanvasGradient`
+
+class. The web's `CanvasGradient`. Java2D draws a radial gradient around one circle, so the first circle of `createRadialGradient` gives the focus and the share of the radius where the stops start.
+
+```ts
+class CanvasGradient {
+  version: number;
+  constructor(shape: { kind: (typeof GradientKind)[keyof typeof GradientKind]; points: readonly number[] });
+  addColorStop(offset: number, color: string): void;
+  encode(): number[];
+}
+```
+
+Example:
+
+```ts
+const fade = context.createLinearGradient(0, 0, 0, 100);
+fade.addColorStop(0, "#00e5ff");
+fade.addColorStop(1, "transparent");
+```
+
+### `CanvasLineCap`
+
+const. `lineCap`, in the order the host numbers them. A value of `lineCap`.
+
+```ts
+const CanvasLineCap: readonly [
+    "butt",
+    "round",
+    "square"
+];
+```
+
+### `CanvasLineJoin`
+
+const. `lineJoin`. A value of `lineJoin`.
+
+```ts
+const CanvasLineJoin: readonly [
+    "miter",
+    "round",
+    "bevel"
+];
+```
+
+### `CanvasPointerEvent`
+
+type. The payload of a canvas's pointer events.
+
+```ts
+type CanvasPointerEvent = {
+  offsetX: number;
+  offsetY: number;
+  button: number;
+  buttons: number;
+  altKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+};
+```
+
+### `CanvasProps`
+
+interface. The props of `Canvas`: a picture the plugin draws.
+
+```ts
+interface CanvasProps extends WidgetProps {
+  label: string; // What a screen reader calls the picture.
+  width?: number; // In CSS pixels, as the web's `canvas.width`; the IDE draws as sharp as the screen is. 300 when left out.
+  height?: number; // 150 when left out.
+  draw?: (frame: CanvasFrame) => void; // Paints the whole picture. It runs again when the state it reads changes, on a new size and after an edit under `dev`, each time on a cleared context.
+  isAnimating?: boolean; // Whether `draw` runs every animation frame.
+  onpointerdown?: (event: CanvasPointerEvent) => void; // A button went down on the canvas.
+  onpointerup?: (event: CanvasPointerEvent) => void; // A button came up.
+  onpointermove?: (event: CanvasPointerEvent) => void; // The pointer moved, with or without a button held.
+  onpointerenter?: (event: CanvasPointerEvent) => void; // The pointer came over the canvas.
+  onpointerleave?: (event: CanvasPointerEvent) => void; // The pointer left it.
+  onwheel?: (event: CanvasWheelEvent) => void; // The wheel turned over it; a notch is 100 CSS pixels.
+  oncontextrestored?: () => void; // The picture was lost (the window moved to a screen of another density): paint it again.
+}
+```
+
+### `CanvasRenderingContext2D`
+
+class. The web's `CanvasRenderingContext2D`, painted by the IDE. `measureText` and `getImageData` return promises.
+
+```ts
+class CanvasRenderingContext2D extends PathDrawing {
+  constructor(batch: CommandBatch, reader: CanvasReader);
+  fill(rule?: CanvasFillRule): void;
+  stroke(): void;
+  clip(rule?: CanvasFillRule): void;
+  fillRect(x: number, y: number, width: number, height: number): void;
+  strokeRect(x: number, y: number, width: number, height: number): void;
+  clearRect(x: number, y: number, width: number, height: number): void;
+  fillText(text: string, x: number, y: number, maxWidth?: number): void;
+  strokeText(text: string, x: number, y: number, maxWidth?: number): void;
+  createLinearGradient(x0: number, y0: number, x1: number, y1: number): CanvasGradient;
+  createRadialGradient(x0: number, y0: number, r0: number, x1: number, y1: number, r1: number): CanvasGradient;
+  drawImage(image: ImageBitmap, ...place: number[]): void;
+  createImageData(width: number, height: number): ImageData;
+  putImageData(image: ImageData, x: number, y: number): void;
+  measureText(text: string): Promise<{
+    width: number;
+    actualBoundingBoxAscent: number;
+    actualBoundingBoxDescent: number;
+    fontBoundingBoxAscent: number;
+    fontBoundingBoxDescent: number;
+  }>;
+  getImageData(x: number, y: number, width: number, height: number): Promise<ImageData>;
+  forgetImages(): void;
+  dropImage(image: ImageBitmap): void;
+}
+```
+
+Example:
+
+```ts
+context.fillStyle = "#00e5ff";
+context.fillRect(0, 0, 100, 20);
+const { width } = await context.measureText("done");
+```
+
+### `CanvasTextAlign`
+
+const. `textAlign`. A value of `textAlign`.
+
+```ts
+const CanvasTextAlign: readonly [
+    "start",
+    "end",
+    "left",
+    "right",
+    "center"
+];
+```
+
+### `CanvasTextBaseline`
+
+const. `textBaseline`. A value of `textBaseline`.
+
+```ts
+const CanvasTextBaseline: readonly [
+    "alphabetic",
+    "top",
+    "hanging",
+    "middle",
+    "ideographic",
+    "bottom"
+];
+```
+
+### `CanvasWheelEvent`
+
+type. The payload of a canvas's `onwheel`.
+
+```ts
+type CanvasWheelEvent = {
+  offsetX: number;
+  offsetY: number;
+  button: number;
+  buttons: number;
+  altKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+  deltaX: number;
+  deltaY: number;
+};
+```
+
 ### `CheckBox`
 
 component. A check box with its text.
@@ -4093,6 +4348,25 @@ interface ComboBoxProps extends WidgetProps {
 }
 ```
 
+### `CompositeOperation`
+
+const. The values of `globalCompositeOperation` Java2D can do. A value of `globalCompositeOperation`.
+
+```ts
+const CompositeOperation: readonly [
+    "source-over",
+    "source-in",
+    "source-out",
+    "source-atop",
+    "destination-over",
+    "destination-in",
+    "destination-out",
+    "destination-atop",
+    "copy",
+    "xor"
+];
+```
+
 ### `ContainerProps`
 
 interface. A component with other components inside it.
@@ -4101,6 +4375,20 @@ interface. A component with other components inside it.
 interface ContainerProps extends WidgetProps {
   children?: Snippet; // What is inside it.
 }
+```
+
+### `createImageBitmap`
+
+function. The web's `createImageBitmap`, for a PNG, JPEG or GIF.
+
+```ts
+function createImageBitmap(source: Blob): Promise<ImageBitmap>;
+```
+
+Example:
+
+```ts
+const image = await createImageBitmap(blob);
 ```
 
 ### `Dialog`
@@ -4215,6 +4503,48 @@ type IconProps = WidgetProps &
   );
 ```
 
+### `ImageBitmap`
+
+class. The web's `ImageBitmap`: a picture `drawImage` takes. Its bytes cross to a canvas once, however often it is drawn.
+
+```ts
+class ImageBitmap {
+  readonly id: number;
+  readonly width: number;
+  readonly height: number;
+  constructor({ data, width, height }: { data: string; width: number; height: number });
+  get base64(): string;
+  close(): void;
+}
+```
+
+Example:
+
+```ts
+const logo = await createImageBitmap(new Blob([await readFile(runtime.getURL("logo.png"))]));
+context.drawImage(logo, 8, 8);
+```
+
+### `ImageData`
+
+class. The web's `ImageData`: four bytes (red, green, blue, alpha) per pixel.
+
+```ts
+class ImageData {
+  readonly data: Uint8ClampedArray;
+  readonly width: number;
+  readonly height: number;
+  constructor(width: number, height: number, data?: Uint8ClampedArray<ArrayBuffer>);
+}
+```
+
+Example:
+
+```ts
+const pixels = new ImageData(2, 2);
+pixels.data.fill(255);
+```
+
 ### `Label`
 
 component. Text that is read, not pressed.
@@ -4317,6 +4647,21 @@ type. How soon a screen reader says a live component's change.
 
 ```ts
 type LiveMode = "assertive" | "polite";
+```
+
+### `Matrix`
+
+interface. A matrix as `setTransform` takes it.
+
+```ts
+interface Matrix {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  e: number;
+  f: number;
+}
 ```
 
 ### `NumberField`
@@ -4455,6 +4800,24 @@ interface ProgressBarProps extends WidgetProps {
   value?: number; // From 0 to 1.
   isIndeterminate?: boolean; // Whether it shows motion alone, for work of unknown length.
 }
+```
+
+### `requestAnimationFrame`
+
+function. The web's `requestAnimationFrame`, about 60 times a second. A frame asked for by a part of the plugin that is replaced or stopped never runs, so its loop ends there.
+
+```ts
+function requestAnimationFrame(callback: (time: number) => void): number;
+```
+
+Example:
+
+```ts
+function frame(time: number) {
+  draw(time);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
 ```
 
 ### `Reveal`
@@ -12049,6 +12412,8 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
     closeFile(file: string, closedAt?: number): Promise<void>;
     setRecentProjects(recent: import("../protocol/areas/web/bookmarks.ts").RecentProject[]): void;
   };
+  canvasBatches: (string | number)[][];
+  textMeasurements: string[];
   contextMenuItems: () => {
     id: string;
     parentId: string | null;

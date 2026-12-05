@@ -21,6 +21,7 @@ import com.avi12.intellijsvelte.secrets.secretHandlers
 import com.avi12.intellijsvelte.statusbar.statusBarHandlers
 import com.avi12.intellijsvelte.templates.templateHandlers
 import com.avi12.intellijsvelte.tree.syntaxTreeHandlers
+import com.avi12.intellijsvelte.ui.widgets.canvas.canvasHandlers
 import com.avi12.intellijsvelte.web.badge.badgeHandlers
 import com.avi12.intellijsvelte.web.bookmarks.bookmarksHandlers
 import com.avi12.intellijsvelte.web.commands.commandsHandlers
@@ -47,6 +48,7 @@ internal fun ideHandlers(context: IdeContext): Map<String, IdeHandler> =
     documentHandlers(context),
     decorationHandlers(context),
     webViewHandlers(context),
+    canvasHandlers(context),
     embedHandlers(context),
     clipboardHandlers(),
     propertyHandlers(context),

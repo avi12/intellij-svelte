@@ -35,6 +35,7 @@ import type { BuildToolProtocolMap } from "./areas/project/build-tool.ts";
 import type { CheckinProtocolMap } from "./areas/project/checkin.ts";
 import type { TemplatesProtocolMap } from "./areas/project/templates.ts";
 import type { ActionsProtocolMap } from "./areas/ui/actions.ts";
+import type { CanvasProtocolMap } from "./areas/ui/canvas.ts";
 import type { DialogsProtocolMap } from "./areas/ui/dialogs.ts";
 import type { IconsProtocolMap } from "./areas/ui/icons.ts";
 import type { NotificationsProtocolMap } from "./areas/ui/notifications.ts";
@@ -70,6 +71,7 @@ export interface IdeProtocolMap
     RenderingProtocolMap,
     ActionsProtocolMap,
     NotificationsProtocolMap,
+    CanvasProtocolMap,
     DialogsProtocolMap,
     EditorProtocolMap,
     DocumentsProtocolMap,

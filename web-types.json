@@ -13360,6 +13360,114 @@
           ]
         },
         {
+          "name": "Canvas",
+          "description": "The props of `Canvas`: a picture the plugin draws.",
+          "attributes": [
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls the picture."
+            },
+            {
+              "name": "width",
+              "value": {
+                "type": "number"
+              },
+              "description": "In CSS pixels, as the web's `canvas.width`; the IDE draws as sharp as the screen is. 300 when left out."
+            },
+            {
+              "name": "height",
+              "value": {
+                "type": "number"
+              },
+              "description": "150 when left out."
+            },
+            {
+              "name": "draw",
+              "value": {
+                "type": "(frame: CanvasFrame) => void"
+              },
+              "description": "Paints the whole picture. It runs again when the state it reads changes, on a new size and after an edit under\n`dev`, each time on a cleared context."
+            },
+            {
+              "name": "isAnimating",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether `draw` runs every animation frame."
+            },
+            {
+              "name": "isEnabled",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can use it; a disabled component is shown dimmed."
+            },
+            {
+              "name": "isVisible",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether it is shown at all."
+            },
+            {
+              "name": "tooltip",
+              "value": {
+                "type": "string"
+              },
+              "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
+              "name": "id",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a stylesheet's `#name` selector picks it by."
+            },
+            {
+              "name": "class",
+              "value": {
+                "type": "ClassValue"
+              },
+              "description": "The classes the stylesheets' `.name` selectors pick it by: `class=\"row\"`, or the array and object forms."
+            },
+            {
+              "name": "style",
+              "value": {
+                "type": "string"
+              },
+              "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            }
+          ]
+        },
+        {
           "name": "WebView",
           "description": "The props of `WebView`: a web page, from `src` or from `html`, that talks to the plugin in JSON messages.",
           "attributes": [
@@ -24083,6 +24191,34 @@
         {
           "name": "click",
           "description": "Called when the user presses it."
+        },
+        {
+          "name": "pointerdown",
+          "description": "A button went down on the canvas."
+        },
+        {
+          "name": "pointerup",
+          "description": "A button came up."
+        },
+        {
+          "name": "pointermove",
+          "description": "The pointer moved, with or without a button held."
+        },
+        {
+          "name": "pointerenter",
+          "description": "The pointer came over the canvas."
+        },
+        {
+          "name": "pointerleave",
+          "description": "The pointer left it."
+        },
+        {
+          "name": "wheel",
+          "description": "The wheel turned over it; a notch is 100 CSS pixels."
+        },
+        {
+          "name": "contextrestored",
+          "description": "The picture was lost (the window moved to a screen of another density): paint it again."
         },
         {
           "name": "message",

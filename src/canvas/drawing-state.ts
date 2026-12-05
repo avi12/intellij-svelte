@@ -1,0 +1,267 @@
+// The settings of a 2D context. The host holds the same ones; these answer the getters and send each change.
+
+import type { CommandBatch } from "./batch.ts";
+import { parseColor } from "./color.ts";
+import { CanvasLineCap, CanvasLineJoin, CanvasTextAlign, CanvasTextBaseline, CompositeOperation } from "./enums.ts";
+import { parseFont } from "./font.ts";
+import { CanvasGradient } from "./gradient.ts";
+import { CanvasOp } from "./opcodes.ts";
+
+/** The two things a context paints with, with the command each kind of value takes. */
+const PAINTS = {
+  fillStyle: {
+    color: CanvasOp.FILL_COLOR,
+    gradient: CanvasOp.FILL_GRADIENT
+  },
+  strokeStyle: {
+    color: CanvasOp.STROKE_COLOR,
+    gradient: CanvasOp.STROKE_GRADIENT
+  }
+} as const;
+
+/** What the settings hold. */
+interface Settings {
+  fillStyle: string | CanvasGradient;
+  strokeStyle: string | CanvasGradient;
+  lineWidth: number;
+  lineCap: CanvasLineCap;
+  lineJoin: CanvasLineJoin;
+  miterLimit: number;
+  lineDash: readonly number[];
+  lineDashOffset: number;
+  globalAlpha: number;
+  globalCompositeOperation: CompositeOperation;
+  imageSmoothingEnabled: boolean;
+  font: string;
+  textAlign: CanvasTextAlign;
+  textBaseline: CanvasTextBaseline;
+}
+
+const DEFAULTS: Readonly<Settings> = {
+  fillStyle: "#000000",
+  strokeStyle: "#000000",
+  lineWidth: 1,
+  lineCap: "butt",
+  lineJoin: "miter",
+  miterLimit: 10,
+  lineDash: [],
+  lineDashOffset: 0,
+  globalAlpha: 1,
+  globalCompositeOperation: "source-over",
+  imageSmoothingEnabled: true,
+  font: "10px sans-serif",
+  textAlign: "start",
+  textBaseline: "alphabetic"
+};
+
+/** The settings of a context, saved and restored together. */
+export class DrawingState {
+  private current: Settings = { ...DEFAULTS };
+  private readonly saved: Settings[] = [];
+  /** The gradient each paint last sent, as `version:encoding` would tell it apart. */
+  private readonly sentGradients = new Map<keyof typeof PAINTS, string>();
+
+  protected readonly batch: CommandBatch;
+
+  constructor(batch: CommandBatch) {
+    this.batch = batch;
+  }
+
+  save() {
+    this.saved.push({ ...this.current });
+    this.batch.push(CanvasOp.SAVE);
+  }
+
+  restore() {
+    const previous = this.saved.pop();
+    if (previous) {
+      this.current = previous;
+      this.sentGradients.clear();
+      this.batch.push(CanvasOp.RESTORE);
+    }
+  }
+
+  /** Clears the picture and puts every setting back. */
+  reset() {
+    this.current = { ...DEFAULTS };
+    this.saved.length = 0;
+    this.sentGradients.clear();
+    this.batch.push(CanvasOp.RESET);
+  }
+
+  get fillStyle() {
+    return this.current.fillStyle;
+  }
+
+  set fillStyle(value) {
+    this.setPaint("fillStyle", value);
+  }
+
+  get strokeStyle() {
+    return this.current.strokeStyle;
+  }
+
+  set strokeStyle(value) {
+    this.setPaint("strokeStyle", value);
+  }
+
+  /** Sends a gradient whose stops changed since it was sent: it may be filled in after it was assigned. */
+  protected syncPaint(slot: keyof typeof PAINTS) {
+    const value = this.current[slot];
+    if (value instanceof CanvasGradient) {
+      const encoded = value.encode();
+      const key = encoded.join(",");
+      if (this.sentGradients.get(slot) !== key) {
+        this.sentGradients.set(slot, key);
+        this.batch.push(PAINTS[slot].gradient, ...encoded);
+      }
+    }
+  }
+
+  private setPaint(slot: keyof typeof PAINTS, value: string | CanvasGradient) {
+    if (value instanceof CanvasGradient) {
+      this.current[slot] = value;
+      this.sentGradients.delete(slot);
+      return;
+    }
+
+    const color = parseColor(value);
+    if (color !== null) {
+      this.current[slot] = value;
+      this.batch.push(PAINTS[slot].color, color);
+    }
+  }
+
+  get lineWidth() {
+    return this.current.lineWidth;
+  }
+
+  set lineWidth(value) {
+    const isValid = value > 0 && Number.isFinite(value);
+    if (isValid) {
+      this.current.lineWidth = value;
+      this.batch.push(CanvasOp.LINE_WIDTH, value);
+    }
+  }
+
+  get miterLimit() {
+    return this.current.miterLimit;
+  }
+
+  set miterLimit(value) {
+    const isValid = value > 0 && Number.isFinite(value);
+    if (isValid) {
+      this.current.miterLimit = value;
+      this.batch.push(CanvasOp.MITER_LIMIT, value);
+    }
+  }
+
+  get globalAlpha() {
+    return this.current.globalAlpha;
+  }
+
+  set globalAlpha(value) {
+    const isValid = value >= 0 && value <= 1;
+    if (isValid) {
+      this.current.globalAlpha = value;
+      this.batch.push(CanvasOp.GLOBAL_ALPHA, value);
+    }
+  }
+
+  get lineCap() {
+    return this.current.lineCap;
+  }
+
+  set lineCap(value) {
+    this.current.lineCap = value;
+    this.batch.push(CanvasOp.LINE_CAP, CanvasLineCap.indexOf(value));
+  }
+
+  get lineJoin() {
+    return this.current.lineJoin;
+  }
+
+  set lineJoin(value) {
+    this.current.lineJoin = value;
+    this.batch.push(CanvasOp.LINE_JOIN, CanvasLineJoin.indexOf(value));
+  }
+
+  get globalCompositeOperation() {
+    return this.current.globalCompositeOperation;
+  }
+
+  set globalCompositeOperation(value) {
+    this.current.globalCompositeOperation = value;
+    this.batch.push(CanvasOp.COMPOSITE, CompositeOperation.indexOf(value));
+  }
+
+  get imageSmoothingEnabled() {
+    return this.current.imageSmoothingEnabled;
+  }
+
+  set imageSmoothingEnabled(value) {
+    this.current.imageSmoothingEnabled = value;
+    this.batch.push(CanvasOp.IMAGE_SMOOTHING, Number(value));
+  }
+
+  get textAlign() {
+    return this.current.textAlign;
+  }
+
+  set textAlign(value) {
+    this.current.textAlign = value;
+    this.batch.push(CanvasOp.TEXT_ALIGN, CanvasTextAlign.indexOf(value));
+  }
+
+  get textBaseline() {
+    return this.current.textBaseline;
+  }
+
+  set textBaseline(value) {
+    this.current.textBaseline = value;
+    this.batch.push(CanvasOp.TEXT_BASELINE, CanvasTextBaseline.indexOf(value));
+  }
+
+  /** The font as the host takes it; the one assigned was read, so it reads again. */
+  protected get parsedFont() {
+    return parseFont(this.current.font);
+  }
+
+  get font() {
+    return this.current.font;
+  }
+
+  set font(value) {
+    const font = parseFont(value);
+    if (font) {
+      this.current.font = value;
+      this.batch.push(CanvasOp.FONT, Number(font.isBold), Number(font.isItalic), font.size, font.families);
+    }
+  }
+
+  get lineDashOffset() {
+    return this.current.lineDashOffset;
+  }
+
+  set lineDashOffset(value) {
+    this.current.lineDashOffset = value;
+    this.sendDash();
+  }
+
+  setLineDash(segments: readonly number[]) {
+    const isValid = segments.every(length => length >= 0 && Number.isFinite(length));
+    if (isValid) {
+      this.current.lineDash = segments.length % 2 === 0 ? [...segments] : [...segments, ...segments];
+      this.sendDash();
+    }
+  }
+
+  getLineDash() {
+    return [...this.current.lineDash];
+  }
+
+  private sendDash() {
+    const { lineDash, lineDashOffset } = this.current;
+    this.batch.push(CanvasOp.LINE_DASH, lineDashOffset, lineDash.length, ...lineDash);
+  }
+}
