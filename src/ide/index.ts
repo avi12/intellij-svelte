@@ -9,6 +9,7 @@ import { ideLink } from "./connection.ts";
 export { ActionPlace } from "#src/protocol/areas/ui/actions.js";
 export type { ActionContext } from "#src/protocol/areas/ui/actions.js";
 export { IdeNotConnectedError } from "./connection.ts";
+export { runForPluginLifetime } from "./session.ts";
 export { addHighlighters } from "./editor/decorations.ts";
 export type { GutterClick, HighlightersOptions, HighlightersStyle } from "./editor/decorations.ts";
 export { HighlighterLayer, LineStatus } from "#src/protocol/areas/editor/decorations.js";

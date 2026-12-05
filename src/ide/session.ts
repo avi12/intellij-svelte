@@ -65,6 +65,21 @@ export function createReleaseScope() {
   };
 }
 
+/**
+ * Runs `task` outside the part that calls it, so what it holds lasts until the plugin stops. For what is made once
+ * and shared, like a service started on first use: without it, the first caller owns it, and under `dev` an edit of
+ * that caller (an edited `background.ts`) silently stops its watchers and listeners while the service lives on.
+ *
+ * @param task - What starts the shared thing.
+ * @returns What `task` returns.
+ * @example
+ *   let running: Promise<Service> | undefined;
+ *   const ready = () => (running ??= runForPluginLifetime(startService));
+ */
+export function runForPluginLifetime<Result>(task: () => Result) {
+  return scopes.exit(task);
+}
+
 /** The running plugin's renderer and surfaces; throws `IdeNotConnectedError` outside `runPlugin`. */
 export function runningPlugin() {
   if (!running) {

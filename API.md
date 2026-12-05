@@ -646,6 +646,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `RunContext`                           | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `RunDebugger`                          | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `RunEditorProps`                       | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `runForPluginLifetime`                 | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `RunOptions`                           | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `runPlugin`                            | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `runPluginInDevelopment`               | function  | [intellij-svelte/dev (internal)](#internal-intellij-sveltedev)                          |
@@ -6648,6 +6649,21 @@ Example:
 
 ```ts
 const imported = await resolveReferences("C:/app/src/main.ts");
+```
+
+### `runForPluginLifetime`
+
+function. Runs `task` outside the part that calls it, so what it holds lasts until the plugin stops. For what is made once and shared, like a service started on first use: without it, the first caller owns it, and under `dev` an edit of that caller (an edited `background.ts`) silently stops its watchers and listeners while the service lives on.
+
+```ts
+function runForPluginLifetime<Result>(task: () => Result): Result;
+```
+
+Example:
+
+```ts
+let running: Promise<Service> | undefined;
+const ready = () => (running ??= runForPluginLifetime(startService));
 ```
 
 ### `ScrollTarget`
