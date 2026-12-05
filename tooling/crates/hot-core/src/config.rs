@@ -26,9 +26,16 @@ pub fn define(text: &str) -> Result<Define> {
         .ok_or_else(|| Error::Usage(format!("--define needs <name>=<expression>, not {text}")))
 }
 
+/// What a define of an `import.meta.env` variable starts with.
+const ENV_PREFIX: &str = "import.meta.env.";
+
 /// The replacements of `define`, checked once and shared by every transform.
 #[derive(Debug, Clone, Default)]
-pub struct Defines(Option<ReplaceGlobalDefinesConfig>);
+pub struct Defines {
+    config: Option<ReplaceGlobalDefinesConfig>,
+    /// The `import.meta.env` variables a define names, which win over the environment, as in Vite.
+    env_names: Box<[String]>,
+}
 
 impl Defines {
     /// # Errors
@@ -38,8 +45,16 @@ impl Defines {
         if defines.is_empty() {
             return Ok(Self::default());
         }
+        let env_names = defines
+            .iter()
+            .filter_map(|(name, _)| name.strip_prefix(ENV_PREFIX))
+            .map(str::to_owned)
+            .collect();
         ReplaceGlobalDefinesConfig::new(defines)
-            .map(|config| Self(Some(config)))
+            .map(|config| Self {
+                config: Some(config),
+                env_names,
+            })
             .map_err(|diagnostics| {
                 let reasons: Vec<String> = diagnostics.iter().map(ToString::to_string).collect();
                 Error::Usage(format!("--define: {}", reasons.join("; ")))
@@ -47,7 +62,12 @@ impl Defines {
     }
 
     pub(crate) fn config(&self) -> Option<&ReplaceGlobalDefinesConfig> {
-        self.0.as_ref()
+        self.config.as_ref()
+    }
+
+    /// Whether a define stands for `import.meta.env.<name>`.
+    pub(crate) fn is_env_defined(&self, name: &str) -> bool {
+        self.env_names.iter().any(|defined| defined == name)
     }
 }
 

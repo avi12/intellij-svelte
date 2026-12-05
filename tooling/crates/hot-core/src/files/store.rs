@@ -67,7 +67,12 @@ impl ModuleStore {
     pub(crate) fn new(config: &Config) -> Self {
         Self {
             resolver: ProjectResolver::new(config),
-            expander: Expander::new(&config.root, &config.profile, &config.aliases),
+            expander: Expander::new(
+                &config.root,
+                &config.profile,
+                &config.aliases,
+                &config.defines,
+            ),
             defines: config.defines.clone(),
             profile: config.profile.clone(),
             entries: HashMap::new(),
