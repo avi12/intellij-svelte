@@ -14,7 +14,8 @@ export type { GutterClick, HighlightersOptions, HighlightersStyle } from "./edit
 export { HighlighterLayer, LineStatus } from "#src/protocol/areas/editor/decorations.js";
 export type { AddHighlighters, HighlighterStyle, HighlightRange } from "#src/protocol/areas/editor/decorations.js";
 export { applyEdits, onDocumentChanged, onEditorClosed, readDocument, scrollTo } from "./editor/documents.ts";
-export { readSyntaxTree } from "./editor/syntax-tree.ts";
+export { insertAfterNode, insertBeforeNode, readSyntaxTree, replaceNode } from "./editor/syntax-tree.ts";
+export type { NodeText } from "./editor/syntax-tree.ts";
 export type { SyntaxNode } from "#src/protocol/areas/editor/syntax-tree.js";
 export type {
   ApplyEdits,
