@@ -81,7 +81,11 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `BookmarkUpdateArg`                    | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `bridge`                               | const     | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `BridgeValueError`                     | class     | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `BuildDependencyScope`                 | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `BuildProject`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `BuildReload`                          | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `buildSystemFeature`                   | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `BuildSystemOptions`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `BuildToolOptions`                     | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `buildToolsFeature`                    | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `Button`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -172,6 +176,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineAction`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineBackground`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineBanner`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineBuildSystem`                    | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineBuildTool`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineCheckinHandler`                 | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineCodeStyle`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -2068,6 +2073,32 @@ const BannerStatus = {
 } as const;
 ```
 
+### `BuildDependencyScope`
+
+enum. Where a dependency is used, as the IDE names it. One of `BuildDependencyScope`'s values.
+
+```ts
+const BuildDependencyScope = {
+  COMPILE: "compile",
+  TEST: "test",
+  RUNTIME: "runtime",
+  PROVIDED: "provided"
+} as const;
+```
+
+### `BuildProject`
+
+type. What `resolve` returns: the project graph the IDE imports.
+
+```ts
+type BuildProject = {
+  name: string;
+  modules: readonly { name: string; path?: string | undefined; contentRoots?: readonly { path: string; sources?: readonly string[] | undefined; tests?: readonly string[] | undefined; resources?: readonly string[] | undefined; testResources?: readonly string[] | undefined; excluded?: readonly string[] | undefined; }[] | undefin...;
+  libraries?: readonly { name: string; classes?: readonly string[] | undefined; sources?: readonly string[] | undefined; }[]; // (default: [])
+  tasks?: readonly { name: string; description?: string | undefined; group?: string | undefined; }[]; // (default: [])
+};
+```
+
 ### `BuildReload`
 
 type. What `reload` of a build tool is given: the project's folder, and whether the user asked for the reload.
@@ -2076,6 +2107,18 @@ type. What `reload` of a build tool is given: the project's folder, and whether 
 type BuildReload = {
   projectPath: string;
   isExplicit: boolean;
+};
+```
+
+### `BuildSystemOptions`
+
+type. The options of a build system entrypoint as it writes them.
+
+```ts
+type BuildSystemOptions = {
+  name: string; // The name the IDE shows, like "Make".
+  projectFile: string; // The file that marks a folder as a project of this build system, like "Makefile".
+  resolve: Resolve; // Reads the project: runs when the IDE imports or reloads it, off the UI thread.
 };
 ```
 
@@ -2347,6 +2390,30 @@ export const banner = defineBanner({
     status: "warning",
     actions: [{ title: "Learn more", onClick: () => open("https://example.com") }]
   })
+});
+```
+
+### `defineBuildSystem`
+
+function. A build system, from `<name>.buildsystem.ts`: the IDE offers to load a folder that holds `projectFile`, and imports the modules, folders, libraries and tasks `resolve` returns, again when the file changes.
+
+```ts
+function defineBuildSystem(options: BuildSystemOptions): {
+  name: string;
+  projectFile: string;
+  resolve: (context: {
+    projectPath: string;
+  }) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<import("./index.ts").BuildProject>;
+};
+```
+
+Example:
+
+```ts
+export const buildSystem = defineBuildSystem({
+  name: "Notes",
+  projectFile: "notes.json",
+  resolve: () => ({ name: "notes", modules: [{ name: "notes", contentRoots: [{ path: ".", sources: ["src"] }] }] })
 });
 ```
 
@@ -12041,6 +12108,22 @@ Example:
 
 ```ts
 runPlugin({ features: [bannerFeature({ todos: { run: () => ({ message: "A todo is left" }) } })] });
+```
+
+### `buildSystemFeature`
+
+function. Answers the host's `resolveBuildProject` with a build system entrypoint's project. A failure is answered, not thrown, so the IDE's sync view says why.
+
+```ts
+function buildSystemFeature(
+  providers: Resolvers
+): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [buildSystemFeature({ notes: buildSystem })] });
 ```
 
 ### `colorsFeature`

@@ -99,6 +99,7 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.rename.ts`              | Shift+F6 as text edits, with a preview: `defineRename({ filePatterns, prepare, run })`                                                                               |
 | `<name>.refactoring.ts`         | Extract and Inline as text edits: `defineRefactorings({ filePatterns, languages, extractVariable, inline })`                                                         |
 | `<name>.column.ts`              | A column of the VCS Log: `defineLogColumn({ title, values })`                                                                                                        |
+| `<name>.buildsystem.ts`         | A build system the IDE imports projects of, like Gradle's: `defineBuildSystem({ name, projectFile, resolve })`                                                       |
 | `<name>.formatter.ts`           | Reformat Code and Optimize Imports: `defineFormatter({ filePatterns, run, formatRange, optimizeImports })`                                                           |
 | `<name>.code-style.ts`          | Indentation and right margin, no code runs: `defineCodeStyle({ filePatterns, tabWidth, rightMargin })`                                                               |
 | File                            | What it is                                                                                                                                                           |
