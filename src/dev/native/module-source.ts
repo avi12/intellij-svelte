@@ -11,7 +11,10 @@ import { isTemplateModule } from "#src/pipeline/kinds/project/template.js";
 import { assetModule } from "#src/vite/asset-imports.js";
 import { compileSvelte, isStylesheetFile, isSvelteFile, type SvelteCompiler } from "#src/vite/compile.js";
 
+import { keepModuleState, rebindImports } from "./rebind.ts";
+
 const JSON_EXTENSION = ".json";
+const RUNE_MODULE = /\.svelte\.[jt]s$/u;
 // A stylesheet registers itself again under its file's name, which restyles what is on screen. Without accepting its
 // own update it would pass to whatever imports it, and a component imported again starts over, losing what was typed.
 const ACCEPT_OWN_UPDATE = "import.meta.hot?.accept();\n";
@@ -35,18 +38,21 @@ function importedNames(code: string) {
 /**
  * Keeps one wrapper per component for as long as it is loaded. Svelte's wrapper redraws only what it drew itself, so a
  * parent imported again would take the child's newest wrapper, and later edits of the child, told to the first one,
- * would never reach what is on screen. The component is drawn again only when its code or something it imports changed:
+ * would never reach what is on screen. The component is drawn again only when its code or a component it imports changed:
  * after an edit of its `<style>` alone, the new stylesheet registers and what was typed or counted stays. The lines
  * stay no more than before, which keeps the source map true.
  *
  * @param code - The compiled component.
  * @returns The component, every version of which exports the first wrapper and hands it a changed function.
  */
-function keepOneWrapper(code: string) {
+function keepOneWrapper(compiled: string) {
+  const { code, names, statements } = rebindImports(compiled);
   return code.replace(SVELTE_HOT_BLOCK, (block, name: string, offset: number) => {
-    const script = code.slice(0, offset);
+    // The compiled text, not the rebound one: what is rebound never draws the component again
+    const script = compiled.slice(0, compiled.indexOf("if (import.meta.hot) {"));
     const shape = createHash("sha1").update(script).digest("hex");
-    const used = `["${shape}", ${importedNames(script).join(", ")}]`;
+    const kept = importedNames(code.slice(0, offset)).filter(local => !names.has(local) && !local.startsWith("$$"));
+    const used = `["${shape}", ${kept.join(", ")}]`;
     const lines = [
       "if (import.meta.hot) {",
       `  const made = $.hmr(${name}), data = import.meta.hot.data, used = ${used}, previous = data.used ?? [];`,
@@ -54,6 +60,7 @@ function keepOneWrapper(code: string) {
       `  data.used = used; ${name} = data.component ??= made;`,
       `  if (${name} !== made && !isSame) ${name}[$.HMR].update(made);`,
       "  import.meta.hot.accept();",
+      ...statements,
       "}"
     ];
     const missing = block.split("\n").length - lines.length;
@@ -120,6 +127,10 @@ export function moduleSource({
       onWarning: message => console.warn(message),
       compiler
     });
+    if (RUNE_MODULE.test(id)) {
+      return keepModuleState(compiled);
+    }
+
     // A template accepts no update of its own, so its edit runs the plugin again, in the same process
     return isTemplateModule(id) ? dropOwnUpdate(compiled) : keepOneWrapper(compiled);
   }

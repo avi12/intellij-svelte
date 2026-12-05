@@ -28,7 +28,56 @@ interface FilePatch {
   readonly edits: readonly Edit[];
 }
 
+/** Where the development run finds the function that runs the effects of what is mounted again. */
+export const REFRESH_KEY = "intellij-svelte.refresh";
+
+// A rebound import is no signal, so nothing would run again by itself. Every render and block effect under a hot
+// component, and the deriveds they read, is marked dirty; branches are left alone, since running one draws anew.
+const REFRESH = `
+const refreshable = new Set();
+function invalidate(signals) {
+  for (const signal of signals ?? []) {
+    if ((signal.f & DERIVED) === 0) continue;
+    set_signal_status(signal, DIRTY);
+    invalidate(signal.deps);
+  }
+}
+function rerun(effect) {
+  for (let child = effect.first; child !== null; child = child.next) rerun(child);
+  if ((effect.f & (RENDER_EFFECT | BLOCK_EFFECT)) === 0 || (effect.f & BRANCH_EFFECT) !== 0) return;
+  invalidate(effect.deps);
+  set_signal_status(effect, DIRTY);
+  schedule_effect(effect);
+}
+globalThis[Symbol.for(${JSON.stringify(REFRESH_KEY)})] = () => flushSync(() => {
+  Batch.ensure();
+  for (const effect of refreshable) {
+    if ((effect.f & DESTROYED) !== 0) refreshable.delete(effect);
+    else rerun(effect);
+  }
+});
+`;
+
 const patches: readonly FilePatch[] = [
+  {
+    file: "internal/client/dev/hmr.js",
+    edits: [
+      {
+        from: "export function hmr(fn) {",
+        to: [
+          'import { BLOCK_EFFECT, BRANCH_EFFECT, DERIVED, DESTROYED, DIRTY, RENDER_EFFECT } from "#client/constants";',
+          'import { Batch, flushSync, schedule_effect } from "../reactivity/batch.js";',
+          'import { set_signal_status } from "../reactivity/status.js";',
+          REFRESH,
+          "export function hmr(fn) {"
+        ].join("\n")
+      },
+      {
+        from: "if (component === (component = get(current))) {",
+        to: "refreshable.add(active_effect);\n\t\t\tif (component === (component = get(current))) {"
+      }
+    ]
+  },
   {
     file: "reactivity/media-query.js",
     edits: [

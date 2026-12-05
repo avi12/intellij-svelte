@@ -716,6 +716,7 @@ Everything else applies to the running IDE too, without reloading the plugin or 
 | You edit                                                                   | The IDE                                                                   |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | a `.svelte` component                                                      | swaps it in place (Svelte's hot update)                                   |
+| a script or `.svelte.ts` module a component imports                        | keeps the component and its state, hands it the new exports and redraws   |
 | a language or editor provider added, edited or removed                     | swaps it in the running process and asks the editors again                |
 | any other module, an entrypoint's code                                     | runs the plugin again over the same link                                  |
 | an entrypoint added, removed or with new options, `declarative`, listeners | registers or removes just that contribution (`Applied live in N s: ...`)  |
