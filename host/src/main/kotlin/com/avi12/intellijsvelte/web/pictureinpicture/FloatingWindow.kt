@@ -8,10 +8,11 @@ import com.avi12.intellijsvelte.json.requireInt
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.web.offscreen.PageRequest
-import com.avi12.intellijsvelte.web.offscreen.browserRefusal
-import com.avi12.intellijsvelte.webview.page.JcefPageView
 import com.avi12.intellijsvelte.webview.page.PageSignal
 import com.avi12.intellijsvelte.webview.page.PageView
+import com.avi12.intellijsvelte.webview.page.PageViewOpening
+import com.avi12.intellijsvelte.webview.page.PageViewRequest
+import com.avi12.intellijsvelte.webview.page.requestPageView
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.web.PictureInPictureEventName
 import com.avi12.intellijsvelte.wire.web.PictureInPictureMessage
@@ -35,7 +36,11 @@ internal class FloatingWindow(
   /** Opens the window, or loads the page again in the open one, which keeps its place and size. */
   fun open(data: JsonValue): String? {
     val page = PageRequest.of(data)
-    val shown = view ?: runCatching { create(data) }.getOrElse { return browserRefusal(it) }
+    val shown =
+      view ?: when (val opening = requestPageView(PageViewRequest(::signalled))) {
+        is PageViewOpening.Unavailable -> return opening.message
+        is PageViewOpening.Opened -> showInWindow(opening.view, data)
+      }
     val failure = page.loadInto(shown)
     val hasFailed = failure != null
     if (hasFailed) {
@@ -57,8 +62,10 @@ internal class FloatingWindow(
     view = null
   }
 
-  private fun create(data: JsonValue): PageView {
-    val created = JcefPageView.open(::signalled)
+  private fun showInWindow(
+    created: PageView,
+    data: JsonValue
+  ): PageView {
     Disposer.register(context.parent, created)
     val window = JDialog(null as Frame?, data.requireString(Field.TITLE))
     window.isAlwaysOnTop = true

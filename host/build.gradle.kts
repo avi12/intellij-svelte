@@ -1,3 +1,5 @@
+import java.util.zip.ZipFile
+
 plugins {
   kotlin("jvm") version "2.4.21"
   id("org.jetbrains.intellij.platform") version "2.20.0"
@@ -13,6 +15,18 @@ val ideHome =
     .gradleProperty("ideHome")
     .orElse(providers.environmentVariable("INTELLIJ_SVELTE_IDE_HOME"))
     .orElse(providers.environmentVariable("WEBSTORM_HOME"))
+
+// An IDE may have no browser (JCEF) at all, Android Studio for one. It is a bundled plugin since 263 and part of the
+// platform before. `src/jcef` is the web view of an IDE that has it, `src/nojcef` what says why there is none
+val isJcefPlugin = ideHome.map { file("$it/plugins/jcef-plugin").exists() }
+val hasJcef =
+  isJcefPlugin.zip(ideHome) { isPlugin, home ->
+    isPlugin ||
+      fileTree("$home/lib") { include("**/*.jar") }.any { jar ->
+        ZipFile(jar).use { it.getEntry("com/intellij/ui/jcef/JBCefApp.class") != null }
+      }
+  }
+val browserSources = if (hasJcef.get()) "src/jcef/kotlin" else "src/nojcef/kotlin"
 
 repositories {
   mavenCentral()
@@ -30,8 +44,8 @@ dependencies {
     // own adapters use, which the platform's compile classpath leaves out; at run time the IDE provides them
     compileOnly(fileTree("${ideHome.get()}/lib") { include("*.jar") })
     compileOnly(fileTree("${ideHome.get()}/plugins/platform-vcs-plugin/lib") { include("**/*.jar") })
-    // The IDE's browser, for web views: a bundled plugin since 263, part of the platform before
-    if (file("${ideHome.get()}/plugins/jcef-plugin").exists()) {
+    // The IDE's browser, for web views
+    if (isJcefPlugin.get()) {
       bundledPlugin("com.intellij.modules.jcef")
     }
   }
@@ -41,6 +55,8 @@ dependencies {
 }
 
 kotlin {
+  sourceSets.main { kotlin.srcDir(browserSources) }
+
   // A source that needs a bundled plugin compiles only in a build that declares the plugin: `src/css` is what a
   // references provider with `isCssUsage` asks for
   val bundled =
@@ -189,6 +205,8 @@ detekt {
     ).filter { it.exists() }
   )
   autoCorrect = false
+  // The default leaves out the folders only some builds compile
+  source.setFrom("src/main/kotlin", "src/test/kotlin", "src/css/kotlin", "src/jcef/kotlin", "src/nojcef/kotlin")
 }
 
 tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {

@@ -21,6 +21,21 @@ const postWebViewMessageSchema = z.object({
 /** What a web view reports when its page posts a message. */
 export const webViewMessageEventSchema = z.object({ data: z.json() });
 
+/** Why a `WebView` shows no page: the IDE has no built-in browser, has it turned off, or it could not start. */
+export const WebViewUnavailableReason = {
+  NO_BROWSER: "noBrowser",
+  BROWSER_DISABLED: "browserDisabled",
+  FAILED: "failed"
+} as const;
+
+/** What a web view reports when it cannot show its page. */
+export const webViewUnavailableEventSchema = z.object({
+  reason: z.enum(WebViewUnavailableReason),
+  message: z.string()
+});
+
+/** The payload of a web view's `onunavailable`: the reason, and the sentence the view shows. */
+export type WebViewUnavailableEvent = z.infer<typeof webViewUnavailableEventSchema>;
 /** The payload carrying data to a page. */
 type PostWebViewMessage = z.infer<typeof postWebViewMessageSchema>;
 /** What travels between a page and the plugin, either way: anything JSON can say. */

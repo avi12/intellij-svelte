@@ -39,7 +39,8 @@ function close() {
 export const offscreen = {
   Reason: OffscreenReason,
   /**
-   * Opens the document; rejects when one is open already or the IDE has no browser.
+   * Opens the document; rejects when one is open already, and with a
+   * `NotSupportedError` `DOMException` when the page cannot be shown (Android Studio has no built-in browser).
    *
    * @example
    *   await offscreen.createDocument({ url: "o.html", reasons: ["USER_MEDIA"], justification: "Scan", allow: "camera" });
@@ -81,7 +82,7 @@ export const offscreen = {
     const { failure } = await load();
     if (failure !== null) {
       close();
-      throw new Error(failure);
+      throw new DOMException(failure, "NotSupportedError");
     }
   },
   /**

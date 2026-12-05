@@ -5,6 +5,7 @@ import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.process.HostService
 import com.avi12.intellijsvelte.ui.Attribute
 import com.avi12.intellijsvelte.ui.AttributeSetter
@@ -12,10 +13,13 @@ import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
 import com.avi12.intellijsvelte.webview.assets.WebViewSource
-import com.avi12.intellijsvelte.webview.page.JcefPageView
 import com.avi12.intellijsvelte.webview.page.MediaDevice
 import com.avi12.intellijsvelte.webview.page.PageSignal
 import com.avi12.intellijsvelte.webview.page.PageView
+import com.avi12.intellijsvelte.webview.page.PageViewOpening
+import com.avi12.intellijsvelte.webview.page.PageViewRequest
+import com.avi12.intellijsvelte.webview.page.requestPageView
+import com.avi12.intellijsvelte.wire.Field
 import com.intellij.ide.impl.ProjectUtil
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
@@ -93,18 +97,18 @@ internal class WebViewWidget(
     if (isSettled) {
       return view
     }
-    runCatching { JcefPageView.open(::signalled) }
-      .onSuccess(::adopt)
-      .onFailure {
-        isViewRefused = true
-        panel.showNote(refusalOf(it))
-      }
+    when (val opening = requestPageView(PageViewRequest(::signalled))) {
+      is PageViewOpening.Opened -> adopt(opening.view)
+      is PageViewOpening.Unavailable -> refuse(opening)
+    }
     return view
   }
 
-  private fun refusalOf(failure: Throwable): String {
-    val isMissingBrowser = failure is LinkageError
-    return MISSING_DEPENDENCY.takeIf { isMissingBrowser } ?: StringUtil.escapeXmlEntities(failure.message.orEmpty())
+  private fun refuse(refusal: PageViewOpening.Unavailable) {
+    isViewRefused = true
+    panel.showNote(StringUtil.escapeXmlEntities(refusal.message))
+    val payload = jsonObject(Field.REASON to refusal.reason.wire.toJson(), Field.MESSAGE to refusal.message.toJson())
+    context.emit(EventName.UNAVAILABLE, payload)
   }
 
   private fun adopt(opened: PageView) {
@@ -132,11 +136,5 @@ internal class WebViewWidget(
   private fun resize(height: Int?) {
     panel.contentHeight = height
     context.notifyParent()
-  }
-
-  private companion object {
-    const val MISSING_DEPENDENCY =
-      "This plugin shows a web view but does not depend on the IDE's browser: add " +
-        "\"com.intellij.modules.jcef\" to manifest.depends in intellij-svelte.config.ts"
   }
 }

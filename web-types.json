@@ -24089,6 +24089,10 @@
           "description": "What the page posted with `acquireVsCodeApi().postMessage(data)`."
         },
         {
+          "name": "unavailable",
+          "description": "Called once when the view cannot show a page, for a fallback of your own. Android Studio has no built-in browser."
+        },
+        {
           "name": "click",
           "description": "Called when the user presses it."
         },

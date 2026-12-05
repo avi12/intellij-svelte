@@ -9,6 +9,8 @@ export { default as ProgressBar } from "./display/ProgressBar.svelte";
 export { default as Spinner } from "./display/Spinner.svelte";
 export { default as SvgImage } from "./display/SvgImage.svelte";
 export { default as WebView } from "./display/WebView.svelte";
+export { WebViewUnavailableReason } from "#src/protocol/areas/ui/web-view.js";
+export type { WebViewUnavailableEvent } from "#src/protocol/areas/ui/web-view.js";
 export { default as Button } from "./input/Button.svelte";
 export { default as CheckBox } from "./input/CheckBox.svelte";
 export { default as Switch } from "./input/Switch.svelte";

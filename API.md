@@ -776,6 +776,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `WebView`                              | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `WebViewPermission`                    | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `WebViewProps`                         | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `WebViewUnavailableEvent`              | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `WebViewUnavailableReason`             | enum      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `WellKnownDirectory`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `WellKnownDirectory`                   | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `WidgetProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -4985,6 +4987,7 @@ component. A web page inside the plugin's view.
   isAutoHeight?: boolean; // The view takes the height of its page, which the injected script reports as the page grows and shrinks.
   allow?: WebViewPermission | readonly WebViewPermission[]; // What the page may use of the machine, as an `iframe`'s `allow` says it: `"microphone"` lets a local page call `getUserMedia({ audio: true })`, `"camera"` `getUserMedia({ video: true })`, and `["microphone", "camera"]` both at once. Nothing when left out, and never for an `http(s)` page. Geolocation is not offered: the IDE's browser has no way to answer a page's location request, so `navigator.geolocation` stays refused.
   onmessage?: (event: WebViewMessageEvent) => void; // What the page posted with `acquireVsCodeApi().postMessage(data)`.
+  onunavailable?: (event: WebViewUnavailableEvent) => void; // Called once when the view cannot show a page, for a fallback of your own. Android Studio has no built-in browser.
 }
 // bind:this gives: postMessage(data: WebViewMessage | object)
 ```
@@ -5016,7 +5019,31 @@ interface WebViewProps extends WidgetProps {
   isAutoHeight?: boolean; // The view takes the height of its page, which the injected script reports as the page grows and shrinks.
   allow?: WebViewPermission | readonly WebViewPermission[]; // What the page may use of the machine, as an `iframe`'s `allow` says it: `"microphone"` lets a local page call `getUserMedia({ audio: true })`, `"camera"` `getUserMedia({ video: true })`, and `["microphone", "camera"]` both at once. Nothing when left out, and never for an `http(s)` page. Geolocation is not offered: the IDE's browser has no way to answer a page's location request, so `navigator.geolocation` stays refused.
   onmessage?: (event: WebViewMessageEvent) => void; // What the page posted with `acquireVsCodeApi().postMessage(data)`.
+  onunavailable?: (event: WebViewUnavailableEvent) => void; // Called once when the view cannot show a page, for a fallback of your own. Android Studio has no built-in browser.
 }
+```
+
+### `WebViewUnavailableEvent`
+
+type. The payload of a web view's `onunavailable`: the reason, and the sentence the view shows.
+
+```ts
+type WebViewUnavailableEvent = {
+  reason: "noBrowser" | "browserDisabled" | "failed";
+  message: string;
+};
+```
+
+### `WebViewUnavailableReason`
+
+enum. Why a `WebView` shows no page: the IDE has no built-in browser, has it turned off, or it could not start.
+
+```ts
+const WebViewUnavailableReason = {
+  NO_BROWSER: "noBrowser",
+  BROWSER_DISABLED: "browserDisabled",
+  FAILED: "failed"
+} as const;
 ```
 
 ### `WidgetProps`

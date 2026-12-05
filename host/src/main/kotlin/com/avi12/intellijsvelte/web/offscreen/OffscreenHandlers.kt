@@ -7,10 +7,12 @@ import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.member
-import com.avi12.intellijsvelte.webview.page.JcefPageView
 import com.avi12.intellijsvelte.webview.page.PageSignal
 import com.avi12.intellijsvelte.webview.page.PageView
+import com.avi12.intellijsvelte.webview.page.PageViewOpening
+import com.avi12.intellijsvelte.webview.page.PageViewRequest
 import com.avi12.intellijsvelte.webview.page.RuntimeShim
+import com.avi12.intellijsvelte.webview.page.requestPageView
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.web.OffscreenMessage
 import com.intellij.openapi.application.ApplicationManager
@@ -29,7 +31,11 @@ private class OffscreenDocument(
 
   fun open(data: JsonValue): String? {
     val page = PageRequest.of(data)
-    val opened = view ?: runCatching { create() }.getOrElse { return browserRefusal(it) }
+    val opened =
+      view ?: when (val opening = requestPageView(PageViewRequest(::signalled, RuntimeShim.SCRIPT, true))) {
+        is PageViewOpening.Unavailable -> return opening.message
+        is PageViewOpening.Opened -> adopt(opening.view)
+      }
     val failure = page.loadInto(opened)
     val hasFailed = failure != null
     if (hasFailed) {
@@ -47,11 +53,10 @@ private class OffscreenDocument(
     view = null
   }
 
-  private fun create(): PageView {
-    val created = JcefPageView.openHidden(::signalled, RuntimeShim.SCRIPT)
-    Disposer.register(context.parent, created)
-    view = created
-    return created
+  private fun adopt(opened: PageView): PageView {
+    Disposer.register(context.parent, opened)
+    view = opened
+    return opened
   }
 
   private fun signalled(signal: PageSignal) {

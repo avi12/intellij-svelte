@@ -71,6 +71,7 @@ internal object EventName {
   const val CANCEL = "cancel"
   const val LINK_CLICK = "linkclick"
   const val MESSAGE = "message"
+  const val UNAVAILABLE = "unavailable"
 
   /** What the IDE alone sees of a component: the pointer on it, a press, the focus; `HostState` lists them. */
   const val STATE = "state"

@@ -9,17 +9,21 @@ A web page inside the plugin's view.
   import { parsedHandler } from "#src/components/widget/payload.js";
   import type { WebViewProps } from "#src/components/widget/props/display.js";
   import { postToWebView } from "#src/components/widget/web-view-link.js";
-  import { webViewMessageEventSchema } from "#src/protocol/areas/ui/web-view.js";
+  import { webViewMessageEventSchema, webViewUnavailableEventSchema } from "#src/protocol/areas/ui/web-view.js";
   import type { WebViewMessage } from "#src/protocol/areas/ui/web-view.js";
   import { Tag } from "#src/protocol/names/tag.js";
 
-  const { onmessage, ...rest }: WebViewProps = $props();
+  const { onmessage, onunavailable, ...rest }: WebViewProps = $props();
   let element: unknown;
   const attributes = $derived({
     ...rest,
     onmessage: parsedHandler({
       schema: webViewMessageEventSchema,
       handler: event => onmessage?.(event)
+    }),
+    onunavailable: parsedHandler({
+      schema: webViewUnavailableEventSchema,
+      handler: event => onunavailable?.(event)
     })
   });
 

@@ -11,10 +11,6 @@ import com.avi12.intellijsvelte.webview.page.PageView
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.web.PageField
 
-private const val MISSING_DEPENDENCY =
-  "This plugin does not depend on the IDE's browser: add \"com.intellij.modules.jcef\" to manifest.depends in " +
-    "intellij-svelte.config.ts"
-
 /** The page a request names, and the devices it is allowed. */
 internal class PageRequest(
   private val source: WebViewSource,
@@ -37,9 +33,5 @@ internal class PageRequest(
       )
   }
 }
-
-/** Why a browser could not be made, as the app is told. */
-internal fun browserRefusal(failure: Throwable): String =
-  MISSING_DEPENDENCY.takeIf { failure is LinkageError } ?: failure.message.orEmpty()
 
 internal fun failureAnswer(failure: String?): JsonValue = jsonObject(Field.FAILURE to failure.toJson())

@@ -8,7 +8,6 @@ import com.avi12.intellijsvelte.webview.assets.AssetServer
 import com.avi12.intellijsvelte.webview.assets.WebViewSource
 import com.avi12.intellijsvelte.webview.theme.IdeTheme
 import com.intellij.openapi.util.Disposer
-import com.intellij.ui.jcef.JBCefApp
 import com.intellij.ui.jcef.JBCefBrowser
 import com.intellij.ui.jcef.JBCefBrowserBase
 import com.intellij.ui.jcef.JBCefJSQuery
@@ -31,7 +30,7 @@ import javax.swing.JComponent
  * to it is answered here by the page's [AssetServer]. What the page sends arrives on a browser thread and is
  * handed to [onSignal] there, already parsed.
  */
-internal class JcefPageView private constructor(
+internal class JcefPageView(
   private val onSignal: (PageSignal) -> Unit,
   private val browser: JBCefBrowser,
   private val pageScript: String
@@ -221,33 +220,5 @@ internal class JcefPageView private constructor(
     private const val ORIGIN = "https://intellij-svelte.localhost"
     private const val PAYLOAD = "payload"
     private const val BLANK = "about:blank"
-    private const val HIDDEN_WIDTH = 1280
-    private const val HIDDEN_HEIGHT = 720
-    private const val UNSUPPORTED = "This IDE runs without its browser (JCEF), so web views cannot be shown here"
-
-    /**
-     * A new browser. Throws a [LinkageError] in a plugin that does not depend on `com.intellij.modules.jcef`, and
-     * an [IllegalStateException] in an IDE that runs without its browser.
-     */
-    fun open(
-      onSignal: (PageSignal) -> Unit,
-      pageScript: String = ""
-    ): PageView {
-      check(JBCefApp.isSupported()) { UNSUPPORTED }
-      return JcefPageView(onSignal, JBCefBrowser(), pageScript)
-    }
-
-    /** As [open], for a page nobody sees: it draws off screen and starts without being added to a window. */
-    fun openHidden(
-      onSignal: (PageSignal) -> Unit,
-      pageScript: String
-    ): PageView {
-      check(JBCefApp.isSupported()) { UNSUPPORTED }
-      val browser = JBCefBrowser.createBuilder().setOffScreenRendering(true).build()
-      browser.component.setSize(HIDDEN_WIDTH, HIDDEN_HEIGHT)
-      val view = JcefPageView(onSignal, browser, pageScript)
-      browser.cefBrowser.createImmediately()
-      return view
-    }
   }
 }

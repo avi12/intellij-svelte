@@ -1,5 +1,5 @@
 import type { IconName } from "#src/icons/generated/icon-names.js";
-import type { WebViewMessageEvent } from "#src/protocol/areas/ui/web-view.js";
+import type { WebViewMessageEvent, WebViewUnavailableEvent } from "#src/protocol/areas/ui/web-view.js";
 import type { LinkEvent } from "#src/protocol/names/widget-events.js";
 
 import type { IconedProps, TextProps, WidgetProps } from "./base.ts";
@@ -63,6 +63,13 @@ export interface WebViewProps extends WidgetProps {
   allow?: WebViewPermission | readonly WebViewPermission[];
   /** What the page posted with `acquireVsCodeApi().postMessage(data)`. */
   onmessage?(event: WebViewMessageEvent): void;
+  /**
+   * Called once when the view cannot show a page, for a fallback of your own. Android Studio has no built-in browser.
+   *
+   * @example
+   * <WebView src={page} onunavailable={({ message }) => (fallback = message)} />
+   */
+  onunavailable?(event: WebViewUnavailableEvent): void;
 }
 
 /** The props of `Icon`: a picture alone, from `name` (one of the IDE's) or `src` (a file's absolute path). */
