@@ -5,6 +5,7 @@ import { NO_ROOT, OpKind } from "#src/protocol/names/ops.js";
 import type { Commit, Operation } from "#src/protocol/names/ops.js";
 import { HOST_STATES } from "#src/protocol/names/parts.js";
 import { createEngineStyler } from "#src/renderer/engine-styler.js";
+import { createImageAttributes } from "#src/renderer/image-attributes.js";
 import { elementIdsOf, jsonValueSchema, snapshotOf, surfaceOperation, textOf } from "#src/renderer/tree-reads.js";
 import { createTreeRenderer, NodeType } from "#src/renderer/tree.js";
 import type { ElementNode, FragmentNode, TreeNode } from "#src/renderer/tree.js";
@@ -56,6 +57,7 @@ export function createOpsHost({ send, schedule = queueMicrotask }: OpsHostOption
   const handlers = new Map<number, Map<string, Set<EventHandler>>>();
   const surfaces = new Map<FragmentNode<number>, string>();
   const dirtySurfaces = new Set<FragmentNode<number>>();
+  const images = createImageAttributes(operation => push(operation));
   const styler = createEngineStyler({
     send({ id, wire }) {
       push(
@@ -213,6 +215,7 @@ export function createOpsHost({ send, schedule = queueMicrotask }: OpsHostOption
 
     sentChildren.delete(node.native);
     sentText.delete(node.native);
+    images.forget(node.native);
     handlers.delete(node.native);
     styler.push({
       op: OpKind.DISPOSE,
@@ -252,6 +255,7 @@ export function createOpsHost({ send, schedule = queueMicrotask }: OpsHostOption
       styler.push(operation);
 
       if (!IGNORED_ATTRIBUTES.has(name)) {
+        images.note(operation);
         push(operation);
       }
     },
@@ -264,6 +268,7 @@ export function createOpsHost({ send, schedule = queueMicrotask }: OpsHostOption
       styler.push(operation);
 
       if (!IGNORED_ATTRIBUTES.has(name)) {
+        images.drop(operation);
         push(operation);
       }
     },

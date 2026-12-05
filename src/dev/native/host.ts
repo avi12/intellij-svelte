@@ -13,8 +13,10 @@ import { watchAddonBuild } from "#src/native-addon/dev-watch.js";
 import { RUNTIME_ADDON } from "#src/native-addon/load.js";
 import { bundlerResolve } from "#src/pipeline/bundle/aliases.js";
 import { DEV_MANIFEST_ENV, DEV_MANIFEST_FILE, PUBLIC_DIRECTORY, PUBLIC_ENV } from "#src/pipeline/host/host-contract.js";
+import { redrawImages } from "#src/renderer/image-attributes.js";
 import { createStdioTransport, reserveStdout } from "#src/transport/stdio.js";
 
+import { watchAssets } from "./asset-watch.ts";
 import type { createCompiler } from "./compiler.ts";
 import { watchDevicesAddonOnUse, watchGpuAddonOnUse } from "./optional-addons.ts";
 import type { RuntimeMessage } from "./protocol.ts";
@@ -94,6 +96,10 @@ export async function startDevelopmentServer({
         });
   const devicesWatch = watchDevicesAddonOnUse();
   const gpuWatch = watchGpuAddonOnUse();
+  const assetsWatch = watchAssets({
+    root,
+    onChange: redrawImages
+  });
   const closing = Promise.withResolvers<undefined>();
   const connected: { runtime?: Awaited<ReturnType<typeof connectRuntime>> } = {};
   const session = openDevelopmentSession({
@@ -135,6 +141,7 @@ export async function startDevelopmentServer({
     addonWatch?.close();
     devicesWatch.close();
     gpuWatch.close();
+    assetsWatch.close();
     void servers.stop();
     process.exit(0);
   });
