@@ -67,6 +67,8 @@ inline source map. A project module is any file outside `node_modules`, a linked
   while a command runs
 - runtime: `{"type":"compiled","requestId":1,"code":"..."}`
 - runtime: `{"type":"compileFailed","requestId":1,"message":"..."}`
+- Both answers may carry `"inputs":["<absolute path>"]`, the other files the code was made from (a build plugin's
+  `addWatchFile`): once one's contents differ, the module is compiled again and updated. Only watched folders are seen
 - `--adopt`: the runtime already runs the modules (this server replaces another), so no `start` is sent
 - runtime, to a server started with `--adopt`:
   `{"type":"adopt","modules":[{"id":"...","code":"...","isSelfAccepting":true,"acceptedDependencies":[]}]}`: the server

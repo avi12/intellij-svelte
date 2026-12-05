@@ -121,6 +121,9 @@ pub enum FromHost {
         request_id: RequestId,
         /// ESM JavaScript.
         code: String,
+        /// Other files the code was made from: an edit of one compiles the module again.
+        #[serde(default)]
+        inputs: Vec<ModuleId>,
     },
     /// A compile request that failed.
     CompileFailed {
@@ -128,6 +131,9 @@ pub enum FromHost {
         request_id: RequestId,
         /// The compiler's reason.
         message: String,
+        /// The files read before it failed: an edit of one compiles the module again.
+        #[serde(default)]
+        inputs: Vec<ModuleId>,
     },
     /// A running module accepts updates.
     Accepts {

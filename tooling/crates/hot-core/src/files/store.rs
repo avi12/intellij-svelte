@@ -8,9 +8,11 @@ use crate::code::transform::{transform, Language};
 use crate::config::{Config, Defines, Profile};
 use crate::error::{Error, Result};
 use crate::files::resolve::{ProjectResolver, Target};
+use crate::files::store::inputs::Inputs;
 use crate::files::store::kind::Kind;
 use crate::module_id::{ModuleId, Query};
 
+mod inputs;
 mod kind;
 
 const EXTERNAL_PREFIX: &str = "external:";
@@ -61,6 +63,7 @@ pub(crate) struct ModuleStore {
     profile: Profile,
     entries: HashMap<ModuleId, Entry>,
     failed: BTreeSet<ModuleId>,
+    inputs: Inputs,
 }
 
 impl ModuleStore {
@@ -77,6 +80,7 @@ impl ModuleStore {
             profile: config.profile.clone(),
             entries: HashMap::new(),
             failed: BTreeSet::new(),
+            inputs: Inputs::default(),
         }
     }
 
@@ -106,6 +110,23 @@ impl ModuleStore {
             self.fail(&id);
         }
         finished
+    }
+
+    /// Records the files besides its own that the compiler made the module from.
+    pub(crate) fn set_inputs(&mut self, id: &ModuleId, files: Vec<ModuleId>) {
+        self.inputs.set(id, files);
+    }
+
+    /// Takes in a change of `path`: the modules made from it, if it now reads otherwise, are
+    /// compiled again on their next load, and returned.
+    pub(crate) fn outdate(&mut self, path: &ModuleId) -> Vec<ModuleId> {
+        let outdated = self.inputs.changed(path);
+        for id in &outdated {
+            if let Some(entry) = self.entries.get_mut(id) {
+                entry.is_stale = true;
+            }
+        }
+        outdated
     }
 
     /// Whether the file differs from what was last built, or was never built successfully.
