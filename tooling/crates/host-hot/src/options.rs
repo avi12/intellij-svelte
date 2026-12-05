@@ -15,6 +15,10 @@ pub(crate) struct Options {
     pub(crate) cli: PathBuf,
     /// The flags of `dev`, as the preparing child takes them.
     pub(crate) forwarded: Vec<OsString>,
+    /// The end of the input asks the loop to hand over to the one that replaces it.
+    pub(crate) is_supervised: bool,
+    /// The loop replaces one whose sandbox IDE, or installed plugin, is still there.
+    pub(crate) is_adopting: bool,
 }
 
 fn usage(problem: &str) -> Error {
@@ -25,11 +29,23 @@ pub(crate) fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Opt
     let mut node = OsString::from(DEFAULT_NODE);
     let mut cli = None;
     let mut forwarded = Vec::new();
+    let mut is_supervised = false;
+    let mut is_adopting = false;
     let mut remaining = arguments.into_iter();
     while let Some(argument) = remaining.next() {
         let is_switch = argument == "--sandbox";
         if is_switch {
             forwarded.push(argument);
+            continue;
+        }
+        let is_supervision = argument == "--supervised";
+        if is_supervision {
+            is_supervised = true;
+            continue;
+        }
+        let is_adoption = argument == "--adopt";
+        if is_adoption {
+            is_adopting = true;
             continue;
         }
         let Some(value) = remaining.next() else {
@@ -47,5 +63,7 @@ pub(crate) fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Opt
         node,
         cli,
         forwarded,
+        is_supervised,
+        is_adopting,
     })
 }

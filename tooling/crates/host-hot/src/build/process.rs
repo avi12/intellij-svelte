@@ -2,7 +2,7 @@
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, ExitStatus};
+use std::process::{Child, Command, ExitStatus, Stdio};
 
 use crate::error::{Error, Result};
 use crate::report::Report;
@@ -90,6 +90,8 @@ pub(crate) fn gradle(report: &Report, task: GradleTask, priority: Priority) -> C
     let wrapper: PathBuf = report.host_directory.join(GRADLE_WRAPPER);
     let mut gradle = command(wrapper, priority);
     gradle.arg(task.name()).current_dir(&report.host_directory);
+    // A supervised loop's input is how the CLI speaks to it, not Gradle's to read
+    gradle.stdin(Stdio::null());
     let is_background = priority == Priority::Background;
     if is_background {
         gradle.arg("--priority=low");

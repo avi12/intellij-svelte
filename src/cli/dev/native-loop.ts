@@ -7,6 +7,7 @@ import path from "node:path";
 
 import type { Arguments } from "#src/cli/arguments.js";
 import { WORKSPACE } from "#src/dev/native/binary.js";
+import { superviseBinary } from "#src/dev/native/supervise.js";
 
 const BINARY = "host-hot";
 /** The environment variable that names a `host-hot` binary built elsewhere. */
@@ -64,24 +65,33 @@ export function loopArguments({ values, cli, node }: { values: Arguments["values
 }
 
 /**
- * Runs the dev loop until it ends, and ends with its exit code.
+ * Runs the dev loop until it ends, and ends with its exit code. An edit of its crates builds it again and starts the
+ * new one in its place; the IDE stays as it is.
  *
  * @example
  *   runDevLoop({ values, cli: fileURLToPath(import.meta.url) });
  */
 export function runDevLoop({ values, cli }: { values: Arguments["values"]; cli: string }) {
-  const loop = spawn(
-    loopBinary(),
-    loopArguments({
-      values,
-      cli,
-      node: process.execPath
-    }),
-    { stdio: "inherit" }
-  );
-  loop.on("error", error => {
-    console.error(error.message);
-    process.exitCode = 1;
+  const flags = loopArguments({
+    values,
+    cli,
+    node: process.execPath
   });
-  loop.on("exit", code => (process.exitCode = code ?? 1));
+  const loops = superviseBinary({
+    name: BINARY,
+    binary: loopBinary(),
+    start({ copy, isReplacement }) {
+      // The end of its input asks a loop to hand over
+      return spawn(copy, [...flags, "--supervised", ...(isReplacement ? ["--adopt"] : [])], {
+        stdio: ["pipe", "inherit", "inherit"]
+      });
+    },
+    retire: loop => loop.stdin?.end(),
+    isExclusive: true,
+    onExit(code) {
+      loops.close();
+      process.exitCode = code ?? 1;
+    },
+    isWatched: process.env[BINARY_VARIABLE] === undefined && !WORKSPACE.split(path.sep).includes("node_modules")
+  });
 }

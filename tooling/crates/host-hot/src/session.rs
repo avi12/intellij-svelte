@@ -1,7 +1,7 @@
 //! One `dev` run: prepare and install, then wait for edits. One build runs at a time; what arrives
 //! meanwhile waits in the channel and makes exactly one more run. Between edits the loop sleeps.
 
-use std::process::{Child, ExitCode};
+use std::process::ExitCode;
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
@@ -21,11 +21,13 @@ use crate::watch::debounce::Debouncer;
 mod batch;
 mod console;
 mod deploy;
+mod handover;
 mod prepare;
 mod reload;
 
 use batch::{Batch, Notices, Trees};
 use console::Console;
+use handover::{Ended, Run, Sandbox};
 
 const CLOSE_POLL: Duration = Duration::from_secs(5);
 const CHILD_POLL: Duration = Duration::from_millis(500);
@@ -144,13 +146,13 @@ impl<'a> Session<'a> {
             .unwrap_or(IDLE)
     }
 
-    /// Waits for edits until the sandbox IDE, if any, exits.
+    /// Waits for edits until the sandbox IDE, if any, exits, or the run is handed over.
     fn serve(
         &mut self,
         trees: &Trees,
         contents: &mut Contents,
         events: &Receiver<std::path::PathBuf>,
-        mut sandbox: Option<Child>,
+        mut run: Run,
     ) -> Result<ExitCode> {
         let mut debouncer = Debouncer::default();
         let mut batch = Batch::default();
@@ -159,7 +161,9 @@ impl<'a> Session<'a> {
         let mut console = Console::new(exchange.as_deref().unwrap_or(&self.report.exchange));
         loop {
             console.print();
-            let first = match events.recv_timeout(self.sleep_for(&debouncer, sandbox.is_some())) {
+            let first = match events
+                .recv_timeout(self.sleep_for(&debouncer, !matches!(run.sandbox, Sandbox::Absent)))
+            {
                 Ok(path) => Some(path),
                 Err(RecvTimeoutError::Timeout) => None,
                 Err(RecvTimeoutError::Disconnected) => {
@@ -184,18 +188,34 @@ impl<'a> Session<'a> {
             if let Err(error) = self.check_install() {
                 eprintln!("The new host could not be installed: {error}");
             }
-            if let Some(child) = sandbox.as_mut() {
-                let ended = child
-                    .try_wait()
-                    .map_err(|source| Error::file(&self.report.host_directory, source))?;
-                if let Some(status) = ended {
-                    if !status.success() {
-                        return Err(gradle_exit(GradleTask::RunIde, status.code()));
-                    }
-                    return Ok(ExitCode::SUCCESS);
+            if let Some(Ended(status)) = run.sandbox.ended(&self.report)? {
+                if let Some(status) = status.filter(|status| !status.success()) {
+                    return Err(gradle_exit(GradleTask::RunIde, status.code()));
                 }
+                return Ok(ExitCode::SUCCESS);
+            }
+            // Between batches, so no build is cut short
+            let is_handing_over =
+                debouncer.deadline().is_none() && run.is_handed_over(&self.report);
+            if is_handing_over {
+                return Ok(ExitCode::SUCCESS);
             }
         }
+    }
+
+    fn start_sandbox(&mut self) -> Result<Sandbox> {
+        // A jar handed over in an earlier run is older code than the build the IDE starts with now
+        forget_handed(&self.report.exchange);
+        // The IDE a developer tries the plugin in is theirs to use: it is not slowed down
+        let mut gradle = process::gradle(&self.report, GradleTask::RunIde, self.priority);
+        gradle.args(
+            self.report
+                .ide_arguments
+                .iter()
+                .map(|argument| format!("--args={argument}")),
+        );
+        self.priority = Priority::Background;
+        process::spawn(gradle).map(Sandbox::Spawned)
     }
 }
 
@@ -221,23 +241,18 @@ pub(crate) fn run(options: &Options) -> Result<ExitCode> {
     let mut contents = Contents::default();
     contents.scan(&trees.all);
     let mut session = Session::new(options, report, priority);
-    let sandbox = if is_sandbox {
-        // A jar handed over in an earlier run is older code than the build the IDE starts with now
-        forget_handed(&session.report.exchange);
-        // The IDE a developer tries the plugin in is theirs to use: it is not slowed down
-        let mut gradle = process::gradle(&session.report, GradleTask::RunIde, priority);
-        gradle.args(
-            session
-                .report
-                .ide_arguments
-                .iter()
-                .map(|argument| format!("--args={argument}")),
-        );
-        session.priority = Priority::Background;
-        Some(process::spawn(gradle)?)
-    } else {
-        session.install()?;
-        None
+    let sandbox = match (is_sandbox, options.is_adopting) {
+        (true, false) => session.start_sandbox()?,
+        (true, true) => {
+            session.priority = Priority::Background;
+            Sandbox::Adopted
+        }
+        (false, false) => {
+            session.install()?;
+            Sandbox::Absent
+        }
+        (false, true) => Sandbox::Absent,
     };
-    session.serve(&trees, &mut contents, &events, sandbox)
+    let run = Run::new(sandbox, options.is_supervised);
+    session.serve(&trees, &mut contents, &events, run)
 }
