@@ -39,6 +39,8 @@
     { "file": "src/components/input/TextField.svelte", "exports": ["focus"] }
   ],
   "ignorePatterns": ["host/**", "**/.intellij-svelte/**", "src/bridge/generated/**"],
+  // The typings of examples/java-mini's own Java code, which `intellij-svelte prepare` writes
+  "ignoreUnresolvedImports": ["@/.intellij-svelte/java/index.ts"],
   // Read by path or by name, never imported: avi12-lint loads the Kotlin and
   // oxfmt presets from their folders, this file extends the fallow preset, and
   // lint-config/stylelint names postcss-html as its syntax.

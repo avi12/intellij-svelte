@@ -25,5 +25,6 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "src/**/*.svelte", "examples/**/*.ts", "examples/**/*.svelte", "scripts/**/*.ts"]
+  "include": ["src/**/*.ts", "src/**/*.svelte", "examples/**/*.ts", "examples/**/*.svelte", "scripts/**/*.ts"],
+  "exclude": ["node_modules", "dist", "examples/java-mini"]
 }

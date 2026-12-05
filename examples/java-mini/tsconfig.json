@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "paths": { "@/*": ["./*"] } },
+  "include": ["intellij-svelte.config.ts", "entrypoints/**/*.ts", ".intellij-svelte/java/**/*.ts"],
+  "exclude": []
+}

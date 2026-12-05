@@ -722,6 +722,40 @@ asynchronously; `@ApiStatus.Internal` and `OverrideOnly` members are refused unl
 handle lets go of its Java object when it is garbage collected or on `bridge.release`. Everything is in
 [API.md](API.md#the-reflective-bridge); `examples/bridge-mini` lists the content roots and hears every file opened
 
+## Java and Kotlin libraries
+
+`java` in the config adds code the IDE does not have: Maven libraries, jar files and your own `.java` and `.kt` sources.
+It is packed into the plugin zip and called through the same bridge. A plugin without it builds as before
+
+```ts
+java: {
+  dependencies: ["org.apache.commons:commons-text:1.15.0"], // exact versions only
+  jars: ["lib/acme.jar"],
+  sources: "java", // a folder of your own .java and .kt files
+  repositories: ["https://maven.example.com/releases"] // beyond Maven Central
+}
+```
+
+```ts
+// `prepare`, `dev` and `build` write the typings: a wrong class or method fails the type check
+import { Counter, WordUtils } from "@/.intellij-svelte/java/index.ts";
+
+const counter = await Counter.new();
+await counter.next();
+await WordUtils.swapCase("text");
+```
+
+- Typings cover the public classes of your sources, your jars and the libraries named in `dependencies`, not what those
+  bring along. Enums cross as names. A Kotlin `object` needs `@JvmStatic` on what TypeScript calls
+- The Kotlin standard library and coroutines are the IDE's own, and are left out of what a dependency brings
+- The code is reached through the bridge only: `plugin.xml` cannot name one of these classes
+- In `dev`, adding, upgrading or removing a library and editing a source apply at the next call, with no plugin reload:
+  the jars load from a class loader of their own, replaced whole. Static state starts over, and an object made before
+  the edit keeps its old class (make it again). Code that does not compile or resolve is printed, and the IDE keeps
+  the previous one
+
+`examples/java-mini` calls a Maven library, a Kotlin object and a Java class
+
 ## Dev server
 
 `intellij-svelte dev` installs the plugin into your own IDE (the one `--ide` picks) and runs it from source on

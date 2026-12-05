@@ -1752,6 +1752,27 @@ isJavaObject(value): value is JavaObject; javaClassName(handle): string | undefi
   extension points reach, so services like `ProjectRootManager` and `ApplicationManager` are not in it) is called with
   `bridge.call` and typed by hand
 
+## Java and Kotlin libraries
+
+`java` in `intellij-svelte.config.ts` (every key optional; a config without it costs nothing):
+
+| Key            | Value                                                                                          |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| `dependencies` | Maven coordinates, `group:artifact:version[:classifier]`; no `+`, ranges, `latest.*`, snapshot |
+| `jars`         | jar files, relative to the project; two may not share a file name                              |
+| `sources`      | a folder of `.java` and `.kt` files                                                            |
+| `repositories` | Maven repository URLs beyond Maven Central                                                     |
+
+- **Packaging.** The jars go into the zip's `lib/` (your sources as `user-code.jar`), with what the dependencies bring,
+  except the Kotlin standard library and coroutines, which are the IDE's. Sources compile against the IDE's `lib`
+- **Calling.** As any class: `bridge.call`, `bridge.batch`, or the typed statics. `prepare`, `build` and `dev` write
+  `<outDir>/java/index.ts` for the public classes of `sources`, `jars` and the named `dependencies`; they need `--ide`
+- **Dev.** Every edit of `java`, of a source or of a local jar applies at the next call. The jars are kept out of the
+  plugin's `lib/` and loaded by a class loader of their own, replaced whole, so any change of shape works. Static state
+  starts over; handles made before keep their old class, and passing one to a new method fails to match. A build that
+  fails is printed and the previous code keeps running
+- **Limits.** Only the bridge reaches the code: `plugin.xml` cannot name a class of it. Enums cross as names
+
 ## Closed sets (`intellij-svelte/enums`)
 
 Wherever an option, a prop or a call takes only a set of values, its type is exactly that set, so the editor offers
@@ -2172,6 +2193,7 @@ type Config = {
   watch?: readonly string[]; // Folders beside the project (relative to it) whose sources the plugin imports, such as a `shared/` folder: `dev` generates the host again when a file in one changes. (default: [])
   outDir?: string; // The folder the build writes to. (default: ".intellij-svelte")
   bridge?: { allowInternal?: boolean | undefined; classes?: readonly string[] | undefined; }; // The reflective bridge: whether `@ApiStatus.Internal` members may be called, and classes to write typings for.
+  java?: { dependencies?: readonly string[] | undefined; jars?: readonly string[] | undefined; sources?: string | undefined; repositories?: readonly string[] | undefined; }; // Java and Kotlin code the plugin calls through the bridge: Maven dependencies, jars, its own sources.
   declarative?: { extensions?: { "com.intellij.additionalTextAttributes"?: { id?: string | undefined; order?: string | undefined; os?: "freebsd" | "linux" | "mac" | "unix" | "windows" | undefined; file?: string | undefined; scheme?: string | undefined; }[] | undefined; ... 55 more ...; "org.intellij.intelliLang.injectionConfig"?: {...; // What the plugin says in `plugin.xml` with no code: extensions of data-only points, dependencies, listeners...
   resources?: (string | { from: string; to?: string | undefined; })[]; // Files of the project that go into the plugin's resources: themes, keymaps, templates, bundles.
   languages?: { id: string; displayName?: string | undefined; fileExtensions?: string[] | undefined; fileNames?: string[] | undefined; icon?: string | undefined; lineComment?: string | undefined; blockComment?: [...] | undefined; ... 4 more ...; lsp?: { ...; } | undefined; }[]; // Languages described by data: file type, comments, brackets, a TextMate grammar, a language server.
