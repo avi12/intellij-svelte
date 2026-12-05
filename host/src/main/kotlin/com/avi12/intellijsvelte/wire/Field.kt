@@ -41,7 +41,6 @@ internal object Field {
   const val TITLE = "title"
   const val CONTENT = "content"
   const val IS_STICKY = "isSticky"
-  const val ACTIONS = "actions"
   const val KIND = "kind"
   const val ACTION_INDEX = "actionIndex"
 
@@ -198,6 +197,7 @@ internal object Field {
   const val TAB_WIDTH = "tabWidth"
   const val USE_TABS = "useTabs"
   const val ACTION = "action"
+  const val ACTIONS = "actions"
   const val RANGE = "range"
   const val FORMATS_SELECTION = "formatsSelection"
   const val OPTIMIZES_IMPORTS = "optimizesImports"

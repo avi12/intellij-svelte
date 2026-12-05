@@ -14,6 +14,7 @@ import type { CompletionProtocolMap } from "./areas/language/completion.ts";
 import type { DiagnosticsProtocolMap } from "./areas/language/diagnostics.ts";
 import type { FormatterProtocolMap } from "./areas/language/editing/formatter.ts";
 import type { PostfixProtocolMap } from "./areas/language/editing/postfix.ts";
+import type { RefactoringProtocolMap } from "./areas/language/editing/refactoring.ts";
 import type { RenameProtocolMap } from "./areas/language/editing/rename.ts";
 import type { HoverProtocolMap } from "./areas/language/hover.ts";
 import type { InlaysProtocolMap } from "./areas/language/inlays.ts";
@@ -98,6 +99,7 @@ export interface IdeProtocolMap
     AudioProtocolMap,
     PostfixProtocolMap,
     RenameProtocolMap,
+    RefactoringProtocolMap,
     FormatterProtocolMap,
     FoldingProtocolMap,
     LineMarkersProtocolMap,

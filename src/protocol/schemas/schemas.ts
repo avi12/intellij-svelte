@@ -14,6 +14,7 @@ import { COMPLETION_SCHEMAS } from "#src/protocol/areas/language/completion.js";
 import { DIAGNOSTICS_SCHEMAS } from "#src/protocol/areas/language/diagnostics.js";
 import { FORMATTER_SCHEMAS } from "#src/protocol/areas/language/editing/formatter.js";
 import { POSTFIX_SCHEMAS } from "#src/protocol/areas/language/editing/postfix.js";
+import { REFACTORING_SCHEMAS } from "#src/protocol/areas/language/editing/refactoring.js";
 import { RENAME_SCHEMAS } from "#src/protocol/areas/language/editing/rename.js";
 import { HOVER_SCHEMAS } from "#src/protocol/areas/language/hover.js";
 import { INLAYS_SCHEMAS } from "#src/protocol/areas/language/inlays.js";
@@ -99,6 +100,7 @@ export const MESSAGE_SCHEMAS = {
   ...AUDIO_SCHEMAS,
   ...POSTFIX_SCHEMAS,
   ...RENAME_SCHEMAS,
+  ...REFACTORING_SCHEMAS,
   ...FORMATTER_SCHEMAS,
   ...FOLDING_SCHEMAS,
   ...LINE_MARKERS_SCHEMAS,

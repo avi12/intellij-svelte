@@ -97,6 +97,7 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.theme.ts`               | A theme: `export const theme = defineTheme({ name, colors, ui, editorScheme })`; no `isDark` makes light and dark                                                    |
 | `<name>.postfix.ts`             | Postfix completion, `expr.key`: `definePostfixTemplates({ filePatterns, languages, templates })`                                                                     |
 | `<name>.rename.ts`              | Shift+F6 as text edits, with a preview: `defineRename({ filePatterns, prepare, run })`                                                                               |
+| `<name>.refactoring.ts`         | Extract and Inline as text edits: `defineRefactorings({ filePatterns, languages, extractVariable, inline })`                                                         |
 | `<name>.formatter.ts`           | Reformat Code and Optimize Imports: `defineFormatter({ filePatterns, run, formatRange, optimizeImports })`                                                           |
 | `<name>.code-style.ts`          | Indentation and right margin, no code runs: `defineCodeStyle({ filePatterns, tabWidth, rightMargin })`                                                               |
 | File                            | What it is                                                                                                                                                           |

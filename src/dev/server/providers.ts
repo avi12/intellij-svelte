@@ -7,6 +7,7 @@ import { completionFeature } from "#src/app/features/language/completion.js";
 import { diagnosticsFeature } from "#src/app/features/language/diagnostics.js";
 import { formatterFeature } from "#src/app/features/language/editing/formatter.js";
 import { postfixFeature } from "#src/app/features/language/editing/postfix.js";
+import { refactoringFeature } from "#src/app/features/language/editing/refactoring.js";
 import { renameFeature } from "#src/app/features/language/editing/rename.js";
 import { foldingFeature } from "#src/app/features/language/folding.js";
 import { hoverFeature } from "#src/app/features/language/hover.js";
@@ -73,6 +74,7 @@ const TABLES = {
     shape: templatesSchema
   }),
   rename: table({ feature: renameFeature }),
+  refactoring: table({ feature: refactoringFeature }),
   formatter: table({ feature: formatterFeature }),
   colors: table({ feature: colorsFeature }),
   structure: table({ feature: structureFeature }),

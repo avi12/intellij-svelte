@@ -12,6 +12,12 @@ import type { EntrypointKind } from "#src/pipeline/kinds/definition.js";
 import { CODE_STYLE_PROPERTY, codeStyleKind, INDENT_OPTIONS_CLASS, RIGHT_MARGIN_CLASS } from "./code-style.ts";
 import { FORMATTER_PROPERTY, formatterKind, FORMATTING_SERVICE_CLASS } from "./formatter.ts";
 import { POSTFIX_PROPERTY, POSTFIX_PROVIDER_CLASS, postfixKind } from "./postfix.ts";
+import {
+  INLINE_HANDLER_CLASS,
+  REFACTORING_PROPERTY,
+  REFACTORING_SUPPORT_CLASS,
+  refactoringKind
+} from "./refactoring.ts";
 import { RENAME_HANDLER_CLASS, RENAME_PROPERTY, renameKind } from "./rename.ts";
 
 const CONFIG = configSchema.parse({
@@ -355,6 +361,40 @@ for (const { kind, key, before, after } of EDITS) {
     );
   });
 }
+
+test("a refactoring entrypoint registers per language, and its functions and files change only the property", async () => {
+  const kind = bindKind(refactoringKind);
+  const options = {
+    filePatterns: FILES,
+    languages: ["TEXT"],
+    inline: run
+  };
+  const one = await plan({
+    kind,
+    options
+  });
+  const edited = await plan({
+    kind,
+    options: {
+      ...options,
+      extractVariable: run
+    }
+  });
+  assert.deepEqual(liveContributions((await plan({ kind })).pluginXml.extensions ?? []), []);
+  const registered = liveContributions(one.pluginXml.extensions ?? []).join("");
+  assert.ok(registered.includes(REFACTORING_SUPPORT_CLASS) && registered.includes(INLINE_HANDLER_CLASS));
+  assert.deepEqual(edited.pluginXml, one.pluginXml);
+  assert.notDeepEqual(
+    property({
+      planned: edited,
+      key: REFACTORING_PROPERTY
+    }),
+    property({
+      planned: one,
+      key: REFACTORING_PROPERTY
+    })
+  );
+});
 
 test("a language added to a postfix entrypoint registers the provider for it live", async () => {
   const kind = bindKind(postfixKind);

@@ -196,6 +196,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `definePostfixTemplates`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineProjectBadges`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineProjectTemplate`                | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineRefactorings`                   | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineReferences`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineRename`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineRunConfiguration`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -261,6 +262,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ExtensionOs`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `ExtensionPointArea`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `extensionsFeature`                    | function  | [intellij-svelte/extensions (internal)](#internal-intellij-svelteextensions)            |
+| `ExtractionContext`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `FakeIdeOptions`                       | type      | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
 | `fetch`                                | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `FileIconsOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -592,6 +594,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `RecorderMimeType`                     | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `RecordingState`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `RecordingState`                       | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `refactoringFeature`                   | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `RefactoringOptions`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Reference`                            | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `References`                           | type      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `referencesFeature`                    | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
@@ -2818,6 +2822,135 @@ export const projectTemplate = defineProjectTemplate({
 });
 ```
 
+### `defineRefactorings`
+
+function. Extract Variable, Extract Method, Introduce Constant and Inline, from `<name>.refactoring.ts`. An extraction is given the selection as `start` and `end` and the `name` the user typed; `inline` is given the caret. Each returns edits as a rename does, or `{ error }`. Safe Delete needs a `grammar` language.
+
+```ts
+function defineRefactorings(options: RefactoringOptions): {
+  filePatterns: string[];
+  languages: string[];
+  extractVariable?:
+    | ((context: import("../pipeline/kinds/language/editing/refactoring.js").ExtractionContext) =>
+        | Promise<
+            | readonly {
+                path?: string | undefined;
+                start: number;
+                end: number;
+                text: string;
+              }[]
+            | {
+                readonly error: string;
+              }
+            | null
+            | undefined
+          >
+        | readonly {
+            path?: string | undefined;
+            start: number;
+            end: number;
+            text: string;
+          }[]
+        | {
+            readonly error: string;
+          }
+        | null
+        | undefined)
+    | undefined;
+  extractMethod?:
+    | ((context: import("../pipeline/kinds/language/editing/refactoring.js").ExtractionContext) =>
+        | Promise<
+            | readonly {
+                path?: string | undefined;
+                start: number;
+                end: number;
+                text: string;
+              }[]
+            | {
+                readonly error: string;
+              }
+            | null
+            | undefined
+          >
+        | readonly {
+            path?: string | undefined;
+            start: number;
+            end: number;
+            text: string;
+          }[]
+        | {
+            readonly error: string;
+          }
+        | null
+        | undefined)
+    | undefined;
+  introduceConstant?:
+    | ((context: import("../pipeline/kinds/language/editing/refactoring.js").ExtractionContext) =>
+        | Promise<
+            | readonly {
+                path?: string | undefined;
+                start: number;
+                end: number;
+                text: string;
+              }[]
+            | {
+                readonly error: string;
+              }
+            | null
+            | undefined
+          >
+        | readonly {
+            path?: string | undefined;
+            start: number;
+            end: number;
+            text: string;
+          }[]
+        | {
+            readonly error: string;
+          }
+        | null
+        | undefined)
+    | undefined;
+  inline?:
+    | ((position: import("./language.ts").DocumentPosition) =>
+        | Promise<
+            | readonly {
+                path?: string | undefined;
+                start: number;
+                end: number;
+                text: string;
+              }[]
+            | {
+                readonly error: string;
+              }
+            | null
+            | undefined
+          >
+        | readonly {
+            path?: string | undefined;
+            start: number;
+            end: number;
+            text: string;
+          }[]
+        | {
+            readonly error: string;
+          }
+        | null
+        | undefined)
+    | undefined;
+};
+```
+
+Example:
+
+```ts
+export const refactoring = defineRefactorings({
+  filePatterns: ["*.txt"],
+  languages: ["TEXT"],
+  extractVariable: ({ start, end, name }) => [{ start, end, text: `\${${name}}` }]
+});
+```
+
 ### `defineReferences`
 
 function. Links from stretches of text to files or places in files, from `<name>.references.ts`: Ctrl+click follows one, and find usages on the target lists them.
@@ -3164,6 +3297,17 @@ interface ExtensionOptions<Name extends PointName> {
   attributes?: AttributesOf<Name>; // XML attributes of the point's element, such as a tool window's `id`.
   waits?: MethodWaits<Name>;
 }
+```
+
+### `ExtractionContext`
+
+type. What an extraction is given: the document, the selection as `start` and `end`, and the name the user typed.
+
+```ts
+type ExtractionContext = DocumentPosition &
+  TextRange & {
+    readonly name: string;
+  };
 ```
 
 ### `FileIconsOptions`
@@ -3544,6 +3688,21 @@ type. What a project badges entrypoint exports: file-name patterns, each mapped 
 
 ```ts
 type ProjectBadgesOptions = { readonly [x: string]: string | { text: string; color?: string | undefined } };
+```
+
+### `RefactoringOptions`
+
+type. The options of a refactoring entrypoint as it writes them.
+
+```ts
+type RefactoringOptions = {
+  filePatterns: string[];
+  languages: string[]; // The IDE's ids of the files' languages (`TEXT`, `Markdown`, a `grammar` language's id).
+  extractVariable?: Extraction;
+  extractMethod?: Extraction;
+  introduceConstant?: Extraction;
+  inline?: Inlining;
+};
 ```
 
 ### `Reference`
@@ -11970,6 +12129,22 @@ Example:
 
 ```ts
 runPlugin({ features: [postfixFeature({ snippets: postfix })] });
+```
+
+### `refactoringFeature`
+
+function. Answers the host's `refactor` with a refactoring entrypoint's edits.
+
+```ts
+function refactoringFeature(
+  providers: Readonly<Record<string, RefactoringProvider>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [refactoringFeature({ markdown: refactoring })] });
 ```
 
 ### `renameFeature`

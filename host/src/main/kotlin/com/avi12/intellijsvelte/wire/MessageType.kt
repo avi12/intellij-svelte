@@ -6,7 +6,7 @@ package com.avi12.intellijsvelte.wire
  * `wire/web/<Area>Wire.kt`, as `<Area>Message` and `<Area>Field` objects, so each is edited on its own.
  */
 internal object MessageType {
-  const val PROTOCOL_VERSION = 24
+  const val PROTOCOL_VERSION = 25
 
   const val HELLO = "hello"
   const val THEME_CHANGED = "themeChanged"
@@ -125,6 +125,7 @@ internal object MessageType {
   const val EXPAND_POSTFIX = "expandPostfix"
   const val PREPARE_RENAME = "prepareRename"
   const val RENAME_EDITS = "renameEdits"
+  const val REFACTOR = "refactor"
   const val FORMAT_DOCUMENT = "formatDocument"
   const val FOLDING_RANGES = "foldingRanges"
 

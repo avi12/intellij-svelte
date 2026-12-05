@@ -23,6 +23,7 @@ internal enum class LanguageKind(
   INTENTIONS("intentions", MessageType.INTENTIONS),
   POSTFIX("postfix", MessageType.EXPAND_POSTFIX),
   RENAME("rename", MessageType.PREPARE_RENAME),
+  REFACTORING("refactoring", MessageType.REFACTOR),
   FORMATTER("formatter", MessageType.FORMAT_DOCUMENT),
   FOLDING("folding", MessageType.FOLDING_RANGES),
   MARKERS("markers", MessageType.LINE_MARKERS),

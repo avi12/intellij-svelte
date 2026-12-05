@@ -1,6 +1,7 @@
 import type { CodeStyleOptions } from "#src/pipeline/kinds/language/editing/code-style.js";
 import type { FormatterOptions } from "#src/pipeline/kinds/language/editing/formatter.js";
 import type { PostfixOptions } from "#src/pipeline/kinds/language/editing/postfix.js";
+import type { RefactoringOptions } from "#src/pipeline/kinds/language/editing/refactoring.js";
 import type { RenameOptions } from "#src/pipeline/kinds/language/editing/rename.js";
 
 // The editing features: postfix templates, rename, formatting and code style.
@@ -73,5 +74,23 @@ export function defineFormatter(options: FormatterOptions) {
  * @see https://plugins.jetbrains.com/docs/intellij/code-style-settings.html
  */
 export function defineCodeStyle(options: CodeStyleOptions) {
+  return options;
+}
+
+/**
+ * Extract Variable, Extract Method, Introduce Constant and Inline, from `<name>.refactoring.ts`. An extraction is given
+ * the selection as `start` and `end` and the `name` the user typed; `inline` is given the caret. Each returns edits as a
+ * rename does, or `{ error }`. Safe Delete needs a `grammar` language.
+ *
+ * @example
+ * export const refactoring = defineRefactorings({
+ *   filePatterns: ["*.txt"], languages: ["TEXT"],
+ *   extractVariable: ({ start, end, name }) => [{ start, end, text: `\${${name}}` }]
+ * });
+ * @param options - The files, their languages and the refactorings.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/refactoring-support.html
+ */
+export function defineRefactorings(options: RefactoringOptions) {
   return options;
 }

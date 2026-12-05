@@ -14,6 +14,7 @@ import { CompletionMessageType } from "#src/protocol/areas/language/completion.j
 import { DiagnosticsMessageType } from "#src/protocol/areas/language/diagnostics.js";
 import { FormatterMessageType } from "#src/protocol/areas/language/editing/formatter.js";
 import { PostfixMessageType } from "#src/protocol/areas/language/editing/postfix.js";
+import { RefactoringMessageType } from "#src/protocol/areas/language/editing/refactoring.js";
 import { RenameMessageType } from "#src/protocol/areas/language/editing/rename.js";
 import { HoverMessageType } from "#src/protocol/areas/language/hover.js";
 import { InlaysMessageType } from "#src/protocol/areas/language/inlays.js";
@@ -95,6 +96,7 @@ export const MessageType = {
   ...AudioMessageType,
   ...PostfixMessageType,
   ...RenameMessageType,
+  ...RefactoringMessageType,
   ...FormatterMessageType,
   ...FoldingMessageType,
   ...LineMarkersMessageType,
@@ -129,4 +131,4 @@ export const MessageType = {
 export type MessageType = (typeof MessageType)[keyof typeof MessageType];
 
 /** The version both ends must agree on in `hello`; bump it when a message changes shape. */
-export const PROTOCOL_VERSION = 24;
+export const PROTOCOL_VERSION = 25;
