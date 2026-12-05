@@ -47,7 +47,12 @@
               "lowerOpen",
               "upperOpen",
               "IDBObjectStoreParameters",
-              "IDBIndexParameters"
+              "IDBIndexParameters",
+              "BatteryManager",
+              "FileSystemObserver",
+              "IdleDetector",
+              "MediaStreamTrackProcessor",
+              "PasswordCredential"
             ]
           },
           {
