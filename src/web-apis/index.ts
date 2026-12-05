@@ -23,6 +23,7 @@ export * from "./device/index.ts";
 export * from "./downloads/index.ts";
 export * from "./files/index.ts";
 export * from "./media/index.ts";
+export * from "./network/index.ts";
 export * from "./panels/index.ts";
 export * from "./runtime/index.ts";
 export * from "./storage/index.ts";

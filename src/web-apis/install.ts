@@ -1,6 +1,7 @@
 import { DEVICE_GLOBALS } from "./device/globals.ts";
 import { FILES_GLOBALS } from "./files/globals.ts";
 import { MEDIA_GLOBALS } from "./media/globals.ts";
+import { NETWORK_GLOBALS } from "./network/globals.ts";
 import { Notification } from "./notifications/notification.ts";
 import { ClipboardItem } from "./page/clipboard-item.ts";
 import { clipboard } from "./page/clipboard.ts";
@@ -51,6 +52,7 @@ export function installWebApis() {
     DEVICE_GLOBALS,
     FILES_GLOBALS,
     MEDIA_GLOBALS,
+    NETWORK_GLOBALS,
     RUNTIME_GLOBALS,
     STORAGE_GLOBALS,
     WORKER_GLOBALS
