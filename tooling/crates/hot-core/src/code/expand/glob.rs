@@ -1,7 +1,7 @@
-//! `import.meta.glob`, as Vite reads it: relative and root absolute patterns, `!` ones that take
-//! files away, and the options `eager`, `import` and `query`.
+//! `import.meta.glob`, as Vite reads it: relative, root absolute and aliased patterns, `!` ones
+//! that take files away, and the options `eager`, `import` and `query`.
 
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
@@ -11,6 +11,7 @@ use oxc::ast::ast::{
     ObjectPropertyKind,
 };
 
+use crate::config::Mapping;
 use crate::module_id::ModuleId;
 
 mod walk;
@@ -19,6 +20,77 @@ const NEGATION: char = '!';
 const QUERY_START: char = '?';
 const USAGE: &str = "import.meta.glob takes literal patterns and, in an object literal, the \
                      literal options eager, import and query";
+
+/// Where patterns start: the root, and what each alias stands for, as module ids write paths.
+pub(super) struct Bases {
+    root: String,
+    aliases: Vec<(String, String)>,
+}
+
+/// How a pattern starts, which decides how its files are named.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Start {
+    Relative,
+    Rooted,
+    Aliased,
+}
+
+fn slashed(path: &Path) -> String {
+    path.to_string_lossy().replace('\\', "/")
+}
+
+impl Bases {
+    pub(super) fn new(root: &Path, aliases: &[Mapping]) -> Self {
+        Self {
+            root: slashed(root),
+            aliases: aliases
+                .iter()
+                .map(|(find, target)| (find.clone(), slashed(target)))
+                .collect(),
+        }
+    }
+
+    /// The pattern as an absolute one, and how it started.
+    fn absolute(&self, pattern: &str, folder: &str) -> Result<(String, Start), String> {
+        let aliased = self.aliases.iter().find_map(|(find, target)| {
+            let rest = pattern.strip_prefix(find.as_str())?;
+            (rest.is_empty() || rest.starts_with('/')).then_some((target, rest))
+        });
+        if let Some((target, rest)) = aliased {
+            let full = walk::absolute(&format!("/{rest}"), target, folder)?;
+            return Ok((full, Start::Aliased));
+        }
+        let start = if pattern.starts_with('/') {
+            Start::Rooted
+        } else {
+            Start::Relative
+        };
+        Ok((walk::absolute(pattern, &self.root, folder)?, start))
+    }
+
+    /// The file's key in the object, as Vite writes it, and the specifier it is imported by.
+    fn named(&self, file: &str, folder: &str, start: Start) -> (String, String) {
+        match start {
+            Start::Relative => {
+                let key = walk::key(file, folder, false);
+                (key.clone(), key)
+            }
+            Start::Rooted => {
+                let key = walk::key(file, &self.root, true);
+                (key.clone(), key)
+            }
+            // Named from the root, as Vite does, and imported by its path, which may lie outside
+            Start::Aliased => {
+                let key = walk::key(file, &self.root, false);
+                let key = key
+                    .strip_prefix('.')
+                    .filter(|rest| rest.starts_with('/'))
+                    .map_or_else(|| key.clone(), ToOwned::to_owned);
+                (key, file.to_owned())
+            }
+        }
+    }
+}
 
 /// One call of `import.meta.glob`.
 pub(super) struct Request<'a> {
@@ -89,17 +161,18 @@ impl<'a> Request<'a> {
     /// module apart.
     pub(super) fn expand(
         &self,
-        root: &Path,
+        bases: &Bases,
         importer: &ModuleId,
         i_call: usize,
     ) -> Result<Expansion, String> {
         let mut imports = String::new();
         let mut entries = Vec::new();
-        for (i_file, key) in self.matches(root, importer)?.into_iter().enumerate() {
+        let found = self.matches(bases, importer)?;
+        for (i_file, (key, specifier)) in found.into_iter().enumerate() {
             let query = self.query.map_or_else(String::new, |query| {
                 format!("{QUERY_START}{}", query.trim_start_matches(QUERY_START))
             });
-            let specifier = quoted(&format!("{key}{query}"))?;
+            let specifier = quoted(&format!("{specifier}{query}"))?;
             let member = self
                 .export
                 .filter(|export| *export != "*")
@@ -124,10 +197,13 @@ impl<'a> Request<'a> {
         })
     }
 
-    /// The matching files as Vite names them: from the root for a pattern that starts there, else
-    /// from the importer's folder.
-    fn matches(&self, root: &Path, importer: &ModuleId) -> Result<BTreeSet<String>, String> {
-        let root = ModuleId::from_path(root).map_err(|error| error.to_string())?;
+    /// The matching files as Vite names them, each with its specifier: from the root for a
+    /// pattern that starts there or with an alias, else from the importer's folder.
+    fn matches(
+        &self,
+        bases: &Bases,
+        importer: &ModuleId,
+    ) -> Result<BTreeMap<String, String>, String> {
         let folder = importer
             .as_str()
             .rsplit_once('/')
@@ -139,22 +215,21 @@ impl<'a> Request<'a> {
             .partition(|pattern| pattern.starts_with(NEGATION));
         let excluded = excluded
             .iter()
-            .map(|pattern| pattern.trim_start_matches(NEGATION))
-            .map(|pattern| walk::absolute(pattern, root.as_str(), folder))
+            .map(|pattern| bases.absolute(pattern.trim_start_matches(NEGATION), folder))
+            .map(|full| full.map(|(full, _)| full))
             .collect::<Result<Vec<_>, _>>()?;
         let excluded = matcher(&excluded)?;
-        let mut found = BTreeSet::new();
+        let mut found = BTreeMap::new();
         for pattern in included {
-            let full = walk::absolute(pattern, root.as_str(), folder)?;
+            let (full, start) = bases.absolute(pattern, folder)?;
             let wanted = matcher(std::slice::from_ref(&full))?;
             for file in walk::files(&full) {
                 let is_taken = file != importer.as_str()
                     && wanted.is_match(&file)
                     && !excluded.is_match(&file);
                 if is_taken {
-                    let is_rooted = pattern.starts_with('/');
-                    let from = if is_rooted { root.as_str() } else { folder };
-                    found.insert(walk::key(&file, from, is_rooted));
+                    let (key, specifier) = bases.named(&file, folder, start);
+                    found.insert(key, specifier);
                 }
             }
         }

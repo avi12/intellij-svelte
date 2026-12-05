@@ -3,15 +3,14 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
-use crate::config::{canonical, Config, Mapping, Profile};
+use crate::config::{canonical, define, Config, Define, Defines, Mapping, Profile, ASSIGNMENT};
 use crate::error::{Error, Result};
 use crate::module_id::ModuleId;
 
 /// The arguments, as the usage line writes them after the program's name.
 pub(crate) const ARGUMENTS: &str = "--root <project> --entry <file> [--framework <folder>] \
-    [--watch <folder>] [--ignore <name>] [--alias <prefix>=<path>] [--module <specifier>=<file>] \
+    [--watch <folder>] [--ignore <name>] [--alias <prefix>=<path>] [--define <name>=<expression>] [--module <specifier>=<file>] \
     [--input <file>] [--adopt]";
-const ASSIGNMENT: char = '=';
 /// The one argument that takes no value.
 const ADOPT: &str = "--adopt";
 
@@ -23,18 +22,20 @@ enum Flag {
     Watch,
     Ignore,
     Alias,
+    Define,
     Module,
     Input,
 }
 
 impl Flag {
-    const ALL: [Self; 8] = [
+    const ALL: [Self; 9] = [
         Self::Root,
         Self::Entry,
         Self::Framework,
         Self::Watch,
         Self::Ignore,
         Self::Alias,
+        Self::Define,
         Self::Module,
         Self::Input,
     ];
@@ -47,6 +48,7 @@ impl Flag {
             Self::Watch => "--watch",
             Self::Ignore => "--ignore",
             Self::Alias => "--alias",
+            Self::Define => "--define",
             Self::Module => "--module",
             Self::Input => "--input",
         }
@@ -61,6 +63,7 @@ struct Given {
     watched: Vec<PathBuf>,
     ignored: Vec<String>,
     aliases: Vec<Mapping>,
+    defines: Vec<Define>,
     modules: Vec<Mapping>,
     inputs: Vec<PathBuf>,
     is_adopting: bool,
@@ -75,6 +78,7 @@ impl Given {
             Flag::Watch => self.watched.push(value.into()),
             Flag::Ignore => self.ignored.push(text(flag, value)?),
             Flag::Alias => self.aliases.push(mapping(flag, value)?),
+            Flag::Define => self.defines.push(define(&text(flag, value)?)?),
             Flag::Module => self.modules.push(mapping(flag, value)?),
             Flag::Input => self.inputs.push(value.into()),
         }
@@ -149,6 +153,7 @@ pub(crate) fn parse(
         watched,
         ignored: given.ignored,
         aliases: given.aliases,
+        defines: Defines::new(&given.defines)?,
         modules: given.modules,
         is_adopting: given.is_adopting,
         profile,

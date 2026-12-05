@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use crate::code::slice::fingerprint;
-use crate::config::{canonical, Config, Profile};
+use crate::config::{canonical, Config, Defines, Profile};
 use crate::module_id::ModuleId;
 
 type Outcome = Result<(), Box<dyn std::error::Error>>;
@@ -31,6 +31,7 @@ fn project() -> Result<(tempfile::TempDir, Config), Box<dyn std::error::Error>> 
         watched: Vec::new(),
         ignored: Vec::new(),
         aliases: Vec::new(),
+        defines: Defines::default(),
         modules: Vec::new(),
         is_adopting: false,
         profile: Profile {

@@ -20,7 +20,7 @@ mod server;
 mod session;
 
 pub use cli::outside_folders;
-pub use config::{canonical, Config, Mapping, Profile};
+pub use config::{canonical, define, Config, Define, Defines, Mapping, Profile};
 pub use error::{Error, Result};
 pub use files::graph::Boundary;
 pub use module_id::ModuleId;
@@ -41,6 +41,7 @@ pub fn rewrite_imports(
         id,
         code,
         code::transform::Language::JavaScript,
+        &Defines::default(),
         Some(&mut rewrite),
     )
 }

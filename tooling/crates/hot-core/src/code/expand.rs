@@ -12,7 +12,7 @@ use oxc::parser::Parser;
 use oxc::span::Span;
 
 use crate::code::transform::{splice, Edit, Language};
-use crate::config::Profile;
+use crate::config::{Mapping, Profile};
 use crate::error::{Error, Result};
 use crate::module_id::ModuleId;
 
@@ -27,6 +27,7 @@ const MARKERS: [&str; 2] = ["import.meta.glob", "import.meta.env"];
 /// The project's side of the replacements.
 pub(crate) struct Expander {
     root: PathBuf,
+    bases: glob::Bases,
     env: Environment,
 }
 
@@ -72,9 +73,10 @@ fn is_meta_member(expression: &Expression<'_>, name: &str) -> bool {
 }
 
 impl Expander {
-    pub(crate) fn new(root: &Path, profile: &Profile) -> Self {
+    pub(crate) fn new(root: &Path, profile: &Profile, aliases: &[Mapping]) -> Self {
         Self {
             root: root.to_path_buf(),
+            bases: glob::Bases::new(root, aliases),
             env: Environment::load(root, profile),
         }
     }
@@ -115,7 +117,7 @@ impl Expander {
             let mut replacement = match found {
                 Found::Env => self.env.literal().to_owned(),
                 Found::Glob(request) => {
-                    let expansion = request.expand(&self.root, id, i_call).map_err(failed)?;
+                    let expansion = request.expand(&self.bases, id, i_call).map_err(failed)?;
                     imports.push_str(&expansion.imports);
                     expansion.object
                 }

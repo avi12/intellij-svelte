@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::config::{canonical, Config, Profile};
+use crate::config::{canonical, Config, Defines, Profile};
 use crate::module_id::ModuleId;
 
 /// A profile like a Svelte host's.
@@ -65,6 +65,7 @@ impl Project {
             framework: None,
             ignored: Vec::new(),
             aliases: Vec::new(),
+            defines: Defines::default(),
             modules: Vec::new(),
             is_adopting: false,
             profile: profile(),

@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
 
+use hot_core::Define;
 use rolldown::plugin::__inner::SharedPluginable;
 use rolldown::{Bundler, BundlerOptions, InputItem, Platform, ResolveOptions, SourceMapType};
 use tokio::runtime::Runtime;
@@ -43,6 +44,8 @@ struct Bundled {
 /// The dependencies of the served pages.
 pub(crate) struct Dependencies {
     root: PathBuf,
+    /// `process.env.NODE_ENV`, then the project's `define`, as Vite's optimizer applies them.
+    defines: Vec<Define>,
     runtime: Runtime,
     bundled: Mutex<Bundled>,
 }
@@ -57,13 +60,17 @@ fn entry_name(file: &Path) -> String {
 }
 
 impl Dependencies {
-    pub(crate) fn new(root: PathBuf) -> Result<Self> {
+    pub(crate) fn new(root: PathBuf, defines: &[Define]) -> Result<Self> {
         let runtime = Runtime::new().map_err(|source| Error::Start {
             what: "the bundler".to_owned(),
             source,
         })?;
+        let environment = (ENVIRONMENT.to_owned(), DEVELOPMENT.to_owned());
         Ok(Self {
             root,
+            defines: std::iter::once(environment)
+                .chain(defines.iter().cloned())
+                .collect(),
             runtime,
             bundled: Mutex::default(),
         })
@@ -121,9 +128,7 @@ impl Dependencies {
                 condition_names: Some(CONDITIONS.map(str::to_owned).to_vec()),
                 ..ResolveOptions::default()
             }),
-            define: Some(
-                std::iter::once((ENVIRONMENT.to_owned(), DEVELOPMENT.to_owned())).collect(),
-            ),
+            define: Some(self.defines.iter().cloned().collect()),
             entry_filenames: Some("[name]-[hash].js".to_owned().into()),
             chunk_filenames: Some("chunk-[hash].js".to_owned().into()),
             sourcemap: Some(SourceMapType::Inline),

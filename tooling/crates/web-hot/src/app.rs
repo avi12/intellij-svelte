@@ -82,7 +82,7 @@ impl App {
         let origin = format!("http://localhost:{}", args.port);
         let compile: Arc<Compile> =
             Arc::new(move |id: &str, source: &str| compile_file(&compiler, &origin, id, source));
-        let dependencies = Dependencies::new(args.root.clone())?;
+        let dependencies = Dependencies::new(args.root.clone(), &args.define_pairs)?;
         Ok(Self {
             args,
             dependencies,
@@ -124,6 +124,7 @@ impl App {
             watched: self.args.watched.clone(),
             ignored: Vec::new(),
             aliases: self.args.aliases.clone(),
+            defines: self.args.defines.clone(),
             modules: Vec::new(),
             is_adopting: false,
             profile: profile(),
