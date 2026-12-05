@@ -17,6 +17,10 @@ const COMPONENT_REQUIREMENTS: readonly {
   {
     module: "/web-apis/offscreen/offscreen.js",
     plugin: JCEF_MODULE
+  },
+  {
+    module: "/web-apis/picture-in-picture/document-picture-in-picture.js",
+    plugin: JCEF_MODULE
   }
 ];
 

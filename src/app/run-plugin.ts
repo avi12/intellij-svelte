@@ -23,6 +23,7 @@ import { filesFeature } from "./features/web/files.ts";
 import { mediaFeature } from "./features/web/media.ts";
 import { offscreenFeature } from "./features/web/offscreen.ts";
 import { panelsFeature } from "./features/web/panels.ts";
+import { pictureInPictureFeature } from "./features/web/picture-in-picture.ts";
 import { runtimeFeature } from "./features/web/runtime.ts";
 import { storageFeature } from "./features/web/storage.ts";
 import { tabsFeature } from "./features/web/tabs.ts";
@@ -125,6 +126,7 @@ export async function runPlugin({
     filesFeature,
     bookmarksFeature,
     offscreenFeature,
+    pictureInPictureFeature,
     runtimeFeature,
     mediaFeature,
     panelsFeature,

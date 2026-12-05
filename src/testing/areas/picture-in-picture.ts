@@ -1,0 +1,39 @@
+import { MessageType } from "#src/protocol/names/message-type.js";
+import { PictureInPictureEventType } from "#src/web-apis/picture-in-picture/enums.js";
+
+import type { FakeAreaContext } from "./context.ts";
+
+/** The fake IDE for documentPictureInPicture: it records what was loaded; no window is ever shown. */
+export function pictureInPictureFake({ host, settle }: FakeAreaContext) {
+  const loadedWindows: {
+    url: string;
+    width: number;
+    height: number;
+  }[] = [];
+  const closedWindows: true[] = [];
+  host.onMessage(MessageType.OPEN_PICTURE_IN_PICTURE, ({ data }) => {
+    loadedWindows.push(data);
+    return { failure: null };
+  });
+  host.onMessage(MessageType.CLOSE_PICTURE_IN_PICTURE, () => {
+    closedWindows.push(true);
+  });
+  host.onMessage(MessageType.POST_PICTURE_IN_PICTURE_MESSAGE, () => {});
+
+  return {
+    /** Every load of the floating window's page, in order. */
+    loadedWindows,
+    /** One entry for each time the plugin closed the window. */
+    closedWindows,
+    /** The user closes the window. */
+    async closeWindowByHand() {
+      await host.sendMessage(MessageType.PICTURE_IN_PICTURE_EVENT, {
+        type: PictureInPictureEventType.CLOSED,
+        message: null,
+        width: 0,
+        height: 0
+      });
+      await settle();
+    }
+  };
+}

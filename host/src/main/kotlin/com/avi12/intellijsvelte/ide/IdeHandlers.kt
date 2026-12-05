@@ -29,6 +29,7 @@ import com.avi12.intellijsvelte.web.files.filesHandlers
 import com.avi12.intellijsvelte.web.media.mediaHandlers
 import com.avi12.intellijsvelte.web.offscreen.offscreenHandlers
 import com.avi12.intellijsvelte.web.panels.panelsHandlers
+import com.avi12.intellijsvelte.web.pictureinpicture.pictureInPictureHandlers
 import com.avi12.intellijsvelte.web.runtime.runtimeHandlers
 import com.avi12.intellijsvelte.web.screens.screensHandlers
 import com.avi12.intellijsvelte.web.storage.storageHandlers
@@ -73,5 +74,6 @@ internal fun ideHandlers(context: IdeContext): Map<String, IdeHandler> =
     context.badgeHandlers(),
     context.screensHandlers(),
     context.offscreenHandlers(),
+    context.pictureInPictureHandlers(),
     context.panelsHandlers()
   ).fold(emptyMap()) { handlers, area -> handlers + area }

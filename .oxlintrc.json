@@ -20,6 +20,10 @@
       {
         "allowedNames": [
           {
+            "reason": "A window keeps the web's name for being closed",
+            "names": ["closed"]
+          },
+          {
             "reason": "Web platform members the Web API mirrors keep the spec's names (MediaQueryList.matches, Notification.requireInteraction)",
             "names": ["matches", "requireInteraction"]
           },
