@@ -257,3 +257,35 @@ fn a_library_change_leaves_the_rest_of_an_edit_as_it_was() {
     let found = changed(&files, ("", ""), true);
     assert_eq!(found.action, Action::Swap { is_applied: false });
 }
+
+#[test]
+fn what_no_running_plugin_holds_asks_for_nothing() {
+    let walk = walk("Walk");
+    let plan = changed(
+        &[
+            "src/test/kotlin/com/example/OverflowTooltipLabelTest.kt",
+            "src/test/resources/sample.txt",
+            "src/testFixtures/kotlin/Fixture.kt",
+            "src/hotswap/java/HotSwapAgent.java",
+        ],
+        (&walk, &walk),
+        true,
+    );
+    assert_eq!(plan.action, Action::None);
+    assert!(plan.changed.is_empty());
+}
+
+#[test]
+fn every_folder_of_the_main_source_set_is_code() {
+    let walk = walk("Walk");
+    let plan = changed(
+        &[
+            "src/css/kotlin/Sheet.kt",
+            "src/jcef/kotlin/Browser.kt",
+            "src/nojcef/kotlin/Browser.kt",
+        ],
+        (&walk, &walk),
+        true,
+    );
+    assert_eq!(plan.action, Action::Swap { is_applied: false });
+}

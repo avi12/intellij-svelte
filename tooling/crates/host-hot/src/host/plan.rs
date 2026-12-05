@@ -9,7 +9,16 @@ use crate::host::descriptor::{
 };
 use crate::host::snapshot::Host;
 
-const CODE_FOLDERS: [&str; 2] = ["src/main/kotlin/", "src/main/java/"];
+/// The folders of the main source set, as `host/build.gradle.kts` puts it together.
+const CODE_FOLDERS: [&str; 5] = [
+    "src/main/kotlin/",
+    "src/main/java/",
+    "src/css/kotlin/",
+    "src/jcef/kotlin/",
+    "src/nojcef/kotlin/",
+];
+/// What no running plugin holds: the tests, and the agent the next sandbox starts with.
+const INERT_FOLDERS: [&str; 3] = ["src/test/", "src/testFixtures/", "src/hotswap/"];
 /// The build's settings: what they change for a development run is the compile's classpath.
 const COMPILE_SETTINGS: &str = "gradle.properties";
 /// A theme and its colour scheme, which a running host reads again by itself.
@@ -111,6 +120,7 @@ fn changed_files(before: &Host, after: &Host) -> Vec<String> {
     paths
         .into_iter()
         .filter(|file| before.snapshot.get(*file) != after.snapshot.get(*file))
+        .filter(|file| !INERT_FOLDERS.iter().any(|folder| file.starts_with(folder)))
         .cloned()
         .collect()
 }
