@@ -49,6 +49,21 @@ internal object ModelBuilder {
     }
   }
 
+  /** The public classes of some jars, with no extension points: what a plugin's own libraries are typed from. */
+  fun ofJars(jars: List<Path>): Model =
+    JarIndex(jars).use { index ->
+      val types =
+        index
+          .classNamesByJar()
+          .flatten()
+          .filterNot { it.startsWith("META-INF/") || it.endsWith("-info") }
+          .mapNotNull(index::read)
+          .filter { it.isPublic }
+          .map(TypeReader::read)
+          .sortedBy { it.name }
+      Model(build = "java", depth = 0, extensionPoints = emptyList(), listenerTopics = emptyList(), types = types)
+    }
+
   private fun extensionPoints(
     owned: List<OwnedDescriptors>,
     index: JarIndex

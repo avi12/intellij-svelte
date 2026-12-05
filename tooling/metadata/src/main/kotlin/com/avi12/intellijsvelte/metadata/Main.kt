@@ -5,12 +5,15 @@ import com.avi12.intellijsvelte.metadata.model.ModelBuilder
 import com.avi12.intellijsvelte.metadata.model.ModelJson
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
+import kotlin.io.path.readLines
 import kotlin.io.path.writeText
 import kotlin.system.exitProcess
 
 private const val DEFAULT_DEPTH = 1
 private const val USAGE =
-  "usage: --ide <IDE folder> --out <model.json> [--icons <icons.json>] [--depth <steps from a base type, default 1>]"
+  "usage: --ide <IDE folder> --out <model.json> [--icons <icons.json>] " +
+    "[--depth <steps from a base type, default 1>]\n" +
+    "   or: --jars <file that lists jars> --out <model.json>"
 
 private fun options(arguments: Array<String>): Map<String, String> =
   arguments
@@ -24,6 +27,12 @@ fun main(arguments: Array<String>) {
   val options = options(arguments)
   val ide = options["ide"]
   val out = options["out"]
+  val jars = options["jars"]
+  val isJarDump = jars != null && out != null
+  if (isJarDump) {
+    writeJarModel(Path.of(jars), Path.of(out))
+    return
+  }
   val depth = options["depth"]?.toIntOrNull() ?: DEFAULT_DEPTH
   val isIncomplete = ide == null || out == null
   if (isIncomplete) {
@@ -36,6 +45,16 @@ fun main(arguments: Array<String>) {
   target.writeText(ModelJson.write(model))
   options["icons"]?.let { writeIcons(Path.of(ide), Path.of(it)) }
   println("${model.build}: ${model.extensionPoints.size} extension points, ${model.types.size} types -> $target")
+}
+
+/** The model of the jars [list] names, one a line. */
+private fun writeJarModel(
+  list: Path,
+  target: Path
+) {
+  val jars = list.readLines().filter { it.isNotBlank() }.map(Path::of)
+  target.toAbsolutePath().parent.createDirectories()
+  target.writeText(ModelJson.write(ModelBuilder.ofJars(jars)))
 }
 
 /** The icon names of the IDE as a JSON array of strings, one a line. */

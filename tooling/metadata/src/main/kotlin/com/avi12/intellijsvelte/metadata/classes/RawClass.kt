@@ -13,6 +13,7 @@ internal data class RawClass(
   val fields: List<RawField>,
   val methods: List<RawMethod>
 ) {
+  val isPublic: Boolean get() = access and Opcodes.ACC_PUBLIC != 0
   val isInterface: Boolean get() = access and Opcodes.ACC_INTERFACE != 0
   val isAbstract: Boolean get() = access and Opcodes.ACC_ABSTRACT != 0
   val isEnum: Boolean get() = access and Opcodes.ACC_ENUM != 0

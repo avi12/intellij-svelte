@@ -29,7 +29,7 @@ application {
 
 // The CLI passes what to read and where to write as project properties, which survive every shell's quoting
 tasks.run.configure {
-  val forwarded = listOf("ide", "out", "icons", "depth")
+  val forwarded = listOf("ide", "out", "icons", "depth", "jars")
   args(
     forwarded.flatMap { name ->
       providers
