@@ -42,6 +42,7 @@ import { PROGRESS_SCHEMAS } from "#src/protocol/areas/ui/progress.js";
 import { RENDERING_SCHEMAS } from "#src/protocol/areas/ui/rendering.js";
 import { STATUS_BAR_SCHEMAS } from "#src/protocol/areas/ui/status-bar.js";
 import { WEB_VIEW_SCHEMAS } from "#src/protocol/areas/ui/web-view.js";
+import { BADGE_SCHEMAS } from "#src/protocol/areas/web/badge.js";
 import { BOOKMARKS_SCHEMAS } from "#src/protocol/areas/web/bookmarks.js";
 import { COMMANDS_SCHEMAS } from "#src/protocol/areas/web/commands.js";
 import { DOWNLOADS_SCHEMAS } from "#src/protocol/areas/web/downloads.js";
@@ -114,5 +115,6 @@ export const MESSAGE_SCHEMAS = {
   ...BOOKMARKS_SCHEMAS,
   ...RUNTIME_SCHEMAS,
   ...MEDIA_SCHEMAS,
+  ...BADGE_SCHEMAS,
   ...PANELS_SCHEMAS
 } as const satisfies Record<keyof IdeProtocolMap, MessageSchemas>;

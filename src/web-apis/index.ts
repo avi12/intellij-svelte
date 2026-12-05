@@ -17,6 +17,7 @@ export { NotificationType } from "#src/protocol/areas/ui/notifications.js";
 
 // One line per group of web APIs; each folder's index says what it gives.
 export type { ChromeEvent } from "./events.ts";
+export * from "./badge/index.ts";
 export * from "./bookmarks/index.ts";
 export * from "./commands/index.ts";
 export * from "./device/index.ts";

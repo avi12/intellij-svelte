@@ -1,3 +1,4 @@
+import { BADGE_GLOBALS } from "./badge/globals.ts";
 import { DEVICE_GLOBALS } from "./device/globals.ts";
 import { FILES_GLOBALS } from "./files/globals.ts";
 import { INDEXED_DB_GLOBALS } from "./indexeddb/globals.ts";
@@ -51,6 +52,7 @@ export function installWebApis() {
         clipboard
       }
     },
+    BADGE_GLOBALS,
     DEVICE_GLOBALS,
     FILES_GLOBALS,
     INDEXED_DB_GLOBALS,

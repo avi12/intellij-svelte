@@ -42,6 +42,7 @@ import { ProgressMessageType } from "#src/protocol/areas/ui/progress.js";
 import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 import { StatusBarMessageType } from "#src/protocol/areas/ui/status-bar.js";
 import { WebViewMessageType } from "#src/protocol/areas/ui/web-view.js";
+import { BadgeMessageType } from "#src/protocol/areas/web/badge.js";
 import { BookmarksMessageType } from "#src/protocol/areas/web/bookmarks.js";
 import { CommandsMessageType } from "#src/protocol/areas/web/commands.js";
 import { DownloadsMessageType } from "#src/protocol/areas/web/downloads.js";
@@ -110,6 +111,7 @@ export const MessageType = {
   ...BookmarksMessageType,
   ...RuntimeMessageType,
   ...MediaMessageType,
+  ...BadgeMessageType,
   ...PanelsMessageType
 } as const;
 

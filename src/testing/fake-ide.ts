@@ -14,6 +14,7 @@ import type { IdeProtocolMap } from "#src/protocol/protocol-map.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 import type { Transport } from "#src/transport/transport.js";
 
+import { badgeFake } from "./areas/badge.ts";
 import { bookmarksFake } from "./areas/bookmarks.ts";
 import { commandsFake } from "./areas/commands.ts";
 import type { FakeAreaContext } from "./areas/context.ts";
@@ -131,6 +132,7 @@ export async function createFakeIde({ documents, answers, ...definition }: FakeI
     ...bookmarksFake(context),
     ...runtimeFake(context),
     ...mediaFake(context),
+    ...badgeFake(context),
     ...panelsFake(context)
   };
 

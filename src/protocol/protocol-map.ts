@@ -42,6 +42,7 @@ import type { ProgressProtocolMap } from "./areas/ui/progress.ts";
 import type { RenderingProtocolMap } from "./areas/ui/rendering.ts";
 import type { StatusBarProtocolMap } from "./areas/ui/status-bar.ts";
 import type { WebViewProtocolMap } from "./areas/ui/web-view.ts";
+import type { BadgeProtocolMap } from "./areas/web/badge.ts";
 import type { BookmarksProtocolMap } from "./areas/web/bookmarks.ts";
 import type { CommandsProtocolMap } from "./areas/web/commands.ts";
 import type { DownloadsProtocolMap } from "./areas/web/downloads.ts";
@@ -113,4 +114,5 @@ export interface IdeProtocolMap
     BookmarksProtocolMap,
     RuntimeProtocolMap,
     MediaProtocolMap,
+    BadgeProtocolMap,
     PanelsProtocolMap {}
