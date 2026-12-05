@@ -1,3 +1,4 @@
+import type { BuildSystemOptions } from "#src/pipeline/kinds/project/build-system.js";
 import type { BuildToolOptions } from "#src/pipeline/kinds/project/build-tool.js";
 import type { CheckinOptions } from "#src/pipeline/kinds/project/checkin.js";
 import type { LogColumnOptions } from "#src/pipeline/kinds/project/log-column.js";
@@ -73,5 +74,21 @@ export function defineBuildTool(options: BuildToolOptions) {
  * @returns The options.
  */
 export function defineLogColumn(options: LogColumnOptions) {
+  return options;
+}
+
+/**
+ * A build system, from `<name>.buildsystem.ts`: the IDE offers to load a folder that holds `projectFile`, and imports
+ * the modules, folders, libraries and tasks `resolve` returns, again when the file changes.
+ *
+ * @example
+ * export const buildSystem = defineBuildSystem({
+ *   name: "Notes", projectFile: "notes.json",
+ *   resolve: () => ({ name: "notes", modules: [{ name: "notes", contentRoots: [{ path: ".", sources: ["src"] }] }] })
+ * });
+ * @param options - The name, the file that marks a project and how to read it.
+ * @returns The options.
+ */
+export function defineBuildSystem(options: BuildSystemOptions) {
   return options;
 }

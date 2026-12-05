@@ -16,6 +16,7 @@ import { KINDS } from "./kinds.ts";
 import { EDITING_KINDS } from "./language/editing/editing-kinds.ts";
 import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
 import { NAVIGATION_KINDS } from "./navigation/navigation-kinds.ts";
+import { buildSystemKind } from "./project/build-system.ts";
 import { buildToolKind } from "./project/build-tool.ts";
 import { checkinKind } from "./project/checkin.ts";
 import { fileTemplateKind } from "./project/file-template.ts";
@@ -58,6 +59,7 @@ test("the registry lists every kind once, each naming its entrypoints by a `name
     fileTemplateKind.kind,
     checkinKind.kind,
     logColumnKind.kind,
+    buildSystemKind.kind,
     buildToolKind.kind,
     runConfigurationKind.kind
   ]);

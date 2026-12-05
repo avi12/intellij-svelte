@@ -6,6 +6,7 @@ import type { ExtensionPoint } from "#src/metadata/model.js";
 import { splitForDevelopment } from "#src/pipeline/descriptor/dev-descriptor.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 
+import { BUILD_SYSTEM_PROPERTY, buildSystemKind } from "./build-system.ts";
 import { buildToolKind } from "./build-tool.ts";
 import { checkinKind } from "./checkin.ts";
 import { fileTemplateKind } from "./file-template.ts";
@@ -116,4 +117,51 @@ test("a log column's class and registration come and go live, and an edit of its
   assert.deepEqual(edited.pluginXml, added.pluginXml);
   assert.deepEqual(edited.hostFiles, added.hostFiles);
   assert.notEqual(edited.hostProperties?.[COLUMN_PROPERTY], added.hostProperties?.[COLUMN_PROPERTY]);
+});
+
+test("a build system's classes and registrations come and go live, and an edit changes only the properties", async () => {
+  const kind = bindKind(buildSystemKind);
+  async function planned(projectFile?: string) {
+    return kind.plan({
+      entrypoints:
+        projectFile === undefined
+          ? []
+          : [
+              {
+                kind: kind.kind,
+                name: "notes",
+                file: "/app/entrypoints/notes.buildsystem.ts"
+              }
+            ],
+      config: configSchema.parse({
+        manifest: {
+          id: "com.example.p",
+          name: "P",
+          vendor: {
+            name: "Example"
+          },
+          description: "Helps."
+        }
+      }),
+      exportsOf: async () => ({
+        buildSystem: {
+          name: "Notes",
+          projectFile,
+          resolve: () => ({})
+        }
+      })
+    });
+  }
+
+  const none = await planned();
+  const added = await planned("notes.json");
+  const edited = await planned("notes.toml");
+  assert.equal(split(none.pluginXml).contributions.length, 0);
+  const { contributions } = split(added.pluginXml);
+  assert.equal(contributions.length, 3);
+  assert.ok(contributions.every(contribution => !contribution.isStatic));
+  assert.match(added.pluginXml.extensions?.join("") ?? "", /com\.example\.p\.notes\.system\.in\.process/u);
+  assert.deepEqual(edited.pluginXml, added.pluginXml);
+  assert.deepEqual(edited.hostFiles, added.hostFiles);
+  assert.notEqual(edited.hostProperties?.[BUILD_SYSTEM_PROPERTY], added.hostProperties?.[BUILD_SYSTEM_PROPERTY]);
 });

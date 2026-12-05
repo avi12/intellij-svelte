@@ -11,6 +11,7 @@ import { extensionKind } from "./extension.ts";
 import { EDITING_KINDS } from "./language/editing/editing-kinds.ts";
 import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
 import { NAVIGATION_KINDS } from "./navigation/navigation-kinds.ts";
+import { buildSystemKind } from "./project/build-system.ts";
 import { buildToolKind } from "./project/build-tool.ts";
 import { checkinKind } from "./project/checkin.ts";
 import { fileTemplateKind } from "./project/file-template.ts";
@@ -45,6 +46,7 @@ export const KINDS: readonly EntrypointKind[] = [
   bindKind(fileTemplateKind),
   bindKind(checkinKind),
   bindKind(logColumnKind),
+  bindKind(buildSystemKind),
   bindKind(buildToolKind),
   bindKind(runConfigurationKind)
 ];

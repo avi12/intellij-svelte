@@ -32,6 +32,7 @@ import type { LicensingProtocolMap } from "./areas/platform/licensing.ts";
 import type { PropertiesProtocolMap } from "./areas/platform/properties.ts";
 import type { SecretsProtocolMap } from "./areas/platform/secrets.ts";
 import type { SessionProtocolMap } from "./areas/platform/session.ts";
+import type { BuildSystemProtocolMap } from "./areas/project/build-system.ts";
 import type { BuildToolProtocolMap } from "./areas/project/build-tool.ts";
 import type { CheckinProtocolMap } from "./areas/project/checkin.ts";
 import type { LogColumnProtocolMap } from "./areas/project/log-column.ts";
@@ -101,6 +102,7 @@ export interface IdeProtocolMap
     PostfixProtocolMap,
     RenameProtocolMap,
     RefactoringProtocolMap,
+    BuildSystemProtocolMap,
     LogColumnProtocolMap,
     FormatterProtocolMap,
     FoldingProtocolMap,

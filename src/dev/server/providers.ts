@@ -18,6 +18,7 @@ import { referencesFeature } from "#src/app/features/language/references.js";
 import { searchFeature } from "#src/app/features/navigation/search.js";
 import { structureFeature } from "#src/app/features/navigation/structure.js";
 import { symbolsFeature } from "#src/app/features/navigation/symbols.js";
+import { buildSystemFeature } from "#src/app/features/project/build-system.js";
 import { logColumnFeature } from "#src/app/features/project/log-column.js";
 import { refreshProviders } from "#src/ide/project/providers.js";
 
@@ -35,6 +36,7 @@ const providerSchema = z.looseObject({
 const templatesSchema = z.looseObject({ templates: z.record(z.string(), providerSchema) });
 
 const columnSchema = z.looseObject({ values: providerSchema.shape.run });
+const buildSystemSchema = z.looseObject({ resolve: providerSchema.shape.run });
 
 function table<Options>({
   feature,
@@ -83,6 +85,10 @@ const TABLES = {
   structure: table({ feature: structureFeature }),
   symbols: table({ feature: symbolsFeature }),
   search: table({ feature: searchFeature }),
+  buildsystem: table({
+    feature: buildSystemFeature,
+    shape: buildSystemSchema
+  }),
   column: table({
     feature: logColumnFeature,
     shape: columnSchema

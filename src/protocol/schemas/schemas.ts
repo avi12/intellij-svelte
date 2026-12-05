@@ -32,6 +32,7 @@ import { LICENSING_SCHEMAS } from "#src/protocol/areas/platform/licensing.js";
 import { PROPERTIES_SCHEMAS } from "#src/protocol/areas/platform/properties.js";
 import { SECRETS_SCHEMAS } from "#src/protocol/areas/platform/secrets.js";
 import { SESSION_SCHEMAS } from "#src/protocol/areas/platform/session.js";
+import { BUILD_SYSTEM_SCHEMAS } from "#src/protocol/areas/project/build-system.js";
 import { BUILD_TOOL_SCHEMAS } from "#src/protocol/areas/project/build-tool.js";
 import { CHECKIN_SCHEMAS } from "#src/protocol/areas/project/checkin.js";
 import { LOG_COLUMN_SCHEMAS } from "#src/protocol/areas/project/log-column.js";
@@ -102,6 +103,7 @@ export const MESSAGE_SCHEMAS = {
   ...POSTFIX_SCHEMAS,
   ...RENAME_SCHEMAS,
   ...REFACTORING_SCHEMAS,
+  ...BUILD_SYSTEM_SCHEMAS,
   ...LOG_COLUMN_SCHEMAS,
   ...FORMATTER_SCHEMAS,
   ...FOLDING_SCHEMAS,

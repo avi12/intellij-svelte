@@ -32,6 +32,7 @@ import { LicensingMessageType } from "#src/protocol/areas/platform/licensing.js"
 import { PropertiesMessageType } from "#src/protocol/areas/platform/properties.js";
 import { SecretsMessageType } from "#src/protocol/areas/platform/secrets.js";
 import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
+import { BuildSystemMessageType } from "#src/protocol/areas/project/build-system.js";
 import { BuildToolMessageType } from "#src/protocol/areas/project/build-tool.js";
 import { CheckinMessageType } from "#src/protocol/areas/project/checkin.js";
 import { LogColumnMessageType } from "#src/protocol/areas/project/log-column.js";
@@ -98,6 +99,7 @@ export const MessageType = {
   ...PostfixMessageType,
   ...RenameMessageType,
   ...RefactoringMessageType,
+  ...BuildSystemMessageType,
   ...LogColumnMessageType,
   ...FormatterMessageType,
   ...FoldingMessageType,
@@ -133,4 +135,4 @@ export const MessageType = {
 export type MessageType = (typeof MessageType)[keyof typeof MessageType];
 
 /** The version both ends must agree on in `hello`; bump it when a message changes shape. */
-export const PROTOCOL_VERSION = 26;
+export const PROTOCOL_VERSION = 27;
