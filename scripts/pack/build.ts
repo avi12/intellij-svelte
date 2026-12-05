@@ -28,6 +28,12 @@ const STAGING = "dist-next";
 const REPLACED = "dist-old";
 const BUILD_LOCK = ".build-lock";
 const ALIAS = /(["'])#src\/([^"']+)\1/gu;
+// A sibling repository's package that npm does not have: its build ships inside dist/, so the tarball installs alone
+const VENDORED = "pade-ide-bridge";
+const VENDORED_FOLDER = `vendor/${VENDORED}`;
+const VENDORED_IMPORT = new RegExp(`(["'])${VENDORED}\\1`, "gu");
+const VENDORED_FILES = "**/*.{js,d.ts}";
+const VENDORED_TESTS = /\.test\./u;
 const REWRITTEN = "**/*.{js,d.ts,svelte}";
 const SHIPPED_SOURCE = "**/*.svelte";
 const NOT_SHIPPED = /[/\\]fixtures[/\\]/u;
@@ -64,17 +70,36 @@ function compile() {
     }
   }
 
+  const vendored = path.join("node_modules", VENDORED, "dist");
+  for (const file of globSync(VENDORED_FILES, { cwd: vendored })) {
+    if (!VENDORED_TESTS.test(file)) {
+      cpSync(path.join(vendored, file), path.join(STAGING, VENDORED_FOLDER, file));
+    }
+  }
+
   for (const name of globSync(REWRITTEN, { cwd: STAGING })) {
     const file = path.join(STAGING, name);
     const source = readFileSync(file, "utf8");
-    const rewritten = source.replaceAll(
-      ALIAS,
-      (_match, quote: string, target: string) =>
-        `${quote}${relativeSpecifier({
-          file,
+    function specifier({ quote, target }: { quote: string; target: string }) {
+      return `${quote}${relativeSpecifier({
+        file,
+        target
+      })}${quote}`;
+    }
+
+    const rewritten = source
+      .replaceAll(ALIAS, (_match, quote: string, target: string) =>
+        specifier({
+          quote,
           target
-        })}${quote}`
-    );
+        })
+      )
+      .replaceAll(VENDORED_IMPORT, (_match, quote: string) =>
+        specifier({
+          quote,
+          target: `${VENDORED_FOLDER}/index.js`
+        })
+      );
     if (rewritten !== source) {
       writeFileSync(file, rewritten);
     }

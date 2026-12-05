@@ -31,13 +31,19 @@
   "files": [
     "dist",
     "host",
+    "!host/build",
+    "!host/.gradle",
     "tooling/metadata",
-    "src/**/*.ts",
-    "!src/**/*.test.ts",
+    "!tooling/metadata/build",
+    "!tooling/metadata/.gradle",
+    "src/theme/types.ts",
+    "src/theme/generated",
     "Cargo.toml",
     "Cargo.lock",
     "native/crates",
     "tooling/crates",
+    "!native/crates/*/tests",
+    "!tooling/crates/*/tests",
     "native/prebuilt",
     "README.md",
     "web-types.json",
@@ -178,7 +184,6 @@
   },
   "dependencies": {
     "es-module-lexer": "^3.0.5",
-    "pade-ide-bridge": "file:../pade/packages/ide-bridge-client",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -192,6 +197,7 @@
     "lint-staged": "^17.6.0",
     "oxfmt": "^0.79.0",
     "oxlint": "1.94.0",
+    "pade-ide-bridge": "file:../pade/packages/ide-bridge-client",
     "postcss": "^8.5.33",
     "postcss-html": "^2.0.1",
     "simple-git-hooks": "^2.14.0",
