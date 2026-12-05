@@ -1097,6 +1097,7 @@ declare module "intellij-svelte/entrypoints" {
 A group of the IDE that `ActionGroup` does not list goes under `externalActionGroups`; the host then checks it
 exists in the IDE it runs in and names a missing one in the log
 
+Installed fonts are `queryLocalFonts()` and file changes `FileSystemObserver`, both from `intellij-svelte/web-apis`.
 From `intellij-svelte/ide`:
 
 | Call                                                                   | What it does                                                        |
@@ -1250,23 +1251,18 @@ the [README](README.md) for the supported selectors, `@media` features and prope
 
 ## Secrets
 
-`secrets` from `intellij-svelte/ide` keeps tokens and passwords in the IDE's password store (the system keychain or
-KeePass), under the plugin's id, never in a settings file or a log
-
-```ts
-await secrets.set("apiToken", token);
-const token = await secrets.get("apiToken"); // null when there is none
-await secrets.delete("apiToken");
-```
+`navigator.credentials` and `PasswordCredential` keep tokens and passwords in the IDE's password store (the system
+keychain or KeePass), under the plugin's id, never in a settings file or a log; `navigator.credentials.delete(id)`
+forgets one
 
 ## Audio
 
-`intellij-svelte/audio` plays and records sound through the machine the IDE runs on, with no web page and no browser:
-the host opens the speakers and the microphone with `javax.sound.sampled`, and the plugin sends and receives 16-bit
+`intellij-svelte/audio` plays sound through the machine the IDE runs on, with no web page and no browser:
+the host opens the speakers with `javax.sound.sampled`, and the plugin sends 16-bit
 little-endian PCM. It does not decode MP3 or any other format: decode in the plugin, play the PCM
 
 ```ts
-import { AudioInput, AudioInputError, AudioOutput, AudioPlayer, listAudioInputs } from "intellij-svelte/audio";
+import { AudioOutput, AudioPlayer } from "intellij-svelte/audio";
 
 // A clip, with the surface of an HTMLAudioElement: play, pause, currentTime (assign to seek), duration, ended
 const player = new AudioPlayer();
@@ -1279,18 +1275,6 @@ const output = await AudioOutput.open({ sampleRate: 24_000, channels: 1 });
 output.write(chunk);
 output.flush(); // the listener spoke over it: drop what is queued
 const { playedFrames, writtenFrames } = await output.status(); // counted since the last flush
-
-// The microphone, mono, in chunks of about 50 ms with their level (0 to 1)
-const devices = await listAudioInputs();
-try {
-  const input = await AudioInput.open({ sampleRate: 16_000, deviceId: devices[0]?.id });
-  input.ondata = ({ pcm, level }) => send(pcm, level);
-  input.onerror = error => notify(error.message); // the device went away
-} catch (error) {
-  if (error instanceof AudioInputError) {
-    console.log(error.reason); // "denied" | "missing" | "busy" | "failed"
-  }
-}
 ```
 
 - `AudioPlayer` feeds the speakers about two seconds ahead and asks the host how far they have got every 40 ms, so
@@ -1298,14 +1282,9 @@ try {
   little. Events: `play`, `pause`, `ended`, `timeupdate`. After `ended`, `paused` is true and `play()` starts again
 - `AudioOutput.write` never waits: the host queues the PCM and a daemon thread feeds the line. `close()` releases it;
   everything still open when the app ends is closed by the host
-- `AudioInput.open` rejects with an `AudioInputError` whose `reason` is `AudioInputFailure`: `denied` (the system or the
-  IDE may not use the microphone: allow it in the system's privacy settings), `missing` (no such device), `busy`
-  (another program holds it) or `failed`. Its `message` says what to do, so it can be shown as it is, for instance in a
-  `Notification`. A device that only captures at a multiple of `sampleRate` is averaged down by the host
-- The IDE shows no permission prompt of its own: Windows and Linux let Java use the microphone unless the system's
-  privacy settings forbid it, and macOS asks once for the IDE. Ask the user inside the plugin before the first
-  `AudioInput.open` (`confirm`, from `intellij-svelte/web-apis`) when the plugin wants consent of its own
-- A device id is the name the system gives the microphone
+- The microphone is the web's own: `navigator.mediaDevices.getUserMedia({ audio: true })`, read as PCM with
+  `MediaStreamTrackProcessor` or recorded with `MediaRecorder`, and `enumerateDevices()` lists the devices. The IDE
+  shows no permission prompt of its own, so ask inside the plugin first when it wants consent
 
 ## PADE
 
@@ -1369,16 +1348,15 @@ place it next to a built-in widget. `setStatusBarMessage(text)` sets the status 
 
 ## Workspace
 
+Installed fonts are `queryLocalFonts()` and file changes `FileSystemObserver`, both from `intellij-svelte/web-apis`.
 From `intellij-svelte/ide`:
 
-| Call                         | What it does                                                                                    |
-| ---------------------------- | ----------------------------------------------------------------------------------------------- |
-| `onFilesChanged(listener)`   | Hears `{ paths }` of the project's files that changed, gathered over a moment; returns the stop |
-| `listFonts()`                | The font families installed on the machine                                                      |
-| `readThemeColors()`          | The colours of the IDE now, as `#rrggbb` (`#rrggbbaa` when not opaque), under the keys below    |
-| `resolveReferences(path)`    | The files a file refers to, as the IDE resolves them; empty when indexing takes too long        |
-| `sendKeys("control C", ...)` | Types keystrokes; it injects input at the level of the operating system (`java.awt.Robot`)      |
-| `openInBrowser(url)`         | Opens an `http` or `https` page in the user's browser                                           |
+| Call                         | What it does                                                                                 |
+| ---------------------------- | -------------------------------------------------------------------------------------------- |
+| `readThemeColors()`          | The colours of the IDE now, as `#rrggbb` (`#rrggbbaa` when not opaque), under the keys below |
+| `resolveReferences(path)`    | The files a file refers to, as the IDE resolves them; empty when indexing takes too long     |
+| `sendKeys("control C", ...)` | Types keystrokes; it injects input at the level of the operating system (`java.awt.Robot`)   |
+| `openInBrowser(url)`         | Opens an `http` or `https` page in the user's browser                                        |
 
 `readThemeColors` always answers with every `ThemeColorKey`: `background`, `foreground`, `selection`, `caret`,
 `lineNumber` and `gutterBackground` from the editor's colour scheme, and `accent`, `border`, `error`, `warning`,
