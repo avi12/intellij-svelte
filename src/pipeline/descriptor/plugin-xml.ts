@@ -1,6 +1,8 @@
 import type { Manifest } from "#src/entrypoints/options.js";
 import {
   DEV_SURFACE_OPENER_CLASS,
+  JCEF_MODULE,
+  OPTIONAL_DESCRIPTOR,
   PLATFORM_MODULE,
   stickyNotificationGroupId
 } from "#src/pipeline/host/host-contract.js";
@@ -105,7 +107,13 @@ export function renderPluginXml({
       ...[...new Set([...required, ...plan.flatMap(kind => kind.pluginXml.dependencies ?? [])])].flatMap(dependency =>
         element({
           name: "depends",
-          attributes: {},
+          attributes:
+            dependency === JCEF_MODULE
+              ? {
+                  optional: "true",
+                  "config-file": OPTIONAL_DESCRIPTOR
+                }
+              : {},
           body: dependency
         })
       ),

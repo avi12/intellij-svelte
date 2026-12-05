@@ -58,7 +58,10 @@ export function stickyNotificationGroupId(pluginId: string) {
 /** The version control of the IDE: a plugin with a check-in handler needs it, and the build declares it. */
 export const VCS_MODULE = "com.intellij.modules.vcs";
 
-/** The IDE's browser: a plugin that shows a `WebView` needs it, and the build declares it. */
+/**
+ * The IDE's browser. A plugin that shows a `WebView` depends on it optionally: an IDE without one (Android Studio)
+ * still loads the plugin, and the view says why it is empty.
+ */
 export const JCEF_MODULE = "com.intellij.modules.jcef";
 
 /** The Gradle property that marks a development run: the host then opens the first tool window of the loaded descriptor. */
@@ -70,8 +73,8 @@ export const RESOURCES_PROPERTY = "intellij.svelte.resources";
  * (`src/pipeline/descriptor/dev-contributions.ts`), read by `host/.../dev/DevContributions.kt`.
  */
 export const DEV_CONTRIBUTIONS_FILE = "intellij-svelte-dev.json";
-/** The empty descriptor a development run's optional dependencies name (`withOptionalDependencies`), in META-INF. */
-export const DEV_OPTIONAL_DESCRIPTOR = "intellij-svelte-dev-optional.xml";
+/** The empty descriptor the optional dependencies the build adds name (the platform requires one), in META-INF. */
+export const OPTIONAL_DESCRIPTOR = "intellij-svelte-optional.xml";
 /** The folder through which a development run tells the sandbox IDE's host to apply changed files. */
 export const HOTSWAP_PROPERTY = "intellij.svelte.hotswap";
 /**

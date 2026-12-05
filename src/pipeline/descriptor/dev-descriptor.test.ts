@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ExtensionPoint, ListenerTopic } from "#src/metadata/model.js";
-import { DEV_OPTIONAL_DESCRIPTOR, DEV_SURFACE_OPENER_CLASS } from "#src/pipeline/host/host-contract.js";
+import { DEV_SURFACE_OPENER_CLASS, OPTIONAL_DESCRIPTOR } from "#src/pipeline/host/host-contract.js";
 
 import { ContributionKind } from "./dev-contributions.ts";
 import { splitForDevelopment, withOptionalDependencies } from "./dev-descriptor.ts";
@@ -158,8 +158,9 @@ test("the jar depends optionally on each plugin with points, but not on the plat
     pluginXml,
     `<idea-plugin>
   <depends>JavaScript</depends>
-  <depends optional="true" config-file="${DEV_OPTIONAL_DESCRIPTOR}">com.intellij.css</depends>
-  <depends optional="true" config-file="${DEV_OPTIONAL_DESCRIPTOR}">com.intellij.modules.vcs</depends>
+  <depends optional="true" config-file="${OPTIONAL_DESCRIPTOR}">com.intellij.css</depends>
+  <depends optional="true" config-file="${OPTIONAL_DESCRIPTOR}">com.intellij.modules.jcef</depends>
+  <depends optional="true" config-file="${OPTIONAL_DESCRIPTOR}">com.intellij.modules.vcs</depends>
 </idea-plugin>
 `
   );

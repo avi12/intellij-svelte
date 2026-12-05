@@ -24,9 +24,9 @@ import {
   BUNDLE_DIRECTORY,
   DEV_ATTACH_FILE,
   DEV_CONTRIBUTIONS_FILE,
-  DEV_OPTIONAL_DESCRIPTOR,
   HostProperty,
   OPEN_SURFACE_PROPERTY,
+  OPTIONAL_DESCRIPTOR,
   stickyNotificationGroupId
 } from "./host/host-contract.ts";
 import { writeHostProject } from "./host/host-project.ts";
@@ -112,9 +112,16 @@ async function developmentDescriptor({
       [`${HostPlace.RESOURCES}/${DEV_CONTRIBUTIONS_FILE}`]: {
         content: `${JSON.stringify({ contributions }, undefined, 2)}\n`
       },
-      [`${HostPlace.RESOURCES}/META-INF/${DEV_OPTIONAL_DESCRIPTOR}`]: {
-        content: "<idea-plugin/>\n"
-      }
+      ...optionalDescriptorFile()
+    }
+  };
+}
+
+/** The empty descriptor every optional dependency the build adds names. */
+function optionalDescriptorFile() {
+  return {
+    [`${HostPlace.RESOURCES}/META-INF/${OPTIONAL_DESCRIPTOR}`]: {
+      content: "<idea-plugin/>\n"
     }
   };
 }
@@ -284,7 +291,8 @@ export async function prepareProject({
     : {
         pluginXml,
         declaredFiles,
-        files: {}
+        // Only a descriptor with an optional dependency of the build's own names the file
+        files: pluginXml.includes(OPTIONAL_DESCRIPTOR) ? optionalDescriptorFile() : {}
       };
   const productCode = config.declarative?.productDescriptor?.code;
   writeHostProject({

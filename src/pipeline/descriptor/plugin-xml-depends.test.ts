@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { configSchema } from "#src/entrypoints/options.js";
-import { JCEF_MODULE, PLATFORM_MODULE } from "#src/pipeline/host/host-contract.js";
+import { JCEF_MODULE, OPTIONAL_DESCRIPTOR, PLATFORM_MODULE } from "#src/pipeline/host/host-contract.js";
 
+import { withOptionalDependencies } from "./dev-descriptor.ts";
 import { renderPluginXml } from "./plugin-xml.ts";
 
 function xmlOf(required: readonly string[] = []) {
@@ -29,11 +30,23 @@ test("a plugin that needs nothing beside the platform depends on the platform al
   assert.deepEqual(xmlOf(undefined).match(/<depends>[^<]+<\/depends>/gu), [`<depends>${PLATFORM_MODULE}</depends>`]);
 });
 
-test("what the components need is declared after the platform", () => {
-  assert.deepEqual(xmlOf([JCEF_MODULE]).match(/<depends>[^<]+<\/depends>/gu), [
+test("the browser a web view needs is optional, so an IDE without one still loads the plugin", () => {
+  assert.deepEqual(xmlOf([JCEF_MODULE]).match(/<depends[^>]*>[^<]+<\/depends>/gu), [
     `<depends>${PLATFORM_MODULE}</depends>`,
-    `<depends>${JCEF_MODULE}</depends>`
+    `<depends optional="true" config-file="${OPTIONAL_DESCRIPTOR}">${JCEF_MODULE}</depends>`
   ]);
+});
+
+// The same in an IDE without JCEF: the link is there from the start, whether a web view is or not
+test("a development descriptor is the same with and without a web view, so adding one swaps live", () => {
+  function developmentXml(required: readonly string[]) {
+    return withOptionalDependencies({
+      pluginXml: xmlOf(required),
+      plugins: []
+    });
+  }
+
+  assert.equal(developmentXml([JCEF_MODULE]), developmentXml([]));
 });
 
 test("a plain id is a required dependency of the declarative part", () => {

@@ -3,7 +3,7 @@
 // itself from DEV_CONTRIBUTIONS_FILE, each with its own disposable, so that adding, removing or changing it applies to
 // the running IDE without a reload (`host/.../dev/DevContributions.kt`).
 
-import { DEV_OPTIONAL_DESCRIPTOR, VCS_MODULE } from "#src/pipeline/host/host-contract.js";
+import { JCEF_MODULE, OPTIONAL_DESCRIPTOR, VCS_MODULE } from "#src/pipeline/host/host-contract.js";
 
 import { childrenOf, linesOf } from "./descriptor-spans.ts";
 import { ContributionKind, contributionOf, ownPoints } from "./dev-contributions.ts";
@@ -20,7 +20,6 @@ const CONTAINER_KINDS: ReadonlyMap<string, ContributionKind> = new Map([
 
 /** A development run is never sold: leaving the element out keeps an edit of it from changing the jar's descriptor. */
 const PRODUCT_DESCRIPTOR_LINE = /^[ \t]*<product-descriptor\b[^>]*\/>\r?\n/gmu;
-const DEPENDS_LINE = /^[ \t]*<depends>([^<]*)<\/depends>\r?\n/gmu;
 const DEPENDS = /<depends\b[^>]*>(?<id>[^<]*)<\/depends>/gu;
 /** The platform itself, which every plugin sees, and the prefix of content modules, which `<depends>` cannot name. */
 const PLATFORM_PLUGIN = "com.intellij";
@@ -146,7 +145,12 @@ export function splitForDevelopment({
 }
 
 /** What a development run always depends on optionally, as an entrypoint may need it from one edit to the next. */
-const ALWAYS_OPTIONAL = [VCS_MODULE];
+const ALWAYS_OPTIONAL = [VCS_MODULE, JCEF_MODULE];
+/** A dependency line the build wrote: a plain one, or an optional one on the empty descriptor, never the config's. */
+const OWN_DEPENDS_LINE = new RegExp(
+  `^[ \\t]*<depends(?: optional="true" config-file="${OPTIONAL_DESCRIPTOR}")?>([^<]*)</depends>\\r?\\n`,
+  "gmu"
+);
 
 /**
  * Adds an optional dependency on each plugin the descriptor does not depend on yet, all through one empty
@@ -162,13 +166,13 @@ export function withOptionalDependencies({ pluginXml, plugins }: { pluginXml: st
   const alwaysOptional = new Set<string>(ALWAYS_OPTIONAL);
   const own = pluginXml
     .replace(PRODUCT_DESCRIPTOR_LINE, "")
-    .replace(DEPENDS_LINE, (line, id: string) => (alwaysOptional.has(id.trim()) ? "" : line));
+    .replace(OWN_DEPENDS_LINE, (line, id: string) => (alwaysOptional.has(id.trim()) ? "" : line));
   const declared = new Set([...own.matchAll(DEPENDS)].map(({ groups }) => groups?.["id"]?.trim() ?? ""));
   const added = [...new Set([...plugins, ...ALWAYS_OPTIONAL])]
     .filter(id => id !== PLATFORM_PLUGIN && !id.startsWith(CONTENT_MODULE_PREFIX) && !declared.has(id))
     .toSorted()
     .map(
-      id => `  <depends optional="true" config-file="${DEV_OPTIONAL_DESCRIPTOR}">${id}</depends>
+      id => `  <depends optional="true" config-file="${OPTIONAL_DESCRIPTOR}">${id}</depends>
 `
     );
   const close = own.lastIndexOf("</idea-plugin>");
