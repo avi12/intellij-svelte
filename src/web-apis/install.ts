@@ -4,6 +4,7 @@ import { INDEXED_DB_GLOBALS } from "./indexeddb/globals.ts";
 import { MEDIA_GLOBALS } from "./media/globals.ts";
 import { NETWORK_GLOBALS } from "./network/globals.ts";
 import { Notification } from "./notifications/notification.ts";
+import { ORIGIN_GLOBALS } from "./origin/globals.ts";
 import { ClipboardItem } from "./page/clipboard-item.ts";
 import { clipboard } from "./page/clipboard.ts";
 import { alert, confirm, prompt } from "./page/dialogs.ts";
@@ -55,6 +56,7 @@ export function installWebApis() {
     INDEXED_DB_GLOBALS,
     MEDIA_GLOBALS,
     NETWORK_GLOBALS,
+    ORIGIN_GLOBALS,
     RUNTIME_GLOBALS,
     STORAGE_GLOBALS,
     WORKER_GLOBALS

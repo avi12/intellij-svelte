@@ -25,6 +25,7 @@ export * from "./files/index.ts";
 export * from "./indexeddb/index.ts";
 export * from "./media/index.ts";
 export * from "./network/index.ts";
+export * from "./origin/index.ts";
 export * from "./panels/index.ts";
 export * from "./runtime/index.ts";
 export * from "./storage/index.ts";
