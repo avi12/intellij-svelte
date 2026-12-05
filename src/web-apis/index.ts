@@ -27,3 +27,4 @@ export * from "./panels/index.ts";
 export * from "./runtime/index.ts";
 export * from "./storage/index.ts";
 export * from "./tabs/index.ts";
+export * from "./workers/index.ts";
