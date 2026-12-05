@@ -388,6 +388,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `InlaysOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `InstalledDetails`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `installWebApis`                       | function  | [intellij-svelte/web-apis (internal)](#internal-intellij-svelteweb-apis)                |
+| `installWebGpuGlobals`                 | function  | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
 | `intellijDiagnostics`                  | function  | [intellij-svelte/preprocess](#reference-intellij-sveltepreprocess)                      |
 | `intellijSvelte`                       | function  | [intellij-svelte/vite](#reference-intellij-sveltevite)                                  |
 | `Intention`                            | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -11371,6 +11372,21 @@ class. The web's `GPUValidationError`: a call that was not valid.
 
 ```ts
 class GPUValidationError extends GpuErrorBase {}
+```
+
+### `installWebGpuGlobals`
+
+function. Defines `navigator.gpu`, the flag globals, `self` and `requestAnimationFrame`, which libraries such as three.js read. Call it before the library's renderer starts.
+
+```ts
+function installWebGpuGlobals(): void;
+```
+
+Example:
+
+```ts
+installWebGpuGlobals();
+const renderer = new WebGPURenderer({ canvas: canvas.getContext("webgpu").canvas });
 ```
 
 ## Reference `intellij-svelte/bridge`

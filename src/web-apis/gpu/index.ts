@@ -4,3 +4,4 @@
 export { gpu } from "./adapter.ts";
 export { GPUInternalError, GPUOutOfMemoryError, GPUUncapturedErrorEvent, GPUValidationError } from "./core/errors.ts";
 export * from "./enums.ts";
+export { installWebGpuGlobals } from "./globals.ts";
