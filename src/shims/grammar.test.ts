@@ -111,6 +111,17 @@ test("dev: safe delete and in-place rename come and go with the grammar, and its
   assert.deepEqual(refactorings(plan()), []);
 });
 
+test("dev: the code style page comes and goes with the grammar, and its edits keep it", () => {
+  function pages({ registered }: ReturnType<typeof plan>) {
+    return registered.filter(xml => xml.startsWith("<langCodeStyleSettingsProvider"));
+  }
+
+  const before = pages(plan(grammar("set")));
+  assert.equal(before.length, 1);
+  assert.deepEqual(pages(plan(grammar("let"))), before);
+  assert.deepEqual(pages(plan()), []);
+});
+
 test("a language has a grammar or a TextMate grammar, not both", () => {
   const parsed = languagesSchema.safeParse([
     {

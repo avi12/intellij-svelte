@@ -671,6 +671,7 @@ defineGrammar({
 ```
 
 - Every declaration has Safe Delete and renaming in place
+- Every `grammar` language has a page under Editor | Code Style: tabs, indents and the right margin
 - `declarations` and `references` name a rule and the token of its node that is the name: Go to Declaration, Rename,
   Find Usages and completion of names. A rule that declares or uses a name needs a node of its own, so write
   `variable: ref => seq(ref.name)` rather than using `ref.name` bare

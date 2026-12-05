@@ -109,6 +109,14 @@ const GRAMMAR_CLASSES = [
     classAttribute: "implementationClass"
   },
   {
+    suffix: "CodeStyleProvider",
+    base: "GrammarCodeStyleProvider",
+    area: GrammarArea.EDITING,
+    point: "langCodeStyleSettingsProvider",
+    keyAttribute: undefined,
+    classAttribute: "implementation"
+  },
+  {
     suffix: "ColorSettingsPage",
     base: "GrammarColorSettingsPage",
     area: GrammarArea.EDITING,
