@@ -96,9 +96,9 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.extension.ts`           | Any extension point of the IDE: `export const extension = defineExtension("com.intellij.<point>", { ... })`                                                          |
 | `<name>.theme.ts`               | A theme: `export const theme = defineTheme({ name, colors, ui, editorScheme })`; no `isDark` makes light and dark                                                    |
 | `<name>.postfix.ts`             | Postfix completion, `expr.key`: `definePostfixTemplates({ filePatterns, languages, templates })`                                                                     |
-| `<name>.rename.ts`              | Shift+F6 as text edits: `defineRename({ filePatterns, prepare, run })`                                                                                               |
-| `<name>.formatter.ts`           | Reformat Code of a whole file, given the code style: `defineFormatter({ filePatterns, run })`                                                                        |
-| `<name>.code-style.ts`          | Indentation of the files, no code runs: `defineCodeStyle({ filePatterns, tabWidth, useTabs })`                                                                       |
+| `<name>.rename.ts`              | Shift+F6 as text edits, with a preview: `defineRename({ filePatterns, prepare, run })`                                                                               |
+| `<name>.formatter.ts`           | Reformat Code and Optimize Imports: `defineFormatter({ filePatterns, run, formatRange, optimizeImports })`                                                           |
+| `<name>.code-style.ts`          | Indentation and right margin, no code runs: `defineCodeStyle({ filePatterns, tabWidth, rightMargin })`                                                               |
 | File                            | What it is                                                                                                                                                           |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `<name>.toolwindow.svelte`      | A tool window: `export const toolWindow = defineToolWindow({ title, anchor, icon })` in its module script                                                            |
@@ -669,6 +669,7 @@ defineGrammar({
 });
 ```
 
+- Every declaration has Safe Delete and renaming in place
 - `declarations` and `references` name a rule and the token of its node that is the name: Go to Declaration, Rename,
   Find Usages and completion of names. A rule that declares or uses a name needs a node of its own, so write
   `variable: ref => seq(ref.name)` rather than using `ref.name` bare

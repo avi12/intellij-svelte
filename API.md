@@ -297,6 +297,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `FontStyle`                            | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `FormatContext`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `formatMessage`                        | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `FormatRangeContext`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `formatterFeature`                     | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `FormatterOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Gamepad`                              | type      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
@@ -386,6 +387,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `Inlay`                                | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `inlaysFeature`                        | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
 | `InlaysOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `insertAfterNode`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `insertBeforeNode`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `InstalledDetails`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `installWebApis`                       | function  | [intellij-svelte/web-apis (internal)](#internal-intellij-svelteweb-apis)                |
 | `installWebGpuGlobals`                 | function  | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
@@ -481,6 +484,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `MostVisitedURL`                       | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `mountEmbed`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `NAMED_TAGS`                           | const     | [intellij-svelte/testing (internal)](#internal-intellij-sveltetesting)                  |
+| `NodeText`                             | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `normalizeLocale`                      | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
 | `noticeRestartInputs`                  | function  | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
 | `Notification`                         | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -607,6 +611,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `repeat`                               | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `repeat1`                              | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `replaceActionInDevelopment`           | function  | [intellij-svelte/dev (internal)](#internal-intellij-sveltedev)                          |
+| `replaceNode`                          | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `replaceRunConfigurationInDevelopment` | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `replaceSelection`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `requestAnimationFrame`                | function  | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -2110,6 +2115,7 @@ type CodeStyleOptions = {
   tabWidth?: number; // The columns of one indent step and of a tab character.
   useTabs?: boolean; // Indent with tab characters instead of spaces.
   continuationWidth?: number; // The columns a continued line is indented by.
+  rightMargin?: number; // The column of the editor's right margin, which Reformat Code wraps at; a formatter's `printWidth`.
 };
 ```
 
@@ -2380,6 +2386,7 @@ function defineCodeStyle(options: CodeStyleOptions): {
   tabWidth?: number | undefined;
   useTabs?: boolean | undefined;
   continuationWidth?: number | undefined;
+  rightMargin?: number | undefined;
 };
 ```
 
@@ -2600,7 +2607,7 @@ export const folding = defineFolding({
 
 ### `defineFormatter`
 
-function. The formatter of Reformat Code, from `<name>.formatter.ts`: `run` is given the file and the IDE's code style as `tabWidth`, `useTabs` and `printWidth`, and returns the whole new text, or nothing to leave it. A selection is not formatted on its own.
+function. The formatter of Reformat Code, from `<name>.formatter.ts`: `run` is given the file and the IDE's code style as `tabWidth`, `useTabs` and `printWidth`, and returns the whole new text, or nothing to leave it. `formatRange` is also given the selection's `start` and `end` and returns the text that takes its place; `optimizeImports` returns the whole text for Optimize Imports. Without one, that action is not this formatter's.
 
 ```ts
 function defineFormatter(options: FormatterOptions): {
@@ -2609,6 +2616,16 @@ function defineFormatter(options: FormatterOptions): {
   run: (
     context: import("../pipeline/kinds/language/editing/formatter.js").FormatContext
   ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<string | null | undefined>;
+  formatRange?:
+    | ((
+        context: import("../pipeline/kinds/language/editing/formatter.js").FormatRangeContext
+      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<string | null | undefined>)
+    | undefined;
+  optimizeImports?:
+    | ((
+        context: import("../pipeline/kinds/language/editing/formatter.js").FormatContext
+      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<string | null | undefined>)
+    | undefined;
 };
 ```
 
@@ -2831,7 +2848,7 @@ export const references = defineReferences({
 
 ### `defineRename`
 
-function. Rename (Shift+F6), from `<name>.rename.ts`: `prepare` says what is renamed at the caret (left out, the word there) and `run` returns the edits, each in this file or in the one its `path` names, or `{ error }` to refuse the name. They are made as one step to undo.
+function. Rename (Shift+F6), from `<name>.rename.ts`: `prepare` says what is renamed at the caret (left out, the word there) and `run` returns the edits, each in this file or in the one its `path` names, or `{ error }` to refuse the name. They are made as one step to undo, and the dialog's "Preview the changes" shows them in the IDE's usage view first.
 
 ```ts
 function defineRename(options: RenameOptions): {
@@ -3213,6 +3230,14 @@ type. What a formatter's `run` is given: the document and the IDE's code style f
 type FormatContext = LanguageDocument & Readonly<FormatStyle>;
 ```
 
+### `FormatRangeContext`
+
+type. What `formatRange` is given: the formatter's context and the selection, as `start` and `end`.
+
+```ts
+type FormatRangeContext = FormatContext & TextRange;
+```
+
 ### `FormatterOptions`
 
 type. The options of a formatter entrypoint as it writes them.
@@ -3222,6 +3247,8 @@ type FormatterOptions = {
   filePatterns: string[];
   run: FormatterRun;
   name?: string; // What the IDE calls the formatter in its messages; left out, the entrypoint's name.
+  formatRange?: FormatterRangeRun;
+  optimizeImports?: FormatterRun;
 };
 ```
 
@@ -5782,6 +5809,44 @@ interface ImageBox {
 }
 ```
 
+### `insertAfterNode`
+
+function. The edit that inserts `text` right after a node of {@link readSyntaxTree}.
+
+```ts
+function insertAfterNode({ node: { end }, text }: NodeText): {
+  start: number;
+  end: number;
+  text: string;
+};
+```
+
+Example:
+
+```ts
+const last = tree?.children.at(-1);
+if (last) await applyEdits({ path, edits: [insertAfterNode({ node: last, text: "\n" })] });
+```
+
+### `insertBeforeNode`
+
+function. The edit that inserts `text` right before a node of {@link readSyntaxTree}.
+
+```ts
+function insertBeforeNode({ node: { start }, text }: NodeText): {
+  start: number;
+  end: number;
+  text: string;
+};
+```
+
+Example:
+
+```ts
+const [first] = tree?.children ?? [];
+if (first) await applyEdits({ path, edits: [insertBeforeNode({ node: first, text: "// generated\n" })] });
+```
+
 ### `isProjectActive`
 
 function. Whether the plugin is active in the open project: the config's `activeWhen` holds, or there is none. The IDE already hides the plugin's actions, tool windows and providers where it does not; this is for the plugin's own code.
@@ -5877,6 +5942,17 @@ const path = "C:/project/src/main.ts";
 const embed = await mountEmbed({ component: Note, props: { text: "Start here" }, path, afterLine: 4 });
 embed.update({ text: "Now here" });
 await embed.dispose();
+```
+
+### `NodeText`
+
+interface. A node of {@link readSyntaxTree} and the text an edit of it writes.
+
+```ts
+interface NodeText {
+  node: TextRange;
+  text: string;
+}
 ```
 
 ### `onDocumentChanged`
@@ -6242,6 +6318,25 @@ Example:
 ```ts
 settings.subscribe(() => void refreshProviders("inlays"));
 await refreshProviders(); // every kind
+```
+
+### `replaceNode`
+
+function. The edit that puts `text` where a node of {@link readSyntaxTree} is, for `applyEdits`. Read the tree again after applying: its offsets are those of the text it was read from.
+
+```ts
+function replaceNode({ node: { start, end }, text }: NodeText): {
+  start: number;
+  end: number;
+  text: string;
+};
+```
+
+Example:
+
+```ts
+const name = tree?.children.find(node => node.type === "name");
+if (name) await applyEdits({ path, edits: [replaceNode({ node: name, text: "renamed" })] });
 ```
 
 ### `replaceSelection`
@@ -11776,7 +11871,7 @@ function. Answers the host's `formatDocument` with a formatter's text.
 
 ```ts
 function formatterFeature(
-  providers: Readonly<Record<string, Pick<FormatterOptions, "run">>>
+  providers: Readonly<Record<string, Pick<FormatterOptions, (typeof FormatAction)[keyof typeof FormatAction]>>>
 ): ({ link, connected }: PluginFeatureContext) => import("../../../../messaging/protocol-map.ts").RemoveListener;
 ```
 
