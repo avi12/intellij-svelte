@@ -1,0 +1,87 @@
+// Modules of the framework that hold nothing, imported again after an edit: the compiler and what it is made of.
+
+import { existsSync, watch } from "node:fs";
+import { registerHooks } from "node:module";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+import { errorMessage } from "#src/lib/errors.js";
+
+const QUIET_MILLISECONDS = 500;
+/** Marks the URL of a reloaded version, and of what it imports from its own folder. */
+const RELOAD_QUERY = "?reload=";
+
+/**
+ * Keeps one module, and what it imports from its own folder, current with the files.
+ *
+ * @param options - The module's file, what makes the value used from the module, whether its folder is watched,
+ *   and where the lines go.
+ * @returns `current`, the value of the newest version that loaded, and `close`, which ends the watching.
+ * @example
+ *   const compiler = await reloadable({ file, make: module => module, isWatched: true });
+ */
+export async function reloadable<Value>({
+  file,
+  make,
+  isWatched,
+  say = console.error
+}: {
+  file: string;
+  make: (module: unknown) => Promise<Value>;
+  isWatched: boolean;
+  say?: (line: string) => void;
+}) {
+  const folder = `${pathToFileURL(path.dirname(file)).href}/`;
+  const hooks = registerHooks({
+    resolve(specifier, context, nextResolve) {
+      const resolved = nextResolve(specifier, context);
+      const [, version] = context.parentURL?.split(RELOAD_QUERY) ?? [];
+      const isOfVersion =
+        version !== undefined && resolved.url.startsWith(folder) && !resolved.url.includes(RELOAD_QUERY);
+      return isOfVersion
+        ? {
+            ...resolved,
+            url: `${resolved.url}${RELOAD_QUERY}${version}`
+          }
+        : resolved;
+    }
+  });
+  let versionCount = 0;
+
+  async function load() {
+    versionCount += 1;
+    const module: unknown = await import(`${pathToFileURL(file).href}${RELOAD_QUERY}${versionCount}`);
+    return make(module);
+  }
+
+  let value = await load();
+  let timer: NodeJS.Timeout | undefined;
+  let queue = Promise.resolve();
+
+  async function reload() {
+    try {
+      value = await load();
+      say(`[hot] ${path.basename(file)} reloaded`);
+    } catch (error) {
+      say(`${path.basename(file)} did not load, the one before is kept: ${errorMessage(error)}`);
+    }
+  }
+
+  const isWatching = isWatched && existsSync(file);
+  const watcher = isWatching
+    ? watch(path.dirname(file), () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          queue = queue.then(reload);
+        }, QUIET_MILLISECONDS);
+      })
+    : undefined;
+  return {
+    current: () => value,
+    close() {
+      watcher?.close();
+      clearTimeout(timer);
+      hooks.deregister();
+    }
+  };
+}

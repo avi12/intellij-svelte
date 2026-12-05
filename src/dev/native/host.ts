@@ -1,5 +1,7 @@
 import path from "node:path";
 
+import { z } from "zod";
+
 import { STYLESHEETS_FILE, STYLESHEETS_SPECIFIER } from "#src/css/stylesheet/module.js";
 import { keepAliveThroughErrors } from "#src/dev/server/keep-alive.js";
 import { createCurrentTransport } from "#src/dev/server/live/current-transport.js";
@@ -11,14 +13,19 @@ import { bundlerResolve } from "#src/pipeline/bundle/aliases.js";
 import { DEV_MANIFEST_ENV, DEV_MANIFEST_FILE, PUBLIC_DIRECTORY, PUBLIC_ENV } from "#src/pipeline/host/host-contract.js";
 import { createStdioTransport, reserveStdout } from "#src/transport/stdio.js";
 
-import { createCompiler } from "./compiler.ts";
+import type { createCompiler } from "./compiler.ts";
 import type { RuntimeMessage } from "./protocol.ts";
+import { reloadable } from "./reload-modules.ts";
 import { connectRuntime } from "./runtime.ts";
 import { type Server, superviseServer } from "./server-process.ts";
 
 // This file is dist/dev/native/host.js: the folder of the framework's own modules, which a contributor rebuilds
 // under a run. An installed package's never changes.
 const FRAMEWORK_DIST = path.resolve(import.meta.dirname, "..", "..");
+
+const compilerModule = z.object({
+  createCompiler: z.custom<typeof createCompiler>(value => typeof value === "function")
+});
 
 function serverArguments({
   root,
@@ -114,11 +121,17 @@ export async function startDevelopmentServer({
   void closing.promise.then(() => {
     session.running?.stop();
     addonWatch?.close();
-    servers.stop();
+    void servers.stop();
     process.exit(0);
   });
+  // The compiler holds nothing, so a rebuild of the framework's own takes effect at the next compile
+  const compiler = await reloadable({
+    file: path.join(import.meta.dirname, "compiler.js"),
+    make: async module => compilerModule.parse(module).createCompiler(root),
+    isWatched: !FRAMEWORK_DIST.split(path.sep).includes("node_modules")
+  });
   const runtime = await connectRuntime({
-    compile: await createCompiler(root),
+    compile: request => compiler.current()(request),
     transport: linkTo(servers.first),
     onClosed() {}
   });
