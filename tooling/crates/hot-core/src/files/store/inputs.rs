@@ -48,7 +48,8 @@ impl Inputs {
             return Vec::new();
         };
         let now = digest(file);
-        if now == input.seen {
+        let is_unchanged = now == input.seen;
+        if is_unchanged {
             return Vec::new();
         }
         input.seen = now;
