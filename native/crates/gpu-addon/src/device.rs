@@ -1,5 +1,6 @@
 //! One device and everything made on it.
 
+use std::cell::{Ref, RefCell, RefMut};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -42,9 +43,12 @@ struct Open {
 }
 
 /// A device, its queue and its resources.
+///
+/// Every method takes `&self`: while a promise of one is pending, napi keeps the object borrowed,
+/// so a `&mut self` method would throw.
 #[napi]
 pub struct GpuDevice {
-    open: Option<Open>,
+    open: RefCell<Option<Open>>,
     messages: Messages,
 }
 
@@ -65,23 +69,23 @@ impl GpuDevice {
             }
         });
         Self {
-            open: Some(Open {
+            open: RefCell::new(Some(Open {
                 device,
                 queue,
                 table: Table::default(),
                 scopes: Vec::new(),
                 canvases: HashMap::new(),
-            }),
+            })),
             messages,
         }
     }
 
-    fn open(&self) -> GpuResult<&Open> {
-        self.open.as_ref().ok_or(GpuError::Destroyed)
+    fn open(&self) -> GpuResult<Ref<'_, Open>> {
+        Ref::filter_map(self.open.borrow(), Option::as_ref).map_err(|_| GpuError::Destroyed)
     }
 
-    fn open_mut(&mut self) -> GpuResult<&mut Open> {
-        self.open.as_mut().ok_or(GpuError::Destroyed)
+    fn open_mut(&self) -> GpuResult<RefMut<'_, Open>> {
+        RefMut::filter_map(self.open.borrow_mut(), Option::as_mut).map_err(|_| GpuError::Destroyed)
     }
 }
 
@@ -100,20 +104,21 @@ impl GpuDevice {
 
     /// The web's `pushErrorScope`: 0 validation, 1 out of memory, 2 internal.
     #[napi]
-    pub fn push_error_scope(&mut self, filter: u32) -> napi::Result<()> {
-        let open = self.open_mut()?;
+    pub fn push_error_scope(&self, filter: u32) -> napi::Result<()> {
+        let mut open = self.open_mut()?;
         let filter = match filter {
             0 => wgpu::ErrorFilter::Validation,
             1 => wgpu::ErrorFilter::OutOfMemory,
             _ => wgpu::ErrorFilter::Internal,
         };
-        open.scopes.push(open.device.push_error_scope(filter));
+        let scope = open.device.push_error_scope(filter);
+        open.scopes.push(scope);
         Ok(())
     }
 
     /// The web's `popErrorScope`: the error as `[kind, message]` JSON, or `null`.
     #[napi]
-    pub fn pop_error_scope(&mut self) -> napi::Result<String> {
+    pub fn pop_error_scope(&self) -> napi::Result<String> {
         let scope = self
             .open_mut()?
             .scopes
@@ -132,8 +137,8 @@ impl GpuDevice {
 
     /// The web's `destroy`: the device and everything on it.
     #[napi]
-    pub fn destroy(&mut self) {
-        if let Some(mut open) = self.open.take() {
+    pub fn destroy(&self) {
+        if let Some(mut open) = self.open.borrow_mut().take() {
             // A scope guard pops itself on drop, last pushed first
             while open.scopes.pop().is_some() {}
             open.table.clear();

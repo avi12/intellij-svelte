@@ -81,7 +81,8 @@ impl GpuDevice {
     /// A copy of part of a mapped buffer.
     #[napi]
     pub fn read_mapped(&self, buffer: u32, offset: u32, size: u32) -> Result<Uint8Array> {
-        let found = self.open()?.table.buffer(buffer)?;
+        let open = self.open()?;
+        let found = open.table.buffer(buffer)?;
         let within = range(found, u64::from(offset), Some(u64::from(size)))?;
         let view = found
             .slice(within)
@@ -93,7 +94,8 @@ impl GpuDevice {
     /// Writes into part of a mapped buffer.
     #[napi]
     pub fn write_mapped(&self, buffer: u32, offset: u32, data: Uint8Array) -> Result<()> {
-        let found = self.open()?.table.buffer(buffer)?;
+        let open = self.open()?;
+        let found = open.table.buffer(buffer)?;
         let size = u64::try_from(data.len()).map_err(GpuError::operation)?;
         let within = range(found, u64::from(offset), Some(size))?;
         let mut view = found

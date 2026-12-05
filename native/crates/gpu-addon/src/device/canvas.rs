@@ -17,13 +17,14 @@ impl GpuDevice {
     /// frame was written to, or nothing when the picture did not change.
     #[napi]
     pub fn present(
-        &mut self,
+        &self,
         canvas: u32,
         texture: u32,
         path: String,
         is_rgba: bool,
     ) -> Result<AsyncTask<Present>> {
-        let open = self.open_mut()?;
+        let mut guard = self.open_mut()?;
+        let open = &mut *guard;
         let found = open.table.texture(texture)?;
         let (width, height) = (found.width(), found.height());
         let path = PathBuf::from(path);
@@ -55,8 +56,8 @@ impl GpuDevice {
 
     /// Forgets a canvas and deletes its file.
     #[napi]
-    pub fn close_canvas(&mut self, canvas: u32) {
-        if let Some(open) = self.open.as_mut() {
+    pub fn close_canvas(&self, canvas: u32) {
+        if let Some(open) = self.open.borrow_mut().as_mut() {
             open.canvases.remove(&canvas);
         }
     }

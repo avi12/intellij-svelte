@@ -16,8 +16,9 @@ use crate::table::Resource;
 impl GpuDevice {
     /// Makes a resource of a kind from its descriptor, under `id`.
     #[napi]
-    pub fn create(&mut self, id: u32, kind: u32, descriptor: String) -> Result<()> {
-        let open = self.open_mut()?;
+    pub fn create(&self, id: u32, kind: u32, descriptor: String) -> Result<()> {
+        let mut guard = self.open_mut()?;
+        let open = &mut *guard;
         let made = create::resource(
             &open.device,
             &open.table,
@@ -30,8 +31,9 @@ impl GpuDevice {
 
     /// Makes a view of a texture.
     #[napi]
-    pub fn create_view(&mut self, id: u32, texture: u32, descriptor: String) -> Result<()> {
-        let open = self.open_mut()?;
+    pub fn create_view(&self, id: u32, texture: u32, descriptor: String) -> Result<()> {
+        let mut guard = self.open_mut()?;
+        let open = &mut *guard;
         let made = create::view(open.table.texture(texture)?, &descriptor)?;
         open.table.insert(id, made);
         Ok(())
@@ -40,13 +42,14 @@ impl GpuDevice {
     /// The layout a pipeline made from its shaders for one bind group.
     #[napi]
     pub fn bind_group_layout_of(
-        &mut self,
+        &self,
         id: u32,
         pipeline: u32,
         index: u32,
         is_compute: bool,
     ) -> Result<()> {
-        let open = self.open_mut()?;
+        let mut guard = self.open_mut()?;
+        let open = &mut *guard;
         let layout = if is_compute {
             open.table
                 .compute_pipeline(pipeline)?
@@ -63,7 +66,8 @@ impl GpuDevice {
     /// What the compiler said of a shader module, as JSON.
     #[napi]
     pub fn compilation_messages(&self, shader: u32) -> Result<String> {
-        let module = self.open()?.table.shader(shader)?;
+        let open = self.open()?;
+        let module = open.table.shader(shader)?;
         let info = pollster::block_on(module.get_compilation_info());
         let messages: Vec<_> = info
             .messages
@@ -89,16 +93,21 @@ impl GpuDevice {
 
     /// Frees a resource; one already gone is fine.
     #[napi]
-    pub fn release(&mut self, id: u32) {
-        if let Some(open) = self.open.as_mut() {
+    pub fn release(&self, id: u32) {
+        if let Some(open) = self.open.borrow_mut().as_mut() {
             open.table.remove(id);
         }
     }
 
     /// Frees a buffer's or texture's memory now, as the web's `destroy`.
     #[napi]
-    pub fn destroy_resource(&mut self, id: u32) {
-        match self.open.as_mut().and_then(|open| open.table.remove(id)) {
+    pub fn destroy_resource(&self, id: u32) {
+        let removed = self
+            .open
+            .borrow_mut()
+            .as_mut()
+            .and_then(|open| open.table.remove(id));
+        match removed {
             Some(Resource::Buffer(buffer)) => buffer.destroy(),
             Some(Resource::Texture(texture)) => texture.destroy(),
             _ => {}
@@ -108,7 +117,11 @@ impl GpuDevice {
     /// How many resources the device holds.
     #[napi]
     pub fn resource_count(&self) -> u32 {
-        let count = self.open.as_ref().map_or(0, |open| open.table.len());
+        let count = self
+            .open
+            .borrow()
+            .as_ref()
+            .map_or(0, |open| open.table.len());
         u32::try_from(count).unwrap_or(u32::MAX)
     }
 }
