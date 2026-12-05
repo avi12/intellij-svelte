@@ -3,13 +3,13 @@
 use std::ffi::OsString;
 use std::path::PathBuf;
 
-use hot_core::{canonical, outside_folders, Mapping};
+use hot_core::{canonical, define, outside_folders, Define, Defines, Mapping};
 
 use crate::error::{Error, Result};
 
 /// The usage line.
 pub(crate) const USAGE: &str = "--root <project> --pages <folder> --port <number> \
-    [--alias <prefix>=<path>] [--watch <folder>] [--public <folder>] [--route <url suffix>=<file>] \
+    [--alias <prefix>=<path>] [--define <name>=<expression>] [--watch <folder>] [--public <folder>] [--route <url suffix>=<file>] \
     [--node <executable>]";
 const ASSIGNMENT: char = '=';
 const DEFAULT_NODE: &str = "node";
@@ -23,6 +23,10 @@ pub(crate) struct Args {
     pub(crate) pages: PathBuf,
     pub(crate) port: u16,
     pub(crate) aliases: Vec<Mapping>,
+    /// Vite's `define`, as written, for the dependencies' bundler.
+    pub(crate) define_pairs: Vec<Define>,
+    /// The same, checked, for the transform of the pages' own modules.
+    pub(crate) defines: Defines,
     /// Folders outside the root that hold sources of the pages.
     pub(crate) watched: Vec<PathBuf>,
     /// Files served as they are.
@@ -39,6 +43,7 @@ struct Given {
     pages: Option<PathBuf>,
     port: Option<u16>,
     aliases: Vec<Mapping>,
+    defines: Vec<Define>,
     watched: Vec<PathBuf>,
     public: Option<PathBuf>,
     routes: Vec<Mapping>,
@@ -52,6 +57,7 @@ impl Given {
             "--pages" => self.pages = Some(canonical(&PathBuf::from(value))?),
             "--port" => self.port = Some(port(&text(flag, value)?)?),
             "--alias" => self.aliases.push(mapping(flag, value)?),
+            "--define" => self.defines.push(define(&text(flag, value)?)?),
             "--watch" => self.watched.push(canonical(&PathBuf::from(value))?),
             // A project without the folder has no public files yet
             "--public" => self.public = Some(value.into()),
@@ -109,6 +115,8 @@ impl Args {
             pages: required(given.pages, "--pages")?,
             port: required(given.port, "--port")?,
             aliases: given.aliases,
+            defines: Defines::new(&given.defines)?,
+            define_pairs: given.defines,
             watched,
             public: given.public,
             routes: given.routes,
@@ -142,7 +150,11 @@ mod tests {
             Args::parse(arguments).unwrap_err().to_string()
         };
         assert_eq!(parse(&[]), "--root is required");
-        assert_eq!(parse(&["--define", "a"]), "unknown argument --define");
+        assert_eq!(parse(&["--defines", "a"]), "unknown argument --defines");
+        assert_eq!(
+            parse(&["--define", "a"]),
+            "--define needs <name>=<expression>, not a"
+        );
         assert_eq!(parse(&["--port", "x"]), "--port needs a port number, not x");
     }
 }

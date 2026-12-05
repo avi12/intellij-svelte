@@ -2,11 +2,74 @@
 
 use std::path::{Path, PathBuf};
 
+use oxc::transformer_plugins::ReplaceGlobalDefinesConfig;
+
 use crate::error::{Error, Result};
 use crate::module_id::ModuleId;
 
 /// An import specifier and the path it leads to.
 pub type Mapping = (String, PathBuf);
+
+/// A global name and the expression that stands in for it, as Vite's `define` has them.
+pub type Define = (String, String);
+
+pub(crate) const ASSIGNMENT: char = '=';
+
+/// Reads one `<name>=<expression>`.
+///
+/// # Errors
+///
+/// When the text has no `=`.
+pub fn define(text: &str) -> Result<Define> {
+    text.split_once(ASSIGNMENT)
+        .map(|(name, value)| (name.to_owned(), value.to_owned()))
+        .ok_or_else(|| Error::Usage(format!("--define needs <name>=<expression>, not {text}")))
+}
+
+/// What a define of an `import.meta.env` variable starts with.
+const ENV_PREFIX: &str = "import.meta.env.";
+
+/// The replacements of `define`, checked once and shared by every transform.
+#[derive(Debug, Clone, Default)]
+pub struct Defines {
+    config: Option<ReplaceGlobalDefinesConfig>,
+    /// The `import.meta.env` variables a define names, which win over the environment, as in Vite.
+    env_names: Box<[String]>,
+}
+
+impl Defines {
+    /// # Errors
+    ///
+    /// When a name is no identifier, property chain or `typeof` of one, or a value no expression.
+    pub fn new(defines: &[Define]) -> Result<Self> {
+        if defines.is_empty() {
+            return Ok(Self::default());
+        }
+        let env_names = defines
+            .iter()
+            .filter_map(|(name, _)| name.strip_prefix(ENV_PREFIX))
+            .map(str::to_owned)
+            .collect();
+        ReplaceGlobalDefinesConfig::new(defines)
+            .map(|config| Self {
+                config: Some(config),
+                env_names,
+            })
+            .map_err(|diagnostics| {
+                let reasons: Vec<String> = diagnostics.iter().map(ToString::to_string).collect();
+                Error::Usage(format!("--define: {}", reasons.join("; ")))
+            })
+    }
+
+    pub(crate) fn config(&self) -> Option<&ReplaceGlobalDefinesConfig> {
+        self.config.as_ref()
+    }
+
+    /// Whether a define stands for `import.meta.env.<name>`.
+    pub(crate) fn is_env_defined(&self, name: &str) -> bool {
+        self.env_names.iter().any(|defined| defined == name)
+    }
+}
 
 /// What differs between the frameworks served.
 #[derive(Debug, Clone)]
@@ -44,6 +107,8 @@ pub struct Config {
     pub ignored: Vec<String>,
     /// Import prefixes and the folders or files they stand for.
     pub aliases: Vec<Mapping>,
+    /// Global names and the expressions that replace them in every served module.
+    pub defines: Defines,
     /// Exact specifiers that are no package, and the file each one is.
     pub modules: Vec<Mapping>,
     /// Whether the host already runs the modules, so none is started: it says which they are.

@@ -7,8 +7,10 @@ use oxc::parser::Parser;
 use oxc::semantic::SemanticBuilder;
 use oxc::span::{SourceType, Span};
 use oxc::transformer::{TransformOptions, Transformer};
+use oxc::transformer_plugins::ReplaceGlobalDefines;
 
 use crate::code::transform::rewrite::Rewriter;
+use crate::config::Defines;
 use crate::error::{Error, Result};
 use crate::module_id::ModuleId;
 
@@ -36,11 +38,13 @@ pub(crate) type Rewrite<'r> = dyn FnMut(&str) -> Result<String> + 'r;
 /// Returns `source` as JavaScript, with every static specifier, every literal dynamic one and
 /// every dependency of `import.meta.hot.accept` passed through `rewrite` when there is one.
 /// `JavaScript` keeps its text but for those literals, so its source map still holds; `TypeScript`
-/// is printed again, with a source map when it is served. The text is parsed once.
+/// is printed again, with a source map when it is served, and so is `JavaScript` that `defines`
+/// changed. The text is parsed once.
 pub(crate) fn transform(
     id: &ModuleId,
     source: &str,
     language: Language,
+    defines: &Defines,
     rewrite: Option<&mut Rewrite<'_>>,
 ) -> Result<String> {
     let failed = |messages: Vec<String>| Error::Transform {
@@ -57,23 +61,32 @@ pub(crate) fn transform(
     }
     let mut program = parsed.program;
     let is_typescript = language == Language::TypeScript;
-    if is_typescript {
-        let scoping = SemanticBuilder::new()
+    let mut is_defined = false;
+    if is_typescript || defines.config().is_some() {
+        let mut scoping = SemanticBuilder::new()
             .with_excess_capacity(2.0)
             .build(&program)
             .semantic
             .into_scoping();
-        let options = TransformOptions::default();
-        let transformed = Transformer::new(&allocator, id.as_path(), &options)
-            .build_with_scoping(scoping, &mut program);
-        if !transformed.diagnostics.is_empty() {
-            return Err(failed(
-                transformed
-                    .diagnostics
-                    .iter()
-                    .map(ToString::to_string)
-                    .collect(),
-            ));
+        if is_typescript {
+            let options = TransformOptions::default();
+            let transformed = Transformer::new(&allocator, id.as_path(), &options)
+                .build_with_scoping(scoping, &mut program);
+            if !transformed.diagnostics.is_empty() {
+                return Err(failed(
+                    transformed
+                        .diagnostics
+                        .iter()
+                        .map(ToString::to_string)
+                        .collect(),
+                ));
+            }
+            scoping = transformed.scoping;
+        }
+        if let Some(config) = defines.config() {
+            is_defined = ReplaceGlobalDefines::new(&allocator, config.clone())
+                .build(scoping, &mut program)
+                .changed;
         }
     }
     let is_served = rewrite.is_some();
@@ -91,7 +104,7 @@ pub(crate) fn transform(
         }
         edits = rewriter.edits;
     }
-    if !is_typescript {
+    if !is_typescript && !is_defined {
         return splice(source, edits).ok_or_else(|| failed(vec!["bad import position".to_owned()]));
     }
     // A bare file name resolves against the module's own URL
@@ -135,6 +148,7 @@ pub(crate) fn splice(source: &str, mut edits: Vec<Edit>) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use crate::code::transform::*;
+    use crate::config::Define;
     use crate::error::Error;
     use crate::module_id::ModuleId;
 
@@ -161,7 +175,14 @@ mod tests {
             seen.push(specifier.to_owned());
             Ok(format!("rewritten:{specifier}"))
         };
-        let code = transform(&id(), source, Language::TypeScript, Some(&mut rewrite)).unwrap();
+        let code = transform(
+            &id(),
+            source,
+            Language::TypeScript,
+            &Defines::default(),
+            Some(&mut rewrite),
+        )
+        .unwrap();
         assert_eq!(seen, ["./used", "./effect", "./all", "./named", "./lazy"]);
         for specifier in &seen {
             assert!(
@@ -176,7 +197,14 @@ mod tests {
     #[test]
     fn stripping_alone_keeps_specifiers_and_runes() {
         let source = "import { a } from \"./a\"; export let count: number = $state(a);";
-        let code = transform(&id(), source, Language::TypeScript, None).unwrap();
+        let code = transform(
+            &id(),
+            source,
+            Language::TypeScript,
+            &Defines::default(),
+            None,
+        )
+        .unwrap();
         assert!(
             code.contains("\"./a\"") && code.contains("$state(a)"),
             "{code}"
@@ -187,7 +215,14 @@ mod tests {
     fn javascript_keeps_its_text_and_accept_dependencies_are_rewritten() {
         let source = "import a from \"./a\";\n\n  import.meta.hot?.accept('./a', a);\n";
         let mut rewrite = |specifier: &str| Ok(format!("id:{specifier}"));
-        let code = transform(&id(), source, Language::JavaScript, Some(&mut rewrite)).unwrap();
+        let code = transform(
+            &id(),
+            source,
+            Language::JavaScript,
+            &Defines::default(),
+            Some(&mut rewrite),
+        )
+        .unwrap();
         assert_eq!(
             code,
             "import a from \"id:./a\";\n\n  import.meta.hot?.accept(\"id:./a\", a);\n"
@@ -196,9 +231,54 @@ mod tests {
 
     #[test]
     fn syntax_errors_and_failed_rewrites_are_errors() {
-        assert!(transform(&id(), "const =", Language::TypeScript, None).is_err());
+        assert!(transform(
+            &id(),
+            "const =",
+            Language::TypeScript,
+            &Defines::default(),
+            None
+        )
+        .is_err());
         let mut rewrite = |_: &str| Err(Error::Compile("no".to_owned()));
         let source = "import \"./a\";";
-        assert!(transform(&id(), source, Language::JavaScript, Some(&mut rewrite)).is_err());
+        assert!(transform(
+            &id(),
+            source,
+            Language::JavaScript,
+            &Defines::default(),
+            Some(&mut rewrite)
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn defines_replace_globals_in_both_languages_but_not_shadowed_names() {
+        let pairs: [Define; 2] = [
+            ("__VERSION__".to_owned(), "\"1.2\"".to_owned()),
+            ("import.meta.env.FLAG".to_owned(), "true".to_owned()),
+        ];
+        let defines = Defines::new(&pairs).unwrap();
+        let source = "const a: string = __VERSION__; const f = import.meta.env.FLAG;
+                      function g(__VERSION__) { return __VERSION__; }";
+        for language in [Language::TypeScript, Language::JavaScript] {
+            let source = if language == Language::TypeScript {
+                source.to_owned()
+            } else {
+                source.replace(": string", "")
+            };
+            let code = transform(&id(), &source, language, &defines, None).unwrap();
+            assert!(code.contains("const a = \"1.2\""), "{code}");
+            assert!(code.contains("const f = true"), "{code}");
+            assert!(code.contains("return __VERSION__"), "{code}");
+        }
+        let untouched = "const b = other;";
+        let code = transform(&id(), untouched, Language::JavaScript, &defines, None).unwrap();
+        assert_eq!(code, untouched);
+    }
+
+    #[test]
+    fn a_define_that_is_no_expression_is_refused() {
+        let pairs: [Define; 1] = [("A".to_owned(), "1 +".to_owned())];
+        assert!(Defines::new(&pairs).is_err());
     }
 }

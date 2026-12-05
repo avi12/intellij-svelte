@@ -5,7 +5,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use crate::code::expand::Expander;
 use crate::code::transform::{transform, Language};
-use crate::config::{Config, Profile};
+use crate::config::{Config, Defines, Profile};
 use crate::error::{Error, Result};
 use crate::files::resolve::{ProjectResolver, Target};
 use crate::files::store::kind::Kind;
@@ -57,6 +57,7 @@ pub(crate) enum Load {
 pub(crate) struct ModuleStore {
     resolver: ProjectResolver,
     expander: Expander,
+    defines: Defines,
     profile: Profile,
     entries: HashMap<ModuleId, Entry>,
     failed: BTreeSet<ModuleId>,
@@ -66,7 +67,13 @@ impl ModuleStore {
     pub(crate) fn new(config: &Config) -> Self {
         Self {
             resolver: ProjectResolver::new(config),
-            expander: Expander::new(&config.root, &config.profile),
+            expander: Expander::new(
+                &config.root,
+                &config.profile,
+                &config.aliases,
+                &config.defines,
+            ),
+            defines: config.defines.clone(),
             profile: config.profile.clone(),
             entries: HashMap::new(),
             failed: BTreeSet::new(),
@@ -189,7 +196,7 @@ impl ModuleStore {
             })
         };
         let input = expanded.as_deref().unwrap_or(text);
-        let code = transform(id, input, language, Some(&mut rewrite))?;
+        let code = transform(id, input, language, &self.defines, Some(&mut rewrite))?;
         let expansion = expanded.map(|output| Expansion {
             input: text.to_owned(),
             language,

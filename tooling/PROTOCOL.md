@@ -40,7 +40,10 @@ vscode-svelte): its profile also names the `package.json` alias fields and the s
   package of a workspace
 - `--ignore <name>` (repeatable): a directory name whose changes are not the project's, besides `node_modules`,
   `.git` and `target`
-- `--alias <prefix>=<path>` (repeatable): the config's import aliases; `tsconfig.json` `paths` need nothing
+- `--alias <prefix>=<path>` (repeatable): the config's import aliases; `tsconfig.json` `paths` need nothing. An
+  `import.meta.glob` pattern may start with one
+- `--define <name>=<expression>` (repeatable): Vite's `define`, a global name, property chain or `typeof` of one and
+  the expression oxc puts in its place in every served module
 - `--module <specifier>=<file>` (repeatable): a specifier that names no package (`intellij-svelte:stylesheets`)
 
 The entry is a file `prepare` writes into the output folder. `/a/b` is read from the project root unless it names a
@@ -154,7 +157,8 @@ replaced versions stay in memory until the process ends.
 and is the core's host: it compiles (`.svelte` and rune modules with the project's Svelte, in a Node child; stylesheets,
 JSON and assets itself), serves modules over HTTP and pushes updates to the open pages, which are never reloaded.
 
-`web-hot --root <project> --pages <folder> --port <n>`, and `--alias`, `--watch`, `--public <folder>`,
+`web-hot --root <project> --pages <folder> --port <n>`, and `--alias`, `--define` (also applied to the pre-bundled
+dependencies), `--watch`, `--public <folder>`,
 `--route <url suffix>=<file>`, `--node <executable>`. It listens on both loopback addresses, prints its origin once it
 does, and ends when its input ends. A line `public <path>` on its input says that the public file at that path from the
 public folder changed: the open pages fetch it again where they show it.

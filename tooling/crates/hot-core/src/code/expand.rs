@@ -12,7 +12,7 @@ use oxc::parser::Parser;
 use oxc::span::Span;
 
 use crate::code::transform::{splice, Edit, Language};
-use crate::config::Profile;
+use crate::config::{Defines, Mapping, Profile};
 use crate::error::{Error, Result};
 use crate::module_id::ModuleId;
 
@@ -27,7 +27,9 @@ const MARKERS: [&str; 2] = ["import.meta.glob", "import.meta.env"];
 /// The project's side of the replacements.
 pub(crate) struct Expander {
     root: PathBuf,
+    bases: glob::Bases,
     env: Environment,
+    defines: Defines,
 }
 
 enum Found<'a> {
@@ -35,13 +37,13 @@ enum Found<'a> {
     Env,
 }
 
-#[derive(Default)]
-struct Finder<'a> {
+struct Finder<'a, 'd> {
+    defines: &'d Defines,
     found: Vec<(Span, Found<'a>)>,
     failure: Option<String>,
 }
 
-impl<'a> Visit<'a> for Finder<'a> {
+impl<'a> Visit<'a> for Finder<'a, '_> {
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
         if is_meta_member(&call.callee, "glob") {
             match glob::Request::read(call) {
@@ -60,6 +62,12 @@ impl<'a> Visit<'a> for Finder<'a> {
             self.found.push((member.span, Found::Env));
             return;
         }
+        // A defined variable is left whole for the define, which wins over the environment
+        if is_meta_member(&member.object, "env")
+            && self.defines.is_env_defined(&member.property.name)
+        {
+            return;
+        }
         walk::walk_static_member_expression(self, member);
     }
 }
@@ -72,10 +80,17 @@ fn is_meta_member(expression: &Expression<'_>, name: &str) -> bool {
 }
 
 impl Expander {
-    pub(crate) fn new(root: &Path, profile: &Profile) -> Self {
+    pub(crate) fn new(
+        root: &Path,
+        profile: &Profile,
+        aliases: &[Mapping],
+        defines: &Defines,
+    ) -> Self {
         Self {
             root: root.to_path_buf(),
+            bases: glob::Bases::new(root, aliases),
             env: Environment::load(root, profile),
+            defines: defines.clone(),
         }
     }
 
@@ -100,7 +115,11 @@ impl Expander {
         };
         let allocator = Allocator::default();
         let parsed = Parser::new(&allocator, source, language.source_type()).parse();
-        let mut finder = Finder::default();
+        let mut finder = Finder {
+            defines: &self.defines,
+            found: Vec::new(),
+            failure: None,
+        };
         finder.visit_program(&parsed.program);
         if let Some(reason) = finder.failure {
             return Err(failed(reason));
@@ -115,7 +134,7 @@ impl Expander {
             let mut replacement = match found {
                 Found::Env => self.env.literal().to_owned(),
                 Found::Glob(request) => {
-                    let expansion = request.expand(&self.root, id, i_call).map_err(failed)?;
+                    let expansion = request.expand(&self.bases, id, i_call).map_err(failed)?;
                     imports.push_str(&expansion.imports);
                     expansion.object
                 }
