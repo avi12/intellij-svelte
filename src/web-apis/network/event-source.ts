@@ -2,10 +2,10 @@
 
 import { holdUntilStop } from "#src/ide/session.js";
 
-import { EventSourceState } from "./enums.ts";
 import { createEventStreamParser } from "./event-stream.ts";
 import type { ServerEvent } from "./event-stream.ts";
 import { fetch } from "./fetch.ts";
+import { EventSourceState } from "./ready-state.ts";
 
 const DEFAULT_RETRY_MILLISECONDS = 3000;
 

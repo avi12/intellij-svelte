@@ -228,8 +228,6 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `EnumValue`                            | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
 | `EventSource`                          | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `EventSourceInit`                      | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `EventSourceState`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `EventSourceState`                     | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ExtensionBinding`                     | interface | [intellij-svelte/extensions (internal)](#internal-intellij-svelteextensions)            |
 | `ExtensionDefinition`                  | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `ExtensionDefinition`                  | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
@@ -249,8 +247,6 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `FilenameConflictAction`               | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `FilePickerAcceptType`                 | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `FileReader`                           | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `FileReaderState`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `FileReaderState`                      | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `FileSystemChangeRecord`               | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `FileSystemChangeType`                 | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `FileSystemChangeType`                 | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -6114,18 +6110,6 @@ const DownloadState = {
 } as const;
 ```
 
-### `EventSourceState`
-
-enum. `EventSource.readyState`, with the web's numbers. One of `EventSourceState`'s values.
-
-```ts
-const EventSourceState = {
-  CONNECTING: 0,
-  OPEN: 1,
-  CLOSED: 2
-} as const;
-```
-
 ### `ExtensionInstallType`
 
 enum. How the plugin got into the IDE. One of `ExtensionInstallType`'s values.
@@ -6171,18 +6155,6 @@ const FilenameConflictAction = {
   UNIQUIFY: "uniquify",
   OVERWRITE: "overwrite",
   PROMPT: "prompt"
-} as const;
-```
-
-### `FileReaderState`
-
-enum. A `FileReader`'s `readyState`, with the web's numbers. One of `FileReaderState`'s values.
-
-```ts
-const FileReaderState = {
-  EMPTY: 0,
-  LOADING: 1,
-  DONE: 2
 } as const;
 ```
 
@@ -7619,10 +7591,6 @@ interface EventSourceInit {
 }
 ```
 
-### `EventSourceState`
-
-Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
-
 ### `ExtensionInfo`
 
 interface. One plugin in `chrome.management`'s shape.
@@ -7703,10 +7671,6 @@ const reader = new FileReader();
 reader.onload = () => console.error(reader.result);
 reader.readAsText(await handle.getFile());
 ```
-
-### `FileReaderState`
-
-Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
 ### `FileSystemChangeRecord`
 

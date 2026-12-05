@@ -2,7 +2,7 @@
 
 import { holdUntilStop } from "#src/ide/session.js";
 
-import { FileReaderState } from "./enums.ts";
+import { FileReaderState } from "./reader-state.ts";
 
 type ReaderHandler = ((event: Event) => void) | null;
 

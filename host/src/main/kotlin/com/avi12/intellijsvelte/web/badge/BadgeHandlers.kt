@@ -6,7 +6,7 @@ import com.avi12.intellijsvelte.ide.SessionResources
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
-import com.avi12.intellijsvelte.wire.Field
+import com.avi12.intellijsvelte.wire.web.BadgeField
 import com.avi12.intellijsvelte.wire.web.BadgeMessage
 import com.intellij.openapi.application.EDT
 import com.intellij.openapi.application.invokeLater
@@ -21,7 +21,8 @@ private fun show(
   text: String?
 ) {
   if (!project.isDisposed) {
-    AppIcon.getInstance().setTextBadge(project, text)
+    // The one badge with text the platform offers
+    AppIcon.getInstance().setErrorBadge(project, text)
   }
 }
 
@@ -30,7 +31,7 @@ internal fun IdeContext.badgeHandlers(): Map<String, IdeHandler> {
   project.service<SessionResources>().onEnd { invokeLater { show(project, null) } }
   return mapOf(
     BadgeMessage.SET_APP_BADGE to { data ->
-      val text = data.member(Field.TEXT).stringOrNull()
+      val text = data.member(BadgeField.TEXT).stringOrNull()
       withContext(Dispatchers.EDT) { show(project, text) }
       JsonNull
     }

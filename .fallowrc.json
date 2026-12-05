@@ -73,7 +73,16 @@
     "removeAttribute",
     "addEventListener",
     "removeEventListener",
-    "focus"
+    "focus",
+    // The web's own members of IDBObjectStore, IDBIndex and IDBEvent: plugins call them, the package does not
+    "get",
+    "getKey",
+    "getAll",
+    "getAllKeys",
+    "count",
+    "openCursor",
+    "openKeyCursor",
+    "target"
   ],
   "rules": { "unused-enum-members": "warn" }
 }

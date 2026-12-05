@@ -7,9 +7,9 @@ import { createReleaseScope } from "#src/ide/session.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 import { ProxyMode, ProxyScheme } from "#src/web-apis/runtime/enums.js";
 
-import { EventSourceState } from "./enums.ts";
 import { EventSource } from "./event-source.ts";
 import { applyProxy, isProxied, proxyEnvironment } from "./fetch.ts";
+import { EventSourceState } from "./ready-state.ts";
 
 const PROXY = {
   mode: ProxyMode.FIXED_SERVERS,

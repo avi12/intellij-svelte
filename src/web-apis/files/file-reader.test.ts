@@ -4,8 +4,8 @@ import { test } from "node:test";
 
 import { createReleaseScope } from "#src/ide/session.js";
 
-import { FileReaderState } from "./enums.ts";
 import { FileReader } from "./file-reader.ts";
+import { FileReaderState } from "./reader-state.ts";
 
 test("FileReader reads text and data URLs", async () => {
   const reader = new FileReader();
