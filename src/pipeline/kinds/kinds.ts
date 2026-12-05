@@ -14,6 +14,7 @@ import { NAVIGATION_KINDS } from "./navigation/navigation-kinds.ts";
 import { buildToolKind } from "./project/build-tool.ts";
 import { checkinKind } from "./project/checkin.ts";
 import { fileTemplateKind } from "./project/file-template.ts";
+import { logColumnKind } from "./project/log-column.ts";
 import { projectTemplateKind } from "./project/project-template.ts";
 import { settingsKind } from "./views/settings.ts";
 import { statusBarKind, statusBarSurfaceKind } from "./views/status-bar.ts";
@@ -43,6 +44,7 @@ export const KINDS: readonly EntrypointKind[] = [
   bindKind(projectTemplateKind),
   bindKind(fileTemplateKind),
   bindKind(checkinKind),
+  bindKind(logColumnKind),
   bindKind(buildToolKind),
   bindKind(runConfigurationKind)
 ];

@@ -34,6 +34,7 @@ import { SecretsMessageType } from "#src/protocol/areas/platform/secrets.js";
 import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
 import { BuildToolMessageType } from "#src/protocol/areas/project/build-tool.js";
 import { CheckinMessageType } from "#src/protocol/areas/project/checkin.js";
+import { LogColumnMessageType } from "#src/protocol/areas/project/log-column.js";
 import { TemplatesMessageType } from "#src/protocol/areas/project/templates.js";
 import { ActionsMessageType } from "#src/protocol/areas/ui/actions.js";
 import { CanvasMessageType } from "#src/protocol/areas/ui/canvas.js";
@@ -97,6 +98,7 @@ export const MessageType = {
   ...PostfixMessageType,
   ...RenameMessageType,
   ...RefactoringMessageType,
+  ...LogColumnMessageType,
   ...FormatterMessageType,
   ...FoldingMessageType,
   ...LineMarkersMessageType,
@@ -131,4 +133,4 @@ export const MessageType = {
 export type MessageType = (typeof MessageType)[keyof typeof MessageType];
 
 /** The version both ends must agree on in `hello`; bump it when a message changes shape. */
-export const PROTOCOL_VERSION = 25;
+export const PROTOCOL_VERSION = 26;

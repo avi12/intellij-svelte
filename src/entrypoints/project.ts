@@ -1,5 +1,6 @@
 import type { BuildToolOptions } from "#src/pipeline/kinds/project/build-tool.js";
 import type { CheckinOptions } from "#src/pipeline/kinds/project/checkin.js";
+import type { LogColumnOptions } from "#src/pipeline/kinds/project/log-column.js";
 import type { TemplateOptions } from "#src/pipeline/kinds/project/template.js";
 
 // Each helper returns what it is given: it exists for the types, so an entrypoint is checked as it is written.
@@ -56,5 +57,21 @@ export function defineCheckinHandler(options: CheckinOptions) {
  * @see https://plugins.jetbrains.com/docs/intellij/external-system-integration.html
  */
 export function defineBuildTool(options: BuildToolOptions) {
+  return options;
+}
+
+/**
+ * A column of the VCS Log, from `<name>.column.ts`. `values` is given the commits the Log is about to show and returns
+ * one cell for each, in their order; the host keeps them until `refreshProviders("column")` or an edit.
+ *
+ * @example
+ * export const column = defineLogColumn({
+ *   title: "Ticket",
+ *   values: commits => commits.map(({ subject }) => /[A-Z]+-\d+/.exec(subject)?.[0])
+ * });
+ * @param options - The header, the cells and whether it shows by default.
+ * @returns The options.
+ */
+export function defineLogColumn(options: LogColumnOptions) {
   return options;
 }

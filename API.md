@@ -191,6 +191,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineI18n`                           | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `defineInlays`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineIntentions`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineLogColumn`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineMarkers`                        | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineMessaging`                      | function  | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `definePostfixTemplates`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -434,6 +435,9 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `loadStorage`                          | function  | [intellij-svelte/web-apis/storage (internal)](#internal-intellij-svelteweb-apisstorage) |
 | `localeChain`                          | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
 | `localStorage`                         | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `logColumnFeature`                     | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `LogColumnOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `LogCommit`                            | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `management`                           | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Manifest`                             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `markersFeature`                       | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
@@ -2720,6 +2724,29 @@ export const intentions = defineIntentions({
 });
 ```
 
+### `defineLogColumn`
+
+function. A column of the VCS Log, from `<name>.column.ts`. `values` is given the commits the Log is about to show and returns one cell for each, in their order; the host keeps them until `refreshProviders("column")` or an edit.
+
+```ts
+function defineLogColumn(options: LogColumnOptions): {
+  title: string;
+  values: (
+    commits: readonly import("./index.ts").LogCommit[]
+  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<readonly (string | null | undefined)[]>;
+  isShownByDefault?: boolean | undefined;
+};
+```
+
+Example:
+
+```ts
+export const column = defineLogColumn({
+  title: "Ticket",
+  values: commits => commits.map(({ subject }) => /[A-Z]+-\d+/.exec(subject)?.[0])
+});
+```
+
 ### `defineMarkers`
 
 function. Icons in the gutter beside lines, from `<name>.markers.ts`: a click opens the `target`, or lists them to choose from when there are several.
@@ -3592,6 +3619,33 @@ type LinkTarget = {
 };
 ```
 
+### `LogColumnOptions`
+
+type. The options of a column entrypoint as it writes them.
+
+```ts
+type LogColumnOptions = {
+  title: string; // The header, and the name in the Log's column menu.
+  values: ColumnValues; // One cell per commit, in their order.
+  isShownByDefault?: boolean; // Shown without the user turning it on; true unless said otherwise. (default: true)
+};
+```
+
+### `LogCommit`
+
+type. A commit of the VCS Log, as a column's `values` is given it.
+
+```ts
+type LogCommit = {
+  hash: string;
+  root: string; // The repository's folder, with forward slashes.
+  author: string;
+  email: string;
+  subject: string;
+  time: number; // When it was committed, in milliseconds since 1970.
+};
+```
+
 ### `Manifest`
 
 type. The manifest once checked, with every default filled in.
@@ -3909,7 +3963,7 @@ type. The options of a settings page as an entrypoint writes them; all optional.
 ```ts
 type SettingsPageOptions = {
   title?: string; // The `displayName` of the page: its name in the Settings tree (the file's name when left out).
-  parent?: "language" | "project" | "root" | "appearance" | "editor" | "build" | "build.tools" | "tools"; // The `parentId` of the page: the section it appears under (Tools when left out). (default: SettingsParent.TOOLS)
+  parent?: "language" | "root" | "project" | "appearance" | "editor" | "build" | "build.tools" | "tools"; // The `parentId` of the page: the section it appears under (Tools when left out). (default: SettingsParent.TOOLS)
   isProjectLevel?: boolean; // Whether the page is a `projectConfigurable` (settings of the open project) instead of an `applicationConfigurable` (the IDE's). (default: false)
 };
 ```
@@ -6283,7 +6337,8 @@ const ProviderKind = {
   STRUCTURE: "structure",
   COLORS: "colors",
   SYMBOLS: "symbols",
-  SEARCH: "search"
+  SEARCH: "search",
+  COLUMN: "column"
 } as const;
 ```
 
@@ -12043,6 +12098,22 @@ runPlugin({ features: [formatterFeature({ markdown: formatter })] });
 ### `LanguageDocument`
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `logColumnFeature`
+
+function. Answers the host's `logColumnValues` with a column entrypoint's cells.
+
+```ts
+function logColumnFeature(
+  providers: Readonly<Record<string, Pick<LogColumnOptions, "values">>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [logColumnFeature({ ticket: column })] });
+```
 
 ### `markersFeature`
 

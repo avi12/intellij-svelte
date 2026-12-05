@@ -18,6 +18,7 @@ import { referencesFeature } from "#src/app/features/language/references.js";
 import { searchFeature } from "#src/app/features/navigation/search.js";
 import { structureFeature } from "#src/app/features/navigation/structure.js";
 import { symbolsFeature } from "#src/app/features/navigation/symbols.js";
+import { logColumnFeature } from "#src/app/features/project/log-column.js";
 import { refreshProviders } from "#src/ide/project/providers.js";
 
 // Under `dev` the providers of the language kinds are not part of the entry: a
@@ -32,6 +33,8 @@ const providerSchema = z.looseObject({
 });
 /** A postfix entrypoint has no `run` of its own: each of its templates has one. */
 const templatesSchema = z.looseObject({ templates: z.record(z.string(), providerSchema) });
+
+const columnSchema = z.looseObject({ values: providerSchema.shape.run });
 
 function table<Options>({
   feature,
@@ -79,7 +82,11 @@ const TABLES = {
   colors: table({ feature: colorsFeature }),
   structure: table({ feature: structureFeature }),
   symbols: table({ feature: symbolsFeature }),
-  search: table({ feature: searchFeature })
+  search: table({ feature: searchFeature }),
+  column: table({
+    feature: logColumnFeature,
+    shape: columnSchema
+  })
 };
 
 /** The kinds `dev` swaps providers of; a test holds it to the language kinds. */

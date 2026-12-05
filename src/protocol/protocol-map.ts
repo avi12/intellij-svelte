@@ -34,6 +34,7 @@ import type { SecretsProtocolMap } from "./areas/platform/secrets.ts";
 import type { SessionProtocolMap } from "./areas/platform/session.ts";
 import type { BuildToolProtocolMap } from "./areas/project/build-tool.ts";
 import type { CheckinProtocolMap } from "./areas/project/checkin.ts";
+import type { LogColumnProtocolMap } from "./areas/project/log-column.ts";
 import type { TemplatesProtocolMap } from "./areas/project/templates.ts";
 import type { ActionsProtocolMap } from "./areas/ui/actions.ts";
 import type { CanvasProtocolMap } from "./areas/ui/canvas.ts";
@@ -100,6 +101,7 @@ export interface IdeProtocolMap
     PostfixProtocolMap,
     RenameProtocolMap,
     RefactoringProtocolMap,
+    LogColumnProtocolMap,
     FormatterProtocolMap,
     FoldingProtocolMap,
     LineMarkersProtocolMap,

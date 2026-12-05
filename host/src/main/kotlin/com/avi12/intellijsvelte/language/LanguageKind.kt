@@ -31,7 +31,8 @@ internal enum class LanguageKind(
   STRUCTURE("structure", MessageType.DOCUMENT_SYMBOLS),
   COLORS("colors", MessageType.DOCUMENT_COLORS),
   SYMBOLS("symbols", MessageType.WORKSPACE_SYMBOLS),
-  SEARCH("search", MessageType.SEARCH);
+  SEARCH("search", MessageType.SEARCH),
+  COLUMN("column", MessageType.LOG_COLUMN_VALUES);
 
   /** Every provider of this kind; read once, since the properties are part of the plugin. */
   val providers: List<ProviderSpec> by HostSettings.derived { ProviderSpec.parseAll(HostSettings.valueOf(property)) }

@@ -8,6 +8,7 @@ export { hoverFeature } from "#src/app/features/language/hover.js";
 export { inlaysFeature } from "#src/app/features/language/inlays.js";
 export { referencesFeature } from "#src/app/features/language/references.js";
 export { postfixFeature } from "#src/app/features/language/editing/postfix.js";
+export { logColumnFeature } from "#src/app/features/project/log-column.js";
 export { refactoringFeature } from "#src/app/features/language/editing/refactoring.js";
 export { renameFeature } from "#src/app/features/language/editing/rename.js";
 export { formatterFeature } from "#src/app/features/language/editing/formatter.js";

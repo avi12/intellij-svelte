@@ -34,6 +34,7 @@ import { SECRETS_SCHEMAS } from "#src/protocol/areas/platform/secrets.js";
 import { SESSION_SCHEMAS } from "#src/protocol/areas/platform/session.js";
 import { BUILD_TOOL_SCHEMAS } from "#src/protocol/areas/project/build-tool.js";
 import { CHECKIN_SCHEMAS } from "#src/protocol/areas/project/checkin.js";
+import { LOG_COLUMN_SCHEMAS } from "#src/protocol/areas/project/log-column.js";
 import { TEMPLATES_SCHEMAS } from "#src/protocol/areas/project/templates.js";
 import { ACTIONS_SCHEMAS } from "#src/protocol/areas/ui/actions.js";
 import { CANVAS_SCHEMAS } from "#src/protocol/areas/ui/canvas.js";
@@ -101,6 +102,7 @@ export const MESSAGE_SCHEMAS = {
   ...POSTFIX_SCHEMAS,
   ...RENAME_SCHEMAS,
   ...REFACTORING_SCHEMAS,
+  ...LOG_COLUMN_SCHEMAS,
   ...FORMATTER_SCHEMAS,
   ...FOLDING_SCHEMAS,
   ...LINE_MARKERS_SCHEMAS,

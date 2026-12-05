@@ -19,6 +19,7 @@ import { NAVIGATION_KINDS } from "./navigation/navigation-kinds.ts";
 import { buildToolKind } from "./project/build-tool.ts";
 import { checkinKind } from "./project/checkin.ts";
 import { fileTemplateKind } from "./project/file-template.ts";
+import { logColumnKind } from "./project/log-column.ts";
 import { projectTemplateKind } from "./project/project-template.ts";
 import { settingsKind } from "./views/settings.ts";
 import { statusBarKind, statusBarSurfaceKind } from "./views/status-bar.ts";
@@ -56,6 +57,7 @@ test("the registry lists every kind once, each naming its entrypoints by a `name
     projectTemplateKind.kind,
     fileTemplateKind.kind,
     checkinKind.kind,
+    logColumnKind.kind,
     buildToolKind.kind,
     runConfigurationKind.kind
   ]);
