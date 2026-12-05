@@ -485,6 +485,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `refreshProviders`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `Register`                             | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Register`                             | interface | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `ReleaseChannel`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `removeEventListener`                  | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `RemoveListener`                       | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `RenameContext`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -2067,6 +2068,7 @@ type Config = {
   activeWhen?: { dependsOn?: string | readonly string[] | undefined; fileExists?: string | readonly string[] | undefined; }; // When the plugin is active: its actions, tool windows and providers are hidden in a project where this does not hold.
   actionGroups?: readonly { id: string; text: string; parent?: string | undefined; isPopup?: boolean | undefined; anchor?: "first" | "last" | undefined; }[]; // Groups of the plugin's own for its actions: each a submenu of `parent` (the Tools menu when left out). (default: [])
   externalActionGroups?: readonly string[]; // Groups of the IDE or of another plugin that are not in `ActionGroup`, which actions and groups may also be put in. (default: [])
+  publish?: { channel?: "stable" | "eap" | "beta" | "alpha" | "nightly" | undefined; hidden?: boolean | undefined; }; // What `intellij-svelte publish` sends with the zip; read on every run.
   vite?: { resolve?: { alias?: Record<string, string> | undefined; } | undefined; }; // What the bundler is told beyond the project's own `tsconfig` `paths`, which it honours already.
 };
 ```
@@ -6351,6 +6353,20 @@ const RecordingState = {
   INACTIVE: "inactive",
   RECORDING: "recording",
   PAUSED: "paused"
+} as const;
+```
+
+### `ReleaseChannel`
+
+enum. The Marketplace release channel an update goes to; `STABLE` is the one every IDE reads. One of the values of `ReleaseChannel`.
+
+```ts
+const ReleaseChannel = {
+  STABLE: "stable",
+  EAP: "eap",
+  BETA: "beta",
+  ALPHA: "alpha",
+  NIGHTLY: "nightly"
 } as const;
 ```
 

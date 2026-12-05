@@ -1,4 +1,4 @@
-// The commands that run to an end: `create`, `metadata`, `prepare`, `build`, and the preparing the native dev loop asks for.
+// The commands that run to an end: `create`, `metadata`, `prepare`, `build`, `sign`, `publish`, and the preparing the native dev loop asks for.
 
 import { registerHooks } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -75,6 +75,19 @@ export async function runCommand({ values, positionals }: Arguments) {
 
   if (name === Command.METADATA) {
     await runMetadataCommand({ ide: values.ide });
+    return;
+  }
+
+  const isRelease = name === Command.SIGN || name === Command.PUBLISH;
+  if (isRelease) {
+    // The config imports the package, as it does for a build.
+    registerHooks(svelteHooks());
+    const { runRelease } = await import("./release/release.ts");
+    await runRelease({
+      command: name,
+      values
+    });
+    exitOnceWritten();
     return;
   }
 

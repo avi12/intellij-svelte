@@ -18,6 +18,7 @@ export { HighlighterLayer, LineStatus } from "./protocol/areas/editor/decoration
 export { MessageIcon } from "./protocol/areas/ui/dialogs.ts";
 export { NotificationType } from "./protocol/areas/ui/notifications.ts";
 export { ProgressLocation } from "./protocol/areas/ui/progress.ts";
+export { ReleaseChannel } from "./cli/release/channel.ts";
 export { ProviderKind } from "./protocol/areas/language/providers.ts";
 export { SettingsParent } from "./pipeline/kinds/views/settings.ts";
 export { StatusBarAnchor, StatusBarPosition } from "./pipeline/kinds/views/status-bar.ts";

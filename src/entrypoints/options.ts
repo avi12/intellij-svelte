@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { bridgeSchema } from "#src/bridge/config.js";
+import { publishSchema } from "#src/cli/release/channel.js";
 import { i18nSchema } from "#src/i18n/config.js";
 import { declarativeSchema, resourcesSchema } from "#src/manifest/declarative.js";
 import { viteOptionsSchema } from "#src/pipeline/bundle/aliases.js";
@@ -71,6 +72,8 @@ export const configSchema = z.object({
   actionGroups: z.array(actionGroupSchema).readonly().default([]),
   /** Groups of the IDE or of another plugin that are not in `ActionGroup`, which actions and groups may also be put in. */
   externalActionGroups: z.array(z.string().min(1)).readonly().default([]),
+  /** What `intellij-svelte publish` sends with the zip; read on every run. */
+  publish: publishSchema.optional(),
   /** What the bundler is told beyond the project's own `tsconfig` `paths`, which it honours already. */
   vite: viteOptionsSchema.optional()
 });

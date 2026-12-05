@@ -8,7 +8,9 @@ export const Command = {
   PREPARE: "prepare",
   BUILD: "build",
   DEV: "dev",
-  METADATA: "metadata"
+  METADATA: "metadata",
+  SIGN: "sign",
+  PUBLISH: "publish"
 } as const;
 
 export const USAGE = [
@@ -21,6 +23,14 @@ export const USAGE = [
   "           --open <project folder>: with --sandbox, the project it opens, instead of the plugin's own folder",
   "  build    build the plugin zip (in <outDir>/host/build/distributions)",
   "  prepare  only generate the host project and the bundle",
+  "  sign     sign the built zip into <name>-signed.zip, with CERTIFICATE_CHAIN and PRIVATE_KEY (or *_FILE), PRIVATE_KEY_PASSWORD",
+  "  publish  upload the zip to JetBrains Marketplace with PUBLISH_TOKEN, signing it first when the signing variables are set",
+  "           --zip <file>: the zip to sign or upload, instead of the built one; publish uploads it as it is",
+  "           --dry-run: check everything and say what would happen, without running Java or the network",
+  "           --channel <name>: stable (default), eap, beta, alpha or nightly",
+  "           --hidden: keep the update hidden after approval",
+  "           --host <url>: another Marketplace address",
+  "           --signer <jar>: a marketplace-zip-signer-cli.jar of your own, instead of the downloaded one",
   "  metadata read the IDE's extension points and types into its model, and print the census",
   "The IDE to build against and run is found for you (WebStorm or IntelliJ IDEA, newest); pin one with --ide or INTELLIJ_SVELTE_IDE_HOME"
 ].join("\n");
@@ -63,6 +73,25 @@ export function readArguments() {
         dev: {
           type: "boolean",
           default: false
+        },
+        zip: {
+          type: "string"
+        },
+        "dry-run": {
+          type: "boolean",
+          default: false
+        },
+        channel: {
+          type: "string"
+        },
+        hidden: {
+          type: "boolean"
+        },
+        host: {
+          type: "string"
+        },
+        signer: {
+          type: "string"
         },
         // The dev loop's own: the file to write what was prepared into (`dev-report.ts`).
         report: {

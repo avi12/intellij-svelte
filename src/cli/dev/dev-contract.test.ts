@@ -46,6 +46,7 @@ test("the loop is started with the flags of `dev`", () => {
     help: false,
     root: "plugin",
     sandbox: true,
+    "dry-run": false,
     dev: false,
     open: "app"
   };

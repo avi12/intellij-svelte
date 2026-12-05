@@ -752,9 +752,51 @@ Gradle runs on `JAVA_HOME` when it is Java 17 or newer, else on the Java the IDE
 | `intellij-svelte build`         | The plugin zip                                    |
 | `intellij-svelte prepare`       | Only the generated host project and the bundle    |
 | `intellij-svelte metadata`      | The IDE's extension points and types, as a census |
+| `intellij-svelte sign`          | The built zip, signed                             |
+| `intellij-svelte publish`       | The zip on JetBrains Marketplace                  |
 
 `--root <folder>` picks the plugin folder (the current one by default) and `--ide <IDE folder>` the IDE
 `dev --sandbox --open <project folder>` opens that project in a sandbox, for a plugin that works on other projects' files
+
+## Publishing
+
+```sh
+intellij-svelte build
+intellij-svelte publish --dry-run   # checks everything, says what would happen, sends nothing
+intellij-svelte publish             # signs when the signing variables are set, then uploads
+intellij-svelte sign                # only <name>-signed.zip, beside the built zip
+```
+
+Secrets come from environment variables, under the names of the
+[signing guide](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html), which also shows how to make a key
+
+| Variable               | What it holds                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| `PUBLISH_TOKEN`        | A token from "My Tokens" of your Marketplace profile; `publish` needs it              |
+| `CERTIFICATE_CHAIN`    | The certificate chain, as PEM text or its base64; or `CERTIFICATE_CHAIN_FILE`, a path |
+| `PRIVATE_KEY`          | The private key, the same way; or `PRIVATE_KEY_FILE`                                  |
+| `PRIVATE_KEY_PASSWORD` | The password of an encrypted key                                                      |
+
+The config says what to publish as; flags win over it. Both commands read the config, the variables and the key files
+on every run, so an edit applies to the next one, and none of it touches a running `dev`
+
+```ts
+import { defineConfig } from "intellij-svelte/entrypoints";
+import { ReleaseChannel } from "intellij-svelte/enums";
+
+export const config = defineConfig({
+  manifest,
+  publish: { channel: ReleaseChannel.BETA, hidden: false }
+});
+```
+
+- `--channel stable|eap|beta|alpha|nightly` (`stable` by default), `--hidden` to hold the update back after approval
+- `--zip <file>`: another zip; `publish` uploads it as it is, without signing it
+- The zip looked for is `<outDir>/host/build/distributions/<id>-<version>.zip`, so build after raising the version
+- The plugin's first version is [uploaded by hand](https://plugins.jetbrains.com/plugin/add); `publish` uploads updates
+- Signing runs JetBrains' [marketplace-zip-signer](https://github.com/JetBrains/marketplace-zip-signer), downloaded
+  once to `~/.intellij-svelte/tools` and checked against its digest (`--signer <jar>` for your own), on `JAVA_HOME`,
+  the IDE's Java or the `java` on the `PATH`. The key's password reaches it as a command-line argument
 
 ## Web view pages
 
