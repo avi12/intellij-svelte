@@ -28,7 +28,7 @@ const PANEL_SOURCE = `<script>
   let count = $state(0);
   export function bump() { count += 1; press(); }
 </script>
-<label>{TITLE}</label><label>{format(count)}</label><label>{store.presses}</label>`;
+<label>{TITLE}</label><label>{format(count)}</label><label>{store.presses}</label><label {...{ title: format("spread") }}></label>`;
 
 function storeSource(step: number) {
   return `export const store = $state({ presses: 0 });
@@ -80,8 +80,9 @@ test("an edit of an imported module keeps the component and the rune state it sh
   registerHooks(graph.hooks);
   const component = componentSchema.parse(await graph.load(PANEL)).default;
 
+  const sent: string[] = [];
   const host = createOpsHost({
-    send() {},
+    send: commit => sent.push(JSON.stringify(commit)),
     schedule: flush => flush()
   });
   const target = host.renderer.createFragment();
@@ -129,6 +130,8 @@ test("an edit of an imported module keeps the component and the rune state it sh
     source: formatSource("second")
   });
   assert.match(shown(), /second title.*second 1/u);
+  // A spread is applied by a managed effect, not a render effect
+  assert.match(sent.join(), /second spread/u);
 
   await edit({
     id: STORE,

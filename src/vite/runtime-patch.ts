@@ -44,7 +44,7 @@ function invalidate(signals) {
 }
 function rerun(effect) {
   for (let child = effect.first; child !== null; child = child.next) rerun(child);
-  if ((effect.f & (RENDER_EFFECT | BLOCK_EFFECT)) === 0 || (effect.f & BRANCH_EFFECT) !== 0) return;
+  if ((effect.f & (RENDER_EFFECT | BLOCK_EFFECT | MANAGED_EFFECT)) === 0 || (effect.f & BRANCH_EFFECT) !== 0) return;
   invalidate(effect.deps);
   set_signal_status(effect, DIRTY);
   schedule_effect(effect);
@@ -65,7 +65,7 @@ const patches: readonly FilePatch[] = [
       {
         from: "export function hmr(fn) {",
         to: [
-          'import { BLOCK_EFFECT, BRANCH_EFFECT, DERIVED, DESTROYED, DIRTY, RENDER_EFFECT } from "#client/constants";',
+          'import { BLOCK_EFFECT, BRANCH_EFFECT, DERIVED, DESTROYED, DIRTY, MANAGED_EFFECT, RENDER_EFFECT } from "#client/constants";',
           'import { Batch, flushSync, schedule_effect } from "../reactivity/batch.js";',
           'import { set_signal_status } from "../reactivity/status.js";',
           REFRESH,
