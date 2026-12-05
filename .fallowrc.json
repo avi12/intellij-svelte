@@ -54,7 +54,10 @@
   ],
   // The DOM shim's members are the DOM's own: Svelte's runtime calls them,
   // the package itself never does.
+  // onconnect and ondisconnect are navigator.serial, usb and hid's own, for the plugin to set
   "usedClassMembers": [
+    "onconnect",
+    "ondisconnect",
     "nodeType",
     "parentNode",
     "firstChild",

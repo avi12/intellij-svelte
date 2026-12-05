@@ -1,17 +1,15 @@
 import { existsSync, watch } from "node:fs";
 import path from "node:path";
 
-import { installAddon } from "./current.ts";
 import {
   ADDON_CACHE_DIRECTORY,
+  type AddonKind,
   contentHash,
   loadHashedCopy,
   type OpenLibrary,
   openLibrary,
-  pruneCopies,
-  RUNTIME_ADDON
+  pruneCopies
 } from "./load.ts";
-import { Addon } from "./platform.ts";
 
 /** How long the build must be quiet before it loads: cargo writes the library in more than one step. */
 const QUIET_MS = 300;
@@ -33,26 +31,30 @@ interface AddonWatch {
  * @returns The watch.
  * @throws {Error} When the first build does not load.
  * @example
- *   const addonWatch = watchAddonBuild({ artifact: "/repo/target/release/runtime_addon.dll" });
+ *   const addonWatch = watchAddonBuild({ artifact, kind: RUNTIME_ADDON, install: installAddon });
  */
-export function watchAddonBuild({
+export function watchAddonBuild<Exports>({
   artifact,
+  kind,
+  install,
   cacheDir = ADDON_CACHE_DIRECTORY,
   open = openLibrary
 }: {
   artifact: string;
+  kind: AddonKind<Exports>;
+  install: (addon: Exports) => void;
   cacheDir?: string;
   open?: OpenLibrary;
 }) {
   const first = loadHashedCopy({
     file: artifact,
-    kind: RUNTIME_ADDON,
+    kind,
     cacheDir,
     open
   });
-  installAddon(first.addon);
+  install(first.addon);
   pruneCopies({
-    addon: Addon.RUNTIME,
+    addon: kind.addon,
     cacheDir,
     keep: first.hash
   });
@@ -67,16 +69,16 @@ export function watchAddonBuild({
     try {
       const next = loadHashedCopy({
         file: artifact,
-        kind: RUNTIME_ADDON,
+        kind,
         cacheDir,
         open
       });
       loadedHash = next.hash;
-      installAddon(next.addon);
-      console.error(`Swapped in the runtime addon built at ${artifact}`);
+      install(next.addon);
+      console.error(`Swapped in the ${kind.addon.name} built at ${artifact}`);
       return true;
     } catch (error) {
-      console.error("The rebuilt runtime addon did not load; the previous one keeps running:", error);
+      console.error("The rebuilt addon did not load; the previous one keeps running:", error);
       return false;
     }
   }

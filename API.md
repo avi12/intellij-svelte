@@ -194,6 +194,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineToolWindow`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `DetectedLanguage`                     | interface | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `detectLanguage`                       | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `DeviceErrorName`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `DeviceErrorName`                      | enum      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `deviceMemory`                         | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Diagnostic`                           | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `DiagnosticFix`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -268,6 +270,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `findUnnamedWidgets`                   | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
 | `FixScope`                             | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `FixScope`                             | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `FlowControlType`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `FlowControlType`                      | enum      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `flushSchema`                          | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
 | `foldingFeature`                       | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `FoldingOptions`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -280,8 +284,17 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `formatMessage`                        | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
 | `formatterFeature`                     | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `FormatterOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `Gamepad`                              | type      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `GamepadEvent`                         | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `gamepadEvents`                        | const     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `GamepadMappingType`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `GamepadMappingType`                   | enum      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `geolocation`                          | const     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `GeolocationPosition`                  | type      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `GeolocationPositionError`             | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `getBattery`                           | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `GetDataType`                          | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `getGamepads`                          | function  | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `GetReturnType`                        | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `getScreenDetails`                     | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `getUILanguage`                        | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
@@ -295,6 +308,11 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `Handle`                               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Handle`                               | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
 | `HexColor`                             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `hid`                                  | const     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `HIDConnectionEvent`                   | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `HIDDevice`                            | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `HIDDeviceFilter`                      | interface | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `HIDInputReportEvent`                  | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `HighlighterLayer`                     | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `HighlighterLayer`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `HighlightersOptions`                  | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -420,6 +438,17 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `MessagingError`                       | class     | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `MessagingOptions`                     | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `MessagingSetup`                       | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `MIDIAccess`                           | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `MIDIConnectionEvent`                  | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `MIDIInput`                            | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `MIDIMessageEvent`                     | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `MIDIOutput`                           | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `MIDIPortConnectionState`              | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `MIDIPortConnectionState`              | enum      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `MIDIPortDeviceState`                  | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `MIDIPortDeviceState`                  | enum      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `MIDIPortType`                         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `MIDIPortType`                         | enum      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `MostVisitedURL`                       | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `mountEmbed`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `NAMED_TAGS`                           | const     | [intellij-svelte/testing (internal)](#internal-intellij-sveltetesting)                  |
@@ -458,6 +487,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `PagesOptions`                         | interface | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
 | `Panel`                                | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `PanelProps`                           | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ParityType`                           | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ParityType`                           | enum      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `parseCatalog`                         | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
 | `PasswordCredential`                   | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `PasswordCredentialData`               | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -476,6 +507,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `PopupPlacement`                       | enum      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `PopupProps`                           | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `positionAt`                           | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `PositionOptions`                      | interface | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `PostfixContext`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `postfixFeature`                       | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `PostfixOptions`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -550,6 +582,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `replaceSelection`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `RequestFrame`                         | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `requestFrameSchema`                   | const     | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
+| `requestMIDIAccess`                    | function  | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `resolveReferences`                    | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `ResponseFrame`                        | type      | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
 | `responseFrameSchema`                  | const     | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
@@ -589,6 +622,11 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `SentMessage`                          | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
 | `Separator`                            | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `seq`                                  | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `serial`                               | const     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `SerialOptions`                        | interface | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `SerialOutputSignals`                  | interface | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `SerialPort`                           | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `SerialPortFilter`                     | interface | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `servePages`                           | function  | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
 | `Session`                              | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `sessions`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -713,6 +751,19 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `UnknownCommandError`                  | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `UnnamedWidget`                        | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
 | `UpdateProperties`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `usb`                                  | const     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `USBConnectionEvent`                   | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `USBControlTransferParameters`         | interface | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `USBDevice`                            | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `USBDeviceFilter`                      | interface | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `USBDirection`                         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `USBDirection`                         | enum      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `USBRecipient`                         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `USBRecipient`                         | enum      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `USBRequestType`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `USBRequestType`                       | enum      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `USBTransferStatus`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `USBTransferStatus`                    | enum      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `userAgentData`                        | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `UserAgentPlatform`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `UserAgentPlatform`                    | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -6080,6 +6131,20 @@ const CredentialType = {
 } as const;
 ```
 
+### `DeviceErrorName`
+
+enum. The `DOMException` names the device APIs reject with, as a browser spells them. One of `DeviceErrorName`'s values.
+
+```ts
+const DeviceErrorName = {
+  NOT_FOUND: "NotFoundError",
+  NOT_ALLOWED: "NotAllowedError",
+  INVALID_STATE: "InvalidStateError",
+  NETWORK: "NetworkError",
+  NOT_SUPPORTED: "NotSupportedError"
+} as const;
+```
+
 ### `DiagnosticSeverity`
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
@@ -6205,9 +6270,30 @@ const FileSystemHandleKind = {
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
+### `FlowControlType`
+
+enum. `SerialOptions.flowControl`, as the web spells it. One of `FlowControlType`'s values.
+
+```ts
+const FlowControlType = {
+  NONE: "none",
+  HARDWARE: "hardware"
+} as const;
+```
+
 ### `FontStyle`
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `GamepadMappingType`
+
+enum. `Gamepad.mapping`. One of `GamepadMappingType`'s values.
+
+```ts
+const GamepadMappingType = {
+  STANDARD: "standard"
+} as const;
+```
 
 ### `GoTo`
 
@@ -6345,6 +6431,39 @@ const MessageIcon = {
 } as const;
 ```
 
+### `MIDIPortConnectionState`
+
+enum. `MIDIPort.connection`. One of `MIDIPortConnectionState`'s values.
+
+```ts
+const MIDIPortConnectionState = {
+  OPEN: "open",
+  CLOSED: "closed"
+} as const;
+```
+
+### `MIDIPortDeviceState`
+
+enum. `MIDIPort.state`. One of `MIDIPortDeviceState`'s values.
+
+```ts
+const MIDIPortDeviceState = {
+  CONNECTED: "connected",
+  DISCONNECTED: "disconnected"
+} as const;
+```
+
+### `MIDIPortType`
+
+enum. `MIDIPort.type`. One of `MIDIPortType`'s values.
+
+```ts
+const MIDIPortType = {
+  INPUT: "input",
+  OUTPUT: "output"
+} as const;
+```
+
 ### `NotificationGroupDisplayType`
 
 enum. Enum `com.intellij.notification.impl.NotificationGroupEP$DisplayType` What `displayType` of `com.intellij.notificationGroup` takes One of `NotificationGroupDisplayType`'s values.
@@ -6378,6 +6497,18 @@ enum. Why `runtime.onInstalled` fires. One of `OnInstalledReason`'s values.
 const OnInstalledReason = {
   INSTALL: "install",
   UPDATE: "update"
+} as const;
+```
+
+### `ParityType`
+
+enum. `SerialOptions.parity`, as the web spells it. One of `ParityType`'s values.
+
+```ts
+const ParityType = {
+  NONE: "none",
+  EVEN: "even",
+  ODD: "odd"
 } as const;
 ```
 
@@ -6617,6 +6748,52 @@ const ToolWindowExtractorMode = {
   PROJECTOR_INSTANCING: "PROJECTOR_INSTANCING",
   PROJECTOR_STEALING: "PROJECTOR_STEALING",
   UNSUPPORTED: "UNSUPPORTED"
+} as const;
+```
+
+### `USBDirection`
+
+enum. The direction `clearHalt` takes. One of `USBDirection`'s values.
+
+```ts
+const USBDirection = {
+  IN: "in",
+  OUT: "out"
+} as const;
+```
+
+### `USBRecipient`
+
+enum. `USBControlTransferParameters.recipient`. One of `USBRecipient`'s values.
+
+```ts
+const USBRecipient = {
+  DEVICE: "device",
+  INTERFACE: "interface",
+  ENDPOINT: "endpoint",
+  OTHER: "other"
+} as const;
+```
+
+### `USBRequestType`
+
+enum. `USBControlTransferParameters.requestType`. One of `USBRequestType`'s values.
+
+```ts
+const USBRequestType = {
+  STANDARD: "standard",
+  CLASS: "class",
+  VENDOR: "vendor"
+} as const;
+```
+
+### `USBTransferStatus`
+
+enum. The `status` of a transfer's result; a stall rejects instead. One of `USBTransferStatus`'s values.
+
+```ts
+const USBTransferStatus = {
+  OK: "ok"
 } as const;
 ```
 
@@ -10082,6 +10259,563 @@ interface WorkerOptions {
 ```
 
 ### `WriteCommandType`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+## Reference `intellij-svelte/web-apis/devices`
+
+### `DeviceErrorName`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `FlowControlType`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `Gamepad`
+
+type. The web's `Gamepad`: a snapshot, read again for the next state.
+
+```ts
+type Gamepad = ReturnType<typeof gamepad>;
+```
+
+### `GamepadEvent`
+
+class. The web's `GamepadEvent`.
+
+```ts
+class GamepadEvent extends Event {
+  readonly gamepad: Gamepad;
+  constructor(
+    type: string,
+    {
+      gamepad: changed
+    }: {
+      gamepad: Gamepad;
+    }
+  );
+}
+```
+
+### `gamepadEvents`
+
+const. Where `gamepadconnected` and `gamepaddisconnected` are heard, which a page hears on `window`.
+
+```ts
+const gamepadEvents: DeviceEventTarget;
+```
+
+Example:
+
+```ts
+gamepadEvents.addEventListener("gamepadconnected", event => console.log(event));
+```
+
+### `GamepadMappingType`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `geolocation`
+
+const. The web's `navigator.geolocation`.
+
+```ts
+const geolocation: Geolocation;
+```
+
+Example:
+
+```ts
+geolocation.getCurrentPosition(({ coords }) => console.log(coords.latitude));
+```
+
+### `GeolocationPosition`
+
+type. The web's `GeolocationPosition`.
+
+```ts
+type GeolocationPosition = ReturnType<typeof toPosition>;
+```
+
+### `GeolocationPositionError`
+
+class. The web's `GeolocationPositionError`.
+
+```ts
+class GeolocationPositionError extends Error {
+  static readonly PERMISSION_DENIED = 1;
+  static readonly POSITION_UNAVAILABLE = 2;
+  static readonly TIMEOUT = 3;
+  readonly code: number;
+  constructor({ code, message }: { code: number; message: string });
+}
+```
+
+### `getGamepads`
+
+function. The web's `navigator.getGamepads`, in the standard mapping; read it on a timer, as a page does each frame.
+
+```ts
+function getGamepads(): ({
+  index: number;
+  id: string;
+  axes: number[];
+  buttons: {
+    pressed: boolean;
+    touched: boolean;
+    value: number;
+  }[];
+  connected: boolean;
+  mapping: "standard";
+  timestamp: number;
+} | null)[];
+```
+
+Example:
+
+```ts
+const [pad] = getGamepads();
+console.log(pad?.buttons[0]?.pressed);
+```
+
+### `hid`
+
+const. The web's `navigator.hid`.
+
+```ts
+const hid: HID;
+```
+
+Example:
+
+```ts
+const [device] = await hid.requestDevice({ filters: [{ usagePage: 0xff00 }] });
+await device?.open();
+```
+
+### `HIDConnectionEvent`
+
+class. The web's `HIDConnectionEvent`.
+
+```ts
+class HIDConnectionEvent extends Event {
+  readonly device: HIDDevice;
+  constructor(
+    type: string,
+    {
+      device
+    }: {
+      device: HIDDevice;
+    }
+  );
+}
+```
+
+### `HIDDevice`
+
+class. The web's `HIDDevice`: one top-level collection, as the platforms list them, without its report descriptions.
+
+```ts
+class HIDDevice extends DeviceEventTarget {
+  readonly vendorId: number;
+  readonly productId: number;
+  readonly productName: string;
+  readonly collections: readonly HIDCollection[];
+  constructor({ entry, forget }: { entry: HidEntry; forget: () => void });
+  get opened(): boolean;
+  get oninputreport(): ((event: Event) => void) | null;
+  set oninputreport(handler: ((event: Event) => void) | null);
+  open(): Promise<void>;
+  close(): Promise<void>;
+  forget(): Promise<void>;
+  sendReport(reportId: number, data: Uint8Array): Promise<void>;
+  sendFeatureReport(reportId: number, data: Uint8Array): Promise<void>;
+  receiveFeatureReport(reportId: number): Promise<DataView<ArrayBufferLike>>;
+}
+```
+
+Example:
+
+```ts
+await device.open();
+device.addEventListener("inputreport", event => console.log(event));
+```
+
+### `HIDDeviceFilter`
+
+interface. The web's `HIDDeviceFilter`.
+
+```ts
+interface HIDDeviceFilter {
+  vendorId?: number;
+  productId?: number;
+  usagePage?: number;
+  usage?: number;
+}
+```
+
+### `HIDInputReportEvent`
+
+class. The web's `HIDInputReportEvent`.
+
+```ts
+class HIDInputReportEvent extends Event {
+  readonly device: HIDDevice;
+  readonly reportId: number;
+  readonly data: DataView;
+  constructor({ device, reportId, data }: { device: HIDDevice; reportId: number; data: DataView });
+}
+```
+
+### `MIDIAccess`
+
+class. The web's `MIDIAccess`.
+
+```ts
+class MIDIAccess extends DeviceEventTarget {
+  readonly inputs: Map<string, MIDIInput>;
+  readonly outputs: Map<string, MIDIOutput>;
+  readonly sysexEnabled: boolean;
+  constructor({ sysexEnabled }: { sysexEnabled: boolean });
+  get onstatechange(): ((event: Event) => void) | null;
+  set onstatechange(handler: ((event: Event) => void) | null);
+}
+```
+
+Example:
+
+```ts
+const access = await requestMIDIAccess();
+for (const input of access.inputs.values()) console.log(input.name);
+```
+
+### `MIDIConnectionEvent`
+
+class. The web's `MIDIConnectionEvent`.
+
+```ts
+class MIDIConnectionEvent extends Event {
+  readonly port: MIDIInput | MIDIOutput;
+  constructor(port: MIDIInput | MIDIOutput);
+}
+```
+
+### `MIDIInput`
+
+class. The web's `MIDIInput`; a listener of `midimessage` opens it.
+
+```ts
+class MIDIInput extends MIDIPort {
+  readonly type: "input";
+  get onmidimessage(): ((event: Event) => void) | null;
+  set onmidimessage(handler: ((event: Event) => void) | null);
+  addEventListener(...args: Parameters<EventTarget["addEventListener"]>): void;
+  protected openNative(): () => void;
+}
+```
+
+Example:
+
+```ts
+input.onmidimessage = event => console.log(event);
+```
+
+### `MIDIMessageEvent`
+
+class. The web's `MIDIMessageEvent`.
+
+```ts
+class MIDIMessageEvent extends Event {
+  readonly data: Uint8Array;
+  constructor(data: Uint8Array);
+}
+```
+
+### `MIDIOutput`
+
+class. The web's `MIDIOutput`.
+
+```ts
+class MIDIOutput extends MIDIPort {
+  readonly type: "output";
+  send(data: Iterable<number>, timestamp?: number): void;
+  clear(): void;
+  protected openNative(): () => void;
+}
+```
+
+Example:
+
+```ts
+output.send([0x90, 60, 127]);
+```
+
+### `MIDIPortConnectionState`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `MIDIPortDeviceState`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `MIDIPortType`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `ParityType`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `PositionOptions`
+
+interface. The web's `PositionOptions`; `maximumAge` is the platform's.
+
+```ts
+interface PositionOptions {
+  enableHighAccuracy?: boolean;
+  timeout?: number;
+}
+```
+
+### `requestMIDIAccess`
+
+function. The web's `navigator.requestMIDIAccess`. System exclusive messages need the user's consent.
+
+```ts
+function requestMIDIAccess({ sysex }?: { readonly sysex?: boolean }): Promise<MIDIAccess>;
+```
+
+Example:
+
+```ts
+const access = await requestMIDIAccess();
+```
+
+### `serial`
+
+const. The web's `navigator.serial`.
+
+```ts
+const serial: Serial;
+```
+
+Example:
+
+```ts
+const port = await serial.requestPort({ filters: [{ usbVendorId: 0x2341 }] });
+await port.open({ baudRate: 9600 });
+```
+
+### `SerialOptions`
+
+interface. The web's `SerialOptions`; the buffer is the platform's.
+
+```ts
+interface SerialOptions {
+  baudRate: number;
+  dataBits?: 7 | 8;
+  stopBits?: 1 | 2;
+  parity?: ParityType;
+  flowControl?: FlowControlType;
+}
+```
+
+### `SerialOutputSignals`
+
+interface. The web's `SerialOutputSignals`.
+
+```ts
+interface SerialOutputSignals {
+  dataTerminalReady?: boolean;
+  requestToSend?: boolean;
+  break?: boolean;
+}
+```
+
+### `SerialPort`
+
+class. The web's `SerialPort`.
+
+```ts
+class SerialPort extends DeviceEventTarget {
+  constructor({ entry, forget }: { entry: PortEntry; forget: () => void });
+  get readable(): ReadableStream<Uint8Array<ArrayBufferLike>> | null;
+  get writable(): WritableStream<Uint8Array<ArrayBufferLike>> | null;
+  getInfo(): {
+    usbVendorId: number | undefined;
+    usbProductId: number | undefined;
+  };
+  open({ baudRate, dataBits, stopBits, parity, flowControl }: SerialOptions): Promise<void>;
+  setSignals({ dataTerminalReady, requestToSend, break: isBreak }: SerialOutputSignals): Promise<void>;
+  getSignals(): Promise<{
+    dataCarrierDetect: boolean;
+    clearToSend: boolean;
+    ringIndicator: boolean;
+    dataSetReady: boolean;
+  }>;
+  close(): Promise<void>;
+  forget(): Promise<void>;
+}
+```
+
+Example:
+
+```ts
+await port.open({ baudRate: 115_200 });
+for await (const chunk of port.readable ?? []) console.log(chunk);
+```
+
+### `SerialPortFilter`
+
+interface. The web's `SerialPortFilter`.
+
+```ts
+interface SerialPortFilter {
+  usbVendorId?: number;
+  usbProductId?: number;
+}
+```
+
+### `usb`
+
+const. The web's `navigator.usb`.
+
+```ts
+const usb: USB;
+```
+
+Example:
+
+```ts
+const device = await usb.requestDevice({ filters: [{ vendorId: 0x2341 }] });
+await device.open();
+```
+
+### `USBConnectionEvent`
+
+class. The web's `USBConnectionEvent`.
+
+```ts
+class USBConnectionEvent extends Event {
+  readonly device: USBDevice;
+  constructor(
+    type: string,
+    {
+      device
+    }: {
+      device: USBDevice;
+    }
+  );
+}
+```
+
+### `USBControlTransferParameters`
+
+interface. The web's `USBControlTransferParameters`.
+
+```ts
+interface USBControlTransferParameters {
+  requestType: USBRequestType;
+  recipient: USBRecipient;
+  request: number;
+  value: number;
+  index: number;
+}
+```
+
+### `USBDevice`
+
+class. The web's `USBDevice`, without its descriptor tree. A stalled endpoint rejects with `NetworkError`.
+
+```ts
+class USBDevice {
+  readonly vendorId: number;
+  readonly productId: number;
+  readonly deviceClass: number;
+  readonly deviceSubclass: number;
+  readonly deviceProtocol: number;
+  readonly manufacturerName: string | undefined;
+  readonly productName: string | undefined;
+  readonly serialNumber: string | undefined;
+  constructor({ entry, forget }: { entry: UsbEntry; forget: () => void });
+  get opened(): boolean;
+  open(): Promise<void>;
+  close(): Promise<void>;
+  forget(): Promise<void>;
+  selectConfiguration(configurationValue: number): Promise<void>;
+  claimInterface(interfaceNumber: number): Promise<void>;
+  releaseInterface(interfaceNumber: number): Promise<void>;
+  selectAlternateInterface(interfaceNumber: number, alternateSetting: number): Promise<void>;
+  controlTransferIn(
+    setup: USBControlTransferParameters,
+    length: number
+  ): Promise<{
+    data: DataView<ArrayBufferLike>;
+    status: "ok";
+  }>;
+  controlTransferOut(
+    setup: USBControlTransferParameters,
+    data?: Uint8Array
+  ): Promise<{
+    bytesWritten: number;
+    status: "ok";
+  }>;
+  transferIn(
+    endpointNumber: number,
+    length: number
+  ): Promise<{
+    data: DataView<ArrayBufferLike>;
+    status: "ok";
+  }>;
+  transferOut(
+    endpointNumber: number,
+    data: Uint8Array
+  ): Promise<{
+    bytesWritten: number;
+    status: "ok";
+  }>;
+  clearHalt(direction: USBDirection, endpointNumber: number): Promise<void>;
+  reset(): Promise<void>;
+}
+```
+
+Example:
+
+```ts
+await device.open();
+await device.claimInterface(0);
+await device.transferOut(1, new Uint8Array([1]));
+```
+
+### `USBDeviceFilter`
+
+interface. The web's `USBDeviceFilter`.
+
+```ts
+interface USBDeviceFilter {
+  vendorId?: number;
+  productId?: number;
+  classCode?: number;
+  subclassCode?: number;
+  protocolCode?: number;
+  serialNumber?: string;
+}
+```
+
+### `USBDirection`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `USBRecipient`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `USBRequestType`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `USBTransferStatus`
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 

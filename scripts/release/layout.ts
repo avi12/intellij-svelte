@@ -55,15 +55,21 @@ export function platformFileNames(target: string) {
 }
 
 /**
- * The files a release must hold before it is packed, from the package's folder: the runtime addon of every target,
- * which plugins ship, and the tarball of every platform package.
+ * The files a release must hold before it is packed, from the package's folder: the runtime and devices addons of every
+ * target, which plugins ship, and the tarball of every platform package.
  *
  * @example
  *   const missing = releaseFiles("0.1.0").filter(file => !existsSync(file));
  */
 export function releaseFiles(version: string) {
   return ADDON_TARGETS.flatMap(target => [
-    `${PREBUILT_DIRECTORY}/${addonTargetFileName({ target })}`,
+    ...[Addon.RUNTIME, Addon.DEVICES].map(
+      addon =>
+        `${PREBUILT_DIRECTORY}/${addonTargetFileName({
+          addon,
+          target
+        })}`
+    ),
     `${TARBALL_DIRECTORY}/${platformPackageName(target)}-${version}.tgz`
   ]);
 }

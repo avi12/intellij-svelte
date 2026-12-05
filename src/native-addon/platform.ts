@@ -2,13 +2,19 @@
 
 /**
  * The package's Node addons: the cargo package of each, the environment variable that names one built elsewhere and what
- * it is, for the messages. Only the runtime addon ships in a plugin; the toolchain addon is what the build itself runs.
+ * it is, for the messages. The runtime addon ships in every plugin and the devices addon only in one that imports it;
+ * the toolchain addon is what the build itself runs.
  */
 export const Addon = {
   RUNTIME: {
     name: "runtime-addon",
     variable: "INTELLIJ_SVELTE_ADDON",
     what: "the plugin's Node addon"
+  },
+  DEVICES: {
+    name: "devices-addon",
+    variable: "INTELLIJ_SVELTE_DEVICES",
+    what: "the devices' Node addon"
   },
   TOOLCHAIN: {
     name: "toolchain-addon",

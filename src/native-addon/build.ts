@@ -113,14 +113,24 @@ export function ensureAddonBuild({
  * @example
  *   copyAddons({ outDir: "/plugin/build/host/app" });
  */
-export function copyAddons({ outDir, ...source }: AddonSource & { outDir: string }) {
+export function copyAddons({
+  outDir,
+  addon = Addon.RUNTIME,
+  ...source
+}: AddonSource & {
+  outDir: string;
+  addon?: AddonDescription;
+}) {
   const workspace = source.workspace ?? WORKSPACE;
   const directory = path.join(outDir, ADDON_DIRECTORY);
   mkdirSync(directory, { recursive: true });
-  const host = addonFileName();
+  const host = addonFileName({ addon });
   const copied: string[] = [];
   for (const target of ADDON_TARGETS) {
-    const name = addonTargetFileName({ target });
+    const name = addonTargetFileName({
+      addon,
+      target
+    });
     const prebuilt = path.join(workspace, PREBUILT_DIRECTORY, name);
     // This machine's own build, when it has one, is newer than what CI built
     const isHost = name === host;
@@ -132,6 +142,7 @@ export function copyAddons({ outDir, ...source }: AddonSource & { outDir: string
     const file = isHost
       ? ensureAddonBuild({
           ...source,
+          addon,
           workspace
         })
       : prebuilt;

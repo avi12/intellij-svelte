@@ -41,3 +41,4 @@ export * from "./web-apis/bookmarks/enums.ts";
 export * from "./web-apis/runtime/enums.ts";
 export * from "./web-apis/media/enums.ts";
 export * from "./web-apis/panels/enums.ts";
+export * from "./web-apis/devices/enums.ts";

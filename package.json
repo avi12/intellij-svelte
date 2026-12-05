@@ -113,6 +113,10 @@
       "types": "./dist/web-apis/index.d.ts",
       "default": "./dist/web-apis/index.js"
     },
+    "./web-apis/devices": {
+      "types": "./dist/web-apis/devices/index.d.ts",
+      "default": "./dist/web-apis/devices/index.js"
+    },
     "./web-apis/storage": {
       "types": "./dist/web-apis/storage/entry.d.ts",
       "default": "./dist/web-apis/storage/entry.js"

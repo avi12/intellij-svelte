@@ -9,6 +9,7 @@ export const PUBLIC_ENTRIES = [
   "./enums",
   "./settings",
   "./web-apis",
+  "./web-apis/devices",
   "./bridge",
   "./audio",
   "./language",

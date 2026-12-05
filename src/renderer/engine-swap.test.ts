@@ -6,7 +6,9 @@ import { test } from "node:test";
 
 import { registerStylesheet } from "#src/css/stylesheet/registry.js";
 import { WORKSPACE } from "#src/dev/native/binary.js";
+import { installAddon } from "#src/native-addon/current.js";
 import { watchAddonBuild } from "#src/native-addon/dev-watch.js";
+import { RUNTIME_ADDON } from "#src/native-addon/load.js";
 import { cargoArtifactName } from "#src/native-addon/platform.js";
 import { OpKind } from "#src/protocol/names/ops.js";
 import type { Commit } from "#src/protocol/names/ops.js";
@@ -21,6 +23,8 @@ test("a swapped addon restyles the tree it was taught again", () => {
   copyFileSync(path.join(WORKSPACE, "target", "release", cargoArtifactName()), artifact);
   const addonWatch = watchAddonBuild({
     artifact,
+    kind: RUNTIME_ADDON,
+    install: installAddon,
     cacheDir: path.join(folder, "cache")
   });
 

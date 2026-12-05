@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import type { AddonExports } from "./exports.ts";
 import { loadAddonFile, RUNTIME_ADDON } from "./load.ts";
 import { Addon, ADDON_DIRECTORY, addonFileName, cargoArtifactName, PREBUILT_DIRECTORY } from "./platform.ts";
+import type { AddonDescription } from "./platform.ts";
 
 /** Called with the new addon after a swap. */
 export type AddonSwapListener = (addon: AddonExports) => void;
@@ -36,18 +37,26 @@ function addonState() {
  * @example
  *   const file = shippedAddonFile();
  */
-function shippedAddonFile({ env = process.env, entry = process.argv[1] ?? "" } = {}) {
-  const named = env[Addon.RUNTIME.variable];
+export function shippedAddonFile({
+  addon = Addon.RUNTIME,
+  env = process.env,
+  entry = process.argv[1] ?? ""
+}: {
+  addon?: AddonDescription;
+  env?: NodeJS.ProcessEnv;
+  entry?: string;
+} = {}) {
+  const named = env[addon.variable];
   if (named !== undefined) {
     return named;
   }
 
-  const shipped = path.join(path.dirname(entry), ADDON_DIRECTORY, addonFileName());
+  const shipped = path.join(path.dirname(entry), ADDON_DIRECTORY, addonFileName({ addon }));
   // Outside a plugin (a test of the project's components) the package's own builds answer
   const workspace = path.resolve(fileURLToPath(import.meta.url), "../../..");
   const fallbacks = [
-    path.join(workspace, "target", "release", cargoArtifactName()),
-    path.join(workspace, PREBUILT_DIRECTORY, addonFileName())
+    path.join(workspace, "target", "release", cargoArtifactName({ addon })),
+    path.join(workspace, PREBUILT_DIRECTORY, addonFileName({ addon }))
   ];
   return [shipped, ...fallbacks].find(file => existsSync(file)) ?? shipped;
 }

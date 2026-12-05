@@ -7,6 +7,7 @@ import { after, test } from "node:test";
 import { WORKSPACE } from "#src/dev/native/binary.js";
 
 import { copyAddons } from "./build.ts";
+import { installAddon } from "./current.ts";
 import { watchAddonBuild } from "./dev-watch.ts";
 import { flushSchema } from "./exports.ts";
 import { onAddonSwap, runtimeAddon } from "./index.ts";
@@ -46,6 +47,8 @@ test("swaps a rebuilt addon in and tells the listeners", () => {
   writeFileSync(artifact, "A");
   const addonWatch = watchAddonBuild({
     artifact,
+    kind: RUNTIME_ADDON,
+    install: installAddon,
     cacheDir,
     open: openFixture
   });
@@ -70,6 +73,8 @@ test("keeps the previous addon when a rebuild does not load", () => {
   writeFileSync(artifact, "C");
   const addonWatch = watchAddonBuild({
     artifact,
+    kind: RUNTIME_ADDON,
+    install: installAddon,
     cacheDir: path.join(folder, "broken-cache"),
     open: file => (readFileSync(file, "utf8") === "C" ? openFixture(file) : {})
   });

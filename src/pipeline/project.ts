@@ -7,6 +7,7 @@ import type { PlannedFile } from "#src/manifest/files.js";
 import { planDeclared, writeDeclared } from "#src/manifest/plan.js";
 import { extensionModel } from "#src/metadata/model-source.js";
 import { copyAddons } from "#src/native-addon/build.js";
+import { Addon } from "#src/native-addon/platform.js";
 import { applyI18n, readI18n, withPrelude } from "#src/toolchain/i18n.js";
 
 import { bundlerResolve, pluginAliases } from "./bundle/aliases.ts";
@@ -34,7 +35,7 @@ import { planBuild } from "./plan.ts";
 import { runPrebuild } from "./prebuild.ts";
 import { CONFIG_FILE, HOST_FOLDER, loadConfig, pluginVersion } from "./project-config.ts";
 import { renderProjectGate } from "./project-gate.ts";
-import { requiredPlugins } from "./requirements.ts";
+import { isDevicesAddonNeeded, requiredPlugins } from "./requirements.ts";
 
 /** A descriptor an optional dependency names (`config-file`), which `declarative.depends` writes beside plugin.xml. */
 function isOptionalDescriptor(file: PlannedFile): file is Extract<PlannedFile, { text: string }> {
@@ -238,6 +239,13 @@ export async function prepareProject({
       outDir
     });
     copyAddons({ outDir });
+
+    if (isDevicesAddonNeeded(moduleIds)) {
+      copyAddons({
+        outDir,
+        addon: Addon.DEVICES
+      });
+    }
   }
 
   const declared = planDeclared({

@@ -1,7 +1,7 @@
 # Builds what a release ships prebuilt, so installing needs no cargo: for every target the Node addons
-# (native/crates/runtime-addon, which plugins ship, and tooling/crates/toolchain-addon, which the build runs) and the dev
+# (native/crates/runtime-addon and devices-addon, which plugins ship, and tooling/crates/toolchain-addon, which the build runs) and the dev
 # servers (svelte-hot, web-hot, host-hot), named as src/native-addon/platform.ts names them. The `native-release`
-# artifact is the runtime addons (native/prebuilt/ of the package) and the tarball of every platform package
+# artifact is the plugins' addons (native/prebuilt/ of the package) and the tarball of every platform package
 # (scripts/release/): `bun run release:prebuilt` fetches it before packing. Nothing here publishes.
 name: native-addons
 
@@ -74,10 +74,13 @@ jobs:
         with:
           workspaces: .
           key: ${{ matrix.rust }}
+      - name: Install the device libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --yes libasound2-dev libudev-dev
       - name: Build
         run: >
           cargo build --release --locked --target ${{ matrix.rust }}
-          --package runtime-addon --package toolchain-addon
+          --package runtime-addon --package devices-addon --package toolchain-addon
           --package svelte-hot --package web-hot --package host-hot
       - name: Name them as they ship
         run: |
@@ -85,6 +88,8 @@ jobs:
           release="target/${{ matrix.rust }}/release"
           cp "$release/${{ matrix.prefix }}runtime_addon${{ matrix.suffix }}" \
             "built/prebuilt/runtime-addon.${{ matrix.target }}.node"
+          cp "$release/${{ matrix.prefix }}devices_addon${{ matrix.suffix }}" \
+            "built/prebuilt/devices-addon.${{ matrix.target }}.node"
           cp "$release/${{ matrix.prefix }}toolchain_addon${{ matrix.suffix }}" \
             "built/platforms/${{ matrix.target }}/toolchain-addon.${{ matrix.target }}.node"
           extension=""

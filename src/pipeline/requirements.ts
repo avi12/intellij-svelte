@@ -36,3 +36,17 @@ export function requiredPlugins(moduleIds: readonly string[]) {
     ({ plugin }) => plugin
   );
 }
+
+/** The module that loads the devices addon, which a bundle holds only when the plugin imports the devices. */
+const DEVICES_LOADER = /\/web-apis\/devices\/addon\/load\.[jt]s$/u;
+
+/**
+ * Whether a bundle touches the machine's devices, so the plugin has to ship their addon.
+ *
+ * @param moduleIds - The modules the plugin's bundle holds.
+ * @example
+ *   const isShipped = isDevicesAddonNeeded(moduleIds);
+ */
+export function isDevicesAddonNeeded(moduleIds: readonly string[]) {
+  return moduleIds.some(id => DEVICES_LOADER.test(id.replaceAll("\\", "/")));
+}

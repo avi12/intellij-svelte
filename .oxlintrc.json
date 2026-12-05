@@ -64,6 +64,10 @@
             ]
           },
           {
+            "reason": "Options of Geolocation and Web MIDI keep the spec's names",
+            "names": ["enableHighAccuracy", "sysex", "sysexEnabled"]
+          },
+          {
             "reason": "The prototype key of an object literal is the language's own spelling",
             "names": ["__proto__"]
           },

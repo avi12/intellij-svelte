@@ -8,12 +8,15 @@ import { createCurrentTransport } from "#src/dev/server/live/current-transport.j
 import { createReplayTransport } from "#src/dev/server/replay-transport.js";
 import { openDevelopmentSession } from "#src/dev/server/session.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { installAddon } from "#src/native-addon/current.js";
 import { watchAddonBuild } from "#src/native-addon/dev-watch.js";
+import { RUNTIME_ADDON } from "#src/native-addon/load.js";
 import { bundlerResolve } from "#src/pipeline/bundle/aliases.js";
 import { DEV_MANIFEST_ENV, DEV_MANIFEST_FILE, PUBLIC_DIRECTORY, PUBLIC_ENV } from "#src/pipeline/host/host-contract.js";
 import { createStdioTransport, reserveStdout } from "#src/transport/stdio.js";
 
 import type { createCompiler } from "./compiler.ts";
+import { watchDevicesAddonOnUse } from "./devices.ts";
 import type { RuntimeMessage } from "./protocol.ts";
 import { reloadable } from "./reload-modules.ts";
 import { connectRuntime } from "./runtime.ts";
@@ -81,7 +84,15 @@ export async function startDevelopmentServer({
   process.env[PUBLIC_ENV] = path.join(root, PUBLIC_DIRECTORY);
   process.env[DEV_MANIFEST_ENV] = path.join(path.dirname(entryFile), DEV_MANIFEST_FILE);
   reserveStdout();
-  const addonWatch = addonArtifact === undefined ? undefined : watchAddonBuild({ artifact: addonArtifact });
+  const addonWatch =
+    addonArtifact === undefined
+      ? undefined
+      : watchAddonBuild({
+          artifact: addonArtifact,
+          kind: RUNTIME_ADDON,
+          install: installAddon
+        });
+  const devicesWatch = watchDevicesAddonOnUse();
   const closing = Promise.withResolvers<undefined>();
   const connected: { runtime?: Awaited<ReturnType<typeof connectRuntime>> } = {};
   const session = openDevelopmentSession({
@@ -121,6 +132,7 @@ export async function startDevelopmentServer({
   void closing.promise.then(() => {
     session.running?.stop();
     addonWatch?.close();
+    devicesWatch.close();
     void servers.stop();
     process.exit(0);
   });
