@@ -44,6 +44,7 @@ function bytesOf(data: string | ArrayBuffer | ArrayBufferView) {
 /** The swap file a writable fills, and its cursor; the target changes only when it is closed. */
 class SwapFile {
   private position = 0;
+  private isDiscarded = false;
 
   private readonly file: FileHandle;
   private readonly path: string;
@@ -80,11 +81,17 @@ class SwapFile {
   }
 
   async commit(target: string) {
+    // A discard still under way would otherwise race the rename, and the dropped write would land
+    if (this.isDiscarded) {
+      throw new DOMException("the write was dropped before it was closed", "InvalidStateError");
+    }
+
     await this.file.close();
     await rename(this.path, target);
   }
 
   async discard() {
+    this.isDiscarded = true;
     await this.file.close();
     await rm(this.path, { force: true });
   }
