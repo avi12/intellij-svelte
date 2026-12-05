@@ -1,11 +1,7 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
-
-import { z } from "zod";
 
 import { writeProjectBridgeTypes } from "#src/bridge/generate/project-types.js";
-import { configSchema } from "#src/entrypoints/options.js";
 import { HostPlace } from "#src/manifest/files.js";
 import type { PlannedFile } from "#src/manifest/files.js";
 import { planDeclared, writeDeclared } from "#src/manifest/plan.js";
@@ -36,24 +32,9 @@ import { writeHostProject } from "./host/host-project.ts";
 import type { HostFile } from "./kinds/definition.ts";
 import { planBuild } from "./plan.ts";
 import { runPrebuild } from "./prebuild.ts";
+import { CONFIG_FILE, HOST_FOLDER, loadConfig, pluginVersion } from "./project-config.ts";
 import { renderProjectGate } from "./project-gate.ts";
 import { requiredPlugins } from "./requirements.ts";
-
-const CONFIG_FILE = "intellij-svelte.config.ts";
-const CONFIG_EXPORT = "config";
-const HOST_FOLDER = "host";
-const configModuleSchema = z.object({ [CONFIG_EXPORT]: configSchema });
-const packageSchema = z.object({ version: z.string() });
-
-async function loadConfig(root: string) {
-  const file = path.join(root, CONFIG_FILE);
-  const parsed = configModuleSchema.safeParse(await import(pathToFileURL(file).href));
-  if (!parsed.success) {
-    throw new Error(`${file} must export \`${CONFIG_EXPORT}\`: ${z.prettifyError(parsed.error)}`);
-  }
-
-  return parsed.data.config;
-}
 
 /** A descriptor an optional dependency names (`config-file`), which `declarative.depends` writes beside plugin.xml. */
 function isOptionalDescriptor(file: PlannedFile): file is Extract<PlannedFile, { text: string }> {
@@ -219,8 +200,10 @@ export async function prepareProject({
     });
   }
 
-  const version =
-    manifest.version ?? packageSchema.parse(JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"))).version;
+  const version = pluginVersion({
+    root,
+    config
+  });
   const i18nSource =
     config.i18n === undefined
       ? undefined
