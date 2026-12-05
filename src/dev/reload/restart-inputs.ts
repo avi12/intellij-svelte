@@ -85,7 +85,9 @@ function frameworkPath(relative: string) {
 export function pluginRestartInputs(root: string) {
   const lockfile = lockfileOf(path.resolve(root));
   const dependencies = "dependencies apply when you stop `dev` and start it again";
-  const rebuild = "stop `dev`, run `cargo build --release` in the framework's folder, and start it again";
+  // `svelte-hot` and what it is made of are rebuilt and swapped by the dev server itself
+  const rebuild =
+    "the plugin's dev server swaps in its own crates; for any other, stop `dev`, run `cargo build --release` in the framework's folder, and start it again";
   // Not the addons' crates (`native/crates`): preparing rebuilds those, and the dev server swaps them in
   const nativeInputs = [CargoLayout.SERVER_CRATES, CargoLayout.MANIFEST, CargoLayout.LOCK];
   return [

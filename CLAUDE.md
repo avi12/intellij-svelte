@@ -66,6 +66,9 @@ After each change run `bun run lint` and `bun run test`; after anything that rem
   development run compiles lambdas to classes (`host/build.gradle.kts`), so an added lambda swaps. An added or removed
   method or field and a changed supertype still wait for the next run
 - Windows maps the plugin's jars, so `host-hot` (`src/jvm/attach/install.rs`) renames them aside before Gradle writes new ones; `host/build.gradle.kts` drops `idea.required.plugins.id` because the IDE never unloads a required plugin
+- An edit of `svelte-hot`'s crates applies live: it runs from a copy in `target/dev-run`, `src/dev/native/server-process.ts`
+  builds and replaces it, and the new one takes over the running modules (`--adopt`). `host-hot`, `web-hot` and the
+  runtime in `src/dev/native` still wait for the next run
 - A change of the framework's `dist` (a rebuild) is served once it has been quiet for 500 ms, and a failed import keeps the previous plugin (`svelte-hot --framework`); `bun run build` writes `dist` beside itself and swaps it in
 
 # i18n (`src/i18n/`)

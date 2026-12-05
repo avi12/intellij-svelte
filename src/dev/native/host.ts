@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import path from "node:path";
 
 import { STYLESHEETS_FILE, STYLESHEETS_SPECIFIER } from "#src/css/stylesheet/module.js";
@@ -12,10 +11,10 @@ import { bundlerResolve } from "#src/pipeline/bundle/aliases.js";
 import { DEV_MANIFEST_ENV, DEV_MANIFEST_FILE, PUBLIC_DIRECTORY, PUBLIC_ENV } from "#src/pipeline/host/host-contract.js";
 import { createStdioTransport, reserveStdout } from "#src/transport/stdio.js";
 
-import { serverBinary } from "./binary.ts";
 import { createCompiler } from "./compiler.ts";
 import type { RuntimeMessage } from "./protocol.ts";
 import { connectRuntime } from "./runtime.ts";
+import { type Server, superviseServer } from "./server-process.ts";
 
 // This file is dist/dev/native/host.js: the folder of the framework's own modules, which a contributor rebuilds
 // under a run. An installed package's never changes.
@@ -96,30 +95,31 @@ export async function startDevelopmentServer({
     ignoredFolders,
     alias
   });
-  const server = spawn(serverBinary(), args, {
-    cwd: root,
-    stdio: ["pipe", "pipe", "inherit"]
-  });
-  server.on("error", error => console.error(`svelte-hot did not start: ${error.message}`));
-  // A write after the server has gone fails here; its exit is what gets reported.
-  server.stdin.on("error", () => {});
-  server.on("exit", code => {
-    console.error(`svelte-hot stopped (exit ${code}): edits no longer show; run \`intellij-svelte dev\` again`);
+  function linkTo(server: Server) {
+    return createStdioTransport<RuntimeMessage>({
+      input: server.stdout,
+      output: server.stdin
+    });
+  }
+
+  const servers = superviseServer({
+    args,
+    root,
+    isWatched: !FRAMEWORK_DIST.split(path.sep).includes("node_modules"),
+    onReplaced: server => connected.runtime?.adopt(linkTo(server)),
+    onExit(code) {
+      console.error(`svelte-hot stopped (exit ${code}): edits no longer show; run \`intellij-svelte dev\` again`);
+    }
   });
   void closing.promise.then(() => {
     session.running?.stop();
     addonWatch?.close();
-    server.removeAllListeners("exit");
-    // The end of its input is what ends the server.
-    server.stdin.end();
+    servers.stop();
     process.exit(0);
   });
   const runtime = await connectRuntime({
     compile: await createCompiler(root),
-    transport: createStdioTransport<RuntimeMessage>({
-      input: server.stdout,
-      output: server.stdin
-    }),
+    transport: linkTo(servers.first),
     onClosed() {}
   });
   connected.runtime = runtime;

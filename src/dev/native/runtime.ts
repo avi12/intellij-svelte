@@ -20,8 +20,8 @@ type Command = Extract<ServerMessage, { type: "start" | "update" | "restart" }>;
  *
  * @param options - The link to the server, what answers its compile requests, and what runs when it closes the
  *   link.
- * @returns `sync`, which waits for the edits made so far, and `reportBroken`, which has the server start the
- *   modules afresh on the next change.
+ * @returns `sync`, which waits for the edits made so far, `reportBroken`, which has the server start the
+ *   modules afresh on the next change, and `adopt`, which moves the link to a server that replaced the first.
  * @example
  *   const runtime = await connectRuntime({ transport, compile, onClosed: () => process.exit(0) });
  */
@@ -34,7 +34,8 @@ export async function connectRuntime({
   compile: Awaited<ReturnType<typeof createCompiler>>;
   onClosed: () => void;
 }) {
-  const fetches = new Map<number, PromiseWithResolvers<string>>();
+  const fetches = new Map<number, PromiseWithResolvers<string> & { id: string }>();
+  let link = transport;
   let fetchCount = 0;
   const syncs = new Map<number, () => void>();
   let syncCount = 0;
@@ -42,13 +43,16 @@ export async function connectRuntime({
   let entry: string | undefined;
 
   function send(message: RuntimeMessage) {
-    transport.send(message);
+    link.send(message);
   }
 
   function fetchCode(id: string) {
     fetchCount += 1;
     const pending = Promise.withResolvers<string>();
-    fetches.set(fetchCount, pending);
+    fetches.set(fetchCount, {
+      ...pending,
+      id
+    });
     send({
       type: NativeMessageType.FETCH,
       requestId: fetchCount,
@@ -144,28 +148,63 @@ export async function connectRuntime({
     queue = queue.then(() => run(message));
   }
 
-  transport.listen({
-    message(json) {
-      const message = serverMessageSchema.safeParse(json);
-      if (message.success) {
-        receive(message.data);
-      } else {
-        console.error(`svelte-hot runtime: unknown message: ${message.error.message}`);
-      }
-    },
-    malformed: reason => console.error(`svelte-hot runtime: unreadable line: ${reason}`),
-    closed() {
-      // A server that is gone has no edits left to send
-      for (const resolve of syncs.values()) {
-        resolve();
-      }
-
-      syncs.clear();
-      isServerGone = true;
-      onClosed();
+  function releaseSyncs() {
+    for (const resolve of syncs.values()) {
+      resolve();
     }
-  });
+
+    syncs.clear();
+  }
+
+  function listen(next: Transport<RuntimeMessage>) {
+    next.listen({
+      message(json) {
+        const message = serverMessageSchema.safeParse(json);
+        if (message.success) {
+          receive(message.data);
+        } else {
+          console.error(`svelte-hot runtime: unknown message: ${message.error.message}`);
+        }
+      },
+      malformed: reason => console.error(`svelte-hot runtime: unreadable line: ${reason}`),
+      closed() {
+        // The end of a replaced server's link says nothing about the one that runs
+        if (next !== link) {
+          return;
+        }
+
+        // A server that is gone has no edits left to send
+        releaseSyncs();
+        isServerGone = true;
+        onClosed();
+      }
+    });
+  }
+
+  listen(transport);
   return {
+    /** Takes the link to a server that replaced the one before, and tells it what runs. */
+    adopt(next: Transport<RuntimeMessage>) {
+      link = next;
+      isServerGone = false;
+      listen(next);
+      // After the commands the old server sent, so the new one hears what then runs
+      queue = queue.then(() => {
+        releaseSyncs();
+        send({
+          type: NativeMessageType.ADOPT,
+          modules: graph.held()
+        });
+        // What the old server never answered is asked again
+        for (const [requestId, { id }] of fetches) {
+          send({
+            type: NativeMessageType.FETCH,
+            requestId,
+            id
+          });
+        }
+      });
+    },
     /** Settles once every edit made before the call is applied, or has failed to. */
     async sync() {
       if (isServerGone) {

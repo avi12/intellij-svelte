@@ -161,7 +161,25 @@ export async function createModuleGraph({
     });
   }
 
+  /** Every module held, as the server sent it and with what it accepts. */
+  function held() {
+    return [...versions.values()].flatMap(({ id, url, accepts, dependencyAccepts }) => {
+      const source = unloaded.get(url);
+      return source === undefined
+        ? []
+        : [
+            {
+              id,
+              code: source.slice(PREAMBLE.length),
+              isSelfAccepting: accepts.length > 0,
+              acceptedDependencies: [...dependencyAccepts.keys()]
+            }
+          ];
+    });
+  }
+
   return {
+    held,
     hooks: {
       resolve(
         specifier: string,
