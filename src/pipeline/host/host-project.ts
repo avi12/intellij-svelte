@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { gradleJavaHome } from "#src/pipeline/environment/java-home.js";
 import type { HostFile } from "#src/pipeline/kinds/definition.js";
+import { PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 
 import { HOST_PROPERTIES_FILE, PLUGIN_XML_FILE, USER_CODE_FOLDER } from "./host-contract.ts";
 import { renderProperties } from "./properties-file.ts";
@@ -118,6 +119,8 @@ export function writeHostProject({
   root: string;
   files: Readonly<Record<string, HostFile>>;
 }) {
+  // Before anything is touched, so a host the plugin could not talk to leaves the previous one standing
+  assertProtocolPair(HOST_TEMPLATE);
   // A source the host no longer has must not stay from an earlier copy; Gradle's own folders are kept, and so is the
   // plugin's own Java code, which `buildUserCode` wrote.
   const sources = path.join(hostDirectory, SOURCES);
@@ -142,6 +145,36 @@ export function writeHostProject({
       file,
       root
     });
+  }
+}
+
+/** The host's side of the protocol version, under the host folder. */
+const HOST_PROTOCOL_FILE = "src/main/kotlin/com/avi12/intellijsvelte/wire/MessageType.kt";
+const HOST_PROTOCOL_VERSION = /const val PROTOCOL_VERSION = (?<version>\d+)/u;
+
+/** The error for a host and a package that would not understand each other. */
+class ProtocolPairError extends Error {
+  override readonly name: string = "ProtocolPairError";
+}
+
+/**
+ * Refuses a Kotlin host that speaks another protocol version than this package's built code: a linked package whose
+ * `dist` is older or newer than its `host/` would install a plugin that fails as it starts.
+ *
+ * @param template - The host the package ships.
+ * @throws {Error} When the two versions differ.
+ * @example
+ *   assertProtocolPair(HOST_TEMPLATE);
+ */
+export function assertProtocolPair(template: string) {
+  const file = path.join(template, HOST_PROTOCOL_FILE);
+  const found = HOST_PROTOCOL_VERSION.exec(readFileSync(file, "utf8"))?.groups?.["version"];
+  const isSame = found === String(PROTOCOL_VERSION);
+  if (!isSame) {
+    throw new ProtocolPairError(
+      `${file} speaks protocol version ${found ?? "(none)"}, but the built intellij-svelte (dist) speaks ` +
+        `${PROTOCOL_VERSION}. Run \`bun install && bun run build\` in ${path.dirname(template)}.`
+    );
   }
 }
 

@@ -29,6 +29,7 @@ pub(crate) enum Reason {
     BuildSettingsChanged,
     DescriptorChanged,
     UserCodeFailed,
+    FrameworkBuildFailed,
 }
 
 impl Reason {
@@ -47,6 +48,7 @@ impl Reason {
             Self::BuildSettingsChanged => "files read only as the plugin loads changed",
             Self::DescriptorChanged => "the descriptor the IDE read at start is out of date",
             Self::UserCodeFailed => "your Java or Kotlin code did not compile or resolve",
+            Self::FrameworkBuildFailed => "the linked intellij-svelte did not build",
         }
     }
 }
@@ -97,7 +99,7 @@ impl Failure {
         };
         // The developer's own error needs no restart: the next save builds again
         let step = match self.reason {
-            Reason::UserCodeFailed => "fix the error and save",
+            Reason::UserCodeFailed | Reason::FrameworkBuildFailed => "fix the error and save",
             _ => restart,
         };
         format!(

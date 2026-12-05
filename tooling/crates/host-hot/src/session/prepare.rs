@@ -85,20 +85,48 @@ pub(super) fn again(options: &Options, priority: Priority, previous: &Report) ->
 }
 
 /// Builds a linked framework, so a plugin never meets a source change its package does not have.
-pub(super) fn framework(options: &Options, priority: Priority, script: &std::path::Path) {
+pub(super) fn framework(
+    options: &Options,
+    priority: Priority,
+    script: &std::path::Path,
+) -> Option<Failure> {
     let (is_ok, output) = process::capture(node(options, priority, script));
     if is_ok {
         println!("Framework rebuilt");
-    } else {
-        println!("Framework build failed:\n{output}");
+        return None;
     }
+    println!("Framework build failed:\n{output}");
+    Some(framework_failure(&output))
+}
+
+/// What the IDE is told of a framework that did not build: the first line that names the error.
+fn framework_failure(output: &str) -> Failure {
+    let named = output
+        .lines()
+        .find(|line| line.to_ascii_lowercase().contains("error"));
+    let detail = named
+        .or_else(|| output.lines().rfind(|line| !line.trim().is_empty()))
+        .unwrap_or("no output")
+        .trim();
+    Failure::new(Reason::FrameworkBuildFailed, detail)
 }
 
 #[cfg(test)]
 mod tests {
     use crate::contract::USER_CODE_FAILURE;
     use crate::host::failure::Reason;
-    use crate::session::prepare::user_code_failure;
+    use crate::session::prepare::{framework_failure, user_code_failure};
+
+    #[test]
+    fn a_failed_framework_build_is_a_notice_that_names_the_error() {
+        let found =
+            framework_failure("tsrs\nerror TS2307: Cannot find module '@webgpu/types'\n1 file");
+        assert_eq!(found.reason, Reason::FrameworkBuildFailed);
+        assert_eq!(
+            found.detail,
+            "error TS2307: Cannot find module '@webgpu/types'"
+        );
+    }
 
     #[test]
     fn only_a_failure_of_the_developers_code_becomes_a_notice() {

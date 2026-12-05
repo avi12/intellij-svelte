@@ -23,7 +23,13 @@ impl Session<'_> {
     pub(super) fn run_batch(&mut self, batch: &Batch) -> Result<()> {
         let script = self.report.framework.build_script.clone();
         if let Some(script) = script.filter(|_| batch.is_framework_edited) {
-            prepare::framework(self.options, self.priority, &script);
+            match prepare::framework(self.options, self.priority, &script) {
+                Some(failure) => self.say_pending(failure)?,
+                None => {
+                    self.said_pending
+                        .take_if(|said| said.reason == Reason::FrameworkBuildFailed);
+                }
+            }
         }
         // Taken even when the host is rebuilt anyway, so the next batch compares with this one
         let is_plugin_changed =
