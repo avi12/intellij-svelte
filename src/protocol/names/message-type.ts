@@ -48,6 +48,7 @@ import { CommandsMessageType } from "#src/protocol/areas/web/commands.js";
 import { DownloadsMessageType } from "#src/protocol/areas/web/downloads.js";
 import { FilesMessageType } from "#src/protocol/areas/web/files.js";
 import { MediaMessageType } from "#src/protocol/areas/web/media.js";
+import { OffscreenMessageType } from "#src/protocol/areas/web/offscreen.js";
 import { PanelsMessageType } from "#src/protocol/areas/web/panels.js";
 import { RuntimeMessageType } from "#src/protocol/areas/web/runtime.js";
 import { ScreensMessageType } from "#src/protocol/areas/web/screens.js";
@@ -114,6 +115,7 @@ export const MessageType = {
   ...MediaMessageType,
   ...BadgeMessageType,
   ...ScreensMessageType,
+  ...OffscreenMessageType,
   ...PanelsMessageType
 } as const;
 

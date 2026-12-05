@@ -3,6 +3,7 @@ import { pathToFileURL } from "node:url";
 import { ideLink } from "#src/ide/connection.js";
 import { publicPath } from "#src/ide/public-files.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
+import { onMessage, sendMessage } from "#src/web-apis/offscreen/messaging.js";
 
 import { onInstalled, onStartup } from "./lifecycle.ts";
 import { pluginInfo } from "./plugin-info.ts";
@@ -55,6 +56,10 @@ export const runtime = {
       throw new Error("Could not open an options page: add entrypoints/<name>.settings.svelte");
     }
   },
+  /** Asks the offscreen document of `chrome.offscreen`. */
+  sendMessage,
+  /** What the offscreen document sends. */
+  onMessage,
   /** The plugin was installed, or runs in a new version. */
   onInstalled,
   /** The first run since the IDE started. */

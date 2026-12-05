@@ -48,6 +48,7 @@ import type { CommandsProtocolMap } from "./areas/web/commands.ts";
 import type { DownloadsProtocolMap } from "./areas/web/downloads.ts";
 import type { FilesProtocolMap } from "./areas/web/files.ts";
 import type { MediaProtocolMap } from "./areas/web/media.ts";
+import type { OffscreenProtocolMap } from "./areas/web/offscreen.ts";
 import type { PanelsProtocolMap } from "./areas/web/panels.ts";
 import type { RuntimeProtocolMap } from "./areas/web/runtime.ts";
 import type { ScreensProtocolMap } from "./areas/web/screens.ts";
@@ -117,4 +118,5 @@ export interface IdeProtocolMap
     MediaProtocolMap,
     BadgeProtocolMap,
     ScreensProtocolMap,
+    OffscreenProtocolMap,
     PanelsProtocolMap {}

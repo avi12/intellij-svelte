@@ -28,6 +28,7 @@ export * from "./indexeddb/index.ts";
 export * from "./media/index.ts";
 export * from "./network/index.ts";
 export * from "./origin/index.ts";
+export * from "./offscreen/index.ts";
 export * from "./panels/index.ts";
 export * from "./runtime/index.ts";
 export * from "./screens/index.ts";

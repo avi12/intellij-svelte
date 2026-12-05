@@ -21,6 +21,7 @@ import { commandsFeature } from "./features/web/commands.ts";
 import { downloadsFeature } from "./features/web/downloads.ts";
 import { filesFeature } from "./features/web/files.ts";
 import { mediaFeature } from "./features/web/media.ts";
+import { offscreenFeature } from "./features/web/offscreen.ts";
 import { panelsFeature } from "./features/web/panels.ts";
 import { runtimeFeature } from "./features/web/runtime.ts";
 import { storageFeature } from "./features/web/storage.ts";
@@ -123,6 +124,7 @@ export async function runPlugin({
     storageFeature,
     filesFeature,
     bookmarksFeature,
+    offscreenFeature,
     runtimeFeature,
     mediaFeature,
     panelsFeature,

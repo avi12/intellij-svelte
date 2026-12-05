@@ -32,9 +32,10 @@ import javax.swing.JComponent
  * handed to [onSignal] there, already parsed.
  */
 internal class JcefPageView private constructor(
-  private val onSignal: (PageSignal) -> Unit
+  private val onSignal: (PageSignal) -> Unit,
+  private val browser: JBCefBrowser,
+  private val pageScript: String
 ) : PageView {
-  private val browser = JBCefBrowser()
   private val query = JBCefJSQuery.create(browser as JBCefBrowserBase)
   private val waiting = ArrayList<JsonValue>()
   private var isLoaded = false
@@ -121,7 +122,7 @@ internal class JcefPageView private constructor(
 
   override fun dispose() = Unit
 
-  private fun shim(): String = PageShim.script(query.inject(PAYLOAD), theme, isAutoHeight)
+  private fun shim(): String = PageShim.script(query.inject(PAYLOAD), theme, isAutoHeight) + "\n" + pageScript
 
   private fun pushTheme() {
     theme = IdeTheme.palette().toJson()
@@ -208,7 +209,8 @@ internal class JcefPageView private constructor(
       frame: CefFrame?,
       httpStatusCode: Int
     ) {
-      val isMainFrame = frame?.isMain == true
+      // A browser made without a window first shows a blank page, which hears nothing
+      val isMainFrame = frame?.isMain == true && frame.url != BLANK
       if (isMainFrame) {
         loaded()
       }
@@ -218,15 +220,34 @@ internal class JcefPageView private constructor(
   companion object {
     private const val ORIGIN = "https://intellij-svelte.localhost"
     private const val PAYLOAD = "payload"
+    private const val BLANK = "about:blank"
+    private const val HIDDEN_WIDTH = 1280
+    private const val HIDDEN_HEIGHT = 720
     private const val UNSUPPORTED = "This IDE runs without its browser (JCEF), so web views cannot be shown here"
 
     /**
      * A new browser. Throws a [LinkageError] in a plugin that does not depend on `com.intellij.modules.jcef`, and
      * an [IllegalStateException] in an IDE that runs without its browser.
      */
-    fun open(onSignal: (PageSignal) -> Unit): PageView {
+    fun open(
+      onSignal: (PageSignal) -> Unit,
+      pageScript: String = ""
+    ): PageView {
       check(JBCefApp.isSupported()) { UNSUPPORTED }
-      return JcefPageView(onSignal)
+      return JcefPageView(onSignal, JBCefBrowser(), pageScript)
+    }
+
+    /** As [open], for a page nobody sees: it draws off screen and starts without being added to a window. */
+    fun openHidden(
+      onSignal: (PageSignal) -> Unit,
+      pageScript: String
+    ): PageView {
+      check(JBCefApp.isSupported()) { UNSUPPORTED }
+      val browser = JBCefBrowser.createBuilder().setOffScreenRendering(true).build()
+      browser.component.setSize(HIDDEN_WIDTH, HIDDEN_HEIGHT)
+      val view = JcefPageView(onSignal, browser, pageScript)
+      browser.cefBrowser.createImmediately()
+      return view
     }
   }
 }

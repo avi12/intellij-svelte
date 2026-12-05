@@ -48,6 +48,7 @@ import { COMMANDS_SCHEMAS } from "#src/protocol/areas/web/commands.js";
 import { DOWNLOADS_SCHEMAS } from "#src/protocol/areas/web/downloads.js";
 import { FILES_SCHEMAS } from "#src/protocol/areas/web/files.js";
 import { MEDIA_SCHEMAS } from "#src/protocol/areas/web/media.js";
+import { OFFSCREEN_SCHEMAS } from "#src/protocol/areas/web/offscreen.js";
 import { PANELS_SCHEMAS } from "#src/protocol/areas/web/panels.js";
 import { RUNTIME_SCHEMAS } from "#src/protocol/areas/web/runtime.js";
 import { SCREENS_SCHEMAS } from "#src/protocol/areas/web/screens.js";
@@ -118,5 +119,6 @@ export const MESSAGE_SCHEMAS = {
   ...MEDIA_SCHEMAS,
   ...BADGE_SCHEMAS,
   ...SCREENS_SCHEMAS,
+  ...OFFSCREEN_SCHEMAS,
   ...PANELS_SCHEMAS
 } as const satisfies Record<keyof IdeProtocolMap, MessageSchemas>;

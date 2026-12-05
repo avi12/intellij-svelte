@@ -13,6 +13,10 @@ const COMPONENT_REQUIREMENTS: readonly {
   {
     module: "/components/display/WebView.svelte",
     plugin: JCEF_MODULE
+  },
+  {
+    module: "/web-apis/offscreen/offscreen.js",
+    plugin: JCEF_MODULE
   }
 ];
 
