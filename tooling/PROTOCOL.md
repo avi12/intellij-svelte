@@ -220,6 +220,13 @@ enhanced class redefinition has crashed the IDE, so no run starts with it.
   the running ones hold. So is a class that uses what only a held class would bring. The jar handed to the agent is the
   built one with the held classes as they run
 
+### Assets and a framework that does not build
+
+A development run reads `public/` and `assets/` from the project. The runtime watches both and sends the image
+attributes naming a changed file again (`src/dev/native/asset-watch.ts`), so a file written after the code that names it
+still shows. A linked framework that does not build is an IDE notification, and preparing refuses a `host/` whose
+protocol version differs from the built `dist`.
+
 ## runtime-addon: the Node addon every plugin ships
 
 It holds the style engine (`crates/style-engine`). `src/renderer/engine-styler.ts` buffers the renderer's changes and
