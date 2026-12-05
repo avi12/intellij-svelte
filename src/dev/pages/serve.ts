@@ -1,7 +1,9 @@
 import { spawn } from "node:child_process";
+import path from "node:path";
 import { createInterface } from "node:readline";
 
-import { Binary, ensureServerBinary } from "#src/dev/native/binary.js";
+import { Binary, ensureServerBinary, WORKSPACE } from "#src/dev/native/binary.js";
+import { superviseBinary } from "#src/dev/native/supervise.js";
 
 export { noticeRestartInputs } from "#src/dev/reload/restart-inputs.js";
 export type { RestartInput } from "#src/dev/reload/restart-inputs.js";
@@ -60,22 +62,32 @@ function serverArguments({ root, pages, port, alias = {}, watch = [], publicFold
  *   const server = await servePages({ root: ".", pages: "webview", port: 5199 });
  */
 export async function servePages(options: PagesOptions) {
-  const binary = ensureServerBinary({ name: Binary.PAGES });
-  const child = spawn(binary, serverArguments(options), { stdio: ["pipe", "pipe", "inherit"] });
-  const exited = new Promise<number | null>(resolve => child.once("exit", resolve));
-  const lines = createInterface({ input: child.stdout });
-  const origin = await new Promise<string>((resolve, reject) => {
-    lines.once("line", resolve);
-    child.once("error", reject);
-    void exited.then(code => reject(new Error(`web-hot did not start (exit ${code}); see its output above`)));
+  const exited = Promise.withResolvers<number | null>();
+  const origin = Promise.withResolvers<string>();
+  // A replaced server takes the same port, and an open page greets it and runs on, never reloaded
+  const servers = superviseBinary({
+    name: Binary.PAGES,
+    binary: ensureServerBinary({ name: Binary.PAGES }),
+    start({ copy }) {
+      const child = spawn(copy, serverArguments(options), { stdio: ["pipe", "pipe", "inherit"] });
+      createInterface({ input: child.stdout }).once("line", origin.resolve);
+      child.once("error", origin.reject);
+      return child;
+    },
+    retire: child => child.stdin.end(),
+    isExclusive: true,
+    onExit(code) {
+      origin.reject(new Error(`web-hot did not start (exit ${code}); see its output above`));
+      exited.resolve(code);
+      servers.close();
+    },
+    isWatched: !WORKSPACE.split(path.sep).includes("node_modules")
   });
   return {
-    origin,
-    exited,
+    origin: await origin.promise,
+    exited: exited.promise,
     async close() {
-      // The end of its input is what ends the server.
-      child.stdin.end();
-      await exited;
+      await servers.stop();
     }
   };
 }
