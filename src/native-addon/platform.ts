@@ -2,7 +2,7 @@
 
 /**
  * The package's Node addons: the cargo package of each, the environment variable that names one built elsewhere and what
- * it is, for the messages. The runtime addon ships in every plugin and the devices addon only in one that imports it;
+ * it is, for the messages. The runtime addon ships in every plugin and the devices and GPU addons only in one that imports them;
  * the toolchain addon is what the build itself runs.
  */
 export const Addon = {
@@ -15,6 +15,11 @@ export const Addon = {
     name: "devices-addon",
     variable: "INTELLIJ_SVELTE_DEVICES",
     what: "the devices' Node addon"
+  },
+  GPU: {
+    name: "gpu-addon",
+    variable: "INTELLIJ_SVELTE_GPU",
+    what: "WebGPU's Node addon"
   },
   TOOLCHAIN: {
     name: "toolchain-addon",

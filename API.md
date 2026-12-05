@@ -315,6 +315,21 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `getUILanguage`                        | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `GoTo`                                 | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `GoTo`                                 | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `gpu`                                  | const     | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
+| `GPUBufferUsage`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `GPUBufferUsage`                       | enum      | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
+| `GPUColorWrite`                        | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `GPUColorWrite`                        | enum      | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
+| `GPUInternalError`                     | class     | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
+| `GPUMapMode`                           | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `GPUMapMode`                           | enum      | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
+| `GPUOutOfMemoryError`                  | class     | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
+| `GPUShaderStage`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `GPUShaderStage`                       | enum      | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
+| `GPUTextureUsage`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `GPUTextureUsage`                      | enum      | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
+| `GPUUncapturedErrorEvent`              | class     | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
+| `GPUValidationError`                   | class     | [intellij-svelte/web-apis/gpu](#reference-intellij-svelteweb-apisgpu)                   |
 | `Grammar`                              | type      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `GrammarFormat`                        | type      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `GroupAnchor`                          | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -6711,6 +6726,76 @@ const GamepadMappingType = {
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
+### `GPUBufferUsage`
+
+enum. What a buffer may be used for.
+
+```ts
+const GPUBufferUsage = {
+  MAP_READ: 1,
+  MAP_WRITE: 2,
+  COPY_SRC: 4,
+  COPY_DST: 8,
+  INDEX: 16,
+  VERTEX: 32,
+  UNIFORM: 64,
+  STORAGE: 128,
+  INDIRECT: 256,
+  QUERY_RESOLVE: 512
+} as const;
+```
+
+### `GPUColorWrite`
+
+enum. The channels a render target writes.
+
+```ts
+const GPUColorWrite = {
+  RED: 1,
+  GREEN: 2,
+  BLUE: 4,
+  ALPHA: 8,
+  ALL: 15
+} as const;
+```
+
+### `GPUMapMode`
+
+enum. How a buffer is mapped.
+
+```ts
+const GPUMapMode = {
+  READ: 1,
+  WRITE: 2
+} as const;
+```
+
+### `GPUShaderStage`
+
+enum. The shader stages that see a binding.
+
+```ts
+const GPUShaderStage = {
+  VERTEX: 1,
+  FRAGMENT: 2,
+  COMPUTE: 4
+} as const;
+```
+
+### `GPUTextureUsage`
+
+enum. What a texture may be used for.
+
+```ts
+const GPUTextureUsage = {
+  COPY_SRC: 1,
+  COPY_DST: 2,
+  TEXTURE_BINDING: 4,
+  STORAGE_BINDING: 8,
+  RENDER_ATTACHMENT: 16
+} as const;
+```
+
 ### `GroupAnchor`
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
@@ -11230,6 +11315,86 @@ Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelte
 ### `USBTransferStatus`
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+## Reference `intellij-svelte/web-apis/gpu`
+
+### `gpu`
+
+const. WebGPU's entry point, the web's `navigator.gpu`. Only a plugin that imports it ships the GPU addon.
+
+```ts
+const gpu: {
+    __brand: "GPU";
+    wgslLanguageFeatures: ReadonlySet<string>;
+    requestAdapter(options?: GPURequestAdapterOptions): Promise<GpuAdapter | null>;
+    getPreferredCanvasFormat(): GPUTextureFormat;
+};
+```
+
+Example:
+
+```ts
+const adapter = await gpu.requestAdapter();
+const device = await adapter?.requestDevice();
+```
+
+### `GPUBufferUsage`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `GPUColorWrite`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `GPUInternalError`
+
+class. The web's `GPUInternalError`: the driver failed.
+
+```ts
+class GPUInternalError extends GpuErrorBase {
+  readonly __brand: "GPUInternalError";
+}
+```
+
+### `GPUMapMode`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `GPUOutOfMemoryError`
+
+class. The web's `GPUOutOfMemoryError`.
+
+```ts
+class GPUOutOfMemoryError extends GpuErrorBase {}
+```
+
+### `GPUShaderStage`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `GPUTextureUsage`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `GPUUncapturedErrorEvent`
+
+class. The web's `uncapturederror` event of a device.
+
+```ts
+class GPUUncapturedErrorEvent extends Event {
+  readonly __brand: "GPUUncapturedErrorEvent";
+  readonly error: GPUError;
+  constructor(error: GPUError);
+}
+```
+
+### `GPUValidationError`
+
+class. The web's `GPUValidationError`: a call that was not valid.
+
+```ts
+class GPUValidationError extends GpuErrorBase {}
+```
 
 ## Reference `intellij-svelte/bridge`
 

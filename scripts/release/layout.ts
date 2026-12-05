@@ -55,7 +55,7 @@ export function platformFileNames(target: string) {
 }
 
 /**
- * The files a release must hold before it is packed, from the package's folder: the runtime and devices addons of every
+ * The files a release must hold before it is packed, from the package's folder: the runtime, devices and GPU addons of every
  * target, which plugins ship, and the tarball of every platform package.
  *
  * @example
@@ -63,7 +63,7 @@ export function platformFileNames(target: string) {
  */
 export function releaseFiles(version: string) {
   return ADDON_TARGETS.flatMap(target => [
-    ...[Addon.RUNTIME, Addon.DEVICES].map(
+    ...[Addon.RUNTIME, Addon.DEVICES, Addon.GPU].map(
       addon =>
         `${PREBUILT_DIRECTORY}/${addonTargetFileName({
           addon,

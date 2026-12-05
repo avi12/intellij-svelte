@@ -37,7 +37,7 @@ import { planBuild } from "./plan.ts";
 import { runPrebuild } from "./prebuild.ts";
 import { CONFIG_FILE, HOST_FOLDER, loadConfig, pluginVersion } from "./project-config.ts";
 import { renderProjectGate } from "./project-gate.ts";
-import { isDevicesAddonNeeded, requiredPlugins } from "./requirements.ts";
+import { isDevicesAddonNeeded, isGpuAddonNeeded, requiredPlugins } from "./requirements.ts";
 
 /** A descriptor an optional dependency names (`config-file`), which `declarative.depends` writes beside plugin.xml. */
 function isOptionalDescriptor(file: PlannedFile): file is Extract<PlannedFile, { text: string }> {
@@ -267,6 +267,13 @@ export async function prepareProject({
       copyAddons({
         outDir,
         addon: Addon.DEVICES
+      });
+    }
+
+    if (isGpuAddonNeeded(moduleIds)) {
+      copyAddons({
+        outDir,
+        addon: Addon.GPU
       });
     }
   }

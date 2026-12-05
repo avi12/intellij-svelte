@@ -81,6 +81,29 @@
   },
   "overrides": [
     {
+      // The web's WebGPU interfaces, as @webgpu/types declares them: members take their arguments by place, are
+      // branded `__brand`, return `undefined` or `never` by declaration, and colours are `r`, `g`, `b`, `a`.
+      "files": [
+        "src/web-apis/gpu/adapter.ts",
+        "src/web-apis/gpu/commands/*.ts",
+        "src/web-apis/gpu/device/*.ts",
+        "src/web-apis/gpu/canvas/*.ts",
+        "src/web-apis/gpu/core/errors.ts",
+        "src/web-apis/gpu/core/values.ts"
+      ],
+      "rules": {
+        "house/positional-parameters": "off",
+        "house/google-syntax": "off",
+        "naming/convention": "off",
+        "id-length": "off"
+      }
+    },
+    {
+      // The addon's limits are wgpu's own, which hold every one of the standard's: no guard can prove the whole set
+      "files": ["src/web-apis/gpu/core/answers.ts"],
+      "rules": { "typescript/consistent-type-assertions": "off" }
+    },
+    {
       // The 2D context is the web's CanvasRenderingContext2D: its methods take their arguments by place, under the
       // spec's names (a, b, c, d, e, f and x0, y0, r0).
       "files": [

@@ -117,6 +117,10 @@
       "types": "./dist/web-apis/devices/index.d.ts",
       "default": "./dist/web-apis/devices/index.js"
     },
+    "./web-apis/gpu": {
+      "types": "./dist/web-apis/gpu/index.d.ts",
+      "default": "./dist/web-apis/gpu/index.js"
+    },
     "./web-apis/storage": {
       "types": "./dist/web-apis/storage/entry.d.ts",
       "default": "./dist/web-apis/storage/entry.js"
@@ -188,6 +192,7 @@
     "release:pack": "node scripts/release/pack.ts"
   },
   "dependencies": {
+    "@webgpu/types": "^0.1.74",
     "es-module-lexer": "^3.0.5",
     "zod": "^4.6.7"
   },

@@ -16,7 +16,7 @@ import { DEV_MANIFEST_ENV, DEV_MANIFEST_FILE, PUBLIC_DIRECTORY, PUBLIC_ENV } fro
 import { createStdioTransport, reserveStdout } from "#src/transport/stdio.js";
 
 import type { createCompiler } from "./compiler.ts";
-import { watchDevicesAddonOnUse } from "./devices.ts";
+import { watchDevicesAddonOnUse, watchGpuAddonOnUse } from "./optional-addons.ts";
 import type { RuntimeMessage } from "./protocol.ts";
 import { reloadable } from "./reload-modules.ts";
 import { connectRuntime } from "./runtime.ts";
@@ -93,6 +93,7 @@ export async function startDevelopmentServer({
           install: installAddon
         });
   const devicesWatch = watchDevicesAddonOnUse();
+  const gpuWatch = watchGpuAddonOnUse();
   const closing = Promise.withResolvers<undefined>();
   const connected: { runtime?: Awaited<ReturnType<typeof connectRuntime>> } = {};
   const session = openDevelopmentSession({
@@ -133,6 +134,7 @@ export async function startDevelopmentServer({
     session.running?.stop();
     addonWatch?.close();
     devicesWatch.close();
+    gpuWatch.close();
     void servers.stop();
     process.exit(0);
   });

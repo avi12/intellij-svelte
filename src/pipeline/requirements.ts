@@ -50,3 +50,17 @@ const DEVICES_LOADER = /\/web-apis\/devices\/addon\/load\.[jt]s$/u;
 export function isDevicesAddonNeeded(moduleIds: readonly string[]) {
   return moduleIds.some(id => DEVICES_LOADER.test(id.replaceAll("\\", "/")));
 }
+
+/** The module that loads the GPU addon, which a bundle holds only when the plugin imports WebGPU. */
+const GPU_LOADER = /\/web-apis\/gpu\/addon\/load\.[jt]s$/u;
+
+/**
+ * Whether a bundle uses WebGPU, so the plugin has to ship its addon.
+ *
+ * @param moduleIds - The modules the plugin's bundle holds.
+ * @example
+ *   const isShipped = isGpuAddonNeeded(moduleIds);
+ */
+export function isGpuAddonNeeded(moduleIds: readonly string[]) {
+  return moduleIds.some(id => GPU_LOADER.test(id.replaceAll("\\", "/")));
+}

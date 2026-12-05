@@ -43,7 +43,7 @@ test("CI builds every target, addon and program, under the names the package loo
 test("names every file a release still lacks", () => {
   const version = "1.2.3";
   const [first = "", ...rest] = releaseFiles(version);
-  assert.equal(rest.length + 1, ADDON_TARGETS.length * 3);
+  assert.equal(rest.length + 1, ADDON_TARGETS.length * 4);
   mkdirSync(path.dirname(path.join(folder, first)), { recursive: true });
   writeFileSync(path.join(folder, first), "");
   assert.deepEqual(

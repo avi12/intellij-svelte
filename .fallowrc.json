@@ -121,5 +121,9 @@
     "textBaseline",
     "translate"
   ],
+  // The members of WebGPU's objects are the web's: plugins call them through the standard types, nothing here does
+  "overrides": [
+    { "files": ["src/web-apis/gpu/**", "src/web-apis/gpu/core/*.ts"], "rules": { "unused-class-members": "off" } }
+  ],
   "rules": { "unused-enum-members": "warn" }
 }

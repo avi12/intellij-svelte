@@ -10,6 +10,7 @@ export const PUBLIC_ENTRIES = [
   "./settings",
   "./web-apis",
   "./web-apis/devices",
+  "./web-apis/gpu",
   "./bridge",
   "./audio",
   "./language",
