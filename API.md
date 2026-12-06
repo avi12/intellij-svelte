@@ -4990,6 +4990,7 @@ class ImageBitmap {
   readonly id: number;
   readonly width: number;
   readonly height: number;
+  pixels: Uint8Array | null;
   constructor({ data, width, height }: { data: string; width: number; height: number });
   get base64(): string;
   close(): void;
@@ -5010,7 +5011,7 @@ class. The web's `ImageData`: four bytes (red, green, blue, alpha) per pixel.
 ```ts
 class ImageData {
   readonly colorSpace = "srgb";
-  readonly data: Uint8ClampedArray;
+  readonly data: Uint8ClampedArray<ArrayBuffer>;
   readonly width: number;
   readonly height: number;
   constructor(width: number, height: number, data?: Uint8ClampedArray<ArrayBuffer>);

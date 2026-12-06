@@ -921,8 +921,13 @@ context?.configure({ device, format: gpu.getPreferredCanvasFormat() });
 - Frames reach the IDE through a temporary file, not the wire. The next one is written once the IDE has the last
 - The picture is `canvas.width` by `canvas.height` pixels; it is not scaled up for a dense screen by itself
 - For three.js call `installWebGpuGlobals()` first, then give `WebGPURenderer` the `context.canvas`
-- Not there: render bundles, query sets, external textures and images (`copyExternalImageToTexture`), so upload
-  pixels with `writeTexture`
+- Render bundles (`createRenderBundleEncoder`, `executeBundles`) and query sets (`createQuerySet`, occlusion, and
+  timestamps on a device that asked for `timestamp-query`, in nanoseconds, with `resolveQuerySet`) work as on the web
+- `queue.copyExternalImageToTexture` takes an `ImageBitmap` (PNG, JPEG, GIF) or an `ImageData`, with `flipY`,
+  `premultipliedAlpha` and the formats the web lists; the `display-p3` color space throws `NotSupportedError`
+- Not there: `importExternalTexture`. The web takes only a video element or a `VideoFrame`, and a plugin has neither;
+  wgpu's external textures also exist only on its DirectX 12 and Metal backends, and its Vulkan backend (the default
+  here on Windows and Linux) has none
 
 ## Extending
 

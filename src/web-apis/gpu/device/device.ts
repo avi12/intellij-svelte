@@ -205,7 +205,7 @@ export class GpuDevice extends EventTarget implements GPUDevice {
   }
 
   importExternalTexture(): never {
-    throw notSupported("external textures");
+    throw notSupported("external textures: a plugin has no video element or VideoFrame to import");
   }
 
   createRenderBundleEncoder(descriptor: GPURenderBundleEncoderDescriptor) {

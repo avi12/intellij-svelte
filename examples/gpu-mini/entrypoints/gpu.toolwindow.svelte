@@ -80,6 +80,14 @@
         }
       ]
     });
+    // Recorded once: every frame replays the same draw
+    const recorder = device.createRenderBundleEncoder({
+      colorFormats: [format]
+    });
+    recorder.setPipeline(pipeline);
+    recorder.setBindGroup(0, bindGroup);
+    recorder.draw(CORNERS);
+    const bundle = recorder.finish();
     status = adapter.info.device;
 
     // The device, and with it this loop's drawing, ends with the plugin and with an edit of this code under `dev`
@@ -101,9 +109,7 @@
           }
         ]
       });
-      pass.setPipeline(pipeline);
-      pass.setBindGroup(0, bindGroup);
-      pass.draw(CORNERS);
+      pass.executeBundles([bundle]);
       pass.end();
       device.queue.submit([encoder.finish()]);
       requestAnimationFrame(frame);
