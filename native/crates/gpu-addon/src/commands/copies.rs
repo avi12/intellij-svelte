@@ -91,6 +91,13 @@ pub(super) fn command(
             let offset = words.size()?;
             encoder.clear_buffer(target, offset, words.optional()?.map(u64::from));
         }
+        Opcode::ResolveQuerySet => {
+            let set = table.query_set(words.word()?)?;
+            let first = words.word()?;
+            let range = first..first.saturating_add(words.word()?);
+            let target = table.buffer(words.word()?)?;
+            encoder.resolve_query_set(set, range, target, words.size()?);
+        }
         _ => return Err(GpuError::operation("a pass command came outside a pass")),
     }
 

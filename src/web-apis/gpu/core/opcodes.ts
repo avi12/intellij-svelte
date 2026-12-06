@@ -25,7 +25,10 @@ export const GpuOp = {
   SET_SCISSOR_RECT: 19,
   SET_BLEND_CONSTANT: 20,
   SET_STENCIL_REFERENCE: 21,
-  EXECUTE_BUNDLES: 22
+  EXECUTE_BUNDLES: 22,
+  BEGIN_OCCLUSION_QUERY: 23,
+  END_OCCLUSION_QUERY: 24,
+  RESOLVE_QUERY_SET: 25
 } as const;
 
 /** The kinds of resource `create` makes. */
@@ -38,5 +41,6 @@ export const GpuKind = {
   BIND_GROUP: 5,
   PIPELINE_LAYOUT: 6,
   COMPUTE_PIPELINE: 7,
-  RENDER_PIPELINE: 8
+  RENDER_PIPELINE: 8,
+  QUERY_SET: 9
 } as const;

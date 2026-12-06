@@ -1,6 +1,6 @@
 //! A render pass.
 
-use crate::commands::{draws, Opcode, Words};
+use crate::commands::{draws, timestamp_words, Opcode, Words};
 use crate::error::{GpuError, GpuResult};
 use crate::table::Table;
 
@@ -76,9 +76,22 @@ pub(super) fn pass(
     let colors = (0..count)
         .map(|_| color(table, words))
         .collect::<GpuResult<Vec<_>>>()?;
+    let depth_stencil_attachment = depth(table, words)?;
+    let occlusion_query_set = match words.word()? {
+        0 => None,
+        id => Some(table.query_set(id)?),
+    };
+    let timestamp_writes =
+        timestamp_words(table, words)?.map(|found| wgpu::RenderPassTimestampWrites {
+            query_set: found.query_set,
+            beginning_of_pass_write_index: found.beginning,
+            end_of_pass_write_index: found.end,
+        });
     let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
         color_attachments: &colors,
-        depth_stencil_attachment: depth(table, words)?,
+        depth_stencil_attachment,
+        occlusion_query_set,
+        timestamp_writes,
         ..wgpu::RenderPassDescriptor::default()
     });
     while let Some(code) = words.opcode()? {
@@ -111,6 +124,8 @@ fn command(
         }
         Opcode::SetBlendConstant => pass.set_blend_constant(words.color()?),
         Opcode::SetStencilReference => pass.set_stencil_reference(words.word()?),
+        Opcode::BeginOcclusionQuery => pass.begin_occlusion_query(words.word()?),
+        Opcode::EndOcclusionQuery => pass.end_occlusion_query(),
         Opcode::ExecuteBundles => {
             let bundles = words
                 .list()?

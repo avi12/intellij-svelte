@@ -1,6 +1,6 @@
 //! A compute pass.
 
-use crate::commands::{bind_group_words, Opcode, Words};
+use crate::commands::{bind_group_words, timestamp_words, Opcode, Words};
 use crate::error::{GpuError, GpuResult};
 use crate::table::Table;
 
@@ -9,7 +9,16 @@ pub(super) fn pass(
     table: &Table,
     words: &mut Words<'_>,
 ) -> GpuResult<()> {
-    let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor::default());
+    let timestamp_writes =
+        timestamp_words(table, words)?.map(|found| wgpu::ComputePassTimestampWrites {
+            query_set: found.query_set,
+            beginning_of_pass_write_index: found.beginning,
+            end_of_pass_write_index: found.end,
+        });
+    let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+        timestamp_writes,
+        ..wgpu::ComputePassDescriptor::default()
+    });
     while let Some(code) = words.opcode()? {
         match code {
             Opcode::EndPass => return Ok(()),

@@ -14,7 +14,10 @@ use crate::error::{GpuError, GpuResult};
 fn instance() -> &'static wgpu::Instance {
     static INSTANCE: OnceLock<wgpu::Instance> = OnceLock::new();
     INSTANCE.get_or_init(|| {
-        wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle().with_env())
+        let mut descriptor = wgpu::InstanceDescriptor::new_without_display_handle();
+        // The web's timestamps are nanoseconds; without this they are the GPU's own ticks
+        descriptor.flags |= wgpu::InstanceFlags::AUTOMATIC_TIMESTAMP_NORMALIZATION;
+        wgpu::Instance::new(descriptor.with_env())
     })
 }
 

@@ -17,6 +17,7 @@ pub(crate) enum Resource {
     ComputePipeline(wgpu::ComputePipeline),
     RenderPipeline(wgpu::RenderPipeline),
     Bundle(wgpu::RenderBundle),
+    QuerySet(wgpu::QuerySet),
 }
 
 #[derive(Default)]
@@ -66,6 +67,8 @@ impl Table {
     );
 
     accessor!(bundle, Bundle, wgpu::RenderBundle, "render bundle");
+
+    accessor!(query_set, QuerySet, wgpu::QuerySet, "query set");
 
     pub(crate) fn insert(&mut self, id: u32, resource: Resource) {
         self.0.insert(id, resource);

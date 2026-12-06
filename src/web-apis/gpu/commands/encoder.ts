@@ -1,11 +1,10 @@
 // The web's GPUCommandEncoder and GPUCommandBuffer.
 
-import { notSupported } from "#src/web-apis/gpu/core/errors.js";
 import { GpuOp } from "#src/web-apis/gpu/core/opcodes.js";
 import { CommandStream, NONE } from "#src/web-apis/gpu/core/stream.js";
 import { extentOf, originOf } from "#src/web-apis/gpu/core/values.js";
 
-import { DebugMarkers, GpuComputePass, hold } from "./pass.ts";
+import { DebugMarkers, GpuComputePass, hold, recordTimestamps } from "./pass.ts";
 import type { Recording } from "./pass.ts";
 import { GpuRenderPass } from "./render-pass.ts";
 
@@ -34,8 +33,12 @@ export class GpuCommandEncoder extends DebugMarkers implements GPUCommandEncoder
     held: []
   };
 
-  beginComputePass() {
+  beginComputePass({ timestampWrites }: GPUComputePassDescriptor = {}) {
     this.recording.stream.push(GpuOp.BEGIN_COMPUTE_PASS);
+    recordTimestamps({
+      recording: this.recording,
+      writes: timestampWrites
+    });
     return new GpuComputePass(this.recording);
   }
 
@@ -127,8 +130,21 @@ export class GpuCommandEncoder extends DebugMarkers implements GPUCommandEncoder
     this.recording.stream.push(GpuOp.CLEAR_BUFFER, this.hold(buffer), offset, size ?? NONE);
   }
 
-  resolveQuerySet(): never {
-    throw notSupported("query sets");
+  resolveQuerySet(
+    querySet: GPUQuerySet,
+    firstQuery: number,
+    queryCount: number,
+    destination: GPUBuffer,
+    destinationOffset: number
+  ): undefined {
+    this.recording.stream.push(
+      GpuOp.RESOLVE_QUERY_SET,
+      this.hold(querySet),
+      firstQuery,
+      queryCount,
+      this.hold(destination),
+      destinationOffset
+    );
   }
 
   finish() {

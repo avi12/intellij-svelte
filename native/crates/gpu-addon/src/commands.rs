@@ -39,10 +39,13 @@ pub(crate) enum Opcode {
     SetBlendConstant,
     SetStencilReference,
     ExecuteBundles,
+    BeginOcclusionQuery,
+    EndOcclusionQuery,
+    ResolveQuerySet,
 }
 
 impl Opcode {
-    const ALL: [Self; 23] = [
+    const ALL: [Self; 26] = [
         Self::CopyBufferToBuffer,
         Self::CopyBufferToTexture,
         Self::CopyTextureToBuffer,
@@ -66,6 +69,9 @@ impl Opcode {
         Self::SetBlendConstant,
         Self::SetStencilReference,
         Self::ExecuteBundles,
+        Self::BeginOcclusionQuery,
+        Self::EndOcclusionQuery,
+        Self::ResolveQuerySet,
     ];
 }
 
@@ -164,6 +170,32 @@ fn bind_group_words<'table, 'stream>(
         id => Some(table.bind_group(id)?),
     };
     Ok((index, group, words.list()?))
+}
+
+/// Where a pass writes its timestamps.
+struct Timestamps<'table> {
+    query_set: &'table wgpu::QuerySet,
+    beginning: Option<u32>,
+    end: Option<u32>,
+}
+
+/// The query set, 0 for none, then the two indexes.
+fn timestamp_words<'table>(
+    table: &'table Table,
+    words: &mut Words<'_>,
+) -> GpuResult<Option<Timestamps<'table>>> {
+    let id = words.word()?;
+    let (beginning, end) = (words.optional()?, words.optional()?);
+    let is_unused = id == 0;
+    if is_unused {
+        return Ok(None);
+    }
+
+    Ok(Some(Timestamps {
+        query_set: table.query_set(id)?,
+        beginning,
+        end,
+    }))
 }
 
 fn slice(

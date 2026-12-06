@@ -21,6 +21,7 @@ import {
   GpuSampler,
   GpuShaderModule
 } from "./pipelines.ts";
+import { GpuQuerySet } from "./query-set.ts";
 import { GpuQueue } from "./queue.ts";
 import { GpuTexture } from "./texture.ts";
 
@@ -211,7 +212,13 @@ export class GpuDevice extends EventTarget implements GPUDevice {
     return new GpuRenderBundleEncoder(this.core, descriptor);
   }
 
-  createQuerySet(): never {
-    throw notSupported("query sets");
+  createQuerySet(descriptor: GPUQuerySetDescriptor) {
+    // As the web: a type the device was not asked for is a TypeError, not a validation error
+    const isMissing = descriptor.type === "timestamp" && !this.features.has("timestamp-query");
+    if (isMissing) {
+      throw new TypeError('createQuerySet: request the "timestamp-query" feature of the device for timestamps');
+    }
+
+    return new GpuQuerySet(this.core, descriptor);
   }
 }

@@ -199,6 +199,20 @@ pub(crate) struct RenderBundleEncoder {
     pub(crate) is_stencil_read_only: bool,
 }
 
+#[derive(Deserialize, Clone, Copy)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum QueryKind {
+    Occlusion,
+    Timestamp,
+}
+
+#[derive(Deserialize)]
+pub(crate) struct QuerySet {
+    #[serde(rename = "type")]
+    pub(crate) kind: QueryKind,
+    pub(crate) count: u32,
+}
+
 /// What `writeTexture` names beside the bytes.
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

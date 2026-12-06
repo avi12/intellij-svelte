@@ -26,10 +26,11 @@ pub(crate) enum Kind {
     PipelineLayout,
     ComputePipeline,
     RenderPipeline,
+    QuerySet,
 }
 
 impl Kind {
-    const ALL: [Self; 9] = [
+    const ALL: [Self; 10] = [
         Self::Buffer,
         Self::Texture,
         Self::Sampler,
@@ -39,6 +40,7 @@ impl Kind {
         Self::PipelineLayout,
         Self::ComputePipeline,
         Self::RenderPipeline,
+        Self::QuerySet,
     ];
 
     pub(crate) fn from_number(number: u32) -> GpuResult<Self> {
@@ -78,7 +80,19 @@ pub(crate) fn resource(
         Kind::PipelineLayout => pipeline_layout(device, table, &from_str(json)?)?,
         Kind::ComputePipeline => pipelines::compute(device, table, &from_str(json)?)?,
         Kind::RenderPipeline => pipelines::render(device, table, &from_str(json)?)?,
+        Kind::QuerySet => query_set(device, &from_str(json)?),
     })
+}
+
+fn query_set(device: &wgpu::Device, web: &web::QuerySet) -> Resource {
+    Resource::QuerySet(device.create_query_set(&wgpu::QuerySetDescriptor {
+        label: None,
+        ty: match web.kind {
+            web::QueryKind::Occlusion => wgpu::QueryType::Occlusion,
+            web::QueryKind::Timestamp => wgpu::QueryType::Timestamp,
+        },
+        count: web.count,
+    }))
 }
 
 fn buffer(device: &wgpu::Device, web: &web::Buffer) -> Resource {

@@ -1,12 +1,11 @@
 // The web's GPURenderPassEncoder, and how a pass begins.
 
-import { notSupported } from "#src/web-apis/gpu/core/errors.js";
 import { GpuOp } from "#src/web-apis/gpu/core/opcodes.js";
 import { NONE } from "#src/web-apis/gpu/core/stream.js";
 import { colorOf } from "#src/web-apis/gpu/core/values.js";
 import { GpuTexture } from "#src/web-apis/gpu/device/texture.js";
 
-import { hold } from "./pass.ts";
+import { hold, recordTimestamps } from "./pass.ts";
 import type { Recording } from "./pass.ts";
 import { RenderCommands } from "./render-commands.ts";
 
@@ -70,6 +69,11 @@ export class GpuRenderPass extends RenderCommands implements GPURenderPassEncode
     }
 
     recordDepth(recording, descriptor.depthStencilAttachment);
+    recording.stream.push(this.hold(descriptor.occlusionQuerySet));
+    recordTimestamps({
+      recording,
+      writes: descriptor.timestampWrites
+    });
   }
 
   setViewport(x: number, y: number, width: number, height: number, minDepth: number, maxDepth: number): undefined {
@@ -90,12 +94,12 @@ export class GpuRenderPass extends RenderCommands implements GPURenderPassEncode
     this.record(GpuOp.SET_STENCIL_REFERENCE, reference);
   }
 
-  beginOcclusionQuery(): never {
-    throw notSupported("occlusion queries");
+  beginOcclusionQuery(queryIndex: number): undefined {
+    this.record(GpuOp.BEGIN_OCCLUSION_QUERY, queryIndex);
   }
 
-  endOcclusionQuery(): never {
-    throw notSupported("occlusion queries");
+  endOcclusionQuery(): undefined {
+    this.record(GpuOp.END_OCCLUSION_QUERY);
   }
 
   executeBundles(bundles: Iterable<GPURenderBundle>): undefined {

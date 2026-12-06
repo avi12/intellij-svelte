@@ -2,6 +2,7 @@
 
 import { idOf } from "#src/web-apis/gpu/core/object.js";
 import { GpuOp } from "#src/web-apis/gpu/core/opcodes.js";
+import { NONE } from "#src/web-apis/gpu/core/stream.js";
 import type { CommandStream } from "#src/web-apis/gpu/core/stream.js";
 
 /** What an encoder records into. `held` keeps every object the stream names alive until it is submitted. */
@@ -23,6 +24,29 @@ export function hold({ recording, object }: { recording: Recording; object: obje
 
   recording.held.push(object);
   return idOf(object);
+}
+
+/**
+ * Records where a pass writes its timestamps: the query set, then the two indexes.
+ *
+ * @example
+ *   recordTimestamps({ recording, writes: descriptor.timestampWrites });
+ */
+export function recordTimestamps({
+  recording,
+  writes
+}: {
+  recording: Recording;
+  writes: GPUComputePassTimestampWrites | undefined;
+}) {
+  recording.stream.push(
+    hold({
+      recording,
+      object: writes?.querySet
+    }),
+    writes?.beginningOfPassWriteIndex ?? NONE,
+    writes?.endOfPassWriteIndex ?? NONE
+  );
 }
 
 /** The debug markers, which no tool reads here. */
