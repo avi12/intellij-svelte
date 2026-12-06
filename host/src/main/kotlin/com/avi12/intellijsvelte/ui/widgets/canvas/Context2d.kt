@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.widgets.canvas
 
+import com.avi12.intellijsvelte.ui.widgets.canvas.effects.EffectLayer
 import java.awt.AlphaComposite
 import java.awt.Graphics2D
 import java.awt.RenderingHints
@@ -21,6 +22,7 @@ internal class Context2d(
   private val scratch = PathBuilder()
   private var paths = current
   val pictures = Pictures()
+  private val effectLayer = EffectLayer()
 
   fun run(reader: CommandReader) {
     val canvas = raster.graphics()
@@ -50,7 +52,7 @@ internal class Context2d(
       state = changed
       return
     }
-    val brush = Brush(canvas, raster.scale, state)
+    val brush = Brush(canvas, raster, state, effectLayer)
     val isShape = drawShape(op, reader, brush)
     if (!isShape) {
       drawOther(op, reader, canvas, brush)

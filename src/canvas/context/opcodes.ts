@@ -47,7 +47,9 @@ const NAMES = [
   "PUT_IMAGE_DATA",
   "FILL_PATTERN",
   "STROKE_PATTERN",
-  "SMOOTHING_QUALITY"
+  "SMOOTHING_QUALITY",
+  "SHADOW",
+  "FILTER"
 ] as const;
 
 /** One opcode per command, by name. */

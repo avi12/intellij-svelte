@@ -1,9 +1,9 @@
 // Pictures on a 2D context: `drawImage`, patterns and raw pixels.
 
 import type { CommandBatch } from "#src/canvas/context/batch.js";
+import { EffectDrawing } from "#src/canvas/context/effect-settings.js";
 import { CanvasPatternRepetition } from "#src/canvas/context/enums.js";
 import { CanvasOp } from "#src/canvas/context/opcodes.js";
-import { PathDrawing } from "#src/canvas/geometry/paths.js";
 import { CanvasPattern } from "#src/canvas/paint/pattern.js";
 
 import { ImageBitmap, ImageData, nextImageId } from "./image.ts";
@@ -27,7 +27,7 @@ export interface CanvasCopier {
 }
 
 /** The pictures of a context. */
-export class ImageDrawing extends PathDrawing {
+export class ImageDrawing extends EffectDrawing {
   private readonly sentImages = new Set<number>();
   private readonly patternImages = new FinalizationRegistry<number>(image =>
     this.batch.push(CanvasOp.DROP_IMAGE, image)

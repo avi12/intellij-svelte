@@ -1,5 +1,7 @@
 package com.avi12.intellijsvelte.ui.widgets.canvas
 
+import com.avi12.intellijsvelte.ui.widgets.canvas.effects.readFilters
+import com.avi12.intellijsvelte.ui.widgets.canvas.effects.readShadow
 import com.avi12.intellijsvelte.ui.widgets.canvas.paint.colorOf
 import com.avi12.intellijsvelte.ui.widgets.canvas.paint.readGradient
 import java.awt.geom.AffineTransform
@@ -25,6 +27,8 @@ private fun PaintState.painted(
     CanvasOp.GLOBAL_ALPHA -> copy(alpha = reader.number().toFloat())
     CanvasOp.COMPOSITE -> copy(composite = COMPOSITES[reader.int()])
     CanvasOp.IMAGE_SMOOTHING -> copy(isSmoothing = reader.flag())
+    CanvasOp.SHADOW -> copy(effects = effects.copy(shadow = readShadow(reader)))
+    CanvasOp.FILTER -> copy(effects = effects.copy(filters = readFilters(reader)))
     CanvasOp.SMOOTHING_QUALITY -> copy(quality = SmoothingQuality.entries[reader.int()])
     else -> null
   }

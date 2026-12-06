@@ -34,6 +34,11 @@ const PAINTS = {
 
 /** What the settings hold. */
 interface Settings {
+  shadowColor: string;
+  shadowBlur: number;
+  shadowOffsetX: number;
+  shadowOffsetY: number;
+  filter: string;
   matrix: Matrix;
   fillStyle: string | CanvasGradient | CanvasPattern;
   strokeStyle: string | CanvasGradient | CanvasPattern;
@@ -53,6 +58,11 @@ interface Settings {
 }
 
 const DEFAULTS: Readonly<Settings> = {
+  shadowColor: "#00000000",
+  shadowBlur: 0,
+  shadowOffsetX: 0,
+  shadowOffsetY: 0,
+  filter: "none",
   matrix: IDENTITY,
   fillStyle: "#000000",
   strokeStyle: "#000000",
@@ -73,7 +83,7 @@ const DEFAULTS: Readonly<Settings> = {
 
 /** The settings of a context, saved and restored together. */
 export abstract class DrawingState extends CanvasPath {
-  private current: Settings = { ...DEFAULTS };
+  protected current: Settings = { ...DEFAULTS };
   private readonly saved: Settings[] = [];
   /** The gradient or pattern each paint last sent, as its encoding. */
   private readonly sentGradients = new Map<keyof typeof PAINTS, string>();

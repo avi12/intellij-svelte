@@ -65,7 +65,7 @@ internal class Pictures {
     if (isMissing) {
       return
     }
-    brush.inUserSpace { layer ->
+    brush.inUserSpace(target) { layer ->
       layer.setRenderingHint(RenderingHints.KEY_INTERPOLATION, interpolation)
       layer.clip(target)
       val place = AffineTransform.getTranslateInstance(target.x, target.y)

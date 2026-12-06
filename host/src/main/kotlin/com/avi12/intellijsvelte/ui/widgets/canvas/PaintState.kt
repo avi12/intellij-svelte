@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.widgets.canvas
 
+import com.avi12.intellijsvelte.ui.widgets.canvas.effects.Effects
 import java.awt.AlphaComposite
 import java.awt.BasicStroke
 import java.awt.Color
@@ -50,6 +51,7 @@ internal data class PaintState(
   val composite: Int = AlphaComposite.SRC_OVER,
   val isSmoothing: Boolean = true,
   val quality: SmoothingQuality = SmoothingQuality.LOW,
+  val effects: Effects = Effects(),
   val font: Font = Font(Font.SANS_SERIF, Font.PLAIN, 1).deriveFont(DEFAULT_FONT_SIZE),
   val textAlign: TextAlign = TextAlign.START,
   val textBaseline: TextBaseline = TextBaseline.ALPHABETIC
