@@ -65,7 +65,7 @@ function toError(error: unknown) {
   });
 }
 
-/** The web's `Geolocation`: where the machine the IDE runs on is. Windows only so far. */
+/** The web's `Geolocation`: where the machine the IDE runs on is. Windows, macOS (CoreLocation) and Linux (GeoClue2); the last two are not yet verified on a machine. */
 class Geolocation {
   #consent: Promise<boolean> | undefined;
   readonly #watches = new Map<number, () => void>();

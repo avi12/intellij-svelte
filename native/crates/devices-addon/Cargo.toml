@@ -21,6 +21,19 @@ serialport = { version = "=4.10.1", default-features = false }
 [target.'cfg(windows)'.dependencies]
 windows = { version = "=0.62.2", features = ["Devices_Geolocation", "Foundation"] }
 
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "=0.6.4"
+objc2-core-location = { version = "=0.3.2", default-features = false, features = [
+  "std",
+  "CLLocation",
+  "CLLocationManager",
+  "CLLocationManagerDelegate"
+] }
+objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSDate", "NSRunLoop"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = { version = "=5.12.0", features = ["blocking-api"] }
+
 [build-dependencies]
 napi-build = "=2.7.0"
 
