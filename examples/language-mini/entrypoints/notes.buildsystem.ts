@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { defineBuildSystem } from "intellij-svelte/entrypoints";
+import { BUILD_TASK_GROUP, defineBuildSystem } from "intellij-svelte/entrypoints";
 
 interface NotesFile {
   name: string;
@@ -40,6 +40,12 @@ export const buildSystem = defineBuildSystem({
           name: "count",
           description: "Counts the notes",
           group: "notes"
+        },
+        {
+          name: "check",
+          description: "Checks each folder, side by side",
+          // Build Project (Ctrl+F9) runs the tasks of this group
+          group: BUILD_TASK_GROUP
         }
       ]
     };
