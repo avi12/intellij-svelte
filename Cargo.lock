@@ -677,6 +677,7 @@ version = "0.0.1"
 dependencies = [
  "gilrs",
  "hidapi",
+ "image",
  "midir",
  "napi",
  "napi-build",

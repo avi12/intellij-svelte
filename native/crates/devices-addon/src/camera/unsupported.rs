@@ -4,8 +4,8 @@ use std::sync::Arc;
 
 use napi::Result;
 
-use super::frame::Mailbox;
-use super::{CameraEntry, Size};
+use crate::camera::frame::Mailbox;
+use crate::camera::{CameraEntry, Size};
 use crate::error::ErrorName;
 
 fn missing() -> napi::Error {

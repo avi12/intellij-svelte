@@ -24,8 +24,8 @@ use windows::Win32::System::Com::{
     CoInitializeEx, CoTaskMemFree, CoUninitialize, COINIT_MULTITHREADED,
 };
 
-use super::frame::{bgrx_to_rgba, End, Layout, Mailbox};
-use super::{CameraEntry, Size};
+use crate::camera::frame::{bgrx_to_rgba, End, Layout, Mailbox};
+use crate::camera::{CameraEntry, Size};
 use crate::error::ErrorName;
 
 const BYTES_PER_PIXEL: usize = 4;
@@ -215,7 +215,8 @@ fn read_once(camera: &Camera) -> windows::core::Result<Read> {
         )?;
     }
     let ended = u32::from_ne_bytes(MF_SOURCE_READERF_ENDOFSTREAM.0.to_ne_bytes());
-    if flags & ended != 0 {
+    let is_ended = flags & ended != 0;
+    if is_ended {
         return Ok(Read::Ended);
     }
     let Some(sample) = sample else {

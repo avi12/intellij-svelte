@@ -57,7 +57,8 @@ impl Mailbox {
     pub(super) fn wait_next(&self, after: u32) -> Wait {
         let mut state = self.lock();
         loop {
-            if state.sequence != after {
+            let is_newer = state.sequence != after;
+            if is_newer {
                 if let Some(data) = state.latest.take() {
                     return Wait::Frame {
                         sequence: state.sequence,
@@ -92,7 +93,8 @@ const BYTES_PER_PIXEL: usize = 4;
 /// `ImageData`, top row first. `None` when `source` is shorter than the layout says.
 pub(super) fn bgrx_to_rgba(source: &[u8], layout: &Layout) -> Option<Vec<u8>> {
     let row_bytes = layout.width.checked_mul(BYTES_PER_PIXEL)?;
-    if layout.pitch < row_bytes {
+    let is_pitch_short = layout.pitch < row_bytes;
+    if is_pitch_short {
         return None;
     }
     let mut rows: Vec<&[u8]> = source
@@ -100,7 +102,8 @@ pub(super) fn bgrx_to_rgba(source: &[u8], layout: &Layout) -> Option<Vec<u8>> {
         .take(layout.height)
         .map(|row| row.get(..row_bytes))
         .collect::<Option<_>>()?;
-    if rows.len() < layout.height {
+    let is_cut_short = rows.len() < layout.height;
+    if is_cut_short {
         return None;
     }
     if layout.is_bottom_up {
@@ -124,11 +127,12 @@ mod tests {
         Layout {
             width: 1,
             height: 2,
-            pitch: 8,
+            pitch: PITCH,
             is_bottom_up,
         }
     }
 
+    const PITCH: usize = 8;
     // Two rows of one pixel, each followed by padding to the pitch
     const MEMORY: [u8; 16] = [1, 2, 3, 0, 9, 9, 9, 9, 4, 5, 6, 0, 9, 9, 9, 9];
 

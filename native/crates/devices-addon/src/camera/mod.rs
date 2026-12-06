@@ -2,12 +2,8 @@
 //! Windows. macOS and Linux answer `NotSupportedError` (no backend is written for them yet).
 //! Pictures are pulled, not pushed: `next_frame` waits for one newer than the last it gave, and
 //! the capture thread keeps only the newest, so JavaScript never queues frames.
-#![expect(
-    clippy::needless_pass_by_value,
-    reason = "a JavaScript value reaches Rust only as an owned one"
-)]
-
 mod frame;
+pub mod jpeg;
 #[cfg(windows)]
 mod windows;
 #[cfg(windows)]
@@ -72,14 +68,17 @@ pub struct CameraHandle {
 }
 
 /// Opens a camera, asking for about `width` by `height`; it may give another size, see `width`.
-#[napi]
-pub fn open_camera(id: String, width: u32, height: u32) -> Result<CameraHandle> {
-    let mailbox = Arc::new(Mailbox::default());
-    let (capture, size) = platform::open(&id, Size { width, height }, Arc::clone(&mailbox))?;
-    Ok(CameraHandle {
-        size,
-        mailbox,
-        capture: Some(capture),
+/// Opening takes a moment, so it settles a promise.
+#[napi(ts_return_type = "Promise<CameraHandle>")]
+pub fn open_camera(env: Env, id: String, width: u32, height: u32) -> Result<Object<'static>> {
+    run(env, move || {
+        let mailbox = Arc::new(Mailbox::default());
+        let (capture, size) = platform::open(&id, Size { width, height }, Arc::clone(&mailbox))?;
+        Ok(CameraHandle {
+            size,
+            mailbox,
+            capture: Some(capture),
+        })
     })
 }
 
