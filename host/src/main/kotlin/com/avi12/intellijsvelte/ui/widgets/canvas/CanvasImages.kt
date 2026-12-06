@@ -1,15 +1,15 @@
 package com.avi12.intellijsvelte.ui.widgets.canvas
 
+import com.avi12.intellijsvelte.ui.widgets.canvas.effects.ALPHA_SHIFT
+import com.avi12.intellijsvelte.ui.widgets.canvas.effects.CHANNEL
+import com.avi12.intellijsvelte.ui.widgets.canvas.effects.GREEN_SHIFT
+import com.avi12.intellijsvelte.ui.widgets.canvas.effects.RED_SHIFT
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import java.util.Base64
 import javax.imageio.ImageIO
 
 private const val BYTES_PER_PIXEL = 4
-private const val CHANNEL = 0xFF
-private const val ALPHA_SHIFT = 24
-private const val RED_SHIFT = 16
-private const val GREEN_SHIFT = 8
 private const val RED_BYTE = 0
 private const val GREEN_BYTE = 1
 private const val BLUE_BYTE = 2
