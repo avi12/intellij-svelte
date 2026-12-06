@@ -5,7 +5,7 @@ import type { ExtensionPoint, ListenerTopic } from "#src/metadata/model.js";
 import { DEV_SURFACE_OPENER_CLASS, OPTIONAL_DESCRIPTOR } from "#src/pipeline/host/host-contract.js";
 
 import { ContributionKind } from "./dev-contributions.ts";
-import { splitForDevelopment, withOptionalDependencies } from "./dev-descriptor.ts";
+import { identityOf, splitForDevelopment, withOptionalDependencies } from "./dev-descriptor.ts";
 
 function point({ name, isDynamic = true, beanClass }: { name: string; isDynamic?: boolean; beanClass?: string }) {
   const described: ExtensionPoint = {
@@ -264,4 +264,13 @@ test("the plugin's own points leave the jar and are registered before the extens
       ["extension", false]
     ]
   );
+});
+
+test("identityOf reads the name and version the descriptor declares", () => {
+  const xml = "<idea-plugin><name>Tidy &amp; Co</name><version> 1.2 </version></idea-plugin>";
+  assert.deepEqual(identityOf(xml), {
+    name: "Tidy & Co",
+    version: "1.2"
+  });
+  assert.deepEqual(identityOf("<idea-plugin/>"), {});
 });

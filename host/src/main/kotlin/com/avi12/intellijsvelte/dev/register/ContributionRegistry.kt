@@ -39,7 +39,7 @@ private val STRUCTURE_NUDGE =
 
 /** The contributions this host registered itself, each under the disposable that takes it back. */
 internal class ContributionRegistry(
-  private val plugin: PluginDescriptor,
+  val plugin: PluginDescriptor,
   private val parent: Disposable,
   private val scope: CoroutineScope
 ) {

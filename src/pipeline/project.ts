@@ -17,7 +17,7 @@ import { bundlePlugin } from "./bundle/bundle.ts";
 import { writeDevelopmentEntry } from "./bundle/development-entry.ts";
 import { renderDevelopmentEntryModule, renderEntryModule } from "./bundle/entry-module.ts";
 import { copyProjectFiles } from "./bundle/project-files.ts";
-import { splitForDevelopment, withOptionalDependencies } from "./descriptor/dev-descriptor.ts";
+import { identityOf, splitForDevelopment, withOptionalDependencies } from "./descriptor/dev-descriptor.ts";
 import { resourceDigests } from "./descriptor/dev-resources.ts";
 import { renderPluginXml } from "./descriptor/plugin-xml.ts";
 import { discoverEntrypoints } from "./discover.ts";
@@ -112,7 +112,14 @@ async function developmentDescriptor({
     ),
     files: {
       [`${HostPlace.RESOURCES}/${DEV_CONTRIBUTIONS_FILE}`]: {
-        content: `${JSON.stringify({ contributions }, undefined, 2)}\n`
+        content: `${JSON.stringify(
+          {
+            identity: identityOf(pluginXml),
+            contributions
+          },
+          undefined,
+          2
+        )}\n`
       },
       ...optionalDescriptorFile()
     }

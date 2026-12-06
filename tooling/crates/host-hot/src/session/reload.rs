@@ -129,7 +129,7 @@ impl Session<'_> {
         let plan = plan(&self.running, &after, &is_non_dynamic, true);
         if !plan.stale_identity.is_empty() {
             println!(
-                "The plugin's {} changed: the running IDE keeps the old one, because it reads them                  from the descriptor as it loads the plugin and has no public API to change them                  afterwards. The new one shows at the IDE's next start",
+                "The plugin's {} changed: the running IDE keeps the old one, because it reads them from the descriptor as it loads the plugin and has no way to change them afterwards. The new one shows at the IDE's next start",
                 plan.stale_identity.join(", ")
             );
         }

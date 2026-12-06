@@ -3,6 +3,9 @@ package com.avi12.intellijsvelte.dev
 /** The member names of the files `dev` and the host exchange, and of the contributions `prepare --dev` writes. */
 internal object DevField {
   const val CONTRIBUTIONS = "contributions"
+  const val IDENTITY = "identity"
+  const val NAME = "name"
+  const val VERSION = "version"
   const val KIND = "kind"
   const val XML = "xml"
   const val IS_STATIC = "isStatic"

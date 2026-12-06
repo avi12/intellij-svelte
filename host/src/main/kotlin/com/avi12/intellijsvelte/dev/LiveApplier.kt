@@ -7,11 +7,15 @@ import com.avi12.intellijsvelte.dev.compat.isPresent
 import com.avi12.intellijsvelte.dev.compat.probe
 import com.avi12.intellijsvelte.dev.register.ApplyOutcome
 import com.avi12.intellijsvelte.dev.register.ContributionRegistry
+import com.avi12.intellijsvelte.dev.register.identity
 import com.avi12.intellijsvelte.dev.resources.DevResources
 import com.avi12.intellijsvelte.dev.resources.diskResources
 import com.avi12.intellijsvelte.dev.resources.reloadLanguages
 import com.avi12.intellijsvelte.dev.resources.reloadSyntaxTrees
 import com.avi12.intellijsvelte.json.JsonReader
+import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.member
+import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.themes.keepingShownTheme
 import com.intellij.openapi.application.WriteAction
 import java.nio.file.Path
@@ -74,8 +78,18 @@ internal class LiveApplier(
     if (isCodeOld) {
       return wanted
     }
-    val read = readContributions(JsonReader(folder.resolve(CONTRIBUTIONS_FILE).readText()).readDocument())
-    return read.map { it.renewedBy(renewed) }
+    val document = JsonReader(folder.resolve(CONTRIBUTIONS_FILE).readText()).readDocument()
+    showIdentity(document.member(DevField.IDENTITY))
+    return readContributions(document).map { it.renewedBy(renewed) }
+  }
+
+  private fun showIdentity(declared: JsonValue) {
+    val name = declared.member(DevField.NAME).stringOrNull()
+    val version = declared.member(DevField.VERSION).stringOrNull()
+    val isDeclared = name != null || version != null
+    if (isDeclared) {
+      identity.show(registry.plugin, name, version)
+    }
   }
 
   private fun carryOut(

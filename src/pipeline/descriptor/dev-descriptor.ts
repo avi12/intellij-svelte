@@ -178,3 +178,40 @@ export function withOptionalDependencies({ pluginXml, plugins }: { pluginXml: st
   const close = own.lastIndexOf("</idea-plugin>");
   return close === -1 ? own : `${own.slice(0, close)}${added.join("")}${own.slice(close)}`;
 }
+
+const IDENTITY_TAG = /<(?<tag>name|version)>(?<text>[^<]*)<\/\k<tag>>/gu;
+const XML_ENTITIES: Readonly<Record<string, string>> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'"
+};
+
+/**
+ * Reads the plugin's name and version from its descriptor, so a development run can show an edit of either in the
+ * running IDE (`host/.../dev/internal/InternalIdentity.kt`).
+ *
+ * @param pluginXml - The descriptor, as a build writes it.
+ * @returns The name and version it declares; one it leaves out is absent.
+ * @example
+ *   identityOf("<idea-plugin><name>Tidy</name><version>1.2</version></idea-plugin>"); // { name: "Tidy", version: "1.2" }
+ */
+export function identityOf(pluginXml: string) {
+  const identity: {
+    name?: string;
+    version?: string;
+  } = {};
+  for (const { groups } of pluginXml.matchAll(IDENTITY_TAG)) {
+    const { tag, text } = groups ?? {};
+    const isIdentity = tag === "name" || tag === "version";
+    if (!isIdentity) {
+      continue;
+    }
+
+    identity[tag] ??= (text ?? "")
+      .replaceAll(/&(?<entity>amp|lt|gt|quot|apos);/gu, (_, entity: string) => XML_ENTITIES[entity] ?? "")
+      .trim();
+  }
+  return identity;
+}
