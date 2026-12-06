@@ -14,6 +14,11 @@ const JPEG_HEIGHT_AFTER_MARKER = 5;
 const JPEG_WIDTH_AFTER_MARKER = 7;
 let lastImage = 0;
 
+/** A name for one picture a canvas holds. */
+export function nextImageId() {
+  return ++lastImage;
+}
+
 function jpegSize(bytes: Buffer) {
   let at = JPEG_MARKER_LENGTH;
   while (at + JPEG_WIDTH_AFTER_MARKER < bytes.length) {
@@ -66,7 +71,7 @@ export class ImageBitmap {
   private data: string;
 
   constructor({ data, width, height }: { data: string; width: number; height: number }) {
-    this.id = ++lastImage;
+    this.id = nextImageId();
     this.data = data;
     this.width = width;
     this.height = height;
@@ -110,6 +115,7 @@ export async function createImageBitmap(source: Blob) {
  *   pixels.data.fill(255);
  */
 export class ImageData {
+  readonly colorSpace = "srgb";
   readonly data: Uint8ClampedArray;
 
   readonly width: number;
@@ -119,5 +125,24 @@ export class ImageData {
     this.width = width;
     this.height = height;
     this.data = data;
+  }
+
+  /** The bytes of a rectangle of the picture, as the host takes them. */
+  base64({ left, top, width, height }: { left: number; top: number; width: number; height: number }) {
+    const { buffer, byteOffset, byteLength } = this.data;
+    const bytes = Buffer.from(buffer, byteOffset, byteLength);
+    const isWhole = width === this.width && height === this.height;
+    if (isWhole) {
+      return bytes.toString("base64");
+    }
+
+    const row = width * BYTES_PER_PIXEL;
+    const part = Buffer.allocUnsafe(row * height);
+    for (let line = 0; line < height; line++) {
+      const start = ((top + line) * this.width + left) * BYTES_PER_PIXEL;
+      bytes.copy(part, line * row, start, start + row);
+    }
+
+    return part.toString("base64");
   }
 }

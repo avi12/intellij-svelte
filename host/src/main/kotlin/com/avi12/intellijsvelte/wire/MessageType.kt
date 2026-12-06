@@ -52,6 +52,7 @@ internal object MessageType {
   const val MEASURE_CANVAS_TEXT = "measureCanvasText"
   const val READ_CANVAS_PIXELS = "readCanvasPixels"
   const val PRESENT_CANVAS_FRAME = "presentCanvasFrame"
+  const val COPY_CANVAS = "copyCanvas"
 
   const val EMBED_SURFACE = "embedSurface"
   const val DISPOSE_EMBED = "disposeEmbed"

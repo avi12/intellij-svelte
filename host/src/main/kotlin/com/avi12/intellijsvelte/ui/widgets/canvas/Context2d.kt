@@ -20,7 +20,7 @@ internal class Context2d(
   private val current = PathBuilder()
   private val scratch = PathBuilder()
   private var paths = current
-  private val pictures = Pictures()
+  val pictures = Pictures()
 
   fun run(reader: CommandReader) {
     val canvas = raster.graphics()
@@ -44,7 +44,7 @@ internal class Context2d(
     if (isPath) {
       return
     }
-    val changed = state.after(op, reader)
+    val changed = state.after(op, reader, pictures)
     val isSetting = changed != null
     if (isSetting) {
       state = changed
@@ -89,7 +89,7 @@ internal class Context2d(
       CanvasOp.SCRATCH_PATH -> paths = scratch.also { it.begin() }
       CanvasOp.CURRENT_PATH -> paths = current
       CanvasOp.DEFINE_IMAGE -> pictures.define(reader)
-      CanvasOp.DRAW_IMAGE -> pictures.draw(reader, brush, state.isSmoothing)
+      CanvasOp.DRAW_IMAGE -> pictures.draw(reader, brush, state.interpolation())
       CanvasOp.DROP_IMAGE -> pictures.drop(reader)
       CanvasOp.PUT_IMAGE_DATA -> pictures.putPixels(reader, canvas, raster.scale)
       else -> error("$op was not applied")

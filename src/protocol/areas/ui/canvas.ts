@@ -12,12 +12,19 @@ export const CanvasMessageType = {
   DRAW_CANVAS: "drawCanvas",
   MEASURE_CANVAS_TEXT: "measureCanvasText",
   READ_CANVAS_PIXELS: "readCanvasPixels",
-  PRESENT_CANVAS_FRAME: "presentCanvasFrame"
+  PRESENT_CANVAS_FRAME: "presentCanvasFrame",
+  COPY_CANVAS: "copyCanvas"
 } as const;
 
 const drawSchema = z.object({
   id: nonNegativeSchema,
   commands: z.array(z.union([z.number(), z.string()]))
+});
+// A canvas as it is now, kept by another one as a picture its commands name
+const copySchema = z.object({
+  id: nonNegativeSchema,
+  source: nonNegativeSchema,
+  image: z.int()
 });
 const fontSchema = z.object({
   isBold: z.boolean(),
@@ -81,6 +88,7 @@ export type CanvasWheelEvent = z.infer<typeof canvasWheelEventSchema>;
 /** What each message of this area carries and what answering it returns. */
 export interface CanvasProtocolMap {
   [CanvasMessageType.DRAW_CANVAS]: ProtocolWithReturn<z.infer<typeof drawSchema>, void>;
+  [CanvasMessageType.COPY_CANVAS]: ProtocolWithReturn<z.infer<typeof copySchema>, void>;
   [CanvasMessageType.MEASURE_CANVAS_TEXT]: ProtocolWithReturn<
     z.infer<typeof measureSchema>,
     z.infer<typeof metricsSchema>
@@ -95,6 +103,10 @@ export interface CanvasProtocolMap {
 export const CANVAS_SCHEMAS = {
   [CanvasMessageType.DRAW_CANVAS]: {
     data: drawSchema,
+    returns: nothingSchema
+  },
+  [CanvasMessageType.COPY_CANVAS]: {
+    data: copySchema,
     returns: nothingSchema
   },
   [CanvasMessageType.MEASURE_CANVAS_TEXT]: {

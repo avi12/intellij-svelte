@@ -3,7 +3,8 @@ import { parseColor } from "./color.ts";
 /** The kinds of gradient, by the number the host reads. */
 export const GradientKind = {
   LINEAR: 0,
-  RADIAL: 1
+  RADIAL: 1,
+  CONIC: 2
 } as const;
 
 /**

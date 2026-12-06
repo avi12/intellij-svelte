@@ -3,8 +3,8 @@
 
 import { z } from "zod";
 
-import { PathDrawing } from "#src/canvas/geometry/paths.js";
-import { type ImageBitmap, ImageData } from "#src/canvas/image/image.js";
+import { type CanvasCopier, ImageDrawing } from "#src/canvas/image/image-drawing.js";
+import { ImageData } from "#src/canvas/image/image.js";
 import type { parseFont } from "#src/canvas/paint/font.js";
 import { CanvasGradient, GradientKind } from "#src/canvas/paint/gradient.js";
 
@@ -21,7 +21,7 @@ const metricsSchema = z.object({
 const pixelsSchema = z.object({ data: z.string() });
 
 /** What a context asks the host for: both go after the commands that wait. */
-export interface CanvasReader {
+export interface CanvasReader extends CanvasCopier {
   measure(request: { font: NonNullable<ReturnType<typeof parseFont>>; text: string }): Promise<unknown>;
   pixels(request: { x: number; y: number; width: number; height: number }): Promise<unknown>;
 }
@@ -34,14 +34,13 @@ export interface CanvasReader {
  *   context.fillRect(0, 0, 100, 20);
  *   const { width } = await context.measureText("done");
  */
-export class CanvasRenderingContext2D extends PathDrawing {
-  private readonly sentImages = new Set<number>();
+export class CanvasRenderingContext2D extends ImageDrawing {
   private readonly metrics = new Map<string, z.infer<typeof metricsSchema>>();
 
   private readonly reader: CanvasReader;
 
   constructor(batch: CommandBatch, reader: CanvasReader) {
-    super(batch);
+    super(batch, reader);
     this.reader = reader;
   }
 
@@ -83,30 +82,25 @@ export class CanvasRenderingContext2D extends PathDrawing {
     });
   }
 
-  /** The web's three forms: at a place, at a place and size, or a part of the source into a rectangle. */
-  drawImage(image: ImageBitmap, ...place: number[]) {
-    if (image.base64 === "") {
-      throw new DOMException("drawImage: the image was closed", "InvalidStateError");
-    }
-
-    if (!this.sentImages.has(image.id)) {
-      this.sentImages.add(image.id);
-      this.batch.push(CanvasOp.DEFINE_IMAGE, image.id, image.base64);
-    }
-
-    const whole = [0, 0, image.width, image.height];
-    const [x = 0, y = 0, width = image.width, height = image.height] = place;
-    const isCropped = place.length === 8;
-    this.batch.push(CanvasOp.DRAW_IMAGE, image.id, ...(isCropped ? place : [...whole, x, y, width, height]));
+  createConicGradient(startAngle: number, x: number, y: number) {
+    return new CanvasGradient({
+      kind: GradientKind.CONIC,
+      points: [startAngle, x, y]
+    });
   }
 
-  createImageData(width: number, height: number) {
-    return new ImageData(width, height);
+  getContextAttributes() {
+    return {
+      alpha: true,
+      colorSpace: "srgb",
+      desynchronized: false,
+      willReadFrequently: false
+    } as const;
   }
 
-  putImageData(image: ImageData, x: number, y: number) {
-    const data = Buffer.from(image.data.buffer, image.data.byteOffset, image.data.byteLength);
-    this.batch.push(CanvasOp.PUT_IMAGE_DATA, x, y, image.width, image.height, data.toString("base64"));
+  /** The picture is never lost without `oncontextrestored` painting it again. */
+  isContextLost() {
+    return false;
   }
 
   /** Asks the host, which has the fonts; the same font and text are answered from memory. */
@@ -145,17 +139,5 @@ export class CanvasRenderingContext2D extends PathDrawing {
       })
     );
     return new ImageData(width, height, new Uint8ClampedArray(Buffer.from(data, "base64")));
-  }
-
-  /** Forgets which pictures the host has, for a canvas that lost them. */
-  forgetImages() {
-    this.sentImages.clear();
-  }
-
-  /** Lets go of a picture the host holds for this canvas. */
-  dropImage(image: ImageBitmap) {
-    if (this.sentImages.delete(image.id)) {
-      this.batch.push(CanvasOp.DROP_IMAGE, image.id);
-    }
   }
 }

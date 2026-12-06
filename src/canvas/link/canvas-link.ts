@@ -53,7 +53,7 @@ function targetOf(element: () => unknown) {
   } satisfies CanvasTarget;
 }
 
-function context2d({ mounted }: CanvasTarget) {
+function context2d({ mounted, size }: CanvasTarget) {
   const batch = new CommandBatch(commands => {
     const target = mounted();
     target?.link.notify(MessageType.DRAW_CANVAS, {
@@ -71,6 +71,16 @@ function context2d({ mounted }: CanvasTarget) {
   }
 
   return new CanvasRenderingContext2D(batch, {
+    size,
+    elementId: () => ask().id,
+    copy({ source, image }) {
+      const { id, link } = ask();
+      link.notify(MessageType.COPY_CANVAS, {
+        id,
+        source,
+        image
+      });
+    },
     async measure(request) {
       const { id, link } = ask();
       return link.sendMessage(MessageType.MEASURE_CANVAS_TEXT, {

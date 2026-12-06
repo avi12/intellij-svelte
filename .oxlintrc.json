@@ -109,6 +109,8 @@
       // spec's names (a, b, c, d, e, f and x0, y0, r0).
       "files": [
         "src/canvas/geometry/paths.ts",
+        "src/canvas/image/image-drawing.ts",
+        "src/canvas/paint/pattern.ts",
         "src/canvas/geometry/canvas-path.ts",
         "src/canvas/geometry/path-2d.ts",
         "src/canvas/context/context-2d.ts",

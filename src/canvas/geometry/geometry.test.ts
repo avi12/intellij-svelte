@@ -9,6 +9,12 @@ import { PathVerb } from "./path-data.ts";
 
 function blankContext(batches: (number | string)[][] = []) {
   return new CanvasRenderingContext2D(new CommandBatch(commands => batches.push(commands)), {
+    size: () => ({
+      width: 300,
+      height: 150
+    }),
+    elementId: () => 1,
+    copy: () => undefined,
     measure: async () => null,
     pixels: async () => null
   });

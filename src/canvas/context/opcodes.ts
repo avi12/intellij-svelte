@@ -44,7 +44,10 @@ const NAMES = [
   "DEFINE_IMAGE",
   "DRAW_IMAGE",
   "DROP_IMAGE",
-  "PUT_IMAGE_DATA"
+  "PUT_IMAGE_DATA",
+  "FILL_PATTERN",
+  "STROKE_PATTERN",
+  "SMOOTHING_QUALITY"
 ] as const;
 
 /** One opcode per command, by name. */

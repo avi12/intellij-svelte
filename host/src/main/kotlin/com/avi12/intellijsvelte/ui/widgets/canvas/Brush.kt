@@ -1,8 +1,10 @@
 package com.avi12.intellijsvelte.ui.widgets.canvas
 
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.PatternPaint
 import java.awt.AlphaComposite
 import java.awt.Graphics2D
 import java.awt.Paint
+import java.awt.RenderingHints
 import java.awt.Shape
 import java.awt.geom.AffineTransform
 
@@ -54,8 +56,15 @@ internal class Brush(
     val inverse: AffineTransform = state.transform.createInverse()
     val local = inverse.createTransformedShape(shape)
     inUserSpace { layer ->
-      layer.paint = paint
-      layer.fill(outline(local))
+      val filled = outline(local)
+      val isPattern = paint is PatternPaint
+      if (isPattern) {
+        layer.setRenderingHint(RenderingHints.KEY_INTERPOLATION, state.interpolation())
+        paint.fill(layer, filled)
+      } else {
+        layer.paint = paint
+        layer.fill(filled)
+      }
     }
   }
 }

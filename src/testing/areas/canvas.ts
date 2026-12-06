@@ -10,6 +10,11 @@ const BYTES_PER_PIXEL = 4;
 export function canvasFake({ host }: FakeAreaContext) {
   const canvasBatches: (number | string)[][] = [];
   const textMeasurements: string[] = [];
+  const canvasCopies: {
+    id: number;
+    source: number;
+    image: number;
+  }[] = [];
   const canvasFrames: {
     id: number;
     width: number;
@@ -32,6 +37,9 @@ export function canvasFake({ host }: FakeAreaContext) {
   host.onMessage(MessageType.DRAW_CANVAS, ({ data }) => {
     canvasBatches.push(data.commands);
   });
+  host.onMessage(MessageType.COPY_CANVAS, ({ data }) => {
+    canvasCopies.push(data);
+  });
   host.onMessage(MessageType.MEASURE_CANVAS_TEXT, ({ data }) => {
     textMeasurements.push(data.text);
     return {
@@ -49,6 +57,8 @@ export function canvasFake({ host }: FakeAreaContext) {
   return {
     /** Every batch of drawing commands, in order. */
     canvasBatches,
+    /** Every canvas drawn or made a pattern of on another. */
+    canvasCopies,
     /** The texts the plugin asked to measure. */
     textMeasurements,
     /** Every WebGPU frame shown, with its BGRA pixels. */

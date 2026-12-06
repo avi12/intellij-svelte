@@ -4,29 +4,39 @@ import { CanvasPath } from "#src/canvas/geometry/canvas-path.js";
 import { IDENTITY, type Matrix } from "#src/canvas/geometry/matrix.js";
 import { parseColor } from "#src/canvas/paint/color.js";
 import { parseFont } from "#src/canvas/paint/font.js";
-import { CanvasGradient } from "#src/canvas/paint/gradient.js";
+import type { CanvasGradient } from "#src/canvas/paint/gradient.js";
+import { CanvasPattern } from "#src/canvas/paint/pattern.js";
 
 import type { CommandBatch } from "./batch.ts";
-import { CanvasLineCap, CanvasLineJoin, CanvasTextAlign, CanvasTextBaseline, CompositeOperation } from "./enums.ts";
+import {
+  CanvasLineCap,
+  CanvasLineJoin,
+  CanvasTextAlign,
+  CanvasTextBaseline,
+  CompositeOperation,
+  ImageSmoothingQuality
+} from "./enums.ts";
 import { CanvasOp } from "./opcodes.ts";
 
 /** The two things a context paints with, with the command each kind of value takes. */
 const PAINTS = {
   fillStyle: {
     color: CanvasOp.FILL_COLOR,
-    gradient: CanvasOp.FILL_GRADIENT
+    gradient: CanvasOp.FILL_GRADIENT,
+    pattern: CanvasOp.FILL_PATTERN
   },
   strokeStyle: {
     color: CanvasOp.STROKE_COLOR,
-    gradient: CanvasOp.STROKE_GRADIENT
+    gradient: CanvasOp.STROKE_GRADIENT,
+    pattern: CanvasOp.STROKE_PATTERN
   }
 } as const;
 
 /** What the settings hold. */
 interface Settings {
   matrix: Matrix;
-  fillStyle: string | CanvasGradient;
-  strokeStyle: string | CanvasGradient;
+  fillStyle: string | CanvasGradient | CanvasPattern;
+  strokeStyle: string | CanvasGradient | CanvasPattern;
   lineWidth: number;
   lineCap: CanvasLineCap;
   lineJoin: CanvasLineJoin;
@@ -36,6 +46,7 @@ interface Settings {
   globalAlpha: number;
   globalCompositeOperation: CompositeOperation;
   imageSmoothingEnabled: boolean;
+  imageSmoothingQuality: ImageSmoothingQuality;
   font: string;
   textAlign: CanvasTextAlign;
   textBaseline: CanvasTextBaseline;
@@ -54,6 +65,7 @@ const DEFAULTS: Readonly<Settings> = {
   globalAlpha: 1,
   globalCompositeOperation: "source-over",
   imageSmoothingEnabled: true,
+  imageSmoothingQuality: "low",
   font: "10px sans-serif",
   textAlign: "start",
   textBaseline: "alphabetic"
@@ -63,7 +75,7 @@ const DEFAULTS: Readonly<Settings> = {
 export abstract class DrawingState extends CanvasPath {
   private current: Settings = { ...DEFAULTS };
   private readonly saved: Settings[] = [];
-  /** The gradient each paint last sent, as `version:encoding` would tell it apart. */
+  /** The gradient or pattern each paint last sent, as its encoding. */
   private readonly sentGradients = new Map<keyof typeof PAINTS, string>();
 
   protected readonly batch: CommandBatch;
@@ -124,21 +136,22 @@ export abstract class DrawingState extends CanvasPath {
     this.setPaint("strokeStyle", value);
   }
 
-  /** Sends a gradient whose stops changed since it was sent: it may be filled in after it was assigned. */
+  /** Sends a gradient or pattern that changed since it was sent: it may be filled in after it was assigned. */
   protected syncPaint(slot: keyof typeof PAINTS) {
     const value = this.current[slot];
-    if (value instanceof CanvasGradient) {
+    if (typeof value !== "string") {
       const encoded = value.encode();
       const key = encoded.join(",");
       if (this.sentGradients.get(slot) !== key) {
         this.sentGradients.set(slot, key);
-        this.batch.push(PAINTS[slot].gradient, ...encoded);
+        const command = value instanceof CanvasPattern ? PAINTS[slot].pattern : PAINTS[slot].gradient;
+        this.batch.push(command, ...encoded);
       }
     }
   }
 
-  private setPaint(slot: keyof typeof PAINTS, value: string | CanvasGradient) {
-    if (value instanceof CanvasGradient) {
+  private setPaint(slot: keyof typeof PAINTS, value: Settings["fillStyle"]) {
+    if (typeof value !== "string") {
       this.current[slot] = value;
       this.sentGradients.delete(slot);
       return;
@@ -221,6 +234,15 @@ export abstract class DrawingState extends CanvasPath {
   set imageSmoothingEnabled(value) {
     this.current.imageSmoothingEnabled = value;
     this.batch.push(CanvasOp.IMAGE_SMOOTHING, Number(value));
+  }
+
+  get imageSmoothingQuality() {
+    return this.current.imageSmoothingQuality;
+  }
+
+  set imageSmoothingQuality(value) {
+    this.current.imageSmoothingQuality = value;
+    this.batch.push(CanvasOp.SMOOTHING_QUALITY, ImageSmoothingQuality.indexOf(value));
   }
 
   get textAlign() {

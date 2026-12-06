@@ -16,6 +16,12 @@ const FRAMES_MS = 100;
 test("the calls of one tick leave as one batch, and a gradient filled in later is sent when used", async () => {
   const batches: (number | string)[][] = [];
   const context = new CanvasRenderingContext2D(new CommandBatch(commands => batches.push(commands)), {
+    size: () => ({
+      width: 300,
+      height: 150
+    }),
+    elementId: () => 1,
+    copy: () => undefined,
     measure: async () => null,
     pixels: async () => null
   });

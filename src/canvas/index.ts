@@ -7,3 +7,5 @@ export { createImageBitmap, ImageBitmap, ImageData } from "./image/image.ts";
 export type { CornerRadius } from "./geometry/canvas-path.ts";
 export type { Matrix, MatrixInit } from "./geometry/matrix.ts";
 export { Path2D } from "./geometry/path-2d.ts";
+export type { CanvasImageCanvas } from "./image/image-drawing.ts";
+export { CanvasPattern } from "./paint/pattern.ts";

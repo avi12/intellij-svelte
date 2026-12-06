@@ -11,7 +11,8 @@ internal class FrontPicture {
   /** Takes what [source] holds now; the buffer is kept while the size stays. */
   @Synchronized
   fun publish(source: BufferedImage?) {
-    if (source == null) {
+    val isEmpty = source == null
+    if (isEmpty) {
       image = null
       return
     }

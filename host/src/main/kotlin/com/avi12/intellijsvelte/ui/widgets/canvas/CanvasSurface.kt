@@ -39,6 +39,12 @@ internal class CanvasSurface(
     paintOffThread { context2d.run(CommandReader(commands)) }
   }
 
+  /** Keeps [source] as it is now as the picture [image] of this canvas. */
+  fun keepCopy(
+    source: CanvasSurface,
+    image: Int
+  ) = CanvasQueue.submit { context2d.pictures.copy(image, source.raster) }
+
   fun resizePicture(
     width: Int,
     height: Int
@@ -65,7 +71,8 @@ internal class CanvasSurface(
     val canvas = graphics.create() as? Graphics2D ?: return
     val size = preferredSize
     val shown = frame
-    if (shown == null) {
+    val isPainted2d = shown == null
+    if (isPainted2d) {
       front.paint(canvas, size.width, size.height)
     } else {
       canvas.drawImage(shown, 0, 0, size.width, size.height, null)

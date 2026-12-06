@@ -52,6 +52,16 @@ internal fun canvasHandlers(context: IdeContext): Map<String, IdeHandler> {
       withContext(Dispatchers.EDT) { host.ui.deliver(id, data.member(COMMANDS)) }
       JsonNull
     },
+    MessageType.COPY_CANVAS to { data ->
+      val source = data.requireInt(Field.SOURCE)
+      val image = data.requireInt(Field.IMAGE)
+      val host = context.project.service<HostService>()
+      onCanvas(data) { target ->
+        val copied = host.ui.component(source) as? CanvasSurface ?: error("The component $source is no canvas")
+        target.keepCopy(copied, image)
+      }
+      JsonNull
+    },
     MessageType.PRESENT_CANVAS_FRAME to { data ->
       val location = frameLocation(data)
       val frames = onCanvas(data) { it.frames }

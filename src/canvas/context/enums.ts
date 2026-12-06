@@ -39,3 +39,14 @@ export type CanvasTextBaseline = (typeof CanvasTextBaseline)[number];
 export type CompositeOperation = (typeof CompositeOperation)[number];
 /** A fill rule. */
 export type CanvasFillRule = (typeof CanvasFillRule)[number];
+
+/** `createPattern`'s repetition. */
+export const CanvasPatternRepetition = ["repeat", "repeat-x", "repeat-y", "no-repeat"] as const;
+
+/** `imageSmoothingQuality`. */
+export const ImageSmoothingQuality = ["low", "medium", "high"] as const;
+
+/** A repetition of a pattern. */
+export type CanvasPatternRepetition = (typeof CanvasPatternRepetition)[number];
+/** A value of `imageSmoothingQuality`. */
+export type ImageSmoothingQuality = (typeof ImageSmoothingQuality)[number];
