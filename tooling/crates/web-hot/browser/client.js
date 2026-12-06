@@ -3,6 +3,7 @@
 const records = new Map();
 const listeners = new Map();
 const OPEN_POPOVERS = "[popover]:popover-open";
+const RECONNECT_MILLISECONDS = 500;
 let origin = "";
 let page = 0;
 let instance;
@@ -331,16 +332,12 @@ function greet(hello) {
   });
 }
 
-/** Runs the page whose script is at `path`, from the server the bootstrap at `url` came from. */
-export function start({ url, path }) {
-  if (globalThis.webHot) {
-    return;
-  }
-
-  origin = new URL(url).origin;
-  globalThis.webHot = createHot;
-  globalThis.webHotStyle = updateStyle;
-  const events = new EventSource(`${origin}/@web-hot/events?path=${encodeURIComponent(path)}`);
+/**
+ * Takes what the server says over the event stream at `url`. A browser tries a lost stream again by itself, but a
+ * webview may end it for good while its server starts anew, so that one is opened again here.
+ */
+function listen(url) {
+  const events = new EventSource(url);
   events.addEventListener("message", ({ data }) => {
     const message = JSON.parse(data);
     if (message.type === "hello") {
@@ -351,4 +348,22 @@ export function start({ url, path }) {
       command(message);
     }
   });
+  events.addEventListener("error", () => {
+    const isOver = events.readyState === EventSource.CLOSED;
+    if (isOver) {
+      setTimeout(listen, RECONNECT_MILLISECONDS, url);
+    }
+  });
+}
+
+/** Runs the page whose script is at `path`, from the server the bootstrap at `url` came from. */
+export function start({ url, path }) {
+  if (globalThis.webHot) {
+    return;
+  }
+
+  origin = new URL(url).origin;
+  globalThis.webHot = createHot;
+  globalThis.webHotStyle = updateStyle;
+  listen(`${origin}/@web-hot/events?path=${encodeURIComponent(path)}`);
 }
