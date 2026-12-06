@@ -5,7 +5,7 @@ import { mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import type { CanvasTarget } from "#src/canvas/context-registry.js";
+import type { CanvasTarget } from "#src/canvas/link/context-registry.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { trackGpu } from "#src/web-apis/gpu/addon/load.js";
 import { GpuDevice } from "#src/web-apis/gpu/device/device.js";

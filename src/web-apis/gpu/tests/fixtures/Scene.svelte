@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { requestAnimationFrame } from "#src/canvas/animation-frame.js";
+  import { requestAnimationFrame } from "#src/canvas/link/animation-frame.js";
   import { Canvas } from "#src/components/index.js";
   import { gpu } from "#src/web-apis/gpu/index.js";
 

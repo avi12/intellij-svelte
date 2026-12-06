@@ -1,6 +1,6 @@
 // WebGPU where libraries written for the browser look for it.
 
-import { cancelAnimationFrame, requestAnimationFrame } from "#src/canvas/animation-frame.js";
+import { cancelAnimationFrame, requestAnimationFrame } from "#src/canvas/link/animation-frame.js";
 
 import { gpu } from "./adapter.ts";
 import { GPUBufferUsage, GPUColorWrite, GPUMapMode, GPUShaderStage, GPUTextureUsage } from "./enums.ts";

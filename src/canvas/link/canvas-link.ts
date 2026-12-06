@@ -1,12 +1,12 @@
 // What ties one `Canvas` element to its contexts and to the host. The 2D context is here; others register themselves
 // in `context-registry.ts`.
 
+import { CommandBatch } from "#src/canvas/context/batch.js";
+import { CanvasRenderingContext2D } from "#src/canvas/context/context-2d.js";
 import { ElementNode } from "#src/dom/dom.js";
 import { runningPlugin } from "#src/ide/session.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
-import { CommandBatch } from "./batch.ts";
-import { CanvasRenderingContext2D } from "./context-2d.ts";
 import { canvasContextRegistry } from "./context-registry.ts";
 import type { CanvasTarget } from "./context-registry.ts";
 

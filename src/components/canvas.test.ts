@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
-import { CanvasOp } from "#src/canvas/opcodes.js";
+import { CanvasOp } from "#src/canvas/context/opcodes.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import Drawing from "./fixtures/Drawing.svelte";

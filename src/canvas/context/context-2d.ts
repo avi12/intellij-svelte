@@ -3,13 +3,14 @@
 
 import { z } from "zod";
 
+import { PathDrawing } from "#src/canvas/geometry/paths.js";
+import { type ImageBitmap, ImageData } from "#src/canvas/image/image.js";
+import type { parseFont } from "#src/canvas/paint/font.js";
+import { CanvasGradient, GradientKind } from "#src/canvas/paint/gradient.js";
+
 import type { CommandBatch } from "./batch.ts";
 import { CanvasFillRule } from "./enums.ts";
-import type { parseFont } from "./font.ts";
-import { CanvasGradient, GradientKind } from "./gradient.ts";
-import { type ImageBitmap, ImageData } from "./image.ts";
 import { CanvasOp } from "./opcodes.ts";
-import { PathDrawing } from "./paths.ts";
 
 const metricsSchema = z.object({
   width: z.number(),

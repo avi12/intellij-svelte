@@ -1,7 +1,7 @@
 // The transform and the path commands of a 2D context.
 
-import { DrawingState } from "./drawing-state.ts";
-import { CanvasOp } from "./opcodes.ts";
+import { DrawingState } from "#src/canvas/context/drawing-state.js";
+import { CanvasOp } from "#src/canvas/context/opcodes.js";
 
 const FULL_TURN = Math.PI * 2;
 

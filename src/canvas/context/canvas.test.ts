@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
+import { requestAnimationFrame } from "#src/canvas/link/animation-frame.js";
+import { parseColor } from "#src/canvas/paint/color.js";
+import { parseFont } from "#src/canvas/paint/font.js";
 import { createReleaseScope } from "#src/ide/session.js";
 
-import { requestAnimationFrame } from "./animation-frame.ts";
 import { CommandBatch } from "./batch.ts";
-import { parseColor } from "./color.ts";
 import { CanvasRenderingContext2D } from "./context-2d.ts";
-import { parseFont } from "./font.ts";
 import { CanvasOp } from "./opcodes.ts";
 
 const FRAMES_MS = 100;

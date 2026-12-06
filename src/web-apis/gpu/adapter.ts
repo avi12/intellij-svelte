@@ -1,6 +1,6 @@
 // The web's GPU and GPUAdapter.
 
-import { canvasContextRegistry } from "#src/canvas/context-registry.js";
+import { canvasContextRegistry } from "#src/canvas/link/context-registry.js";
 import { settleAddon } from "#src/native-addon/errors.js";
 
 import type { NativeGpuAdapter } from "./addon/exports.ts";

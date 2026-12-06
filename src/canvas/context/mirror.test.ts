@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { CANVAS_OP_NAMES } from "./opcodes.ts";
 
 const HOST = new URL(
-  "../../host/src/main/kotlin/com/avi12/intellijsvelte/ui/widgets/canvas/CanvasOp.kt",
+  "../../../host/src/main/kotlin/com/avi12/intellijsvelte/ui/widgets/canvas/CanvasOp.kt",
   import.meta.url
 );
 

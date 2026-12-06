@@ -1,6 +1,6 @@
 /// <reference types="@webgpu/types" preserve="true" />
 // `Canvas.getContext("webgpu")` names `GPUCanvasContext`, which TypeScript's libraries lack in a plugin that never imports `web-apis/gpu`
-import type { CanvasRenderingContext2D } from "#src/canvas/context-2d.js";
+import type { CanvasRenderingContext2D } from "#src/canvas/context/context-2d.js";
 import type { CanvasPointerEvent, CanvasWheelEvent } from "#src/protocol/areas/ui/canvas.js";
 
 import type { WidgetProps } from "./base.ts";

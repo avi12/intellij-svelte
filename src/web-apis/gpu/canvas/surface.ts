@@ -1,6 +1,6 @@
 // The `canvas` of a GPUCanvasContext: its picture's size, and what libraries such as three.js touch on a canvas.
 
-import type { CanvasTarget } from "#src/canvas/context-registry.js";
+import type { CanvasTarget } from "#src/canvas/link/context-registry.js";
 
 /** The element-like object behind a WebGPU context. Its size is the element's until the plugin sets another. */
 export class GpuCanvasSurface {

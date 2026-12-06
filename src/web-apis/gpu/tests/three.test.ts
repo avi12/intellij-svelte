@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
-import { createCanvasContexts } from "#src/canvas/canvas-link.js";
+import { createCanvasContexts } from "#src/canvas/link/canvas-link.js";
 import { installWebGpuGlobals } from "#src/web-apis/gpu/globals.js";
 
 import { openGpu } from "./setup.ts";

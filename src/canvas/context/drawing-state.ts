@@ -1,10 +1,11 @@
 // The settings of a 2D context. The host holds the same ones; these answer the getters and send each change.
 
+import { parseColor } from "#src/canvas/paint/color.js";
+import { parseFont } from "#src/canvas/paint/font.js";
+import { CanvasGradient } from "#src/canvas/paint/gradient.js";
+
 import type { CommandBatch } from "./batch.ts";
-import { parseColor } from "./color.ts";
 import { CanvasLineCap, CanvasLineJoin, CanvasTextAlign, CanvasTextBaseline, CompositeOperation } from "./enums.ts";
-import { parseFont } from "./font.ts";
-import { CanvasGradient } from "./gradient.ts";
 import { CanvasOp } from "./opcodes.ts";
 
 /** The two things a context paints with, with the command each kind of value takes. */

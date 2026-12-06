@@ -6,9 +6,9 @@ A 2D drawing surface painted by the IDE, with the web's canvas API.
 <Canvas label="Load" width={200} height={40} draw={({ context }) => context.fillRect(0, 0, load * 200, 40)} />
 -->
 <script lang="ts">
-  import { cancelAnimationFrame, requestAnimationFrame } from "#src/canvas/animation-frame.js";
-  import { createCanvasContexts } from "#src/canvas/canvas-link.js";
-  import type { CanvasRenderingContext2D } from "#src/canvas/context-2d.js";
+  import { cancelAnimationFrame, requestAnimationFrame } from "#src/canvas/link/animation-frame.js";
+  import { createCanvasContexts } from "#src/canvas/link/canvas-link.js";
+  import type { CanvasRenderingContext2D } from "#src/canvas/context/context-2d.js";
   import { parsedHandler } from "#src/components/widget/payload.js";
   import type { CanvasProps } from "#src/components/widget/props/canvas.js";
   import { canvasPointerEventSchema, canvasWheelEventSchema } from "#src/protocol/areas/ui/canvas.js";
