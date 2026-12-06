@@ -24,7 +24,8 @@ export const GpuOp = {
   SET_VIEWPORT: 18,
   SET_SCISSOR_RECT: 19,
   SET_BLEND_CONSTANT: 20,
-  SET_STENCIL_REFERENCE: 21
+  SET_STENCIL_REFERENCE: 21,
+  EXECUTE_BUNDLES: 22
 } as const;
 
 /** The kinds of resource `create` makes. */

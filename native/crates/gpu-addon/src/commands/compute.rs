@@ -16,7 +16,7 @@ pub(super) fn pass(
             Opcode::SetPipeline => pass.set_pipeline(table.compute_pipeline(words.word()?)?),
             Opcode::SetBindGroup => {
                 let (index, group, offsets) = bind_group_words(table, words)?;
-                pass.set_bind_group(index, group, &offsets);
+                pass.set_bind_group(index, group, offsets);
             }
             Opcode::Dispatch => {
                 pass.dispatch_workgroups(words.word()?, words.word()?, words.word()?);

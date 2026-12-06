@@ -3,6 +3,7 @@
 import { callAddon } from "#src/native-addon/errors.js";
 import type { NativeGpuDevice } from "#src/web-apis/gpu/addon/exports.js";
 import { trackGpu } from "#src/web-apis/gpu/addon/load.js";
+import { GpuRenderBundleEncoder } from "#src/web-apis/gpu/commands/bundle.js";
 import { GpuCommandEncoder } from "#src/web-apis/gpu/commands/encoder.js";
 import { deviceSchema, errorSchema, webLimits } from "#src/web-apis/gpu/core/answers.js";
 import { DeviceCore } from "#src/web-apis/gpu/core/device-core.js";
@@ -206,8 +207,8 @@ export class GpuDevice extends EventTarget implements GPUDevice {
     throw notSupported("external textures");
   }
 
-  createRenderBundleEncoder(): never {
-    throw notSupported("render bundles");
+  createRenderBundleEncoder(descriptor: GPURenderBundleEncoderDescriptor) {
+    return new GpuRenderBundleEncoder(this.core, descriptor);
   }
 
   createQuerySet(): never {

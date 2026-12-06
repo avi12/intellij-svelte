@@ -1,4 +1,4 @@
-// What both kinds of pass take, and the compute pass.
+// What every pass and bundle encoder takes, and the compute pass.
 
 import { idOf } from "#src/web-apis/gpu/core/object.js";
 import { GpuOp } from "#src/web-apis/gpu/core/opcodes.js";
@@ -36,10 +36,10 @@ export class DebugMarkers {
   insertDebugMarker(): undefined {}
 }
 
-/** What compute and render passes share. */
-export class Pass extends DebugMarkers {
+/** What compute passes, render passes and render bundle encoders share. */
+export class BindingCommands extends DebugMarkers {
   protected readonly recording: Recording;
-  private isEnded = false;
+  protected isEnded = false;
 
   constructor(recording: Recording) {
     super();
@@ -48,7 +48,7 @@ export class Pass extends DebugMarkers {
 
   protected record(...words: number[]) {
     if (this.isEnded) {
-      throw new DOMException("The pass has ended", "InvalidStateError");
+      throw new DOMException("The encoder has ended", "InvalidStateError");
     }
 
     this.recording.stream.push(...words);
@@ -82,15 +82,10 @@ export class Pass extends DebugMarkers {
   setImmediates(): never {
     throw new DOMException("intellij-svelte's WebGPU has no immediates", "NotSupportedError");
   }
-
-  end(): undefined {
-    this.record(GpuOp.END_PASS);
-    this.isEnded = true;
-  }
 }
 
 /** The web's `GPUComputePassEncoder`. */
-export class GpuComputePass extends Pass implements GPUComputePassEncoder {
+export class GpuComputePass extends BindingCommands implements GPUComputePassEncoder {
   declare readonly __brand: "GPUComputePassEncoder";
 
   dispatchWorkgroups(x: number, y = 1, z = 1): undefined {
@@ -99,5 +94,10 @@ export class GpuComputePass extends Pass implements GPUComputePassEncoder {
 
   dispatchWorkgroupsIndirect(buffer: GPUBuffer, offset: number): undefined {
     this.record(GpuOp.DISPATCH_INDIRECT, this.hold(buffer), offset);
+  }
+
+  end(): undefined {
+    this.record(GpuOp.END_PASS);
+    this.isEnded = true;
   }
 }

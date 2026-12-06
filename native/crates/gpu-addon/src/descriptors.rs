@@ -187,6 +187,18 @@ pub(crate) struct PipelineLayout {
     pub(crate) bind_group_layouts: Vec<Option<u32>>,
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct RenderBundleEncoder {
+    pub(crate) color_formats: Vec<Option<TextureFormat>>,
+    pub(crate) depth_stencil_format: Option<TextureFormat>,
+    pub(crate) sample_count: Option<u32>,
+    #[serde(default, rename = "depthReadOnly")]
+    pub(crate) is_depth_read_only: bool,
+    #[serde(default, rename = "stencilReadOnly")]
+    pub(crate) is_stencil_read_only: bool,
+}
+
 /// What `writeTexture` names beside the bytes.
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

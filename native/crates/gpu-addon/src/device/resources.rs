@@ -1,11 +1,14 @@
 //! Making and freeing what a device holds.
 
+use napi::bindgen_prelude::Uint32Array;
 use napi::Result;
 use napi_derive::napi;
 use serde_json::json;
 
+use crate::commands::bundle;
 use crate::create::{self, Kind};
 use crate::device::GpuDevice;
+use crate::error::GpuError;
 use crate::table::Resource;
 
 #[napi]
@@ -26,6 +29,17 @@ impl GpuDevice {
             &descriptor,
         )?;
         open.table.insert(id, made);
+        Ok(())
+    }
+
+    /// Records a render bundle from its stream, under `id`.
+    #[napi]
+    pub fn create_bundle(&self, id: u32, descriptor: String, stream: Uint32Array) -> Result<()> {
+        let mut guard = self.open_mut()?;
+        let open = &mut *guard;
+        let web = serde_json::from_str(&descriptor).map_err(GpuError::from)?;
+        let made = bundle::record(&open.device, &open.table, &web, &stream)?;
+        open.table.insert(id, Resource::Bundle(made));
         Ok(())
     }
 

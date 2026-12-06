@@ -1,6 +1,6 @@
 //! A render pass.
 
-use crate::commands::{bind_group_words, slice, Opcode, Words};
+use crate::commands::{draws, Opcode, Words};
 use crate::error::{GpuError, GpuResult};
 use crate::table::Table;
 
@@ -98,68 +98,6 @@ fn command(
     words: &mut Words<'_>,
 ) -> GpuResult<()> {
     match code {
-        Opcode::SetPipeline => pass.set_pipeline(table.render_pipeline(words.word()?)?),
-        Opcode::SetBindGroup => {
-            let (index, group, offsets) = bind_group_words(table, words)?;
-            pass.set_bind_group(index, group, &offsets);
-        }
-        Opcode::SetVertexBuffer => {
-            let (index, id) = (words.word()?, words.word()?);
-            let (offset, size) = (words.size()?, words.optional()?);
-            let is_bound = id != 0;
-            if is_bound {
-                pass.set_vertex_buffer(index, slice(table, id, offset, size)?);
-            }
-        }
-        Opcode::SetIndexBuffer => {
-            let id = words.word()?;
-            let format = match words.word()? {
-                0 => wgpu::IndexFormat::Uint16,
-                _ => wgpu::IndexFormat::Uint32,
-            };
-            let (offset, size) = (words.size()?, words.optional()?);
-            pass.set_index_buffer(slice(table, id, offset, size)?, format);
-        }
-        Opcode::Draw => {
-            let (vertices, instances) = (words.word()?, words.word()?);
-            let (first, first_instance) = (words.word()?, words.word()?);
-            pass.draw(
-                first..first.saturating_add(vertices),
-                first_instance..first_instance.saturating_add(instances),
-            );
-        }
-        Opcode::DrawIndexed => {
-            let (indices, instances) = (words.word()?, words.word()?);
-            let first = words.word()?;
-            let base = words.signed()?;
-            let first_instance = words.word()?;
-            pass.draw_indexed(
-                first..first.saturating_add(indices),
-                base,
-                first_instance..first_instance.saturating_add(instances),
-            );
-        }
-        _ => state(pass, table, code, words)?,
-    }
-
-    Ok(())
-}
-
-fn state(
-    pass: &mut wgpu::RenderPass<'_>,
-    table: &Table,
-    code: Opcode,
-    words: &mut Words<'_>,
-) -> GpuResult<()> {
-    match code {
-        Opcode::DrawIndirect => {
-            let buffer = table.buffer(words.word()?)?;
-            pass.draw_indirect(buffer, words.size()?);
-        }
-        Opcode::DrawIndexedIndirect => {
-            let buffer = table.buffer(words.word()?)?;
-            pass.draw_indexed_indirect(buffer, words.size()?);
-        }
         Opcode::SetViewport => pass.set_viewport(
             words.float()?,
             words.float()?,
@@ -173,7 +111,15 @@ fn state(
         }
         Opcode::SetBlendConstant => pass.set_blend_constant(words.color()?),
         Opcode::SetStencilReference => pass.set_stencil_reference(words.word()?),
-        _ => return Err(GpuError::operation("a render pass takes no such command")),
+        Opcode::ExecuteBundles => {
+            let bundles = words
+                .list()?
+                .iter()
+                .map(|&id| table.bundle(id))
+                .collect::<GpuResult<Vec<_>>>()?;
+            pass.execute_bundles(bundles);
+        }
+        _ => draws::command(pass, table, code, words)?,
     }
 
     Ok(())

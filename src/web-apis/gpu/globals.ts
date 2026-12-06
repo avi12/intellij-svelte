@@ -3,6 +3,7 @@
 import { cancelAnimationFrame, requestAnimationFrame } from "#src/canvas/link/animation-frame.js";
 
 import { gpu } from "./adapter.ts";
+import { GpuRenderBundleEncoder } from "./commands/bundle.ts";
 import { GPUBufferUsage, GPUColorWrite, GPUMapMode, GPUShaderStage, GPUTextureUsage } from "./enums.ts";
 
 function define(target: object, name: string, value: unknown) {
@@ -12,9 +13,6 @@ function define(target: object, name: string, value: unknown) {
     writable: true
   });
 }
-
-// Asked about with `instanceof`; render bundles are not made here, so nothing is one
-class GPURenderBundleEncoder {}
 
 /**
  * Defines `navigator.gpu`, the flag globals, `self` and `requestAnimationFrame`, which libraries such as three.js
@@ -30,7 +28,8 @@ export function installWebGpuGlobals() {
     GPUBufferUsage,
     GPUColorWrite,
     GPUMapMode,
-    GPURenderBundleEncoder,
+    // Asked about with `instanceof`
+    GPURenderBundleEncoder: GpuRenderBundleEncoder,
     GPUShaderStage,
     GPUTextureUsage,
     requestAnimationFrame,

@@ -6,6 +6,7 @@ import { z } from "zod";
 export interface NativeGpuDevice {
   describe: () => string;
   create: (id: number, kind: number, descriptor: string) => void;
+  createBundle: (id: number, descriptor: string, stream: Uint32Array) => void;
   createView: (id: number, texture: number, descriptor: string) => void;
   bindGroupLayoutOf: (id: number, pipeline: number, index: number, isCompute: boolean) => void;
   compilationMessages: (shader: number) => string;

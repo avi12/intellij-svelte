@@ -6,8 +6,9 @@ import { NONE } from "#src/web-apis/gpu/core/stream.js";
 import { colorOf } from "#src/web-apis/gpu/core/values.js";
 import { GpuTexture } from "#src/web-apis/gpu/device/texture.js";
 
-import { hold, Pass } from "./pass.ts";
+import { hold } from "./pass.ts";
 import type { Recording } from "./pass.ts";
+import { RenderCommands } from "./render-commands.ts";
 
 const LOAD_OPS = {
   load: 0,
@@ -57,7 +58,7 @@ function recordDepth(recording: Recording, attachment: GPURenderPassDepthStencil
 }
 
 /** The web's `GPURenderPassEncoder`. */
-export class GpuRenderPass extends Pass implements GPURenderPassEncoder {
+export class GpuRenderPass extends RenderCommands implements GPURenderPassEncoder {
   declare readonly __brand: "GPURenderPassEncoder";
 
   constructor(recording: Recording, descriptor: GPURenderPassDescriptor) {
@@ -69,31 +70,6 @@ export class GpuRenderPass extends Pass implements GPURenderPassEncoder {
     }
 
     recordDepth(recording, descriptor.depthStencilAttachment);
-  }
-
-  setVertexBuffer(slot: number, buffer: GPUBuffer | null | undefined, offset = 0, size?: number): undefined {
-    this.record(GpuOp.SET_VERTEX_BUFFER, slot, this.hold(buffer), offset, size ?? NONE);
-  }
-
-  setIndexBuffer(buffer: GPUBuffer, format: GPUIndexFormat, offset = 0, size?: number): undefined {
-    const code = format === "uint16" ? 0 : 1;
-    this.record(GpuOp.SET_INDEX_BUFFER, this.hold(buffer), code, offset, size ?? NONE);
-  }
-
-  draw(vertexCount: number, instanceCount = 1, firstVertex = 0, firstInstance = 0): undefined {
-    this.record(GpuOp.DRAW, vertexCount, instanceCount, firstVertex, firstInstance);
-  }
-
-  drawIndexed(indexCount: number, instanceCount = 1, firstIndex = 0, baseVertex = 0, firstInstance = 0): undefined {
-    this.record(GpuOp.DRAW_INDEXED, indexCount, instanceCount, firstIndex, baseVertex >>> 0, firstInstance);
-  }
-
-  drawIndirect(buffer: GPUBuffer, offset: number): undefined {
-    this.record(GpuOp.DRAW_INDIRECT, this.hold(buffer), offset);
-  }
-
-  drawIndexedIndirect(buffer: GPUBuffer, offset: number): undefined {
-    this.record(GpuOp.DRAW_INDEXED_INDIRECT, this.hold(buffer), offset);
   }
 
   setViewport(x: number, y: number, width: number, height: number, minDepth: number, maxDepth: number): undefined {
@@ -122,7 +98,13 @@ export class GpuRenderPass extends Pass implements GPURenderPassEncoder {
     throw notSupported("occlusion queries");
   }
 
-  executeBundles(): never {
-    throw notSupported("render bundles");
+  executeBundles(bundles: Iterable<GPURenderBundle>): undefined {
+    const ids = Array.from(bundles, bundle => this.hold(bundle));
+    this.record(GpuOp.EXECUTE_BUNDLES, ids.length, ...ids);
+  }
+
+  end(): undefined {
+    this.record(GpuOp.END_PASS);
+    this.isEnded = true;
   }
 }

@@ -4,8 +4,10 @@
 use crate::error::{GpuError, GpuResult};
 use crate::table::{range, Table};
 
+pub(crate) mod bundle;
 mod compute;
 mod copies;
+mod draws;
 mod render;
 
 /// Marks a value the web leaves out.
@@ -36,10 +38,11 @@ pub(crate) enum Opcode {
     SetScissorRect,
     SetBlendConstant,
     SetStencilReference,
+    ExecuteBundles,
 }
 
 impl Opcode {
-    const ALL: [Self; 22] = [
+    const ALL: [Self; 23] = [
         Self::CopyBufferToBuffer,
         Self::CopyBufferToTexture,
         Self::CopyTextureToBuffer,
@@ -62,6 +65,7 @@ impl Opcode {
         Self::SetScissorRect,
         Self::SetBlendConstant,
         Self::SetStencilReference,
+        Self::ExecuteBundles,
     ];
 }
 
@@ -106,6 +110,18 @@ impl<'stream> Words<'stream> {
             .map(|word| i32::from_ne_bytes(word.to_ne_bytes()))
     }
 
+    /// A count and that many words, borrowed from the stream.
+    pub(crate) fn list(&mut self) -> GpuResult<&'stream [u32]> {
+        let count = usize::try_from(self.word()?).map_err(GpuError::operation)?;
+        let (taken, rest) = self
+            .0
+            .as_slice()
+            .split_at_checked(count)
+            .ok_or_else(|| GpuError::operation("the command stream ends early"))?;
+        self.0 = rest.iter();
+        Ok(taken)
+    }
+
     fn opcode(&mut self) -> GpuResult<Option<Opcode>> {
         let Some(&word) = self.0.next() else {
             return Ok(None);
@@ -138,18 +154,16 @@ pub(crate) fn encode(
 }
 
 /// `setBindGroup`, which both kinds of pass take: the index, the group and its dynamic offsets.
-fn bind_group_words<'table>(
+fn bind_group_words<'table, 'stream>(
     table: &'table Table,
-    words: &mut Words<'_>,
-) -> GpuResult<(u32, Option<&'table wgpu::BindGroup>, Vec<u32>)> {
+    words: &mut Words<'stream>,
+) -> GpuResult<(u32, Option<&'table wgpu::BindGroup>, &'stream [u32])> {
     let index = words.word()?;
     let group = match words.word()? {
         0 => None,
         id => Some(table.bind_group(id)?),
     };
-    let count = words.word()?;
-    let offsets = (0..count).map(|_| words.word()).collect::<GpuResult<_>>()?;
-    Ok((index, group, offsets))
+    Ok((index, group, words.list()?))
 }
 
 fn slice(
