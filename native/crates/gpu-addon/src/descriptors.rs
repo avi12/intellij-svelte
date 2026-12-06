@@ -213,6 +213,26 @@ pub(crate) struct QuerySet {
     pub(crate) count: u32,
 }
 
+/// What `copyExternalImageToTexture` names beside the pixels: the picture's part and the texture.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ExternalCopy {
+    pub(crate) texture: u32,
+    #[serde(default)]
+    pub(crate) mip_level: u32,
+    pub(crate) origin: Option<wgpu::Origin3d>,
+    pub(crate) aspect: Option<TextureAspect>,
+    #[serde(default, rename = "premultipliedAlpha")]
+    pub(crate) is_premultiplied: bool,
+    #[serde(default, rename = "flipY")]
+    pub(crate) is_flipped: bool,
+    pub(crate) source_width: u32,
+    pub(crate) source_left: u32,
+    pub(crate) source_top: u32,
+    pub(crate) columns: u32,
+    pub(crate) rows: u32,
+}
+
 /// What `writeTexture` names beside the bytes.
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

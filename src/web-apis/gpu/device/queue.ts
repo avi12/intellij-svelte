@@ -3,9 +3,10 @@
 import { settleAddon } from "#src/native-addon/errors.js";
 import { GpuCommandBuffer } from "#src/web-apis/gpu/commands/encoder.js";
 import type { DeviceCore } from "#src/web-apis/gpu/core/device-core.js";
-import { notSupported } from "#src/web-apis/gpu/core/errors.js";
 import { idOf } from "#src/web-apis/gpu/core/object.js";
 import { bytesOf, extentOf, originOf } from "#src/web-apis/gpu/core/values.js";
+
+import { copyExternalImage } from "./external-image.ts";
 
 /** The web's `GPUQueue`. */
 export class GpuQueue implements GPUQueue {
@@ -57,8 +58,17 @@ export class GpuQueue implements GPUQueue {
     this.core.run(native => native.writeTexture(descriptor, bytesOf({ data })));
   }
 
-  copyExternalImageToTexture(): never {
-    throw notSupported("copyExternalImageToTexture: write the pixels with writeTexture");
+  copyExternalImageToTexture(
+    source: GPUCopyExternalImageSourceInfo,
+    destination: GPUCopyExternalImageDestInfo,
+    copySize: GPUExtent3DStrict
+  ): undefined {
+    copyExternalImage({
+      core: this.core,
+      source,
+      destination,
+      copySize
+    });
   }
 
   async onSubmittedWorkDone(): Promise<undefined> {

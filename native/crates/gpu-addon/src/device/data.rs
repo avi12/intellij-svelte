@@ -9,6 +9,7 @@ use crate::descriptors as web;
 use crate::device::tasks::{MapBuffer, WorkDone};
 use crate::device::GpuDevice;
 use crate::error::GpuError;
+use crate::pixels;
 use crate::table::range;
 
 #[napi]
@@ -47,6 +48,74 @@ impl GpuDevice {
             web.size,
         );
         Ok(())
+    }
+
+    /// The web's `queue.copyExternalImageToTexture` of a picture's RGBA pixels.
+    #[napi]
+    pub fn copy_external_image(&self, descriptor: String, pixels: Uint8Array) -> Result<()> {
+        let open = self.open()?;
+        let web: web::ExternalCopy = serde_json::from_str(&descriptor).map_err(GpuError::from)?;
+        let texture = open.table.texture(web.texture)?;
+        let layout = pixels::Layout::for_format(texture.format()).ok_or_else(|| {
+            GpuError::operation(format!(
+                "copyExternalImageToTexture cannot write {:?}",
+                texture.format()
+            ))
+        })?;
+        let usage = wgpu::TextureUsages::COPY_DST | wgpu::TextureUsages::RENDER_ATTACHMENT;
+        let is_writable = texture.usage().contains(usage) && texture.sample_count() == 1;
+        if !is_writable {
+            return Err(GpuError::operation(
+                "copyExternalImageToTexture needs a texture of one sample with COPY_DST and RENDER_ATTACHMENT",
+            )
+            .into());
+        }
+
+        let size = |value: u32| usize::try_from(value).map_err(GpuError::operation);
+        let texels = pixels::convert(
+            &pixels::Copy {
+                layout,
+                is_premultiplied: web.is_premultiplied,
+                is_flipped: web.is_flipped,
+                width: size(web.source_width)?,
+                left: size(web.source_left)?,
+                top: size(web.source_top)?,
+                columns: size(web.columns)?,
+                rows: size(web.rows)?,
+            },
+            &pixels,
+        )?;
+        open.queue.write_texture(
+            wgpu::TexelCopyTextureInfo {
+                texture,
+                mip_level: web.mip_level,
+                origin: web.origin.unwrap_or_default(),
+                aspect: web.aspect.unwrap_or_default(),
+            },
+            &texels,
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(
+                    web.columns
+                        * u32::try_from(layout.texel_bytes()).map_err(GpuError::operation)?,
+                ),
+                rows_per_image: Some(web.rows),
+            },
+            wgpu::Extent3d {
+                width: web.columns,
+                height: web.rows,
+                depth_or_array_layers: 1,
+            },
+        );
+        Ok(())
+    }
+
+    /// The RGBA pixels of a PNG, JPEG or GIF file.
+    #[napi]
+    pub fn decode_image(&self, bytes: Uint8Array) -> Result<Uint8Array> {
+        self.open()?;
+        let decoded = image::load_from_memory(&bytes).map_err(GpuError::operation)?;
+        Ok(Uint8Array::new(decoded.into_rgba8().into_raw()))
     }
 
     /// Encodes and submits a recorded command stream.

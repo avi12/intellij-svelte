@@ -68,6 +68,8 @@ export class ImageBitmap {
   readonly id: number;
   readonly width: number;
   readonly height: number;
+  /** The picture's RGBA pixels, once something decoded the file; cleared by `close`. */
+  pixels: Uint8Array | null = null;
   private data: string;
 
   constructor({ data, width, height }: { data: string; width: number; height: number }) {
@@ -85,6 +87,7 @@ export class ImageBitmap {
   /** Lets go of the picture. */
   close() {
     this.data = "";
+    this.pixels = null;
   }
 }
 
@@ -116,12 +119,16 @@ export async function createImageBitmap(source: Blob) {
  */
 export class ImageData {
   readonly colorSpace = "srgb";
-  readonly data: Uint8ClampedArray;
+  readonly data: Uint8ClampedArray<ArrayBuffer>;
 
   readonly width: number;
   readonly height: number;
 
-  constructor(width: number, height: number, data = new Uint8ClampedArray(width * height * BYTES_PER_PIXEL)) {
+  constructor(
+    width: number,
+    height: number,
+    data: Uint8ClampedArray<ArrayBuffer> = new Uint8ClampedArray(width * height * BYTES_PER_PIXEL)
+  ) {
     this.width = width;
     this.height = height;
     this.data = data;

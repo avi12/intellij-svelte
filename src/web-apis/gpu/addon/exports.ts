@@ -14,6 +14,8 @@ export interface NativeGpuDevice {
   destroyResource: (id: number) => void;
   resourceCount: () => number;
   writeBuffer: (buffer: number, offset: number, data: Uint8Array) => void;
+  copyExternalImage: (descriptor: string, pixels: Uint8Array) => void;
+  decodeImage: (bytes: Uint8Array) => Uint8Array;
   writeTexture: (descriptor: string, data: Uint8Array) => void;
   submit: (stream: Uint32Array) => void;
   map: (buffer: number, isWrite: boolean, offset: number, size: number) => Promise<void>;

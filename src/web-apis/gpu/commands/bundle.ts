@@ -7,7 +7,7 @@ import { CommandStream } from "#src/web-apis/gpu/core/stream.js";
 import { RenderCommands } from "./render-commands.ts";
 
 /** The web's `GPURenderBundle`. */
-export class GpuRenderBundle extends GpuObject implements GPURenderBundle {
+class GpuRenderBundle extends GpuObject implements GPURenderBundle {
   declare readonly __brand: "GPURenderBundle";
 }
 

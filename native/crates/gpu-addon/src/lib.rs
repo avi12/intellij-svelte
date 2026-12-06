@@ -9,5 +9,6 @@ mod create;
 mod descriptors;
 pub mod device;
 mod error;
+mod pixels;
 mod present;
 mod table;
