@@ -51,21 +51,20 @@ private fun layoutOf(
   val shown = text.uppercase().takeIf { isSmallCaps && text.uppercase().length == text.length } ?: text
   val size = state.font.size2D
   val styled = AttributedString(shown)
-  styled.addAttribute(TextAttribute.FONT, state.font.deriveFont(style.attributes()))
   val direction = TextAttribute.RUN_DIRECTION_RTL.takeIf { style.isRightToLeft } ?: TextAttribute.RUN_DIRECTION_LTR
   styled.addAttribute(TextAttribute.RUN_DIRECTION, direction)
-  val smaller = state.font.deriveFont(style.attributes()).deriveFont(size * SMALL_CAP_SHARE)
+  // A font attribute hides every other one, so spacing and size are the font's own: one font for each kind of letter
+  val fonts = HashMap<Pair<Boolean, Boolean>, Font>()
   text.forEachIndexed { index, character ->
     val isSpace = character == ' '
-    val spacing = style.letterSpacing + (style.wordSpacing.takeIf { isSpace } ?: 0f)
-    val isSpaced = spacing != 0f
-    if (isSpaced) {
-      styled.addAttribute(TextAttribute.TRACKING, spacing / size, index, index + 1)
-    }
     val isShrunk = isSmallCaps && (isAllCaps || character.isLowerCase())
-    if (isShrunk) {
-      styled.addAttribute(TextAttribute.FONT, smaller, index, index + 1)
-    }
+    val font =
+      fonts.getOrPut(isSpace to isShrunk) {
+        val own = size.times(SMALL_CAP_SHARE).takeIf { isShrunk } ?: size
+        val spacing = style.letterSpacing + (style.wordSpacing.takeIf { isSpace } ?: 0f)
+        state.font.deriveFont(style.attributes() + (TextAttribute.TRACKING to spacing / own)).deriveFont(own)
+      }
+    styled.addAttribute(TextAttribute.FONT, font, index, index + 1)
   }
   return TextLayout(styled.iterator, MEASURE_CONTEXT)
 }
