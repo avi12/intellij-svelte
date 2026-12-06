@@ -6,9 +6,9 @@ import { svelteHooks } from "#src/vite/loader.js";
 
 import type { createCompiler } from "./compiler.ts";
 import { dependencyHooks } from "./dependency-hooks.ts";
-import { createModuleGraph } from "./module-graph.ts";
+import * as bundled from "./engine.ts";
+import { createModuleGraph, type Engine } from "./module-graph.ts";
 import { NativeMessageType, type RuntimeMessage, type ServerMessage, serverMessageSchema } from "./protocol.ts";
-import { applyUpdate, swapModules } from "./swap.ts";
 
 // The runtime of `tooling/PROTOCOL.md`: the Node process that runs the modules the server sends.
 
@@ -18,8 +18,8 @@ type Command = Extract<ServerMessage, { type: "start" | "update" | "restart" }>;
  * Runs the project's modules as the server at the other end of `transport` commands, and registers the Node hooks
  * that load them. Call it once in a process.
  *
- * @param options - The link to the server, what answers its compile requests, and what runs when it closes the
- *   link.
+ * @param options - The link to the server, what answers its compile requests, what runs when it closes the
+ *   link, and the engine that is current (the one bundled with the runtime when none is given).
  * @returns `sync`, which waits for the edits made so far, `reportBroken`, which has the server start the
  *   modules afresh on the next change, and `adopt`, which moves the link to a server that replaced the first.
  * @example
@@ -28,11 +28,13 @@ type Command = Extract<ServerMessage, { type: "start" | "update" | "restart" }>;
 export async function connectRuntime({
   transport,
   compile,
-  onClosed
+  onClosed,
+  engine = () => bundled
 }: {
   transport: Transport<RuntimeMessage>;
   compile: Awaited<ReturnType<typeof createCompiler>>;
   onClosed: () => void;
+  engine?: () => Engine;
 }) {
   const fetches = new Map<number, PromiseWithResolvers<string> & { id: string }>();
   let link = transport;
@@ -64,7 +66,8 @@ export async function connectRuntime({
   process.setSourceMapsEnabled(true);
   const graph = await createModuleGraph({
     fetchCode,
-    send
+    send,
+    engine
   });
   // The hooks registered last run first: the graph's pass what is not a project module on to the others.
   registerHooks(svelteHooks());
@@ -73,7 +76,7 @@ export async function connectRuntime({
 
   async function apply(command: Command) {
     if (command.type === NativeMessageType.UPDATE) {
-      await applyUpdate({
+      await engine().applyUpdate({
         graph,
         boundaries: command.boundaries,
         invalidated: command.invalidated,
@@ -92,7 +95,7 @@ export async function connectRuntime({
       throw new Error("svelte-hot: restart came before start");
     }
 
-    await swapModules({
+    await engine().swapModules({
       graph,
       roots: [entry],
       invalidated: isStart ? [] : command.invalidated,

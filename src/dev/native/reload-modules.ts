@@ -9,7 +9,7 @@ import { errorMessage } from "#src/lib/errors.js";
 
 const QUIET_MILLISECONDS = 500;
 /** Marks the URL of a reloaded version, and of what it imports from its own folder. */
-const RELOAD_QUERY = "?reload=";
+const RELOAD_MARK = "?reload";
 
 /**
  * Keeps one module, and what it imports from its own folder, current with the files.
@@ -32,16 +32,18 @@ export async function reloadable<Value>({
   say?: (line: string) => void;
 }) {
   const folder = `${pathToFileURL(path.dirname(file)).href}/`;
+  // Named for the module, so two reloaded modules never share a version of what they both import
+  const reloadQuery = `${RELOAD_MARK}-${path.basename(file)}=`;
   const hooks = registerHooks({
     resolve(specifier, context, nextResolve) {
       const resolved = nextResolve(specifier, context);
-      const [, version] = context.parentURL?.split(RELOAD_QUERY) ?? [];
+      const [, version] = context.parentURL?.split(reloadQuery) ?? [];
       const isOfVersion =
-        version !== undefined && resolved.url.startsWith(folder) && !resolved.url.includes(RELOAD_QUERY);
+        version !== undefined && resolved.url.startsWith(folder) && !resolved.url.includes(RELOAD_MARK);
       return isOfVersion
         ? {
             ...resolved,
-            url: `${resolved.url}${RELOAD_QUERY}${version}`
+            url: `${resolved.url}${reloadQuery}${version}`
           }
         : resolved;
     }
@@ -50,7 +52,7 @@ export async function reloadable<Value>({
 
   async function load() {
     versionCount += 1;
-    const module: unknown = await import(`${pathToFileURL(file).href}${RELOAD_QUERY}${versionCount}`);
+    const module: unknown = await import(`${pathToFileURL(file).href}${reloadQuery}${versionCount}`);
     return make(module);
   }
 

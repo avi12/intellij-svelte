@@ -30,6 +30,22 @@
   // The theme key tables: the Rust theme engine reads them from the file's text, and their types are derived from them
   // TextArea and TextField each give `bind:this` a `focus()`, and each is its own named export of the index
   "ignoreExports": [
+    // The graph's behavior is reached as the members of `engine.ts`'s `graphEngine`, which a run imports again
+    {
+      "file": "src/dev/native/graph-engine.ts",
+      "exports": [
+        "initializeEngine",
+        "dataOf",
+        "attachHot",
+        "prefetch",
+        "held",
+        "resolveHook",
+        "loadHook",
+        "loadModule",
+        "supply",
+        "drop"
+      ]
+    },
     {
       "file": "src/theme/generated/theme-keys.ts",
       "exports": ["THEME_UI_KEYS", "THEME_WILDCARD_KEYS", "EDITOR_COLOR_KEYS", "TEXT_ATTRIBUTES_KEYS"]

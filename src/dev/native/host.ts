@@ -18,6 +18,7 @@ import { createStdioTransport, reserveStdout } from "#src/transport/stdio.js";
 
 import { watchAssets } from "./asset-watch.ts";
 import type { createCompiler } from "./compiler.ts";
+import { parseEngine } from "./engine-module.ts";
 import { watchDevicesAddonOnUse, watchGpuAddonOnUse } from "./optional-addons.ts";
 import type { RuntimeMessage } from "./protocol.ts";
 import { reloadable } from "./reload-modules.ts";
@@ -151,7 +152,14 @@ export async function startDevelopmentServer({
     make: async module => compilerModule.parse(module).createCompiler(root),
     isWatched: !FRAMEWORK_DIST.split(path.sep).includes("node_modules")
   });
+  // The module graph's behavior, the swap and the hot context hold nothing either; the graph's state stays
+  const engine = await reloadable({
+    file: path.join(import.meta.dirname, "engine.js"),
+    make: async module => parseEngine(module),
+    isWatched: !FRAMEWORK_DIST.split(path.sep).includes("node_modules")
+  });
   const runtime = await connectRuntime({
+    engine: () => engine.current(),
     compile: request => compiler.current()(request),
     transport: linkTo(servers.first),
     onClosed() {}

@@ -67,8 +67,13 @@ After each change run `bun run lint` and `bun run test`; after anything that rem
   method or field and a changed supertype apply under a new class name when a contribution names the class
 - Windows maps the plugin's jars, so `host-hot` (`src/jvm/attach/install.rs`) renames them aside before Gradle writes new ones; `host/build.gradle.kts` drops `idea.required.plugins.id` because the IDE never unloads a required plugin
 - An edit of `svelte-hot`'s crates applies live: it runs from a copy in `target/dev-run`, `src/dev/native/server-process.ts`
-  builds and replaces it, and the new one takes over the running modules (`--adopt`). `host-hot`, `web-hot` and the
-  runtime in `src/dev/native` still wait for the next run
+  builds and replaces it, and the new one takes over the running modules (`--adopt`). `host-hot` (`src/cli/dev/native-loop.ts`) and `web-hot`
+  (`src/dev/pages/serve.ts`) are replaced the same way, through `src/dev/native/supervise.ts`
+- The runtime's own code applies live too: the module graph's behavior, the swap and the hot context are one
+  module, `src/dev/native/engine.ts`, which `host.ts` imports again (`reload-modules.ts`) when a file of its folder
+  changes, on the state `graph-state.ts` keeps. A change of that state's shape (`GRAPH_STATE_SHAPE`) is refused with
+  the reason and waits for the next run, as does the wiring that holds the process's pipes, hooks and timers
+  (`host.ts`, `runtime.ts`, `server-process.ts`, `supervise.ts`, `module-graph.ts`'s facade, `timers.ts`)
 - A change of the framework's `dist` (a rebuild) is served once it has been quiet for 500 ms, and a failed import keeps the previous plugin (`svelte-hot --framework`); `bun run build` writes `dist` beside itself and swaps it in
 
 # i18n (`src/i18n/`)

@@ -194,6 +194,16 @@ inputs reach and what each imports, and the declarations those exports take, fol
 body counts only when the function is called while a module loads, as is every function given to `defineGrammar`, and a
 component's instance script only for what it imports. A build step that depends on those values runs again when the line differs.
 
+## The runtime's own code in a run
+
+`src/dev/native/engine.ts` (the graph's behavior in `graph-engine.ts`, `swap.ts`, `hot.ts`) holds nothing: the
+state is `graph-state.ts`'s, created once, and the Node hooks and the `import.meta.hot` global the graph registers call
+the newest engine on each use. An edit in the folder imports `engine.ts` again; `engine-module.ts` refuses a module
+that is no engine or whose `GRAPH_STATE_SHAPE` differs from the state the run holds (the previous engine keeps running
+and says why). The process wiring (`host.ts`, `runtime.ts`, the supervisors, timer tracking) and the protocol's
+message shapes wait for the next run: they own open pipes, registered hooks and child processes that a second copy of
+the code could not take over.
+
 ## host-hot: the dev loop
 
 `host-hot` (`crates/host-hot`) is the long-running part of `intellij-svelte dev`, which starts it and waits:
