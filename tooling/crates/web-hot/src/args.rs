@@ -6,13 +6,16 @@ use std::path::PathBuf;
 use hot_core::{canonical, define, outside_folders, Define, Defines, Mapping};
 
 use crate::error::{Error, Result};
+use crate::serve::auth::Access;
 
 /// The usage line.
 pub(crate) const USAGE: &str = "--root <project> --pages <folder> --port <number> \
     [--alias <prefix>=<path>] [--define <name>=<expression>] [--watch <folder>] [--public <folder>] [--route <url suffix>=<file>] \
-    [--node <executable>]";
+    [--node <executable>] [--remote [--bind <address>] [--token <secret>]]";
 const ASSIGNMENT: char = '=';
 const DEFAULT_NODE: &str = "node";
+const REMOTE: &str = "--remote";
+const DEFAULT_BIND: &str = "0.0.0.0";
 
 /// What one server serves.
 #[derive(Debug)]
@@ -35,6 +38,17 @@ pub(crate) struct Args {
     pub(crate) routes: Vec<Mapping>,
     /// The Node executable the Svelte compiler runs in.
     pub(crate) node: String,
+    /// Opt-in access from other machines; `None` keeps the server on the loopback addresses.
+    pub(crate) remote: Option<Remote>,
+}
+
+/// What opens the server to other machines, and guards it.
+#[derive(Debug)]
+pub(crate) struct Remote {
+    /// The address to listen on.
+    pub(crate) bind: String,
+    /// What every request must carry.
+    pub(crate) access: Access,
 }
 
 #[derive(Default)]
@@ -48,6 +62,9 @@ struct Given {
     public: Option<PathBuf>,
     routes: Vec<Mapping>,
     node: Option<String>,
+    is_remote: bool,
+    bind: Option<String>,
+    token: Option<String>,
 }
 
 impl Given {
@@ -66,6 +83,8 @@ impl Given {
                 self.routes.push((suffix, canonical(&file)?));
             }
             "--node" => self.node = Some(text(flag, value)?),
+            "--bind" => self.bind = Some(text(flag, value)?),
+            "--token" => self.token = Some(text(flag, value)?),
             _ => return Err(Error::Usage(format!("unknown argument {flag}"))),
         }
         Ok(())
@@ -96,17 +115,39 @@ fn required<T>(value: Option<T>, flag: &str) -> Result<T> {
     value.ok_or_else(|| Error::Usage(format!("{flag} is required")))
 }
 
+/// The remote access the flags ask for; `--bind` and `--token` mean nothing without `--remote`.
+fn remote(is_remote: bool, bind: Option<String>, token: Option<String>) -> Result<Option<Remote>> {
+    if !is_remote {
+        let is_stray = bind.is_some() || token.is_some();
+        return if is_stray {
+            Err(Error::Usage("--bind and --token need --remote".to_owned()))
+        } else {
+            Ok(None)
+        };
+    }
+    Ok(Some(Remote {
+        bind: bind.unwrap_or_else(|| DEFAULT_BIND.to_owned()),
+        access: Access::new(token)?,
+    }))
+}
+
 impl Args {
     pub(crate) fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Self> {
         let mut given = Given::default();
         let mut remaining = arguments.into_iter();
         while let Some(flag) = remaining.next() {
             let flag = text("an argument", flag)?;
+            let is_remote_flag = flag == REMOTE;
+            if is_remote_flag {
+                given.is_remote = true;
+                continue;
+            }
             let Some(value) = remaining.next() else {
                 return Err(Error::Usage(format!("{flag} needs a value")));
             };
             given.set(&flag, value)?;
         }
+        let remote = remote(given.is_remote, given.bind, given.token)?;
         let root = required(given.root, "--root")?;
         let mut watched = given.watched;
         watched.extend(outside_folders(&root, &given.aliases));
@@ -121,6 +162,7 @@ impl Args {
             public: given.public,
             routes: given.routes,
             node: given.node.unwrap_or_else(|| DEFAULT_NODE.to_owned()),
+            remote,
         })
     }
 }
@@ -141,6 +183,23 @@ mod tests {
         ];
         let parsed = Args::parse(arguments.iter().map(OsString::from)).unwrap();
         assert_eq!(parsed.watched.len(), 1);
+    }
+
+    #[test]
+    fn stays_on_the_loopback_unless_remote_is_asked_for() {
+        let here = env!("CARGO_MANIFEST_DIR");
+        let base = ["--root", here, "--pages", here, "--port", "1"];
+        let parse = |extra: &[&str]| {
+            let all = base.iter().chain(extra);
+            Args::parse(all.map(OsString::from))
+        };
+        assert!(parse(&[]).unwrap().remote.is_none());
+        let remote = parse(&["--remote", "--token", "abc"]).unwrap().remote;
+        assert_eq!(remote.unwrap().bind, "0.0.0.0");
+        let generated = parse(&["--remote"]).unwrap().remote.unwrap();
+        assert!(generated.access.token().len() >= 32);
+        assert!(parse(&["--token", "abc"]).is_err());
+        assert!(parse(&["--remote", "--token", "a b"]).is_err());
     }
 
     #[test]

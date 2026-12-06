@@ -50,7 +50,7 @@ pub(crate) fn serve(
         ignored: &config.ignored,
         generated: config.entry.as_path().parent(),
     };
-    let watching = watch(&watched, move |delivery| {
+    let mut watching = watch(&watched, move |delivery| {
         changes.send(Event::Changed(delivery)).is_ok()
     })?;
     let store = ModuleStore::new(&config);
@@ -69,14 +69,14 @@ pub(crate) fn serve(
     if !config.is_adopting {
         session.start()?;
     }
-    run_loop(&events, &watching, &mut session)
+    run_loop(&events, &mut watching, &mut session)
 }
 
 /// Changes wait while a command is being applied: its modules have not yet said what they accept.
 /// Returns once the host closes the pipe.
 fn run_loop<O: Outbox>(
     events: &Receiver<Event>,
-    watching: &Watching,
+    watching: &mut Watching,
     session: &mut Session<O>,
 ) -> Result<()> {
     let mut waiting: Option<Batch> = None;
@@ -126,6 +126,9 @@ fn run_loop<O: Outbox>(
                     Ok(FromHost::Sync { request_id }) => watching.mark(request_id),
                     Ok(message) => session.receive(message)?,
                     Err(error) => eprintln!("hot-core: unreadable host message: {error}"),
+                }
+                for file in session.take_uncovered() {
+                    watching.cover(file.as_path());
                 }
             }
         }

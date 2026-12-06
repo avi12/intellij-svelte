@@ -1,5 +1,6 @@
 //! File watching: which changes count, delivered in debounced batches.
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Sender};
 use std::thread;
@@ -47,9 +48,39 @@ pub(crate) struct Watched<'a> {
 pub(crate) struct Watching {
     _watchers: Vec<RecommendedWatcher>,
     marks: Sender<Signal>,
+    /// The folders watched with all they hold.
+    folders: Vec<PathBuf>,
+    /// One watcher for each file outside them that a compiled module was made from.
+    files: HashMap<PathBuf, RecommendedWatcher>,
 }
 
 impl Watching {
+    /// Watches a file no watched folder holds, such as an input a compiler named.
+    pub(crate) fn cover(&mut self, file: &Path) {
+        let is_covered = self.files.contains_key(file)
+            || self.folders.iter().any(|folder| file.starts_with(folder));
+        if is_covered {
+            return;
+        }
+        let Some(parent) = file.parent() else {
+            return;
+        };
+        let wanted = file.to_path_buf();
+        let watching = observe(
+            (parent, RecursiveMode::NonRecursive),
+            self.marks.clone(),
+            QUIET,
+            DependencyEdits::Ignored,
+            move |path| path == wanted,
+        );
+        match watching {
+            Ok(watcher) => {
+                self.files.insert(file.to_path_buf(), watcher);
+            }
+            Err(error) => eprintln!("hot-core: cannot watch {}: {error}", file.display()),
+        }
+    }
+
     /// Has `mark` delivered once the changes seen so far have been.
     pub(crate) fn mark(&self, mark: RequestId) {
         // The thread ends only with the server
@@ -76,7 +107,7 @@ pub(crate) fn watch(
         let ignored = ignored.clone();
         let generated = watched.generated.map(Path::to_path_buf);
         watchers.push(observe(
-            folder,
+            (folder, RecursiveMode::Recursive),
             sender.clone(),
             QUIET,
             DependencyEdits::Counted,
@@ -91,7 +122,7 @@ pub(crate) fn watch(
     if let Some((built, parent)) = framework {
         let built: PathBuf = built.to_path_buf();
         watchers.push(observe(
-            parent,
+            (parent, RecursiveMode::Recursive),
             sender,
             FRAMEWORK_QUIET,
             DependencyEdits::Ignored,
@@ -108,6 +139,11 @@ pub(crate) fn watch(
     Ok(Watching {
         _watchers: watchers,
         marks,
+        folders: std::iter::once(watched.root)
+            .chain(watched.others.iter().map(PathBuf::as_path))
+            .map(Path::to_path_buf)
+            .collect(),
+        files: HashMap::new(),
     })
 }
 
@@ -119,7 +155,7 @@ enum DependencyEdits {
 }
 
 fn observe(
-    folder: &Path,
+    (folder, mode): (&Path, RecursiveMode),
     sender: Sender<Signal>,
     quiet: Duration,
     dependency_edits: DependencyEdits,
@@ -150,7 +186,7 @@ fn observe(
             }));
         }
     })?;
-    watcher.watch(folder, RecursiveMode::Recursive)?;
+    watcher.watch(folder, mode)?;
     Ok(watcher)
 }
 
@@ -211,6 +247,9 @@ mod tests {
 
     use crate::files::watch::*;
 
+    /// How long a test waits for the watcher to deliver a batch.
+    const DELIVERY_WAIT: Duration = Duration::from_secs(10);
+
     #[test]
     fn dependencies_are_ignored_but_not_the_root_location() {
         let root = Path::new("/x/node_modules/project");
@@ -252,5 +291,27 @@ mod tests {
             assert!(is_config(Path::new(name)), "{name}");
         }
         assert!(!is_config(Path::new("data.json")));
+    }
+
+    #[test]
+    fn a_covered_file_outside_the_watched_folders_is_reported() {
+        let project = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        let input = outside.path().join("data.txt");
+        std::fs::write(&input, "one").unwrap();
+        let (delivered, deliveries) = mpsc::channel();
+        let watched = Watched {
+            root: project.path(),
+            framework: None,
+            others: &[],
+            ignored: &[],
+            generated: None,
+        };
+        let mut watching =
+            watch(&watched, move |delivery| delivered.send(delivery).is_ok()).unwrap();
+        watching.cover(&input);
+        std::fs::write(&input, "two").unwrap();
+        let Delivery { batch, .. } = deliveries.recv_timeout(DELIVERY_WAIT).unwrap();
+        assert!(batch.unwrap().paths.contains(&input));
     }
 }

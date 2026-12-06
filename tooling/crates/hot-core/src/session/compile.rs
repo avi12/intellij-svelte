@@ -78,6 +78,7 @@ impl<O: Outbox> Session<O> {
     /// Records the other files the module of a compile under way was made from.
     pub(super) fn note_inputs(&mut self, request_id: RequestId, inputs: Vec<ModuleId>) {
         if let Some(compiling) = self.compiling.get(&request_id) {
+            self.uncovered.extend(inputs.iter().cloned());
             self.store.set_inputs(&compiling.pending.id, inputs);
         }
     }

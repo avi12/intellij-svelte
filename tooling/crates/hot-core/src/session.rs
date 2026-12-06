@@ -37,6 +37,8 @@ pub(crate) struct Session<O> {
     replaced: Vec<(ModuleId, Acceptance)>,
     /// Changed modules the host has not run successfully: the next change sends them again.
     unsettled: BTreeSet<ModuleId>,
+    /// Inputs compilers named that the server has not seen to watching.
+    uncovered: Vec<ModuleId>,
     /// The entry never ran, or what runs is broken: only starting over mends it.
     is_restart_needed: bool,
     has_started: bool,
@@ -56,6 +58,7 @@ impl<O: Outbox> Session<O> {
             preparing: VecDeque::new(),
             replaced: Vec::new(),
             unsettled: BTreeSet::new(),
+            uncovered: Vec::new(),
             is_restart_needed: false,
             has_started: false,
             unapplied: 0,
@@ -87,6 +90,11 @@ impl<O: Outbox> Session<O> {
     pub(crate) fn give_up_waiting(&mut self) {
         self.unapplied = 0;
         self.replaced.clear();
+    }
+
+    /// The inputs named since this was last asked.
+    pub(crate) fn take_uncovered(&mut self) -> Vec<ModuleId> {
+        std::mem::take(&mut self.uncovered)
     }
 
     pub(crate) fn receive(&mut self, message: FromHost) -> Result<()> {
