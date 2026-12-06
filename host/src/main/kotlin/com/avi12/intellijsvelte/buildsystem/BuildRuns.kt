@@ -7,6 +7,7 @@ import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.externalSystem.model.task.ExternalSystemTaskId
 import com.intellij.openapi.externalSystem.model.task.ExternalSystemTaskNotificationListener
+import com.intellij.openapi.externalSystem.model.task.event.ExternalSystemBuildEvent
 import com.intellij.openapi.project.Project
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
@@ -20,10 +21,26 @@ internal class BuildRun(
 ) {
   @Volatile var answer: CompletableFuture<JsonValue>? = null
 
+  private val tracker = StepTracker()
+
+  private fun idOf(stepId: String?): Any = stepId?.let { "$runId:$it" } ?: taskId
+
+  fun step(report: StepReport) {
+    for (event in tracker.next(report)) {
+      listener.onStatusChange(ExternalSystemBuildEvent(taskId, event.toBuildEvent(::idOf)))
+    }
+  }
+
   fun output(
     text: String,
-    isError: Boolean
+    isError: Boolean,
+    stepId: String?
   ) {
+    stepId?.let {
+      listener.onStatusChange(ExternalSystemBuildEvent(taskId, outputEvent(idOf(it), text, isError)))
+      return
+    }
+
     val type =
       if (isError) {
         ProcessOutputType.STDERR

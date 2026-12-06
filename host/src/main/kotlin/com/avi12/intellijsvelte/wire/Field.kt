@@ -278,4 +278,9 @@ internal object Field {
   const val GROUP = "group"
   const val RUN_ID = "runId"
   const val IS_ERROR = "isError"
+  const val STEP_ID = "stepId"
+  const val PARENT_ID = "parentId"
+  const val PROGRESS = "progress"
+  const val DONE = "done"
+  const val TOTAL = "total"
 }

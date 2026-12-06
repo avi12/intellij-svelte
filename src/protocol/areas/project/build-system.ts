@@ -14,8 +14,26 @@ export const BuildSystemMessageType = {
   RESOLVE_BUILD_PROJECT: "resolveBuildProject",
   RUN_BUILD_TASKS: "runBuildTasks",
   CANCEL_BUILD_TASKS: "cancelBuildTasks",
-  BUILD_TASK_OUTPUT: "buildTaskOutput"
+  BUILD_TASK_OUTPUT: "buildTaskOutput",
+  BUILD_TASK_STEP: "buildTaskStep"
 } as const;
+
+/**
+ * The group of the tasks the IDE's Build Project (Ctrl+F9) runs: give a task `group: "build"` and the Build menu runs
+ * it.
+ */
+export const BUILD_TASK_GROUP = "build";
+
+/** Where a step of a build is, as the Build tool window's tree shows it. */
+export const BuildStepStatus = {
+  RUNNING: "running",
+  SUCCESS: "success",
+  FAILURE: "failure",
+  SKIPPED: "skipped"
+} as const;
+
+/** One of `BuildStepStatus`'s values. */
+export type BuildStepStatus = (typeof BuildStepStatus)[keyof typeof BuildStepStatus];
 
 /** What a build system's entrypoint exports. */
 export const BUILD_SYSTEM_EXPORT = "buildSystem";
@@ -135,6 +153,41 @@ const resolveRequestSchema = z.object({
 /** The project, or why it could not be read, which the IDE's sync view shows. */
 const buildAnswerSchema = z.union([z.object({ project: buildProjectSchema }), z.object({ error: z.string() })]);
 
+/** How far a step is: `done` of `total` units. */
+export interface BuildStepProgress {
+  readonly done: number;
+  readonly total: number;
+}
+
+/** One node of the Build tool window's tree: write to it, report its progress, and open steps under it. */
+export interface BuildStep {
+  /** The text the tree shows for the step. */
+  readonly title: string;
+  /** Aborted when the user stops the run. */
+  readonly signal: AbortSignal;
+  /** Adds text to the output of this step, as it comes; end a line with `\n`. */
+  write(text: string): void;
+  /** Adds text to the error output of this step. */
+  writeError(text: string): void;
+  /** Moves the step's progress bar. */
+  progress(progress: BuildStepProgress): void;
+  /** Ends the step as skipped, not as done, when its work returns. */
+  skip(): void;
+  /**
+   * Opens a step under this one. It ends as done when `work` returns, and as failed when it throws, so start
+   * independent steps together with `Promise.all` to run them in parallel.
+   */
+  step<Result>(options: BuildStepOptions<Result>): Promise<Result>;
+}
+
+/** What `step` is given. */
+export interface BuildStepOptions<Result = void> {
+  /** The text the tree shows. */
+  readonly title: string;
+  /** The step's work. */
+  readonly work: (step: BuildStep) => Result | PromiseLike<Result>;
+}
+
 /** What a build system's `run` is given for one task. */
 export interface BuildTaskRun {
   /** The task's name, as `resolve` listed it. */
@@ -151,6 +204,14 @@ export interface BuildTaskRun {
   write(text: string): void;
   /** Adds text to the run's error output. */
   writeError(text: string): void;
+  /**
+   * Opens a step under the task in the Build tool window's tree. It ends as done when `work` returns, and as failed
+   * when it throws.
+   *
+   * @example
+   * await step({ title: "Compile", work: async compile => { compile.write("ok\n"); } });
+   */
+  step<Result>(options: BuildStepOptions<Result>): Promise<Result>;
 }
 
 const runIdSchema = z.object({ runId: nameSchema });
@@ -168,7 +229,25 @@ const runTasksAnswerSchema = z.object({ error: z.string().nullable() });
 
 const taskOutputSchema = runIdSchema.extend({
   text: z.string(),
-  isError: z.boolean()
+  isError: z.boolean(),
+  /** The step the text belongs to; null for the run itself. */
+  stepId: z.string().nullable()
+});
+
+const taskStepSchema = runIdSchema.extend({
+  stepId: nameSchema,
+  /** The step it is under; null for a task. */
+  parentId: z.string().nullable(),
+  title: nameSchema,
+  status: z.enum(BuildStepStatus),
+  /** Why it failed or was skipped. */
+  message: z.string().nullable(),
+  progress: z
+    .strictObject({
+      done: z.number().nonnegative(),
+      total: z.number().positive()
+    })
+    .nullable()
 });
 
 /** What each message of this area carries and what answering it returns. */
@@ -183,6 +262,7 @@ export interface BuildSystemProtocolMap {
   >;
   [BuildSystemMessageType.CANCEL_BUILD_TASKS]: ProtocolWithReturn<z.infer<typeof runIdSchema>, void>;
   [BuildSystemMessageType.BUILD_TASK_OUTPUT]: ProtocolWithReturn<z.infer<typeof taskOutputSchema>, void>;
+  [BuildSystemMessageType.BUILD_TASK_STEP]: ProtocolWithReturn<z.infer<typeof taskStepSchema>, void>;
 }
 
 export const BUILD_SYSTEM_SCHEMAS = {
@@ -200,6 +280,10 @@ export const BUILD_SYSTEM_SCHEMAS = {
   },
   [BuildSystemMessageType.BUILD_TASK_OUTPUT]: {
     data: taskOutputSchema,
+    returns: nothingSchema
+  },
+  [BuildSystemMessageType.BUILD_TASK_STEP]: {
+    data: taskStepSchema,
     returns: nothingSchema
   }
 } as const satisfies Record<keyof BuildSystemProtocolMap, MessageSchemas>;

@@ -81,9 +81,14 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `BookmarkUpdateArg`                    | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `bridge`                               | const     | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `BridgeValueError`                     | class     | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `BUILD_TASK_GROUP`                     | const     | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `BuildDependencyScope`                 | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `BuildProject`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `BuildReload`                          | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `BuildStep`                            | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `BuildStepOptions`                     | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `BuildStepProgress`                    | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `BuildStepStatus`                      | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `buildSystemFeature`                   | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `BuildSystemOptions`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `BuildTaskRun`                         | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -2066,6 +2071,14 @@ const BannerStatus = {
 } as const;
 ```
 
+### `BUILD_TASK_GROUP`
+
+const. The group of the tasks the IDE's Build Project (Ctrl+F9) runs: give a task `group: "build"` and the Build menu runs it.
+
+```ts
+const BUILD_TASK_GROUP: "build";
+```
+
 ### `BuildDependencyScope`
 
 enum. Where a dependency is used, as the IDE names it. One of `BuildDependencyScope`'s values.
@@ -2103,6 +2116,57 @@ type BuildReload = {
 };
 ```
 
+### `BuildStep`
+
+interface. One node of the Build tool window's tree: write to it, report its progress, and open steps under it.
+
+```ts
+interface BuildStep {
+  title: string; // The text the tree shows for the step.
+  signal: AbortSignal; // Aborted when the user stops the run.
+  write: (text: string) => void; // Adds text to the output of this step, as it comes; end a line with `\n`.
+  writeError: (text: string) => void; // Adds text to the error output of this step.
+  progress: (progress: BuildStepProgress) => void; // Moves the step's progress bar.
+  skip: () => void; // Ends the step as skipped, not as done, when its work returns.
+  step: <Result>(options: BuildStepOptions<Result>) => Promise<Result>; // Opens a step under this one. It ends as done when `work` returns, and as failed when it throws, so start independent steps together with `Promise.all` to run them in parallel.
+}
+```
+
+### `BuildStepOptions`
+
+interface. What `step` is given.
+
+```ts
+interface BuildStepOptions<Result = void> {
+  title: string; // The text the tree shows.
+  work: (step: BuildStep) => Result | PromiseLike<Result>; // The step's work.
+}
+```
+
+### `BuildStepProgress`
+
+interface. How far a step is: `done` of `total` units.
+
+```ts
+interface BuildStepProgress {
+  done: number;
+  total: number;
+}
+```
+
+### `BuildStepStatus`
+
+enum. Where a step of a build is, as the Build tool window's tree shows it. One of `BuildStepStatus`'s values.
+
+```ts
+const BuildStepStatus = {
+  RUNNING: "running",
+  SUCCESS: "success",
+  FAILURE: "failure",
+  SKIPPED: "skipped"
+} as const;
+```
+
 ### `BuildSystemOptions`
 
 type. The options of a build system entrypoint as it writes them.
@@ -2129,6 +2193,7 @@ interface BuildTaskRun {
   signal: AbortSignal; // Aborted when the user stops the run; pass it to `spawn`, `fetch` and the like.
   write: (text: string) => void; // Adds text to the run's output as it comes; end a line with `\n`.
   writeError: (text: string) => void; // Adds text to the run's error output.
+  step: <Result>(options: BuildStepOptions<Result>) => Promise<Result>; // Opens a step under the task in the Build tool window's tree. It ends as done when `work` returns, and as failed when it throws.
 }
 ```
 
@@ -4046,7 +4111,7 @@ type. The options of a settings page as an entrypoint writes them; all optional.
 ```ts
 type SettingsPageOptions = {
   title?: string; // The `displayName` of the page: its name in the Settings tree (the file's name when left out).
-  parent?: "language" | "root" | "project" | "appearance" | "editor" | "build" | "build.tools" | "tools"; // The `parentId` of the page: the section it appears under (Tools when left out). (default: SettingsParent.TOOLS)
+  parent?: "build" | "language" | "root" | "project" | "appearance" | "editor" | "build.tools" | "tools"; // The `parentId` of the page: the section it appears under (Tools when left out). (default: SettingsParent.TOOLS)
   isProjectLevel?: boolean; // Whether the page is a `projectConfigurable` (settings of the open project) instead of an `applicationConfigurable` (the IDE's). (default: false)
 };
 ```

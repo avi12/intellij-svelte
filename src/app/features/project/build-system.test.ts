@@ -152,3 +152,58 @@ test("a cancel aborts the running task, and no later one starts", async () => {
   assert.deepEqual(tasks, ["first"]);
   stop();
 });
+
+test("a task is a step of the Build tree, its steps hang under it, and parallel ones finish on their own", async () => {
+  const { host, stop } = await started(async ({ step, write }) => {
+    write("start\n");
+    await step({
+      title: "compile",
+      async work(compile) {
+        compile.progress({
+          done: 1,
+          total: 2
+        });
+        await Promise.all([
+          compile.step({
+            title: "a",
+            work: () => undefined
+          }),
+          compile.step({
+            title: "b",
+            work: inner => inner.skip()
+          })
+        ]);
+      }
+    });
+    await step({
+      title: "lint",
+      work() {
+        throw new Error("lint failed");
+      }
+    });
+  });
+  const steps: string[] = [];
+  host.onMessage(MessageType.BUILD_TASK_STEP, ({ data: { stepId, parentId, title, status, message } }) => {
+    steps.push(`${stepId}<${parentId ?? "-"} ${title} ${status}${message === null ? "" : ` ${message}`}`);
+  });
+  const answer = await host.sendMessage(MessageType.RUN_BUILD_TASKS, {
+    ...RUN_REQUEST,
+    tasks: ["first"]
+  });
+  stop();
+
+  assert.deepEqual(answer, { error: "lint failed" });
+  assert.deepEqual(steps, [
+    "1<- first running",
+    "2<1 compile running",
+    "2<1 compile running",
+    "3<2 a running",
+    "4<2 b running",
+    "3<2 a success",
+    "4<2 b skipped",
+    "2<1 compile success",
+    "5<1 lint running",
+    "5<1 lint failure lint failed",
+    "1<- first failure lint failed"
+  ]);
+});

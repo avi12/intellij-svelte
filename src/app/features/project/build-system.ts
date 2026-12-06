@@ -5,6 +5,9 @@ import type { BuildSystemOptions } from "#src/pipeline/kinds/project/build-syste
 import { buildProjectSchema, BuildSystemMessageType } from "#src/protocol/areas/project/build-system.js";
 import type { BuildTaskRun } from "#src/protocol/areas/project/build-system.js";
 
+import { createStepRunner } from "./build-steps.ts";
+import type { StepSink } from "./build-steps.ts";
+
 type Providers = Readonly<Record<string, Pick<BuildSystemOptions, "resolve" | "run">>>;
 
 async function resolveProject({
@@ -44,12 +47,14 @@ async function runTasks({
   providers,
   provider,
   tasks,
-  context
+  context,
+  sink
 }: {
   providers: Providers;
   provider: string;
   tasks: readonly string[];
-  context: Omit<BuildTaskRun, "task">;
+  context: Pick<BuildTaskRun, "args" | "env" | "projectPath" | "signal">;
+  sink: StepSink;
 }) {
   const found = providers[provider];
   if (found === undefined) {
@@ -60,12 +65,25 @@ async function runTasks({
     return { error: `The build system "${provider}" cannot run tasks: give defineBuildSystem a run function` };
   }
 
+  const { runStep } = createStepRunner({
+    sink,
+    signal: context.signal
+  });
   try {
     for (const task of tasks) {
       context.signal.throwIfAborted();
-      await found.run({
-        ...context,
-        task
+      // Each task is a node of the Build tree, which its own steps hang under
+      await runStep({
+        title: task,
+        parentId: null,
+        work: step =>
+          found.run?.({
+            ...context,
+            task,
+            write: step.write,
+            writeError: step.writeError,
+            step: options => step.step(options)
+          })
       });
     }
 
@@ -100,13 +118,20 @@ export function buildSystemFeature(providers: Providers) {
         const controller = new AbortController();
         // Before anything is awaited, so a stop that follows right away finds it
         running.set(runId, controller);
-        function send({ text, isError }: { text: string; isError: boolean }) {
-          link.notify(BuildSystemMessageType.BUILD_TASK_OUTPUT, {
-            runId,
-            text,
-            isError
-          });
-        }
+        const sink: StepSink = {
+          step: update =>
+            link.notify(BuildSystemMessageType.BUILD_TASK_STEP, {
+              runId,
+              ...update
+            }),
+          output: ({ stepId, text, isError }) =>
+            link.notify(BuildSystemMessageType.BUILD_TASK_OUTPUT, {
+              runId,
+              stepId,
+              text,
+              isError
+            })
+        };
 
         try {
           await connected;
@@ -114,21 +139,12 @@ export function buildSystemFeature(providers: Providers) {
             providers,
             provider,
             tasks,
+            sink,
             context: {
               args,
               env,
               projectPath,
-              signal: controller.signal,
-              write: text =>
-                send({
-                  text,
-                  isError: false
-                }),
-              writeError: text =>
-                send({
-                  text,
-                  isError: true
-                })
+              signal: controller.signal
             }
           });
         } finally {

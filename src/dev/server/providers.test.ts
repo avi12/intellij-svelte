@@ -5,6 +5,7 @@ import { setImmediate as nextTick } from "node:timers/promises";
 import { renderDevelopmentEntryModule, renderProvidersModule } from "#src/pipeline/bundle/entry-module.js";
 import { LANGUAGE_KINDS } from "#src/pipeline/kinds/language/language-kinds.js";
 import { PROVIDER_KINDS } from "#src/pipeline/kinds/provider-kinds.js";
+import type { BuildTaskRun } from "#src/protocol/areas/project/build-system.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
@@ -65,8 +66,14 @@ test("a build system, which exports buildSystem, swaps its run as it is edited a
   const ide = await createFakeIde({ features: [providersInDevelopment] });
   const written: string[] = [];
   ide.host.onMessage(MessageType.REFRESH_PROVIDERS, () => {});
+  const steps: string[] = [];
   ide.host.onMessage(MessageType.BUILD_TASK_OUTPUT, ({ data: { text } }) => {
     written.push(text);
+  });
+  ide.host.onMessage(MessageType.BUILD_TASK_STEP, ({ data: { title, status } }) => {
+    if (status === "success") {
+      steps.push(title);
+    }
   });
 
   async function ran(text?: string) {
@@ -77,7 +84,13 @@ test("a build system, which exports buildSystem, swaps its run as it is edited a
             "../entrypoints/notes.buildsystem.ts": {
               buildSystem: {
                 resolve: () => ({}),
-                run: ({ write }: { write(chunk: string): void }) => write(text)
+                run({ write, step }: Pick<BuildTaskRun, "write" | "step">) {
+                  write(text);
+                  return step({
+                    title: text,
+                    work: () => undefined
+                  });
+                }
               }
             }
           }
@@ -96,6 +109,8 @@ test("a build system, which exports buildSystem, swaps its run as it is edited a
   assert.deepEqual(await ran("edited"), { error: null });
   assert.match((await ran()).error ?? "", /not part of the running plugin/u);
   assert.deepEqual(written, ["added", "edited"]);
+  // The step an edited run opens is the edited one, and the task around it is told too
+  assert.deepEqual(steps, ["added", "count", "edited", "count"]);
   await ide.stop();
 });
 
