@@ -1,14 +1,14 @@
 // The shadow and filter settings of a 2D context.
 
 import { areFinite } from "#src/canvas/geometry/canvas-path.js";
-import { PathDrawing } from "#src/canvas/geometry/paths.js";
 import { parseColor } from "#src/canvas/paint/color.js";
 import { parseFilter } from "#src/canvas/paint/filter.js";
 
 import { CanvasOp } from "./opcodes.ts";
+import { TextDrawing } from "./text-settings.ts";
 
 /** The `shadow*` and `filter` settings. */
-export class EffectDrawing extends PathDrawing {
+export class EffectDrawing extends TextDrawing {
   get shadowColor() {
     return this.current.shadowColor;
   }

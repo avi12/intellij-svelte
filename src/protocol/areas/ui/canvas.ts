@@ -32,9 +32,20 @@ const fontSchema = z.object({
   size: z.number(),
   families: z.string()
 });
+const textStyleSchema = z.object({
+  isRightToLeft: z.boolean(),
+  letterSpacing: z.number(),
+  wordSpacing: z.number(),
+  isKerned: z.boolean(),
+  stretch: z.number(),
+  caps: z.int(),
+  align: z.int(),
+  baseline: z.int()
+});
 const measureSchema = z.object({
   id: nonNegativeSchema,
   font: fontSchema,
+  style: textStyleSchema,
   text: z.string()
 });
 const metricsSchema = z.object({
@@ -42,7 +53,14 @@ const metricsSchema = z.object({
   actualBoundingBoxAscent: z.number(),
   actualBoundingBoxDescent: z.number(),
   fontBoundingBoxAscent: z.number(),
-  fontBoundingBoxDescent: z.number()
+  fontBoundingBoxDescent: z.number(),
+  actualBoundingBoxLeft: z.number(),
+  actualBoundingBoxRight: z.number(),
+  emHeightAscent: z.number(),
+  emHeightDescent: z.number(),
+  hangingBaseline: z.number(),
+  alphabeticBaseline: z.number(),
+  ideographicBaseline: z.number()
 });
 const regionSchema = z.object({
   id: nonNegativeSchema,
@@ -61,6 +79,9 @@ const frameSchema = z.object({
   half: z.union([z.literal(0), z.literal(1)]),
   isOpaque: z.boolean()
 });
+
+/** The text settings a measurement is made under. */
+export type CanvasTextStyle = z.infer<typeof textStyleSchema>;
 
 /** What a canvas reports of the pointer, in CSS pixels from its top left corner. */
 export const canvasPointerEventSchema = z.object({

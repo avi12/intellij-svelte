@@ -46,5 +46,6 @@ internal enum class CanvasOp {
   STROKE_PATTERN,
   SMOOTHING_QUALITY,
   SHADOW,
-  FILTER
+  FILTER,
+  TEXT_STYLE
 }

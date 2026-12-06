@@ -50,3 +50,47 @@ export const ImageSmoothingQuality = ["low", "medium", "high"] as const;
 export type CanvasPatternRepetition = (typeof CanvasPatternRepetition)[number];
 /** A value of `imageSmoothingQuality`. */
 export type ImageSmoothingQuality = (typeof ImageSmoothingQuality)[number];
+
+/** `direction`. */
+export const CanvasDirection = ["inherit", "ltr", "rtl"] as const;
+
+/** `fontKerning`. */
+export const CanvasFontKerning = ["auto", "normal", "none"] as const;
+
+/** `fontStretch`, from the narrowest. */
+export const CanvasFontStretch = [
+  "ultra-condensed",
+  "extra-condensed",
+  "condensed",
+  "semi-condensed",
+  "normal",
+  "semi-expanded",
+  "expanded",
+  "extra-expanded",
+  "ultra-expanded"
+] as const;
+
+/** `fontVariantCaps`, in the order the host numbers them. */
+export const CanvasFontVariantCaps = [
+  "normal",
+  "small-caps",
+  "all-small-caps",
+  "petite-caps",
+  "all-petite-caps",
+  "unicase",
+  "titling-caps"
+] as const;
+
+/** `textRendering`. */
+export const CanvasTextRendering = ["auto", "optimizeSpeed", "optimizeLegibility", "geometricPrecision"] as const;
+
+/** A value of `direction`. */
+export type CanvasDirection = (typeof CanvasDirection)[number];
+/** A value of `fontKerning`. */
+export type CanvasFontKerning = (typeof CanvasFontKerning)[number];
+/** A value of `fontStretch`. */
+export type CanvasFontStretch = (typeof CanvasFontStretch)[number];
+/** A value of `fontVariantCaps`. */
+export type CanvasFontVariantCaps = (typeof CanvasFontVariantCaps)[number];
+/** A value of `textRendering`. */
+export type CanvasTextRendering = (typeof CanvasTextRendering)[number];

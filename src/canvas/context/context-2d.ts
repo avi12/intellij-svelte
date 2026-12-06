@@ -3,10 +3,12 @@
 
 import { z } from "zod";
 
+import { CanvasTextAlign, CanvasTextBaseline } from "#src/canvas/context/enums.js";
 import { type CanvasCopier, ImageDrawing } from "#src/canvas/image/image-drawing.js";
 import { ImageData } from "#src/canvas/image/image.js";
 import type { parseFont } from "#src/canvas/paint/font.js";
 import { CanvasGradient, GradientKind } from "#src/canvas/paint/gradient.js";
+import type { CanvasTextStyle } from "#src/protocol/areas/ui/canvas.js";
 
 import type { CommandBatch } from "./batch.ts";
 import { CanvasOp } from "./opcodes.ts";
@@ -16,13 +18,24 @@ const metricsSchema = z.object({
   actualBoundingBoxAscent: z.number(),
   actualBoundingBoxDescent: z.number(),
   fontBoundingBoxAscent: z.number(),
-  fontBoundingBoxDescent: z.number()
+  fontBoundingBoxDescent: z.number(),
+  actualBoundingBoxLeft: z.number(),
+  actualBoundingBoxRight: z.number(),
+  emHeightAscent: z.number(),
+  emHeightDescent: z.number(),
+  hangingBaseline: z.number(),
+  alphabeticBaseline: z.number(),
+  ideographicBaseline: z.number()
 });
 const pixelsSchema = z.object({ data: z.string() });
 
 /** What a context asks the host for: both go after the commands that wait. */
 export interface CanvasReader extends CanvasCopier {
-  measure(request: { font: NonNullable<ReturnType<typeof parseFont>>; text: string }): Promise<unknown>;
+  measure(request: {
+    font: NonNullable<ReturnType<typeof parseFont>>;
+    style: CanvasTextStyle;
+    text: string;
+  }): Promise<unknown>;
   pixels(request: { x: number; y: number; width: number; height: number }): Promise<unknown>;
 }
 
@@ -105,7 +118,12 @@ export class CanvasRenderingContext2D extends ImageDrawing {
 
   /** Asks the host, which has the fonts; the same font and text are answered from memory. */
   async measureText(text: string) {
-    const key = `${this.font}\n${text}`;
+    const style = {
+      ...this.textStyle,
+      align: CanvasTextAlign.indexOf(this.textAlign),
+      baseline: CanvasTextBaseline.indexOf(this.textBaseline)
+    };
+    const key = `${this.font}\n${Object.values(style).join(",")}\n${text}`;
     const known = this.metrics.get(key);
     if (known) {
       return known;
@@ -120,6 +138,7 @@ export class CanvasRenderingContext2D extends ImageDrawing {
     const metrics = metricsSchema.parse(
       await this.reader.measure({
         font,
+        style,
         text
       })
     );

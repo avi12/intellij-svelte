@@ -112,6 +112,7 @@
         "src/canvas/image/image-drawing.ts",
         "src/canvas/paint/pattern.ts",
         "src/canvas/context/effect-settings.ts",
+        "src/canvas/context/text-settings.ts",
         "src/canvas/geometry/canvas-path.ts",
         "src/canvas/geometry/path-2d.ts",
         "src/canvas/context/context-2d.ts",

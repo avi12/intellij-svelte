@@ -31,6 +31,15 @@ private const val FAMILIES = "families"
 private const val IS_BOLD = "isBold"
 private const val IS_ITALIC = "isItalic"
 private const val SIZE = "size"
+private const val STYLE = "style"
+private const val IS_RIGHT_TO_LEFT = "isRightToLeft"
+private const val LETTER_SPACING = "letterSpacing"
+private const val WORD_SPACING = "wordSpacing"
+private const val IS_KERNED = "isKerned"
+private const val STRETCH = "stretch"
+private const val CAPS = "caps"
+private const val ALIGN = "align"
+private const val BASELINE = "baseline"
 
 /** What the app asks of one canvas, named by its element's id. */
 internal fun canvasHandlers(context: IdeContext): Map<String, IdeHandler> {
@@ -96,16 +105,38 @@ private fun frameLocation(data: JsonValue) =
     isOpaque = data.member(Field.IS_OPAQUE).booleanOrNull() == true
   )
 
-/** The metrics of a text in the font the plugin read from its `font` shorthand. */
+/** The metrics of a text in the font and settings the plugin sends. */
 private fun measure(data: JsonValue): JsonObject {
+  val metrics = measureText(data.requireString(Field.TEXT), textSettings(data))
+  return JsonObject(LinkedHashMap(metrics.mapValues { JsonNumber(it.value.toDouble()) }))
+}
+
+private fun textSettings(data: JsonValue): PaintState {
   val parts = data.member(FONT)
   val font =
     fontOf(
       parts.requireString(FAMILIES),
       parts.member(IS_BOLD).booleanOrNull() == true,
       parts.member(IS_ITALIC).booleanOrNull() == true,
-      requireNotNull(parts.member(SIZE).doubleOrNull()) { "A font has a size" }.toFloat()
+      parts.requireNumber(SIZE)
     )
-  val metrics = measureText(data.requireString(Field.TEXT), font)
-  return JsonObject(LinkedHashMap(metrics.mapValues { JsonNumber(it.value.toDouble()) }))
+  val style = data.member(STYLE)
+  val textStyle =
+    TextStyle(
+      style.member(IS_RIGHT_TO_LEFT).booleanOrNull() == true,
+      style.requireNumber(LETTER_SPACING),
+      style.requireNumber(WORD_SPACING),
+      style.member(IS_KERNED).booleanOrNull() == true,
+      style.requireNumber(STRETCH),
+      style.requireInt(CAPS)
+    )
+  return PaintState(
+    font = font,
+    textAlign = TextAlign.entries[style.requireInt(ALIGN)],
+    textBaseline = TextBaseline.entries[style.requireInt(BASELINE)],
+    textStyle = textStyle
+  )
 }
+
+private fun JsonValue.requireNumber(name: String): Float =
+  requireNotNull(member(name).doubleOrNull()) { "A text setting is missing: $name" }.toFloat()

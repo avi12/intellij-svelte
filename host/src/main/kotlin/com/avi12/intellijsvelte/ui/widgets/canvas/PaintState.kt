@@ -54,7 +54,8 @@ internal data class PaintState(
   val effects: Effects = Effects(),
   val font: Font = Font(Font.SANS_SERIF, Font.PLAIN, 1).deriveFont(DEFAULT_FONT_SIZE),
   val textAlign: TextAlign = TextAlign.START,
-  val textBaseline: TextBaseline = TextBaseline.ALPHABETIC
+  val textBaseline: TextBaseline = TextBaseline.ALPHABETIC,
+  val textStyle: TextStyle = TextStyle()
 ) {
   /** How a picture drawn at another size is resampled. */
   fun interpolation(): Any {

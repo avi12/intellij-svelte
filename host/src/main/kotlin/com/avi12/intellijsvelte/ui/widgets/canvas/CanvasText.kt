@@ -4,10 +4,15 @@ import java.awt.Font
 import java.awt.GraphicsEnvironment
 import java.awt.Shape
 import java.awt.font.FontRenderContext
+import java.awt.font.TextAttribute
 import java.awt.font.TextLayout
 import java.awt.geom.AffineTransform
+import java.awt.geom.Point2D
+import java.awt.geom.Rectangle2D
+import java.text.AttributedString
 
 private const val HANGING_SHARE = 0.8f
+private const val SMALL_CAP_SHARE = 0.75f
 private val GENERIC =
   mapOf(
     "sans-serif" to Font.SANS_SERIF,
@@ -35,6 +40,63 @@ internal fun fontOf(
   return Font(family, bold or italic, 1).deriveFont(size)
 }
 
+/** [text] laid out in the font and text settings of [state]; it must not be empty. */
+private fun layoutOf(
+  text: String,
+  state: PaintState
+): TextLayout {
+  val style = state.textStyle
+  val isSmallCaps = style.caps in SMALL_CAPS
+  val isAllCaps = style.caps in ALL_SMALL_CAPS
+  val shown = text.uppercase().takeIf { isSmallCaps && text.uppercase().length == text.length } ?: text
+  val size = state.font.size2D
+  val styled = AttributedString(shown)
+  styled.addAttribute(TextAttribute.FONT, state.font.deriveFont(style.attributes()))
+  val direction = TextAttribute.RUN_DIRECTION_RTL.takeIf { style.isRightToLeft } ?: TextAttribute.RUN_DIRECTION_LTR
+  styled.addAttribute(TextAttribute.RUN_DIRECTION, direction)
+  val smaller = state.font.deriveFont(style.attributes()).deriveFont(size * SMALL_CAP_SHARE)
+  text.forEachIndexed { index, character ->
+    val isSpace = character == ' '
+    val spacing = style.letterSpacing + (style.wordSpacing.takeIf { isSpace } ?: 0f)
+    val isSpaced = spacing != 0f
+    if (isSpaced) {
+      styled.addAttribute(TextAttribute.TRACKING, spacing / size, index, index + 1)
+    }
+    val isShrunk = isSmallCaps && (isAllCaps || character.isLowerCase())
+    if (isShrunk) {
+      styled.addAttribute(TextAttribute.FONT, smaller, index, index + 1)
+    }
+  }
+  return TextLayout(styled.iterator, MEASURE_CONTEXT)
+}
+
+/** Where the left end of the alphabetic baseline lies, counted from the point a text of [width] is drawn at. */
+private fun anchorOf(
+  layout: TextLayout,
+  state: PaintState,
+  width: Double
+): Point2D.Double {
+  val isRightToLeft = state.textStyle.isRightToLeft
+  val atStart = width.takeIf { isRightToLeft } ?: 0.0
+  val left =
+    when (state.textAlign) {
+      TextAlign.LEFT -> 0.0
+      TextAlign.RIGHT -> -width
+      TextAlign.START -> -atStart
+      TextAlign.END -> atStart - width
+      TextAlign.CENTER -> -width / 2
+    }
+  val rise =
+    when (state.textBaseline) {
+      TextBaseline.ALPHABETIC -> 0f
+      TextBaseline.TOP -> layout.ascent
+      TextBaseline.HANGING -> layout.ascent * HANGING_SHARE
+      TextBaseline.MIDDLE -> (layout.ascent - layout.descent) / 2
+      TextBaseline.IDEOGRAPHIC, TextBaseline.BOTTOM -> -layout.descent
+    }
+  return Point2D.Double(left, rise.toDouble())
+}
+
 /** The outline of [text] placed as `fillText` places it, squeezed into [maxWidth] when that is not negative. */
 internal fun textOutline(
   text: String,
@@ -46,43 +108,41 @@ internal fun textOutline(
   if (text.isEmpty()) {
     return null
   }
-  val layout = TextLayout(text, state.font, MEASURE_CONTEXT)
+  val layout = layoutOf(text, state)
   val advance = layout.advance.toDouble()
   val isSqueezed = maxWidth >= 0 && advance > maxWidth
   val squeeze = (maxWidth / advance).takeIf { isSqueezed } ?: 1.0
-  val width = advance * squeeze
-  val left =
-    when (state.textAlign) {
-      TextAlign.START, TextAlign.LEFT -> x
-      TextAlign.END, TextAlign.RIGHT -> x - width
-      TextAlign.CENTER -> x - width / 2
-    }
-  val rise =
-    when (state.textBaseline) {
-      TextBaseline.ALPHABETIC -> 0f
-      TextBaseline.TOP -> layout.ascent
-      TextBaseline.HANGING -> layout.ascent * HANGING_SHARE
-      TextBaseline.MIDDLE -> (layout.ascent - layout.descent) / 2
-      TextBaseline.IDEOGRAPHIC, TextBaseline.BOTTOM -> -layout.descent
-    }
-  val place = AffineTransform.getTranslateInstance(left, y + rise)
+  val anchor = anchorOf(layout, state, advance * squeeze)
+  val place = AffineTransform.getTranslateInstance(x + anchor.x, y + anchor.y)
   place.scale(squeeze, 1.0)
   return layout.getOutline(place)
 }
 
-/** The values of the web's `TextMetrics` for [text]. */
+/** The values of the web's `TextMetrics` for [text] under the settings of [state]. */
 internal fun measureText(
   text: String,
-  font: Font
+  state: PaintState
 ): Map<String, Float> {
-  val line = font.getLineMetrics(text, MEASURE_CONTEXT)
-  val layout = text.takeIf { it.isNotEmpty() }?.let { TextLayout(it, font, MEASURE_CONTEXT) }
-  val bounds = layout?.bounds
+  val isEmpty = text.isEmpty()
+  val layout = layoutOf(" ".takeIf { isEmpty } ?: text, state)
+  val width = layout.advance.takeUnless { isEmpty } ?: 0f
+  val anchor = anchorOf(layout, state, width.toDouble())
+  val bounds = layout.bounds.takeUnless { isEmpty } ?: Rectangle2D.Float()
+  val line = state.font.getLineMetrics(text, MEASURE_CONTEXT)
+  // Down from the text baseline the settings name to the alphabetic one
+  val down = anchor.y.toFloat()
   return mapOf(
-    "width" to (layout?.advance ?: 0f),
-    "actualBoundingBoxAscent" to (bounds?.let { -it.y.toFloat() } ?: 0f),
-    "actualBoundingBoxDescent" to (bounds?.let { (it.y + it.height).toFloat() } ?: 0f),
-    "fontBoundingBoxAscent" to line.ascent,
-    "fontBoundingBoxDescent" to line.descent
+    "width" to width,
+    "actualBoundingBoxLeft" to -(anchor.x + bounds.minX).toFloat(),
+    "actualBoundingBoxRight" to (anchor.x + bounds.maxX).toFloat(),
+    "actualBoundingBoxAscent" to -(down + bounds.minY.toFloat()),
+    "actualBoundingBoxDescent" to down + bounds.maxY.toFloat(),
+    "fontBoundingBoxAscent" to line.ascent - down,
+    "fontBoundingBoxDescent" to line.descent + down,
+    "emHeightAscent" to line.ascent - down,
+    "emHeightDescent" to line.descent + down,
+    "alphabeticBaseline" to -down,
+    "hangingBaseline" to line.ascent * HANGING_SHARE - down,
+    "ideographicBaseline" to -line.descent - down
   )
 }

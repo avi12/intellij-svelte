@@ -65,6 +65,7 @@ private fun PaintState.lettered(
   when (op) {
     CanvasOp.FONT -> withFont(reader)
     CanvasOp.TEXT_ALIGN -> copy(textAlign = TextAlign.entries[reader.int()])
+    CanvasOp.TEXT_STYLE -> copy(textStyle = TextStyle.of(reader))
     CanvasOp.TEXT_BASELINE -> copy(textBaseline = TextBaseline.entries[reader.int()])
     else -> null
   }

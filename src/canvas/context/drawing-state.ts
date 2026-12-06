@@ -3,16 +3,20 @@
 import { CanvasPath } from "#src/canvas/geometry/canvas-path.js";
 import { IDENTITY, type Matrix } from "#src/canvas/geometry/matrix.js";
 import { parseColor } from "#src/canvas/paint/color.js";
-import { parseFont } from "#src/canvas/paint/font.js";
 import type { CanvasGradient } from "#src/canvas/paint/gradient.js";
 import { CanvasPattern } from "#src/canvas/paint/pattern.js";
 
 import type { CommandBatch } from "./batch.ts";
 import {
+  type CanvasDirection,
+  type CanvasFontKerning,
+  type CanvasFontStretch,
+  type CanvasFontVariantCaps,
   CanvasLineCap,
   CanvasLineJoin,
-  CanvasTextAlign,
-  CanvasTextBaseline,
+  type CanvasTextAlign,
+  type CanvasTextBaseline,
+  type CanvasTextRendering,
   CompositeOperation,
   ImageSmoothingQuality
 } from "./enums.ts";
@@ -34,6 +38,13 @@ const PAINTS = {
 
 /** What the settings hold. */
 interface Settings {
+  direction: CanvasDirection;
+  letterSpacing: string;
+  wordSpacing: string;
+  fontKerning: CanvasFontKerning;
+  fontStretch: CanvasFontStretch;
+  fontVariantCaps: CanvasFontVariantCaps;
+  textRendering: CanvasTextRendering;
   shadowColor: string;
   shadowBlur: number;
   shadowOffsetX: number;
@@ -58,6 +69,13 @@ interface Settings {
 }
 
 const DEFAULTS: Readonly<Settings> = {
+  direction: "inherit",
+  letterSpacing: "0px",
+  wordSpacing: "0px",
+  fontKerning: "auto",
+  fontStretch: "normal",
+  fontVariantCaps: "normal",
+  textRendering: "auto",
   shadowColor: "#00000000",
   shadowBlur: 0,
   shadowOffsetX: 0,
@@ -253,41 +271,6 @@ export abstract class DrawingState extends CanvasPath {
   set imageSmoothingQuality(value) {
     this.current.imageSmoothingQuality = value;
     this.batch.push(CanvasOp.SMOOTHING_QUALITY, ImageSmoothingQuality.indexOf(value));
-  }
-
-  get textAlign() {
-    return this.current.textAlign;
-  }
-
-  set textAlign(value) {
-    this.current.textAlign = value;
-    this.batch.push(CanvasOp.TEXT_ALIGN, CanvasTextAlign.indexOf(value));
-  }
-
-  get textBaseline() {
-    return this.current.textBaseline;
-  }
-
-  set textBaseline(value) {
-    this.current.textBaseline = value;
-    this.batch.push(CanvasOp.TEXT_BASELINE, CanvasTextBaseline.indexOf(value));
-  }
-
-  /** The font as the host takes it; the one assigned was read, so it reads again. */
-  protected get parsedFont() {
-    return parseFont(this.current.font);
-  }
-
-  get font() {
-    return this.current.font;
-  }
-
-  set font(value) {
-    const font = parseFont(value);
-    if (font) {
-      this.current.font = value;
-      this.batch.push(CanvasOp.FONT, Number(font.isBold), Number(font.isItalic), font.size, font.families);
-    }
   }
 
   get lineDashOffset() {

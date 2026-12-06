@@ -47,7 +47,14 @@ export function canvasFake({ host }: FakeAreaContext) {
       actualBoundingBoxAscent: 1,
       actualBoundingBoxDescent: 0,
       fontBoundingBoxAscent: 1,
-      fontBoundingBoxDescent: 0
+      fontBoundingBoxDescent: 0,
+      actualBoundingBoxLeft: 0,
+      actualBoundingBoxRight: 0,
+      emHeightAscent: 0,
+      emHeightDescent: 0,
+      hangingBaseline: 0,
+      alphabeticBaseline: 0,
+      ideographicBaseline: 0
     };
   });
   host.onMessage(MessageType.READ_CANVAS_PIXELS, ({ data }) => ({

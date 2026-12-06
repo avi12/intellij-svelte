@@ -49,7 +49,8 @@ const NAMES = [
   "STROKE_PATTERN",
   "SMOOTHING_QUALITY",
   "SHADOW",
-  "FILTER"
+  "FILTER",
+  "TEXT_STYLE"
 ] as const;
 
 /** One opcode per command, by name. */
