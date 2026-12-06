@@ -14,10 +14,18 @@ internal class CanvasSurface(
   private val deviceScale: (JComponent) -> Pair<Double, Double>,
   private val onLost: () -> Unit
 ) : JComponent() {
+  /** Painted on [CanvasQueue] only. */
   val raster = CanvasRaster(DEFAULT_WIDTH, DEFAULT_HEIGHT)
-  val context2d = Context2d(raster)
+  private val context2d = Context2d(raster)
   val frames = FramePicture()
+  private val front = FrontPicture()
   private var frame: BufferedImage? = null
+  var cssWidth = DEFAULT_WIDTH
+    private set
+  var cssHeight = DEFAULT_HEIGHT
+    private set
+  private var density = 1.0
+  private var isDrawn = false
 
   /** Shows a frame [frames] read. */
   fun show(picture: BufferedImage) {
@@ -27,22 +35,24 @@ internal class CanvasSurface(
 
   fun draw(commands: List<JsonValue>) {
     matchScale()
-    context2d.run(CommandReader(commands))
-    repaint()
+    isDrawn = true
+    paintOffThread { context2d.run(CommandReader(commands)) }
   }
 
   fun resizePicture(
     width: Int,
     height: Int
   ) {
-    raster.resize(width, height)
+    cssWidth = width
+    cssHeight = height
+    isDrawn = false
+    paintOffThread { raster.resize(width, height) }
     revalidate()
-    repaint()
   }
 
   override fun getPreferredSize(): java.awt.Dimension {
     val (userScale, _) = deviceScale(this)
-    return java.awt.Dimension((raster.width * userScale).roundToInt(), (raster.height * userScale).roundToInt())
+    return java.awt.Dimension((cssWidth * userScale).roundToInt(), (cssHeight * userScale).roundToInt())
   }
 
   override fun getMinimumSize(): java.awt.Dimension = preferredSize
@@ -52,23 +62,35 @@ internal class CanvasSurface(
     if (isRescaled) {
       onLost()
     }
-    val picture = frame ?: raster.image ?: return
     val canvas = graphics.create() as? Graphics2D ?: return
     val size = preferredSize
-    canvas.drawImage(picture, 0, 0, size.width, size.height, null)
+    val shown = frame
+    if (shown == null) {
+      front.paint(canvas, size.width, size.height)
+    } else {
+      canvas.drawImage(shown, 0, 0, size.width, size.height, null)
+    }
     canvas.dispose()
+  }
+
+  private fun paintOffThread(work: () -> Unit) {
+    CanvasQueue.submit {
+      work()
+      front.publish(raster.image)
+      repaint()
+    }
   }
 
   /** Holds the picture at the density of the screen it is on; answers whether a drawn picture had to be resampled. */
   private fun matchScale(): Boolean {
     val (userScale, screenScale) = deviceScale(this)
     val wanted = userScale * screenScale
-    val isSame = wanted == raster.scale
+    val isSame = wanted == density
     if (isSame) {
       return false
     }
-    val isDrawn = raster.image != null
-    raster.rescale(wanted)
+    density = wanted
+    paintOffThread { raster.rescale(wanted) }
     return isDrawn
   }
 

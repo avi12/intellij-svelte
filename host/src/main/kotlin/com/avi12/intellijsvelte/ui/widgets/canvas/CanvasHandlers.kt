@@ -62,16 +62,17 @@ internal fun canvasHandlers(context: IdeContext): Map<String, IdeHandler> {
     },
     MessageType.MEASURE_CANVAS_TEXT to { data -> measure(data) },
     MessageType.READ_CANVAS_PIXELS to { data ->
+      val surface = onCanvas(data) { it }
+      val left = data.requireInt(LEFT)
+      val top = data.requireInt(TOP)
+      val width = data.requireInt(Field.WIDTH)
+      val height = data.requireInt(Field.HEIGHT)
+      // After everything drawn so far, which waits on the same thread
       val pixels =
-        onCanvas(data) {
-          it.raster.pixels(
-            data.requireInt(LEFT),
-            data.requireInt(TOP),
-            data.requireInt(Field.WIDTH),
-            data.requireInt(Field.HEIGHT)
-          )
+        withContext(CanvasQueue.dispatcher) {
+          pixelsOfImage(surface.raster.pixels(left, top, width, height))
         }
-      jsonObject(Field.DATA to pixelsOfImage(pixels).toJson())
+      jsonObject(Field.DATA to pixels.toJson())
     }
   )
 }

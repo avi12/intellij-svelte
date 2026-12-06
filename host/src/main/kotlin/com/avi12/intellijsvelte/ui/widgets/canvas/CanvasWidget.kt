@@ -43,8 +43,7 @@ internal class CanvasWidget(
     width: Int? = null,
     height: Int? = null
   ) {
-    val raster = component.raster
-    component.resizePicture(width ?: raster.width, height ?: raster.height)
+    component.resizePicture(width ?: component.cssWidth, height ?: component.cssHeight)
     context.notifyParent()
   }
 }
