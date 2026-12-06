@@ -43,6 +43,15 @@ fn serve(arguments: impl IntoIterator<Item = OsString>) -> Result<()> {
     let args = Args::parse(arguments)?;
     let app = Arc::new(App::new(args)?);
     serve::http::listen(&app)?;
+    if let Some(remote) = &app.args.remote {
+        // Once, on stderr: standard output carries the origin, and the token is not for logs
+        eprintln!(
+            "web-hot: remote access on {}:{}; every request needs the token {} (as ?token=, an              Authorization: Bearer or X-Web-Hot-Token header, or the cookie the first answer sets)",
+            remote.bind,
+            app.args.port,
+            remote.access.token()
+        );
+    }
     // The parent holds the other end of stdin: its end is the end of the server
     let served = Arc::clone(&app);
     let ended = thread::spawn(move || {

@@ -11,6 +11,7 @@ use tiny_http::{Header, Method, Request, Response, Server};
 
 use crate::app::{App, MOUNTS_PATH};
 use crate::error::{Error, Result};
+use crate::serve::auth::{Grant, Presented, HEADER};
 use crate::urls::{decode, module_of, DEPENDENCIES, FILES, MODULES};
 use crate::wire::PageMessage;
 
@@ -32,6 +33,7 @@ const ORIGINS: [&str; 3] = [
     "http://localhost:",
     "http://127.0.0.1:",
 ];
+const UNAUTHORIZED: u16 = 401;
 const NOT_FOUND: u16 = 404;
 const FORBIDDEN: u16 = 403;
 const FAILED: u16 = 500;
@@ -63,11 +65,19 @@ impl Reply {
     }
 }
 
-/// Listens on the loopback addresses; requests are answered on threads of their own.
-pub(crate) fn listen(app: &Arc<App>) -> Result<()> {
+/// The addresses to listen on: the loopback ones, or the one `--remote` names.
+fn addresses(app: &App) -> Vec<String> {
     let port = app.args.port;
-    let addresses = [format!("127.0.0.1:{port}"), format!("[::1]:{port}")];
-    for address in addresses {
+    match &app.args.remote {
+        Some(remote) => vec![format!("{}:{port}", remote.bind)],
+        None => vec![format!("127.0.0.1:{port}"), format!("[::1]:{port}")],
+    }
+}
+
+/// Listens on the loopback addresses, or with `--remote` on the one it names; requests are
+/// answered on threads of their own.
+pub(crate) fn listen(app: &Arc<App>) -> Result<()> {
+    for address in addresses(app) {
         let server = Server::http(&address).map_err(|reason| Error::Listen {
             address,
             reason: reason.to_string(),
@@ -92,23 +102,27 @@ fn header_of<'a>(request: &'a Request, name: &'static str) -> Option<&'a str> {
 }
 
 /// Another site's page must not read the sources: only local names reach the server (DNS
-/// rebinding), and only local origins and web views read it.
+/// rebinding), and only local origins and web views read it. A remote server answers to any name,
+/// as its token is what guards it, and to pages of its own origin.
 fn allowed_origin(app: &App, request: &Request) -> std::result::Result<Option<String>, ()> {
     let port = app.args.port;
     let hosts = ["localhost", "127.0.0.1", "[::1]"].map(|host| format!("{host}:{port}"));
     let host = header_of(request, "Host").ok_or(())?;
-    if !hosts.iter().any(|allowed| allowed == host) {
+    let is_remote = app.args.remote.is_some();
+    if !is_remote && !hosts.iter().any(|allowed| allowed == host) {
         return Err(());
     }
     let Some(origin) = header_of(request, "Origin") else {
         return Ok(None);
     };
-    let is_allowed = ORIGINS.iter().any(|start| origin.starts_with(start));
+    let is_own = is_remote && origin.strip_prefix("http://") == Some(host);
+    let is_allowed = is_own || ORIGINS.iter().any(|start| origin.starts_with(start));
     is_allowed.then(|| Some(origin.to_owned())).ok_or(())
 }
 
-fn headers(kind: &str, origin: Option<&str>) -> Vec<Header> {
+fn headers(kind: &str, origin: Option<&str>, extra: &[(&str, &str)]) -> Vec<Header> {
     let mut pairs = vec![("Content-Type", kind), ("Cache-Control", "no-store")];
+    pairs.extend_from_slice(extra);
     if let Some(origin) = origin {
         pairs.push(("Access-Control-Allow-Origin", origin));
         pairs.push(("Access-Control-Allow-Headers", "Content-Type"));
@@ -119,6 +133,25 @@ fn headers(kind: &str, origin: Option<&str>) -> Vec<Header> {
         .collect()
 }
 
+/// Whether a remote server's request carries its token: `Err` is the answer to give, `Ok` holds
+/// the cookie to set, if any. A server on the loopback asks for nothing.
+fn authorize(app: &App, request: &Request, query: &str) -> std::result::Result<Option<String>, ()> {
+    let Some(remote) = &app.args.remote else {
+        return Ok(None);
+    };
+    let presented = Presented {
+        authorization: header_of(request, "Authorization"),
+        header: header_of(request, HEADER),
+        cookie: header_of(request, "Cookie"),
+        query,
+    };
+    match remote.access.check(&presented) {
+        Some(Grant::SetCookie) => Ok(Some(remote.access.cookie())),
+        Some(Grant::Kept) => Ok(None),
+        None => Err(()),
+    }
+}
+
 fn answer(app: &App, mut request: Request) {
     let Ok(origin) = allowed_origin(app, &request) else {
         let _ = request.respond(Response::empty(FORBIDDEN));
@@ -126,9 +159,24 @@ fn answer(app: &App, mut request: Request) {
     };
     let url = request.url().to_owned();
     let (path, query) = url.split_once('?').unwrap_or((&url, ""));
+    // Before anything is read, streamed or run: this is the one gate of every endpoint
+    let Ok(cookie) = authorize(app, &request, query) else {
+        let mut denied =
+            Response::from_string("a token is required").with_status_code(UNAUTHORIZED);
+        for header in headers(
+            "text/plain; charset=utf-8",
+            None,
+            &[("WWW-Authenticate", "Bearer")],
+        ) {
+            denied.add_header(header);
+        }
+        let _ = request.respond(denied);
+        return;
+    };
     let is_events = path == EVENTS_PATH;
     if is_events {
-        stream(app, request, query, origin.as_deref());
+        let cookie = cookie.as_deref();
+        stream(app, request, (query, origin.as_deref(), cookie));
         return;
     }
     let reply = match request.method() {
@@ -137,7 +185,8 @@ fn answer(app: &App, mut request: Request) {
         _ => get(app, path, query),
     };
     let mut response = Response::from_data(reply.body).with_status_code(reply.status);
-    for header in headers(reply.kind, origin.as_deref()) {
+    let cookies = cookie.as_deref().map(|value| ("Set-Cookie", value));
+    for header in headers(reply.kind, origin.as_deref(), cookies.as_slice()) {
         response.add_header(header);
     }
     // A browser that left needs no answer
@@ -162,7 +211,11 @@ fn receive(app: &App, request: &mut Request) -> Reply {
 }
 
 /// The events of the page whose entry the query names, until the browser leaves.
-fn stream(app: &App, request: Request, query: &str, origin: Option<&str>) {
+fn stream(
+    app: &App,
+    request: Request,
+    (query, origin, cookie): (&str, Option<&str>, Option<&str>),
+) {
     let entry = query
         .split('&')
         .find_map(|part| part.strip_prefix("path="))
@@ -181,7 +234,8 @@ fn stream(app: &App, request: Request, query: &str, origin: Option<&str>) {
         }
     };
     let mut head = "HTTP/1.1 200 OK\r\nConnection: close\r\n".to_owned();
-    for header in headers("text/event-stream", origin) {
+    let cookies = cookie.map(|value| ("Set-Cookie", value));
+    for header in headers("text/event-stream", origin, cookies.as_slice()) {
         head.extend([header.to_string().as_str(), "\r\n"]);
     }
     head.push_str("\r\n");
@@ -301,3 +355,6 @@ fn module(app: &App, path: &str, query: &str) -> Reply {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;
