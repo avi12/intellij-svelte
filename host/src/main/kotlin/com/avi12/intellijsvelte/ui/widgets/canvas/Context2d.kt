@@ -17,7 +17,9 @@ internal class Context2d(
 ) {
   private var state = PaintState()
   private val saved = ArrayDeque<PaintState>()
-  private val paths = PathBuilder()
+  private val current = PathBuilder()
+  private val scratch = PathBuilder()
+  private var paths = current
   private val pictures = Pictures()
 
   fun run(reader: CommandReader) {
@@ -84,6 +86,8 @@ internal class Context2d(
       CanvasOp.SAVE -> saved.addLast(state)
       CanvasOp.RESTORE -> state = saved.removeLastOrNull() ?: state
       CanvasOp.CLIP -> clip(ruled(reader))
+      CanvasOp.SCRATCH_PATH -> paths = scratch.also { it.begin() }
+      CanvasOp.CURRENT_PATH -> paths = current
       CanvasOp.DEFINE_IMAGE -> pictures.define(reader)
       CanvasOp.DRAW_IMAGE -> pictures.draw(reader, brush, state.isSmoothing)
       CanvasOp.DROP_IMAGE -> pictures.drop(reader)
@@ -95,6 +99,7 @@ internal class Context2d(
   private fun reset(canvas: Graphics2D) {
     state = PaintState()
     saved.clear()
+    paths = current
     paths.begin()
     canvas.transform = AffineTransform()
     canvas.clip = null

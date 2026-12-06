@@ -40,7 +40,24 @@ class Context2dTest {
   fun `clips, clears, draws text and starts over on reset`() {
     val raster = CanvasRaster(40, 20)
     val context = Context2d(raster)
-    val clipped = arrayOf<Any>(CanvasOp.BEGIN_PATH, CanvasOp.RECT, 0, 0, 5, 5, CanvasOp.CLIP, 0)
+    val clipped =
+      arrayOf<Any>(
+        CanvasOp.BEGIN_PATH,
+        CanvasOp.MOVE_TO,
+        0,
+        0,
+        CanvasOp.LINE_TO,
+        5,
+        0,
+        CanvasOp.LINE_TO,
+        5,
+        5,
+        CanvasOp.LINE_TO,
+        0,
+        5,
+        CanvasOp.CLIP,
+        0
+      )
     context.run(batch(*clipped, CanvasOp.FILL_RECT, 0, 0, 40, 20))
     assertEquals(0, raster.ensure().getRGB(10, 10))
     context.run(batch(CanvasOp.RESET, CanvasOp.FONT, 0, 0, 16, "sans-serif", CanvasOp.FILL_TEXT, "Hi", 2, 16, -1))

@@ -6,7 +6,7 @@ package com.avi12.intellijsvelte.wire
  * `wire/web/<Area>Wire.kt`, as `<Area>Message` and `<Area>Field` objects, so each is edited on its own.
  */
 internal object MessageType {
-  const val PROTOCOL_VERSION = 28
+  const val PROTOCOL_VERSION = 29
 
   const val HELLO = "hello"
   const val THEME_CHANGED = "themeChanged"

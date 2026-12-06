@@ -18,9 +18,6 @@ internal fun PathBuilder.apply(
     CanvasOp.LINE_TO -> lineTo(transform, reader.point())
     CanvasOp.QUADRATIC_TO -> curveTo(transform, List(QUADRATIC_POINTS) { reader.point() })
     CanvasOp.BEZIER_TO -> curveTo(transform, List(BEZIER_POINTS) { reader.point() })
-    CanvasOp.RECT -> add(transform, reader.rect())
-    CanvasOp.ROUND_RECT -> roundRect(transform, reader.rect(), reader.number())
-    CanvasOp.ELLIPSE -> ellipse(transform, EllipseArc.of(reader))
     else -> return false
   }
   return true

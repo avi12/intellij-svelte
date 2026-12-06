@@ -1,5 +1,7 @@
 // The settings of a 2D context. The host holds the same ones; these answer the getters and send each change.
 
+import { CanvasPath } from "#src/canvas/geometry/canvas-path.js";
+import { IDENTITY, type Matrix } from "#src/canvas/geometry/matrix.js";
 import { parseColor } from "#src/canvas/paint/color.js";
 import { parseFont } from "#src/canvas/paint/font.js";
 import { CanvasGradient } from "#src/canvas/paint/gradient.js";
@@ -22,6 +24,7 @@ const PAINTS = {
 
 /** What the settings hold. */
 interface Settings {
+  matrix: Matrix;
   fillStyle: string | CanvasGradient;
   strokeStyle: string | CanvasGradient;
   lineWidth: number;
@@ -39,6 +42,7 @@ interface Settings {
 }
 
 const DEFAULTS: Readonly<Settings> = {
+  matrix: IDENTITY,
   fillStyle: "#000000",
   strokeStyle: "#000000",
   lineWidth: 1,
@@ -56,7 +60,7 @@ const DEFAULTS: Readonly<Settings> = {
 };
 
 /** The settings of a context, saved and restored together. */
-export class DrawingState {
+export abstract class DrawingState extends CanvasPath {
   private current: Settings = { ...DEFAULTS };
   private readonly saved: Settings[] = [];
   /** The gradient each paint last sent, as `version:encoding` would tell it apart. */
@@ -65,7 +69,21 @@ export class DrawingState {
   protected readonly batch: CommandBatch;
 
   constructor(batch: CommandBatch) {
+    super();
     this.batch = batch;
+  }
+
+  protected get matrix() {
+    return this.current.matrix;
+  }
+
+  protected set matrix(value) {
+    this.current.matrix = value;
+  }
+
+  /** The settings a stroke is shaped by. */
+  protected get strokeSettings() {
+    return this.current;
   }
 
   save() {

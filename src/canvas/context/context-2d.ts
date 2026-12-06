@@ -9,7 +9,6 @@ import type { parseFont } from "#src/canvas/paint/font.js";
 import { CanvasGradient, GradientKind } from "#src/canvas/paint/gradient.js";
 
 import type { CommandBatch } from "./batch.ts";
-import { CanvasFillRule } from "./enums.ts";
 import { CanvasOp } from "./opcodes.ts";
 
 const metricsSchema = z.object({
@@ -44,20 +43,6 @@ export class CanvasRenderingContext2D extends PathDrawing {
   constructor(batch: CommandBatch, reader: CanvasReader) {
     super(batch);
     this.reader = reader;
-  }
-
-  fill(rule: CanvasFillRule = "nonzero") {
-    this.syncPaint("fillStyle");
-    this.batch.push(CanvasOp.FILL, CanvasFillRule.indexOf(rule));
-  }
-
-  stroke() {
-    this.syncPaint("strokeStyle");
-    this.batch.push(CanvasOp.STROKE);
-  }
-
-  clip(rule: CanvasFillRule = "nonzero") {
-    this.batch.push(CanvasOp.CLIP, CanvasFillRule.indexOf(rule));
   }
 
   fillRect(x: number, y: number, width: number, height: number) {
