@@ -1,6 +1,7 @@
 // The machine's devices, in the shapes of the web's APIs. Importing this subpath is what makes a plugin ship the
 // devices addon, so installWebApis puts none of it on the global scope.
 
+export { enableCameras } from "./camera/camera.ts";
 export * from "./enums.ts";
 export { GamepadEvent, gamepadEvents, getGamepads } from "./gamepad/gamepad.ts";
 export type { Gamepad } from "./gamepad/gamepad.ts";

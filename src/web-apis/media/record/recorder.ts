@@ -1,9 +1,14 @@
-import { tapAudio } from "#src/web-apis/media/capture/stream.js";
+import { hasVideoFrames, tapAudio } from "#src/web-apis/media/capture/stream.js";
 import type { AudioChunk, MediaStream } from "#src/web-apis/media/capture/stream.js";
+import { videoSource } from "#src/web-apis/media/capture/video-source.js";
 import { RecorderMimeType, RecordingState } from "#src/web-apis/media/enums.js";
 import { mediaError, MediaErrorName } from "#src/web-apis/media/errors.js";
 
+import { recordVideo } from "./video-recording.ts";
+import type { VideoRecording } from "./video-recording.ts";
 import { wavHeader } from "./wav.ts";
+
+const DEFAULT_FRAMES_PER_SECOND = 15;
 
 /** The web's `BlobEvent`: what `dataavailable` carries. */
 export class BlobEvent extends Event {
@@ -17,14 +22,17 @@ export class BlobEvent extends Event {
 
 /** What `new MediaRecorder` takes besides the stream. */
 export interface MediaRecorderOptions {
-  /** `audio/wav` by default. */
+  /** `audio/wav` by default; `video/x-msvideo` records the stream's camera instead. */
   readonly mimeType?: RecorderMimeType;
+  /** Not in a browser: the most pictures a second a video recording keeps, 15 by default. */
+  readonly framesPerSecond?: number;
 }
 
 /**
  * The web's `MediaRecorder` for audio, writing WAV or bare PCM: `dataavailable` gives a `Blob` every `timeslice`
- * milliseconds, or once at `stop()`. With a timeslice, the blobs joined in order are one file. Video cannot be
- * recorded.
+ * milliseconds, or once at `stop()`. With a timeslice, the blobs joined in order are one file. A stream with a camera
+ * track (see `intellij-svelte/web-apis/devices`) is recorded as a Motion JPEG AVI with `video/x-msvideo`: the file is
+ * delivered once, at `stop()`, without sound, and a screen share cannot be recorded.
  *
  * @example
  * const recorder = new MediaRecorder(stream);
@@ -49,9 +57,14 @@ export class MediaRecorder extends EventTarget {
   private hasHeader = false;
   private isStreaming = false;
   private untap: (() => void) | undefined;
+  private video: VideoRecording | undefined;
+  private readonly framesPerSecond: number;
   private timer: ReturnType<typeof setInterval> | undefined;
 
-  constructor(stream: MediaStream, { mimeType = RecorderMimeType.WAV }: MediaRecorderOptions = {}) {
+  constructor(
+    stream: MediaStream,
+    { mimeType = RecorderMimeType.WAV, framesPerSecond = DEFAULT_FRAMES_PER_SECOND }: MediaRecorderOptions = {}
+  ) {
     super();
 
     if (!MediaRecorder.isTypeSupported(mimeType)) {
@@ -63,6 +76,7 @@ export class MediaRecorder extends EventTarget {
 
     this.stream = stream;
     this.mimeType = mimeType;
+    this.framesPerSecond = framesPerSecond;
   }
 
   get state() {
@@ -71,6 +85,12 @@ export class MediaRecorder extends EventTarget {
 
   start(timeslice?: number) {
     this.expect(RecordingState.INACTIVE);
+
+    if (this.mimeType === RecorderMimeType.AVI) {
+      this.startVideo();
+      return;
+    }
+
     const [track] = this.stream.getAudioTracks();
     if (!track) {
       throw mediaError({
@@ -97,6 +117,7 @@ export class MediaRecorder extends EventTarget {
 
   pause() {
     if (this.current === RecordingState.RECORDING) {
+      this.video?.pause();
       this.current = RecordingState.PAUSED;
       this.emit("pause", this.onpause);
     }
@@ -104,14 +125,16 @@ export class MediaRecorder extends EventTarget {
 
   resume() {
     if (this.current === RecordingState.PAUSED) {
+      this.video?.resume();
       this.current = RecordingState.RECORDING;
       this.emit("resume", this.onresume);
     }
   }
 
-  /** Gives what was recorded since the last `dataavailable`. */
+  /** Gives what was recorded since the last `dataavailable`; a video recording gives its file only at `stop()`. */
   requestData() {
-    if (this.current !== RecordingState.INACTIVE) {
+    const isFlushable = this.current !== RecordingState.INACTIVE && !this.video;
+    if (isFlushable) {
       this.flush();
     }
   }
@@ -124,7 +147,48 @@ export class MediaRecorder extends EventTarget {
     this.current = RecordingState.INACTIVE;
     clearInterval(this.timer);
     this.untap?.();
+
+    if (this.video) {
+      void this.finishVideo(this.video);
+      this.video = undefined;
+      return;
+    }
+
     this.flush();
+    this.emit("stop", this.onstop);
+  }
+
+  private startVideo() {
+    const [track] = this.stream.getVideoTracks();
+    const source = videoSource();
+    if (!track || !hasVideoFrames(track) || !source) {
+      throw mediaError({
+        name: MediaErrorName.NOT_SUPPORTED,
+        message: "A video recording needs a camera track from getUserMedia, after enableCameras()"
+      });
+    }
+
+    this.current = RecordingState.RECORDING;
+    this.emit("start", this.onstart);
+    this.video = recordVideo({
+      track,
+      source,
+      framesPerSecond: this.framesPerSecond,
+      onEnded: () => this.stop()
+    });
+  }
+
+  private async finishVideo(video: VideoRecording) {
+    try {
+      const file = new Blob(await video.finish(), { type: this.mimeType });
+      const event = new BlobEvent(file);
+      this.ondataavailable?.(event);
+      this.dispatchEvent(event);
+    } catch (error) {
+      const failure = new ErrorEvent("error", { error });
+      this.dispatchEvent(failure);
+    }
+
     this.emit("stop", this.onstop);
   }
 

@@ -7,6 +7,7 @@ import { MessageType } from "#src/protocol/names/message-type.js";
 import { openDisplayTrack } from "./capture/display.ts";
 import { openMicrophone } from "./capture/microphone.ts";
 import { MediaStream } from "./capture/stream.ts";
+import { videoSource } from "./capture/video-source.ts";
 import { MediaDeviceKind } from "./enums.ts";
 import { mediaError, MediaErrorName } from "./errors.ts";
 
@@ -30,12 +31,23 @@ export interface MediaTrackConstraints {
   readonly sampleRate?: Constraint<number>;
 }
 
+/** The video constraints this host honours. */
+export interface VideoTrackConstraints {
+  readonly deviceId?: Constraint<string>;
+  /** Pixels across; the camera gives the nearest size it has. */
+  readonly width?: Constraint<number>;
+  /** Pixels down. */
+  readonly height?: Constraint<number>;
+}
+
 /**
- * What `getUserMedia` takes. There is no `video`: a camera is reachable only from a page, so use
- * `<WebView allow="camera">` and call `getUserMedia({ video: true })` there.
+ * What `getUserMedia` takes. `video` needs the camera support of `intellij-svelte/web-apis/devices`, which the user is
+ * asked to allow; on a platform without it, `getUserMedia` rejects with `NotSupportedError`. Without the import, use
+ * `<WebView allow="camera">` and call `getUserMedia({ video: true })` in the page.
  */
 export interface MediaStreamConstraints {
-  readonly audio: true | MediaTrackConstraints;
+  readonly audio?: true | MediaTrackConstraints;
+  readonly video?: true | VideoTrackConstraints;
 }
 
 /** What `getDisplayMedia` takes. System audio cannot be captured. */
@@ -90,12 +102,40 @@ export class MediaDeviceInfo {
   }
 }
 
+function cameras() {
+  return (videoSource()?.list() ?? []).map(({ id, label }) => ({
+    id,
+    label,
+    kind: MediaDeviceKind.VIDEO_INPUT
+  }));
+}
+
+async function openCamera(video: VideoTrackConstraints) {
+  const source = videoSource();
+  if (!source) {
+    throw mediaError({
+      name: MediaErrorName.NOT_SUPPORTED,
+      message:
+        'No camera support: call enableCameras() from "intellij-svelte/web-apis/devices", or use <WebView allow="camera"> and call getUserMedia in the page'
+    });
+  }
+
+  const device = preferred(video.deviceId);
+  return source.open({
+    deviceId: device.value,
+    isDeviceRequired: device.isRequired,
+    width: preferred(video.width).value,
+    height: preferred(video.height).value
+  });
+}
+
 function listDevices() {
   return ideLink().sendMessage(MessageType.LIST_MEDIA_DEVICES);
 }
 
 /**
- * The web's `MediaDevices`: the microphones and speakers of the machine the IDE runs on, and screen sharing.
+ * The web's `MediaDevices`: the microphones and speakers of the machine the IDE runs on, its cameras (after
+ * `enableCameras()` of the devices module), and screen sharing.
  * `devicechange` is found by polling, only while something listens.
  */
 class MediaDevices extends EventTarget {
@@ -135,30 +175,46 @@ class MediaDevices extends EventTarget {
 
   async enumerateDevices() {
     const devices = await listDevices();
-    return devices.map(device => new MediaDeviceInfo(device));
+    return [...devices, ...cameras()].map(device => new MediaDeviceInfo(device));
   }
 
   getSupportedConstraints() {
     return {
       deviceId: true,
-      sampleRate: true
+      sampleRate: true,
+      width: true,
+      height: true
     } as const;
   }
 
-  /** A microphone as a stream of one audio track. */
+  /** A microphone and a camera as a stream of an audio track and a video track. */
   async getUserMedia(constraints: MediaStreamConstraints) {
-    if ("video" in constraints && constraints.video) {
-      throw mediaError({
-        name: MediaErrorName.NOT_SUPPORTED,
-        message: 'A plugin cannot open a camera itself: use <WebView allow="camera"> and call getUserMedia in the page'
-      });
+    const { audio, video } = constraints;
+    if (!audio && !video) {
+      throw new TypeError("getUserMedia needs { audio: true } or { video: true }, or constraints for one");
     }
 
-    if (!constraints.audio) {
-      throw new TypeError("getUserMedia needs { audio: true } or audio constraints");
+    const tracks = [];
+    try {
+      if (audio) {
+        tracks.push(await this.openAudio(audio === true ? {} : audio));
+      }
+
+      if (video) {
+        tracks.push(await openCamera(video === true ? {} : video));
+      }
+    } catch (error) {
+      for (const track of tracks) {
+        track.stop();
+      }
+
+      throw error;
     }
 
-    const audio = constraints.audio === true ? {} : constraints.audio;
+    return new MediaStream(tracks);
+  }
+
+  private async openAudio(audio: MediaTrackConstraints) {
     const wanted = preferred(audio.deviceId);
     const devices = await listDevices();
     const inputs = devices.filter(device => device.kind === MediaDeviceKind.AUDIO_INPUT);
@@ -170,12 +226,11 @@ class MediaDevices extends EventTarget {
       });
     }
 
-    const track = await openMicrophone({
+    return openMicrophone({
       deviceId: chosen?.id ?? null,
       label: chosen?.label ?? "Default microphone",
       sampleRate: preferred(audio.sampleRate).value ?? DEFAULT_SAMPLE_RATE
     });
-    return new MediaStream([track]);
   }
 
   /** A screen or an IDE window the user picks, as a stream of one video track; read it with `ImageCapture`. */

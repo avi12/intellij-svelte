@@ -269,6 +269,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `EditorState`                          | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `EditorTabsOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `EmbedOptions`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `enableCameras`                        | function  | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `EnumValue`                            | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
 | `EventSource`                          | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `EventSourceInit`                      | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -407,6 +408,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ImageBox`                             | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `ImageCapture`                         | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ImageData`                            | class     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ImageData`                            | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ImageSmoothingQuality`                | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `indexedDB`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Inlay`                                | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -837,6 +839,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `UserAgentPlatform`                    | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `UserIdleState`                        | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `UserIdleState`                        | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `VideoFrame`                           | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `VideoTrackConstraints`                | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `wakeLock`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `WakeLockSentinel`                     | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `WakeLockType`                         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
@@ -7480,12 +7484,13 @@ Same export as in [Reference `intellij-svelte/ide`](#reference-intellij-svelteid
 
 ### `MediaDeviceKind`
 
-enum. `MediaDeviceInfo.kind`. There is no `videoinput`: only a web view can see a camera. One of `MediaDeviceKind`'s values.
+enum. `MediaDeviceInfo.kind`. `videoinput` is listed only once `enableCameras()` of `intellij-svelte/web-apis/devices` ran. One of `MediaDeviceKind`'s values.
 
 ```ts
 const MediaDeviceKind = {
   AUDIO_INPUT: "audioinput",
-  AUDIO_OUTPUT: "audiooutput"
+  AUDIO_OUTPUT: "audiooutput",
+  VIDEO_INPUT: "videoinput"
 } as const;
 ```
 
@@ -7653,12 +7658,13 @@ const ProxyScheme = {
 
 ### `RecorderMimeType`
 
-enum. What `MediaRecorder` can write: Node has no compressed encoder. One of `RecorderMimeType`'s values.
+enum. What `MediaRecorder` can write: Node has no compressed audio encoder, and video is Motion JPEG. One of `RecorderMimeType`'s values.
 
 ```ts
 const RecorderMimeType = {
   WAV: "audio/wav",
-  PCM: "audio/pcm"
+  PCM: "audio/pcm",
+  AVI: "video/x-msvideo"
 } as const;
 ```
 
@@ -9643,12 +9649,13 @@ interface IdleOptions {
 
 ### `ImageCapture`
 
-class. The web's `ImageCapture` over a `getDisplayMedia` track: `takePhoto()` captures the shared screen or window now, as a PNG. Nothing is captured between calls.
+class. The web's `ImageCapture` over a `getDisplayMedia` or camera track: `takePhoto()` captures the shared screen, window or camera now, as a PNG, and `grabFrame()` (camera only) gives the picture as `ImageData`. Nothing is captured between calls.
 
 ```ts
 class ImageCapture {
   readonly track: MediaStreamTrack;
   constructor(track: MediaStreamTrack);
+  grabFrame(): Promise<ImageData>;
   takePhoto(): Promise<Blob>;
 }
 ```
@@ -9659,6 +9666,27 @@ Example:
 const stream = await navigator.mediaDevices.getDisplayMedia();
 const [track] = stream.getVideoTracks();
 const png = track && (await new ImageCapture(track).takePhoto());
+```
+
+### `ImageData`
+
+class. The web's `ImageData` of a camera picture: `data` shares the bytes of the picture, not a copy.
+
+```ts
+class ImageData {
+  readonly data: Uint8ClampedArray<ArrayBuffer>;
+  readonly width: number;
+  readonly height: number;
+  readonly colorSpace = "srgb";
+  constructor({ data, width, height }: Pick<VideoChunk, "data" | "width" | "height">);
+}
+```
+
+Example:
+
+```ts
+const picture = await new ImageCapture(track).grabFrame();
+const [red = 0] = picture.data;
 ```
 
 ### `indexedDB`
@@ -9826,7 +9854,7 @@ class MediaQueryListEvent extends Event {
 
 ### `MediaRecorder`
 
-class. The web's `MediaRecorder` for audio, writing WAV or bare PCM: `dataavailable` gives a `Blob` every `timeslice` milliseconds, or once at `stop()`. With a timeslice, the blobs joined in order are one file. Video cannot be recorded.
+class. The web's `MediaRecorder` for audio, writing WAV or bare PCM: `dataavailable` gives a `Blob` every `timeslice` milliseconds, or once at `stop()`. With a timeslice, the blobs joined in order are one file. A stream with a camera track (see `intellij-svelte/web-apis/devices`) is recorded as a Motion JPEG AVI with `video/x-msvideo`: the file is delivered once, at `stop()`, without sound, and a screen share cannot be recorded.
 
 ```ts
 class MediaRecorder extends EventTarget {
@@ -9838,7 +9866,7 @@ class MediaRecorder extends EventTarget {
   onpause: ((event: Event) => void) | null;
   onresume: ((event: Event) => void) | null;
   ondataavailable: ((event: BlobEvent) => void) | null;
-  constructor(stream: MediaStream, { mimeType }?: MediaRecorderOptions);
+  constructor(stream: MediaStream, { mimeType, framesPerSecond }?: MediaRecorderOptions);
   get state(): RecordingState;
   start(timeslice?: number): void;
   pause(): void;
@@ -9862,7 +9890,8 @@ interface. What `new MediaRecorder` takes besides the stream.
 
 ```ts
 interface MediaRecorderOptions {
-  mimeType?: RecorderMimeType; // `audio/wav` by default.
+  mimeType?: RecorderMimeType; // `audio/wav` by default; `video/x-msvideo` records the stream's camera instead.
+  framesPerSecond?: number; // Not in a browser: the most pictures a second a video recording keeps, 15 by default.
 }
 ```
 
@@ -9893,11 +9922,12 @@ for (const track of stream.getTracks()) track.stop();
 
 ### `MediaStreamConstraints`
 
-interface. What `getUserMedia` takes. There is no `video`: a camera is reachable only from a page, so use `<WebView allow="camera">` and call `getUserMedia({ video: true })` there.
+interface. What `getUserMedia` takes. `video` needs the camera support of `intellij-svelte/web-apis/devices`, which the user is asked to allow; on a platform without it, `getUserMedia` rejects with `NotSupportedError`. Without the import, use `<WebView allow="camera">` and call `getUserMedia({ video: true })` in the page.
 
 ```ts
 interface MediaStreamConstraints {
-  audio: true | MediaTrackConstraints;
+  audio?: true | MediaTrackConstraints;
+  video?: true | VideoTrackConstraints;
 }
 ```
 
@@ -9913,7 +9943,7 @@ class MediaStreamTrack extends EventTarget {
   enabled: boolean;
   readonly muted = false;
   onended: ((event: Event) => void) | null;
-  constructor({ kind, label, settings, release }: TrackInit);
+  constructor({ kind, label, settings, release, frames }: TrackInit);
   get readyState(): MediaStreamTrackState;
   getSettings(): {
     deviceId?: string;
@@ -9942,11 +9972,11 @@ Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelte
 
 ### `MediaStreamTrackProcessor`
 
-class. The web's `MediaStreamTrackProcessor` for an audio track: its `readable` gives `AudioData` about every 50 ms and closes when the track ends.
+class. The web's `MediaStreamTrackProcessor`: its `readable` gives `AudioData` of a microphone about every 50 ms, or `VideoFrame` of a camera as fast as the reader keeps up (pictures it is too slow for are dropped, not queued), and closes when the track ends.
 
 ```ts
 class MediaStreamTrackProcessor {
-  readonly readable: ReadableStream<AudioData>;
+  readonly readable: ReadableStream<Data>;
   constructor({ track }: { track: MediaStreamTrack });
 }
 ```
@@ -9957,6 +9987,7 @@ Example:
 const [track] = stream.getAudioTracks();
 if (track)
   for await (const audio of new MediaStreamTrackProcessor({ track }).readable) send(audio.data, audio.level);
+// a camera: new MediaStreamTrackProcessor<VideoFrame>({ track: videoTrack })
 ```
 
 ### `MediaStreamTrackState`
@@ -11185,6 +11216,38 @@ Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelte
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
+### `VideoFrame`
+
+class. The web's `VideoFrame` of a camera picture, with the host's extra `data` (the RGBA bytes, shared).
+
+```ts
+class VideoFrame {
+  readonly format = "RGBA";
+  readonly codedWidth: number;
+  readonly codedHeight: number;
+  readonly displayWidth: number;
+  readonly displayHeight: number;
+  readonly timestamp: number;
+  readonly data: Uint8Array<ArrayBuffer>;
+  constructor({ data, width, height, timestamp }: VideoChunk);
+  allocationSize(): number;
+  copyTo(destination: ArrayBufferView): void;
+  close(): void;
+}
+```
+
+### `VideoTrackConstraints`
+
+interface. The video constraints this host honours.
+
+```ts
+interface VideoTrackConstraints {
+  deviceId?: Constraint<string>;
+  width?: Constraint<number>; // Pixels across; the camera gives the nearest size it has.
+  height?: Constraint<number>; // Pixels down.
+}
+```
+
 ### `wakeLock`
 
 const. `navigator.wakeLock`. The lock ends with `release()`, when the plugin stops or with the app's process.
@@ -11360,6 +11423,22 @@ Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelte
 ### `DeviceErrorName`
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `enableCameras`
+
+function. Lets `navigator.mediaDevices` list and open the machine's cameras: `enumerateDevices()` then shows `videoinput`, and `getUserMedia({ video })` asks the user, then gives a video track that `ImageCapture`, `MediaStreamTrackProcessor` and `MediaRecorder` read. Call it once, early; calling it again changes nothing. Only Windows has a camera backend so far: elsewhere there are no cameras and `getUserMedia({ video })` rejects.
+
+```ts
+function enableCameras(): void;
+```
+
+Example:
+
+```ts
+import { enableCameras } from "intellij-svelte/web-apis/devices";
+enableCameras();
+const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+```
 
 ### `FlowControlType`
 

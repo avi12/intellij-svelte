@@ -3,12 +3,38 @@ import { MessageType } from "#src/protocol/names/message-type.js";
 import { MediaStreamTrackKind, MediaStreamTrackState } from "#src/web-apis/media/enums.js";
 import { mediaError, MediaErrorName } from "#src/web-apis/media/errors.js";
 
-import { endTrack } from "./stream.ts";
+import { encodePng, ImageData } from "./image-data.ts";
+import { endTrack, hasVideoFrames, tapVideo } from "./stream.ts";
 import type { MediaStreamTrack } from "./stream.ts";
+import type { VideoChunk } from "./video-frames.ts";
+
+function nextPicture(track: MediaStreamTrack) {
+  return new Promise<VideoChunk>((resolve, reject) => {
+    const untap = tapVideo({
+      track,
+      listener(chunk) {
+        untap();
+
+        if (chunk) {
+          resolve(chunk);
+          return;
+        }
+
+        reject(
+          mediaError({
+            name: MediaErrorName.INVALID_STATE,
+            message: "The track ended"
+          })
+        );
+      }
+    });
+  });
+}
 
 /**
- * The web's `ImageCapture` over a `getDisplayMedia` track: `takePhoto()` captures the shared screen or window now,
- * as a PNG. Nothing is captured between calls.
+ * The web's `ImageCapture` over a `getDisplayMedia` or camera track: `takePhoto()` captures the shared screen, window
+ * or camera now, as a PNG, and `grabFrame()` (camera only) gives the picture as `ImageData`. Nothing is captured
+ * between calls.
  *
  * @example
  * const stream = await navigator.mediaDevices.getDisplayMedia();
@@ -29,8 +55,24 @@ export class ImageCapture {
     this.track = track;
   }
 
+  /** The next picture of a camera track, as the pixels themselves; it rejects once the track ended. */
+  async grabFrame() {
+    if (!hasVideoFrames(this.track)) {
+      throw mediaError({
+        name: MediaErrorName.NOT_SUPPORTED,
+        message: "grabFrame reads a camera track; use takePhoto for a shared screen"
+      });
+    }
+
+    return new ImageData(await nextPicture(this.track));
+  }
+
   /** The current picture of the track; it rejects once the track ended or its window closed. */
   async takePhoto() {
+    if (hasVideoFrames(this.track)) {
+      return new Blob([encodePng(await nextPicture(this.track))], { type: "image/png" });
+    }
+
     const sourceId = this.track.getSettings().deviceId;
     const isOver = this.track.readyState === MediaStreamTrackState.ENDED || !sourceId;
     if (isOver) {

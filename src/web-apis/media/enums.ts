@@ -1,9 +1,10 @@
 // The closed sets of navigator.mediaDevices, MediaRecorder and speechSynthesis, which `intellij-svelte/enums` hands plugins.
 
-/** `MediaDeviceInfo.kind`. There is no `videoinput`: only a web view can see a camera. */
+/** `MediaDeviceInfo.kind`. `videoinput` is listed only once `enableCameras()` of `intellij-svelte/web-apis/devices` ran. */
 export const MediaDeviceKind = {
   AUDIO_INPUT: "audioinput",
-  AUDIO_OUTPUT: "audiooutput"
+  AUDIO_OUTPUT: "audiooutput",
+  VIDEO_INPUT: "videoinput"
 } as const;
 
 /** One of `MediaDeviceKind`'s values. */
@@ -46,12 +47,14 @@ export const RecordingState = {
 /** One of `RecordingState`'s values. */
 export type RecordingState = (typeof RecordingState)[keyof typeof RecordingState];
 
-/** What `MediaRecorder` can write: Node has no compressed encoder. */
+/** What `MediaRecorder` can write: Node has no compressed audio encoder, and video is Motion JPEG. */
 export const RecorderMimeType = {
   /** A WAV file (16-bit PCM). */
   WAV: "audio/wav",
   /** The bare 16-bit little-endian samples. */
-  PCM: "audio/pcm"
+  PCM: "audio/pcm",
+  /** A Motion JPEG AVI of a camera track (no sound), written whole when the recorder stops. */
+  AVI: "video/x-msvideo"
 } as const;
 
 /** One of `RecorderMimeType`'s values. */

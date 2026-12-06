@@ -1,9 +1,10 @@
 import type { WebGlobals } from "#src/web-apis/web-globals.js";
 
 import { ImageCapture } from "./capture/image-capture.ts";
+import { ImageData } from "./capture/image-data.ts";
 import { MediaStream, MediaStreamTrack } from "./capture/stream.ts";
 import { MediaDeviceInfo, mediaDevices } from "./devices.ts";
-import { AudioData, MediaStreamTrackProcessor } from "./record/processor.ts";
+import { AudioData, MediaStreamTrackProcessor, VideoFrame } from "./record/processor.ts";
 import { BlobEvent, MediaRecorder } from "./record/recorder.ts";
 import { speechSynthesis } from "./speech/synthesis.ts";
 import { SpeechSynthesisErrorEvent, SpeechSynthesisEvent, SpeechSynthesisUtterance } from "./speech/utterance.ts";
@@ -14,6 +15,7 @@ export const MEDIA_GLOBALS: WebGlobals = {
     AudioData,
     BlobEvent,
     ImageCapture,
+    ImageData,
     MediaDeviceInfo,
     MediaRecorder,
     MediaStream,
@@ -22,7 +24,8 @@ export const MEDIA_GLOBALS: WebGlobals = {
     speechSynthesis,
     SpeechSynthesisErrorEvent,
     SpeechSynthesisEvent,
-    SpeechSynthesisUtterance
+    SpeechSynthesisUtterance,
+    VideoFrame
   },
   navigator: {
     mediaDevices

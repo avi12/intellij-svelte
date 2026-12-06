@@ -444,19 +444,21 @@ scripts, SOCKS proxies and a Node without `http.setGlobalProxyFromEnv` connect d
 
 Media uses the standard names, from `intellij-svelte/web-apis` or the globals:
 
-| API                                           | Behind it                                                            |
-| --------------------------------------------- | -------------------------------------------------------------------- |
-| `navigator.mediaDevices`                      | Microphones, speakers, `devicechange`, screen and IDE window sharing |
-| `intellij-svelte/web-apis/gpu`                | WebGPU: compute, rendering and `Canvas.getContext("webgpu")`         |
-| `offscreen`, `runtime.sendMessage`            | A hidden page of `public/` with canvas, camera, WebCodecs, Web Audio |
-| `documentPictureInPicture`                    | An always-on-top window showing a page of `public/`                  |
-| `printing`                                    | `getPrinters`, `submitJob` (after the user agrees)                   |
-| `MediaStreamTrackProcessor`, `MediaRecorder`  | Microphone audio as PCM chunks, or a WAV file                        |
-| `ImageCapture`                                | A PNG of the shared screen or window, when asked                     |
-| `speechSynthesis`, `SpeechSynthesisUtterance` | The system's voices (SAPI, `say`, Speech Dispatcher)                 |
+| API                                           | Behind it                                                                             |
+| --------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `navigator.mediaDevices`                      | Microphones, speakers, `devicechange`, screen and IDE window sharing                  |
+| `intellij-svelte/web-apis/gpu`                | WebGPU: compute, rendering and `Canvas.getContext("webgpu")`                          |
+| `offscreen`, `runtime.sendMessage`            | A hidden page of `public/` with canvas, camera, WebCodecs, Web Audio                  |
+| `documentPictureInPicture`                    | An always-on-top window showing a page of `public/`                                   |
+| `printing`                                    | `getPrinters`, `submitJob` (after the user agrees)                                    |
+| `MediaStreamTrackProcessor`, `MediaRecorder`  | Microphone audio as PCM chunks or WAV; a camera as `VideoFrame`s or a Motion JPEG AVI |
+| `ImageCapture`                                | A PNG of the shared screen, window or camera, when asked; `grabFrame()` of a camera   |
+| `speechSynthesis`, `SpeechSynthesisUtterance` | The system's voices (SAPI, `say`, Speech Dispatcher)                                  |
 
-A plugin cannot open a camera itself: `<WebView allow="camera">` lets its page call `getUserMedia({ video: true })`.
-There is no video recording, system audio, other programs' windows or speech recognition. `intellij-svelte/audio` plays
+A plugin opens a camera with `enableCameras()` of `intellij-svelte/web-apis/devices` and `getUserMedia({ video })`, after the
+user agrees (Windows only so far; elsewhere `<WebView allow="camera">` lets its page call `getUserMedia`). `MediaRecorder`
+writes a camera as a Motion JPEG AVI without sound, delivered at `stop()`; a screen share cannot be recorded.
+There is no system audio, other programs' windows or speech recognition. `intellij-svelte/audio` plays
 PCM through the host's speakers (`AudioPlayer`, with `setSinkId`, and `AudioOutput`); see [API.md](API.md#audio)
 
 ## IDE APIs

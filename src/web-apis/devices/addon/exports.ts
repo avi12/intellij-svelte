@@ -87,6 +87,31 @@ export const midiPortsSchema = z.array(
   })
 );
 
+/** What `listCameras` answers. */
+export const camerasSchema = z.array(
+  z.strictObject({
+    id: z.string(),
+    name: z.string()
+  })
+);
+
+/** One picture of a camera: RGBA, top row first, and its place in the sequence. */
+export interface NativeVideoFrame {
+  width: number;
+  height: number;
+  sequence: number;
+  data: Uint8Array<ArrayBuffer>;
+}
+
+/** An open camera of the addon. */
+export interface NativeCameraHandle {
+  readonly width: number;
+  readonly height: number;
+  /** The next picture newer than `after`; `null` once closed. */
+  nextFrame: (after: number) => Promise<NativeVideoFrame | null>;
+  close: () => void;
+}
+
 /** What `readGamepads` answers. */
 export const gamepadsSchema = z.array(
   z.strictObject({
@@ -170,6 +195,12 @@ const devicesExportsSchema = z.looseObject({
   openMidiInput:
     addonFunction<(id: string, onData: DeviceDataListener) => Pick<NativeMidiOutput, "close">>("openMidiInput"),
   openMidiOutput: addonFunction<(id: string) => NativeMidiOutput>("openMidiOutput"),
+  listCameras: addonFunction<() => unknown>("listCameras"),
+  openCamera: addonFunction<(id: string, width: number, height: number) => Promise<NativeCameraHandle>>("openCamera"),
+  encodeJpeg:
+    addonFunction<
+      (rgba: Uint8Array, width: number, height: number, quality: number) => Promise<Uint8Array<ArrayBuffer>>
+    >("encodeJpeg"),
   readGamepads: addonFunction<() => unknown>("readGamepads"),
   locate: addonFunction<(isHighAccuracy: boolean) => Promise<unknown>>("locate")
 });

@@ -2,6 +2,9 @@ import { holdUntilStop } from "#src/ide/session.js";
 import { MediaStreamTrackKind, MediaStreamTrackState } from "#src/web-apis/media/enums.js";
 import type { DisplayCaptureSurfaceType } from "#src/web-apis/media/enums.js";
 
+import { createVideoPump } from "./video-frames.ts";
+import type { FrameReader, VideoListener, VideoPump } from "./video-frames.ts";
+
 /** One chunk of a microphone: mono 16-bit little-endian PCM and how loud it was, 0 to 1. */
 export interface AudioChunk {
   readonly pcm: Uint8Array<ArrayBuffer>;
@@ -28,11 +31,14 @@ interface TrackInit {
   readonly settings: MediaTrackSettings;
   /** Frees what the host holds for the track. */
   release(): void;
+  /** Where a video track's pictures come from. */
+  readonly frames?: FrameReader;
 }
 
 /** What the rest of the library reaches of a track and a plugin does not. */
 interface TrackInternals {
   readonly listeners: Set<(chunk: AudioChunk | null) => void>;
+  readonly pump: VideoPump | undefined;
   end(): void;
 }
 
@@ -59,13 +65,19 @@ export class MediaStreamTrack extends EventTarget {
   private state: MediaStreamTrackState = MediaStreamTrackState.LIVE;
   private readonly finish: (isOwnStop: boolean) => void;
 
-  constructor({ kind, label, settings, release }: TrackInit) {
+  constructor({ kind, label, settings, release, frames }: TrackInit) {
     super();
     this.kind = kind;
     this.label = label;
     this.settings = settings;
     const listeners: TrackInternals["listeners"] = new Set();
     const forget = holdUntilStop(() => this.stop());
+    const pump =
+      frames &&
+      createVideoPump({
+        reader: frames,
+        onEnd: () => this.finish(false)
+      });
     this.finish = isOwnStop => {
       if (this.state === MediaStreamTrackState.ENDED) {
         return;
@@ -83,6 +95,7 @@ export class MediaStreamTrack extends EventTarget {
       }
 
       listeners.clear();
+      pump?.end();
 
       if (!isOwnStop) {
         const event = new Event("ended");
@@ -93,6 +106,7 @@ export class MediaStreamTrack extends EventTarget {
 
     internals.set(this, {
       listeners,
+      pump,
       end: () => this.finish(false)
     });
   }
@@ -125,6 +139,22 @@ export function tapAudio({ track, listener }: { track: MediaStreamTrack; listene
   return () => {
     listeners.delete(listener);
   };
+}
+
+/** Hears a video track's pictures, and `null` once it ended; returns what stops listening. */
+export function tapVideo({ track, listener }: { track: MediaStreamTrack; listener: VideoListener }) {
+  const pump = internals.get(track)?.pump;
+  if (!pump) {
+    listener(null);
+    return () => {};
+  }
+
+  return pump.tap(listener);
+}
+
+/** Whether a track's pictures can be read with {@link tapVideo}. */
+export function hasVideoFrames(track: MediaStreamTrack) {
+  return internals.get(track)?.pump !== undefined;
 }
 
 /** Hands a captured chunk to whoever listens to the track. */

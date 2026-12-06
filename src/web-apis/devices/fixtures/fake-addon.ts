@@ -1,4 +1,4 @@
-import type { DeviceDataListener, DevicesExports, NativeSerialOptions } from "#src/web-apis/devices/addon/exports.js";
+import type { DeviceDataListener, DevicesExports, NativeCameraHandle, NativeSerialOptions, NativeVideoFrame } from "#src/web-apis/devices/addon/exports.js";
 
 interface FakeSerialPort {
   path: string;
@@ -55,6 +55,14 @@ export function createFakeDevices() {
       axes: [0, -1, 0, 0]
     }
   ];
+  const cameras = [
+    {
+      id: "cam-1",
+      name: "Desk Camera"
+    }
+  ];
+  /** The pictures a fake camera gives, newest last; each is one red pixel row of the size asked for. */
+  const frames: NativeVideoFrame[] = [];
   const log: string[] = [];
   const written: number[][] = [];
   const listeners = new Map<string, DeviceDataListener>();
@@ -130,6 +138,31 @@ export function createFakeDevices() {
         close: closer(id)
       };
     },
+    listCameras: () => [...cameras],
+    async openCamera(id: string, width: number, height: number) {
+      log.push(`open ${id} ${width}x${height}`);
+      let isClosed = false;
+      const handle: NativeCameraHandle = {
+        width,
+        height,
+        async nextFrame(after: number) {
+          const next = frames.find(frame => frame.sequence > after);
+          if (next || isClosed) {
+            return isClosed ? null : (next ?? null);
+          }
+
+          await new Promise(resolve => setImmediate(resolve));
+          return handle.nextFrame(after);
+        },
+        close() {
+          isClosed = true;
+          log.push(`close ${id}`);
+        }
+      };
+      return handle;
+    },
+    // A fake "JPEG": the marker bytes around the width and height, so a test sees what was encoded
+    encodeJpeg: async (_rgba: Uint8Array, width: number, height: number) => new Uint8Array([0xff, 0xd8, width, height, 0xff, 0xd9]),
     readGamepads: () => [...gamepads],
     locate: async () => ({
       latitude: 32,
@@ -144,6 +177,8 @@ export function createFakeDevices() {
     hidDevices,
     midiPorts,
     gamepads,
+    cameras,
+    frames,
     log,
     written,
     listeners
