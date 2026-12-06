@@ -59,6 +59,7 @@ const HOST_CLASSES = {
   LOCAL_SETTINGS: "HostBuildLocalSettings",
   TASK_MANAGER: "HostBuildTaskManager",
   CONFIGURATION_TYPE: "HostBuildConfigurationType",
+  PROJECT_TASKS: "HostBuildProjectTaskRunner",
   TOOL_WINDOW: "HostBuildToolWindowFactory"
 } as const;
 
@@ -93,6 +94,8 @@ function buildSystemClasses({ name, systemId, className }: PlannedBuildSystem) {
       `class ${className}TaskManager : ${HOST_CLASSES.TASK_MANAGER}(${kotlinString(name)})`,
       "",
       `class ${className}Configurations : ${HOST_CLASSES.CONFIGURATION_TYPE}(${system})`,
+      "",
+      `class ${className}ProjectTasks : ${HOST_CLASSES.PROJECT_TASKS}(${system})`,
       "",
       `class ${className}ToolWindow : ${HOST_CLASSES.TOOL_WINDOW}(${system}) {`,
       `  override fun settingsOf(project: Project) = project.service<${className}Settings>()`,
@@ -147,6 +150,13 @@ function contributionsOf({ title, systemId, className }: PlannedBuildSystem) {
       name: "configurationType",
       attributes: {
         implementation: generatedClass(`${className}Configurations`)
+      }
+    }),
+    // Build Project (Ctrl+F9) runs the tasks of the group "build"
+    element({
+      name: "projectTaskRunner",
+      attributes: {
+        implementation: generatedClass(`${className}ProjectTasks`)
       }
     }),
     // The IDE looks the tool window of an external system up by the system's name
