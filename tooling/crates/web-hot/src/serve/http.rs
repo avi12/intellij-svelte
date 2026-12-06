@@ -109,7 +109,8 @@ fn allowed_origin(app: &App, request: &Request) -> std::result::Result<Option<St
     let hosts = ["localhost", "127.0.0.1", "[::1]"].map(|host| format!("{host}:{port}"));
     let host = header_of(request, "Host").ok_or(())?;
     let is_remote = app.args.remote.is_some();
-    if !is_remote && !hosts.iter().any(|allowed| allowed == host) {
+    let is_allowed_host = is_remote || hosts.iter().any(|allowed| allowed == host);
+    if !is_allowed_host {
         return Err(());
     }
     let Some(origin) = header_of(request, "Origin") else {

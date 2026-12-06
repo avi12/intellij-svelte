@@ -14,6 +14,10 @@ pub(crate) const HEADER: &str = "X-Web-Hot-Token";
 const QUERY_KEY: &str = "token=";
 const BEARER: &str = "Bearer ";
 const GENERATED_BYTES: usize = 16;
+/// A token is written in hexadecimal, one digit per half byte.
+const HEX_RADIX: u32 = 16;
+const NIBBLE_BITS: u8 = 4;
+const LOW_NIBBLE: u8 = 0xf;
 
 /// Where a request carried the token.
 #[derive(Debug, Clone, Copy, Default)]
@@ -70,10 +74,10 @@ impl Access {
     fn random() -> Result<Self> {
         let mut bytes = [0_u8; GENERATED_BYTES];
         getrandom::fill(&mut bytes).map_err(|_| Error::Stopped("the random source"))?;
-        let digit = |nibble: u8| char::from_digit(u32::from(nibble), 16).unwrap_or('0');
+        let digit = |nibble: u8| char::from_digit(u32::from(nibble), HEX_RADIX).unwrap_or('0');
         let token = bytes
             .iter()
-            .flat_map(|byte| [digit(byte >> 4), digit(byte & 0xf)])
+            .flat_map(|byte| [digit(byte >> NIBBLE_BITS), digit(byte & LOW_NIBBLE)])
             .collect();
         Ok(Self { token })
     }

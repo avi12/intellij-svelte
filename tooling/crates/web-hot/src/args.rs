@@ -137,7 +137,8 @@ impl Args {
         let mut remaining = arguments.into_iter();
         while let Some(flag) = remaining.next() {
             let flag = text("an argument", flag)?;
-            if flag == REMOTE {
+            let is_remote_flag = flag == REMOTE;
+            if is_remote_flag {
                 given.is_remote = true;
                 continue;
             }

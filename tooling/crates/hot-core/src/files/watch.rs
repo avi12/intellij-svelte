@@ -247,6 +247,9 @@ mod tests {
 
     use crate::files::watch::*;
 
+    /// How long a test waits for the watcher to deliver a batch.
+    const DELIVERY_WAIT: Duration = Duration::from_secs(10);
+
     #[test]
     fn dependencies_are_ignored_but_not_the_root_location() {
         let root = Path::new("/x/node_modules/project");
@@ -308,7 +311,7 @@ mod tests {
             watch(&watched, move |delivery| delivered.send(delivery).is_ok()).unwrap();
         watching.cover(&input);
         std::fs::write(&input, "two").unwrap();
-        let Delivery { batch, .. } = deliveries.recv_timeout(Duration::from_secs(10)).unwrap();
+        let Delivery { batch, .. } = deliveries.recv_timeout(DELIVERY_WAIT).unwrap();
         assert!(batch.unwrap().paths.contains(&input));
     }
 }
