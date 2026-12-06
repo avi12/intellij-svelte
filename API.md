@@ -98,16 +98,25 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `CallSpec`                             | type      | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `cancelAnimationFrame`                 | function  | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `Canvas`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasDirection`                      | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `CanvasFillRule`                       | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasFontKerning`                    | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasFontStretch`                    | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasFontVariantCaps`                | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `CanvasFrame`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `CanvasGradient`                       | class     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasImageCanvas`                    | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `CanvasLineCap`                        | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `CanvasLineJoin`                       | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasPattern`                        | class     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasPatternRepetition`              | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `CanvasPointerEvent`                   | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `CanvasProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `CanvasRenderingContext2D`             | class     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `CanvasTextAlign`                      | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `CanvasTextBaseline`                   | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasTextRendering`                  | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CanvasView`                           | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `CanvasWheelEvent`                     | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `Catalog`                              | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `Catalogs`                             | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
@@ -150,6 +159,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `contextMenus`                         | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ContextType`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `ContextType`                          | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `CornerRadius`                         | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `CpuArchitecture`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `CpuArchitecture`                      | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `CreateDocumentParameters`             | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -392,6 +402,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ImageBox`                             | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `ImageCapture`                         | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ImageData`                            | class     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ImageSmoothingQuality`                | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `indexedDB`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Inlay`                                | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `inlaysFeature`                        | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
@@ -451,6 +462,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `matchMedia`                           | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `matchRanges`                          | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `Matrix`                               | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `MatrixInit`                           | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `MaybePromise`                         | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
 | `mediaAnswerSchema`                    | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
 | `MediaDeviceInfo`                      | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -537,6 +549,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `parseCatalog`                         | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
 | `PasswordCredential`                   | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `PasswordCredentialData`               | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `Path2D`                               | class     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `PcmFormat`                            | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
 | `Pending`                              | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `PickerOptions`                        | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -4404,6 +4417,18 @@ Example:
 <Canvas label="Load" width={200} height={40} draw={({ context }) => context.fillRect(0, 0, load * 200, 40)} />
 ```
 
+### `CanvasDirection`
+
+const. `direction`. A value of `direction`.
+
+```ts
+const CanvasDirection: readonly [
+    "inherit",
+    "ltr",
+    "rtl"
+];
+```
+
 ### `CanvasFillRule`
 
 const. `fill` and `clip`'s rule. A fill rule.
@@ -4412,6 +4437,52 @@ const. `fill` and `clip`'s rule. A fill rule.
 const CanvasFillRule: readonly [
     "nonzero",
     "evenodd"
+];
+```
+
+### `CanvasFontKerning`
+
+const. `fontKerning`. A value of `fontKerning`.
+
+```ts
+const CanvasFontKerning: readonly [
+    "auto",
+    "normal",
+    "none"
+];
+```
+
+### `CanvasFontStretch`
+
+const. `fontStretch`, from the narrowest. A value of `fontStretch`.
+
+```ts
+const CanvasFontStretch: readonly [
+    "ultra-condensed",
+    "extra-condensed",
+    "condensed",
+    "semi-condensed",
+    "normal",
+    "semi-expanded",
+    "expanded",
+    "extra-expanded",
+    "ultra-expanded"
+];
+```
+
+### `CanvasFontVariantCaps`
+
+const. `fontVariantCaps`, in the order the host numbers them. A value of `fontVariantCaps`.
+
+```ts
+const CanvasFontVariantCaps: readonly [
+    "normal",
+    "small-caps",
+    "all-small-caps",
+    "petite-caps",
+    "all-petite-caps",
+    "unicase",
+    "titling-caps"
 ];
 ```
 
@@ -4447,6 +4518,16 @@ fade.addColorStop(0, "#00e5ff");
 fade.addColorStop(1, "transparent");
 ```
 
+### `CanvasImageCanvas`
+
+interface. What `drawImage` and `createPattern` take beside an `ImageBitmap`: a `Canvas`, or a context's `canvas`.
+
+```ts
+interface CanvasImageCanvas {
+  getContext: (contextId: "2d") => ImageDrawing;
+}
+```
+
 ### `CanvasLineCap`
 
 const. `lineCap`, in the order the host numbers them. A value of `lineCap`.
@@ -4468,6 +4549,38 @@ const CanvasLineJoin: readonly [
     "miter",
     "round",
     "bevel"
+];
+```
+
+### `CanvasPattern`
+
+class. The web's `CanvasPattern`, from `createPattern`: a picture repeated as a paint.
+
+```ts
+class CanvasPattern {
+  constructor({ image, repetition }: { image: number; repetition: CanvasPatternRepetition });
+  setTransform(transform?: MatrixInit): void;
+  encode(): number[];
+}
+```
+
+Example:
+
+```ts
+const tiles = context.createPattern(image, "repeat");
+tiles?.setTransform({ a: 2, d: 2 });
+```
+
+### `CanvasPatternRepetition`
+
+const. `createPattern`'s repetition. A repetition of a pattern.
+
+```ts
+const CanvasPatternRepetition: readonly [
+    "repeat",
+    "repeat-x",
+    "repeat-y",
+    "no-repeat"
 ];
 ```
 
@@ -4514,11 +4627,8 @@ interface CanvasProps extends WidgetProps {
 class. The web's `CanvasRenderingContext2D`, painted by the IDE. `measureText` and `getImageData` return promises.
 
 ```ts
-class CanvasRenderingContext2D extends PathDrawing {
+class CanvasRenderingContext2D extends ImageDrawing {
   constructor(batch: CommandBatch, reader: CanvasReader);
-  fill(rule?: CanvasFillRule): void;
-  stroke(): void;
-  clip(rule?: CanvasFillRule): void;
   fillRect(x: number, y: number, width: number, height: number): void;
   strokeRect(x: number, y: number, width: number, height: number): void;
   clearRect(x: number, y: number, width: number, height: number): void;
@@ -4526,19 +4636,29 @@ class CanvasRenderingContext2D extends PathDrawing {
   strokeText(text: string, x: number, y: number, maxWidth?: number): void;
   createLinearGradient(x0: number, y0: number, x1: number, y1: number): CanvasGradient;
   createRadialGradient(x0: number, y0: number, r0: number, x1: number, y1: number, r1: number): CanvasGradient;
-  drawImage(image: ImageBitmap, ...place: number[]): void;
-  createImageData(width: number, height: number): ImageData;
-  putImageData(image: ImageData, x: number, y: number): void;
+  createConicGradient(startAngle: number, x: number, y: number): CanvasGradient;
+  getContextAttributes(): {
+    readonly alpha: true;
+    readonly colorSpace: "srgb";
+    readonly desynchronized: false;
+    readonly willReadFrequently: false;
+  };
+  isContextLost(): boolean;
   measureText(text: string): Promise<{
     width: number;
     actualBoundingBoxAscent: number;
     actualBoundingBoxDescent: number;
     fontBoundingBoxAscent: number;
     fontBoundingBoxDescent: number;
+    actualBoundingBoxLeft: number;
+    actualBoundingBoxRight: number;
+    emHeightAscent: number;
+    emHeightDescent: number;
+    hangingBaseline: number;
+    alphabeticBaseline: number;
+    ideographicBaseline: number;
   }>;
   getImageData(x: number, y: number, width: number, height: number): Promise<ImageData>;
-  forgetImages(): void;
-  dropImage(image: ImageBitmap): void;
 }
 ```
 
@@ -4577,6 +4697,30 @@ const CanvasTextBaseline: readonly [
     "ideographic",
     "bottom"
 ];
+```
+
+### `CanvasTextRendering`
+
+const. `textRendering`. A value of `textRendering`.
+
+```ts
+const CanvasTextRendering: readonly [
+    "auto",
+    "optimizeSpeed",
+    "optimizeLegibility",
+    "geometricPrecision"
+];
+```
+
+### `CanvasView`
+
+interface. A context's `canvas`: its size, and its context again.
+
+```ts
+interface CanvasView extends CanvasImageCanvas {
+  width: number;
+  height: number;
+}
 ```
 
 ### `CanvasWheelEvent`
@@ -4697,6 +4841,17 @@ interface. A component with other components inside it.
 ```ts
 interface ContainerProps extends WidgetProps {
   children?: Snippet; // What is inside it.
+}
+```
+
+### `CornerRadius`
+
+interface. A corner radius of `roundRect`.
+
+```ts
+interface CornerRadius {
+  x?: number;
+  y?: number;
 }
 ```
 
@@ -4854,10 +5009,12 @@ class. The web's `ImageData`: four bytes (red, green, blue, alpha) per pixel.
 
 ```ts
 class ImageData {
+  readonly colorSpace = "srgb";
   readonly data: Uint8ClampedArray;
   readonly width: number;
   readonly height: number;
   constructor(width: number, height: number, data?: Uint8ClampedArray<ArrayBuffer>);
+  base64({ left, top, width, height }: { left: number; top: number; width: number; height: number }): string;
 }
 ```
 
@@ -4866,6 +5023,18 @@ Example:
 ```ts
 const pixels = new ImageData(2, 2);
 pixels.data.fill(255);
+```
+
+### `ImageSmoothingQuality`
+
+const. `imageSmoothingQuality`. A value of `imageSmoothingQuality`.
+
+```ts
+const ImageSmoothingQuality: readonly [
+    "low",
+    "medium",
+    "high"
+];
 ```
 
 ### `Label`
@@ -4974,7 +5143,7 @@ type LiveMode = "assertive" | "polite";
 
 ### `Matrix`
 
-interface. A matrix as `setTransform` takes it.
+interface. A matrix as `getTransform` gives it.
 
 ```ts
 interface Matrix {
@@ -4984,6 +5153,21 @@ interface Matrix {
   d: number;
   e: number;
   f: number;
+}
+```
+
+### `MatrixInit`
+
+interface. What `setTransform`, `addPath` and a pattern take: the web's `DOMMatrix2DInit`.
+
+```ts
+interface MatrixInit extends Partial<Matrix> {
+  m11?: number;
+  m12?: number;
+  m21?: number;
+  m22?: number;
+  m41?: number;
+  m42?: number;
 }
 ```
 
@@ -5045,6 +5229,30 @@ type. The props of `Panel`: how it arranges its children is its CSS (`display`, 
 
 ```ts
 type PanelProps = ContainerProps;
+```
+
+### `Path2D`
+
+class. The web's `Path2D`: a path built once and filled, stroked, clipped or hit tested many times.
+
+```ts
+class Path2D extends CanvasPath {
+  readonly data: PathData;
+  constructor(source?: Path2D | string);
+  addPath(path: Path2D, transform?: MatrixInit): void;
+  protected segment(verb: PathVerb, points: readonly number[]): void;
+  protected currentPoint(): {
+    x: number;
+    y: number;
+  } | null;
+}
+```
+
+Example:
+
+```ts
+const star = new Path2D("M12 2L15 22L2 9H22L9 22Z");
+context.fill(star);
 ```
 
 ### `Popup`
@@ -13011,6 +13219,11 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
     setRecentProjects(recent: import("../protocol/areas/web/bookmarks.ts").RecentProject[]): void;
   };
   canvasBatches: (string | number)[][];
+  canvasCopies: {
+    id: number;
+    source: number;
+    image: number;
+  }[];
   textMeasurements: string[];
   canvasFrames: {
     id: number;

@@ -893,9 +893,13 @@ const server = await servePages({ root: ".", pages: "webview", port: 5199 });
 - `draw` repaints when the state it reads changes and after an edit under `dev`; `isAnimating` runs it every frame
 - With `bind:this`, `getContext("2d")` gives the context; `requestAnimationFrame` comes from the same import
 - The calls of one tick leave as one batch. Sizes are CSS pixels; the picture is as sharp as the screen
-- `measureText` and `getImageData` return promises: the IDE has the fonts and the pixels
-- Not there: `arcTo`, shadows, `filter`, patterns, conic gradients, hit testing (`isPointInPath`), drawing a canvas
-  onto a canvas, and composite operations beyond the Porter-Duff ones. `roundRect` takes one radius
+- `measureText` and `getImageData` return promises: the IDE has the fonts and the pixels. `isPointInPath`,
+  `isPointInStroke` and `getTransform` answer at once, as on the web
+- Paths: `Path2D` (SVG path data too), `arcTo`, `roundRect` with a radius per corner. Paints: linear, radial and conic
+  gradients, `createPattern`. Effects: shadows and the CSS `filter` functions (`url()` aside), blurred off the UI thread
+- `drawImage` takes an `ImageBitmap`, another `Canvas` or a context's `canvas`
+- Not there: `drawFocusIfNeeded`, `OffscreenCanvas`, composite operations beyond the Porter-Duff ones, and `url()`
+  filters. A radial gradient is drawn around its second circle
 - `getContext` answers `null` for any other kind; WebGPU is meant to plug into the same element
 
 ## 3D with WebGPU

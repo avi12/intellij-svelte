@@ -14,7 +14,7 @@ export const PathVerb = {
 /** A segment's kind. */
 export type PathVerb = (typeof PathVerb)[keyof typeof PathVerb];
 
-export const POINT_COUNTS: Readonly<Record<PathVerb, number>> = {
+const POINT_COUNTS: Readonly<Record<PathVerb, number>> = {
   [PathVerb.MOVE]: 1,
   [PathVerb.LINE]: 1,
   [PathVerb.QUADRATIC]: 2,

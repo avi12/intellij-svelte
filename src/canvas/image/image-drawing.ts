@@ -13,6 +13,12 @@ export interface CanvasImageCanvas {
   getContext(contextId: "2d"): ImageDrawing;
 }
 
+/** A context's `canvas`: its size, and its context again. */
+export interface CanvasView extends CanvasImageCanvas {
+  readonly width: number;
+  readonly height: number;
+}
+
 /** What a context asks of the host about pictures. */
 export interface CanvasCopier {
   /** The `width` and `height` of the element. */
@@ -172,7 +178,7 @@ export class ImageDrawing extends EffectDrawing {
   /** The canvas this context draws on. */
   get canvas() {
     const { host } = this;
-    return {
+    const view: CanvasView = {
       getContext: () => this,
       get width() {
         return host.size().width;
@@ -181,5 +187,6 @@ export class ImageDrawing extends EffectDrawing {
         return host.size().height;
       }
     };
+    return view;
   }
 }
