@@ -213,12 +213,14 @@ The loop compares the built jar with the jar the running classes come from: `nex
 is newer than the installed jar (the agent installs it then, at the IDE's start), else the installed one. The JVM is only ever asked to change method bodies:
 enhanced class redefinition has crashed the IDE, so no run starts with it.
 
-- A reshaped class that holds no state (no field beyond constants and a Kotlin object's own instance, and no static one
-  in a class nested with it) comes under a new name (`p.C$$v1`), with every class that names it redefined to name it.
-  The apply request's `redefined` map makes the host register again every contribution that names it
-- A class with state is held, and named with the reason and the field, since objects of a new class would not have what
-  the running ones hold. So is a class that uses what only a held class would bring. The jar handed to the agent is the
-  built one with the held classes as they run
+- A reshaped class comes under a new name (`p.C$$v1`), with every class that names it redefined to name it. The apply
+  request's `redefined` map makes the host register again every contribution that names it, which makes its objects
+  anew: that is how a class with fields, and a new field on an object, apply live. What its old objects held is lost,
+  as when the contribution is disposed and registered again; the old objects keep their old code until then
+- That holds when a contribution of `intellij-svelte-dev.json` names the class (or the outermost class it is nested in).
+  A class with state that none names is held, with the reason and the field: nothing could make its objects again.
+  So is a class that uses what only a held class would bring. The jar handed to the agent is the built one with the
+  held classes as they run
 
 ### Assets and a framework that does not build
 

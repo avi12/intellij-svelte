@@ -114,3 +114,31 @@ fn a_class_gaining_its_first_field_comes_under_a_new_name() {
     assert!(found.held.is_empty());
     assert_eq!(found.renewed["p.A"], "p.A$$v1");
 }
+
+fn with_contribution(mut entries: Entries, xml: &str) -> Entries {
+    let json = serde_json::json!({ "contributions": [{ "xml": xml }] });
+    entries.insert(
+        "intellij-svelte-dev.json".to_owned(),
+        json.to_string().into_bytes(),
+    );
+    entries
+}
+
+#[test]
+fn a_class_with_state_that_a_contribution_names_comes_under_a_new_name() {
+    let xml = "<applicationService serviceImplementation=\"p.A\"/>";
+    let running = with_contribution(jar(&[stateful(&["a"], 1)]), xml);
+    let built = with_contribution(jar(&[stateful(&["a", "more"], 1)]), xml);
+    let found = split(&running, &built);
+    assert!(found.held.is_empty());
+    assert_eq!(found.renewed["p.A"], "p.A$$v1");
+    assert!(found.merged.contains_key("p/A$$v1.class"));
+}
+
+#[test]
+fn a_class_with_state_that_no_contribution_names_still_waits() {
+    let xml = "<applicationService serviceImplementation=\"p.Other\"/>";
+    let running = with_contribution(jar(&[stateful(&["a"], 1)]), xml);
+    let built = with_contribution(jar(&[stateful(&["a", "more"], 1)]), xml);
+    assert!(split(&running, &built).held.contains_key("p.A"));
+}
