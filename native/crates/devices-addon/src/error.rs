@@ -11,6 +11,7 @@ pub(crate) enum ErrorName {
     Network,
     NotAllowed,
     NotFound,
+    NotReadable,
     NotSupported,
 }
 
@@ -21,6 +22,7 @@ impl ErrorName {
             Self::Network => "NetworkError",
             Self::NotAllowed => "NotAllowedError",
             Self::NotFound => "NotFoundError",
+            Self::NotReadable => "NotReadableError",
             Self::NotSupported => "NotSupportedError",
         }
     }

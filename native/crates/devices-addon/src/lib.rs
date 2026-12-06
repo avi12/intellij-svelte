@@ -5,6 +5,7 @@
 //! its thread, so the device is free again when `close` returns, which a dev run's swap needs.
 
 pub mod background;
+pub mod camera;
 mod error;
 pub mod gamepad;
 pub mod geolocation;
