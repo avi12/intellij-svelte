@@ -2,6 +2,17 @@
 // devices addon, so installWebApis puts none of it on the global scope.
 
 export { enableCameras } from "./camera/camera.ts";
+export { bluetooth } from "./bluetooth/bluetooth.ts";
+export type { BluetoothLEScanFilter, RequestDeviceOptions } from "./bluetooth/bluetooth.ts";
+export {
+  BluetoothCharacteristicProperties,
+  BluetoothDevice,
+  BluetoothRemoteGATTCharacteristic,
+  BluetoothRemoteGATTServer,
+  BluetoothRemoteGATTService
+} from "./bluetooth/device.ts";
+export { BluetoothUUID } from "./bluetooth/uuid.ts";
+export type { BluetoothServiceUUID } from "./bluetooth/uuid.ts";
 export * from "./enums.ts";
 export { GamepadEvent, gamepadEvents, getGamepads } from "./gamepad/gamepad.ts";
 export type { Gamepad } from "./gamepad/gamepad.ts";

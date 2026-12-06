@@ -99,6 +99,11 @@
       }
     },
     {
+      // These are the web's own property names: BluetoothCharacteristicProperties.read is not `isReadable`
+      "files": ["src/web-apis/devices/bluetooth/device.ts"],
+      "rules": { "naming/convention": "off" }
+    },
+    {
       // The processor's `Data` names which of the two the track's kind makes; the kind is only known at run time
       "files": ["src/web-apis/media/record/processor.ts"],
       "rules": { "typescript/consistent-type-assertions": "off" }

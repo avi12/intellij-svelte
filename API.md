@@ -72,6 +72,15 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `BidiDirection`                        | enum      | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
 | `bidiOf`                               | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
 | `BlobEvent`                            | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `bluetooth`                            | const     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `BluetoothCharacteristicProperties`    | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `BluetoothDevice`                      | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `BluetoothLEScanFilter`                | interface | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `BluetoothRemoteGATTCharacteristic`    | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `BluetoothRemoteGATTServer`            | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `BluetoothRemoteGATTService`           | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `BluetoothServiceUUID`                 | type      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `BluetoothUUID`                        | const     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `BookmarkCreateArg`                    | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `BookmarkMnemonic`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `BookmarkMnemonic`                     | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -649,6 +658,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `replaceRunConfigurationInDevelopment` | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `replaceSelection`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `requestAnimationFrame`                | function  | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `RequestDeviceOptions`                 | type      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `RequestFrame`                         | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `requestFrameSchema`                   | const     | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
 | `requestMIDIAccess`                    | function  | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
@@ -7238,7 +7248,8 @@ const DeviceErrorName = {
   NOT_ALLOWED: "NotAllowedError",
   INVALID_STATE: "InvalidStateError",
   NETWORK: "NetworkError",
-  NOT_SUPPORTED: "NotSupportedError"
+  NOT_SUPPORTED: "NotSupportedError",
+  SECURITY: "SecurityError"
 } as const;
 ```
 
@@ -11420,6 +11431,176 @@ Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelte
 
 ## Reference `intellij-svelte/web-apis/devices`
 
+### `bluetooth`
+
+const. The web's `navigator.bluetooth`.
+
+```ts
+const bluetooth: Bluetooth;
+```
+
+### `BluetoothCharacteristicProperties`
+
+class. The web's `BluetoothCharacteristicProperties`.
+
+```ts
+class BluetoothCharacteristicProperties {
+  readonly broadcast: boolean;
+  readonly read: boolean;
+  readonly writeWithoutResponse: boolean;
+  readonly write: boolean;
+  readonly notify: boolean;
+  readonly indicate: boolean;
+  readonly authenticatedSignedWrites: boolean;
+  readonly reliableWrite = false;
+  readonly writableAuxiliaries = false;
+  constructor(bits: number);
+}
+```
+
+### `BluetoothDevice`
+
+class. The web's `BluetoothDevice`: what `requestDevice` gives. It stays out of reach (its `gatt` cannot read any service) until `gatt.connect()`, and only for the services `requestDevice` named.
+
+```ts
+class BluetoothDevice extends EventTarget {
+  readonly id: string;
+  readonly name: string | undefined;
+  readonly gatt: BluetoothRemoteGATTServer;
+  ongattserverdisconnected: ((event: Event) => void) | null;
+  constructor({ advertisement, allowed }: { advertisement: BluetoothAdvertisement; allowed: ReadonlySet<string> });
+  dispatchEvent(event: Event): boolean;
+}
+```
+
+Example:
+
+```ts
+const device = await bluetooth.requestDevice({ filters: [{ services: ["heart_rate"] }] });
+device.addEventListener("gattserverdisconnected", () => console.log("gone"));
+```
+
+### `BluetoothLEScanFilter`
+
+interface. The web's `BluetoothLEScanFilter`.
+
+```ts
+interface BluetoothLEScanFilter {
+  services?: readonly BluetoothServiceUUID[];
+  name?: string;
+  namePrefix?: string;
+}
+```
+
+### `BluetoothRemoteGATTCharacteristic`
+
+class. The web's `BluetoothRemoteGATTCharacteristic`: a value of a service to read, write and watch.
+
+```ts
+class BluetoothRemoteGATTCharacteristic extends EventTarget {
+  readonly uuid: string;
+  readonly service: BluetoothRemoteGATTService;
+  readonly properties: BluetoothCharacteristicProperties;
+  value: DataView | null;
+  oncharacteristicvaluechanged: ((event: Event) => void) | null;
+  constructor({
+    uuid,
+    service,
+    properties,
+    connection
+  }: {
+    uuid: string;
+    service: BluetoothRemoteGATTService;
+    properties: number;
+    connection: Connection;
+  });
+  readValue(): Promise<DataView<ArrayBufferLike>>;
+  writeValueWithResponse(value: BufferSource): Promise<void>;
+  writeValueWithoutResponse(value: BufferSource): Promise<void>;
+  writeValue(value: BufferSource): Promise<void>;
+  startNotifications(): Promise<this>;
+  stopNotifications(): Promise<this>;
+}
+```
+
+Example:
+
+```ts
+const level = await characteristic.readValue();
+console.log(level.getUint8(0));
+```
+
+### `BluetoothRemoteGATTServer`
+
+class. The web's `BluetoothRemoteGATTServer`: the connection to a device. `disconnect()` releases it.
+
+```ts
+class BluetoothRemoteGATTServer {
+  readonly device: BluetoothDevice;
+  constructor({ device, id, allowed }: { device: BluetoothDevice; id: string; allowed: ReadonlySet<string> });
+  get connected(): boolean;
+  connect(): Promise<this>;
+  disconnect(): void;
+  getPrimaryServices(uuid?: BluetoothServiceUUID): Promise<BluetoothRemoteGATTService[]>;
+  getPrimaryService(uuid: BluetoothServiceUUID): Promise<BluetoothRemoteGATTService>;
+}
+```
+
+Example:
+
+```ts
+const server = await device.gatt.connect();
+const services = await server.getPrimaryServices();
+```
+
+### `BluetoothRemoteGATTService`
+
+class. The web's `BluetoothRemoteGATTService`.
+
+```ts
+class BluetoothRemoteGATTService {
+  readonly uuid: string;
+  readonly isPrimary = true;
+  readonly device: BluetoothDevice;
+  constructor({ uuid, device, connection }: { uuid: string; device: BluetoothDevice; connection: Connection });
+  getCharacteristics(uuid?: BluetoothServiceUUID): Promise<BluetoothRemoteGATTCharacteristic[]>;
+  getCharacteristic(uuid: BluetoothServiceUUID): Promise<BluetoothRemoteGATTCharacteristic>;
+}
+```
+
+Example:
+
+```ts
+const heart = await server.getPrimaryService("heart_rate");
+const measurement = await heart.getCharacteristic("heart_rate_measurement");
+```
+
+### `BluetoothServiceUUID`
+
+type. A UUID as the web takes it: a 16 or 32 bit number, a full UUID, or a name of the assigned numbers.
+
+```ts
+type BluetoothServiceUUID = number | string;
+```
+
+### `BluetoothUUID`
+
+const. The web's `BluetoothUUID`: turns the short forms of UUIDs into the full ones the device speaks.
+
+```ts
+const BluetoothUUID: {
+    canonicalUUID(alias: number): string;
+    getService(name: BluetoothServiceUUID): string;
+    getCharacteristic(name: BluetoothServiceUUID): string;
+};
+```
+
+Example:
+
+```ts
+BluetoothUUID.getService("heart_rate"); // "0000180d-0000-1000-8000-00805f9b34fb"
+```
+
 ### `DeviceErrorName`
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
@@ -11748,6 +11929,24 @@ interface PositionOptions {
   enableHighAccuracy?: boolean;
   timeout?: number;
 }
+```
+
+### `RequestDeviceOptions`
+
+type. The web's `RequestDeviceOptions`: filters, or `acceptAllDevices`.
+
+```ts
+type RequestDeviceOptions =
+  | {
+      readonly filters: readonly BluetoothLEScanFilter[];
+      readonly optionalServices?: readonly BluetoothServiceUUID[];
+      readonly acceptAllDevices?: false;
+    }
+  | {
+      readonly acceptAllDevices: true;
+      readonly optionalServices?: readonly BluetoothServiceUUID[];
+      readonly filters?: undefined;
+    };
 ```
 
 ### `requestMIDIAccess`

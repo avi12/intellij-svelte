@@ -112,6 +112,41 @@ export interface NativeCameraHandle {
   close: () => void;
 }
 
+/** What `scanBluetooth` answers: each device that advertised once. */
+export const bluetoothAdvertsSchema = z.array(
+  z.strictObject({
+    id: z.string(),
+    name: z.string().optional(),
+    services: z.array(z.string()),
+    rssi: z.number()
+  })
+);
+
+/** What `characteristics` of an open Bluetooth device answers. */
+export const characteristicInfosSchema = z.array(
+  z.strictObject({
+    uuid: z.string(),
+    properties: z.number()
+  })
+);
+
+/** A characteristic of an open Bluetooth device, by the UUIDs of it and its service. */
+export interface NativeCharacteristicAddress {
+  service: string;
+  characteristic: string;
+}
+
+/** An open Bluetooth LE device of the addon. */
+export interface NativeBluetoothHandle {
+  services: () => Promise<string[]>;
+  characteristics: (service: string) => Promise<unknown>;
+  read: (address: NativeCharacteristicAddress) => Promise<Uint8Array<ArrayBuffer>>;
+  write: (address: NativeCharacteristicAddress, data: Uint8Array, isWithResponse: boolean) => Promise<void>;
+  subscribe: (address: NativeCharacteristicAddress, onData: DeviceDataListener) => Promise<void>;
+  unsubscribe: (address: NativeCharacteristicAddress) => Promise<void>;
+  close: () => void;
+}
+
 /** What `readGamepads` answers. */
 export const gamepadsSchema = z.array(
   z.strictObject({
@@ -201,6 +236,8 @@ const devicesExportsSchema = z.looseObject({
     addonFunction<
       (rgba: Uint8Array, width: number, height: number, quality: number) => Promise<Uint8Array<ArrayBuffer>>
     >("encodeJpeg"),
+  scanBluetooth: addonFunction<(durationMs: number) => Promise<unknown>>("scanBluetooth"),
+  openBluetooth: addonFunction<(id: string) => Promise<NativeBluetoothHandle>>("openBluetooth"),
   readGamepads: addonFunction<() => unknown>("readGamepads"),
   locate: addonFunction<(isHighAccuracy: boolean) => Promise<unknown>>("locate")
 });

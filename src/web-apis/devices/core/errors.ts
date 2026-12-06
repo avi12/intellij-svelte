@@ -4,7 +4,8 @@ export const DeviceErrorName = {
   NOT_ALLOWED: "NotAllowedError",
   INVALID_STATE: "InvalidStateError",
   NETWORK: "NetworkError",
-  NOT_SUPPORTED: "NotSupportedError"
+  NOT_SUPPORTED: "NotSupportedError",
+  SECURITY: "SecurityError"
 } as const;
 
 /** One of `DeviceErrorName`'s values. */

@@ -1,4 +1,4 @@
-import type { DeviceDataListener, DevicesExports, NativeCameraHandle, NativeSerialOptions, NativeVideoFrame } from "#src/web-apis/devices/addon/exports.js";
+import type { DeviceDataListener, DevicesExports, NativeBluetoothHandle, NativeCameraHandle, NativeSerialOptions, NativeVideoFrame } from "#src/web-apis/devices/addon/exports.js";
 
 interface FakeSerialPort {
   path: string;
@@ -63,6 +63,23 @@ export function createFakeDevices() {
   ];
   /** The pictures a fake camera gives, newest last; each is one red pixel row of the size asked for. */
   const frames: NativeVideoFrame[] = [];
+  const bluetoothAdverts = [
+    {
+      id: "aabbccddeeff",
+      name: "Heart Strap",
+      services: ["0000180d-0000-1000-8000-00805f9b34fb"],
+      rssi: -50
+    },
+    {
+      id: "112233445566",
+      services: [],
+      rssi: -80
+    }
+  ];
+  /** What a fake Bluetooth device holds, by characteristic UUID. */
+  const bluetoothValues = new Map<string, Uint8Array<ArrayBuffer>>([
+    ["00002a37-0000-1000-8000-00805f9b34fb", new Uint8Array([0, 72])]
+  ]);
   const log: string[] = [];
   const written: number[][] = [];
   const listeners = new Map<string, DeviceDataListener>();
@@ -163,6 +180,37 @@ export function createFakeDevices() {
     },
     // A fake "JPEG": the marker bytes around the width and height, so a test sees what was encoded
     encodeJpeg: async (_rgba: Uint8Array, width: number, height: number) => new Uint8Array([0xff, 0xd8, width, height, 0xff, 0xd9]),
+    async scanBluetooth(durationMs: number) {
+      log.push(`scan ${durationMs}`);
+      return [...bluetoothAdverts];
+    },
+    async openBluetooth(id: string) {
+      log.push(`open ${id}`);
+      const handle: NativeBluetoothHandle = {
+        services: async () => ["0000180d-0000-1000-8000-00805f9b34fb"],
+        characteristics: async () => [
+          {
+            uuid: "00002a37-0000-1000-8000-00805f9b34fb",
+            properties: 0x12
+          }
+        ],
+        read: async ({ characteristic }) => bluetoothValues.get(characteristic) ?? new Uint8Array(),
+        async write({ characteristic }, data: Uint8Array) {
+          bluetoothValues.set(characteristic, new Uint8Array(data));
+          write(data);
+        },
+        async subscribe({ characteristic }, onData: DeviceDataListener) {
+          log.push(`subscribe ${characteristic}`);
+          listeners.set(characteristic, onData);
+        },
+        async unsubscribe({ characteristic }) {
+          log.push(`unsubscribe ${characteristic}`);
+          listeners.delete(characteristic);
+        },
+        close: closer(id)
+      };
+      return handle;
+    },
     readGamepads: () => [...gamepads],
     locate: async () => ({
       latitude: 32,
@@ -179,6 +227,7 @@ export function createFakeDevices() {
     gamepads,
     cameras,
     frames,
+    bluetoothAdverts,
     log,
     written,
     listeners
