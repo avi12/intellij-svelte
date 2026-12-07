@@ -11,6 +11,17 @@ use crate::jvm::classes::parse::parse;
 const OWNER: &str = "p/C";
 const ENTRY: &str = "p/C.class";
 const PRIVATE: u16 = 0x0002;
+const ICONST_0: u8 = 0x03;
+const ICONST_1: u8 = 0x04;
+const PUBLIC_FINAL_SUPER: u16 = 0x0031;
+const JAVA_21: u32 = 65;
+/// `iconst_0; ifeq` past the five bytes of the store that follows.
+const SKIP_STORE: [u8; 4] = [ICONST_0, opcodes::IFEQ, 0, 8];
+/// Where the switch of the test lands, from its own offset.
+const DEFAULT_JUMP: i32 = 20;
+const CASE_JUMP: i32 = 24;
+const FIRST_FRAME: usize = 4;
+const SECOND_FRAME: usize = 9;
 
 fn method(class: &mut ClassFile, name: &str, descriptor: &str, bytes: Vec<u8>) {
     let code = Code {
@@ -41,8 +52,8 @@ fn indexed(opcode: u8, index: u16) -> Vec<u8> {
 
 /// `class C { private int <name> = 1; ...; int read() { return <first>; } }`
 fn built(fields: &[&str], is_conditional: bool) -> Entries {
-    let mut class = ClassFile::new(65, OWNER, "java/lang/Object").unwrap();
-    class.access = 0x0031;
+    let mut class = ClassFile::new(JAVA_21, OWNER, "java/lang/Object").unwrap();
+    class.access = PUBLIC_FINAL_SUPER;
     let parent = class
         .pool
         .add_method(Reference {
@@ -70,11 +81,11 @@ fn built(fields: &[&str], is_conditional: bool) -> Entries {
                 descriptor: "I",
             })
             .unwrap();
-        if is_conditional && *name != "first" {
-            // `iconst_0; ifeq` past the store that follows
-            constructor.extend([0x03, 0x99, 0, 8]);
+        let is_skipped = is_conditional && *name != "first";
+        if is_skipped {
+            constructor.extend(SKIP_STORE);
         }
-        constructor.extend([opcodes::ALOAD_0, 0x04]);
+        constructor.extend([opcodes::ALOAD_0, ICONST_1]);
         constructor.extend(indexed(opcodes::PUTFIELD, index));
         if read.is_empty() {
             read = vec![opcodes::ALOAD_0];
@@ -178,7 +189,7 @@ fn a_descriptor_gives_its_parameters() {
 fn a_switch_is_as_long_as_its_padding_and_cases() {
     // `nop`, then a `tableswitch` of one case padded to the fourth byte
     let mut bytes = vec![0, opcodes::TABLESWITCH, 0, 0];
-    for value in [20_i32, 0, 0, 24] {
+    for value in [DEFAULT_JUMP, 0, 0, CASE_JUMP] {
         bytes.extend(value.to_be_bytes());
     }
     let found = decode(&bytes).unwrap();
@@ -190,12 +201,12 @@ fn a_switch_is_as_long_as_its_padding_and_cases() {
 fn written_frames_are_read_back() {
     let wanted = [
         Frame {
-            offset: 4,
+            offset: FIRST_FRAME,
             locals: vec![Type::Object(1), Type::Wide(4)],
             stack: vec![Type::Uninitialized(2)],
         },
         Frame {
-            offset: 9,
+            offset: SECOND_FRAME,
             locals: vec![Type::Top],
             stack: Vec::new(),
         },

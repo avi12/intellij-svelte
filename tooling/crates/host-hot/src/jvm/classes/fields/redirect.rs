@@ -13,6 +13,8 @@ use crate::jvm::classes::fields::{Rewritten, Running};
 
 /// Public, volatile, transient and synthetic: written by the accessors, seen by no serializer.
 const STATE_ACCESS: u16 = 0x10c1;
+/// The bytes of `getfield`, `putfield` and every call but two, which is why each replaces another.
+const CALL_LENGTH: usize = 3;
 /// What a call's name suggests when it hangs something on an event.
 const WIRING_CALLS: [&str; 3] = ["subscribe", "connect", "register"];
 
@@ -62,7 +64,7 @@ fn redirect_method(class: &mut ClassFile, i_method: usize, plan: &Plan) -> Optio
     for (offset, target) in uses {
         let index = call_index(class, &target)?;
         let [high, low] = index.to_be_bytes();
-        let bytes = code.bytes.get_mut(offset..offset + 3)?;
+        let bytes = code.bytes.get_mut(offset..offset + CALL_LENGTH)?;
         bytes.copy_from_slice(&[opcodes::INVOKESTATIC, high, low]);
         found.is_changed = true;
         found.read.extend(target.reads.filter(|_| !is_constructor));

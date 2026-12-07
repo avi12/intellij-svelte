@@ -67,11 +67,10 @@ pub(super) fn initial_value(wanted: &Wanted<'_>) -> Result<Option<String>, Strin
     for method in constructors(wanted.class) {
         let code = code_of(wanted.class, method).ok_or_else(unreadable)?;
         let count = stored(&code, wanted.setter);
-        if count == 0 {
-            continue;
-        }
-        if count > 1 {
-            return Err("is assigned more than once in a constructor".to_owned());
+        match count {
+            0 => continue,
+            1 => {}
+            _ => return Err("is assigned more than once in a constructor".to_owned()),
         }
         let statement = slice::statement(wanted, method, &code)?;
         let built = build::class_of(wanted, &code, &statement).ok_or_else(unreadable)?;

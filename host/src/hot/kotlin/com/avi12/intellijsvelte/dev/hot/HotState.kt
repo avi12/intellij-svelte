@@ -14,7 +14,8 @@ class HotState {
 
   internal fun find(slot: HotSlot<*>): HotCell? {
     for (cell in cells) {
-      if (cell.slot === slot) {
+      val isWanted = cell.slot === slot
+      if (isWanted) {
         return cell
       }
     }

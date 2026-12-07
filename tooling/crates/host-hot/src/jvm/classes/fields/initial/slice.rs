@@ -11,6 +11,11 @@ use crate::jvm::classes::fields::instructions::{
     decode, opcodes, parameters, width, Code, Instruction,
 };
 
+/// The shorts of one `LocalVariableTable` entry.
+const LOCAL_ENTRY: usize = 5;
+/// The instructions that keep a parameter in a field.
+const KEPT_PATTERN: usize = 3;
+
 /// A constructor parameter the statement reads, and how it is read back.
 pub(super) struct Restored {
     pub(super) local: u16,
@@ -50,7 +55,10 @@ fn local_names(class: &ClassFile, code: &Code) -> BTreeMap<u16, String> {
     };
     let (pairs, _) = table.body.as_chunks::<2>();
     let shorts: Vec<u16> = pairs.iter().copied().map(u16::from_be_bytes).collect();
-    let (entries, _) = shorts.get(1..).unwrap_or_default().as_chunks::<5>();
+    let (entries, _) = shorts
+        .get(1..)
+        .unwrap_or_default()
+        .as_chunks::<LOCAL_ENTRY>();
     entries
         .iter()
         .filter_map(|&[start, _, name, _, local]| {
@@ -86,7 +94,7 @@ fn kept_parameters(
         .filter_map(|found| found.locals().1)
         .collect();
     instructions
-        .windows(3)
+        .windows(KEPT_PATTERN)
         .filter_map(|window| {
             let [receiver, load, store] = window else {
                 return None;
@@ -138,7 +146,8 @@ pub(in crate::jvm::classes::fields) fn after_super(
 ) -> Option<usize> {
     let mut made = 0_usize;
     for (i_instruction, instruction) in instructions.iter().enumerate() {
-        if instruction.opcode == opcodes::NEW {
+        let is_new = instruction.opcode == opcodes::NEW;
+        if is_new {
             made += 1;
         }
         let is_constructor = instruction.opcode == opcodes::INVOKESPECIAL
@@ -199,7 +208,8 @@ impl Constructor<'_> {
             let [from, to, target] = [handler.start, handler.end, handler.target].map(usize::from);
             let is_inside = from >= start && to <= end && (start..end).contains(&target);
             let is_outside = (to <= start || from >= end) && !(start..end).contains(&target);
-            if !is_inside && !is_outside {
+            let is_partly_inside = !is_inside && !is_outside;
+            if is_partly_inside {
                 return Err("is set inside a try with other statements".to_owned());
             }
         }
@@ -314,7 +324,8 @@ pub(super) fn statement(
     let first = after_super(wanted.class, &constructor.instructions).ok_or_else(unreadable)?;
     let mut reason = None;
     for i_start in (first..=site).rev() {
-        if constructor.depths.get(i_start) != Some(&0) {
+        let is_mid_statement = constructor.depths.get(i_start) != Some(&0);
+        if is_mid_statement {
             continue;
         }
         match constructor.check(wanted, i_start, site) {

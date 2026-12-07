@@ -22,7 +22,8 @@ fn state<'a>(name: &str, class: &'a Class, is_static_only: bool) -> Option<&'a s
         .find_map(|(member, _)| (!is_static_only).then_some(member.name.as_str()));
     let kept = class.shape.members.iter().find_map(|(member, access)| {
         // The one field the rewrite adds holds only what `declared` lists
-        if member.name == STATE_FIELD {
+        let is_the_state = member.name == STATE_FIELD;
+        if is_the_state {
             return None;
         }
         let is_method = member.descriptor.starts_with('(');

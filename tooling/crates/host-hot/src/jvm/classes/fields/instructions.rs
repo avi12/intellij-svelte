@@ -2,56 +2,25 @@
 //! it jumps, what it does to the stack and which local it uses.
 
 use crate::jvm::classes::fields::class_file::{read_attributes, write_attributes, Attribute, Pool};
+use crate::jvm::classes::fields::instructions::stack::fixed;
 use crate::jvm::classes::parse::pool::Reader;
 
-pub(super) mod opcodes {
-    pub(crate) const ACONST_NULL: u8 = 0x01;
-    pub(crate) const LDC_W: u8 = 0x13;
-    pub(crate) const ILOAD: u8 = 0x15;
-    pub(crate) const ALOAD: u8 = 0x19;
-    pub(crate) const ILOAD_0: u8 = 0x1a;
-    pub(crate) const ILOAD_1: u8 = 0x1b;
-    pub(crate) const LLOAD_1: u8 = 0x1f;
-    pub(crate) const FLOAD_1: u8 = 0x23;
-    pub(crate) const DLOAD_1: u8 = 0x27;
-    pub(crate) const ALOAD_0: u8 = 0x2a;
-    pub(crate) const ALOAD_1: u8 = 0x2b;
-    pub(crate) const ISTORE: u8 = 0x36;
-    pub(crate) const ASTORE: u8 = 0x3a;
-    pub(crate) const ISTORE_0: u8 = 0x3b;
-    pub(crate) const ASTORE_3: u8 = 0x4e;
-    pub(crate) const DUP: u8 = 0x59;
-    pub(crate) const I2L: u8 = 0x85;
-    pub(crate) const L2I: u8 = 0x88;
-    pub(crate) const IINC: u8 = 0x84;
-    pub(crate) const GOTO: u8 = 0xa7;
-    pub(crate) const RET: u8 = 0xa9;
-    pub(crate) const TABLESWITCH: u8 = 0xaa;
-    pub(crate) const LOOKUPSWITCH: u8 = 0xab;
-    pub(crate) const IRETURN: u8 = 0xac;
-    pub(crate) const LRETURN: u8 = 0xad;
-    pub(crate) const FRETURN: u8 = 0xae;
-    pub(crate) const DRETURN: u8 = 0xaf;
-    pub(crate) const ARETURN: u8 = 0xb0;
-    pub(crate) const RETURN: u8 = 0xb1;
-    pub(crate) const GETSTATIC: u8 = 0xb2;
-    pub(crate) const PUTSTATIC: u8 = 0xb3;
-    pub(crate) const GETFIELD: u8 = 0xb4;
-    pub(crate) const PUTFIELD: u8 = 0xb5;
-    pub(crate) const INVOKEVIRTUAL: u8 = 0xb6;
-    pub(crate) const INVOKESPECIAL: u8 = 0xb7;
-    pub(crate) const INVOKESTATIC: u8 = 0xb8;
-    pub(crate) const INVOKEINTERFACE: u8 = 0xb9;
-    pub(crate) const INVOKEDYNAMIC: u8 = 0xba;
-    pub(crate) const NEW: u8 = 0xbb;
-    pub(crate) const ATHROW: u8 = 0xbf;
-    pub(crate) const CHECKCAST: u8 = 0xc0;
-    pub(crate) const WIDE: u8 = 0xc4;
-    pub(crate) const MULTIANEWARRAY: u8 = 0xc5;
-    pub(crate) const GOTO_W: u8 = 0xc8;
-    pub(crate) const JSR_W: u8 = 0xc9;
-    pub(crate) const NOP: u8 = 0x00;
-}
+pub(super) mod opcodes;
+mod stack;
+
+/// The bytes of one operand of a switch.
+const WORD: usize = size_of::<i32>();
+/// The words of a table switch before its cases: where it goes by default, then the lowest and
+/// highest case.
+const TABLE_HEADER: usize = 3;
+/// The lengths of instructions, with the opcode.
+const INDEXED: usize = 3;
+const WIDE_LENGTH: usize = 4;
+const ARRAY_OF_ARRAYS: usize = 4;
+const LONG_CALL: usize = 5;
+const WIDE_INCREMENT: usize = 6;
+/// The one-byte forms each kind of load and store has, for the first locals.
+const SHORT_FORMS: u8 = 4;
 
 #[derive(Debug, Clone, Copy)]
 pub(super) struct Instruction<'a> {
@@ -127,18 +96,19 @@ fn int_at(bytes: &[u8], offset: usize) -> Option<i32> {
 
 /// The bytes of a switch before its first four-byte operand.
 fn padding(offset: usize) -> usize {
-    3 - offset % 4
+    WORD - 1 - offset % WORD
 }
 
 fn switch_length(bytes: &[u8], offset: usize, opcode: u8) -> Option<usize> {
     let base = offset + 1 + padding(offset);
-    let words = if opcode == opcodes::TABLESWITCH {
-        let (low, high) = (int_at(bytes, base + 4)?, int_at(bytes, base + 8)?);
-        3 + usize::try_from(high.checked_sub(low)?.checked_add(1)?).ok()?
+    let is_table = opcode == opcodes::TABLESWITCH;
+    let words = if is_table {
+        let (low, high) = (int_at(bytes, base + WORD)?, int_at(bytes, base + 2 * WORD)?);
+        TABLE_HEADER + usize::try_from(high.checked_sub(low)?.checked_add(1)?).ok()?
     } else {
-        2 + 2 * usize::try_from(int_at(bytes, base + 4)?).ok()?
+        2 + 2 * usize::try_from(int_at(bytes, base + WORD)?).ok()?
     };
-    Some(base - offset + 4 * words)
+    Some(base - offset + WORD * words)
 }
 
 /// The length of the instruction at `offset`, with its opcode (JVMS 6.5).
@@ -146,23 +116,30 @@ fn length(bytes: &[u8], offset: usize) -> Option<usize> {
     let opcode = *bytes.get(offset)?;
     Some(match opcode {
         opcodes::TABLESWITCH | opcodes::LOOKUPSWITCH => switch_length(bytes, offset, opcode)?,
-        opcodes::WIDE if bytes.get(offset + 1) == Some(&opcodes::IINC) => 6,
-        opcodes::WIDE => 4,
-        0x10 | 0x12 | 0x15..=0x19 | 0x36..=0x3a | opcodes::RET | 0xbc => 2,
-        0x11
-        | 0x13
-        | 0x14
+        opcodes::WIDE if bytes.get(offset + 1) == Some(&opcodes::IINC) => WIDE_INCREMENT,
+        opcodes::WIDE => WIDE_LENGTH,
+        opcodes::BIPUSH
+        | opcodes::LDC
+        | opcodes::ILOAD..=opcodes::ALOAD
+        | opcodes::ISTORE..=opcodes::ASTORE
+        | opcodes::RET
+        | opcodes::NEWARRAY => 2,
+        opcodes::SIPUSH
+        | opcodes::LDC_W
+        | opcodes::LDC2_W
         | opcodes::IINC
-        | 0x99..=0xa8
-        | 0xb2..=0xb8
+        | opcodes::IFEQ..=opcodes::JSR
+        | opcodes::GETSTATIC..=opcodes::INVOKESTATIC
         | opcodes::NEW
-        | 0xbd
+        | opcodes::ANEWARRAY
         | opcodes::CHECKCAST
-        | 0xc1
-        | 0xc6
-        | 0xc7 => 3,
-        opcodes::MULTIANEWARRAY => 4,
-        opcodes::INVOKEINTERFACE | opcodes::INVOKEDYNAMIC | opcodes::GOTO_W | opcodes::JSR_W => 5,
+        | opcodes::INSTANCEOF
+        | opcodes::IFNULL
+        | opcodes::IFNONNULL => INDEXED,
+        opcodes::MULTIANEWARRAY => ARRAY_OF_ARRAYS,
+        opcodes::INVOKEINTERFACE | opcodes::INVOKEDYNAMIC | opcodes::GOTO_W | opcodes::JSR_W => {
+            LONG_CALL
+        }
         _ => 1,
     })
 }
@@ -171,7 +148,11 @@ fn length(bytes: &[u8], offset: usize) -> Option<usize> {
 pub(super) fn decode(bytes: &[u8]) -> Option<Vec<Instruction<'_>>> {
     let mut found = Vec::new();
     let mut offset = 0;
-    while offset < bytes.len() {
+    loop {
+        let is_done = offset >= bytes.len();
+        if is_done {
+            break;
+        }
         let next = offset + length(bytes, offset)?;
         found.push(Instruction {
             offset,
@@ -211,82 +192,6 @@ pub(super) fn parameters(descriptor: &str) -> Option<(Vec<&str>, &str)> {
     Some((found, returned))
 }
 
-/// The slots an instruction whose effect its opcode alone says takes and puts.
-const fn fixed(opcode: u8) -> (usize, usize) {
-    match opcode {
-        0x01..=0x08
-        | 0x0b..=0x0d
-        | 0x10..=0x13
-        | 0x15
-        | 0x17
-        | 0x19
-        | 0x1a..=0x1d
-        | 0x22..=0x25
-        | 0x2a..=0x2d
-        | 0xa8
-        | opcodes::NEW => (0, 1),
-        0x09 | 0x0a | 0x0e | 0x0f | 0x14 | 0x16 | 0x18 | 0x1e..=0x21 | 0x26..=0x29 => (0, 2),
-        0x36
-        | 0x38
-        | 0x3a
-        | 0x3b..=0x3e
-        | 0x43..=0x46
-        | 0x4b..=0x4e
-        | 0x57
-        | 0x99..=0x9e
-        | opcodes::TABLESWITCH
-        | opcodes::LOOKUPSWITCH
-        | 0xac
-        | 0xae
-        | 0xb0
-        | opcodes::ATHROW
-        | 0xc2
-        | 0xc3
-        | 0xc6
-        | 0xc7 => (1, 0),
-        0x37 | 0x39 | 0x3f..=0x42 | 0x47..=0x4a | 0x58 | 0x9f..=0xa6 | 0xad | 0xaf => (2, 0),
-        0x4f | 0x51 | 0x53..=0x56 => (3, 0),
-        0x50 | 0x52 => (4, 0),
-        0x2e
-        | 0x30
-        | 0x32..=0x35
-        | 0x60
-        | 0x62
-        | 0x64
-        | 0x66
-        | 0x68
-        | 0x6a
-        | 0x6c
-        | 0x6e
-        | 0x70
-        | 0x72
-        | 0x78
-        | 0x7a
-        | 0x7c
-        | 0x7e
-        | 0x80
-        | 0x82
-        | 0x88
-        | 0x89
-        | 0x8e
-        | 0x90
-        | 0x95
-        | 0x96 => (2, 1),
-        0x2f | 0x31 => (2, 2),
-        0x59 | 0x85 | 0x87 | 0x8c | 0x8d => (1, 2),
-        0x5a => (2, 3),
-        0x5b => (3, 4),
-        0x5c => (2, 4),
-        0x5d => (3, 5),
-        0x5e => (4, 6),
-        0x79 | 0x7b | 0x7d => (3, 2),
-        0x61 | 0x63 | 0x65 | 0x67 | 0x69 | 0x6b | 0x6d | 0x6f | 0x71 | 0x73 | 0x7f | 0x81
-        | 0x83 => (4, 2),
-        0x94 | 0x97 | 0x98 => (4, 1),
-        _ => (0, 0),
-    }
-}
-
 impl Instruction<'_> {
     /// The first two operand bytes, which index the pool.
     pub(super) fn index(&self) -> Option<u16> {
@@ -301,8 +206,8 @@ impl Instruction<'_> {
     pub(super) fn is_terminal(&self) -> bool {
         matches!(
             self.opcode,
-            opcodes::GOTO | opcodes::TABLESWITCH | opcodes::LOOKUPSWITCH | 0xac
-                ..=0xb1 | opcodes::ATHROW | opcodes::GOTO_W
+            opcodes::GOTO | opcodes::TABLESWITCH | opcodes::LOOKUPSWITCH | opcodes::IRETURN
+                ..=opcodes::RETURN | opcodes::ATHROW | opcodes::GOTO_W
         )
     }
 
@@ -310,8 +215,8 @@ impl Instruction<'_> {
         let base = padding(self.offset);
         let mut targets = vec![int_at(self.operands, base)?];
         let is_table = self.opcode == opcodes::TABLESWITCH;
-        let (first, step) = if is_table { (12, 4) } else { (12, 8) };
-        let mut position = base + first;
+        let step = if is_table { WORD } else { 2 * WORD };
+        let mut position = base + TABLE_HEADER * WORD;
         while let Some(target) = int_at(self.operands, position) {
             targets.push(target);
             position += step;
@@ -322,7 +227,7 @@ impl Instruction<'_> {
     /// The offsets this instruction can jump to.
     pub(super) fn targets(&self) -> Option<Vec<usize>> {
         let relative = match self.opcode {
-            0x99..=0xa8 | 0xc6 | 0xc7 => {
+            opcodes::IFEQ..=opcodes::JSR | opcodes::IFNULL | opcodes::IFNONNULL => {
                 let found = self.operands.try_into().ok().map(i16::from_be_bytes)?;
                 vec![i32::from(found)]
             }
@@ -343,7 +248,7 @@ impl Instruction<'_> {
             let inner = self.operands.first().copied().unwrap_or_default();
             let index = self
                 .operands
-                .get(1..3)
+                .get(1..INDEXED)
                 .and_then(|found| Reader(found).short());
             (inner, index)
         } else {
@@ -352,18 +257,23 @@ impl Instruction<'_> {
         match opcode {
             opcodes::IINC => (operand, operand),
             opcodes::ILOAD..=opcodes::ALOAD | opcodes::RET => (operand, None),
-            opcodes::ILOAD_0..=0x2d => (Some(u16::from((opcode - opcodes::ILOAD_0) % 4)), None),
+            opcodes::ILOAD_0..=opcodes::ALOAD_3 => (
+                Some(u16::from((opcode - opcodes::ILOAD_0) % SHORT_FORMS)),
+                None,
+            ),
             opcodes::ISTORE..=opcodes::ASTORE => (None, operand),
-            opcodes::ISTORE_0..=opcodes::ASTORE_3 => {
-                (None, Some(u16::from((opcode - opcodes::ISTORE_0) % 4)))
-            }
+            opcodes::ISTORE_0..=opcodes::ASTORE_3 => (
+                None,
+                Some(u16::from((opcode - opcodes::ISTORE_0) % SHORT_FORMS)),
+            ),
             _ => (None, None),
         }
     }
 
     fn invoked(&self, pool: &Pool) -> Option<(usize, usize)> {
         let index = self.index()?;
-        let descriptor = if self.opcode == opcodes::INVOKEDYNAMIC {
+        let is_dynamic = self.opcode == opcodes::INVOKEDYNAMIC;
+        let descriptor = if is_dynamic {
             pool.dynamic_descriptor(index)?
         } else {
             pool.reference(index)?.descriptor
@@ -382,7 +292,7 @@ impl Instruction<'_> {
             opcodes::PUTSTATIC => (field()?, 0),
             opcodes::GETFIELD => (1, field()?),
             opcodes::PUTFIELD => (field()? + 1, 0),
-            0xb6..=opcodes::INVOKEDYNAMIC => self.invoked(pool)?,
+            opcodes::INVOKEVIRTUAL..=opcodes::INVOKEDYNAMIC => self.invoked(pool)?,
             opcodes::MULTIANEWARRAY => (usize::from(*self.operands.get(2)?), 1),
             opcodes::WIDE => fixed(*self.operands.first()?),
             other => fixed(other),

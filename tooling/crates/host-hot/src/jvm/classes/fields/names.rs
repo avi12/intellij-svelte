@@ -12,6 +12,9 @@ pub(super) const FIELDS_ATTRIBUTE: &str = "IntellijSvelteHotFields";
 /// In the name of every class the rewrite writes.
 pub(in crate::jvm::classes) const GENERATED_MARK: &str = "$$hot$";
 
+const FNV_BASIS: u32 = 0x811c_9dc5;
+const FNV_PRIME: u32 = 0x0100_0193;
+
 /// The class that reads and writes one field. Its type is part of the name: a retyped field is a
 /// new one, and no generated class ever changes shape.
 pub(super) fn accessor(owner: &str, field: &str, descriptor: &str) -> String {
@@ -25,7 +28,7 @@ pub(super) fn delegate_getter(owner: &str, getter: &str, returned: &str) -> Stri
 
 /// FNV-1a: stable from one run to the next, which the names must be.
 fn hash(text: &str) -> u32 {
-    text.bytes().fold(0x811c_9dc5, |found, byte| {
-        (found ^ u32::from(byte)).wrapping_mul(0x0100_0193)
+    text.bytes().fold(FNV_BASIS, |found, byte| {
+        (found ^ u32::from(byte)).wrapping_mul(FNV_PRIME)
     })
 }

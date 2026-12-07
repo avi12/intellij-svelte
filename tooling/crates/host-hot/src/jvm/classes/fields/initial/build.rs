@@ -10,6 +10,8 @@ use crate::jvm::classes::fields::initial::Wanted;
 use crate::jvm::classes::fields::instructions::{decode, opcodes, Code, Handler};
 use crate::jvm::classes::fields::names::GENERATED_MARK;
 
+/// What the operands of a switch are aligned to.
+const SWITCH_ALIGNMENT: usize = size_of::<i32>();
 const PUBLIC_STATIC: u16 = 0x0009;
 const PRIVATE: u16 = 0x0002;
 const SUPER: u16 = 0x0020;
@@ -30,21 +32,20 @@ fn prologue(class: &mut ClassFile, statement: &Statement) -> Option<Vec<u8>> {
             bytes.push(opcodes::CHECKCAST);
             bytes.extend(class.pool.add_class(name)?.to_be_bytes());
         }
-        // `istore`, `lstore`, `fstore`, `dstore`, `astore`
-        let kind = match descriptor {
-            "J" => 1,
-            "F" => 2,
-            "D" => 3,
-            _ if is_reference => 4,
-            _ => 0,
-        };
-        bytes.push(opcodes::ISTORE + kind);
+        bytes.push(match descriptor {
+            "J" => opcodes::LSTORE,
+            "F" => opcodes::FSTORE,
+            "D" => opcodes::DSTORE,
+            _ if is_reference => opcodes::ASTORE,
+            _ => opcodes::ISTORE,
+        });
         bytes.push(u8::try_from(restored.local).ok()?);
     }
     // A switch is padded by its offset, so the statement keeps its offset's remainder
-    while bytes.len() % 4 != statement.start % 4 {
-        bytes.push(opcodes::NOP);
-    }
+    let aligned = (statement.start % SWITCH_ALIGNMENT + SWITCH_ALIGNMENT
+        - bytes.len() % SWITCH_ALIGNMENT)
+        % SWITCH_ALIGNMENT;
+    bytes.extend(std::iter::repeat_n(opcodes::NOP, aligned));
     Some(bytes)
 }
 
@@ -76,9 +77,11 @@ fn moved(
         }
         local += u16::try_from(held.slots()).ok()?;
     }
-    while locals.last() == Some(&Type::Top) {
-        locals.pop();
-    }
+    let known = locals
+        .iter()
+        .rposition(|held| *held != Type::Top)
+        .map_or(0, |last| last + 1);
+    locals.truncate(known);
     Some(Frame {
         offset: shifted(frame.offset, statement, base)?.into(),
         locals,

@@ -12,6 +12,8 @@ use crate::jvm::classes::parse::{ACC_FINAL, ACC_INTERFACE, ACC_PRIVATE, ACC_STAT
 const ACC_SYNTHETIC: u16 = 0x1000;
 /// What marks a class the platform writes to disk by reading it reflectively.
 const SERIALIZED_ANNOTATIONS: &str = "Lcom/intellij/util/xmlb/annotations/";
+/// The instructions of a setter's null check.
+const NULL_CHECK: usize = 3;
 const SERIALIZABLE: &str = "java/io/Serializable";
 const OBJECT: &str = "java/lang/Object";
 const LAZY: &str = "kotlin/Lazy";
@@ -121,7 +123,8 @@ fn is_own_alone(classes: &Classes, class: &ClassFile, signature: (&str, &str)) -
     };
     let mut queue = supertypes(class);
     while let Some(name) = queue.pop() {
-        if name == OBJECT {
+        let is_root = name == OBJECT;
+        if is_root {
             continue;
         }
         let Some(found) = classes.get(&name) else {
@@ -168,7 +171,7 @@ fn checked<'a, 'b>(class: &ClassFile, code: &'b [Instruction<'a>]) -> &'b [Instr
         .get(2)
         .and_then(|call| class.pool.reference(call.index()?))
         .is_some_and(|call| call.name == "checkNotNullParameter");
-    code.get(if is_checked { 3 } else { 0 }..)
+    code.get(if is_checked { NULL_CHECK } else { 0 }..)
         .unwrap_or_default()
 }
 
@@ -176,7 +179,8 @@ fn shortcut(class: &ClassFile, method: &Item) -> Option<Shortcut> {
     let code = code_of(class, method)?;
     let instructions = decode(&code.bytes)?;
     let (receiver, rest) = checked(class, &instructions).split_first()?;
-    if receiver.opcode != opcodes::ALOAD_0 {
+    let is_on_this = receiver.opcode == opcodes::ALOAD_0;
+    if !is_on_this {
         return None;
     }
     match rest {

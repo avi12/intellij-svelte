@@ -142,7 +142,11 @@ impl Pool {
     fn read(reader: &mut Reader<'_>) -> Option<Self> {
         let count = usize::from(reader.short()?);
         let mut entries = Self::new();
-        while entries.0.len() < count {
+        loop {
+            let is_listed = entries.0.len() < count;
+            if !is_listed {
+                break;
+            }
             let tag = reader.byte()?;
             let before = reader.0;
             pool::constant(tag, reader)?;

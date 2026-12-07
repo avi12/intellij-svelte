@@ -27,11 +27,13 @@ class HotSlot<T : Any>(
 
   private val state: VarHandle by lazy { inside.findVarHandle(owner, STATE_FIELD, HotState::class.java) }
 
+  /** What the field holds on `target`, made first if the object has none and `initial` can make it. */
   fun get(
     target: Any,
     initial: String?
   ): T? = type.cast(cell(target, initial)?.reference)
 
+  /** Stores a reference in the field of `target`. */
   fun set(
     target: Any,
     value: Any?
@@ -45,6 +47,7 @@ class HotSlot<T : Any>(
     initial: String?
   ): Long = cell(target, initial)?.bits ?: 0L
 
+  /** Stores the bits of a primitive in the field of `target`. */
   fun setBits(
     target: Any,
     bits: Long
@@ -54,11 +57,10 @@ class HotSlot<T : Any>(
 
   private fun stateOf(target: Any): HotState {
     val found = state.getVolatile(target) as HotState?
-    if (found != null) {
-      return found
+    return found ?: run {
+      state.compareAndSet(target, null, HotState())
+      state.getVolatile(target) as HotState
     }
-    state.compareAndSet(target, null, HotState())
-    return state.getVolatile(target) as HotState
   }
 
   private fun cell(
@@ -67,7 +69,8 @@ class HotSlot<T : Any>(
   ): HotCell? {
     val held = stateOf(target)
     val found = held.find(this)
-    if (found != null || initial == null) {
+    val isSettled = found != null || initial == null
+    if (isSettled) {
       return found
     }
     return synchronized(held) {

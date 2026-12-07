@@ -194,7 +194,8 @@ pub(super) fn parse(bytes: &[u8]) -> Option<Class> {
             let names = fixed_names(&pool, name, body)?;
             class.shape.fixed.insert(name.to_owned(), names);
         }
-        if name == FIELDS_ATTRIBUTE {
+        let is_field_list = name == FIELDS_ATTRIBUTE;
+        if is_field_list {
             class.declared = declared(&pool, body);
         }
     }

@@ -154,11 +154,13 @@ impl Writer {
             descriptor: taken,
         };
         let is_float = descriptor == "F";
-        if is_float && !is_to_bits {
+        let is_float_read = is_float && !is_to_bits;
+        if is_float_read {
             body.push(opcodes::L2I);
         }
         self.invoke(body, opcodes::INVOKESTATIC, call)?;
-        if is_float && is_to_bits {
+        let is_float_write = is_float && is_to_bits;
+        if is_float_write {
             body.push(opcodes::I2L);
         }
         Some(())

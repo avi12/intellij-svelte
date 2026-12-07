@@ -3,7 +3,21 @@
 use crate::jvm::classes::fields::instructions::parameters;
 use crate::jvm::classes::parse::pool::Reader;
 
+/// The tags of the verification types.
+const TOP: u8 = 0;
+const INTEGER: u8 = 1;
+const FLOAT: u8 = 2;
+const DOUBLE: u8 = 3;
+const LONG: u8 = 4;
+const NULL: u8 = 5;
+const UNINITIALIZED_THIS: u8 = 6;
+const OBJECT: u8 = 7;
+const UNINITIALIZED: u8 = 8;
+/// The kinds of stored frame, by the first or last of each range.
 const SAME_LIMIT: u8 = 63;
+const SAME_ONE_FIRST: u8 = 64;
+const CHOP_FIRST: u8 = 248;
+const APPEND_FIRST: u8 = 252;
 const SAME_ONE_LIMIT: u8 = 127;
 const SAME_ONE_EXTENDED: u8 = 247;
 const CHOP_LIMIT: u8 = 250;
@@ -15,7 +29,7 @@ const FULL: u8 = 255;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Type {
     Top,
-    /// The tags 1, 2, 5 and 6.
+    /// A type of one word that names nothing.
     Simple(u8),
     Wide(u8),
     Object(u16),
@@ -33,25 +47,25 @@ impl Type {
 
     fn read(reader: &mut Reader<'_>) -> Option<Self> {
         Some(match reader.byte()? {
-            0 => Self::Top,
-            tag @ (1 | 2 | 5 | 6) => Self::Simple(tag),
-            tag @ (3 | 4) => Self::Wide(tag),
-            7 => Self::Object(reader.short()?),
-            8 => Self::Uninitialized(reader.short()?),
+            TOP => Self::Top,
+            tag @ (INTEGER | FLOAT | NULL | UNINITIALIZED_THIS) => Self::Simple(tag),
+            tag @ (DOUBLE | LONG) => Self::Wide(tag),
+            OBJECT => Self::Object(reader.short()?),
+            UNINITIALIZED => Self::Uninitialized(reader.short()?),
             _ => return None,
         })
     }
 
     fn write(self, out: &mut Vec<u8>) {
         match self {
-            Self::Top => out.push(0),
+            Self::Top => out.push(TOP),
             Self::Simple(tag) | Self::Wide(tag) => out.push(tag),
             Self::Object(index) => {
-                out.push(7);
+                out.push(OBJECT);
                 out.extend(index.to_be_bytes());
             }
             Self::Uninitialized(offset) => {
-                out.push(8);
+                out.push(UNINITIALIZED);
                 out.extend(offset.to_be_bytes());
             }
         }
@@ -68,15 +82,15 @@ pub(super) struct Frame {
 /// The frame a method starts with, of which only the count of locals matters: the first stored
 /// frame may keep or drop some.
 pub(super) fn initial(descriptor: &str, class: &dyn Fn(&str) -> Option<u16>) -> Option<Frame> {
-    let mut locals = vec![Type::Simple(6)];
+    let mut locals = vec![Type::Simple(UNINITIALIZED_THIS)];
     for parameter in parameters(descriptor)?.0 {
         locals.push(match parameter.bytes().next()? {
-            b'J' => Type::Wide(4),
-            b'D' => Type::Wide(3),
-            b'F' => Type::Simple(2),
+            b'J' => Type::Wide(LONG),
+            b'D' => Type::Wide(DOUBLE),
+            b'F' => Type::Simple(FLOAT),
             b'L' => Type::Object(class(parameter.strip_prefix('L')?.strip_suffix(';')?)?),
             b'[' => Type::Object(class(parameter)?),
-            _ => Type::Simple(1),
+            _ => Type::Simple(INTEGER),
         });
     }
     Some(Frame {
@@ -98,7 +112,7 @@ fn next(reader: &mut Reader<'_>, kind: u8, last: &Frame) -> Option<(usize, Frame
     };
     let delta = match kind {
         0..=SAME_LIMIT => usize::from(kind),
-        64..=SAME_ONE_LIMIT => {
+        SAME_ONE_FIRST..=SAME_ONE_LIMIT => {
             frame.stack = types(reader, 1)?;
             usize::from(kind - SAME_LIMIT - 1)
         }
@@ -106,7 +120,7 @@ fn next(reader: &mut Reader<'_>, kind: u8, last: &Frame) -> Option<(usize, Frame
             let delta = usize::from(reader.short()?);
             match kind {
                 SAME_ONE_EXTENDED => frame.stack = types(reader, 1)?,
-                248..=CHOP_LIMIT => {
+                CHOP_FIRST..=CHOP_LIMIT => {
                     let kept = frame
                         .locals
                         .len()
@@ -114,7 +128,7 @@ fn next(reader: &mut Reader<'_>, kind: u8, last: &Frame) -> Option<(usize, Frame
                     frame.locals.truncate(kept);
                 }
                 SAME_EXTENDED => {}
-                252..=APPEND_LIMIT => {
+                APPEND_FIRST..=APPEND_LIMIT => {
                     let added = types(reader, (kind - SAME_EXTENDED).into())?;
                     frame.locals.extend(added);
                 }
