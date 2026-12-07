@@ -10,9 +10,10 @@ use crate::host::descriptor::{
 use crate::host::snapshot::Host;
 
 /// The folders of the main source set, as `host/build.gradle.kts` puts it together.
-const CODE_FOLDERS: [&str; 5] = [
+const CODE_FOLDERS: [&str; 6] = [
     "src/main/kotlin/",
     "src/main/java/",
+    "src/hot/kotlin/",
     "src/css/kotlin/",
     "src/jcef/kotlin/",
     "src/nojcef/kotlin/",
