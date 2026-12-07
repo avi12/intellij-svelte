@@ -13,6 +13,14 @@ export { ToolWindowAnchor } from "#src/pipeline/kinds/views/tool-window.js";
 export type { ToolWindowOptions } from "#src/pipeline/kinds/views/tool-window.js";
 
 export { defineExtension } from "#src/extensions/define.js";
+export { defineExtensionPoint } from "#src/extensions/point/define-point.js";
+export type {
+  ExtensionPointOptions,
+  PointImplementation,
+  PointMethod,
+  PointParameter
+} from "#src/extensions/point/define-point.js";
+export { PointType } from "#src/extensions/point/point-type.js";
 export type { ExtensionDefinition, ExtensionOptions, Handle, PointName } from "#src/extensions/types.js";
 export {
   defineAction,

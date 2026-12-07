@@ -3,6 +3,9 @@ package com.avi12.intellijsvelte.dev.internal
 import com.avi12.intellijsvelte.dev.Contribution
 import com.avi12.intellijsvelte.dev.register.OwnPoints
 import com.avi12.intellijsvelte.dev.register.PROJECT_AREA
+import com.intellij.ide.plugins.IdeaPluginDescriptorImpl
+import com.intellij.ide.plugins.PluginDependencyImpl
+import com.intellij.ide.plugins.PluginManager
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.extensions.ExtensionPointDescriptor
@@ -44,6 +47,24 @@ internal class InternalOwnPoints : OwnPoints {
     for (area in areas.filterIsInstance<ExtensionsAreaImpl>()) {
       area.registerExtensionPoints(listOf(descriptor), plugin)
       Disposer.register(parent) { area.unregisterExtensionPoints(listOf(descriptor), plugin) }
+      registerWaiting(area, descriptor.getQualifiedName(plugin))
+    }
+  }
+
+  /**
+   * The extensions loaded plugins declare for a point that was not there when they loaded: the platform skipped them,
+   * and keeps them on each descriptor.
+   */
+  private fun registerWaiting(
+    area: ExtensionsAreaImpl,
+    point: String
+  ) {
+    for (loaded in PluginManager.getLoadedPlugins().filterIsInstance<IdeaPluginDescriptorImpl>()) {
+      val optional = loaded.dependencies.filterIsInstance<PluginDependencyImpl>().mapNotNull { it.subDescriptor }
+      for (source in listOf(loaded) + optional) {
+        val waiting = source.extensions[point] ?: continue
+        area.registerExtensions(mapOf(point to waiting), source, null)
+      }
     }
   }
 }

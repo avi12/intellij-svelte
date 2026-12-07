@@ -102,6 +102,7 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.tree.ts`                | Badges, hidden files, groups and nodes of the project view: `defineTreeDecorator({ filePatterns, run, children })`                                                   |
 | `<name>.injection.ts`           | Another language inside strings: `defineInjection({ into: { filePatterns, pattern }, language })`                                                                    |
 | `<name>.extension.ts`           | Any extension point of the IDE: `export const extension = defineExtension("com.intellij.<point>", { ... })`                                                          |
+| `<name>.point.ts`               | An extension point of your own: `export const point = defineExtensionPoint({ name, methods })`                                                                       |
 | `<name>.theme.ts`               | A theme: `export const theme = defineTheme({ name, colors, ui, editorScheme })`; no `isDark` makes light and dark                                                    |
 | `<name>.postfix.ts`             | Postfix completion, `expr.key`: `definePostfixTemplates({ filePatterns, languages, templates })`                                                                     |
 | `<name>.rename.ts`              | Shift+F6 as text edits, with a preview: `defineRename({ filePatterns, prepare, run })`                                                                               |
@@ -683,6 +684,36 @@ defineGrammar({
 - `format` is Reformat Code and the indent of Enter: `indent` rules, and `spaceAround`, `spaceBefore`, `spaceAfter`,
   `noSpaceBefore`, `noSpaceAfter` tokens (literals or token names). What it does not list stays as written
 - `quotes` are typed in pairs; every `grammar` language has a color settings page, showing `sample`
+
+## An API for other plugins
+
+`<name>.point.ts` declares an extension point other plugins implement, and the build writes its interface,
+`<your plugin id>.<Name>` (here `com.example.greetings.Greeter`)
+
+```ts
+export const point = defineExtensionPoint({
+  name: "greeter",
+  methods: { greet: { parameters: [{ name: "name", type: PointType.STRING }], returns: PointType.STRING } }
+});
+
+// Anywhere in your plugin
+const greeters = await point.extensions();
+const greetings = await Promise.all(greeters.map(greeter => greeter.greet("Ada")));
+```
+
+The other plugin compiles against your plugin's zip and says in its `plugin.xml`
+
+```xml
+<depends>com.example.greetings</depends>
+<extensions defaultExtensionNs="com.example.greetings">
+  <greeter implementation="com.other.PirateGreeter"/>
+</extensions>
+```
+
+Its `<depends>` is what lets its classes see your interface. Methods run in the IDE on a background thread; pass
+`bridge.on(greeter, "readAction")` on when one needs a read action. `area: ExtensionPointArea.PROJECT` keeps a set of
+implementations per project. Under `dev`, a point added, changed, renamed or removed applies live; changing its methods
+gives the interface a new class, so plugins compiled against the old one must be built again
 
 ## Any extension point
 

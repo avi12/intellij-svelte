@@ -9,6 +9,7 @@ import type { PlannedFile } from "#src/manifest/files.js";
 import { planDeclared, writeDeclared } from "#src/manifest/plan.js";
 import { copyAddons } from "#src/native-addon/build.js";
 import { Addon } from "#src/native-addon/platform.js";
+import { withEntrypointPoints } from "#src/pipeline/descriptor/own-points.js";
 import { applyI18n, readI18n, withPrelude } from "#src/toolchain/i18n.js";
 
 import { bundlerResolve, pluginAliases } from "./bundle/aliases.ts";
@@ -188,7 +189,10 @@ export async function prepareProject({
   }
 
   const declared = planDeclared({
-    config,
+    config: withEntrypointPoints({
+      config,
+      plan
+    }),
     root
   });
   const depends = config.declarative?.depends ?? [];

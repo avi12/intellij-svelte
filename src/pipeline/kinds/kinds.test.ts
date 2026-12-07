@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { configSchema } from "#src/entrypoints/options.js";
 
 import { actionKind } from "./actions/action.ts";
+import { extensionPointKind } from "./api/extension-point.ts";
 import { backgroundKind } from "./background.ts";
 import { editorTabsKind } from "./cosmetics/editor-tabs.ts";
 import { fileIconsKind } from "./cosmetics/file-icons.ts";
@@ -63,6 +64,7 @@ test("the registry lists every kind once, each naming its entrypoints by a `name
     indexKind.kind,
     injectionKind.kind,
     treeKind.kind,
+    extensionPointKind.kind,
     projectTemplateKind.kind,
     fileTemplateKind.kind,
     checkinKind.kind,

@@ -1,4 +1,5 @@
 import { actionKind } from "./actions/action.ts";
+import { extensionPointKind } from "./api/extension-point.ts";
 import { backgroundKind } from "./background.ts";
 import { editorTabsKind } from "./cosmetics/editor-tabs.ts";
 import { fileIconsKind } from "./cosmetics/file-icons.ts";
@@ -50,6 +51,7 @@ export const KINDS: readonly EntrypointKind[] = [
   bindKind(indexKind),
   bindKind(injectionKind),
   bindKind(treeKind),
+  bindKind(extensionPointKind),
   bindKind(projectTemplateKind),
   bindKind(fileTemplateKind),
   bindKind(checkinKind),

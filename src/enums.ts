@@ -12,6 +12,7 @@ export { BannerStatus } from "./protocol/areas/editor/banner.ts";
 export { DiagnosticSeverity, FixScope } from "./protocol/areas/language/diagnostics.ts";
 export { ExtensionOs } from "./manifest/point-schema.ts";
 export { ExtensionPointArea } from "./manifest/declarative.ts";
+export { PointType } from "./extensions/point/point-type.ts";
 export * from "./manifest/generated/enums.ts";
 export { FontStyle, ThemeParent } from "./theme/types.ts";
 export { HighlighterLayer, LineStatus } from "./protocol/areas/editor/decorations.ts";

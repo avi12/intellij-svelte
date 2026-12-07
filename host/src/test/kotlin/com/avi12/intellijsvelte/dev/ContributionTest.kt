@@ -2,6 +2,8 @@ package com.avi12.intellijsvelte.dev
 
 import com.avi12.intellijsvelte.json.JsonReader
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class ContributionTest {
@@ -51,6 +53,31 @@ class ContributionTest {
     val change = planContributions(emptyList(), listOf(read.key), listOf(read), listOf(edited))
     assertEquals(listOf(read.key), change.disposed)
     assertEquals(listOf(edited), change.registered)
+  }
+
+  @Test
+  fun `a point whose interface came under a new name is registered again, and so are the extensions of it`() {
+    val renewed = mapOf("com.example.Greeter" to RenewedClass("com.example.Greeter\$\$v1", 7))
+    val point =
+      Contribution(
+        ContributionKind.EXTENSION_POINT,
+        """<extensionPoint name="greeter" interface="com.example.Greeter" dynamic="true"/>""",
+        isStatic = false
+      )
+    val extension =
+      Contribution(
+        ContributionKind.EXTENSION,
+        """<greeter implementation="com.example.Hello"/>""",
+        isStatic = false,
+        pointStamp = point.xml
+      )
+
+    val reshaped = point.renewedBy(renewed)
+
+    assertTrue(reshaped.xml.contains("interface=\"com.example.Greeter\$\$v1\""))
+    assertNotEquals(point.key, reshaped.key)
+    assertNotEquals(extension.key, extension.renewedBy(renewed).key)
+    assertEquals(extension.xml, extension.renewedBy(renewed).xml)
   }
 
   @Test

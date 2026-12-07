@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { ResolvedConfig } from "#src/entrypoints/options.js";
+import type { ExtensionPointDeclaration } from "#src/manifest/declarative.js";
 
 /** A file the build found in the entrypoints folder, by what its name says it is. */
 export interface Entrypoint {
@@ -26,6 +27,9 @@ export interface PluginXmlContribution {
   readonly extensions?: readonly string[];
 
   readonly pointExtensions?: readonly PointExtension[];
+
+  /** Extension points of the plugin's own, declared beside `declarative.extensionPoints`. */
+  readonly extensionPoints?: readonly ExtensionPointDeclaration[];
 
   /** Children of `<actions>`; the element is written only when some kind adds to it. */
   readonly actions?: readonly string[];

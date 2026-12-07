@@ -73,7 +73,8 @@ internal data class RenewedClass(
  * before the swap lacks what the constructor now sets, so the contribution counts as changed.
  */
 internal fun Contribution.renewedBy(renewed: Map<String, RenewedClass>): Contribution {
-  val named = renewed.filterKeys { source -> namePattern(source).containsMatchIn(xml) }
+  // An extension of a point of the plugin's own goes when the point does, so it follows the point's new class
+  val named = renewed.filterKeys { source -> namePattern(source).containsMatchIn(xml + pointStamp.orEmpty()) }
   if (named.isEmpty()) {
     return this
   }
