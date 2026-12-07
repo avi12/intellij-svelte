@@ -39,6 +39,13 @@ tokio = { version = "=1.54.1", features = ["rt-multi-thread"] }
 url = "=2.5.9"
 zip = { version = "=9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
+# Keeps build output small: line numbers in traces, no debugger variables, and no debug data for dependencies
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
 [profile.release]
 codegen-units = 1
 lto = true
