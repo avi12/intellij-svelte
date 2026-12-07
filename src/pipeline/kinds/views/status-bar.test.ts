@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { configSchema } from "#src/entrypoints/options.js";
@@ -93,4 +94,14 @@ test("a .statusbar.svelte widget needs no export and opens its component", async
   });
   assert.ok(entryModule.features?.[0]?.includes("component: surfaceStatusBar0"));
   assert.ok(contentOf(Object.values(hostFiles)[0]).includes("hasSurface = true"));
+});
+
+// Kotlin that only a development run compiles, so no unit test of the host reaches it
+test("a widget registered in a running IDE is told to the status bar", () => {
+  const source = readFileSync(
+    "host/src/main/kotlin/com/avi12/intellijsvelte/dev/internal/InternalNamedExtensions.kt",
+    "utf8"
+  );
+  assert.match(source, /registerExtensions\(listOf\(descriptor\), plugin, listeners\)/u);
+  assert.match(source, /listener\.notify\.run\(\)/u);
 });

@@ -7,6 +7,7 @@ import com.intellij.openapi.extensions.ExtensionDescriptor
 import com.intellij.openapi.extensions.ExtensionPoint
 import com.intellij.openapi.extensions.LoadingOrder
 import com.intellij.openapi.extensions.PluginDescriptor
+import com.intellij.openapi.extensions.impl.ExtensionPointDeferredListenersNotification
 import com.intellij.openapi.extensions.impl.ExtensionPointImpl
 import com.intellij.openapi.util.Disposer
 
@@ -21,7 +22,13 @@ internal class InternalNamedExtensions : NamedExtensions {
     val impl = point as ExtensionPointImpl<Any>
     val order = extension.order?.let(LoadingOrder::readOrder) ?: LoadingOrder.ANY
     val descriptor = ExtensionDescriptor(extension.implementation, null, extension.id, order, null, false)
-    impl.registerExtensions(listOf(descriptor), plugin, null)
+    // With no list to put them in, the platform tells none of the point's listeners: the status bar then never learns
+    // of the widget
+    val listeners = mutableListOf<ExtensionPointDeferredListenersNotification>()
+    impl.registerExtensions(listOf(descriptor), plugin, listeners)
+    for (listener in listeners) {
+      listener.notify.run()
+    }
     // The predicate keeps what it answers true for
     Disposer.register(parent) {
       impl.unregisterExtensions(
