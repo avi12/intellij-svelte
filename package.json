@@ -205,7 +205,7 @@
     "eslint-plugin-svelte": "3.24.1",
     "fallow": "2.103.0",
     "globals": "^17.13.0",
-    "lint-config": "github:avi12/lint-config#v0.13.4",
+    "lint-config": "github:avi12/lint-config#v0.14.0",
     "lint-staged": "^17.6.0",
     "oxfmt": "^0.79.0",
     "oxlint": "1.94.0",
@@ -230,9 +230,6 @@
   },
   "simple-git-hooks": {
     "pre-commit": "bunx lint-staged"
-  },
-  "lint-staged": {
-    "*.{ts,js,svelte,json}": "avi12-lint --fix"
   },
   "engines": {
     "node": ">=24"
