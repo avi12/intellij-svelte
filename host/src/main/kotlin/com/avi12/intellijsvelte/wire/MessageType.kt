@@ -147,6 +147,8 @@ internal object MessageType {
   const val DOCUMENT_SYMBOLS = "documentSymbols"
 
   const val WORKSPACE_SYMBOLS = "workspaceSymbols"
+  const val QUERY_INDEX = "queryIndex"
+  const val ALL_INDEX_KEYS = "allIndexKeys"
 
   const val SEARCH = "search"
   const val GENERATE_TEMPLATE = "generateTemplate"

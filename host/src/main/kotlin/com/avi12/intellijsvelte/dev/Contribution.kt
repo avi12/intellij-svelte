@@ -152,6 +152,20 @@ internal fun planContributions(
   )
 }
 
+private const val FILE_INDEX_POINT = "com.intellij.fileBasedIndex"
+
+/**
+ * Whether the change adds or takes away one of the plugin's indexes: the IDE reads its list of indexes again only when
+ * told to, so the apply tells it (`dev/internal`).
+ */
+internal val ContributionChange.isIndexChange: Boolean
+  get() {
+    // As a key begins (see [Contribution.key])
+    val prefix = "${ContributionKind.EXTENSION.wireName} $FILE_INDEX_POINT "
+    val isAdded = (registered + withdrawn).any { it.point == FILE_INDEX_POINT }
+    return isAdded || disposed.any { it.startsWith(prefix) }
+  }
+
 /** One rule of an extension's `order`, in the forms the platform's public API can state. */
 internal sealed interface OrderRule {
   data object First : OrderRule

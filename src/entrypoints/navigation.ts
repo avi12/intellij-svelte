@@ -2,10 +2,12 @@
 // helpers and the types a provider is written with. Each returns what it is given; it exists for the types.
 
 import type { ColorsOptions } from "#src/pipeline/kinds/language/colors.js";
+import type { IndexOptions } from "#src/pipeline/kinds/navigation/file-index.js";
 import type { SearchOptions } from "#src/pipeline/kinds/navigation/search.js";
 import type { StructureOptions } from "#src/pipeline/kinds/navigation/structure.js";
 import type { SymbolsOptions } from "#src/pipeline/kinds/navigation/symbols.js";
 
+export type { IndexOptions } from "#src/pipeline/kinds/navigation/file-index.js";
 export type { ColorChange, ColorsOptions } from "#src/pipeline/kinds/language/colors.js";
 export type { SearchOptions } from "#src/pipeline/kinds/navigation/search.js";
 export type { StructureOptions } from "#src/pipeline/kinds/navigation/structure.js";
@@ -79,5 +81,23 @@ export function defineSymbols(options: SymbolsOptions) {
  * @see https://plugins.jetbrains.com/docs/intellij/go-to-class-and-go-to-symbol.html
  */
 export function defineSearch(options: SearchOptions) {
+  return options;
+}
+
+/**
+ * An index of your own, from `<name>.index.ts`: every match of a pattern in the files is kept under the text of its
+ * `key` group, and `queryIndex("<name>", key)` from `intellij-svelte/ide` finds it without reading any file. The
+ * patterns run in the IDE as it indexes, so they are data: no function runs there.
+ *
+ * @example
+ * export const index = defineIndex({
+ *   filePatterns: ["*.md"],
+ *   entries: [{ pattern: /^#+ (?<key>.+)$/m }]
+ * });
+ * @param options - The files, and the patterns to find in them.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/file-based-indexes.html
+ */
+export function defineIndex(options: IndexOptions) {
   return options;
 }

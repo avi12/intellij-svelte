@@ -22,6 +22,7 @@ import { IntentionsMessageType } from "#src/protocol/areas/language/intentions.j
 import { ProvidersMessageType } from "#src/protocol/areas/language/providers.js";
 import { ReferencesMessageType } from "#src/protocol/areas/language/references.js";
 import { DocumentSymbolsMessageType } from "#src/protocol/areas/navigation/document-symbols.js";
+import { IndexesMessageType } from "#src/protocol/areas/navigation/indexes.js";
 import { SearchMessageType } from "#src/protocol/areas/navigation/search.js";
 import { WorkspaceSymbolsMessageType } from "#src/protocol/areas/navigation/workspace-symbols.js";
 import { AudioMessageType } from "#src/protocol/areas/platform/audio.js";
@@ -109,6 +110,7 @@ export const MessageType = {
   ...DocumentSymbolsMessageType,
   ...WorkspaceSymbolsMessageType,
   ...SearchMessageType,
+  ...IndexesMessageType,
   ...TemplatesMessageType,
   ...CheckinMessageType,
   ...LicensingMessageType,

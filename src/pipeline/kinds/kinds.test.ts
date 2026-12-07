@@ -15,6 +15,7 @@ import { extensionKind } from "./extension.ts";
 import { KINDS } from "./kinds.ts";
 import { EDITING_KINDS } from "./language/editing/editing-kinds.ts";
 import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
+import { indexKind } from "./navigation/file-index.ts";
 import { NAVIGATION_KINDS } from "./navigation/navigation-kinds.ts";
 import { buildSystemKind } from "./project/build-system.ts";
 import { buildToolKind } from "./project/build-tool.ts";
@@ -55,6 +56,7 @@ test("the registry lists every kind once, each naming its entrypoints by a `name
     statusBarSurfaceKind.kind,
     ...EDITING_KINDS.map(kind => kind.kind),
     ...NAVIGATION_KINDS.map(kind => kind.kind),
+    indexKind.kind,
     projectTemplateKind.kind,
     fileTemplateKind.kind,
     checkinKind.kind,

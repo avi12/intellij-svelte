@@ -8,6 +8,7 @@ import com.avi12.intellijsvelte.dev.compat.probe
 import com.avi12.intellijsvelte.dev.register.ApplyOutcome
 import com.avi12.intellijsvelte.dev.register.ContributionRegistry
 import com.avi12.intellijsvelte.dev.register.identity
+import com.avi12.intellijsvelte.dev.register.reloadingIndexes
 import com.avi12.intellijsvelte.dev.resources.DevResources
 import com.avi12.intellijsvelte.dev.resources.diskResources
 import com.avi12.intellijsvelte.dev.resources.reloadLanguages
@@ -39,6 +40,7 @@ private fun capabilitiesFor(
     Capability.RESOURCES.takeIf { changed.resources.isNotEmpty() },
     Capability.REGISTRATION.takeIf { change.registered.isNotEmpty() },
     Capability.WITHDRAWAL.takeIf { change.withdrawn.isNotEmpty() },
+    Capability.INDEXES.takeIf { change.isIndexChange },
     Capability.OWN_POINTS.takeIf { change.registered.any { added -> added.kind == ContributionKind.EXTENSION_POINT } }
   )
 
@@ -67,7 +69,7 @@ internal class LiveApplier(
     val change = planContributions(jarHeld, registry.keys, wanted, next)
     // Before anything changes: what this build lacks leaves the old code running
     probe(capabilitiesFor(change, changed)) { isPresent(it, pluginLoader) }?.let { return failed(it) }
-    return runCatching { carryOut(folder, next, change, changed) }
+    return runCatching { reloadingIndexes(change.isIndexChange) { carryOut(folder, next, change, changed) } }
       .getOrElse { failed(SwapFailure(SwapFailureReason.APPLY_FAILED, it.toString())) }
   }
 

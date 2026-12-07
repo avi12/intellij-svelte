@@ -22,6 +22,7 @@ import type { IntentionsProtocolMap } from "./areas/language/intentions.ts";
 import type { ProvidersProtocolMap } from "./areas/language/providers.ts";
 import type { ReferencesProtocolMap } from "./areas/language/references.ts";
 import type { DocumentSymbolsProtocolMap } from "./areas/navigation/document-symbols.ts";
+import type { IndexesProtocolMap } from "./areas/navigation/indexes.ts";
 import type { SearchProtocolMap } from "./areas/navigation/search.ts";
 import type { WorkspaceSymbolsProtocolMap } from "./areas/navigation/workspace-symbols.ts";
 import type { AudioProtocolMap } from "./areas/platform/audio.ts";
@@ -112,6 +113,7 @@ export interface IdeProtocolMap
     DocumentSymbolsProtocolMap,
     WorkspaceSymbolsProtocolMap,
     SearchProtocolMap,
+    IndexesProtocolMap,
     TemplatesProtocolMap,
     CheckinProtocolMap,
     LicensingProtocolMap,

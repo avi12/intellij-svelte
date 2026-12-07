@@ -89,6 +89,7 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.structure.ts`           | Structure view and breadcrumbs from ranges: `defineStructure({ filePatterns, languages?, run })`                                                                     |
 | `<name>.colors.ts`              | Gutter swatches that open the color picker: `defineColors({ filePatterns, run, present? })`                                                                          |
 | `<name>.symbols.ts`             | Names for Go to Class, Symbol and File: `defineSymbols({ run })`                                                                                                     |
+| `<name>.index.ts`               | An index of your own: `defineIndex({ filePatterns, entries })`, read with `queryIndex` and `allIndexKeys`                                                            |
 | `<name>.search.ts`              | A tab of Search Everywhere, one per plugin: `defineSearch({ title?, run? })`                                                                                         |
 | `<name>.statusbar.ts`           | A status bar widget, live from Node: `export const statusBar = defineStatusBarWidget({ text }); statusBar.update({ text })` (`.svelte`: a click opens it as a popup) |
 | `<name>.icons.ts`               | The icon of the files whose name matches a pattern: `export const icons = defineFileIcons({ "*.toy": "icons/toy.svg" })`                                             |
@@ -532,6 +533,11 @@ icons with where a click leads, and `<name>.banner.ts` (`defineBanner(...)`) a m
 The IDE never waits for a provider on the UI thread, and a provider that fails is reported once in the log
 Under `dev`, a provider added, edited or removed applies at once, in the same Node process
 The options of each kind, what `run` gets and returns, and what references can and cannot do are in [API.md](API.md#language-features)
+
+An index (`<name>.index.ts`) keeps every match of its patterns under the text of the `key` group, so
+`queryIndex("<name>", key)` answers with `{ key, path, start, end }` without opening a file. The patterns run in the
+IDE as it indexes, so the build rewrites them for Java and refuses what Java reads differently (backreferences, a
+lookbehind with no longest length, escaped letters).
 
 ## Testing
 

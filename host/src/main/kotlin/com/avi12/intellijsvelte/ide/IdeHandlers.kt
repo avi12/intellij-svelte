@@ -12,6 +12,7 @@ import com.avi12.intellijsvelte.documents.documentHandlers
 import com.avi12.intellijsvelte.editor.editorHandlers
 import com.avi12.intellijsvelte.embeds.embedHandlers
 import com.avi12.intellijsvelte.icons.iconHandlers
+import com.avi12.intellijsvelte.indexes.indexHandlers
 import com.avi12.intellijsvelte.language.providerHandlers
 import com.avi12.intellijsvelte.licensing.licensingHandlers
 import com.avi12.intellijsvelte.notifications.notificationHandlers
@@ -68,6 +69,7 @@ internal fun ideHandlers(context: IdeContext): Map<String, IdeHandler> =
     buildSystemHandlers(context),
     debugHandlers(context),
     syntaxTreeHandlers(context),
+    indexHandlers(context),
     context.downloadsHandlers(),
     context.tabsHandlers(),
     context.commandsHandlers(),

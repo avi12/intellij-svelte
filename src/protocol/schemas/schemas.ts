@@ -22,6 +22,7 @@ import { INTENTIONS_SCHEMAS } from "#src/protocol/areas/language/intentions.js";
 import { PROVIDERS_SCHEMAS } from "#src/protocol/areas/language/providers.js";
 import { REFERENCES_SCHEMAS } from "#src/protocol/areas/language/references.js";
 import { DOCUMENT_SYMBOLS_SCHEMAS } from "#src/protocol/areas/navigation/document-symbols.js";
+import { INDEXES_SCHEMAS } from "#src/protocol/areas/navigation/indexes.js";
 import { SEARCH_SCHEMAS } from "#src/protocol/areas/navigation/search.js";
 import { WORKSPACE_SYMBOLS_SCHEMAS } from "#src/protocol/areas/navigation/workspace-symbols.js";
 import { AUDIO_SCHEMAS } from "#src/protocol/areas/platform/audio.js";
@@ -113,6 +114,7 @@ export const MESSAGE_SCHEMAS = {
   ...DOCUMENT_SYMBOLS_SCHEMAS,
   ...WORKSPACE_SYMBOLS_SCHEMAS,
   ...SEARCH_SCHEMAS,
+  ...INDEXES_SCHEMAS,
   ...TEMPLATES_SCHEMAS,
   ...CHECKIN_SCHEMAS,
   ...LICENSING_SCHEMAS,
