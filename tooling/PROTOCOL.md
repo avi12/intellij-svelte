@@ -232,6 +232,33 @@ enhanced class redefinition has crashed the IDE, so no run starts with it.
   So is a class that uses what only a held class would bring. The jar handed to the agent is the built one with the
   held classes as they run
 
+### Fields of a running class
+
+A development jar is rewritten before an IDE loads it (`jvm/classes/fields.rs`), so that a field can be added,
+removed or retyped on an object that lives. The JVM still only ever changes method bodies. A built plugin is never
+rewritten, and `--no-hot-fields` turns the rewrite off.
+
+- The private instance fields of each class leave it for one, `$$hot`. Each `getfield` and `putfield` becomes an
+  `invokestatic` of the same length and stack effect, so no jump or stack map moves. The call goes to a class
+  generated per field (`p.C$$hot$name$<type hash>`), which holds a `HotSlot` (`host/src/hot`)
+- A method that only reaches such a field goes too, and its callers call the field's class: Kotlin's `access$`
+  bridges, the private getter of a `by` property, and the plain accessors of a final class none of whose supertypes is
+  the platform's
+- The class lists its fields in an attribute the JVM ignores. A field the running classes do not list is late: its
+  class carries the constructor statement that stores it, moved into a hidden nest mate of the owner, which runs on a
+  living object's first read of the field. A constructor parameter the statement reads is read back from the field
+  that kept it
+- The statement cannot be moved, and the class waits as any reshaped one does, saying why, when it reads a parameter no
+  field kept or a local of the constructor, shares a branch, loop or `try` with other statements, is assigned more
+  than once, differs between constructors, or uses a member the class inherits
+- A listener or subscription in a late field's initial value is wired at that first read, not at the swap, and never
+  when nothing reads the field; `dev` prints a note naming such a field
+- Stay as the sources have them, so a change to one waits or renames as before: static fields, which are those of an
+  `object`, a companion and a file; non-private and annotated fields; fields a constructor stores before `super()`;
+  interfaces; and classes that are `Serializable` or use `com.intellij.util.xmlb` annotations
+- A new method, which a non-private property of a platform subclass or a `get()`/`set()` of your own brings, is
+  still a reshape
+
 ### Assets and a framework that does not build
 
 A development run reads `public/` and `assets/` from the project. The runtime watches both and sends the image

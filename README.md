@@ -826,6 +826,7 @@ never restarts your IDE: one that does not show the plugin yet loads it at its n
 
 - `--sandbox` runs a sandbox IDE instead; `--open <project folder>`, which needs it, picks the project it opens
 - `--attach <plugins folder>` installs into that folder instead of the one found from the IDE's `product-info.json`
+- `--no-hot-fields` leaves the host's classes as built
 - The binary comes with the platform package, else is built with `cargo build --release`; `INTELLIJ_SVELTE_HOT` names one
   built elsewhere
 - Of the config's `vite`, only `resolve.alias` exists: any other option is an error. Imports support `?raw` and `?url`
@@ -854,6 +855,11 @@ Everything else applies to the running IDE too, without reloading the plugin or 
 | a resource file an extension names (live templates, a keymap, a bundle)    | registers that extension again, reading the file from disk                |
 | `declarative.resourceBundle`'s messages                                    | registers again each extension that gives a `key` and names no bundle     |
 | the framework's Kotlin host                                                | swaps every class it can; names the ones that wait for a restart, and why |
+
+A field you add, remove or retype in a Kotlin class of the host reaches the objects that already live: a development
+run keeps each class's private fields in one, and gives a new field its initial value on its first read. Where that value
+cannot be made again (it needs a constructor parameter nothing kept, say) the class waits and the console says why.
+`--no-hot-fields` turns this off ([PROTOCOL.md](tooling/PROTOCOL.md#fields-of-a-running-class))
 
 An edit of a component's script or markup draws it again, in a tool window, a settings page, an editor tab or an embed,
 and the new one carries on where the old one was:
