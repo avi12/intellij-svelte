@@ -1031,6 +1031,8 @@ bun install
 bun run build && bun run test
 bun run lint                                   # also ktlint and detekt for host/ and tooling/metadata
 bun run example todo
+bun run verify:examples                        # every example's zip, built and verified in parallel
+bun run verify:examples --changed              # only the examples that the changes since main can affect
 ```
 
 Working on the repository needs [Rust](https://rustup.rs). A Node addon is rebuilt when its sources or data
