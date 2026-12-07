@@ -18,6 +18,7 @@ internal enum class LanguageKind(
   DIAGNOSTICS("diagnostics", MessageType.DIAGNOSE),
   INLAYS("inlays", MessageType.INLAYS),
   COMPLETION("completion", MessageType.COMPLETE),
+  INLINE_COMPLETION("inlineCompletion", MessageType.INLINE_COMPLETE),
   HOVER("hover", MessageType.HOVER),
   REFERENCES("references", MessageType.REFERENCES),
   INTENTIONS("intentions", MessageType.INTENTIONS),

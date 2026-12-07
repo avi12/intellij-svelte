@@ -18,6 +18,7 @@ import { RefactoringMessageType } from "#src/protocol/areas/language/editing/ref
 import { RenameMessageType } from "#src/protocol/areas/language/editing/rename.js";
 import { HoverMessageType } from "#src/protocol/areas/language/hover.js";
 import { InlaysMessageType } from "#src/protocol/areas/language/inlays.js";
+import { InlineCompletionMessageType } from "#src/protocol/areas/language/inline-completion.js";
 import { IntentionsMessageType } from "#src/protocol/areas/language/intentions.js";
 import { ProvidersMessageType } from "#src/protocol/areas/language/providers.js";
 import { ReferencesMessageType } from "#src/protocol/areas/language/references.js";
@@ -87,6 +88,7 @@ export const MessageType = {
   ...DiagnosticsMessageType,
   ...InlaysMessageType,
   ...CompletionMessageType,
+  ...InlineCompletionMessageType,
   ...HoverMessageType,
   ...IntentionsMessageType,
   ...ReferencesMessageType,

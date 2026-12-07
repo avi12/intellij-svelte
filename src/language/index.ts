@@ -2,6 +2,7 @@
 // features the generated entry attaches for the providers a plugin has.
 
 export { completionFeature } from "#src/app/features/language/completion.js";
+export { inlineCompletionFeature } from "#src/app/features/language/inline-completion.js";
 export { diagnosticsFeature } from "#src/app/features/language/diagnostics.js";
 export { intentionsFeature } from "#src/app/features/language/intentions.js";
 export { hoverFeature } from "#src/app/features/language/hover.js";

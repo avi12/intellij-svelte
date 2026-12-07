@@ -83,6 +83,7 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.diagnostics.ts`         | Problems underlined in the editor, with fixes: `defineDiagnostics({ filePatterns, run })`                                                                            |
 | `<name>.inlays.ts`              | Small pictures inside a line: `defineInlays({ filePatterns, run })`                                                                                                  |
 | `<name>.completion.ts`          | Suggestions at the caret: `defineCompletion({ filePatterns, run })`                                                                                                  |
+| `<name>.inline-completion.ts`   | Grey ghost text taken with Tab, whole or streamed: `defineInlineCompletion({ filePatterns, run })`                                                                   |
 | `<name>.hover.ts`               | Documentation under the pointer: `defineHover({ filePatterns, run })`                                                                                                |
 | `<name>.intentions.ts`          | Alt+Enter actions at the caret, each a title and text edits: `defineIntentions({ filePatterns, run })`                                                               |
 | `<name>.references.ts`          | Links to files and places: `defineReferences({ filePatterns, run })`                                                                                                 |
@@ -526,6 +527,10 @@ export const diagnostics = defineDiagnostics({
     matchRanges({ text, pattern: /TODO/ }).map(({ start, end }) => ({ start, end, message: "A todo is left" }))
 });
 ```
+
+`<name>.inline-completion.ts` (`defineInlineCompletion(...)`) shows ghost text: `run(request, signal)` returns the text,
+nothing, or an async iterable of its pieces. It is asked once typing pauses for `debounceMs` (150 unless it says), and
+`signal` aborts when the user types on or dismisses the suggestion, so hand it to `fetch`
 
 `<name>.folding.ts` (`defineFolding(...)`) gives ranges to fold, `<name>.markers.ts` (`defineMarkers(...)`) gutter
 icons with where a click leads, and `<name>.banner.ts` (`defineBanner(...)`) a message with actions above the editor

@@ -12,6 +12,7 @@ import { renameFeature } from "#src/app/features/language/editing/rename.js";
 import { foldingFeature } from "#src/app/features/language/folding.js";
 import { hoverFeature } from "#src/app/features/language/hover.js";
 import { inlaysFeature } from "#src/app/features/language/inlays.js";
+import { inlineCompletionFeature } from "#src/app/features/language/inline-completion.js";
 import { intentionsFeature } from "#src/app/features/language/intentions.js";
 import { markersFeature } from "#src/app/features/language/line-markers.js";
 import { referencesFeature } from "#src/app/features/language/references.js";
@@ -28,7 +29,7 @@ import { BUILD_SYSTEM_EXPORT } from "#src/protocol/areas/project/build-system.js
 // editing or removing one re-runs only that module, and these tables, which
 // the attached features read for every question, are filled again.
 
-const PROVIDER_FILE = /\/(?<name>[\w-]+)\.(?<kind>[a-z]+)(?:\.[jt]s|\/index\.[jt]s)$/u;
+const PROVIDER_FILE = /\/(?<name>[\w-]+)\.(?<kind>[a-z-]+)(?:\.[jt]s|\/index\.[jt]s)$/u;
 
 const providerSchema = z.looseObject({
   run: z.custom<(input: never) => unknown>(value => typeof value === "function", "run is not a function")
@@ -76,6 +77,10 @@ const TABLES = {
   diagnostics: table({ feature: diagnosticsFeature }),
   inlays: table({ feature: inlaysFeature }),
   completion: table({ feature: completionFeature }),
+  "inline-completion": table({
+    feature: inlineCompletionFeature,
+    exportName: "inlineCompletion"
+  }),
   hover: table({ feature: hoverFeature }),
   references: table({ feature: referencesFeature }),
   intentions: table({ feature: intentionsFeature }),

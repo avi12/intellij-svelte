@@ -5,6 +5,7 @@ import type { CompletionOptions } from "#src/pipeline/kinds/language/completion.
 import type { DiagnosticsOptions } from "#src/pipeline/kinds/language/diagnostics.js";
 import type { HoverOptions } from "#src/pipeline/kinds/language/hover.js";
 import type { InlaysOptions } from "#src/pipeline/kinds/language/inlays.js";
+import type { InlineCompletionOptions } from "#src/pipeline/kinds/language/inline-completion.js";
 import type { IntentionsOptions } from "#src/pipeline/kinds/language/intentions.js";
 import type { ReferencesOptions } from "#src/pipeline/kinds/language/references.js";
 
@@ -65,6 +66,23 @@ export function defineInlays(options: InlaysOptions) {
  * @see https://plugins.jetbrains.com/docs/intellij/code-completion.html
  */
 export function defineCompletion(options: CompletionOptions) {
+  return options;
+}
+
+/**
+ * Grey ghost text at the caret, taken with Tab, from `<name>.inline-completion.ts`. `run` returns the text, nothing,
+ * or an async iterable of its pieces to show them as they come; `signal` aborts when the user types on.
+ *
+ * @example
+ * export const inlineCompletion = defineInlineCompletion({
+ *   filePatterns: ["*.md"],
+ *   run: ({ text, offset }) => text.slice(0, offset).endsWith("TO") ? "DO: " : null
+ * });
+ * @param options - The files, the suggestion for a place in one, and how long typing pauses before it is asked.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/inline-completion.html
+ */
+export function defineInlineCompletion(options: InlineCompletionOptions) {
   return options;
 }
 

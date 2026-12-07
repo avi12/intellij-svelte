@@ -8,6 +8,7 @@ import { completionKind } from "./completion.ts";
 import { diagnosticsKind } from "./diagnostics.ts";
 import { hoverKind } from "./hover.ts";
 import { inlaysKind } from "./inlays.ts";
+import { inlineCompletionKind } from "./inline-completion.ts";
 import { intentionsKind } from "./intentions.ts";
 import { referencesKind } from "./references.ts";
 
@@ -16,6 +17,7 @@ export const LANGUAGE_KINDS: readonly EntrypointKind[] = [
   bindKind(diagnosticsKind),
   bindKind(inlaysKind),
   bindKind(completionKind),
+  bindKind(inlineCompletionKind),
   bindKind(hoverKind),
   bindKind(referencesKind),
   bindKind(intentionsKind),

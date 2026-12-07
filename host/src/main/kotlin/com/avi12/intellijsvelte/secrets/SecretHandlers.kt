@@ -18,7 +18,7 @@ import com.intellij.ide.plugins.cl.PluginAwareClassLoader
 private const val SUBSYSTEM = "intellij-svelte"
 
 /** The id of the plugin this host was built into, from the class loader the IDE gave it. */
-private val pluginId: String by lazy {
+internal val hostPluginId: String by lazy {
   val loader = SecretStore::class.java.classLoader as? PluginAwareClassLoader
   loader?.pluginId?.idString ?: error("The host is not running as a plugin")
 }
@@ -34,7 +34,8 @@ internal fun secretServiceName(
 
 /** Reads and writes the password store. It may ask the system keychain, so it is never called on the UI thread. */
 private object SecretStore {
-  private fun attributesOf(key: String): CredentialAttributes = CredentialAttributes(secretServiceName(pluginId, key))
+  private fun attributesOf(key: String): CredentialAttributes =
+    CredentialAttributes(secretServiceName(hostPluginId, key))
 
   suspend fun read(key: String): String? = blocking { PasswordSafe.instance.getPassword(attributesOf(key)) }
 

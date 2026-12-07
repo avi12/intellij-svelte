@@ -18,6 +18,7 @@ import { REFACTORING_SCHEMAS } from "#src/protocol/areas/language/editing/refact
 import { RENAME_SCHEMAS } from "#src/protocol/areas/language/editing/rename.js";
 import { HOVER_SCHEMAS } from "#src/protocol/areas/language/hover.js";
 import { INLAYS_SCHEMAS } from "#src/protocol/areas/language/inlays.js";
+import { INLINE_COMPLETION_SCHEMAS } from "#src/protocol/areas/language/inline-completion.js";
 import { INTENTIONS_SCHEMAS } from "#src/protocol/areas/language/intentions.js";
 import { PROVIDERS_SCHEMAS } from "#src/protocol/areas/language/providers.js";
 import { REFERENCES_SCHEMAS } from "#src/protocol/areas/language/references.js";
@@ -91,6 +92,7 @@ export const MESSAGE_SCHEMAS = {
   ...DIAGNOSTICS_SCHEMAS,
   ...INLAYS_SCHEMAS,
   ...COMPLETION_SCHEMAS,
+  ...INLINE_COMPLETION_SCHEMAS,
   ...HOVER_SCHEMAS,
   ...INTENTIONS_SCHEMAS,
   ...REFERENCES_SCHEMAS,

@@ -18,6 +18,7 @@ import type { RefactoringProtocolMap } from "./areas/language/editing/refactorin
 import type { RenameProtocolMap } from "./areas/language/editing/rename.ts";
 import type { HoverProtocolMap } from "./areas/language/hover.ts";
 import type { InlaysProtocolMap } from "./areas/language/inlays.ts";
+import type { InlineCompletionProtocolMap } from "./areas/language/inline-completion.ts";
 import type { IntentionsProtocolMap } from "./areas/language/intentions.ts";
 import type { ProvidersProtocolMap } from "./areas/language/providers.ts";
 import type { ReferencesProtocolMap } from "./areas/language/references.ts";
@@ -90,6 +91,7 @@ export interface IdeProtocolMap
     DiagnosticsProtocolMap,
     InlaysProtocolMap,
     CompletionProtocolMap,
+    InlineCompletionProtocolMap,
     HoverProtocolMap,
     IntentionsProtocolMap,
     ReferencesProtocolMap,

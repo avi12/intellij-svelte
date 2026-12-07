@@ -36,7 +36,7 @@ export const filePatternsSchema = z
  *
  * @returns A schema whose type is `Run`.
  */
-export function runSchema<Run extends (input: never) => unknown>() {
+export function runSchema<Run extends (...inputs: never[]) => unknown>() {
   return z.custom<Run>(
     value => typeof value === "function",
     "run is the function that answers for a document: run(document) { return [] }"

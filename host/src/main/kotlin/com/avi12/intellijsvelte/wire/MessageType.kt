@@ -93,6 +93,10 @@ internal object MessageType {
 
   const val COMPLETE = "complete"
 
+  const val INLINE_COMPLETE = "inlineComplete"
+  const val NEXT_INLINE_COMPLETION = "nextInlineCompletion"
+  const val CANCEL_INLINE_COMPLETION = "cancelInlineCompletion"
+
   const val HOVER = "hover"
 
   const val INTENTIONS = "intentions"
