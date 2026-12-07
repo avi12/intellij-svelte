@@ -4,6 +4,7 @@ import type { PluginFeatureContext } from "#src/app/feature.js";
 import { mountOnTree } from "#src/dom/document.js";
 import { routeEmbedClose } from "#src/ide/editor/embed-closes.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
+import { mountingSurface } from "#src/renderer/surface-mount.js";
 
 /** Mounts the component of a surface when the host opens it, and unmounts it when the host closes it. */
 export function surfacesFeature({ link, host, connected, surfaces, surfaceResolvers }: PluginFeatureContext) {
@@ -46,11 +47,15 @@ export function surfacesFeature({ link, host, connected, surfaces, surfaceResolv
       fragment,
       surface
     });
-    const instance = mountOnTree({
-      component,
-      props: {},
-      renderer: host.renderer,
-      target: fragment
+    const instance = mountingSurface({
+      surface,
+      mount: () =>
+        mountOnTree({
+          component,
+          props: {},
+          renderer: host.renderer,
+          target: fragment
+        })
     });
     mounted.set(surface, () => {
       void unmount(instance);

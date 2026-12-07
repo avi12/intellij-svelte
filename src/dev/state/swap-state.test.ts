@@ -3,7 +3,7 @@ import { registerHooks } from "node:module";
 import path from "node:path";
 import { test } from "node:test";
 
-import { flushSync } from "svelte";
+import { flushSync, unmount } from "svelte";
 import * as compiler from "svelte/compiler";
 import { z } from "zod";
 
@@ -16,6 +16,7 @@ import { jsonSchema } from "#src/messaging/json.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { commitSchema, OpKind } from "#src/protocol/names/ops.js";
 import { createOpsHost } from "#src/renderer/ops-host.js";
+import { mountingSurface } from "#src/renderer/surface-mount.js";
 import type { TransportListener } from "#src/transport/transport.js";
 
 import { installStateKeeping } from "./instances.ts";
@@ -136,7 +137,7 @@ const adopting = createAdoptingTransport({
     return () => {};
   }
 });
-installStateKeeping(adopting.adopt);
+const { keepSurfaces } = installStateKeeping(adopting.adopt);
 const queue: (() => void)[] = [];
 const host = createOpsHost({
   send: commit =>
@@ -212,15 +213,33 @@ function raise({ id, name, payload = {} }: { id: number; name: string; payload?:
 }
 
 const componentSchema = z.object({ default: z.custom<Parameters<typeof mountOnTree>[0]["component"]>() });
-const exportsSchema = z.object({ type: z.custom<(text: string) => void>() });
+const exportsSchema = z.object({ type: z.custom<(text: string | number) => void>() });
+
+interface LoadedPanel {
+  graph: Awaited<ReturnType<typeof createModuleGraph>>;
+  panel: unknown;
+}
+
+let loading: Promise<LoadedPanel> | undefined;
+
+function loadPanel() {
+  loading ??= (async () => {
+    const graph = await createModuleGraph({
+      fetchCode: async id => served(id),
+      send() {}
+    });
+    registerHooks(graph.hooks);
+    return {
+      graph,
+      panel: await graph.load(PANEL)
+    };
+  })();
+  return loading;
+}
 
 test("an edit of a component keeps what the user typed, clicked and scrolled", async () => {
-  const graph = await createModuleGraph({
-    fetchCode: async id => served(id),
-    send() {}
-  });
-  registerHooks(graph.hooks);
-  const component = componentSchema.parse(await graph.load(PANEL)).default;
+  const { graph, panel } = await loadPanel();
+  const component = componentSchema.parse(panel).default;
   const target = host.renderer.createFragment();
   host.bindSurface({
     fragment: target,
@@ -348,4 +367,51 @@ test("an edit of a component keeps what the user typed, clicked and scrolled", a
   // Every widget left behind was disposed
   const live = new Set(shown("panel").flatMap(() => [...widgets.keys()]));
   assert.equal(live.size, 1 + shown("label").length + 1 + shown("button").length + shown("textfield").length);
+});
+
+test("a plugin that starts again gives each surface what the user changed in it", async () => {
+  const { default: component } = componentSchema.parse((await loadPanel()).panel);
+
+  function open(surface: string) {
+    const target = host.renderer.createFragment();
+    host.bindSurface({
+      fragment: target,
+      surface
+    });
+    const instance = mountingSurface({
+      surface,
+      mount: () =>
+        mountOnTree({
+          component,
+          props: {},
+          renderer: host.renderer,
+          target
+        })
+    });
+    settle();
+    return {
+      type: exportsSchema.parse(instance).type,
+      async close() {
+        await unmount(instance);
+        host.unbindSurface(target);
+        settle();
+      }
+    };
+  }
+
+  const first = open("chat");
+  // The edits above left `draft` a number
+  first.type(41);
+  settle();
+  const typed = textsOf({ tag: "label" })[1];
+
+  keepSurfaces();
+  await first.close();
+  const second = open("chat");
+
+  assert.equal(textsOf({ tag: "label" })[1], typed);
+  await second.close();
+  const other = open("other");
+  assert.notEqual(textsOf({ tag: "label" })[1], typed);
+  await other.close();
 });

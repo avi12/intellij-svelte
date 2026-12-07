@@ -1,4 +1,5 @@
 import { type Adoption, type ElementShape, pairElements, shapesUnder } from "#src/renderer/adopt.js";
+import { wrapSurfaceMounts } from "#src/renderer/surface-mount.js";
 import { NodeType } from "#src/renderer/tree.js";
 import type { TreeNode } from "#src/renderer/tree.js";
 import { STATE_KEY } from "#src/vite/runtime-patch.js";
@@ -8,6 +9,7 @@ import { copyOf, isCompatible, isSameData } from "./values.ts";
 // Svelte replaces a component by destroying it and drawing the new one. This keeps, through that, what the user
 // changed: every instance under the redrawn one registers its state by declaration name, and the instance drawn in
 // its place (same file, same position among its siblings) starts from the values that differ from their initial ones.
+// The same holds when the whole plugin starts again: the component mounted for a surface takes what the one before left.
 
 /** What the patched hot wrapper lends from Svelte's runtime. */
 interface Runtime {
@@ -32,6 +34,8 @@ interface Instance {
   /** The redraw that made it, and what is left for its children to take. */
   readonly redraw: number;
   readonly remaining: Kept[];
+  /** The surface it was mounted for, for the component at the top of one. */
+  readonly surface: string | undefined;
 }
 
 /** What an instance leaves for the one drawn in its place. */
@@ -193,8 +197,9 @@ function stateOf({ instance, kept, runtime }: { instance: Instance; kept: Kept |
  * Installs what compiled development components and Svelte's patched hot wrapper call to keep state through a redraw.
  *
  * @param adopt - Takes the elements of a redraw that stand for old ones, so their widgets are kept.
+ * @returns `keepSurfaces`, to call before the whole plugin stops: the next mount of each surface starts from it.
  * @example
- *   installStateKeeping(adopt);
+ *   const { keepSurfaces } = installStateKeeping(adopt);
  */
 export function installStateKeeping(adopt: (adoptions: readonly Adoption[]) => void) {
   const instances = new WeakMap<object, Instance>();
@@ -202,9 +207,28 @@ export function installStateKeeping(adopt: (adoptions: readonly Adoption[]) => v
   let pending: Held | null = null;
   let depth = 0;
   let redraw = 0;
+  /** The component at the top of each surface, and what those of a stopped run left. */
+  const surfaces = new Map<string, Instance>();
+  const stopped = new Map<string, Kept>();
+  let mountingFor: string | undefined;
 
   // The state meant for the instance being made: the wrapper's own, or its place under a parent just redrawn.
-  function take({ file, parent }: { file: string; parent: Instance | undefined }) {
+  function take({
+    file,
+    parent,
+    surface
+  }: {
+    file: string;
+    parent: Instance | undefined;
+    surface: string | undefined;
+  }) {
+    const left = surface === undefined ? undefined : stopped.get(surface);
+    const isLeftForIt = surface !== undefined && left?.file === file;
+    if (isLeftForIt) {
+      stopped.delete(surface);
+      return left;
+    }
+
     const own = pending?.kept?.file === file ? pending.kept : undefined;
     if (own) {
       return own;
@@ -232,9 +256,12 @@ export function installStateKeeping(adopt: (adoptions: readonly Adoption[]) => v
       }
 
       const parent = above ? instances.get(above) : undefined;
+      // A redraw of the component at the top of a surface stays that surface's
+      const surface = parent ? undefined : (pending?.instance?.surface ?? mountingFor);
       const kept = take({
         file,
-        parent
+        parent,
+        surface
       });
       const instance: Instance = {
         file,
@@ -242,7 +269,8 @@ export function installStateKeeping(adopt: (adoptions: readonly Adoption[]) => v
         cells: new Map(),
         children: new Set(),
         redraw: depth > 0 ? redraw : 0,
-        remaining: [...(kept?.children ?? [])]
+        remaining: [...(kept?.children ?? [])],
+        surface
       };
       if (pending) {
         pending.instance = instance;
@@ -251,7 +279,18 @@ export function installStateKeeping(adopt: (adoptions: readonly Adoption[]) => v
 
       instances.set(context, instance);
       parent?.children.add(instance);
-      runtime.teardown(() => parent?.children.delete(instance));
+
+      if (surface !== undefined) {
+        surfaces.set(surface, instance);
+      }
+
+      runtime.teardown(() => {
+        parent?.children.delete(instance);
+
+        if (surface !== undefined && surfaces.get(surface) === instance) {
+          surfaces.delete(surface);
+        }
+      });
       return stateOf({
         instance,
         kept,
@@ -299,4 +338,32 @@ export function installStateKeeping(adopt: (adoptions: readonly Adoption[]) => v
     }
   };
   Object.assign(globalThis, { [Symbol.for(STATE_KEY)]: hooks });
+  wrapSurfaceMounts(({ surface, mount }) => {
+    const outer = mountingFor;
+    mountingFor = surface;
+
+    try {
+      // As one redraw, so the children take their places under it
+      return hooks.draw({}, mount);
+    } finally {
+      mountingFor = outer;
+    }
+  });
+  return {
+    keepSurfaces() {
+      if (!runtime) {
+        return;
+      }
+
+      for (const [surface, instance] of surfaces) {
+        stopped.set(
+          surface,
+          keptOf({
+            instance,
+            runtime
+          })
+        );
+      }
+    }
+  };
 }
