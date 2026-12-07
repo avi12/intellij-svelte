@@ -171,6 +171,7 @@
     "build": "node scripts/pack/build.ts",
     "check": "tsrs --noEmit && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "node --import ./scripts/test/register.ts --test \"src/**/*.test.ts\" \"examples/**/*.test.ts\" \"scripts/**/*.test.ts\"",
+    "check:svelte-matrix": "node scripts/svelte-matrix/check.ts",
     "lint": "node scripts/lint/lint.ts",
     "lint:fix": "avi12-lint --fix",
     "gen:web-types": "node scripts/web-types/gen-web-types.ts",
