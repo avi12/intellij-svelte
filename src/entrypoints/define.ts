@@ -1,6 +1,7 @@
 import { createStatusBarWidget } from "#src/ide/ui/status-bar.js";
 import type { ActionOptions } from "#src/pipeline/kinds/actions/action.js";
 import type { BackgroundMain } from "#src/pipeline/kinds/background.js";
+import type { EditorOptions } from "#src/pipeline/kinds/views/editor.js";
 import type { SettingsPageOptions } from "#src/pipeline/kinds/views/settings.js";
 import type { StatusBarWidgetOptions } from "#src/pipeline/kinds/views/status-bar.js";
 import type { ToolWindowOptions } from "#src/pipeline/kinds/views/tool-window.js";
@@ -48,6 +49,20 @@ export function defineToolWindow(options: ToolWindowOptions) {
  * @see https://plugins.jetbrains.com/docs/intellij/action-system.html
  */
 export function defineAction(options: ActionOptions) {
+  return options;
+}
+
+/**
+ * Options of a custom editor tab, from the module script of `<name>.editor.svelte`. The component gets the file's
+ * document as its `document` prop (see `EditorProps`) and edits it with `applyEdits` of `intellij-svelte/ide`.
+ *
+ * @example
+ * <script lang="ts" module>
+ *   export const editor = defineEditor({ title: "Table", filePatterns: ["*.csv"] });
+ * </script>
+ * @see https://plugins.jetbrains.com/docs/intellij/editors.html
+ */
+export function defineEditor(options: EditorOptions) {
   return options;
 }
 

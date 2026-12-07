@@ -23,6 +23,7 @@ import { checkinKind } from "./project/checkin.ts";
 import { fileTemplateKind } from "./project/file-template.ts";
 import { logColumnKind } from "./project/log-column.ts";
 import { projectTemplateKind } from "./project/project-template.ts";
+import { editorKind } from "./views/editor.ts";
 import { settingsKind } from "./views/settings.ts";
 import { statusBarKind, statusBarSurfaceKind } from "./views/status-bar.ts";
 import { toolWindowKind } from "./views/tool-window.ts";
@@ -44,6 +45,7 @@ test("the registry lists every kind once, each naming its entrypoints by a `name
     toolWindowKind.kind,
     actionKind.kind,
     settingsKind.kind,
+    editorKind.kind,
     backgroundKind.kind,
     extensionKind.kind,
     themeKind.kind,

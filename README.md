@@ -79,6 +79,7 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.toolwindow.svelte`      | A tool window: `export const toolWindow = defineToolWindow({ title, anchor, icon })` in its module script                                                            |
 | `<name>.action.ts`              | An action: `export const action = defineAction({ text, shortcut, run() {} })`                                                                                        |
 | `<name>.settings.svelte`        | A page of the Settings dialog; `export const settingsPage = defineSettingsPage({ title, parent })` is optional                                                       |
+| `<name>.editor.svelte`          | An editor tab: `defineEditor({ title, filePatterns, placement })`; the component gets the `document` prop                                                            |
 | `background.ts`                 | Runs when a project opens: `export const background = defineBackground(() => {})`                                                                                    |
 | `<name>.diagnostics.ts`         | Problems underlined in the editor, with fixes: `defineDiagnostics({ filePatterns, run })`                                                                            |
 | `<name>.inlays.ts`              | Small pictures inside a line: `defineInlays({ filePatterns, run })`                                                                                                  |

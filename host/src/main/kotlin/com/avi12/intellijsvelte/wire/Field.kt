@@ -39,6 +39,7 @@ internal object Field {
 
   const val NOTIFICATION_ID = "notificationId"
   const val TITLE = "title"
+  const val PLACEMENT = "placement"
   const val CONTENT = "content"
   const val IS_STICKY = "isSticky"
   const val KIND = "kind"

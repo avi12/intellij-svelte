@@ -54,6 +54,7 @@ internal object MessageType {
   const val PRESENT_CANVAS_FRAME = "presentCanvasFrame"
   const val COPY_CANVAS = "copyCanvas"
 
+  const val CUSTOM_EDITOR_FILE = "customEditorFile"
   const val EMBED_SURFACE = "embedSurface"
   const val DISPOSE_EMBED = "disposeEmbed"
   const val MOVE_EMBED = "moveEmbed"

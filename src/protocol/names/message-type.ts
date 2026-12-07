@@ -1,4 +1,5 @@
 import { BannerMessageType } from "#src/protocol/areas/editor/banner.js";
+import { CustomEditorsMessageType } from "#src/protocol/areas/editor/custom-editors.js";
 import { DecorationsMessageType } from "#src/protocol/areas/editor/decorations.js";
 import { DocumentsMessageType } from "#src/protocol/areas/editor/documents.js";
 import { EditorMessageType } from "#src/protocol/areas/editor/editor.js";
@@ -77,6 +78,7 @@ export const MessageType = {
   ...DialogsMessageType,
   ...EditorMessageType,
   ...DocumentsMessageType,
+  ...CustomEditorsMessageType,
   ...SyntaxTreeMessageType,
   ...DecorationsMessageType,
   ...WebViewMessageType,

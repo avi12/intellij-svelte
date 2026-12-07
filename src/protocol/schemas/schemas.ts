@@ -1,4 +1,5 @@
 import { BANNER_SCHEMAS } from "#src/protocol/areas/editor/banner.js";
+import { CUSTOM_EDITORS_SCHEMAS } from "#src/protocol/areas/editor/custom-editors.js";
 import { DECORATIONS_SCHEMAS } from "#src/protocol/areas/editor/decorations.js";
 import { DOCUMENTS_SCHEMAS } from "#src/protocol/areas/editor/documents.js";
 import { EDITOR_SCHEMAS } from "#src/protocol/areas/editor/editor.js";
@@ -84,6 +85,7 @@ export const MESSAGE_SCHEMAS = {
   ...SYNTAX_TREE_SCHEMAS,
   ...DECORATIONS_SCHEMAS,
   ...WEB_VIEW_SCHEMAS,
+  ...CUSTOM_EDITORS_SCHEMAS,
   ...EMBEDS_SCHEMAS,
   ...CLIPBOARD_SCHEMAS,
   ...PROPERTIES_SCHEMAS,

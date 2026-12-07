@@ -1,4 +1,5 @@
 import type { BannerProtocolMap } from "./areas/editor/banner.ts";
+import type { CustomEditorsProtocolMap } from "./areas/editor/custom-editors.ts";
 import type { DecorationsProtocolMap } from "./areas/editor/decorations.ts";
 import type { DocumentsProtocolMap } from "./areas/editor/documents.ts";
 import type { EditorProtocolMap } from "./areas/editor/editor.ts";
@@ -83,6 +84,7 @@ export interface IdeProtocolMap
     SyntaxTreeProtocolMap,
     DecorationsProtocolMap,
     WebViewProtocolMap,
+    CustomEditorsProtocolMap,
     EmbedsProtocolMap,
     ClipboardProtocolMap,
     PropertiesProtocolMap,
