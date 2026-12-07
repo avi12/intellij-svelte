@@ -1,5 +1,7 @@
 import { runPlugin } from "#src/app/run-plugin.js";
 import type { RunOptions } from "#src/app/run-plugin.js";
+import { installStateKeeping } from "#src/dev/state/instances.js";
+import { createAdoptingTransport } from "#src/dev/state/wire-ids.js";
 import type { Frame } from "#src/messaging/frame.js";
 import type { ActionHandler } from "#src/pipeline/kinds/actions/action.js";
 import type { Transport } from "#src/transport/transport.js";
@@ -40,8 +42,10 @@ declare global {
 
 /** Opens the session the plugin will find; the development server calls it once, before the first run. */
 export function openDevelopmentSession({ transport, reload }: { transport: Transport<Frame>; reload(): void }) {
+  const adopting = createAdoptingTransport(transport);
+  installStateKeeping(adopting.adopt);
   const session: DevelopmentSession = {
-    transport,
+    transport: adopting.transport,
     running: null,
     queue: Promise.resolve(),
     actions: {},

@@ -768,7 +768,7 @@ Everything else applies to the running IDE too, without reloading the plugin or 
 
 | You edit                                                                   | The IDE                                                                   |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| a `.svelte` component                                                      | swaps it in place (Svelte's hot update)                                   |
+| a `.svelte` component                                                      | swaps it in place and keeps the state and widgets (below)                 |
 | a script or `.svelte.ts` module a component imports                        | keeps the component and its state, hands it the new exports and redraws   |
 | a language or editor provider added, edited or removed                     | swaps it in the running process and asks the editors again                |
 | any other module, an entrypoint's code                                     | runs the plugin again over the same link                                  |
@@ -780,6 +780,19 @@ Everything else applies to the running IDE too, without reloading the plugin or 
 | a resource file an extension names (live templates, a keymap, a bundle)    | registers that extension again, reading the file from disk                |
 | `declarative.resourceBundle`'s messages                                    | registers again each extension that gives a `key` and names no bundle     |
 | the framework's Kotlin host                                                | swaps every class it can; names the ones that wait for a restart, and why |
+
+An edit of a component's script or markup draws it again, in a tool window, a settings page, an editor tab or an embed,
+and the new one carries on where the old one was:
+
+- **State**: every top-level `$state` (and `$state.raw`, and a `$bindable` prop no parent passes), in the edited component
+  and everything under it, matched by file, position and declaration name. A value you changed stays; one still as the
+  script left it takes the new code's value; a value of another type starts over. `<script module>` state stays too
+- **Native widgets**: an element with the same tag in the same place keeps its widget, and with it the typed text, the
+  caret, the selection, the focus and the scroll
+- **Starts over**: state in a class instance, a `SvelteMap` or `SvelteSet`, a function, a destructured `$state`, an
+  overridden `$derived`, a plain `let`, a `<canvas>`, and a renamed component file. `onMount` and effects run again
+
+None of this is in a built plugin
 
 An installed plugin's jar names the host project in a file, since your own IDE was not started by `dev`
 dynamic; the host registers every other contribution itself, each with its own disposable, and `dev` tells it what

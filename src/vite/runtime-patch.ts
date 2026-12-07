@@ -31,6 +31,9 @@ interface FilePatch {
 /** Where the development run finds the function that runs the effects of what is mounted again. */
 export const REFRESH_KEY = "intellij-svelte.refresh";
 
+/** Where the development run keeps what a redraw would lose; absent in a production build. */
+export const STATE_KEY = "intellij-svelte.state";
+
 // A rebound import is no signal, so nothing would run again by itself. Every render and block effect under a hot
 // component, and the deriveds they read, is marked dirty; branches are left alone, since running one draws anew.
 const REFRESH = `
@@ -68,13 +71,39 @@ const patches: readonly FilePatch[] = [
           'import { BLOCK_EFFECT, BRANCH_EFFECT, DERIVED, DESTROYED, DIRTY, MANAGED_EFFECT, RENDER_EFFECT } from "#client/constants";',
           'import { Batch, flushSync, schedule_effect } from "../reactivity/batch.js";',
           'import { set_signal_status } from "../reactivity/status.js";',
+          'import { component_context } from "../context.js";',
+          'import { teardown } from "../reactivity/effects.js";',
+          // Under its own name, since only newer releases import it here themselves
+          'import { active_effect as hot_effect, untrack } from "../runtime.js";',
           REFRESH,
           "export function hmr(fn) {"
         ].join("\n")
       },
+      // Inside the wrapper only, so a build that draws no component hot drops all of it
+      {
+        from: "let component = {};",
+        to: [
+          "let component = {};",
+          "const held = {};",
+          `const hooks = globalThis[Symbol.for(${JSON.stringify(STATE_KEY)})]?.attach({ context: () => component_context, above: context => context.p, teardown, untrack });`
+        ].join("\n\t\t")
+      },
+      {
+        from: "if (effect) {",
+        to: "if (effect) {\n\t\t\t\thooks?.leaving(held, anchor);"
+      },
+      {
+        // No semicolon: the oldest releases write the call as an argument
+        from: "new.target ? new component(anchor, props) : component(anchor, props)",
+        to: "hooks ? hooks.draw(held, () => component(anchor, props)) : component(anchor, props)"
+      },
+      {
+        from: "if (ran) set_should_intro(true); });",
+        to: "if (ran) set_should_intro(true);\n\t\t\t});\n\t\t\thooks?.drawn(held, anchor);"
+      },
       {
         from: "if (component === (component = get(current))) {",
-        to: "refreshable.add(active_effect);\n\t\t\tif (component === (component = get(current))) {"
+        to: "refreshable.add(hot_effect);\n\t\t\tif (component === (component = get(current))) {"
       }
     ]
   },

@@ -6,6 +6,7 @@ import path from "node:path";
 import { z } from "zod";
 
 import { stylesheetModule } from "#src/css/stylesheet/module.js";
+import { keepComponentState } from "#src/dev/state/compile.js";
 import { namedExportLines } from "#src/lib/named-exports.js";
 import { isTemplateModule } from "#src/pipeline/kinds/project/template.js";
 import { assetModule } from "#src/vite/asset-imports.js";
@@ -132,7 +133,15 @@ export function moduleSource({
     }
 
     // A template accepts no update of its own, so its edit runs the plugin again, in the same process
-    return isTemplateModule(id) ? dropOwnUpdate(compiled) : keepOneWrapper(compiled);
+    if (isTemplateModule(id)) {
+      return dropOwnUpdate(compiled);
+    }
+
+    // The `<script module>` state is kept as a rune module's is, an instance's through its redraw
+    return keepComponentState({
+      code: keepModuleState(keepOneWrapper(compiled)),
+      file: id
+    });
   }
 
   if (isStylesheetFile(id)) {

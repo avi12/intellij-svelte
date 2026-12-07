@@ -4,6 +4,7 @@
 
 import { createHash } from "node:crypto";
 
+import { appendCode } from "#src/dev/state/compile.js";
 import { REFRESH_KEY } from "#src/vite/runtime-patch.js";
 
 const IMPORT_STATEMENT = /^import\s+([^"';]+?)\s+from\s+(["'])([^"']+)\2;/gmu;
@@ -179,8 +180,10 @@ export function keepModuleState(code: string) {
     "if (state[name]?.shape !== shape) state[name] = { shape, value: make() };",
     "return state[name].value; }"
   ].join(" ");
-  // Ahead of the source map comment, which counts only at the end
-  const mapAt = kept.lastIndexOf("\n//# sourceMappingURL=");
-  const end = mapAt === -1 ? kept.length : mapAt;
-  return isKeeping ? `${kept.slice(0, end)}\n${keep}${kept.slice(end)}` : code;
+  return isKeeping
+    ? appendCode({
+        code: kept,
+        addition: keep
+      })
+    : code;
 }
