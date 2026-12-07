@@ -23,7 +23,9 @@ const presentationSchema = z.object({
   /** A font to show a sample of as the icon, when there is no image. */
   fontFamily: z.string().min(1).optional(),
   /** HTML for the quick documentation popup of the row. */
-  documentation: z.string().min(1).optional()
+  documentation: z.string().min(1).optional(),
+  /** Higher rows come first; rows without it count as 0, as the IDE's own do. */
+  priority: z.number().optional()
 });
 
 /**

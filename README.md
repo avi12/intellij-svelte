@@ -84,6 +84,7 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.diagnostics.ts`         | Problems underlined in the editor, with fixes: `defineDiagnostics({ filePatterns, run })`                                                                            |
 | `<name>.inlays.ts`              | Small pictures inside a line: `defineInlays({ filePatterns, run })`                                                                                                  |
 | `<name>.completion.ts`          | Suggestions at the caret: `defineCompletion({ filePatterns, run })`                                                                                                  |
+| `<name>.typing.ts`              | What the editor does as you type: `defineTypingRules({ filePatterns, autoClosingPairs, replacements, onEnterRules, onTyped })`                                       |
 | `<name>.inline-completion.ts`   | Grey ghost text taken with Tab, whole or streamed: `defineInlineCompletion({ filePatterns, run })`                                                                   |
 | `<name>.hover.ts`               | Documentation under the pointer: `defineHover({ filePatterns, run })`                                                                                                |
 | `<name>.intentions.ts`          | Alt+Enter actions at the caret, each a title and text edits: `defineIntentions({ filePatterns, run })`                                                               |
@@ -95,6 +96,7 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.search.ts`              | A tab of Search Everywhere, one per plugin: `defineSearch({ title?, run? })`                                                                                         |
 | `<name>.statusbar.ts`           | A status bar widget, live from Node: `export const statusBar = defineStatusBarWidget({ text }); statusBar.update({ text })` (`.svelte`: a click opens it as a popup) |
 | `<name>.icons.ts`               | The icon of the files whose name matches a pattern: `export const icons = defineFileIcons({ "*.toy": "icons/toy.svg" })`                                             |
+| `<name>.icons.ts`               | Or icons worked out in Node, painted from a cache: `export const icons = defineIconProvider({ filePatterns, run })`                                                  |
 | `<name>.tabs.ts`                | The colour and tooltip of editor tabs by file name: `export const tabs = defineEditorTabs({ "*.test.*": "#2e7d32" })`                                                |
 | `<name>.badges.ts`              | A text after the name of files and folders in the project view: `export const badges = defineProjectBadges({ "*.test.*": "test" })`                                  |
 | `<name>.tree.ts`                | Badges, hidden files, groups and nodes of the project view: `defineTreeDecorator({ filePatterns, run, children })`                                                   |
@@ -530,6 +532,14 @@ export const diagnostics = defineDiagnostics({
     matchRanges({ text, pattern: /TODO/ }).map(({ start, end }) => ({ start, end, message: "A todo is left" }))
 });
 ```
+
+`<name>.typing.ts` (`defineTypingRules(...)`): `autoClosingPairs`, `replacements` and `onEnterRules` run inside the IDE,
+so a keystroke never waits for Node. `onTyped(event, signal)` runs afterwards and returns text edits; they are dropped
+when the document changed meanwhile, and `signal` aborts at the next keystroke.
+
+An icon provider (`defineIconProvider(...)`) is never waited for: the IDE paints its own icon until `run` answers, then
+keeps the answer until the file is saved or `refreshProviders("icons")` is called. A completion item may say its
+`priority`: higher rows come first.
 
 `<name>.inline-completion.ts` (`defineInlineCompletion(...)`) shows ghost text: `run(request, signal)` returns the text,
 nothing, or an async iterable of its pieces. It is asked once typing pauses for `debounceMs` (150 unless it says), and

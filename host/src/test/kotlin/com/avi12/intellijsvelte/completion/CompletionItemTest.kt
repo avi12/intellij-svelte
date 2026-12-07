@@ -56,4 +56,10 @@ class CompletionItemTest {
     val merged = CompletionItem.merge(listOf(items("a", "b"), items("b", "c")))
     assertEquals(listOf("a", "b", "c"), merged.map { it.label })
   }
+
+  @Test
+  fun `a priority is read and left out means none`() {
+    val items = parse("""{"items":[{"label":"help","priority":5},{"label":"hello"}],"images":{}}""")
+    assertEquals(listOf(5.0, null), items.map { it.priority })
+  }
 }

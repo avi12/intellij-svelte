@@ -33,6 +33,8 @@ export const INTERNAL_NAMES: Readonly<Record<string, readonly string[]>> = {
   "./language": [
     "completionFeature",
     "inlineCompletionFeature",
+    "typingFeature",
+    "iconProviderFeature",
     "diagnosticsFeature",
     "intentionsFeature",
     "hoverFeature",

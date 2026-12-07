@@ -3,6 +3,7 @@ import type { FormatterOptions } from "#src/pipeline/kinds/language/editing/form
 import type { PostfixOptions } from "#src/pipeline/kinds/language/editing/postfix.js";
 import type { RefactoringOptions } from "#src/pipeline/kinds/language/editing/refactoring.js";
 import type { RenameOptions } from "#src/pipeline/kinds/language/editing/rename.js";
+import type { TypingRulesOptions } from "#src/pipeline/kinds/language/editing/typing.js";
 
 // The editing features: postfix templates, rename, formatting and code style.
 // Like the language providers, each is one file that names the files it covers.
@@ -92,5 +93,22 @@ export function defineCodeStyle(options: CodeStyleOptions) {
  * @see https://plugins.jetbrains.com/docs/intellij/refactoring-support.html
  */
 export function defineRefactorings(options: RefactoringOptions) {
+  return options;
+}
+
+/**
+ * What the editor does as you type, from `<name>.typing.ts`. The rules run inside the IDE, so typing never waits;
+ * `onTyped` runs in Node afterwards and its edits are dropped if you typed on.
+ *
+ * @example
+ * export const typing = defineTypingRules({
+ *   filePatterns: ["*.md"], autoClosingPairs: [{ open: "**", close: "**" }],
+ *   onEnterRules: [{ beforeText: /^\s*> /, appendText: "> " }]
+ * });
+ * @param options - The files, the rules and optionally `onTyped(event, signal)` returning text edits.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/additional-minor-features.html
+ */
+export function defineTypingRules(options: TypingRulesOptions) {
   return options;
 }

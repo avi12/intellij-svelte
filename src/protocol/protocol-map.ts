@@ -17,12 +17,14 @@ import type { FormatterProtocolMap } from "./areas/language/editing/formatter.ts
 import type { PostfixProtocolMap } from "./areas/language/editing/postfix.ts";
 import type { RefactoringProtocolMap } from "./areas/language/editing/refactoring.ts";
 import type { RenameProtocolMap } from "./areas/language/editing/rename.ts";
+import type { FileIconsProtocolMap } from "./areas/language/file-icons.ts";
 import type { HoverProtocolMap } from "./areas/language/hover.ts";
 import type { InlaysProtocolMap } from "./areas/language/inlays.ts";
 import type { InlineCompletionProtocolMap } from "./areas/language/inline-completion.ts";
 import type { IntentionsProtocolMap } from "./areas/language/intentions.ts";
 import type { ProvidersProtocolMap } from "./areas/language/providers.ts";
 import type { ReferencesProtocolMap } from "./areas/language/references.ts";
+import type { TypingProtocolMap } from "./areas/language/typing.ts";
 import type { DocumentSymbolsProtocolMap } from "./areas/navigation/document-symbols.ts";
 import type { IndexesProtocolMap } from "./areas/navigation/indexes.ts";
 import type { SearchProtocolMap } from "./areas/navigation/search.ts";
@@ -120,6 +122,8 @@ export interface IdeProtocolMap
     SearchProtocolMap,
     IndexesProtocolMap,
     TreeDecorationsProtocolMap,
+    TypingProtocolMap,
+    FileIconsProtocolMap,
     TemplatesProtocolMap,
     CheckinProtocolMap,
     LicensingProtocolMap,

@@ -294,4 +294,16 @@ internal object Field {
   const val PROGRESS = "progress"
   const val DONE = "done"
   const val TOTAL = "total"
+
+  const val AUTO_CLOSING_PAIRS = "autoClosingPairs"
+  const val OPEN = "open"
+  const val CLOSE = "close"
+  const val REPLACEMENTS = "replacements"
+  const val TYPED = "typed"
+  const val INSERT = "insert"
+  const val ON_ENTER_RULES = "onEnterRules"
+  const val BEFORE_TEXT = "beforeText"
+  const val APPEND_TEXT = "appendText"
+  const val HAS_ON_TYPED = "hasOnTyped"
+  const val PRIORITY = "priority"
 }

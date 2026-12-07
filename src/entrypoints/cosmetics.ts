@@ -1,8 +1,10 @@
 import type { EditorTabsOptions } from "#src/pipeline/kinds/cosmetics/editor-tabs.js";
 import type { FileIconsOptions } from "#src/pipeline/kinds/cosmetics/file-icons.js";
+import type { IconProviderOptions } from "#src/pipeline/kinds/cosmetics/icon-provider.js";
 import type { ProjectBadgesOptions } from "#src/pipeline/kinds/cosmetics/project-badges.js";
 
-export type { EditorTabsOptions, FileIconsOptions, ProjectBadgesOptions };
+export type { EditorTabsOptions, FileIconsOptions, IconProviderOptions, ProjectBadgesOptions };
+export type { IconFile } from "#src/protocol/areas/language/file-icons.js";
 
 // The cosmetic entrypoints: each is a table from a glob on the file name to
 // what the IDE shows, the first match winning. The host reads the table
@@ -24,6 +26,22 @@ export type { EditorTabsOptions, FileIconsOptions, ProjectBadgesOptions };
  * @see https://plugins.jetbrains.com/docs/intellij/icons.html
  */
 export function defineFileIcons(options: FileIconsOptions) {
+  return options;
+}
+
+/**
+ * Icons worked out in Node, from `<name>.icons.ts`: the IDE paints its own icon until `run` answers, keeps the
+ * answer until the file is saved or `refreshProviders("icons")` is called, and never waits while painting.
+ *
+ * @example
+ * export const icons = defineIconProvider({
+ *   filePatterns: ["*.json"], run: ({ name }) => (name === "package.json" ? "AllIcons.Nodes.Module" : null)
+ * });
+ * @param options - The file names covered and `run(file)`, which returns an IDE icon name, `{ svg }`, `{ png }` or null.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/icons.html
+ */
+export function defineIconProvider(options: IconProviderOptions) {
   return options;
 }
 

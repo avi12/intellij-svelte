@@ -141,3 +141,79 @@ test("the development entry imports no provider, so an edit of one never reaches
   assert.match(providers, /\.\.\/entrypoints\/\*\.\{folding,banner\}\.\{ts,js\}/u);
   assert.match(providers, /import\.meta\.hot\?\.accept\(\);/u);
 });
+
+test("an icon table is the host's data, and a computed icon provider is swapped", async () => {
+  const ide = await createFakeIde({ features: [providersInDevelopment] });
+  ide.host.onMessage(MessageType.REFRESH_PROVIDERS, () => {});
+  const file = {
+    provider: "status",
+    path: "/a.md",
+    name: "a.md",
+    isDirectory: false
+  };
+  async function icon(modules: Readonly<Record<string, unknown>>) {
+    provideInDevelopment(modules);
+    await nextTick();
+    const answer = await ide.host.sendMessage(MessageType.FILE_ICON, file);
+    return answer.icon;
+  }
+  const table = {
+    "../entrypoints/toy.icons.ts": {
+      icons: {
+        "*.toy": "AllIcons.A.B"
+      }
+    }
+  };
+  function provider(name: string) {
+    return {
+      ...table,
+      "../entrypoints/status.icons.ts": {
+        icons: {
+          filePatterns: ["*.md"],
+          run: () => name
+        }
+      }
+    };
+  }
+
+  assert.equal(await icon(provider("AllIcons.A.One")), "AllIcons.A.One");
+  assert.equal(await icon(provider("AllIcons.A.Two")), "AllIcons.A.Two");
+  assert.equal(await icon(table), null);
+});
+
+test("an edited onTyped answers at once, and rules without one are taken as the host's", async () => {
+  const ide = await createFakeIde({ features: [providersInDevelopment] });
+  ide.host.onMessage(MessageType.REFRESH_PROVIDERS, () => {});
+
+  async function texts(typing: object) {
+    provideInDevelopment({
+      "../entrypoints/notes.typing.ts": {
+        typing
+      }
+    });
+    await nextTick();
+    const { edits } = await ide.host.sendMessage(MessageType.TYPED, {
+      ...REQUEST,
+      provider: "notes",
+      offset: 0,
+      typed: "a"
+    });
+    return edits.map(({ text }) => text);
+  }
+
+  function inserting(text: string) {
+    return {
+      onTyped: () => [
+        {
+          start: 0,
+          end: 0,
+          text
+        }
+      ]
+    };
+  }
+
+  assert.deepEqual(await texts(inserting("added")), ["added"]);
+  assert.deepEqual(await texts(inserting("edited")), ["edited"]);
+  assert.deepEqual(await texts({ filePatterns: ["*.md"] }), []);
+});

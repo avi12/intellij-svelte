@@ -17,12 +17,14 @@ import { FORMATTER_SCHEMAS } from "#src/protocol/areas/language/editing/formatte
 import { POSTFIX_SCHEMAS } from "#src/protocol/areas/language/editing/postfix.js";
 import { REFACTORING_SCHEMAS } from "#src/protocol/areas/language/editing/refactoring.js";
 import { RENAME_SCHEMAS } from "#src/protocol/areas/language/editing/rename.js";
+import { FILE_ICONS_SCHEMAS } from "#src/protocol/areas/language/file-icons.js";
 import { HOVER_SCHEMAS } from "#src/protocol/areas/language/hover.js";
 import { INLAYS_SCHEMAS } from "#src/protocol/areas/language/inlays.js";
 import { INLINE_COMPLETION_SCHEMAS } from "#src/protocol/areas/language/inline-completion.js";
 import { INTENTIONS_SCHEMAS } from "#src/protocol/areas/language/intentions.js";
 import { PROVIDERS_SCHEMAS } from "#src/protocol/areas/language/providers.js";
 import { REFERENCES_SCHEMAS } from "#src/protocol/areas/language/references.js";
+import { TYPING_SCHEMAS } from "#src/protocol/areas/language/typing.js";
 import { DOCUMENT_SYMBOLS_SCHEMAS } from "#src/protocol/areas/navigation/document-symbols.js";
 import { INDEXES_SCHEMAS } from "#src/protocol/areas/navigation/indexes.js";
 import { SEARCH_SCHEMAS } from "#src/protocol/areas/navigation/search.js";
@@ -99,6 +101,8 @@ export const MESSAGE_SCHEMAS = {
   ...HOVER_SCHEMAS,
   ...INTENTIONS_SCHEMAS,
   ...REFERENCES_SCHEMAS,
+  ...TYPING_SCHEMAS,
+  ...FILE_ICONS_SCHEMAS,
   ...PROVIDERS_SCHEMAS,
   ...BRIDGE_SCHEMAS,
   ...EXTENSIONS_SCHEMAS,

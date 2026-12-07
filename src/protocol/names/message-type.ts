@@ -17,12 +17,14 @@ import { FormatterMessageType } from "#src/protocol/areas/language/editing/forma
 import { PostfixMessageType } from "#src/protocol/areas/language/editing/postfix.js";
 import { RefactoringMessageType } from "#src/protocol/areas/language/editing/refactoring.js";
 import { RenameMessageType } from "#src/protocol/areas/language/editing/rename.js";
+import { FileIconsMessageType } from "#src/protocol/areas/language/file-icons.js";
 import { HoverMessageType } from "#src/protocol/areas/language/hover.js";
 import { InlaysMessageType } from "#src/protocol/areas/language/inlays.js";
 import { InlineCompletionMessageType } from "#src/protocol/areas/language/inline-completion.js";
 import { IntentionsMessageType } from "#src/protocol/areas/language/intentions.js";
 import { ProvidersMessageType } from "#src/protocol/areas/language/providers.js";
 import { ReferencesMessageType } from "#src/protocol/areas/language/references.js";
+import { TypingMessageType } from "#src/protocol/areas/language/typing.js";
 import { DocumentSymbolsMessageType } from "#src/protocol/areas/navigation/document-symbols.js";
 import { IndexesMessageType } from "#src/protocol/areas/navigation/indexes.js";
 import { SearchMessageType } from "#src/protocol/areas/navigation/search.js";
@@ -117,6 +119,8 @@ export const MessageType = {
   ...SearchMessageType,
   ...IndexesMessageType,
   ...TreeDecorationsMessageType,
+  ...TypingMessageType,
+  ...FileIconsMessageType,
   ...TemplatesMessageType,
   ...CheckinMessageType,
   ...LicensingMessageType,

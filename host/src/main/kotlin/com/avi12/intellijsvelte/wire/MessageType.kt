@@ -93,6 +93,8 @@ internal object MessageType {
   const val INLAYS = "inlays"
 
   const val COMPLETE = "complete"
+  const val TYPED = "typed"
+  const val FILE_ICON = "fileIcon"
 
   const val INLINE_COMPLETE = "inlineComplete"
   const val NEXT_INLINE_COMPLETION = "nextInlineCompletion"

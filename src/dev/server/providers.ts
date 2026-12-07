@@ -9,6 +9,8 @@ import { formatterFeature } from "#src/app/features/language/editing/formatter.j
 import { postfixFeature } from "#src/app/features/language/editing/postfix.js";
 import { refactoringFeature } from "#src/app/features/language/editing/refactoring.js";
 import { renameFeature } from "#src/app/features/language/editing/rename.js";
+import { typingFeature } from "#src/app/features/language/editing/typing.js";
+import { iconProviderFeature } from "#src/app/features/language/file-icons.js";
 import { foldingFeature } from "#src/app/features/language/folding.js";
 import { hoverFeature } from "#src/app/features/language/hover.js";
 import { inlaysFeature } from "#src/app/features/language/inlays.js";
@@ -48,12 +50,15 @@ const buildSystemSchema = z.looseObject({
 function table<Options>({
   feature,
   shape = providerSchema,
-  exportName
+  exportName,
+  isData
 }: {
   feature: (providers: Readonly<Record<string, Options>>) => PluginFeature;
   shape?: z.ZodType;
   /** What the files export, when it is not their second extension. */
   exportName?: string;
+  /** Whether an export is only data the host reads itself, with nothing to run here. */
+  isData?: (exported: unknown) => boolean;
 }) {
   const providers: Record<string, Options> = {};
   function isShaped(value: unknown) {
@@ -69,6 +74,10 @@ function table<Options>({
       }
     },
     add(name: string, options: unknown) {
+      if (isData?.(options) === true) {
+        return;
+      }
+
       providers[name] = optionsSchema.parse(options);
     }
   };
@@ -112,6 +121,15 @@ const TABLES = {
   column: table({
     feature: logColumnFeature,
     shape: columnSchema
+  }),
+  typing: table({
+    feature: typingFeature,
+    // Rules without an `onTyped` are the host's alone
+    shape: z.looseObject({})
+  }),
+  icons: table({
+    feature: iconProviderFeature,
+    isData: exported => exported !== undefined && !providerSchema.safeParse(exported).success
   })
 };
 
