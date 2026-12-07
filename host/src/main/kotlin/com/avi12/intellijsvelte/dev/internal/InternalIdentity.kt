@@ -1,19 +1,16 @@
 package com.avi12.intellijsvelte.dev.internal
 
 import com.avi12.intellijsvelte.dev.register.Identity
+import com.avi12.intellijsvelte.dev.register.declaredFieldOf
 import com.intellij.openapi.extensions.PluginDescriptor
 import java.lang.reflect.Field
-
-private const val DESCRIPTOR_CLASS = "com.intellij.ide.plugins.IdeaPluginDescriptorImpl"
 
 private fun fieldOf(
   plugin: PluginDescriptor,
   name: String
 ): Field {
-  val type =
-    generateSequence<Class<*>>(plugin.javaClass) { it.superclass }.firstOrNull { it.name == DESCRIPTOR_CLASS }
-      ?: error("${plugin.javaClass.name} is not a $DESCRIPTOR_CLASS")
-  return type.getDeclaredField(name).also { it.isAccessible = true }
+  val field = declaredFieldOf(plugin.javaClass, name) ?: error("${plugin.javaClass.name} has no field $name")
+  return field.also { it.isAccessible = true }
 }
 
 /**
