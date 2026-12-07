@@ -4,10 +4,10 @@ use std::collections::BTreeMap;
 
 use crate::jvm::classes::parse::Member;
 
-pub(super) struct Reader<'a>(pub(super) &'a [u8]);
+pub(in crate::jvm::classes) struct Reader<'a>(pub(in crate::jvm::classes) &'a [u8]);
 
 impl<'a> Reader<'a> {
-    pub(super) fn take(&mut self, length: usize) -> Option<&'a [u8]> {
+    pub(in crate::jvm::classes) fn take(&mut self, length: usize) -> Option<&'a [u8]> {
         let (taken, rest) = self.0.split_at_checked(length)?;
         self.0 = rest;
         Some(taken)
@@ -17,20 +17,20 @@ impl<'a> Reader<'a> {
         self.take(N)?.try_into().ok()
     }
 
-    fn byte(&mut self) -> Option<u8> {
+    pub(in crate::jvm::classes) fn byte(&mut self) -> Option<u8> {
         self.array::<1>().map(u8::from_be_bytes)
     }
 
-    pub(super) fn short(&mut self) -> Option<u16> {
+    pub(in crate::jvm::classes) fn short(&mut self) -> Option<u16> {
         self.array().map(u16::from_be_bytes)
     }
 
-    pub(super) fn int(&mut self) -> Option<u32> {
+    pub(in crate::jvm::classes) fn int(&mut self) -> Option<u32> {
         self.array().map(u32::from_be_bytes)
     }
 }
 
-pub(super) enum Constant {
+pub(in crate::jvm::classes) enum Constant {
     Text(String),
     Class(u16),
     /// A field, method or interface method.
@@ -44,17 +44,17 @@ pub(super) enum Constant {
 pub(super) struct Pool(BTreeMap<u16, Constant>);
 
 /// The constant pool tags of the class file format (JVMS 4.4).
-const TEXT: u8 = 1;
+pub(in crate::jvm::classes) const TEXT: u8 = 1;
 const INTEGER: u8 = 3;
 const FLOAT: u8 = 4;
-const LONG: u8 = 5;
-const DOUBLE: u8 = 6;
-const CLASS: u8 = 7;
-const STRING: u8 = 8;
-const FIELD: u8 = 9;
-const METHOD: u8 = 10;
-const INTERFACE_METHOD: u8 = 11;
-const NAME_AND_TYPE: u8 = 12;
+pub(in crate::jvm::classes) const LONG: u8 = 5;
+pub(in crate::jvm::classes) const DOUBLE: u8 = 6;
+pub(in crate::jvm::classes) const CLASS: u8 = 7;
+pub(in crate::jvm::classes) const STRING: u8 = 8;
+pub(in crate::jvm::classes) const FIELD: u8 = 9;
+pub(in crate::jvm::classes) const METHOD: u8 = 10;
+pub(in crate::jvm::classes) const INTERFACE_METHOD: u8 = 11;
+pub(in crate::jvm::classes) const NAME_AND_TYPE: u8 = 12;
 const METHOD_HANDLE: u8 = 15;
 const METHOD_TYPE: u8 = 16;
 const DYNAMIC: u8 = 17;
@@ -75,7 +75,7 @@ fn skip(reader: &mut Reader<'_>, length: usize) -> Option<Constant> {
     Some(Constant::Other)
 }
 
-fn constant(tag: u8, reader: &mut Reader<'_>) -> Option<Constant> {
+pub(in crate::jvm::classes) fn constant(tag: u8, reader: &mut Reader<'_>) -> Option<Constant> {
     Some(match tag {
         TEXT => {
             let length = usize::from(reader.short()?);

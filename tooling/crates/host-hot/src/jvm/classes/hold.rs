@@ -4,14 +4,14 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::jvm::classes::fields::GENERATED_MARK;
+use crate::jvm::classes::hold::rename::{contributed, dotted, kept_by, versioned};
 use crate::jvm::classes::jar::{class_name, Entries};
 use crate::jvm::classes::parse::{
-    parse, Class, Member, ACC_ABSTRACT, ACC_FINAL, ACC_INTERFACE, ACC_PRIVATE, ACC_PROTECTED,
-    ACC_PUBLIC, ACC_STATIC,
+    parse, Class, Member, ACC_ABSTRACT, ACC_INTERFACE, ACC_PRIVATE, ACC_PROTECTED, ACC_PUBLIC,
+    ACC_STATIC,
 };
-use crate::jvm::classes::version::{current_renames, rename_all, source_name, Renames};
-
-const CONTRIBUTIONS_FILE: &str = "intellij-svelte-dev.json";
+use crate::jvm::classes::version::current_renames;
 
 /// The flags a caller's instruction depends on.
 const LINKAGE: u16 = ACC_PUBLIC | ACC_PRIVATE | ACC_PROTECTED | ACC_STATIC | ACC_ABSTRACT;
@@ -27,6 +27,8 @@ pub(crate) struct Split {
     /// The classes that come under a new name, by dotted name, each with that name: what holds an
     /// instance of one is made again.
     pub(crate) renewed: BTreeMap<String, String>,
+    /// What a developer should know of the values new fields get.
+    pub(crate) notes: Vec<String>,
 }
 
 fn simple(name: &str) -> &str {
@@ -203,127 +205,11 @@ fn merge(running: &Entries, built: &Entries, held: &BTreeMap<&str, String>) -> E
     merged
 }
 
-/// Why `class` holds something a class of another name would not: only a constant, and a Kotlin
-/// object's own instance, are the same in both. `is_static_only` asks for what the class itself
-/// holds, and not its instances.
-fn state<'a>(name: &str, class: &'a Class, is_static_only: bool) -> Option<&'a str> {
-    let own = format!("L{name};");
-    class.shape.members.iter().find_map(|(member, access)| {
-        let is_method = member.descriptor.starts_with('(');
-        let is_static = access & ACC_STATIC != 0;
-        let is_skipped = is_method || (is_static_only && !is_static);
-        let is_constant_type =
-            !member.descriptor.starts_with(['L', '[']) || member.descriptor == "Ljava/lang/String;";
-        let is_same_in_both =
-            is_static && access & ACC_FINAL != 0 && (is_constant_type || member.descriptor == own);
-        (!is_skipped && !is_same_in_both).then_some(member.name.as_str())
-    })
-}
-
-fn outermost(name: &str) -> &str {
-    let source = source_name(name);
-    source.split_once('$').map_or(source, |(outer, _)| outer)
-}
-
-/// The field that keeps `name` from coming under a new name: one it holds, or a static one of a
-/// class nested with it, which moves with it.
-fn kept_by<'a>(
-    name: &str,
-    running: &'a BTreeMap<&str, Class>,
-    renewable: &BTreeSet<String>,
-) -> Option<&'a str> {
-    let moved = outermost(name);
-    // A class a contribution names is made again with the new name, so what its objects hold
-    // starts over, as it does when the contribution registers again
-    if renewable.contains(moved) {
-        return None;
-    }
-    running
-        .iter()
-        .filter(|(found, _)| outermost(found) == moved)
-        .find_map(|(found, class)| state(found, class, *found != name))
-}
-
-/// Gives a new name to every reshaped class that holds no state, and to every class that must
-/// follow it, since the JVM redefines method bodies only.
-fn versioned(
-    running: &Entries,
-    built: &Entries,
-    renewable: &BTreeSet<String>,
-) -> (Entries, Renames) {
-    let old = classes_of(running);
-    let mut renames = current_renames(running);
-    loop {
-        let candidate = rename_all(built, &renames);
-        let found: BTreeSet<String> = classes_of(&candidate)
-            .iter()
-            .filter(|(name, class)| {
-                let is_reshaped = old
-                    .get(*name)
-                    .is_some_and(|before| before.shape != class.shape);
-                is_reshaped && kept_by(name, &old, renewable).is_none()
-            })
-            .map(|(name, _)| (*name).to_owned())
-            .collect();
-        if found.is_empty() {
-            return (candidate, renames);
-        }
-        renames.advance(&found);
-    }
-}
-
-/// The outermost classes, as `p/C`, that a contribution of the built jar names: the host
-/// registers each again from the class it now has, which makes its objects anew.
-fn contributed(built: &Entries) -> BTreeSet<String> {
-    let mut texts = Vec::new();
-    for (entry, bytes) in built {
-        if entry.ends_with(CONTRIBUTIONS_FILE) {
-            let value = serde_json::from_slice(bytes).unwrap_or(serde_json::Value::Null);
-            strings(&value, &mut texts);
-        }
-    }
-    built
-        .keys()
-        .filter_map(|entry| class_name(entry))
-        .filter(|name| {
-            let wanted = dotted(source_name(name));
-            texts.iter().any(|text| names(text, &wanted))
-        })
-        .map(|name| outermost(name).to_owned())
-        .collect()
-}
-
-fn strings(value: &serde_json::Value, found: &mut Vec<String>) {
-    match value {
-        serde_json::Value::String(text) => found.push(text.clone()),
-        serde_json::Value::Array(items) => items.iter().for_each(|item| strings(item, found)),
-        serde_json::Value::Object(members) => {
-            members.values().for_each(|item| strings(item, found));
-        }
-        _ => {}
-    }
-}
-
-/// Whether `text` holds `class` as an attribute value or element text.
-fn names(text: &str, class: &str) -> bool {
-    text.match_indices(class).any(|(start, _)| {
-        let before = text.get(..start).and_then(|head| head.chars().next_back());
-        let after = text
-            .get(start + class.len()..)
-            .and_then(|tail| tail.chars().next());
-        let is_open = matches!(before, Some('"' | '\'' | '>'));
-        is_open && matches!(after, Some('"' | '\'' | '<' | '$'))
-    })
-}
-
-fn dotted(name: &str) -> String {
-    name.replace('/', ".")
-}
-
 /// `running` is the jar the JVM's classes come from, and `built` the one just built.
-pub(crate) fn split(running: &Entries, built: &Entries) -> Split {
+pub(crate) fn split(running: &Entries, built: &Entries, is_hot_fields: bool) -> Split {
     let renewable = contributed(built);
-    let (rewritten, versions) = versioned(running, built, &renewable);
+    let (candidate, versions) = versioned(running, built, &renewable, is_hot_fields);
+    let (rewritten, blocked) = (candidate.entries, candidate.blocked);
     let changed: Vec<&str> = rewritten
         .iter()
         .filter(|(entry, bytes)| running.get(*entry) != Some(*bytes))
@@ -344,12 +230,21 @@ pub(crate) fn split(running: &Entries, built: &Entries) -> Split {
             continue;
         }
         let pair = plugin.running.get(name).zip(plugin.built.get(name));
-        if let Some(reason) = pair.and_then(|(old, new)| reshaped(old, new)) {
+        let why = pair.and_then(|(old, new)| reshaped(old, new));
+        if let Some(reason) = why.or_else(|| blocked.get(name).cloned()) {
             let kept = kept_by(name, &plugin.running, &renewable)
                 .map_or_else(String::new, |field| {
                     format!(", and a new class would lose what its field {field} holds")
                 });
             plugin.held.insert(name, format!("{reason}{kept}"));
+        }
+    }
+    // What the rewrite wrote for a held class names members only its new version has
+    for &name in &changed {
+        let owner = name.split_once(GENERATED_MARK).map(|(owner, _)| owner);
+        if let Some(owner) = owner.filter(|owner| plugin.held.contains_key(*owner)) {
+            let reason = format!("belongs to {}, which waits", simple(owner));
+            plugin.held.insert(name, reason);
         }
     }
     // Holding one class can leave another without what it needs, until nothing more is held
@@ -371,13 +266,16 @@ pub(crate) fn split(running: &Entries, built: &Entries) -> Split {
         merged: merge(running, &rewritten, &plugin.held),
         swapped: changed.len() - plugin.held.len(),
         renewed,
+        notes: candidate.notes,
         held: plugin
             .held
             .into_iter()
+            .filter(|(name, _)| !name.contains(GENERATED_MARK))
             .map(|(name, reason)| (dotted(name), reason))
             .collect(),
     }
 }
 
+mod rename;
 #[cfg(test)]
 mod tests;

@@ -1,0 +1,127 @@
+//! The development-only rewrite that lets a field be added, removed or retyped on a living
+//! object. Every private instance field leaves its class for one state field, and each
+//! `getfield`/`putfield` becomes a call of the same size and stack effect, so no jump and no stack
+//! map moves. To the JVM the class keeps its shape whatever the sources declare.
+
+mod class_file;
+mod frames;
+mod initial;
+mod instructions;
+mod names;
+mod plan;
+mod redirect;
+mod synth;
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use crate::jvm::classes::fields::class_file::ClassFile;
+use crate::jvm::classes::fields::plan::{Classes, Key, Plan};
+use crate::jvm::classes::jar::{class_name, Entries};
+use crate::jvm::classes::parse::parse;
+
+pub(super) use names::{GENERATED_MARK, STATE_FIELD};
+
+/// The field list the rewrite leaves on a class, as `parse` reads it.
+pub(super) const FIELDS_ATTRIBUTE: &str = names::FIELDS_ATTRIBUTE;
+
+#[derive(Debug, Default)]
+pub(crate) struct Rewritten {
+    pub(crate) entries: Entries,
+    /// The classes whose living objects cannot take a field the build adds, by `p/C`, with why.
+    pub(crate) blocked: BTreeMap<String, String>,
+    /// What a developer should know of when a new value is made.
+    pub(crate) notes: Vec<String>,
+}
+
+/// What the running classes say of their fields: for each rewritten one the fields it declares,
+/// each with whether some living object may not have it.
+struct Running {
+    fields: BTreeMap<String, BTreeMap<(String, String), bool>>,
+    plain: BTreeSet<String>,
+}
+
+impl Running {
+    fn read_from(running: &Entries) -> Self {
+        let mut fields = BTreeMap::new();
+        let mut plain = BTreeSet::new();
+        for (entry, bytes) in running {
+            let found = class_name(entry).zip(parse(bytes));
+            let Some((name, class)) = found else {
+                continue;
+            };
+            match class.declared {
+                Some(declared) => {
+                    let declared = declared
+                        .into_iter()
+                        .map(|(member, is_late)| ((member.name, member.descriptor), is_late))
+                        .collect();
+                    fields.insert(name.to_owned(), declared);
+                }
+                None => {
+                    plain.insert(name.to_owned());
+                }
+            }
+        }
+        Self { fields, plain }
+    }
+
+    /// Whether an object that lives may have been made without the field.
+    fn is_late(&self, key: &Key) -> bool {
+        let (owner, name, descriptor) = key;
+        self.fields.get(owner).is_some_and(|declared| {
+            let found = declared.get(&(name.clone(), descriptor.clone()));
+            found.copied().unwrap_or(true)
+        })
+    }
+}
+
+fn read_classes(entries: &Entries) -> Classes {
+    entries
+        .iter()
+        .filter_map(|(entry, bytes)| {
+            let name = class_name(entry)?;
+            Some((name.to_owned(), ClassFile::read(bytes)?))
+        })
+        .collect()
+}
+
+/// Rewrites a built jar for a JVM that runs `running`, which is empty when none does yet. The
+/// classes of `running` that are not rewritten stay as they are built.
+pub(crate) fn rewrite(built: &Entries, running: &Entries) -> Rewritten {
+    let running = Running::read_from(running);
+    let mut classes = read_classes(built);
+    let plan = Plan::drawn(&classes, &|name| running.plain.contains(name));
+    let mut read = BTreeSet::new();
+    let mut changed = BTreeSet::new();
+    for (name, class) in &mut classes {
+        let found = redirect::redirect(class, &plan);
+        if found.is_changed {
+            changed.insert(name.clone());
+        }
+        read.extend(found.read);
+    }
+    let mut result = Rewritten {
+        entries: built.clone(),
+        ..Rewritten::default()
+    };
+    let context = redirect::Context {
+        plan: &plan,
+        running: &running,
+        read: &read,
+    };
+    for (name, class) in &mut classes {
+        let is_planned = plan.classes.contains_key(name);
+        if is_planned {
+            context.finish(name, class, &mut result);
+        }
+        let is_written = is_planned || changed.contains(name);
+        if let Some(bytes) = is_written.then(|| class.write()).flatten() {
+            result.entries.insert(format!("{name}.class"), bytes);
+        }
+    }
+    context.write_delegates(&classes, &mut result);
+    result
+}
+
+#[cfg(test)]
+mod tests;

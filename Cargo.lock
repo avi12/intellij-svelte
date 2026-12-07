@@ -1255,6 +1255,7 @@ checksum = "5286b48a73829e3541cd9f533359c01150f7879e2716796eda0631ad5fe7e668"
 name = "host-hot"
 version = "0.0.1"
 dependencies = [
+ "base64",
  "hot-core",
  "notify",
  "serde",

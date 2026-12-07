@@ -60,12 +60,18 @@ fn target(exchange: &Path, installed: &Path) -> Result<()> {
     // The agent reads the loaded classes from this jar once; a jar handed over before it did
     // would count as seen
     forget_handed(exchange);
-    std::fs::write(&file, wanted.as_bytes()).map_err(|source| Error::file(&file, source))?;
+    name_installed(exchange, installed)?;
     thread::sleep(AGENT_LOAD);
     Ok(())
 }
 
-fn hand(exchange: &Path, bytes: &[u8]) -> Result<()> {
+pub(super) fn name_installed(exchange: &Path, installed: &Path) -> Result<()> {
+    let file = exchange.join(INSTALLED_FILE);
+    std::fs::write(&file, installed.to_string_lossy().as_bytes())
+        .map_err(|source| Error::file(&file, source))
+}
+
+pub(super) fn hand(exchange: &Path, bytes: &[u8]) -> Result<()> {
     let pending = exchange.join(PENDING_FILE);
     std::fs::write(&pending, bytes).map_err(|source| Error::file(&pending, source))?;
     rename_when_free(&pending, &exchange.join(NEXT_FILE))
@@ -105,7 +111,12 @@ fn missing_agent(exchange: &Path) -> Swapped {
 }
 
 /// Swaps into the JVM that loaded `installed` everything of the `built` jar it can take.
-pub(crate) fn swap(exchange: &Path, installed: &Path, built: &Path) -> Result<Swapped> {
+pub(crate) fn swap(
+    exchange: &Path,
+    installed: &Path,
+    built: &Path,
+    is_hot_fields: bool,
+) -> Result<Swapped> {
     if !is_agent_alive(exchange) {
         return Ok(missing_agent(exchange));
     }
@@ -115,7 +126,8 @@ pub(crate) fn swap(exchange: &Path, installed: &Path, built: &Path) -> Result<Sw
     let baseline = running_jar(exchange, &installed);
     let previous = std::fs::read(&baseline).map_err(|source| Error::file(&baseline, source))?;
     let built_entries = jar::read(built)?;
-    let split = hold::split(&jar::read(&baseline)?, &built_entries);
+    let split = hold::split(&jar::read(&baseline)?, &built_entries, is_hot_fields);
+    let notes = split.notes;
     let held = split.held;
     let renewed = split.renewed;
     let is_all_held = split.swapped == 0 && !held.is_empty();
@@ -141,6 +153,12 @@ pub(crate) fn swap(exchange: &Path, installed: &Path, built: &Path) -> Result<Sw
     if is_refused {
         // The agent takes a failed jar for what runs; handing back what does corrects it
         hand(exchange, &previous)?;
+    }
+    let is_taken = matches!(said, Some(Ok(_)));
+    if is_taken {
+        for note in notes {
+            println!("Note: {note}");
+        }
     }
     Ok(outcome(said, held, renewed))
 }
@@ -256,7 +274,7 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         let jar = folder.path().join("plugin.jar");
         assert!(matches!(
-            swap(folder.path(), &jar, &jar),
+            swap(folder.path(), &jar, &jar, true),
             Ok(Swapped::Refused)
         ));
     }
