@@ -17,6 +17,10 @@ const plannedExtensionSchema = z.strictObject({
   point: z.string(),
   /** A module the descriptor must depend on for the point. */
   dependency: z.string().optional(),
+  /** The bundled plugin of the point: the class compiles against it and registers behind an optional dependency. */
+  plugin: z.string().optional(),
+  /** The `defaultExtensionNs` of `xml`, when it is not the platform's. */
+  namespace: z.string().optional(),
   className: z.string(),
   /** The Kotlin file for the host project: its path inside the host's Kotlin sources, and its text. */
   kotlin: z.strictObject({

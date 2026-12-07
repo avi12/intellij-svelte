@@ -7,7 +7,6 @@ import type { JavaConfig } from "#src/java/config.js";
 import { HostPlace } from "#src/manifest/files.js";
 import type { PlannedFile } from "#src/manifest/files.js";
 import { planDeclared, writeDeclared } from "#src/manifest/plan.js";
-import { extensionModel } from "#src/metadata/model-source.js";
 import { copyAddons } from "#src/native-addon/build.js";
 import { Addon } from "#src/native-addon/platform.js";
 import { applyI18n, readI18n, withPrelude } from "#src/toolchain/i18n.js";
@@ -17,15 +16,14 @@ import { bundlePlugin } from "./bundle/bundle.ts";
 import { writeDevelopmentEntry } from "./bundle/development-entry.ts";
 import { renderDevelopmentEntryModule, renderEntryModule } from "./bundle/entry-module.ts";
 import { copyProjectFiles } from "./bundle/project-files.ts";
-import { identityOf, splitForDevelopment, withOptionalDependencies } from "./descriptor/dev-descriptor.ts";
-import { resourceDigests } from "./descriptor/dev-resources.ts";
+import { developmentDescriptor, optionalDescriptorFile } from "./descriptor/development.ts";
+import { planPointDescriptors, withPointDependencies } from "./descriptor/plugin-points.ts";
 import { renderPluginXml } from "./descriptor/plugin-xml.ts";
 import { discoverEntrypoints } from "./discover.ts";
 import { developmentProperties } from "./host/dev-properties.ts";
 import {
   BUNDLE_DIRECTORY,
   DEV_ATTACH_FILE,
-  DEV_CONTRIBUTIONS_FILE,
   HostProperty,
   OPEN_SURFACE_PROPERTY,
   OPTIONAL_DESCRIPTOR,
@@ -38,102 +36,6 @@ import { runPrebuild } from "./prebuild.ts";
 import { CONFIG_FILE, HOST_FOLDER, loadConfig, pluginVersion } from "./project-config.ts";
 import { renderProjectGate } from "./project-gate.ts";
 import { isDevicesAddonNeeded, isGpuAddonNeeded, requiredPlugins } from "./requirements.ts";
-
-/** A descriptor an optional dependency names (`config-file`), which `declarative.depends` writes beside plugin.xml. */
-function isOptionalDescriptor(file: PlannedFile): file is Extract<PlannedFile, { text: string }> {
-  return "text" in file && file.to.startsWith(`${HostPlace.RESOURCES}/META-INF/`) && file.to.endsWith(".xml");
-}
-
-/**
- * A development run's descriptors: the parts the jar keeps, and the contributions the host registers itself, so an
- * edit of one applies to the running IDE; the jar also depends optionally on every plugin that declares a point, so a
- * dependency added while the IDE runs is already linked.
- *
- * @param options - The descriptor a build writes, and the files `declarative` adds (an optional dependency's among them).
- * @returns The jar's descriptor, the declared files with theirs split the same way, and the files of the run.
- */
-async function developmentDescriptor({
-  pluginXml,
-  declaredFiles,
-  entrypointFiles,
-  pluginBundle
-}: {
-  pluginXml: string;
-  declaredFiles: readonly PlannedFile[];
-  /** The resources the entrypoints write (a theme's JSON), which an extension names like a declared one. */
-  entrypointFiles: readonly PlannedFile[];
-  /** `declarative.resourceBundle`. */
-  pluginBundle: string | undefined;
-}) {
-  const model = await extensionModel();
-  const points = new Map(model.extensionPoints.map(point => [point.name, point]));
-  const topics = new Map(model.listenerTopics.map(topic => [topic.listenerInterface, topic]));
-  const facts = {
-    resources: resourceDigests([...declaredFiles, ...entrypointFiles]),
-    pluginBundle,
-    pointOf: (name: string) => points.get(name),
-    topicOf: (listenerInterface: string) => topics.get(listenerInterface)
-  };
-  const main = splitForDevelopment({
-    pluginXml,
-    facts
-  });
-  const optional = declaredFiles.map(file =>
-    isOptionalDescriptor(file)
-      ? {
-          file: {
-            to: file.to,
-            text: ""
-          },
-          split: splitForDevelopment({
-            pluginXml: file.text,
-            facts,
-            isOptional: true
-          })
-        }
-      : {
-          file,
-          split: undefined
-        }
-  );
-  const contributions = [...main.contributions, ...optional.flatMap(({ split }) => split?.contributions ?? [])];
-  return {
-    pluginXml: withOptionalDependencies({
-      pluginXml: main.pluginXml,
-      plugins: model.extensionPoints.map(point => point.declaringPlugin)
-    }),
-    declaredFiles: optional.map(({ file, split }) =>
-      split === undefined
-        ? file
-        : {
-            ...file,
-            text: split.pluginXml
-          }
-    ),
-    files: {
-      [`${HostPlace.RESOURCES}/${DEV_CONTRIBUTIONS_FILE}`]: {
-        content: `${JSON.stringify(
-          {
-            identity: identityOf(pluginXml),
-            contributions
-          },
-          undefined,
-          2
-        )}\n`
-      },
-      ...optionalDescriptorFile()
-    }
-  };
-}
-
-/** The empty descriptor every optional dependency the build adds names. */
-function optionalDescriptorFile() {
-  return {
-    [`${HostPlace.RESOURCES}/META-INF/${OPTIONAL_DESCRIPTOR}`]: {
-      content: "<idea-plugin/>\n"
-    }
-  };
-}
 
 /** A kind's host files as planned ones; a missing optional file is none. */
 function plannedFilesOf({ hostFiles, root }: { hostFiles: Readonly<Record<string, HostFile>>; root: string }) {
@@ -289,14 +191,21 @@ export async function prepareProject({
     config,
     root
   });
+  const depends = config.declarative?.depends ?? [];
+  const required = requiredPlugins(moduleIds).filter(id => !depends.some(({ plugin }) => plugin === id));
+  const points = planPointDescriptors({
+    extensions: plan.flatMap(kind => kind.pluginXml.pointExtensions ?? []),
+    required: [...required, ...depends.filter(({ isOptional }) => isOptional !== true).map(({ plugin }) => plugin)]
+  });
   const renderedXml = renderPluginXml({
     manifest,
     version,
     plan,
-    required: requiredPlugins(moduleIds).filter(
-      id => !(config.declarative?.depends ?? []).some(({ plugin }) => plugin === id)
-    ),
-    declared
+    required,
+    declared: {
+      ...declared,
+      lines: [...declared.lines, ...points.lines]
+    }
   });
   const i18n =
     config.i18n === undefined || i18nSource === undefined
@@ -316,11 +225,21 @@ export async function prepareProject({
           hostFiles: Object.assign({}, ...plan.map(kind => kind.hostFiles)),
           root
         }),
+        pointDescriptors: points.descriptors,
         pluginBundle: config.i18n?.bundle ?? config.declarative?.resourceBundle
       })
     : {
-        pluginXml,
-        declaredFiles,
+        pluginXml: withPointDependencies({
+          pluginXml,
+          descriptors: points.descriptors
+        }),
+        declaredFiles: [
+          ...declaredFiles,
+          ...points.descriptors.map(({ to, text }) => ({
+            to,
+            text
+          }))
+        ],
         // Only a descriptor with an optional dependency of the build's own names the file
         files: pluginXml.includes(OPTIONAL_DESCRIPTOR) ? optionalDescriptorFile() : {}
       };

@@ -665,7 +665,9 @@ export const extension = defineExtension("com.intellij.statusBarWidgetFactory", 
 ```
 
 The points that work, how each method waits for the app and what cannot be done are in
-[API.md](API.md#extension-shims); `examples/extensions-mini` is a startup activity, a status bar widget and a commit check
+[API.md](API.md#extension-shims); `examples/extensions-mini` is a startup activity, a status bar widget, a commit check,
+and points of the bundled JavaScript and Markdown plugins. A point of any bundled plugin works the same way: the build
+depends on that plugin optionally and compiles against it
 
 ## Any IDE class
 

@@ -10,10 +10,22 @@ export interface Entrypoint {
   readonly file: string;
 }
 
+/** Registrations outside the platform's namespace: of a point another bundled plugin declares, or one named after it. */
+export interface PointExtension {
+  /** The bundled plugin that declares the point, which they register behind; none for the platform's own. */
+  readonly plugin?: string | undefined;
+  /** The `defaultExtensionNs` of the block. */
+  readonly namespace: string;
+  /** Children of that block. */
+  readonly xml: readonly string[];
+}
+
 /** The lines a kind adds to `plugin.xml`, already rendered (see `element` in `xml.ts`). */
 export interface PluginXmlContribution {
   /** Children of `<extensions defaultExtensionNs="com.intellij">`. */
   readonly extensions?: readonly string[];
+
+  readonly pointExtensions?: readonly PointExtension[];
 
   /** Children of `<actions>`; the element is written only when some kind adds to it. */
   readonly actions?: readonly string[];

@@ -69,6 +69,23 @@ fn parameter_part(descriptor: &str) -> &str {
     descriptor.get(..end).unwrap_or(descriptor)
 }
 
+/// A member's name and parameter types as Kotlin writes them where it is visited.
+fn typed_key(
+    model: &IndexedModel,
+    (position, i_member): (usize, usize),
+    context: KotlinContext<'_>,
+) -> Option<String> {
+    let name = &model.type_at(position)?.members.get(i_member)?.name;
+    let signature = model.member_signature(position, i_member)?.as_ref().ok()?;
+    let parameters = signature
+        .parameters
+        .iter()
+        .map(|jvm_type| kotlin_type(jvm_type, context))
+        .collect::<Result<Vec<_>, Unsupported>>()
+        .ok()?;
+    Some(format!("{name}({})", parameters.join(",")))
+}
+
 fn collect<'m>(
     model: &'m IndexedModel,
     visits: &[Visit],
@@ -78,6 +95,8 @@ fn collect<'m>(
     let mut by_key: HashMap<String, usize> = HashMap::new();
     // A final method of a subclass keeps the one of its superclass, which it overrides, from being overridden again.
     let mut sealed: HashSet<String> = HashSet::new();
+    // The same by the types the type variables stand for: a final `run(Profile)` seals its generic superclass's `run(T)`.
+    let mut sealed_types: HashSet<String> = HashSet::new();
     let mut from_interface: HashSet<String> = HashSet::new();
     for visit in visits {
         let Some(model_type) = model.type_at(visit.position) else {
@@ -95,12 +114,17 @@ fn collect<'m>(
             let is_final = member.is_final == Some(true);
             if is_final {
                 sealed.insert(key.clone());
+                sealed_types.extend(typed_key(model, (visit.position, i_member), context));
             }
+            let is_sealed_by_type = !sealed_types.is_empty()
+                && typed_key(model, (visit.position, i_member), context)
+                    .is_some_and(|typed| sealed_types.contains(&typed));
             let is_hidden = member.is_static
                 || is_final
                 || member.name == CONSTRUCTOR
                 || member.name.contains(['$', '-'])
-                || sealed.contains(&key);
+                || sealed.contains(&key)
+                || is_sealed_by_type;
             if is_hidden {
                 continue;
             }

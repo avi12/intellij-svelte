@@ -9,7 +9,7 @@ export const config = defineConfig({
       url: "https://avi12.com"
     },
     description:
-      "Three extension points of the IDE implemented in TypeScript: a startup activity, a status bar widget and a commit check",
+      "Extension points of the IDE implemented in TypeScript: a startup activity, a status bar widget, a commit check, and one each of the JavaScript and Markdown plugins",
     version: "0.0.1"
   }
 });

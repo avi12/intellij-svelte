@@ -21,9 +21,8 @@ const CONTAINER_KINDS: ReadonlyMap<string, ContributionKind> = new Map([
 /** A development run is never sold: leaving the element out keeps an edit of it from changing the jar's descriptor. */
 const PRODUCT_DESCRIPTOR_LINE = /^[ \t]*<product-descriptor\b[^>]*\/>\r?\n/gmu;
 const DEPENDS = /<depends\b[^>]*>(?<id>[^<]*)<\/depends>/gu;
-/** The platform itself, which every plugin sees, and the prefix of content modules, which `<depends>` cannot name. */
+/** The platform itself, which every plugin sees. */
 const PLATFORM_PLUGIN = "com.intellij";
-const CONTENT_MODULE_PREFIX = "intellij.";
 
 /**
  * Splits a plugin's descriptor for a development run: the descriptor the jar keeps, and every contribution the host
@@ -169,7 +168,7 @@ export function withOptionalDependencies({ pluginXml, plugins }: { pluginXml: st
     .replace(OWN_DEPENDS_LINE, (line, id: string) => (alwaysOptional.has(id.trim()) ? "" : line));
   const declared = new Set([...own.matchAll(DEPENDS)].map(({ groups }) => groups?.["id"]?.trim() ?? ""));
   const added = [...new Set([...plugins, ...ALWAYS_OPTIONAL])]
-    .filter(id => id !== PLATFORM_PLUGIN && !id.startsWith(CONTENT_MODULE_PREFIX) && !declared.has(id))
+    .filter(id => id !== PLATFORM_PLUGIN && !declared.has(id))
     .toSorted()
     .map(
       id => `  <depends optional="true" config-file="${OPTIONAL_DESCRIPTOR}">${id}</depends>

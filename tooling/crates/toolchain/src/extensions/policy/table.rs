@@ -116,6 +116,8 @@ pub(crate) const HOT_BASE_TYPES: [Rule; 7] = [
             Contains("StubElement"),
             Contains("IdIndexer"),
             Contains("DataIndexer"),
+            Contains("IndexingHandler"),
+            Contains("IndexableFileNames"),
         ],
         substitute: "no bridge: indexes run on indexing threads; keep the index in Node behind a language server",
     },
@@ -155,6 +157,7 @@ pub(crate) const HOT_BASE_TYPES: [Rule; 7] = [
             Contains("Weigher"),
             Contains("Comparator"),
             LastSegment("CompletionContributor"),
+            Contains("SmartCompletionContributor"),
             Contains("CompletionConfidence"),
         ],
         substitute: "a `<name>.completion.ts` entrypoint, which answers once per request",
@@ -182,7 +185,11 @@ pub(crate) fn substitutes() -> impl Iterator<Item = &'static Rule> {
 }
 
 /// Members that are Kotlin extension functions, which the model marks neither the receiver nor the function of.
-const KOTLIN_EXTENSION_MEMBERS: [(&str, &str); 2] = [
+const KOTLIN_EXTENSION_MEMBERS: [(&str, &str); 3] = [
+    (
+        "com.intellij.httpClient.http.request.dynamicVariables.HttpClientDynamicVariables$DynamicVariablesProvider",
+        "provideDynamicVariables",
+    ),
     (
         "com.intellij.platform.rpc.backend.RemoteApiProvider",
         "remoteApis",
@@ -194,7 +201,23 @@ const KOTLIN_EXTENSION_MEMBERS: [(&str, &str); 2] = [
 ];
 
 /// Getters of Kotlin types that are properties, which the model cannot tell from `fun isX()`.
-const KOTLIN_PROPERTY_MEMBERS: [(&str, &str); 5] = [
+const KOTLIN_PROPERTY_MEMBERS: [(&str, &str); 9] = [
+    (
+        "com.intellij.ml.llm.nextEdits.backend.settings.lang.NextEditLanguageSettings",
+        "isEnabledByDefault",
+    ),
+    (
+        "com.intellij.ml.llm.nextEdits.backend.settings.lang.NextEditLanguageSettings",
+        "isExperimental",
+    ),
+    (
+        "com.jetbrains.javascript.debugger.JavaScriptDebugAware",
+        "isOnlySourceMappedBreakpoints",
+    ),
+    (
+        "com.jetbrains.performancePlugin.remotedriver.xpath.XpathDataModelExtension",
+        "isRemDevExtension",
+    ),
     (
         "com.intellij.platform.DirectoryProjectConfigurator",
         "isEdtRequired",
@@ -233,8 +256,27 @@ pub(crate) fn is_kotlin_property_member(owner: &str, name: &str) -> bool {
     is_listed(&KOTLIN_PROPERTY_MEMBERS, owner, name)
 }
 
-/// Why a base type the model cannot show is unusable (Kotlin `internal` compiles to public).
+const KOTLIN_INTERNAL: &str = "is a Kotlin internal type, which no plugin may extend";
+const UNSHOWN_SIGNATURE: &str =
+    "has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)";
+
+/// Base types the model reads as usable and the compiler does not (Kotlin `internal` compiles to public).
+const UNUSABLE_BASE_TYPES: [(&str, &str); 9] = [
+    ("com.intellij.platform.vcs.impl.frontend.changes.FrontendChangesViewContentProvider", KOTLIN_INTERNAL),
+    ("com.intellij.platform.problemsView.frontend.FrontendProblemsViewContentProvider", KOTLIN_INTERNAL),
+    ("com.intellij.httpClient.http.request.codeInsight.HttpClientHandlerScriptInitializer", KOTLIN_INTERNAL),
+    ("com.intellij.air.backend.session.launch.AgentThreadLaunchContributor", UNSHOWN_SIGNATURE),
+    ("com.intellij.air.backend.session.launch.AgentThreadLaunchSpecAugmenter", UNSHOWN_SIGNATURE),
+    ("com.intellij.ml.llm.completion.cloud.inline.CloudCompletionDebounceResolver", UNSHOWN_SIGNATURE),
+    ("com.intellij.junie.rpc.ide.core.search.JunieSearchEx", UNSHOWN_SIGNATURE),
+    ("com.intellij.ml.llm.nextEdits.agent.delegation.backend.language.classifier.DelegateLLMClassifier", UNSHOWN_SIGNATURE),
+    ("com.intellij.javascript.debugger.RunnerContentProvider", UNSHOWN_SIGNATURE),
+];
+
+/// Why a base type the model cannot show is unusable.
 pub(crate) fn unusable_base_type(name: &str) -> Option<&'static str> {
-    (name == "com.intellij.platform.vcs.impl.frontend.changes.FrontendChangesViewContentProvider")
-        .then_some("is a Kotlin internal type of the platform, which no plugin may extend")
+    UNUSABLE_BASE_TYPES
+        .iter()
+        .find(|(base, _)| *base == name)
+        .map(|(_, reason)| *reason)
 }
