@@ -1,4 +1,5 @@
 import { actionKind } from "./actions/action.ts";
+import { extensionPointKind } from "./api/extension-point.ts";
 import { backgroundKind } from "./background.ts";
 import { editorTabsKind } from "./cosmetics/editor-tabs.ts";
 import { fileIconsKind } from "./cosmetics/file-icons.ts";
@@ -9,7 +10,9 @@ import type { EntrypointKind } from "./definition.ts";
 import { runConfigurationKind } from "./execution/run-configuration.ts";
 import { extensionKind } from "./extension.ts";
 import { EDITING_KINDS } from "./language/editing/editing-kinds.ts";
+import { injectionKind } from "./language/injection.ts";
 import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
+import { indexKind } from "./navigation/file-index.ts";
 import { NAVIGATION_KINDS } from "./navigation/navigation-kinds.ts";
 import { buildSystemKind } from "./project/build-system.ts";
 import { buildToolKind } from "./project/build-tool.ts";
@@ -17,9 +20,12 @@ import { checkinKind } from "./project/checkin.ts";
 import { fileTemplateKind } from "./project/file-template.ts";
 import { logColumnKind } from "./project/log-column.ts";
 import { projectTemplateKind } from "./project/project-template.ts";
+import { vcsKind } from "./project/vcs.ts";
+import { editorKind } from "./views/editor.ts";
 import { settingsKind } from "./views/settings.ts";
 import { statusBarKind, statusBarSurfaceKind } from "./views/status-bar.ts";
 import { toolWindowKind } from "./views/tool-window.ts";
+import { treeKind } from "./views/tree.ts";
 
 /**
  * Every kind of entrypoint, in the order their lines appear in `plugin.xml`
@@ -30,6 +36,7 @@ export const KINDS: readonly EntrypointKind[] = [
   bindKind(toolWindowKind),
   bindKind(actionKind),
   bindKind(settingsKind),
+  bindKind(editorKind),
   bindKind(backgroundKind),
   bindKind(extensionKind),
   bindKind(themeKind),
@@ -42,10 +49,15 @@ export const KINDS: readonly EntrypointKind[] = [
   bindKind(statusBarSurfaceKind),
   ...EDITING_KINDS,
   ...NAVIGATION_KINDS,
+  bindKind(indexKind),
+  bindKind(injectionKind),
+  bindKind(treeKind),
+  bindKind(extensionPointKind),
   bindKind(projectTemplateKind),
   bindKind(fileTemplateKind),
   bindKind(checkinKind),
   bindKind(logColumnKind),
+  bindKind(vcsKind),
   bindKind(buildSystemKind),
   bindKind(buildToolKind),
   bindKind(runConfigurationKind)

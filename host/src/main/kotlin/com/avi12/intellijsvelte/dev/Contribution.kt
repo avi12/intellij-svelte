@@ -73,7 +73,8 @@ internal data class RenewedClass(
  * before the swap lacks what the constructor now sets, so the contribution counts as changed.
  */
 internal fun Contribution.renewedBy(renewed: Map<String, RenewedClass>): Contribution {
-  val named = renewed.filterKeys { source -> namePattern(source).containsMatchIn(xml) }
+  // An extension of a point of the plugin's own goes when the point does, so it follows the point's new class
+  val named = renewed.filterKeys { source -> namePattern(source).containsMatchIn(xml + pointStamp.orEmpty()) }
   if (named.isEmpty()) {
     return this
   }
@@ -151,6 +152,20 @@ internal fun planContributions(
     notes = notes
   )
 }
+
+private const val FILE_INDEX_POINT = "com.intellij.fileBasedIndex"
+
+/**
+ * Whether the change adds or takes away one of the plugin's indexes: the IDE reads its list of indexes again only when
+ * told to, so the apply tells it (`dev/internal`).
+ */
+internal val ContributionChange.isIndexChange: Boolean
+  get() {
+    // As a key begins (see [Contribution.key])
+    val prefix = "${ContributionKind.EXTENSION.wireName} $FILE_INDEX_POINT "
+    val isAdded = (registered + withdrawn).any { it.point == FILE_INDEX_POINT }
+    return isAdded || disposed.any { it.startsWith(prefix) }
+  }
 
 /** One rule of an extension's `order`, in the forms the platform's public API can state. */
 internal sealed interface OrderRule {

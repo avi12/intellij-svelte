@@ -86,6 +86,12 @@ pub(crate) struct PlannedExtension {
     /// A module the descriptor must depend on for the point.
     #[serde(skip_serializing_if = "Option::is_none")]
     dependency: Option<&'static str>,
+    /// The bundled plugin of the point: the class compiles against it and registers behind an optional dependency.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    plugin: Option<String>,
+    /// The `defaultExtensionNs` of `xml`, when it is not `com.intellij`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    namespace: Option<String>,
     class_name: String,
     /// The Kotlin file for the host project.
     kotlin: KotlinFile,
@@ -179,6 +185,8 @@ pub(crate) fn plan_extension(
         id: id.to_owned(),
         point: point.name.to_owned(),
         dependency: point.dependency,
+        plugin: point.plugin.map(str::to_owned),
+        namespace: (point.namespace != point::PLATFORM).then(|| point.namespace.to_owned()),
         class_name,
         kotlin,
         xml,

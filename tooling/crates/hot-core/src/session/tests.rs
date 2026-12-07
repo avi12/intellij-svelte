@@ -104,6 +104,26 @@ fn an_edit_updates_the_accepting_module_and_a_touch_does_nothing() {
 }
 
 #[test]
+fn what_an_update_failed_to_run_is_sent_again_with_the_next_change() {
+    let (project, mut session) = accepting();
+    applied(&mut session, true);
+    project.write("format.ts", "export const a = 2;");
+    change(&mut session, &project, "format.ts");
+    applied(&mut session, false);
+    project.write("main.ts", "import \"./format\"; export const b = 1;");
+    change(&mut session, &project, "main.ts");
+    let sent = last(&session);
+    let invalidated = sent["invalidated"].as_array().unwrap();
+    for name in ["main.ts", "format.ts"] {
+        let id = project.id(name).to_string();
+        assert!(
+            invalidated.iter().any(|value| value == id.as_str()),
+            "{sent}"
+        );
+    }
+}
+
+#[test]
 fn a_start_that_failed_or_a_broken_run_restarts_on_the_next_change() {
     for is_broken in [false, true] {
         let (project, mut session) = accepting();

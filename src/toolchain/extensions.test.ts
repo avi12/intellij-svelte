@@ -207,6 +207,20 @@ test("a bean point names the class in its own attribute and takes the others fro
   );
 });
 
+test("a point of another bundled plugin names that plugin and its namespace", () => {
+  const planned = plan({
+    extension: {
+      point: "org.other.foreign",
+      implementation: {
+        changed: noop
+      }
+    }
+  });
+  assert.equal(planned.plugin, "org.other");
+  assert.equal(planned.namespace, "org.other");
+  assert.deepEqual(planned.xml, ['<foreign implementation="com.avi12.intellijsvelte.generated.ExtDemo"/>']);
+});
+
 test("a mistake is reported with the extension, the point and the fix", () => {
   const cases: readonly [RawExtension, RegExp][] = [
     [
@@ -229,13 +243,6 @@ test("a mistake is reported with the extension, the point and the fix", () => {
         implementation: {}
       },
       /NonExtendable/u
-    ],
-    [
-      {
-        point: "org.other.foreign",
-        implementation: {}
-      },
-      /declared by org\.other/u
     ],
     [
       {

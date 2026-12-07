@@ -32,6 +32,9 @@ export const INTERNAL_ENTRIES = [".", "./dev", "./native-addon", "./web-apis/sto
 export const INTERNAL_NAMES: Readonly<Record<string, readonly string[]>> = {
   "./language": [
     "completionFeature",
+    "inlineCompletionFeature",
+    "typingFeature",
+    "iconProviderFeature",
     "diagnosticsFeature",
     "intentionsFeature",
     "hoverFeature",

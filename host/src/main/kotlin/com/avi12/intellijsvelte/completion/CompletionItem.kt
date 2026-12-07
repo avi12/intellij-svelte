@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.completion
 
 import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.doubleOrNull
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
@@ -22,7 +23,8 @@ internal data class CompletionItem(
   val detail: String?,
   val image: ImageSource?,
   val fontFamily: String?,
-  val documentation: String?
+  val documentation: String?,
+  val priority: Double? = null
 ) {
   /** What makes two suggestions the same row: the label, what choosing it inserts and what it replaces. */
   private val identity: List<String> get() = listOf(label, insertText, prefix, tail)
@@ -75,7 +77,8 @@ internal data class CompletionItem(
         value.member(Field.DETAIL).stringOrNull(),
         ImageSource.of(value.member(Field.IMAGE)) ?: value.member(Field.IMAGE_ID).stringOrNull()?.let(images::get),
         value.member(Field.FONT_FAMILY).stringOrNull(),
-        value.member(Field.DOCUMENTATION).stringOrNull()
+        value.member(Field.DOCUMENTATION).stringOrNull(),
+        value.member(Field.PRIORITY).doubleOrNull()
       )
     }
   }

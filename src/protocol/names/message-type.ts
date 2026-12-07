@@ -1,4 +1,5 @@
 import { BannerMessageType } from "#src/protocol/areas/editor/banner.js";
+import { CustomEditorsMessageType } from "#src/protocol/areas/editor/custom-editors.js";
 import { DecorationsMessageType } from "#src/protocol/areas/editor/decorations.js";
 import { DocumentsMessageType } from "#src/protocol/areas/editor/documents.js";
 import { EditorMessageType } from "#src/protocol/areas/editor/editor.js";
@@ -16,13 +17,18 @@ import { FormatterMessageType } from "#src/protocol/areas/language/editing/forma
 import { PostfixMessageType } from "#src/protocol/areas/language/editing/postfix.js";
 import { RefactoringMessageType } from "#src/protocol/areas/language/editing/refactoring.js";
 import { RenameMessageType } from "#src/protocol/areas/language/editing/rename.js";
+import { FileIconsMessageType } from "#src/protocol/areas/language/file-icons.js";
 import { HoverMessageType } from "#src/protocol/areas/language/hover.js";
 import { InlaysMessageType } from "#src/protocol/areas/language/inlays.js";
+import { InlineCompletionMessageType } from "#src/protocol/areas/language/inline-completion.js";
 import { IntentionsMessageType } from "#src/protocol/areas/language/intentions.js";
 import { ProvidersMessageType } from "#src/protocol/areas/language/providers.js";
 import { ReferencesMessageType } from "#src/protocol/areas/language/references.js";
+import { TypingMessageType } from "#src/protocol/areas/language/typing.js";
 import { DocumentSymbolsMessageType } from "#src/protocol/areas/navigation/document-symbols.js";
+import { IndexesMessageType } from "#src/protocol/areas/navigation/indexes.js";
 import { SearchMessageType } from "#src/protocol/areas/navigation/search.js";
+import { TreeDecorationsMessageType } from "#src/protocol/areas/navigation/tree-decorations.js";
 import { WorkspaceSymbolsMessageType } from "#src/protocol/areas/navigation/workspace-symbols.js";
 import { AudioMessageType } from "#src/protocol/areas/platform/audio.js";
 import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
@@ -37,6 +43,7 @@ import { BuildToolMessageType } from "#src/protocol/areas/project/build-tool.js"
 import { CheckinMessageType } from "#src/protocol/areas/project/checkin.js";
 import { LogColumnMessageType } from "#src/protocol/areas/project/log-column.js";
 import { TemplatesMessageType } from "#src/protocol/areas/project/templates.js";
+import { VcsMessageType } from "#src/protocol/areas/project/vcs.js";
 import { ActionsMessageType } from "#src/protocol/areas/ui/actions.js";
 import { CanvasMessageType } from "#src/protocol/areas/ui/canvas.js";
 import { DialogsMessageType } from "#src/protocol/areas/ui/dialogs.js";
@@ -75,6 +82,7 @@ export const MessageType = {
   ...DialogsMessageType,
   ...EditorMessageType,
   ...DocumentsMessageType,
+  ...CustomEditorsMessageType,
   ...SyntaxTreeMessageType,
   ...DecorationsMessageType,
   ...WebViewMessageType,
@@ -86,6 +94,7 @@ export const MessageType = {
   ...DiagnosticsMessageType,
   ...InlaysMessageType,
   ...CompletionMessageType,
+  ...InlineCompletionMessageType,
   ...HoverMessageType,
   ...IntentionsMessageType,
   ...ReferencesMessageType,
@@ -101,6 +110,7 @@ export const MessageType = {
   ...RefactoringMessageType,
   ...BuildSystemMessageType,
   ...LogColumnMessageType,
+  ...VcsMessageType,
   ...FormatterMessageType,
   ...FoldingMessageType,
   ...LineMarkersMessageType,
@@ -109,6 +119,10 @@ export const MessageType = {
   ...DocumentSymbolsMessageType,
   ...WorkspaceSymbolsMessageType,
   ...SearchMessageType,
+  ...IndexesMessageType,
+  ...TreeDecorationsMessageType,
+  ...TypingMessageType,
+  ...FileIconsMessageType,
   ...TemplatesMessageType,
   ...CheckinMessageType,
   ...LicensingMessageType,
@@ -135,4 +149,4 @@ export const MessageType = {
 export type MessageType = (typeof MessageType)[keyof typeof MessageType];
 
 /** The version both ends must agree on in `hello`; bump it when a message changes shape. */
-export const PROTOCOL_VERSION = 30;
+export const PROTOCOL_VERSION = 31;

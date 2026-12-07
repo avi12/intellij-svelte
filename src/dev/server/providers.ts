@@ -9,18 +9,24 @@ import { formatterFeature } from "#src/app/features/language/editing/formatter.j
 import { postfixFeature } from "#src/app/features/language/editing/postfix.js";
 import { refactoringFeature } from "#src/app/features/language/editing/refactoring.js";
 import { renameFeature } from "#src/app/features/language/editing/rename.js";
+import { typingFeature } from "#src/app/features/language/editing/typing.js";
+import { iconProviderFeature } from "#src/app/features/language/file-icons.js";
 import { foldingFeature } from "#src/app/features/language/folding.js";
 import { hoverFeature } from "#src/app/features/language/hover.js";
 import { inlaysFeature } from "#src/app/features/language/inlays.js";
+import { inlineCompletionFeature } from "#src/app/features/language/inline-completion.js";
 import { intentionsFeature } from "#src/app/features/language/intentions.js";
 import { markersFeature } from "#src/app/features/language/line-markers.js";
 import { referencesFeature } from "#src/app/features/language/references.js";
 import { searchFeature } from "#src/app/features/navigation/search.js";
 import { structureFeature } from "#src/app/features/navigation/structure.js";
 import { symbolsFeature } from "#src/app/features/navigation/symbols.js";
+import { treeFeature } from "#src/app/features/navigation/tree.js";
 import { buildSystemFeature } from "#src/app/features/project/build-system.js";
 import { logColumnFeature } from "#src/app/features/project/log-column.js";
+import { vcsFeature } from "#src/app/features/project/vcs.js";
 import { refreshProviders } from "#src/ide/project/providers.js";
+import { vcsOptionsSchema } from "#src/pipeline/kinds/project/vcs.js";
 import { BUILD_SYSTEM_EXPORT } from "#src/protocol/areas/project/build-system.js";
 
 // Under `dev` the providers of the language kinds are not part of the entry: a
@@ -28,7 +34,7 @@ import { BUILD_SYSTEM_EXPORT } from "#src/protocol/areas/project/build-system.js
 // editing or removing one re-runs only that module, and these tables, which
 // the attached features read for every question, are filled again.
 
-const PROVIDER_FILE = /\/(?<name>[\w-]+)\.(?<kind>[a-z]+)(?:\.[jt]s|\/index\.[jt]s)$/u;
+const PROVIDER_FILE = /\/(?<name>[\w-]+)\.(?<kind>[a-z-]+)(?:\.[jt]s|\/index\.[jt]s)$/u;
 
 const providerSchema = z.looseObject({
   run: z.custom<(input: never) => unknown>(value => typeof value === "function", "run is not a function")
@@ -36,6 +42,7 @@ const providerSchema = z.looseObject({
 /** A postfix entrypoint has no `run` of its own: each of its templates has one. */
 const templatesSchema = z.looseObject({ templates: z.record(z.string(), providerSchema) });
 
+const treeSchema = z.union([providerSchema, z.looseObject({ children: providerSchema.shape.run })]);
 const columnSchema = z.looseObject({ values: providerSchema.shape.run });
 const buildSystemSchema = z.looseObject({
   resolve: providerSchema.shape.run,
@@ -45,12 +52,15 @@ const buildSystemSchema = z.looseObject({
 function table<Options>({
   feature,
   shape = providerSchema,
-  exportName
+  exportName,
+  isData
 }: {
   feature: (providers: Readonly<Record<string, Options>>) => PluginFeature;
   shape?: z.ZodType;
   /** What the files export, when it is not their second extension. */
   exportName?: string;
+  /** Whether an export is only data the host reads itself, with nothing to run here. */
+  isData?: (exported: unknown) => boolean;
 }) {
   const providers: Record<string, Options> = {};
   function isShaped(value: unknown) {
@@ -66,6 +76,10 @@ function table<Options>({
       }
     },
     add(name: string, options: unknown) {
+      if (isData?.(options) === true) {
+        return;
+      }
+
       providers[name] = optionsSchema.parse(options);
     }
   };
@@ -76,6 +90,10 @@ const TABLES = {
   diagnostics: table({ feature: diagnosticsFeature }),
   inlays: table({ feature: inlaysFeature }),
   completion: table({ feature: completionFeature }),
+  "inline-completion": table({
+    feature: inlineCompletionFeature,
+    exportName: "inlineCompletion"
+  }),
   hover: table({ feature: hoverFeature }),
   references: table({ feature: referencesFeature }),
   intentions: table({ feature: intentionsFeature }),
@@ -93,6 +111,10 @@ const TABLES = {
   structure: table({ feature: structureFeature }),
   symbols: table({ feature: symbolsFeature }),
   search: table({ feature: searchFeature }),
+  tree: table({
+    feature: treeFeature,
+    shape: treeSchema
+  }),
   buildsystem: table({
     feature: buildSystemFeature,
     shape: buildSystemSchema,
@@ -101,6 +123,19 @@ const TABLES = {
   column: table({
     feature: logColumnFeature,
     shape: columnSchema
+  }),
+  vcs: table({
+    feature: vcsFeature,
+    shape: vcsOptionsSchema
+  }),
+  typing: table({
+    feature: typingFeature,
+    // Rules without an `onTyped` are the host's alone
+    shape: z.looseObject({})
+  }),
+  icons: table({
+    feature: iconProviderFeature,
+    isData: exported => exported !== undefined && !providerSchema.safeParse(exported).success
   })
 };
 

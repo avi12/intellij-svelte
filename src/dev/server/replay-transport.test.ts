@@ -54,3 +54,46 @@ test("a second run is told of the open tool windows, and of no embed of the run 
     }
   });
 });
+
+test("a second run is told which file each open editor tab shows, before the tab itself", async () => {
+  const [ideEnd, pluginEnd] = MemoryEnd.pair<Frame>();
+  const transport = createReplayTransport({
+    link: pluginEnd,
+    onClosed() {}
+  });
+  const stopFirst = transport.listen(surfacesToldTo([]));
+  const surface = "editor:table:1";
+  const said = [
+    {
+      type: MessageType.CUSTOM_EDITOR_FILE,
+      data: {
+        surface,
+        path: "/a.csv"
+      }
+    },
+    {
+      type: MessageType.SURFACE_OPENED,
+      data: {
+        surface
+      }
+    }
+  ];
+  for (const [id, request] of said.entries()) {
+    ideEnd.send({
+      ...request,
+      id,
+      timestamp: 0
+    });
+  }
+
+  await delay(0);
+  stopFirst();
+
+  const second: unknown[] = [];
+  transport.listen(surfacesToldTo(second));
+  await delay(0);
+  assert.equal(second.length, said.length);
+  for (const [index, request] of said.entries()) {
+    assert.partialDeepStrictEqual(second[index], request);
+  }
+});

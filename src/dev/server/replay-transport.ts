@@ -1,5 +1,6 @@
 import { requestFrameSchema, responseFrameSchema } from "#src/messaging/frame.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { CUSTOM_EDITORS_SCHEMAS } from "#src/protocol/areas/editor/custom-editors.js";
 import { isEmbedSurface } from "#src/protocol/areas/editor/embeds.js";
 import { surfaceSchema } from "#src/protocol/areas/ui/rendering.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
@@ -11,8 +12,8 @@ const FIRST_REPLAY_ID = 2 ** 40;
 
 /**
  * Wraps the link to the IDE so the plugin can be run again over it. The IDE
- * says a tool window opened only once; this remembers which are open and says
- * it again to each new run, and outlives the runs: a run that stops listening
+ * says a tool window opened, and which file an editor tab shows, only once; this
+ * remembers both and says them again to each new run, and outlives the runs: a run that stops listening
  * does not close the link.
  *
  * @param options - The real link, listened to once for the life of the process, and what runs when the IDE closes it.
@@ -20,6 +21,14 @@ const FIRST_REPLAY_ID = 2 ** 40;
  */
 export function createReplayTransport({ link, onClosed }: { link: Transport<Frame>; onClosed(): void }) {
   const openSurfaces = new Set<string>();
+  /** What the IDE said each editor tab shows, said again before the tab itself. */
+  const surfaceFiles = new Map<
+    string,
+    {
+      surface: string;
+      path: string;
+    }
+  >();
   let current: TransportListener | null = null;
   let isFirstRun = true;
   let nextReplayId = FIRST_REPLAY_ID;
@@ -34,8 +43,14 @@ export function createReplayTransport({ link, onClosed }: { link: Transport<Fram
 
     if (request.data.type === MessageType.SURFACE_OPENED) {
       openSurfaces.add(surface.data.surface);
+    } else if (request.data.type === MessageType.CUSTOM_EDITOR_FILE) {
+      const file = CUSTOM_EDITORS_SCHEMAS[MessageType.CUSTOM_EDITOR_FILE].data.safeParse(request.data.data);
+      if (file.success) {
+        surfaceFiles.set(surface.data.surface, file.data);
+      }
     } else if (request.data.type === MessageType.SURFACE_CLOSED) {
       openSurfaces.delete(surface.data.surface);
+      surfaceFiles.delete(surface.data.surface);
     }
   }
 
@@ -47,6 +62,26 @@ export function createReplayTransport({ link, onClosed }: { link: Transport<Fram
     malformed: reason => current?.malformed(reason),
     closed: onClosed
   });
+
+  function replay({
+    listener,
+    type,
+    data
+  }: {
+    listener: TransportListener;
+    type: string;
+    data: Record<string, string>;
+  }) {
+    const id = nextReplayId;
+    nextReplayId += 1;
+    queueMicrotask(() =>
+      listener.message({
+        id,
+        type,
+        data
+      })
+    );
+  }
 
   const transport: Transport<Frame> = {
     send(frame) {
@@ -61,17 +96,22 @@ export function createReplayTransport({ link, onClosed }: { link: Transport<Fram
       const surfaces = isFirstRun ? [] : [...openSurfaces];
       isFirstRun = false;
       for (const surface of surfaces) {
-        const id = nextReplayId;
-        nextReplayId += 1;
-        queueMicrotask(() =>
-          listener.message({
-            id,
-            type: MessageType.SURFACE_OPENED,
-            data: {
-              surface
-            }
-          })
-        );
+        const file = surfaceFiles.get(surface);
+        if (file !== undefined) {
+          replay({
+            listener,
+            type: MessageType.CUSTOM_EDITOR_FILE,
+            data: file
+          });
+        }
+
+        replay({
+          listener,
+          type: MessageType.SURFACE_OPENED,
+          data: {
+            surface
+          }
+        });
       }
 
       return () => {

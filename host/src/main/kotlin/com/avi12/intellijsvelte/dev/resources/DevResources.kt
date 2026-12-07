@@ -9,6 +9,7 @@ import com.avi12.intellijsvelte.language.askProvidersAgain
 import com.intellij.ide.projectView.ProjectView
 import com.intellij.ide.ui.UISettings
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.application.WriteAction
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.fileEditor.FileEditorManager
@@ -18,6 +19,7 @@ import com.intellij.openapi.wm.ToolWindowAnchor
 import com.intellij.openapi.wm.ToolWindowEP
 import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.openapi.wm.ex.ToolWindowManagerListener
+import com.intellij.psi.PsiManager
 import com.intellij.psi.codeStyle.CodeStyleSettingsManager
 import com.intellij.ui.EditorNotifications
 import java.awt.Window
@@ -80,6 +82,8 @@ internal object DevResources {
       // The editors' folding, markers, inlays and banners, and the open views, follow providers added, removed or
       // given other files
       if (isPresentationStale) {
+        // The IDE keeps what it injected into a file until the file changes
+        WriteAction.run<RuntimeException> { PsiManager.getInstance(project).dropPsiCaches() }
         askProvidersAgain(project)
         project.service<ProviderChanges>().changed()
       } else {

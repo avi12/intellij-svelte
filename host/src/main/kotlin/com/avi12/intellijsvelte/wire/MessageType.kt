@@ -6,7 +6,7 @@ package com.avi12.intellijsvelte.wire
  * `wire/web/<Area>Wire.kt`, as `<Area>Message` and `<Area>Field` objects, so each is edited on its own.
  */
 internal object MessageType {
-  const val PROTOCOL_VERSION = 30
+  const val PROTOCOL_VERSION = 31
 
   const val HELLO = "hello"
   const val THEME_CHANGED = "themeChanged"
@@ -54,6 +54,7 @@ internal object MessageType {
   const val PRESENT_CANVAS_FRAME = "presentCanvasFrame"
   const val COPY_CANVAS = "copyCanvas"
 
+  const val CUSTOM_EDITOR_FILE = "customEditorFile"
   const val EMBED_SURFACE = "embedSurface"
   const val DISPOSE_EMBED = "disposeEmbed"
   const val MOVE_EMBED = "moveEmbed"
@@ -92,6 +93,12 @@ internal object MessageType {
   const val INLAYS = "inlays"
 
   const val COMPLETE = "complete"
+  const val TYPED = "typed"
+  const val FILE_ICON = "fileIcon"
+
+  const val INLINE_COMPLETE = "inlineComplete"
+  const val NEXT_INLINE_COMPLETION = "nextInlineCompletion"
+  const val CANCEL_INLINE_COMPLETION = "cancelInlineCompletion"
 
   const val HOVER = "hover"
 
@@ -139,6 +146,7 @@ internal object MessageType {
 
   const val LINE_MARKERS = "lineMarkers"
 
+  const val TREE_DECORATIONS = "treeDecorations"
   const val BANNER = "banner"
   const val BANNER_ACTION_CLICKED = "bannerActionClicked"
   const val DOCUMENT_COLORS = "documentColors"
@@ -147,6 +155,8 @@ internal object MessageType {
   const val DOCUMENT_SYMBOLS = "documentSymbols"
 
   const val WORKSPACE_SYMBOLS = "workspaceSymbols"
+  const val QUERY_INDEX = "queryIndex"
+  const val ALL_INDEX_KEYS = "allIndexKeys"
 
   const val SEARCH = "search"
   const val GENERATE_TEMPLATE = "generateTemplate"
@@ -155,6 +165,12 @@ internal object MessageType {
 
   const val BEFORE_CHECKIN = "beforeCheckin"
   const val CHECKIN_FINISHED = "checkinFinished"
+
+  const val VCS_CHANGES = "vcsChanges"
+  const val VCS_CONTENT_BEFORE = "vcsContentBefore"
+  const val VCS_COMMIT = "vcsCommit"
+  const val VCS_UPDATE = "vcsUpdate"
+  const val VCS_HISTORY = "vcsHistory"
 
   const val GET_LICENSE = "getLicense"
   const val REQUEST_LICENSE = "requestLicense"

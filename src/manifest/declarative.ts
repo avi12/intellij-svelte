@@ -97,6 +97,9 @@ const extensionPointSchema = z
     error: "an extension point has either interface or beanClass"
   });
 
+/** One entry of `declarative.extensionPoints`, as the build keeps it. */
+export type ExtensionPointDeclaration = z.output<typeof extensionPointSchema>;
+
 /** `declarative` in the config: what the plugin says in `plugin.xml` beside its identity and its entrypoints. */
 export const declarativeSchema = z.strictObject({
   /** Extensions of the points that need no class (themes, keymaps, live templates, registry keys...). */

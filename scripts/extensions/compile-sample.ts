@@ -66,9 +66,17 @@ for (const [reason, points] of reasons) {
   console.log(`  ${points.length} x ${reason} (${points[0]?.point ?? ""})`);
 }
 
+// Points of other bundled plugins compile against them
+const bundledPlugins = [...new Set(built.flatMap(({ planned }) => planned?.plugin ?? []))];
 const gradle = spawnSync(
   `"${path.resolve(HOST_DIRECTORY, process.platform === "win32" ? "gradlew.bat" : "gradlew")}"`,
-  ["compileKotlin", "--offline", `-PideHome=${ideHome}`, `-PextensionSample=${path.resolve(SAMPLE_DIRECTORY)}`],
+  [
+    "compileKotlin",
+    "--offline",
+    `-PideHome=${ideHome}`,
+    `-PextensionSample=${path.resolve(SAMPLE_DIRECTORY)}`,
+    `-PbundledPlugins=${bundledPlugins.join(",")}`
+  ],
   {
     cwd: HOST_DIRECTORY,
     stdio: "inherit",

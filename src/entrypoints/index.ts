@@ -3,6 +3,8 @@ export { ActionGroup, GroupAnchor } from "#src/pipeline/kinds/actions/action-gro
 export type { ActionGroupOptions } from "#src/pipeline/kinds/actions/action-groups.js";
 export { Keymap } from "#src/pipeline/kinds/actions/shortcuts.js";
 export type { ActionShortcut } from "#src/pipeline/kinds/actions/shortcuts.js";
+export { EditorPlacement } from "#src/pipeline/kinds/views/editor.js";
+export type { EditorDocument, EditorOptions, EditorProps } from "#src/pipeline/kinds/views/editor.js";
 export { SettingsParent } from "#src/pipeline/kinds/views/settings.js";
 export type { SettingsPageOptions } from "#src/pipeline/kinds/views/settings.js";
 export { StatusBarAnchor, StatusBarPosition } from "#src/pipeline/kinds/views/status-bar.js";
@@ -11,11 +13,20 @@ export { ToolWindowAnchor } from "#src/pipeline/kinds/views/tool-window.js";
 export type { ToolWindowOptions } from "#src/pipeline/kinds/views/tool-window.js";
 
 export { defineExtension } from "#src/extensions/define.js";
+export { defineExtensionPoint } from "#src/extensions/point/define-point.js";
+export type {
+  ExtensionPointOptions,
+  PointImplementation,
+  PointMethod,
+  PointParameter
+} from "#src/extensions/point/define-point.js";
+export { PointType } from "#src/extensions/point/point-type.js";
 export type { ExtensionDefinition, ExtensionOptions, Handle, PointName } from "#src/extensions/types.js";
 export {
   defineAction,
   defineBackground,
   defineConfig,
+  defineEditor,
   defineSettingsPage,
   defineStatusBarWidget,
   defineTheme,
@@ -41,7 +52,8 @@ export {
   defineCheckinHandler,
   defineFileTemplate,
   defineLogColumn,
-  defineProjectTemplate
+  defineProjectTemplate,
+  defineVcs
 } from "./project.ts";
 export type {
   TemplateContext,
@@ -51,6 +63,7 @@ export type {
 } from "#src/pipeline/kinds/project/template.js";
 export type { CheckinOptions } from "#src/pipeline/kinds/project/checkin.js";
 export type { LogColumnOptions } from "#src/pipeline/kinds/project/log-column.js";
+export type { VcsChange, VcsCommitChange, VcsOptions, VcsRevision } from "#src/pipeline/kinds/project/vcs.js";
 export type { LogCommit } from "#src/protocol/areas/project/log-column.js";
 export type { CheckinCommit } from "#src/protocol/areas/project/checkin.js";
 export type { BuildSystemOptions } from "#src/pipeline/kinds/project/build-system.js";

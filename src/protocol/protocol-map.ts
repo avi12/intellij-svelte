@@ -1,4 +1,5 @@
 import type { BannerProtocolMap } from "./areas/editor/banner.ts";
+import type { CustomEditorsProtocolMap } from "./areas/editor/custom-editors.ts";
 import type { DecorationsProtocolMap } from "./areas/editor/decorations.ts";
 import type { DocumentsProtocolMap } from "./areas/editor/documents.ts";
 import type { EditorProtocolMap } from "./areas/editor/editor.ts";
@@ -16,13 +17,18 @@ import type { FormatterProtocolMap } from "./areas/language/editing/formatter.ts
 import type { PostfixProtocolMap } from "./areas/language/editing/postfix.ts";
 import type { RefactoringProtocolMap } from "./areas/language/editing/refactoring.ts";
 import type { RenameProtocolMap } from "./areas/language/editing/rename.ts";
+import type { FileIconsProtocolMap } from "./areas/language/file-icons.ts";
 import type { HoverProtocolMap } from "./areas/language/hover.ts";
 import type { InlaysProtocolMap } from "./areas/language/inlays.ts";
+import type { InlineCompletionProtocolMap } from "./areas/language/inline-completion.ts";
 import type { IntentionsProtocolMap } from "./areas/language/intentions.ts";
 import type { ProvidersProtocolMap } from "./areas/language/providers.ts";
 import type { ReferencesProtocolMap } from "./areas/language/references.ts";
+import type { TypingProtocolMap } from "./areas/language/typing.ts";
 import type { DocumentSymbolsProtocolMap } from "./areas/navigation/document-symbols.ts";
+import type { IndexesProtocolMap } from "./areas/navigation/indexes.ts";
 import type { SearchProtocolMap } from "./areas/navigation/search.ts";
+import type { TreeDecorationsProtocolMap } from "./areas/navigation/tree-decorations.ts";
 import type { WorkspaceSymbolsProtocolMap } from "./areas/navigation/workspace-symbols.ts";
 import type { AudioProtocolMap } from "./areas/platform/audio.ts";
 import type { BridgeProtocolMap } from "./areas/platform/bridge.ts";
@@ -37,6 +43,7 @@ import type { BuildToolProtocolMap } from "./areas/project/build-tool.ts";
 import type { CheckinProtocolMap } from "./areas/project/checkin.ts";
 import type { LogColumnProtocolMap } from "./areas/project/log-column.ts";
 import type { TemplatesProtocolMap } from "./areas/project/templates.ts";
+import type { VcsProtocolMap } from "./areas/project/vcs.ts";
 import type { ActionsProtocolMap } from "./areas/ui/actions.ts";
 import type { CanvasProtocolMap } from "./areas/ui/canvas.ts";
 import type { DialogsProtocolMap } from "./areas/ui/dialogs.ts";
@@ -81,6 +88,7 @@ export interface IdeProtocolMap
     SyntaxTreeProtocolMap,
     DecorationsProtocolMap,
     WebViewProtocolMap,
+    CustomEditorsProtocolMap,
     EmbedsProtocolMap,
     ClipboardProtocolMap,
     PropertiesProtocolMap,
@@ -89,6 +97,7 @@ export interface IdeProtocolMap
     DiagnosticsProtocolMap,
     InlaysProtocolMap,
     CompletionProtocolMap,
+    InlineCompletionProtocolMap,
     HoverProtocolMap,
     IntentionsProtocolMap,
     ReferencesProtocolMap,
@@ -104,6 +113,7 @@ export interface IdeProtocolMap
     RefactoringProtocolMap,
     BuildSystemProtocolMap,
     LogColumnProtocolMap,
+    VcsProtocolMap,
     FormatterProtocolMap,
     FoldingProtocolMap,
     LineMarkersProtocolMap,
@@ -112,6 +122,10 @@ export interface IdeProtocolMap
     DocumentSymbolsProtocolMap,
     WorkspaceSymbolsProtocolMap,
     SearchProtocolMap,
+    IndexesProtocolMap,
+    TreeDecorationsProtocolMap,
+    TypingProtocolMap,
+    FileIconsProtocolMap,
     TemplatesProtocolMap,
     CheckinProtocolMap,
     LicensingProtocolMap,

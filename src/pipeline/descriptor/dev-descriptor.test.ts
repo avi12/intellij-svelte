@@ -149,7 +149,7 @@ test("an extension of a point the IDE does not have stays in the jar, where the 
   assert.equal(unknown.contributions[0]?.isStatic, true);
 });
 
-test("the jar depends optionally on each plugin with points, but not on the platform, a content module or a dependency", () => {
+test("the jar depends optionally on each plugin with points, but not on the platform or a dependency", () => {
   const pluginXml = withOptionalDependencies({
     pluginXml: "<idea-plugin>\n  <depends>JavaScript</depends>\n</idea-plugin>\n",
     plugins: ["com.intellij", "JavaScript", "intellij.javascript.eslint", "com.intellij.css", "com.intellij.css"]
@@ -161,6 +161,7 @@ test("the jar depends optionally on each plugin with points, but not on the plat
   <depends optional="true" config-file="${OPTIONAL_DESCRIPTOR}">com.intellij.css</depends>
   <depends optional="true" config-file="${OPTIONAL_DESCRIPTOR}">com.intellij.modules.jcef</depends>
   <depends optional="true" config-file="${OPTIONAL_DESCRIPTOR}">com.intellij.modules.vcs</depends>
+  <depends optional="true" config-file="${OPTIONAL_DESCRIPTOR}">intellij.javascript.eslint</depends>
 </idea-plugin>
 `
   );

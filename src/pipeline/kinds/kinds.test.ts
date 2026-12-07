@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { configSchema } from "#src/entrypoints/options.js";
 
 import { actionKind } from "./actions/action.ts";
+import { extensionPointKind } from "./api/extension-point.ts";
 import { backgroundKind } from "./background.ts";
 import { editorTabsKind } from "./cosmetics/editor-tabs.ts";
 import { fileIconsKind } from "./cosmetics/file-icons.ts";
@@ -14,7 +15,9 @@ import { runConfigurationKind } from "./execution/run-configuration.ts";
 import { extensionKind } from "./extension.ts";
 import { KINDS } from "./kinds.ts";
 import { EDITING_KINDS } from "./language/editing/editing-kinds.ts";
+import { injectionKind } from "./language/injection.ts";
 import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
+import { indexKind } from "./navigation/file-index.ts";
 import { NAVIGATION_KINDS } from "./navigation/navigation-kinds.ts";
 import { buildSystemKind } from "./project/build-system.ts";
 import { buildToolKind } from "./project/build-tool.ts";
@@ -22,9 +25,12 @@ import { checkinKind } from "./project/checkin.ts";
 import { fileTemplateKind } from "./project/file-template.ts";
 import { logColumnKind } from "./project/log-column.ts";
 import { projectTemplateKind } from "./project/project-template.ts";
+import { vcsKind } from "./project/vcs.ts";
+import { editorKind } from "./views/editor.ts";
 import { settingsKind } from "./views/settings.ts";
 import { statusBarKind, statusBarSurfaceKind } from "./views/status-bar.ts";
 import { toolWindowKind } from "./views/tool-window.ts";
+import { treeKind } from "./views/tree.ts";
 
 const CONFIG = configSchema.parse({
   manifest: {
@@ -43,6 +49,7 @@ test("the registry lists every kind once, each naming its entrypoints by a `name
     toolWindowKind.kind,
     actionKind.kind,
     settingsKind.kind,
+    editorKind.kind,
     backgroundKind.kind,
     extensionKind.kind,
     themeKind.kind,
@@ -55,10 +62,15 @@ test("the registry lists every kind once, each naming its entrypoints by a `name
     statusBarSurfaceKind.kind,
     ...EDITING_KINDS.map(kind => kind.kind),
     ...NAVIGATION_KINDS.map(kind => kind.kind),
+    indexKind.kind,
+    injectionKind.kind,
+    treeKind.kind,
+    extensionPointKind.kind,
     projectTemplateKind.kind,
     fileTemplateKind.kind,
     checkinKind.kind,
     logColumnKind.kind,
+    vcsKind.kind,
     buildSystemKind.kind,
     buildToolKind.kind,
     runConfigurationKind.kind

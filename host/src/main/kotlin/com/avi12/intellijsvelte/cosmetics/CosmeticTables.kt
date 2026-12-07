@@ -64,7 +64,7 @@ internal object CosmeticTables {
   }
 
   /** One colour, or a pair of which the IDE paints the side of its current theme. */
-  private fun themedColor(text: String): Color? {
+  fun themedColor(text: String): Color? {
     val (light, dark) = HexColors.parsePair(text) ?: return HexColors.parse(text)
     return JBColor(light, dark)
   }

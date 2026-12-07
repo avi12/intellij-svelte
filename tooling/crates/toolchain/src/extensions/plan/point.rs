@@ -6,28 +6,50 @@ use crate::extensions::model::{
 };
 use crate::extensions::policy::table::{unusable_base_type, HOT_BASE_TYPES};
 
-const PLATFORM_PREFIX: &str = "com.intellij.";
+/// The id of the platform core, and the namespace of the points named after it.
+pub(crate) const PLATFORM: &str = "com.intellij";
+const VCS_PLUGIN: &str = "com.intellij.platform.vcs";
+const VCS_MODULE: &str = "com.intellij.modules.vcs";
 const DEFAULT_CLASS_ATTRIBUTE: &str = "implementation";
 const NEAREST_COUNT: usize = 4;
 // Sorts a name that contains what was written before every one that merely resembles it.
 const CONTAINS_BONUS: i64 = 100;
 
-/// A module of the platform's own that declares points.
+/// What a plugin needs to use a point, by the plugin that declares it.
 #[derive(Debug, Clone, Copy)]
-struct PlatformModule {
-    /// The module a plugin using its points depends on; none for the core.
+struct Origin<'m> {
+    /// A module of the platform the plugin depends on; none for the core.
     dependency: Option<&'static str>,
+    /// The bundled plugin whose classes the generated one compiles against.
+    plugin: Option<&'m str>,
 }
 
-/// The platform module a plugin is, when it is one.
-fn platform_module(plugin: &str) -> Option<PlatformModule> {
-    match plugin {
-        "com.intellij" => Some(PlatformModule { dependency: None }),
-        "com.intellij.platform.vcs" => Some(PlatformModule {
-            dependency: Some("com.intellij.modules.vcs"),
-        }),
-        _ => None,
+fn origin_of(declaring_plugin: &str) -> Origin<'_> {
+    match declaring_plugin {
+        PLATFORM => Origin {
+            dependency: None,
+            plugin: None,
+        },
+        VCS_PLUGIN => Origin {
+            dependency: Some(VCS_MODULE),
+            plugin: None,
+        },
+        plugin => Origin {
+            dependency: None,
+            plugin: Some(plugin),
+        },
     }
+}
+
+/// The `defaultExtensionNs` and element that spell a point's name in `plugin.xml`.
+fn element_of(name: &str) -> (&str, &str) {
+    if let Some(element) = name
+        .strip_prefix(PLATFORM)
+        .and_then(|rest| rest.strip_prefix('.'))
+    {
+        return (PLATFORM, element);
+    }
+    name.rsplit_once('.').unwrap_or(("", name))
 }
 
 /// An extension point as the generated class needs it.
@@ -38,7 +60,9 @@ pub(crate) struct ResolvedPoint<'m> {
     pub(crate) is_abstract_class: bool,
     /// Whether the generated class implements the base type, or else extends it and calls its constructor.
     pub(crate) is_interface: bool,
-    /// The element of `plugin.xml`, inside `<extensions defaultExtensionNs="com.intellij">`.
+    /// The `defaultExtensionNs` of the element in `plugin.xml`.
+    pub(crate) namespace: &'m str,
+    /// The element of `plugin.xml`, inside `<extensions>` of the namespace.
     pub(crate) element: &'m str,
     /// The attribute that names the generated class (`implementation`, or a bean's `factoryClass`).
     pub(crate) class_attribute: &'m str,
@@ -46,6 +70,9 @@ pub(crate) struct ResolvedPoint<'m> {
     pub(crate) attributes: Vec<&'m BeanAttribute>,
     /// A module the plugin must depend on to use the point, when the point is not in the core.
     pub(crate) dependency: Option<&'static str>,
+    /// The bundled plugin that declares the point, when it is not the platform's: the registration goes behind an
+    /// optional dependency on it, and the class compiles against it.
+    pub(crate) plugin: Option<&'m str>,
 }
 
 fn distance(left: &str, right: &str) -> usize {
@@ -104,7 +131,7 @@ fn class_attribute_of(point: &ExtensionPoint) -> Option<&BeanAttribute> {
 }
 
 /// Looks a point up and checks it can be implemented; the error names the point and the fix when it is unknown,
-/// internal, not a class, or declared outside the platform.
+/// internal or not a class.
 pub(crate) fn resolve_point<'m>(
     model: &'m IndexedModel,
     name: &str,
@@ -116,13 +143,6 @@ pub(crate) fn resolve_point<'m>(
             "the IDE ({}) has no such point; did you mean {}?",
             model.model.build,
             nearest_names(model, name).join(", ")
-        )));
-    };
-    let module = platform_module(&point.declaring_plugin);
-    let Some(element) = module.and(point.name.strip_prefix(PLATFORM_PREFIX)) else {
-        return Err(refuse(format!(
-            "it is declared by {}; only points of the platform core and its VCS module are supported, since the generated class compiles against the platform alone",
-            point.declaring_plugin
         )));
     };
     let is_refused_internal =
@@ -178,11 +198,14 @@ pub(crate) fn resolve_point<'m>(
         )));
     }
     let class_name = class_attribute.map(|attribute| attribute.name.as_str());
+    let (namespace, element) = element_of(&point.name);
+    let origin = origin_of(&point.declaring_plugin);
     Ok(ResolvedPoint {
         name: &point.name,
         base_type,
         is_abstract_class: base_model.is_some_and(|base| base.kind == TypeKind::AbstractClass),
         is_interface: base_model.is_some_and(|base| base.kind == TypeKind::Interface),
+        namespace,
         element,
         class_attribute: class_name.unwrap_or(DEFAULT_CLASS_ATTRIBUTE),
         attributes: point
@@ -190,6 +213,7 @@ pub(crate) fn resolve_point<'m>(
             .iter()
             .filter(|attribute| Some(attribute.name.as_str()) != class_name)
             .collect(),
-        dependency: module.and_then(|module| module.dependency),
+        dependency: origin.dependency,
+        plugin: origin.plugin,
     })
 }

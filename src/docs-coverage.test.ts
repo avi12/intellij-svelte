@@ -22,6 +22,7 @@ const OPTION_SCHEMA_FILES = [
   "src/pipeline/kinds/actions/action-groups.ts",
   "src/pipeline/kinds/actions/shortcuts.ts",
   "src/pipeline/kinds/language/diagnostics.ts",
+  "src/pipeline/kinds/views/editor.ts",
   "src/pipeline/kinds/views/settings.ts",
   "src/pipeline/kinds/views/tool-window.ts"
 ] as const;
@@ -34,6 +35,7 @@ const SDK_MAPPED = [
   ["src/pipeline/kinds/actions/action-groups.ts", "GroupAnchor"],
   ["src/pipeline/kinds/actions/shortcuts.ts", "Keymap"],
   ["src/pipeline/kinds/views/settings.ts", "SettingsParent"],
+  ["src/pipeline/kinds/views/editor.ts", "EditorPlacement"],
   ["src/protocol/areas/ui/notifications.ts", "NotificationType"],
   ["src/protocol/areas/language/diagnostics.ts", "DiagnosticSeverity"],
   ["src/protocol/areas/ui/dialogs.ts", "MessageIcon"],

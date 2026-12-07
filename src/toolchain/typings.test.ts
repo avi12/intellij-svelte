@@ -36,13 +36,13 @@ test("the typings list the points an extension can be written for, with required
   );
 });
 
-test("a point that cannot be implemented is not offered: internal, foreign, attribute-only, or with a method that cannot cross", () => {
+test("a point that cannot be implemented is not offered: internal, sealed, attribute-only, or with a method that cannot cross", () => {
   const text = renderExtensionTypings(EXTENSION_MODEL);
   for (const name of ["secret", "sealed", "data", "painter"]) {
     assert.doesNotMatch(text, new RegExp(`"com\\.intellij\\.${name}":`, "u"), name);
   }
 
-  assert.doesNotMatch(text, /org\.other\.foreign/u);
+  assert.match(text, /"org\.other\.foreign"/u);
   assert.match(text, /"com\.intellij\.worker"/u);
 });
 
@@ -91,7 +91,7 @@ test(
     for (const result of refused) {
       assert.match(
         result.reason ?? "",
-        /declared by|Internal|XML attributes only|every keystroke|concrete class|cannot be answered|must be implemented|needs the attribute|constructor needs|Kotlin internal/u,
+        /Internal|XML attributes only|every keystroke|concrete class|cannot be answered|must be implemented|needs the attribute|constructor needs|Kotlin internal|Kotlin signature the model cannot show/u,
         result.point
       );
     }

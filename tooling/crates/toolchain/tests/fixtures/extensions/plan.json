@@ -540,13 +540,36 @@
     "request": {
       "extension": {
         "point": "org.other.foreign",
-        "implementation": {}
+        "implementation": {
+          "changed": {
+            "$function": true
+          }
+        }
       },
       "id": "demo",
       "isStrict": true
     },
     "result": {
-      "error": "extension point org.other.foreign: it is declared by org.other; only points of the platform core and its VCS module are supported, since the generated class compiles against the platform alone"
+      "ok": {
+        "id": "demo",
+        "point": "org.other.foreign",
+        "plugin": "org.other",
+        "namespace": "org.other",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of org.other.foreign: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Listener {\n  override fun changed(p0: String, p1: Int) {\n    ExtensionCall.tell(\"demo\", \"changed\", listOf<Any?>(p0, p1))\n  }\n}\n"
+        },
+        "xml": [
+          "<foreign implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "changed": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
     }
   },
   {
@@ -980,7 +1003,30 @@
       }
     },
     "result": {
-      "error": "extension point org.other.foreign: it is declared by org.other; only points of the platform core and its VCS module are supported, since the generated class compiles against the platform alone"
+      "ok": {
+        "id": "demo",
+        "point": "org.other.foreign",
+        "plugin": "org.other",
+        "namespace": "org.other",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of org.other.foreign: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Listener {\n  override fun changed(p0: String, p1: Int) {\n    ExtensionCall.tell(\"demo\", \"changed\", listOf<Any?>(p0, p1))\n  }\n  override fun closed() {\n    ExtensionCall.tell(\"demo\", \"closed\", listOf<Any?>())\n  }\n}\n"
+        },
+        "xml": [
+          "<foreign implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "changed": {
+            "kind": "void",
+            "isNullable": false
+          },
+          "closed": {
+            "kind": "void",
+            "isNullable": false
+          }
+        }
+      }
     }
   },
   {

@@ -28,6 +28,7 @@ import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.extensions.PluginDescriptor
 import com.intellij.openapi.project.Project
 import kotlinx.coroutines.CoroutineScope
+import java.lang.management.ManagementFactory
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -116,7 +117,7 @@ internal class DevContributions(
     }
     val document = JsonReader(request.readText()).readDocument()
     val stamp = document.member(DevField.STAMP).doubleOrNull()?.toLong() ?: return
-    val isHandled = stamp == handledStamp
+    val isHandled = stamp == handledStamp || isLeftOver(stamp, ManagementFactory.getRuntimeMXBean().startTime)
     if (isHandled) {
       return
     }

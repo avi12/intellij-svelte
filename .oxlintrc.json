@@ -178,6 +178,11 @@
       "rules": { "house/positional-parameters": "off" }
     },
     {
+      // `queryIndex(name, key)` reads like `IDBIndex.get(key)` behind the index's name.
+      "files": ["src/ide/project/indexes.ts"],
+      "rules": { "house/positional-parameters": "off" }
+    },
+    {
       // `getMessage(name, substitutions)` keeps chrome.i18n's positional signature, so a plugin author's call is the one the
       // Chrome documentation shows.
       "files": ["src/i18n/messages.ts", "src/i18n/global.ts"],

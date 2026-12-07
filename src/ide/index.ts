@@ -33,6 +33,8 @@ export { ICON_NAMES } from "#src/icons/generated/icon-names.js";
 export type { IconName } from "#src/icons/generated/icon-names.js";
 export { mountEmbed } from "./editor/embeds.ts";
 export type { EmbedOptions } from "./editor/embeds.ts";
+export { allIndexKeys, queryIndex } from "./project/indexes.ts";
+export type { IndexOccurrence } from "#src/protocol/areas/navigation/indexes.js";
 export { refreshProviders } from "./project/providers.ts";
 export type { ProviderKind } from "#src/protocol/areas/language/providers.js";
 export { withProgress } from "./ui/progress.ts";

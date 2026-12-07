@@ -41,6 +41,11 @@ function run() {
   return [];
 }
 
+/** The export a language kind reads: its name in camel case. */
+function exportOf({ kind }: EntrypointKind) {
+  return kind.replace(/-(?<letter>\w)/gu, (_, letter: string) => letter.toUpperCase());
+}
+
 function plan({
   kind,
   name,
@@ -60,7 +65,7 @@ function plan({
       }
     ],
     config: CONFIG,
-    exportsOf: async () => ({ [kind.kind]: options })
+    exportsOf: async () => ({ [exportOf(kind)]: options })
   });
 }
 
@@ -71,6 +76,7 @@ test("the language kinds are the providers, each named by its file", () => {
       diagnosticsKind.kind,
       inlaysKind.kind,
       completionKind.kind,
+      "inline-completion",
       hoverKind.kind,
       referencesKind.kind,
       intentionsKind.kind,
@@ -100,14 +106,14 @@ test("a provider needs only filePatterns and run: the entry imports it and hands
       {
         isProvidedByDevelopment: true,
         imports: [
-          `import { ${kind.kind} as ${kind.kind}0 } from "/app/entrypoints/todo-lines.${kind.kind}.ts";`,
-          `import { ${kind.kind}Feature } from "intellij-svelte/language";`
+          `import { ${exportOf(kind)} as ${exportOf(kind)}0 } from "/app/entrypoints/todo-lines.${kind.kind}.ts";`,
+          `import { ${exportOf(kind)}Feature } from "intellij-svelte/language";`
         ],
-        features: [`${kind.kind}Feature({ "todo-lines": ${kind.kind}0 })`]
+        features: [`${exportOf(kind)}Feature({ "todo-lines": ${exportOf(kind)}0 })`]
       },
       kind.kind
     );
-    const [provider] = JSON.parse(hostProperties[kind.kind] ?? "[]");
+    const [provider] = JSON.parse(hostProperties[exportOf(kind)] ?? "[]");
     assert.equal(provider.provider, "todo-lines", kind.kind);
     assert.deepEqual(provider.filePatterns, ["*.md", "*.{ts,js}"], kind.kind);
   }

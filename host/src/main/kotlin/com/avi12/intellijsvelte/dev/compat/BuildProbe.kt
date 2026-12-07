@@ -34,6 +34,13 @@ internal enum class Capability(
       Member("com.intellij.openapi.extensions.impl.ExtensionsAreaImpl", "unregisterExtensionPoints", 2),
       Member("com.intellij.openapi.extensions.ExtensionPointDescriptor", Member.CONSTRUCTOR, 6)
     )
+  ),
+  INDEXES(
+    listOf(
+      Member("com.intellij.util.indexing.FileBasedIndexTumbler", Member.CONSTRUCTOR, 1),
+      Member("com.intellij.util.indexing.FileBasedIndexTumbler", "turnOff", 0),
+      Member("com.intellij.util.indexing.FileBasedIndexTumbler", "turnOn", 1)
+    )
   )
 }
 

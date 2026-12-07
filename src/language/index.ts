@@ -2,6 +2,9 @@
 // features the generated entry attaches for the providers a plugin has.
 
 export { completionFeature } from "#src/app/features/language/completion.js";
+export { typingFeature } from "#src/app/features/language/editing/typing.js";
+export { iconProviderFeature } from "#src/app/features/language/file-icons.js";
+export { inlineCompletionFeature } from "#src/app/features/language/inline-completion.js";
 export { diagnosticsFeature } from "#src/app/features/language/diagnostics.js";
 export { intentionsFeature } from "#src/app/features/language/intentions.js";
 export { hoverFeature } from "#src/app/features/language/hover.js";
@@ -10,12 +13,14 @@ export { referencesFeature } from "#src/app/features/language/references.js";
 export { postfixFeature } from "#src/app/features/language/editing/postfix.js";
 export { buildSystemFeature } from "#src/app/features/project/build-system.js";
 export { logColumnFeature } from "#src/app/features/project/log-column.js";
+export { vcsFeature } from "#src/app/features/project/vcs.js";
 export { refactoringFeature } from "#src/app/features/language/editing/refactoring.js";
 export { renameFeature } from "#src/app/features/language/editing/rename.js";
 export { formatterFeature } from "#src/app/features/language/editing/formatter.js";
 export { foldingFeature } from "#src/app/features/language/folding.js";
 export { markersFeature } from "#src/app/features/language/line-markers.js";
 export { bannerFeature } from "#src/app/features/language/banner.js";
+export { treeFeature } from "#src/app/features/navigation/tree.js";
 export { colorsFeature } from "#src/app/features/language/colors.js";
 export { searchFeature } from "#src/app/features/navigation/search.js";
 export { structureFeature } from "#src/app/features/navigation/structure.js";

@@ -10,7 +10,6 @@ import { KINDS } from "#src/pipeline/kinds/kinds.js";
 
 import { EDITOR_TAB_COLOR_PROVIDER_CLASS, EDITOR_TABS_PROPERTY, editorTabsKind } from "./editor-tabs.ts";
 import { FILE_ICON_PROVIDER_CLASS, FILE_ICONS_PROPERTY, fileIconsKind } from "./file-icons.ts";
-import type { PlannedRules } from "./file-rules.ts";
 import { PROJECT_BADGES_PROPERTY, projectBadgesKind } from "./project-badges.ts";
 
 const CONFIG = configSchema.parse({
@@ -26,12 +25,12 @@ const CONFIG = configSchema.parse({
 
 const COSMETIC_KINDS = [fileIconsKind, editorTabsKind, projectBadgesKind];
 
-function plan<Schema extends z.ZodType>({
+function plan<Schema extends z.ZodType, Planned>({
   kind,
   name,
   table
 }: {
-  kind: EntrypointKindDefinition<Schema, PlannedRules>;
+  kind: EntrypointKindDefinition<Schema, Planned>;
   name: string;
   table: unknown;
 }) {
@@ -187,4 +186,38 @@ test("project badges: a text alone is the badge", async () => {
       color: "#8d6e63"
     }
   ]);
+});
+
+test("file icons: a computed provider is asked in Node, beside the tables the host reads", async () => {
+  const planned = await plan({
+    kind: fileIconsKind,
+    name: "status",
+    table: {
+      filePatterns: ["*.json"],
+      run: () => null
+    }
+  });
+  assert.deepEqual(JSON.parse(planned.hostProperties["icons"] ?? ""), [
+    {
+      provider: "status",
+      filePatterns: ["*.json"]
+    }
+  ]);
+  assert.equal(planned.hostProperties[FILE_ICONS_PROPERTY], undefined);
+  assert.equal(planned.pluginXml.extensions?.length, 1);
+  assert.ok(planned.entryModule.isProvidedByDevelopment);
+  assert.match(planned.entryModule.features?.[0] ?? "", /^iconProviderFeature/u);
+});
+
+test("file icons: a provider without filePatterns says what to write", async () => {
+  await assert.rejects(
+    plan({
+      kind: fileIconsKind,
+      name: "status",
+      table: {
+        run: () => null
+      }
+    }),
+    /filePatterns/u
+  );
 });

@@ -11,6 +11,7 @@ import type { EntrypointKindDefinition } from "./definition.ts";
 
 const EXTENSIONS_MODULE = `${PACKAGE_NAME}/extensions`;
 const EXPORT_NAME = "extension";
+const PLATFORM_NAMESPACE = "com.intellij";
 
 const definitionSchema = z.object({
   point: z.string(),
@@ -45,6 +46,15 @@ interface PlannedExtensionFile {
   readonly extensions: readonly PlannedExtension[];
 }
 
+/** Whether an extension goes in the descriptor's own `com.intellij` block. */
+function isPlatform({ plugin, namespace }: PlannedExtension) {
+  return plugin === undefined && namespace === undefined;
+}
+
+function extensionsOf(planned: readonly PlannedExtensionFile[]) {
+  return planned.flatMap(({ extensions }) => extensions);
+}
+
 /**
  * `<name>.extension.ts`: an implementation of any extension point of the IDE,
  * written in TypeScript. The build generates a Kotlin class that extends the
@@ -76,12 +86,21 @@ export const extensionKind = {
     };
     return planned;
   },
-  pluginXml: planned => ({
-    extensions: planned.flatMap(({ extensions }) => extensions.flatMap(extension => extension.xml)),
-    dependencies: [
-      ...new Set(planned.flatMap(({ extensions }) => extensions.flatMap(({ dependency }) => dependency ?? [])))
-    ]
-  }),
+  pluginXml(planned) {
+    const extensions = extensionsOf(planned);
+    return {
+      extensions: extensions.filter(isPlatform).flatMap(extension => extension.xml),
+      pointExtensions: extensions
+        .filter(extension => !isPlatform(extension))
+        .map(({ plugin, namespace = PLATFORM_NAMESPACE, xml }) => ({
+          plugin,
+          namespace,
+          xml
+        })),
+      dependencies: [...new Set(extensions.flatMap(({ dependency }) => dependency ?? []))]
+    };
+  },
+  bundledPlugins: planned => [...new Set(extensionsOf(planned).flatMap(({ plugin }) => plugin ?? []))].toSorted(),
   entryModule(planned) {
     if (planned.length === 0) {
       return {};

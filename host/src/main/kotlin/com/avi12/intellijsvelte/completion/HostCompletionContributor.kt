@@ -12,6 +12,7 @@ import com.intellij.codeInsight.completion.CompletionContributor
 import com.intellij.codeInsight.completion.CompletionParameters
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.InsertionContext
+import com.intellij.codeInsight.completion.PrioritizedLookupElement
 import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import javax.swing.Icon
@@ -43,7 +44,7 @@ class HostCompletionContributor : CompletionContributor() {
         items?.let { CompletionItem.parseAll(it, snapshot.text, offset) }.orEmpty()
       }
     for (item in CompletionItem.merge(answers)) {
-      result.withPrefixMatcher(item.prefix).addElement(lookupElementOf(item))
+      result.withPrefixMatcher(item.prefix).addElement(prioritized(item))
     }
   }
 
@@ -52,6 +53,11 @@ class HostCompletionContributor : CompletionContributor() {
       .member(Field.TIMEOUT_MS)
       .intOrNull()
       ?.toLong() ?: DEFAULT_TIMEOUT_MS
+
+  private fun prioritized(item: CompletionItem): LookupElement {
+    val element = lookupElementOf(item)
+    return item.priority?.let { PrioritizedLookupElement.withPriority(element, it) } ?: element
+  }
 
   private fun lookupElementOf(item: CompletionItem): LookupElement =
     LookupElementBuilder

@@ -79,74 +79,44 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.toolwindow.svelte`      | A tool window: `export const toolWindow = defineToolWindow({ title, anchor, icon })` in its module script                                                            |
 | `<name>.action.ts`              | An action: `export const action = defineAction({ text, shortcut, run() {} })`                                                                                        |
 | `<name>.settings.svelte`        | A page of the Settings dialog; `export const settingsPage = defineSettingsPage({ title, parent })` is optional                                                       |
+| `<name>.editor.svelte`          | An editor tab: `defineEditor({ title, filePatterns, placement })`; the component gets the `document` prop                                                            |
 | `background.ts`                 | Runs when a project opens: `export const background = defineBackground(() => {})`                                                                                    |
 | `<name>.diagnostics.ts`         | Problems underlined in the editor, with fixes: `defineDiagnostics({ filePatterns, run })`                                                                            |
 | `<name>.inlays.ts`              | Small pictures inside a line: `defineInlays({ filePatterns, run })`                                                                                                  |
 | `<name>.completion.ts`          | Suggestions at the caret: `defineCompletion({ filePatterns, run })`                                                                                                  |
+| `<name>.typing.ts`              | What the editor does as you type: `defineTypingRules({ filePatterns, autoClosingPairs, replacements, onEnterRules, onTyped })`                                       |
+| `<name>.inline-completion.ts`   | Grey ghost text taken with Tab, whole or streamed: `defineInlineCompletion({ filePatterns, run })`                                                                   |
 | `<name>.hover.ts`               | Documentation under the pointer: `defineHover({ filePatterns, run })`                                                                                                |
-| `<name>.intentions.ts`          | Alt+Enter actions at the caret, each a title and text edits: `defineIntentions({ filePatterns, run })`                                                               |
 | `<name>.intentions.ts`          | Alt+Enter actions at the caret, each a title and text edits: `defineIntentions({ filePatterns, run })`                                                               |
 | `<name>.references.ts`          | Links to files and places: `defineReferences({ filePatterns, run })`                                                                                                 |
 | `<name>.structure.ts`           | Structure view and breadcrumbs from ranges: `defineStructure({ filePatterns, languages?, run })`                                                                     |
 | `<name>.colors.ts`              | Gutter swatches that open the color picker: `defineColors({ filePatterns, run, present? })`                                                                          |
 | `<name>.symbols.ts`             | Names for Go to Class, Symbol and File: `defineSymbols({ run })`                                                                                                     |
+| `<name>.index.ts`               | An index of your own: `defineIndex({ filePatterns, entries })`, read with `queryIndex` and `allIndexKeys`                                                            |
 | `<name>.search.ts`              | A tab of Search Everywhere, one per plugin: `defineSearch({ title?, run? })`                                                                                         |
 | `<name>.statusbar.ts`           | A status bar widget, live from Node: `export const statusBar = defineStatusBarWidget({ text }); statusBar.update({ text })` (`.svelte`: a click opens it as a popup) |
 | `<name>.icons.ts`               | The icon of the files whose name matches a pattern: `export const icons = defineFileIcons({ "*.toy": "icons/toy.svg" })`                                             |
+| `<name>.icons.ts`               | Or icons worked out in Node, painted from a cache: `export const icons = defineIconProvider({ filePatterns, run })`                                                  |
 | `<name>.tabs.ts`                | The colour and tooltip of editor tabs by file name: `export const tabs = defineEditorTabs({ "*.test.*": "#2e7d32" })`                                                |
 | `<name>.badges.ts`              | A text after the name of files and folders in the project view: `export const badges = defineProjectBadges({ "*.test.*": "test" })`                                  |
+| `<name>.tree.ts`                | Badges, hidden files, groups and nodes of the project view: `defineTreeDecorator({ filePatterns, run, children })`                                                   |
+| `<name>.injection.ts`           | Another language inside strings: `defineInjection({ into: { filePatterns, pattern }, language })`                                                                    |
 | `<name>.extension.ts`           | Any extension point of the IDE: `export const extension = defineExtension("com.intellij.<point>", { ... })`                                                          |
+| `<name>.point.ts`               | An extension point of your own: `export const point = defineExtensionPoint({ name, methods })`                                                                       |
 | `<name>.theme.ts`               | A theme: `export const theme = defineTheme({ name, colors, ui, editorScheme })`; no `isDark` makes light and dark                                                    |
 | `<name>.postfix.ts`             | Postfix completion, `expr.key`: `definePostfixTemplates({ filePatterns, languages, templates })`                                                                     |
 | `<name>.rename.ts`              | Shift+F6 as text edits, with a preview: `defineRename({ filePatterns, prepare, run })`                                                                               |
 | `<name>.refactoring.ts`         | Extract and Inline as text edits: `defineRefactorings({ filePatterns, languages, extractVariable, inline })`                                                         |
 | `<name>.column.ts`              | A column of the VCS Log: `defineLogColumn({ title, values })`                                                                                                        |
+| `<name>.vcs.ts`                 | A version control: `export const vcs = defineVcs({ name, rootMarker, changes, contentBefore, commit })`                                                              |
 | `<name>.buildsystem.ts`         | A build system the IDE imports projects of, like Gradle's: `defineBuildSystem({ name, projectFile, resolve, run })`                                                  |
 | `<name>.formatter.ts`           | Reformat Code and Optimize Imports: `defineFormatter({ filePatterns, run, formatRange, optimizeImports })`                                                           |
 | `<name>.code-style.ts`          | Indentation and right margin, no code runs: `defineCodeStyle({ filePatterns, tabWidth, rightMargin })`                                                               |
-| File                            | What it is                                                                                                                                                           |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<name>.toolwindow.svelte`      | A tool window: `export const toolWindow = defineToolWindow({ title, anchor, icon })` in its module script                                                            |
-| `<name>.action.ts`              | An action: `export const action = defineAction({ text, shortcut, run() {} })`                                                                                        |
-| `<name>.settings.svelte`        | A page of the Settings dialog; `export const settingsPage = defineSettingsPage({ title, parent })` is optional                                                       |
-| `background.ts`                 | Runs when a project opens: `export const background = defineBackground(() => {})`                                                                                    |
-| `<name>.diagnostics.ts`         | Problems underlined in the editor, with fixes: `defineDiagnostics({ filePatterns, run })`                                                                            |
-| `<name>.inlays.ts`              | Small pictures inside a line: `defineInlays({ filePatterns, run })`                                                                                                  |
-| `<name>.completion.ts`          | Suggestions at the caret: `defineCompletion({ filePatterns, run })`                                                                                                  |
-| `<name>.hover.ts`               | Documentation under the pointer: `defineHover({ filePatterns, run })`                                                                                                |
-| `<name>.intentions.ts`          | Alt+Enter actions at the caret, each a title and text edits: `defineIntentions({ filePatterns, run })`                                                               |
-| `<name>.intentions.ts`          | Alt+Enter actions at the caret, each a title and text edits: `defineIntentions({ filePatterns, run })`                                                               |
-| `<name>.references.ts`          | Links to files and places: `defineReferences({ filePatterns, run })`                                                                                                 |
-| `<name>.statusbar.ts`           | A status bar widget, live from Node: `export const statusBar = defineStatusBarWidget({ text }); statusBar.update({ text })` (`.svelte`: a click opens it as a popup) |
-| `<name>.icons.ts`               | The icon of the files whose name matches a pattern: `export const icons = defineFileIcons({ "*.toy": "icons/toy.svg" })`                                             |
-| `<name>.tabs.ts`                | The colour and tooltip of editor tabs by file name: `export const tabs = defineEditorTabs({ "*.test.*": "#2e7d32" })`                                                |
-| `<name>.badges.ts`              | A text after the name of files and folders in the project view: `export const badges = defineProjectBadges({ "*.test.*": "test" })`                                  |
-| `<name>.extension.ts`           | Any extension point of the IDE: `export const extension = defineExtension("com.intellij.<point>", { ... })`                                                          |
-| `<name>.theme.ts`               | A theme: `export const theme = defineTheme({ name, colors, ui, editorScheme })`; no `isDark` makes light and dark                                                    |
 | `<name>.projecttemplate.svelte` | A New Project template: `defineProjectTemplate({ title, values, validate, generate })`; the component is the wizard step                                             |
 | `<name>.filetemplate.svelte`    | A New menu wizard: `defineFileTemplate({ title, values, generate })`; the component is the dialog                                                                    |
 | `<name>.checkin.ts`             | A check the Commit runs: `export const checkin = defineCheckinHandler({ beforeCheckin, afterCheckin })`                                                              |
 | `<name>.buildtool.ts`           | A build tool whose files the IDE watches: `export const buildTool = defineBuildTool({ name, settingsFiles, reload })`                                                |
-| File                            | What it is                                                                                                                                                           |
-| --------------------------      | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<name>.toolwindow.svelte`      | A tool window: `export const toolWindow = defineToolWindow({ title, anchor, icon })` in its module script                                                            |
-| `<name>.action.ts`              | An action: `export const action = defineAction({ text, shortcut, run() {} })`                                                                                        |
-| `<name>.settings.svelte`        | A page of the Settings dialog; `export const settingsPage = defineSettingsPage({ title, parent })` is optional                                                       |
-| `background.ts`                 | Runs when a project opens: `export const background = defineBackground(() => {})`                                                                                    |
 | `<name>.run.ts`                 | A run configuration type: `export const runConfiguration = defineRunConfiguration({ options, editor, run, producer })`                                               |
-| `<name>.diagnostics.ts`         | Problems underlined in the editor, with fixes: `defineDiagnostics({ filePatterns, run })`                                                                            |
-| `<name>.inlays.ts`              | Small pictures inside a line: `defineInlays({ filePatterns, run })`                                                                                                  |
-| `<name>.completion.ts`          | Suggestions at the caret: `defineCompletion({ filePatterns, run })`                                                                                                  |
-| `<name>.hover.ts`               | Documentation under the pointer: `defineHover({ filePatterns, run })`                                                                                                |
-| `<name>.intentions.ts`          | Alt+Enter actions at the caret, each a title and text edits: `defineIntentions({ filePatterns, run })`                                                               |
-| `<name>.intentions.ts`          | Alt+Enter actions at the caret, each a title and text edits: `defineIntentions({ filePatterns, run })`                                                               |
-| `<name>.references.ts`          | Links to files and places: `defineReferences({ filePatterns, run })`                                                                                                 |
-| `<name>.statusbar.ts`           | A status bar widget, live from Node: `export const statusBar = defineStatusBarWidget({ text }); statusBar.update({ text })` (`.svelte`: a click opens it as a popup) |
-| `<name>.icons.ts`               | The icon of the files whose name matches a pattern: `export const icons = defineFileIcons({ "*.toy": "icons/toy.svg" })`                                             |
-| `<name>.tabs.ts`                | The colour and tooltip of editor tabs by file name: `export const tabs = defineEditorTabs({ "*.test.*": "#2e7d32" })`                                                |
-| `<name>.badges.ts`              | A text after the name of files and folders in the project view: `export const badges = defineProjectBadges({ "*.test.*": "test" })`                                  |
-| `<name>.extension.ts`           | Any extension point of the IDE: `export const extension = defineExtension("com.intellij.<point>", { ... })`                                                          |
-| `<name>.theme.ts`               | A theme: `export const theme = defineTheme({ name, colors, ui, editorScheme })`; no `isDark` makes light and dark                                                    |
 
 `intellij-svelte.config.ts` exports `config = defineConfig({ manifest, ... })`: the manifest is the plugin's identity;
 `declarative`, `resources` and `languages` hold what needs no code (below)
@@ -501,6 +471,25 @@ if (state === LicenseState.UNLICENSED) {
 
 Each applies live under `dev`
 
+### A version control
+
+A folder that holds `rootMarker` is a repository. What `changes` returns shows in the Commit tool window, and
+`contentBefore` is the base of its diffs and of the gutter markers (`examples/vcs-mini` is a whole one)
+
+```ts
+// entrypoints/snapshots.vcs.ts
+export const vcs = defineVcs({
+  name: "Snapshots",
+  rootMarker: ".snapshots",
+  changes: root => compare(root), // [{ path, status: "added" | "modified" | "deleted" | "moved", previousPath? }]
+  contentBefore: (path, root) => readSnapshot({ path, root }), // null for a file it does not track
+  commit: (changes, message) => save({ changes, message })
+});
+```
+
+`update(root)` adds Update Project and `history(path, root)` adds Show History. What a function throws is shown as the
+IDE's version control error. `refreshProviders("vcs")` has the IDE ask again after the repository changed outside it
+
 ## Run configurations
 
 `<name>.run.ts` adds a type to Run/Debug Configurations. Only `run` is required: it names the program, and its
@@ -565,12 +554,40 @@ export const diagnostics = defineDiagnostics({
 });
 ```
 
+`<name>.typing.ts` (`defineTypingRules(...)`): `autoClosingPairs`, `replacements` and `onEnterRules` run inside the IDE,
+so a keystroke never waits for Node. `onTyped(event, signal)` runs afterwards and returns text edits; they are dropped
+when the document changed meanwhile, and `signal` aborts at the next keystroke.
+
+An icon provider (`defineIconProvider(...)`) is never waited for: the IDE paints its own icon until `run` answers, then
+keeps the answer until the file is saved or `refreshProviders("icons")` is called. A completion item may say its
+`priority`: higher rows come first.
+
+`<name>.inline-completion.ts` (`defineInlineCompletion(...)`) shows ghost text: `run(request, signal)` returns the text,
+nothing, or an async iterable of its pieces. It is asked once typing pauses for `debounceMs` (150 unless it says), and
+`signal` aborts when the user types on or dismisses the suggestion, so hand it to `fetch`
+
 `<name>.folding.ts` (`defineFolding(...)`) gives ranges to fold, `<name>.markers.ts` (`defineMarkers(...)`) gutter
 icons with where a click leads, and `<name>.banner.ts` (`defineBanner(...)`) a message with actions above the editor
 
 The IDE never waits for a provider on the UI thread, and a provider that fails is reported once in the log
 Under `dev`, a provider added, edited or removed applies at once, in the same Node process
 The options of each kind, what `run` gets and returns, and what references can and cannot do are in [API.md](API.md#language-features)
+
+An index (`<name>.index.ts`) keeps every match of its patterns under the text of the `key` group, so
+`queryIndex("<name>", key)` answers with `{ key, path, start, end }` without opening a file. The patterns run in the
+IDE as it indexes, so the build rewrites them for Java and refuses what Java reads differently (backreferences, a
+lookbehind with no longest length, escaped letters).
+
+A tree decorator (`<name>.tree.ts`) answers `{ badge, color, tooltip, icon, isHidden }` for a file or folder of the
+project view. The IDE draws without waiting and redraws as answers arrive; a file is asked about again once its
+content changes, and `refreshProviders("tree")` asks about all of them.
+
+`children(node)` puts nodes under a file or folder: `{ label, children }` groups, `{ path }` is that file or folder
+(moved into the group when it stood beside it), `{ label, path }` is a node of your own that opens the file. Labels
+are unique among the nodes beside each other. A folder is asked again as files are added, removed or renamed in it.
+
+An injection (`<name>.injection.ts`) gives the text of its pattern's `code` group another language, where that text
+stands inside a string or comment of the file. The pattern runs in the IDE, rewritten for Java as an index's is.
 
 ## Testing
 
@@ -688,6 +705,36 @@ defineGrammar({
   `noSpaceBefore`, `noSpaceAfter` tokens (literals or token names). What it does not list stays as written
 - `quotes` are typed in pairs; every `grammar` language has a color settings page, showing `sample`
 
+## An API for other plugins
+
+`<name>.point.ts` declares an extension point other plugins implement, and the build writes its interface,
+`<your plugin id>.<Name>` (here `com.example.greetings.Greeter`)
+
+```ts
+export const point = defineExtensionPoint({
+  name: "greeter",
+  methods: { greet: { parameters: [{ name: "name", type: PointType.STRING }], returns: PointType.STRING } }
+});
+
+// Anywhere in your plugin
+const greeters = await point.extensions();
+const greetings = await Promise.all(greeters.map(greeter => greeter.greet("Ada")));
+```
+
+The other plugin compiles against your plugin's zip and says in its `plugin.xml`
+
+```xml
+<depends>com.example.greetings</depends>
+<extensions defaultExtensionNs="com.example.greetings">
+  <greeter implementation="com.other.PirateGreeter"/>
+</extensions>
+```
+
+Its `<depends>` is what lets its classes see your interface. Methods run in the IDE on a background thread; pass
+`bridge.on(greeter, "readAction")` on when one needs a read action. `area: ExtensionPointArea.PROJECT` keeps a set of
+implementations per project. Under `dev`, a point added, changed, renamed or removed applies live; changing its methods
+gives the interface a new class, so plugins compiled against the old one must be built again
+
 ## Any extension point
 
 `defineExtension(point, methods)` implements an extension point of the IDE in TypeScript: the point's name and its methods
@@ -704,7 +751,9 @@ export const extension = defineExtension("com.intellij.statusBarWidgetFactory", 
 ```
 
 The points that work, how each method waits for the app and what cannot be done are in
-[API.md](API.md#extension-shims); `examples/extensions-mini` is a startup activity, a status bar widget and a commit check
+[API.md](API.md#extension-shims); `examples/extensions-mini` is a startup activity, a status bar widget, a commit check,
+and points of the bundled JavaScript and Markdown plugins. A point of any bundled plugin works the same way: the build
+depends on that plugin optionally and compiles against it
 
 ## Any IDE class
 
@@ -793,7 +842,7 @@ Everything else applies to the running IDE too, without reloading the plugin or 
 
 | You edit                                                                   | The IDE                                                                   |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| a `.svelte` component                                                      | swaps it in place (Svelte's hot update)                                   |
+| a `.svelte` component                                                      | swaps it in place and keeps the state and widgets (below)                 |
 | a script or `.svelte.ts` module a component imports                        | keeps the component and its state, hands it the new exports and redraws   |
 | a language or editor provider added, edited or removed                     | swaps it in the running process and asks the editors again                |
 | any other module, an entrypoint's code                                     | runs the plugin again over the same link                                  |
@@ -805,6 +854,19 @@ Everything else applies to the running IDE too, without reloading the plugin or 
 | a resource file an extension names (live templates, a keymap, a bundle)    | registers that extension again, reading the file from disk                |
 | `declarative.resourceBundle`'s messages                                    | registers again each extension that gives a `key` and names no bundle     |
 | the framework's Kotlin host                                                | swaps every class it can; names the ones that wait for a restart, and why |
+
+An edit of a component's script or markup draws it again, in a tool window, a settings page, an editor tab or an embed,
+and the new one carries on where the old one was:
+
+- **State**: every top-level `$state` (and `$state.raw`, and a `$bindable` prop no parent passes), in the edited component
+  and everything under it, matched by file, position and declaration name. A value you changed stays; one still as the
+  script left it takes the new code's value; a value of another type starts over. `<script module>` state stays too
+- **Native widgets**: an element with the same tag in the same place keeps its widget, and with it the typed text, the
+  caret, the selection, the focus and the scroll
+- **Starts over**: state in a class instance, a `SvelteMap` or `SvelteSet`, a function, a destructured `$state`, an
+  overridden `$derived`, a plain `let`, a `<canvas>`, and a renamed component file. `onMount` and effects run again
+
+None of this is in a built plugin
 
 An installed plugin's jar names the host project in a file, since your own IDE was not started by `dev`
 dynamic; the host registers every other contribution itself, each with its own disposable, and `dev` tells it what

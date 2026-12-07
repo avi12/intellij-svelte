@@ -18,6 +18,7 @@ internal enum class LanguageKind(
   DIAGNOSTICS("diagnostics", MessageType.DIAGNOSE),
   INLAYS("inlays", MessageType.INLAYS),
   COMPLETION("completion", MessageType.COMPLETE),
+  INLINE_COMPLETION("inlineCompletion", MessageType.INLINE_COMPLETE),
   HOVER("hover", MessageType.HOVER),
   REFERENCES("references", MessageType.REFERENCES),
   INTENTIONS("intentions", MessageType.INTENTIONS),
@@ -32,8 +33,12 @@ internal enum class LanguageKind(
   COLORS("colors", MessageType.DOCUMENT_COLORS),
   SYMBOLS("symbols", MessageType.WORKSPACE_SYMBOLS),
   SEARCH("search", MessageType.SEARCH),
+  TREE("tree", MessageType.TREE_DECORATIONS),
   COLUMN("column", MessageType.LOG_COLUMN_VALUES),
-  BUILD_SYSTEM("buildsystem", MessageType.RESOLVE_BUILD_PROJECT);
+  VCS("vcs", MessageType.VCS_CHANGES),
+  BUILD_SYSTEM("buildsystem", MessageType.RESOLVE_BUILD_PROJECT),
+  TYPING("typing", MessageType.TYPED),
+  ICONS("icons", MessageType.FILE_ICON);
 
   /** Every provider of this kind; read once, since the properties are part of the plugin. */
   val providers: List<ProviderSpec> by HostSettings.derived { ProviderSpec.parseAll(HostSettings.valueOf(property)) }

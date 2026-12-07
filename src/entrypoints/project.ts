@@ -3,6 +3,7 @@ import type { BuildToolOptions } from "#src/pipeline/kinds/project/build-tool.js
 import type { CheckinOptions } from "#src/pipeline/kinds/project/checkin.js";
 import type { LogColumnOptions } from "#src/pipeline/kinds/project/log-column.js";
 import type { TemplateOptions } from "#src/pipeline/kinds/project/template.js";
+import type { VcsOptions } from "#src/pipeline/kinds/project/vcs.js";
 
 // Each helper returns what it is given: it exists for the types, so an entrypoint is checked as it is written.
 
@@ -92,5 +93,23 @@ export function defineLogColumn(options: LogColumnOptions) {
  * @returns The options.
  */
 export function defineBuildSystem(options: BuildSystemOptions) {
+  return options;
+}
+
+/**
+ * A version control, from `<name>.vcs.ts`: a folder that holds `rootMarker` is a root, whose `changes` show in the
+ * Commit tool window, the gutter and the diff against `contentBefore`, and whose commits `commit` makes.
+ * `refreshProviders("vcs")` has the IDE ask again after the state changed outside the IDE.
+ *
+ * @example
+ * export const vcs = defineVcs({
+ *   name: "Snapshots", rootMarker: ".snapshots",
+ *   changes: root => compare(root), contentBefore: path => readSnapshot(path), commit: save
+ * });
+ * @param options - The name, the marker and what reads and writes the repository.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/vcs-integration-for-plugins.html
+ */
+export function defineVcs(options: VcsOptions) {
   return options;
 }

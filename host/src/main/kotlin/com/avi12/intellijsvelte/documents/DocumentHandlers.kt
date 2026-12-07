@@ -44,7 +44,7 @@ private fun readDocument(data: JsonValue): JsonValue {
   )
 }
 
-private fun editOf(value: JsonValue): TextEdit =
+internal fun editOf(value: JsonValue): TextEdit =
   TextEdit(
     value.requireInt(Field.START),
     value.requireInt(Field.END),

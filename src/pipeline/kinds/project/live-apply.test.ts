@@ -12,6 +12,7 @@ import { checkinKind } from "./checkin.ts";
 import { fileTemplateKind } from "./file-template.ts";
 import { COLUMN_PROPERTY, logColumnKind } from "./log-column.ts";
 import { projectTemplateKind } from "./project-template.ts";
+import { VCS_PROPERTY, vcsKind } from "./vcs.ts";
 
 // As the IDE declares them: each of these points is dynamic, so the host of a development run registers and
 // unregisters their extensions itself.
@@ -168,4 +169,71 @@ test("a build system's classes and registrations come and go live, and an edit c
   assert.deepEqual(edited.pluginXml, added.pluginXml);
   assert.deepEqual(edited.hostFiles, added.hostFiles);
   assert.notEqual(edited.hostProperties?.[BUILD_SYSTEM_PROPERTY], added.hostProperties?.[BUILD_SYSTEM_PROPERTY]);
+});
+
+test("a version control comes and goes live; its functions change nothing the host holds, its marker only data", async () => {
+  const kind = bindKind(vcsKind);
+  async function planned(files: Readonly<Record<string, object>>) {
+    return kind.plan({
+      entrypoints: Object.keys(files).map(name => ({
+        kind: kind.kind,
+        name,
+        file: `/app/entrypoints/${name}.vcs.ts`
+      })),
+      config: configSchema.parse({
+        manifest: {
+          id: "com.example.p",
+          name: "P",
+          vendor: {
+            name: "Example"
+          },
+          description: "Helps."
+        }
+      }),
+      exportsOf: async file => ({
+        vcs: files[/(?<name>[\w-]+)\.vcs/u.exec(file)?.groups?.["name"] ?? ""]
+      })
+    });
+  }
+
+  function options(extra: object = {}) {
+    return {
+      name: "Snapshots",
+      rootMarker: ".snapshots",
+      changes: () => [],
+      contentBefore: () => null,
+      commit() {},
+      ...extra
+    };
+  }
+
+  const none = await planned({});
+  const added = await planned({ snapshots: options() });
+  const recoded = await planned({
+    snapshots: options({
+      changes: () => [],
+      commit() {}
+    })
+  });
+  const withHistory = await planned({ snapshots: options({ history: () => [] }) });
+  const remarked = await planned({ snapshots: options({ rootMarker: ".snap" }) });
+  const renamed = await planned({ copies: options() });
+  assert.equal(split(none.pluginXml).contributions.length, 0);
+  const { contributions, pluginXml } = split(added.pluginXml);
+  assert.equal(contributions.length, 2);
+  assert.ok(contributions.every(contribution => !contribution.isStatic));
+  assert.doesNotMatch(pluginXml, /SnapshotsVcs/u);
+  assert.deepEqual(recoded, added);
+  assert.deepEqual(withHistory.pluginXml, added.pluginXml);
+  assert.notEqual(withHistory.hostProperties[VCS_PROPERTY], added.hostProperties[VCS_PROPERTY]);
+  assert.notDeepEqual(remarked.pluginXml, added.pluginXml);
+  assert.deepEqual(remarked.hostFiles, added.hostFiles);
+  assert.notDeepEqual(renamed.pluginXml, added.pluginXml);
+  await assert.rejects(
+    planned({
+      one: options(),
+      two: options()
+    }),
+    /taken by/u
+  );
 });

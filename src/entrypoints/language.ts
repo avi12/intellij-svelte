@@ -13,6 +13,9 @@ export type { IntentionsOptions } from "#src/pipeline/kinds/language/intentions.
 export type { Intention } from "#src/protocol/areas/language/intentions.js";
 export type { HoverOptions } from "#src/pipeline/kinds/language/hover.js";
 export type { InlaysOptions } from "#src/pipeline/kinds/language/inlays.js";
+export type { TypingRulesOptions } from "#src/pipeline/kinds/language/editing/typing.js";
+export type { TypedEvent } from "#src/protocol/areas/language/typing.js";
+export type { InlineCompletionOptions, InlineSuggestion } from "#src/pipeline/kinds/language/inline-completion.js";
 export type { ReferencesOptions } from "#src/pipeline/kinds/language/references.js";
 export type { CompletionItem, CompletionResult } from "#src/protocol/areas/language/completion.js";
 export { DiagnosticSeverity, FixScope } from "#src/protocol/areas/language/diagnostics.js";
@@ -35,6 +38,7 @@ export {
   defineFolding,
   defineHover,
   defineInlays,
+  defineInlineCompletion,
   defineIntentions,
   defineMarkers,
   defineReferences
@@ -55,5 +59,6 @@ export {
   defineFormatter,
   definePostfixTemplates,
   defineRefactorings,
-  defineRename
+  defineRename,
+  defineTypingRules
 } from "./define-editing.ts";
