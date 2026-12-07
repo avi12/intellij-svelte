@@ -1,0 +1,123 @@
+package com.avi12.intellijsvelte.dev.hot
+
+import com.sun.tools.attach.VirtualMachine
+import java.lang.instrument.ClassDefinition
+import java.lang.instrument.Instrumentation
+import java.lang.management.ManagementFactory
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.jar.Attributes
+import java.util.jar.JarEntry
+import java.util.jar.JarInputStream
+import java.util.jar.JarOutputStream
+import java.util.jar.Manifest
+import javax.tools.ToolProvider
+import kotlin.io.path.createDirectories
+import kotlin.io.path.inputStream
+import kotlin.io.path.outputStream
+import kotlin.io.path.writeText
+
+private const val CLASS_SUFFIX = ".class"
+
+private fun classesIn(jar: Path): Map<String, ByteArray> =
+  JarInputStream(jar.inputStream()).use { stream ->
+    generateSequence { stream.nextJarEntry }
+      .filter { it.name.endsWith(CLASS_SUFFIX) }
+      .associate { it.name.removeSuffix(CLASS_SUFFIX).replace('/', '.') to stream.readBytes() }
+  }
+
+private fun instrumentation(folder: Path): Instrumentation {
+  val key = HotTestAgent.INSTRUMENTATION
+  System.getProperties()[key]?.let { return it as Instrumentation }
+  val manifest = Manifest()
+  manifest.mainAttributes[Attributes.Name.MANIFEST_VERSION] = "1.0"
+  manifest.mainAttributes.putValue("Agent-Class", HotTestAgent::class.java.name)
+  manifest.mainAttributes.putValue("Can-Redefine-Classes", "true")
+  val agent = folder.resolve("agent.jar")
+  val entry = HotTestAgent::class.java.name.replace('.', '/') + CLASS_SUFFIX
+  JarOutputStream(agent.outputStream(), manifest).use { jar ->
+    jar.putNextEntry(JarEntry(entry))
+    checkNotNull(HotTestAgent::class.java.classLoader.getResourceAsStream(entry)).use { it.copyTo(jar) }
+  }
+  val machine = VirtualMachine.attach(ManagementFactory.getRuntimeMXBean().pid.toString())
+  try {
+    machine.loadAgent(agent.toString())
+  } finally {
+    machine.detach()
+  }
+  return System.getProperties()[key] as Instrumentation
+}
+
+/**
+ * Versions of Java sources as a development run hands them to a running JVM: built, put through `host-hot --rewrite`,
+ * then loaded or redefined.
+ */
+internal class RedefinedJvm(
+  private val folder: Path
+) : ClassLoader(RedefinedJvm::class.java.classLoader) {
+  private var classes = emptyMap<String, ByteArray>()
+  private var running: Path? = null
+  private val loaded = mutableMapOf<String, Class<*>>()
+  private var builds = 0
+
+  override fun findClass(name: String): Class<*> {
+    val bytes = classes[name] ?: throw ClassNotFoundException(name)
+    return defineClass(name, bytes, 0, bytes.size).also { loaded[name] = it }
+  }
+
+  private fun build(sources: Map<String, String>): Path {
+    val version = folder.resolve("v${builds++}")
+    val output = version.resolve("classes").createDirectories()
+    val files =
+      sources.map { (name, text) ->
+        val file = version.resolve("sources/${name.replace('.', '/')}.java")
+        file.parent.createDirectories()
+        file.writeText(text)
+        file.toString()
+      }
+    val compiled =
+      ToolProvider.getSystemJavaCompiler().run(null, null, null, "-d", output.toString(), *files.toTypedArray())
+    check(compiled == 0) { "javac failed" }
+    val jar = version.resolve("built.jar")
+    JarOutputStream(jar.outputStream()).use { packed ->
+      Files.walk(output).use { walk ->
+        walk.filter { Files.isRegularFile(it) }.forEach {
+          packed.putNextEntry(JarEntry(output.relativize(it).toString().replace('\\', '/')))
+          Files.copy(it, packed)
+        }
+      }
+    }
+    return jar
+  }
+
+  /** Brings the JVM to `sources` and answers what the rewrite said. */
+  fun take(sources: Map<String, String>): String {
+    val built = build(sources)
+    val handed = built.resolveSibling("handed.jar")
+    val said = built.resolveSibling("said.txt")
+    val process =
+      ProcessBuilder(
+        System.getProperty("intellij.svelte.rewriter"),
+        "--rewrite",
+        running?.toString() ?: "-",
+        built.toString(),
+        handed.toString()
+      ).redirectErrorStream(true)
+        .redirectOutput(said.toFile())
+        .start()
+    check(process.waitFor() == 0) { Files.readString(said) }
+    val next = classesIn(handed)
+    val changed =
+      loaded.filter { (name, _) -> !next.getValue(name).contentEquals(classes.getValue(name)) }
+    classes = next
+    running = handed
+    if (changed.isNotEmpty()) {
+      val definitions = changed.map { (name, type) -> ClassDefinition(type, next.getValue(name)) }
+      instrumentation(folder).redefineClasses(*definitions.toTypedArray())
+    }
+    return Files.readString(said)
+  }
+
+  /** Links, and so verifies, every class the JVM was handed. */
+  fun verifyAll(): Int = classes.keys.onEach { loadClass(it).declaredMethods }.size
+}

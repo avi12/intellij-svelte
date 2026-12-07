@@ -1,5 +1,6 @@
 //! The IDE's side of a run: its plugins folder, its hot-swap agent and whether it runs.
 
+pub(crate) mod hot;
 pub(crate) mod ide;
 pub(crate) mod install;
 pub(crate) mod sandbox;

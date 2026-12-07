@@ -57,6 +57,10 @@ dependencies {
 
 kotlin {
   sourceSets.main { kotlin.srcDir(browserSources) }
+  // What the classes of a development run call once their fields moved into one (`jvm/classes/fields.rs`). A built
+  // plugin never holds it, and the tests compile it in either run
+  val isDevelopmentRun = providers.gradleProperty("intellij.svelte.hotswap").isPresent
+  sourceSets.named(if (isDevelopmentRun) "main" else "test") { kotlin.srcDir("src/hot/kotlin") }
 
   // A source that needs a bundled plugin compiles only in a build that declares the plugin: `src/css` is what a
   // references provider with `isCssUsage` asks for
@@ -105,8 +109,62 @@ tasks.withType<org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask>(
   }
 }
 
-tasks.test {
+// The development-only rewrite of the host's classes (`tooling/crates/host-hot`), which `cargo build --release` builds
+val rewriter =
+  layout.projectDirectory
+    .file("../target/release/host-hot" + if (System.getProperty("os.name").startsWith("Windows")) ".exe" else "")
+    .asFile
+
+tasks.withType<Test>().configureEach {
   useJUnitPlatform()
+  systemProperty("intellij.svelte.rewriter", rewriter.absolutePath)
+  // The redefinition test attaches an agent to its own JVM
+  jvmArgs("-Djdk.attach.allowAttachSelf=true")
+}
+
+// The tests run twice: against the classes as built, then against them as a development run rewrites them
+val testedJar =
+  tasks.register<Jar>("testedClassesJar") {
+    from(sourceSets.main.map { it.output.classesDirs }, sourceSets.test.map { it.output.classesDirs })
+    archiveFileName.set("tested-classes.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("rewritten"))
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+  }
+val rewrittenJar = layout.buildDirectory.file("rewritten/rewritten.jar")
+val rewriteTested =
+  tasks.register<Exec>("rewriteTestedClasses") {
+    dependsOn(testedJar)
+    val built =
+      layout.buildDirectory
+        .file("rewritten/tested-classes.jar")
+        .get()
+        .asFile
+    val rewritten = rewrittenJar.get().asFile
+    inputs.files(built, rewriter)
+    outputs.file(rewritten)
+    commandLine(rewriter.path, "--rewrite", "-", built.path, rewritten.path)
+  }
+val rewrittenClasses =
+  tasks.register<Sync>("rewrittenClasses") {
+    dependsOn(rewriteTested)
+    from(zipTree(rewrittenJar))
+    into(layout.buildDirectory.dir("rewritten/classes"))
+  }
+intellijPlatformTesting.testIde.register("testRewritten") {
+  task {
+    dependsOn(rewrittenClasses)
+    val classes = files(layout.buildDirectory.dir("rewritten/classes"))
+    testClassesDirs = classes
+    // Ahead of the classes as built, which stay for the resources beside them
+    classpath = classes + sourceSets.test.get().runtimeClasspath + classpath
+    // The rewritten folder holds the host's classes too, which are no tests
+    include("**/*Test.class")
+  }
+}
+
+// By name: made while `test` is, it would read `test` before the platform plugin is done with it
+tasks.test {
+  finalizedBy("testRewritten")
 }
 
 // What a development run alone may call: internal API of the platform, which a built plugin never holds
@@ -242,7 +300,14 @@ detekt {
   )
   autoCorrect = false
   // The default leaves out the folders only some builds compile
-  source.setFrom("src/main/kotlin", "src/test/kotlin", "src/css/kotlin", "src/jcef/kotlin", "src/nojcef/kotlin")
+  source.setFrom(
+    "src/main/kotlin",
+    "src/test/kotlin",
+    "src/hot/kotlin",
+    "src/css/kotlin",
+    "src/jcef/kotlin",
+    "src/nojcef/kotlin"
+  )
 }
 
 tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {

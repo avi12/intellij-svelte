@@ -1,0 +1,34 @@
+//! The names the rewrite and the host's runtime (`host/src/hot`) agree on.
+
+/// Never rewritten: what holds the state cannot keep its own in itself.
+pub(super) const RUNTIME_PACKAGE: &str = "com/avi12/intellijsvelte/dev/hot/";
+pub(super) const SLOT_CLASS: &str = "com/avi12/intellijsvelte/dev/hot/HotSlot";
+pub(super) const SLOT_DESCRIPTOR: &str = "Lcom/avi12/intellijsvelte/dev/hot/HotSlot;";
+pub(super) const STATE_DESCRIPTOR: &str = "Lcom/avi12/intellijsvelte/dev/hot/HotState;";
+/// The one field a rewritten class holds its state in.
+pub(in crate::jvm::classes) const STATE_FIELD: &str = "$$hot";
+/// The class attribute listing the fields the sources declare, which the JVM ignores.
+pub(super) const FIELDS_ATTRIBUTE: &str = "IntellijSvelteHotFields";
+/// In the name of every class the rewrite writes.
+pub(in crate::jvm::classes) const GENERATED_MARK: &str = "$$hot$";
+
+const FNV_BASIS: u32 = 0x811c_9dc5;
+const FNV_PRIME: u32 = 0x0100_0193;
+
+/// The class that reads and writes one field. Its type is part of the name: a retyped field is a
+/// new one, and no generated class ever changes shape.
+pub(super) fn accessor(owner: &str, field: &str, descriptor: &str) -> String {
+    format!("{owner}{GENERATED_MARK}{field}${:08x}", hash(descriptor))
+}
+
+/// The class that holds what the private getter of a delegated property did.
+pub(super) fn delegate_getter(owner: &str, getter: &str, returned: &str) -> String {
+    format!("{owner}{GENERATED_MARK}get${getter}${:08x}", hash(returned))
+}
+
+/// FNV-1a: stable from one run to the next, which the names must be.
+fn hash(text: &str) -> u32 {
+    text.bytes().fold(FNV_BASIS, |found, byte| {
+        (found ^ u32::from(byte)).wrapping_mul(FNV_PRIME)
+    })
+}

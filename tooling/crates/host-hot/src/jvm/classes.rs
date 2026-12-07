@@ -2,6 +2,7 @@
 //! reshape members, so a class that does is held back, and so is every class that needs something
 //! only a held class would bring; the rest are swapped in.
 
+pub(crate) mod fields;
 #[cfg(test)]
 mod fixture;
 pub(crate) mod hold;

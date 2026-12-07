@@ -1,6 +1,7 @@
 //! One `dev` run: prepare and install, then wait for edits. One build runs at a time; what arrives
 //! meanwhile waits in the channel and makes exactly one more run. Between edits the loop sleeps.
 
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
@@ -10,8 +11,9 @@ use crate::error::{Error, Result};
 use crate::host::changes::{fingerprint, Edits};
 use crate::host::failure::Failure;
 use crate::host::snapshot::{self, Host};
+use crate::jvm::attach::hot::{hand_before_start, rewrite_installed};
 use crate::jvm::attach::ide::is_ide_running;
-use crate::jvm::attach::install::{attach_plugin, installed_jar, swap_folder};
+use crate::jvm::attach::install::{attach_plugin, installed_jar, sandbox_jar, swap_folder};
 use crate::jvm::attach::swap::forget_handed;
 use crate::options::Options;
 use crate::report::Report;
@@ -70,6 +72,17 @@ impl<'a> Session<'a> {
         }
     }
 
+    /// Installs the build into the plugins folder of an IDE that is closed.
+    fn attach(&self, plugins: &Path) -> Result<PathBuf> {
+        let name = &self.report.plugin_name;
+        let target = attach_plugin(&self.report.host_directory, name, plugins)?;
+        let installed = installed_jar(plugins, name).filter(|_| self.options.is_hot_fields);
+        if let Some(installed) = installed {
+            rewrite_installed(&installed)?;
+        }
+        Ok(target)
+    }
+
     fn check_install(&mut self) -> Result<()> {
         let is_due = self.install_check.is_some_and(|due| Instant::now() >= due);
         let target = self.report.plugins_folder.as_ref();
@@ -85,11 +98,7 @@ impl<'a> Session<'a> {
             return Ok(());
         }
         self.install_check = None;
-        attach_plugin(
-            &self.report.host_directory,
-            &self.report.plugin_name,
-            plugins,
-        )?;
+        self.attach(plugins)?;
         forget_handed(&exchange);
         println!("The IDE is closed: the new host is installed for its next start");
         Ok(())
@@ -118,11 +127,7 @@ impl<'a> Session<'a> {
             self.install_once_closed();
             println!("Your IDE is running: this build installs itself once it is closed");
         } else {
-            let target = attach_plugin(
-                &self.report.host_directory,
-                &self.report.plugin_name,
-                &plugins,
-            )?;
+            let target = self.attach(&plugins)?;
             forget_handed(&exchange);
             println!("Installed into {}", target.display());
         }
@@ -151,7 +156,7 @@ impl<'a> Session<'a> {
         &mut self,
         trees: &Trees,
         contents: &mut Contents,
-        events: &Receiver<std::path::PathBuf>,
+        events: &Receiver<PathBuf>,
         mut run: Run,
     ) -> Result<ExitCode> {
         let mut debouncer = Debouncer::default();
@@ -203,9 +208,24 @@ impl<'a> Session<'a> {
         }
     }
 
+    /// Builds the sandbox and hands the agent the jar it starts the IDE with. A failed build is
+    /// left to `runIde`, which says why.
+    fn hand_rewritten(&self) -> Result<()> {
+        let gradle = process::gradle(&self.report, GradleTask::PrepareSandbox, self.priority);
+        let is_built = process::pass_through(gradle)?.success();
+        let jar = sandbox_jar(&self.report.host_directory, &self.report.plugin_name);
+        match jar.filter(|_| is_built) {
+            Some(jar) => hand_before_start(&self.report.exchange, &jar),
+            None => Ok(()),
+        }
+    }
+
     fn start_sandbox(&mut self) -> Result<Sandbox> {
         // A jar handed over in an earlier run is older code than the build the IDE starts with now
         forget_handed(&self.report.exchange);
+        if self.options.is_hot_fields {
+            self.hand_rewritten()?;
+        }
         // The IDE a developer tries the plugin in is theirs to use: it is not slowed down
         let mut gradle = process::gradle(&self.report, GradleTask::RunIde, self.priority);
         gradle.args(

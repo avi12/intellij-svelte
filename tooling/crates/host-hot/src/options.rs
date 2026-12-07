@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use crate::error::{Error, Result};
 
 const USAGE: &str = "usage: host-hot --cli <dist/cli/main.js> [--node <node>] [--root <folder>] \
-    [--ide <folder>] [--attach <plugins folder>] [--sandbox] [--open <folder>]";
+    [--ide <folder>] [--attach <plugins folder>] [--sandbox] [--open <folder>] [--no-hot-fields]";
 const DEFAULT_NODE: &str = "node";
 
 #[derive(Debug)]
@@ -19,6 +19,8 @@ pub(crate) struct Options {
     pub(crate) is_supervised: bool,
     /// The loop replaces one whose sandbox IDE, or installed plugin, is still there.
     pub(crate) is_adopting: bool,
+    /// A development run keeps each object's fields in one, so that they can be added to.
+    pub(crate) is_hot_fields: bool,
 }
 
 fn usage(problem: &str) -> Error {
@@ -31,6 +33,7 @@ pub(crate) fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Opt
     let mut forwarded = Vec::new();
     let mut is_supervised = false;
     let mut is_adopting = false;
+    let mut is_hot_fields = true;
     let mut remaining = arguments.into_iter();
     while let Some(argument) = remaining.next() {
         let is_switch = argument == "--sandbox";
@@ -46,6 +49,11 @@ pub(crate) fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Opt
         let is_adoption = argument == "--adopt";
         if is_adoption {
             is_adopting = true;
+            continue;
+        }
+        let is_plain = argument == "--no-hot-fields";
+        if is_plain {
+            is_hot_fields = false;
             continue;
         }
         let Some(value) = remaining.next() else {
@@ -65,5 +73,6 @@ pub(crate) fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Opt
         forwarded,
         is_supervised,
         is_adopting,
+        is_hot_fields,
     })
 }

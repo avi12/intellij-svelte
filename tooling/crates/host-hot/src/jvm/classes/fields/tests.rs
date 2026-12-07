@@ -1,0 +1,222 @@
+//! The rewrite on classes built here, so these need no Java; the host's `HotFieldsTest` loads and
+//! redefines compiled ones in a JVM.
+
+use crate::jvm::classes::fields::class_file::{Attribute, ClassFile, Item, Reference};
+use crate::jvm::classes::fields::frames::{self, Frame, Type};
+use crate::jvm::classes::fields::instructions::{decode, opcodes, parameters, Code};
+use crate::jvm::classes::fields::*;
+use crate::jvm::classes::hold::split;
+use crate::jvm::classes::parse::parse;
+
+const OWNER: &str = "p/C";
+const ENTRY: &str = "p/C.class";
+const PRIVATE: u16 = 0x0002;
+const ICONST_0: u8 = 0x03;
+const ICONST_1: u8 = 0x04;
+const PUBLIC_FINAL_SUPER: u16 = 0x0031;
+const JAVA_21: u32 = 65;
+/// `iconst_0; ifeq` past the five bytes of the store that follows.
+const SKIP_STORE: [u8; 4] = [ICONST_0, opcodes::IFEQ, 0, 8];
+/// Where the switch of the test lands, from its own offset.
+const DEFAULT_JUMP: i32 = 20;
+const CASE_JUMP: i32 = 24;
+const FIRST_FRAME: usize = 4;
+const SECOND_FRAME: usize = 9;
+
+fn method(class: &mut ClassFile, name: &str, descriptor: &str, bytes: Vec<u8>) {
+    let code = Code {
+        max_stack: 2,
+        max_locals: 1,
+        bytes,
+        handlers: Vec::new(),
+        attributes: Vec::new(),
+    };
+    let attribute = Attribute {
+        name: class.pool.add_text("Code").unwrap(),
+        body: code.write().unwrap(),
+    };
+    let item = Item {
+        access: 1,
+        name: class.pool.add_text(name).unwrap(),
+        descriptor: class.pool.add_text(descriptor).unwrap(),
+        attributes: vec![attribute],
+    };
+    class.methods.push(item);
+}
+
+fn indexed(opcode: u8, index: u16) -> Vec<u8> {
+    let mut bytes = vec![opcode];
+    bytes.extend(index.to_be_bytes());
+    bytes
+}
+
+/// `class C { private int <name> = 1; ...; int read() { return <first>; } }`
+fn built(fields: &[&str], is_conditional: bool) -> Entries {
+    let mut class = ClassFile::new(JAVA_21, OWNER, "java/lang/Object").unwrap();
+    class.access = PUBLIC_FINAL_SUPER;
+    let parent = class
+        .pool
+        .add_method(Reference {
+            owner: "java/lang/Object",
+            name: "<init>",
+            descriptor: "()V",
+        })
+        .unwrap();
+    let mut constructor = vec![opcodes::ALOAD_0];
+    constructor.extend(indexed(opcodes::INVOKESPECIAL, parent));
+    let mut read = Vec::new();
+    for name in fields {
+        let item = Item {
+            access: PRIVATE,
+            name: class.pool.add_text(name).unwrap(),
+            descriptor: class.pool.add_text("I").unwrap(),
+            attributes: Vec::new(),
+        };
+        class.fields.push(item);
+        let index = class
+            .pool
+            .add_field(Reference {
+                owner: OWNER,
+                name,
+                descriptor: "I",
+            })
+            .unwrap();
+        let is_skipped = is_conditional && *name != "first";
+        if is_skipped {
+            constructor.extend(SKIP_STORE);
+        }
+        constructor.extend([opcodes::ALOAD_0, ICONST_1]);
+        constructor.extend(indexed(opcodes::PUTFIELD, index));
+        if read.is_empty() {
+            read = vec![opcodes::ALOAD_0];
+            read.extend(indexed(opcodes::GETFIELD, index));
+            read.push(opcodes::IRETURN);
+        }
+    }
+    constructor.push(opcodes::RETURN);
+    method(&mut class, "<init>", "()V", constructor);
+    method(&mut class, "read", "()I", read);
+    Entries::from([(ENTRY.to_owned(), class.write().unwrap())])
+}
+
+fn accessor(name: &str) -> String {
+    format!("{}.class", names::accessor(OWNER, name, "I"))
+}
+
+fn has_initial_value(entries: &Entries, name: &str) -> bool {
+    let class = ClassFile::read(&entries[&accessor(name)]).unwrap();
+    class.pool.has_text_starting("yv66vg")
+}
+
+#[test]
+fn a_rewritten_class_keeps_one_field_and_the_length_of_its_code() {
+    let plain = built(&["first"], false);
+    let first = rewrite(&plain, &Entries::new());
+    let class = parse(&first.entries[ENTRY]).unwrap();
+    let fields: Vec<&str> = class
+        .shape
+        .members
+        .keys()
+        .filter(|member| !member.descriptor.starts_with('('))
+        .map(|member| member.name.as_str())
+        .collect();
+    assert_eq!(fields, [STATE_FIELD]);
+    let declared = class.declared.unwrap();
+    assert_eq!(declared.len(), 1);
+    assert!(!declared[0].1);
+    let lengths = |entries: &Entries| -> Vec<usize> {
+        let class = ClassFile::read(&entries[ENTRY]).unwrap();
+        class
+            .methods
+            .iter()
+            .map(|found| initial::code_of(&class, found).unwrap().bytes.len())
+            .collect()
+    };
+    assert_eq!(lengths(&first.entries), lengths(&plain));
+    assert!(!has_initial_value(&first.entries, "first"));
+}
+
+#[test]
+fn only_a_field_the_running_objects_lack_gets_a_first_value() {
+    let first = rewrite(&built(&["first"], false), &Entries::new());
+    let second = rewrite(&built(&["first", "second"], false), &first.entries);
+    assert!(second.blocked.is_empty());
+    assert!(!has_initial_value(&second.entries, "first"));
+    assert!(has_initial_value(&second.entries, "second"));
+    let shape = |entries: &Entries| parse(&entries[ENTRY]).unwrap().shape;
+    assert_eq!(shape(&second.entries), shape(&first.entries));
+    // It stays late for as long as the run lasts
+    let third = rewrite(&built(&["first", "second"], false), &second.entries);
+    assert!(has_initial_value(&third.entries, "second"));
+}
+
+#[test]
+fn an_added_field_is_swapped_in_and_not_held() {
+    let first = rewrite(&built(&["first"], false), &Entries::new());
+    let found = split(&first.entries, &built(&["first", "second"], false), true);
+    assert!(found.held.is_empty(), "{:?}", found.held);
+    assert!(found.renewed.is_empty());
+    assert!(found.merged.contains_key(&accessor("second")));
+}
+
+#[test]
+fn a_value_that_cannot_be_moved_holds_the_class_and_says_why() {
+    let first = rewrite(&built(&["first"], false), &Entries::new());
+    let found = split(&first.entries, &built(&["first", "second"], true), true);
+    let why = &found.held["p.C"];
+    assert!(
+        why.starts_with("adds field second, which is set in a branch"),
+        "{why}"
+    );
+    assert!(!found.merged.contains_key(&accessor("second")));
+}
+
+#[test]
+fn a_class_running_as_built_stays_as_built() {
+    let plain = built(&["first"], false);
+    let next = built(&["first", "second"], false);
+    assert_eq!(rewrite(&next, &plain).entries, next);
+}
+
+#[test]
+fn a_descriptor_gives_its_parameters() {
+    let found = parameters("(I[JLp/C;[[Lp/D;)V").unwrap();
+    assert_eq!(found.0, ["I", "[J", "Lp/C;", "[[Lp/D;"]);
+    assert_eq!(found.1, "V");
+}
+
+#[test]
+fn a_switch_is_as_long_as_its_padding_and_cases() {
+    // `nop`, then a `tableswitch` of one case padded to the fourth byte
+    let mut bytes = vec![0, opcodes::TABLESWITCH, 0, 0];
+    for value in [DEFAULT_JUMP, 0, 0, CASE_JUMP] {
+        bytes.extend(value.to_be_bytes());
+    }
+    let found = decode(&bytes).unwrap();
+    assert_eq!(found.len(), 2);
+    assert_eq!(found[1].targets().unwrap(), [21, 25]);
+}
+
+#[test]
+fn written_frames_are_read_back() {
+    let wanted = [
+        Frame {
+            offset: FIRST_FRAME,
+            locals: vec![Type::Object(1), Type::Wide(4)],
+            stack: vec![Type::Uninitialized(2)],
+        },
+        Frame {
+            offset: SECOND_FRAME,
+            locals: vec![Type::Top],
+            stack: Vec::new(),
+        },
+    ];
+    let start = frames::initial("()V", &|_| None).unwrap();
+    let found = frames::read(&frames::write(&wanted).unwrap(), &start).unwrap();
+    let flat = |list: &[Frame]| -> Vec<(usize, Vec<Type>, Vec<Type>)> {
+        list.iter()
+            .map(|frame| (frame.offset, frame.locals.clone(), frame.stack.clone()))
+            .collect()
+    };
+    assert_eq!(flat(&found), flat(&wanted));
+}

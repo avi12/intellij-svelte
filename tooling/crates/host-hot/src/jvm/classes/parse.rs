@@ -2,7 +2,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-mod pool;
+use crate::jvm::classes::fields::FIELDS_ATTRIBUTE;
+
+pub(super) mod pool;
 
 use pool::{described, Constant, Pool, Reader};
 
@@ -44,6 +46,9 @@ pub(super) struct Class {
     pub(super) types: BTreeSet<String>,
     /// The interfaces lambdas are made of.
     pub(super) lambdas: BTreeSet<String>,
+    /// The fields the sources declare of a class the development rewrite moved them out of, each
+    /// with whether some living object may not have it.
+    pub(super) declared: Option<Vec<(Member, bool)>>,
 }
 
 /// A class constant's name: an array class names its element's.
@@ -132,6 +137,21 @@ fn members(reader: &mut Reader<'_>, pool: &Pool, class: &mut Class) -> Option<()
     Some(())
 }
 
+/// The list the rewrite leaves: a count, then whether late, the name and the type of each.
+fn declared(pool: &Pool, body: &[u8]) -> Option<Vec<(Member, bool)>> {
+    let mut reader = Reader(body);
+    (0..reader.short()?)
+        .map(|_| {
+            let is_late = reader.short()? != 0;
+            let member = Member {
+                name: pool.text(reader.short()?)?.to_owned(),
+                descriptor: pool.text(reader.short()?)?.to_owned(),
+            };
+            Some((member, is_late))
+        })
+        .collect()
+}
+
 /// The class file with each text of its constant pool that `change` answers for replaced.
 pub(super) fn rewrite_texts(
     bytes: &[u8],
@@ -173,6 +193,10 @@ pub(super) fn parse(bytes: &[u8]) -> Option<Class> {
         if FIXED_ATTRIBUTES.contains(&name) {
             let names = fixed_names(&pool, name, body)?;
             class.shape.fixed.insert(name.to_owned(), names);
+        }
+        let is_field_list = name == FIELDS_ATTRIBUTE;
+        if is_field_list {
+            class.declared = declared(&pool, body);
         }
     }
     collect(&pool, &mut class);

@@ -78,7 +78,10 @@ impl Session<'_> {
         let installed = installed_jar(plugins, &self.report.plugin_name);
         let built = sandbox_jar(&self.report.host_directory, &self.report.plugin_name);
         let swapped = match installed.zip(built) {
-            Some((installed, built)) => swap(&swap_folder(plugins), &installed, &built)?,
+            Some((installed, built)) => {
+                let exchange = swap_folder(plugins);
+                swap(&exchange, &installed, &built, self.options.is_hot_fields)?
+            }
             None => Swapped::Refused,
         };
         Ok(arrived(&swapped))
@@ -94,7 +97,10 @@ impl Session<'_> {
         let installed = sandbox_jar(&self.report.host_directory, &self.report.plugin_name);
         let built = composed_jar(&self.report.host_directory);
         let swapped = match installed.zip(built) {
-            Some((installed, built)) => swap(&self.report.exchange, &installed, &built)?,
+            Some((installed, built)) => {
+                let is_hot_fields = self.options.is_hot_fields;
+                swap(&self.report.exchange, &installed, &built, is_hot_fields)?
+            }
             None => Swapped::Refused,
         };
         Ok(arrived(&swapped))
