@@ -52,7 +52,8 @@ export {
   defineCheckinHandler,
   defineFileTemplate,
   defineLogColumn,
-  defineProjectTemplate
+  defineProjectTemplate,
+  defineVcs
 } from "./project.ts";
 export type {
   TemplateContext,
@@ -62,6 +63,7 @@ export type {
 } from "#src/pipeline/kinds/project/template.js";
 export type { CheckinOptions } from "#src/pipeline/kinds/project/checkin.js";
 export type { LogColumnOptions } from "#src/pipeline/kinds/project/log-column.js";
+export type { VcsChange, VcsCommitChange, VcsOptions, VcsRevision } from "#src/pipeline/kinds/project/vcs.js";
 export type { LogCommit } from "#src/protocol/areas/project/log-column.js";
 export type { CheckinCommit } from "#src/protocol/areas/project/checkin.js";
 export type { BuildSystemOptions } from "#src/pipeline/kinds/project/build-system.js";

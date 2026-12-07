@@ -24,7 +24,9 @@ import { symbolsFeature } from "#src/app/features/navigation/symbols.js";
 import { treeFeature } from "#src/app/features/navigation/tree.js";
 import { buildSystemFeature } from "#src/app/features/project/build-system.js";
 import { logColumnFeature } from "#src/app/features/project/log-column.js";
+import { vcsFeature } from "#src/app/features/project/vcs.js";
 import { refreshProviders } from "#src/ide/project/providers.js";
+import { vcsOptionsSchema } from "#src/pipeline/kinds/project/vcs.js";
 import { BUILD_SYSTEM_EXPORT } from "#src/protocol/areas/project/build-system.js";
 
 // Under `dev` the providers of the language kinds are not part of the entry: a
@@ -121,6 +123,10 @@ const TABLES = {
   column: table({
     feature: logColumnFeature,
     shape: columnSchema
+  }),
+  vcs: table({
+    feature: vcsFeature,
+    shape: vcsOptionsSchema
   }),
   typing: table({
     feature: typingFeature,

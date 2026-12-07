@@ -166,6 +166,12 @@ internal object MessageType {
   const val BEFORE_CHECKIN = "beforeCheckin"
   const val CHECKIN_FINISHED = "checkinFinished"
 
+  const val VCS_CHANGES = "vcsChanges"
+  const val VCS_CONTENT_BEFORE = "vcsContentBefore"
+  const val VCS_COMMIT = "vcsCommit"
+  const val VCS_UPDATE = "vcsUpdate"
+  const val VCS_HISTORY = "vcsHistory"
+
   const val GET_LICENSE = "getLicense"
   const val REQUEST_LICENSE = "requestLicense"
 

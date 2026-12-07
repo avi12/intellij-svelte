@@ -13,6 +13,7 @@ export { referencesFeature } from "#src/app/features/language/references.js";
 export { postfixFeature } from "#src/app/features/language/editing/postfix.js";
 export { buildSystemFeature } from "#src/app/features/project/build-system.js";
 export { logColumnFeature } from "#src/app/features/project/log-column.js";
+export { vcsFeature } from "#src/app/features/project/vcs.js";
 export { refactoringFeature } from "#src/app/features/language/editing/refactoring.js";
 export { renameFeature } from "#src/app/features/language/editing/rename.js";
 export { formatterFeature } from "#src/app/features/language/editing/formatter.js";

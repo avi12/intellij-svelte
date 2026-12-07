@@ -43,6 +43,7 @@ import type { BuildToolProtocolMap } from "./areas/project/build-tool.ts";
 import type { CheckinProtocolMap } from "./areas/project/checkin.ts";
 import type { LogColumnProtocolMap } from "./areas/project/log-column.ts";
 import type { TemplatesProtocolMap } from "./areas/project/templates.ts";
+import type { VcsProtocolMap } from "./areas/project/vcs.ts";
 import type { ActionsProtocolMap } from "./areas/ui/actions.ts";
 import type { CanvasProtocolMap } from "./areas/ui/canvas.ts";
 import type { DialogsProtocolMap } from "./areas/ui/dialogs.ts";
@@ -112,6 +113,7 @@ export interface IdeProtocolMap
     RefactoringProtocolMap,
     BuildSystemProtocolMap,
     LogColumnProtocolMap,
+    VcsProtocolMap,
     FormatterProtocolMap,
     FoldingProtocolMap,
     LineMarkersProtocolMap,

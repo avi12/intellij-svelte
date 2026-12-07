@@ -21,6 +21,7 @@ export { NotificationType } from "./protocol/areas/ui/notifications.ts";
 export { ProgressLocation } from "./protocol/areas/ui/progress.ts";
 export { ReleaseChannel } from "./cli/release/channel.ts";
 export { ProviderKind } from "./protocol/areas/language/providers.ts";
+export { VcsStatus } from "./protocol/areas/project/vcs.ts";
 export { EditorPlacement } from "./pipeline/kinds/views/editor.ts";
 export { SettingsParent } from "./pipeline/kinds/views/settings.ts";
 export { StatusBarAnchor, StatusBarPosition } from "./pipeline/kinds/views/status-bar.ts";

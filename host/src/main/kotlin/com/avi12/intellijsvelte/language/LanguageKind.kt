@@ -35,6 +35,7 @@ internal enum class LanguageKind(
   SEARCH("search", MessageType.SEARCH),
   TREE("tree", MessageType.TREE_DECORATIONS),
   COLUMN("column", MessageType.LOG_COLUMN_VALUES),
+  VCS("vcs", MessageType.VCS_CHANGES),
   BUILD_SYSTEM("buildsystem", MessageType.RESOLVE_BUILD_PROJECT),
   TYPING("typing", MessageType.TYPED),
   ICONS("icons", MessageType.FILE_ICON);

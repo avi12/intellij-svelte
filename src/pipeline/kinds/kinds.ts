@@ -20,6 +20,7 @@ import { checkinKind } from "./project/checkin.ts";
 import { fileTemplateKind } from "./project/file-template.ts";
 import { logColumnKind } from "./project/log-column.ts";
 import { projectTemplateKind } from "./project/project-template.ts";
+import { vcsKind } from "./project/vcs.ts";
 import { editorKind } from "./views/editor.ts";
 import { settingsKind } from "./views/settings.ts";
 import { statusBarKind, statusBarSurfaceKind } from "./views/status-bar.ts";
@@ -56,6 +57,7 @@ export const KINDS: readonly EntrypointKind[] = [
   bindKind(fileTemplateKind),
   bindKind(checkinKind),
   bindKind(logColumnKind),
+  bindKind(vcsKind),
   bindKind(buildSystemKind),
   bindKind(buildToolKind),
   bindKind(runConfigurationKind)

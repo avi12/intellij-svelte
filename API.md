@@ -249,6 +249,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineToolWindow`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineTreeDecorator`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineTypingRules`                    | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineVcs`                            | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `DetectedLanguage`                     | interface | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `detectLanguage`                       | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `DeviceErrorName`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
@@ -888,6 +889,12 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `UserAgentPlatform`                    | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `UserIdleState`                        | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `UserIdleState`                        | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `VcsChange`                            | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `VcsCommitChange`                      | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `vcsFeature`                           | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `VcsOptions`                           | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `VcsRevision`                          | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `VcsStatus`                            | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `VideoFrame`                           | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `VideoTrackConstraints`                | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `wakeLock`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -3642,6 +3649,26 @@ export const typing = defineTypingRules({
 });
 ```
 
+### `defineVcs`
+
+function. A version control, from `<name>.vcs.ts`: a folder that holds `rootMarker` is a root, whose `changes` show in the Commit tool window, the gutter and the diff against `contentBefore`, and whose commits `commit` makes. `refreshProviders("vcs")` has the IDE ask again after the state changed outside the IDE.
+
+```ts
+function defineVcs(options: VcsOptions): VcsOptions;
+```
+
+Example:
+
+```ts
+export const vcs = defineVcs({
+  name: "Snapshots",
+  rootMarker: ".snapshots",
+  changes: root => compare(root),
+  contentBefore: path => readSnapshot(path),
+  commit: save
+});
+```
+
 ### `Diagnostic`
 
 type. One problem in a document.
@@ -4932,6 +4959,58 @@ type TypingRulesOptions = {
   triggerCharacters?: readonly string[]; // The characters `onTyped` is asked after; every character when left out.
   onTyped?: OnTyped; // Runs in Node after the character is in; its edits are dropped if the document changed meanwhile.
 };
+```
+
+### `VcsChange`
+
+interface. A file that differs from the last commit. Paths are absolute, or relative to the root.
+
+```ts
+interface VcsChange {
+  path: string;
+  status: VcsStatus;
+  previousPath?: string | undefined; // Where a moved file was.
+}
+```
+
+### `VcsCommitChange`
+
+interface. A change as `commit` is given it: absolute paths with forward slashes, and the root it belongs to.
+
+```ts
+interface VcsCommitChange extends VcsChange {
+  root: string;
+}
+```
+
+### `VcsOptions`
+
+interface. What a `.vcs` entrypoint says. Throwing from any function shows the message in the IDE.
+
+```ts
+interface VcsOptions {
+  name: string; // The name the IDE shows and stores in the project's version control settings.
+  rootMarker: string; // The file or folder whose presence makes a folder a root, `.snapshots`.
+  changes: (root: string) => MaybePromise<readonly VcsChange[]>; // What differs under `root` since the last commit.
+  contentBefore: (path: string, root: string) => MaybePromise<string | null | undefined>; // The file's content as of the last commit; null for a file it does not track.
+  commit: (changes: readonly VcsCommitChange[], message: string) => MaybePromise<void>;
+  update?: (root: string) => MaybePromise<readonly string[] | void>; // Brings `root` up to date and returns the files that changed. Left out, the IDE offers no Update.
+  history?: (path: string, root: string) => MaybePromise<readonly VcsRevision[]>; // The commits of a file, newest first. Left out, the IDE offers no Show History.
+}
+```
+
+### `VcsRevision`
+
+interface. One commit of a file's history.
+
+```ts
+interface VcsRevision {
+  revision: string;
+  author: string;
+  time: number; // When it was committed, in milliseconds since 1970.
+  message: string;
+  content?: string | undefined; // The file as of this commit, for the diff of the history; left out, there is nothing to compare.
+}
 ```
 
 ### `WorkspaceSymbol`
@@ -7256,6 +7335,7 @@ const ProviderKind = {
   SEARCH: "search",
   COLUMN: "column",
   TREE: "tree",
+  VCS: "vcs",
   ICONS: "icons"
 } as const;
 ```
@@ -8520,6 +8600,19 @@ enum. An `IdleDetector`'s `userState`: whether the user is typing or clicking in
 const UserIdleState = {
   ACTIVE: "active",
   IDLE: "idle"
+} as const;
+```
+
+### `VcsStatus`
+
+enum. What happened to a file since the last commit. One of `VcsStatus`'s values.
+
+```ts
+const VcsStatus = {
+  ADDED: "added",
+  MODIFIED: "modified",
+  DELETED: "deleted",
+  MOVED: "moved"
 } as const;
 ```
 
@@ -13541,6 +13634,22 @@ Example:
 ```ts
 const drafts = { run: () => ({ badge: "draft" }) };
 runPlugin({ features: [treeFeature({ drafts })] });
+```
+
+### `vcsFeature`
+
+function. Answers the host's version control messages with the `.vcs` entrypoints. What a function throws, or returns in a wrong shape, goes back as the problem the IDE shows.
+
+```ts
+function vcsFeature(
+  providers: Readonly<Record<string, VcsOptions>>
+): ({ link, connected }: PluginFeatureContext) => () => void;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [vcsFeature({ snapshots: vcs })] });
 ```
 
 ### `wordAt`

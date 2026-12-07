@@ -25,6 +25,7 @@ export const ProviderKind = {
   SEARCH: "search",
   COLUMN: "column",
   TREE: "tree",
+  VCS: "vcs",
   ICONS: "icons"
 } as const;
 

@@ -43,6 +43,7 @@ import { BuildToolMessageType } from "#src/protocol/areas/project/build-tool.js"
 import { CheckinMessageType } from "#src/protocol/areas/project/checkin.js";
 import { LogColumnMessageType } from "#src/protocol/areas/project/log-column.js";
 import { TemplatesMessageType } from "#src/protocol/areas/project/templates.js";
+import { VcsMessageType } from "#src/protocol/areas/project/vcs.js";
 import { ActionsMessageType } from "#src/protocol/areas/ui/actions.js";
 import { CanvasMessageType } from "#src/protocol/areas/ui/canvas.js";
 import { DialogsMessageType } from "#src/protocol/areas/ui/dialogs.js";
@@ -109,6 +110,7 @@ export const MessageType = {
   ...RefactoringMessageType,
   ...BuildSystemMessageType,
   ...LogColumnMessageType,
+  ...VcsMessageType,
   ...FormatterMessageType,
   ...FoldingMessageType,
   ...LineMarkersMessageType,

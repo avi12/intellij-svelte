@@ -108,6 +108,7 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.rename.ts`              | Shift+F6 as text edits, with a preview: `defineRename({ filePatterns, prepare, run })`                                                                               |
 | `<name>.refactoring.ts`         | Extract and Inline as text edits: `defineRefactorings({ filePatterns, languages, extractVariable, inline })`                                                         |
 | `<name>.column.ts`              | A column of the VCS Log: `defineLogColumn({ title, values })`                                                                                                        |
+| `<name>.vcs.ts`                 | A version control: `export const vcs = defineVcs({ name, rootMarker, changes, contentBefore, commit })`                                                              |
 | `<name>.buildsystem.ts`         | A build system the IDE imports projects of, like Gradle's: `defineBuildSystem({ name, projectFile, resolve, run })`                                                  |
 | `<name>.formatter.ts`           | Reformat Code and Optimize Imports: `defineFormatter({ filePatterns, run, formatRange, optimizeImports })`                                                           |
 | `<name>.code-style.ts`          | Indentation and right margin, no code runs: `defineCodeStyle({ filePatterns, tabWidth, rightMargin })`                                                               |
@@ -469,6 +470,25 @@ if (state === LicenseState.UNLICENSED) {
 ```
 
 Each applies live under `dev`
+
+### A version control
+
+A folder that holds `rootMarker` is a repository. What `changes` returns shows in the Commit tool window, and
+`contentBefore` is the base of its diffs and of the gutter markers (`examples/vcs-mini` is a whole one)
+
+```ts
+// entrypoints/snapshots.vcs.ts
+export const vcs = defineVcs({
+  name: "Snapshots",
+  rootMarker: ".snapshots",
+  changes: root => compare(root), // [{ path, status: "added" | "modified" | "deleted" | "moved", previousPath? }]
+  contentBefore: (path, root) => readSnapshot({ path, root }), // null for a file it does not track
+  commit: (changes, message) => save({ changes, message })
+});
+```
+
+`update(root)` adds Update Project and `history(path, root)` adds Show History. What a function throws is shown as the
+IDE's version control error. `refreshProviders("vcs")` has the IDE ask again after the repository changed outside it
 
 ## Run configurations
 

@@ -217,3 +217,34 @@ test("an edited onTyped answers at once, and rules without one are taken as the 
   assert.deepEqual(await texts(inserting("edited")), ["edited"]);
   assert.deepEqual(await texts({ filePatterns: ["*.md"] }), []);
 });
+
+test("an edit of a version control answers at once", async () => {
+  const ide = await createFakeIde({ features: [providersInDevelopment] });
+  ide.host.onMessage(MessageType.REFRESH_PROVIDERS, () => {});
+  function provide(content: string) {
+    provideInDevelopment({
+      "../entrypoints/snapshots.vcs.ts": {
+        vcs: {
+          name: "Snapshots",
+          rootMarker: ".snapshots",
+          changes: () => [],
+          contentBefore: () => content,
+          commit() {}
+        }
+      }
+    });
+  }
+
+  const request = {
+    provider: "snapshots",
+    root: "/r",
+    path: "/r/a"
+  };
+  provide("one");
+  assert.equal((await ide.host.sendMessage(MessageType.VCS_CONTENT_BEFORE, request)).content, "one");
+  provide("two");
+  assert.equal((await ide.host.sendMessage(MessageType.VCS_CONTENT_BEFORE, request)).content, "two");
+  provideInDevelopment({});
+  await nextTick();
+  await ide.stop();
+});
