@@ -12,8 +12,7 @@ tooling/metadata/build/
 host/.gradle/
 *.log
 .idea/
-.claude/*
-!.claude/settings.json
+.claude/
 target/
 native/prebuilt/
 native/platforms/
