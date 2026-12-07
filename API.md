@@ -1153,7 +1153,7 @@ export const action = defineAction({
 ```
 
 A part the place does not have is `null` (`selectedPaths` is empty)
-`id: "CodeWalkthrough.NextStep"` keeps the id an earlier plugin gave the action, so a user's keymap entry carries over; `actionId("name")` returns it
+`id: "CodeWalkthrough.NextStep"` keeps the id an earlier plugin gave the action, so a user's keymap entry carries over; `commands.getAll()` lists it
 `isToggle: true` gives the action a check mark; `run` then gets the state the click asked for as `isSelected`
 
 Groups of the plugin's own are declared in the config; registering the config makes `group` a checked type, so a
@@ -1177,13 +1177,17 @@ A group of the IDE that `ActionGroup` does not list goes under `externalActionGr
 exists in the IDE it runs in and names a missing one in the log
 
 Installed fonts are `queryLocalFonts()` and file changes `FileSystemObserver`, both from `intellij-svelte/web-apis`.
-From `intellij-svelte/ide`:
+From `intellij-svelte/web-apis`:
 
-| Call                                                                   | What it does                                                        |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `setActionState({ actionId, isEnabled, isVisible, isSelected, text })` | Changes how one of the plugin's actions looks; parts left out stay  |
-| `actionId("copy-path")`                                                | The id of `copy-path.action.ts`, so the plugin's id is written once |
-| `runAction("EditorCopy")`                                              | Runs any action of the IDE by id, in whatever has the focus         |
+| Call                                            | What it does                                                               |
+| ----------------------------------------------- | -------------------------------------------------------------------------- |
+| `action.setTitle({ name: "copy-path", title })` | Renames one of the plugin's actions; `name` is its file's, `copy-path`     |
+| `action.setIcon({ name, path })`                | Changes its icon                                                           |
+| `action.disable(name)`, `action.enable(name)`   | Greys it out, or lets it run again                                         |
+| `action.setVisible({ name, isVisible })`        | Shows or hides it                                                          |
+| `action.setSelected({ name, isSelected })`      | Checks or unchecks a toggle action                                         |
+| `commands.getAll()`                             | The plugin's actions, each with its id and shortcut                        |
+| `commands.execute("EditorCopy")`                | Runs any action of the IDE by id (or one of its own by name), in the focus |
 
 An action may sit in several places and show only where it fits; the host decides while the menu is drawn, with no
 round trip to the plugin
@@ -1199,7 +1203,7 @@ export const action = defineAction({
 `enabledWhen` parts: `hasEditor`, `hasSelection` (text selected in the editor), `hasSelectedFiles` (a file is chosen, in a
 tree or as the editor's own file), `filePatterns` (globs on the name of the file the action runs on)
 
-The IDE draws an action from what `setActionState` last said, kept in the host, so a menu never waits for the plugin
+The IDE draws an action from what `action` last said, kept in the host, so a menu never waits for the plugin
 
 ## Lists, trees, tables and dialogs
 
@@ -1435,7 +1439,14 @@ From `intellij-svelte/ide`:
 | `readThemeColors()`          | The colours of the IDE now, as `#rrggbb` (`#rrggbbaa` when not opaque), under the keys below |
 | `resolveReferences(path)`    | The files a file refers to, as the IDE resolves them; empty when indexing takes too long     |
 | `sendKeys("control C", ...)` | Types keystrokes; it injects input at the level of the operating system (`java.awt.Robot`)   |
-| `openInBrowser(url)`         | Opens an `http` or `https` page in the user's browser                                        |
+
+From `intellij-svelte/web-apis`:
+
+| Call                           | What it does                                                                    |
+| ------------------------------ | ------------------------------------------------------------------------------- |
+| `open(url)`                    | Opens an `http` or `https` page in the user's browser                           |
+| `sidePanel.open({ id })`       | Shows and focuses a tool window of the plugin (its `title`, or its file's name) |
+| `addEventListener("pagehide")` | The listener runs when the plugin stops (end a process or timer it started)     |
 
 `readThemeColors` always answers with every `ThemeColorKey`: `background`, `foreground`, `selection`, `caret`,
 `lineNumber` and `gutterBackground` from the editor's colour scheme, and `accent`, `border`, `error`, `warning`,
@@ -1443,8 +1454,6 @@ From `intellij-svelte/ide`:
 comes from the UI theme; the host tells the app (`themeChanged`) and re-reads, after the UI theme and the editor scheme
 settled, whenever either changes. `readThemeColors` is not cached: call it again on `matchMedia("(prefers-color-scheme: dark)")`'s
 `change`, or use theme-aware colours for highlighters
-| `showToolWindow(id)` | Shows and focuses a tool window of the plugin (its `title`, or its file's name) |
-| `addEventListener("pagehide")` | From `intellij-svelte/web-apis`: the listener runs when the plugin stops (end a process or timer it started) |
 
 `meta` (or `win`, `cmd`) in `sendKeys` is the Windows key on Windows
 

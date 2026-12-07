@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { describe, Kind } from "#scripts/api-doc/describe.ts";
+import { documentedNames } from "#scripts/api-doc/documented.ts";
 import { readPublicApi } from "#scripts/api-doc/model.ts";
 import { sectionsOf, specifierOf } from "#scripts/api-doc/render.ts";
 import { BRIDGE_TYPES_ENTRY } from "#scripts/api-doc/sections.ts";
@@ -64,4 +65,40 @@ test("every export says what it does, and every function and component of a plug
 test("the generated parts of API.md are what the built package gives", () => {
   const { status, stderr } = spawnSync("node", ["scripts/api-doc/generate.ts", "--check"], { encoding: "utf8" });
   assert.equal(status, 0, stderr);
+});
+
+test("every name the documents take from a subpath is one it exports", () => {
+  const exported = new Set(
+    api.exports.map(({ entry, name }) => {
+      const specifier = specifierOf({
+        packageName: api.packageName,
+        entry
+      });
+      return `${specifier}: ${name}`;
+    })
+  );
+  const missing = ["API.md", "README.md"].flatMap(file =>
+    documentedNames(readFileSync(file, "utf8"))
+      .map(({ specifier, name }) => `${specifier}: ${name}`)
+      .filter(documented => !exported.has(documented))
+      .map(documented => `${file}: ${documented}`)
+  );
+  assert.deepEqual(missing, []);
+});
+
+test("an import, a mention and a table row are each read as a documented name", () => {
+  const markdown = [
+    'import { type A, b as c } from "intellij-svelte/ide";',
+    "`d` from `intellij-svelte/pages`",
+    "From `intellij-svelte/web-apis`:",
+    "",
+    "| Call |",
+    "| ---- |",
+    "| `e.f()` |",
+    ""
+  ].join("\n");
+  assert.deepEqual(
+    documentedNames(markdown).map(({ name }) => name),
+    ["A", "b", "d", "e"]
+  );
 });
