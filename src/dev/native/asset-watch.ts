@@ -1,4 +1,4 @@
-import { existsSync, type FSWatcher, watch } from "node:fs";
+import { existsSync, type FSWatcher, readdirSync, watch } from "node:fs";
 import path from "node:path";
 
 import { ASSETS_DIRECTORY, PUBLIC_DIRECTORY } from "#src/pipeline/host/host-contract.js";
@@ -37,8 +37,7 @@ export function watchAssets({ root, onChange }: { root: string; onChange: (fileN
 
   function follow(folder: string) {
     const directory = path.join(root, folder);
-    const isNew = !watchers.has(folder) && existsSync(directory);
-    if (!isNew) {
+    if (!existsSync(directory)) {
       return;
     }
 
@@ -48,16 +47,35 @@ export function watchAssets({ root, onChange }: { root: string; onChange: (fileN
       }
     });
     // A folder deleted under its watcher: the root's watch finds it again
-    watcher.on("error", () => {
-      watcher.close();
-      watchers.delete(folder);
-    });
+    watcher.on("error", () => watcher.close());
     watchers.set(folder, watcher);
   }
 
-  const rootWatcher = watch(root, (_event, file) => {
-    if (file !== null && folders.has(file)) {
-      follow(file);
+  /**
+   * The folder arrived, went or was swapped for another: a watch of the one before says nothing of this one, and what
+   * was written ahead of the new watch is named from the disk.
+   */
+  function followAnew(folder: string) {
+    watchers.get(folder)?.close();
+    watchers.delete(folder);
+    follow(folder);
+
+    if (watchers.has(folder)) {
+      const files = readdirSync(path.join(root, folder), {
+        recursive: true,
+        encoding: "utf8"
+      });
+      for (const file of files) {
+        note(file);
+      }
+    }
+  }
+
+  const rootWatcher = watch(root, (event, file) => {
+    // A `change` of the folder is only its content, which its own watch names
+    const isFolderReplaced = event === "rename" && file !== null && folders.has(file);
+    if (isFolderReplaced) {
+      followAnew(file);
     }
   });
   for (const folder of folders) {

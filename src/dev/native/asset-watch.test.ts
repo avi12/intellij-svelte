@@ -48,6 +48,26 @@ describe("assets of a development run", () => {
     await announced("model-2.svg");
   });
 
+  /** A `prebuild` that clears `public/` and writes it again before any watcher has run. */
+  function rewrite(file: string) {
+    const icons = path.join(root, "public", "icons");
+    rmSync(path.join(root, "public"), {
+      recursive: true,
+      force: true
+    });
+    mkdirSync(icons, { recursive: true });
+    writeFileSync(path.join(icons, file), "<svg/>");
+  }
+
+  it("names a file of a folder removed and written again at once, and keeps watching it", async () => {
+    rewrite("model-3.svg");
+    await announced("model-3.svg");
+    writeFileSync(path.join(root, "public", "icons", "model-4.svg"), "<svg/>");
+    await announced("model-4.svg");
+    rewrite("model-5.svg");
+    await announced("model-5.svg");
+  });
+
   it("sends the attributes that name a file again, and no other", () => {
     const sent: Operation[] = [];
     const host = createOpsHost({
