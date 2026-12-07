@@ -215,6 +215,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineEditorTabs`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineExtension`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineExtension`                      | function  | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `defineExtensionPoint`                 | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineFileIcons`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineFileTemplate`                   | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineFolding`                        | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -222,7 +223,9 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineGrammar`                        | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `defineHover`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineI18n`                           | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `defineIconProvider`                   | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineIndex`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineInjection`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineInlays`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineInlineCompletion`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineIntentions`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -244,6 +247,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineSymbols`                        | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineTheme`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineToolWindow`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineTreeDecorator`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineTypingRules`                    | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `DetectedLanguage`                     | interface | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `detectLanguage`                       | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `DeviceErrorName`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
@@ -303,6 +308,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ExtensionOptions`                     | interface | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
 | `ExtensionOs`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `ExtensionPointArea`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `ExtensionPointOptions`                | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `extensionsFeature`                    | function  | [intellij-svelte/extensions (internal)](#internal-intellij-svelteextensions)            |
 | `ExtractionContext`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `FakeIdeOptions`                       | type      | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
@@ -401,8 +407,11 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `Icon`                                 | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ICON_NAMES`                           | const     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `IconedProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `IconFile`                             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `IconName`                             | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `IconProps`                            | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `iconProviderFeature`                  | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
+| `IconProviderOptions`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `IDBCursor`                            | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `IDBCursorDirection`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `IDBCursorDirection`                   | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -432,6 +441,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `indexedDB`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `IndexOccurrence`                      | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `IndexOptions`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `InjectionOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Inlay`                                | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `inlaysFeature`                        | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
 | `InlaysOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -589,8 +599,13 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `PluginDefinition`                     | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `PluginFeature`                        | type      | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `PluginFeatureContext`                 | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `PointImplementation`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `PointMethod`                          | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `PointName`                            | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `PointName`                            | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `PointParameter`                       | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `PointType`                            | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `PointType`                            | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `PolySymbolReferenceProblemKind`       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `Popup`                                | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `PopupPlacement`                       | enum      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -842,8 +857,16 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `Topic`                                | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `topSites`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Tree`                                 | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TreeDecoration`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `TreeDecoratorOptions`                 | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `treeFeature`                          | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `TreeItem`                             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `TreeNode`                             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `TreeNode`                             | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `TreeProps`                            | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `TypedEvent`                           | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `typingFeature`                        | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
+| `TypingRulesOptions`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `UnknownCommandError`                  | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `UnnamedWidget`                        | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
 | `UpdateProperties`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -2331,6 +2354,7 @@ type CompletionItem = {
   imageId?: string; // The icon of the row by its id in the answer's `images`: rows that share an icon name it instead of repeating it.
   fontFamily?: string; // A font to show a sample of as the icon, when there is no image.
   documentation?: string; // HTML for the quick documentation popup of the row.
+  priority?: number; // Higher rows come first; rows without it count as 0, as the IDE's own do.
   insertText?: string;
   replaceStart?: number;
   replaceEnd?: number;
@@ -2363,6 +2387,7 @@ type CompletionResult =
       imageId?: string | undefined;
       fontFamily?: string | undefined;
       documentation?: string | undefined;
+      priority?: number | undefined;
       insertText?: string | undefined;
       replaceStart?: number | undefined;
       replaceEnd?: number | undefined;
@@ -2375,6 +2400,7 @@ type CompletionResult =
         imageId?: string | undefined;
         fontFamily?: string | undefined;
         documentation?: string | undefined;
+        priority?: number | undefined;
         insertText?: string | undefined;
         replaceStart?: number | undefined;
         replaceEnd?: number | undefined;
@@ -2763,6 +2789,26 @@ export const extension = defineExtension("com.intellij.postStartupActivity", {
 });
 ```
 
+### `defineExtensionPoint`
+
+function. An extension point of your own, for other plugins to implement: export it as `point` from `<name>.point.ts`. The build writes its Java interface, `<your plugin id>.<Name>`, and declares it in `plugin.xml`.
+
+```ts
+function defineExtensionPoint<const Options extends ExtensionPointOptions>(
+  options: Options
+): Options & {
+  extensions(): Promise<PointImplementation<Options["methods"]>[]>;
+};
+```
+
+Example:
+
+```ts
+export const point = defineExtensionPoint({ name: "greeter", methods: { greet: { returns: PointType.STRING } } });
+const greeters = await point.extensions();
+const greetings = await Promise.all(greeters.map(greeter => greeter.greet()));
+```
+
 ### `defineFileIcons`
 
 function. The icon of the files whose name matches a pattern, from `<name>.icons.ts`: a field of the IDE's icons (`"AllIcons.FileTypes.Json"`) or an `.svg`/`.png` file of the project. A `<name>_dark.svg` beside the file is used in dark themes.
@@ -2883,6 +2929,30 @@ export const hover = defineHover({
 });
 ```
 
+### `defineIconProvider`
+
+function. Icons worked out in Node, from `<name>.icons.ts`: the IDE paints its own icon until `run` answers, keeps the answer until the file is saved or `refreshProviders("icons")` is called, and never waits while painting.
+
+```ts
+function defineIconProvider(options: IconProviderOptions): {
+  filePatterns: string[];
+  run: (
+    file: import("../protocol/areas/language/file-icons.js").IconFile
+  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    import("../protocol/areas/language/language-document.ts").IconSource | null | undefined
+  >;
+};
+```
+
+Example:
+
+```ts
+export const icons = defineIconProvider({
+  filePatterns: ["*.json"],
+  run: ({ name }) => (name === "package.json" ? "AllIcons.Nodes.Module" : null)
+});
+```
+
 ### `defineIndex`
 
 function. An index of your own, from `<name>.index.ts`: every match of a pattern in the files is kept under the text of its `key` group, and `queryIndex("<name>", key)` from `intellij-svelte/ide` finds it without reading any file. The patterns run in the IDE as it indexes, so they are data: no function runs there.
@@ -2902,6 +2972,31 @@ Example:
 export const index = defineIndex({
   filePatterns: ["*.md"],
   entries: [{ pattern: /^#+ (?<key>.+)$/m }]
+});
+```
+
+### `defineInjection`
+
+function. Another language inside strings or comments, from `<name>.injection.ts`: highlighted, checked and completed as that language. The pattern runs in the IDE, so it is data: no function runs there.
+
+```ts
+function defineInjection(options: InjectionOptions): {
+  into: {
+    filePatterns: string[];
+    pattern: RegExp;
+  };
+  language: string;
+  prefix?: string | undefined;
+  suffix?: string | undefined;
+};
+```
+
+Example:
+
+```ts
+export const injection = defineInjection({
+  into: { filePatterns: ["*.ts"], pattern: /\bsql`(?<code>[^`]*)`/ },
+  language: "SQL"
 });
 ```
 
@@ -3467,6 +3562,86 @@ Example:
 export const toolWindow = defineToolWindow({ title: "Todo", anchor: ToolWindowAnchor.RIGHT });
 ```
 
+### `defineTreeDecorator`
+
+function. The badge, icon and tooltip of files and folders in the project view, from `<name>.tree.ts`, which are left out, and with `children` the groups and nodes put under them. The IDE draws without waiting and redraws as answers arrive; `refreshProviders("tree")` asks again.
+
+```ts
+function defineTreeDecorator(options: TreeDecoratorOptions): {
+  filePatterns: string[];
+  run?:
+    | ((
+        node: import("../protocol/areas/navigation/tree-decorations.js").TreeNode
+      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+        import("../protocol/areas/navigation/tree-decorations.js").TreeDecoration | null | undefined
+      >)
+    | undefined;
+  children?:
+    | ((
+        node: import("../protocol/areas/navigation/tree-decorations.js").TreeNode
+      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+        readonly import("../protocol/areas/navigation/tree-decorations.js").TreeItem[] | null | undefined
+      >)
+    | undefined;
+};
+```
+
+Example:
+
+```ts
+export const tree = defineTreeDecorator({
+  filePatterns: ["*.md"],
+  children: ({ path }) => [{ label: "Related", children: [{ path: `${path}.notes` }] }]
+});
+```
+
+### `defineTypingRules`
+
+function. What the editor does as you type, from `<name>.typing.ts`. The rules run inside the IDE, so typing never waits; `onTyped` runs in Node afterwards and its edits are dropped if you typed on.
+
+```ts
+function defineTypingRules(options: TypingRulesOptions): {
+  filePatterns: string[];
+  autoClosingPairs?:
+    | readonly {
+        open: string;
+        close: string;
+      }[]
+    | undefined;
+  replacements?:
+    | readonly {
+        typed: string;
+        insert: string;
+      }[]
+    | undefined;
+  onEnterRules?:
+    | readonly {
+        beforeText: RegExp;
+        appendText: string;
+      }[]
+    | undefined;
+  triggerCharacters?: readonly string[] | undefined;
+  onTyped?:
+    | ((
+        event: import("./language.ts").TypedEvent,
+        signal: AbortSignal
+      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+        readonly import("./language.ts").TextEdit[] | null | undefined
+      >)
+    | undefined;
+};
+```
+
+Example:
+
+```ts
+export const typing = defineTypingRules({
+  filePatterns: ["*.md"],
+  autoClosingPairs: [{ open: "**", close: "**" }],
+  onEnterRules: [{ beforeText: /^\s*> /, appendText: "> " }]
+});
+```
+
 ### `Diagnostic`
 
 type. One problem in a document.
@@ -3627,6 +3802,18 @@ interface ExtensionOptions<Name extends PointName> {
   id?: string; // The id of the extension in logs and `plugin.xml`; by default the file's name.
   attributes?: AttributesOf<Name>; // XML attributes of the point's element, such as a tool window's `id`.
   waits?: MethodWaits<Name>;
+}
+```
+
+### `ExtensionPointOptions`
+
+interface. What `<name>.point.ts` says about the point other plugins extend.
+
+```ts
+interface ExtensionPointOptions {
+  name: string; // The short name: other plugins register under `<name implementation="..."/>`, in your plugin id's namespace.
+  area?: ExtensionPointArea; // One set of implementations for the IDE (the default), or one per project.
+  methods: Readonly<Record<string, PointMethod>>; // What each implementation has, by method name.
 }
 ```
 
@@ -3793,6 +3980,29 @@ type HoverOptions = {
 };
 ```
 
+### `IconFile`
+
+type. The file or folder an icon provider's `run` is asked about.
+
+```ts
+type IconFile = {
+  name: string;
+  path: string; // The absolute path of the file or folder, with forward slashes.
+  isDirectory: boolean;
+};
+```
+
+### `IconProviderOptions`
+
+type. The options of a computed icon provider as an entrypoint writes them.
+
+```ts
+type IconProviderOptions = {
+  filePatterns: string[];
+  run: IconRun;
+};
+```
+
 ### `IndexOptions`
 
 type. The options of an index as an entrypoint writes them.
@@ -3801,6 +4011,19 @@ type. The options of an index as an entrypoint writes them.
 type IndexOptions = {
   filePatterns: string[]; // Globs on the file name, such as `*.md`.
   entries: { pattern: RegExp }[]; // Every match of each pattern is one occurrence, found by the text of its `key` group.
+};
+```
+
+### `InjectionOptions`
+
+type. The options of a language injection as an entrypoint writes them.
+
+```ts
+type InjectionOptions = {
+  into: { filePatterns: string[]; pattern: RegExp };
+  language: string; // The id of the IDE's language, such as `SQL`, `RegExp` or `JSON`; letter case does not matter.
+  prefix?: string; // Text the language reads before each fragment, which the file does not show.
+  suffix?: string; // Text the language reads after each fragment.
 };
 ```
 
@@ -4007,12 +4230,61 @@ type MarkersOptions = {
 };
 ```
 
+### `PointImplementation`
+
+type. An implementation another plugin registered, as Node calls it: every method runs in the IDE and is awaited.
+
+```ts
+type PointImplementation<Methods extends ExtensionPointOptions["methods"]> = {
+  readonly [Name in keyof Methods]: (...args: ArgumentsOf<Methods[Name]>) => Promise<ResultOf<Methods[Name]>>;
+};
+```
+
+### `PointMethod`
+
+interface. One method an implementation of the point has.
+
+```ts
+interface PointMethod {
+  parameters?: readonly PointParameter[]; // In the order they are passed.
+  returns?: PointType; // `PointType.VOID` when left out.
+}
+```
+
 ### `PointName`
 
 type. The name of an extension point the IDE has and an extension can implement.
 
 ```ts
 type PointName = keyof ExtensionPoints;
+```
+
+### `PointParameter`
+
+interface. One parameter of a method; the name is what the generated interface calls it.
+
+```ts
+interface PointParameter {
+  name: string;
+  type: Exclude<PointType, typeof PointType.VOID>;
+}
+```
+
+### `PointType`
+
+enum. What a parameter or a result of a method of the plugin's own extension point is, as `defineExtensionPoint` says. One of `PointType`'s values.
+
+```ts
+const PointType = {
+  STRING: "string",
+  BOOLEAN: "boolean",
+  INT: "int",
+  DOUBLE: "double",
+  STRING_LIST: "string[]",
+  PROJECT: "project",
+  FILE: "file",
+  VOID: "void"
+} as const;
 ```
 
 ### `PostfixContext`
@@ -4574,6 +4846,91 @@ type ToolWindowOptions = {
   title?: string; // The `id` of the tool window: the text displayed on the tool window button.
   anchor?: "left" | "right" | "bottom"; // The side of the screen the tool window is displayed on (`right` when left out). (default: ToolWindowAnchor.RIGHT)
   icon?: string; // The `icon` to display on the tool window button: an `AllIcons.` name, or an `.svg` or `.png` file relative to the project (a `name_dark.svg` beside it is used in dark themes).
+};
+```
+
+### `TreeDecoration`
+
+type. How one file or folder looks in the project view; what is left out stays as the IDE has it.
+
+```ts
+type TreeDecoration = {
+  badge?: string; // A short text after the name.
+  color?: string; // The colour of the badge: `#rrggbb` or `#rrggbbaa`.
+  tooltip?: string;
+  icon?: string | { svg: string } | { png: string };
+  isHidden?: boolean; // Leaves the file or folder out of the project view.
+};
+```
+
+### `TreeDecoratorOptions`
+
+type. The options of a tree decorator as an entrypoint writes them.
+
+```ts
+type TreeDecoratorOptions = {
+  filePatterns: string[]; // Globs on the name of a file or folder, such as `*.md` or `*`.
+  run?: TreeRun;
+  children?: TreeChildren; // The nodes put under a file or folder: groups, its own files moved into them, or nodes of your own.
+};
+```
+
+### `TreeItem`
+
+type. A node put under a file or folder: `{ path }` alone is that file or folder itself, moved here when it stood beside the group; with a `label` it is a node of your own, which groups its `children` and opens `path` on a double click.
+
+```ts
+type TreeItem =
+  | (TreeLook & {
+      label: string;
+      path?: string | undefined;
+      children?: TreeItem[] | undefined;
+    })
+  | {
+      path: string;
+      label?: undefined;
+    };
+```
+
+### `TreeNode`
+
+type. A file or folder of the project view: what the `run` of a tree decorator is given.
+
+```ts
+type TreeNode = {
+  path: string; // The absolute path of the file or folder, with forward slashes.
+  name: string;
+  isDirectory: boolean;
+};
+```
+
+### `TypedEvent`
+
+type. What an `onTyped` is given: the document right after the character, the caret and the character.
+
+```ts
+type TypedEvent = {
+  text: string;
+  path: string;
+  version: number;
+  offset: number;
+  languageId: string;
+  typed: string; // The character just typed; `offset` is where the caret is, after it.
+};
+```
+
+### `TypingRulesOptions`
+
+type. The typing rules as an entrypoint writes them.
+
+```ts
+type TypingRulesOptions = {
+  filePatterns: string[];
+  autoClosingPairs?: readonly { open: string; close: string }[]; // Typing `open` writes `close` after the caret; one-character pairs also surround a selection. (default: [])
+  replacements?: readonly { typed: string; insert: string }[]; // Once `typed` is in front of the caret it becomes `insert`. (default: [])
+  onEnterRules?: readonly { beforeText: RegExp; appendText: string }[]; // (default: [])
+  triggerCharacters?: readonly string[]; // The characters `onTyped` is asked after; every character when left out.
+  onTyped?: OnTyped; // Runs in Node after the character is in; its edits are dropped if the document changed meanwhile.
 };
 ```
 
@@ -6897,7 +7254,9 @@ const ProviderKind = {
   COLORS: "colors",
   SYMBOLS: "symbols",
   SEARCH: "search",
-  COLUMN: "column"
+  COLUMN: "column",
+  TREE: "tree",
+  ICONS: "icons"
 } as const;
 ```
 
@@ -7850,6 +8209,10 @@ const ParityType = {
   ODD: "odd"
 } as const;
 ```
+
+### `PointType`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
 ### `PolySymbolReferenceProblemKind`
 
@@ -13163,6 +13526,23 @@ Example:
 runPlugin({ features: [symbolsFeature({ notes: { run: () => [] } })] });
 ```
 
+### `treeFeature`
+
+function. Answers the host's `treeDecorations` with how each file and folder looks and which nodes go under it.
+
+```ts
+function treeFeature(
+  providers: Readonly<Record<string, Pick<TreeDecoratorOptions, "run" | "children">>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+Example:
+
+```ts
+const drafts = { run: () => ({ badge: "draft" }) };
+runPlugin({ features: [treeFeature({ drafts })] });
+```
+
 ### `wordAt`
 
 function. The word an offset is in or touches: letters, digits and underscores.
@@ -14659,6 +15039,22 @@ function hoverFeature(
 ): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
 ```
 
+### `iconProviderFeature`
+
+function. Answers the host's `fileIcon` with a provider's icon.
+
+```ts
+function iconProviderFeature(
+  providers: Readonly<Record<string, Pick<IconProviderOptions, "run">>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [iconProviderFeature({ status: icons })] });
+```
+
 ### `inlaysFeature`
 
 function. Answers the host's `inlays` with the pictures a provider puts in a document.
@@ -14703,6 +15099,22 @@ function. Answers the host's `references` with the links a provider finds in a d
 function referencesFeature(
   providers: Readonly<Record<string, Pick<ReferencesOptions, "run">>>
 ): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+### `typingFeature`
+
+function. Answers the host's `typed` with the edits of a provider's `onTyped`. The next character typed in the same file aborts the `signal` of the one before it, whose edits are then dropped.
+
+```ts
+function typingFeature(
+  providers: Readonly<Record<string, Pick<TypingRulesOptions, "onTyped">>>
+): ({ link, connected }: PluginFeatureContext) => () => void;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [typingFeature({ markdown: typing })] });
 ```
 
 ## Internal `intellij-svelte/i18n`
