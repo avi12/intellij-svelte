@@ -57,6 +57,10 @@ dependencies {
 
 kotlin {
   sourceSets.main { kotlin.srcDir(browserSources) }
+  // What the classes of a development run call once their fields moved into one (`jvm/classes/fields.rs`). A built
+  // plugin never holds it, and the tests compile it in either run
+  val isDevelopmentRun = providers.gradleProperty("intellij.svelte.hotswap").isPresent
+  sourceSets.named(if (isDevelopmentRun) "main" else "test") { kotlin.srcDir("src/hot/kotlin") }
 
   // A source that needs a bundled plugin compiles only in a build that declares the plugin: `src/css` is what a
   // references provider with `isCssUsage` asks for
@@ -242,7 +246,7 @@ detekt {
   )
   autoCorrect = false
   // The default leaves out the folders only some builds compile
-  source.setFrom("src/main/kotlin", "src/test/kotlin", "src/css/kotlin", "src/jcef/kotlin", "src/nojcef/kotlin")
+  source.setFrom("src/main/kotlin", "src/test/kotlin", "src/hot/kotlin", "src/css/kotlin", "src/jcef/kotlin", "src/nojcef/kotlin")
 }
 
 tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
