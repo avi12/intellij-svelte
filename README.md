@@ -1005,6 +1005,9 @@ context?.configure({ device, format: gpu.getPreferredCanvasFormat() });
 An **area** is one capability (notifications, the editor); a **kind** is one sort of entrypoint file. Each aggregator
 lists every area once, and `src/protocol/*.test.ts` fails when one is missing or when the Kotlin names drift
 
+`bun run scaffold area <group>/<name>` and `bun run scaffold kind <group>/<name>` write the files and the aggregator
+lines below, and print what is left
+
 - Area, contract: `src/protocol/areas/<group>/<area>.ts` exports `<Area>MessageType`, its zod schemas,
   `<Area>ProtocolMap` and `<AREA>_SCHEMAS`; add one line each to `names/message-type.ts`, `protocol-map.ts` and `schemas/schemas.ts`
 - Area, Node: the API calls `ideLink().sendMessage(...)`; what it makes in the IDE and must undo is passed to

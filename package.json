@@ -187,6 +187,7 @@
     "host:check": "cd host && gradlew compileKotlin test",
     "example": "node scripts/example/example.ts",
     "verify:examples": "node scripts/example/verify.ts",
+    "scaffold": "node scripts/scaffold/scaffold.ts",
     "lint:rules": "avi12-lint",
     "prepare": "simple-git-hooks",
     "release:prebuilt": "node scripts/release/prebuilt.ts",
