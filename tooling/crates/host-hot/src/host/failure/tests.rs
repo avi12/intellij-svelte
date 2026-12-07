@@ -74,3 +74,15 @@ fn code_that_does_not_build_asks_for_a_fix_and_no_restart() {
     assert!(message.contains("fix the error and save"));
     assert!(!message.contains("Ctrl+C"));
 }
+
+#[test]
+fn a_notice_holds_no_terminal_colour_codes() {
+    let failure = Failure::new(
+        Reason::UserCodeFailed,
+        "\u{1b}[1;31merror\u{1b}[0m: [x] is \u{1b}[38;5;9mmissing\u{1b}[m",
+    );
+
+    let message = failure.message("263", Ide::Sandbox);
+
+    assert!(message.contains("(error: [x] is missing)"), "{message}");
+}

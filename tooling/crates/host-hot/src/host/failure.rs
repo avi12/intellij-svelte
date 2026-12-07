@@ -106,9 +106,23 @@ impl Failure {
             "{} ({}). IDE build {build}. The IDE keeps running the old code. To run the updated \
              code: {step}.",
             self.reason.what(),
-            self.detail
+            without_colors(&self.detail)
         )
     }
+}
+
+/// The text of a build tool without its terminal colour codes, which a notification prints as they
+/// are.
+fn without_colors(text: &str) -> String {
+    let mut pieces = text.split('\u{1b}');
+    let mut plain = pieces.next().unwrap_or_default().to_owned();
+    for piece in pieces {
+        let after_code = piece
+            .strip_prefix('[')
+            .and_then(|code| code.split_once(|part: char| part.is_ascii_alphabetic()));
+        plain.push_str(after_code.map_or(piece, |(_, after)| after));
+    }
+    plain
 }
 
 /// The build of the IDE at `ide_home`, as its `build.txt` says it.
