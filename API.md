@@ -53,6 +53,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `AlarmCreateInfo`                      | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `alarms`                               | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `alert`                                | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `allIndexKeys`                         | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `applyEdits`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `ApplyEdits`                           | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `AudioClip`                            | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
@@ -191,6 +192,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `cssTags`                              | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
 | `currentApplication`                   | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `currentProject`                       | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `customEditorsFeature`                 | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `cut`                                  | const     | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `DebugAdapter`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `DebugConfiguration`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -209,6 +211,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineCompletion`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineConfig`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineDiagnostics`                    | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineEditor`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineEditorTabs`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineExtension`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineExtension`                      | function  | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
@@ -219,7 +222,9 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineGrammar`                        | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `defineHover`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineI18n`                           | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `defineIndex`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineInlays`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineInlineCompletion`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineIntentions`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineLogColumn`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineMarkers`                        | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -275,6 +280,11 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `downloads`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `DownloadState`                        | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `DownloadState`                        | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `EditorDocument`                       | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `EditorOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `EditorPlacement`                      | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `EditorPlacement`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `EditorProps`                          | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `EditorState`                          | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `EditorTabsOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `EmbedOptions`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -420,9 +430,14 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ImageData`                            | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ImageSmoothingQuality`                | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `indexedDB`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `IndexOccurrence`                      | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `IndexOptions`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Inlay`                                | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `inlaysFeature`                        | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
 | `InlaysOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `inlineCompletionFeature`              | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
+| `InlineCompletionOptions`              | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `InlineSuggestion`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `insertAfterNode`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `insertBeforeNode`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `InstalledDetails`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -621,6 +636,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ProxyMode`                            | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ProxyScheme`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `ProxyScheme`                          | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `queryIndex`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `queryLocalFonts`                      | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `readDocument`                         | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `readEditor`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -1753,10 +1769,22 @@ them again replaces them
 
 Refused up front, by their base type: lexers, parsers, syntax highlighters, annotators and inspections (use
 `<name>.diagnostics.ts`), per-keystroke handlers, icon and cell renderers, formatting models, goto contributors and
-weighers. Also refused: points of plugins other than the platform core and its VCS module, points that are only XML
+weighers. Also refused: points that are only XML
 attributes (use `declarative`), and a base type with an abstract method that returns an object of the IDE and has no adapter
-The generator compiles every `com.intellij.*` point it accepts: 353 of the 2,443 in WebStorm 263 (`bun run test:extensions` with a large
-`--count` and stride 1 proves them all; the default sample is 40)
+`bun run test:extensions` compiles a sample of the accepted points (40 by default)
+
+### Points of other bundled plugins
+
+A point of any plugin the IDE bundles (JavaScript, Markdown, Git, CSS and so on) works the same way, and needs no
+config: the build compiles the class against that plugin and registers it in a descriptor behind an optional
+dependency on it, so the plugin still installs where it is missing. A plugin `declarative.depends` requires gets the
+registration in `plugin.xml` itself
+
+```ts
+export const extension = defineExtension("org.intellij.markdown.frontMatterFoldingPolicy", {
+  isFoldable: () => true
+});
+```
 
 ### Limits
 
@@ -2669,6 +2697,26 @@ export const diagnostics = defineDiagnostics({
 });
 ```
 
+### `defineEditor`
+
+function. Options of a custom editor tab, from the module script of `<name>.editor.svelte`. The component gets the file's document as its `document` prop (see `EditorProps`) and edits it with `applyEdits` of `intellij-svelte/ide`.
+
+```ts
+function defineEditor(options: EditorOptions): {
+  title?: string | undefined;
+  filePatterns: string[];
+  placement?: "beside" | "replace" | undefined;
+};
+```
+
+Example:
+
+```svelte
+<script lang="ts" module>
+  export const editor = defineEditor({ title: "Table", filePatterns: ["*.csv"] });
+</script>
+```
+
 ### `defineEditorTabs`
 
 function. The colour and tooltip of the editor tabs of the files whose name matches a pattern, from `<name>.tabs.ts`. A colour alone is the background of the tab (`#rrggbb` or `#rrggbbaa`).
@@ -2835,6 +2883,28 @@ export const hover = defineHover({
 });
 ```
 
+### `defineIndex`
+
+function. An index of your own, from `<name>.index.ts`: every match of a pattern in the files is kept under the text of its `key` group, and `queryIndex("<name>", key)` from `intellij-svelte/ide` finds it without reading any file. The patterns run in the IDE as it indexes, so they are data: no function runs there.
+
+```ts
+function defineIndex(options: IndexOptions): {
+  filePatterns: string[];
+  entries: {
+    pattern: RegExp;
+  }[];
+};
+```
+
+Example:
+
+```ts
+export const index = defineIndex({
+  filePatterns: ["*.md"],
+  entries: [{ pattern: /^#+ (?<key>.+)$/m }]
+});
+```
+
 ### `defineInlays`
 
 function. Small pictures inside the lines of a file, from `<name>.inlays.ts`: each is an SVG or a PNG drawn before the character at `offset`, 16 by 16 unless it says otherwise.
@@ -2858,6 +2928,32 @@ export const inlays = defineInlays({
       offset: start,
       image: { svg: swatch(color) }
     }))
+});
+```
+
+### `defineInlineCompletion`
+
+function. Grey ghost text at the caret, taken with Tab, from `<name>.inline-completion.ts`. `run` returns the text, nothing, or an async iterable of its pieces to show them as they come; `signal` aborts when the user types on.
+
+```ts
+function defineInlineCompletion(options: InlineCompletionOptions): {
+  filePatterns: string[];
+  debounceMs?: number | undefined;
+  run: (
+    request: import("./language.ts").DocumentPosition,
+    signal: AbortSignal
+  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    import("../pipeline/kinds/language/inline-completion.js").InlineSuggestion
+  >;
+};
+```
+
+Example:
+
+```ts
+export const inlineCompletion = defineInlineCompletion({
+  filePatterns: ["*.md"],
+  run: ({ text, offset }) => (text.slice(0, offset).endsWith("TO") ? "DO: " : null)
 });
 ```
 
@@ -3454,6 +3550,52 @@ type DocumentSymbol = TextRange & {
 };
 ```
 
+### `EditorDocument`
+
+interface. The document of the file a custom editor shows, as the IDE holds it, unsaved changes included.
+
+```ts
+interface EditorDocument {
+  path: string; // The absolute path of the file: what `applyEdits` and `scrollTo` of `intellij-svelte/ide` take.
+  text: string; // The whole text; empty for a file that has none (a binary one).
+  version: number; // Changes with every change of the text; pass it to `applyEdits` so edits counted in an old text are refused.
+  languageId: string; // The IDE's id of the file's language; empty for a file that has no text.
+}
+```
+
+### `EditorOptions`
+
+type. The options of a custom editor as an entrypoint writes them.
+
+```ts
+type EditorOptions = {
+  filePatterns: string[]; // Globs on the name of the files the editor opens, for example `["*.csv"]`.
+  title?: string; // The name of the editor, shown on its tab (the file's name when left out).
+  placement?: "replace" | "beside"; // Whether the component replaces the text editor or sits beside it (`beside` when left out). (default: EditorPlacement.BESIDE)
+};
+```
+
+### `EditorPlacement`
+
+enum. How a custom editor stands next to the text editor of a file. One of `EditorPlacement`'s values.
+
+```ts
+const EditorPlacement = {
+  REPLACE: "replace",
+  BESIDE: "beside"
+} as const;
+```
+
+### `EditorProps`
+
+interface. The props of a custom editor's component.
+
+```ts
+interface EditorProps {
+  document: EditorDocument; // The document of the tab's file; it changes in place as the text does.
+}
+```
+
 ### `EditorTabsOptions`
 
 type. What an editor tabs entrypoint exports: file-name patterns, each mapped to a colour or `{ color, tooltip }`.
@@ -3651,6 +3793,17 @@ type HoverOptions = {
 };
 ```
 
+### `IndexOptions`
+
+type. The options of an index as an entrypoint writes them.
+
+```ts
+type IndexOptions = {
+  filePatterns: string[]; // Globs on the file name, such as `*.md`.
+  entries: { pattern: RegExp }[]; // Every match of each pattern is one occurrence, found by the text of its `key` group.
+};
+```
+
 ### `Inlay`
 
 type. A picture shown inside a line, as a provider writes it: only `offset` and `image` are required.
@@ -3675,6 +3828,26 @@ type InlaysOptions = {
   filePatterns: string[];
   run: InlaysRun;
 };
+```
+
+### `InlineCompletionOptions`
+
+type. The options of an inline completion provider as an entrypoint writes them, before the defaults are filled in.
+
+```ts
+type InlineCompletionOptions = {
+  filePatterns: string[];
+  run: InlineCompletionRun;
+  debounceMs?: number; // How long typing must pause before `run` is asked; asking by shortcut does not wait. (default: 150)
+};
+```
+
+### `InlineSuggestion`
+
+type. The ghost text: all of it, nothing, or the pieces of it as they are made.
+
+```ts
+type InlineSuggestion = string | null | undefined | AsyncIterable<string>;
 ```
 
 ### `Intention`
@@ -6149,6 +6322,21 @@ type AddHighlighters = {
 };
 ```
 
+### `allIndexKeys`
+
+function. Every key the index of `<name>.index.ts` found in the project's files, each once, sorted.
+
+```ts
+function allIndexKeys(name: string): Promise<string[]>;
+```
+
+Example:
+
+```ts
+const headings = await allIndexKeys("headings");
+console.error(headings.join(", "));
+```
+
 ### `applyEdits`
 
 function. Replaces ranges of a file's text as one undoable command, in an editor or not. Offsets count UTF-16 code units in the text before any edit; ranges must not overlap.
@@ -6378,6 +6566,19 @@ interface ImageBox {
   width?: number;
   height?: number;
 }
+```
+
+### `IndexOccurrence`
+
+type. One match an index holds: its key, and where in which file the key stands.
+
+```ts
+type IndexOccurrence = {
+  key: string;
+  path: string;
+  start: number;
+  end: number;
+};
 ```
 
 ### `insertAfterNode`
@@ -6698,6 +6899,31 @@ const ProviderKind = {
   SEARCH: "search",
   COLUMN: "column"
 } as const;
+```
+
+### `queryIndex`
+
+function. Where a key occurs in the project's files, as the index of `<name>.index.ts` holds it. It reads the IDE's index storage, so it opens no file, and it waits while the IDE is indexing.
+
+```ts
+function queryIndex(
+  name: string,
+  key?: string
+): Promise<
+  {
+    key: string;
+    path: string;
+    start: number;
+    end: number;
+  }[]
+>;
+```
+
+Example:
+
+```ts
+const uses = await queryIndex("headings", "Setup");
+for (const { path, start, end } of uses) console.error(path, start, end);
 ```
 
 ### `readDocument`
@@ -7301,6 +7527,10 @@ const DownloadState = {
   COMPLETE: "complete"
 } as const;
 ```
+
+### `EditorPlacement`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
 ### `ExtensionInstallType`
 
@@ -14439,6 +14669,22 @@ function inlaysFeature(
 ): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
 ```
 
+### `inlineCompletionFeature`
+
+function. Answers the host's questions for ghost text. A provider's `signal` aborts when the host cancels (the user typed on, moved or dismissed the suggestion), when it fails or takes too long, and when the feature stops.
+
+```ts
+function inlineCompletionFeature(
+  providers: Readonly<Record<string, Pick<InlineCompletionOptions, "run">>>
+): ({ link, connected }: PluginFeatureContext) => () => void;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [inlineCompletionFeature({ words: inlineCompletion })] });
+```
+
 ### `intentionsFeature`
 
 function. Answers the host's `intentions` with a provider's actions for the caret.
@@ -14654,6 +14900,22 @@ function. Answers the IDE's Commit with each handler's check and tells it how th
 function checkinFeature(
   handlers: Readonly<Record<string, CheckinOptions>>
 ): ({ link, connected }: PluginFeatureContext) => () => void;
+```
+
+### `customEditorsFeature`
+
+function. Makes each tab of a custom editor a surface the host may open: the component mounts with the file's document as its `document` prop, which follows every change of the text and a rename of the file.
+
+```ts
+function customEditorsFeature(
+  editors: Readonly<Record<string, Component<EditorProps>>>
+): ({ link, host, surfaceResolvers }: PluginFeatureContext) => () => void;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [customEditorsFeature({ csv: Table })] });
 ```
 
 ### `fileTemplatesFeature`
