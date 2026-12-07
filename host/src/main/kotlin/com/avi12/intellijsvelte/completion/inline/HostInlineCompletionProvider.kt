@@ -7,10 +7,12 @@ import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.language.NodeQuery
 import com.avi12.intellijsvelte.language.ProviderSpec
 import com.avi12.intellijsvelte.secrets.hostPluginId
+import com.avi12.intellijsvelte.secrets.hostPluginName
 import com.avi12.intellijsvelte.wire.Field
 import com.intellij.codeInsight.inline.completion.InlineCompletionEvent
 import com.intellij.codeInsight.inline.completion.InlineCompletionProvider
 import com.intellij.codeInsight.inline.completion.InlineCompletionProviderID
+import com.intellij.codeInsight.inline.completion.InlineCompletionProviderPresentation
 import com.intellij.codeInsight.inline.completion.InlineCompletionRequest
 import com.intellij.codeInsight.inline.completion.elements.InlineCompletionGrayTextElement
 import com.intellij.codeInsight.inline.completion.suggestion.InlineCompletionSingleSuggestion
@@ -28,6 +30,10 @@ import kotlinx.coroutines.flow.takeWhile
 class HostInlineCompletionProvider : InlineCompletionProvider {
   override val id: InlineCompletionProviderID
     get() = InlineCompletionProviderID("$hostPluginId.inline-completion")
+
+  // The IDE's own presentation names a provider by its id
+  override val providerPresentation: InlineCompletionProviderPresentation
+    get() = namedPresentation(hostPluginName)
 
   override fun isEnabled(event: InlineCompletionEvent): Boolean {
     val editor =

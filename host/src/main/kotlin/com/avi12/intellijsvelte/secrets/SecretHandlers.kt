@@ -23,6 +23,13 @@ internal val hostPluginId: String by lazy {
   loader?.pluginId?.idString ?: error("The host is not running as a plugin")
 }
 
+/** The plugin's name as the user reads it; read each time, since a development run may rename the plugin. */
+internal val hostPluginName: String
+  get() {
+    val loader = SecretStore::class.java.classLoader as? PluginAwareClassLoader
+    return loader?.pluginDescriptor?.name ?: hostPluginId
+  }
+
 /**
  * The name a secret has in the IDE's password store: the plugin's id is part of it, so two plugins built on this
  * host never read each other's secrets under the same key.
