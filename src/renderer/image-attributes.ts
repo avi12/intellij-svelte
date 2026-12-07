@@ -9,7 +9,18 @@ const IMAGE_NAME = /\.(?:svg|png|gif)\b/iu;
 
 type SetOperation = Extract<Operation, { op: typeof OpKind.SET }>;
 
-const open = new Set<(fileName: string) => void>();
+declare global {
+  /**
+   * What redraws each ops host. It lives on the global object: under `dev` with a linked framework the plugin's ops
+   * hosts come from a second copy of this module, and the run that watches the files holds the first.
+   */
+  var intellijSvelteImageRedraws: Set<(fileName: string) => void> | undefined;
+}
+
+function redraws() {
+  globalThis.intellijSvelteImageRedraws ??= new Set();
+  return globalThis.intellijSvelteImageRedraws;
+}
 
 /**
  * Sends again every attribute on screen that names a file called `fileName`, so the host reads that file anew.
@@ -19,7 +30,7 @@ const open = new Set<(fileName: string) => void>();
  *   redrawImages("model-1.svg");
  */
 export function redrawImages(fileName: string) {
-  for (const redraw of open) {
+  for (const redraw of redraws()) {
     redraw(fileName);
   }
 }
@@ -34,7 +45,7 @@ export function redrawImages(fileName: string) {
  */
 export function createImageAttributes(push: (operation: Operation) => void) {
   const elements = new Map<number, Map<string, SetOperation>>();
-  open.add(fileName => {
+  redraws().add(fileName => {
     for (const attributes of elements.values()) {
       for (const operation of attributes.values()) {
         if (!JSON.stringify(operation.value).includes(fileName)) {
