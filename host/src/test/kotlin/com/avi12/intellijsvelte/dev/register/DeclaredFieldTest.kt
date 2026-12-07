@@ -4,11 +4,14 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
+// Fields of their own, as the platform's classes have them, which the development rewrite leaves where they are
 private open class Base {
+  @JvmField
   val version = "1"
 }
 
 private open class Middle : Base() {
+  @JvmField
   val name = "plugin"
 }
 
