@@ -19,6 +19,7 @@ import { referencesFeature } from "#src/app/features/language/references.js";
 import { searchFeature } from "#src/app/features/navigation/search.js";
 import { structureFeature } from "#src/app/features/navigation/structure.js";
 import { symbolsFeature } from "#src/app/features/navigation/symbols.js";
+import { treeFeature } from "#src/app/features/navigation/tree.js";
 import { buildSystemFeature } from "#src/app/features/project/build-system.js";
 import { logColumnFeature } from "#src/app/features/project/log-column.js";
 import { refreshProviders } from "#src/ide/project/providers.js";
@@ -37,6 +38,7 @@ const providerSchema = z.looseObject({
 /** A postfix entrypoint has no `run` of its own: each of its templates has one. */
 const templatesSchema = z.looseObject({ templates: z.record(z.string(), providerSchema) });
 
+const treeSchema = z.union([providerSchema, z.looseObject({ children: providerSchema.shape.run })]);
 const columnSchema = z.looseObject({ values: providerSchema.shape.run });
 const buildSystemSchema = z.looseObject({
   resolve: providerSchema.shape.run,
@@ -98,6 +100,10 @@ const TABLES = {
   structure: table({ feature: structureFeature }),
   symbols: table({ feature: symbolsFeature }),
   search: table({ feature: searchFeature }),
+  tree: table({
+    feature: treeFeature,
+    shape: treeSchema
+  }),
   buildsystem: table({
     feature: buildSystemFeature,
     shape: buildSystemSchema,

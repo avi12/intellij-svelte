@@ -96,6 +96,13 @@ internal object Field {
 
   const val PROVIDER = "provider"
   const val FILE_PATTERNS = "filePatterns"
+  const val NODES = "nodes"
+  const val IS_DIRECTORY = "isDirectory"
+  const val BADGE = "badge"
+  const val IS_HIDDEN = "isHidden"
+  const val LANGUAGE = "language"
+  const val PREFIX = "prefix"
+  const val SUFFIX = "suffix"
   const val OFFSET = "offset"
   const val SEVERITY = "severity"
   const val FIXES = "fixes"

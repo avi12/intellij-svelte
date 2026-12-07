@@ -26,6 +26,7 @@ import { REFERENCES_SCHEMAS } from "#src/protocol/areas/language/references.js";
 import { DOCUMENT_SYMBOLS_SCHEMAS } from "#src/protocol/areas/navigation/document-symbols.js";
 import { INDEXES_SCHEMAS } from "#src/protocol/areas/navigation/indexes.js";
 import { SEARCH_SCHEMAS } from "#src/protocol/areas/navigation/search.js";
+import { TREE_DECORATIONS_SCHEMAS } from "#src/protocol/areas/navigation/tree-decorations.js";
 import { WORKSPACE_SYMBOLS_SCHEMAS } from "#src/protocol/areas/navigation/workspace-symbols.js";
 import { AUDIO_SCHEMAS } from "#src/protocol/areas/platform/audio.js";
 import { BRIDGE_SCHEMAS } from "#src/protocol/areas/platform/bridge.js";
@@ -119,6 +120,7 @@ export const MESSAGE_SCHEMAS = {
   ...WORKSPACE_SYMBOLS_SCHEMAS,
   ...SEARCH_SCHEMAS,
   ...INDEXES_SCHEMAS,
+  ...TREE_DECORATIONS_SCHEMAS,
   ...TEMPLATES_SCHEMAS,
   ...CHECKIN_SCHEMAS,
   ...LICENSING_SCHEMAS,

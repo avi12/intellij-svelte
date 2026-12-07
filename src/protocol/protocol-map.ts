@@ -26,6 +26,7 @@ import type { ReferencesProtocolMap } from "./areas/language/references.ts";
 import type { DocumentSymbolsProtocolMap } from "./areas/navigation/document-symbols.ts";
 import type { IndexesProtocolMap } from "./areas/navigation/indexes.ts";
 import type { SearchProtocolMap } from "./areas/navigation/search.ts";
+import type { TreeDecorationsProtocolMap } from "./areas/navigation/tree-decorations.ts";
 import type { WorkspaceSymbolsProtocolMap } from "./areas/navigation/workspace-symbols.ts";
 import type { AudioProtocolMap } from "./areas/platform/audio.ts";
 import type { BridgeProtocolMap } from "./areas/platform/bridge.ts";
@@ -118,6 +119,7 @@ export interface IdeProtocolMap
     WorkspaceSymbolsProtocolMap,
     SearchProtocolMap,
     IndexesProtocolMap,
+    TreeDecorationsProtocolMap,
     TemplatesProtocolMap,
     CheckinProtocolMap,
     LicensingProtocolMap,

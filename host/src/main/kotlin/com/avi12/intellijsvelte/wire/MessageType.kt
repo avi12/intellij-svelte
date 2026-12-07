@@ -144,6 +144,7 @@ internal object MessageType {
 
   const val LINE_MARKERS = "lineMarkers"
 
+  const val TREE_DECORATIONS = "treeDecorations"
   const val BANNER = "banner"
   const val BANNER_ACTION_CLICKED = "bannerActionClicked"
   const val DOCUMENT_COLORS = "documentColors"

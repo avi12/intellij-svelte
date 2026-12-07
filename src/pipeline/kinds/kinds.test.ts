@@ -14,6 +14,7 @@ import { runConfigurationKind } from "./execution/run-configuration.ts";
 import { extensionKind } from "./extension.ts";
 import { KINDS } from "./kinds.ts";
 import { EDITING_KINDS } from "./language/editing/editing-kinds.ts";
+import { injectionKind } from "./language/injection.ts";
 import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
 import { indexKind } from "./navigation/file-index.ts";
 import { NAVIGATION_KINDS } from "./navigation/navigation-kinds.ts";
@@ -27,6 +28,7 @@ import { editorKind } from "./views/editor.ts";
 import { settingsKind } from "./views/settings.ts";
 import { statusBarKind, statusBarSurfaceKind } from "./views/status-bar.ts";
 import { toolWindowKind } from "./views/tool-window.ts";
+import { treeKind } from "./views/tree.ts";
 
 const CONFIG = configSchema.parse({
   manifest: {
@@ -59,6 +61,8 @@ test("the registry lists every kind once, each naming its entrypoints by a `name
     ...EDITING_KINDS.map(kind => kind.kind),
     ...NAVIGATION_KINDS.map(kind => kind.kind),
     indexKind.kind,
+    injectionKind.kind,
+    treeKind.kind,
     projectTemplateKind.kind,
     fileTemplateKind.kind,
     checkinKind.kind,

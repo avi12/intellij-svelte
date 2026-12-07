@@ -2,12 +2,17 @@
 // helpers and the types a provider is written with. Each returns what it is given; it exists for the types.
 
 import type { ColorsOptions } from "#src/pipeline/kinds/language/colors.js";
+import type { InjectionOptions } from "#src/pipeline/kinds/language/injection.js";
 import type { IndexOptions } from "#src/pipeline/kinds/navigation/file-index.js";
 import type { SearchOptions } from "#src/pipeline/kinds/navigation/search.js";
 import type { StructureOptions } from "#src/pipeline/kinds/navigation/structure.js";
 import type { SymbolsOptions } from "#src/pipeline/kinds/navigation/symbols.js";
+import type { TreeDecoratorOptions } from "#src/pipeline/kinds/views/tree.js";
 
 export type { IndexOptions } from "#src/pipeline/kinds/navigation/file-index.js";
+export type { InjectionOptions } from "#src/pipeline/kinds/language/injection.js";
+export type { TreeDecoratorOptions } from "#src/pipeline/kinds/views/tree.js";
+export type { TreeDecoration, TreeItem, TreeNode } from "#src/protocol/areas/navigation/tree-decorations.js";
 export type { ColorChange, ColorsOptions } from "#src/pipeline/kinds/language/colors.js";
 export type { SearchOptions } from "#src/pipeline/kinds/navigation/search.js";
 export type { StructureOptions } from "#src/pipeline/kinds/navigation/structure.js";
@@ -99,5 +104,39 @@ export function defineSearch(options: SearchOptions) {
  * @see https://plugins.jetbrains.com/docs/intellij/file-based-indexes.html
  */
 export function defineIndex(options: IndexOptions) {
+  return options;
+}
+
+/**
+ * The badge, icon and tooltip of files and folders in the project view, from `<name>.tree.ts`, which are left out,
+ * and with `children` the groups and nodes put under them. The IDE draws without waiting and redraws as answers arrive; `refreshProviders("tree")` asks again.
+ *
+ * @example
+ * export const tree = defineTreeDecorator({
+ *   filePatterns: ["*.md"],
+ *   children: ({ path }) => [{ label: "Related", children: [{ path: `${path}.notes` }] }]
+ * });
+ * @param options - The names it covers, and the decoration (`run`) or the nodes (`children`) of one.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/project-view.html
+ */
+export function defineTreeDecorator(options: TreeDecoratorOptions) {
+  return options;
+}
+
+/**
+ * Another language inside strings or comments, from `<name>.injection.ts`: highlighted, checked and completed as
+ * that language. The pattern runs in the IDE, so it is data: no function runs there.
+ *
+ * @example
+ * export const injection = defineInjection({
+ *   into: { filePatterns: ["*.ts"], pattern: /\bsql`(?<code>[^`]*)`/ },
+ *   language: "SQL"
+ * });
+ * @param options - Where the other language stands, and which it is.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/language-injection.html
+ */
+export function defineInjection(options: InjectionOptions) {
   return options;
 }

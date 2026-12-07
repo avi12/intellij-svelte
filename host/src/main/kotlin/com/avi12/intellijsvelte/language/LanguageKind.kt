@@ -33,6 +33,7 @@ internal enum class LanguageKind(
   COLORS("colors", MessageType.DOCUMENT_COLORS),
   SYMBOLS("symbols", MessageType.WORKSPACE_SYMBOLS),
   SEARCH("search", MessageType.SEARCH),
+  TREE("tree", MessageType.TREE_DECORATIONS),
   COLUMN("column", MessageType.LOG_COLUMN_VALUES),
   BUILD_SYSTEM("buildsystem", MessageType.RESOLVE_BUILD_PROJECT);
 

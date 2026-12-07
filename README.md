@@ -97,6 +97,8 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.icons.ts`               | The icon of the files whose name matches a pattern: `export const icons = defineFileIcons({ "*.toy": "icons/toy.svg" })`                                             |
 | `<name>.tabs.ts`                | The colour and tooltip of editor tabs by file name: `export const tabs = defineEditorTabs({ "*.test.*": "#2e7d32" })`                                                |
 | `<name>.badges.ts`              | A text after the name of files and folders in the project view: `export const badges = defineProjectBadges({ "*.test.*": "test" })`                                  |
+| `<name>.tree.ts`                | Badges, hidden files, groups and nodes of the project view: `defineTreeDecorator({ filePatterns, run, children })`                                                   |
+| `<name>.injection.ts`           | Another language inside strings: `defineInjection({ into: { filePatterns, pattern }, language })`                                                                    |
 | `<name>.extension.ts`           | Any extension point of the IDE: `export const extension = defineExtension("com.intellij.<point>", { ... })`                                                          |
 | `<name>.theme.ts`               | A theme: `export const theme = defineTheme({ name, colors, ui, editorScheme })`; no `isDark` makes light and dark                                                    |
 | `<name>.postfix.ts`             | Postfix completion, `expr.key`: `definePostfixTemplates({ filePatterns, languages, templates })`                                                                     |
@@ -544,6 +546,17 @@ An index (`<name>.index.ts`) keeps every match of its patterns under the text of
 `queryIndex("<name>", key)` answers with `{ key, path, start, end }` without opening a file. The patterns run in the
 IDE as it indexes, so the build rewrites them for Java and refuses what Java reads differently (backreferences, a
 lookbehind with no longest length, escaped letters).
+
+A tree decorator (`<name>.tree.ts`) answers `{ badge, color, tooltip, icon, isHidden }` for a file or folder of the
+project view. The IDE draws without waiting and redraws as answers arrive; a file is asked about again once its
+content changes, and `refreshProviders("tree")` asks about all of them.
+
+`children(node)` puts nodes under a file or folder: `{ label, children }` groups, `{ path }` is that file or folder
+(moved into the group when it stood beside it), `{ label, path }` is a node of your own that opens the file. Labels
+are unique among the nodes beside each other. A folder is asked again as files are added, removed or renamed in it.
+
+An injection (`<name>.injection.ts`) gives the text of its pattern's `code` group another language, where that text
+stands inside a string or comment of the file. The pattern runs in the IDE, rewritten for Java as an index's is.
 
 ## Testing
 

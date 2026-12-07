@@ -151,7 +151,7 @@ function translateGroup(rest: string) {
 }
 
 /**
- * Rewrites a JavaScript regular expression as a Java one that matches the same text.
+ * Rewrites the pattern of an index entry for Java.
  *
  * @param pattern - The pattern of an index entry; it must have a named group `key`.
  * @returns The Java source, flags included.
@@ -159,14 +159,27 @@ function translateGroup(rest: string) {
  * @example
  *   javaPatternOf(/^# (?<key>.+)$/m); // "(?<![^\\n\\r\\u2028\\u2029])# (?<key>[^...]+)(?![^...])"
  */
-export function javaPatternOf({ source, flags }: RegExp) {
+export function javaPatternOf(pattern: RegExp) {
+  if (!pattern.source.includes(`(?<${KEY_GROUP}>`)) {
+    throw new Error(`it has no (?<${KEY_GROUP}>...) group to say what an occurrence is found by`);
+  }
+
+  return javaSourceOf(pattern);
+}
+
+/**
+ * Rewrites a JavaScript regular expression as a Java one that matches the same text.
+ *
+ * @param pattern - The regular expression.
+ * @returns The Java source, flags included.
+ * @throws {Error} When it says something Java reads differently.
+ * @example
+ *   javaSourceOf(/a.c/s); // "a(?s:.)c"
+ */
+export function javaSourceOf({ source, flags }: RegExp) {
   const unknown = Array.from(flags).find(flag => !KEPT_FLAGS.has(flag));
   if (unknown !== undefined) {
     return refuse(`it has the flag ${unknown}`);
-  }
-
-  if (!source.includes(`(?<${KEY_GROUP}>`)) {
-    throw new Error(`it has no (?<${KEY_GROUP}>...) group to say what an occurrence is found by`);
   }
 
   const isUnicode = flags.includes("u");

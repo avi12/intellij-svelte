@@ -9,6 +9,7 @@ import type { EntrypointKind } from "./definition.ts";
 import { runConfigurationKind } from "./execution/run-configuration.ts";
 import { extensionKind } from "./extension.ts";
 import { EDITING_KINDS } from "./language/editing/editing-kinds.ts";
+import { injectionKind } from "./language/injection.ts";
 import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
 import { indexKind } from "./navigation/file-index.ts";
 import { NAVIGATION_KINDS } from "./navigation/navigation-kinds.ts";
@@ -22,6 +23,7 @@ import { editorKind } from "./views/editor.ts";
 import { settingsKind } from "./views/settings.ts";
 import { statusBarKind, statusBarSurfaceKind } from "./views/status-bar.ts";
 import { toolWindowKind } from "./views/tool-window.ts";
+import { treeKind } from "./views/tree.ts";
 
 /**
  * Every kind of entrypoint, in the order their lines appear in `plugin.xml`
@@ -46,6 +48,8 @@ export const KINDS: readonly EntrypointKind[] = [
   ...EDITING_KINDS,
   ...NAVIGATION_KINDS,
   bindKind(indexKind),
+  bindKind(injectionKind),
+  bindKind(treeKind),
   bindKind(projectTemplateKind),
   bindKind(fileTemplateKind),
   bindKind(checkinKind),

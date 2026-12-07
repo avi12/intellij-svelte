@@ -23,7 +23,8 @@ export const ProviderKind = {
   COLORS: "colors",
   SYMBOLS: "symbols",
   SEARCH: "search",
-  COLUMN: "column"
+  COLUMN: "column",
+  TREE: "tree"
 } as const;
 
 /** One of `ProviderKind`'s values. */
