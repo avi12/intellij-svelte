@@ -21,7 +21,8 @@ export function loopArguments({ values, cli, node }: { values: Arguments["values
     ["--attach", values.attach],
     ["--open", values.open]
   ].flatMap(([name = "", value]) => (value === undefined ? [] : [name, value]));
-  return ["--node", node, "--cli", cli, ...flags, ...(values.sandbox ? ["--sandbox"] : [])];
+  const switches = [...(values.sandbox ? ["--sandbox"] : []), ...(values["no-hot-fields"] ? ["--no-hot-fields"] : [])];
+  return ["--node", node, "--cli", cli, ...flags, ...switches];
 }
 
 /**

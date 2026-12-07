@@ -21,6 +21,7 @@ export const USAGE = [
   "           --attach <plugins folder>: the plugins folder to install into, instead of the one found",
   "           --sandbox: run a sandbox IDE with the plugin instead",
   "           --open <project folder>: with --sandbox, the project it opens, instead of the plugin's own folder",
+  "           --no-hot-fields: leave the host's classes as built; adding a field to one then waits for a restart",
   "  build    build the plugin zip (in <outDir>/host/build/distributions)",
   "  prepare  only generate the host project and the bundle",
   "  sign     sign the built zip into <name>-signed.zip, with CERTIFICATE_CHAIN and PRIVATE_KEY (or *_FILE), PRIVATE_KEY_PASSWORD",
@@ -62,6 +63,11 @@ export function readArguments() {
         },
         // Runs `dev` in a sandbox IDE instead of the developer's own.
         sandbox: {
+          type: "boolean",
+          default: false
+        },
+        // Turns off the rewrite of the host's classes that lets `dev` add fields to living objects.
+        "no-hot-fields": {
           type: "boolean",
           default: false
         },
