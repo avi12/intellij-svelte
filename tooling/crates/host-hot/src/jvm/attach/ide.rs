@@ -19,7 +19,12 @@ pub(crate) fn is_agent_alive(exchange: &Path) -> bool {
 }
 
 pub(crate) fn is_lock_held(exchange: &Path) -> bool {
-    let Ok(file) = File::options().write(true).open(exchange.join(OWNER_LOCK)) else {
+    is_held(&exchange.join(OWNER_LOCK))
+}
+
+/// Whether another process holds the lock of a file.
+pub(crate) fn is_held(lock: &Path) -> bool {
+    let Ok(file) = File::options().write(true).open(lock) else {
         return false;
     };
     // A lock taken here is given back as the file closes; the agent waits out that moment

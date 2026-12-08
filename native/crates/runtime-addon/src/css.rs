@@ -63,8 +63,11 @@ pub struct StylesheetInput {
 pub struct StylesheetCheck {
     /// The scope class the component's instances carry, absent for a global file.
     pub scope: Option<String>,
-    /// What is wrong.
+    /// What the host skips.
     pub warnings: Vec<String>,
+    /// The declarations it would drop, absent when there are none: a running dev process whose
+    /// schema predates the field still reads a clean stylesheet from a swapped-in addon.
+    pub errors: Option<Vec<String>>,
 }
 
 /// Reads a stylesheet for the build.
@@ -74,8 +77,12 @@ pub fn check_stylesheet(input: StylesheetInput) -> StylesheetCheck {
     let scope = input
         .is_scoped
         .then(|| stylesheet::scope_class_of(&input.file));
-    let warnings = stylesheet::stylesheet_warnings(&input.css, &input.file, scope.as_deref());
-    StylesheetCheck { scope, warnings }
+    let found = stylesheet::stylesheet_problems(&input.css, &input.file, scope.as_deref());
+    StylesheetCheck {
+        scope,
+        warnings: found.warnings,
+        errors: Some(found.errors).filter(|errors| !errors.is_empty()),
+    }
 }
 
 /// What a media query answers.

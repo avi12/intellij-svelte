@@ -20,13 +20,42 @@ test("scope: the build adds the class to instances, to a class prop of any shape
   assert.match(editor, /<panel class="row"><text-field class=\{\["a", \{ b: c \}\]\} ?\/><button ?\/><\/panel>/u);
 });
 
-test("@import and plain css: the module imports what @import names, registers once by file, and warns by selector", () => {
+test("a declaration that would be dropped fails the build, naming it and the fix", () => {
+  const css = ".row { flex-wrap: wrap; gap: wide }";
+  assert.throws(
+    () =>
+      stylesheetModule({
+        file: "/p/a.css",
+        css
+      }),
+    /a\.css: \.row \{ flex-wrap: wrap \}.*nest row panels in a column\n.*\.row \{ gap: wide \}/u
+  );
+  // A dependency's file is not the author's to fix, and a vendor's property is a fallback
+  const dependency = stylesheetModule({
+    file: "/p/node_modules/lib/a.css",
+    css
+  });
+  assert.equal(dependency.warnings.length, 2);
+  const vendor = stylesheetModule({
+    file: "/p/a.css",
+    css: ".row { -webkit-user-select: none }"
+  });
+  assert.equal(vendor.warnings.length, 1);
+  // A theme's properties are the IDE's
+  const theme = stylesheetModule({
+    file: "/p/dusk.theme.svelte",
+    css: "Button { arc: 6 }",
+    isScoped: true
+  });
+  assert.equal(theme.warnings.length, 1);
+});
+
+test("@import and plain css: the module imports what @import names and registers once by file", () => {
   const shared = stylesheetModule({
     file: "/p/shared.css",
-    css: ".a { gap: 2px; opacity: 1 }"
+    css: ".a { gap: 2px }"
   });
   assert.equal(shared.scope, undefined);
-  assert.match(shared.warnings.join("\n"), /shared\.css: \.a \{ opacity: 1 \}/u);
   const component = stylesheetModule({
     file: "/p/C.svelte",
     css: `@import "./shared.css"; @import url("./more.css"); .b { gap: 1px }`,

@@ -182,6 +182,7 @@ if (!providers.gradleProperty("intellij.svelte.hotswap").isPresent) {
 // The agent a development run starts the sandbox IDE with (`src/hotswap`): an edit of the host's classes is swapped into
 // the running plugin, which is never reloaded for it
 val hotswap = sourceSets.create("hotswap")
+dependencies { testImplementation(hotswap.output) }
 val hotswapJar =
   tasks.register<Jar>("hotswapJar") {
     archiveFileName.set("hotswap-agent.jar")
@@ -194,6 +195,44 @@ val hotswapJar =
       )
     }
   }
+
+// The one test IDE keeps its settings, caches and logs outside every plugin (`src/pipeline/environment/test-ide.ts`)
+providers.gradleProperty("intellij.svelte.testIde").orNull?.let { folder ->
+  tasks.withType<org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask>().configureEach {
+    val isRunIdeSandbox = name == "prepareSandbox_runIde"
+    if (isRunIdeSandbox) {
+      sandboxConfigDirectory.set(file("$folder/config"))
+      sandboxSystemDirectory.set(file("$folder/system"))
+      sandboxLogDirectory.set(file("$folder/log"))
+    }
+  }
+  tasks.runIde {
+    sandboxConfigDirectory.set(file("$folder/config"))
+    sandboxSystemDirectory.set(file("$folder/system"))
+    sandboxLogDirectory.set(file("$folder/log"))
+  }
+}
+
+// The command `dev` starts the test IDE with, so that the IDE is no child of Gradle and outlives it and `dev`
+tasks.register("testIdeLaunch") {
+  // What `runIde` needs, never `runIde` itself: a provider mapped from it would bring it along and start the IDE
+  dependsOn(tasks.runIde.get().taskDependencies)
+  val output = layout.buildDirectory.dir("test-ide")
+  notCompatibleWithConfigurationCache("reads the command of runIde as it is when run")
+  doLast {
+    val ide = tasks.runIde.get()
+    val arguments = ide.allJvmArgs + listOf("-cp", ide.classpath.asPath, ide.mainClass.get())
+    // As an argument file reads it: quoted, with backslashes and quotes escaped
+    val lines = arguments.map { "\"" + it.replace("\\", "\\\\").replace("\"", "\\\"") + "\"" }
+    val folder = output.get().asFile.apply { mkdirs() }
+    val java =
+      ide.javaLauncher
+        .get()
+        .executablePath.asFile.absolutePath
+    folder.resolve("java.txt").writeText(java)
+    folder.resolve("arguments.txt").writeText(lines.joinToString("\n"))
+  }
+}
 
 tasks.runIde {
   providers.gradleProperty("intellij.svelte.hotswap").orNull?.let { exchange ->
@@ -208,7 +247,8 @@ tasks.runIde {
       "intellij.svelte.open",
       "intellij.svelte.resources",
       "intellij.svelte.hotswap",
-      "intellij.svelte.java"
+      "intellij.svelte.java",
+      "intellij.svelte.testIde"
     )
   // The sandbox opens the plugin's own folder on every run: asking to trust it each time helps nobody
   jvmArgs("-Didea.trust.all.projects=true")

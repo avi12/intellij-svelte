@@ -61,7 +61,21 @@ globalThis[Symbol.for(${JSON.stringify(REFRESH_KEY)})] = () => flushSync(() => {
 });
 `;
 
+// Svelte leaves an effect that read no signal out of the tree, since nothing could run it again. A rebound import
+// can: without this, a constant shown on its own (the text of a `<Button>`, a prop) would never be drawn again.
+// Only a development run has the function above, so a build keeps Svelte's pruning.
+const KEEP_REFRESHABLE = `globalThis[Symbol.for(${JSON.stringify(REFRESH_KEY)})] !== undefined && (type & (RENDER_EFFECT | BLOCK_EFFECT | MANAGED_EFFECT)) !== 0 && (type & BRANCH_EFFECT) === 0`;
+
 const patches: readonly FilePatch[] = [
+  {
+    file: "internal/client/reactivity/effects.js",
+    edits: [
+      {
+        from: "(e.f & EFFECT_PRESERVED) === 0",
+        to: `(e.f & EFFECT_PRESERVED) === 0 && !(${KEEP_REFRESHABLE})`
+      }
+    ]
+  },
   {
     file: "internal/client/dev/hmr.js",
     edits: [

@@ -5,6 +5,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
+import java.nio.channels.OverlappingFileLockException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,9 +15,11 @@ import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.jar.JarFile;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -29,6 +32,10 @@ import java.util.regex.Pattern;
  * <p>Argument: {@code <exchange folder>}. In it: {@code installed.txt} (the path of the plugin's jar the IDE loads),
  * {@code next.jar} (written by `dev`), {@code result.txt} (this agent's answer) and {@code alive} (touched while it
  * watches).
+ *
+ * <p>In the test IDE ({@code intellij.svelte.testIde}) it also holds {@code ide.lock} of that folder while the IDE
+ * runs, and watches the exchange folder of every plugin that joins later, each named by the first line of a file in
+ * {@code guests} (`jvm/attach/test_ide.rs`).
  *
  * <p>Only the JVM holding {@code owner.lock} acts. Launching the IDE while it runs starts a second JVM with the same
  * options, which only hands its arguments over; writing the plugin's jar from there would change it under the running
@@ -47,8 +54,8 @@ public final class HotSwapAgent {
 
   private static final Pattern INSTANCE = Pattern.compile("instanceId=([0-9]+)");
 
-  /** Held until the JVM exits; the operating system releases it then, even after a crash. */
-  private static FileLock ownership;
+  /** Held until the JVM exits; the operating system releases them then, even after a crash. */
+  private static final List<FileLock> OWNED = new CopyOnWriteArrayList<>();
 
   private HotSwapAgent() {}
 
@@ -79,6 +86,52 @@ public final class HotSwapAgent {
     }, "intellij-svelte-hotswap");
     watcher.setDaemon(true);
     watcher.start();
+    String testIde = System.getProperty("intellij.svelte.testIde");
+    if (isOwner && testIde != null) {
+      host(Path.of(testIde), instrumentation);
+    }
+  }
+
+  private static void host(Path testIde, Instrumentation instrumentation) throws IOException {
+    if (!lock(testIde, "ide.lock")) {
+      return;
+    }
+    Path guests = Files.createDirectories(testIde.resolve("guests"));
+    // Left by the IDE that ran before: its plugins are not loaded in this one
+    try (var left = Files.newDirectoryStream(guests)) {
+      for (Path file : left) {
+        Files.delete(file);
+      }
+    }
+    Thread welcome = new Thread(() -> welcome(guests, instrumentation), "intellij-svelte-hotswap-guests");
+    welcome.setDaemon(true);
+    welcome.start();
+  }
+
+  private static void welcome(Path guests, Instrumentation instrumentation) {
+    Set<Path> watched = new HashSet<>();
+    while (true) {
+      try {
+        try (var files = Files.newDirectoryStream(guests)) {
+          for (Path file : files) {
+            List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+            Path exchange = lines.isEmpty() ? null : Path.of(lines.get(0));
+            if (exchange != null && !watched.contains(exchange) && own(exchange)) {
+              watched.add(exchange);
+              Thread watcher = new Thread(() -> watch(exchange, instrumentation), "intellij-svelte-hotswap-guest");
+              watcher.setDaemon(true);
+              watcher.start();
+            }
+          }
+        }
+        Thread.sleep(INTERVAL_MILLISECONDS);
+      } catch (InterruptedException stopped) {
+        return;
+      } catch (Exception error) {
+        System.err.println("intellij-svelte hotswap: " + error);
+        return;
+      }
+    }
   }
 
   private static boolean awaitOwnership(Path folder) {
@@ -93,16 +146,22 @@ public final class HotSwapAgent {
   }
 
   private static boolean own(Path folder) {
+    return lock(folder, "owner.lock");
+  }
+
+  private static boolean lock(Path folder, String name) {
     try {
       Files.createDirectories(folder);
       FileChannel channel =
-        FileChannel.open(folder.resolve("owner.lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
-      ownership = channel.tryLock();
-      if (ownership == null) {
+        FileChannel.open(folder.resolve(name), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+      FileLock taken = channel.tryLock();
+      if (taken == null) {
         channel.close();
+        return false;
       }
-      return ownership != null;
-    } catch (IOException error) {
+      OWNED.add(taken);
+      return true;
+    } catch (IOException | OverlappingFileLockException error) {
       System.err.println("intellij-svelte hotswap: could not take the lock: " + error);
       return false;
     }
@@ -151,7 +210,7 @@ public final class HotSwapAgent {
           Map<String, byte[]> built = classesOf(next);
           String answer;
           try {
-            answer = "ok " + swap(instrumentation, running, built);
+            answer = "ok " + swap(instrumentation, pluginFolderOf(folder), running, built);
           } catch (Refusal refusal) {
             answer = "failed " + refusal.getMessage();
           } catch (Throwable error) {
@@ -219,13 +278,41 @@ public final class HotSwapAgent {
     return define;
   }
 
+  /** The folder of the plugin this exchange is about: its jar is in the folder's {@code lib}. */
+  private static Path pluginFolderOf(Path exchange) throws IOException {
+    Path jar = installedJar(exchange);
+    return jar == null ? null : jar.getParent().getParent();
+  }
+
+  /**
+   * Whether a loader is that of the plugin in a folder. Every plugin of this framework holds classes of the same names,
+   * so a name alone would pick another's.
+   */
+  static boolean loads(ClassLoader loader, Path pluginFolder) {
+    if (loader == null || pluginFolder == null) {
+      return false;
+    }
+    try {
+      Object descriptor = loader.getClass().getMethod("getPluginDescriptor").invoke(loader);
+      Method pathOf = Class.forName("com.intellij.openapi.extensions.PluginDescriptor", false, loader)
+        .getMethod("getPluginPath");
+      return Files.isSameFile((Path) pathOf.invoke(descriptor), pluginFolder);
+    } catch (ReflectiveOperationException | IOException notOurs) {
+      return false;
+    }
+  }
+
   /**
    * Defines into the plugin's loader the classes it has not loaded that are new or changed (the jar the IDE opened
    * still holds the old bytes a later load would read), then redefines the changed loaded ones at once. A class whose
    * new supertype is defined later is tried again in the next pass; one the loader read meanwhile is redefined.
    */
-  private static String swap(Instrumentation instrumentation, Map<String, byte[]> running, Map<String, byte[]> built)
-    throws Exception {
+  private static String swap(
+    Instrumentation instrumentation,
+    Path pluginFolder,
+    Map<String, byte[]> running,
+    Map<String, byte[]> built
+  ) throws Exception {
     if (!instrumentation.isRedefineClassesSupported()) {
       throw new Refusal(REDEFINITION_UNSUPPORTED, System.getProperty("java.vm.version"));
     }
@@ -234,13 +321,14 @@ public final class HotSwapAgent {
     // A reload can leave the previous class loader behind; only the newest copy of the plugin is brought up to date
     long newest = 0;
     for (Class<?> type : all) {
-      if (built.containsKey(type.getName())) {
+      if (built.containsKey(type.getName()) && loads(type.getClassLoader(), pluginFolder)) {
         newest = Math.max(newest, instanceOf(type.getClassLoader()));
       }
     }
     ClassLoader pluginLoader = null;
     for (Class<?> type : all) {
-      if (built.containsKey(type.getName()) && instanceOf(type.getClassLoader()) == newest) {
+      boolean isOwn = built.containsKey(type.getName()) && loads(type.getClassLoader(), pluginFolder);
+      if (isOwn && instanceOf(type.getClassLoader()) == newest) {
         loaded.computeIfAbsent(type.getName(), name -> new ArrayList<>()).add(type);
         pluginLoader = type.getClassLoader();
       }

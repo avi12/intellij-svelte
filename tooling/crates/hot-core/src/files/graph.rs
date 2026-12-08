@@ -102,6 +102,24 @@ impl ModuleGraph {
             .filter(|id| id.is_within(path))
     }
 
+    /// The files the entry imports that are no longer on disk.
+    pub(crate) fn removed_from_under_the_entry(&self) -> BTreeSet<ModuleId> {
+        let imports = self.nodes.get(&self.entry).map(|node| &node.imports);
+        let ids = imports.into_iter().flatten();
+        ids.filter(|id| !id.as_path().exists()).cloned().collect()
+    }
+
+    /// Whether `id` is off the disk and no module of the developer's own imports it, so nothing of
+    /// it is left to run or to report.
+    pub(crate) fn is_gone(&self, id: &ModuleId) -> bool {
+        let is_only_the_entry = self.nodes.get(id).is_some_and(|node| {
+            node.importers
+                .iter()
+                .all(|importer| *importer == self.entry)
+        });
+        is_only_the_entry && *id != self.entry && !id.as_path().exists()
+    }
+
     pub(crate) fn set_imports(&mut self, id: &ModuleId, imports: &BTreeSet<ModuleId>) {
         let node = self.nodes.entry(id.clone()).or_default();
         let is_unchanged = node.imports == *imports;

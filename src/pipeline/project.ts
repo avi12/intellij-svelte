@@ -6,7 +6,7 @@ import { buildUserCode } from "#src/java/build.js";
 import type { JavaConfig } from "#src/java/config.js";
 import { HostPlace } from "#src/manifest/files.js";
 import type { PlannedFile } from "#src/manifest/files.js";
-import { planDeclared, writeDeclared } from "#src/manifest/plan.js";
+import { planDeclared } from "#src/manifest/plan.js";
 import { copyAddons } from "#src/native-addon/building/build.js";
 import { Addon } from "#src/native-addon/platform.js";
 import { withEntrypointPoints } from "#src/pipeline/descriptor/own-points.js";
@@ -69,7 +69,7 @@ function outsideJavaFolders({ root, java }: { root: string; java: JavaConfig | u
   return folders.filter(folder => path.relative(root, path.resolve(root, folder)).startsWith(".."));
 }
 
-/** What tells the host in an IDE already running where this development run is. */
+/** What tells the host where its development run is, in an IDE that was not started for it. */
 function attachFiles(hostDirectory: string) {
   const properties = {
     ...developmentProperties(hostDirectory),
@@ -92,20 +92,18 @@ function attachFiles(hostDirectory: string) {
  *
  * @param options - The project folder, whether the bundle is minified, whether the plugin runs from source through
  *   the development server instead of from a bundle, whose host registers the descriptor's contributions itself
- *   (`splitForDevelopment`), and whether that run installs into an IDE already running.
+ *   (`splitForDevelopment`).
  * @returns Where the host project is, the surface a development run opens, and the plugin's name and version for Gradle.
  */
 export async function prepareProject({
   root,
   isMinified,
   isDevelopment,
-  isAttached = false,
   isPrebuilt = true
 }: {
   root: string;
   isMinified: boolean;
   isDevelopment: boolean;
-  isAttached?: boolean;
 
   /** Whether the config's `prebuild` runs; the watcher's own `prepare --dev` turns it off. */
   isPrebuilt?: boolean;
@@ -251,6 +249,12 @@ export async function prepareProject({
   const productCode = config.declarative?.productDescriptor?.code;
   writeHostProject({
     hostDirectory,
+    pluginId: manifest.id,
+    declared: {
+      ...declared,
+      files: descriptor.declaredFiles,
+      bundledPlugins: [...new Set([...declared.bundledPlugins, ...plan.flatMap(kind => kind.bundledPlugins)])]
+    },
     pluginXml: descriptor.pluginXml,
     properties: Object.assign(
       {
@@ -268,7 +272,7 @@ export async function prepareProject({
     files: Object.assign(
       {},
       descriptor.files,
-      isDevelopment && isAttached ? attachFiles(hostDirectory) : {},
+      isDevelopment ? attachFiles(hostDirectory) : {},
       ...plan.map(kind => kind.hostFiles)
     )
   });
@@ -294,14 +298,6 @@ export async function prepareProject({
     });
   }
 
-  writeDeclared({
-    hostDirectory,
-    declared: {
-      ...declared,
-      files: descriptor.declaredFiles,
-      bundledPlugins: [...new Set([...declared.bundledPlugins, ...plan.flatMap(kind => kind.bundledPlugins)])]
-    }
-  });
   return {
     hostDirectory,
     outDir: config.outDir,

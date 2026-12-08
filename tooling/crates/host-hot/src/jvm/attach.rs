@@ -5,3 +5,4 @@ pub(crate) mod ide;
 pub(crate) mod install;
 pub(crate) mod sandbox;
 pub(crate) mod swap;
+pub(crate) mod test_ide;

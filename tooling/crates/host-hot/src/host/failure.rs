@@ -30,6 +30,7 @@ pub(crate) enum Reason {
     DescriptorChanged,
     UserCodeFailed,
     FrameworkBuildFailed,
+    HostMoved,
 }
 
 impl Reason {
@@ -49,6 +50,7 @@ impl Reason {
             Self::DescriptorChanged => "the descriptor the IDE read at start is out of date",
             Self::UserCodeFailed => "your Java or Kotlin code did not compile or resolve",
             Self::FrameworkBuildFailed => "the linked intellij-svelte did not build",
+            Self::HostMoved => "the host's classes moved to another package",
         }
     }
 }
@@ -72,6 +74,12 @@ impl Failure {
             reason,
             detail: detail.into(),
         }
+    }
+
+    /// The running IDE holds a host nothing more can be applied to: contributions would name
+    /// classes of the other package.
+    pub(crate) fn is_host_moved(&self) -> bool {
+        self.reason == Reason::HostMoved
     }
 
     /// What the agent answered after `failed`; nothing when the plugin is merely not loaded yet,
@@ -100,6 +108,8 @@ impl Failure {
         // The developer's own error needs no restart: the next save builds again
         let step = match self.reason {
             Reason::UserCodeFailed | Reason::FrameworkBuildFailed => "fix the error and save",
+            // The IDE holds the old classes until it ends, whatever `dev` does
+            Reason::HostMoved if ide == Ide::Sandbox => "close the test IDE and run `dev` again",
             _ => restart,
         };
         format!(

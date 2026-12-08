@@ -26,6 +26,8 @@ pub(crate) struct Report {
     pub(crate) ide_home: Option<PathBuf>,
     /// The plugins folder of the developer's own IDE; absent for a sandbox run.
     pub(crate) plugins_folder: Option<PathBuf>,
+    /// The folder of the test IDE; absent outside a sandbox run.
+    pub(crate) test_ide: Option<PathBuf>,
     /// What a sandbox IDE is started with.
     pub(crate) ide_arguments: Vec<String>,
     /// Extension points the IDE cannot add or remove while it runs.

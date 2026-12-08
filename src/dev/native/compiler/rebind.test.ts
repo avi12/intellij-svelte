@@ -21,14 +21,24 @@ const FOLDER = `${ROOT}/tooling/rebind`;
 const PANEL = `${FOLDER}/Panel.svelte`;
 const FORMAT = `${FOLDER}/format.ts`;
 const STORE = `${FOLDER}/store.svelte.ts`;
+const BOX = `${FOLDER}/Box.svelte`;
+
+// A component that only passes through what it is given, as a widget such as `<Button>` does
+const BOX_SOURCE = `<script>
+  let { heading, children } = $props();
+</script>
+<label>heading {heading}</label><div>{@render children()}</div>`;
 
 const PANEL_SOURCE = `<script>
   import { format, TITLE } from "./format";
   import { store, press } from "./store.svelte";
+  import Box from "./Box.svelte";
   let count = $state(0);
+  let loud = $derived(TITLE.toUpperCase());
   export function bump() { count += 1; press(); }
 </script>
-<label>{TITLE}</label><label>{format(count)}</label><label>{store.presses}</label><label {...{ title: format("spread") }}></label>`;
+<label>{TITLE}</label><label>{format(count)}</label><label>{store.presses}</label><label {...{ title: format("spread") }}></label>
+<Box heading={TITLE}>child {TITLE}</Box>{#if TITLE === "second title"}<label>branch drawn</label>{/if}<label>{loud}</label>`;
 
 function storeSource(step: number) {
   return `export const store = $state({ presses: 0 });
@@ -54,7 +64,8 @@ function served({ id, source }: { id: string; source: string }) {
   return code.replaceAll(/(["'])(\.\/[\w.]+|svelte\/[\w/-]+)\1/gu, (_match, _quote, specifier: string) => {
     const files: Record<string, string> = {
       "./format": FORMAT,
-      "./store.svelte": STORE
+      "./store.svelte": STORE,
+      "./Box.svelte": BOX
     };
     return JSON.stringify(files[specifier] ?? `external:${import.meta.resolve(specifier)}`);
   });
@@ -67,7 +78,8 @@ test("an edit of an imported module keeps the component and the rune state it sh
   const sources = new Map([
     [PANEL, PANEL_SOURCE],
     [FORMAT, formatSource("first")],
-    [STORE, storeSource(1)]
+    [STORE, storeSource(1)],
+    [BOX, BOX_SOURCE]
   ]);
   const graph = await createModuleGraph({
     fetchCode: async id =>
@@ -133,6 +145,10 @@ test("an edit of an imported module keeps the component and the rune state it sh
     source: formatSource("second")
   });
   assert.match(shown(), /second title.*second 1/u);
+  // Each of these reads the constant in an effect of its own, with no state beside it
+  assert.match(shown(), /heading .*second title.*child second title/u);
+  assert.match(shown(), /branch drawn/u);
+  assert.match(shown(), /SECOND TITLE/u);
   // A spread is applied by a managed effect, not a render effect
   assert.match(sent.join(), /second spread/u);
 

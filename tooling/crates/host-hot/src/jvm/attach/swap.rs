@@ -23,6 +23,8 @@ const ANSWER_TIMEOUT: Duration = Duration::from_secs(15);
 const ANSWER_POLL: Duration = Duration::from_millis(250);
 /// A stamp, an outcome and what was said.
 const ANSWER_PARTS: usize = 3;
+/// A class every host has, whose folder is the package of the host's classes.
+const HOST_SERVICE: &str = "/process/HostService.class";
 
 #[derive(Debug)]
 pub(crate) enum Swapped {
@@ -50,6 +52,21 @@ fn running_jar(exchange: &Path, installed: &Path) -> PathBuf {
     }
 }
 
+/// Whether none of the `running` host's packages is the `built` one's: an older framework's host in
+/// the IDE. Its classes cannot take the new ones' place, and both would start the plugin.
+fn is_moved(running: &jar::Entries, built: &jar::Entries) -> bool {
+    let packages = |entries: &'_ jar::Entries| -> Vec<String> {
+        let folders = entries
+            .keys()
+            .filter_map(|name| name.strip_suffix(HOST_SERVICE));
+        folders.map(str::to_owned).collect()
+    };
+    let before = packages(running);
+    let after = packages(built);
+    let is_shared = after.iter().any(|package| before.contains(package));
+    !before.is_empty() && !after.is_empty() && !is_shared
+}
+
 /// Tells the agent which jar the IDE loads, unless it knows.
 fn target(exchange: &Path, installed: &Path) -> Result<()> {
     let file = exchange.join(INSTALLED_FILE);
@@ -65,7 +82,7 @@ fn target(exchange: &Path, installed: &Path) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn name_installed(exchange: &Path, installed: &Path) -> Result<()> {
+pub(crate) fn name_installed(exchange: &Path, installed: &Path) -> Result<()> {
     let file = exchange.join(INSTALLED_FILE);
     std::fs::write(&file, installed.to_string_lossy().as_bytes())
         .map_err(|source| Error::file(&file, source))
@@ -126,7 +143,14 @@ pub(crate) fn swap(
     let baseline = running_jar(exchange, &installed);
     let previous = std::fs::read(&baseline).map_err(|source| Error::file(&baseline, source))?;
     let built_entries = jar::read(built)?;
-    let split = hold::split(&jar::read(&baseline)?, &built_entries, is_hot_fields);
+    let running = jar::read(&baseline)?;
+    if is_moved(&running, &built_entries) {
+        return Ok(Swapped::Failed(Failure::new(
+            Reason::HostMoved,
+            "a newer intellij-svelte gives each plugin its own",
+        )));
+    }
+    let split = hold::split(&running, &built_entries, is_hot_fields);
     let notes = split.notes;
     let held = split.held;
     let renewed = split.renewed;
@@ -214,6 +238,25 @@ pub(crate) fn held_lines(held: &BTreeMap<String, String>) -> String {
 
 #[cfg(test)]
 mod tests {
+    use crate::jvm::attach::swap::is_moved;
+    use crate::jvm::classes::jar::Entries;
+
+    #[test]
+    fn a_host_whose_package_changed_is_not_swapped_in() {
+        let jar = |packages: &[&str]| -> Entries {
+            packages
+                .iter()
+                .map(|package| (format!("{package}/process/HostService.class"), Vec::new()))
+                .collect()
+        };
+        let shared = jar(&["com/host"]);
+        let own = jar(&["com/host/p_todo"]);
+        assert!(is_moved(&shared, &own));
+        assert!(!is_moved(&own, &own));
+        assert!(!is_moved(&jar(&["com/host", "com/host/p_todo"]), &own));
+        assert!(!is_moved(&jar(&[]), &own));
+    }
+
     use std::fs;
 
     use crate::jvm::attach::swap::*;

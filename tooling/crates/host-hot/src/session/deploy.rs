@@ -21,11 +21,22 @@ use crate::session::Session;
 const COPY_FAILED: &str = "Could not copy file";
 
 /// What became of the classes of a change.
-enum Classes {
+pub(super) enum Classes {
     /// All there, or there were none to bring; the classes whose instances are to be made again.
     Arrived(BTreeMap<String, String>),
     Waiting(Failure, BTreeMap<String, String>),
     BuildFailed,
+}
+
+impl Classes {
+    /// Why classes wait, if any do, and which were renamed; nothing when the build failed.
+    pub(super) fn waiting_and_renewed(self) -> Option<(Option<Failure>, BTreeMap<String, String>)> {
+        match self {
+            Self::BuildFailed => None,
+            Self::Arrived(renewed) => Some((None, renewed)),
+            Self::Waiting(failure, renewed) => Some((Some(failure), renewed)),
+        }
+    }
 }
 
 /// Why no class of this change may be swapped at all, before anything is tried.
@@ -88,7 +99,7 @@ impl Session<'_> {
     }
 
     /// Writes no jar into the sandbox: the IDE would reload the plugin on seeing one.
-    fn swap_sandbox(&self) -> Result<Classes> {
+    pub(super) fn swap_sandbox(&self) -> Result<Classes> {
         let (is_ok, output) = self.gradle(GradleTask::ComposedJar);
         if !is_ok {
             say_build_failed(&output);
@@ -126,6 +137,13 @@ impl Session<'_> {
             // The whole new build is there for the IDE's next start, whatever it takes now
             self.install_once_closed();
         }
+        if self
+            .said_pending
+            .as_ref()
+            .is_some_and(Failure::is_host_moved)
+        {
+            return Ok(());
+        }
         let blocked = blocked_by(plan, is_attached);
         let classes = match &blocked {
             Some(failure) => Classes::Waiting(failure.clone(), BTreeMap::new()),
@@ -133,10 +151,8 @@ impl Session<'_> {
             None if is_attached => self.swap_attached()?,
             None => self.swap_sandbox()?,
         };
-        let (waiting, renewed) = match classes {
-            Classes::BuildFailed => return Ok(()),
-            Classes::Arrived(renewed) => (None, renewed),
-            Classes::Waiting(failure, renewed) => (Some(failure), renewed),
+        let Some((waiting, renewed)) = classes.waiting_and_renewed() else {
+            return Ok(());
         };
         // The swap came first: a new class is then defined for the contributions that name it.
         // With the code still old, the contributions are left as they are
@@ -152,7 +168,8 @@ impl Session<'_> {
             is_code_old,
             renewed: &renewed,
         };
-        let is_applied = !is_to_apply || self.apply_live(&changes, started)?;
+        let is_moved = waiting.as_ref().is_some_and(Failure::is_host_moved);
+        let is_applied = !is_to_apply || is_moved || self.apply_live(&changes, started)?;
         match waiting {
             Some(failure) => {
                 self.say_pending(failure)?;

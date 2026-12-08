@@ -2,14 +2,13 @@ import { compile } from "svelte/compiler";
 import type { PreprocessorGroup, Warning } from "svelte/compiler";
 
 import { withInstancesAsElements } from "#src/css/stylesheet/scope-markup.js";
+import { THEME_FILE } from "#src/css/stylesheet/theme-file.js";
 import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 
 const PREPROCESSOR_NAME = PACKAGE_NAME;
 const UNUSED_SELECTOR = "css_unused_selector";
 const ACCESSIBILITY_WARNING_PREFIX = "a11y_";
 const UNKNOWN_FILE = "component.svelte";
-// A theme's selectors name the IDE's components, which its markup does not hold
-const THEME_FILE = /\.theme(?:\.svelte|[/\\]index\.svelte)$/u;
 
 // The `css_unused_selector` messages of a component whose instances are written as the elements the engine's tag
 // selectors name: the selectors that match nothing even then.

@@ -211,11 +211,11 @@ Layout, spacing, color and responsiveness are CSS, never props: a component's `<
   array or object value works, as `clsx` reads it; the scope class travels with it)
 - A `.css` file imported with `import "./shared.css"` (from a `.svelte` or `.ts` file) or `@import "./shared.css"` is
   global to the plugin, like the web; it registers once however many files import it, is replaced live by a hot update,
-  and warns by file, selector and property like a `<style>`
+  and reports by file, selector and property like a `<style>`
 - Modern CSS: native nesting (`&`, nested rules, nested `@media`), `@media` with range syntax, `and`, `or`, `not`, `@layer`,
   `:is()`, `:where()`, `:has()`, `:not()` with selector lists, `@container`, `@scope`, `aspect-ratio`, custom properties with `var()` fallbacks, `calc()`, `min()`, `max()`,
   `clamp()` over px, `light-dark()`, `color-mix(in srgb, ...)`, and the logical properties (`padding-inline`, `margin-block`,
-  `inline-size`...); `inset`, `top`, `left`... and `position` warn by file, selector and property, because the layout has no
+  `inline-size`...); `inset`, `top`, `left`... and `position` fail the build, because the layout has no
   positioned elements (use `margin`, `padding` or a flex panel)
 - `@media` features: `width`, `height`, `aspect-ratio`, `orientation`, `resolution`, `prefers-color-scheme`,
   `prefers-reduced-motion`, `prefers-contrast`, `prefers-reduced-transparency`, `forced-colors`, `hover`, `pointer` (and `any-`),
@@ -259,8 +259,12 @@ A rule that matches no instance still warns `css_unused_selector`
   tool window or page, in CSS pixels; custom properties and `var()` work and inherit
 - A component with no `display` stacks its children; the host resolves `class`, `style`, theme and size changes as they
   happen, and a window that is resized re-evaluates its `@media` rules
-- Anything else (a property, a value, a selector such as `:visited`, an `@keyframes`) is a warning naming the file, the
-  selector and the property, when the plugin is built and when it runs, and has no effect
+- A declaration the host would drop (a property such as `flex-wrap`, or a value it cannot read) fails the build, naming
+  the file, the selector and the property, and under `dev` the previous version stays on screen. In a dependency's
+  stylesheet, and for a vendor's own property (`-webkit-...`), it is a warning. A theme's `<style>` is
+  read by the theme engine instead
+- Anything else (a selector such as `:visited`, an `@keyframes`) is a warning naming the file and the rule, when the
+  plugin is built and when it runs, and has no effect
 
 <!-- prettier-ignore-start -->
 <!-- css-properties:start -->
@@ -859,7 +863,8 @@ any other module runs the entry again, which replaces only the parts of the runn
 open stays open. A request the IDE sends while an edit is being applied waits for the new code. `dev`
 never restarts your IDE: one that does not show the plugin yet loads it at its next start
 
-- `--sandbox` runs a sandbox IDE instead; `--open <project folder>`, which needs it, picks the project it opens
+- `--sandbox` runs the plugin in the [test IDE](#the-test-ide) instead; `--open <project folder>`, which needs it, picks
+  the project it opens
 - `--attach <plugins folder>` installs into that folder instead of the one found from the IDE's `product-info.json`
 - `--no-hot-fields` leaves the host's classes as built
 - The binary comes with the platform package, else is built with `cargo build --release`; `INTELLIJ_SVELTE_HOT` names one
@@ -873,6 +878,19 @@ never restarts your IDE: one that does not show the plugin yet loads it at its n
   `dev` runs; a rebuilt compiler (`src/dev/native/compiler/`) applies at the next
   compile. The rest of `src/dev/native`, apart from the engine in `engine/`, holds the link to the IDE and applies when `dev` starts again
 - Vite is used only to build: `build`, `prepare`'s production bundle, and reading the entrypoints' options
+
+### The test IDE
+
+`dev --sandbox` uses one test IDE for all your plugins, apart from your own:
+
+- Its settings, caches and logs are in one folder per IDE version, outside every plugin
+  (`%LOCALAPPDATA%\intellij-svelte\test-ide` on Windows, `~/Library/Application Support/intellij-svelte/test-ide` on
+  macOS, `$XDG_DATA_HOME` or `~/.local/share` on Linux). A license you apply in it, and what you trust, stays for every
+  plugin and every later run. You apply it yourself once: nothing is copied from your own IDE
+- Stopping `dev` leaves it running; `dev --sandbox` rejoins it without restarting anything
+- While it runs, `dev --sandbox` in another plugin loads that plugin into it, with the same hot swap. It loads once a
+  project is open in the test IDE, and only if the IDE can load it without a restart. A plugin you joined this way is
+  not loaded after the IDE restarts: run its `dev --sandbox` again
 
 Everything else applies to the running IDE too, without reloading the plugin or restarting it:
 

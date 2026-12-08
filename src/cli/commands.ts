@@ -10,8 +10,9 @@ import { runMetadataCommand } from "#src/metadata/command.js";
 import { IDE_HOME_VARIABLE, ideBuild, loadCachedModel } from "#src/metadata/loader.js";
 import { resolveIdeHome, tryResolveIdeHome } from "#src/pipeline/environment/ide-home.js";
 import { userPluginsFolder } from "#src/pipeline/environment/ide-plugins.js";
+import { testIdeFolder } from "#src/pipeline/environment/test-ide.js";
 import { developmentProperties } from "#src/pipeline/host/dev-properties.js";
-import { OPEN_SURFACE_PROPERTY } from "#src/pipeline/host/host-contract.js";
+import { OPEN_SURFACE_PROPERTY, TEST_IDE_PROPERTY } from "#src/pipeline/host/host-contract.js";
 import { GradleTask, runGradle } from "#src/pipeline/host/host-project.js";
 import { prepareProject } from "#src/pipeline/project.js";
 import { svelteHooks } from "#src/vite/loader.js";
@@ -121,7 +122,6 @@ export async function runCommand({ values, positionals }: Arguments) {
       root: values.root,
       isMinified: name === Command.BUILD,
       isDevelopment,
-      isAttached: attachTo !== undefined,
       isPrebuilt: !values.dev
     });
   }
@@ -135,6 +135,8 @@ export async function runCommand({ values, positionals }: Arguments) {
       })
     : await prepare();
   const { hostDirectory, properties, devOpenHint } = project;
+  const isSandboxRun = target?.kind === DevTargetKind.SANDBOX && ide !== undefined;
+  const testIde = isSandboxRun ? testIdeFolder({ ideHome: ide.home }) : undefined;
   const gradleProperties = {
     ...properties,
     ...(ide !== undefined && {
@@ -143,7 +145,10 @@ export async function runCommand({ values, positionals }: Arguments) {
     ...(isDevelopment && {
       // Only marks a development run: the tool window to show is read from the loaded descriptor, so an edit applies.
       [OPEN_SURFACE_PROPERTY]: devOpenHint ?? "",
-      ...developmentProperties(hostDirectory)
+      ...developmentProperties(hostDirectory),
+      ...(testIde !== undefined && {
+        [TEST_IDE_PROPERTY]: testIde
+      })
     })
   };
   if (values.report !== undefined) {
@@ -155,6 +160,7 @@ export async function runCommand({ values, positionals }: Arguments) {
         properties: gradleProperties,
         ideHome: ide?.home,
         pluginsFolder: attachTo,
+        testIde,
         ideArguments: target?.kind === DevTargetKind.SANDBOX ? devIdeArguments(values) : [],
         nonDynamicPoints: nonDynamicPoints(ide?.home)
       }

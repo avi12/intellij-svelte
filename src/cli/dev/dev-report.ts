@@ -36,6 +36,8 @@ export interface Prepared {
   ideHome: string | undefined;
   /** The plugins folder of the developer's own IDE; absent for a sandbox run. */
   pluginsFolder: string | undefined;
+  /** The folder of the test IDE; absent outside a sandbox run. */
+  testIde: string | undefined;
   ideArguments: readonly string[];
   nonDynamicPoints: readonly string[];
 }
@@ -46,7 +48,16 @@ export interface Prepared {
  * @example
  *   const report = devReport({ project, root, properties, ideHome, pluginsFolder, ideArguments: [], nonDynamicPoints });
  */
-function devReport({ project, root, properties, ideHome, pluginsFolder, ideArguments, nonDynamicPoints }: Prepared) {
+function devReport({
+  project,
+  root,
+  properties,
+  ideHome,
+  pluginsFolder,
+  testIde,
+  ideArguments,
+  nonDynamicPoints
+}: Prepared) {
   const { hostDirectory, outDir, sources, watchFolders } = project;
   const isLinked = existsSync(FRAMEWORK_BUILD);
   return {
@@ -70,6 +81,7 @@ function devReport({ project, root, properties, ideHome, pluginsFolder, ideArgum
       }) ?? null,
     ideHome: ideHome ?? null,
     pluginsFolder: pluginsFolder ?? null,
+    testIde: testIde ?? null,
     ideArguments,
     nonDynamicPoints,
     framework: {
