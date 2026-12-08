@@ -47,7 +47,11 @@ impl<'a> Rewriter<'a, '_, '_> {
 }
 
 impl<'a> Rewriter<'a, '_, '_> {
-    fn drop_json_clause(&mut self, clause: &mut Option<oxc::allocator::Box<'a, WithClause<'a>>>) {
+    fn drop_json_clause(
+        &mut self,
+        source_end: u32,
+        clause: &mut Option<oxc::allocator::Box<'a, WithClause<'a>>>,
+    ) {
         let is_json = self.is_dropping_json_type
             && clause.as_ref().is_some_and(|clause| {
                 clause.with_entries.iter().any(|entry| {
@@ -58,7 +62,9 @@ impl<'a> Rewriter<'a, '_, '_> {
             return;
         }
         if let Some(clause) = clause.take() {
-            self.edits.push((clause.span, String::new()));
+            // The clause's span starts at its brace: the cut starts at the specifier, for `with`
+            let span = Span::new(source_end, clause.span.end);
+            self.edits.push((span, String::new()));
         }
     }
 
@@ -105,17 +111,17 @@ fn property<'o, 'a>(object: &'o ObjectExpression<'a>, name: &str) -> Option<&'o 
 impl<'a> VisitMut<'a> for Rewriter<'a, '_, '_> {
     fn visit_import_declaration(&mut self, declaration: &mut ImportDeclaration<'a>) {
         self.replace(&mut declaration.source);
-        self.drop_json_clause(&mut declaration.with_clause);
+        self.drop_json_clause(declaration.source.span.end, &mut declaration.with_clause);
     }
 
     fn visit_export_all_declaration(&mut self, declaration: &mut ExportAllDeclaration<'a>) {
         self.replace(&mut declaration.source);
-        self.drop_json_clause(&mut declaration.with_clause);
+        self.drop_json_clause(declaration.source.span.end, &mut declaration.with_clause);
     }
 
     fn visit_export_from_declaration(&mut self, declaration: &mut ExportFromDeclaration<'a>) {
         self.replace(&mut declaration.source);
-        self.drop_json_clause(&mut declaration.with_clause);
+        self.drop_json_clause(declaration.source.span.end, &mut declaration.with_clause);
     }
 
     fn visit_call_expression(&mut self, call: &mut CallExpression<'a>) {

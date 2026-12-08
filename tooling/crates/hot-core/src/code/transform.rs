@@ -235,32 +235,62 @@ mod tests {
     }
 
     #[test]
-    fn url_javascript_drops_the_json_type_of_static_and_dynamic_imports() {
-        let source = "import a from \"./a.json\" with { type: \"json\" };
+    fn javascript_by_url_drops_the_whole_json_clause() {
+        let source = r#"
+            import english from "./a.json" with { type: "json" };
             export { default as b } from './b.json' with { type: 'json' };
-            export * from \"./c.json\" with { type: \"json\" };
-            await import(\"./d.json\", { with: { type: \"json\" } });
-            await import(name, { with: { type: \"json\" } });
-            import e from \"./e.css\" with { type: \"css\" };
-";
-        let mut rewrite = |specifier: &str| Ok(specifier.to_owned());
-        let code = transform(
+            export * from "./c.json" with { type: "json" };
+            export const lazy = async (name: string): Promise<unknown> => [
+                english,
+                sheet,
+                await import("./d.json", { with: { type: "json" } }),
+                await import(name, { with: { type: "json" } }),
+            ];
+            import sheet from "./e.css" with { type: "css" };
+        "#;
+        let mut keep = |specifier: &str| Ok(specifier.to_owned());
+        let defines = Defines::default();
+        // As a page is served: the TypeScript is printed first, then its specifiers become URLs
+        let printed = transform(
             &id(),
             source,
-            Language::JavaScriptByUrl,
-            &Defines::default(),
-            Some(&mut rewrite),
+            Language::TypeScript,
+            &defines,
+            Some(&mut keep),
         )
         .unwrap();
-        assert!(
-            !code.contains("json\" }") && !code.contains("'json'"),
-            "{code}"
-        );
-        assert!(
-            code.contains("import(\"./d.json\")") && code.contains("import(name)"),
-            "{code}"
-        );
-        assert!(code.contains("with { type: \"css\" }"), "{code}");
+        let printed = printed.split("//# sourceMappingURL").next().unwrap();
+        for input in [
+            printed,
+            &source
+                .replace(": string", "")
+                .replace(": Promise<unknown>", ""),
+        ] {
+            let code = transform(
+                &id(),
+                input,
+                Language::JavaScriptByUrl,
+                &defines,
+                Some(&mut keep),
+            )
+            .unwrap();
+            let allocator = Allocator::default();
+            let parsed = Parser::new(&allocator, &code, SourceType::mjs()).parse();
+            assert!(parsed.diagnostics.is_empty(), "{code}");
+            assert_eq!(
+                code.matches("with").count(),
+                1,
+                "only the css one stays: {code}"
+            );
+            assert!(
+                !code.contains("json\" }") && !code.contains("'json'"),
+                "{code}"
+            );
+            assert!(
+                code.contains("import(\"./d.json\")") && code.contains("import(name)"),
+                "{code}"
+            );
+        }
     }
 
     #[test]
