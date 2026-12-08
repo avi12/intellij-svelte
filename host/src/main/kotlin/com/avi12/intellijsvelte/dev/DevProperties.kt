@@ -3,8 +3,9 @@ package com.avi12.intellijsvelte.dev
 import java.util.Properties
 
 /**
- * What `intellij-svelte dev` says about its run: system properties of a sandbox it started, or a file in the jar it
- * installed into an IDE already running (`src/pipeline/host/host-contract.ts`).
+ * What `intellij-svelte dev` says about its run: a file in the plugin's jar, else a system property of the IDE
+ * (`src/pipeline/host/host-contract.ts`). The jar wins: an IDE started for one plugin holds that plugin's properties,
+ * and another that joins it must not read them.
  */
 internal object DevProperties {
   private const val ATTACH_FILE = "/intellij-svelte-attach.properties"
@@ -16,5 +17,5 @@ internal object DevProperties {
     }
   }
 
-  fun valueOf(name: String): String? = System.getProperty(name) ?: attached.getProperty(name)
+  fun valueOf(name: String): String? = attached.getProperty(name) ?: System.getProperty(name)
 }
