@@ -13416,7 +13416,7 @@ function. Answers the host's `foldingRanges` with the ranges a provider lets the
 ```ts
 function foldingFeature(
   providers: Readonly<Record<string, Pick<FoldingOptions, "run">>>
-): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+): ({ link, connected }: PluginFeatureContext) => import("../../../../messaging/protocol-map.ts").RemoveListener;
 ```
 
 Example:
@@ -13452,7 +13452,7 @@ function. Answers the host's `logColumnValues` with a column entrypoint's cells.
 ```ts
 function logColumnFeature(
   providers: Readonly<Record<string, Pick<LogColumnOptions, "values">>>
-): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+): ({ link, connected }: PluginFeatureContext) => import("../../../../messaging/protocol-map.ts").RemoveListener;
 ```
 
 Example:
@@ -13468,7 +13468,7 @@ function. Answers the host's `lineMarkers` with a provider's gutter icons for a 
 ```ts
 function markersFeature(
   providers: Readonly<Record<string, Pick<MarkersOptions, "run">>>
-): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+): ({ link, connected }: PluginFeatureContext) => import("../../../../messaging/protocol-map.ts").RemoveListener;
 ```
 
 Example:
@@ -15134,7 +15134,7 @@ function. Answers the host's `complete` with a provider's suggestions; one that 
 ```ts
 function completionFeature(
   providers: Readonly<Record<string, Pick<CompletionOptions, "run">>>
-): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+): ({ link, connected }: PluginFeatureContext) => import("../../../../messaging/protocol-map.ts").RemoveListener;
 ```
 
 ### `diagnosticsFeature`
@@ -15164,7 +15164,7 @@ function. Answers the host's `fileIcon` with a provider's icon.
 ```ts
 function iconProviderFeature(
   providers: Readonly<Record<string, Pick<IconProviderOptions, "run">>>
-): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+): ({ link, connected }: PluginFeatureContext) => import("../../../../messaging/protocol-map.ts").RemoveListener;
 ```
 
 Example:
@@ -15180,7 +15180,7 @@ function. Answers the host's `inlays` with the pictures a provider puts in a doc
 ```ts
 function inlaysFeature(
   providers: Readonly<Record<string, Pick<InlaysOptions, "run">>>
-): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+): ({ link, connected }: PluginFeatureContext) => import("../../../../messaging/protocol-map.ts").RemoveListener;
 ```
 
 ### `inlineCompletionFeature`
@@ -15501,7 +15501,11 @@ function. Makes each project template's step a surface of the New Project wizard
 ```ts
 function projectTemplatesFeature(
   templates: Readonly<Record<string, TemplateEntry>>
-): ({ link, connected, surfaces }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+): ({
+  link,
+  connected,
+  surfaces
+}: PluginFeatureContext) => import("../../../../messaging/protocol-map.ts").RemoveListener;
 ```
 
 ### `ProtocolVersionError`
