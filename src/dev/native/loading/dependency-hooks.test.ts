@@ -11,9 +11,9 @@ const REGISTRATION = path.join(import.meta.dirname, "../../../../scripts/test/re
 const FILES = {
   "package.json": '{ "name": "bundled", "type": "module", "main": "index.js" }',
   "index.js": [
-    'import { one } from "#src/dev/native/one";',
-    'import two from "#src/dev/native/folder";',
-    'import data from "#src/dev/native/data.json";',
+    'import { one } from "./one";',
+    'import two from "./folder";',
+    'import data from "./data.json";',
     "console.log(String(one + two + data.three));"
   ].join("\n"),
   "one.js": "export const one = 1;",

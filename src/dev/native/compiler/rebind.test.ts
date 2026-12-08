@@ -23,8 +23,8 @@ const FORMAT = `${FOLDER}/format.ts`;
 const STORE = `${FOLDER}/store.svelte.ts`;
 
 const PANEL_SOURCE = `<script>
-  import { format, TITLE } from "#src/dev/native/format";
-  import { store, press } from "#src/dev/native/store.svelte";
+  import { format, TITLE } from "./format";
+  import { store, press } from "./store.svelte";
   let count = $state(0);
   export function bump() { count += 1; press(); }
 </script>

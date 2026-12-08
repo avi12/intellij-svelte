@@ -12,7 +12,7 @@ test("an edit of what a module imports from its folder loads both again", async 
   const folder = realpathSync.native(mkdtempSync(path.join(tmpdir(), "reload-")));
   writeFileSync(path.join(folder, "package.json"), '{ "type": "module" }');
   writeFileSync(path.join(folder, "word.js"), 'export const word = "first";\n');
-  writeFileSync(path.join(folder, "main.js"), 'export { word } from "#src/dev/native/word.js";\n');
+  writeFileSync(path.join(folder, "main.js"), 'export { word } from "./word.js";\n');
   const reloaded = Promise.withResolvers<string>();
   const modules = await reloadable({
     file: path.join(folder, "main.js"),
