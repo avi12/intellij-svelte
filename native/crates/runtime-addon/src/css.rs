@@ -65,8 +65,9 @@ pub struct StylesheetCheck {
     pub scope: Option<String>,
     /// What the host skips.
     pub warnings: Vec<String>,
-    /// The declarations it would drop.
-    pub errors: Vec<String>,
+    /// The declarations it would drop, absent when there are none: a running dev process whose
+    /// schema predates the field still reads a clean stylesheet from a swapped-in addon.
+    pub errors: Option<Vec<String>>,
 }
 
 /// Reads a stylesheet for the build.
@@ -80,7 +81,7 @@ pub fn check_stylesheet(input: StylesheetInput) -> StylesheetCheck {
     StylesheetCheck {
         scope,
         warnings: found.warnings,
-        errors: found.errors,
+        errors: Some(found.errors).filter(|errors| !errors.is_empty()),
     }
 }
 

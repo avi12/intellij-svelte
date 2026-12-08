@@ -52,7 +52,7 @@ export const declarationProblemSchema = z.string().nullable();
 export const stylesheetCheckSchema = z.strictObject({
   scope: z.string().optional(),
   warnings: z.array(z.string()),
-  errors: z.array(z.string())
+  errors: z.array(z.string()).default([])
 });
 
 /** What `matchMedia` answers. */
