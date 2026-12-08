@@ -113,3 +113,6 @@ export const USER_CLASSPATH_PROPERTY = "intellij.svelte.java";
 
 /** Starts the error of a build whose Java or Kotlin code did not compile or resolve. */
 export const USER_CODE_FAILURE = "Your Java or Kotlin code did not build";
+
+/** The file at a project's root that configures the plugin. */
+export const CONFIG_FILE = "intellij-svelte.config.ts";

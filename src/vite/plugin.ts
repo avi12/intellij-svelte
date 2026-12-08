@@ -4,12 +4,13 @@ import { normalizePath } from "vite";
 import type { Plugin } from "vite";
 
 import { stylesheetModule, STYLESHEETS_FILE, STYLESHEETS_SPECIFIER } from "#src/css/stylesheet/module.js";
+import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 
 import { assetModule } from "./asset-imports.ts";
 import { compileSvelte, isStylesheetFile, isSvelteFile } from "./compile.ts";
 import { isPatchedRuntime, patchSvelteRuntime } from "./runtime-patch.ts";
 
-const PLUGIN_NAME = "intellij-svelte";
+const PLUGIN_NAME = PACKAGE_NAME;
 // Svelte's client build, the one that mounts components, is behind the browser condition.
 const RESOLVE_CONDITIONS = ["browser", "svelte", "module", "import", "default"];
 const QUERY = /[?#].*$/u;

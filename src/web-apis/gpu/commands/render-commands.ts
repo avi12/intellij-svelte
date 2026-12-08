@@ -5,6 +5,12 @@ import { NONE } from "#src/web-apis/gpu/core/stream.js";
 
 import { BindingCommands } from "./pass.ts";
 
+/** The index formats, by the numbers `native/crates/gpu-addon/src/commands/draws.rs` reads. */
+const INDEX_FORMAT_CODES = {
+  uint16: 0,
+  uint32: 1
+} as const;
+
 /** The web's `GPURenderCommandsMixin`. */
 export class RenderCommands extends BindingCommands {
   setVertexBuffer(slot: number, buffer: GPUBuffer | null | undefined, offset = 0, size?: number): undefined {
@@ -12,7 +18,7 @@ export class RenderCommands extends BindingCommands {
   }
 
   setIndexBuffer(buffer: GPUBuffer, format: GPUIndexFormat, offset = 0, size?: number): undefined {
-    const code = format === "uint16" ? 0 : 1;
+    const code = INDEX_FORMAT_CODES[format];
     this.record(GpuOp.SET_INDEX_BUFFER, this.hold(buffer), code, offset, size ?? NONE);
   }
 

@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.secrets
 
+import com.avi12.intellijsvelte.PRODUCT_NAME
 import com.avi12.intellijsvelte.ide.IdeHandler
 import com.avi12.intellijsvelte.ide.blocking
 import com.avi12.intellijsvelte.json.JsonNull
@@ -15,7 +16,7 @@ import com.intellij.credentialStore.generateServiceName
 import com.intellij.ide.passwordSafe.PasswordSafe
 import com.intellij.ide.plugins.cl.PluginAwareClassLoader
 
-private const val SUBSYSTEM = "intellij-svelte"
+private const val SUBSYSTEM = PRODUCT_NAME
 
 /** The id of the plugin this host was built into, from the class loader the IDE gave it. */
 internal val hostPluginId: String by lazy {

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { CONFIG_FILE } from "#src/pipeline/host/host-contract.js";
 import { actionIdOf } from "#src/protocol/areas/ui/actions.js";
 
 /**
@@ -101,7 +102,6 @@ export interface GroupsConfig {
   readonly externalActionGroups: readonly string[];
 }
 
-const CONFIG_FILE = "intellij-svelte.config.ts";
 const BUILT_IN: ReadonlySet<string> = new Set(Object.values(ActionGroup));
 
 function quoted(names: Iterable<string>) {

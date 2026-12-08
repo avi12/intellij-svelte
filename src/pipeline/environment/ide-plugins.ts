@@ -2,6 +2,8 @@ import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 
+import { NodePlatform } from "#src/lib/node-platform.js";
+
 import { ideDataDirectory } from "./ide-home.ts";
 
 const VENDOR = "JetBrains";
@@ -19,7 +21,7 @@ function userFolders({
   home: string;
   env: NodeJS.ProcessEnv;
 }) {
-  if (platform === "win32") {
+  if (platform === NodePlatform.WINDOWS) {
     const settings = path.join(env["APPDATA"] ?? path.join(home, "AppData", "Roaming"), VENDOR, name);
     return {
       settings,
@@ -27,7 +29,7 @@ function userFolders({
     };
   }
 
-  if (platform === "darwin") {
+  if (platform === NodePlatform.MAC) {
     const settings = path.join(home, "Library", "Application Support", VENDOR, name);
     return {
       settings,

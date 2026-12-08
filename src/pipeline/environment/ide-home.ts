@@ -4,6 +4,7 @@ import path from "node:path";
 
 import { z } from "zod";
 
+import { NodePlatform } from "#src/lib/node-platform.js";
 import { IDE_HOME_VARIABLE } from "#src/metadata/loader.js";
 
 const PRODUCT_INFO = "product-info.json";
@@ -101,7 +102,7 @@ function installRoots({
   home?: string;
   env?: NodeJS.ProcessEnv;
 } = {}) {
-  if (platform === "win32") {
+  if (platform === NodePlatform.WINDOWS) {
     const programs = env["LOCALAPPDATA"] ?? path.join(home, "AppData", "Local");
     return {
       flat: [path.join(programs, "Programs"), path.join(env["ProgramFiles"] ?? "C:\\Program Files", "JetBrains")],
@@ -109,7 +110,7 @@ function installRoots({
     };
   }
 
-  if (platform === "darwin") {
+  if (platform === NodePlatform.MAC) {
     return {
       flat: ["/Applications", path.join(home, "Applications")],
       toolbox: [path.join(home, "Library", "Application Support", "JetBrains", "Toolbox", "apps")]

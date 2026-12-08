@@ -2,8 +2,9 @@ import { compile } from "svelte/compiler";
 import type { PreprocessorGroup, Warning } from "svelte/compiler";
 
 import { withInstancesAsElements } from "#src/css/stylesheet/scope-markup.js";
+import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 
-const PREPROCESSOR_NAME = "intellij-svelte";
+const PREPROCESSOR_NAME = PACKAGE_NAME;
 const UNUSED_SELECTOR = "css_unused_selector";
 const ACCESSIBILITY_WARNING_PREFIX = "a11y_";
 const UNKNOWN_FILE = "component.svelte";

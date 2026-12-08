@@ -1,8 +1,10 @@
-// The speech engine each system ships, spawned from Node: the IDE has none, and no request goes through the IDE.
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
 
 import { z } from "zod";
+
+// The speech engine each system ships, spawned from Node: the IDE has none, and no request goes through the IDE.
+import { NodePlatform } from "#src/lib/node-platform.js";
 
 import type { SpeechSynthesisUtterance, SpeechSynthesisVoice } from "./utterance.ts";
 
@@ -269,9 +271,9 @@ const linux: SpeechEngine = {
 
 /** The engine of the system the plugin runs on. */
 export function systemEngine() {
-  if (process.platform === "win32") {
+  if (process.platform === NodePlatform.WINDOWS) {
     return windows;
   }
 
-  return process.platform === "darwin" ? mac : linux;
+  return process.platform === NodePlatform.MAC ? mac : linux;
 }

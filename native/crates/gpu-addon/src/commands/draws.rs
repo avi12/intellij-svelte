@@ -6,6 +6,9 @@ use crate::commands::{bind_group_words, slice, Opcode, Words};
 use crate::error::{GpuError, GpuResult};
 use crate::table::Table;
 
+/// The number `src/web-apis/gpu/commands/render-commands.ts` sends for 16-bit indices.
+const UINT16_FORMAT: u32 = 0;
+
 pub(super) fn command<'encoder>(
     encoder: &mut impl RenderEncoder<'encoder>,
     table: &Table,
@@ -29,7 +32,7 @@ pub(super) fn command<'encoder>(
         Opcode::SetIndexBuffer => {
             let id = words.word()?;
             let format = match words.word()? {
-                0 => wgpu::IndexFormat::Uint16,
+                UINT16_FORMAT => wgpu::IndexFormat::Uint16,
                 _ => wgpu::IndexFormat::Uint32,
             };
             let (offset, size) = (words.size()?, words.optional()?);

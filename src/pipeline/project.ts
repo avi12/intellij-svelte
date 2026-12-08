@@ -30,11 +30,12 @@ import {
   OPTIONAL_DESCRIPTOR,
   stickyNotificationGroupId
 } from "./host/host-contract.ts";
+import { CONFIG_FILE } from "./host/host-contract.ts";
 import { writeHostProject } from "./host/host-project.ts";
 import type { HostFile } from "./kinds/definition.ts";
 import { planBuild } from "./plan.ts";
 import { runPrebuild } from "./prebuild.ts";
-import { CONFIG_FILE, HOST_FOLDER, loadConfig, pluginVersion } from "./project-config.ts";
+import { HOST_FOLDER, loadConfig, pluginVersion } from "./project-config.ts";
 import { renderProjectGate } from "./project-gate.ts";
 import { isDevicesAddonNeeded, isGpuAddonNeeded, requiredPlugins } from "./requirements.ts";
 

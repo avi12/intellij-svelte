@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.formatting
 
+import com.avi12.intellijsvelte.PRODUCT_NAME
 import com.avi12.intellijsvelte.documents.languageIdOf
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.avi12.intellijsvelte.json.JsonValue
@@ -26,7 +27,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
 private const val ANSWER_TIMEOUT_SECONDS = 20L
-private const val SERVICE_NAME = "intellij-svelte"
+private const val SERVICE_NAME = PRODUCT_NAME
 
 internal fun withLineFeeds(text: String): String = text.replace("\r\n", "\n").replace('\r', '\n')
 

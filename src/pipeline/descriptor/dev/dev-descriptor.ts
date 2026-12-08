@@ -3,6 +3,7 @@
 // itself from DEV_CONTRIBUTIONS_FILE, each with its own disposable, so that adding, removing or changing it applies to
 // the running IDE without a reload (`host/.../dev/DevContributions.kt`).
 
+import { PLATFORM_PLUGIN } from "#src/metadata/model.js";
 import { childrenOf, linesOf } from "#src/pipeline/descriptor/descriptor-spans.js";
 import { JCEF_MODULE, OPTIONAL_DESCRIPTOR, VCS_MODULE } from "#src/pipeline/host/host-contract.js";
 
@@ -22,7 +23,6 @@ const CONTAINER_KINDS: ReadonlyMap<string, ContributionKind> = new Map([
 const PRODUCT_DESCRIPTOR_LINE = /^[ \t]*<product-descriptor\b[^>]*\/>\r?\n/gmu;
 const DEPENDS = /<depends\b[^>]*>(?<id>[^<]*)<\/depends>/gu;
 /** The platform itself, which every plugin sees. */
-const PLATFORM_PLUGIN = "com.intellij";
 
 /**
  * Splits a plugin's descriptor for a development run: the descriptor the jar keeps, and every contribution the host

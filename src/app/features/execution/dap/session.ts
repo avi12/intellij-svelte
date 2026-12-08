@@ -3,6 +3,7 @@
 
 import { setTimeout as delay } from "node:timers/promises";
 
+import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 import { debugConfigurationSchema, DebugRequest } from "#src/pipeline/kinds/execution/debug-definition.js";
 import type { DebugConfiguration } from "#src/pipeline/kinds/execution/debug-definition.js";
 import { DebugCommand, DebugOutputCategory } from "#src/protocol/areas/execution/debug.js";
@@ -27,7 +28,7 @@ import { openAdapter } from "./transport.ts";
 import type { AdapterTransport } from "./transport.ts";
 
 const DISCONNECT_TIMEOUT_MS = 2000;
-const CLIENT_ID = "intellij-svelte";
+const CLIENT_ID = PACKAGE_NAME;
 const TELEMETRY_CATEGORY = "telemetry";
 
 const STEPS: ReadonlyMap<DebugCommand, string> = new Map([

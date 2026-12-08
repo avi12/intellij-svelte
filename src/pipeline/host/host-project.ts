@@ -4,6 +4,7 @@ import { constants, getPriority } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { NodePlatform } from "#src/lib/node-platform.js";
 import { gradleJavaHome } from "#src/pipeline/environment/java-home.js";
 import type { HostFile } from "#src/pipeline/kinds/definition.js";
 import { PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
@@ -18,7 +19,8 @@ export const DUMPER_PROJECT = fileURLToPath(new URL("../../../tooling/metadata",
 const SOURCES = "src";
 const RESOURCES = path.join(SOURCES, "main", "resources");
 const SKIPPED_FOLDERS: ReadonlySet<string> = new Set(["build", ".gradle", ".kotlin", "app"]);
-const GRADLE_WRAPPER = process.platform === "win32" ? "gradlew.bat" : "gradlew";
+/** The Gradle wrapper of the host project, as the running platform names it. */
+export const GRADLE_WRAPPER = process.platform === NodePlatform.WINDOWS ? "gradlew.bat" : "gradlew";
 
 /** The Gradle tasks the CLI runs; the dev loop (`tooling/crates/host-hot`) runs its own. */
 export const GradleTask = {

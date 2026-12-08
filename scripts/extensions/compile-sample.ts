@@ -5,6 +5,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 
 import { IDE_HOME_VARIABLE, loadModel } from "#src/metadata/loader.js";
+import { GRADLE_WRAPPER } from "#src/pipeline/host/host-project.js";
 import { planSample } from "#src/toolchain/extensions.js";
 
 // Proves the generator on shapes: plans a sample of the IDE's own extension
@@ -69,7 +70,7 @@ for (const [reason, points] of reasons) {
 // Points of other bundled plugins compile against them
 const bundledPlugins = [...new Set(built.flatMap(({ planned }) => planned?.plugin ?? []))];
 const gradle = spawnSync(
-  `"${path.resolve(HOST_DIRECTORY, process.platform === "win32" ? "gradlew.bat" : "gradlew")}"`,
+  `"${path.resolve(HOST_DIRECTORY, GRADLE_WRAPPER)}"`,
   [
     "compileKotlin",
     "--offline",

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 
-import { Binary } from "#src/dev/native/binary.js";
+import { Binary } from "#src/dev/native/processes/binary.js";
 import { Addon, ADDON_TARGETS, cargoArtifactName } from "#src/native-addon/platform.js";
 
 import { platformFileNames, releaseFiles } from "./layout.ts";
