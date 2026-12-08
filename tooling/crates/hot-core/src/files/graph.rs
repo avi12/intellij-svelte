@@ -102,6 +102,14 @@ impl ModuleGraph {
             .filter(|id| id.is_within(path))
     }
 
+    /// Whether the entry is all that imports `id`.
+    pub(crate) fn is_of_the_entry_alone(&self, id: &ModuleId) -> bool {
+        self.nodes.get(id).is_some_and(|node| {
+            let is_alone = node.importers.len() == 1;
+            is_alone && node.importers.contains(&self.entry)
+        })
+    }
+
     pub(crate) fn set_imports(&mut self, id: &ModuleId, imports: &BTreeSet<ModuleId>) {
         let node = self.nodes.entry(id.clone()).or_default();
         let is_unchanged = node.imports == *imports;

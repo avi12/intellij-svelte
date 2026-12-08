@@ -104,6 +104,21 @@ fn an_edit_updates_the_accepting_module_and_a_touch_does_nothing() {
 }
 
 #[test]
+fn a_removed_file_of_the_entry_waits_for_the_entry_to_be_written_again() {
+    let (project, mut session) = accepting();
+    applied(&mut session, true);
+    let sent = session.host.0.len();
+    std::fs::remove_file(project.root().join("format.ts")).unwrap();
+    change(&mut session, &project, "format.ts");
+    assert_eq!(session.host.0.len(), sent);
+    project.write("main.ts", "export const b = 1;");
+    change(&mut session, &project, "main.ts");
+    let update = last(&session);
+    let id = project.id("main.ts").to_string();
+    assert_eq!(update["modules"][0]["id"], id.as_str(), "{update}");
+}
+
+#[test]
 fn what_an_update_failed_to_run_is_sent_again_with_the_next_change() {
     let (project, mut session) = accepting();
     applied(&mut session, true);
