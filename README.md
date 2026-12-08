@@ -211,11 +211,11 @@ Layout, spacing, color and responsiveness are CSS, never props: a component's `<
   array or object value works, as `clsx` reads it; the scope class travels with it)
 - A `.css` file imported with `import "./shared.css"` (from a `.svelte` or `.ts` file) or `@import "./shared.css"` is
   global to the plugin, like the web; it registers once however many files import it, is replaced live by a hot update,
-  and warns by file, selector and property like a `<style>`
+  and reports by file, selector and property like a `<style>`
 - Modern CSS: native nesting (`&`, nested rules, nested `@media`), `@media` with range syntax, `and`, `or`, `not`, `@layer`,
   `:is()`, `:where()`, `:has()`, `:not()` with selector lists, `@container`, `@scope`, `aspect-ratio`, custom properties with `var()` fallbacks, `calc()`, `min()`, `max()`,
   `clamp()` over px, `light-dark()`, `color-mix(in srgb, ...)`, and the logical properties (`padding-inline`, `margin-block`,
-  `inline-size`...); `inset`, `top`, `left`... and `position` warn by file, selector and property, because the layout has no
+  `inline-size`...); `inset`, `top`, `left`... and `position` fail the build, because the layout has no
   positioned elements (use `margin`, `padding` or a flex panel)
 - `@media` features: `width`, `height`, `aspect-ratio`, `orientation`, `resolution`, `prefers-color-scheme`,
   `prefers-reduced-motion`, `prefers-contrast`, `prefers-reduced-transparency`, `forced-colors`, `hover`, `pointer` (and `any-`),
@@ -259,8 +259,11 @@ A rule that matches no instance still warns `css_unused_selector`
   tool window or page, in CSS pixels; custom properties and `var()` work and inherit
 - A component with no `display` stacks its children; the host resolves `class`, `style`, theme and size changes as they
   happen, and a window that is resized re-evaluates its `@media` rules
-- Anything else (a property, a value, a selector such as `:visited`, an `@keyframes`) is a warning naming the file, the
-  selector and the property, when the plugin is built and when it runs, and has no effect
+- A declaration the host would drop (a property such as `flex-wrap`, or a value it cannot read) fails the build, naming
+  the file, the selector and the property, and under `dev` the previous version stays on screen. In a dependency's
+  stylesheet, and for a vendor's own property (`-webkit-...`), it is a warning
+- Anything else (a selector such as `:visited`, an `@keyframes`) is a warning naming the file and the rule, when the
+  plugin is built and when it runs, and has no effect
 
 <!-- prettier-ignore-start -->
 <!-- css-properties:start -->

@@ -18,6 +18,19 @@ const UNSUPPORTED: [&str; 12] = [
     "left",
 ];
 
+/// What to write instead of a property web CSS has and the engine does not.
+const INSTEAD: [(&str, &str); 3] = [
+    (
+        "flex-wrap",
+        "a flex panel is one line: for rows that wrap, nest row panels in a column",
+    ),
+    (
+        "flex-flow",
+        "write flex-direction; a flex panel is one line, so there is nothing to wrap",
+    ),
+    ("order", "write the elements in that order in the markup"),
+];
+
 /// Why a property does nothing: an offset there is nothing to apply to, or one the engine does not know.
 pub fn unsupported_reason(property: &str) -> String {
     if UNSUPPORTED.contains(&property) {
@@ -26,8 +39,12 @@ pub fn unsupported_reason(property: &str) -> String {
         );
     }
 
+    let instead = INSTEAD
+        .iter()
+        .find(|(name, _)| *name == property)
+        .map_or_else(String::new, |(_, instead)| format!(": {instead}"));
     format!(
-        "the property \"{property}\" is not supported (the README lists the supported properties)"
+        "the property \"{property}\" is not supported (the README lists the supported properties){instead}"
     )
 }
 

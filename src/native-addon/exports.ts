@@ -51,7 +51,8 @@ export const declarationProblemSchema = z.string().nullable();
 /** What `checkStylesheet` answers. */
 export const stylesheetCheckSchema = z.strictObject({
   scope: z.string().optional(),
-  warnings: z.array(z.string())
+  warnings: z.array(z.string()),
+  errors: z.array(z.string())
 });
 
 /** What `matchMedia` answers. */

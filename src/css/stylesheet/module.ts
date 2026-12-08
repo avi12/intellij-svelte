@@ -16,6 +16,14 @@ export const STYLESHEETS_FILE = fileURLToPath(new URL(`./registry${EXTENSION}`, 
 // files import it, and before this file's own rules, as `@import` must come first.
 const IMPORT_RULE = /@import\s+(?:url\(\s*)?["']?([^"')\s;]+)["']?\s*\)?[^;]*;/giu;
 
+/** The error for a stylesheet with declarations that would do nothing. */
+class StylesheetError extends Error {
+  override readonly name: string = "StylesheetError";
+}
+
+/** A dependency's stylesheet is not the plugin author's to fix. */
+const DEPENDENCY_FOLDER = /[/\\]node_modules[/\\]/u;
+
 /**
  * The module that registers a stylesheet when it loads, and what is wrong with the stylesheet: a selector, an
  * `@`-rule, a property or a value the host cannot use, each naming the file, the selector and the property.
@@ -23,22 +31,32 @@ const IMPORT_RULE = /@import\s+(?:url\(\s*)?["']?([^"')\s;]+)["']?\s*\)?[^;]*;/g
  * @param options - The file, the text of its stylesheet, and whether it is a component's `<style>` (scoped to the
  *   component) or a `.css` file (global).
  * @returns The module's source, the warnings to show, and the scope class the component's instances must carry.
+ * @throws {Error} When a declaration of the project's own stylesheet would be dropped (a property such as
+ *   `flex-wrap`, or a value the host cannot read), naming each.
+ * @example
+ *   const { code, warnings } = stylesheetModule({ file: "shared.css", css: ".row { gap: 4px }" });
  */
 export function stylesheetModule({ file, css, isScoped = false }: { file: string; css: string; isScoped?: boolean }) {
   const name = path.relative(process.cwd(), file).replaceAll("\\", "/") || file;
   const imports = [...css.matchAll(IMPORT_RULE)].map(([, specifier = ""]) => specifier);
   const ownCss = css.replaceAll(IMPORT_RULE, "");
-  const { scope, warnings } = stylesheetCheckSchema.parse(
+  const { scope, warnings, errors } = stylesheetCheckSchema.parse(
     buildAddon().checkStylesheet({
       file: name,
       css: ownCss,
       isScoped
     })
   );
+  const isDependency = DEPENDENCY_FOLDER.test(file);
+  const isRefused = errors.length > 0 && !isDependency;
+  if (isRefused) {
+    const named = [...errors, "Remove or replace the declaration: it would do nothing."];
+    throw new StylesheetError(named.join("\n"));
+  }
 
   return {
     scope,
     code: `${imports.map(specifier => `import ${JSON.stringify(specifier)};\n`).join("")}import { registerStylesheet } from ${JSON.stringify(STYLESHEETS_SPECIFIER)};\nregisterStylesheet({ file: ${JSON.stringify(name)}, css: ${JSON.stringify(ownCss)}, scope: ${JSON.stringify(scope)} });\n`,
-    warnings
+    warnings: [...warnings, ...errors]
   };
 }
