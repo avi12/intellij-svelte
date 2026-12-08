@@ -327,3 +327,31 @@ fn a_removed_file_of_a_globbing_entry_is_taken_out_though_the_entry_reads_the_sa
     session.change(&batch).unwrap();
     assert!(session.host.0.len() > sent, "nothing was sent");
 }
+
+#[test]
+fn remapped_paths_update_their_importers_and_the_new_folder_is_watched() {
+    let outside = Project::new(&[("value.ts", "export const a = 2;")]);
+    let paths = |folder: &str| {
+        format!("{{\"compilerOptions\":{{\"paths\":{{\"@x/*\":[\"{folder}/*\"]}}}}}}")
+    };
+    let project = Project::new(&[
+        ("tsconfig.json", &paths("./a")),
+        ("main.ts", "export { a } from \"@x/value\";"),
+        ("a/value.ts", "export const a = 1;"),
+    ]);
+    let mut session = started(&project);
+    fetch(&mut session, project.id("main.ts"));
+    applied(&mut session, true);
+    session.take_uncovered();
+    let remapped = outside.id("").to_string();
+    project.write("tsconfig.json", &paths(remapped.trim_end_matches('/')));
+    let batch = Batch {
+        paths: BTreeSet::from([project.root().join("tsconfig.json")]),
+        is_structural: true,
+    };
+    session.change(&batch).unwrap();
+    let target = outside.id("value.ts");
+    let code = last(&session)["modules"][0]["code"].to_string();
+    assert!(code.contains(target.as_str()), "{code}");
+    assert!(session.take_uncovered().contains(&target));
+}

@@ -37,7 +37,7 @@ pub(crate) struct Session<O> {
     replaced: Vec<(ModuleId, Acceptance)>,
     /// Changed modules the host has not run successfully: the next change sends them again.
     unsettled: BTreeSet<ModuleId>,
-    /// Inputs compilers named that the server has not seen to watching.
+    /// Inputs compilers named, and imports, that the server has not seen to watching.
     uncovered: Vec<ModuleId>,
     /// The entry never ran, or what runs is broken: only starting over mends it.
     is_restart_needed: bool,
@@ -92,7 +92,7 @@ impl<O: Outbox> Session<O> {
         self.replaced.clear();
     }
 
-    /// The inputs named since this was last asked.
+    /// The files named since this was last asked, which may lie outside the watched folders.
     pub(crate) fn take_uncovered(&mut self) -> Vec<ModuleId> {
         std::mem::take(&mut self.uncovered)
     }
@@ -203,6 +203,8 @@ impl<O: Outbox> Session<O> {
             return;
         };
         self.graph.set_imports(id, module.imports);
+        // A tsconfig path may lead out of the project, at any time
+        self.uncovered.extend(module.imports.iter().cloned());
         if is_new {
             if let Some(acceptance) = self.graph.take_acceptance(id) {
                 self.replaced.push((id.clone(), acceptance));

@@ -84,6 +84,10 @@ fn run_loop<O: Outbox>(
     let mut marked: Vec<RequestId> = Vec::new();
     let mut last_progress = Instant::now();
     loop {
+        // Whatever the last turn built may name files no watched folder holds
+        for file in session.take_uncovered() {
+            watching.cover(file.as_path());
+        }
         let now = Instant::now();
         session.expire_compiles(now)?;
         // A compile under way has its own, longer limit, which holds back the apply's
@@ -126,9 +130,6 @@ fn run_loop<O: Outbox>(
                     Ok(FromHost::Sync { request_id }) => watching.mark(request_id),
                     Ok(message) => session.receive(message)?,
                     Err(error) => eprintln!("hot-core: unreadable host message: {error}"),
-                }
-                for file in session.take_uncovered() {
-                    watching.cover(file.as_path());
                 }
             }
         }

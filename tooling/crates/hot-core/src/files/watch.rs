@@ -48,17 +48,22 @@ pub(crate) struct Watched<'a> {
 pub(crate) struct Watching {
     _watchers: Vec<RecommendedWatcher>,
     marks: Sender<Signal>,
-    /// The folders watched with all they hold.
+    /// The folders watched with all they hold, but for what is ignored in them.
     folders: Vec<PathBuf>,
+    ignored: Vec<String>,
     /// One watcher for each file outside them that a compiled module was made from.
     files: HashMap<PathBuf, RecommendedWatcher>,
 }
 
 impl Watching {
-    /// Watches a file no watched folder holds, such as an input a compiler named.
+    /// Watches a file whose edits no watched folder reports, such as an input a compiler named
+    /// outside the project, or a stylesheet of a dependency.
     pub(crate) fn cover(&mut self, file: &Path) {
-        let is_covered = self.files.contains_key(file)
-            || self.folders.iter().any(|folder| file.starts_with(folder));
+        let is_reported = self.folders.iter().any(|folder| {
+            let is_dropped = is_ignored(folder, file, &self.ignored);
+            file.starts_with(folder) && (!is_dropped || is_edited_dependency(file))
+        });
+        let is_covered = is_reported || self.files.contains_key(file);
         if is_covered {
             return;
         }
@@ -143,6 +148,7 @@ pub(crate) fn watch(
             .chain(watched.others.iter().map(PathBuf::as_path))
             .map(Path::to_path_buf)
             .collect(),
+        ignored,
         files: HashMap::new(),
     })
 }
