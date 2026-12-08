@@ -4,8 +4,8 @@
 import { HostPlace } from "#src/manifest/files.js";
 import type { PointExtension } from "#src/pipeline/kinds/definition.js";
 
-import type { DescriptorFacts } from "./dev-contributions.ts";
-import { splitForDevelopment } from "./dev-descriptor.ts";
+import type { DescriptorFacts } from "./dev/dev-contributions.ts";
+import { splitForDevelopment } from "./dev/dev-descriptor.ts";
 import { element } from "./xml.ts";
 
 /** The descriptor one bundled plugin's registrations live in. */

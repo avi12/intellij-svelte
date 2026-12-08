@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.intentions
 
+import com.avi12.intellijsvelte.PRODUCT_NAME
 import com.avi12.intellijsvelte.diagnostics.Diagnostic
 import com.avi12.intellijsvelte.diagnostics.DiagnosticFix
 import com.avi12.intellijsvelte.diagnostics.TextEditFix
@@ -94,6 +95,6 @@ class HostIntentionAction :
 
   private companion object {
     const val TIMEOUT_MS = 1000L
-    const val FAMILY = "intellij-svelte"
+    const val FAMILY = PRODUCT_NAME
   }
 }

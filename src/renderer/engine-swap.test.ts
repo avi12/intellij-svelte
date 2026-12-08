@@ -5,9 +5,9 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { registerStylesheet } from "#src/css/stylesheet/registry.js";
-import { WORKSPACE } from "#src/dev/native/binary.js";
+import { WORKSPACE } from "#src/dev/native/processes/binary.js";
+import { watchAddonBuild } from "#src/native-addon/building/dev-watch.js";
 import { installAddon } from "#src/native-addon/current.js";
-import { watchAddonBuild } from "#src/native-addon/dev-watch.js";
 import { RUNTIME_ADDON } from "#src/native-addon/load.js";
 import { cargoArtifactName } from "#src/native-addon/platform.js";
 import { OpKind } from "#src/protocol/names/ops.js";

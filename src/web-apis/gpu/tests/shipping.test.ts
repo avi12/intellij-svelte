@@ -5,7 +5,7 @@ import path from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { watchGpuAddonOnUse } from "#src/dev/native/optional-addons.js";
+import { watchGpuAddonOnUse } from "#src/dev/native/watch/optional-addons.js";
 import { createReleaseScope } from "#src/ide/session.js";
 import { bundlePlugin } from "#src/pipeline/bundle/bundle.js";
 import { isGpuAddonNeeded } from "#src/pipeline/requirements.js";

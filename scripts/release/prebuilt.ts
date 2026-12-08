@@ -7,7 +7,7 @@ import path from "node:path";
 
 import { z } from "zod";
 
-import { WORKSPACE } from "#src/dev/native/binary.js";
+import { WORKSPACE } from "#src/dev/native/processes/binary.js";
 import { PREBUILT_DIRECTORY } from "#src/native-addon/platform.js";
 
 import { packageVersion, releaseFiles, TARBALL_DIRECTORY } from "./layout.ts";

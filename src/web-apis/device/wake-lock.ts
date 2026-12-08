@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 
 import { holdUntilStop } from "#src/ide/session.js";
+import { NodePlatform } from "#src/lib/node-platform.js";
 
 import { WakeLockType } from "./enums.ts";
 
@@ -16,14 +17,14 @@ function windowsScript(parent: number) {
 
 /** The command that keeps the display awake for as long as it runs, and ends with the process `parent`. */
 export function wakeCommand({ platform, parent }: { platform: NodeJS.Platform; parent: number }) {
-  if (platform === "win32") {
+  if (platform === NodePlatform.WINDOWS) {
     return {
       command: "powershell.exe",
       args: ["-NoProfile", "-NonInteractive", "-Command", windowsScript(parent)]
     };
   }
 
-  if (platform === "darwin") {
+  if (platform === NodePlatform.MAC) {
     return {
       command: "caffeinate",
       args: ["-d", "-i", "-w", String(parent)]

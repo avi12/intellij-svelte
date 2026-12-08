@@ -1,7 +1,8 @@
 import { existsSync, globSync, statSync } from "node:fs";
 import path from "node:path";
 
-const CONFIG_FILE = "intellij-svelte.config.ts";
+import { CONFIG_FILE } from "#src/pipeline/host/host-contract.js";
+
 const EXAMPLES = "examples";
 const BINARY_ENV = "INTELLIJ_SVELTE_HOT";
 const BUILT_CLI = path.join("dist", "cli", "main.js");

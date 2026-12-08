@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { typingFeature } from "#src/app/features/language/editing/typing.js";
-import { iconProviderFeature } from "#src/app/features/language/file-icons.js";
+import { iconProviderFeature } from "#src/app/features/language/markers/file-icons.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 

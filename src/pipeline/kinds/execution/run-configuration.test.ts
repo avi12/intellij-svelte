@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { z } from "zod";
 
 import { configSchema } from "#src/entrypoints/options.js";
-import { splitForDevelopment } from "#src/pipeline/descriptor/dev-descriptor.js";
+import { splitForDevelopment } from "#src/pipeline/descriptor/dev/dev-descriptor.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 
 import { RUN_CONFIGURATIONS_PROPERTY, runConfigurationKind } from "./run-configuration.ts";

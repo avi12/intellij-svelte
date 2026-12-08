@@ -7,9 +7,8 @@ import { pathToFileURL } from "node:url";
 import { z } from "zod";
 
 import { configSchema, type ResolvedConfig } from "#src/entrypoints/options.js";
+import { CONFIG_FILE } from "#src/pipeline/host/host-contract.js";
 
-export const CONFIG_FILE = "intellij-svelte.config.ts";
-/** The folder of the generated host project, inside `outDir`. */
 export const HOST_FOLDER = "host";
 const CONFIG_EXPORT = "config";
 const configModuleSchema = z.object({ [CONFIG_EXPORT]: configSchema });

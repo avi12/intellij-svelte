@@ -1,6 +1,6 @@
 import { registerHooks } from "node:module";
 
-import { ensureAddonBuild } from "#src/native-addon/build.js";
+import { ensureAddonBuild } from "#src/native-addon/building/build.js";
 import { Addon } from "#src/native-addon/platform.js";
 import { svelteHooks } from "#src/vite/loader.js";
 

@@ -1,5 +1,7 @@
 // Names of the addons' files: the shipped `.node` of each platform and the library cargo builds
 
+import { NodePlatform } from "#src/lib/node-platform.js";
+
 /**
  * The package's Node addons: the cargo package of each, the environment variable that names one built elsewhere and what
  * it is, for the messages. The runtime addon ships in every plugin and the devices and GPU addons only in one that imports them;
@@ -102,11 +104,11 @@ export function cargoArtifactName({
   addon = Addon.RUNTIME
 }: AddonPlatform & { addon?: AddonDescription } = {}) {
   const stem = addon.name.replaceAll("-", "_");
-  if (platform === "win32") {
+  if (platform === NodePlatform.WINDOWS) {
     return `${stem}.dll`;
   }
 
-  return platform === "darwin" ? `lib${stem}.dylib` : `lib${stem}.so`;
+  return platform === NodePlatform.MAC ? `lib${stem}.dylib` : `lib${stem}.so`;
 }
 
 /**
@@ -116,5 +118,5 @@ export function cargoArtifactName({
  *   const file = executableName({ name: "svelte-hot" }); // "svelte-hot.exe" on Windows
  */
 export function executableName({ name, platform = process.platform }: { name: string; platform?: string }) {
-  return platform === "win32" ? `${name}.exe` : name;
+  return platform === NodePlatform.WINDOWS ? `${name}.exe` : name;
 }

@@ -7,7 +7,7 @@ import type { JavaConfig } from "#src/java/config.js";
 import { HostPlace } from "#src/manifest/files.js";
 import type { PlannedFile } from "#src/manifest/files.js";
 import { planDeclared, writeDeclared } from "#src/manifest/plan.js";
-import { copyAddons } from "#src/native-addon/build.js";
+import { copyAddons } from "#src/native-addon/building/build.js";
 import { Addon } from "#src/native-addon/platform.js";
 import { withEntrypointPoints } from "#src/pipeline/descriptor/own-points.js";
 import { applyI18n, readI18n, withPrelude } from "#src/toolchain/i18n.js";
@@ -17,7 +17,7 @@ import { bundlePlugin } from "./bundle/bundle.ts";
 import { writeDevelopmentEntry } from "./bundle/development-entry.ts";
 import { renderDevelopmentEntryModule, renderEntryModule } from "./bundle/entry-module.ts";
 import { copyProjectFiles } from "./bundle/project-files.ts";
-import { developmentDescriptor, optionalDescriptorFile } from "./descriptor/development.ts";
+import { developmentDescriptor, optionalDescriptorFile } from "./descriptor/dev/development.ts";
 import { planPointDescriptors, withPointDependencies } from "./descriptor/plugin-points.ts";
 import { renderPluginXml } from "./descriptor/plugin-xml.ts";
 import { discoverEntrypoints } from "./discover.ts";
@@ -30,11 +30,12 @@ import {
   OPTIONAL_DESCRIPTOR,
   stickyNotificationGroupId
 } from "./host/host-contract.ts";
+import { CONFIG_FILE } from "./host/host-contract.ts";
 import { writeHostProject } from "./host/host-project.ts";
 import type { HostFile } from "./kinds/definition.ts";
 import { planBuild } from "./plan.ts";
 import { runPrebuild } from "./prebuild.ts";
-import { CONFIG_FILE, HOST_FOLDER, loadConfig, pluginVersion } from "./project-config.ts";
+import { HOST_FOLDER, loadConfig, pluginVersion } from "./project-config.ts";
 import { renderProjectGate } from "./project-gate.ts";
 import { isDevicesAddonNeeded, isGpuAddonNeeded, requiredPlugins } from "./requirements.ts";
 

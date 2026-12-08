@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { ensureAddonBuild } from "#src/native-addon/build.js";
+import { ensureAddonBuild } from "#src/native-addon/building/build.js";
 import { Addon, cargoArtifactName } from "#src/native-addon/platform.js";
 
 import { toolchain } from "./addon.ts";

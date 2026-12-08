@@ -16,10 +16,14 @@ import { exampleNames, preparationSteps } from "./plan.ts";
 const REPOSITORY = fileURLToPath(new URL("../..", import.meta.url));
 const OUTPUT = path.join(REPOSITORY, ".verify", "examples");
 const BASE_BRANCH = "main";
-/** What one build and verification at a time takes: Gradle's heap with Kotlin's beside it, and the cores they use. */
+/** What one build and verification at a time takes: Gradle's heap, then the verifier's, and the cores they use. */
 const JOB_BYTES = 4 * 1024 ** 3;
 const JOB_CORES = 4;
 const VERIFIER_HEAP = "-Xmx2g";
+/** Compiles Kotlin in each build's own Gradle: the one daemon every build shares runs out of memory under several. */
+const BUILD_ENVIRONMENT = {
+  "ORG_GRADLE_PROJECT_kotlin.compiler.execution.strategy": "in-process"
+};
 const FAILURE_LINES = 40;
 const MS_PER_SECOND = 1000;
 const VERDICT = /^Plugin \S+ against \S+: (.+)$/mu;
@@ -55,9 +59,25 @@ function verifierJar() {
   return path.join(cache, newest);
 }
 
-function logged({ command, args, log }: { command: string; args: string[]; log: string }) {
+function logged({
+  command,
+  args,
+  log,
+  environment = {}
+}: {
+  command: string;
+  args: string[];
+  log: string;
+  environment?: Record<string, string>;
+}) {
   const { promise, resolve } = Promise.withResolvers<boolean>();
-  const child = spawn(command, args, { cwd: REPOSITORY });
+  const child = spawn(command, args, {
+    cwd: REPOSITORY,
+    env: {
+      ...process.env,
+      ...environment
+    }
+  });
   const chunks: Buffer[] = [];
   child.stdout.on("data", (chunk: Buffer) => chunks.push(chunk));
   child.stderr.on("data", (chunk: Buffer) => chunks.push(chunk));
@@ -91,7 +111,8 @@ async function check({ name, tools }: { name: string; tools: Tools }) {
   const isBuilt = await logged({
     command: process.execPath,
     args: [path.join("dist", "cli", "main.js"), "build", "--root", root, "--ide", tools.ide],
-    log: buildLog
+    log: buildLog,
+    environment: BUILD_ENVIRONMENT
   });
   const [zip] = existsSync(distributions) ? globSync("*.zip", { cwd: distributions }) : [];
   const isZipMissing = !isBuilt || zip === undefined;

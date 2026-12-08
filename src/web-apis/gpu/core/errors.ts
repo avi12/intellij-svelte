@@ -2,7 +2,7 @@
 
 import type { z } from "zod";
 
-import type { errorKindSchema } from "./answers.ts";
+import { type errorKindSchema, GpuErrorKind } from "./answers.ts";
 
 class GpuErrorBase {
   readonly message: string;
@@ -28,11 +28,11 @@ export class GPUInternalError extends GpuErrorBase {
  *   const error = gpuError(["validation", "no bind group"]);
  */
 export function gpuError([kind, message]: [z.infer<typeof errorKindSchema>, string]) {
-  if (kind === "out-of-memory") {
+  if (kind === GpuErrorKind.OUT_OF_MEMORY) {
     return new GPUOutOfMemoryError(message);
   }
 
-  return kind === "internal" ? new GPUInternalError(message) : new GPUValidationError(message);
+  return kind === GpuErrorKind.INTERNAL ? new GPUInternalError(message) : new GPUValidationError(message);
 }
 
 /** The web's `uncapturederror` event of a device. */

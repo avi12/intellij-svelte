@@ -5,7 +5,7 @@ import { setImmediate as nextTick } from "node:timers/promises";
 import { provideInDevelopment, providersInDevelopment } from "#src/dev/server/providers.js";
 import { configSchema } from "#src/entrypoints/options.js";
 import type { ExtensionPoint } from "#src/metadata/model.js";
-import { splitForDevelopment } from "#src/pipeline/descriptor/dev-descriptor.js";
+import { splitForDevelopment } from "#src/pipeline/descriptor/dev/dev-descriptor.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKind } from "#src/pipeline/kinds/definition.js";
 import { injectionKind, INJECTIONS_PROPERTY } from "#src/pipeline/kinds/language/injection.js";

@@ -1,7 +1,7 @@
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { ensureAddonBuild } from "#src/native-addon/build.js";
+import { ensureAddonBuild } from "#src/native-addon/building/build.js";
 import { isAddonInstalled } from "#src/native-addon/current.js";
 import type { AddonExports } from "#src/native-addon/index.js";
 import { contentHash, loadHashedCopy, RUNTIME_ADDON } from "#src/native-addon/load.js";

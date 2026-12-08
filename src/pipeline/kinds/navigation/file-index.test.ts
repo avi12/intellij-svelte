@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { configSchema } from "#src/entrypoints/options.js";
 import type { ExtensionPoint } from "#src/metadata/model.js";
-import { splitForDevelopment } from "#src/pipeline/descriptor/dev-descriptor.js";
+import { splitForDevelopment } from "#src/pipeline/descriptor/dev/dev-descriptor.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 
 import { INDEXES_PROPERTY, indexKind } from "./file-index.ts";

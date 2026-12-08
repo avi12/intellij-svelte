@@ -14,13 +14,17 @@ use napi::{Env, Result};
 use napi_derive::napi;
 use nusb::descriptors::TransferType;
 use nusb::transfer::{
-    Buffer, Bulk, BulkOrInterrupt, ControlIn, ControlOut, ControlType, Direction, In, Interrupt,
-    Out, Recipient,
+    Buffer, Bulk, BulkOrInterrupt, ControlIn, ControlOut, Direction, In, Interrupt, Out,
 };
 use nusb::{list_devices, Device, DeviceInfo, Interface, MaybeFuture};
 
 use crate::background::run;
 use crate::error::{closed, ErrorName};
+
+mod setup;
+
+use setup::control;
+pub use setup::UsbControlSetup;
 
 const CONTROL_WAIT: Duration = Duration::from_secs(5);
 /// How often a waiting transfer looks whether the device was closed.
@@ -50,21 +54,6 @@ pub struct UsbEntry {
     pub serial_number: Option<String>,
 }
 
-/// A control request, in the web's words.
-#[napi(object)]
-pub struct UsbControlSetup {
-    /// `standard`, `class` or `vendor`.
-    pub request_type: String,
-    /// `device`, `interface`, `endpoint` or `other`.
-    pub recipient: String,
-    /// `bRequest`.
-    pub request: u8,
-    /// `wValue`.
-    pub value: u16,
-    /// `wIndex`.
-    pub index: u16,
-}
-
 fn failed(error: impl std::fmt::Display) -> napi::Error {
     ErrorName::Network.error(error)
 }
@@ -90,29 +79,6 @@ pub fn list_usb_devices() -> Result<Vec<UsbEntry>> {
             serial_number: device.serial_number().map(str::to_owned),
         })
         .collect())
-}
-
-struct Control {
-    control_type: ControlType,
-    recipient: Recipient,
-}
-
-fn control(setup: &UsbControlSetup) -> std::result::Result<Control, &'static str> {
-    Ok(Control {
-        control_type: match setup.request_type.as_str() {
-            "standard" => ControlType::Standard,
-            "class" => ControlType::Class,
-            "vendor" => ControlType::Vendor,
-            _ => return Err("requestType is standard, class or vendor"),
-        },
-        recipient: match setup.recipient.as_str() {
-            "device" => Recipient::Device,
-            "interface" => Recipient::Interface,
-            "endpoint" => Recipient::Endpoint,
-            "other" => Recipient::Other,
-            _ => return Err("recipient is device, interface, endpoint or other"),
-        },
-    })
 }
 
 #[derive(Default)]
@@ -402,25 +368,5 @@ impl UsbHandle {
         claims.is_closed.store(true, Ordering::Release);
         claims.interfaces.clear();
         self.open = None;
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use crate::usb::{control, UsbControlSetup};
-
-    const GET_DESCRIPTOR: u8 = 6;
-
-    #[test]
-    fn takes_the_web_words_only() {
-        let setup = |request_type: &str| UsbControlSetup {
-            request_type: request_type.to_owned(),
-            recipient: "device".to_owned(),
-            request: GET_DESCRIPTOR,
-            value: 0,
-            index: 0,
-        };
-        assert!(control(&setup("vendor")).is_ok());
-        assert!(control(&setup("reserved")).is_err());
     }
 }

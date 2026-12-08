@@ -21,7 +21,15 @@ export const deviceSchema = z.object({
   limits: limitsSchema
 });
 
-export const errorKindSchema = z.enum(["validation", "out-of-memory", "internal", "lost"]);
+/** What the addon reports about a device, by the names `native/crates/gpu-addon/src/device.rs` sends. */
+export const GpuErrorKind = {
+  VALIDATION: "validation",
+  OUT_OF_MEMORY: "out-of-memory",
+  INTERNAL: "internal",
+  LOST: "lost"
+} as const;
+
+export const errorKindSchema = z.enum(GpuErrorKind);
 export const errorSchema = z.tuple([errorKindSchema, z.string()]);
 
 export const messagesSchema = z.array(

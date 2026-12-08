@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { bannerFeature } from "#src/app/features/language/banner.js";
-import { foldingFeature } from "#src/app/features/language/folding.js";
-import { markersFeature } from "#src/app/features/language/line-markers.js";
+import { bannerFeature } from "#src/app/features/language/markers/banner.js";
+import { foldingFeature } from "#src/app/features/language/markers/folding.js";
+import { markersFeature } from "#src/app/features/language/markers/line-markers.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { DOCUMENT, PROVIDER, startFakeHost } from "./fixtures.ts";

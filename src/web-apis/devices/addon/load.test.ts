@@ -5,7 +5,7 @@ import path from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { watchDevicesAddonOnUse } from "#src/dev/native/optional-addons.js";
+import { watchDevicesAddonOnUse } from "#src/dev/native/watch/optional-addons.js";
 import { bundlePlugin } from "#src/pipeline/bundle/bundle.js";
 import { isDevicesAddonNeeded } from "#src/pipeline/requirements.js";
 import { createFakeDevices } from "#src/web-apis/devices/fixtures/fake-addon.js";

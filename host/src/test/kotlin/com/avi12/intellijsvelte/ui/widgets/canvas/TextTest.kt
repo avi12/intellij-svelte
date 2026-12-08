@@ -1,5 +1,10 @@
 package com.avi12.intellijsvelte.ui.widgets.canvas
 
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.PaintState
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.TextAlign
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.TextBaseline
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.TextStyle
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.measureText
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 

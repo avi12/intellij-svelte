@@ -7,6 +7,8 @@ import { promisify } from "node:util";
 
 import { z } from "zod";
 
+import { NodePlatform } from "#src/lib/node-platform.js";
+
 const SECONDS_PER_MINUTE = 60;
 const MINUTES_PER_HOUR = 60;
 const PERCENT = 100;
@@ -111,14 +113,14 @@ async function readLinuxBattery() {
 /** Asks the system for the battery's state now. */
 export async function readBattery() {
   const run = promisify(execFile);
-  if (process.platform === "win32") {
+  if (process.platform === NodePlatform.WINDOWS) {
     const { stdout } = await run("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", WINDOWS_QUERY], {
       windowsHide: true
     });
     return parseWindowsBattery(stdout);
   }
 
-  if (process.platform === "darwin") {
+  if (process.platform === NodePlatform.MAC) {
     const { stdout } = await run("pmset", ["-g", "batt"]);
     return parseMacBattery(stdout);
   }

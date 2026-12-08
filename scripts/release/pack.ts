@@ -6,9 +6,9 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "no
 import path from "node:path";
 import { parseArgs } from "node:util";
 
-import { WORKSPACE } from "#src/dev/native/binary.js";
+import { WORKSPACE } from "#src/dev/native/processes/binary.js";
+import { platformPackageName } from "#src/native-addon/building/prebuilt.js";
 import { ADDON_TARGETS } from "#src/native-addon/platform.js";
-import { platformPackageName } from "#src/native-addon/prebuilt.js";
 
 import { packageVersion, releaseFiles, TARBALL_DIRECTORY } from "./layout.ts";
 import { missingRelease } from "./prebuilt.ts";

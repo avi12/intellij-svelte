@@ -3,6 +3,7 @@ import { z } from "zod";
 import { Wait } from "#src/extensions/wait.js";
 import { HostPlace } from "#src/manifest/files.js";
 import { extensionModel } from "#src/metadata/model-source.js";
+import { PLATFORM_PLUGIN } from "#src/metadata/model.js";
 import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 import { planExtension, type PlannedExtension } from "#src/toolchain/extensions.js";
 
@@ -11,7 +12,6 @@ import type { EntrypointKindDefinition } from "./definition.ts";
 
 const EXTENSIONS_MODULE = `${PACKAGE_NAME}/extensions`;
 const EXPORT_NAME = "extension";
-const PLATFORM_NAMESPACE = "com.intellij";
 
 const definitionSchema = z.object({
   point: z.string(),
@@ -92,7 +92,7 @@ export const extensionKind = {
       extensions: extensions.filter(isPlatform).flatMap(extension => extension.xml),
       pointExtensions: extensions
         .filter(extension => !isPlatform(extension))
-        .map(({ plugin, namespace = PLATFORM_NAMESPACE, xml }) => ({
+        .map(({ plugin, namespace = PLATFORM_PLUGIN, xml }) => ({
           plugin,
           namespace,
           xml

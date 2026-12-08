@@ -5,6 +5,7 @@ import type { NativeGpuDevice } from "#src/web-apis/gpu/addon/exports.js";
 import { trackGpu } from "#src/web-apis/gpu/addon/load.js";
 import { GpuRenderBundleEncoder } from "#src/web-apis/gpu/commands/bundle.js";
 import { GpuCommandEncoder } from "#src/web-apis/gpu/commands/encoder.js";
+import { GpuErrorKind } from "#src/web-apis/gpu/core/answers.js";
 import { deviceSchema, errorSchema, webLimits } from "#src/web-apis/gpu/core/answers.js";
 import { DeviceCore } from "#src/web-apis/gpu/core/device-core.js";
 import { gpuError, GPUUncapturedErrorEvent, notSupported } from "#src/web-apis/gpu/core/errors.js";
@@ -26,9 +27,9 @@ import { GpuQueue } from "./queue.ts";
 import { GpuTexture } from "./texture.ts";
 
 const ERROR_FILTERS = {
-  validation: 0,
-  "out-of-memory": 1,
-  internal: 2
+  [GpuErrorKind.VALIDATION]: 0,
+  [GpuErrorKind.OUT_OF_MEMORY]: 1,
+  [GpuErrorKind.INTERNAL]: 2
 } as const;
 
 /** The web's `GPUDevice`. */
@@ -64,7 +65,7 @@ export class GpuDevice extends EventTarget implements GPUDevice {
   }
 
   private report([kind, message]: ReturnType<typeof errorSchema.parse>) {
-    if (kind === "lost") {
+    if (kind === GpuErrorKind.LOST) {
       this.loseWith({
         __brand: "GPUDeviceLostInfo",
         reason: "unknown",

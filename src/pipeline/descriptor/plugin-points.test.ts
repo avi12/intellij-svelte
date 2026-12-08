@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { withOptionalDependencies } from "./dev-descriptor.ts";
+import { withOptionalDependencies } from "./dev/dev-descriptor.ts";
 import { planPointDescriptors, splitPointDescriptors, withPointDependencies } from "./plugin-points.ts";
 
 const EXTENSIONS = [

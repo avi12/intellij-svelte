@@ -1,7 +1,8 @@
+import { PLATFORM_PLUGIN } from "#src/metadata/model.js";
+
 import { ApiStatus, Area, AttributeType, PointKind } from "./model.ts";
 import type { ExtensionPoint, Model } from "./model.ts";
 
-const PLATFORM_PLUGIN = "com.intellij";
 const COLUMN_WIDTH = 10;
 const LABEL_WIDTH = 34;
 

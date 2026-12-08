@@ -19,9 +19,9 @@ import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 
-import { Binary, WORKSPACE } from "#src/dev/native/binary.js";
+import { Binary, WORKSPACE } from "#src/dev/native/processes/binary.js";
+import { PLATFORM_PACKAGE_FOLDER, platformPackageName } from "#src/native-addon/building/prebuilt.js";
 import { executableName, hostTarget } from "#src/native-addon/platform.js";
-import { PLATFORM_PACKAGE_FOLDER, platformPackageName } from "#src/native-addon/prebuilt.js";
 
 const DEPENDENCIES = ["es-module-lexer", "svelte", "vite", "zod"];
 const WAIT_MILLISECONDS = 100;

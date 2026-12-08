@@ -2,7 +2,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { Binary, WORKSPACE } from "#src/dev/native/binary.js";
+import { Binary, WORKSPACE } from "#src/dev/native/processes/binary.js";
+import { platformPackageName } from "#src/native-addon/building/prebuilt.js";
 import {
   Addon,
   ADDON_TARGETS,
@@ -10,7 +11,6 @@ import {
   executableName,
   PREBUILT_DIRECTORY
 } from "#src/native-addon/platform.js";
-import { platformPackageName } from "#src/native-addon/prebuilt.js";
 
 /** The folder of the platform packages' tarballs, which CI packs: only there does a program stay executable. */
 export const TARBALL_DIRECTORY = "native/tarballs";

@@ -1,6 +1,6 @@
 package com.avi12.intellijsvelte.ui.widgets.canvas.paint
 
-import com.avi12.intellijsvelte.ui.widgets.canvas.CommandReader
+import com.avi12.intellijsvelte.ui.widgets.canvas.commands.CommandReader
 import java.awt.Color
 import java.awt.LinearGradientPaint
 import java.awt.MultipleGradientPaint.CycleMethod

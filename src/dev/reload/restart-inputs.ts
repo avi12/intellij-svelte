@@ -2,7 +2,7 @@ import { existsSync, statSync, watch } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { CargoLayout } from "#src/dev/native/binary.js";
+import { CargoLayout } from "#src/dev/native/processes/binary.js";
 
 /** An input a running dev server cannot apply: where it is, and what to do about a change to it. */
 export interface RestartInput {

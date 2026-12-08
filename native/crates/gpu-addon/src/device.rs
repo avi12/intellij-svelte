@@ -18,18 +18,42 @@ pub mod tasks;
 
 type Messages = Arc<Mutex<Vec<(&'static str, String)>>>;
 
-fn push(messages: &Messages, kind: &'static str, message: String) {
+fn push(messages: &Messages, kind: ErrorKind, message: String) {
     messages
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
-        .push((kind, message));
+        .push((kind.name(), message));
 }
 
-fn error_parts(error: &wgpu::Error) -> (&'static str, String) {
+/// What a message of a device is about, by the names `src/web-apis/gpu/core/answers.ts` reads.
+#[derive(Clone, Copy)]
+enum ErrorKind {
+    Validation,
+    OutOfMemory,
+    Internal,
+    Lost,
+}
+
+impl ErrorKind {
+    const fn name(self) -> &'static str {
+        match self {
+            Self::Validation => "validation",
+            Self::OutOfMemory => "out-of-memory",
+            Self::Internal => "internal",
+            Self::Lost => "lost",
+        }
+    }
+}
+
+/// The numbers `src/web-apis/gpu/device/device.ts` sends for an error scope's filter.
+const VALIDATION_FILTER: u32 = 0;
+const OUT_OF_MEMORY_FILTER: u32 = 1;
+
+fn error_parts(error: &wgpu::Error) -> (ErrorKind, String) {
     let kind = match error {
-        wgpu::Error::OutOfMemory { .. } => "out-of-memory",
-        wgpu::Error::Validation { .. } => "validation",
-        wgpu::Error::Internal { .. } => "internal",
+        wgpu::Error::OutOfMemory { .. } => ErrorKind::OutOfMemory,
+        wgpu::Error::Validation { .. } => ErrorKind::Validation,
+        wgpu::Error::Internal { .. } => ErrorKind::Internal,
     };
     (kind, error.to_string())
 }
@@ -65,7 +89,7 @@ impl GpuDevice {
         device.set_device_lost_callback(move |reason, message| {
             let is_unasked = reason == wgpu::DeviceLostReason::Unknown;
             if is_unasked {
-                push(&lost, "lost", message);
+                push(&lost, ErrorKind::Lost, message);
             }
         });
         Self {
@@ -107,8 +131,8 @@ impl GpuDevice {
     pub fn push_error_scope(&self, filter: u32) -> napi::Result<()> {
         let mut open = self.open_mut()?;
         let filter = match filter {
-            0 => wgpu::ErrorFilter::Validation,
-            1 => wgpu::ErrorFilter::OutOfMemory,
+            VALIDATION_FILTER => wgpu::ErrorFilter::Validation,
+            OUT_OF_MEMORY_FILTER => wgpu::ErrorFilter::OutOfMemory,
             _ => wgpu::ErrorFilter::Internal,
         };
         let scope = open.device.push_error_scope(filter);
@@ -125,7 +149,11 @@ impl GpuDevice {
             .pop()
             .ok_or_else(|| GpuError::operation("no error scope was pushed"))?;
         let error = pollster::block_on(scope.pop());
-        Ok(json!(error.as_ref().map(error_parts)).to_string())
+        let parts = error
+            .as_ref()
+            .map(error_parts)
+            .map(|(kind, message)| (kind.name(), message));
+        Ok(json!(parts).to_string())
     }
 
     /// The errors nothing caught since the last call, as `[kind, message]` JSON.

@@ -9,6 +9,7 @@ import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.widgets.canvas.surface.CanvasSurface
 import com.intellij.ui.scale.JBUIScale
 
 /** The native `<canvas>`: painted by Java2D, so it needs no browser. */

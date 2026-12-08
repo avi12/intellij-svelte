@@ -3,7 +3,6 @@ package com.avi12.intellijsvelte.webview.page
 import com.avi12.intellijsvelte.ide.appearance.ThemeWatcher
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.ui.style.cursor.Cursors
-import com.avi12.intellijsvelte.webview.assets.AssetResourceHandler
 import com.avi12.intellijsvelte.webview.assets.AssetServer
 import com.avi12.intellijsvelte.webview.assets.WebViewSource
 import com.avi12.intellijsvelte.webview.theme.IdeTheme
@@ -13,16 +12,8 @@ import com.intellij.ui.jcef.JBCefBrowserBase
 import com.intellij.ui.jcef.JBCefJSQuery
 import org.cef.browser.CefBrowser
 import org.cef.browser.CefFrame
-import org.cef.callback.CefMediaAccessCallback
 import org.cef.handler.CefLoadHandlerAdapter
-import org.cef.handler.CefPermissionHandler
-import org.cef.handler.CefRequestHandlerAdapter
-import org.cef.handler.CefResourceHandler
-import org.cef.handler.CefResourceRequestHandler
-import org.cef.handler.CefResourceRequestHandlerAdapter
-import org.cef.misc.BoolRef
 import org.cef.network.CefRequest
-import java.net.URI
 import javax.swing.JComponent
 
 /**
@@ -64,12 +55,12 @@ internal class JcefPageView(
       PageSignal.parse(payload)?.let(::receive)
       null
     }
-    browser.jbCefClient.addRequestHandler(Requests(), browser.cefBrowser)
+    browser.jbCefClient.addRequestHandler(PageRequests(ORIGIN) { server }, browser.cefBrowser)
     browser.jbCefClient.addLoadHandler(Loads(), browser.cefBrowser)
     browser.jbCefClient.addDisplayHandler(tooltips, browser.cefBrowser)
     browser.jbCefClient.addDisplayHandler(PageCursor(browser.component), browser.cefBrowser)
     // Each view has a client of its own, so the one permission handler a client takes is this view's.
-    browser.jbCefClient.cefClient.addPermissionHandler(Permissions())
+    browser.jbCefClient.cefClient.addPermissionHandler(PagePermissions(ORIGIN) { allowedMedia })
     ThemeWatcher(this, ::pushTheme)
   }
 
@@ -137,57 +128,6 @@ internal class JcefPageView(
         waiting.toList().also { waiting.clear() }
       }
     messages.forEach { run(PageShim.receiveCall(it)) }
-  }
-
-  /** The path of a request to [ORIGIN], without its query; null for a request to anywhere else. */
-  private fun localPath(url: String?): String? =
-    url?.takeIf { it.startsWith("$ORIGIN/") }?.let { runCatching { URI(it).rawPath }.getOrNull() }
-
-  private inner class Requests : CefRequestHandlerAdapter() {
-    override fun getResourceRequestHandler(
-      browser: CefBrowser?,
-      frame: CefFrame?,
-      request: CefRequest?,
-      isNavigation: Boolean,
-      isDownload: Boolean,
-      requestInitiator: String?,
-      disableDefaultHandling: BoolRef?
-    ): CefResourceRequestHandler? {
-      val assets = server ?: return null
-      val path = localPath(request?.url) ?: return null
-      return object : CefResourceRequestHandlerAdapter() {
-        override fun getResourceHandler(
-          browser: CefBrowser?,
-          frame: CefFrame?,
-          request: CefRequest?
-        ): CefResourceHandler = AssetResourceHandler(assets.respond(path))
-      }
-    }
-  }
-
-  private inner class Permissions : CefPermissionHandler {
-    override fun onRequestMediaAccessPermission(
-      browser: CefBrowser?,
-      frame: CefFrame?,
-      requestingUrl: String?,
-      requestedPermissions: Int,
-      callback: CefMediaAccessCallback?
-    ): Boolean {
-      val granted =
-        grantedMedia(
-          requested = requestedPermissions,
-          allowed = allowedMedia,
-          requestingUrl = requestingUrl,
-          localOrigin = ORIGIN
-        )
-      val isRefused = granted == 0
-      if (isRefused) {
-        callback?.Cancel()
-      } else {
-        callback?.Continue(granted)
-      }
-      return true
-    }
   }
 
   private inner class Loads : CefLoadHandlerAdapter() {

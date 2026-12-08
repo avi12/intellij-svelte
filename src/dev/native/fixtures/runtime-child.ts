@@ -1,4 +1,4 @@
-import { createCompiler } from "#src/dev/native/compiler.js";
+import { createCompiler } from "#src/dev/native/compiler/compiler.js";
 import type { RuntimeMessage } from "#src/dev/native/protocol.js";
 import { connectRuntime } from "#src/dev/native/runtime.js";
 import { createStdioTransport, reserveStdout } from "#src/transport/stdio.js";

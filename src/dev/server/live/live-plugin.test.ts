@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setImmediate as nextTick } from "node:timers/promises";
 
-import { checkinFeature } from "#src/app/features/project/checkin.js";
+import { checkinFeature } from "#src/app/features/project/vcs/checkin.js";
 import { openDevelopmentSession, runPluginInDevelopment } from "#src/dev/server/session.js";
 import { holdUntilStop } from "#src/ide/session.js";
 import type { Frame } from "#src/messaging/frame.js";

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { element } from "#src/pipeline/descriptor/xml.js";
+import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 import { hostClass } from "#src/pipeline/host/host-contract.js";
 import type { EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js";
 import type { Intention } from "#src/protocol/areas/language/intentions.js";
@@ -26,7 +27,7 @@ export const INTENTION_ACTION_CLASS = hostClass("intentions.HostIntentionAction"
 /** The key of `intellij-svelte.properties` the host reads the intentions providers from. */
 export const INTENTIONS_PROPERTY = "intentions";
 const EXPORT_NAME = "intentions";
-const CATEGORY = "intellij-svelte";
+const CATEGORY = PACKAGE_NAME;
 
 /** `<name>.intentions.ts`: the actions of the Alt+Enter menu at the caret, each a title and text edits. */
 export const intentionsKind = {

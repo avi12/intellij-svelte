@@ -5,7 +5,7 @@ import { configSchema } from "#src/entrypoints/options.js";
 import { PointType } from "#src/extensions/point/point-type.js";
 import { ExtensionPointArea } from "#src/manifest/declarative.js";
 import { planDeclared } from "#src/manifest/plan.js";
-import { splitForDevelopment } from "#src/pipeline/descriptor/dev-descriptor.js";
+import { splitForDevelopment } from "#src/pipeline/descriptor/dev/dev-descriptor.js";
 import { withEntrypointPoints } from "#src/pipeline/descriptor/own-points.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 

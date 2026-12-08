@@ -1,4 +1,5 @@
 import { isPureBean } from "#src/metadata/census.js";
+import { PLATFORM_PLUGIN } from "#src/metadata/model.js";
 import { ApiStatus, AttributeType, AttributeVia } from "#src/metadata/model.js";
 import type { BeanAttribute, ExtensionPoint, Model } from "#src/metadata/model.js";
 
@@ -11,7 +12,6 @@ import type { BeanEnum } from "./generate-enums.ts";
 // the build's validation all come from that one file; the enums its
 // attributes take are in src/manifest/generated/enums.ts beside it.
 
-const PLATFORM_PLUGIN = "com.intellij";
 const LINE_WIDTH = 120;
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/u;
 // How the platform names an attribute that holds a class (the convention DevKit's own inspections go by).
