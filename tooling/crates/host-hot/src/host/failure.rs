@@ -76,6 +76,12 @@ impl Failure {
         }
     }
 
+    /// The running IDE holds a host nothing more can be applied to: contributions would name
+    /// classes of the other package.
+    pub(crate) fn is_host_moved(&self) -> bool {
+        self.reason == Reason::HostMoved
+    }
+
     /// What the agent answered after `failed`; nothing when the plugin is merely not loaded yet,
     /// which is no failure of the build.
     pub(crate) fn of_agent(said: &str) -> Option<Self> {

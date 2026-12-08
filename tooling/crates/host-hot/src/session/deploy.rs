@@ -137,6 +137,13 @@ impl Session<'_> {
             // The whole new build is there for the IDE's next start, whatever it takes now
             self.install_once_closed();
         }
+        if self
+            .said_pending
+            .as_ref()
+            .is_some_and(Failure::is_host_moved)
+        {
+            return Ok(());
+        }
         let blocked = blocked_by(plan, is_attached);
         let classes = match &blocked {
             Some(failure) => Classes::Waiting(failure.clone(), BTreeMap::new()),
@@ -161,7 +168,8 @@ impl Session<'_> {
             is_code_old,
             renewed: &renewed,
         };
-        let is_applied = !is_to_apply || self.apply_live(&changes, started)?;
+        let is_moved = waiting.as_ref().is_some_and(Failure::is_host_moved);
+        let is_applied = !is_to_apply || is_moved || self.apply_live(&changes, started)?;
         match waiting {
             Some(failure) => {
                 self.say_pending(failure)?;

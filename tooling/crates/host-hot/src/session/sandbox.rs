@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 
 use crate::build::process::{self, GradleTask, Priority};
 use crate::error::{Error, Result};
+use crate::host::failure::Failure;
 use crate::host::live_apply::Changes;
 use crate::jvm::attach::hot::{hand_before_start, rewrite_installed};
 use crate::jvm::attach::install::sandbox_jar;
@@ -61,6 +62,10 @@ impl Session<'_> {
         let Some((waiting, renewed)) = self.swap_sandbox()?.waiting_and_renewed() else {
             return Ok(());
         };
+        let is_moved = waiting.as_ref().is_some_and(Failure::is_host_moved);
+        if is_moved {
+            return waiting.map_or(Ok(()), |failure| self.say_pending(failure));
+        }
         let files: Vec<String> = self.running.snapshot.keys().cloned().collect();
         let changes = Changes {
             files: &files,
