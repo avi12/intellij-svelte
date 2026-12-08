@@ -3,8 +3,8 @@ import java.util.zip.ZipFile
 
 plugins {
   kotlin("jvm") version "2.4.21"
-  id("org.jetbrains.intellij.platform") version "2.20.0"
-  id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
+  id("org.jetbrains.intellij.platform") version "2.20.1"
+  id("org.jlleitschuh.gradle.ktlint") version "15.0.0"
   id("io.gitlab.arturbosch.detekt") version "1.23.8"
 }
 
@@ -50,7 +50,7 @@ dependencies {
       bundledPlugin("com.intellij.modules.jcef")
     }
   }
-  testImplementation(platform("org.junit:junit-bom:5.13.4"))
+  testImplementation(platform("org.junit:junit-bom:6.1.3"))
   testImplementation("org.junit.jupiter:junit-jupiter")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }

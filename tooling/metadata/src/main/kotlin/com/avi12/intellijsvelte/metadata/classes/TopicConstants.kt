@@ -73,7 +73,8 @@ internal object TopicConstants {
     ): FieldVisitor? {
       val listener = signature?.let(LISTENER::find)?.groupValues?.get(1)
       val isConstant = access and Opcodes.ACC_STATIC != 0 && descriptor == TOPIC_DESCRIPTOR
-      if (!isConstant || listener == null) {
+      val isOtherField = !isConstant || listener == null
+      if (isOtherField) {
         return null
       }
       val position = found.size

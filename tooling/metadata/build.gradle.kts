@@ -13,7 +13,7 @@ repositories {
 dependencies {
   // Reads class files without loading them; a dependency of this tool only, never of a plugin
   implementation("org.ow2.asm:asm:9.10.1")
-  testImplementation(platform("org.junit:junit-bom:5.13.4"))
+  testImplementation(platform("org.junit:junit-bom:6.1.3"))
   testImplementation("org.junit.jupiter:junit-jupiter")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }

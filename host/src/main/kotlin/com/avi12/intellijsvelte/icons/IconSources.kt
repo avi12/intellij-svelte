@@ -25,7 +25,8 @@ internal object IconSources {
     val file = runCatching { pathOfAddress(path) }.getOrNull() ?: return null
     val extension = file.toString().substringAfterLast('.', "").lowercase()
     val isImage = extension in extensions
-    if (!isImage || !Files.isRegularFile(file)) {
+    val isUnreadable = !isImage || !Files.isRegularFile(file)
+    if (isUnreadable) {
       return null
     }
     return runCatching { IconLoader.findIcon(file.toUri().toURL()) }.getOrNull()

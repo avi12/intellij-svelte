@@ -87,7 +87,8 @@ internal object StyleApplier {
     style: Style
   ) {
     val isStyled = style.hasFont
-    if (!isStyled && !look.isFontStyled) {
+    val isFontUntouched = !isStyled && !look.isFontStyled
+    if (isFontUntouched) {
       return
     }
     control.font = derive(look.font, style).takeIf { isStyled } ?: look.font
@@ -113,7 +114,8 @@ internal object StyleApplier {
     style: Style
   ) {
     val isSized = style.hasSize
-    if (!isSized && !look.isSizeStyled) {
+    val isSizeUntouched = !isSized && !look.isSizeStyled
+    if (isSizeUntouched) {
       return
     }
     look.isSizeStyled = isSized
