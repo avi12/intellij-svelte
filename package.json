@@ -186,6 +186,8 @@
     "host:lint": "avi12-lint --only=kotlin",
     "host:check": "cd host && gradlew compileKotlin test",
     "example": "node scripts/example/example.ts",
+    "verify:examples": "node scripts/example/verify.ts",
+    "scaffold": "node scripts/scaffold/scaffold.ts",
     "lint:rules": "avi12-lint",
     "prepare": "simple-git-hooks",
     "release:prebuilt": "node scripts/release/prebuilt.ts",
@@ -205,7 +207,7 @@
     "eslint-plugin-svelte": "3.24.1",
     "fallow": "2.103.0",
     "globals": "^17.13.0",
-    "lint-config": "github:avi12/lint-config#v0.13.4",
+    "lint-config": "github:avi12/lint-config#v0.14.0",
     "lint-staged": "^17.6.0",
     "oxfmt": "^0.79.0",
     "oxlint": "1.94.0",
@@ -230,9 +232,6 @@
   },
   "simple-git-hooks": {
     "pre-commit": "bunx lint-staged"
-  },
-  "lint-staged": {
-    "*.{ts,js,svelte,json}": "avi12-lint --fix"
   },
   "engines": {
     "node": ">=24"

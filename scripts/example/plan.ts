@@ -50,13 +50,51 @@ function pluginFolder({ repository, plugin }: { repository: string; plugin: stri
   const folders = [path.join(repository, EXAMPLES, plugin), path.resolve(repository, plugin)];
   const found = folders.find(folder => existsSync(path.join(folder, CONFIG_FILE)));
   if (found === undefined) {
-    const names = globSync(`${EXAMPLES}/*/${CONFIG_FILE}`, { cwd: repository })
-      .map(file => path.basename(path.dirname(file)))
-      .toSorted();
+    const names = exampleNames(repository);
     throw new Error(`no plugin "${plugin}": pass one of ${names.join(", ")}, or a folder that holds ${CONFIG_FILE}`);
   }
 
   return found;
+}
+
+/**
+ * What a plugin's build needs first: the framework build when `dist/` is missing or older than its sources, and
+ * `cargo build` unless `INTELLIJ_SVELTE_HOT` names a binary.
+ *
+ * @example
+ * preparationSteps({ repository: "." });
+ *
+ * @param options - The repository, and the environment to read.
+ */
+export function preparationSteps({ repository, env = process.env }: { repository: string; env?: NodeJS.ProcessEnv }) {
+  const steps: Step[] = [];
+  if (isFrameworkStale(repository)) {
+    steps.push({
+      label: "build the framework",
+      command: process.execPath,
+      args: [path.join("scripts", "pack", "build.ts")],
+      cwd: repository
+    });
+  }
+
+  // cargo skips what is current, so this keeps the binary as new as its sources
+  if (env[BINARY_ENV] === undefined) {
+    steps.push({
+      label: "build svelte-hot",
+      command: "cargo",
+      args: ["build", "--release"],
+      cwd: repository
+    });
+  }
+
+  return steps;
+}
+
+/** The folders of `examples/` that hold a plugin. */
+export function exampleNames(repository: string) {
+  return globSync(`${EXAMPLES}/*/${CONFIG_FILE}`, { cwd: repository })
+    .map(file => path.basename(path.dirname(file)))
+    .toSorted();
 }
 
 /**
@@ -83,26 +121,10 @@ export function planExample({
     repository,
     plugin
   });
-  const steps: Step[] = [];
-  if (isFrameworkStale(repository)) {
-    steps.push({
-      label: "build the framework",
-      command: process.execPath,
-      args: [path.join("scripts", "pack", "build.ts")],
-      cwd: repository
-    });
-  }
-
-  // cargo skips what is current, so this keeps the binary as new as its sources
-  if (env[BINARY_ENV] === undefined) {
-    steps.push({
-      label: "build svelte-hot",
-      command: "cargo",
-      args: ["build", "--release"],
-      cwd: repository
-    });
-  }
-
+  const steps = preparationSteps({
+    repository,
+    env
+  });
   steps.push({
     label: "start dev",
     command: process.execPath,
