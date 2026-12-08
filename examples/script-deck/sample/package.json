@@ -1,0 +1,9 @@
+{
+  "name": "script-deck-sample",
+  "private": true,
+  "scripts": {
+    "hello": "node -e \"console.log('Hello from Script Deck')\"",
+    "time": "node -e \"console.log(new Date().toLocaleTimeString())\"",
+    "fail": "node -e \"process.exit(1)\""
+  }
+}

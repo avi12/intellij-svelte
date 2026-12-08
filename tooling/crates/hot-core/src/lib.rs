@@ -27,7 +27,8 @@ pub use module_id::ModuleId;
 
 /// Returns the `JavaScript` of a served module with each import specifier, each literal dynamic one
 /// and each dependency of `import.meta.hot.accept` replaced by what `rewrite` gives: for a host
-/// whose runtime names modules differently, such as by URL.
+/// whose runtime names modules differently, such as by URL. Such a host answers JSON as
+/// `JavaScript`, so `with { type: "json" }` is taken out.
 ///
 /// # Errors
 ///
@@ -40,7 +41,7 @@ pub fn rewrite_imports(
     code::transform::transform(
         id,
         code,
-        code::transform::Language::JavaScript,
+        code::transform::Language::JavaScriptByUrl,
         &Defines::default(),
         Some(&mut rewrite),
     )

@@ -270,6 +270,8 @@
     ".verify/**",
     "src/bridge/generated/**",
     "src/extensions/generated/**",
-    "src/theme/generated/**"
+    "src/theme/generated/**",
+    // What the showcases are run on, with the mistakes they point out on purpose
+    "examples/*/sample/**"
   ]
 }
