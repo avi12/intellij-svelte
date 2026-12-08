@@ -884,9 +884,9 @@ never restarts your IDE: one that does not show the plugin yet loads it at its n
   macOS, `$XDG_DATA_HOME` or `~/.local/share` on Linux). A license you apply in it, and what you trust, stays for every
   plugin and every later run. You apply it yourself once: nothing is copied from your own IDE
 - Stopping `dev` leaves it running; `dev --sandbox` rejoins it without restarting anything
-- One plugin at a time: while it runs, `dev --sandbox` in another plugin is refused, with the reason. Two plugins built
-  with intellij-svelte cannot yet share an IDE, as their services have the same class names (this holds for installed
-  plugins too). Close the test IDE to test another plugin; the license stays
+- While it runs, `dev --sandbox` in another plugin loads that plugin into it, with the same hot swap. It loads once a
+  project is open in the test IDE, and only if the IDE can load it without a restart. A plugin you joined this way is
+  not loaded after the IDE restarts: run its `dev --sandbox` again
 
 Everything else applies to the running IDE too, without reloading the plugin or restarting it:
 
