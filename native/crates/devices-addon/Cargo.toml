@@ -14,13 +14,13 @@ gilrs = { version = "=0.11.2", default-features = false, features = ["xinput"] }
 hidapi = { version = "=2.6.7", default-features = false, features = ["linux-native-basic-udev", "windows-native"] }
 image = { workspace = true }
 midir = "=0.11.2"
-napi = { version = "=3.16.3", default-features = false, features = ["napi8"] }
-napi-derive = "=3.7.2"
+napi = { version = "=3.17.0", default-features = false, features = ["napi8"] }
+napi-derive = "=3.8.0"
 nusb = "=0.2.9"
 serialport = { version = "=4.10.1", default-features = false }
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "=0.62.2", features = [
+windows = { version = "=0.101.0", features = [
   "Devices_Bluetooth",
   "Devices_Bluetooth_Advertisement",
   "Devices_Bluetooth_GenericAttributeProfile",
@@ -34,7 +34,7 @@ windows = { version = "=0.62.2", features = [
 ] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-objc2 = "=0.6.4"
+objc2 = "=0.6.5"
 objc2-core-location = { version = "=0.3.2", default-features = false, features = [
   "std",
   "CLLocation",

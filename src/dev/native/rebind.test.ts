@@ -96,7 +96,10 @@ test("an edit of an imported module keeps the component and the rune state it sh
   );
   function shown() {
     flushSync();
-    return JSON.stringify(target, (key, value: unknown) => (key === "parent" ? undefined : value));
+    // Svelte hangs its dev metadata, which refers back to itself, on every node
+    return JSON.stringify(target, (key, value: unknown) =>
+      key === "parent" || key === "__svelte_meta" ? undefined : value
+    );
   }
 
   instance.bump();

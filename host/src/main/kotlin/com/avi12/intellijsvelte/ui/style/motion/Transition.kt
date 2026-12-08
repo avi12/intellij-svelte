@@ -92,7 +92,8 @@ internal data class Transitions(
       val (key, rest) = text.split(' ').let { it.first() to it.drop(1).map(String::toDoubleOrNull) }
       val numbers = rest.filterNotNull()
       val isWhole = numbers.size == rest.size && numbers.size == CONTROL_POINTS + 2
-      if (!isWhole || numbers.first() <= 0) {
+      val isMalformed = !isWhole || numbers.first() <= 0
+      if (isMalformed) {
         return null
       }
       val easing = Easing.of(numbers.subList(1, 1 + CONTROL_POINTS)) ?: return null

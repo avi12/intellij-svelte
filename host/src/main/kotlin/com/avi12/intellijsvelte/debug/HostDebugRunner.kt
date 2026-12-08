@@ -28,7 +28,8 @@ class HostDebugRunner : GenericProgramRunner<RunnerSettings>() {
     profile: RunProfile
   ): Boolean {
     val isDebugging = executorId == DefaultDebugExecutor.EXECUTOR_ID
-    if (!isDebugging || profile !is HostRunConfiguration) {
+    val isOtherRun = !isDebugging || profile !is HostRunConfiguration
+    if (isOtherRun) {
       return false
     }
     return RunSpecHandle(profile.type).spec.debugFilePatterns.isNotEmpty()

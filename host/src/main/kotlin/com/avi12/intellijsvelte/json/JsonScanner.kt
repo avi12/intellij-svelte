@@ -52,8 +52,11 @@ internal class JsonScanner(
     return match.value
   }
 
+  private val isAtWhitespace: Boolean
+    get() = !isAtEnd && text[position] in WHITESPACE
+
   fun skipWhitespace() {
-    while (!isAtEnd && text[position] in WHITESPACE) {
+    while (isAtWhitespace) {
       position += 1
     }
   }

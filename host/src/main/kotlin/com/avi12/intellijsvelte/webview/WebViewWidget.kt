@@ -81,7 +81,8 @@ internal class WebViewWidget(
   }
 
   private fun load() {
-    if (!isLoadQueued || isDisposed) {
+    val isLoadUnwanted = !isLoadQueued || isDisposed
+    if (isLoadUnwanted) {
       return
     }
     isLoadQueued = false

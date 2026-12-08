@@ -82,7 +82,8 @@ internal class FieldSuggestions(
     field.document.addDocumentListener(
       object : DocumentAdapter() {
         override fun textChanged(event: DocumentEvent) {
-          if (!isWriting && field.isFocusOwner) {
+          val isTypedByUser = !isWriting && field.isFocusOwner
+          if (isTypedByUser) {
             SwingUtilities.invokeLater { suggest() }
           }
         }

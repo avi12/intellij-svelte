@@ -64,7 +64,8 @@ internal class EnvironmentReporter(
   /** Sends the features unless the app already has them; a new run of the app has none, so it passes [isForced]. */
   fun report(isForced: Boolean = false) {
     val current = probePlatform()
-    if (!isForced && current == last) {
+    val isAlreadySent = !isForced && current == last
+    if (isAlreadySent) {
       return
     }
     last = current

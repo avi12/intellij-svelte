@@ -31,7 +31,8 @@ private object LinkReferenceProvider : PsiReferenceProvider() {
     val file = psiFile.originalFile.virtualFile
     val document = psiFile.viewProvider.document
     val isCovered = file != null && LanguageKind.REFERENCES.covering(psiFile.project, file.name).isNotEmpty()
-    if (!isCovered || document == null) {
+    val isUnsupported = !isCovered || document == null
+    if (isUnsupported) {
       return PsiReference.EMPTY_ARRAY
     }
     val range = element.textRange
