@@ -228,6 +228,8 @@ folder (`src/pipeline/environment/test-ide.ts`, the property `intellij.svelte.te
   rewrites its jar, and writes `guests/<plugin name>`: its exchange folder, plugin folder and, with `--open`, a
   project. The agent watches that exchange folder as its own; the host of the plugin the IDE started with loads the
   plugin folder (`dev/internal/InternalPluginLoading.kt`) and answers `ok` or why not in `loaded.txt`
+  Today it answers why not whenever a plugin with this host is loaded: the platform keys a service by its class name,
+  so a second host gets the first one's services (`ClassCastException`)
 - Else start: Gradle's `testIdeLaunch` writes the command of `runIde` into `build/test-ide`, and `host-hot` starts it as
   a process of its own, so that ending `dev` leaves the IDE. It starts without `idea.auto.reload.plugins`, which
   `runIde` adds as it runs: the IDE never reloads a plugin by itself
