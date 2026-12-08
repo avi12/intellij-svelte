@@ -171,7 +171,7 @@ impl<O: Outbox> Session<O> {
         // The entry is generated: a removed file it still imports (an entrypoint) is gone for good
         // once the entry is written again, and until then what changed waits for that
         let removed = self.graph.removed_from_under_the_entry();
-        changed.retain(|id| !removed.contains(id));
+        changed.retain(|id| !self.graph.is_gone(id));
         let is_entry_behind = !removed.is_empty() && !self.store.has_changed(self.graph.entry());
         if is_entry_behind {
             self.unsettled.extend(changed);

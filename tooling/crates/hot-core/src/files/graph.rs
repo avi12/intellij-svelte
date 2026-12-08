@@ -109,6 +109,17 @@ impl ModuleGraph {
         ids.filter(|id| !id.as_path().exists()).cloned().collect()
     }
 
+    /// Whether `id` is off the disk and no module of the developer's own imports it, so nothing of
+    /// it is left to run or to report.
+    pub(crate) fn is_gone(&self, id: &ModuleId) -> bool {
+        let is_only_the_entry = self.nodes.get(id).is_some_and(|node| {
+            node.importers
+                .iter()
+                .all(|importer| *importer == self.entry)
+        });
+        is_only_the_entry && *id != self.entry && !id.as_path().exists()
+    }
+
     pub(crate) fn set_imports(&mut self, id: &ModuleId, imports: &BTreeSet<ModuleId>) {
         let node = self.nodes.entry(id.clone()).or_default();
         let is_unchanged = node.imports == *imports;

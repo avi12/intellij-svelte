@@ -116,6 +116,11 @@ fn a_removed_file_of_the_entry_waits_for_the_entry_to_be_written_again() {
     let update = last(&session);
     let id = project.id("main.ts").to_string();
     assert_eq!(update["modules"][0]["id"], id.as_str(), "{update}");
+    // Its folder changing later does not bring the removed file back
+    applied(&mut session, true);
+    let sent = session.host.0.len();
+    change(&mut session, &project, "");
+    assert_eq!(session.host.0.len(), sent);
 }
 
 #[test]
