@@ -2,7 +2,8 @@
 // host: its class names and where it looks for the bundle. Named once here;
 // a class only one entrypoint kind declares is named by that kind.
 
-const HOST_PACKAGE = "com.avi12.intellijsvelte";
+/** The package the host's sources are written in; a built host has one of its own below it (`namespace.ts`). */
+export const HOST_PACKAGE = "com.avi12.intellijsvelte";
 
 /** The full name of a class of the host, from its name inside the host package (`surface.HostAction`). */
 export function hostClass(name: string) {

@@ -6,7 +6,7 @@ import { buildUserCode } from "#src/java/build.js";
 import type { JavaConfig } from "#src/java/config.js";
 import { HostPlace } from "#src/manifest/files.js";
 import type { PlannedFile } from "#src/manifest/files.js";
-import { planDeclared, writeDeclared } from "#src/manifest/plan.js";
+import { planDeclared } from "#src/manifest/plan.js";
 import { copyAddons } from "#src/native-addon/building/build.js";
 import { Addon } from "#src/native-addon/platform.js";
 import { withEntrypointPoints } from "#src/pipeline/descriptor/own-points.js";
@@ -249,6 +249,12 @@ export async function prepareProject({
   const productCode = config.declarative?.productDescriptor?.code;
   writeHostProject({
     hostDirectory,
+    pluginId: manifest.id,
+    declared: {
+      ...declared,
+      files: descriptor.declaredFiles,
+      bundledPlugins: [...new Set([...declared.bundledPlugins, ...plan.flatMap(kind => kind.bundledPlugins)])]
+    },
     pluginXml: descriptor.pluginXml,
     properties: Object.assign(
       {
@@ -292,14 +298,6 @@ export async function prepareProject({
     });
   }
 
-  writeDeclared({
-    hostDirectory,
-    declared: {
-      ...declared,
-      files: descriptor.declaredFiles,
-      bundledPlugins: [...new Set([...declared.bundledPlugins, ...plan.flatMap(kind => kind.bundledPlugins)])]
-    }
-  });
   return {
     hostDirectory,
     outDir: config.outDir,

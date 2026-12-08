@@ -5,11 +5,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { NodePlatform } from "#src/lib/node-platform.js";
+import { type Declared, writeDeclared } from "#src/manifest/plan.js";
 import { gradleJavaHome } from "#src/pipeline/environment/java-home.js";
 import type { HostFile } from "#src/pipeline/kinds/definition.js";
 import { PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 
 import { HOST_PROPERTIES_FILE, PLUGIN_XML_FILE, USER_CODE_FOLDER } from "./host-contract.ts";
+import { namespaceHost } from "./namespace.ts";
 import { renderProperties } from "./properties-file.ts";
 
 /** The Kotlin host the package ships; when the package is linked, the live source a contributor edits. */
@@ -102,24 +104,29 @@ export function copyHostTemplate({
 
 /**
  * Copies the Kotlin host the package ships into the project's output folder
- * and writes the two files that make it this plugin: the descriptor and the
- * host's properties. The plugin author never opens it.
+ * and writes what makes it this plugin: the descriptor, the host's properties,
+ * the planned files and a package of its own. The plugin author never opens it.
  *
- * @param options - Where the host goes, the descriptor text, what the host reads from its properties, and the
- *   files the entrypoint kinds add (with the project folder the copied ones are relative to).
+ * @param options - Where the host goes, the plugin's id, the descriptor text, what the host reads from its
+ *   properties, the files the entrypoint kinds add (with the project folder the copied ones are relative to) and
+ *   what the config declares.
  */
 export function writeHostProject({
   hostDirectory,
+  pluginId,
   pluginXml,
   properties,
   root,
-  files
+  files,
+  declared
 }: {
   hostDirectory: string;
+  pluginId: string;
   pluginXml: string;
   properties: Readonly<Record<string, string>>;
   root: string;
   files: Readonly<Record<string, HostFile>>;
+  declared: Declared;
 }) {
   // Before anything is touched, so a host the plugin could not talk to leaves the previous one standing
   assertProtocolPair(HOST_TEMPLATE);
@@ -148,6 +155,16 @@ export function writeHostProject({
       root
     });
   }
+
+  writeDeclared({
+    hostDirectory,
+    declared
+  });
+  // Last, so that it covers every file written above
+  namespaceHost({
+    hostDirectory,
+    pluginId
+  });
 }
 
 /** The host's side of the protocol version, under the host folder. */

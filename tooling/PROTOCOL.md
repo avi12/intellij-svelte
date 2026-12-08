@@ -206,6 +206,10 @@ the code could not take over.
 
 ## host-hot: the dev loop
 
+The generated host's classes are in a package of the plugin's own, `com.avi12.intellijsvelte.p_<name>_<hash of the id>`
+(`src/pipeline/host/namespace.ts`): the platform keys a service by its class name, so two plugins must not share one.
+Files stay at their paths, and `dev.hot` stays shared.
+
 `host-hot` (`crates/host-hot`) is the long-running part of `intellij-svelte dev`, which starts it and waits:
 `host-hot --cli <dist/cli/main.js> [--node <node>]` and the flags of `dev`. It runs `dev ... --report <file>` once and
 `prepare --dev ... --report <file>` after an edit; `crates/host-hot/tests/report.json` shows what those write.
@@ -228,8 +232,6 @@ folder (`src/pipeline/environment/test-ide.ts`, the property `intellij.svelte.te
   rewrites its jar, and writes `guests/<plugin name>`: its exchange folder, plugin folder and, with `--open`, a
   project. The agent watches that exchange folder as its own; the host of the plugin the IDE started with loads the
   plugin folder (`dev/internal/InternalPluginLoading.kt`) and answers `ok` or why not in `loaded.txt`
-  Today it answers why not whenever a plugin with this host is loaded: the platform keys a service by its class name,
-  so a second host gets the first one's services (`ClassCastException`)
 - Else start: Gradle's `testIdeLaunch` writes the command of `runIde` into `build/test-ide`, and `host-hot` starts it as
   a process of its own, so that ending `dev` leaves the IDE. It starts without `idea.auto.reload.plugins`, which
   `runIde` adds as it runs: the IDE never reloads a plugin by itself
