@@ -22,7 +22,7 @@ import { searchFeature } from "#src/app/features/navigation/search.js";
 import { structureFeature } from "#src/app/features/navigation/structure.js";
 import { symbolsFeature } from "#src/app/features/navigation/symbols.js";
 import { treeFeature } from "#src/app/features/navigation/tree.js";
-import { buildSystemFeature } from "#src/app/features/project/build/build-system.js";
+import { buildSystemFeature } from "#src/app/features/project/build-system/build-system.js";
 import { logColumnFeature } from "#src/app/features/project/vcs/log-column.js";
 import { vcsFeature } from "#src/app/features/project/vcs/vcs.js";
 import { refreshProviders } from "#src/ide/project/providers.js";

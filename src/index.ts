@@ -8,7 +8,7 @@ export { statusBarWidgetsFeature } from "./ide/ui/status-bar.ts";
 export { fileTemplatesFeature } from "./app/features/project/templates/file-templates.ts";
 export { projectTemplatesFeature } from "./app/features/project/templates/project-templates.ts";
 export { checkinFeature } from "./app/features/project/vcs/checkin.ts";
-export { buildToolsFeature } from "./app/features/project/build/build-tools.ts";
+export { buildToolsFeature } from "./app/features/project/build-system/build-tools.ts";
 export {
   replaceRunConfigurationInDevelopment,
   runConfigurationsFeature

@@ -11,7 +11,7 @@ export { hoverFeature } from "#src/app/features/language/hover.js";
 export { inlaysFeature } from "#src/app/features/language/markers/inlays.js";
 export { referencesFeature } from "#src/app/features/language/references.js";
 export { postfixFeature } from "#src/app/features/language/editing/postfix.js";
-export { buildSystemFeature } from "#src/app/features/project/build/build-system.js";
+export { buildSystemFeature } from "#src/app/features/project/build-system/build-system.js";
 export { logColumnFeature } from "#src/app/features/project/vcs/log-column.js";
 export { vcsFeature } from "#src/app/features/project/vcs/vcs.js";
 export { refactoringFeature } from "#src/app/features/language/editing/refactoring.js";
