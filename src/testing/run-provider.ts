@@ -1,8 +1,8 @@
 import type { PluginFeature } from "#src/app/feature.js";
-import { completionFeature } from "#src/app/features/language/completion.js";
+import { completionFeature } from "#src/app/features/language/completion/completion.js";
 import { diagnosticsFeature } from "#src/app/features/language/diagnostics.js";
 import { hoverFeature } from "#src/app/features/language/hover.js";
-import { inlaysFeature } from "#src/app/features/language/inlays.js";
+import { inlaysFeature } from "#src/app/features/language/markers/inlays.js";
 import { referencesFeature } from "#src/app/features/language/references.js";
 import type { GetReturnType } from "#src/messaging/protocol-map.js";
 import type { CompletionOptions } from "#src/pipeline/kinds/language/completion.js";

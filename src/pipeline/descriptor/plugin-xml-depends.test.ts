@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { configSchema } from "#src/entrypoints/options.js";
 import { JCEF_MODULE, OPTIONAL_DESCRIPTOR, PLATFORM_MODULE } from "#src/pipeline/host/host-contract.js";
 
-import { withOptionalDependencies } from "./dev-descriptor.ts";
+import { withOptionalDependencies } from "./dev/dev-descriptor.ts";
 import { renderPluginXml } from "./plugin-xml.ts";
 
 function xmlOf(required: readonly string[] = []) {

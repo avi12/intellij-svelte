@@ -4,10 +4,10 @@ import { errorMessage, errorText } from "#src/lib/errors.js";
 import type { Transport } from "#src/transport/transport.js";
 import { svelteHooks } from "#src/vite/loader.js";
 
-import type { createCompiler } from "./compiler.ts";
-import { dependencyHooks } from "./dependency-hooks.ts";
-import * as bundled from "./engine.ts";
-import { createModuleGraph, type Engine } from "./module-graph.ts";
+import type { createCompiler } from "./compiler/compiler.ts";
+import * as bundled from "./engine/engine.ts";
+import { dependencyHooks } from "./loading/dependency-hooks.ts";
+import { createModuleGraph, type Engine } from "./loading/module-graph.ts";
 import { NativeMessageType, type RuntimeMessage, type ServerMessage, serverMessageSchema } from "./protocol.ts";
 
 // The runtime of `tooling/PROTOCOL.md`: the Node process that runs the modules the server sends.

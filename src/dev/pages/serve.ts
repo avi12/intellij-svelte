@@ -2,8 +2,8 @@ import { spawn } from "node:child_process";
 import path from "node:path";
 import { createInterface } from "node:readline";
 
-import { Binary, ensureServerBinary, WORKSPACE } from "#src/dev/native/binary.js";
-import { superviseBinary } from "#src/dev/native/supervise.js";
+import { Binary, ensureServerBinary, WORKSPACE } from "#src/dev/native/processes/binary.js";
+import { superviseBinary } from "#src/dev/native/processes/supervise.js";
 
 export { noticeRestartInputs } from "#src/dev/reload/restart-inputs.js";
 export type { RestartInput } from "#src/dev/reload/restart-inputs.js";

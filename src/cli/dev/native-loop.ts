@@ -5,8 +5,8 @@ import { spawn } from "node:child_process";
 import path from "node:path";
 
 import type { Arguments } from "#src/cli/arguments.js";
-import { Binary, BINARY_VARIABLES, ensureServerBinary, WORKSPACE } from "#src/dev/native/binary.js";
-import { superviseBinary } from "#src/dev/native/supervise.js";
+import { Binary, BINARY_VARIABLES, ensureServerBinary, WORKSPACE } from "#src/dev/native/processes/binary.js";
+import { superviseBinary } from "#src/dev/native/processes/supervise.js";
 
 /**
  * The arguments of the native loop for a `dev` command line.

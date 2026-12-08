@@ -835,8 +835,8 @@ never restarts your IDE: one that does not show the plugin yet loads it at its n
 - The loop that watches and rebuilds is a native program too (`host-hot`, built the same way when missing, or named by
   `INTELLIJ_SVELTE_HOST_HOT`); Node runs only briefly, to prepare the host project
 - In a linked framework, an edit of the dev crates builds and swaps in `host-hot`, `svelte-hot` and `web-hot` while
-  `dev` runs; a rebuilt compiler (`src/dev/native/compiler.ts` and what it imports from there) applies at the next
-  compile. The other modules of `src/dev/native` hold the link to the IDE and apply when `dev` starts again
+  `dev` runs; a rebuilt compiler (`src/dev/native/compiler/`) applies at the next
+  compile. The rest of `src/dev/native`, apart from the engine in `engine/`, holds the link to the IDE and applies when `dev` starts again
 - Vite is used only to build: `build`, `prepare`'s production bundle, and reading the entrypoints' options
 
 Everything else applies to the running IDE too, without reloading the plugin or restarting it:

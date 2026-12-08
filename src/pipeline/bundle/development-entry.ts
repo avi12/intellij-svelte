@@ -1,8 +1,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { ensureServerBinary } from "#src/dev/native/binary.js";
-import { ensureAddonBuild } from "#src/native-addon/build.js";
+import { ensureServerBinary } from "#src/dev/native/processes/binary.js";
+import { ensureAddonBuild } from "#src/native-addon/building/build.js";
 import { BUNDLE_FILE, DEV_MANIFEST_FILE } from "#src/pipeline/host/host-contract.js";
 import { PROVIDER_KINDS } from "#src/pipeline/kinds/provider-kinds.js";
 import type { DevelopmentManifest } from "#src/web-apis/runtime/plugin-info.js";

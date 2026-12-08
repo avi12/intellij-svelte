@@ -135,7 +135,7 @@ It compiles with the **project's** `svelte/compiler`.
 Dependencies are imported natively by the runtime, so there is exactly one copy of each, `svelte` included, resolved
 from the project root with the conditions `development`, `browser`, `svelte`, `module`, `import`, `default`, and
 with the package's edits of Svelte's runtime (`src/vite/loader.ts`). A dependency's extensionless and folder imports
-and its JSON imports without `with { type: "json" }` load as a bundler would (`dependency-hooks.ts`).
+and its JSON imports without `with { type: "json" }` load as a bundler would (`loading/dependency-hooks.ts`).
 
 A project module's version is loaded as its file URL with `?svelte-hot=<n>`. Node never forgets a loaded URL, so
 replaced versions stay in memory until the process ends.
@@ -196,9 +196,9 @@ component's instance script only for what it imports. A build step that depends 
 
 ## The runtime's own code in a run
 
-`src/dev/native/engine.ts` (the graph's behavior in `graph-engine.ts`, `swap.ts`, `hot.ts`) holds nothing: the
+`src/dev/native/engine/engine.ts` (the graph's behavior in `graph-engine.ts`, `swap.ts`, `hot.ts`) holds nothing: the
 state is `graph-state.ts`'s, created once, and the Node hooks and the `import.meta.hot` global the graph registers call
-the newest engine on each use. An edit in the folder imports `engine.ts` again; `engine-module.ts` refuses a module
+the newest engine on each use. An edit in the folder imports `engine.ts` again; `loading/engine-module.ts` refuses a module
 that is no engine or whose `GRAPH_STATE_SHAPE` differs from the state the run holds (the previous engine keeps running
 and says why). The process wiring (`host.ts`, `runtime.ts`, the supervisors, timer tracking) and the protocol's
 message shapes wait for the next run: they own open pipes, registered hooks and child processes that a second copy of
@@ -262,7 +262,7 @@ rewritten, and `--no-hot-fields` turns the rewrite off.
 ### Assets and a framework that does not build
 
 A development run reads `public/` and `assets/` from the project. The runtime watches both and sends the image
-attributes naming a changed file again (`src/dev/native/asset-watch.ts`), so a file written after the code that names it
+attributes naming a changed file again (`src/dev/native/watch/asset-watch.ts`), so a file written after the code that names it
 still shows. A linked framework that does not build is an IDE notification, and preparing refuses a `host/` whose
 protocol version differs from the built `dist`.
 

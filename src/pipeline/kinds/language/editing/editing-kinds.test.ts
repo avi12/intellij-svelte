@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ExtensionPoint } from "#src/metadata/model.js";
-import { splitForDevelopment } from "#src/pipeline/descriptor/dev-descriptor.js";
+import { splitForDevelopment } from "#src/pipeline/descriptor/dev/dev-descriptor.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import {
   FILES,

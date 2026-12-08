@@ -5,7 +5,7 @@ import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { CargoLayout } from "#src/dev/native/binary.js";
+import { CargoLayout } from "#src/dev/native/processes/binary.js";
 import { pluginRestartInputs } from "#src/dev/reload/restart-inputs.js";
 import { discoverEntrypoints } from "#src/pipeline/discover.js";
 import { gradleJavaHome } from "#src/pipeline/environment/java-home.js";

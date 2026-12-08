@@ -2,7 +2,7 @@ import { statSync } from "node:fs";
 
 import type { z } from "zod";
 
-import { ensureAddonBuild } from "#src/native-addon/build.js";
+import { ensureAddonBuild } from "#src/native-addon/building/build.js";
 import { ADDON_CACHE_DIRECTORY, contentHash, loadHashedCopy, pruneCopies } from "#src/native-addon/load.js";
 import { Addon } from "#src/native-addon/platform.js";
 

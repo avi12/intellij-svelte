@@ -32,7 +32,7 @@
   "ignoreExports": [
     // The graph's behavior is reached as the members of `engine.ts`'s `graphEngine`, which a run imports again
     {
-      "file": "src/dev/native/graph-engine.ts",
+      "file": "src/dev/native/engine/graph-engine.ts",
       "exports": [
         "initializeEngine",
         "dataOf",

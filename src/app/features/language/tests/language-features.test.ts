@@ -3,8 +3,8 @@ import { test } from "node:test";
 
 import { diagnosticsFeature } from "#src/app/features/language/diagnostics.js";
 import { hoverFeature } from "#src/app/features/language/hover.js";
-import { inlaysFeature } from "#src/app/features/language/inlays.js";
 import { intentionsFeature } from "#src/app/features/language/intentions.js";
+import { inlaysFeature } from "#src/app/features/language/markers/inlays.js";
 import { referencesFeature } from "#src/app/features/language/references.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 

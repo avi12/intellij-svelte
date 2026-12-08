@@ -4,11 +4,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 
-import { WORKSPACE } from "#src/dev/native/binary.js";
+import { WORKSPACE } from "#src/dev/native/processes/binary.js";
 
-import { copyAddons } from "./build.ts";
+import { copyAddons } from "./building/build.ts";
+import { watchAddonBuild } from "./building/dev-watch.ts";
 import { installAddon } from "./current.ts";
-import { watchAddonBuild } from "./dev-watch.ts";
 import { flushSchema } from "./exports.ts";
 import { onAddonSwap, runtimeAddon } from "./index.ts";
 import { loadAddonFile, loadHashedCopy, RUNTIME_ADDON } from "./load.ts";

@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { unmount } from "svelte";
 
-import { applyUpdate } from "#src/dev/native/swap.js";
+import { applyUpdate } from "#src/dev/native/engine/swap.js";
 import {
   adopting,
   componentSchema,

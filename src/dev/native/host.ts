@@ -8,22 +8,22 @@ import { createCurrentTransport } from "#src/dev/server/live/current-transport.j
 import { createReplayTransport } from "#src/dev/server/replay-transport.js";
 import { openDevelopmentSession } from "#src/dev/server/session.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { watchAddonBuild } from "#src/native-addon/building/dev-watch.js";
 import { installAddon } from "#src/native-addon/current.js";
-import { watchAddonBuild } from "#src/native-addon/dev-watch.js";
 import { RUNTIME_ADDON } from "#src/native-addon/load.js";
 import { bundlerResolve } from "#src/pipeline/bundle/aliases.js";
 import { DEV_MANIFEST_ENV, DEV_MANIFEST_FILE, PUBLIC_DIRECTORY, PUBLIC_ENV } from "#src/pipeline/host/host-contract.js";
 import { redrawImages } from "#src/renderer/image-attributes.js";
 import { createStdioTransport, reserveStdout } from "#src/transport/stdio.js";
 
-import { watchAssets } from "./asset-watch.ts";
-import type { createCompiler } from "./compiler.ts";
-import { parseEngine } from "./engine-module.ts";
-import { watchDevicesAddonOnUse, watchGpuAddonOnUse } from "./optional-addons.ts";
+import type { createCompiler } from "./compiler/compiler.ts";
+import { parseEngine } from "./loading/engine-module.ts";
+import { reloadable } from "./loading/reload-modules.ts";
+import { type Server, superviseServer } from "./processes/server-process.ts";
 import type { RuntimeMessage } from "./protocol.ts";
-import { reloadable } from "./reload-modules.ts";
 import { connectRuntime } from "./runtime.ts";
-import { type Server, superviseServer } from "./server-process.ts";
+import { watchAssets } from "./watch/asset-watch.ts";
+import { watchDevicesAddonOnUse, watchGpuAddonOnUse } from "./watch/optional-addons.ts";
 
 // This file is dist/dev/native/host.js: the folder of the framework's own modules, which a contributor rebuilds
 // under a run. An installed package's never changes.
@@ -148,13 +148,13 @@ export async function startDevelopmentServer({
   });
   // The compiler holds nothing, so a rebuild of the framework's own takes effect at the next compile
   const compiler = await reloadable({
-    file: path.join(import.meta.dirname, "compiler.js"),
+    file: path.join(import.meta.dirname, "compiler/compiler.js"),
     make: async module => compilerModule.parse(module).createCompiler(root),
     isWatched: !FRAMEWORK_DIST.split(path.sep).includes("node_modules")
   });
   // The module graph's behavior, the swap and the hot context hold nothing either; the graph's state stays
   const engine = await reloadable({
-    file: path.join(import.meta.dirname, "engine.js"),
+    file: path.join(import.meta.dirname, "engine/engine.js"),
     make: async module => parseEngine(module),
     isWatched: !FRAMEWORK_DIST.split(path.sep).includes("node_modules")
   });

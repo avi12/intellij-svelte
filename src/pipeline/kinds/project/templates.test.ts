@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import * as compiler from "svelte/compiler";
 
-import { moduleSource } from "#src/dev/native/module-source.js";
+import { moduleSource } from "#src/dev/native/compiler/module-source.js";
 import { templatePathSchema } from "#src/protocol/areas/project/templates.js";
 
 import { projectTemplateKind } from "./project-template.ts";

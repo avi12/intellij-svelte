@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { completionFeature } from "#src/app/features/language/completion.js";
+import { completionFeature } from "#src/app/features/language/completion/completion.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { DOCUMENT, PROVIDER, startFakeHost } from "./fixtures.ts";

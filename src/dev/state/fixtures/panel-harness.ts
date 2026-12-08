@@ -1,5 +1,5 @@
 import path from "node:path";
-import { moduleSource } from "#src/dev/native/module-source.js";
+import { moduleSource } from "#src/dev/native/compiler/module-source.js";
 import * as compiler from "svelte/compiler";
 import type { TransportListener } from "#src/transport/transport.js";
 import type { Frame } from "#src/messaging/frame.js";
@@ -12,7 +12,7 @@ import { jsonSchema } from "#src/messaging/json.js";
 import { z } from "zod";
 import { flushSync } from "svelte";
 import type { mountOnTree } from "#src/dom/document.js";
-import { createModuleGraph } from "#src/dev/native/module-graph.js";
+import { createModuleGraph } from "#src/dev/native/loading/module-graph.js";
 import { registerHooks } from "node:module";
 
 // Real compiled components, swapped as the dev server swaps them, in front of a host that keeps widgets as the IDE does.
