@@ -21,13 +21,15 @@ mod rewrite;
 pub(crate) enum Language {
     TypeScript,
     JavaScript,
+    /// `JavaScript` for a server that answers JSON as a module of it.
+    JavaScriptByUrl,
 }
 
 impl Language {
     pub(crate) fn source_type(self) -> SourceType {
         match self {
             Self::TypeScript => SourceType::ts(),
-            Self::JavaScript => SourceType::mjs(),
+            Self::JavaScript | Self::JavaScriptByUrl => SourceType::mjs(),
         }
     }
 }
@@ -97,6 +99,7 @@ pub(crate) fn transform(
             allocator: &allocator,
             rewrite,
             edits: Vec::new(),
+            is_dropping_json_type: language == Language::JavaScriptByUrl,
             failure: None,
         };
         rewriter.visit_program(&mut program);
@@ -229,6 +232,35 @@ mod tests {
             code,
             "import a from \"id:./a\";\n\n  import.meta.hot?.accept(\"id:./a\", a);\n"
         );
+    }
+
+    #[test]
+    fn url_javascript_drops_the_json_type_of_static_and_dynamic_imports() {
+        let source = "import a from \"./a.json\" with { type: \"json\" };
+            export { default as b } from './b.json' with { type: 'json' };
+            export * from \"./c.json\" with { type: \"json\" };
+            await import(\"./d.json\", { with: { type: \"json\" } });
+            await import(name, { with: { type: \"json\" } });
+            import e from \"./e.css\" with { type: \"css\" };
+";
+        let mut rewrite = |specifier: &str| Ok(specifier.to_owned());
+        let code = transform(
+            &id(),
+            source,
+            Language::JavaScriptByUrl,
+            &Defines::default(),
+            Some(&mut rewrite),
+        )
+        .unwrap();
+        assert!(
+            !code.contains("json\" }") && !code.contains("'json'"),
+            "{code}"
+        );
+        assert!(
+            code.contains("import(\"./d.json\")") && code.contains("import(name)"),
+            "{code}"
+        );
+        assert!(code.contains("with { type: \"css\" }"), "{code}");
     }
 
     #[test]
