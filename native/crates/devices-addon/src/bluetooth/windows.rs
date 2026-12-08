@@ -81,7 +81,7 @@ fn merge(
     };
     let name = advertisement
         .LocalName()
-        .map_or_else(|_| String::new(), |text| text.to_string());
+        .map_or_else(|_| String::new(), |text| text.to_string_lossy());
     if !name.is_empty() {
         entry.name = Some(name);
     }

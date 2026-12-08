@@ -14,7 +14,7 @@ half.workspace = true
 image.workspace = true
 napi = { version = "=3.17.0", default-features = false, features = ["napi8"] }
 napi-derive = "=3.8.0"
-pollster = "=0.4.0"
+pollster = "=1.0.3"
 rayon.workspace = true
 serde = { workspace = true }
 serde_json = { workspace = true }
