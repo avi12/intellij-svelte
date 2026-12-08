@@ -54,7 +54,7 @@
     { "file": "src/components/input/TextArea.svelte", "exports": ["focus"] },
     { "file": "src/components/input/TextField.svelte", "exports": ["focus"] }
   ],
-  "ignorePatterns": ["host/**", "**/.intellij-svelte/**", "src/bridge/generated/**"],
+  "ignorePatterns": ["host/**", "**/.intellij-svelte/**", "src/bridge/generated/**", "examples/*/sample/**"],
   // The typings of examples/java-mini's own Java code, which `intellij-svelte prepare` writes
   "ignoreUnresolvedImports": ["@/.intellij-svelte/java/index.ts"],
   // Read by path or by name, never imported: avi12-lint loads the Kotlin and
