@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { stylesheetCheckSchema } from "#src/native-addon/index.js";
 
 import { buildAddon } from "./build-addon.ts";
+import { THEME_FILE } from "./theme-file.ts";
 
 /** The import the generated code of a stylesheet makes; the Vite plugin and the Node loader resolve it. */
 export const STYLESHEETS_SPECIFIER = "intellij-svelte:stylesheets";
@@ -47,8 +48,8 @@ export function stylesheetModule({ file, css, isScoped = false }: { file: string
       isScoped
     })
   );
-  const isDependency = DEPENDENCY_FOLDER.test(file);
-  const isRefused = errors.length > 0 && !isDependency;
+  const isAuthors = !DEPENDENCY_FOLDER.test(file) && !THEME_FILE.test(file);
+  const isRefused = errors.length > 0 && isAuthors;
   if (isRefused) {
     const named = [...errors, "Remove or replace the declaration: it would do nothing."];
     throw new StylesheetError(named.join("\n"));

@@ -261,7 +261,8 @@ A rule that matches no instance still warns `css_unused_selector`
   happen, and a window that is resized re-evaluates its `@media` rules
 - A declaration the host would drop (a property such as `flex-wrap`, or a value it cannot read) fails the build, naming
   the file, the selector and the property, and under `dev` the previous version stays on screen. In a dependency's
-  stylesheet, and for a vendor's own property (`-webkit-...`), it is a warning
+  stylesheet, and for a vendor's own property (`-webkit-...`), it is a warning. A theme's `<style>` is
+  read by the theme engine instead
 - Anything else (a selector such as `:visited`, an `@keyframes`) is a warning naming the file and the rule, when the
   plugin is built and when it runs, and has no effect
 

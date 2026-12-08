@@ -41,6 +41,13 @@ test("a declaration that would be dropped fails the build, naming it and the fix
     css: ".row { -webkit-user-select: none }"
   });
   assert.equal(vendor.warnings.length, 1);
+  // A theme's properties are the IDE's
+  const theme = stylesheetModule({
+    file: "/p/dusk.theme.svelte",
+    css: "Button { arc: 6 }",
+    isScoped: true
+  });
+  assert.equal(theme.warnings.length, 1);
 });
 
 test("@import and plain css: the module imports what @import names and registers once by file", () => {
