@@ -140,6 +140,11 @@ internal fun ${camel}Handlers(): Map<String, IdeHandler> = mapOf(${wire}.${snake
 internal object ${wire} {
   ${constant}
 }
+
+/** The member names of those messages that \`Field\` does not already have. */
+internal object ${pascal}Field {
+  // One constant per member name.
+}
 `
     });
   } else {
