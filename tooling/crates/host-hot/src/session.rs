@@ -11,9 +11,9 @@ use crate::error::{Error, Result};
 use crate::host::changes::{fingerprint, Edits};
 use crate::host::failure::Failure;
 use crate::host::snapshot::{self, Host};
-use crate::jvm::attach::hot::{hand_before_start, rewrite_installed};
+use crate::jvm::attach::hot::rewrite_installed;
 use crate::jvm::attach::ide::is_ide_running;
-use crate::jvm::attach::install::{attach_plugin, installed_jar, sandbox_jar, swap_folder};
+use crate::jvm::attach::install::{attach_plugin, installed_jar, swap_folder};
 use crate::jvm::attach::swap::forget_handed;
 use crate::options::Options;
 use crate::report::Report;
@@ -26,6 +26,7 @@ mod deploy;
 mod handover;
 mod prepare;
 mod reload;
+mod sandbox;
 
 use batch::{Batch, Notices, Trees};
 use console::Console;
@@ -195,7 +196,7 @@ impl<'a> Session<'a> {
             }
             if let Some(Ended(status)) = run.sandbox.ended(&self.report)? {
                 if let Some(status) = status.filter(|status| !status.success()) {
-                    return Err(gradle_exit(GradleTask::RunIde, status.code()));
+                    return Err(Error::Failed(format!("the test IDE ended with {status}")));
                 }
                 return Ok(ExitCode::SUCCESS);
             }
@@ -206,36 +207,6 @@ impl<'a> Session<'a> {
                 return Ok(ExitCode::SUCCESS);
             }
         }
-    }
-
-    /// Builds the sandbox and hands the agent the jar it starts the IDE with. A failed build is
-    /// left to `runIde`, which says why.
-    fn hand_rewritten(&self) -> Result<()> {
-        let gradle = process::gradle(&self.report, GradleTask::PrepareSandbox, self.priority);
-        let is_built = process::pass_through(gradle)?.success();
-        let jar = sandbox_jar(&self.report.host_directory, &self.report.plugin_name);
-        match jar.filter(|_| is_built) {
-            Some(jar) => hand_before_start(&self.report.exchange, &jar),
-            None => Ok(()),
-        }
-    }
-
-    fn start_sandbox(&mut self) -> Result<Sandbox> {
-        // A jar handed over in an earlier run is older code than the build the IDE starts with now
-        forget_handed(&self.report.exchange);
-        if self.options.is_hot_fields {
-            self.hand_rewritten()?;
-        }
-        // The IDE a developer tries the plugin in is theirs to use: it is not slowed down
-        let mut gradle = process::gradle(&self.report, GradleTask::RunIde, self.priority);
-        gradle.args(
-            self.report
-                .ide_arguments
-                .iter()
-                .map(|argument| format!("--args={argument}")),
-        );
-        self.priority = Priority::Background;
-        process::spawn(gradle).map(Sandbox::Spawned)
     }
 }
 
@@ -262,7 +233,7 @@ pub(crate) fn run(options: &Options) -> Result<ExitCode> {
     contents.scan(&trees.all);
     let mut session = Session::new(options, report, priority);
     let sandbox = match (is_sandbox, options.is_adopting) {
-        (true, false) => session.start_sandbox()?,
+        (true, false) => session.enter_sandbox()?,
         (true, true) => {
             session.priority = Priority::Background;
             Sandbox::Adopted

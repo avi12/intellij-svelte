@@ -2,7 +2,7 @@
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, ExitStatus, Stdio};
+use std::process::{Command, ExitStatus, Stdio};
 
 use crate::error::{Error, Result};
 use crate::report::Report;
@@ -28,7 +28,8 @@ pub(crate) enum GradleTask {
     PrepareSandbox,
     /// Builds the plugin's jar alone, without touching the sandbox the IDE runs.
     ComposedJar,
-    RunIde,
+    /// Writes the command that starts the test IDE.
+    TestIdeLaunch,
 }
 
 impl GradleTask {
@@ -36,7 +37,7 @@ impl GradleTask {
         match self {
             Self::PrepareSandbox => "prepareSandbox_runIde",
             Self::ComposedJar => "composedJar",
-            Self::RunIde => "runIde",
+            Self::TestIdeLaunch => "testIdeLaunch",
         }
     }
 }
@@ -66,10 +67,6 @@ fn started(command: &Command, source: std::io::Error) -> Error {
 /// Runs a child to its end with the console as its output.
 pub(crate) fn pass_through(mut command: Command) -> Result<ExitStatus> {
     command.status().map_err(|source| started(&command, source))
-}
-
-pub(crate) fn spawn(mut command: Command) -> Result<Child> {
-    command.spawn().map_err(|source| started(&command, source))
 }
 
 /// Runs a child to its end and gathers what it printed.

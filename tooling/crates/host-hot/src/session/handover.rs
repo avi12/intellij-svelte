@@ -13,7 +13,7 @@ use crate::report::Report;
 /// The sandbox IDE of a run, if it has one.
 pub(super) enum Sandbox {
     Absent,
-    /// Started by this loop, through Gradle.
+    /// Started by this loop, as a process of its own that outlives it.
     Spawned(Child),
     /// Started by a loop this one replaced: only the IDE itself says whether it runs.
     Adopted,
@@ -23,7 +23,7 @@ pub(super) enum Sandbox {
 pub(super) struct Ended(pub(super) Option<ExitStatus>);
 
 /// Whether the IDE's own agent runs, which one that is still being built does not.
-fn is_agent_running(report: &Report) -> bool {
+pub(super) fn is_agent_running(report: &Report) -> bool {
     is_agent_alive(&report.exchange) || is_lock_held(&report.exchange)
 }
 

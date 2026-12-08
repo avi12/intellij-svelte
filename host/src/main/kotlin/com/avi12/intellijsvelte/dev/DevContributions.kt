@@ -93,6 +93,7 @@ internal class DevContributions(
     log.info("Registered ${outcome.registered} contributions of the descriptor live")
     outcome.errors.forEach { log.warn("A contribution did not register: $it") }
     val exchange = DevProperties.valueOf(EXCHANGE_PROPERTY)?.let { Path.of(it) } ?: return
+    welcomeGuests(this, exchange)
     pollEvery(this, POLL_MILLISECONDS) { checkRequest(exchange, folder) }
   }
 

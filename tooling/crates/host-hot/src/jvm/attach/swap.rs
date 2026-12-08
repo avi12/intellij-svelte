@@ -65,7 +65,7 @@ fn target(exchange: &Path, installed: &Path) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn name_installed(exchange: &Path, installed: &Path) -> Result<()> {
+pub(crate) fn name_installed(exchange: &Path, installed: &Path) -> Result<()> {
     let file = exchange.join(INSTALLED_FILE);
     std::fs::write(&file, installed.to_string_lossy().as_bytes())
         .map_err(|source| Error::file(&file, source))

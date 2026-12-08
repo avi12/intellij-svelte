@@ -77,9 +77,11 @@ export const DEV_CONTRIBUTIONS_FILE = "intellij-svelte-dev.json";
 export const OPTIONAL_DESCRIPTOR = "intellij-svelte-optional.xml";
 /** The folder through which a development run tells the sandbox IDE's host to apply changed files. */
 export const HOTSWAP_PROPERTY = "intellij.svelte.hotswap";
+/** The folder of the one test IDE of `dev --sandbox` (`src/pipeline/environment/test-ide.ts`). */
+export const TEST_IDE_PROPERTY = "intellij.svelte.testIde";
 /**
- * In the jar of a development run that installs into an IDE already running (`--attach`): the properties above,
- * which that IDE was not started with (`host/.../dev/DevProperties.kt`).
+ * In the jar of a development run: the properties above, which an IDE the plugin joins (your own, or a test IDE another
+ * plugin started) was not started with (`host/.../dev/DevProperties.kt`).
  */
 export const DEV_ATTACH_FILE = "intellij-svelte-attach.properties";
 

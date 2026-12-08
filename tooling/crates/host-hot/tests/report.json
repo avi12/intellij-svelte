@@ -15,6 +15,7 @@
   "javaHome": null,
   "ideHome": "C:/ide",
   "pluginsFolder": "C:/plugins",
+  "testIde": null,
   "ideArguments": [],
   "nonDynamicPoints": ["com.intellij.projectService"],
   "framework": {
