@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { z } from "zod";
-
-import { configSchema } from "#src/entrypoints/options.js";
 import type { ExtensionPoint } from "#src/metadata/model.js";
 import { splitForDevelopment } from "#src/pipeline/descriptor/dev-descriptor.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
-import type { EntrypointKind } from "#src/pipeline/kinds/definition.js";
+import {
+  FILES,
+  plan,
+  postfix,
+  property,
+  run,
+  template
+} from "#src/pipeline/kinds/language/editing/fixtures/editing-plan.js";
 
 import { CODE_STYLE_PROPERTY, codeStyleKind, INDENT_OPTIONS_CLASS, RIGHT_MARGIN_CLASS } from "./code-style.ts";
 import { FORMATTER_PROPERTY, formatterKind, FORMATTING_SERVICE_CLASS } from "./formatter.ts";
@@ -19,63 +23,6 @@ import {
   refactoringKind
 } from "./refactoring.ts";
 import { RENAME_HANDLER_CLASS, RENAME_PROPERTY, renameKind } from "./rename.ts";
-
-const CONFIG = configSchema.parse({
-  manifest: {
-    id: "com.example.notes",
-    name: "Notes",
-    vendor: {
-      name: "Example"
-    },
-    description: "Helps with notes."
-  }
-});
-
-function run() {
-  return null;
-}
-
-const FILES = ["*.md"];
-
-function template(example: string) {
-  return {
-    example,
-    run
-  };
-}
-
-function postfix({ languages = ["TEXT"], example = "<expr>" } = {}) {
-  return {
-    filePatterns: FILES,
-    languages,
-    templates: {
-      tag: template(example)
-    }
-  };
-}
-
-function plan({ kind, options }: { kind: EntrypointKind; options?: Readonly<Record<string, unknown>> }) {
-  const file = `/app/entrypoints/notes.${kind.kind}.ts`;
-  return kind.plan({
-    entrypoints:
-      options === undefined
-        ? []
-        : [
-            {
-              kind: kind.kind,
-              name: "notes",
-              file
-            }
-          ],
-    config: CONFIG,
-    exportsOf: async () => ({ [kind.kind]: options })
-  });
-}
-
-function property({ planned, key }: { planned: Awaited<ReturnType<typeof plan>>; key: string }) {
-  const value = planned.hostProperties[key];
-  return value === undefined ? undefined : z.unknown().parse(JSON.parse(value));
-}
 
 test("postfix registers its provider once per language and lists the templates for the host", async () => {
   const planned = await plan({
