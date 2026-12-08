@@ -23,6 +23,41 @@ bun run example todo --dry-run      # only print the IDE found and the commands
 `--ide`, `--sandbox`, `--open` and `--attach` are passed to [`dev`](#dev-server); a relative folder is read from the repository root
 Coding agents start at [API.md](API.md#for-coding-agents)
 
+## Examples
+
+Start with a showcase: a whole plugin that solves one problem, with a README of its own
+
+| Showcase                                        | Problem                                     | Shows                                                                                                           |
+| ----------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| [env-keeper](examples/env-keeper/README.md)     | `.env` drifts from `.env.example`           | custom editor, index, completion, hover, diagnostics, inline completion, project tree, settings                 |
+| [script-deck](examples/script-deck/README.md)   | Running `package.json` scripts              | tool window, list with row components, status bar, action and shortcut, run configuration, per-project settings |
+| [commit-guard](examples/commit-guard/README.md) | Bad commit messages and leftover `debugger` | commit check, VCS Log column, diagnostics with fixes, components styled with CSS                                |
+
+The small ones each teach one thing
+
+| Example                                       | Teaches                                                  |
+| --------------------------------------------- | -------------------------------------------------------- |
+| [hello](examples/hello)                       | the smallest plugin: one tool window                     |
+| [todo](examples/todo)                         | tool window, settings, actions, i18n, templates, styling |
+| [csv-table](examples/csv-table)               | a custom editor                                          |
+| [language-mini](examples/language-mini)       | the editor features, one file each                       |
+| [language-grammar](examples/language-grammar) | a language with its own parser                           |
+| [language-data](examples/language-data)       | a language without code                                  |
+| [css-completion](examples/css-completion)     | completion, hover and diagnostics for CSS                |
+| [icon-preview](examples/icon-preview)         | inlays, hover and completion with pictures               |
+| [cosmetics](examples/cosmetics)               | file icons, tab colours, badges, gutter icons            |
+| [runner-mini](examples/runner-mini)           | run configurations and a debugger                        |
+| [vcs-mini](examples/vcs-mini)                 | a version control                                        |
+| [walkthrough-mini](examples/walkthrough-mini) | embeds in the editor and a web view                      |
+| [theme-mini](examples/theme-mini)             | a theme                                                  |
+| [theme-css](examples/theme-css)               | a theme written in CSS                                   |
+| [canvas-mini](examples/canvas-mini)           | drawing on a canvas                                      |
+| [gpu-mini](examples/gpu-mini)                 | 3D with WebGPU                                           |
+| [bridge-mini](examples/bridge-mini)           | any IDE class from TypeScript                            |
+| [java-mini](examples/java-mini)               | Java and Kotlin libraries                                |
+| [extensions-mini](examples/extensions-mini)   | any extension point                                      |
+| [greetings](examples/greetings)               | an extension point of your own                           |
+
 ## Quick start
 
 You need Node 24 or newer, [Bun](https://bun.sh) and an IDE of build 262 or newer (WebStorm, IntelliJ IDEA...) to build
