@@ -172,7 +172,12 @@ impl<O: Outbox> Session<O> {
         // once the entry is written again, and until then what changed waits for that
         let removed = self.graph.removed_from_under_the_entry();
         changed.retain(|id| !self.graph.is_gone(id));
-        let is_entry_behind = !removed.is_empty() && !self.store.has_changed(self.graph.entry());
+        let entry = self.graph.entry();
+        // A globbing entry reads the same: only its expansion says it has dropped the removed file
+        let is_entry_new = self.store.has_changed(entry)
+            || changed.contains(entry)
+            || self.unsettled.contains(entry);
+        let is_entry_behind = !removed.is_empty() && !is_entry_new;
         if is_entry_behind {
             self.unsettled.extend(changed);
             return Ok(());
