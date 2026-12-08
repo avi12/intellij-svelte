@@ -217,6 +217,25 @@ the code could not take over.
   runs from its `bin` folder; no process is started to find out
 - Beside the developer's own IDE every child runs below normal priority, and Gradle is always asked the same priority
 
+### The test IDE of several plugins
+
+`dev --sandbox` runs every plugin in one IDE per version, whose config, system and log folders are in the test IDE
+folder (`src/pipeline/environment/test-ide.ts`, the property `intellij.svelte.testIde`).
+
+- The plugin's exchange folder has a live agent: rejoin. The classes are swapped and the host applies every file; no
+  jar the IDE loaded is written
+- Else the agent holds `ide.lock` of the folder: join. `host-hot` builds the plugin into its own sandbox folder,
+  rewrites its jar, and writes `guests/<plugin name>`: its exchange folder, plugin folder and, with `--open`, a
+  project. The agent watches that exchange folder as its own; the host of the plugin the IDE started with loads the
+  plugin folder (`dev/internal/InternalPluginLoading.kt`) and answers `ok` or why not in `loaded.txt`
+- Else start: Gradle's `testIdeLaunch` writes the command of `runIde` into `build/test-ide`, and `host-hot` starts it as
+  a process of its own, so that ending `dev` leaves the IDE. It starts without `idea.auto.reload.plugins`, which
+  `runIde` adds as it runs: the IDE never reloads a plugin by itself
+- The agent swaps into the class loader of the plugin folder that holds the exchange's jar, since every plugin has host
+  classes of the same names
+- A development jar's `intellij-svelte-attach.properties` wins over the IDE's system properties, which are those of
+  the plugin it started with
+
 ### Swapping classes into a running IDE
 
 The loop compares the built jar with the jar the running classes come from: `next.jar` of the exchange folder when it

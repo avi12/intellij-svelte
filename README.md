@@ -859,7 +859,8 @@ any other module runs the entry again, which replaces only the parts of the runn
 open stays open. A request the IDE sends while an edit is being applied waits for the new code. `dev`
 never restarts your IDE: one that does not show the plugin yet loads it at its next start
 
-- `--sandbox` runs a sandbox IDE instead; `--open <project folder>`, which needs it, picks the project it opens
+- `--sandbox` runs the plugin in the [test IDE](#the-test-ide) instead; `--open <project folder>`, which needs it, picks
+  the project it opens
 - `--attach <plugins folder>` installs into that folder instead of the one found from the IDE's `product-info.json`
 - `--no-hot-fields` leaves the host's classes as built
 - The binary comes with the platform package, else is built with `cargo build --release`; `INTELLIJ_SVELTE_HOT` names one
@@ -873,6 +874,19 @@ never restarts your IDE: one that does not show the plugin yet loads it at its n
   `dev` runs; a rebuilt compiler (`src/dev/native/compiler/`) applies at the next
   compile. The rest of `src/dev/native`, apart from the engine in `engine/`, holds the link to the IDE and applies when `dev` starts again
 - Vite is used only to build: `build`, `prepare`'s production bundle, and reading the entrypoints' options
+
+### The test IDE
+
+`dev --sandbox` uses one test IDE for all your plugins, apart from your own:
+
+- Its settings, caches and logs are in one folder per IDE version, outside every plugin
+  (`%LOCALAPPDATA%\intellij-svelte\test-ide` on Windows, `~/Library/Application Support/intellij-svelte/test-ide` on
+  macOS, `$XDG_DATA_HOME` or `~/.local/share` on Linux). A license you apply in it, and what you trust, stays for every
+  plugin and every later run. You apply it yourself once: nothing is copied from your own IDE
+- Stopping `dev` leaves it running; `dev --sandbox` rejoins it without restarting anything
+- While it runs, `dev --sandbox` in another plugin loads that plugin into it, with the same hot swap. It loads once a
+  project is open in the test IDE, and only if the IDE can load it without a restart. A plugin you joined this way is
+  not loaded after the IDE restarts: run its `dev --sandbox` again
 
 Everything else applies to the running IDE too, without reloading the plugin or restarting it:
 
