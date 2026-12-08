@@ -182,6 +182,7 @@ if (!providers.gradleProperty("intellij.svelte.hotswap").isPresent) {
 // The agent a development run starts the sandbox IDE with (`src/hotswap`): an edit of the host's classes is swapped into
 // the running plugin, which is never reloaded for it
 val hotswap = sourceSets.create("hotswap")
+dependencies { testImplementation(hotswap.output) }
 val hotswapJar =
   tasks.register<Jar>("hotswapJar") {
     archiveFileName.set("hotswap-agent.jar")

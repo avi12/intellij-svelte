@@ -288,8 +288,8 @@ public final class HotSwapAgent {
    * Whether a loader is that of the plugin in a folder. Every plugin of this framework holds classes of the same names,
    * so a name alone would pick another's.
    */
-  private static boolean loads(ClassLoader loader, Path pluginFolder) {
-    if (instanceOf(loader) == 0 || pluginFolder == null) {
+  static boolean loads(ClassLoader loader, Path pluginFolder) {
+    if (loader == null || pluginFolder == null) {
       return false;
     }
     try {
@@ -327,7 +327,8 @@ public final class HotSwapAgent {
     }
     ClassLoader pluginLoader = null;
     for (Class<?> type : all) {
-      if (newest != 0 && built.containsKey(type.getName()) && instanceOf(type.getClassLoader()) == newest) {
+      boolean isOwn = built.containsKey(type.getName()) && loads(type.getClassLoader(), pluginFolder);
+      if (isOwn && instanceOf(type.getClassLoader()) == newest) {
         loaded.computeIfAbsent(type.getName(), name -> new ArrayList<>()).add(type);
         pluginLoader = type.getClassLoader();
       }
