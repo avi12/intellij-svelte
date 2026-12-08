@@ -1,5 +1,11 @@
 package com.avi12.intellijsvelte.buildsystem
 
+import com.avi12.intellijsvelte.buildsystem.graph.BuildTask
+import com.avi12.intellijsvelte.buildsystem.graph.ContentRoot
+import com.avi12.intellijsvelte.buildsystem.graph.Dependency
+import com.avi12.intellijsvelte.buildsystem.graph.FolderKind
+import com.avi12.intellijsvelte.buildsystem.graph.Scope
+import com.avi12.intellijsvelte.buildsystem.graph.readGraph
 import com.avi12.intellijsvelte.json.JsonReader
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.buildsystem
+package com.avi12.intellijsvelte.buildsystem.run
 
 /** Where a step of a build is; [wire] is the app's word for it. */
 internal enum class StepStatus(

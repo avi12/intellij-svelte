@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.ui.widgets.canvas
+package com.avi12.intellijsvelte.ui.widgets.canvas.commands
 
 /** The drawing commands, in the order that numbers them: mirrors `src/canvas/opcodes.ts`. */
 internal enum class CanvasOp {

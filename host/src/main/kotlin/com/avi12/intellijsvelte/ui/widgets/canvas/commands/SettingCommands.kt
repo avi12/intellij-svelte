@@ -1,8 +1,16 @@
-package com.avi12.intellijsvelte.ui.widgets.canvas
+package com.avi12.intellijsvelte.ui.widgets.canvas.commands
 
+import com.avi12.intellijsvelte.ui.widgets.canvas.Pictures
 import com.avi12.intellijsvelte.ui.widgets.canvas.effects.readFilters
 import com.avi12.intellijsvelte.ui.widgets.canvas.effects.readShadow
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.COMPOSITES
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.PaintState
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.SmoothingQuality
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.TextAlign
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.TextBaseline
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.TextStyle
 import com.avi12.intellijsvelte.ui.widgets.canvas.paint.colorOf
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.fontOf
 import com.avi12.intellijsvelte.ui.widgets.canvas.paint.readGradient
 import java.awt.geom.AffineTransform
 

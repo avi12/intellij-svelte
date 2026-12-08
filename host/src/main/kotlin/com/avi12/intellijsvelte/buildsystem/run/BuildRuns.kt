@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.buildsystem
+package com.avi12.intellijsvelte.buildsystem.run
 
 import com.avi12.intellijsvelte.ide.SessionResources
 import com.avi12.intellijsvelte.json.JsonValue

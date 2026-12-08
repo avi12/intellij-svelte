@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.ui.widgets.canvas
+package com.avi12.intellijsvelte.ui.widgets.canvas.commands
 
 import java.awt.geom.AffineTransform
 import java.awt.geom.Path2D

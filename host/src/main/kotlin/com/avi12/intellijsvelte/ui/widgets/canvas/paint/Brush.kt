@@ -1,8 +1,9 @@
-package com.avi12.intellijsvelte.ui.widgets.canvas
+package com.avi12.intellijsvelte.ui.widgets.canvas.paint
 
 import com.avi12.intellijsvelte.ui.widgets.canvas.effects.EffectLayer
 import com.avi12.intellijsvelte.ui.widgets.canvas.effects.Placement
 import com.avi12.intellijsvelte.ui.widgets.canvas.paint.PatternPaint
+import com.avi12.intellijsvelte.ui.widgets.canvas.surface.CanvasRaster
 import java.awt.AlphaComposite
 import java.awt.Graphics2D
 import java.awt.Paint

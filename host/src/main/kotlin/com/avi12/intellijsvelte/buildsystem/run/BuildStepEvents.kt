@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.buildsystem
+package com.avi12.intellijsvelte.buildsystem.run
 
 import com.intellij.build.events.BuildEvent
 import com.intellij.build.events.EventResult

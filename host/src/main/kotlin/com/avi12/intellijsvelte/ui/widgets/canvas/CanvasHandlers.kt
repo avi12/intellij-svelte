@@ -15,6 +15,15 @@ import com.avi12.intellijsvelte.json.requireInt
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.process.HostService
+import com.avi12.intellijsvelte.ui.widgets.canvas.commands.CanvasQueue
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.PaintState
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.TextAlign
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.TextBaseline
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.TextStyle
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.fontOf
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.measureText
+import com.avi12.intellijsvelte.ui.widgets.canvas.surface.CanvasSurface
+import com.avi12.intellijsvelte.ui.widgets.canvas.surface.FrameLocation
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
 import com.intellij.openapi.application.EDT

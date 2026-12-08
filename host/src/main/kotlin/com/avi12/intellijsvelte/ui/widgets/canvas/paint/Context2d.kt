@@ -1,6 +1,13 @@
-package com.avi12.intellijsvelte.ui.widgets.canvas
+package com.avi12.intellijsvelte.ui.widgets.canvas.paint
 
+import com.avi12.intellijsvelte.ui.widgets.canvas.Pictures
+import com.avi12.intellijsvelte.ui.widgets.canvas.commands.CanvasOp
+import com.avi12.intellijsvelte.ui.widgets.canvas.commands.CommandReader
+import com.avi12.intellijsvelte.ui.widgets.canvas.commands.PathBuilder
+import com.avi12.intellijsvelte.ui.widgets.canvas.commands.after
+import com.avi12.intellijsvelte.ui.widgets.canvas.commands.apply
 import com.avi12.intellijsvelte.ui.widgets.canvas.effects.EffectLayer
+import com.avi12.intellijsvelte.ui.widgets.canvas.surface.CanvasRaster
 import java.awt.AlphaComposite
 import java.awt.Graphics2D
 import java.awt.RenderingHints

@@ -1,6 +1,9 @@
-package com.avi12.intellijsvelte.ui.widgets.canvas
+package com.avi12.intellijsvelte.ui.widgets.canvas.surface
 
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.ui.widgets.canvas.commands.CanvasQueue
+import com.avi12.intellijsvelte.ui.widgets.canvas.commands.CommandReader
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.Context2d
 import java.awt.Graphics2D
 import java.awt.image.BufferedImage
 import javax.swing.JComponent

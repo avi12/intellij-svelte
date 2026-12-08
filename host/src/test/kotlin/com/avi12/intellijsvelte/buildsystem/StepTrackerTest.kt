@@ -1,5 +1,10 @@
 package com.avi12.intellijsvelte.buildsystem
 
+import com.avi12.intellijsvelte.buildsystem.run.StepEvent
+import com.avi12.intellijsvelte.buildsystem.run.StepProgress
+import com.avi12.intellijsvelte.buildsystem.run.StepReport
+import com.avi12.intellijsvelte.buildsystem.run.StepStatus
+import com.avi12.intellijsvelte.buildsystem.run.StepTracker
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test

@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.buildsystem
+package com.avi12.intellijsvelte.buildsystem.graph
 
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.itemsOrEmpty

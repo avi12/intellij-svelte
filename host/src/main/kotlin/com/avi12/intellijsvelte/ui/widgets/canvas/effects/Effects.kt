@@ -1,6 +1,6 @@
 package com.avi12.intellijsvelte.ui.widgets.canvas.effects
 
-import com.avi12.intellijsvelte.ui.widgets.canvas.CommandReader
+import com.avi12.intellijsvelte.ui.widgets.canvas.commands.CommandReader
 import com.avi12.intellijsvelte.ui.widgets.canvas.paint.colorOf
 import java.awt.Color
 import kotlin.math.abs

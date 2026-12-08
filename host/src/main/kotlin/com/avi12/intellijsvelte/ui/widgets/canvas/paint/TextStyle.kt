@@ -1,5 +1,6 @@
-package com.avi12.intellijsvelte.ui.widgets.canvas
+package com.avi12.intellijsvelte.ui.widgets.canvas.paint
 
+import com.avi12.intellijsvelte.ui.widgets.canvas.commands.CommandReader
 import java.awt.font.TextAttribute
 
 /** `fontVariantCaps` values, by the plugin's numbers, drawn as small capitals. */

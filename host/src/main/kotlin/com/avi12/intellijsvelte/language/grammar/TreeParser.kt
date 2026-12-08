@@ -3,11 +3,6 @@ package com.avi12.intellijsvelte.language.grammar
 // The parser: ordered choice with backtracking, each rule remembered at each place so a parse stays linear. It
 // works on the tokens alone and answers a tree, which the PSI builder then replays.
 
-private data class Match(
-  val end: Int,
-  val nodes: List<ParseNode>
-)
-
 /** Rules nested deeper than this are not entered, so text such as thousands of `(` cannot overflow the stack. */
 private const val MOST_DEPTH = 600
 
@@ -213,39 +208,5 @@ private class TreeParser(
       isGoing = (isItem || isRecovering) && items.end in tokens.indices
     }
     return items.finish().takeIf { items.count >= expression.minimum }
-  }
-}
-
-/** What a repeat has read: its items, and between them the runs of tokens it skipped, each one error. */
-private class RepeatedItems(
-  var end: Int
-) {
-  var count = 0
-    private set
-  private val nodes = ArrayList<ParseNode>()
-  private val skipped = ArrayList<ParseNode>()
-
-  fun add(match: Match) {
-    report()
-    nodes += match.nodes
-    end = match.end
-    count += 1
-  }
-
-  fun skip() {
-    skipped += ParseNode.Leaf
-    end += 1
-  }
-
-  fun finish(): Match {
-    report()
-    return Match(end, nodes)
-  }
-
-  private fun report() {
-    if (skipped.isNotEmpty()) {
-      nodes += ParseNode.Error("Unexpected text", skipped.toList())
-      skipped.clear()
-    }
   }
 }

@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.ui.widgets.canvas
+package com.avi12.intellijsvelte.ui.widgets.canvas.commands
 
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.doubleOrNull

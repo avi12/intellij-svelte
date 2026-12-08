@@ -1,5 +1,7 @@
 package com.avi12.intellijsvelte.ui.widgets.canvas
 
+import com.avi12.intellijsvelte.ui.widgets.canvas.surface.FrameLocation
+import com.avi12.intellijsvelte.ui.widgets.canvas.surface.FramePicture
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotSame
 import org.junit.jupiter.api.Assertions.assertThrows

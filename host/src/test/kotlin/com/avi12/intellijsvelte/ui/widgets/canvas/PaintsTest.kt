@@ -3,6 +3,10 @@ package com.avi12.intellijsvelte.ui.widgets.canvas
 import com.avi12.intellijsvelte.json.JsonNumber
 import com.avi12.intellijsvelte.json.JsonString
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.ui.widgets.canvas.commands.CanvasOp
+import com.avi12.intellijsvelte.ui.widgets.canvas.commands.CommandReader
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.Context2d
+import com.avi12.intellijsvelte.ui.widgets.canvas.surface.CanvasRaster
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 

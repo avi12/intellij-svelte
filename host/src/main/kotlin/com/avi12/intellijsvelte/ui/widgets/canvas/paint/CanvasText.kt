@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.ui.widgets.canvas
+package com.avi12.intellijsvelte.ui.widgets.canvas.paint
 
 import java.awt.Font
 import java.awt.GraphicsEnvironment

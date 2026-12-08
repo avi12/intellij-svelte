@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.ui.widgets.canvas
+package com.avi12.intellijsvelte.ui.widgets.canvas.surface
 
 import java.awt.Graphics2D
 import java.awt.image.BufferedImage

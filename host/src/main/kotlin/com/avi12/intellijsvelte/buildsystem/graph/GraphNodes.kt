@@ -1,4 +1,4 @@
-package com.avi12.intellijsvelte.buildsystem
+package com.avi12.intellijsvelte.buildsystem.graph
 
 import com.intellij.openapi.externalSystem.model.DataNode
 import com.intellij.openapi.externalSystem.model.ProjectKeys

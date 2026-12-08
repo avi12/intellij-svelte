@@ -1,7 +1,10 @@
 package com.avi12.intellijsvelte.ui.widgets.canvas
 
+import com.avi12.intellijsvelte.ui.widgets.canvas.commands.CommandReader
+import com.avi12.intellijsvelte.ui.widgets.canvas.paint.Brush
 import com.avi12.intellijsvelte.ui.widgets.canvas.paint.PatternPaint
 import com.avi12.intellijsvelte.ui.widgets.canvas.paint.Repetition
+import com.avi12.intellijsvelte.ui.widgets.canvas.surface.CanvasRaster
 import java.awt.AlphaComposite
 import java.awt.Graphics2D
 import java.awt.RenderingHints
