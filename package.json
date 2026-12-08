@@ -217,7 +217,7 @@
     "simple-git-hooks": "^2.14.0",
     "stylelint": "^18.2.0",
     "stylelint-config-ccb": "^3.32.0",
-    "svelte": "5.57.3",
+    "svelte": "5.58.0",
     "svelte-check": "^4.7.9",
     "svelte-eslint-parser": "1.13.0",
     "three": "^0.187.0",
@@ -227,7 +227,7 @@
     "vite": "^8.4.1"
   },
   "peerDependencies": {
-    "svelte": "5.51.1 - 5.57.3",
+    "svelte": "5.51.1 - 5.58.0",
     "vite": "8.x"
   },
   "simple-git-hooks": {
