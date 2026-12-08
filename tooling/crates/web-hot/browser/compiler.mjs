@@ -1,5 +1,4 @@
 // Compiles components and rune modules with the project's own Svelte, for `web-hot`: one JSON request per line.
-import { existsSync } from "node:fs";
 import { createRequire, stripTypeScriptTypes } from "node:module";
 import path from "node:path";
 import { createInterface } from "node:readline";
@@ -10,55 +9,61 @@ const require = createRequire(path.join(root, "package.json"));
 // The compiler's warnings and anything a preprocessor logs must not reach the protocol
 console.log = console.error;
 
-async function load() {
+// `svelte-settings.mjs`, which the server passes along: this script has no folder to import it from
+const SHARED = `data:text/javascript,${encodeURIComponent(process.env.WEB_HOT_SETTINGS)}`;
+const { createSvelteSettings } = await import(SHARED);
+const settings = createSvelteSettings(root);
+
+async function loadCompiler() {
   const compiler = await import(pathToFileURL(require.resolve("svelte/compiler")).href);
-  const config = path.join(root, "svelte.config.js");
-  const settings = existsSync(config) ? (await import(pathToFileURL(config).href)).default : {};
-  return {
-    ...(compiler.default ?? compiler),
-    settings
-  };
+  return compiler.default ?? compiler;
 }
 
-const loaded = load();
+const compiling = loadCompiler();
 
 async function build({ id, source }) {
-  const { compile, compileModule, preprocess, settings } = await loaded;
   const options = {
-    filename: id,
     dev: true,
     generate: "client"
   };
   const isComponent = id.endsWith(".svelte");
-  if (!isComponent) {
-    const script = id.endsWith(".ts") ? stripTypeScriptTypes(source) : source;
-    return compileModule(script, options);
+  if (isComponent) {
+    return settings.process({
+      id,
+      source,
+      options: {
+        ...options,
+        hmr: true,
+        css: "injected"
+      }
+    });
   }
 
-  const processed = settings.preprocess
-    ? (await preprocess(source, settings.preprocess, { filename: id })).code
-    : source;
-  return compile(processed, {
-    ...settings.compilerOptions,
+  const { compileModule } = await compiling;
+  const script = id.endsWith(".ts") ? stripTypeScriptTypes(source) : source;
+  const { js, warnings } = compileModule(script, {
     ...options,
-    hmr: true,
-    css: "injected"
+    filename: id
   });
+  return {
+    code: `${js.code}\n//# sourceMappingURL=${js.map.toUrl()}`,
+    warnings: warnings.map(({ message }) => message)
+  };
 }
 
 createInterface({ input: process.stdin }).on("line", async line => {
   const { requestId, id, source } = JSON.parse(line);
   let answer;
   try {
-    const { js, warnings } = await build({
+    const { warnings = [], ...built } = await build({
       id,
       source
     });
     for (const warning of warnings) {
-      console.error(`${id}: ${warning.message}`);
+      console.error(`${id}: ${warning}`);
     }
 
-    answer = { code: `${js.code}\n//# sourceMappingURL=${js.map.toUrl()}` };
+    answer = built;
   } catch (error) {
     answer = { error: error instanceof Error ? error.message : String(error) };
   }

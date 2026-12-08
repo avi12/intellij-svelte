@@ -1,6 +1,7 @@
 //! The messages: the core's (`PROTOCOL.md`, read and written here from the host's side) and the
 //! pages'.
 
+use hot_core::ModuleId;
 use serde::{Deserialize, Serialize};
 
 /// A boundary of an update, as the core names it.
@@ -65,10 +66,12 @@ pub(crate) enum ToCore<'a> {
     Compiled {
         request_id: u64,
         code: &'a str,
+        inputs: &'a [ModuleId],
     },
     CompileFailed {
         request_id: u64,
         message: &'a str,
+        inputs: &'a [ModuleId],
     },
     Accepts {
         id: &'a str,
