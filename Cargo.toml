@@ -19,7 +19,7 @@ half = "=2.7.1"
 icu_collator = "=2.4.1"
 image = { version = "=0.25.10", default-features = false, features = ["gif", "jpeg", "png"] }
 indexmap = { version = "=2.14.2", features = ["rayon", "serde"] }
-notify = "=8.2.0"
+notify = "=9.0.0"
 oxc = { version = "=0.162.0", features = ["ast_visit", "codegen", "semantic", "transformer"] }
 oxc_resolver = "=11.24.3"
 percent-encoding = "=2.3.2"
