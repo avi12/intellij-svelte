@@ -169,8 +169,14 @@ impl<O: Outbox> Session<O> {
             changed.extend(affected.filter(|id| self.store.has_changed(id)).cloned());
         }
         // The entry is generated: a removed file it still imports (an entrypoint) is gone for good
-        // once the entry is written again, and until then there is nothing that could run
-        changed.retain(|id| id.as_path().exists() || !self.graph.is_of_the_entry_alone(id));
+        // once the entry is written again, and until then what changed waits for that
+        let removed = self.graph.removed_from_under_the_entry();
+        changed.retain(|id| !removed.contains(id));
+        let is_entry_behind = !removed.is_empty() && !self.store.has_changed(self.graph.entry());
+        if is_entry_behind {
+            self.unsettled.extend(changed);
+            return Ok(());
+        }
         if changed.is_empty() {
             return Ok(());
         }

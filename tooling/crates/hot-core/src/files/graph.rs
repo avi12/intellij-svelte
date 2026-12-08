@@ -102,12 +102,11 @@ impl ModuleGraph {
             .filter(|id| id.is_within(path))
     }
 
-    /// Whether the entry is all that imports `id`.
-    pub(crate) fn is_of_the_entry_alone(&self, id: &ModuleId) -> bool {
-        self.nodes.get(id).is_some_and(|node| {
-            let is_alone = node.importers.len() == 1;
-            is_alone && node.importers.contains(&self.entry)
-        })
+    /// The files the entry imports that are no longer on disk.
+    pub(crate) fn removed_from_under_the_entry(&self) -> BTreeSet<ModuleId> {
+        let imports = self.nodes.get(&self.entry).map(|node| &node.imports);
+        let ids = imports.into_iter().flatten();
+        ids.filter(|id| !id.as_path().exists()).cloned().collect()
     }
 
     pub(crate) fn set_imports(&mut self, id: &ModuleId, imports: &BTreeSet<ModuleId>) {
