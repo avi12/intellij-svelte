@@ -52,7 +52,7 @@ After each change run `bun run lint` and `bun run test`; after anything that rem
 
 - Never silence a rule to pass: exemptions are file-scoped entries in the config (`.oxlintrc.json`, `eslint.config.js`, `.fallowrc.json`) with their reason, never at the line
 - `bun run lint:fix` runs fixers only; JS/TS fixers on your own files are `bunx oxlint --fix <paths>` and `bunx oxfmt <paths>`
-- Gates before a change is done: `bun run check`, `bun run lint`, `bun run build && bun run test`, `bun run check:svelte-matrix`, `fallow dead-code`, `bun run gen:manifest --check`, from `host/` `./gradlew.bat compileKotlin test ktLint verifyPlugin --offline "-PideHome=<IDE>"`, from `tooling/metadata/` `./gradlew.bat test`, and every `examples/*` building a zip the verifier accepts
+- Gates before a change is done: `bun run check`, `bun run lint`, `bun run build && bun run test`, `bun run check:svelte-matrix`, `fallow dead-code`, `bun run gen:manifest --check`, from `host/` `./gradlew.bat compileKotlin test ktLint verifyPlugin --offline "-PideHome=<IDE>"`, from `tooling/metadata/` `./gradlew.bat test`, and `bun run verify:examples` (every `examples/*` builds a zip the verifier accepts; `--changed` while iterating)
 
 # Dev reload (`src/cli/dev/`, `src/dev/`, `tooling/crates/host-hot/`)
 
