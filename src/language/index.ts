@@ -7,6 +7,10 @@ export { iconProviderFeature } from "#src/app/features/language/markers/file-ico
 export { inlineCompletionFeature } from "#src/app/features/language/completion/inline-completion.js";
 export { diagnosticsFeature } from "#src/app/features/language/diagnostics.js";
 export { intentionsFeature } from "#src/app/features/language/intentions.js";
+export { signatureHelpFeature } from "#src/app/features/language/signature-help.js";
+export { codeVisionFeature } from "#src/app/features/language/code-vision.js";
+export { consoleLinksFeature } from "#src/app/features/execution/console-links.js";
+export { beforeRunFeature } from "#src/app/features/execution/before-run.js";
 export { hoverFeature } from "#src/app/features/language/hover.js";
 export { inlaysFeature } from "#src/app/features/language/markers/inlays.js";
 export { referencesFeature } from "#src/app/features/language/references.js";

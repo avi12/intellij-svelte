@@ -50,7 +50,12 @@ test("diagnose runs the named provider with the document and returns its problem
     provider: PROVIDER,
     ...DOCUMENT
   });
-  assert.deepEqual(seen, [DOCUMENT]);
+  assert.deepEqual(seen, [
+    {
+      ...DOCUMENT,
+      options: {}
+    }
+  ]);
   assert.equal(diagnostics.length, 2);
   assert.equal(diagnostics[0]?.fixes?.[0]?.title, "Remove");
   assert.equal(diagnostics[1]?.severity, undefined);

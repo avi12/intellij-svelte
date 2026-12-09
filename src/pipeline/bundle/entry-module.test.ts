@@ -54,7 +54,7 @@ test("every part is imported from its file and handed over under its id", () => 
   assert.ok(lines.includes('import { background } from "/app/entrypoints/background.ts";'));
   assert.ok(
     lines.includes(
-      'await runPlugin({ toolWindows: { "Todo": ToolWindow0 }, actions: { "com.example.insert": action0.run }, background, features: [actionNamesFeature("com.example")], setup: loadStorage });'
+      'await runPlugin({ toolWindows: { "Todo": ToolWindow0 }, actions: { "com.example.insert": action0.run }, background, features: [actionNamesFeature("com.example"), actionUpdatesFeature({ "com.example.insert": action0.update })], setup: loadStorage });'
     )
   );
 });

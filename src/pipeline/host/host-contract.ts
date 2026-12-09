@@ -86,6 +86,9 @@ export const TEST_IDE_PROPERTY = "intellij.svelte.testIde";
  */
 export const DEV_ATTACH_FILE = "intellij-svelte-attach.properties";
 
+/** The Gradle property listing the plugins of `declarative.depends`, which `host/build.gradle.kts` compiles against. */
+export const PLUGIN_DEPENDENCIES_PROPERTY = "pluginDependencies";
+
 /** Where the host project holds the plugin's own Java code (`java` in the config); `host/build.gradle.kts` reads it. */
 export const USER_CODE_FOLDER = "src/user";
 

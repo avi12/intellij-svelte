@@ -81,12 +81,16 @@ class HostIntentionAction :
     return current.fixes.drop(1).map { TextEditFix(it, current.version) }
   }
 
-  /** The edits are offsets in the real document, so a preview on a copy of the file has nothing to show. */
+  /** The preview of the menu entry; the options under it are fixes that preview themselves. */
   override fun generatePreview(
     project: Project,
     editor: Editor,
     file: PsiFile
-  ): IntentionPreviewInfo = IntentionPreviewInfo.EMPTY
+  ): IntentionPreviewInfo {
+    val current = offered ?: return IntentionPreviewInfo.EMPTY
+    val first = current.fixes.firstOrNull() ?: return IntentionPreviewInfo.EMPTY
+    return TextEditFix(first, current.version).generatePreview(project, editor, file)
+  }
 
   private fun parse(
     answer: JsonValue,

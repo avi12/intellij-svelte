@@ -8,7 +8,7 @@ export type { FoldingRange } from "#src/protocol/areas/editor/folding.js";
 export type { LineMarker } from "#src/protocol/areas/editor/line-markers.js";
 export type { LinkTarget } from "#src/protocol/areas/language/references.js";
 export type { CompletionOptions } from "#src/pipeline/kinds/language/completion.js";
-export type { DiagnosticsOptions } from "#src/pipeline/kinds/language/diagnostics.js";
+export type { DiagnosedDocument, DiagnosticsOptions } from "#src/pipeline/kinds/language/diagnostics.js";
 export type { IntentionsOptions } from "#src/pipeline/kinds/language/intentions.js";
 export type { Intention } from "#src/protocol/areas/language/intentions.js";
 export type { HoverOptions } from "#src/pipeline/kinds/language/hover.js";

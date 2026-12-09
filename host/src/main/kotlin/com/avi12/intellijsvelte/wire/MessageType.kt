@@ -6,7 +6,7 @@ package com.avi12.intellijsvelte.wire
  * `wire/web/<Area>Wire.kt`, as `<Area>Message` and `<Area>Field` objects, so each is edited on its own.
  */
 internal object MessageType {
-  const val PROTOCOL_VERSION = 31
+  const val PROTOCOL_VERSION = 32
 
   const val HELLO = "hello"
   const val THEME_CHANGED = "themeChanged"
@@ -22,6 +22,8 @@ internal object MessageType {
   const val ACTION_PERFORMED = "actionPerformed"
   const val SET_ACTION_STATE = "setActionState"
   const val RUN_ACTION = "runAction"
+  const val SET_ACTION_UPDATERS = "setActionUpdaters"
+  const val UPDATE_ACTION = "updateAction"
 
   const val NOTIFY = "notify"
   const val CLOSE_NOTIFICATION = "closeNotification"
@@ -69,6 +71,9 @@ internal object MessageType {
   const val WRITE_PROPERTY = "writeProperty"
   const val PROPERTY_CHANGED = "propertyChanged"
 
+  const val IS_PROJECT_TRUSTED = "isProjectTrusted"
+  const val PROJECT_TRUSTED = "projectTrusted"
+
   const val READ_SECRET = "readSecret"
   const val WRITE_SECRET = "writeSecret"
 
@@ -103,6 +108,15 @@ internal object MessageType {
   const val HOVER = "hover"
 
   const val INTENTIONS = "intentions"
+  const val SIGNATURE_HELP = "signatureHelp"
+  const val CODE_VISION = "codeVision"
+  const val CODE_VISION_CLICK = "codeVisionClick"
+  const val CONSOLE_LINKS = "consoleLinks"
+  const val CONSOLE_LINK_CLICK = "consoleLinkClick"
+  const val BEFORE_RUN_TASK = "beforeRunTask"
+  const val SHOW_DIFF = "showDiff"
+  const val SHOW_MERGE = "showMerge"
+  const val RUN_GUTTER = "runGutter"
 
   const val REFERENCES = "references"
 
@@ -115,6 +129,7 @@ internal object MessageType {
   const val BRIDGE_SUBSCRIBE = "bridgeSubscribe"
   const val BRIDGE_UNSUBSCRIBE = "bridgeUnsubscribe"
   const val BRIDGE_EVENT = "bridgeEvent"
+  const val BRIDGE_CALLBACK = "bridgeCallback"
 
   const val EXTENSION_CALL = "extensionCall"
   const val EXTENSION_NOTIFY = "extensionNotify"
@@ -171,6 +186,10 @@ internal object MessageType {
   const val VCS_COMMIT = "vcsCommit"
   const val VCS_UPDATE = "vcsUpdate"
   const val VCS_HISTORY = "vcsHistory"
+  const val VCS_ROLLBACK = "vcsRollback"
+  const val VCS_ANNOTATE = "vcsAnnotate"
+  const val VCS_LOG = "vcsLog"
+  const val VCS_LOG_CHANGES = "vcsLogChanges"
 
   const val GET_LICENSE = "getLicense"
   const val REQUEST_LICENSE = "requestLicense"

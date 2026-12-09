@@ -80,6 +80,8 @@ test("the language kinds are the providers, each named by its file", () => {
       hoverKind.kind,
       referencesKind.kind,
       intentionsKind.kind,
+      "signature-help",
+      "code-vision",
       "folding",
       "markers",
       "banner"

@@ -1,4 +1,5 @@
-export type { ActionHandler, ActionOptions } from "#src/pipeline/kinds/actions/action.js";
+export type { ActionHandler, ActionOptions, ActionUpdater } from "#src/pipeline/kinds/actions/action.js";
+export type { ActionUpdate } from "#src/protocol/areas/ui/actions.js";
 export { ActionGroup, GroupAnchor } from "#src/pipeline/kinds/actions/action-groups.js";
 export type { ActionGroupOptions } from "#src/pipeline/kinds/actions/action-groups.js";
 export { Keymap } from "#src/pipeline/kinds/actions/shortcuts.js";
@@ -50,9 +51,11 @@ export {
   defineBuildSystem,
   defineBuildTool,
   defineCheckinHandler,
+  defineFacet,
   defineFileTemplate,
   defineLogColumn,
   defineProjectTemplate,
+  defineSdk,
   defineVcs
 } from "./project.ts";
 export type {
@@ -76,6 +79,8 @@ export type {
   BuildTaskRun
 } from "#src/protocol/areas/project/build-system.js";
 export type { BuildToolOptions } from "#src/pipeline/kinds/project/build-tool.js";
+export type { FacetOptions } from "#src/pipeline/kinds/project/model/facet.js";
+export type { SdkOptions } from "#src/pipeline/kinds/project/model/sdk.js";
 export type { BuildReload } from "#src/protocol/areas/project/build-tool.js";
 export type {
   ProducedConfiguration,
@@ -87,6 +92,16 @@ export type {
   RunProducer
 } from "#src/pipeline/kinds/execution/run-definition.js";
 export { defineRunConfiguration } from "./run.ts";
+export type { GutterFile, GutterRun, RunGutter } from "#src/pipeline/kinds/execution/run-definition.js";
+export { defineBeforeRunTask, defineCodeVision, defineConsoleLinks, defineSignatureHelp } from "./define-insight.ts";
+export type { BeforeRunContext, BeforeRunOptions } from "#src/pipeline/kinds/execution/before-run.js";
+export type { ConsoleLink, ConsoleLinksOptions } from "#src/pipeline/kinds/execution/console-links.js";
+export type { CodeVisionEntry, CodeVisionOptions } from "#src/pipeline/kinds/language/insight/code-vision.js";
+export type { SignatureHelpOptions } from "#src/pipeline/kinds/language/insight/signature-help.js";
+export type { SignatureHelp } from "#src/protocol/areas/language/signature-help.js";
+export { InlayPlacement } from "#src/protocol/areas/language/inlays.js";
+export type { VcsAnnotatedLine, VcsCommit, VcsCommitFile, VcsRef } from "#src/pipeline/kinds/project/vcs.js";
+export { VcsRefKind } from "#src/protocol/areas/project/vcs.js";
 export { DebugRequest } from "#src/pipeline/kinds/execution/debug-definition.js";
 export type { DebugAdapter, DebugConfiguration } from "#src/pipeline/kinds/execution/debug-definition.js";
 export type { RunDebugger } from "#src/pipeline/kinds/execution/run-definition.js";

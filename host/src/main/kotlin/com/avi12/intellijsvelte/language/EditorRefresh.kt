@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.language
 
 import com.avi12.intellijsvelte.inlays.InlayController
+import com.avi12.intellijsvelte.insight.forgetCodeVision
 import com.avi12.intellijsvelte.process.onUiThread
 import com.intellij.codeInsight.daemon.DaemonCodeAnalyzer
 import com.intellij.codeInsight.folding.CodeFoldingManager
@@ -24,6 +25,7 @@ internal fun askProvidersAgain(
   DaemonCodeAnalyzer.getInstance(project).restart("the app refreshed its providers")
   EditorNotifications.getInstance(project).updateAllNotifications()
   foldAgain(project)
+  forgetCodeVision(project)
 }
 
 /** The folding pass keeps its result until the document changes, so each editor is told to run it anew. */

@@ -1,6 +1,7 @@
 import { BANNER_SCHEMAS } from "#src/protocol/areas/editor/banner.js";
 import { CUSTOM_EDITORS_SCHEMAS } from "#src/protocol/areas/editor/custom-editors.js";
 import { DECORATIONS_SCHEMAS } from "#src/protocol/areas/editor/decorations.js";
+import { DIFF_SCHEMAS } from "#src/protocol/areas/editor/diff.js";
 import { DOCUMENTS_SCHEMAS } from "#src/protocol/areas/editor/documents.js";
 import { EDITOR_SCHEMAS } from "#src/protocol/areas/editor/editor.js";
 import { EMBEDS_SCHEMAS } from "#src/protocol/areas/editor/embeds.js";
@@ -8,8 +9,11 @@ import { FOLDING_SCHEMAS } from "#src/protocol/areas/editor/folding.js";
 import { LINE_MARKERS_SCHEMAS } from "#src/protocol/areas/editor/line-markers.js";
 import { SYNTAX_TREE_SCHEMAS } from "#src/protocol/areas/editor/syntax-tree.js";
 import { WORKSPACE_SCHEMAS } from "#src/protocol/areas/editor/workspace.js";
+import { BEFORE_RUN_SCHEMAS } from "#src/protocol/areas/execution/before-run.js";
+import { CONSOLE_LINKS_SCHEMAS } from "#src/protocol/areas/execution/console-links.js";
 import { DEBUG_SCHEMAS } from "#src/protocol/areas/execution/debug.js";
 import { RUN_SCHEMAS } from "#src/protocol/areas/execution/run.js";
+import { CODE_VISION_SCHEMAS } from "#src/protocol/areas/language/code-vision.js";
 import { COLORS_SCHEMAS } from "#src/protocol/areas/language/colors.js";
 import { COMPLETION_SCHEMAS } from "#src/protocol/areas/language/completion.js";
 import { DIAGNOSTICS_SCHEMAS } from "#src/protocol/areas/language/diagnostics.js";
@@ -24,6 +28,7 @@ import { INLINE_COMPLETION_SCHEMAS } from "#src/protocol/areas/language/inline-c
 import { INTENTIONS_SCHEMAS } from "#src/protocol/areas/language/intentions.js";
 import { PROVIDERS_SCHEMAS } from "#src/protocol/areas/language/providers.js";
 import { REFERENCES_SCHEMAS } from "#src/protocol/areas/language/references.js";
+import { SIGNATURE_HELP_SCHEMAS } from "#src/protocol/areas/language/signature-help.js";
 import { TYPING_SCHEMAS } from "#src/protocol/areas/language/typing.js";
 import { DOCUMENT_SYMBOLS_SCHEMAS } from "#src/protocol/areas/navigation/document-symbols.js";
 import { INDEXES_SCHEMAS } from "#src/protocol/areas/navigation/indexes.js";
@@ -38,6 +43,7 @@ import { LICENSING_SCHEMAS } from "#src/protocol/areas/platform/licensing.js";
 import { PROPERTIES_SCHEMAS } from "#src/protocol/areas/platform/properties.js";
 import { SECRETS_SCHEMAS } from "#src/protocol/areas/platform/secrets.js";
 import { SESSION_SCHEMAS } from "#src/protocol/areas/platform/session.js";
+import { TRUST_SCHEMAS } from "#src/protocol/areas/platform/trust.js";
 import { BUILD_SYSTEM_SCHEMAS } from "#src/protocol/areas/project/build-system.js";
 import { BUILD_TOOL_SCHEMAS } from "#src/protocol/areas/project/build-tool.js";
 import { CHECKIN_SCHEMAS } from "#src/protocol/areas/project/checkin.js";
@@ -93,6 +99,7 @@ export const MESSAGE_SCHEMAS = {
   ...EMBEDS_SCHEMAS,
   ...CLIPBOARD_SCHEMAS,
   ...PROPERTIES_SCHEMAS,
+  ...TRUST_SCHEMAS,
   ...SECRETS_SCHEMAS,
   ...WORKSPACE_SCHEMAS,
   ...DIAGNOSTICS_SCHEMAS,
@@ -101,6 +108,11 @@ export const MESSAGE_SCHEMAS = {
   ...INLINE_COMPLETION_SCHEMAS,
   ...HOVER_SCHEMAS,
   ...INTENTIONS_SCHEMAS,
+  ...DIFF_SCHEMAS,
+  ...BEFORE_RUN_SCHEMAS,
+  ...CONSOLE_LINKS_SCHEMAS,
+  ...CODE_VISION_SCHEMAS,
+  ...SIGNATURE_HELP_SCHEMAS,
   ...REFERENCES_SCHEMAS,
   ...TYPING_SCHEMAS,
   ...FILE_ICONS_SCHEMAS,

@@ -4,6 +4,8 @@ import path from "node:path";
 import { writeProjectBridgeTypes } from "#src/bridge/generate/project-types.js";
 import { buildUserCode } from "#src/java/build.js";
 import type { JavaConfig } from "#src/java/config.js";
+import { readDescriptorElements, resolveJava } from "#src/java/convention.js";
+import { pluginDependencies } from "#src/java/plugin-dependencies.js";
 import { HostPlace } from "#src/manifest/files.js";
 import type { PlannedFile } from "#src/manifest/files.js";
 import { planDeclared } from "#src/manifest/plan.js";
@@ -125,12 +127,20 @@ export async function prepareProject({
     });
   }
 
+  const java = resolveJava({
+    root,
+    java: config.java
+  });
+  const depends = config.declarative?.depends ?? [];
+  const plugins = pluginDependencies(depends);
   // Before the entrypoints are read: they import the typings this writes
   await buildUserCode({
     root,
     outDir: config.outDir,
     hostDirectory: path.resolve(root, config.outDir, HOST_FOLDER),
-    java: config.java
+    java,
+    plugins,
+    isDevelopment
   });
 
   const version = pluginVersion({
@@ -194,7 +204,10 @@ export async function prepareProject({
     }),
     root
   });
-  const depends = config.declarative?.depends ?? [];
+  const userElements = readDescriptorElements({
+    root,
+    java
+  });
   const required = requiredPlugins(moduleIds).filter(id => !depends.some(({ plugin }) => plugin === id));
   const points = planPointDescriptors({
     extensions: plan.flatMap(kind => kind.pluginXml.pointExtensions ?? []),
@@ -207,7 +220,8 @@ export async function prepareProject({
     required,
     declared: {
       ...declared,
-      lines: [...declared.lines, ...points.lines]
+      // A development run registers the elements of `java/plugin.xml` itself, from the classes it reloads
+      lines: [...declared.lines, ...points.lines, ...(isDevelopment ? [] : userElements)]
     }
   });
   const i18n =
@@ -229,6 +243,12 @@ export async function prepareProject({
           root
         }),
         pointDescriptors: points.descriptors,
+        userCode: {
+          elements: userElements,
+          pluginId: manifest.id,
+          hostDirectory,
+          dependencies: depends.map(({ plugin }) => plugin)
+        },
         pluginBundle: config.i18n?.bundle ?? config.declarative?.resourceBundle
       })
     : {
@@ -253,7 +273,8 @@ export async function prepareProject({
     declared: {
       ...declared,
       files: descriptor.declaredFiles,
-      bundledPlugins: [...new Set([...declared.bundledPlugins, ...plan.flatMap(kind => kind.bundledPlugins)])]
+      bundledPlugins: [...new Set([...declared.bundledPlugins, ...plan.flatMap(kind => kind.bundledPlugins)])],
+      pluginDependencies: plugins
     },
     pluginXml: descriptor.pluginXml,
     properties: Object.assign(
@@ -315,7 +336,7 @@ export async function prepareProject({
       ...(config.i18n === undefined ? [] : [config.i18n.dir]),
       ...outsideJavaFolders({
         root,
-        java: config.java
+        java
       })
     ].map(folder => path.resolve(root, folder)),
     devOpenHint: plan.map(kind => kind.devOpenHint).find(hint => hint !== undefined),

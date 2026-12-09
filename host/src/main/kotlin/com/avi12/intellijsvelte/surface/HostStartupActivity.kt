@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.surface
 
 import com.avi12.intellijsvelte.dev.register.StartsWithProject
+import com.avi12.intellijsvelte.gate.ProjectGateService
 import com.avi12.intellijsvelte.process.HostService
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
@@ -15,7 +16,7 @@ open class HostStartupActivity :
   }
 
   override fun startWith(project: Project) {
-    project.service<HostService>().ensureStarted()
+    project.service<ProjectGateService>().onceAllowedToRun { project.service<HostService>().ensureStarted() }
   }
 }
 

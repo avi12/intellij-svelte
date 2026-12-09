@@ -7,6 +7,7 @@ import { projectBadgesKind } from "./cosmetics/project-badges.ts";
 import { styledThemeKind, themeKind } from "./cosmetics/theme.ts";
 import { bindKind } from "./definition.ts";
 import type { EntrypointKind } from "./definition.ts";
+import { EXECUTION_PROVIDER_KINDS } from "./execution/execution-provider-kinds.ts";
 import { runConfigurationKind } from "./execution/run-configuration.ts";
 import { extensionKind } from "./extension.ts";
 import { EDITING_KINDS } from "./language/editing/editing-kinds.ts";
@@ -19,6 +20,8 @@ import { buildToolKind } from "./project/build-tool.ts";
 import { checkinKind } from "./project/checkin.ts";
 import { fileTemplateKind } from "./project/file-template.ts";
 import { logColumnKind } from "./project/log-column.ts";
+import { facetKind } from "./project/model/facet.ts";
+import { sdkKind } from "./project/model/sdk.ts";
 import { projectTemplateKind } from "./project/project-template.ts";
 import { vcsKind } from "./project/vcs.ts";
 import { editorKind } from "./views/editor.ts";
@@ -54,11 +57,14 @@ export const KINDS: readonly EntrypointKind[] = [
   bindKind(treeKind),
   bindKind(extensionPointKind),
   bindKind(projectTemplateKind),
+  bindKind(sdkKind),
+  bindKind(facetKind),
   bindKind(fileTemplateKind),
   bindKind(checkinKind),
   bindKind(logColumnKind),
   bindKind(vcsKind),
   bindKind(buildSystemKind),
   bindKind(buildToolKind),
-  bindKind(runConfigurationKind)
+  bindKind(runConfigurationKind),
+  ...EXECUTION_PROVIDER_KINDS
 ];

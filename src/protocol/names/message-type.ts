@@ -1,6 +1,7 @@
 import { BannerMessageType } from "#src/protocol/areas/editor/banner.js";
 import { CustomEditorsMessageType } from "#src/protocol/areas/editor/custom-editors.js";
 import { DecorationsMessageType } from "#src/protocol/areas/editor/decorations.js";
+import { DiffMessageType } from "#src/protocol/areas/editor/diff.js";
 import { DocumentsMessageType } from "#src/protocol/areas/editor/documents.js";
 import { EditorMessageType } from "#src/protocol/areas/editor/editor.js";
 import { EmbedsMessageType } from "#src/protocol/areas/editor/embeds.js";
@@ -8,8 +9,11 @@ import { FoldingMessageType } from "#src/protocol/areas/editor/folding.js";
 import { LineMarkersMessageType } from "#src/protocol/areas/editor/line-markers.js";
 import { SyntaxTreeMessageType } from "#src/protocol/areas/editor/syntax-tree.js";
 import { WorkspaceMessageType } from "#src/protocol/areas/editor/workspace.js";
+import { BeforeRunMessageType } from "#src/protocol/areas/execution/before-run.js";
+import { ConsoleLinksMessageType } from "#src/protocol/areas/execution/console-links.js";
 import { DebugMessageType } from "#src/protocol/areas/execution/debug.js";
 import { RunMessageType } from "#src/protocol/areas/execution/run.js";
+import { CodeVisionMessageType } from "#src/protocol/areas/language/code-vision.js";
 import { ColorsMessageType } from "#src/protocol/areas/language/colors.js";
 import { CompletionMessageType } from "#src/protocol/areas/language/completion.js";
 import { DiagnosticsMessageType } from "#src/protocol/areas/language/diagnostics.js";
@@ -24,6 +28,7 @@ import { InlineCompletionMessageType } from "#src/protocol/areas/language/inline
 import { IntentionsMessageType } from "#src/protocol/areas/language/intentions.js";
 import { ProvidersMessageType } from "#src/protocol/areas/language/providers.js";
 import { ReferencesMessageType } from "#src/protocol/areas/language/references.js";
+import { SignatureHelpMessageType } from "#src/protocol/areas/language/signature-help.js";
 import { TypingMessageType } from "#src/protocol/areas/language/typing.js";
 import { DocumentSymbolsMessageType } from "#src/protocol/areas/navigation/document-symbols.js";
 import { IndexesMessageType } from "#src/protocol/areas/navigation/indexes.js";
@@ -38,6 +43,7 @@ import { LicensingMessageType } from "#src/protocol/areas/platform/licensing.js"
 import { PropertiesMessageType } from "#src/protocol/areas/platform/properties.js";
 import { SecretsMessageType } from "#src/protocol/areas/platform/secrets.js";
 import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
+import { TrustMessageType } from "#src/protocol/areas/platform/trust.js";
 import { BuildSystemMessageType } from "#src/protocol/areas/project/build-system.js";
 import { BuildToolMessageType } from "#src/protocol/areas/project/build-tool.js";
 import { CheckinMessageType } from "#src/protocol/areas/project/checkin.js";
@@ -89,6 +95,7 @@ export const MessageType = {
   ...EmbedsMessageType,
   ...ClipboardMessageType,
   ...PropertiesMessageType,
+  ...TrustMessageType,
   ...SecretsMessageType,
   ...WorkspaceMessageType,
   ...DiagnosticsMessageType,
@@ -97,6 +104,11 @@ export const MessageType = {
   ...InlineCompletionMessageType,
   ...HoverMessageType,
   ...IntentionsMessageType,
+  ...DiffMessageType,
+  ...BeforeRunMessageType,
+  ...ConsoleLinksMessageType,
+  ...CodeVisionMessageType,
+  ...SignatureHelpMessageType,
   ...ReferencesMessageType,
   ...ProvidersMessageType,
   ...BridgeMessageType,
@@ -149,4 +161,4 @@ export const MessageType = {
 export type MessageType = (typeof MessageType)[keyof typeof MessageType];
 
 /** The version both ends must agree on in `hello`; bump it when a message changes shape. */
-export const PROTOCOL_VERSION = 31;
+export const PROTOCOL_VERSION = 32;
