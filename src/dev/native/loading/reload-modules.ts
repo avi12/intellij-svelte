@@ -92,3 +92,40 @@ export async function reloadable<Value>({
     }
   };
 }
+
+/**
+ * Like {@link reloadable}, but the module is imported at the first `use`, so a start that may never need it, or needs
+ * it only after the link to the IDE is up, does not wait for its imports. Edits made before the first use are read by
+ * that first import.
+ *
+ * @param options - What `reloadable` takes.
+ * @returns `use`, the value of the newest version once it is loaded, and `reload`, which loads it again if it is loaded, and `close`.
+ * @example
+ *   const compiler = reloadableOnUse({ file, make: module => module, isWatched: true });
+ *   const value = await compiler.use();
+ */
+export function reloadableOnUse<Value>(options: Parameters<typeof reloadable<Value>>[0]) {
+  let loading: ReturnType<typeof reloadable<Value>> | undefined;
+  function loaded() {
+    loading ??= reloadable(options).catch((error: unknown) => {
+      loading = undefined;
+      throw error;
+    });
+    return loading;
+  }
+  return {
+    async use() {
+      return (await loaded()).current();
+    },
+    async reload() {
+      await loading?.then(
+        module => module.reload(),
+        () => undefined
+      );
+    },
+    /** Ends the watching, if the module was ever loaded. */
+    async close() {
+      (await loading?.catch(() => undefined))?.close();
+    }
+  };
+}

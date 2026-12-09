@@ -3,15 +3,13 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
 
-import { z } from "zod";
-
 import { stylesheetModule } from "#src/css/stylesheet/module.js";
 import { keepComponentState } from "#src/dev/state/compile.js";
-import { namedExportLines } from "#src/lib/named-exports.js";
 import { isTemplateModule } from "#src/pipeline/kinds/project/template.js";
 import { assetModule } from "#src/vite/asset-imports.js";
 import { compileSvelte, isStylesheetFile, isSvelteFile, type SvelteCompiler } from "#src/vite/compile.js";
 
+import { jsonModule } from "./json-module.ts";
 import { keepModuleState, rebindImports } from "./rebind.ts";
 
 const JSON_EXTENSION = ".json";
@@ -72,30 +70,6 @@ function keepOneWrapper(compiled: string) {
 /** The component with no update of its own, its lines as many as before. */
 function dropOwnUpdate(code: string) {
   return code.replace(SVELTE_HOT_BLOCK, block => "\n".repeat(block.split("\n").length - 1));
-}
-
-const objectSchema = z.record(z.string(), z.unknown());
-
-/**
- * The module a JSON file's import runs: its value as the default export, and a named export per key that can be one.
- *
- * @param source - The file's text.
- * @returns ESM JavaScript.
- * @throws {Error} When the text is not JSON.
- * @example
- *   jsonModule('{ "title": "a" }');
- */
-export function jsonModule(source: string) {
-  const value: unknown = JSON.parse(source);
-  const object = objectSchema.safeParse(value);
-  return [
-    `const data = ${JSON.stringify(value)};`,
-    "export default data;",
-    ...namedExportLines({
-      holder: "data",
-      keys: object.success ? Object.keys(object.data) : []
-    })
-  ].join("\n");
 }
 
 /**
