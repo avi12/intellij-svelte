@@ -1,5 +1,8 @@
 import groovy.json.JsonSlurper
 import org.jetbrains.intellij.platform.gradle.tasks.aware.SplitModeAware
+import java.lang.invoke.MethodType
+import java.lang.reflect.Modifier
+import java.net.URLClassLoader
 import java.security.MessageDigest
 import java.util.zip.ZipFile
 
@@ -150,6 +153,86 @@ tasks.withType<org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask>(
   from(layout.projectDirectory.dir("app")) {
     into(pluginName.map { "$it/app" })
   }
+}
+
+// Which methods the platform and the JDK let each class override. The development rewrite cannot move one of those
+// out of its class, so it asks this list (`jvm/classes/fields/methods/index.rs`)
+abstract class ListHotOverrides : DefaultTask() {
+  @get:Classpath
+  abstract val compiled: ConfigurableFileCollection
+
+  @get:Classpath
+  abstract val classpath: ConfigurableFileCollection
+
+  @get:OutputDirectory
+  abstract val output: DirectoryProperty
+
+  @TaskAction
+  fun list() {
+    val roots = compiled.files.filter { it.isDirectory }
+    val names =
+      roots.flatMap { root ->
+        root
+          .walk()
+          .filter { it.extension == "class" }
+          .map {
+            it
+              .relativeTo(root)
+              .invariantSeparatorsPath
+              .removeSuffix(".class")
+              .replace('/', '.')
+          }.toList()
+      }
+    val urls = (roots + classpath.files).map { it.toURI().toURL() }.toTypedArray()
+    URLClassLoader(urls, ClassLoader.getPlatformClassLoader()).use { loader ->
+      val own = names.toSet()
+      val lines = names.flatMap { name -> overridable(loader, own, name) }
+      output
+        .get()
+        .asFile
+        .resolve("intellij-svelte-overrides.txt")
+        .writeText(lines.joinToString("\n"))
+    }
+  }
+
+  private fun overridable(
+    loader: ClassLoader,
+    own: Set<String>,
+    name: String
+  ): List<String> {
+    val owner = name.replace('.', '/')
+    return try {
+      val seen = mutableSetOf<Class<*>>()
+      val queue = mutableListOf<Class<*>>(Class.forName(name, false, loader))
+      while (queue.isNotEmpty()) {
+        val found = queue.removeLast()
+        if (seen.add(found)) {
+          queue += listOfNotNull(found.superclass) + found.interfaces
+        }
+      }
+      seen
+        .filter { it.name !in own }
+        .flatMap { it.declaredMethods.asList() }
+        .filter { !Modifier.isStatic(it.modifiers) && !Modifier.isPrivate(it.modifiers) }
+        .map { "$owner ${it.name} ${MethodType.methodType(it.returnType, it.parameterTypes).descriptorString()}" }
+        .distinct()
+    } catch (_: LinkageError) {
+      // Unknown, so every method of the class counts as one
+      listOf("$owner * *")
+    } catch (_: ClassNotFoundException) {
+      listOf("$owner * *")
+    }
+  }
+}
+
+if (providers.gradleProperty("intellij.svelte.hotswap").isPresent) {
+  val listHotOverrides =
+    tasks.register<ListHotOverrides>("listHotOverrides") {
+      compiled.from(tasks.named("compileKotlin"), tasks.named("compileJava"))
+      classpath.from(sourceSets.main.map { it.compileClasspath })
+      output.set(layout.buildDirectory.dir("generated/hot-overrides"))
+    }
+  sourceSets.main { output.dir(listHotOverrides.flatMap { it.output }) }
 }
 
 // The development-only rewrite of the host's classes (`tooling/crates/host-hot`), which `cargo build --release` builds

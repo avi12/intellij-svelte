@@ -15,6 +15,12 @@ pub(super) struct Entry {
 #[derive(Debug, Clone, Default)]
 pub(super) struct Pool(Vec<Option<Entry>>);
 
+/// The owner, name and descriptor of a static method.
+type StaticMethod = (String, String, String);
+
+/// The static method a handle of a kind and a member is to point at instead, if any.
+pub(super) type HandleTarget<'a> = dyn Fn(u8, Reference<'_>) -> Option<StaticMethod> + 'a;
+
 /// The class and the name and type a field or method constant names.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Reference<'a> {
@@ -137,6 +143,55 @@ impl Pool {
 
     pub(super) fn add_interface_method(&mut self, wanted: Reference<'_>) -> Option<u16> {
         self.add_member(pool::INTERFACE_METHOD, wanted)
+    }
+
+    /// The `invokestatic` kind of a method handle (JVMS 5.4.3.5).
+    pub(super) fn add_static_handle(&mut self, wanted: Reference<'_>) -> Option<u16> {
+        const REF_INVOKE_STATIC: u8 = 6;
+        let method = self.add_method(wanted)?;
+        let mut body = vec![REF_INVOKE_STATIC];
+        body.extend(method.to_be_bytes());
+        self.add(pool::METHOD_HANDLE, body)
+    }
+
+    pub(super) fn add_invoke_dynamic(
+        &mut self,
+        bootstrap: u16,
+        name: &str,
+        descriptor: &str,
+    ) -> Option<u16> {
+        let name = self.add_text(name)?;
+        let descriptor = self.add_text(descriptor)?;
+        let member = self.add_pair(pool::NAME_AND_TYPE, name, descriptor)?;
+        self.add_pair(pool::INVOKE_DYNAMIC, bootstrap, member)
+    }
+
+    /// Points every method handle `target` answers for at the static method it names instead.
+    pub(super) fn redirect_handles(&mut self, target: &HandleTarget<'_>) -> Option<bool> {
+        let found: Vec<(usize, StaticMethod)> = self
+            .0
+            .iter()
+            .enumerate()
+            .filter_map(|(place, entry)| {
+                let entry = entry
+                    .as_ref()
+                    .filter(|entry| entry.tag == pool::METHOD_HANDLE)?;
+                let (&kind, rest) = entry.body.split_first()?;
+                let used = self.reference(Reader(rest).short()?)?;
+                Some((place, target(kind, used)?))
+            })
+            .collect();
+        let is_changed = !found.is_empty();
+        for (place, (owner, name, descriptor)) in found {
+            let handle = self.add_static_handle(Reference {
+                owner: &owner,
+                name: &name,
+                descriptor: &descriptor,
+            })?;
+            let body = self.entry(handle)?.body.clone();
+            self.0.get_mut(place)?.as_mut()?.body = body;
+        }
+        Some(is_changed)
     }
 
     fn read(reader: &mut Reader<'_>) -> Option<Self> {

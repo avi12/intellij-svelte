@@ -5,6 +5,8 @@ pub(super) const RUNTIME_PACKAGE: &str = "com/avi12/intellijsvelte/dev/hot/";
 pub(super) const SLOT_CLASS: &str = "com/avi12/intellijsvelte/dev/hot/HotSlot";
 pub(super) const SLOT_DESCRIPTOR: &str = "Lcom/avi12/intellijsvelte/dev/hot/HotSlot;";
 pub(super) const STATE_DESCRIPTOR: &str = "Lcom/avi12/intellijsvelte/dev/hot/HotState;";
+/// The bootstrap methods of what moved out of its class.
+pub(super) const METHOD_CLASS: &str = "com/avi12/intellijsvelte/dev/hot/HotMethod";
 /// The one field a rewritten class holds its state in.
 pub(in crate::jvm::classes) const STATE_FIELD: &str = "$$hot";
 /// The class attribute listing the fields the sources declare, which the JVM ignores.
@@ -24,6 +26,24 @@ pub(super) fn accessor(owner: &str, field: &str, descriptor: &str) -> String {
 /// The class that holds what the private getter of a delegated property did.
 pub(super) fn delegate_getter(owner: &str, getter: &str, returned: &str) -> String {
     format!("{owner}{GENERATED_MARK}get${getter}${:08x}", hash(returned))
+}
+
+/// The class that runs a method the running classes have no slot for: `kind` is `m` for one body,
+/// `v` for a dispatch.
+pub(super) fn moved(owner: &str, kind: char, method: &str, descriptor: &str) -> String {
+    format!(
+        "{owner}{GENERATED_MARK}{kind}${method}${:08x}",
+        hash(descriptor)
+    )
+}
+
+/// The class through which a moved body reaches what only its owner may.
+pub(super) fn bridge(owner: &str, kind: &str, member: &str, descriptor: &str) -> String {
+    let member = member.trim_matches(['<', '>']);
+    format!(
+        "{owner}{GENERATED_MARK}{kind}${member}${:08x}",
+        hash(descriptor)
+    )
 }
 
 /// FNV-1a: stable from one run to the next, which the names must be.
