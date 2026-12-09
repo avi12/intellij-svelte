@@ -29,6 +29,27 @@ pub(super) struct Reference<'a> {
     pub(super) descriptor: &'a str,
 }
 
+/// The tag of an `invokedynamic` constant (JVMS 4.4).
+const INVOKE_DYNAMIC: u8 = 18;
+
+/// The name without the digits that follow a `$`.
+fn counterless(name: &str) -> String {
+    let mut out = String::with_capacity(name.len());
+    let mut is_after_dollar = false;
+    for character in name.chars() {
+        let is_counter = is_after_dollar && character.is_ascii_digit();
+        if is_counter {
+            if !out.ends_with('#') {
+                out.push('#');
+            }
+            continue;
+        }
+        is_after_dollar = character == '$' || (is_after_dollar && character == '#');
+        out.push(character);
+    }
+    out
+}
+
 fn pair(body: &[u8]) -> Option<(u16, u16)> {
     let mut reader = Reader(body);
     Some((reader.short()?, reader.short()?))
@@ -77,6 +98,33 @@ impl Pool {
         let (_, member) = pair(&self.entry(index)?.body)?;
         let (_, descriptor) = pair(&self.entry(member)?.body)?;
         self.text(descriptor)
+    }
+
+    /// What a constant says, whatever it points at, so that two builds of one statement agree: the
+    /// digits that follow a `$` in a name (lambdas, anonymous classes) are the compiler's counters,
+    /// and an `invokedynamic` is named by its call and not by its bootstrap.
+    pub(super) fn describe(&self, index: u16) -> Option<String> {
+        let entry = self.entry(index)?;
+        let named = |text: u16| Some(counterless(self.text(text)?));
+        Some(match entry.tag {
+            pool::TEXT => self.text(index)?.to_owned(),
+            pool::CLASS => format!("c:{}", named(Reader(&entry.body).short()?)?),
+            pool::STRING => format!("s:{}", self.text(Reader(&entry.body).short()?)?),
+            pool::NAME_AND_TYPE => {
+                let (name, descriptor) = pair(&entry.body)?;
+                format!("{}:{}", named(name)?, self.text(descriptor)?)
+            }
+            pool::FIELD | pool::METHOD | pool::INTERFACE_METHOD => {
+                let found = self.reference(index)?;
+                let (owner, name) = (counterless(found.owner), counterless(found.name));
+                format!("r:{owner}.{name}:{}", found.descriptor)
+            }
+            INVOKE_DYNAMIC => {
+                let (_, member) = pair(&entry.body)?;
+                format!("d:{}", self.describe(member)?)
+            }
+            tag => format!("{tag}:{:?}", entry.body),
+        })
     }
 
     /// Whether any text of the pool starts so.

@@ -297,8 +297,21 @@ rewritten, and `--no-hot-fields` turns the rewrite off.
   added method's body becomes a hidden nest mate of its class, calls go to it through a generated class and
   `invokedynamic`, a removed method stays as a stub, and a new override of a plugin method turns the body the JVM
   dispatches to into a dispatch over the receiver
-- A method the platform or the JDK would call itself cannot be added to a living class: the build lists those in
-  `intellij-svelte-overrides.txt`
+- A method the platform or the JDK calls itself (the build lists those in `intellij-svelte-overrides.txt`) is added
+  the same way, and `dev` writes `platform-overrides.txt` into the exchange folder beside it. The runtime
+  (`HotOverrides`, run each tick) registers each by the class that gained it in a function kept under a system
+  property, and patches the declaring platform method once with ASM through the JVM's own attach (`HotPatches`,
+  `HotInstrumentation`): its first instructions ask for a body for the receiver and run it, and otherwise fall
+  through. That is a body-only change, so it applies on living objects. `super.m()` from the new body skips the ask
+  once. Not covered: a method of an interface the platform calls on a lambda or a class it never extended, and an
+  abstract method (the class had to implement it already)
+- A statement a constructor gains (an `init` block, a call in a property's initializer) moves into a group, a class
+  per statement (`C$hot$g<hash>`) that the constructor calls where the statement stood, and that an object that lived
+  before the build runs, once, on the first use of one of its fields (`HotGroups`, `fields/groups.rs`). A group
+  stays for the run, so the next build still sends its constructor there. Left alone, with a note: a statement under
+  4 bytes, one with a branch or a write to a local, one that stores a field (that field's own to move), and a
+  statement the build changes (a new group, which runs again on objects that live). An object that never used a
+  private field before the swap counts as new and skips the statement. Removing a statement undoes nothing
 - An added `const val` is left out of the class, whose users hold the value; other added static fields still wait
 
 ### Libraries

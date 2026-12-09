@@ -3,12 +3,15 @@
 //! nest mate of the field's, so the statement may use whatever the constructor could.
 
 mod build;
+mod effects;
 mod slice;
 
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine as _;
 
+pub(super) use effects::{effects, Effect, STUB_LENGTH};
 pub(super) use slice::after_super;
+pub(in crate::jvm::classes::fields) use slice::Statement;
 
 use crate::jvm::classes::fields::class_file::{ClassFile, Item};
 use crate::jvm::classes::fields::instructions::{decode, opcodes, Code, Instruction};
@@ -92,4 +95,10 @@ pub(super) fn initial_value(wanted: &Wanted<'_>) -> Result<Option<String>, Strin
         return Err("has an initial value too large to move".to_owned());
     }
     Ok(payload)
+}
+
+/// The class that runs `statement` once for one object, as the runtime takes it.
+pub(super) fn payload(wanted: &Wanted<'_>, code: &Code, statement: &Statement) -> Option<String> {
+    let text = STANDARD.encode(build::class_of(wanted, code, statement)?);
+    (text.len() <= PAYLOAD_LIMIT).then_some(text)
 }

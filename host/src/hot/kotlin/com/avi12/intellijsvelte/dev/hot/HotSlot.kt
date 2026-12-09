@@ -1,9 +1,7 @@
 package com.avi12.intellijsvelte.dev.hot
 
 import java.lang.invoke.MethodHandles
-import java.lang.invoke.MethodType
 import java.lang.invoke.VarHandle
-import java.util.Base64
 
 /** What a static field keeps, by the class that declares it: the class itself is the target of its slots. */
 private val STATIC_STATES =
@@ -110,13 +108,8 @@ class HotSlot<T : Any>(
     target: Any,
     initial: String
   ) {
-    val hidden =
-      inside.defineHiddenClass(Base64.getDecoder().decode(initial), true, MethodHandles.Lookup.ClassOption.NESTMATE)
     // A class's own field is given its value by a statement that needs no object
-    val argument = target.takeUnless { it is Class<*> }
-    hidden
-      .findStatic(hidden.lookupClass(), "run", MethodType.methodType(Void.TYPE, owner))
-      .invokeWithArguments(argument)
+    HotPayloads.run(lookup, owner, initial, target.takeUnless { it is Class<*> })
   }
 
   override fun toString(): String = "${owner.name}.$name"

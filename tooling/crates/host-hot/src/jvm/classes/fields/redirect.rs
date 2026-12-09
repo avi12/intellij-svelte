@@ -4,12 +4,14 @@
 use std::collections::BTreeSet;
 
 use crate::jvm::classes::fields::class_file::{Attribute, ClassFile, Item, Reference};
+use crate::jvm::classes::fields::groups::{self, Needs, Planned};
 use crate::jvm::classes::fields::initial::{code_of, initial_value, Wanted};
 use crate::jvm::classes::fields::instructions::{decode, opcodes};
 use crate::jvm::classes::fields::names::{FIELDS_ATTRIBUTE, STATE_DESCRIPTOR, STATE_FIELD};
 use crate::jvm::classes::fields::plan::{Classes, Key, Plan, Target};
 use crate::jvm::classes::fields::synth::{accessor_class, delegate_class, Delegated, Field};
 use crate::jvm::classes::fields::{Rewritten, Running};
+use crate::jvm::classes::jar::Entries;
 use crate::jvm::classes::parse::ACC_STATIC;
 
 /// Public, volatile, transient and synthetic: written by the accessors, seen by no serializer.
@@ -107,6 +109,8 @@ pub(super) struct Context<'a> {
     pub(super) running: &'a Running,
     /// The fields something outside a constructor reads.
     pub(super) read: &'a BTreeSet<Key>,
+    /// The classes the JVM runs.
+    pub(super) entries: &'a Entries,
 }
 
 fn key(owner: &str, field: &(String, String)) -> Key {
@@ -227,7 +231,38 @@ impl Context<'_> {
         }
     }
 
-    fn accessors(&self, owner: &str, class: &mut ClassFile, result: &mut Rewritten) -> Option<()> {
+    /// Moves the statements the class gained; the class its fields' uses ask first, if it has any.
+    fn groups(
+        &self,
+        owner: &str,
+        class: &mut ClassFile,
+        result: &mut Rewritten,
+    ) -> Option<Planned> {
+        let stores = self.stores(owner, class)?;
+        let running = self
+            .entries
+            .get(&format!("{owner}.class"))
+            .and_then(|bytes| ClassFile::read(bytes));
+        let kept = |index: u16| {
+            let found = stores.readable.iter().find(|(set, _)| *set == index);
+            found.map(|(_, read)| *read)
+        };
+        let needs = Needs {
+            owner,
+            running: running.as_ref(),
+            stores: &stores.all,
+            kept: &kept,
+        };
+        groups::plan(&needs, class, result)
+    }
+
+    fn accessors(
+        &self,
+        owner: &str,
+        class: &mut ClassFile,
+        hook: Option<&str>,
+        result: &mut Rewritten,
+    ) -> Option<()> {
         let stores = self.stores(owner, class)?;
         for field in self.plan.classes.get(owner)? {
             let key = key(owner, field);
@@ -242,6 +277,7 @@ impl Context<'_> {
                 descriptor: &field.1,
                 is_static: self.plan.statics.contains(&key),
                 initial: initial.as_deref(),
+                hook,
             };
             let bytes = accessor_class(class.version, name, &wanted)?;
             result.entries.insert(format!("{name}.class"), bytes);
@@ -296,7 +332,8 @@ impl Context<'_> {
 
     pub(super) fn finish(&self, owner: &str, class: &mut ClassFile, result: &mut Rewritten) {
         let done = self
-            .accessors(owner, class, result)
+            .groups(owner, class, result)
+            .and_then(|planned| self.accessors(owner, class, planned.check.as_deref(), result))
             .and_then(|()| self.reshape(owner, class));
         if done.is_none() {
             let reason = "cannot be rewritten for a development run".to_owned();

@@ -78,6 +78,8 @@ dependencies {
       bundledPlugin("com.intellij.modules.jcef")
     }
   }
+  // What the runtime of a development run (`src/hot`) changes the platform's classes with
+  testImplementation(fileTree("${ideHome.get()}/lib") { include("intellij.libraries.asm.jar") })
   testImplementation(platform("org.junit:junit-bom:6.1.3"))
   testImplementation("org.junit.jupiter:junit-jupiter")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")

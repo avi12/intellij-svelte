@@ -10,12 +10,15 @@ use crate::error::{Error, Result};
 use crate::host::failure::{Failure, Reason};
 use crate::host::live_apply::rename_when_free;
 use crate::jvm::attach::ide::{is_agent_alive, is_lock_held};
+use crate::jvm::classes::fields::PlatformOverride;
 use crate::jvm::classes::{hold, jar};
 
 const INSTALLED_FILE: &str = "installed.txt";
 const NEXT_FILE: &str = "next.jar";
 const PENDING_FILE: &str = "next.jar.tmp";
 const ANSWER_FILE: &str = "result.txt";
+/// The methods classes gained that the platform calls, one line each.
+const OVERRIDES_FILE: &str = "platform-overrides.txt";
 /// What an agent that could not start leaves behind.
 const FAILED_FILE: &str = "failed.txt";
 const AGENT_LOAD: Duration = Duration::from_millis(1500);
@@ -154,6 +157,7 @@ pub(crate) fn swap(
     let notes = split.notes;
     let held = split.held;
     let renewed = split.renewed;
+    let platform = split.platform;
     let is_all_held = split.swapped == 0 && !held.is_empty();
     if is_all_held {
         return Ok(Swapped::Yes {
@@ -171,6 +175,8 @@ pub(crate) fn swap(
     };
     // There may be none yet
     let _ = std::fs::remove_file(exchange.join(ANSWER_FILE));
+    // Before the classes, so that what the runtime reads finds them when they arrive
+    write_platform_overrides(exchange, &platform)?;
     hand(exchange, &handed)?;
     let said = answer(exchange, ANSWER_TIMEOUT);
     let is_refused = matches!(said, Some(Err(_)));
@@ -185,6 +191,21 @@ pub(crate) fn swap(
         }
     }
     Ok(outcome(said, held, renewed))
+}
+
+/// Tells the running host which methods the platform calls that classes gained
+/// (`host/src/hot/.../HotOverrides.kt`).
+fn write_platform_overrides(exchange: &Path, platform: &[PlatformOverride]) -> Result<()> {
+    let text = platform
+        .iter()
+        .map(PlatformOverride::line)
+        .collect::<Vec<_>>()
+        .join(
+            "
+",
+        );
+    let file = exchange.join(OVERRIDES_FILE);
+    std::fs::write(&file, text).map_err(|source| Error::file(&file, source))
 }
 
 /// What the agent's answer, or its silence, means.
