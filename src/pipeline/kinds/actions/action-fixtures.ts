@@ -6,7 +6,7 @@ import { ActionGroup, GroupAnchor } from "./action-groups.ts";
 import { actionKind } from "./action.ts";
 
 export const PLUGIN_ID = "com.example.todo";
-export const MANIFEST = {
+const MANIFEST = {
   id: PLUGIN_ID,
   name: "Todo",
   vendor: {
