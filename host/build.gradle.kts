@@ -225,7 +225,32 @@ abstract class ListHotOverrides : DefaultTask() {
   }
 }
 
+/** Lists the jars the plugin runs with beyond the IDE's, for the hot-swap agent to add the new ones. */
+abstract class ListHotLibraries : DefaultTask() {
+  @get:Classpath
+  abstract val libraries: ConfigurableFileCollection
+
+  @get:OutputDirectory
+  abstract val output: DirectoryProperty
+
+  @TaskAction
+  fun list() {
+    val jars = libraries.files.filter { it.extension == "jar" }.joinToString("\n") { it.invariantSeparatorsPath }
+    output
+      .get()
+      .asFile
+      .resolve("intellij-svelte-libraries.txt")
+      .writeText(jars)
+  }
+}
+
 if (providers.gradleProperty("intellij.svelte.hotswap").isPresent) {
+  val listHotLibraries =
+    tasks.register<ListHotLibraries>("listHotLibraries") {
+      libraries.from(configurations.runtimeClasspath)
+      output.set(layout.buildDirectory.dir("generated/hot-libraries"))
+    }
+  sourceSets.main { output.dir(listHotLibraries.flatMap { it.output }) }
   val listHotOverrides =
     tasks.register<ListHotOverrides>("listHotOverrides") {
       compiled.from(tasks.named("compileKotlin"), tasks.named("compileJava"))
