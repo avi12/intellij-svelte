@@ -179,6 +179,7 @@
     "gen:manifest": "node scripts/metadata/gen-manifest.ts",
     "gen:theme": "node scripts/theme/gen-theme-keys.ts",
     "gen:wire": "node scripts/wire/gen-kotlin-names.ts",
+    "gen:contract": "node scripts/contract/gen-contract.ts",
     "gen:api": "node scripts/api-doc/generate.ts",
     "gen:bridge": "node scripts/bridge/gen-bridge.ts",
     "gen:extensions": "node scripts/extensions/generate.ts",

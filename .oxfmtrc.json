@@ -16,6 +16,8 @@
     "**/node_modules/**",
     "web-types.json",
     "css-data.json",
+    "src/protocol/contract/wire.schema.json",
+    "tooling/crates/hot-core/tests/wire.json",
     "**/dist/**",
     "**/build/**",
     "**/coverage/**",

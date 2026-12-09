@@ -29,7 +29,9 @@
           "acceptedBy": "C:/a/main.ts"
         }
       ],
-      "invalidated": ["C:/a/format.ts"],
+      "invalidated": [
+        "C:/a/format.ts"
+      ],
       "modules": [
         {
           "id": "C:/a/format.ts",
@@ -43,7 +45,9 @@
     },
     {
       "type": "restart",
-      "invalidated": ["C:/a/format.ts"],
+      "invalidated": [
+        "C:/a/format.ts"
+      ],
       "modules": [
         {
           "id": "C:/a/format.ts",
@@ -92,7 +96,9 @@
     },
     {
       "type": "changed",
-      "ids": ["C:/a/format.ts"]
+      "ids": [
+        "C:/a/format.ts"
+      ]
     },
     {
       "type": "broken"
