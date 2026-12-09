@@ -33,10 +33,7 @@ pub(super) struct Compiling {
 impl<O: Outbox> Session<O> {
     /// Answers a fetch, at once or when the compiler has done its part.
     pub(super) fn fetch(&mut self, request_id: RequestId, id: &ModuleId) -> Result<()> {
-        // A dependency is the host's to import, unless the import asks something of the file
-        // that only the server answers
-        let is_foreign =
-            !self.store.is_serving_dependencies() && id.is_dependency() && !id.has_query();
+        let is_foreign = !self.store.is_serving_dependencies() && id.is_imported_by_host();
         let loaded = if is_foreign {
             Err(Error::Dependency(id.to_string()))
         } else {

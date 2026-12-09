@@ -9,6 +9,7 @@ use crate::error::{Error, Result};
 
 const DEPENDENCY_DIRECTORY: &str = "/node_modules/";
 const QUERY_START: char = '?';
+const TYPESCRIPT: [&str; 3] = ["ts", "mts", "tsx"];
 
 /// What an import asks of a file instead of running it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -91,7 +92,19 @@ impl ModuleId {
         }
     }
 
-    /// Whether the module is an installed dependency, which the host imports natively.
+    /// Whether a host that does not have the server serve its dependencies imports this one
+    /// itself: all but what an import asks about, and TypeScript, whose types no runtime strips
+    /// under `node_modules`.
+    pub(crate) fn is_imported_by_host(&self) -> bool {
+        let is_typescript = self
+            .as_path()
+            .extension()
+            .and_then(|found| found.to_str())
+            .is_some_and(|extension| TYPESCRIPT.contains(&extension));
+        self.is_dependency() && !self.has_query() && !is_typescript
+    }
+
+    /// Whether the module is an installed dependency.
     pub(crate) fn is_dependency(&self) -> bool {
         self.0.contains(DEPENDENCY_DIRECTORY)
     }

@@ -175,3 +175,36 @@ fn tsx_is_a_script_whose_jsx_runtime_the_tsconfig_names() {
         "{code}"
     );
 }
+
+/// Node strips no types under `node_modules`, so the server serves a dependency's TypeScript even
+/// for a host that imports its dependencies itself.
+#[test]
+fn the_typescript_of_a_dependency_is_served_to_a_host_that_imports_the_rest() {
+    let project = Project::new(&[
+        ("main.ts", "import { a } from \"kit\"; a();"),
+        (
+            "node_modules/kit/package.json",
+            r#"{"type":"module","exports":"./index.ts"}"#,
+        ),
+        (
+            "node_modules/kit/index.ts",
+            "import { b } from \"./b.js\"; export const a = (): string => b;",
+        ),
+        ("node_modules/kit/b.js", "export const b = \"\";"),
+    ]);
+    let mut store = store(&project);
+    let main = project.id("main.ts");
+    let kit = project.id("node_modules/kit/index.ts");
+    load(&mut store, &main).unwrap();
+    let imports = store.module(&main).unwrap().imports;
+    assert_eq!(imports.iter().collect::<Vec<_>>(), [&kit]);
+    load(&mut store, &kit).unwrap();
+    let module = store.module(&kit).unwrap();
+    assert!(!module.code.contains(": string"), "{}", module.code);
+    // Its scripts are the host's to import
+    assert!(
+        module.code.contains("\"external:file:///"),
+        "{}",
+        module.code
+    );
+}

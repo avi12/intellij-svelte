@@ -8,6 +8,8 @@ use crate::code::transform::interop::is_commonjs;
 use crate::code::transform::{transform, Language};
 use crate::config::{Config, Defines, Profile};
 use crate::error::{Error, Result};
+use crate::files::barrel::prune;
+use crate::files::package::Packages;
 use crate::files::resolve::{ProjectResolver, Target};
 use crate::files::store::inputs::Inputs;
 use crate::files::store::kind::Kind;
@@ -74,6 +76,9 @@ pub(crate) struct ModuleStore {
     entries: HashMap<ModuleId, Entry>,
     failed: BTreeSet<ModuleId>,
     inputs: Inputs,
+    packages: Packages,
+    /// The barrels each module's imports were read through.
+    barrels: Inputs,
 }
 
 impl ModuleStore {
@@ -94,6 +99,8 @@ impl ModuleStore {
             entries: HashMap::new(),
             failed: BTreeSet::new(),
             inputs: Inputs::default(),
+            packages: Packages::default(),
+            barrels: Inputs::default(),
         }
     }
 
@@ -137,7 +144,8 @@ impl ModuleStore {
     /// Takes in a change of `path`: the modules made from it, if it now reads otherwise, are
     /// compiled again on their next load, and returned.
     pub(crate) fn outdate(&mut self, path: &ModuleId) -> Vec<ModuleId> {
-        let outdated = self.inputs.changed(path);
+        let mut outdated = self.inputs.changed(path);
+        outdated.extend(self.barrels.changed(path));
         for id in &outdated {
             if let Some(entry) = self.entries.get_mut(id) {
                 entry.is_stale = true;
@@ -205,12 +213,13 @@ impl ModuleStore {
             self.failed.remove(id);
             return Ok(Load::Ready { is_new: false });
         }
-        // A dependency in `CommonJS` is no module until the host has made one of it
-        let is_commonjs = self.profile.is_serving_dependencies
+        // The host bundles a dependency that is `CommonJS`, which is no module until it has, or
+        // one of plain scripts, which loads as a few files instead of all of its own
+        let is_bundled = self.profile.is_serving_dependencies
             && id.is_dependency()
             && !id.has_query()
-            && is_commonjs(id.as_path(), &source);
-        let kind = if is_commonjs {
+            && (is_commonjs(id.as_path(), &source) || self.packages.is_bundled_ahead(id.as_path()));
+        let kind = if is_bundled {
             Kind::Compiled
         } else {
             Kind::for_module(id, &self.profile.compiled_suffixes)
@@ -252,13 +261,34 @@ impl ModuleStore {
             Ok(rewritten)
         };
         let input = expanded.as_deref().unwrap_or(text);
-        let code = transform(id, input, language, &self.defines, Some(&mut rewrite))?;
+        let mut code = transform(id, input, language, &self.defines, Some(&mut rewrite))?;
+        if self.profile.is_serving_dependencies {
+            code = self.pruned(id, code, &mut found.imports);
+        }
         let expansion = expanded.map(|output| Expansion {
             input: text.to_owned(),
             language,
             output,
         });
         Ok(self.keep(pending, code, found, expansion))
+    }
+
+    /// The code with its imports of barrels made direct, and `imports` made to say the same.
+    fn pruned(&mut self, id: &ModuleId, code: String, imports: &mut BTreeSet<ModuleId>) -> String {
+        let Some(pruned) = prune(&code, &self.resolver, &self.packages) else {
+            self.barrels.set(id, Vec::new());
+            return code;
+        };
+        for barrel in &pruned.removed {
+            // Unless something else, such as an `import()`, still names it
+            let is_named = pruned.code.contains(&format!("\"{barrel}\""));
+            if !is_named {
+                imports.remove(barrel);
+            }
+        }
+        imports.extend(pruned.added);
+        self.barrels.set(id, pruned.read.into_iter().collect());
+        pruned.code
     }
 
     /// The module of an import that asks about a file.

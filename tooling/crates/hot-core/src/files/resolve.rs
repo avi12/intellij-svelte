@@ -157,12 +157,12 @@ impl ProjectResolver {
         self.target_of(&from_root.unwrap_or(resolved), query)
     }
 
-    /// Where a file leads. A dependency asked about (`?raw`) is the server's to answer.
+    /// Where a file leads: a module the server serves, or one the host imports itself.
     fn target_of(&self, file: &Path, query: Option<&str>) -> Result<Target> {
-        let id = ModuleId::from_path(file)?;
-        let is_served = self.is_serving_dependencies || query.is_some() || !id.is_dependency();
+        let id = ModuleId::from_path(file)?.with_query(query);
+        let is_served = self.is_serving_dependencies || !id.is_imported_by_host();
         if is_served {
-            return Ok(Target::Project(id.with_query(query)));
+            return Ok(Target::Project(id));
         }
         Url::from_file_path(file)
             .map(Target::Dependency)

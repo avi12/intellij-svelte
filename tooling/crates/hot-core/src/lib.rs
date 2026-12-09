@@ -23,6 +23,7 @@ pub use cli::outside_folders;
 pub use config::{canonical, define, Config, Define, Defines, Mapping, Profile};
 pub use error::{Error, Result};
 pub use files::graph::Boundary;
+pub use files::package::{Package, Packages};
 pub use module_id::ModuleId;
 
 /// Returns the `JavaScript` of a served module with each import specifier, each literal dynamic one
