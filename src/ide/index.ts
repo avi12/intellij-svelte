@@ -10,6 +10,8 @@ export { ActionPlace } from "#src/protocol/areas/ui/actions.js";
 export type { ActionContext } from "#src/protocol/areas/ui/actions.js";
 export { IdeNotConnectedError } from "./connection.ts";
 export { runForPluginLifetime } from "./session.ts";
+export { showDiff, showMerge } from "./editor/diff.ts";
+export type { DiffRequest, MergeRequest } from "#src/protocol/areas/editor/diff.js";
 export { addHighlighters } from "./editor/decorations.ts";
 export type { GutterClick, HighlightersOptions, HighlightersStyle } from "./editor/decorations.ts";
 export { HighlighterLayer, LineStatus } from "#src/protocol/areas/editor/decorations.js";
@@ -92,5 +94,6 @@ export function isProjectActive() {
   return ideLink().sendMessage(MessageType.IS_PROJECT_ACTIVE);
 }
 export { license } from "./project/license.ts";
+export { isProjectTrusted, whenProjectTrusted } from "./project/trust.ts";
 export { LicenseState } from "#src/protocol/areas/platform/licensing.js";
 export type { License } from "#src/protocol/areas/platform/licensing.js";

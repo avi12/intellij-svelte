@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.gate
 
 import com.avi12.intellijsvelte.ide.HostSettings
+import com.intellij.ide.trustedProjects.TrustedProjects
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.runReadActionBlocking
 import com.intellij.openapi.components.Service
@@ -46,6 +47,21 @@ class ProjectGateService(
       return isKnownActive ?: runReadActionBlocking { current.isActive(facts()) }.also { isKnownActive = it }
     }
 
+  /**
+   * Runs [start] now, or, for a plugin that waits for trust in a project not trusted yet, once the user trusts it.
+   */
+  fun onceAllowedToRun(start: () -> Unit) {
+    val isAwaitingTrust = gate?.isTrustRequired == true && !TrustedProjects.isProjectTrusted(project)
+    if (!isAwaitingTrust) {
+      start()
+      return
+    }
+    onTrustOf(project, this) {
+      isKnownActive = null
+      start()
+    }
+  }
+
   override fun dispose() = Unit
 
   private fun roots(): List<VirtualFile> =
@@ -60,6 +76,7 @@ class ProjectGateService(
   private fun facts() =
     object : ProjectFacts {
       private val roots = roots()
+      override val isTrusted: Boolean get() = TrustedProjects.isProjectTrusted(project)
       override val dependencies: Set<String> by lazy {
         roots
           .mapNotNull { it.findChild(ProjectGate.PACKAGE_JSON) }
