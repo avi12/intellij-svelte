@@ -1,8 +1,11 @@
 //! What each watched file held when last seen.
 
 use std::collections::HashMap;
-use std::hash::{DefaultHasher, Hash, Hasher};
+use std::fs::File;
+use std::hash::{DefaultHasher, Hasher};
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime};
 
 use crate::watch::Tree;
 
@@ -14,16 +17,72 @@ pub(crate) enum Change {
     Edited,
 }
 
+/// A file whose size and time of writing match what was seen is trusted as unchanged only when it
+/// was written this long before it was read: a coarse clock may give a later write the same time.
+const SETTLED: Duration = Duration::from_secs(2);
+
 #[derive(Debug, Default)]
 pub(crate) struct Contents {
-    seen: HashMap<PathBuf, u64>,
+    seen: HashMap<PathBuf, Seen>,
+}
+
+/// What a file was when last read.
+#[derive(Debug, Clone, Copy)]
+struct Seen {
+    digest: u64,
+    len: u64,
+    modified: Option<SystemTime>,
+    read_at: SystemTime,
+}
+
+impl Seen {
+    /// Whether the file's metadata says it was not written since, so its bytes need no reading.
+    fn is_unchanged(&self, len: u64, modified: Option<SystemTime>) -> bool {
+        let Some(modified) = modified else {
+            return false;
+        };
+        let is_same = self.len == len && self.modified == Some(modified);
+        let is_settled = modified
+            .checked_add(SETTLED)
+            .is_some_and(|settled| settled <= self.read_at);
+        is_same && is_settled
+    }
+}
+
+/// Hashes what is written to it, so a file is hashed as it is read, never held whole.
+struct HashWriter(DefaultHasher);
+
+impl Write for HashWriter {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        self.0.write(bytes);
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
 }
 
 fn digest(file: &Path) -> Option<u64> {
-    let bytes = std::fs::read(file).ok()?;
-    let mut hasher = DefaultHasher::new();
-    bytes.hash(&mut hasher);
-    Some(hasher.finish())
+    let mut hasher = HashWriter(DefaultHasher::new());
+    io::copy(&mut File::open(file).ok()?, &mut hasher).ok()?;
+    Some(hasher.0.finish())
+}
+
+/// What the file is now; the previous sighting spares reading a file that was not written.
+fn observe(file: &Path, previous: Option<&Seen>) -> Option<Seen> {
+    let metadata = std::fs::metadata(file).ok()?;
+    let (len, modified) = (metadata.len(), metadata.modified().ok());
+    if let Some(previous) = previous.filter(|seen| seen.is_unchanged(len, modified)) {
+        return Some(*previous);
+    }
+    let read_at = SystemTime::now();
+    Some(Seen {
+        digest: digest(file)?,
+        len,
+        modified,
+        read_at,
+    })
 }
 
 /// The files under a folder that the tree counts.
@@ -55,7 +114,7 @@ impl Contents {
                 files_of(tree, &tree.path, &mut files);
             }
             for file in files {
-                if let Some(found) = digest(&file) {
+                if let Some(found) = observe(&file, None) {
                     self.seen.insert(file, found);
                 }
             }
@@ -97,10 +156,10 @@ impl Contents {
 
     fn file_change(&mut self, file: &Path) -> Option<(PathBuf, Change)> {
         // A file held by its writer reads on a later event
-        let found = digest(file)?;
+        let found = observe(file, self.seen.get(file))?;
         let change = match self.seen.insert(file.to_path_buf(), found) {
             None => Change::Structural,
-            Some(before) if before != found => Change::Edited,
+            Some(before) if before.digest != found.digest => Change::Edited,
             Some(_) => return None,
         };
         Some((file.to_path_buf(), change))
@@ -113,8 +172,11 @@ mod tests {
 
     use crate::watch::content::*;
 
+    const SKEW: Duration = Duration::from_secs(60);
+    const LEN: u64 = 4;
+
     #[test]
-    fn only_other_bytes_count_as_a_change() -> std::io::Result<()> {
+    fn only_other_bytes_count_as_a_change() -> io::Result<()> {
         let folder = tempfile::tempdir()?;
         let file = folder.path().join("a.ts");
         fs::write(&file, "one")?;
@@ -138,5 +200,66 @@ mod tests {
         let removed = contents.changes(&trees, &file);
         assert_eq!(removed, [(file, Change::Structural)]);
         Ok(())
+    }
+
+    fn watched(folder: &Path) -> [Tree; 1] {
+        [Tree {
+            path: folder.to_path_buf(),
+            ignored: Vec::new(),
+        }]
+    }
+
+    #[test]
+    fn deleting_then_creating_within_one_window_is_one_edit() -> io::Result<()> {
+        let folder = tempfile::tempdir()?;
+        let file = folder.path().join("a.ts");
+        fs::write(&file, "one")?;
+        let trees = watched(folder.path());
+        let mut contents = Contents::default();
+        contents.scan(&trees);
+        // An editor's atomic save: the old file goes, a new one takes its name
+        fs::remove_file(&file)?;
+        fs::write(&file, "two!")?;
+        let first = contents.changes(&trees, &file);
+        let second = contents.changes(&trees, &file);
+        assert_eq!(first, [(file, Change::Edited)]);
+        assert_eq!(second, []);
+        Ok(())
+    }
+
+    #[test]
+    fn a_write_of_the_same_bytes_is_no_change_even_with_a_new_time() -> io::Result<()> {
+        let folder = tempfile::tempdir()?;
+        let file = folder.path().join("a.ts");
+        fs::write(&file, "same")?;
+        let trees = watched(folder.path());
+        let mut contents = Contents::default();
+        contents.scan(&trees);
+        let later = SystemTime::now() + SKEW;
+        File::options()
+            .write(true)
+            .open(&file)?
+            .set_modified(later)?;
+        assert_eq!(contents.changes(&trees, &file), []);
+        Ok(())
+    }
+
+    #[test]
+    fn a_settled_file_is_not_read_again_but_a_fresh_one_is() {
+        let long_ago = SystemTime::now() - SKEW;
+        let seen = Seen {
+            digest: 0,
+            len: LEN,
+            modified: Some(long_ago),
+            read_at: SystemTime::now(),
+        };
+        assert!(seen.is_unchanged(LEN, Some(long_ago)));
+        assert!(!seen.is_unchanged(LEN + 1, Some(long_ago)));
+        assert!(!seen.is_unchanged(LEN, None));
+        let fresh = Seen {
+            modified: Some(seen.read_at),
+            ..seen
+        };
+        assert!(!fresh.is_unchanged(LEN, fresh.modified));
     }
 }
