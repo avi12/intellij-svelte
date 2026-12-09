@@ -2,7 +2,6 @@ import { registerHooks } from "node:module";
 
 import { errorMessage, errorText } from "#src/lib/errors.js";
 import type { Transport } from "#src/transport/transport.js";
-import { svelteHooks } from "#src/vite/loader.js";
 
 import type { createCompiler } from "./compiler/compiler.ts";
 import * as bundled from "./engine/engine.ts";
@@ -69,8 +68,8 @@ export async function connectRuntime({
     send,
     engine
   });
-  // The hooks registered last run first: the graph's pass what is not a project module on to the others.
-  registerHooks(svelteHooks());
+  // The hooks registered last run first: the graph's pass what is not a project module on to the others, and last to
+  // Svelte's, which `boot.ts` registered before this module was loaded.
   registerHooks(dependencyHooks());
   registerHooks(graph.hooks);
 
@@ -144,7 +143,7 @@ export async function connectRuntime({
 
     // A compile is answered at once, ahead of the queue: the command that runs may be waiting for it.
     if (message.type === NativeMessageType.COMPILE) {
-      send(compile(message));
+      void Promise.resolve(compile(message)).then(send);
       return;
     }
 

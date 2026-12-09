@@ -38,8 +38,8 @@ export interface TextRange extends JavaObject {
 }
 
 interface TextRangeStatics {
-  new (startOffset: number, endOffset: number): Promise<TextRange>;
-  new (startOffset: number, endOffset: number, checkForProperTextRange: boolean): Promise<TextRange>;
+  "new"(startOffset: number, endOffset: number): Promise<TextRange>;
+  "new"(startOffset: number, endOffset: number, checkForProperTextRange: boolean): Promise<TextRange>;
   allOf(s: string): Promise<TextRange>;
   areSegmentsEqual(segment1: Segment, segment2: Segment): Promise<boolean>;
   assertProperRange(startOffset: number, endOffset: number, message: unknown): Promise<void>;

@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.surface
 
+import com.avi12.intellijsvelte.actions.applyComputedState
 import com.avi12.intellijsvelte.actions.hideWhenUnavailable
 import com.avi12.intellijsvelte.actions.sendPerformed
 import com.avi12.intellijsvelte.actions.stateFor
@@ -19,6 +20,7 @@ class HostAction :
 
   override fun update(event: AnActionEvent) {
     stateFor(event, this)?.applyTo(event.presentation)
+    applyComputedState(event, this)
     hideWhenUnavailable(event, this)
   }
 

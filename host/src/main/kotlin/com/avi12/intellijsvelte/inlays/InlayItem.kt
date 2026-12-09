@@ -15,20 +15,34 @@ internal data class OpenTarget(
   val line: Int
 )
 
-/** One picture the app puts in a line: where, what, how large in logical pixels, and what the pointer does on it. */
+/** Where a text hint is drawn, as `InlayPlacement` of `src/protocol/areas/language/inlays.ts` spells it. */
+internal enum class InlayPlacement(
+  val wireName: String
+) {
+  INLINE("inline"),
+  LINE_END("lineEnd"),
+  ABOVE("above")
+}
+
+/**
+ * One picture or text hint of the app: where, what, how large a picture is in logical pixels, and what the pointer
+ * does on it. Exactly one of [image] and [text] is set.
+ */
 internal data class InlayItem(
   val offset: Int,
-  val image: ImageSource,
+  val image: ImageSource?,
   val width: Float,
   val height: Float,
   val tooltip: String?,
-  val onClickOpen: OpenTarget?
+  val onClickOpen: OpenTarget?,
+  val text: String? = null,
+  val placement: InlayPlacement = InlayPlacement.INLINE
 ) {
   companion object {
     private const val DEFAULT_SIZE = 16.0
     private const val MAX_SIZE = 512.0
 
-    /** Reads the answer to `inlays`; a picture with no image or an offset outside the text is dropped. */
+    /** Reads the answer to `inlays`; one with neither image nor text, or an offset outside the text, is dropped. */
     fun parseAll(
       answer: JsonValue,
       textLength: Int
@@ -39,7 +53,13 @@ internal data class InlayItem(
       textLength: Int
     ): InlayItem? {
       val offset = value.member(Field.OFFSET).intOrNull()?.takeIf { it in 0..textLength } ?: return null
-      val image = ImageSource.of(value.member(Field.IMAGE)) ?: return null
+      val image = ImageSource.of(value.member(Field.IMAGE))
+      val text = value.member(Field.TEXT).stringOrNull()?.takeIf { it.isNotEmpty() }
+      val isEmpty = image == null && text == null
+      if (isEmpty) {
+        return null
+      }
+      val placement = value.member(Field.PLACEMENT).stringOrNull()
       val open = value.member(Field.ON_CLICK_OPEN)
       return InlayItem(
         offset,
@@ -47,7 +67,9 @@ internal data class InlayItem(
         sizeOf(value.member(Field.WIDTH)),
         sizeOf(value.member(Field.HEIGHT)),
         value.member(Field.TOOLTIP).stringOrNull(),
-        open.member(Field.PATH).stringOrNull()?.let { OpenTarget(it, open.member(Field.LINE).intOrNull() ?: 0) }
+        open.member(Field.PATH).stringOrNull()?.let { OpenTarget(it, open.member(Field.LINE).intOrNull() ?: 0) },
+        text,
+        InlayPlacement.entries.firstOrNull { it.wireName == placement } ?: InlayPlacement.INLINE
       )
     }
 

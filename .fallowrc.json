@@ -15,8 +15,11 @@
     "tooling/crates/web-hot/browser/mounts.js",
     "tooling/crates/web-hot/browser/mounts.test.mjs",
     "tooling/crates/web-hot/browser/compiler.mjs",
+    "tooling/crates/web-hot/browser/svelte-settings.mjs",
     "src/cli/main.ts",
     "src/dev/native/host.ts",
+    // The entry a development run writes imports it by URL (src/pipeline/bundle/development-entry.ts)
+    "src/dev/native/boot.ts",
     "src/dev/native/fixtures/runtime-child.ts",
     "tooling/fixture/main.ts",
     "**/*.test.ts",
@@ -60,7 +63,11 @@
   // Read by path or by name, never imported: avi12-lint loads the Kotlin and
   // oxfmt presets from their folders, this file extends the fallow preset, and
   // lint-config/stylelint names postcss-html as its syntax.
+  // The Gradle wrapper in host/, which host:check runs from that folder
+  "ignoreBinaries": ["gradlew"],
+  // pade-ide-bridge is a file dependency the build copies into dist (scripts/pack/build.ts), so it never installs
   "ignoreDependencies": [
+    "pade-ide-bridge",
     "@ast-grep/cli",
     "lint-config",
     "postcss-html",

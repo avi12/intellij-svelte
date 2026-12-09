@@ -4,11 +4,13 @@ import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
 import { nonNegativeSchema, nothingSchema } from "#src/protocol/schemas/message-schemas.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
-/** Actions: the host sends `actionPerformed`; the app sends the other two. */
+/** Actions: the host sends `actionPerformed` and `updateAction`; the app sends the others. */
 export const ActionsMessageType = {
   ACTION_PERFORMED: "actionPerformed",
   SET_ACTION_STATE: "setActionState",
-  RUN_ACTION: "runAction"
+  RUN_ACTION: "runAction",
+  SET_ACTION_UPDATERS: "setActionUpdaters",
+  UPDATE_ACTION: "updateAction"
 } as const;
 
 /**
@@ -111,6 +113,12 @@ const actionStateSchema = z.object({
   icon: z.string().min(1).optional()
 });
 
+/** What an action's `update` answers: how it looks where the IDE is about to draw it. */
+const actionUpdateSchema = actionStateSchema.omit({ actionId: true });
+
+/** The actions that have an `update` of their own, which the host asks before drawing them. */
+const actionUpdatersSchema = z.object({ actionIds: z.array(actionIdSchema) });
+
 /** Any action of the IDE, by its id. */
 const runActionSchema = z.object({ actionId: actionIdSchema });
 
@@ -124,6 +132,10 @@ export type ActionContext = z.infer<typeof actionContextSchema>;
 type ActionPerformed = z.infer<typeof actionPerformedSchema>;
 /** The payload that changes how one of the plugin's actions is presented. */
 export type ActionState = z.infer<typeof actionStateSchema>;
+/** What an action's `update` returns; a part left out keeps what it had. */
+export type ActionUpdate = z.infer<typeof actionUpdateSchema>;
+/** The payload naming the actions that have an `update`. */
+type ActionUpdaters = z.infer<typeof actionUpdatersSchema>;
 /** The payload naming an action of the IDE to run. */
 type RunAction = z.infer<typeof runActionSchema>;
 
@@ -144,6 +156,8 @@ export interface ActionsProtocolMap {
   [ActionsMessageType.ACTION_PERFORMED]: ProtocolWithReturn<ActionPerformed, void>;
   [ActionsMessageType.SET_ACTION_STATE]: ProtocolWithReturn<ActionState, void>;
   [ActionsMessageType.RUN_ACTION]: ProtocolWithReturn<RunAction, void>;
+  [ActionsMessageType.SET_ACTION_UPDATERS]: ProtocolWithReturn<ActionUpdaters, void>;
+  [ActionsMessageType.UPDATE_ACTION]: ProtocolWithReturn<ActionPerformed, ActionUpdate>;
 }
 
 export const ACTIONS_SCHEMAS = {
@@ -158,5 +172,13 @@ export const ACTIONS_SCHEMAS = {
   [ActionsMessageType.RUN_ACTION]: {
     data: runActionSchema,
     returns: nothingSchema
+  },
+  [ActionsMessageType.SET_ACTION_UPDATERS]: {
+    data: actionUpdatersSchema,
+    returns: nothingSchema
+  },
+  [ActionsMessageType.UPDATE_ACTION]: {
+    data: actionPerformedSchema,
+    returns: actionUpdateSchema
   }
 } as const satisfies Record<keyof ActionsProtocolMap, MessageSchemas>;

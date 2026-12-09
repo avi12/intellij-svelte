@@ -26,8 +26,82 @@ export type SelectedEvent = z.infer<typeof selectedEventSchema>;
 /** The payload of a selection event: the index of the item, or -1 for none. */
 export type SelectedIndexEvent = z.infer<typeof selectedIndexEventSchema>;
 
-/** What a tree reports when a node is selected (null: nothing is) or activated. */
-export const nodeEventSchema = z.object({ id: z.string().nullable() });
+/** What a list or a table reports: the lead row (-1 for none) and every selected one. */
+export const rowSelectionEventSchema = selectedIndexEventSchema.extend({
+  selectedIndices: z.array(z.int().min(0)).default([])
+});
 
-/** The payload of a tree's `onselect` and `onactivate`: the id of the node, or null for none. */
-export type NodeEvent = z.infer<typeof nodeEventSchema>;
+/** The payload of a list's and a table's `onselect` and `onactivate`. */
+export type RowSelectionEvent = z.infer<typeof rowSelectionEventSchema>;
+
+/** What a tree reports: the lead node (null for none) and every selected one. */
+export const nodeSelectionEventSchema = z.object({
+  id: z.string().nullable(),
+  selectedIds: z.array(z.string()).default([])
+});
+
+/** The payload of a tree's `onselect` and `onactivate`: the lead node's id and every selected one. */
+export type NodeSelectionEvent = z.infer<typeof nodeSelectionEventSchema>;
+
+/** Where on a component the pointer was: the row of a list or table, the node of a tree, and what is selected. */
+export const itemTargetSchema = z.object({
+  x: z.int(),
+  y: z.int(),
+  index: z.int().min(0).nullable(),
+  id: z.string().nullable(),
+  selectedIndices: z.array(z.int().min(0)),
+  selectedIds: z.array(z.string())
+});
+
+/** What a `contextMenu` function is given. */
+export type ItemTarget = z.infer<typeof itemTargetSchema>;
+
+/** The item of a menu or a toolbar the user chose. */
+export const menuClickEventSchema = z.object({ id: z.string().min(1) });
+
+/**
+ * Where a drop lands relative to the item under it.
+ */
+export const DropPosition = {
+  /** Above the item. */
+  BEFORE: "before",
+  /** On the item, or on the component itself. */
+  ON: "on",
+  /** Below the item. */
+  AFTER: "after"
+} as const;
+
+/** One of `DropPosition`'s values. */
+export type DropPosition = (typeof DropPosition)[keyof typeof DropPosition];
+
+/** What a drop carries. */
+export const dropEventSchema = itemTargetSchema
+  .pick({
+    x: true,
+    y: true,
+    index: true,
+    id: true
+  })
+  .extend({
+    position: z.enum(DropPosition),
+    /** What was dragged, by type: `data["text/plain"]`. */
+    data: z.record(z.string(), z.string()),
+    /** The paths of the files dropped: from the Project view, the file manager or another component. */
+    files: z.array(z.string()),
+    /** What was selected in the component of this plugin the drag started on, or null for a drag from elsewhere. */
+    source: itemTargetSchema
+      .pick({
+        selectedIndices: true,
+        selectedIds: true
+      })
+      .nullable()
+  });
+
+/** The payload of `ondrop`. */
+export type DropEvent = z.infer<typeof dropEventSchema>;
+
+/** How a drag ended; `none` when nothing took it. */
+export const dragEndEventSchema = z.object({ dropEffect: z.enum(["copy", "move", "none"]) });
+
+/** The payload of `ondragend`. */
+export type DragEndEvent = z.infer<typeof dragEndEventSchema>;

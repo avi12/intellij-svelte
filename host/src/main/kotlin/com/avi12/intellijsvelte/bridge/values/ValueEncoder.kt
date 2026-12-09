@@ -29,11 +29,11 @@ internal class ValueEncoder(
       value is String -> JsonString(value)
       value is Char -> JsonString(value.toString())
       value is Enum<*> -> encodeEnum(value)
-      depth > MAX_DEPTH -> asHandle(value)
+      depth > MAX_DEPTH -> handle(value)
       value is Map<*, *> -> encodeMap(value, depth)
       value is Collection<*> -> JsonArray(value.map { encode(it, depth + 1) })
       value.javaClass.isArray -> encodeArray(value, depth)
-      else -> asHandle(value)
+      else -> handle(value)
     }
 
   private fun encodeEnum(value: Enum<*>): JsonValue {
@@ -58,7 +58,8 @@ internal class ValueEncoder(
     return jsonObject(Field.MAP_TAG to JsonArray(entries))
   }
 
-  private fun asHandle(value: Any): JsonValue =
+  /** [value] by handle whatever its kind, for a collection the app must fill. */
+  fun handle(value: Any): JsonValue =
     jsonObject(Field.HANDLE_TAG to handles.put(value).toJson(), Field.CLASS to value.javaClass.name.toJson())
 
   private companion object {

@@ -11,7 +11,7 @@ export interface ResolveState extends JavaObject {
 }
 
 interface ResolveStateStatics {
-  new (): Promise<ResolveState>;
+  "new"(): Promise<ResolveState>;
   initial(): Promise<ResolveState>;
 }
 

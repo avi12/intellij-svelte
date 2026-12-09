@@ -36,14 +36,15 @@ test("the typings list the points an extension can be written for, with required
   );
 });
 
-test("a point that cannot be implemented is not offered: internal, sealed, attribute-only, or with a method that cannot cross", () => {
+test("a point that cannot be implemented is not offered: internal, sealed, attribute-only", () => {
   const text = renderExtensionTypings(EXTENSION_MODEL);
-  for (const name of ["secret", "sealed", "data", "painter"]) {
+  for (const name of ["secret", "sealed", "data"]) {
     assert.doesNotMatch(text, new RegExp(`"com\\.intellij\\.${name}":`, "u"), name);
   }
 
   assert.match(text, /"org\.other\.foreign"/u);
   assert.match(text, /"com\.intellij\.worker"/u);
+  assert.match(text, /"com\.intellij\.painter":/u);
 });
 
 function planCatalogPoint(point: string) {

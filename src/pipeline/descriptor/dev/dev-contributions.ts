@@ -42,6 +42,11 @@ export interface Contribution {
   readonly pointStamp?: string;
   /** Changes with the content of those files, so an edit of one registers the contribution again. */
   readonly resourceStamp?: string;
+  /**
+   * Set for an element of `java/plugin.xml`: the host loads its classes from the plugin's own Java code, and registers
+   * it again when that changes.
+   */
+  readonly userStamp?: string;
   /** For a listener: the class and field of the `Topic` it subscribes to. */
   readonly topicClass?: string | undefined;
   readonly topicField?: string | undefined;

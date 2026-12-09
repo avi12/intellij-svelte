@@ -11,9 +11,19 @@ The IDE's table.
   import { parsedHandler } from "#src/components/widget/payload.js";
   import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
-  import { selectedIndexEventSchema } from "#src/protocol/names/widget-events.js";
+  import { rowSelectionEventSchema } from "#src/protocol/names/widget-events.js";
 
-  let { columns, rows, cell, selectedIndex = $bindable(-1), onselect, onactivate, ...rest }: TableProps<Row> = $props();
+  let {
+    columns,
+    rows,
+    cell,
+    selectedIndex = $bindable(-1),
+    selectedIndices = $bindable([]),
+    multiple = false,
+    onselect,
+    onactivate,
+    ...rest
+  }: TableProps<Row> = $props();
 
   const heads = $derived(
     columns.map(({ id, title, width }) => ({
@@ -28,18 +38,19 @@ The IDE's table.
 <Widget
   columns={heads}
   onactivate={parsedHandler({
-    schema: selectedIndexEventSchema,
+    schema: rowSelectionEventSchema,
     handler: event => onactivate?.(event)
   })}
   onselect={parsedHandler({
-    schema: selectedIndexEventSchema,
+    schema: rowSelectionEventSchema,
     handler(event) {
       selectedIndex = event.selectedIndex;
+      selectedIndices = event.selectedIndices;
       onselect?.(event);
     }
   })}
   rowCount={rows.length}
-  {selectedIndex}
+  {...multiple ? { multiple, selectedIndices: [...selectedIndices] } : { selectedIndex }}
   tag={Tag.TABLE}
   {values}
   {...rest}

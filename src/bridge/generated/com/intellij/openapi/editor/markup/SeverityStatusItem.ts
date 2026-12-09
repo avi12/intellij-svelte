@@ -25,7 +25,7 @@ export interface SeverityStatusItem extends JavaObject {
 }
 
 interface SeverityStatusItemStatics {
-  new (
+  "new"(
     severity: JavaObject<"com.intellij.lang.annotation.HighlightSeverity">,
     icon: JavaObject<"javax.swing.Icon">,
     problemCount: number,

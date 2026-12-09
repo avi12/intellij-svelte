@@ -6,7 +6,8 @@ import org.junit.jupiter.api.Test
 class ProjectGateTest {
   private class Facts(
     override val dependencies: Set<String> = emptySet(),
-    private val files: Set<String> = emptySet()
+    private val files: Set<String> = emptySet(),
+    override val isTrusted: Boolean = false
   ) : ProjectFacts {
     override fun hasFile(relativePath: String) = relativePath in files
   }
@@ -26,6 +27,14 @@ class ProjectGateTest {
     assertEquals(true, gate.isActive(Facts(setOf("winui-svelte"), setOf("svelte.config.js"))))
     assertEquals(false, gate.isActive(Facts(setOf("winui-svelte"))))
     assertEquals(false, gate.isActive(Facts(files = setOf("svelte.config.js"))))
+  }
+
+  @Test
+  fun `a gate that asks for trust holds only in a trusted project`() {
+    val gate = gate("""{"dependsOn":[],"fileExists":[],"isTrusted":true}""")
+    assertEquals(true, gate.isTrustRequired)
+    assertEquals(true, gate.isActive(Facts(isTrusted = true)))
+    assertEquals(false, gate.isActive(Facts()))
   }
 
   @Test

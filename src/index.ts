@@ -4,6 +4,7 @@ export { settingsPagesFeature } from "./app/features/settings.ts";
 export { ProtocolVersionError, runPlugin } from "./app/run-plugin.ts";
 export type { PluginDefinition, RunOptions } from "./app/run-plugin.ts";
 export { actionIdsFeature, actionNamesFeature } from "./web-apis/commands/own-commands.ts";
+export { actionUpdatesFeature } from "./app/features/actions.ts";
 export { statusBarWidgetsFeature } from "./ide/ui/status-bar.ts";
 export { fileTemplatesFeature } from "./app/features/project/templates/file-templates.ts";
 export { projectTemplatesFeature } from "./app/features/project/templates/project-templates.ts";

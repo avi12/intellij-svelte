@@ -56,10 +56,10 @@ function keepOneWrapper(compiled: string) {
     const used = `["${shape}", ${kept.join(", ")}]`;
     const lines = [
       "if (import.meta.hot) {",
-      `  const made = $.hmr(${name}), data = import.meta.hot.data, used = ${used}, previous = data.used ?? [];`,
-      `  const isSame = used.length === previous.length && used.every((value, index) => value === previous[index]);`,
-      `  data.used = used; ${name} = data.component ??= made;`,
-      `  if (${name} !== made && !isSame) ${name}[$.HMR].update(made);`,
+      `  const $$made = $.hmr(${name}), $$data = import.meta.hot.data, $$used = ${used}, $$previous = $$data.used ?? [];`,
+      `  const $$isSame = $$used.length === $$previous.length && $$used.every(($$value, $$i) => $$value === $$previous[$$i]);`,
+      `  $$data.used = $$used; ${name} = $$data.component ??= $$made;`,
+      `  if (${name} !== $$made && !$$isSame) ${name}[$.HMR].update($$made);`,
       "  import.meta.hot.accept();",
       ...statements,
       "}"
@@ -102,7 +102,8 @@ export function jsonModule(source: string) {
  * The JavaScript an import of a file runs: a compiled component or rune module, a stylesheet that registers
  * itself, an asset's path, or a JSON file's value.
  *
- * @param options - The file's path with forward slashes, its text, the project folder and the project's compiler.
+ * @param options - The file's path with forward slashes, its text, the project folder, the project's compiler, and
+ *   what its Svelte config gave a preprocessed component, whose text `source` then is.
  * @returns ESM JavaScript.
  * @throws {Error} When the file does not compile, or is of a kind that cannot be imported.
  * @example
@@ -112,12 +113,16 @@ export function moduleSource({
   id,
   source,
   root,
-  compiler
+  compiler,
+  compilerOptions,
+  sourcemap
 }: {
   id: string;
   source: string;
   root: string;
   compiler: SvelteCompiler;
+  compilerOptions?: Readonly<Record<string, unknown>> | undefined;
+  sourcemap?: object | undefined;
 }) {
   if (isSvelteFile(id)) {
     const compiled = compileSvelte({
@@ -126,7 +131,9 @@ export function moduleSource({
       isDevelopment: true,
       hasSourceMap: true,
       onWarning: message => console.warn(message),
-      compiler
+      compiler,
+      compilerOptions,
+      sourcemap
     });
     if (RUNE_MODULE.test(id)) {
       return keepModuleState(compiled);

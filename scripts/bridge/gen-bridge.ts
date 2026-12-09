@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 
+import { renderClassMap } from "#src/bridge/generate/class-map.js";
 import { CURATED_SELECTION } from "#src/bridge/generate/curated.js";
 import { generateBridge } from "#src/bridge/generate/render-project.js";
 import { IDE_HOME_VARIABLE, loadCachedModel, loadModel } from "#src/metadata/loader.js";
@@ -15,6 +16,7 @@ import { IDE_HOME_VARIABLE, loadCachedModel, loadModel } from "#src/metadata/loa
 
 const OUTPUT = "src/bridge/generated";
 const BARREL = path.join(OUTPUT, "index.ts");
+const CLASS_MAP = "classes.ts";
 const BUILD_IN_HEADER = /metadata model of (\S+)\. Do not edit/u;
 
 function generatedBuild() {
@@ -73,14 +75,19 @@ const { values } = parseArgs({
     }
   }
 });
+const model = await modelFor(values.ide);
 const generated = generateBridge({
-  model: await modelFor(values.ide),
+  model,
   selection: CURATED_SELECTION
+});
+const classMap = renderClassMap({
+  classes: generated.covered,
+  build: model.build
 });
 const scratch = mkdtempSync(path.join(tmpdir(), "gen-bridge-"));
 try {
   writeTree({
-    files: generated.files,
+    files: new Map([...generated.files, [CLASS_MAP, classMap]]),
     folder: scratch
   });
   const expected = readTree(scratch);

@@ -17,7 +17,7 @@ export interface BaseProjectDirectoriesDiff extends JavaObject {
 }
 
 interface BaseProjectDirectoriesDiffStatics {
-  new (removed: readonly VirtualFile[], added: readonly VirtualFile[]): Promise<BaseProjectDirectoriesDiff>;
+  "new"(removed: readonly VirtualFile[], added: readonly VirtualFile[]): Promise<BaseProjectDirectoriesDiff>;
 }
 
 export const BaseProjectDirectoriesDiff = /* @__PURE__ */ javaClass<BaseProjectDirectoriesDiffStatics>({

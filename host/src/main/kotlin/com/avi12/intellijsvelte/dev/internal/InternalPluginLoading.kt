@@ -8,6 +8,7 @@ import com.intellij.ide.plugins.PluginXmlPathResolver
 import com.intellij.ide.plugins.loadDescriptor
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
+import com.intellij.openapi.extensions.PluginId
 import java.nio.file.Path
 
 /** Compiled only into a development run: what the IDE's own plugin installer does, for a folder where it stands. */
@@ -26,6 +27,10 @@ internal class InternalPluginLoading : PluginLoading {
       }
     }, ModalityState.nonModal())
   }
+
+  override fun loadNow(folder: Path): String? = runCatching { loadFrom(folder) }.getOrElse { it.toString() }
+
+  override fun loaderOf(id: PluginId): ClassLoader? = PluginManagerCore.getPlugin(id)?.pluginClassLoader
 
   private fun loadFrom(folder: Path): String? {
     val descriptor =

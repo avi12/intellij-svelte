@@ -11,10 +11,11 @@ A web page inside the plugin's view.
   import { postToWebView } from "#src/components/widget/web-view-link.js";
   import { webViewMessageEventSchema, webViewUnavailableEventSchema } from "#src/protocol/areas/ui/web-view.js";
   import type { WebViewMessage } from "#src/protocol/areas/ui/web-view.js";
+  import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
 
   const { onmessage, onunavailable, ...rest }: WebViewProps = $props();
-  let element: unknown;
+  let element: unknown = $state.raw();
   const attributes = $derived({
     ...rest,
     onmessage: parsedHandler({
@@ -43,4 +44,4 @@ A web page inside the plugin's view.
   }
 </script>
 
-<svelte:element this={Tag.WEB_VIEW} bind:this={element} {...attributes} />
+<Widget tag={Tag.WEB_VIEW} {...attributes} bind:element />

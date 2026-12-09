@@ -8,7 +8,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use hot_core::{canonical, rewrite_imports, Config, ModuleId, Profile};
 
 use crate::args::Args;
-use crate::bundle::compiler::Compiler;
+use crate::bundle::compiler::{Compiled, Compiler};
 use crate::bundle::deps::Dependencies;
 use crate::error::{Error, Result};
 use crate::remount::remounting;
@@ -57,7 +57,7 @@ pub(crate) struct App {
 }
 
 /// Turns a file the core cannot read as a script into a module.
-fn compile_file(compiler: &Compiler, origin: &str, id: &str, source: &str) -> Result<String> {
+fn compile_file(compiler: &Compiler, origin: &str, id: &str, source: &str) -> Compiled {
     let path = Path::new(id);
     let style = Style {
         origin,
@@ -66,9 +66,9 @@ fn compile_file(compiler: &Compiler, origin: &str, id: &str, source: &str) -> Re
     match path.extension().and_then(|extension| extension.to_str()) {
         Some("svelte") => compiler.compile(id, &style.rewrite_component(source)),
         Some("ts" | "js") => compiler.compile(id, source),
-        Some("css") => assets::stylesheet(id, source, style),
-        Some("json") => assets::json(source),
-        _ => assets::file_url(origin, id),
+        Some("css") => assets::stylesheet(id, source, style).into(),
+        Some("json") => assets::json(source).into(),
+        _ => assets::file_url(origin, id).into(),
     }
 }
 
@@ -181,7 +181,7 @@ impl App {
         } else if is_foreign_style {
             let source =
                 std::fs::read_to_string(path).map_err(|source| Error::file(path, source))?;
-            (self.compile)(path, &source)?
+            (self.compile)(path, &source).code?
         } else {
             page.fetch(id)?
         };
@@ -251,3 +251,6 @@ fn module_id(id: &str) -> Result<ModuleId> {
         id.to_owned(),
     ))?)
 }
+
+#[cfg(test)]
+mod tests;

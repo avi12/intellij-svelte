@@ -90,7 +90,9 @@ const extensionPointSchema = z.object({
   attributes: z.array(beanAttributeSchema),
   apiStatus: apiStatusSchema,
   /** How many extensions the IDE itself registers. */
-  uses: z.number()
+  uses: z.number(),
+  /** The product that alone has it (`IU`), in a model merged from several IDEs. */
+  onlyIn: z.string().optional()
 });
 const listenerTopicSchema = z.object({
   listenerInterface: z.string(),

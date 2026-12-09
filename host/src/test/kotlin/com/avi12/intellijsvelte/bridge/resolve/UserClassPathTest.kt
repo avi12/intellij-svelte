@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.net.URLClassLoader
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.jar.JarEntry
@@ -60,5 +61,16 @@ class UserClassPathTest {
   @Test
   fun `a built plugin loads from its own class loader`() {
     assertSame(base, UserClassPath(base, null).loader())
+  }
+
+  @Test
+  fun `a dependency added after the host loaded is reached from the reloaded code`() {
+    val dependencies = mutableListOf<ClassLoader>()
+    val resolver = MemberResolver(UserClassPath(base, manifest) { dependencies }::loader)
+    assertThrows(BridgeFailure::class.java) { resolver.classNamed(CLASS_NAME) }
+
+    dependencies += URLClassLoader(arrayOf(jar("plugin").toUri().toURL()), null)
+
+    assertEquals("plugin", greeting(resolver))
   }
 }

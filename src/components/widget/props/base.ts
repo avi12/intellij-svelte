@@ -3,11 +3,13 @@ import type { ClassValue } from "svelte/elements";
 
 import type { IconName } from "#src/icons/generated/icon-names.js";
 
+import type { InteractionProps } from "./interaction.ts";
+
 /** How soon a screen reader says a live component's change. */
 export type LiveMode = "assertive" | "polite";
 
 /** What every component takes. */
-export interface WidgetProps {
+export interface WidgetProps extends InteractionProps {
   /** Whether the user can use it; a disabled component is shown dimmed. */
   isEnabled?: boolean;
   /** Whether it is shown at all. */

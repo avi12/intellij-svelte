@@ -26,7 +26,9 @@ export const ProviderKind = {
   COLUMN: "column",
   TREE: "tree",
   VCS: "vcs",
-  ICONS: "icons"
+  ICONS: "icons",
+  CODE_VISION: "codeVision",
+  CONSOLE_LINKS: "consoleLinks"
 } as const;
 
 /** One of `ProviderKind`'s values. */

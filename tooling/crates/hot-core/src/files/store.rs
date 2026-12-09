@@ -28,9 +28,18 @@ struct Entry {
     source: String,
     code: String,
     imports: BTreeSet<ModuleId>,
+    /// Each import as written, and what it was rewritten to.
+    specifiers: Vec<(String, String)>,
     expansion: Option<Expansion>,
     /// Imports may resolve differently since files appeared or disappeared.
     is_stale: bool,
+}
+
+/// What rewriting a module's imports found.
+#[derive(Default)]
+struct Rewritten {
+    imports: BTreeSet<ModuleId>,
+    specifiers: Vec<(String, String)>,
 }
 
 /// A module ready to serve.
@@ -139,7 +148,7 @@ impl ModuleStore {
 
     /// Takes in a change of the file layout or of settings: resolutions and the environment are
     /// read again, and every transform is redone on its next load. Returns what is different
-    /// without its own file having changed: modules that failed, and those whose globs or
+    /// without its own file having changed: modules that failed, and those whose imports, globs or
     /// environment now read otherwise.
     pub(crate) fn refresh(&mut self, is_structural: bool) -> BTreeSet<ModuleId> {
         if !is_structural {
@@ -156,7 +165,13 @@ impl ModuleStore {
                     .expand(id, &expansion.input, expansion.language);
                 !matches!(again, Ok(Some(output)) if output == expansion.output)
             });
-            if is_expanded_otherwise {
+            // One that no longer resolves was removed, which its importer's own edit answers
+            let is_resolved_otherwise = entry.specifiers.iter().any(|(specifier, rewritten)| {
+                let again = self.resolver.resolve(id, specifier);
+                matches!(again, Ok(target) if rewrite_of(&target) != *rewritten)
+            });
+            let is_read_otherwise = is_expanded_otherwise || is_resolved_otherwise;
+            if is_read_otherwise {
                 different.insert(id.clone());
             }
         }
@@ -203,18 +218,17 @@ impl ModuleStore {
         let language = pending.kind.served_language();
         let text = compiled.unwrap_or(&pending.source);
         let expanded = self.expander.expand(id, text, language)?;
-        let mut imports = BTreeSet::new();
+        let mut found = Rewritten::default();
         let resolver = &self.resolver;
         let mut rewrite = |specifier: &str| {
-            Ok(match resolver.resolve(id, specifier)? {
-                Target::Project(target) => {
-                    let rewritten = target.as_str().to_owned();
-                    imports.insert(target);
-                    rewritten
-                }
-                Target::Dependency(url) => format!("{EXTERNAL_PREFIX}{url}"),
-                Target::Kept(specifier) => specifier,
-            })
+            let target = resolver.resolve(id, specifier)?;
+            let rewritten = rewrite_of(&target);
+            if let Target::Project(target) = target {
+                found.imports.insert(target);
+            }
+            let written = (specifier.to_owned(), rewritten.clone());
+            found.specifiers.push(written);
+            Ok(rewritten)
         };
         let input = expanded.as_deref().unwrap_or(text);
         let code = transform(id, input, language, &self.defines, Some(&mut rewrite))?;
@@ -223,7 +237,7 @@ impl ModuleStore {
             language,
             output,
         });
-        Ok(self.keep(pending, code, imports, expansion))
+        Ok(self.keep(pending, code, found, expansion))
     }
 
     /// The module of an import that asks about a file.
@@ -235,7 +249,7 @@ impl ModuleStore {
                 .to_owned(),
         };
         let code = format!("export default {};", serde_json::to_string(&value)?);
-        Ok(self.keep(pending, code, BTreeSet::new(), None))
+        Ok(self.keep(pending, code, Rewritten::default(), None))
     }
 
     /// Caches a built module; returns whether its code is new.
@@ -243,7 +257,7 @@ impl ModuleStore {
         &mut self,
         pending: Pending,
         code: String,
-        imports: BTreeSet<ModuleId>,
+        found: Rewritten,
         expansion: Option<Expansion>,
     ) -> bool {
         let is_new = pending
@@ -253,12 +267,22 @@ impl ModuleStore {
         let entry = Entry {
             source: pending.source,
             code,
-            imports,
+            imports: found.imports,
+            specifiers: found.specifiers,
             expansion,
             is_stale: false,
         };
         self.entries.insert(pending.id, entry);
         is_new
+    }
+}
+
+/// The specifier a target is imported by.
+fn rewrite_of(target: &Target) -> String {
+    match target {
+        Target::Project(module) => module.as_str().to_owned(),
+        Target::Dependency(url) => format!("{EXTERNAL_PREFIX}{url}"),
+        Target::Kept(specifier) => specifier.clone(),
     }
 }
 

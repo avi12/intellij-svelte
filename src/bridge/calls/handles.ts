@@ -20,6 +20,8 @@ export interface HandleData {
   readonly id: number;
   readonly className: string;
   readonly thread?: ThreadDirective;
+  /** Properties the host sent with the object, read without a call. */
+  readonly facts?: Readonly<Record<string, unknown>>;
 }
 
 const pendingRelease = new Set<number>();
@@ -83,6 +85,11 @@ export function createHandle({ data, invoke }: { data: HandleData; invoke: Handl
       const isDescription = property === inspect.custom || property === Symbol.toPrimitive;
       if (isDescription) {
         return () => describe(data);
+      }
+
+      const isFact = typeof property === "string" && data.facts !== undefined && Object.hasOwn(data.facts, property);
+      if (isFact) {
+        return data.facts?.[property];
       }
 
       // `then` stays undefined so that awaiting a handle gives the handle, not a hang.

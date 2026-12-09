@@ -11,25 +11,35 @@ The IDE's tree.
   import { flattenTree, wireTree } from "#src/components/widget/tree-nodes.js";
   import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
-  import { nodeEventSchema } from "#src/protocol/names/widget-events.js";
+  import { nodeSelectionEventSchema } from "#src/protocol/names/widget-events.js";
 
-  let { nodes, node, selectedId = $bindable(null), onselect, onactivate, ...rest }: TreeProps = $props();
+  let {
+    nodes,
+    node,
+    selectedId = $bindable(null),
+    selectedIds = $bindable([]),
+    multiple = false,
+    onselect,
+    onactivate,
+    ...rest
+  }: TreeProps = $props();
 </script>
 
 <Widget
   nodes={wireTree(nodes)}
   onactivate={parsedHandler({
-    schema: nodeEventSchema,
+    schema: nodeSelectionEventSchema,
     handler: event => onactivate?.(event)
   })}
   onselect={parsedHandler({
-    schema: nodeEventSchema,
+    schema: nodeSelectionEventSchema,
     handler(event) {
       selectedId = event.id;
+      selectedIds = event.selectedIds;
       onselect?.(event);
     }
   })}
-  {selectedId}
+  {...multiple ? { multiple, selectedIds: [...selectedIds] } : { selectedId }}
   tag={Tag.TREE}
   {...rest}
 >

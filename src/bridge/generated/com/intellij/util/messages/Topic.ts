@@ -10,18 +10,18 @@ export interface Topic_ extends JavaObject {
 }
 
 interface Topic_Statics {
-  new (listenerClass: JavaObject<"java.lang.Class">): Promise<Topic_>;
-  new (
+  "new"(listenerClass: JavaObject<"java.lang.Class">): Promise<Topic_>;
+  "new"(
     listenerClass: JavaObject<"java.lang.Class">,
     broadcastDirection: JavaObject<"com.intellij.util.messages.Topic$BroadcastDirection">
   ): Promise<Topic_>;
-  new (
+  "new"(
     listenerClass: JavaObject<"java.lang.Class">,
     broadcastDirection: JavaObject<"com.intellij.util.messages.Topic$BroadcastDirection">,
     immediateDelivery: boolean
   ): Promise<Topic_>;
-  new (name: string, listenerClass: JavaObject<"java.lang.Class">): Promise<Topic_>;
-  new (
+  "new"(name: string, listenerClass: JavaObject<"java.lang.Class">): Promise<Topic_>;
+  "new"(
     name: string,
     listenerClass: JavaObject<"java.lang.Class">,
     broadcastDirection: JavaObject<"com.intellij.util.messages.Topic$BroadcastDirection">

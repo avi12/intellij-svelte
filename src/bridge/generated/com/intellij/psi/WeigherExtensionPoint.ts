@@ -29,7 +29,7 @@ export interface WeigherExtensionPoint extends JavaObject {
 }
 
 interface WeigherExtensionPointStatics {
-  new (): Promise<WeigherExtensionPoint>;
+  "new"(): Promise<WeigherExtensionPoint>;
 }
 
 export const WeigherExtensionPoint = /* @__PURE__ */ javaClass<WeigherExtensionPointStatics>({

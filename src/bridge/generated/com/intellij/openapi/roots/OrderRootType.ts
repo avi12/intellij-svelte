@@ -13,7 +13,7 @@ export interface OrderRootType extends JavaObject {
 }
 
 interface OrderRootTypeStatics {
-  new (name: string): Promise<OrderRootType>;
+  "new"(name: string): Promise<OrderRootType>;
   /** @deprecated */
   getAllPersistentTypes(): Promise<PersistentOrderRootType[]>;
   getAllPersistentTypesList(): Promise<PersistentOrderRootType[]>;

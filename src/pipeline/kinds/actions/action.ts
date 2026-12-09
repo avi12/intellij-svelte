@@ -7,7 +7,7 @@ import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js";
 import { iconHostFiles, planIcon } from "#src/pipeline/kinds/icon-resource.js";
 import { filePatternsSchema } from "#src/pipeline/kinds/language/language-kind.js";
-import type { ActionContext } from "#src/protocol/areas/ui/actions.js";
+import type { ActionContext, ActionUpdate } from "#src/protocol/areas/ui/actions.js";
 import { actionIdOf } from "#src/protocol/areas/ui/actions.js";
 
 import { ActionGroup, resolveActionGroup } from "./action-groups.ts";
@@ -17,6 +17,9 @@ import type { PlannedShortcut } from "./shortcuts.ts";
 
 /** What an action runs: it is given where the user was, and may be asynchronous. */
 export type ActionHandler = (context: ActionContext) => void | Promise<void>;
+
+/** How an action looks where it is about to be drawn; nothing keeps what it had. */
+export type ActionUpdater = (context: ActionContext) => ActionUpdate | void | Promise<ActionUpdate | void>;
 
 const groupSchema = z.string().min(1);
 
@@ -83,7 +86,16 @@ const actionOptionsSchema = z.object({
   /** Whether the action shows a check mark (a toggle action); `run` gets the state as `context.isSelected`. */
   isToggle: z.boolean().default(false),
   /** What the action runs, given where the user was. */
-  run: z.custom<ActionHandler>(value => typeof value === "function", "run is the function the action calls")
+  run: z.custom<ActionHandler>(value => typeof value === "function", "run is the function the action calls"),
+  /**
+   * The IDE's `AnAction.update`: asked as a menu or toolbar is about to draw the action, with where; answer
+   * `{ isEnabled, isVisible, isSelected, text, icon }`. It has a moment to answer.
+   *
+   * @see https://plugins.jetbrains.com/docs/intellij/action-system.html
+   */
+  update: z
+    .custom<ActionUpdater>(value => typeof value === "function", "update is the function the menu asks")
+    .optional()
 });
 
 /**
@@ -96,6 +108,7 @@ const actionOptionsSchema = z.object({
  * - `shortcut`: one or several (`"control alt T"`, `["control alt T", "control K, control C"]`), or per keymap
  *   (`{ [Keymap.DEFAULT]: "control alt T", [Keymap.MAC_OS]: "meta alt T" }`); a keymap also keeps what it inherits
  * - `icon`: an icon of the IDE (`"AllIcons.Actions.Execute"`) or an `.svg`/`.png` file, relative to the project
+ * - `update`: `context => ({ isVisible, isEnabled, text })`, asked as the action is about to be drawn
  * - `isToggle`: shows a check mark; `run` gets the state the click asked for as `context.isSelected`
  */
 export type ActionOptions = Omit<z.input<typeof actionOptionsSchema>, "group"> & {
@@ -141,6 +154,7 @@ export const ACTION_GROUPS_PROPERTY = "actionGroups";
 const EXPORT_NAME = "action";
 const NAMES_FEATURE = "actionNamesFeature";
 const IDS_FEATURE = "actionIdsFeature";
+const UPDATES_FEATURE = "actionUpdatesFeature";
 function groupElement({ id, text, parent, isPopup, anchor }: PlannedGroup) {
   return element({
     name: "group",
@@ -273,19 +287,26 @@ export const actionKind = {
         .slice(0, 1)
         .map(
           () =>
-            `import { ${[...(customIdsOf(planned) ? [IDS_FEATURE] : []), NAMES_FEATURE].join(", ")} } from "${PACKAGE_NAME}";`
+            `import { ${[...(customIdsOf(planned) ? [IDS_FEATURE] : []), NAMES_FEATURE, UPDATES_FEATURE].join(", ")} } from "${PACKAGE_NAME}";`
         ),
       ...planned.map(({ file }, i) => `import { ${EXPORT_NAME} as action${i} } from ${moduleSpecifier(file)};`)
     ],
     definition: [`actions: { ${planned.map(({ id }, i) => `${JSON.stringify(id)}: action${i}.run`).join(", ")} }`],
-    features: planned.slice(0, 1).flatMap(({ pluginId }) => {
-      const ids = customIdsOf(planned);
-      const names = `${NAMES_FEATURE}(${JSON.stringify(pluginId)})`;
-      return ids === undefined ? [names] : [names, `${IDS_FEATURE}(${JSON.stringify(ids)})`];
-    }),
+    features: planned
+      .slice(0, 1)
+      .flatMap(({ pluginId }) => {
+        const ids = customIdsOf(planned);
+        const names = `${NAMES_FEATURE}(${JSON.stringify(pluginId)})`;
+        return ids === undefined ? [names] : [names, `${IDS_FEATURE}(${JSON.stringify(ids)})`];
+      })
+      .concat(
+        planned.length === 0
+          ? []
+          : `${UPDATES_FEATURE}({ ${planned.map(({ id }, i) => `${JSON.stringify(id)}: action${i}.update`).join(", ")} })`
+      ),
     hotUpdates: planned.map(
       ({ id, file }) =>
-        `import.meta.hot?.accept(${moduleSpecifier(file)}, module => replaceActionInDevelopment({ id: ${JSON.stringify(id)}, run: module?.${EXPORT_NAME}.run }));`
+        `import.meta.hot?.accept(${moduleSpecifier(file)}, module => replaceActionInDevelopment({ id: ${JSON.stringify(id)}, run: module?.${EXPORT_NAME}.run, update: module?.${EXPORT_NAME}.update }));`
     )
   }),
   hostProperties(planned) {

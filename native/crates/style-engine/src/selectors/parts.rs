@@ -73,6 +73,8 @@ const TAGS: &[&str] = &[
     "table",
     "dialog",
     "search-field",
+    "radio",
+    "toolbar",
 ];
 
 impl Part {

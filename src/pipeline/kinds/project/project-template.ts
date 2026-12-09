@@ -15,9 +15,12 @@ const PACKAGE = hostClass("templates");
 const GENERATED_PACKAGE = `${PACKAGE}.generated`;
 const GENERATED_FOLDER = `src/main/kotlin/${GENERATED_PACKAGE.replaceAll(".", "/")}`;
 const BASE_CLASS = "HostProjectGenerator";
+const MODULE_TYPE_BASE_CLASS = "HostModuleType";
 
 interface PlannedProjectTemplate {
   readonly name: string;
+  /** The module type of what the template creates, which the IDE keeps in the project's files. */
+  readonly moduleTypeId: string;
   readonly file: string;
   readonly title: string;
   readonly description: string | undefined;
@@ -30,21 +33,29 @@ function className(name: string) {
   return `ProjectTemplate_${name.replaceAll("-", "_")}`;
 }
 
-function classSource(name: string) {
+function moduleTypeClassName(name: string) {
+  return `${className(name)}_ModuleType`;
+}
+
+function classSource({ name, moduleTypeId }: { name: string; moduleTypeId: string }) {
   return [
     `package ${GENERATED_PACKAGE}`,
     "",
+    `import ${PACKAGE}.${MODULE_TYPE_BASE_CLASS}`,
     `import ${PACKAGE}.${BASE_CLASS}`,
     "",
     `/** Written by the build for the project template ${name}: do not edit. */`,
     `class ${className(name)} : ${BASE_CLASS}(${kotlinString(name)})`,
+    "",
+    `class ${moduleTypeClassName(name)} : ${MODULE_TYPE_BASE_CLASS}(${kotlinString(moduleTypeId)}, ${kotlinString(name)})`,
     ""
   ].join("\n");
 }
 
 /**
  * `<name>.projecttemplate.svelte`: a template of the New Project wizard (`directoryProjectGenerator`), whose step is
- * the component and whose files `generate` returns.
+ * the component and whose files `generate` returns. Small IDEs list it through that generator; IntelliJ IDEA lists the
+ * builder of the template's `moduleType`.
  */
 export const projectTemplateKind = {
   kind: TemplateKind.PROJECT,
@@ -52,10 +63,11 @@ export const projectTemplateKind = {
   indexFile: "index.svelte",
   exportName: EXPORT_NAME,
   optionsSchema: templateSchema,
-  async plan({ entrypoint: { name, file }, readOptions }) {
+  async plan({ entrypoint: { name, file }, config, readOptions }) {
     const { title, description, icon } = await readOptions();
     return {
       name,
+      moduleTypeId: `${config.manifest.id}.${name}`,
       file,
       title,
       description,
@@ -67,14 +79,21 @@ export const projectTemplateKind = {
     };
   },
   pluginXml: planned => ({
-    extensions: planned.flatMap(({ name }) =>
-      element({
+    extensions: planned.flatMap(({ name, moduleTypeId }) => [
+      ...element({
         name: "directoryProjectGenerator",
         attributes: {
           implementation: `${GENERATED_PACKAGE}.${className(name)}`
         }
+      }),
+      ...element({
+        name: "moduleType",
+        attributes: {
+          id: moduleTypeId,
+          implementationClass: `${GENERATED_PACKAGE}.${moduleTypeClassName(name)}`
+        }
       })
-    )
+    ])
   }),
   entryModule: planned =>
     planned.length === 0
@@ -108,8 +127,13 @@ export const projectTemplateKind = {
   },
   hostFiles(planned) {
     const files: Record<string, HostFile> = Object.assign({}, ...planned.map(iconHostFiles));
-    for (const { name } of planned) {
-      files[`${GENERATED_FOLDER}/${className(name)}.kt`] = { content: classSource(name) };
+    for (const { name, moduleTypeId } of planned) {
+      files[`${GENERATED_FOLDER}/${className(name)}.kt`] = {
+        content: classSource({
+          name,
+          moduleTypeId
+        })
+      };
     }
 
     return files;

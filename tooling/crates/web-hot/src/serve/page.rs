@@ -10,6 +10,7 @@ use std::time::Duration;
 
 use hot_core::Config;
 
+use crate::bundle::compiler::Compiled;
 use crate::error::{Error, Result};
 use crate::urls::{module_url, split};
 use crate::wire::{Built, FromCore, PageBoundary, PageReport, ToCore, ToPage};
@@ -71,7 +72,7 @@ struct State {
 }
 
 /// Compiles what the core cannot.
-pub(crate) type Compile = dyn Fn(&str, &str) -> Result<String> + Send + Sync;
+pub(crate) type Compile = dyn Fn(&str, &str) -> Compiled + Send + Sync;
 
 /// A served page.
 pub(crate) struct Page {
@@ -162,15 +163,20 @@ impl Page {
             } => {
                 let page = Arc::clone(self);
                 let compile = Arc::clone(compile);
-                thread::spawn(move || match compile(&id, &source) {
-                    Ok(code) => page.tell_core(&ToCore::Compiled {
-                        request_id,
-                        code: &code,
-                    }),
-                    Err(error) => page.tell_core(&ToCore::CompileFailed {
-                        request_id,
-                        message: &error.to_string(),
-                    }),
+                thread::spawn(move || {
+                    let Compiled { code, inputs } = compile(&id, &source);
+                    match code {
+                        Ok(code) => page.tell_core(&ToCore::Compiled {
+                            request_id,
+                            code: &code,
+                            inputs: &inputs,
+                        }),
+                        Err(error) => page.tell_core(&ToCore::CompileFailed {
+                            request_id,
+                            message: &error.to_string(),
+                            inputs: &inputs,
+                        }),
+                    }
                 });
             }
             FromCore::Update {

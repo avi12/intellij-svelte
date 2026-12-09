@@ -15,7 +15,7 @@ export interface FileDropEvent extends JavaObject {
 }
 
 interface FileDropEventStatics {
-  new (
+  "new"(
     project: Project,
     transferable: JavaObject<"java.awt.datatransfer.Transferable">,
     files: readonly JavaObject<"java.io.File">[],

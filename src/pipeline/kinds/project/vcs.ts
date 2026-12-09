@@ -6,7 +6,7 @@ import { hostClass, VCS_MODULE } from "#src/pipeline/host/host-contract.js";
 import type { EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js";
 import { providerEntryModule } from "#src/pipeline/kinds/language/language-kind.js";
 import type { MaybePromise } from "#src/pipeline/kinds/language/language-kind.js";
-import type { VcsStatus } from "#src/protocol/areas/project/vcs.js";
+import type { VcsRefKind, VcsStatus } from "#src/protocol/areas/project/vcs.js";
 import { generatedClass, kotlinFile, kotlinString, pascalCase } from "#src/shims/kotlin.js";
 
 /** A file that differs from the last commit. Paths are absolute, or relative to the root. */
@@ -33,6 +33,42 @@ export interface VcsRevision {
   readonly content?: string | undefined;
 }
 
+/** Who last changed one line of a file. */
+export interface VcsAnnotatedLine {
+  readonly revision: string;
+  readonly author: string;
+  /** In milliseconds since 1970. */
+  readonly time: number;
+  readonly message?: string | undefined;
+}
+
+/** A branch or tag that points at a commit. */
+export interface VcsRef {
+  readonly name: string;
+  readonly type: VcsRefKind;
+}
+
+/** One commit of the Log tab. */
+export interface VcsCommit {
+  readonly id: string;
+  /** The ids of the commits it follows; none for the first one. */
+  readonly parents?: readonly string[] | undefined;
+  readonly author: string;
+  readonly email?: string | undefined;
+  /** In milliseconds since 1970. */
+  readonly time: number;
+  /** The first line is the subject. */
+  readonly message: string;
+  /** The branches and tags that point at it. */
+  readonly refs?: readonly VcsRef[] | undefined;
+}
+
+/** A file one commit changed, with its content on both sides for the diff. */
+export interface VcsCommitFile extends VcsChange {
+  readonly before?: string | null | undefined;
+  readonly after?: string | null | undefined;
+}
+
 /** What a `.vcs` entrypoint says. Throwing from any function shows the message in the IDE. */
 export interface VcsOptions {
   /** The name the IDE shows and stores in the project's version control settings. */
@@ -48,6 +84,14 @@ export interface VcsOptions {
   update?(root: string): MaybePromise<readonly string[] | void>;
   /** The commits of a file, newest first. Left out, the IDE offers no Show History. */
   history?(path: string, root: string): MaybePromise<readonly VcsRevision[]>;
+  /** Puts changed files back as of the last commit. Left out, the IDE offers no Rollback. */
+  rollback?(changes: readonly VcsCommitChange[]): MaybePromise<void>;
+  /** One entry per line of the file, top first. Left out, the IDE offers no Annotate with Blame. */
+  annotate?(path: string, root: string): MaybePromise<readonly VcsAnnotatedLine[]>;
+  /** The commits of `root`, newest first. Left out, there is no Log tab. */
+  log?(root: string): MaybePromise<readonly VcsCommit[]>;
+  /** The files a commit of `log` changed. */
+  commitChanges?(id: string, root: string): MaybePromise<readonly VcsCommitFile[]>;
 }
 
 function method<Name extends keyof VcsOptions>(name: Name) {
@@ -64,11 +108,16 @@ export const vcsOptionsSchema = z.strictObject({
   contentBefore: method("contentBefore"),
   commit: method("commit"),
   update: method("update").optional(),
-  history: method("history").optional()
+  history: method("history").optional(),
+  rollback: method("rollback").optional(),
+  annotate: method("annotate").optional(),
+  log: method("log").optional(),
+  commitChanges: method("commitChanges").optional()
 });
 
 const BASE_NAME = "HostVcs";
 const ROOTS_NAME = "HostVcsRootChecker";
+const LOG_NAME = "HostLogProvider";
 
 /** The key of `intellij-svelte.properties` the host reads the version controls from. */
 export const VCS_PROPERTY = "vcs";
@@ -81,22 +130,33 @@ interface PlannedVcs {
   readonly rootMarker: string;
   readonly hasUpdate: boolean;
   readonly hasHistory: boolean;
+  readonly hasRollback: boolean;
+  readonly hasAnnotate: boolean;
+  readonly hasLog: boolean;
   readonly className: string;
 }
 
 // The IDE makes one instance per class, so each version control has two of its own; the rest is read from the
 // properties as it runs
-function vcsClasses({ name, title, className }: PlannedVcs) {
+function vcsClasses({ name, title, className, hasLog }: PlannedVcs) {
   const names = `${kotlinString(name)}, ${kotlinString(title)}`;
   return kotlinFile({
     name: className,
-    imports: [hostClass(`vcs.${BASE_NAME}`), hostClass(`vcs.${ROOTS_NAME}`), "com.intellij.openapi.project.Project"],
+    imports: [
+      hostClass(`vcs.${BASE_NAME}`),
+      hostClass(`vcs.${ROOTS_NAME}`),
+      ...(hasLog ? [hostClass(`vcs.log.${LOG_NAME}`)] : []),
+      "com.intellij.openapi.project.Project"
+    ],
     declaration: [
       "/** A version control of the plugin, generated from its `.vcs` entrypoint; do not edit. */",
       `class ${className}(project: Project) : ${BASE_NAME}(project, ${names})`,
       "",
       "/** Finds the folders it covers. */",
-      `class ${className}Roots : ${ROOTS_NAME}(${names})`
+      `class ${className}Roots : ${ROOTS_NAME}(${names})`,
+      ...(hasLog
+        ? ["", "/** Its Log tab. */", `class ${className}Log(project: Project) : ${LOG_NAME}(project, ${names})`]
+        : [])
     ]
   });
 }
@@ -121,7 +181,7 @@ export const vcsKind = {
   exportName: EXPORT_NAME,
   optionsSchema: vcsOptionsSchema,
   async plan({ entrypoint: { name, file }, readOptions }) {
-    const { name: title, rootMarker, update, history } = await readOptions();
+    const { name: title, rootMarker, update, history, rollback, annotate, log } = await readOptions();
     return {
       name,
       file,
@@ -129,6 +189,9 @@ export const vcsKind = {
       rootMarker,
       hasUpdate: update !== undefined,
       hasHistory: history !== undefined,
+      hasRollback: rollback !== undefined,
+      hasAnnotate: annotate !== undefined,
+      hasLog: log !== undefined,
       className: `${pascalCase(name)}Vcs`
     };
   },
@@ -140,7 +203,7 @@ export const vcsKind = {
     assertDistinctNames(planned);
     return {
       dependencies: [VCS_MODULE],
-      extensions: planned.flatMap(({ title, rootMarker, className }) => [
+      extensions: planned.flatMap(({ title, rootMarker, className, hasLog }) => [
         ...element({
           name: "vcs",
           attributes: {
@@ -155,7 +218,15 @@ export const vcsKind = {
           attributes: {
             implementation: generatedClass(`${className}Roots`)
           }
-        })
+        }),
+        ...(hasLog
+          ? element({
+              name: "logProvider",
+              attributes: {
+                implementation: generatedClass(`${className}Log`)
+              }
+            })
+          : [])
       ])
     };
   },
@@ -172,12 +243,9 @@ export const vcsKind = {
     const properties: Record<string, string> = {};
     if (planned.length > 0) {
       properties[VCS_PROPERTY] = JSON.stringify(
-        planned.map(({ name, title, rootMarker, hasUpdate, hasHistory }) => ({
+        planned.map(({ name, file: _file, className: _className, ...described }) => ({
           provider: name,
-          title,
-          rootMarker,
-          hasUpdate,
-          hasHistory
+          ...described
         }))
       );
     }

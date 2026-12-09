@@ -9,7 +9,7 @@ import type { JavaObject } from "#src/bridge/types.js";
 export interface ApplicationManager extends JavaObject {}
 
 interface ApplicationManagerStatics {
-  new (): Promise<ApplicationManager>;
+  "new"(): Promise<ApplicationManager>;
   getApplication(): Promise<Application>;
   setApplication(instance: Application, parent: Disposable): Promise<void>;
   setApplication(

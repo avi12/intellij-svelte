@@ -9,11 +9,12 @@ Text over several lines.
   import { focusElement } from "#src/components/widget/focus.js";
   import { parsedHandler } from "#src/components/widget/payload.js";
   import type { TextAreaProps } from "#src/components/widget/props/input.js";
+  import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
   import { valueEventSchema } from "#src/protocol/names/widget-events.js";
 
   let { value = $bindable(""), oninput, onsubmit, ...rest }: TextAreaProps = $props();
-  let element: unknown;
+  let element: unknown = $state.raw();
 
   /** Gives the area the keyboard: `bind:this={area}`, then `area.focus()`. */
   export function focus() {
@@ -21,9 +22,7 @@ Text over several lines.
   }
 </script>
 
-<svelte:element
-  this={Tag.TEXT_AREA}
-  bind:this={element}
+<Widget
   isSubmittedOnEnter={onsubmit !== undefined}
   oninput={parsedHandler({
     schema: valueEventSchema,
@@ -36,6 +35,8 @@ Text over several lines.
     schema: valueEventSchema,
     handler: event => onsubmit?.(event)
   })}
+  tag={Tag.TEXT_AREA}
   {value}
   {...rest}
-></svelte:element>
+  bind:element
+/>

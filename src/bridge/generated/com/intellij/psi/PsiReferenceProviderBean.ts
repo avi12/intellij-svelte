@@ -17,7 +17,7 @@ export interface PsiReferenceProviderBean extends JavaObject {
 }
 
 interface PsiReferenceProviderBeanStatics {
-  new (): Promise<PsiReferenceProviderBean>;
+  "new"(): Promise<PsiReferenceProviderBean>;
 }
 
 export const PsiReferenceProviderBean = /* @__PURE__ */ javaClass<PsiReferenceProviderBeanStatics>({

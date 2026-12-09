@@ -11,6 +11,7 @@ import { fileIconsKind } from "./cosmetics/file-icons.ts";
 import { projectBadgesKind } from "./cosmetics/project-badges.ts";
 import { styledThemeKind, themeKind } from "./cosmetics/theme.ts";
 import { bindKind } from "./definition.ts";
+import { EXECUTION_PROVIDER_KINDS } from "./execution/execution-provider-kinds.ts";
 import { runConfigurationKind } from "./execution/run-configuration.ts";
 import { extensionKind } from "./extension.ts";
 import { KINDS } from "./kinds.ts";
@@ -24,6 +25,8 @@ import { buildToolKind } from "./project/build-tool.ts";
 import { checkinKind } from "./project/checkin.ts";
 import { fileTemplateKind } from "./project/file-template.ts";
 import { logColumnKind } from "./project/log-column.ts";
+import { facetKind } from "./project/model/facet.ts";
+import { sdkKind } from "./project/model/sdk.ts";
 import { projectTemplateKind } from "./project/project-template.ts";
 import { vcsKind } from "./project/vcs.ts";
 import { editorKind } from "./views/editor.ts";
@@ -67,13 +70,16 @@ test("the registry lists every kind once, each naming its entrypoints by a `name
     treeKind.kind,
     extensionPointKind.kind,
     projectTemplateKind.kind,
+    sdkKind.kind,
+    facetKind.kind,
     fileTemplateKind.kind,
     checkinKind.kind,
     logColumnKind.kind,
     vcsKind.kind,
     buildSystemKind.kind,
     buildToolKind.kind,
-    runConfigurationKind.kind
+    runConfigurationKind.kind,
+    ...EXECUTION_PROVIDER_KINDS.map(kind => kind.kind)
   ]);
   assert.equal(new Set(names).size, names.length);
   for (const { kind, pattern, indexFile } of KINDS) {

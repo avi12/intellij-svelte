@@ -87,9 +87,9 @@ export interface Presentation extends JavaObject {
 }
 
 interface PresentationStatics {
-  new (): Promise<Presentation>;
-  new (text: string): Promise<Presentation>;
-  new (dynamicText: JavaObject<"java.util.function.Supplier">): Promise<Presentation>;
+  "new"(): Promise<Presentation>;
+  "new"(text: string): Promise<Presentation>;
+  "new"(dynamicText: JavaObject<"java.util.function.Supplier">): Promise<Presentation>;
   newTemplatePresentation(): Promise<Presentation>;
 }
 

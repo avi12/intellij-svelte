@@ -9,7 +9,7 @@ import { createIdeLink } from "#src/protocol/link.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
-import { applyPropertyChange, localStorage, Storage, StorageScope } from "./storage.ts";
+import { applyPropertyChange, localStorage, Storage, StorageScope, syncStorage } from "./storage.ts";
 
 function startFakeHost(stored: string | null) {
   const [hostEnd, pluginEnd] = MemoryEnd.pair<Frame>();
@@ -118,5 +118,16 @@ test("a change another project made replaces what is held and tells the listener
   });
   assert.equal(localStorage.getItem("theme"), "dark");
   assert.equal(changes, 1);
+  stop();
+});
+
+test("the synced area has a key of its own, so another project's change reaches it and not localStorage", () => {
+  const { stop } = startFakeHost(null);
+  applyPropertyChange({
+    key: "intellij-svelte.storage.sync",
+    value: JSON.stringify({ accent: "teal" })
+  });
+  assert.equal(syncStorage.getItem("accent"), "teal");
+  assert.equal(localStorage.getItem("accent"), null);
   stop();
 });

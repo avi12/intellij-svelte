@@ -8,10 +8,10 @@ class MenuModelTest {
   private val model =
     MenuModel.parse(
       JsonReader(
-        """{"items":[
+        """[
           {"id":"top","parentId":null,"type":"normal","title":"Top","contexts":["file"]},
           {"id":"pick","parentId":null,"type":"checkbox","title":"Pick","contexts":["selection"],"isSelected":true},
-          {"id":"in","parentId":"top","type":"separator","title":"","contexts":["all"]}]}"""
+          {"id":"in","parentId":"top","type":"separator","title":"","contexts":["all"]}]"""
       ).readDocument()
     )
 
@@ -19,7 +19,7 @@ class MenuModelTest {
     place: MenuPlace,
     hasSelection: Boolean = false,
     parentId: String? = null
-  ) = model.childrenOf(parentId, place, hasSelection).map { it.id }
+  ) = model.childrenOf(parentId, place.groupId, hasSelection).map { it.id }
 
   @Test
   fun `an item shows only in the places of its contexts`() {

@@ -1,8 +1,11 @@
 package com.avi12.intellijsvelte.ui.widgets.collection
 
+import com.avi12.intellijsvelte.json.JsonArray
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.ui.Attribute
 import com.avi12.intellijsvelte.ui.AttributeSetter
@@ -41,10 +44,12 @@ internal class TreeWidget(
   private val byId = HashMap<String, DefaultMutableTreeNode>()
   private val seenIds = HashSet<String>()
   private var wantedId: String? = null
-  private var reportedId: String? = null
+  private var wantedIds: List<String> = emptyList()
+  private var reported = null as String? to emptyList<String>()
   private val defaultRowHeight = tree.rowHeight
 
   override val component: JComponent = pane
+  override val items = TreeItems(tree)
   override val control: JComponent
     get() = tree
 
@@ -54,6 +59,20 @@ internal class TreeWidget(
       Attribute.SELECTED_ID to {
         wantedId = it.stringOrNull()
         select()
+      },
+      Attribute.MULTIPLE to {
+        val isMultiple = it.booleanOrNull() == true
+        tree.selectionModel.selectionMode =
+          if (isMultiple) {
+            TreeSelectionModel.DISCONTIGUOUS_TREE_SELECTION
+          } else {
+            TreeSelectionModel.SINGLE_TREE_SELECTION
+          }
+        select()
+      },
+      Attribute.SELECTED_IDS to {
+        wantedIds = it.stringsOrEmpty()
+        select()
       }
     )
 
@@ -62,7 +81,7 @@ internal class TreeWidget(
     tree.showsRootHandles = true
     tree.selectionModel.selectionMode = TreeSelectionModel.SINGLE_TREE_SELECTION
     tree.cellRenderer = TreeNodeRenderer(cells, frame)
-    tree.addTreeSelectionListener { report(selectedId()) }
+    tree.addTreeSelectionListener { report() }
     tree.registerKeyboardAction({ activate() }, KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), JComponent.WHEN_FOCUSED)
     object : DoubleClickListener() {
       override fun onDoubleClick(event: MouseEvent): Boolean {
@@ -119,29 +138,40 @@ internal class TreeWidget(
   }
 
   private fun select() {
-    val node = wantedId?.let(byId::get)
-    node?.let { tree.selectionPath = TreePath(it.path) } ?: tree.clearSelection()
-    report(selectedId())
+    val isMultiple = tree.selectionModel.selectionMode != TreeSelectionModel.SINGLE_TREE_SELECTION
+    val wanted =
+      if (isMultiple) {
+        wantedIds
+      } else {
+        listOfNotNull(wantedId)
+      }
+    val paths = wanted.mapNotNull(byId::get).map { TreePath(it.path) }
+    tree.selectionPaths = paths.toTypedArray()
+    report()
   }
 
   private fun selectedId(): String? = treeSpecOf(tree.lastSelectedPathComponent)?.id
 
-  private fun report(id: String?) {
-    val isUnchanged = id == reportedId
+  private fun report() {
+    val current = selectedId() to items.selectedItems().ids
+    val isUnchanged = current == reported
     if (isUnchanged) {
       return
     }
-    reportedId = id
-    context.emit(EventName.SELECT, idPayload(id))
+    reported = current
+    context.emit(EventName.SELECT, nodesPayload(current.first, current.second))
   }
 
   private fun activate() {
     val id = selectedId() ?: return
-    context.emit(EventName.ACTIVATE, idPayload(id))
+    context.emit(EventName.ACTIVATE, nodesPayload(id, items.selectedItems().ids))
   }
 }
 
-private fun idPayload(id: String?): JsonValue = jsonObject(Field.ID to id.toJson())
+private fun nodesPayload(
+  id: String?,
+  selected: List<String>
+): JsonValue = jsonObject(Field.ID to id.toJson(), Field.SELECTED_IDS to JsonArray(selected.map { it.toJson() }))
 
 private fun swingNodeOf(
   spec: TreeSpecNode,

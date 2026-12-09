@@ -67,6 +67,9 @@ impl ExtensionPointArea {
 pub struct Dependency {
     /// The id of the plugin or module.
     pub plugin: String,
+    /// The Marketplace version to compile against.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
     /// The plugin still loads where the dependency is absent.
     pub is_optional: bool,
     /// Extensions registered only where the dependency is present.
@@ -92,6 +95,7 @@ enum DependencyInput {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct DependencyFields {
     plugin: String,
+    version: Option<String>,
     #[serde(default)]
     is_optional: bool,
     extensions: Option<Extensions>,
@@ -103,12 +107,14 @@ impl From<DependencyInput> for Dependency {
         match input {
             DependencyInput::Plain(plugin) => Self {
                 plugin,
+                version: None,
                 is_optional: false,
                 extensions: None,
                 config_file: None,
             },
             DependencyInput::Full(fields) => Self {
                 plugin: fields.plugin,
+                version: fields.version,
                 is_optional: fields.is_optional,
                 extensions: fields.extensions,
                 config_file: fields.config_file,

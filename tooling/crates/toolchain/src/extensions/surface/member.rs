@@ -144,6 +144,14 @@ fn written(
             "it is a Kotlin extension function, which TypeScript has no way to write".to_owned(),
         ));
     }
+    let is_lazy = parameters.iter().any(
+        |jvm_type| matches!(jvm_type, JvmType::Class { name, .. } if &**name == "kotlin.Lazy"),
+    );
+    if is_lazy {
+        return Err(Unsupported(
+            "the model does not say whether what its Lazy parameter holds may be null".to_owned(),
+        ));
+    }
     let mut written_parameters = Vec::with_capacity(parameters.len());
     for (i_parameter, jvm_type) in parameters.iter().enumerate() {
         let mut text = String::new();

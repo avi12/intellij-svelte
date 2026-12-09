@@ -32,7 +32,8 @@ internal fun readContributions(document: JsonValue): List<Contribution> =
       isOptional = item.member(DevField.IS_OPTIONAL).booleanOrNull() ?: false,
       isDynamic = item.member(DevField.IS_DYNAMIC).booleanOrNull() ?: true,
       pointStamp = item.member(DevField.POINT_STAMP).stringOrNull(),
-      resourceStamp = item.member(DevField.RESOURCE_STAMP).stringOrNull()
+      resourceStamp = item.member(DevField.RESOURCE_STAMP).stringOrNull(),
+      userStamp = item.member(DevField.USER_STAMP).stringOrNull()
     )
   }
 

@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.widgets.collection
 
+import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.ui.Attribute
 import com.avi12.intellijsvelte.ui.AttributeSetter
@@ -10,9 +11,6 @@ import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.widgets.input.NO_SELECTION
-import com.avi12.intellijsvelte.ui.widgets.input.SelectionReporter
-import com.avi12.intellijsvelte.ui.widgets.input.clampIndex
-import com.avi12.intellijsvelte.ui.widgets.input.selectedIndexPayload
 import com.intellij.ui.DoubleClickListener
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.table.JBTable
@@ -38,11 +36,13 @@ internal class TableWidget(
   private val model = SpecTableModel()
   private val table = JBTable(model)
   private val pane = JBScrollPane(table)
-  private val selection = SelectionReporter(context, EventName.SELECT)
+  private val selection = RowSelection(context)
   private val defaultRowHeight = table.rowHeight
   private var wantedIndex: Int? = null
+  private var wantedIndices: List<Int> = emptyList()
 
   override val component: JComponent = pane
+  override val items = TableItems(table)
   override val control: JComponent
     get() = table
 
@@ -61,6 +61,14 @@ internal class TableWidget(
       Attribute.SELECTED_INDEX to {
         wantedIndex = it.intOrNull()
         select()
+      },
+      Attribute.MULTIPLE to {
+        table.setSelectionMode(selectionModeOf(it.booleanOrNull() == true))
+        select()
+      },
+      Attribute.SELECTED_INDICES to {
+        wantedIndices = it.intsOrEmpty()
+        select()
       }
     )
 
@@ -70,7 +78,7 @@ internal class TableWidget(
     table.setDefaultRenderer(Any::class.java, CellRenderer(table.getDefaultRenderer(Any::class.java)))
     table.selectionModel.addListSelectionListener { event ->
       if (!event.valueIsAdjusting) {
-        selection.report(table.selectedRow)
+        selection.report(table.selectedRow, table.selectedRows.toList())
       }
     }
     table.registerKeyboardAction({ activate() }, KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), JComponent.WHEN_FOCUSED)
@@ -112,14 +120,16 @@ internal class TableWidget(
 
   private fun select() {
     selection.applyQuietly {
-      val index = clampIndex(wantedIndex ?: NO_SELECTION, model.rows)
-      val isCleared = index == NO_SELECTION
-      if (isCleared) {
-        table.clearSelection()
-      } else {
-        table.setRowSelectionInterval(index, index)
-      }
-      table.selectedRow
+      val isMultiple = table.selectionModel.selectionMode != ListSelectionModel.SINGLE_SELECTION
+      val wanted =
+        if (isMultiple) {
+          wantedIndices
+        } else {
+          listOfNotNull(wantedIndex)
+        }
+      table.clearSelection()
+      wanted.filter { it >= 0 && it < model.rows }.forEach { table.addRowSelectionInterval(it, it) }
+      table.selectedRow to table.selectedRows.toList()
     }
   }
 
@@ -127,7 +137,7 @@ internal class TableWidget(
     val row = table.selectedRow
     val hasSelection = row != NO_SELECTION
     if (hasSelection) {
-      context.emit(EventName.ACTIVATE, selectedIndexPayload(row))
+      context.emit(EventName.ACTIVATE, rowsPayload(row, table.selectedRows.toList()))
     }
   }
 

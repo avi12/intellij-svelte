@@ -8,6 +8,7 @@ import com.avi12.intellijsvelte.dev.compat.probe
 import com.avi12.intellijsvelte.dev.register.ApplyOutcome
 import com.avi12.intellijsvelte.dev.register.ContributionRegistry
 import com.avi12.intellijsvelte.dev.register.identity
+import com.avi12.intellijsvelte.dev.register.loadDependencyPlugins
 import com.avi12.intellijsvelte.dev.register.reloadingIndexes
 import com.avi12.intellijsvelte.dev.resources.DevResources
 import com.avi12.intellijsvelte.dev.resources.diskResources
@@ -63,6 +64,8 @@ internal class LiveApplier(
     changed: ChangedFiles
   ): ApplyOutcome {
     renewed += changed.renewed
+    // Before anything is planned: what registers below may extend or call one of them
+    val missing = loadDependencyPlugins()
     val next =
       runCatching { wantedFrom(folder, changed.isCodeOld) }
         .getOrElse { return ApplyOutcome(0, 0, emptyList(), listOf("$CONTRIBUTIONS_FILE: ${it.message}")) }
@@ -70,6 +73,7 @@ internal class LiveApplier(
     // Before anything changes: what this build lacks leaves the old code running
     probe(capabilitiesFor(change, changed)) { isPresent(it, pluginLoader) }?.let { return failed(it) }
     return runCatching { reloadingIndexes(change.isIndexChange) { carryOut(folder, next, change, changed) } }
+      .map { it.copy(errors = missing + it.errors) }
       .getOrElse { failed(SwapFailure(SwapFailureReason.APPLY_FAILED, it.toString())) }
   }
 

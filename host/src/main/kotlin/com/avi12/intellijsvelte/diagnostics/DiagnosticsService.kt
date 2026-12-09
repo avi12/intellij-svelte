@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.diagnostics
 
+import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.language.DocumentSnapshot
@@ -10,6 +11,7 @@ import com.avi12.intellijsvelte.language.ProviderSpec
 import com.avi12.intellijsvelte.language.Stamp
 import com.avi12.intellijsvelte.language.VersionCache
 import com.avi12.intellijsvelte.wire.Field
+import com.avi12.intellijsvelte.wire.MessageType
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.project.Project
 
@@ -22,7 +24,7 @@ internal val ProviderSpec.shortName: String?
 internal class DiagnosticsService(
   private val project: Project
 ) {
-  private val cache = VersionCache<ProviderKey, Stamp, List<Diagnostic>>(REMEMBERED)
+  private val cache = VersionCache<ProviderKey, Pair<Stamp, JsonObject>, List<Diagnostic>>(REMEMBERED)
 
   /**
    * Asks every provider at once, then waits for each up to [timeoutMs] in all; one that is late or failed has no
@@ -31,14 +33,17 @@ internal class DiagnosticsService(
   fun diagnose(
     snapshot: DocumentSnapshot,
     specs: List<ProviderSpec>,
-    timeoutMs: Long
+    timeoutMs: Long,
+    options: Map<ProviderSpec, JsonObject>
   ): Map<ProviderSpec, List<Diagnostic>> {
     val stamp = Stamp.of(project, LanguageKind.DIAGNOSTICS, snapshot.version)
     val asked =
       specs.associateWith { spec ->
-        cache.get(ProviderKey(snapshot.path, spec.provider), stamp) {
+        val values = options[spec] ?: JsonObject(LinkedHashMap())
+        cache.get(ProviderKey(snapshot.path, spec.provider), stamp to values) {
+          val extras = mapOf(Field.OPTIONS to values)
           NodeQuery
-            .ask(project, LanguageKind.DIAGNOSTICS, spec, snapshot)
+            .request(project, MessageType.DIAGNOSE, snapshot.toRequest(spec.provider, null, extras))
             .thenApply { Diagnostic.parseAll(it, snapshot.text.length) }
         }
       }

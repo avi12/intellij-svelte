@@ -2,8 +2,10 @@
 // classes this is typed by.
 
 import { batch } from "./calls/batch.ts";
-import { call, makeHandle } from "./calls/call.ts";
+import { call, decodeResult, makeHandle } from "./calls/call.ts";
 import { handleData, releaseHandle } from "./calls/handles.ts";
+import { createCallback, type Implementation, releaseCallback } from "./calls/implement.ts";
+import { encodeValue } from "./calls/values.ts";
 import { subscribe } from "./subscribe.ts";
 import type { CallOptions, JavaObject } from "./types.ts";
 
@@ -11,6 +13,7 @@ export { BridgeValueError } from "./calls/values.ts";
 export { currentApplication, currentProject } from "./roots.ts";
 export { javaClass } from "./typed/java-class.ts";
 export type { BatchBuilder } from "./calls/batch.ts";
+export type { Implementation } from "./calls/implement.ts";
 export type { CallOptions, CallSpec, JavaObject, Pending, Topic } from "./types.ts";
 export { ThreadDirective } from "#src/protocol/areas/platform/bridge.js";
 
@@ -67,6 +70,36 @@ function on<Handle extends object>(handle: Handle, thread: NonNullable<CallOptio
 }
 
 /**
+ * Implements a Java interface in TypeScript, for any call that takes one: a Runnable, a Processor, a listener, a
+ * Comparator. The IDE waits for your answer, and the bridge calls your method makes run on the thread that waits, with
+ * its locks. A method that gets no answer in time (2 s on the UI thread, 30 s elsewhere) returns false, zero or null.
+ *
+ * @example
+ * const names: string[] = [];
+ * const collect = bridge.implement("com.intellij.util.Processor", async (file) => !!names.push(await file.getName()));
+ * await FilenameIndex.processFilesByName("package.json", true, scope, collect);
+ *
+ * @param className - The interface's full name.
+ * @param target - One function for an interface of one method, else an object of the methods by name.
+ * @returns What to pass where the interface is expected; `bridge.release` lets go of it.
+ */
+function implement<ClassName extends string>(className: ClassName, target: Implementation) {
+  return createCallback({
+    className,
+    target,
+    codec: {
+      decode: decodeResult,
+      encode: encodeValue
+    }
+  });
+}
+
+function release(value: unknown) {
+  releaseCallback(value);
+  releaseHandle(value);
+}
+
+/**
  * The reflective bridge: call anything the IDE has, typed through `intellij-svelte/bridge/types`.
  *
  * @example
@@ -79,5 +112,6 @@ export const bridge = {
   batch,
   subscribe,
   on,
-  release: releaseHandle
+  implement,
+  release
 } as const;

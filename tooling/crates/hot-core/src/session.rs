@@ -37,7 +37,7 @@ pub(crate) struct Session<O> {
     replaced: Vec<(ModuleId, Acceptance)>,
     /// Changed modules the host has not run successfully: the next change sends them again.
     unsettled: BTreeSet<ModuleId>,
-    /// Inputs compilers named that the server has not seen to watching.
+    /// Inputs compilers named, and imports, that the server has not seen to watching.
     uncovered: Vec<ModuleId>,
     /// The entry never ran, or what runs is broken: only starting over mends it.
     is_restart_needed: bool,
@@ -92,7 +92,7 @@ impl<O: Outbox> Session<O> {
         self.replaced.clear();
     }
 
-    /// The inputs named since this was last asked.
+    /// The files named since this was last asked, which may lie outside the watched folders.
     pub(crate) fn take_uncovered(&mut self) -> Vec<ModuleId> {
         std::mem::take(&mut self.uncovered)
     }
@@ -172,7 +172,12 @@ impl<O: Outbox> Session<O> {
         // once the entry is written again, and until then what changed waits for that
         let removed = self.graph.removed_from_under_the_entry();
         changed.retain(|id| !self.graph.is_gone(id));
-        let is_entry_behind = !removed.is_empty() && !self.store.has_changed(self.graph.entry());
+        let entry = self.graph.entry();
+        // A globbing entry reads the same: only its expansion says it has dropped the removed file
+        let is_entry_new = self.store.has_changed(entry)
+            || changed.contains(entry)
+            || self.unsettled.contains(entry);
+        let is_entry_behind = !removed.is_empty() && !is_entry_new;
         if is_entry_behind {
             self.unsettled.extend(changed);
             return Ok(());
@@ -198,6 +203,8 @@ impl<O: Outbox> Session<O> {
             return;
         };
         self.graph.set_imports(id, module.imports);
+        // A tsconfig path may lead out of the project, at any time
+        self.uncovered.extend(module.imports.iter().cloned());
         if is_new {
             if let Some(acceptance) = self.graph.take_acceptance(id) {
                 self.replaced.push((id.clone(), acceptance));

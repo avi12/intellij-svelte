@@ -66,14 +66,19 @@ export type DiagnosticFix = z.infer<typeof diagnosticFixSchema>;
 /** One problem in a document. */
 export type Diagnostic = z.infer<typeof diagnosticSchema>;
 
+/** A document to check, with the values the user gave the inspection's settings. */
+const diagnoseRequestSchema = documentRequestSchema.extend({
+  options: z.record(z.string(), z.union([z.boolean(), z.number(), z.string()])).optional()
+});
+
 /** What each message of this area carries and what answering it returns. */
 export interface DiagnosticsProtocolMap {
-  [DiagnosticsMessageType.DIAGNOSE]: ProtocolWithReturn<z.infer<typeof documentRequestSchema>, Diagnostic[]>;
+  [DiagnosticsMessageType.DIAGNOSE]: ProtocolWithReturn<z.infer<typeof diagnoseRequestSchema>, Diagnostic[]>;
 }
 
 export const DIAGNOSTICS_SCHEMAS = {
   [DiagnosticsMessageType.DIAGNOSE]: {
-    data: documentRequestSchema,
+    data: diagnoseRequestSchema,
     returns: diagnosticsSchema
   }
 } as const satisfies Record<keyof DiagnosticsProtocolMap, MessageSchemas>;

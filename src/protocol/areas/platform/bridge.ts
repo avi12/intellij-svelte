@@ -6,7 +6,8 @@ import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
 /**
  * The reflective bridge: the app sends `bridgeCall`, `bridgeBatch`, `bridgeCancel`, `bridgeRelease`,
- * `bridgeSubscribe` and `bridgeUnsubscribe`; the host sends `bridgeEvent` for each call of a subscribed listener.
+ * `bridgeSubscribe` and `bridgeUnsubscribe`; the host sends `bridgeEvent` for each call of a subscribed listener, and
+ * `bridgeCallback` when it calls an interface the app implements, which it waits for.
  */
 export const BridgeMessageType = {
   BRIDGE_CALL: "bridgeCall",
@@ -15,7 +16,8 @@ export const BridgeMessageType = {
   BRIDGE_RELEASE: "bridgeRelease",
   BRIDGE_SUBSCRIBE: "bridgeSubscribe",
   BRIDGE_UNSUBSCRIBE: "bridgeUnsubscribe",
-  BRIDGE_EVENT: "bridgeEvent"
+  BRIDGE_EVENT: "bridgeEvent",
+  BRIDGE_CALLBACK: "bridgeCallback"
 } as const;
 
 /** What one call does: `root` hands out the project or the application, `new` calls a constructor. */
@@ -47,13 +49,15 @@ export const TopicScope = {
 
 /**
  * The keys that mark a value that is not plain JSON: `$handle` an object kept in the host, `$ref` the result of
- * an earlier call of the same batch, `$enum` an enum constant by name, `$map` the entries of a map.
+ * an earlier call of the same batch, `$enum` an enum constant by name, `$map` the entries of a map, `$callback` an
+ * interface the app implements.
  */
 export const ValueTag = {
   HANDLE: "$handle",
   REF: "$ref",
   ENUM: "$enum",
   MAP: "$map",
+  CALLBACK: "$callback",
   CLASS: "class"
 } as const;
 
@@ -77,8 +81,10 @@ const callSchema = z.object({
 
 const callIdSchema = z.object({ callId: nonNegativeSchema });
 
-const callRequestSchema = callIdSchema.extend({ call: callSchema });
-const batchRequestSchema = callIdSchema.extend({ calls: z.array(callSchema).min(1) });
+/** `invocationId`: the platform's call the request is made while answering, when there is one. */
+const requestSchema = callIdSchema.extend({ invocationId: nonNegativeSchema.optional() });
+const callRequestSchema = requestSchema.extend({ call: callSchema });
+const batchRequestSchema = requestSchema.extend({ calls: z.array(callSchema).min(1) });
 const resultSchema = z.object({ value: valueSchema });
 const batchResultSchema = z.object({ values: z.array(valueSchema) });
 const releaseSchema = z.object({ handles: z.array(nonNegativeSchema) });
@@ -95,6 +101,16 @@ const eventSchema = subscriptionIdSchema.extend({
   args: z.array(valueSchema)
 });
 
+const callbackSchema = z.object({
+  callbackId: nonNegativeSchema,
+  method: z.string(),
+  args: z.array(valueSchema),
+  /** Bridge calls that carry it run on the thread that waits for this answer. */
+  invocationId: nonNegativeSchema.optional()
+});
+
+/** One call of an interface the app implements, which the host waits for. */
+export type BridgeCallback = z.infer<typeof callbackSchema>;
 /** The payload of one call: an id to cancel it by, and the call. */
 export type BridgeCallRequest = z.infer<typeof callRequestSchema>;
 /** One call of a request, or of a batch. */
@@ -125,6 +141,7 @@ export interface BridgeProtocolMap {
   [BridgeMessageType.BRIDGE_SUBSCRIBE]: ProtocolWithReturn<BridgeSubscribe, void>;
   [BridgeMessageType.BRIDGE_UNSUBSCRIBE]: ProtocolWithReturn<BridgeUnsubscribe, void>;
   [BridgeMessageType.BRIDGE_EVENT]: ProtocolWithReturn<BridgeEvent, void>;
+  [BridgeMessageType.BRIDGE_CALLBACK]: ProtocolWithReturn<BridgeCallback, BridgeResult>;
 }
 
 export const BRIDGE_SCHEMAS = {
@@ -155,5 +172,9 @@ export const BRIDGE_SCHEMAS = {
   [BridgeMessageType.BRIDGE_EVENT]: {
     data: eventSchema,
     returns: nothingSchema
+  },
+  [BridgeMessageType.BRIDGE_CALLBACK]: {
+    data: callbackSchema,
+    returns: resultSchema
   }
 } as const satisfies Record<keyof BridgeProtocolMap, MessageSchemas>;

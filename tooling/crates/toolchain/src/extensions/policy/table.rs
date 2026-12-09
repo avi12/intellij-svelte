@@ -261,7 +261,7 @@ const UNSHOWN_SIGNATURE: &str =
     "has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)";
 
 /// Base types the model reads as usable and the compiler does not (Kotlin `internal` compiles to public).
-const UNUSABLE_BASE_TYPES: [(&str, &str); 9] = [
+const UNUSABLE_BASE_TYPES: [(&str, &str); 14] = [
     ("com.intellij.platform.vcs.impl.frontend.changes.FrontendChangesViewContentProvider", KOTLIN_INTERNAL),
     ("com.intellij.platform.problemsView.frontend.FrontendProblemsViewContentProvider", KOTLIN_INTERNAL),
     ("com.intellij.httpClient.http.request.codeInsight.HttpClientHandlerScriptInitializer", KOTLIN_INTERNAL),
@@ -271,6 +271,11 @@ const UNUSABLE_BASE_TYPES: [(&str, &str); 9] = [
     ("com.intellij.junie.rpc.ide.core.search.JunieSearchEx", UNSHOWN_SIGNATURE),
     ("com.intellij.ml.llm.nextEdits.agent.delegation.backend.language.classifier.DelegateLLMClassifier", UNSHOWN_SIGNATURE),
     ("com.intellij.javascript.debugger.RunnerContentProvider", UNSHOWN_SIGNATURE),
+    ("com.jetbrains.rdserver.lux.local.LuxBackendLocalBinder", KOTLIN_INTERNAL),
+    ("com.intellij.httpClient.http.request.environment.HttpClientCustomVariableDeclarationProvider", KOTLIN_INTERNAL),
+    ("com.intellij.swagger.core.diff.collectors.SwFileHistoryCollector", KOTLIN_INTERNAL),
+    ("com.intellij.docker.connection.DockerConnectionConfigurator", UNSHOWN_SIGNATURE),
+    ("com.intellij.platform.ijent.community.impl.nio.IjentUnavailableHandler", UNSHOWN_SIGNATURE),
 ];
 
 /// Why a base type the model cannot show is unusable.

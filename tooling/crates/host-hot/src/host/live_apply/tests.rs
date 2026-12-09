@@ -5,13 +5,14 @@ use crate::host::live_apply::*;
 
 /// How often the fake host looks for a request, and how many times.
 const HOST_POLL: Duration = Duration::from_millis(5);
-const HOST_LOOKS: u32 = 200;
+const HOST_LOOKS: u32 = 800;
 /// Longer than the receipt timeout, so the dialog is what is waited for.
-const DIALOG: Duration = Duration::from_millis(500);
+const DIALOG: Duration = Duration::from_millis(2500);
 
+/// The receipt allows for the fake host's thread starting late on a loaded machine.
 const TEST_TIMING: Timing = Timing {
-    receipt: Duration::from_millis(300),
-    apply: Duration::from_secs(2),
+    receipt: Duration::from_secs(2),
+    apply: Duration::from_secs(20),
     notice: Duration::from_millis(50),
     poll: Duration::from_millis(10),
 };

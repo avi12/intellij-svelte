@@ -7,7 +7,7 @@ import type { JavaObject } from "#src/bridge/types.js";
 export interface ToolWindowAllowlistEP extends JavaObject {}
 
 interface ToolWindowAllowlistEPStatics {
-  new (): Promise<ToolWindowAllowlistEP>;
+  "new"(): Promise<ToolWindowAllowlistEP>;
 }
 
 export const ToolWindowAllowlistEP = /* @__PURE__ */ javaClass<ToolWindowAllowlistEPStatics>({

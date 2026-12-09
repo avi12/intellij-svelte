@@ -1,11 +1,11 @@
 package com.avi12.intellijsvelte.shims
 
+import com.avi12.intellijsvelte.bridge.values.HandleTable
 import com.avi12.intellijsvelte.json.JsonArray
 import com.avi12.intellijsvelte.json.JsonBoolean
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonNumber
 import com.avi12.intellijsvelte.json.JsonString
-import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.wire.Field
@@ -20,6 +20,8 @@ import java.util.concurrent.CompletableFuture
 private enum class Level { LOW, HIGH }
 
 class ShimsTest {
+  private fun answerOf(text: String) = Answer(JsonString(text), HandleTable())
+
   @Test
   fun `a kind reads the answer it is for and nothing else`() {
     assertEquals(true, ValueKind.BOOLEAN.read(JsonBoolean(true)))
@@ -64,7 +66,7 @@ class ShimsTest {
     var now = 0L
     val cache = CachedAnswers(minIntervalMs = 1000L, clock = { now })
     val key = AnswerKey("clock", "getText", "")
-    val pending = CompletableFuture<JsonValue>()
+    val pending = CompletableFuture<Answer>()
     var asked = 0
     val fetch = {
       asked += 1
@@ -74,14 +76,14 @@ class ShimsTest {
     cache.refresh(key, fetch)
     cache.refresh(key, fetch)
     assertEquals(1, asked)
-    pending.complete(JsonString("12:00"))
-    assertEquals(JsonString("12:00"), cache.get(key))
+    pending.complete(answerOf("12:00"))
+    assertEquals(JsonString("12:00"), cache.get(key)?.json)
     now += 500_000_000L
     cache.refresh(key, fetch)
     assertEquals(1, asked)
     now += 600_000_000L
-    cache.refresh(key) { CompletableFuture.completedFuture(JsonString("12:01")) }
-    assertEquals(JsonString("12:01"), cache.get(key))
+    cache.refresh(key) { CompletableFuture.completedFuture(answerOf("12:01")) }
+    assertEquals(JsonString("12:01"), cache.get(key)?.json)
   }
 
   @Test

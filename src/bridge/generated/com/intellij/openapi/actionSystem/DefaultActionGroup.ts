@@ -50,22 +50,22 @@ export interface DefaultActionGroup extends JavaObject, ActionGroup {
 }
 
 interface DefaultActionGroupStatics {
-  new (): Promise<DefaultActionGroup>;
-  new (actions: readonly AnAction[]): Promise<DefaultActionGroup>;
-  new (
+  "new"(): Promise<DefaultActionGroup>;
+  "new"(actions: readonly AnAction[]): Promise<DefaultActionGroup>;
+  "new"(
     text: string | null,
     description: string | null,
     icon: JavaObject<"javax.swing.Icon"> | null
   ): Promise<DefaultActionGroup>;
-  new (name: string | null, actions: readonly AnAction[]): Promise<DefaultActionGroup>;
-  new (shortName: string | null, popup: boolean): Promise<DefaultActionGroup>;
-  new (
+  "new"(name: string | null, actions: readonly AnAction[]): Promise<DefaultActionGroup>;
+  "new"(shortName: string | null, popup: boolean): Promise<DefaultActionGroup>;
+  "new"(
     dynamicText: JavaObject<"java.util.function.Supplier">,
     dynamicDescription: JavaObject<"java.util.function.Supplier">,
     icon: JavaObject<"javax.swing.Icon"> | null
   ): Promise<DefaultActionGroup>;
-  new (name: JavaObject<"java.util.function.Supplier">, actions: readonly AnAction[]): Promise<DefaultActionGroup>;
-  new (shortName: JavaObject<"java.util.function.Supplier">, popup: boolean): Promise<DefaultActionGroup>;
+  "new"(name: JavaObject<"java.util.function.Supplier">, actions: readonly AnAction[]): Promise<DefaultActionGroup>;
+  "new"(shortName: JavaObject<"java.util.function.Supplier">, popup: boolean): Promise<DefaultActionGroup>;
   createFlatGroup(shortName: JavaObject<"java.util.function.Supplier">): Promise<DefaultActionGroup>;
   createPopupGroup(shortName: JavaObject<"java.util.function.Supplier">): Promise<DefaultActionGroup>;
   createPopupGroupWithEmptyText(): Promise<DefaultActionGroup>;

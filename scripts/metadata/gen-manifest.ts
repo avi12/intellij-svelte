@@ -1,20 +1,20 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 
 import { renderGeneratedEnums, renderGeneratedManifest } from "#src/manifest/generate.js";
-import { IDE_HOME_VARIABLE, loadCachedModel, loadModel } from "#src/metadata/loader.js";
 import type { Model } from "#src/metadata/model.js";
 
+import { generationModel } from "./generation-model.ts";
 import { pointData } from "./point-data.ts";
 
 // Writes the typed manifest's generated files from the metadata model:
-//   bun run gen:manifest --ide <IDE folder>   regenerate for that IDE's build
+//   bun run gen:manifest --ide <IDE> ...      regenerate for those IDEs (folders or cached builds)
 //   bun run gen:manifest --check              fail when a file is not what the model gives
 // It also writes the extension point tables as the data the Rust toolchain embeds; rebuild the addon after.
-// Without --ide the model is the cached one of the build the files were generated from.
+// Without --ide the model is the cached one of the builds the files were generated from.
 
 const OUTPUT = "src/manifest/generated/extension-points.ts";
 const OUTPUTS: Readonly<Record<string, (model: Model) => string>> = {
@@ -22,35 +22,14 @@ const OUTPUTS: Readonly<Record<string, (model: Model) => string>> = {
   "src/manifest/generated/enums.ts": renderGeneratedEnums
 };
 const POINT_DATA = "tooling/crates/toolchain/data/extension-points.json";
-const BUILD_IN_HEADER = /metadata model of (\S+)\. Do not edit/u;
-
-function generatedBuild() {
-  return existsSync(OUTPUT) ? BUILD_IN_HEADER.exec(readFileSync(OUTPUT, "utf8"))?.[1] : undefined;
-}
-
-async function modelFor(ide: string | undefined) {
-  const ideHome = ide ?? process.env[IDE_HOME_VARIABLE];
-  if (ideHome !== undefined) {
-    return loadModel({ ideHome });
-  }
-
-  const build = generatedBuild();
-  const model = build === undefined ? undefined : loadCachedModel(build);
-  if (model === undefined) {
-    throw new Error(
-      `No metadata model${build === undefined ? "" : ` of ${build}`} in the cache: pass --ide <IDE folder> or set ${IDE_HOME_VARIABLE}`
-    );
-  }
-
-  return model;
-}
 
 const { values } = parseArgs({
   // bun run hands the separator over with the arguments after it
   args: process.argv.slice(2).filter(argument => argument !== "--"),
   options: {
     ide: {
-      type: "string"
+      type: "string",
+      multiple: true
     },
     check: {
       type: "boolean",
@@ -68,7 +47,10 @@ function report({ file, isCurrent }: { file: string; isCurrent: boolean }) {
   process.exitCode = 1;
 }
 
-const model = await modelFor(values.ide);
+const model = await generationModel({
+  ides: values.ide,
+  output: OUTPUT
+});
 await Promise.all(
   Object.entries(OUTPUTS).map(async ([file, render]) => {
     const expected = render(model);

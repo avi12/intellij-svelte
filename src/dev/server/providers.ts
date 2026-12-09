@@ -1,6 +1,9 @@
 import { z } from "zod";
 
 import type { PluginFeature, PluginFeatureContext } from "#src/app/feature.js";
+import { beforeRunFeature } from "#src/app/features/execution/before-run.js";
+import { consoleLinksFeature } from "#src/app/features/execution/console-links.js";
+import { codeVisionFeature } from "#src/app/features/language/code-vision.js";
 import { completionFeature } from "#src/app/features/language/completion/completion.js";
 import { inlineCompletionFeature } from "#src/app/features/language/completion/inline-completion.js";
 import { diagnosticsFeature } from "#src/app/features/language/diagnostics.js";
@@ -18,6 +21,7 @@ import { foldingFeature } from "#src/app/features/language/markers/folding.js";
 import { inlaysFeature } from "#src/app/features/language/markers/inlays.js";
 import { markersFeature } from "#src/app/features/language/markers/line-markers.js";
 import { referencesFeature } from "#src/app/features/language/references.js";
+import { signatureHelpFeature } from "#src/app/features/language/signature-help.js";
 import { searchFeature } from "#src/app/features/navigation/search.js";
 import { structureFeature } from "#src/app/features/navigation/structure.js";
 import { symbolsFeature } from "#src/app/features/navigation/symbols.js";
@@ -97,6 +101,22 @@ const TABLES = {
   hover: table({ feature: hoverFeature }),
   references: table({ feature: referencesFeature }),
   intentions: table({ feature: intentionsFeature }),
+  "signature-help": table({
+    feature: signatureHelpFeature,
+    exportName: "signatureHelp"
+  }),
+  "code-vision": table({
+    feature: codeVisionFeature,
+    exportName: "codeVision"
+  }),
+  "console-links": table({
+    feature: consoleLinksFeature,
+    exportName: "consoleLinks"
+  }),
+  "before-run": table({
+    feature: beforeRunFeature,
+    exportName: "beforeRun"
+  }),
   folding: table({ feature: foldingFeature }),
   markers: table({ feature: markersFeature }),
   banner: table({ feature: bannerFeature }),

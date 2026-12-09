@@ -1,5 +1,5 @@
 {
-  "modelBuild": "WS-263.7307.202",
+  "modelBuild": "WS-263.7307.202+IU-263.8311.190",
   "points": [
     {
       "name": "com.intellij.additionalTextAttributes",
@@ -75,6 +75,21 @@
         },
         { "name": "language", "type": "string", "isRequired": true },
         { "name": "modelId", "type": "string", "isRequired": true }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.compileServer.plugin",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "classpath", "type": "string", "isRequired": false }
       ],
       "tags": []
     },
@@ -376,6 +391,21 @@
       "tags": []
     },
     {
+      "name": "com.intellij.injectedLanguageJavaReferenceSupplier",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "language", "type": "string", "isRequired": true }
+      ],
+      "tags": []
+    },
+    {
       "name": "com.intellij.internalFileTemplate",
       "attributes": [
         { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
@@ -418,6 +448,21 @@
         },
         { "name": "contextId", "type": "string", "isRequired": true },
         { "name": "internalContextId", "type": "string", "isRequired": true }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.microservices.jvm.library",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "maven-coords", "type": "string", "isRequired": false }
       ],
       "tags": []
     },
@@ -637,6 +682,23 @@
       "tags": []
     },
     {
+      "name": "com.intellij.repositoryLibrary",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "artifactId", "type": "string", "isRequired": false },
+        { "name": "groupId", "type": "string", "isRequired": false },
+        { "name": "name", "type": "string", "isRequired": false }
+      ],
+      "tags": ["artifactId", "groupId"]
+    },
+    {
       "name": "com.intellij.sharedIndexBundled",
       "attributes": [
         { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
@@ -664,6 +726,22 @@
           "isRequired": false
         },
         { "name": "fileTypeName", "type": "string", "isRequired": true }
+      ],
+      "tags": []
+    },
+    {
+      "name": "com.intellij.spring.jam.customMetaImplementation",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "baseAnnotationFqn", "type": "string", "isRequired": false },
+        { "name": "customMetaAnnotationFqn", "type": "string", "isRequired": false }
       ],
       "tags": []
     },
@@ -930,6 +1008,21 @@
       "tags": []
     },
     {
+      "name": "org.intellij.groovy.classDescriptor",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "class", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
       "name": "org.intellij.intelliLang.injectionConfig",
       "attributes": [
         { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
@@ -941,6 +1034,22 @@
           "isRequired": false
         },
         { "name": "config", "type": "string", "isRequired": false }
+      ],
+      "tags": []
+    },
+    {
+      "name": "org.jetbrains.kotlin.supportsKotlinPluginMode",
+      "attributes": [
+        { "name": "id", "type": "string", "minLength": 1, "isRequired": false },
+        { "name": "order", "type": "string", "minLength": 1, "isRequired": false },
+        {
+          "name": "os",
+          "type": "string",
+          "values": ["freebsd", "linux", "mac", "unix", "windows"],
+          "isRequired": false
+        },
+        { "name": "supportsK1", "type": "boolean", "isRequired": false },
+        { "name": "supportsK2", "type": "boolean", "isRequired": false }
       ],
       "tags": []
     }

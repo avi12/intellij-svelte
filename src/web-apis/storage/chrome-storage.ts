@@ -4,7 +4,7 @@ import { createChromeEvent } from "#src/web-apis/events.js";
 import type { ChromeEvent } from "#src/web-apis/events.js";
 
 import { StorageAreaName } from "./enums.ts";
-import { localStorage, projectStorage, sessionStorage } from "./storage.ts";
+import { localStorage, projectStorage, sessionStorage, syncStorage } from "./storage.ts";
 import type { Storage, StorageItemChange } from "./storage.ts";
 
 /** What changed under one key, as `chrome.storage.StorageChange`. */
@@ -139,7 +139,8 @@ function createArea(backing: Storage) {
 const BACKINGS: Readonly<Record<StorageAreaName, Storage>> = {
   [StorageAreaName.LOCAL]: localStorage,
   [StorageAreaName.SESSION]: sessionStorage,
-  [StorageAreaName.PROJECT]: projectStorage
+  [StorageAreaName.PROJECT]: projectStorage,
+  [StorageAreaName.SYNC]: syncStorage
 };
 
 const anyChanged = createChromeEvent<[changes: StorageChanges, areaName: StorageAreaName]>({
@@ -156,9 +157,10 @@ const anyChanged = createChromeEvent<[changes: StorageChanges, areaName: Storage
 });
 
 /**
- * `chrome.storage`: `local` (every project), `session` (until the project closes) and `project` (the open
- * project, which Chrome has no word for). The same entries as `localStorage`, `sessionStorage` and
- * `projectStorage`, as JSON values.
+ * `chrome.storage`: `local` (every project), `sync` (every project, and the user's other machines through the
+ * IDE's Settings Sync), `session` (until the project closes) and `project` (the open project, which Chrome has no
+ * word for). The same entries as `localStorage`, `syncStorage`, `sessionStorage` and `projectStorage`, as JSON
+ * values.
  *
  * @example
  *   await storage.local.set({ filter: { isOpen: true } });
@@ -169,5 +171,6 @@ export const storage = {
   local: createArea(localStorage),
   session: createArea(sessionStorage),
   project: createArea(projectStorage),
+  sync: createArea(syncStorage),
   onChanged: anyChanged.event
 } as const;

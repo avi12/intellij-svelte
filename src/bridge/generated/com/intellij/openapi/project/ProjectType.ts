@@ -12,8 +12,8 @@ export interface ProjectType extends JavaObject {
 }
 
 interface ProjectTypeStatics {
-  new (): Promise<ProjectType>;
-  new (id: string): Promise<ProjectType>;
+  "new"(): Promise<ProjectType>;
+  "new"(id: string): Promise<ProjectType>;
   create(id: string | null): Promise<ProjectType | null>;
 }
 

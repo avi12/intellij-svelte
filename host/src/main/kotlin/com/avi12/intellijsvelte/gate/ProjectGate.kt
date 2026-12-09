@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.gate
 
 import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.JsonReader
+import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.wire.Field
@@ -9,6 +10,7 @@ import com.avi12.intellijsvelte.wire.Field
 /** What a gate asks of a project: the dependencies its `package.json` files list, and whether a file is there. */
 internal interface ProjectFacts {
   val dependencies: Set<String>
+  val isTrusted: Boolean
 
   fun hasFile(relativePath: String): Boolean
 }
@@ -19,7 +21,8 @@ internal interface ProjectFacts {
  */
 internal class ProjectGate(
   private val dependsOn: List<String>,
-  private val fileExists: List<String>
+  private val fileExists: List<String>,
+  val isTrustRequired: Boolean = false
 ) {
   /** The files whose appearing or going can change the answer, as project-relative paths. */
   val watchedPaths: List<String> = fileExists + PACKAGE_JSON
@@ -27,7 +30,8 @@ internal class ProjectGate(
   fun isActive(facts: ProjectFacts): Boolean {
     val isDependedOn = dependsOn.isEmpty() || dependsOn.any { it in facts.dependencies }
     val hasFile = fileExists.isEmpty() || fileExists.any(facts::hasFile)
-    return isDependedOn && hasFile
+    val isTrustMet = !isTrustRequired || facts.isTrusted
+    return isTrustMet && isDependedOn && hasFile
   }
 
   companion object {
@@ -40,7 +44,8 @@ internal class ProjectGate(
       val entry = json?.let { runCatching { JsonReader(it).readDocument() }.getOrNull() } as? JsonObject ?: return null
       return ProjectGate(
         entry.member(Field.DEPENDS_ON).stringsOrEmpty(),
-        entry.member(Field.FILE_EXISTS).stringsOrEmpty()
+        entry.member(Field.FILE_EXISTS).stringsOrEmpty(),
+        entry.member(Field.IS_TRUSTED).booleanOrNull() == true
       )
     }
 

@@ -31,6 +31,8 @@ const BOX_SOURCE = `<script>
 
 const PANEL_SOURCE = `<script>
   import { format, TITLE } from "./format";
+  // The names the hot block's own code would otherwise take
+  import { current, data, index, isStale, made, module, previous, setters, used } from "./format";
   import { store, press } from "./store.svelte";
   import Box from "./Box.svelte";
   let count = $state(0);
@@ -38,7 +40,7 @@ const PANEL_SOURCE = `<script>
   export function bump() { count += 1; press(); }
 </script>
 <label>{TITLE}</label><label>{format(count)}</label><label>{store.presses}</label><label {...{ title: format("spread") }}></label>
-<Box heading={TITLE}>child {TITLE}</Box>{#if TITLE === "second title"}<label>branch drawn</label>{/if}<label>{loud}</label>`;
+<Box heading={TITLE}>child {TITLE}</Box>{#if TITLE === "second title"}<label>branch drawn</label>{/if}<label>{loud}</label><label>{[current, data, index, isStale, made, module, previous, setters, used].join()}</label>`;
 
 function storeSource(step: number) {
   return `export const store = $state({ presses: 0 });
@@ -46,7 +48,9 @@ export function press() { store.presses += ${step}; }`;
 }
 
 function formatSource(word: string) {
-  return `export const TITLE = "${word} title";
+  const names = ["current", "data", "index", "isStale", "made", "module", "previous", "setters", "used"];
+  return `${names.map(name => `export const ${name} = "${word} ${name}";`).join(" ")}
+export const TITLE = "${word} title";
 export function format(count) { return "${word} " + count; }`;
 }
 
@@ -149,6 +153,7 @@ test("an edit of an imported module keeps the component and the rune state it sh
   assert.match(shown(), /heading .*second title.*child second title/u);
   assert.match(shown(), /branch drawn/u);
   assert.match(shown(), /SECOND TITLE/u);
+  assert.match(shown(), /second current,second data,second index,second isStale,second made,second module/u);
   // A spread is applied by a managed effect, not a render effect
   assert.match(sent.join(), /second spread/u);
 

@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.diagnostics
 
+import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.language.DocumentSnapshot
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.language.ProviderSpec
@@ -18,7 +19,8 @@ import com.intellij.psi.PsiFile
 internal class EnabledProvider(
   val spec: ProviderSpec,
   val key: HighlightDisplayKey,
-  val level: HighlightSeverity
+  val level: HighlightSeverity,
+  val options: JsonObject
 )
 
 /** What the first step copies for the second: the text, and the providers to ask about it. */
@@ -60,7 +62,11 @@ internal class HostExternalAnnotator : ExternalAnnotator<DiagnosticsRequest, Dia
     val enabled =
       specs.mapNotNull { spec ->
         val key = spec.shortName?.let(HighlightDisplayKey::find)?.takeIf { profile.isToolEnabled(it, file) }
-        key?.let { EnabledProvider(spec, it, profile.getErrorLevel(it, file).severity) }
+        key?.let {
+          val inspection = spec.shortName?.let { name -> profile.getUnwrappedTool(name, file) as? HostInspection }
+          val options = inspection?.optionValues ?: JsonObject(LinkedHashMap())
+          EnabledProvider(spec, it, profile.getErrorLevel(it, file).severity, options)
+        }
       }
     return DiagnosticsRequest(file.project, DocumentSnapshot.of(virtualFile, document), enabled)
       .takeIf { enabled.isNotEmpty() }
@@ -68,8 +74,17 @@ internal class HostExternalAnnotator : ExternalAnnotator<DiagnosticsRequest, Dia
 
   override fun doAnnotate(request: DiagnosticsRequest): DiagnosticsResult {
     val service = request.project.service<DiagnosticsService>()
-    val found = service.diagnose(request.snapshot, request.providers.map { it.spec }, TIMEOUT_MS)
-    return DiagnosticsResult(request.snapshot.version, request.providers.map { it to found[it.spec].orEmpty() })
+    val options = request.providers.associate { it.spec to it.options }
+    val found = service.diagnose(request.snapshot, request.providers.map { it.spec }, TIMEOUT_MS, options)
+    val kept =
+      request.providers.map { provider ->
+        val shortName = provider.spec.shortName.orEmpty()
+        provider to
+          found[provider.spec].orEmpty().filterNot {
+            Suppression.isSuppressed(request.snapshot.text, it.start, shortName)
+          }
+      }
+    return DiagnosticsResult(request.snapshot.version, kept)
   }
 
   override fun apply(
@@ -87,6 +102,7 @@ internal class HostExternalAnnotator : ExternalAnnotator<DiagnosticsRequest, Dia
         val severity = diagnostic.severity?.let(::highlightSeverityOf) ?: provider.level
         val range = visibleRange(diagnostic, document.textLength)
         val annotation = holder.newAnnotation(severity, diagnostic.message).range(range)
+        annotation.problemGroup { provider.spec.shortName }
         diagnostic.fixes
           .filterNot { it.isFileWide }
           .fold(annotation) { builder, fix ->

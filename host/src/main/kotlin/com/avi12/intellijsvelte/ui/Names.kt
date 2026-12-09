@@ -57,6 +57,14 @@ internal object Attribute {
   const val OK_TEXT = "okText"
   const val CANCEL_TEXT = "cancelText"
   const val ERROR = "error"
+  const val MULTIPLE = "multiple"
+  const val SELECTED_INDICES = "selectedIndices"
+  const val SELECTED_IDS = "selectedIds"
+  const val ACTIONS = "actions"
+  const val CONTEXT_MENU = "contextMenu"
+  const val DRAGGABLE = "draggable"
+  const val DRAG_DATA = "dragData"
+  const val DROP_ACCEPT = "dropAccept"
 }
 
 /** Every event a widget raises. */
@@ -80,6 +88,10 @@ internal object EventName {
   const val WHEEL = "wheel"
   const val CONTEXT_RESTORED = "contextrestored"
   const val UNAVAILABLE = "unavailable"
+  const val CONTEXT_MENU = "contextmenu"
+  const val MENU_CLICK = "menuclick"
+  const val DROP = "drop"
+  const val DRAG_END = "dragend"
 
   /** What the IDE alone sees of a component: the pointer on it, a press, the focus; `HostState` lists them. */
   const val STATE = "state"
@@ -119,4 +131,6 @@ internal object Tag {
   const val TABLE = "table"
   const val DIALOG = "dialog"
   const val SEARCH_FIELD = "search-field"
+  const val RADIO = "radio"
+  const val TOOLBAR = "toolbar"
 }

@@ -25,7 +25,7 @@ internal class HostProjectPeer(
   private val states = defaultProject.service<TemplateStates>()
   private var isOpen = false
 
-  private val panel by lazy {
+  val panel by lazy {
     JBPanel<JBPanel<*>>(BorderLayout()).also { created ->
       created.addHierarchyListener { event -> follow(created, event.changeFlags.toInt()) }
     }

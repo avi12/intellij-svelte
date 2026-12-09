@@ -8,6 +8,7 @@ import { z } from "zod";
 import { type CompileRequest, NativeMessageType, type RuntimeMessage } from "#src/dev/native/protocol.js";
 import { errorMessage } from "#src/lib/errors.js";
 import type { SvelteCompiler } from "#src/vite/compile.js";
+import { loadSvelteSettings, type Preprocessed } from "#src/vite/svelte-settings.js";
 
 import { moduleSource } from "./module-source.ts";
 
@@ -23,6 +24,7 @@ const compilerSchema = z.object({
   compileModule: z.custom<SvelteCompiler["compileModule"]>(isFunction),
   parse: z.custom<SvelteCompiler["parse"]>(isFunction)
 });
+const COMPONENT_EXTENSION = ".svelte";
 const manifestSchema = z.object({ exports: z.object({ "./compiler": z.object({ default: z.string() }) }) });
 
 /**
@@ -38,36 +40,78 @@ async function loadProjectCompiler(root: string) {
 }
 
 /**
- * What answers the server's compile requests.
+ * What answers the server's compile requests. A component of a project with a `svelte.config.*` is preprocessed first,
+ * so its answer comes later; every other file is answered at once.
  *
  * @param root - The project folder, whose `svelte` compiles its files.
  * @returns A function that answers one request.
  * @throws {Error} When the project's compiler cannot be loaded.
  * @example
  *   const compile = await createCompiler("C:/todo");
- *   transport.send(compile(request));
+ *   transport.send(await compile(request));
  */
 export async function createCompiler(root: string) {
   const compiler = await loadProjectCompiler(root);
+  const settings = await loadSvelteSettings(root);
   const folder = root.replaceAll("\\", "/");
-  return ({ requestId, id, source }: CompileRequest) => {
+
+  function answer({ request, processed }: { request: CompileRequest; processed: Preprocessed }) {
+    const { requestId, id } = request;
+    const { inputs } = processed;
     try {
+      if ("error" in processed) {
+        throw new Error(processed.error);
+      }
+
       return {
         type: NativeMessageType.COMPILED,
         requestId,
         code: moduleSource({
           id,
-          source,
+          source: processed.code,
           root: folder,
-          compiler
-        })
+          compiler,
+          compilerOptions: processed.compilerOptions,
+          sourcemap: processed.map
+        }),
+        inputs
       } satisfies RuntimeMessage;
     } catch (error) {
       return {
         type: NativeMessageType.COMPILE_FAILED,
         requestId,
-        message: `${id}: ${errorMessage(error)}`
+        message: `${id}: ${errorMessage(error)}`,
+        inputs
       } satisfies RuntimeMessage;
     }
+  }
+
+  return (request: CompileRequest) => {
+    const { id, source } = request;
+    const isComponent = id.endsWith(COMPONENT_EXTENSION);
+    const isPreprocessed = isComponent && settings.hasConfig();
+    if (isPreprocessed) {
+      return settings
+        .preprocess({
+          id,
+          source
+        })
+        .then(processed =>
+          answer({
+            request,
+            processed
+          })
+        );
+    }
+
+    return answer({
+      request,
+      processed: {
+        code: source,
+        compilerOptions: {},
+        // A config that appears compiles the component again
+        inputs: isComponent ? settings.configCandidates() : []
+      }
+    });
   };
 }

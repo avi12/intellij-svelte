@@ -6,6 +6,7 @@ internal object CommandsMessage {
   const val OPEN_SHORTCUT_SETTINGS = "openShortcutSettings"
   const val SET_CONTEXT_MENUS = "setContextMenus"
   const val CONTEXT_MENU_CLICKED = "contextMenuClicked"
+  const val CONTEXT_MENU_SHOWN = "contextMenuShown"
 }
 
 /** The member names of those messages that `Field` does not already have. */
@@ -15,4 +16,6 @@ internal object CommandsField {
   const val CONTEXTS = "contexts"
   const val SHORTCUT = "shortcut"
   const val SELECTION_TEXT = "selectionText"
+  const val GROUPS = "groups"
+  const val IS_COMPUTED_ON_SHOW = "isComputedOnShow"
 }

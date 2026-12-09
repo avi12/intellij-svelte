@@ -55,4 +55,7 @@ internal class ActionStateCache {
 @Service(Service.Level.PROJECT)
 class ActionStates {
   internal val cache = ActionStateCache()
+
+  /** The actions whose `update` the app answers. */
+  @Volatile internal var updaters: Set<String> = emptySet()
 }

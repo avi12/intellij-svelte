@@ -50,6 +50,7 @@ ${actions.join("\n")}
 
 const entry = {
   name: "one",
+  moduleTypeId: "p.one",
   file: "/p/one.ts",
   actionId: "p.new.one",
   title: "One",
@@ -67,9 +68,12 @@ test("adding or removing the first of each kind is a contribution the host appli
   ];
   for (const descriptor of descriptors) {
     const added = split(descriptor);
-    assert.equal(added.contributions.length, 1);
-    assert.equal(added.contributions[0]?.isStatic, false);
-    assert.doesNotMatch(added.pluginXml, /HostCheckin|ProjectTemplate_|BuildTool|p\.new\.one/u);
+    assert.ok(added.contributions.length > 0);
+    assert.equal(
+      added.contributions.some(contribution => contribution.isStatic),
+      false
+    );
+    assert.doesNotMatch(added.pluginXml, /HostCheckin|ProjectTemplate_|moduleType|BuildTool|p\.new\.one/u);
   }
 
   assert.equal(split({}).contributions.length, 0);

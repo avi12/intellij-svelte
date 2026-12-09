@@ -6,6 +6,7 @@ import { writeTypings } from "#src/bridge/generate/project-types.js";
 import { IDE_HOME_VARIABLE, loadModel } from "#src/metadata/loader.js";
 import { modelSchema } from "#src/metadata/model.js";
 import {
+  PLUGIN_DEPENDENCIES_PROPERTY,
   USER_CLASSPATH_FILE,
   USER_CODE_FAILURE,
   USER_CODE_FOLDER,
@@ -14,15 +15,23 @@ import {
 } from "#src/pipeline/host/host-contract.js";
 import { copyHostTemplate, DUMPER_PROJECT, GradleTask, runGradle } from "#src/pipeline/host/host-project.js";
 
-import { hasUserCode, type JavaConfig } from "./config.ts";
+import { hasUserCode, type JavaConfig, javaSchema } from "./config.ts";
 import { writeUserCode } from "./host-files.ts";
 
 /** Where in the build folder the typings of the plugin's own Java code go. */
 const TYPINGS_FOLDER = "java";
 
-function stampOf({ hostDirectory, ideHome }: { hostDirectory: string; ideHome: string }) {
+function stampOf({
+  hostDirectory,
+  ideHome,
+  plugins
+}: {
+  hostDirectory: string;
+  ideHome: string;
+  plugins: readonly string[];
+}) {
   const folder = path.join(hostDirectory, USER_CODE_FOLDER);
-  const hash = createHash("sha256").update(ideHome);
+  const hash = createHash("sha256").update(ideHome).update(plugins.join(","));
   const files = readdirSync(folder, {
     recursive: true,
     encoding: "utf8"
@@ -62,7 +71,18 @@ async function writeUserTypings({ typings, output, ideHome }: { typings: string;
   });
 }
 
-async function compile({ typings, hostDirectory }: { typings: string; hostDirectory: string }) {
+async function compile({
+  typings,
+  hostDirectory,
+  plugins,
+  isTyped
+}: {
+  typings: string;
+  hostDirectory: string;
+  plugins: readonly string[];
+  /** Whether there are classes of the plugin's own to write typings for. */
+  isTyped: boolean;
+}) {
   const ideHome = process.env[IDE_HOME_VARIABLE];
   if (ideHome === undefined) {
     throw new Error(`java: compiling needs an IDE: pass --ide <IDE folder> or set ${IDE_HOME_VARIABLE}`);
@@ -72,13 +92,14 @@ async function compile({ typings, hostDirectory }: { typings: string; hostDirect
   const stampFile = path.join(output, UserOutput.STAMP);
   const stamp = stampOf({
     hostDirectory,
-    ideHome
+    ideHome,
+    plugins
   });
   const isBuilt =
     existsSync(stampFile) &&
     readFileSync(stampFile, "utf8") === stamp &&
     existsSync(path.join(hostDirectory, USER_CLASSPATH_FILE)) &&
-    existsSync(typings);
+    (!isTyped || existsSync(typings));
   if (isBuilt) {
     return;
   }
@@ -93,21 +114,29 @@ async function compile({ typings, hostDirectory }: { typings: string; hostDirect
     task: GradleTask.USER_CLASS_PATH,
     ideHome,
     properties: {
-      ideHome: ideHome.replaceAll(path.sep, "/")
+      ideHome: ideHome.replaceAll(path.sep, "/"),
+      ...(plugins.length > 0 && {
+        [PLUGIN_DEPENDENCIES_PROPERTY]: plugins.join(",")
+      })
     }
   });
-  await writeUserTypings({
-    typings,
-    output,
-    ideHome
-  });
+
+  if (isTyped) {
+    await writeUserTypings({
+      typings,
+      output,
+      ideHome
+    });
+  }
+
   writeFileSync(stampFile, stamp);
 }
 
 /**
  * Puts the plugin's own Java code into the host project, compiles and resolves it, which a running development host
  * picks up at once, and writes its typings into `<outDir>/java`. Nothing compiles when the code is what it was, and
- * a config that declares none drops what an earlier one left.
+ * a config that declares none drops what an earlier one left. `plugins` are the plugins the code compiles against; a
+ * development run with none of its own code still resolves them, so one added while the IDE runs can be loaded.
  *
  * @example
  * await buildUserCode({ root: ".", outDir: ".intellij-svelte", hostDirectory: ".intellij-svelte/host", java });
@@ -119,12 +148,16 @@ export async function buildUserCode({
   root,
   outDir,
   hostDirectory,
-  java
+  java,
+  plugins = [],
+  isDevelopment = false
 }: {
   root: string;
   outDir: string;
   hostDirectory: string;
   java: JavaConfig | undefined;
+  plugins?: readonly string[];
+  isDevelopment?: boolean;
 }) {
   const typings = path.resolve(root, outDir, TYPINGS_FOLDER);
   rmSync(path.join(hostDirectory, USER_CODE_FOLDER), {
@@ -132,16 +165,28 @@ export async function buildUserCode({
     force: true
   });
 
-  if (hasUserCode(java)) {
+  const isPluginResolved = isDevelopment && plugins.length > 0 && process.env[IDE_HOME_VARIABLE] !== undefined;
+  const isTyped = hasUserCode(java);
+  if (isTyped || isPluginResolved) {
     writeUserCode({
       root,
       hostDirectory,
-      java
+      java: java ?? javaSchema.parse({})
     });
+
+    if (!isTyped) {
+      rmSync(typings, {
+        recursive: true,
+        force: true
+      });
+    }
+
     try {
       await compile({
         typings,
-        hostDirectory
+        hostDirectory,
+        plugins,
+        isTyped
       });
     } catch (error) {
       // `dev` knows a failure of the developer's own code by this line, and says it in the IDE

@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { errorText } from "#src/lib/errors.js";
 import type { VcsOptions } from "#src/pipeline/kinds/project/vcs.js";
-import { VcsMessageType, VcsStatus } from "#src/protocol/areas/project/vcs.js";
+import { VcsMessageType, VcsRefKind, VcsStatus } from "#src/protocol/areas/project/vcs.js";
 
 const changesSchema = z.array(
   z.object({
@@ -25,6 +25,41 @@ const revisionsSchema = z.array(
     time: z.number(),
     message: z.string(),
     content: z.string().nullish()
+  })
+);
+
+const linesSchema = z.array(
+  z.object({
+    revision: z.string().min(1),
+    author: z.string(),
+    time: z.number(),
+    message: z.string().default("")
+  })
+);
+
+const commitsSchema = z.array(
+  z.object({
+    id: z.string().min(1),
+    parents: z.array(z.string().min(1)).default([]),
+    author: z.string(),
+    email: z.string().default(""),
+    time: z.number(),
+    message: z.string(),
+    refs: z
+      .array(
+        z.object({
+          name: z.string().min(1),
+          type: z.enum(VcsRefKind)
+        })
+      )
+      .default([])
+  })
+);
+
+const commitFilesSchema = z.array(
+  changesSchema.element.extend({
+    before: z.string().nullish(),
+    after: z.string().nullish()
   })
 );
 
@@ -134,6 +169,67 @@ export function vcsFeature(providers: Readonly<Record<string, VcsOptions>>) {
                 path
               })
             )
+          })
+        })
+      ),
+      link.onMessage(VcsMessageType.VCS_ROLLBACK, ({ data: { provider, changes } }) =>
+        answer({
+          provider,
+          fallback: {},
+          async run(vcs) {
+            await vcs.rollback?.(
+              changes.map(({ previousPath, ...change }) => ({
+                ...change,
+                previousPath: previousPath ?? undefined
+              }))
+            );
+            return {};
+          }
+        })
+      ),
+      link.onMessage(VcsMessageType.VCS_ANNOTATE, ({ data: { provider, root, path } }) =>
+        answer({
+          provider,
+          fallback: {
+            lines: []
+          },
+          run: async vcs => ({ lines: linesSchema.parse((await vcs.annotate?.(path, root)) ?? []) })
+        })
+      ),
+      link.onMessage(VcsMessageType.VCS_LOG, ({ data: { provider, root } }) =>
+        answer({
+          provider,
+          fallback: {
+            commits: []
+          },
+          run: async vcs => ({ commits: commitsSchema.parse((await vcs.log?.(root)) ?? []) })
+        })
+      ),
+      link.onMessage(VcsMessageType.VCS_LOG_CHANGES, ({ data: { provider, root, id } }) =>
+        answer({
+          provider,
+          fallback: {
+            changes: []
+          },
+          run: async vcs => ({
+            changes: commitFilesSchema
+              .parse((await vcs.commitChanges?.(id, root)) ?? [])
+              .map(({ path, status, previousPath, before, after }) => ({
+                path: absolute({
+                  root,
+                  path
+                }),
+                status,
+                previousPath:
+                  previousPath === undefined
+                    ? null
+                    : absolute({
+                        root,
+                        path: previousPath
+                      }),
+                before: before ?? null,
+                after: after ?? null
+              }))
           })
         })
       ),

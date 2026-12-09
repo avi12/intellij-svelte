@@ -1,0 +1,216 @@
+//! A served project with a stand-in for Svelte, whose preprocessors are one `markup` function.
+
+use std::ffi::OsString;
+use std::sync::mpsc::Receiver;
+use std::time::Duration;
+
+use serde_json::Value;
+
+use crate::app::App;
+use crate::args::Args;
+use crate::wire::PageReport;
+
+/// How long a test waits for what an edit sends the browser.
+const EVENT_WAIT: Duration = Duration::from_secs(20);
+
+const COMPILER: &str = r#"
+export const preprocess = (source, { markup }, { filename }) => markup({ content: source, filename });
+export const compile = source => ({
+  js: { code: `export default ${JSON.stringify(source)};`, map: { toUrl: () => "" } },
+  warnings: []
+});
+export const compileModule = compile;
+"#;
+
+/// Puts the partial's text where the component names it, as Sass does with `@use`.
+fn config(mark: &str) -> String {
+    format!(
+        r#"import {{ readFileSync }} from "node:fs";
+const mark = "{mark}";
+export default {{
+  preprocess: {{
+    markup({{ content }}) {{
+      const partial = new URL("./_partial.scss", import.meta.url);
+      const code = content.replace("@use", `${{mark}} ${{readFileSync(partial, "utf8")}}`);
+      return {{ code, dependencies: ["_partial.scss"] }};
+    }}
+  }}
+}};
+"#
+    )
+}
+
+const UNTYPED: &str = "export default { preprocess: { markup: () => ({ code: \"untyped\" }) } };";
+
+struct Served {
+    folder: tempfile::TempDir,
+    app: App,
+    events: Receiver<String>,
+}
+
+impl Served {
+    fn start(config_name: &str) -> Self {
+        Self::start_with(config_name, &config("first"))
+    }
+
+    fn start_with(config_name: &str, settings: &str) -> Self {
+        Self::start_among(config_name, settings, &[])
+    }
+
+    fn start_among(config_name: &str, settings: &str, files: &[(&str, &str)]) -> Self {
+        let folder = tempfile::tempdir().unwrap();
+        let write = |path: &str, content: &str| {
+            let file = folder.path().join(path);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, content).unwrap();
+        };
+        write("package.json", r#"{"type":"module"}"#);
+        write(
+            "node_modules/svelte/package.json",
+            r#"{"type":"module","exports":{"./compiler":"./compiler.js"}}"#,
+        );
+        write("node_modules/svelte/compiler.js", COMPILER);
+        write(config_name, settings);
+        write("main.js", "import \"./App.svelte\";");
+        write("App.svelte", "<style>@use</style>");
+        write("_partial.scss", "red");
+        for (path, content) in files {
+            write(path, content);
+        }
+        let root = folder.path().as_os_str().to_owned();
+        let arguments = [
+            OsString::from("--root"),
+            root.clone(),
+            OsString::from("--pages"),
+            root,
+            OsString::from("--port"),
+            OsString::from("1"),
+        ];
+        let app = App::new(Args::parse(arguments).unwrap()).unwrap();
+        let page = app.open(&folder.path().join("main.js")).unwrap();
+        let events = page.connect().unwrap();
+        events.recv_timeout(EVENT_WAIT).unwrap();
+        Self {
+            folder,
+            app,
+            events,
+        }
+    }
+
+    fn component(&self) -> String {
+        let page = self.app.page(0).unwrap();
+        let entry = page.entry.clone();
+        entry.replace("main.js", "App.svelte")
+    }
+
+    fn served(&self) -> String {
+        let page = self.app.page(0).unwrap();
+        self.app.serve_module(&page, &self.component()).unwrap()
+    }
+
+    /// Writes the file and returns the update it sends, with the component accepting its own.
+    fn edit(&self, path: &str, content: &str) -> Value {
+        let id = self.component();
+        let page = self.app.page(0).unwrap();
+        page.report(&PageReport::Accepts {
+            id: id.clone(),
+            dependency: None,
+        });
+        std::fs::write(self.folder.path().join(path), content).unwrap();
+        let event = self.events.recv_timeout(EVENT_WAIT).unwrap();
+        let event: Value = serde_json::from_str(&event).unwrap();
+        page.report(&PageReport::Applied {
+            is_ok: true,
+            message: None,
+        });
+        assert_eq!(event["type"], "update", "{event}");
+        assert_eq!(event["boundaries"][0]["id"], id.as_str(), "{event}");
+        event
+    }
+}
+
+#[test]
+fn an_edit_of_a_preprocessor_dependency_swaps_the_component() {
+    let served = Served::start("svelte.config.js");
+    assert!(served.served().contains("first red"));
+    served.edit("_partial.scss", "blue");
+    let code = served.served();
+    assert!(code.contains("first blue"), "{code}");
+}
+
+#[test]
+fn preprocess_is_read_from_a_typescript_config() {
+    // Only a TypeScript file may say a type
+    let typed = format!(
+        "const typed: string = \"\";
+{}",
+        config("first")
+    );
+    let code = Served::start_with("svelte.config.ts", &typed).served();
+    assert!(code.contains("first red"), "{code}");
+}
+
+#[test]
+fn preprocess_is_read_from_a_module_config() {
+    let served = Served::start_with("svelte.config.mjs", UNTYPED);
+    let code = served.served();
+    assert!(code.contains("untyped"), "{code}");
+}
+
+#[test]
+fn an_edit_of_the_svelte_config_swaps_the_component() {
+    let served = Served::start("svelte.config.js");
+    served.edit("svelte.config.js", &config("second"));
+    let code = served.served();
+    assert!(code.contains("second red"), "{code}");
+}
+
+/// A preprocessor that puts what `mark.js` or `mark.cjs` says in front of the component.
+const FROM_HELPER: &str = "import mark from \"./mark.js\";
+export default { preprocess: { markup: ({ content }) => ({ code: mark + content }) } };";
+const COMMON_JS: &str = "const mark = require(\"./mark.cjs\");
+module.exports = { preprocess: { markup: ({ content }) => ({ code: mark + content }) } };";
+
+#[test]
+fn a_config_added_where_none_was_swaps_the_component() {
+    let served = Served::start_with("unrelated.js", "");
+    assert!(served.served().contains("<style>@use"));
+    served.edit("svelte.config.mjs", UNTYPED);
+    let code = served.served();
+    assert!(code.contains("untyped"), "{code}");
+}
+
+#[test]
+fn an_edit_of_a_module_the_config_imports_swaps_the_component() {
+    let files = [("mark.js", "export default \"first\";")];
+    let served = Served::start_among("svelte.config.js", FROM_HELPER, &files);
+    served.edit("mark.js", "export default \"second\";");
+    let code = served.served();
+    assert!(code.contains("second<style>"), "{code}");
+}
+
+#[test]
+fn an_edit_of_a_common_js_config_or_its_module_swaps_the_component() {
+    let files = [("mark.cjs", "module.exports = \"first\";")];
+    let served = Served::start_among("svelte.config.cjs", COMMON_JS, &files);
+    served.edit("mark.cjs", "module.exports = \"second\";");
+    assert!(served.served().contains("second<style>"));
+    served.edit(
+        "svelte.config.cjs",
+        &COMMON_JS.replace("mark + ", "\"third\" + "),
+    );
+    let code = served.served();
+    assert!(code.contains("third<style>"), "{code}");
+}
+
+#[test]
+fn an_edit_of_a_partial_of_a_dependency_swaps_the_component() {
+    let partial = "node_modules/theme/_partial.scss";
+    let settings = config("first").replace("./_partial.scss", &format!("./{partial}"));
+    let settings = settings.replace("[\"_partial.scss\"]", &format!("[\"{partial}\"]"));
+    let served = Served::start_among("svelte.config.js", &settings, &[(partial, "green")]);
+    assert!(served.served().contains("first green"));
+    served.edit(partial, "blue");
+    let code = served.served();
+    assert!(code.contains("first blue"), "{code}");
+}

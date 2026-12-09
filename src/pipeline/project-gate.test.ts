@@ -17,5 +17,5 @@ test("a gate renders both parts as lists, whether written as one name or several
 test("an empty gate is refused with the way to write one", () => {
   const parsed = projectGateSchema.safeParse({});
   assert.equal(parsed.success, false);
-  assert.match(String(parsed.error), /dependsOn or fileExists/u);
+  assert.match(String(parsed.error), /dependsOn, fileExists or isTrusted/u);
 });

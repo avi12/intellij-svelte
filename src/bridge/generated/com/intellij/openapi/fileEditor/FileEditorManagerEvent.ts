@@ -19,13 +19,13 @@ export interface FileEditorManagerEvent extends JavaObject {
 }
 
 interface FileEditorManagerEventStatics {
-  new (
+  "new"(
     manager: FileEditorManager,
     oldEditorWithProvider: JavaObject<"com.intellij.openapi.fileEditor.ex.FileEditorWithProvider"> | null,
     newEditorWithProvider: JavaObject<"com.intellij.openapi.fileEditor.ex.FileEditorWithProvider"> | null
   ): Promise<FileEditorManagerEvent>;
   /** @deprecated */
-  new (
+  "new"(
     manager: FileEditorManager,
     oldFile: VirtualFile | null,
     oldEditor: FileEditor | null,

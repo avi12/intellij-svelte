@@ -3,6 +3,7 @@ package com.avi12.intellijsvelte.actions
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.ToggleAction
+import com.intellij.openapi.actionSystem.Toggleable
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.DumbAware
 
@@ -30,6 +31,7 @@ class HostToggleAction :
   override fun update(event: AnActionEvent) {
     super.update(event)
     stateFor(event, this)?.applyTo(event.presentation)
+    applyComputedState(event, this)?.isSelected?.let { Toggleable.setSelected(event.presentation, it) }
     hideWhenUnavailable(event, this)
   }
 }

@@ -1,6 +1,7 @@
+import type { MenuEntry } from "#src/components/widget/menu/menu-entries.js";
 import type { SelectedIndexEvent } from "#src/protocol/names/widget-events.js";
 
-import type { ContainerProps, IconedProps } from "./base.ts";
+import type { ContainerProps, IconedProps, WidgetProps } from "./base.ts";
 
 /** The props of `Panel`: how it arranges its children is its CSS (`display`, `gap`, `padding`), never a prop. */
 export type PanelProps = ContainerProps;
@@ -41,4 +42,12 @@ export interface TabsProps extends ContainerProps {
 export interface TabProps extends ContainerProps, IconedProps {
   /** The text on the tab's header. */
   title: string;
+}
+
+/** The props of `Toolbar`: a row (or column) of the IDE's toolbar buttons. */
+export interface ToolbarProps extends WidgetProps {
+  /** The buttons, left to right; `type` makes a toggle, a radio choice or a separator, `children` a drop-down. */
+  items: readonly MenuEntry[];
+  /** Whether the buttons run top to bottom. */
+  isVertical?: boolean;
 }

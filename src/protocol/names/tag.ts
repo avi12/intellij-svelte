@@ -31,7 +31,9 @@ export const Tag = {
   TREE: "tree",
   TABLE: "table",
   DIALOG: "dialog",
-  SEARCH_FIELD: "search-field"
+  SEARCH_FIELD: "search-field",
+  RADIO: "radio",
+  TOOLBAR: "toolbar"
 } as const;
 
 /** One member of `Tag`. */

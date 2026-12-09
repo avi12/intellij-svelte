@@ -1,7 +1,7 @@
 package com.avi12.intellijsvelte.inlays
 
 import com.avi12.intellijsvelte.language.images.ImageIcons
-import com.intellij.openapi.editor.EditorCustomElementRenderer
+import com.avi12.intellijsvelte.language.images.ImageSource
 import com.intellij.openapi.editor.Inlay
 import com.intellij.openapi.editor.markup.TextAttributes
 import com.intellij.util.ui.JBUI
@@ -12,9 +12,10 @@ import kotlin.math.roundToInt
 
 /** Draws one of the app's pictures inside a line, centred on it and never taller than it. */
 internal class ImageInlayRenderer(
-  val item: InlayItem
-) : EditorCustomElementRenderer {
-  private val icon = ImageIcons.icon(item.image, item.width, item.height)
+  override val item: InlayItem,
+  image: ImageSource
+) : AppInlayRenderer {
+  private val icon = ImageIcons.icon(image, item.width, item.height)
 
   override fun calcWidthInPixels(inlay: Inlay<*>): Int =
     (icon.iconWidth * fit(inlay)).roundToInt().coerceAtLeast(1) + 2 * JBUI.scale(MARGIN)

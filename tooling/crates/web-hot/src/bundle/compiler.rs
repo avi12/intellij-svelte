@@ -9,11 +9,15 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
 use std::time::Duration;
 
+use hot_core::ModuleId;
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
 
 const SCRIPT: &str = include_str!("../../browser/compiler.mjs");
+const SETTINGS: &str = include_str!("../../browser/svelte-settings.mjs");
+/// Where the script finds [`SETTINGS`].
+const SETTINGS_VARIABLE: &str = "WEB_HOT_SETTINGS";
 const TIMEOUT: Duration = Duration::from_secs(60);
 
 #[derive(Serialize)]
@@ -30,6 +34,26 @@ struct Answer {
     request_id: u64,
     code: Option<String>,
     error: Option<String>,
+    #[serde(default)]
+    inputs: Vec<ModuleId>,
+}
+
+/// What became of a file.
+pub(crate) struct Compiled {
+    /// ESM, or why there is none.
+    pub(crate) code: Result<String>,
+    /// The other files it was made from, those read before a failure included.
+    pub(crate) inputs: Vec<ModuleId>,
+}
+
+impl From<Result<String>> for Compiled {
+    /// A file made from nothing else.
+    fn from(code: Result<String>) -> Self {
+        Self {
+            code,
+            inputs: Vec::new(),
+        }
+    }
 }
 
 type Waiting = Arc<Mutex<HashMap<u64, Sender<Answer>>>>;
@@ -62,6 +86,7 @@ impl Compiler {
                 "--",
             ])
             .arg(root)
+            .env(SETTINGS_VARIABLE, SETTINGS)
             .current_dir(root)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -99,7 +124,21 @@ impl Compiler {
     }
 
     /// Compiles a component or a rune module to ESM, or says why not.
-    pub(crate) fn compile(&self, id: &str, source: &str) -> Result<String> {
+    pub(crate) fn compile(&self, id: &str, source: &str) -> Compiled {
+        match self.ask(id, source) {
+            Ok(answer) => {
+                let inputs = answer.inputs;
+                let code = answer.code.ok_or_else(|| {
+                    let reason = answer.error.unwrap_or_default();
+                    Error::Module(format!("{id}: {reason}"))
+                });
+                Compiled { code, inputs }
+            }
+            Err(error) => Err(error).into(),
+        }
+    }
+
+    fn ask(&self, id: &str, source: &str) -> Result<Answer> {
         let (sender, answer) = mpsc::channel();
         {
             let mut pipe = self.pipe.lock().unwrap_or_else(PoisonError::into_inner);
@@ -119,12 +158,8 @@ impl Compiler {
                 .write_all(&line)
                 .map_err(|_| Error::Stopped("the Svelte compiler"))?;
         }
-        let answer = answer
+        answer
             .recv_timeout(TIMEOUT)
-            .map_err(|_| Error::Stopped("the Svelte compiler"))?;
-        answer.code.ok_or_else(|| {
-            let reason = answer.error.unwrap_or_default();
-            Error::Module(format!("{id}: {reason}"))
-        })
+            .map_err(|_| Error::Stopped("the Svelte compiler"))
     }
 }

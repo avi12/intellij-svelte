@@ -15,7 +15,9 @@ export const ExtensionsMessageType = {
 const extensionCallSchema = z.object({
   extensionId: z.string(),
   method: z.string(),
-  args: z.array(z.json())
+  args: z.array(z.json()),
+  /** Set when the IDE waits for the answer: bridge calls that carry it run on the waiting thread. */
+  invocationId: z.int().nonnegative().optional()
 });
 
 /** A call of the platform to an extension of the app. */

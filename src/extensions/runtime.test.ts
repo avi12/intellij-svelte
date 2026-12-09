@@ -77,13 +77,8 @@ test("a call reaches the method of its extension with the arguments, and the ans
     })
   );
   assert.equal(answer, true);
-  assert.deepEqual(seen, [
-    {
-      $handle: 1,
-      class: "P",
-      name: "demo"
-    }
-  ]);
+  assert.equal(seen.length, 1);
+  assert.equal(Object(seen[0]).name, "demo");
   stop();
 });
 

@@ -22,12 +22,12 @@ export interface EditorMouseEvent extends JavaObject {
 }
 
 interface EditorMouseEventStatics {
-  new (
+  "new"(
     editor: Editor,
     mouseEvent: JavaObject<"java.awt.event.MouseEvent">,
     area: JavaObject<"com.intellij.openapi.editor.event.EditorMouseEventArea">
   ): Promise<EditorMouseEvent>;
-  new (
+  "new"(
     editor: Editor,
     mouseEvent: JavaObject<"java.awt.event.MouseEvent">,
     area: JavaObject<"com.intellij.openapi.editor.event.EditorMouseEventArea">,

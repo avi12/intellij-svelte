@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.ui
 
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.ui.interaction.ItemTargets
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.style.Style
 import javax.swing.JComponent
@@ -21,6 +22,10 @@ internal abstract class Widget {
   /** The part the user works with, when [component] only wraps it (a list inside its scroll pane). */
   open val control: JComponent
     get() = component
+
+  /** The rows or nodes the pointer can be on, for a list, tree or table. */
+  open val items: ItemTargets?
+    get() = null
 
   protected abstract val attributes: Map<String, AttributeSetter>
 

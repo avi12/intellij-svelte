@@ -1,20 +1,20 @@
 package com.avi12.intellijsvelte.shims
 
+import com.avi12.intellijsvelte.bridge.session.BridgeSession
 import com.avi12.intellijsvelte.json.JsonValue
-import com.avi12.intellijsvelte.json.jsonObject
-import com.avi12.intellijsvelte.json.toJson
-import com.avi12.intellijsvelte.language.NodeQuery
 import com.avi12.intellijsvelte.process.HostService
-import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.logger
+import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project
 import kotlinx.coroutines.CancellationException
 import java.util.concurrent.CompletableFuture
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
+
+private const val EDT_BOUND_MS = 50L
 
 /**
  * How a generated extension class reaches the plugin's app: one request per call, answered under the method's
@@ -22,11 +22,13 @@ import kotlin.coroutines.suspendCoroutine
  * and the first failure of each extension goes to the IDE log.
  */
 internal object ExtensionCall {
-  private const val EDT_BOUND_MS = 50L
   private val log = logger<ExtensionCall>()
   private val failures = ExtensionFailures(log::warn)
   private val cache = CachedAnswers()
-  private val marshal by lazy { ExtensionMarshal() }
+
+  /** For a method whose answer has no default: the IDE reports this as the extension's error. */
+  fun unanswered(): Nothing =
+    error("the plugin's app gave no answer and this method has no default; the IDE log says why")
 
   /** Tells the app a `void` method was called; it does not wait and no answer comes back. */
   fun tell(
@@ -37,7 +39,7 @@ internal object ExtensionCall {
     val target = ProjectChoice.of(arguments) ?: return
     val host = target.service<HostService>()
     host.ensureStarted()
-    host.messenger.send(MessageType.EXTENSION_NOTIFY, payload(extensionId, method, arguments))
+    host.messenger.send(MessageType.EXTENSION_NOTIFY, marshalFor(target).payload(extensionId, method, arguments))
   }
 
   /** Asks the app and waits as [waiting] says; null when it gave no usable answer. */
@@ -53,17 +55,28 @@ internal object ExtensionCall {
       return cached(extensionId, method, arguments, target, kind)
     }
 
-    val answer = request(extensionId, method, arguments, target)
-    val limit = limitOf(waiting)
-    val json = NodeQuery.await(answer, limit)
-    val isUnanswered = json == null
+    val session = target.service<BridgeSession>()
+    val invocation = session.invocations.open()
+    val asked = request(extensionId, method, arguments, target, invocation.id)
+    val answer = invocation.await(held(asked, session.handles), limitOf(waiting), ProgressManager::checkCanceled)
+    val isUnanswered = answer == null
     if (isUnanswered) {
-      answer.cancel(false)
+      asked.cancel(false)
       return null
     }
 
-    return kind.read(json)
+    return read(extensionId, method, kind, answer)
   }
+
+  private fun <Value : Any> read(
+    extensionId: String,
+    method: String,
+    kind: ValueKind<Value>,
+    answer: Answer
+  ): Value? =
+    runCatching { kind.resolve(answer) }
+      .onFailure { failures.report(extensionId, method, it) }
+      .getOrNull()
 
   /** Suspends until the app answers; null when it gave no usable answer. */
   suspend fun <Value : Any> suspending(
@@ -73,7 +86,8 @@ internal object ExtensionCall {
     kind: ValueKind<Value>
   ): Value? {
     val target = ProjectChoice.of(arguments) ?: return null
-    val answer = request(extensionId, method, arguments, target)
+    val asked = request(extensionId, method, arguments, target)
+    val answer = held(asked, target.service<BridgeSession>().handles)
     val failure = awaited(answer.handle { _, error -> error })
     val hasFailed = failure != null
     if (hasFailed) {
@@ -81,7 +95,7 @@ internal object ExtensionCall {
       return null
     }
 
-    return answer.getNow(null)?.let(kind::read)
+    return answer.getNow(null)?.let { read(extensionId, method, kind, it) }
   }
 
   // Written on the stdlib's suspendCoroutine because detekt, resolving only the stdlib, cannot see that the library's
@@ -108,14 +122,6 @@ internal object ExtensionCall {
       Waiting.Cached -> 0L
     }
 
-  private fun boundedOnEdt(timeoutMs: Long): Long {
-    if (ApplicationManager.getApplication().isDispatchThread) {
-      return minOf(timeoutMs, EDT_BOUND_MS)
-    }
-
-    return timeoutMs
-  }
-
   private fun <Value : Any> cached(
     extensionId: String,
     method: String,
@@ -124,30 +130,33 @@ internal object ExtensionCall {
     kind: ValueKind<Value>
   ): Value? {
     val key = AnswerKey(extensionId, method, ArgumentKey.of(arguments))
-    cache.refresh(key) { request(extensionId, method, arguments, project) }
-    return cache.get(key)?.let(kind::read)
+    val handles = project.service<BridgeSession>().handles
+    cache.refresh(key) { held(request(extensionId, method, arguments, project), handles) }
+    return cache.get(key)?.let { read(extensionId, method, kind, it) }
   }
 
   private fun request(
     extensionId: String,
     method: String,
     arguments: List<Any?>,
-    project: Project
+    project: Project,
+    invocationId: Int? = null
   ): CompletableFuture<JsonValue> {
     val host = project.service<HostService>()
     host.ensureStarted()
-    val answer = host.messenger.request(MessageType.EXTENSION_CALL, payload(extensionId, method, arguments))
+    val data = marshalFor(project).payload(extensionId, method, arguments, invocationId)
+    val answer = host.messenger.request(MessageType.EXTENSION_CALL, data)
     answer.whenComplete { _, failure -> failure?.let { failures.report(extensionId, method, it) } }
     return answer
   }
+}
 
-  private fun payload(
-    extensionId: String,
-    method: String,
-    arguments: List<Any?>
-  ) = jsonObject(
-    Field.EXTENSION_ID to extensionId.toJson(),
-    Field.METHOD to method.toJson(),
-    Field.ARGS to marshal.encode(arguments)
-  )
+private fun marshalFor(project: Project) = ExtensionMarshal(project.service<BridgeSession>().handles)
+
+private fun boundedOnEdt(timeoutMs: Long): Long {
+  if (ApplicationManager.getApplication().isDispatchThread) {
+    return minOf(timeoutMs, EDT_BOUND_MS)
+  }
+
+  return timeoutMs
 }

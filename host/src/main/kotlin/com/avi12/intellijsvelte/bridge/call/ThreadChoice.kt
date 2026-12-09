@@ -13,6 +13,7 @@ internal enum class ThreadChoice(
 
   companion object {
     private val UI_PACKAGES = listOf("javax.swing.", "java.awt.", "com.intellij.ui.", "com.intellij.openapi.ui.")
+    private const val PSI_PACKAGE = "com.intellij.psi."
     private val BY_ANNOTATION =
       mapOf(
         "RequiresEdt" to EDT,
@@ -27,7 +28,8 @@ internal enum class ThreadChoice(
 
     /**
      * Where a call runs when the app says nothing: what the member's own threading annotations say when the
-     * platform keeps them at run time, the UI thread for Swing and the IDE's UI classes, else a background thread.
+     * platform keeps them at run time, the UI thread for Swing and the IDE's UI classes, a read action for the syntax
+     * tree, else a background thread.
      */
     fun defaultFor(
       ownerName: String,
@@ -37,6 +39,7 @@ internal enum class ThreadChoice(
       return when {
         annotated != null -> annotated
         UI_PACKAGES.any { ownerName.startsWith(it) } -> EDT
+        ownerName.startsWith(PSI_PACKAGE) -> READ_ACTION
         else -> BACKGROUND
       }
     }

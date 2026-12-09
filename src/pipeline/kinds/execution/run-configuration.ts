@@ -24,6 +24,9 @@ const DEBUG_PACKAGE = hostClass("debug");
 /** The one runner of the Debug button, declared when some type can be debugged. */
 const DEBUG_RUNNER_CLASS = hostClass("debug.HostDebugRunner");
 
+/** The one contributor of run icons, declared when some type has a `gutter`. */
+const GUTTER_CLASS = hostClass("run.gutter.HostRunGutter");
+
 /** The key of `intellij-svelte.properties` with the id the debug runner has, unique to the plugin. */
 const DEBUG_RUNNER_PROPERTY = "debugRunnerId";
 
@@ -37,6 +40,7 @@ interface PlannedRunConfiguration {
   readonly icon: string | undefined;
   readonly iconFile: string | undefined;
   readonly filePatterns: readonly string[];
+  readonly gutterFilePatterns: readonly string[];
   readonly hasEditor: boolean;
   /** The files a breakpoint can be set in; none for a type with no `debug`. */
   readonly debugFilePatterns: readonly string[];
@@ -76,7 +80,7 @@ export const runConfigurationKind = {
   exportName: EXPORT_NAME,
   optionsSchema: runConfigurationSchema,
   async plan({ entrypoint: { name: type, file }, config, readOptions }) {
-    const { name = type, description = name, icon, editor, producer, debug } = await readOptions();
+    const { name = type, description = name, icon, editor, producer, debug, gutter } = await readOptions();
     return {
       type,
       id: `${config.manifest.id}.run.${type}`,
@@ -88,6 +92,7 @@ export const runConfigurationKind = {
         file
       }),
       filePatterns: producer?.filePatterns ?? [],
+      gutterFilePatterns: gutter?.filePatterns ?? [],
       hasEditor: editor !== undefined,
       debugFilePatterns: debug?.filePatterns ?? [],
       runnerId: `${config.manifest.id}.debugRunner`,
@@ -107,6 +112,15 @@ export const runConfigurationKind = {
             }
           })
         ),
+      ...(planned.some(({ gutterFilePatterns }) => gutterFilePatterns.length > 0)
+        ? element({
+            name: "runLineMarkerContributor",
+            attributes: {
+              language: "",
+              implementationClass: GUTTER_CLASS
+            }
+          })
+        : []),
       ...planned.flatMap(({ type, filePatterns, debugFilePatterns }) => [
         ...(debugFilePatterns.length === 0
           ? []
@@ -151,16 +165,24 @@ export const runConfigurationKind = {
     const properties: Record<string, string> = {};
     if (planned.length > 0) {
       properties[RUN_CONFIGURATIONS_PROPERTY] = JSON.stringify(
-        planned.map(({ type, id, name, description, icon, filePatterns, hasEditor, debugFilePatterns }) => ({
-          type,
-          id,
-          name,
-          description,
-          icon,
-          filePatterns,
-          editorSurface: hasEditor ? `${RUN_EDITOR_SURFACE_PREFIX}${type}` : undefined,
-          debugFilePatterns: debugFilePatterns.length === 0 ? undefined : debugFilePatterns
-        }))
+        planned.map(
+          ({
+            type,
+            hasEditor,
+            debugFilePatterns,
+            gutterFilePatterns,
+            file: _file,
+            runnerId: _runnerId,
+            iconFile: _iconFile,
+            ...shown
+          }) => ({
+            type,
+            ...shown,
+            editorSurface: hasEditor ? `${RUN_EDITOR_SURFACE_PREFIX}${type}` : undefined,
+            debugFilePatterns: debugFilePatterns.length === 0 ? undefined : debugFilePatterns,
+            gutterFilePatterns: gutterFilePatterns.length === 0 ? undefined : gutterFilePatterns
+          })
+        )
       );
       const debuggable = planned.find(({ debugFilePatterns }) => debugFilePatterns.length > 0);
       if (debuggable) {

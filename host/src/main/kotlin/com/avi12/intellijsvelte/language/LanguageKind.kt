@@ -38,7 +38,11 @@ internal enum class LanguageKind(
   VCS("vcs", MessageType.VCS_CHANGES),
   BUILD_SYSTEM("buildsystem", MessageType.RESOLVE_BUILD_PROJECT),
   TYPING("typing", MessageType.TYPED),
-  ICONS("icons", MessageType.FILE_ICON);
+  ICONS("icons", MessageType.FILE_ICON),
+  SIGNATURE_HELP("signatureHelp", MessageType.SIGNATURE_HELP),
+  CODE_VISION("codeVision", MessageType.CODE_VISION),
+  CONSOLE_LINKS("consoleLinks", MessageType.CONSOLE_LINKS),
+  BEFORE_RUN("beforeRun", MessageType.BEFORE_RUN_TASK);
 
   /** Every provider of this kind; read once, since the properties are part of the plugin. */
   val providers: List<ProviderSpec> by HostSettings.derived { ProviderSpec.parseAll(HostSettings.valueOf(property)) }

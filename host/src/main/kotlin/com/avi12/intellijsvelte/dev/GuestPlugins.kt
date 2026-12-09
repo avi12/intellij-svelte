@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.dev
 
 import com.intellij.openapi.Disposable
+import com.intellij.openapi.extensions.PluginId
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.isDirectory
@@ -24,9 +25,15 @@ internal interface PluginLoading {
     project: Path?,
     answer: (failure: String?) -> Unit
   )
+
+  /** As [load], at once: on the UI thread, outside a write action. */
+  fun loadNow(folder: Path): String?
+
+  /** The class loader of a plugin the IDE has enabled. */
+  fun loaderOf(id: PluginId): ClassLoader?
 }
 
-private val pluginLoading: PluginLoading by lazy {
+internal val pluginLoading: PluginLoading by lazy {
   Class
     .forName("com.avi12.intellijsvelte.dev.internal.InternalPluginLoading")
     .getDeclaredConstructor()

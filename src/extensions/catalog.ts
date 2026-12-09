@@ -66,13 +66,13 @@ export const CATALOG: readonly CatalogEntry[] = [
   },
   {
     point: "com.intellij.fileEditorProvider",
-    status: CatalogStatus.REFUSED,
-    note: "createEditor returns a FileEditor: use a tool window with a web view"
+    status: CatalogStatus.WORKS_WITH_POLICY,
+    note: "createEditor is waited for and answers a handle of a FileEditor, which the bridge makes"
   },
   {
     point: "com.intellij.configurationType",
-    status: CatalogStatus.REFUSED,
-    note: "its icon and factories are objects of the IDE: no adapter yet"
+    status: CatalogStatus.WORKS_WITH_POLICY,
+    note: "getIcon and getConfigurationFactories are waited for and answer handles of objects the bridge makes"
   },
   {
     point: "com.intellij.fileBasedIndex",

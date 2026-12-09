@@ -222,7 +222,29 @@
       "isStrict": true
     },
     "result": {
-      "error": "extension \"demo\" of com.intellij.checker: level cannot be answered from TypeScript: its enum answer has no default for when Node does not answer in time; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.checker",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.checker: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Checker {\n  override fun isReady(p0: com.intellij.openapi.project.Project): Boolean =\n    ExtensionCall.ask(\"demo\", \"isReady\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun getTitle(): String = \"t\"\n  override fun level(): demo.Level =\n    ExtensionCall.ask(\"demo\", \"level\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.enumOf(demo.Level::valueOf)) ?: ExtensionCall.unanswered()\n}\n"
+        },
+        "xml": [
+          "<checker implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "isReady": {
+            "kind": "boolean",
+            "isNullable": false
+          },
+          "level": {
+            "kind": "enum",
+            "isNullable": false,
+            "enumType": "demo.Level"
+          }
+        }
+      }
     }
   },
   {
@@ -599,7 +621,24 @@
       "isStrict": true
     },
     "result": {
-      "error": "extension \"demo\" of com.intellij.painter: icon cannot be answered from TypeScript: javax.swing.Icon is an object of the IDE, which cannot be answered from TypeScript by value; use an SVG or PNG icon in the manifest, or a native widget; painting and icons never cross to Node"
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.painter",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.painter: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Painter {\n  override fun icon(): javax.swing.Icon =\n    ExtensionCall.ask(\"demo\", \"icon\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n}\n"
+        },
+        "xml": [
+          "<painter implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "icon": {
+            "kind": "object",
+            "isNullable": false
+          }
+        }
+      }
     }
   },
   {
@@ -651,7 +690,7 @@
         "className": "ExtDemo",
         "kotlin": {
           "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
-          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.checker: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Checker {\n  override fun isReady(p0: com.intellij.openapi.project.Project): Boolean =\n    ExtensionCall.ask(\"demo\", \"isReady\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun getTitle(): String =\n    ExtensionCall.ask(\"demo\", \"getTitle\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun names(): List<String> =\n    ExtensionCall.ask(\"demo\", \"names\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.listOf(ValueKind.TEXT)) ?: emptyList()\n}\n"
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.checker: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Checker {\n  override fun isReady(p0: com.intellij.openapi.project.Project): Boolean =\n    ExtensionCall.ask(\"demo\", \"isReady\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun getTitle(): String =\n    ExtensionCall.ask(\"demo\", \"getTitle\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun names(): List<String> =\n    ExtensionCall.ask(\"demo\", \"names\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.listOf(ValueKind.TEXT)) ?: emptyList()\n  override fun level(): demo.Level =\n    ExtensionCall.ask(\"demo\", \"level\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.enumOf(demo.Level::valueOf)) ?: ExtensionCall.unanswered()\n}\n"
         },
         "xml": [
           "<checker implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
@@ -672,6 +711,11 @@
               "kind": "string",
               "isNullable": false
             }
+          },
+          "level": {
+            "kind": "enum",
+            "isNullable": false,
+            "enumType": "demo.Level"
           }
         }
       }
@@ -775,7 +819,7 @@
         "className": "ExtDemo",
         "kotlin": {
           "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
-          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.checker: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Checker {\n  override fun isReady(p0: com.intellij.openapi.project.Project): Boolean =\n    ExtensionCall.ask(\"demo\", \"isReady\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun getTitle(): String =\n    ExtensionCall.ask(\"demo\", \"getTitle\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun names(): List<String> =\n    ExtensionCall.ask(\"demo\", \"names\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.listOf(ValueKind.TEXT)) ?: emptyList()\n}\n"
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.checker: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Checker {\n  override fun isReady(p0: com.intellij.openapi.project.Project): Boolean =\n    ExtensionCall.ask(\"demo\", \"isReady\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun getTitle(): String =\n    ExtensionCall.ask(\"demo\", \"getTitle\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun names(): List<String> =\n    ExtensionCall.ask(\"demo\", \"names\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.listOf(ValueKind.TEXT)) ?: emptyList()\n  override fun level(): demo.Level =\n    ExtensionCall.ask(\"demo\", \"level\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.enumOf(demo.Level::valueOf)) ?: ExtensionCall.unanswered()\n}\n"
         },
         "xml": [
           "<checker implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
@@ -796,6 +840,11 @@
               "kind": "string",
               "isNullable": false
             }
+          },
+          "level": {
+            "kind": "enum",
+            "isNullable": false,
+            "enumType": "demo.Level"
           }
         }
       }
@@ -925,7 +974,24 @@
       }
     },
     "result": {
-      "error": "extension \"demo\" of com.intellij.painter: icon cannot be answered from TypeScript: javax.swing.Icon is an object of the IDE, which cannot be answered from TypeScript by value; use an SVG or PNG icon in the manifest, or a native widget; painting and icons never cross to Node"
+      "ok": {
+        "id": "demo",
+        "point": "com.intellij.painter",
+        "className": "ExtDemo",
+        "kotlin": {
+          "path": "com/avi12/intellijsvelte/generated/ExtDemo.kt",
+          "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension demo of com.intellij.painter: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtDemo : demo.Painter {\n  override fun icon(): javax.swing.Icon =\n    ExtensionCall.ask(\"demo\", \"icon\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n}\n"
+        },
+        "xml": [
+          "<painter implementation=\"com.avi12.intellijsvelte.generated.ExtDemo\"/>"
+        ],
+        "shapes": {
+          "icon": {
+            "kind": "object",
+            "isNullable": false
+          }
+        }
+      }
     }
   },
   {

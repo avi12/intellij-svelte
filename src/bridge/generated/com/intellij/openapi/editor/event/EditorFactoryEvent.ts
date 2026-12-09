@@ -12,7 +12,7 @@ export interface EditorFactoryEvent extends JavaObject {
 }
 
 interface EditorFactoryEventStatics {
-  new (editorFactory: EditorFactory, editor: Editor): Promise<EditorFactoryEvent>;
+  "new"(editorFactory: EditorFactory, editor: Editor): Promise<EditorFactoryEvent>;
 }
 
 export const EditorFactoryEvent = /* @__PURE__ */ javaClass<EditorFactoryEventStatics>({

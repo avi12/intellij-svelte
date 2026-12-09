@@ -88,7 +88,7 @@ function importOf({ bindings, specifier }: { bindings: readonly Binding[]; speci
  *
  * @param code - The compiled component.
  * @returns The code, the names now rebound, and the statements for the component's `import.meta.hot` block, which
- *   expect `data` to be `import.meta.hot.data`. The code keeps its number of lines.
+ *   expect `$$data` to be `import.meta.hot.data`. The code keeps its number of lines.
  * @example
  *   const { code, names, statements } = rebindImports(compiled);
  */
@@ -128,9 +128,9 @@ export function rebindImports(code: string) {
 
   const assignments = dependencies.map(({ bindings }, index) => {
     const lines = bindings.map(({ imported, local }) =>
-      imported === NAMESPACE ? `${local} = module;` : `${local} = module[${JSON.stringify(imported)}];`
+      imported === NAMESPACE ? `${local} = $$module;` : `${local} = $$module[${JSON.stringify(imported)}];`
     );
-    return `if (index === ${index}) { ${lines.join(" ")} }`;
+    return `if ($$index === ${index}) { ${lines.join(" ")} }`;
   });
   const current = dependencies.map(({ bindings }) => {
     const [first] = bindings;
@@ -143,13 +143,13 @@ export function rebindImports(code: string) {
   const refresh = `globalThis[Symbol.for(${JSON.stringify(REFRESH_KEY)})]?.()`;
   // Every version registers: the one on screen may be older than the one that is current
   const statements = [
-    `  const setters = (data.setters ??= new Set()), current = [${current.join(", ")}];`,
-    `  const assign = (index, module) => { for (const set of setters) set(index, module); };`,
-    `  const isStale = setters.size > 0; current.forEach((module, index) => assign(index, module));`,
-    `  setters.add((index, module) => { ${assignments.join(" ")} }); if (isStale) ${refresh};`,
+    `  const $$setters = ($$data.setters ??= new Set()), $$current = [${current.join(", ")}];`,
+    `  const $$assign = ($$index, $$module) => { for (const $$set of $$setters) $$set($$index, $$module); };`,
+    `  const $$isStale = $$setters.size > 0; $$current.forEach(($$module, $$index) => $$assign($$index, $$module));`,
+    `  $$setters.add(($$index, $$module) => { ${assignments.join(" ")} }); if ($$isStale) ${refresh};`,
     ...dependencies.map(
       ({ specifier }, index) =>
-        `  import.meta.hot.accept(${JSON.stringify(specifier)}, module => { assign(${index}, module); ${refresh}; });`
+        `  import.meta.hot.accept(${JSON.stringify(specifier)}, $$module => { $$assign(${index}, $$module); ${refresh}; });`
     )
   ];
   return {

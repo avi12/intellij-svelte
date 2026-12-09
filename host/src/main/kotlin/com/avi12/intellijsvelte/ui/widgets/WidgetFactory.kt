@@ -5,7 +5,9 @@ import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
 import com.avi12.intellijsvelte.ui.widgets.button.ButtonWidget
 import com.avi12.intellijsvelte.ui.widgets.button.CheckBoxWidget
+import com.avi12.intellijsvelte.ui.widgets.button.RadioWidget
 import com.avi12.intellijsvelte.ui.widgets.button.SwitchWidget
+import com.avi12.intellijsvelte.ui.widgets.button.ToolbarWidget
 import com.avi12.intellijsvelte.ui.widgets.canvas.CanvasWidget
 import com.avi12.intellijsvelte.ui.widgets.collection.CellWidget
 import com.avi12.intellijsvelte.ui.widgets.collection.ListWidget
@@ -65,7 +67,9 @@ internal object WidgetFactory {
       Tag.TREE to ::TreeWidget,
       Tag.TABLE to ::TableWidget,
       Tag.DIALOG to ::DialogWidget,
-      Tag.SEARCH_FIELD to ::SearchFieldWidget
+      Tag.SEARCH_FIELD to ::SearchFieldWidget,
+      Tag.RADIO to ::RadioWidget,
+      Tag.TOOLBAR to ::ToolbarWidget
     )
 
   fun create(

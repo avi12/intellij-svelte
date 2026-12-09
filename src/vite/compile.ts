@@ -63,7 +63,8 @@ function mapComment({ map }: { map: { toUrl(): string } }) {
  *
  * @param options - The file's name and source, whether it is compiled for the development server (hot updates on),
  *   whether the code carries its source map,
- *   where warnings go, and the compiler to use (the package's own by default).
+ *   where warnings go, the compiler to use (the package's own by default), and what the project's Svelte config and
+ *   preprocessors gave a component: its `compilerOptions` and the preprocessors' source map.
  * @returns JavaScript source.
  */
 export function compileSvelte({
@@ -72,7 +73,9 @@ export function compileSvelte({
   isDevelopment = false,
   hasSourceMap = false,
   onWarning = () => {},
-  compiler = bundledCompiler
+  compiler = bundledCompiler,
+  compilerOptions = {},
+  sourcemap
 }: {
   filename: string;
   source: string;
@@ -80,6 +83,8 @@ export function compileSvelte({
   hasSourceMap?: boolean;
   onWarning?(message: string): void;
   compiler?: SvelteCompiler;
+  compilerOptions?: Readonly<Record<string, unknown>> | undefined;
+  sourcemap?: object | undefined;
 }) {
   const isComponent = SVELTE_COMPONENT.test(filename);
   if (isComponent) {
@@ -104,7 +109,12 @@ export function compileSvelte({
             scope: registration.scope
           })
         : markup;
+    // What the tree and the dev server depend on comes after the project's options, so it wins
     const compiled = compiler.compile(scoped, {
+      ...compilerOptions,
+      ...(sourcemap && {
+        sourcemap
+      }),
       filename,
       generate: "client",
       css: "external",

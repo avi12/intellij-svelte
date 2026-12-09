@@ -26,7 +26,8 @@ internal data class RunSpec(
   val icon: String?,
   val filePatterns: List<String>,
   val editorSurface: String?,
-  val debugFilePatterns: List<String>
+  val debugFilePatterns: List<String>,
+  val gutterFilePatterns: List<String>
 ) {
   companion object {
     fun parseAll(json: String?): Map<String, RunSpec> {
@@ -43,7 +44,8 @@ internal data class RunSpec(
         icon = entry.member(Field.ICON).stringOrNull(),
         filePatterns = entry.member(Field.FILE_PATTERNS).stringsOrEmpty(),
         editorSurface = entry.member(Field.EDITOR_SURFACE).stringOrNull(),
-        debugFilePatterns = entry.member(Field.DEBUG_FILE_PATTERNS).stringsOrEmpty()
+        debugFilePatterns = entry.member(Field.DEBUG_FILE_PATTERNS).stringsOrEmpty(),
+        gutterFilePatterns = entry.member(Field.GUTTER_FILE_PATTERNS).stringsOrEmpty()
       )
   }
 }

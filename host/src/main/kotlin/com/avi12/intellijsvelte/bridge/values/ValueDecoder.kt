@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.bridge.values
 
 import com.avi12.intellijsvelte.bridge.BridgeFailure
+import com.avi12.intellijsvelte.bridge.callbacks.Callbacks
 import com.avi12.intellijsvelte.json.JsonArray
 import com.avi12.intellijsvelte.json.JsonBoolean
 import com.avi12.intellijsvelte.json.JsonNull
@@ -21,7 +22,8 @@ import java.lang.reflect.Array as ReflectArray
  */
 internal class ValueDecoder(
   private val handles: HandleTable,
-  private val results: List<Any?>
+  private val results: List<Any?>,
+  private val callbacks: Callbacks? = null
 ) {
   fun decode(
     json: JsonValue,
@@ -67,6 +69,9 @@ internal class ValueDecoder(
     if (json !is JsonObject) {
       return null
     }
+    if (json.members.containsKey(Field.CALLBACK_TAG)) {
+      return implemented(json, type)
+    }
     val handle = json.member(Field.HANDLE_TAG).intOrNull()
     val ref = json.member(Field.REF_TAG).intOrNull()
     val value =
@@ -95,6 +100,11 @@ internal class ValueDecoder(
     return value.takeIf { Scalars.boxed(type).isInstance(it) }
       ?: throw BridgeFailure("expected a ${type.name}, got a ${value.javaClass.name}")
   }
+
+  private fun implemented(
+    json: JsonObject,
+    type: Class<*>
+  ): Any = callbacks?.implement(json, type) ?: throw BridgeFailure("an implementation cannot be passed here")
 
   private fun decodeNull(type: Class<*>): Any? {
     if (type.isPrimitive) {

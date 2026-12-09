@@ -61,7 +61,7 @@ export interface SyntaxTraverser extends JavaObject {
 }
 
 interface SyntaxTraverserStatics {
-  new (
+  "new"(
     api: SyntaxTraverser_Api,
     meta: JavaObject<"com.intellij.util.containers.FilteredTraverserBase$Meta"> | null
   ): Promise<SyntaxTraverser>;

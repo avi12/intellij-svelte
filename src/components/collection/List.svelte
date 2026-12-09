@@ -11,24 +11,33 @@ A list of texts with selection and activation.
   import type { ListProps } from "#src/components/widget/props/collection.js";
   import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
-  import { selectedIndexEventSchema } from "#src/protocol/names/widget-events.js";
+  import { rowSelectionEventSchema } from "#src/protocol/names/widget-events.js";
 
-  let { selectedIndex = $bindable(-1), onselect, onactivate, row, ...rest }: ListProps = $props();
+  let {
+    selectedIndex = $bindable(-1),
+    selectedIndices = $bindable([]),
+    multiple = false,
+    onselect,
+    onactivate,
+    row,
+    ...rest
+  }: ListProps = $props();
 </script>
 
 <Widget
   onactivate={parsedHandler({
-    schema: selectedIndexEventSchema,
+    schema: rowSelectionEventSchema,
     handler: event => onactivate?.(event)
   })}
   onselect={parsedHandler({
-    schema: selectedIndexEventSchema,
+    schema: rowSelectionEventSchema,
     handler(event) {
       selectedIndex = event.selectedIndex;
+      selectedIndices = event.selectedIndices;
       onselect?.(event);
     }
   })}
-  {selectedIndex}
+  {...multiple ? { multiple, selectedIndices: [...selectedIndices] } : { selectedIndex }}
   tag={Tag.LIST}
   {...rest}
 >

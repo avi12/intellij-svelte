@@ -53,6 +53,17 @@ internal class CallRunner(
     return answers
   }
 
+  fun threadOf(spec: CallSpec): ThreadChoice = spec.thread ?: engine.suggestedThread(spec) ?: ThreadChoice.BACKGROUND
+
+  /** [run] on the current thread, which [on] gives the lock each call's thread choice asks for. */
+  fun runHere(
+    specs: List<CallSpec>,
+    on: (ThreadChoice, () -> JsonValue) -> JsonValue
+  ): List<JsonValue> {
+    val results = ArrayList<Any?>(specs.size)
+    return specs.mapIndexed { index, spec -> on(threadOf(spec)) { callOne(spec, index, specs.size, results) } }
+  }
+
   private fun chunkEnd(
     specs: List<CallSpec>,
     start: Int,

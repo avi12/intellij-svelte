@@ -32,10 +32,10 @@ export interface OpenFileDescriptor extends JavaObject, FileEditorNavigatable {
 }
 
 interface OpenFileDescriptorStatics {
-  new (project: Project, file: VirtualFile): Promise<OpenFileDescriptor>;
-  new (project: Project, file: VirtualFile, offset: number): Promise<OpenFileDescriptor>;
-  new (project: Project, file: VirtualFile, logicalLine: number, logicalColumn: number): Promise<OpenFileDescriptor>;
-  new (
+  "new"(project: Project, file: VirtualFile): Promise<OpenFileDescriptor>;
+  "new"(project: Project, file: VirtualFile, offset: number): Promise<OpenFileDescriptor>;
+  "new"(project: Project, file: VirtualFile, logicalLine: number, logicalColumn: number): Promise<OpenFileDescriptor>;
+  "new"(
     project: Project,
     file: VirtualFile,
     logicalLine: number,
@@ -43,7 +43,7 @@ interface OpenFileDescriptorStatics {
     persistent: boolean
   ): Promise<OpenFileDescriptor>;
   /** @experimental */
-  new (
+  "new"(
     project: Project,
     file: VirtualFile,
     context: JavaObject<"com.intellij.codeInsight.multiverse.CodeInsightContext">,

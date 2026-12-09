@@ -9,11 +9,12 @@ One line of text.
   import { focusElement } from "#src/components/widget/focus.js";
   import { parsedHandler } from "#src/components/widget/payload.js";
   import type { TextFieldProps } from "#src/components/widget/props/input.js";
+  import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
   import { valueEventSchema } from "#src/protocol/names/widget-events.js";
 
   let { value = $bindable(""), isPassword = false, oninput, onsubmit, ...rest }: TextFieldProps = $props();
-  let element: unknown;
+  let element: unknown = $state.raw();
 
   /** Gives the field the keyboard: `bind:this={field}`, then `field.focus()`. */
   export function focus() {
@@ -21,9 +22,7 @@ One line of text.
   }
 </script>
 
-<svelte:element
-  this={isPassword ? Tag.PASSWORD_FIELD : Tag.TEXT_FIELD}
-  bind:this={element}
+<Widget
   oninput={parsedHandler({
     schema: valueEventSchema,
     handler(event) {
@@ -35,6 +34,8 @@ One line of text.
     schema: valueEventSchema,
     handler: event => onsubmit?.(event)
   })}
+  tag={isPassword ? Tag.PASSWORD_FIELD : Tag.TEXT_FIELD}
   {value}
   {...rest}
-></svelte:element>
+  bind:element
+/>

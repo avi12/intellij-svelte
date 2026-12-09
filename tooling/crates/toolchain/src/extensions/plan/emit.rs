@@ -4,6 +4,7 @@
 
 use crate::extensions::plan::methods::PlannedMethod;
 use crate::extensions::policy::wait::Wait;
+use crate::extensions::shape::is_out_parameter;
 use crate::extensions::shape::kotlin::write_kotlin_reader;
 use crate::extensions::text::kotlin::{kotlin_file, write_kotlin_string, KotlinFile};
 use crate::javascript::value as javascript;
@@ -72,8 +73,24 @@ fn write_call(out: &mut String, extension_id: &str, method: &PlannedMethod<'_, '
         if is_later {
             out.push_str(", ");
         }
+        let name = method
+            .member
+            .parameter_names
+            .get(i_parameter)
+            .map_or("", |name| name.as_ref());
+        let is_out = method
+            .member
+            .parameters
+            .get(i_parameter)
+            .is_some_and(|jvm_type| is_out_parameter(jvm_type, name));
+        if is_out {
+            out.push_str("com.avi12.intellijsvelte.shims.ByHandle(");
+        }
         out.push('p');
         out.push_str(&i_parameter.to_string());
+        if is_out {
+            out.push(')');
+        }
     }
     out.push(')');
 }

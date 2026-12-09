@@ -8,9 +8,11 @@ import com.avi12.intellijsvelte.clipboard.clipboardHandlers
 import com.avi12.intellijsvelte.debug.debugHandlers
 import com.avi12.intellijsvelte.decorations.decorationHandlers
 import com.avi12.intellijsvelte.dialogs.dialogHandlers
+import com.avi12.intellijsvelte.diff.diffHandlers
 import com.avi12.intellijsvelte.documents.documentHandlers
 import com.avi12.intellijsvelte.editor.editorHandlers
 import com.avi12.intellijsvelte.embeds.embedHandlers
+import com.avi12.intellijsvelte.gate.trustHandlers
 import com.avi12.intellijsvelte.icons.iconHandlers
 import com.avi12.intellijsvelte.indexes.indexHandlers
 import com.avi12.intellijsvelte.language.providerHandlers
@@ -69,11 +71,13 @@ internal fun ideHandlers(context: IdeContext): Map<String, IdeHandler> =
     buildSystemHandlers(context),
     debugHandlers(context),
     syntaxTreeHandlers(context),
+    diffHandlers(context),
     indexHandlers(context),
     context.downloadsHandlers(),
     context.tabsHandlers(),
     context.commandsHandlers(),
     context.storageHandlers(),
+    context.trustHandlers(),
     context.filesHandlers(),
     context.bookmarksHandlers(),
     context.runtimeHandlers(),

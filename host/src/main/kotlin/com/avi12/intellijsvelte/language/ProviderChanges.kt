@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.language
 
 import com.avi12.intellijsvelte.inlays.InlayController
+import com.avi12.intellijsvelte.insight.forgetCodeVision
 import com.avi12.intellijsvelte.process.onUiThread
 import com.intellij.codeInsight.daemon.DaemonCodeAnalyzer
 import com.intellij.openapi.Disposable
@@ -33,6 +34,7 @@ internal class ProviderChanges(
   fun changed() {
     onUiThread(project) {
       project.service<InlayController>().refreshAll()
+      forgetCodeVision(project)
       DaemonCodeAnalyzer.getInstance(project).restart("the app's providers may answer differently")
       listeners.forEach { it() }
     }

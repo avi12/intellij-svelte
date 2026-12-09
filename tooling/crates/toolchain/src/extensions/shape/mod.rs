@@ -1,6 +1,7 @@
-//! What can cross between a JVM method and Node by value: the "shape" of an
-//! answer. The build derives it from the method's JVM result once; it types the
-//! TypeScript side, checks what Node answers, and picks the Kotlin reader.
+//! What can cross between a JVM method and Node: the "shape" of an answer, by
+//! value or, for an object of the IDE, by handle. The build derives it from the
+//! method's JVM result once; it types the TypeScript side, checks what Node
+//! answers, and picks the Kotlin reader.
 
 pub(crate) mod adapters;
 pub(crate) mod kotlin;
@@ -10,10 +11,10 @@ use std::sync::Arc;
 
 use serde::Serialize;
 
-use crate::extensions::jvm::signature::JvmType;
+use crate::extensions::jvm::signature::{JvmType, Variance};
 use crate::extensions::model::{IndexedModel, TypeKind};
 
-/// The closed set of answers that cross by value.
+/// The closed set of answers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) enum ShapeKind {
@@ -29,6 +30,8 @@ pub(crate) enum ShapeKind {
     Enum,
     List,
     StringArray,
+    /// An object of the IDE by handle, or an array, set or map the bridge decodes.
+    Object,
 }
 
 impl ShapeKind {
@@ -47,6 +50,7 @@ impl ShapeKind {
             Self::Enum => "enum",
             Self::List => "list",
             Self::StringArray => "stringArray",
+            Self::Object => "object",
         }
     }
 }
@@ -98,7 +102,29 @@ fn is_list(name: &str) -> bool {
     )
 }
 
-/// The shape of a JVM result, or why it cannot cross by value (the build error's reason).
+/// Names a platform method gives a collection it wants filled.
+const OUT_NAMES: [&str; 4] = ["result", "results", "sink", "collector"];
+
+fn is_collection(name: &str) -> bool {
+    matches!(
+        name,
+        "java.util.List" | "java.util.Collection" | "java.util.Set" | "java.util.Map"
+    )
+}
+
+/// Whether a parameter is a collection the method fills (`? super X`, or named so), which therefore crosses by
+/// handle: a copy would swallow what the extension adds.
+pub(crate) fn is_out_parameter(jvm_type: &JvmType, name: &str) -> bool {
+    let JvmType::Class { name: class, args } = jvm_type else {
+        return false;
+    };
+    let is_consumer = args
+        .iter()
+        .any(|argument| argument.variance == Variance::Contravariant);
+    is_collection(class) && (is_consumer || OUT_NAMES.contains(&name))
+}
+
+/// The shape of a JVM result, or why no answer of TypeScript can stand for it (the build error's reason).
 pub(crate) fn shape_of(
     jvm_type: &JvmType,
     is_nullable: bool,
@@ -116,7 +142,7 @@ pub(crate) fn shape_of(
             if is_string_array {
                 Ok(Shape::plain(ShapeKind::StringArray, is_nullable))
             } else {
-                Err("an array of anything but strings cannot cross by value".to_owned())
+                Ok(Shape::plain(ShapeKind::Object, is_nullable))
             }
         }
         JvmType::Variable { name } => Err(format!(
@@ -127,13 +153,15 @@ pub(crate) fn shape_of(
                 return Ok(Shape::plain(kind, is_nullable && kind != ShapeKind::Void));
             }
             if is_list(name) {
-                let item_type = args
-                    .first()
-                    .and_then(|argument| argument.jvm_type.as_ref())
-                    .ok_or_else(|| {
-                        "a list whose element type is not known cannot cross by value".to_owned()
-                    })?;
+                let item_type = args.first().and_then(|argument| argument.jvm_type.as_ref());
+                let Some(item_type) = item_type else {
+                    return Ok(Shape::plain(ShapeKind::Object, is_nullable));
+                };
                 let item = shape_of(item_type, false, model)?;
+                let is_object_item = item.kind == ShapeKind::Object;
+                if is_object_item {
+                    return Ok(Shape::plain(ShapeKind::Object, is_nullable));
+                }
                 let is_void_item = item.kind == ShapeKind::Void;
                 if is_void_item {
                     return Err("a list of nothing cannot cross by value".to_owned());
@@ -156,9 +184,25 @@ pub(crate) fn shape_of(
                     enum_type: Some(Arc::clone(name)),
                 });
             }
-            Err(format!(
-                "{name} is an object of the IDE, which cannot be answered from TypeScript by value"
-            ))
+            // The override spells a function type without `?`, so its default cannot be `null`
+            let is_function = name.starts_with("kotlin.jvm.functions.");
+            Ok(Shape::plain(ShapeKind::Object, is_nullable && !is_function))
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::extensions::jvm::signature::{parse_method_signature, Interner};
+    use crate::extensions::shape::is_out_parameter;
+
+    #[test]
+    fn only_a_collection_the_method_fills_crosses_by_handle() {
+        let signature =
+            "(Ljava/util/Collection<-Ljava/lang/String;>;Ljava/util/List<Ljava/lang/String;>;)V";
+        let method = parse_method_signature(signature, &mut Interner::default()).unwrap();
+        assert!(is_out_parameter(&method.parameters[0], "markers"));
+        assert!(!is_out_parameter(&method.parameters[1], "elements"));
+        assert!(is_out_parameter(&method.parameters[1], "result"));
     }
 }

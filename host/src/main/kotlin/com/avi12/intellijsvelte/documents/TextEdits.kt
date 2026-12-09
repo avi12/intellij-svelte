@@ -31,4 +31,15 @@ internal object TextEdits {
     }
     return ordered.asReversed()
   }
+
+  /** The text with the edits made, or null when they do not fit it. */
+  fun applied(
+    text: String,
+    edits: List<TextEdit>
+  ): String? {
+    val ordered = runCatching { backToFront(edits, text.length) }.getOrNull() ?: return null
+    val changed = StringBuilder(text)
+    ordered.forEach { changed.replace(it.start, it.end, it.text) }
+    return changed.toString()
+  }
 }

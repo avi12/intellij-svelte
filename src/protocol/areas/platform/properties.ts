@@ -14,7 +14,9 @@ export const PropertiesMessageType = {
 /** A named string kept in the IDE's own property store, for the project or for every project. */
 const propertyKeySchema = z.object({
   key: z.string().min(1),
-  isGlobal: z.boolean().default(false)
+  isGlobal: z.boolean().default(false),
+  /** Kept where the IDE's Settings Sync carries it to the user's other machines. */
+  isRoaming: z.boolean().default(false)
 });
 const propertyValueSchema = propertyKeySchema.extend({ value: z.string() });
 

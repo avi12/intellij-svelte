@@ -58,7 +58,7 @@ internal fun IdeContext.commandsHandlers(): Map<String, IdeHandler> {
     CommandsMessage.GET_COMMANDS to { data -> describeCommands(data) },
     CommandsMessage.OPEN_SHORTCUT_SETTINGS to { _ -> openKeymap(project) },
     CommandsMessage.SET_CONTEXT_MENUS to { data ->
-      menus.show(MenuModel.parse(data))
+      menus.show(data)
       JsonNull
     }
   )

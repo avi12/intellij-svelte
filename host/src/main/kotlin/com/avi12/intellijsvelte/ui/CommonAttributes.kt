@@ -26,6 +26,10 @@ internal class CommonAttributes(
       Attribute.LABEL to { _, _ -> },
       Attribute.DESCRIPTION to { _, _ -> },
       Attribute.LIVE to { _, _ -> },
+      Attribute.CONTEXT_MENU to { node, value -> node.interactions?.setContextMenu(value) },
+      Attribute.DRAGGABLE to { node, value -> node.interactions?.setDraggable(value) },
+      Attribute.DRAG_DATA to { node, value -> node.interactions?.setDragData(value) },
+      Attribute.DROP_ACCEPT to { node, value -> node.interactions?.setDropAccept(value) },
       Attribute.STYLE to { node, value ->
         StyleMotions.set(node, Style.parse(value)) { painted ->
           StyleApplier.apply(painted)

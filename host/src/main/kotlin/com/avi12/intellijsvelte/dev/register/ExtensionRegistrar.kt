@@ -3,7 +3,6 @@ package com.avi12.intellijsvelte.dev.register
 import com.avi12.intellijsvelte.dev.Contribution
 import com.avi12.intellijsvelte.dev.OrderRule
 import com.avi12.intellijsvelte.dev.orderRuleOf
-import com.avi12.intellijsvelte.dev.pluginLoader
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.extensions.ExtensionPoint
@@ -40,6 +39,16 @@ internal fun instantiate(
   return plain.newInstance()
 }
 
+/**
+ * The bean of a descriptor element. A bean of a project's point is made with its project, as the platform makes it:
+ * without it a `projectConfigurable` looks for its page's constructor among the application's.
+ */
+internal fun beanOf(
+  type: Class<*>,
+  element: Element,
+  project: Project?
+): Any = instantiate(type, project).also { XmlSerializer.deserializeInto(it, element) }
+
 internal fun areasOf(
   contribution: Contribution,
   projects: List<Project>
@@ -61,11 +70,10 @@ private fun extensionOf(
   if (isInterfacePoint) {
     val implementation =
       element.getAttributeValue("implementation") ?: error("names no implementation class (implementation=\"...\")")
-    return instantiate(pluginLoader.loadClass(implementation), project)
+    return instantiate(contribution.loader.loadClass(implementation), project)
   }
-  val bean = instantiate(pluginLoader.loadClass(beanClass), null)
-  XmlSerializer.deserializeInto(bean, element)
-  (bean as? PluginAware)?.setPluginDescriptor(plugin)
+  val bean = beanOf(contribution.loader.loadClass(beanClass), element, project)
+  (bean as? PluginAware)?.setPluginDescriptor(contribution.descriptorOf(plugin))
   return bean
 }
 
@@ -74,7 +82,7 @@ private fun namedOf(
   contribution: Contribution,
   element: Element
 ): NamedExtension? {
-  val isBeanPoint = contribution.beanClass != null
+  val isBeanPoint = contribution.beanClass != null || contribution.userStamp != null
   if (isBeanPoint) {
     return null
   }
@@ -121,6 +129,11 @@ internal fun registerExtension(
   projects: List<Project>
 ): List<Any> {
   val name = contribution.point ?: error("names no extension point")
+  val isUserService = contribution.userStamp != null && ServicePoint.of(name) != null
+  if (isUserService) {
+    registerService(contribution, plugin, parent, projects)
+    return emptyList()
+  }
   val registered = mutableListOf<Any>()
   val element = JDOMUtil.load(contribution.xml)
   for ((area, project) in areasOf(contribution, projects)) {

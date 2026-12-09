@@ -11,22 +11,25 @@ export const projectGateSchema = z
     /** Package names in a `package.json` of the project (dependencies, dev, peer or optional): `"winui-svelte"`. */
     dependsOn: namesSchema.optional(),
     /** Paths relative to the project: `"svelte.config.js"`. */
-    fileExists: namesSchema.optional()
+    fileExists: namesSchema.optional(),
+    /** The user trusts the project: nothing of the plugin starts in one open in the IDE's safe mode. */
+    isTrusted: z.literal(true).optional()
   })
   .refine(
-    ({ dependsOn, fileExists }) => dependsOn !== undefined || fileExists !== undefined,
-    'activeWhen needs dependsOn or fileExists, for example { dependsOn: "winui-svelte" }'
+    ({ dependsOn, fileExists, isTrusted }) => (dependsOn ?? fileExists ?? isTrusted) !== undefined,
+    'activeWhen needs dependsOn, fileExists or isTrusted, for example { dependsOn: "winui-svelte" }'
   );
 
 /**
  * The JSON the host reads the gate from.
  *
  * @param gate - The checked gate.
- * @returns Both parts as lists of names; an absent part is an empty list.
+ * @returns The names of each part as a list, an absent part being an empty one, and whether trust is required.
  */
-export function renderProjectGate({ dependsOn = [], fileExists = [] }: z.infer<typeof projectGateSchema>) {
+export function renderProjectGate({ dependsOn = [], fileExists = [], isTrusted }: z.infer<typeof projectGateSchema>) {
   return JSON.stringify({
     dependsOn: [dependsOn].flat(),
-    fileExists: [fileExists].flat()
+    fileExists: [fileExists].flat(),
+    isTrusted
   });
 }

@@ -1,9 +1,10 @@
+import { setActionUpdater } from "#src/app/features/actions.js";
 import { runPlugin } from "#src/app/run-plugin.js";
 import type { RunOptions } from "#src/app/run-plugin.js";
 import { installStateKeeping } from "#src/dev/state/instances.js";
 import { createAdoptingTransport } from "#src/dev/state/wire-ids.js";
 import type { Frame } from "#src/messaging/frame.js";
-import type { ActionHandler } from "#src/pipeline/kinds/actions/action.js";
+import type { ActionHandler, ActionUpdater } from "#src/pipeline/kinds/actions/action.js";
 import type { Transport } from "#src/transport/transport.js";
 
 import { createLivePlugin, type LiveDefinition } from "./live/live-plugin.ts";
@@ -138,10 +139,22 @@ export async function runPluginInDevelopment(definition: LiveDefinition & RunOpt
  * @param options - The action's id in plugin.xml, and the new handler, or nothing when the edited module did not
  *   load, which keeps the one before it.
  */
-export function replaceActionInDevelopment({ id, run }: { id: string; run: ActionHandler | undefined }) {
+export function replaceActionInDevelopment({
+  id,
+  run,
+  update
+}: {
+  id: string;
+  run: ActionHandler | undefined;
+  update?: ActionUpdater | undefined;
+}) {
   const actions = globalThis.intellijSvelteDevelopmentSession?.actions;
   if (actions && run) {
     actions[id] = run;
+    setActionUpdater({
+      id,
+      update
+    });
     console.error(`[hot] action ${id} replaced`);
   }
 }

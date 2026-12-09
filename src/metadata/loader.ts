@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { DUMPER_PROJECT, GradleTask, runGradle } from "#src/pipeline/host/host-project.js";
 
+import { BUILD_SEPARATOR, mergeModels } from "./merge.ts";
 import { modelSchema } from "./model.ts";
 
 const CACHE_DIRECTORY = path.join(homedir(), ".intellij-svelte", "models");
@@ -39,10 +40,16 @@ export function cachedModelPath(build: string) {
 /**
  * The model of a build from the cache.
  *
- * @param build - The build number.
+ * @param build - The build number, or several joined by `+` for the merge of their models.
  * @returns The model, or nothing when it was never dumped or was written by another version of the dumper.
  */
 export function loadCachedModel(build: string) {
+  const models = build.split(BUILD_SEPARATOR).map(readCachedModel);
+  const isComplete = models.every(model => model !== undefined);
+  return isComplete ? mergeModels(models) : undefined;
+}
+
+function readCachedModel(build: string) {
   const file = cachedModelPath(build);
   if (!existsSync(file)) {
     return undefined;

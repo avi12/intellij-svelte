@@ -57,10 +57,12 @@ class HotSlot<T : Any>(
 
   private fun stateOf(target: Any): HotState {
     val found = state.getVolatile(target) as HotState?
-    return found ?: run {
-      state.compareAndSet(target, null, HotState())
-      state.getVolatile(target) as HotState
+    val isOwn = found != null && found.owner === target
+    if (isOwn) {
+      return found
     }
+    state.compareAndSet(target, found, found?.copyFor(target) ?: HotState(target))
+    return state.getVolatile(target) as HotState
   }
 
   private fun cell(

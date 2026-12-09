@@ -11,7 +11,9 @@ export type {
   ExtensionImplementation,
   ExtensionOptions,
   Handle,
+  IdeObject,
   MaybePromise,
+  OutCollection,
   PointName,
   TaggedMap
 } from "./types.ts";

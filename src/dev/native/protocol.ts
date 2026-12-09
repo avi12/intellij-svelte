@@ -96,12 +96,14 @@ export const runtimeMessageSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal(NativeMessageType.COMPILED),
     requestId,
-    code: z.string()
+    code: z.string(),
+    inputs: z.array(moduleId).optional()
   }),
   z.object({
     type: z.literal(NativeMessageType.COMPILE_FAILED),
     requestId,
-    message: z.string()
+    message: z.string(),
+    inputs: z.array(moduleId).optional()
   }),
   z.object({
     type: z.literal(NativeMessageType.ACCEPTS),

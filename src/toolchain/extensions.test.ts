@@ -75,7 +75,7 @@ test("a method that answers waits cancellably and falls back to the zero of its 
   assert.match(body, /ValueKind\.listOf\(ValueKind\.TEXT\)\) \?: emptyList\(\)/u);
 });
 
-test("a wait override replaces the default, and an enum answer needs one because it has no zero", () => {
+test("a wait override replaces the default, and an unanswered enum throws because it has no zero", () => {
   const body = classBody({
     point: "com.intellij.checker",
     implementation: {
@@ -92,19 +92,28 @@ test("a wait override replaces the default, and an enum answer needs one because
     }
   });
   assert.match(body, /Waiting\.edtBounded\(30\)/u);
-  assert.throws(
-    () =>
-      plan({
-        extension: {
-          point: "com.intellij.checker",
-          implementation: {
-            isReady: noop,
-            getTitle: "t",
-            level: noop
-          }
-        }
-      }),
-    /level.*default/u
+  assert.match(
+    classBody({
+      point: "com.intellij.checker",
+      implementation: {
+        isReady: noop,
+        getTitle: "t",
+        level: noop
+      }
+    }),
+    /override fun level\(\): demo\.Level =\n.*\?: ExtensionCall\.unanswered\(\)/u
+  );
+});
+
+test("an object of the IDE is answered by handle", () => {
+  assert.match(
+    classBody({
+      point: "com.intellij.painter",
+      implementation: {
+        icon: noop
+      }
+    }),
+    /override fun icon\(\)[\s\S]*ValueKind\.jvm\(\)/u
   );
 });
 
@@ -253,15 +262,6 @@ test("a mistake is reported with the extension, the point and the fix", () => {
     ],
     [
       {
-        point: "com.intellij.painter",
-        implementation: {
-          icon: noop
-        }
-      },
-      /icon cannot be answered from TypeScript.*SVG or PNG icon/u
-    ],
-    [
-      {
         point: "com.intellij.listener",
         implementation: {}
       },
@@ -293,5 +293,6 @@ test("without strictness every method that can be answered is overridden and the
   }).kotlin;
   assert.match(text, /override fun isReady/u);
   assert.match(text, /override fun names/u);
-  assert.doesNotMatch(text, /frozen|level/u);
+  assert.match(text, /override fun level/u);
+  assert.doesNotMatch(text, /frozen/u);
 });

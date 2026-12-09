@@ -12,13 +12,18 @@ internal const val USER_CLASSPATH_PROPERTY = "intellij.svelte.java"
  * has them. A development run keeps them out of it and lists them in [manifest]: each new list gets a class loader of
  * its own under [base], so a library or a source can change in any way while the plugin stays loaded. Objects made
  * before keep their old classes.
+ *
+ * In a development run [dependencies] are the class loaders of the plugins it depends on, so the code also reaches one
+ * that was added after the host loaded.
  */
 internal class UserClassPath(
   private val base: ClassLoader,
-  private val manifest: Path?
+  private val manifest: Path?,
+  dependencies: (() -> List<ClassLoader>)? = null
 ) {
+  private val parent = dependencies?.let { DependencyClassLoader(base, it) } ?: base
   private var listed = emptyList<String>()
-  private var current = base
+  private var current = parent
 
   @Synchronized
   fun loader(): ClassLoader {
@@ -46,8 +51,8 @@ internal class UserClassPath(
 
   private fun loaderOf(jars: List<String>): ClassLoader {
     if (jars.isEmpty()) {
-      return base
+      return parent
     }
-    return URLClassLoader(jars.map { Path.of(it).toUri().toURL() }.toTypedArray(), base)
+    return URLClassLoader(jars.map { Path.of(it).toUri().toURL() }.toTypedArray(), parent)
   }
 }

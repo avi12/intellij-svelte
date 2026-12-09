@@ -8,8 +8,8 @@ import type { JavaObject } from "#src/bridge/types.js";
 export interface PsiReferenceService_Hints extends JavaObject {}
 
 interface PsiReferenceService_HintsStatics {
-  new (): Promise<PsiReferenceService_Hints>;
-  new (target: PsiElement | null, offsetInElement: number | null): Promise<PsiReferenceService_Hints>;
+  "new"(): Promise<PsiReferenceService_Hints>;
+  "new"(target: PsiElement | null, offsetInElement: number | null): Promise<PsiReferenceService_Hints>;
 }
 
 export const PsiReferenceService_Hints = /* @__PURE__ */ javaClass<PsiReferenceService_HintsStatics>({

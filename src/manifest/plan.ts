@@ -2,6 +2,7 @@ import { appendFileSync, rmSync } from "node:fs";
 import path from "node:path";
 
 import type { ResolvedConfig } from "#src/entrypoints/options.js";
+import { PLUGIN_DEPENDENCIES_PROPERTY } from "#src/pipeline/host/host-contract.js";
 import { planLanguages, SHIM_FOLDERS } from "#src/shims/plan.js";
 import { planDeclaredFiles } from "#src/toolchain/manifest.js";
 
@@ -22,6 +23,8 @@ export interface Declared {
   readonly files: readonly PlannedFile[];
   /** Ids of bundled plugins the generated classes need at compile time. */
   readonly bundledPlugins: readonly string[];
+  /** The plugins of `declarative.depends`, as `id` or `id:version` (`src/java/plugin-dependencies.ts`). */
+  readonly pluginDependencies?: readonly string[];
 }
 
 /**
@@ -68,6 +71,13 @@ export function writeDeclared({ hostDirectory, declared }: { hostDirectory: stri
     appendFileSync(
       path.join(hostDirectory, GRADLE_PROPERTIES),
       `\n${BUNDLED_PLUGINS_PROPERTY}=${declared.bundledPlugins.join(",")}\n`
+    );
+  }
+
+  if (declared.pluginDependencies !== undefined && declared.pluginDependencies.length > 0) {
+    appendFileSync(
+      path.join(hostDirectory, GRADLE_PROPERTIES),
+      `\n${PLUGIN_DEPENDENCIES_PROPERTY}=${declared.pluginDependencies.join(",")}\n`
     );
   }
 }

@@ -17,7 +17,7 @@ export interface KeyboardShortcut extends JavaObject {
 }
 
 interface KeyboardShortcutStatics {
-  new (
+  "new"(
     firstKeyStroke: JavaObject<"javax.swing.KeyStroke">,
     secondKeyStroke: JavaObject<"javax.swing.KeyStroke"> | null
   ): Promise<KeyboardShortcut>;
