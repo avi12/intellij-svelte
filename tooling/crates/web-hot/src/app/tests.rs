@@ -11,6 +11,8 @@ use crate::args::Args;
 use crate::wire::PageReport;
 
 mod bundled;
+mod prebundled;
+mod styles;
 mod transforms;
 
 /// How long a test waits for what an edit sends the browser.
@@ -132,6 +134,16 @@ impl Served {
         self.app.serve_module(&page, &id).unwrap()
     }
 
+    /// The next command the browser is sent, which it says it ran.
+    fn next_event(&self) -> Value {
+        let event = self.events.recv_timeout(EVENT_WAIT).unwrap();
+        self.app.page(0).unwrap().report(&PageReport::Applied {
+            is_ok: true,
+            message: None,
+        });
+        serde_json::from_str(&event).unwrap()
+    }
+
     /// Writes the file, with the module at `path` accepting its own update, and returns the event.
     fn edit_under(&self, path: &str, edited: &str, content: &str) -> Value {
         let page = self.app.page(0).unwrap();
@@ -140,12 +152,7 @@ impl Served {
             dependency: None,
         });
         std::fs::write(self.folder.path().join(edited), content).unwrap();
-        let event = self.events.recv_timeout(EVENT_WAIT).unwrap();
-        page.report(&PageReport::Applied {
-            is_ok: true,
-            message: None,
-        });
-        serde_json::from_str(&event).unwrap()
+        self.next_event()
     }
 
     /// Writes the file and returns the update it sends, with the component accepting its own.
@@ -157,12 +164,7 @@ impl Served {
             dependency: None,
         });
         std::fs::write(self.folder.path().join(path), content).unwrap();
-        let event = self.events.recv_timeout(EVENT_WAIT).unwrap();
-        let event: Value = serde_json::from_str(&event).unwrap();
-        page.report(&PageReport::Applied {
-            is_ok: true,
-            message: None,
-        });
+        let event = self.next_event();
         assert_eq!(event["type"], "update", "{event}");
         assert_eq!(event["boundaries"][0]["id"], id.as_str(), "{event}");
         event

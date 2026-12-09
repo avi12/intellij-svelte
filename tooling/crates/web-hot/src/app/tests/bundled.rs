@@ -1,13 +1,31 @@
 //! Installed packages: Svelte sources, `CommonJS`, and edits of either.
 
 use std::collections::HashMap;
+use std::path::Path;
 use std::process::Command;
 
 use crate::app::tests::{Served, UNTYPED};
 use crate::urls::{module_of, DEPENDENCIES, MODULES};
 
+/// Writes a chunk and those it imports, which are its neighbours.
+fn write_chunk(served: &Served, folder: &Path, name: &str) {
+    if folder.join(name).exists() {
+        return;
+    }
+    let content = served.app.dependencies.chunk(name).unwrap();
+    std::fs::write(folder.join(name), content.as_bytes()).unwrap();
+    for part in content.split('"') {
+        let neighbour = part
+            .strip_prefix("./")
+            .filter(|found| served.app.dependencies.chunk(found).is_some());
+        if let Some(neighbour) = neighbour {
+            write_chunk(served, folder, neighbour);
+        }
+    }
+}
+
 /// Runs a page's entry in Node as the server serves it, and returns what it prints.
-fn run(served: &Served) -> String {
+pub(super) fn run(served: &Served) -> String {
     let folder = tempfile::tempdir().unwrap();
     let page = served.app.page(0).unwrap();
     let mut names: HashMap<String, String> = HashMap::new();
@@ -22,8 +40,7 @@ fn run(served: &Served) -> String {
             .collect();
         for url in urls {
             if let Some(chunk) = url.strip_prefix(DEPENDENCIES) {
-                let content = served.app.dependencies.chunk(chunk).unwrap();
-                std::fs::write(folder.path().join(chunk), content.as_bytes()).unwrap();
+                write_chunk(served, folder.path(), chunk);
                 code = code.replace(&url, &format!("./{chunk}"));
                 continue;
             }

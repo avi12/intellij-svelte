@@ -1,21 +1,23 @@
-//! `CommonJS` dependencies, bundled with Rolldown: one build holds every one a page imports, so each
-//! has one instance in that page, and each becomes an ES module. Each page has builds of its own,
-//! as another's would split the chunks otherwise. Chunks are named by their content, so a later
-//! build keeps the URL of whatever did not change, and with it the running instance. ES modules of
-//! installed packages are served as the project's own are.
+//! Dependencies that are `CommonJS` or nothing but scripts, bundled with Rolldown: one build holds
+//! every one a page imports, so each has one instance in that page, and each becomes an ES module
+//! of a few files. Each page has builds of its own, as another's would split the chunks otherwise.
+//! Chunks are named by their content, so a later build keeps the URL of whatever did not change,
+//! and with it the running instance. Packages with sources to compile are served as the project's
+//! own files are, as are the scripts of one first imported after the page's build.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::Instant;
+use std::time::{Instant, SystemTime};
 
-use hot_core::Define;
+use hot_core::{Define, Packages};
 use rolldown::plugin::__inner::SharedPluginable;
 use rolldown::{Bundler, BundlerOptions, InputItem, Platform, ResolveOptions, SourceMapType};
 use rolldown_common::{Output, OutputChunk};
 use tokio::runtime::Runtime;
 
+use crate::bundle::entries::public_entries;
 use crate::error::{Error, Result};
 use crate::urls::{slashed, DEPENDENCIES};
 
@@ -27,14 +29,15 @@ pub(crate) struct Entry {
     pub(crate) url: String,
     /// The files the chunks behind the URL were made from.
     pub(crate) files: Vec<PathBuf>,
+    pub(crate) has_default: bool,
 }
 
 /// What one page imports.
 #[derive(Default)]
 struct Imports {
     entries: HashMap<PathBuf, Entry>,
-    /// What each file of the last build held.
-    read: HashMap<PathBuf, u64>,
+    /// When each file of the last build was written, and how long it was.
+    read: HashMap<PathBuf, Stamp>,
 }
 
 impl Imports {
@@ -42,7 +45,7 @@ impl Imports {
     fn is_stale(&self) -> bool {
         self.read
             .iter()
-            .any(|(file, seen)| digest(file) != Some(*seen))
+            .any(|(file, seen)| stamp(file) != Some(*seen))
     }
 }
 
@@ -66,13 +69,14 @@ pub(crate) struct Dependencies {
     defines: Vec<Define>,
     runtime: Runtime,
     bundled: Mutex<Bundled>,
+    packages: Packages,
 }
 
-fn digest(file: &Path) -> Option<u64> {
-    let contents = std::fs::read(file).ok()?;
-    let mut hasher = DefaultHasher::new();
-    contents.hash(&mut hasher);
-    Some(hasher.finish())
+type Stamp = (u64, SystemTime);
+
+fn stamp(file: &Path) -> Option<Stamp> {
+    let found = file.metadata().ok()?;
+    Some((found.len(), found.modified().ok()?))
 }
 
 /// The name of a dependency's entry chunk, stable for its file.
@@ -116,6 +120,7 @@ impl Dependencies {
             defines: defines.to_vec(),
             runtime,
             bundled: Mutex::default(),
+            packages: Packages::default(),
         })
     }
 
@@ -123,9 +128,46 @@ impl Dependencies {
         self.bundled.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// Whether a file is a script of a package that may be bundled ahead.
+    pub(crate) fn is_bundled_ahead(&self, file: &Path) -> bool {
+        self.packages.is_bundled_ahead(file)
+    }
+
+    /// Whether the page has a bundle of the file.
+    pub(crate) fn has(&self, page: usize, file: &Path) -> bool {
+        let bundled = self.bundled();
+        let imports = bundled.pages.get(&page);
+        imports.is_some_and(|imports| imports.entries.contains_key(file))
+    }
+
+    /// The page's first build: what it imports, and the other entries of the ES module packages
+    /// among that. Should the whole not build, the `CommonJS` files alone do, and every ES module
+    /// is served as it is.
+    pub(crate) fn prepare(
+        &self,
+        page: usize,
+        files: &BTreeSet<PathBuf>,
+        is_commonjs: impl Fn(&Path) -> bool,
+    ) -> Result<()> {
+        let mut wanted = files.clone();
+        for file in files.iter().filter(|file| !is_commonjs(file)) {
+            let package = self.packages.package_of(file);
+            wanted.extend(package.iter().flat_map(public_entries));
+        }
+        let Err(error) = self.ensure(page, &wanted) else {
+            return Ok(());
+        };
+        eprintln!("web-hot: the dependencies are served file by file: {error}");
+        let commonjs = files.iter().filter(|file| is_commonjs(file)).cloned();
+        self.ensure(page, &commonjs.collect())
+    }
+
     /// Bundles what of `files` the page does not have yet, and all of them again once a file they
     /// were made from changed.
     pub(crate) fn ensure(&self, page: usize, files: &BTreeSet<PathBuf>) -> Result<()> {
+        if files.is_empty() {
+            return Ok(());
+        }
         let mut bundled = self.bundled();
         let Bundled { pages, chunks } = &mut *bundled;
         let imports = pages.entry(page).or_default();
@@ -156,7 +198,7 @@ impl Dependencies {
             .entries
             .values()
             .flat_map(|entry| &entry.files)
-            .filter_map(|file| Some((file.clone(), digest(file)?)))
+            .filter_map(|file| Some((file.clone(), stamp(file)?)))
             .collect();
         chunks.extend(built.chunks);
         eprintln!(
@@ -227,8 +269,12 @@ impl Dependencies {
             });
             if let Some((_, file)) = entry {
                 let url = format!("{DEPENDENCIES}{filename}");
-                let files = files_of(chunk, &chunks);
-                built.entries.insert((*file).clone(), Entry { url, files });
+                let entry = Entry {
+                    url,
+                    files: files_of(chunk, &chunks),
+                    has_default: chunk.exports.iter().any(|name| name == "default"),
+                };
+                built.entries.insert((*file).clone(), entry);
             }
             let code = Arc::from(chunk.code.as_str());
             built.chunks.insert((*filename).to_owned(), code);

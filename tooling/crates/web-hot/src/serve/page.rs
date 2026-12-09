@@ -164,13 +164,26 @@ impl Page {
                 let page = Arc::clone(self);
                 let compile = Arc::clone(compile);
                 thread::spawn(move || {
-                    let Compiled { code, inputs } = compile(&id, &source);
+                    let Compiled {
+                        code,
+                        inputs,
+                        is_self_accepting,
+                    } = compile(&id, &source);
                     match code {
-                        Ok(code) => page.tell_core(&ToCore::Compiled {
-                            request_id,
-                            code: &code,
-                            inputs: &inputs,
-                        }),
+                        Ok(code) => {
+                            page.tell_core(&ToCore::Compiled {
+                                request_id,
+                                code: &code,
+                                inputs: &inputs,
+                            });
+                            // After the module: new code forgets what the old one accepted
+                            if is_self_accepting {
+                                page.tell_core(&ToCore::Accepts {
+                                    id: &id,
+                                    dependency: None,
+                                });
+                            }
+                        }
                         Err(error) => page.tell_core(&ToCore::CompileFailed {
                             request_id,
                             message: &error.to_string(),
