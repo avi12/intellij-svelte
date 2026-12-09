@@ -16,6 +16,7 @@
     "tooling/crates/web-hot/browser/mounts.test.mjs",
     "tooling/crates/web-hot/browser/compiler.mjs",
     "tooling/crates/web-hot/browser/svelte-settings.mjs",
+    "tooling/crates/web-hot/browser/svelte-settings.test.mjs",
     "tooling/crates/web-hot/browser/settings-worker.mjs",
     "tooling/crates/web-hot/browser/css-module.js",
     "tooling/crates/web-hot/browser/css-module.test.mjs",

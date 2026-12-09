@@ -96,6 +96,9 @@ pub(crate) struct Compiled {
     pub(crate) code: Result<String>,
     /// The other files it was made from, those read before a failure included.
     pub(crate) inputs: Vec<ModuleId>,
+    /// Whether the module is one the server writes that takes its own updates: it knows so
+    /// without a browser saying it.
+    pub(crate) is_self_accepting: bool,
 }
 
 impl From<Result<String>> for Compiled {
@@ -104,6 +107,7 @@ impl From<Result<String>> for Compiled {
         Self {
             code,
             inputs: Vec::new(),
+            is_self_accepting: false,
         }
     }
 }
@@ -257,7 +261,10 @@ impl Compiler {
                 Err(Error::Module(format!("{id}: the compiler made no code")))
             }
         });
-        Compiled { code, inputs }
+        Compiled {
+            inputs,
+            ..code.into()
+        }
     }
 
     fn send(&self, asked: Request<'_>) -> Result<Answer> {

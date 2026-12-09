@@ -27,6 +27,17 @@ fn jars_in(folder: &Path) -> Vec<PathBuf> {
     jars
 }
 
+/// The plugin's own jar among a library folder's, which may hold the libraries it depends on too.
+fn plugin_jar(library: &Path, plugin_name: &str) -> Option<PathBuf> {
+    let prefix = format!("{plugin_name}-");
+    let jars = jars_in(library);
+    let own = jars.iter().find(|jar| {
+        jar.file_name()
+            .is_some_and(|name| name.to_string_lossy().starts_with(&prefix))
+    });
+    own.or_else(|| jars.first()).cloned()
+}
+
 /// The sandboxes of the plugin, one per IDE version.
 fn sandbox_versions(host_directory: &Path, plugin_name: &str) -> Vec<PathBuf> {
     let sandbox = sandbox_folder(host_directory).join(plugin_name);
@@ -49,14 +60,12 @@ fn sandbox_plugin(host_directory: &Path, plugin_name: &str) -> Option<PathBuf> {
 /// The jar of the plugin as the newest sandbox holds it.
 pub(crate) fn sandbox_jar(host_directory: &Path, plugin_name: &str) -> Option<PathBuf> {
     let folder = sandbox_plugin(host_directory, plugin_name)?;
-    jars_in(&folder.join("lib")).into_iter().next()
+    plugin_jar(&folder.join("lib"), plugin_name)
 }
 
 /// The jar of the plugin in a plugins folder, which a running IDE may have loaded.
 pub(crate) fn installed_jar(plugins_folder: &Path, plugin_name: &str) -> Option<PathBuf> {
-    jars_in(&plugins_folder.join(plugin_name).join("lib"))
-        .into_iter()
-        .next()
+    plugin_jar(&plugins_folder.join(plugin_name).join("lib"), plugin_name)
 }
 
 /// The hot-swap folder of the IDE whose plugins folder this is.
@@ -173,5 +182,16 @@ mod tests {
         assert_eq!(fs::read_to_string(installed).unwrap(), "two");
         assert_eq!(files_under(&trash).len(), 1);
         Ok(())
+    }
+
+    #[test]
+    fn the_plugins_own_jar_is_not_taken_for_a_library_beside_it() {
+        let folder = tempfile::tempdir().unwrap();
+        let library = folder.path().join("plugin/lib");
+        fs::create_dir_all(&library).unwrap();
+        fs::write(library.join("annotations-1.jar"), "library").unwrap();
+        fs::write(library.join("plugin-1.0.jar"), "own").unwrap();
+        let found = installed_jar(folder.path(), "plugin").unwrap();
+        assert_eq!(found, library.join("plugin-1.0.jar"));
     }
 }

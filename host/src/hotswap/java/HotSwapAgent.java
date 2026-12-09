@@ -259,7 +259,7 @@ public final class HotSwapAgent {
           Map<String, byte[]> built = classesOf(next);
           String answer;
           try {
-            answer = "ok " + swap(instrumentation, pluginFolderOf(folder), running, built);
+            answer = "ok " + swap(instrumentation, pluginFolderOf(folder), running, built, next);
           } catch (Refusal refusal) {
             answer = "failed " + refusal.getMessage();
           } catch (Throwable error) {
@@ -360,7 +360,8 @@ public final class HotSwapAgent {
     Instrumentation instrumentation,
     Path pluginFolder,
     Map<String, byte[]> running,
-    Map<String, byte[]> built
+    Map<String, byte[]> built,
+    Path jar
   ) throws Exception {
     if (!instrumentation.isRedefineClassesSupported()) {
       throw new Refusal(REDEFINITION_UNSUPPORTED, System.getProperty("java.vm.version"));
@@ -406,6 +407,8 @@ public final class HotSwapAgent {
     } catch (Throwable error) {
       throw new Refusal(REFLECTION_DENIED, String.valueOf(error));
     }
+    // A new class may extend one of a library the plugin did not have
+    int libraries = HotSwapLibraries.add(pluginLoader, jar);
     int added = 0;
     boolean isProgressing = true;
     while (!pending.isEmpty() && isProgressing) {
@@ -445,6 +448,7 @@ public final class HotSwapAgent {
     if (!changed.isEmpty()) {
       instrumentation.redefineClasses(changed.toArray(ClassDefinition[]::new));
     }
-    return "redefined=" + changed.size() + " added=" + added;
+    String said = "redefined=" + changed.size() + " added=" + added;
+    return libraries == 0 ? said : said + " libraries=" + libraries;
   }
 }

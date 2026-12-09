@@ -8,7 +8,7 @@ use hot_core::{jsx_import_source, strip_types, ModuleId};
 use crate::app::{is_commonjs, module_id, COMPILED_SUFFIXES};
 use crate::bundle::compiler::{Compiled, Compiler, JobKind, Made, Reply, Request};
 use crate::bundle::deps::Dependencies;
-use crate::error::{Error, Result};
+use crate::error::Error;
 use crate::serve::assets::css_module::{css_module, is_css_module};
 use crate::serve::assets::{self, Style};
 use crate::urls::split;
@@ -44,17 +44,22 @@ impl Files {
         }
     }
 
-    fn stylesheet(&self, id: &str, css: &str) -> Result<String> {
+    /// The module of a stylesheet, which accepts its own updates.
+    fn stylesheet(&self, id: &str, css: &str) -> Compiled {
         let (file, _) = split(id);
         let style = self.style(Path::new(file));
-        if is_css_module(file) {
+        let code = if is_css_module(file) {
             css_module(id, css, style)
         } else {
             assets::stylesheet(id, css, style)
+        };
+        Compiled {
+            is_self_accepting: code.is_ok(),
+            ..code.into()
         }
     }
 
-    /// A `CommonJS` dependency: the module of its bundle, made from every file in it.
+    /// A bundled dependency: the module of its bundle, made from every file in it.
     fn bundle(&self, page: usize, file: &str) -> Compiled {
         let entry = match self.dependencies.entry(page, Path::new(file)) {
             Ok(entry) => entry,
@@ -66,19 +71,36 @@ impl Files {
             .filter_map(|found| ModuleId::from_path(found).ok())
             .collect();
         let code = serde_json::to_string(&entry.url)
-            .map(|url| format!("export {{ default }} from {url};\n"))
+            .map(|url| {
+                let all = format!("export * from {url};\n");
+                if entry.has_default {
+                    format!("{all}export {{ default }} from {url};\n")
+                } else {
+                    all
+                }
+            })
             .map_err(Error::from);
-        Compiled { code, inputs }
+        Compiled {
+            inputs,
+            ..code.into()
+        }
     }
 
     /// Turns a file into a module: with the project's transform, Sass or MDX first, then as its
     /// kind asks.
     pub(super) fn compile(&self, page: usize, id: &str, source: &str) -> Compiled {
         let (file, query) = split(id);
+        let path = Path::new(file);
         let extension = extension(file);
         let is_plain = query.is_none();
-        if is_commonjs(id) {
+        let is_ahead = query.is_none() && self.dependencies.is_bundled_ahead(path);
+        let is_bundled = is_commonjs(id) || (is_ahead && self.dependencies.has(page, path));
+        if is_bundled {
             return self.bundle(page, file);
+        }
+        // First imported after the page's build, so served as it is
+        if is_ahead {
+            return self.by_kind(id, source);
         }
         let is_svelte = is_rune_module(file) || extension == Some(COMPONENT);
         let is_built_in = is_plain && matches!(extension, Some("scss" | "sass" | DOCUMENT));
@@ -97,8 +119,8 @@ impl Files {
         if is_document {
             inputs.extend(ModuleId::from_path(&self.root.join(TSCONFIG)).ok());
         }
-        let code = match made {
-            Ok(Made::Code(code)) => Ok(code),
+        let mut compiled = match made {
+            Ok(Made::Code(code)) => Compiled::from(Ok(code)),
             Ok(Made::Css(css)) => self.stylesheet(id, &css),
             Ok(Made::Declined) => {
                 let mut compiled = self.by_kind(id, source);
@@ -106,9 +128,10 @@ impl Files {
                 compiled.inputs.append(&mut inputs);
                 return compiled;
             }
-            Err(error) => Err(error),
+            Err(error) => Err(error).into(),
         };
-        Compiled { code, inputs }
+        compiled.inputs = inputs;
+        compiled
     }
 
     fn by_kind(&self, id: &str, source: &str) -> Compiled {
@@ -124,7 +147,7 @@ impl Files {
             Some("ts" | "tsx" | "mts" | "js" | "mjs") => module_id(file)
                 .and_then(|module: ModuleId| Ok(strip_types(&module, source)?))
                 .into(),
-            Some("css") => self.stylesheet(id, source).into(),
+            Some("css") => self.stylesheet(id, source),
             Some("json") => assets::json(source).into(),
             _ => assets::file_url(&self.origin, file).into(),
         }

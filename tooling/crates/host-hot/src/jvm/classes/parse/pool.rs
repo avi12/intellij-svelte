@@ -55,10 +55,10 @@ pub(in crate::jvm::classes) const FIELD: u8 = 9;
 pub(in crate::jvm::classes) const METHOD: u8 = 10;
 pub(in crate::jvm::classes) const INTERFACE_METHOD: u8 = 11;
 pub(in crate::jvm::classes) const NAME_AND_TYPE: u8 = 12;
-const METHOD_HANDLE: u8 = 15;
+pub(in crate::jvm::classes) const METHOD_HANDLE: u8 = 15;
 const METHOD_TYPE: u8 = 16;
 const DYNAMIC: u8 = 17;
-const INVOKE_DYNAMIC: u8 = 18;
+pub(in crate::jvm::classes) const INVOKE_DYNAMIC: u8 = 18;
 const MODULE: u8 = 19;
 const PACKAGE: u8 = 20;
 

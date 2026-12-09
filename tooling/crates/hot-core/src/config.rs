@@ -106,7 +106,8 @@ pub struct Profile {
     /// The mode that picks `.env.<mode>` files and is `import.meta.env.MODE`.
     pub mode: String,
     /// Whether installed packages are served as the project's own files are, so an edit of one
-    /// swaps in. Their `CommonJS` files go to the host's compiler. Otherwise the host imports them.
+    /// swaps in. Their `CommonJS` files and those of packages of plain scripts go to the host's
+    /// compiler. Otherwise the host imports them, all but their TypeScript.
     pub is_serving_dependencies: bool,
 }
 

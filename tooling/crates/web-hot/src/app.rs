@@ -134,8 +134,8 @@ impl App {
         Ok(page)
     }
 
-    /// Reads every module the entry reaches, and bundles all their `CommonJS` dependencies in one
-    /// build. A module that fails is left for the browser to ask for, which says why.
+    /// Reads every module the entry reaches, and bundles all the dependencies they import that
+    /// may be, in one build. A module that fails is left for the browser to ask for, which says why.
     fn crawl(&self, page: &Page) -> Result<()> {
         let mut queue = VecDeque::from([page.entry.clone()]);
         let mut seen: HashSet<String> = queue.iter().cloned().collect();
@@ -146,7 +146,7 @@ impl App {
             };
             rewrite_imports(&module, &code, |specifier| {
                 if is_module(specifier) {
-                    if is_commonjs(specifier) {
+                    if self.is_bundled(specifier) {
                         dependencies.insert(PathBuf::from(specifier));
                     } else if seen.insert(specifier.to_owned()) {
                         queue.push_back(specifier.to_owned());
@@ -155,7 +155,17 @@ impl App {
                 Ok(specifier.to_owned())
             })?;
         }
-        self.dependencies.ensure(page.index, &dependencies)
+        self.dependencies
+            .prepare(page.index, &dependencies, |file| {
+                file.to_str().is_some_and(is_commonjs)
+            })
+    }
+
+    /// Whether a module is a file of an installed package that a bundle can serve.
+    fn is_bundled(&self, id: &str) -> bool {
+        let (path, query) = split(id);
+        let is_dependency = query.is_none() && path.contains(DEPENDENCY_FOLDER);
+        is_dependency && (is_commonjs(id) || self.dependencies.is_bundled_ahead(Path::new(path)))
     }
 
     /// A module's code with the specifiers the core gives.

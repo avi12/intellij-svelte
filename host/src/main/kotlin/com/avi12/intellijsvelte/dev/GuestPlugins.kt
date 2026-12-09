@@ -29,6 +29,12 @@ internal interface PluginLoading {
   /** As [load], at once: on the UI thread, outside a write action. */
   fun loadNow(folder: Path): String?
 
+  /**
+   * Lets this plugin's classes see those of each of [ids] that is loaded, as a dependency its descriptor declared
+   * would, without the IDE reloading the plugin.
+   */
+  fun link(ids: List<PluginId>)
+
   /** The class loader of a plugin the IDE has enabled. */
   fun loaderOf(id: PluginId): ClassLoader?
 }

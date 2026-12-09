@@ -7,7 +7,7 @@ import { splitPointDescriptors, withPointDependencies } from "#src/pipeline/desc
 import type { PointDescriptor } from "#src/pipeline/descriptor/plugin-points.js";
 import { DEV_CONTRIBUTIONS_FILE, OPTIONAL_DESCRIPTOR } from "#src/pipeline/host/host-contract.js";
 
-import { identityOf, splitForDevelopment, withOptionalDependencies } from "./dev-descriptor.ts";
+import { dependenciesOf, identityOf, splitForDevelopment, withOptionalDependencies } from "./dev-descriptor.ts";
 import { resourceDigests } from "./dev-resources.ts";
 import { type UserCode, userContributions, withOptionalPlugins } from "./dev-user-code.ts";
 
@@ -18,8 +18,9 @@ function isOptionalDescriptor(file: PlannedFile): file is Extract<PlannedFile, {
 
 /**
  * A development run's descriptors: the parts the jar keeps, and the contributions the host registers itself, so an
- * edit of one applies to the running IDE; the jar also depends optionally on every plugin that declares a point, so a
- * dependency added while the IDE runs is already linked.
+ * edit of one applies to the running IDE. The jar depends only on what the plugin uses: a dependency on a plugin that
+ * gains modules when another loads would make the IDE unload this one. What is added later the host links as it
+ * applies (`links`).
  *
  * @param options - The descriptor a build writes, and the files `declarative` adds (an optional dependency's among them).
  * @returns The jar's descriptor, the declared files with theirs split the same way, and the files of the run.
@@ -88,17 +89,18 @@ export async function developmentDescriptor({
         })
       : [])
   ];
-  return {
-    pluginXml: withOptionalDependencies({
-      pluginXml: withPointDependencies({
-        pluginXml: withOptionalPlugins({
-          pluginXml: main.pluginXml,
-          plugins: userCode?.dependencies ?? []
-        }),
-        descriptors: points.kept
+  const jarXml = withOptionalDependencies({
+    pluginXml: withPointDependencies({
+      pluginXml: withOptionalPlugins({
+        pluginXml: main.pluginXml,
+        plugins: userCode?.dependencies ?? []
       }),
-      plugins: model.extensionPoints.map(point => point.declaringPlugin)
+      descriptors: points.kept
     }),
+    plugins: contributions.flatMap(({ point }) => pointsByName.get(point ?? "")?.declaringPlugin ?? [])
+  });
+  return {
+    pluginXml: jarXml,
     declaredFiles: [
       ...optional.map(({ file, split }) =>
         split === undefined
@@ -118,6 +120,7 @@ export async function developmentDescriptor({
         content: `${JSON.stringify(
           {
             identity: identityOf(pluginXml),
+            links: dependenciesOf(jarXml),
             contributions
           },
           undefined,

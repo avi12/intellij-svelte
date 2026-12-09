@@ -4,9 +4,11 @@
 //! map moves. To the JVM the class keeps its shape whatever the sources declare.
 
 mod class_file;
+mod constants;
 mod frames;
 mod initial;
 mod instructions;
+mod methods;
 mod names;
 mod plan;
 mod redirect;
@@ -87,8 +89,8 @@ fn read_classes(entries: &Entries) -> Classes {
 
 /// Rewrites a built jar for a JVM that runs `running`, which is empty when none does yet. The
 /// classes of `running` that are not rewritten stay as they are built.
-pub(crate) fn rewrite(built: &Entries, running: &Entries) -> Rewritten {
-    let running = Running::read_from(running);
+pub(crate) fn rewrite(built: &Entries, running_entries: &Entries) -> Rewritten {
+    let running = Running::read_from(running_entries);
     let mut classes = read_classes(built);
     let plan = Plan::drawn(&classes, &|name| running.plain.contains(name));
     let mut read = BTreeSet::new();
@@ -100,6 +102,22 @@ pub(crate) fn rewrite(built: &Entries, running: &Entries) -> Rewritten {
         }
         read.extend(found.read);
     }
+    let shortcuts = plan.calls.keys().cloned().collect();
+    let moves = methods::Moves::planned(&classes, built, running_entries, &shortcuts);
+    for (name, class) in &mut classes {
+        if moves.redirect(class) {
+            changed.insert(name.clone());
+        }
+    }
+    for (name, class) in &mut classes {
+        let running = running_entries.get(&format!("{name}.class"));
+        let Some(running) = running.and_then(|bytes| ClassFile::read(bytes)) else {
+            continue;
+        };
+        if constants::leave_out_added(class, &running) {
+            changed.insert(name.clone());
+        }
+    }
     let mut result = Rewritten {
         entries: built.clone(),
         ..Rewritten::default()
@@ -110,11 +128,13 @@ pub(crate) fn rewrite(built: &Entries, running: &Entries) -> Rewritten {
         read: &read,
     };
     for (name, class) in &mut classes {
-        let is_planned = plan.classes.contains_key(name);
-        if is_planned {
+        if plan.classes.contains_key(name) {
             context.finish(name, class, &mut result);
         }
-        let is_written = is_planned || changed.contains(name);
+    }
+    changed.extend(moves.apply(&mut classes, &mut result));
+    for (name, class) in &classes {
+        let is_written = plan.classes.contains_key(name) || changed.contains(name);
         if let Some(bytes) = is_written.then(|| class.write()).flatten() {
             result.entries.insert(format!("{name}.class"), bytes);
         }

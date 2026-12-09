@@ -5,7 +5,7 @@ import type { ExtensionPoint, ListenerTopic } from "#src/metadata/model.js";
 import { DEV_SURFACE_OPENER_CLASS, OPTIONAL_DESCRIPTOR } from "#src/pipeline/host/host-contract.js";
 
 import { ContributionKind } from "./dev-contributions.ts";
-import { identityOf, splitForDevelopment, withOptionalDependencies } from "./dev-descriptor.ts";
+import { dependenciesOf, identityOf, splitForDevelopment, withOptionalDependencies } from "./dev-descriptor.ts";
 
 function point({ name, isDynamic = true, beanClass }: { name: string; isDynamic?: boolean; beanClass?: string }) {
   const described: ExtensionPoint = {
@@ -275,4 +275,14 @@ test("identityOf reads the name and version the descriptor declares", () => {
     version: "1.2"
   });
   assert.deepEqual(identityOf("<idea-plugin/>"), {});
+});
+
+test("the host links what the jar's descriptor depends on, each once", () => {
+  const xml = `<idea-plugin>
+  <depends>com.intellij</depends>
+  <depends>JavaScript</depends>
+  <depends optional="true" config-file="x.xml">org.intellij.plugins.hcl</depends>
+  <depends>JavaScript</depends>
+</idea-plugin>`;
+  assert.deepEqual(dependenciesOf(xml), ["JavaScript", "org.intellij.plugins.hcl"]);
 });

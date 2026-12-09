@@ -149,6 +149,19 @@ export function splitForDevelopment({
   };
 }
 
+/**
+ * The plugins a descriptor depends on, the platform itself aside.
+ *
+ * @param pluginXml - The descriptor.
+ * @returns Their ids.
+ * @example
+ *   const links = dependenciesOf("<idea-plugin><depends>JavaScript</depends></idea-plugin>");
+ */
+export function dependenciesOf(pluginXml: string) {
+  const declared = [...pluginXml.matchAll(DEPENDS)].map(({ groups }) => groups?.["id"]?.trim() ?? "");
+  return [...new Set(declared)].filter(id => id !== PLATFORM_PLUGIN);
+}
+
 /** What a development run always depends on optionally, as an entrypoint may need it from one edit to the next. */
 const ALWAYS_OPTIONAL = [VCS_MODULE, JCEF_MODULE, TEST_RUNNER_MODULE];
 /** A dependency line the build wrote: a plain one, or an optional one on the empty descriptor, never the config's. */
@@ -172,7 +185,7 @@ export function withOptionalDependencies({ pluginXml, plugins }: { pluginXml: st
   const own = pluginXml
     .replace(PRODUCT_DESCRIPTOR_LINE, "")
     .replace(OWN_DEPENDS_LINE, (line, id: string) => (alwaysOptional.has(id.trim()) ? "" : line));
-  const declared = new Set([...own.matchAll(DEPENDS)].map(({ groups }) => groups?.["id"]?.trim() ?? ""));
+  const declared = new Set(dependenciesOf(own));
   const added = [...new Set([...plugins, ...ALWAYS_OPTIONAL])]
     .filter(id => id !== PLATFORM_PLUGIN && !declared.has(id))
     .toSorted()

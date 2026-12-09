@@ -287,8 +287,18 @@ rewritten, and `--no-hot-fields` turns the rewrite off.
 - Stay as the sources have them, so a change to one waits or renames as before: static fields, which are those of an
   `object`, a companion and a file; non-private and annotated fields; fields a constructor stores before `super()`;
   interfaces; and classes that are `Serializable` or use `com.intellij.util.xmlb` annotations
-- A new method, which a non-private property of a platform subclass or a `get()`/`set()` of your own brings, is
-  still a reshape
+- A class that runs keeps the method table it runs with (`jvm/classes/fields/methods.rs`, runtime `HotMethod`). An
+  added method's body becomes a hidden nest mate of its class, calls go to it through a generated class and
+  `invokedynamic`, a removed method stays as a stub, and a new override of a plugin method turns the body the JVM
+  dispatches to into a dispatch over the receiver
+- A method the platform or the JDK would call itself cannot be added to a living class: the build lists those in
+  `intellij-svelte-overrides.txt`
+- An added `const val` is left out of the class, whose users hold the value; other added static fields still wait
+
+### Libraries
+
+A development jar lists the jars the plugin runs with in `intellij-svelte-libraries.txt`. Before the agent defines
+classes it adds to the plugin's class loader the ones it was made without (`HotSwapLibraries`).
 
 ### Assets and a framework that does not build
 

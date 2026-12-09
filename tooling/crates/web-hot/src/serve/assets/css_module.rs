@@ -13,12 +13,18 @@ use crate::serve::assets::{sheet, Style};
 pub(crate) const CSS_MODULE_PATH: &str = "/@web-hot/css-module.js";
 
 /// What marks the file name of a CSS module, before its extension.
-const MARK: &str = ".module.";
+const MARK: &str = ".module";
+
+/// The extensions of the stylesheet languages, as Vite lists them. Only these make a CSS module:
+/// `three.module.js` is a script.
+const STYLESHEETS: [&str; 9] = [
+    "css", "less", "sass", "scss", "styl", "stylus", "pcss", "postcss", "sss",
+];
 
 pub(crate) fn is_css_module(file: &str) -> bool {
-    file.rsplit('/')
-        .next()
-        .is_some_and(|name| name.contains(MARK))
+    let name = file.rsplit('/').next().unwrap_or(file);
+    name.rsplit_once('.')
+        .is_some_and(|(stem, extension)| STYLESHEETS.contains(&extension) && stem.ends_with(MARK))
 }
 
 /// The files composed from, each imported once.
