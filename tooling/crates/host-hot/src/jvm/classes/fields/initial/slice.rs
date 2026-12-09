@@ -89,6 +89,9 @@ fn kept_parameters(
     wanted: &Wanted<'_>,
     instructions: &[Instruction<'_>],
 ) -> BTreeMap<u16, [u8; 3]> {
+    if wanted.is_static {
+        return BTreeMap::new();
+    }
     let written: BTreeSet<u16> = instructions
         .iter()
         .filter_map(|found| found.locals().1)
@@ -321,7 +324,12 @@ pub(super) fn statement(
         .iter()
         .position(|found| is_store(found, wanted.setter))
         .ok_or_else(unreadable)?;
-    let first = after_super(wanted.class, &constructor.instructions).ok_or_else(unreadable)?;
+    // A class initializer has no `super()` to follow
+    let first = if wanted.is_static {
+        0
+    } else {
+        after_super(wanted.class, &constructor.instructions).ok_or_else(unreadable)?
+    };
     let mut reason = None;
     for i_start in (first..=site).rev() {
         let is_mid_statement = constructor.depths.get(i_start) != Some(&0);

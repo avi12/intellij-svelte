@@ -173,7 +173,8 @@ fn code_of(
     }
     Some(Code {
         max_stack: code.max_stack.max(2),
-        max_locals: code.max_locals,
+        // The owner is the first argument, which a class initializer has no room for
+        max_locals: code.max_locals.max(1),
         bytes,
         handlers,
         attributes,

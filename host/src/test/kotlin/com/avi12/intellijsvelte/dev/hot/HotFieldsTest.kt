@@ -139,6 +139,25 @@ class HotFieldsTest {
   }
 
   @Test
+  fun `a static field is added, shared by every object and given its value on the first read`() {
+    val jvm = RedefinedJvm(folder)
+    jvm.take(FIRST)
+    val living = jvm.widget("old")
+
+    val said =
+      jvm.take(
+        widget("private static String tag = \"a\" + 1; private static int hits = 4;", "hits++;", "name + tag + hits")
+      )
+
+    assertEquals("", said)
+    assertEquals("olda14", living.call("describe"))
+    assertEquals("newa15", jvm.widget("new").call("describe"))
+    assertEquals("olda15", living.call("describe"))
+    assertEquals("", jvm.take(FIRST))
+    assertEquals("old:1", living.call("describe"))
+  }
+
+  @Test
   fun `a value set in a branch waits and says why`() {
     val jvm = RedefinedJvm(folder)
     jvm.take(FIRST)

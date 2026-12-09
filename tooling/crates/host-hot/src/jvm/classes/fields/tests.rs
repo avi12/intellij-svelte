@@ -220,3 +220,84 @@ fn written_frames_are_read_back() {
     };
     assert_eq!(flat(&found), flat(&wanted));
 }
+
+const PRIVATE_STATIC: u16 = 0x000a;
+
+/// `class C { private static int <name> = 1; ...; static int read() { return <first>; } }`
+fn built_statics(fields: &[&str]) -> Entries {
+    let mut class = ClassFile::new(JAVA_21, OWNER, "java/lang/Object").unwrap();
+    class.access = PUBLIC_FINAL_SUPER;
+    let mut initializer = Vec::new();
+    let mut read = Vec::new();
+    for name in fields {
+        let item = Item {
+            access: PRIVATE_STATIC,
+            name: class.pool.add_text(name).unwrap(),
+            descriptor: class.pool.add_text("I").unwrap(),
+            attributes: Vec::new(),
+        };
+        class.fields.push(item);
+        let index = class
+            .pool
+            .add_field(Reference {
+                owner: OWNER,
+                name,
+                descriptor: "I",
+            })
+            .unwrap();
+        initializer.push(ICONST_1);
+        initializer.extend(indexed(opcodes::PUTSTATIC, index));
+        if read.is_empty() {
+            read.extend(indexed(opcodes::GETSTATIC, index));
+            read.push(opcodes::IRETURN);
+        }
+    }
+    initializer.push(opcodes::RETURN);
+    method(&mut class, "<clinit>", "()V", initializer);
+    method(&mut class, "read", "()I", read);
+    Entries::from([(ENTRY.to_owned(), class.write().unwrap())])
+}
+
+#[test]
+fn a_private_static_field_leaves_its_class_and_a_later_one_gets_a_first_value() {
+    let first = rewrite(&built_statics(&["first"]), &Entries::new());
+    let class = parse(&first.entries[ENTRY]).unwrap();
+    let fields: Vec<&str> = class
+        .shape
+        .members
+        .keys()
+        .filter(|member| !member.descriptor.starts_with('('))
+        .map(|member| member.name.as_str())
+        .collect();
+    assert_eq!(fields, [STATE_FIELD]);
+    let read = ClassFile::read(&first.entries[ENTRY]).unwrap();
+    let uses: Vec<u8> = read
+        .methods
+        .iter()
+        .filter_map(|found| initial::code_of(&read, found))
+        .flat_map(|code| {
+            let found = decode(&code.bytes).unwrap_or_default();
+            found
+                .into_iter()
+                .map(|each| each.opcode)
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    assert!(!uses.contains(&opcodes::GETSTATIC) && !uses.contains(&opcodes::PUTSTATIC));
+    let accessor_class = ClassFile::read(&first.entries[&accessor("first")]).unwrap();
+    let signatures: Vec<(&str, &str)> = accessor_class
+        .methods
+        .iter()
+        .filter_map(|found| accessor_class.signature(found))
+        .collect();
+    assert!(signatures.contains(&("get", "()I")), "{signatures:?}");
+    assert!(signatures.contains(&("set", "(I)V")), "{signatures:?}");
+    assert!(!has_initial_value(&first.entries, "first"));
+
+    let second = rewrite(&built_statics(&["first", "second"]), &first.entries);
+    assert!(second.blocked.is_empty(), "{:?}", second.blocked);
+    assert!(has_initial_value(&second.entries, "second"));
+    assert!(!has_initial_value(&second.entries, "first"));
+    let shape = |entries: &Entries| parse(&entries[ENTRY]).unwrap().shape;
+    assert_eq!(shape(&second.entries), shape(&first.entries));
+}

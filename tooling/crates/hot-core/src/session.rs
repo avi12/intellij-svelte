@@ -138,7 +138,21 @@ impl<O: Outbox> Session<O> {
                 let propagation = self.graph.invalidate(&id);
                 self.announce(propagation)
             }
+            FromHost::Changed { ids } => self.run_again(&ids),
         }
+    }
+
+    /// Sends the update for modules that must run again though their files read as before.
+    fn run_again(&mut self, ids: &[ModuleId]) -> Result<()> {
+        if ids.is_empty() {
+            return Ok(());
+        }
+        // A compiler that was installed again makes other code of the same source
+        for id in ids {
+            self.store.mark_stale(id);
+        }
+        let propagation = self.graph.propagate(ids);
+        self.announce(propagation)
     }
 
     fn applied(&mut self, is_ok: bool, message: Option<String>) {

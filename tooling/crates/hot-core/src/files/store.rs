@@ -154,6 +154,13 @@ impl ModuleStore {
         outdated
     }
 
+    /// Has the module built again on its next load.
+    pub(crate) fn mark_stale(&mut self, id: &ModuleId) {
+        if let Some(entry) = self.entries.get_mut(id) {
+            entry.is_stale = true;
+        }
+    }
+
     /// Whether the file differs from what was last built, or was never built successfully.
     pub(crate) fn has_changed(&self, id: &ModuleId) -> bool {
         let Some(entry) = self.entries.get(id) else {

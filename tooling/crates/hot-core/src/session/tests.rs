@@ -381,3 +381,18 @@ fn a_removed_file_is_answered_for_by_the_module_that_imported_it() {
     );
     assert!(!sent.to_string().contains("helper"), "{sent}");
 }
+
+#[test]
+fn a_module_whose_dependency_is_new_runs_again_though_it_reads_the_same() {
+    let (project, mut session) = accepting();
+    applied(&mut session, true);
+    let id = project.id("format.ts");
+    let changed = FromHost::Changed {
+        ids: vec![id.clone()],
+    };
+    session.receive(changed).unwrap();
+    let sent = last(&session);
+    assert_eq!(sent["type"], "update");
+    assert_eq!(sent["boundaries"][0]["acceptedBy"], id.to_string().as_str());
+    assert_eq!(sent["modules"][0]["id"], id.to_string().as_str());
+}

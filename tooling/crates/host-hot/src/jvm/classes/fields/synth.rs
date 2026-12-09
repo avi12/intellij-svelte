@@ -166,11 +166,31 @@ impl Writer {
         Some(())
     }
 
+    /// The first parameter of an accessor: the object, or nothing for a static field.
+    fn receiver(field: &Field<'_>) -> String {
+        if field.is_static {
+            String::new()
+        } else {
+            format!("L{};", field.owner)
+        }
+    }
+
+    /// What the slot keeps the field's state on: the object, or the class of a static field.
+    fn target(&mut self, body: &mut Body, field: &Field<'_>) -> Option<()> {
+        if field.is_static {
+            let owner = self.class.pool.add_class(field.owner)?;
+            body.indexed(opcodes::LDC_W, owner);
+        } else {
+            body.push(opcodes::ALOAD_0);
+        }
+        Some(())
+    }
+
     fn getter(&mut self, field: &Field<'_>) -> Option<()> {
         let descriptor = field.descriptor;
         let mut body = Body::default();
         self.slot(&mut body, opcodes::GETSTATIC)?;
-        body.push(opcodes::ALOAD_0);
+        self.target(&mut body, field)?;
         match field.initial {
             Some(payload) => {
                 let payload = self.class.pool.add_string(payload)?;
@@ -204,7 +224,7 @@ impl Writer {
                 _ => opcodes::IRETURN,
             });
         }
-        let signature = format!("(L{};){descriptor}", field.owner);
+        let signature = format!("({}){descriptor}", Self::receiver(field));
         self.method(PUBLIC_STATIC_SYNTHETIC, "get", &signature, body)
     }
 
@@ -212,15 +232,33 @@ impl Writer {
         let descriptor = field.descriptor;
         let mut body = Body::default();
         self.slot(&mut body, opcodes::GETSTATIC)?;
-        body.push(opcodes::ALOAD_0);
+        self.target(&mut body, field)?;
         let is_reference = descriptor.starts_with(['L', '[']);
-        // The load of local 1 for the field's kind
+        // The load of the value, which is local 1 after the object and local 0 where there is none
+        let loads = if field.is_static {
+            [
+                opcodes::ILOAD_0,
+                opcodes::LLOAD_0,
+                opcodes::FLOAD_0,
+                opcodes::DLOAD_0,
+                opcodes::ALOAD_0,
+            ]
+        } else {
+            [
+                opcodes::ILOAD_1,
+                opcodes::LLOAD_1,
+                opcodes::FLOAD_1,
+                opcodes::DLOAD_1,
+                opcodes::ALOAD_1,
+            ]
+        };
+        let [int, long, float, double, object] = loads;
         body.push(match descriptor {
-            "J" => opcodes::LLOAD_1,
-            "F" => opcodes::FLOAD_1,
-            "D" => opcodes::DLOAD_1,
-            _ if is_reference => opcodes::ALOAD_1,
-            _ => opcodes::ILOAD_1,
+            "J" => long,
+            "F" => float,
+            "D" => double,
+            _ if is_reference => object,
+            _ => int,
         });
         let (name, taken) = if is_reference {
             ("set", "(Ljava/lang/Object;Ljava/lang/Object;)V")
@@ -235,7 +273,7 @@ impl Writer {
         };
         self.invoke(&mut body, opcodes::INVOKEVIRTUAL, call)?;
         body.push(opcodes::RETURN);
-        let signature = format!("(L{};{descriptor})V", field.owner);
+        let signature = format!("({}{descriptor})V", Self::receiver(field));
         self.method(PUBLIC_STATIC_SYNTHETIC, "set", &signature, body)
     }
 }
@@ -245,6 +283,8 @@ pub(super) struct Field<'a> {
     pub(super) owner: &'a str,
     pub(super) name: &'a str,
     pub(super) descriptor: &'a str,
+    /// Whether the value is the class's, which no object holds.
+    pub(super) is_static: bool,
     /// What makes the value of an object that was made before the field was there.
     pub(super) initial: Option<&'a str>,
 }

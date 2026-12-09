@@ -64,7 +64,14 @@ fn say_build_failed(output: &str) {
 
 impl Session<'_> {
     fn gradle(&self, task: GradleTask) -> (bool, String) {
-        process::capture(process::gradle(&self.report, task, self.priority))
+        let started = Instant::now();
+        let built = process::capture(process::gradle(&self.report, task, self.priority));
+        println!(
+            "  Gradle {}: {:.1} s",
+            task.name(),
+            started.elapsed().as_secs_f64()
+        );
+        built
     }
 
     /// Rebuilds the plugin into a sandbox no IDE runs, for an attached run to install from; false
@@ -110,7 +117,13 @@ impl Session<'_> {
         let swapped = match installed.zip(built) {
             Some((installed, built)) => {
                 let is_hot_fields = self.options.is_hot_fields;
-                swap(&self.report.exchange, &installed, &built, is_hot_fields)?
+                let started = Instant::now();
+                let swapped = swap(&self.report.exchange, &installed, &built, is_hot_fields)?;
+                println!(
+                    "  Rewrite and swap: {:.1} s",
+                    started.elapsed().as_secs_f64()
+                );
+                swapped
             }
             None => Swapped::Refused,
         };

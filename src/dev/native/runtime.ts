@@ -3,9 +3,12 @@ import { registerHooks } from "node:module";
 import { errorMessage, errorText } from "#src/lib/errors.js";
 import type { Transport } from "#src/transport/transport.js";
 
+import { CLASSES_KEY } from "./classes/contract.ts";
+import { createClassRegistry } from "./classes/registry.ts";
 import type { createCompiler } from "./compiler/compiler.ts";
 import * as bundled from "./engine/engine.ts";
 import { dependencyHooks } from "./loading/dependency-hooks.ts";
+import { trackDependencies } from "./loading/dependency-versions.ts";
 import { createModuleGraph, type Engine } from "./loading/module-graph.ts";
 import { NativeMessageType, type RuntimeMessage, type ServerMessage, serverMessageSchema } from "./protocol.ts";
 
@@ -18,7 +21,7 @@ type Command = Extract<ServerMessage, { type: "start" | "update" | "restart" }>;
  * that load them. Call it once in a process.
  *
  * @param options - The link to the server, what answers its compile requests, what runs when it closes the
- *   link, and the engine that is current (the one bundled with the runtime when none is given).
+ *   link, the project folder, what hears of packages installed again, and the engine that is current (the one bundled with the runtime when none is given).
  * @returns `sync`, which waits for the edits made so far, `reportBroken`, which has the server start the
  *   modules afresh on the next change, and `adopt`, which moves the link to a server that replaced the first.
  * @example
@@ -28,12 +31,16 @@ export async function connectRuntime({
   transport,
   compile,
   onClosed,
-  engine = () => bundled
+  engine = () => bundled,
+  root = process.cwd(),
+  onDependencies = () => {}
 }: {
   transport: Transport<RuntimeMessage>;
   compile: Awaited<ReturnType<typeof createCompiler>>;
   onClosed: () => void;
   engine?: () => Engine;
+  root?: string;
+  onDependencies?: (packages: ReadonlySet<string>) => void;
 }) {
   const fetches = new Map<number, PromiseWithResolvers<string> & { id: string }>();
   let link = transport;
@@ -63,6 +70,7 @@ export async function connectRuntime({
   }
 
   process.setSourceMapsEnabled(true);
+  Object.assign(globalThis, { [Symbol.for(CLASSES_KEY)]: createClassRegistry() });
   const graph = await createModuleGraph({
     fetchCode,
     send,
@@ -72,6 +80,21 @@ export async function connectRuntime({
   // Svelte's, which `boot.ts` registered before this module was loaded.
   registerHooks(dependencyHooks());
   registerHooks(graph.hooks);
+  const dependencies = trackDependencies({
+    root,
+    onChange({ importers, packages }) {
+      onDependencies(packages);
+      const ids = graph.held().flatMap(({ id }) => (importers.has(graph.current(id)?.url ?? "") ? [id] : []));
+      console.error(
+        `[hot] installed again: ${[...packages].map(folder => folder.split("/node_modules/").at(-1)).join(", ")}`
+      );
+      send({
+        type: NativeMessageType.CHANGED,
+        ids
+      });
+    }
+  });
+  registerHooks(dependencies.hooks);
 
   async function apply(command: Command) {
     if (command.type === NativeMessageType.UPDATE) {

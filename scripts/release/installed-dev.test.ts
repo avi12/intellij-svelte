@@ -25,7 +25,7 @@ import { executableName, hostTarget } from "#src/native-addon/platform.js";
 
 // The one shipped source `dist` imports: the Svelte settings the dev servers share
 const SHARED_SCRIPTS = "tooling/crates/web-hot/browser";
-const DEPENDENCIES = ["es-module-lexer", "svelte", "vite", "zod"];
+const DEPENDENCIES = ["acorn", "es-module-lexer", "magic-string", "svelte", "vite", "zod"];
 const WAIT_MILLISECONDS = 100;
 const WAIT_ATTEMPTS = 200;
 

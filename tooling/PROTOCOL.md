@@ -90,6 +90,8 @@ as `compile` requests.
 - runtime: `{"type":"accepts","id":"..."}` for `import.meta.hot.accept()` (self-accepting), with
   `"dependency":"..."` for `accept(dependency, callback)`
 - runtime: `{"type":"invalidate","id":"..."}`: the server continues propagation to the importers
+- runtime: `{"type":"changed","ids":["..."]}`: packages those modules import were installed again; the server builds
+  and runs them again as it does an edited file
 - runtime: `{"type":"broken"}`: the running modules threw outside a command; the next change is a restart of all
 - runtime: `{"type":"applied","isOk":true}` or `{"type":"applied","isOk":false,"message":"..."}`; a failed command
   leaves the previous modules running
@@ -284,9 +286,13 @@ rewritten, and `--no-hot-fields` turns the rewrite off.
   than once, differs between constructors, or uses a member the class inherits
 - A listener or subscription in a late field's initial value is wired at that first read, not at the swap, and never
   when nothing reads the field; `dev` prints a note naming such a field
-- Stay as the sources have them, so a change to one waits or renames as before: static fields, which are those of an
-  `object`, a companion and a file; non-private and annotated fields; fields a constructor stores before `super()`;
-  interfaces; and classes that are `Serializable` or use `com.intellij.util.xmlb` annotations
+- Private static fields, which are those of an `object`, a companion and a file, move too: a `getstatic` or `putstatic`
+  becomes a call of the field's accessor (`()T` and `(T)V`), and the slot keeps the value on the class (a
+  `ClassValue`). A static field added later is given the statement `<clinit>` stores it with, on its first read. A
+  class keeps the class initializer it runs with: one the build adds is left out, and one it drops stays empty
+- Stay as the sources have them, so a change to one waits or renames as before: constants and the compiler's own
+  static fields (`$VALUES`, `INSTANCE`); non-private and annotated fields; fields a constructor stores before
+  `super()`; interfaces; and classes that are `Serializable` or use `com.intellij.util.xmlb` annotations
 - A class that runs keeps the method table it runs with (`jvm/classes/fields/methods.rs`, runtime `HotMethod`). An
   added method's body becomes a hidden nest mate of its class, calls go to it through a generated class and
   `invokedynamic`, a removed method stays as a stub, and a new override of a plugin method turns the body the JVM

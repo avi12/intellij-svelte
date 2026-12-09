@@ -7,6 +7,7 @@ mod class_file;
 mod constants;
 mod frames;
 mod initial;
+mod initializer;
 mod instructions;
 mod methods;
 mod names;
@@ -133,6 +134,14 @@ pub(crate) fn rewrite(built: &Entries, running_entries: &Entries) -> Rewritten {
         }
     }
     changed.extend(moves.apply(&mut classes, &mut result));
+    for (name, class) in &mut classes {
+        let running = running_entries.get(&format!("{name}.class"));
+        let running = running.and_then(|bytes| ClassFile::read(bytes));
+        let is_matched = running.is_some_and(|running| initializer::match_running(class, &running));
+        if is_matched {
+            changed.insert(name.clone());
+        }
+    }
     for (name, class) in &classes {
         let is_written = plan.classes.contains_key(name) || changed.contains(name);
         if let Some(bytes) = is_written.then(|| class.write()).flatten() {

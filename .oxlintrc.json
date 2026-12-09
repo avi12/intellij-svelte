@@ -257,6 +257,16 @@
       }
     },
     {
+      // Hot classes move members between classes of unknown shape, by symbol and string alike: Reflect's own job
+      "files": ["src/dev/native/classes/*.ts"],
+      "rules": {
+        "no-restricted-globals": "off",
+        "house/house-syntax": "off",
+        // A replaced method keeps `this`, which counts as a parameter
+        "house/positional-parameters": "off"
+      }
+    },
+    {
       // The CLI entry is the one module whose job is to run when loaded.
       "files": ["src/cli/main.ts"],
       "rules": { "house/tree-shaking": "off" }

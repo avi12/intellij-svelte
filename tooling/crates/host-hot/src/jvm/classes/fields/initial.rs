@@ -18,6 +18,8 @@ const PAYLOAD_LIMIT: usize = 65_535;
 
 /// The field whose first value is wanted, and what the statement may be given back.
 pub(super) struct Wanted<'a> {
+    /// Whether the field is static, whose value `<clinit>` gives rather than a constructor.
+    pub(super) is_static: bool,
     /// The class with its code already rewritten.
     pub(super) class: &'a ClassFile,
     /// The pool index the rewritten code stores the field through.
@@ -37,11 +39,13 @@ fn is_store(instruction: &Instruction<'_>, index: u16) -> bool {
     is_storing && instruction.index() == Some(index)
 }
 
-fn constructors(class: &ClassFile) -> impl Iterator<Item = &Item> {
-    class.methods.iter().filter(|method| {
+/// The methods that give fields their first values: the constructors, or the class initializer.
+fn initializers(class: &ClassFile, is_static: bool) -> impl Iterator<Item = &Item> {
+    let wanted = if is_static { "<clinit>" } else { "<init>" };
+    class.methods.iter().filter(move |method| {
         class
             .signature(method)
-            .is_some_and(|found| found.0 == "<init>")
+            .is_some_and(|found| found.0 == wanted)
     })
 }
 
@@ -64,7 +68,7 @@ fn stored(code: &Code, setter: u16) -> usize {
 pub(super) fn initial_value(wanted: &Wanted<'_>) -> Result<Option<String>, String> {
     let unreadable = || "has a constructor that cannot be read".to_owned();
     let mut found: Option<Vec<u8>> = None;
-    for method in constructors(wanted.class) {
+    for method in initializers(wanted.class, wanted.is_static) {
         let code = code_of(wanted.class, method).ok_or_else(unreadable)?;
         let count = stored(&code, wanted.setter);
         match count {

@@ -10,6 +10,7 @@ use crate::jvm::classes::fields::names::{FIELDS_ATTRIBUTE, STATE_DESCRIPTOR, STA
 use crate::jvm::classes::fields::plan::{Classes, Key, Plan, Target};
 use crate::jvm::classes::fields::synth::{accessor_class, delegate_class, Delegated, Field};
 use crate::jvm::classes::fields::{Rewritten, Running};
+use crate::jvm::classes::parse::ACC_STATIC;
 
 /// Public, volatile, transient and synthetic: written by the accessors, seen by no serializer.
 const STATE_ACCESS: u16 = 0x10c1;
@@ -32,8 +33,8 @@ fn target_of<'a>(class: &ClassFile, opcode: u8, index: u16, plan: &'a Plan) -> O
         found.descriptor.to_owned(),
     );
     match opcode {
-        opcodes::GETFIELD => plan.reads.get(&key),
-        opcodes::PUTFIELD => plan.writes.get(&key),
+        opcodes::GETFIELD | opcodes::GETSTATIC => plan.reads.get(&key),
+        opcodes::PUTFIELD | opcodes::PUTSTATIC => plan.writes.get(&key),
         opcodes::INVOKEVIRTUAL | opcodes::INVOKESPECIAL | opcodes::INVOKESTATIC => {
             plan.calls.get(&key)
         }
@@ -51,7 +52,7 @@ fn call_index(class: &mut ClassFile, target: &Target) -> Option<u16> {
 
 fn redirect_method(class: &mut ClassFile, i_method: usize, plan: &Plan) -> Option<Redirected> {
     let method = class.methods.get(i_method)?;
-    let is_constructor = class.signature(method)?.0 == "<init>";
+    let is_constructor = matches!(class.signature(method)?.0, "<init>" | "<clinit>");
     let mut code = code_of(class, method)?;
     let uses: Vec<(usize, Target)> = decode(&code.bytes)?
         .iter()
@@ -162,6 +163,7 @@ impl Context<'_> {
         let kept: Vec<(String, String)> = class
             .fields
             .iter()
+            .filter(|field| field.access & ACC_STATIC == 0)
             .filter_map(|field| class.signature(field))
             .map(|(name, descriptor)| (name.to_owned(), descriptor.to_owned()))
             .filter(|field| !self.plan.writes.contains_key(&key(owner, field)))
@@ -194,6 +196,7 @@ impl Context<'_> {
         let setter = call_index(&mut scratch, target)?;
         let wanted = Wanted {
             class: &scratch,
+            is_static: self.plan.statics.contains(key),
             setter,
             stores: &stores.all,
             kept: &|index| {
@@ -237,6 +240,7 @@ impl Context<'_> {
                 owner,
                 name: &field.0,
                 descriptor: &field.1,
+                is_static: self.plan.statics.contains(&key),
                 initial: initial.as_deref(),
             };
             let bytes = accessor_class(class.version, name, &wanted)?;

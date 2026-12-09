@@ -1,8 +1,10 @@
 import { setActionUpdater } from "#src/app/features/actions.js";
 import { runPlugin } from "#src/app/run-plugin.js";
 import type { RunOptions } from "#src/app/run-plugin.js";
+import { RELEASE_SCOPE_KEY } from "#src/dev/native/classes/contract.js";
 import { installStateKeeping } from "#src/dev/state/instances.js";
 import { createAdoptingTransport } from "#src/dev/state/wire-ids.js";
+import { createReleaseScope, holdUntilStop } from "#src/ide/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import type { ActionHandler, ActionUpdater } from "#src/pipeline/kinds/actions/action.js";
 import type { Transport } from "#src/transport/transport.js";
@@ -88,6 +90,17 @@ async function startPlugin({
   };
 }
 
+/** Runs `task` in a part of the plugin of its own, and returns what undoes what it held. */
+function runInOwnScope(task: () => void) {
+  const scope = createReleaseScope();
+  const letGo = holdUntilStop(() => scope.release());
+  scope.run(task);
+  return () => {
+    letGo();
+    scope.release();
+  };
+}
+
 /**
  * `runPlugin` for the development server: the plugin talks over the link the server keeps, and a run of the entry that
  * follows an edit updates the plugin that runs, replacing only what changed. What is open stays open. Only a change of
@@ -99,6 +112,8 @@ async function startPlugin({
  *   await runPluginInDevelopment({ toolWindows: { Todo }, liveFeatures: [] });
  */
 export async function runPluginInDevelopment(definition: LiveDefinition & RunOptions) {
+  // A part of a class's setup holds what it makes in the IDE on its own, so a newer one replaces it
+  Object.assign(globalThis, { [Symbol.for(RELEASE_SCOPE_KEY)]: runInOwnScope });
   const session = globalThis.intellijSvelteDevelopmentSession;
   if (!session) {
     throw new Error("no development session is open: start the plugin with `intellij-svelte dev`");
