@@ -5,6 +5,7 @@ import path from "node:path";
 
 import { create, insert } from "./edit.ts";
 import type { Spellings } from "./names.ts";
+import { assertKnownSubfolder, placeIn } from "./place.ts";
 
 const KOTLIN = "host/src/main/kotlin/com/avi12/intellijsvelte";
 const PROTOCOL = "src/protocol";
@@ -15,14 +16,36 @@ const VERSION = /(PROTOCOL_VERSION = )(\d+)/u;
 interface Area {
   root: string;
   group: string;
+  /** The subfolder of the group's folders the new files go into (`--group`). */
+  subfolder?: string | undefined;
   names: Spellings;
 }
 
-function createSources({ root, group, names }: Area) {
+/** Where the area's protocol file and its Node function go, so the aggregators can name the protocol file. */
+function placements({ root, group, subfolder }: Area) {
+  return {
+    protocol: placeIn({
+      root,
+      base: `${PROTOCOL}/areas`,
+      group,
+      subfolder
+    }),
+    ide: placeIn({
+      root,
+      base: "src/ide",
+      group,
+      subfolder
+    })
+  };
+}
+
+function createSources(area: Area) {
+  const { root, names } = area;
   const { kebab, pascal, camel, snake } = names;
+  const { protocol, ide } = placements(area);
   create({
     root,
-    file: `${PROTOCOL}/areas/${group}/${kebab}.ts`,
+    file: `${PROTOCOL}/areas/${protocol}/${kebab}.ts`,
     text: `import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
 import { nothingSchema } from "#src/protocol/schemas/message-schemas.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
@@ -47,7 +70,7 @@ export const ${snake}_SCHEMAS = {
   });
   create({
     root,
-    file: `src/ide/${group}/${kebab}.ts`,
+    file: `src/ide/${ide}/${kebab}.ts`,
     text: `import { ideLink } from "#src/ide/connection.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
@@ -64,9 +87,10 @@ export function ${camel}() {
   });
 }
 
-function addToAggregators({ root, group, names }: Area) {
+function addToAggregators(area: Area) {
+  const { root, names } = area;
   const { kebab, pascal, snake } = names;
-  const specifier = `areas/${group}/${kebab}`;
+  const specifier = `areas/${placements(area).protocol}/${kebab}`;
   insert({
     root,
     file: `${PROTOCOL}/names/message-type.ts`,
@@ -192,6 +216,20 @@ function bumpVersion(root: string) {
 }
 
 export function scaffoldArea(area: Area) {
+  assertKnownSubfolder({
+    root: area.root,
+    places: [
+      {
+        base: `${PROTOCOL}/areas`,
+        group: area.group
+      },
+      {
+        base: "src/ide",
+        group: area.group
+      }
+    ],
+    subfolder: area.subfolder
+  });
   createSources(area);
   addToAggregators(area);
   addHost(area);

@@ -1,5 +1,5 @@
-// `bun run scaffold <area | kind> <group>/<name> [--root <folder>]`: the files of a new capability and its lines in
-// the aggregators (README "Extending").
+// `bun run scaffold <area | kind> <group>/<name> [--group <subfolder>] [--root <folder>]`: the files of a new
+// capability and its lines in the aggregators (README "Extending"). `--group` names the subfolder of an area's group.
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
@@ -12,7 +12,7 @@ const SCAFFOLDS = {
   kind: scaffoldKind
 } as const;
 const TARGET = /^([a-z]+)\/([a-z]+(?:-[a-z]+)*)$/u;
-const USAGE = `bun run scaffold <${Object.keys(SCAFFOLDS).join(" | ")}> <group>/<kebab-name>`;
+const USAGE = `bun run scaffold <${Object.keys(SCAFFOLDS).join(" | ")}> <group>/<kebab-name> [--group <subfolder>]`;
 
 function isScaffold(value: string): value is keyof typeof SCAFFOLDS {
   return value in SCAFFOLDS;
@@ -23,6 +23,9 @@ function main() {
     allowPositionals: true,
     options: {
       root: {
+        type: "string"
+      },
+      group: {
         type: "string"
       }
     }
@@ -38,6 +41,7 @@ function main() {
     SCAFFOLDS[what]({
       root: values.root ?? fileURLToPath(new URL("../..", import.meta.url)),
       group,
+      subfolder: values.group,
       names: spellings(name)
     })
   );

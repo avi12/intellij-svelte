@@ -50,7 +50,7 @@ export const ${camel}Kind = {
   });
   insert({
     root,
-    file: "src/entrypoints/define.ts",
+    file: "src/entrypoints/define/define.ts",
     insertions: [
       {
         anchor: /^import /mu,
