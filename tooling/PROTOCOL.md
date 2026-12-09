@@ -313,6 +313,20 @@ rewritten, and `--no-hot-fields` turns the rewrite off.
   statement the build changes (a new group, which runs again on objects that live). An object that never used a
   private field before the swap counts as new and skips the statement. Removing a statement undoes nothing
 - An added `const val` is left out of the class, whose users hold the value; other added static fields still wait
+- A class that runs may gain a constructor, or change one's signature (`fields/methods/ctor.rs`, runtime
+  `HotConstructors`). The JVM cannot add one, so the class loses the new `<init>` and its construction sites change in
+  place: `new C; dup; args; invokespecial C.<init>(d)` becomes a null, the `dup` and a call of a generated factory
+  (`C$$hot$n$new$..`), which keeps every length, jump and frame (the frames' `new` becomes `null`). The factory runs what
+  the constructor does before its super call as a nest mate that answers the arguments of that call, makes the object
+  through the superclass's constructor alone (`ReflectionFactory.newConstructorForSerialization`, so no constructor of `C`
+  is needed), and runs the rest of the constructor as a second nest mate. A constructor that calls `this(..)` makes its
+  object through that one, which is a real constructor or has a factory of its own (Kotlin's default arguments). Objects
+  that live keep their class and stay valid; a field the new constructor stores from a parameter is the default of its type
+  on them, and `dev` says so. Stays as before (the class is renamed when it holds no state, else it waits): a constructor
+  the platform calls (a class a contribution names), a `super(..)` or `this(..)` call of a constructor the class keeps or
+  that a subclass makes, a branch, handler or stack map frame before the super call, an enum, an abstract class
+- A build is brought up to date for classes an older rewrite made: a field the running class still holds itself (a
+  private static field, before statics moved) stays in its class, and is not moved
 
 ### Libraries
 
