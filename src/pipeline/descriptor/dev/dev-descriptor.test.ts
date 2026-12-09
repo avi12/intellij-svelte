@@ -161,6 +161,7 @@ test("the jar depends optionally on each plugin with points, but not on the plat
   <depends optional="true" config-file="${OPTIONAL_DESCRIPTOR}">com.intellij.css</depends>
   <depends optional="true" config-file="${OPTIONAL_DESCRIPTOR}">com.intellij.modules.jcef</depends>
   <depends optional="true" config-file="${OPTIONAL_DESCRIPTOR}">com.intellij.modules.vcs</depends>
+  <depends optional="true" config-file="${OPTIONAL_DESCRIPTOR}">com.intellij.platform.testRunner</depends>
   <depends optional="true" config-file="${OPTIONAL_DESCRIPTOR}">intellij.javascript.eslint</depends>
 </idea-plugin>
 `
@@ -240,7 +241,7 @@ test("an extension that gives a key and names no bundle is stamped with the plug
   );
 });
 
-test("the plugin's own points leave the jar and are registered before the extensions of them", () => {
+test("the plugin's own points stay in the jar for other plugins, and are listed before the extensions of them", () => {
   const pluginXml = `<idea-plugin>
   <id>a.b</id>
   <extensions defaultExtensionNs="a.b">
@@ -257,11 +258,11 @@ test("the plugin's own points leave the jar and are registered before the extens
       topicOf: () => undefined
     }
   });
-  assert.doesNotMatch(split.pluginXml, /extensionPoint/u);
+  assert.match(split.pluginXml, /<extensionPoint name="probe"/u);
   assert.deepEqual(
     split.contributions.map(({ kind, isStatic }) => [kind, isStatic]),
     [
-      ["extensionPoint", false],
+      ["extensionPoint", true],
       ["extension", false]
     ]
   );

@@ -140,17 +140,29 @@ export function renderExtensionTypings(model: Model) {
 
 /**
  * Plans a sample of the model's points: the catalog's working points first, then classes drawn evenly from every
- * category of base type up to `count`, then examples of every way a point is refused, each with its reason.
+ * category of base type up to `count`, then examples of every way a point is refused, each with its reason. Without
+ * `count` every point of the model is planned.
  *
  * @example
  *   const results = planSample({ model, count: 40 });
  */
-export function planSample({ model, count }: { model: Model; count: number }) {
+export function planSample({
+  model,
+  count,
+  isInternalAllowed = false
+}: {
+  model: Model;
+  count?: number | undefined;
+  isInternalAllowed?: boolean;
+}) {
   const native = indexed(model);
   return runStep({
     step: request => native.planSample(request),
     input: {
       count,
+      rules: {
+        allowInternal: isInternalAllowed
+      },
       catalog: CATALOG.map(({ point, status }) => ({
         point,
         status

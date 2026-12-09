@@ -23,6 +23,7 @@ pub(crate) fn profile() -> Profile {
         compiled_suffixes: owned(&[".svelte", ".svelte.ts", ".svelte.js"]),
         env_prefix: "VITE_".to_owned(),
         mode: "development".to_owned(),
+        is_serving_dependencies: false,
     }
 }
 

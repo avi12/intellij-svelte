@@ -41,9 +41,10 @@ internal fun describeFailure(failure: Throwable): String = failure.message ?: fa
 internal class Messenger(
   private val sendLine: (String) -> Unit,
   private val handler: RequestHandler,
-  private val log: (String) -> Unit
+  private val log: (String) -> Unit,
+  firstId: Int = 0
 ) {
-  private val nextId = AtomicInteger()
+  private val nextId = AtomicInteger(firstId)
   private val answers = ConcurrentHashMap<Int, CompletableFuture<JsonValue>>()
   private val waiting = mutableListOf<String>()
   private var isOpen = false
@@ -83,6 +84,15 @@ internal class Messenger(
         waiting += line
       }
     }
+  }
+
+  /** The other end is gone: what waits for its answer fails, and what is sent next waits for the one after it. */
+  fun close() {
+    synchronized(waiting) {
+      isOpen = false
+      waiting.clear()
+    }
+    answers.values.toList().forEach { it.completeExceptionally(IllegalStateException("The app's process ended")) }
   }
 
   fun open(sendFirst: () -> Unit) {

@@ -9,7 +9,9 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.stringsOrEmpty
+import com.avi12.intellijsvelte.run.tests.TestSpec
 import com.avi12.intellijsvelte.wire.Field
+import com.avi12.intellijsvelte.wire.TestField
 
 /** The key of `intellij-svelte.properties` the run configuration types are under. */
 internal const val RUN_CONFIGURATIONS_PROPERTY = "runConfigurations"
@@ -27,7 +29,8 @@ internal data class RunSpec(
   val filePatterns: List<String>,
   val editorSurface: String?,
   val debugFilePatterns: List<String>,
-  val gutterFilePatterns: List<String>
+  val gutterFilePatterns: List<String>,
+  val tests: TestSpec?
 ) {
   companion object {
     fun parseAll(json: String?): Map<String, RunSpec> {
@@ -45,7 +48,8 @@ internal data class RunSpec(
         filePatterns = entry.member(Field.FILE_PATTERNS).stringsOrEmpty(),
         editorSurface = entry.member(Field.EDITOR_SURFACE).stringOrNull(),
         debugFilePatterns = entry.member(Field.DEBUG_FILE_PATTERNS).stringsOrEmpty(),
-        gutterFilePatterns = entry.member(Field.GUTTER_FILE_PATTERNS).stringsOrEmpty()
+        gutterFilePatterns = entry.member(Field.GUTTER_FILE_PATTERNS).stringsOrEmpty(),
+        tests = TestSpec.from(entry.member(TestField.TESTS))
       )
   }
 }

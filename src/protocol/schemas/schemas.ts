@@ -13,6 +13,7 @@ import { BEFORE_RUN_SCHEMAS } from "#src/protocol/areas/execution/before-run.js"
 import { CONSOLE_LINKS_SCHEMAS } from "#src/protocol/areas/execution/console-links.js";
 import { DEBUG_SCHEMAS } from "#src/protocol/areas/execution/debug.js";
 import { RUN_SCHEMAS } from "#src/protocol/areas/execution/run.js";
+import { TESTING_SCHEMAS } from "#src/protocol/areas/execution/testing.js";
 import { CODE_VISION_SCHEMAS } from "#src/protocol/areas/language/code-vision.js";
 import { COLORS_SCHEMAS } from "#src/protocol/areas/language/colors.js";
 import { COMPLETION_SCHEMAS } from "#src/protocol/areas/language/completion.js";
@@ -21,7 +22,9 @@ import { FORMATTER_SCHEMAS } from "#src/protocol/areas/language/editing/formatte
 import { POSTFIX_SCHEMAS } from "#src/protocol/areas/language/editing/postfix.js";
 import { REFACTORING_SCHEMAS } from "#src/protocol/areas/language/editing/refactoring.js";
 import { RENAME_SCHEMAS } from "#src/protocol/areas/language/editing/rename.js";
+import { TEMPLATE_FUNCTION_SCHEMAS } from "#src/protocol/areas/language/editing/template-functions.js";
 import { FILE_ICONS_SCHEMAS } from "#src/protocol/areas/language/file-icons.js";
+import { HIERARCHY_SCHEMAS } from "#src/protocol/areas/language/hierarchy.js";
 import { HOVER_SCHEMAS } from "#src/protocol/areas/language/hover.js";
 import { INLAYS_SCHEMAS } from "#src/protocol/areas/language/inlays.js";
 import { INLINE_COMPLETION_SCHEMAS } from "#src/protocol/areas/language/inline-completion.js";
@@ -113,6 +116,8 @@ export const MESSAGE_SCHEMAS = {
   ...CONSOLE_LINKS_SCHEMAS,
   ...CODE_VISION_SCHEMAS,
   ...SIGNATURE_HELP_SCHEMAS,
+  ...HIERARCHY_SCHEMAS,
+  ...TEMPLATE_FUNCTION_SCHEMAS,
   ...REFERENCES_SCHEMAS,
   ...TYPING_SCHEMAS,
   ...FILE_ICONS_SCHEMAS,
@@ -144,6 +149,7 @@ export const MESSAGE_SCHEMAS = {
   ...LICENSING_SCHEMAS,
   ...BUILD_TOOL_SCHEMAS,
   ...RUN_SCHEMAS,
+  ...TESTING_SCHEMAS,
   ...DEBUG_SCHEMAS,
   ...DOWNLOADS_SCHEMAS,
   ...TABS_SCHEMAS,

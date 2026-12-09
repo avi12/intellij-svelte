@@ -94,7 +94,8 @@ function point({ name, kind, baseType, ...rest }: Pick<ExtensionPoint, "name" | 
 
 /** A model small enough to read, with one base type of each shape the generator tells apart. */
 export const EXTENSION_MODEL: Model = {
-  schemaVersion: 1,
+  schemaVersion: 2,
+  classes: {},
   build: "XX-1.2.3",
   depth: 1,
   listenerTopics: [],

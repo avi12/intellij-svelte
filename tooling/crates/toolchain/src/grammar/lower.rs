@@ -275,6 +275,12 @@ pub(super) fn lower(grammar: &Grammar, brace_pairs: &[[String; 2]]) -> Result<Ta
         })
     });
     let format = format.transpose()?;
+    let template = grammar.template.as_ref().map(|template| {
+        features::compile_template(template, grammar, |name| {
+            names.tokens.get(name).map(|(token, _)| *token)
+        })
+    });
+    let template = template.transpose()?;
     let braces = brace_pairs.iter().filter_map(|[open, close]| {
         let open = names.literals.get(open.as_str())?;
         Some([*open, *names.literals.get(close.as_str())?])
@@ -295,5 +301,6 @@ pub(super) fn lower(grammar: &Grammar, brace_pairs: &[[String; 2]]) -> Result<Ta
         format,
         quotes: grammar.quotes.clone(),
         sample: grammar.sample.clone(),
+        template,
     })
 }

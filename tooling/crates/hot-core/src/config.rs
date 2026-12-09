@@ -35,6 +35,8 @@ pub struct Defines {
     config: Option<ReplaceGlobalDefinesConfig>,
     /// The `import.meta.env` variables a define names, which win over the environment, as in Vite.
     env_names: Box<[String]>,
+    /// The package whose JSX runtime `.tsx` files import, as the `tsconfig.json` names it.
+    jsx_import_source: Option<String>,
 }
 
 impl Defines {
@@ -54,11 +56,24 @@ impl Defines {
             .map(|config| Self {
                 config: Some(config),
                 env_names,
+                jsx_import_source: None,
             })
             .map_err(|diagnostics| {
                 let reasons: Vec<String> = diagnostics.iter().map(ToString::to_string).collect();
                 Error::Usage(format!("--define: {}", reasons.join("; ")))
             })
+    }
+
+    /// The `jsxImportSource` of the project, which every transform shares like the replacements.
+    pub(crate) fn jsx_import_source(&self) -> Option<&str> {
+        self.jsx_import_source.as_deref()
+    }
+
+    /// Takes the project's `jsxImportSource`; returns whether it differs.
+    pub(crate) fn set_jsx_import_source(&mut self, source: Option<String>) -> bool {
+        let is_new = self.jsx_import_source != source;
+        self.jsx_import_source = source;
+        is_new
     }
 
     pub(crate) fn config(&self) -> Option<&ReplaceGlobalDefinesConfig> {
@@ -80,7 +95,8 @@ pub struct Profile {
     pub main_fields: Vec<String>,
     /// The `package.json` fields that remap a package's files, such as `browser`.
     pub alias_fields: Vec<String>,
-    /// Specifiers the host answers itself, left as written (an editor's API).
+    /// Specifiers the host answers itself, left as written (an editor's API). One that ends with
+    /// `/` stands for all that start with it.
     pub kept: Vec<String>,
     /// File name suffixes the host compiles although they end like a script (`.svelte.ts`).
     /// Whatever is no script goes to the host too.
@@ -89,6 +105,9 @@ pub struct Profile {
     pub env_prefix: String,
     /// The mode that picks `.env.<mode>` files and is `import.meta.env.MODE`.
     pub mode: String,
+    /// Whether installed packages are served as the project's own files are, so an edit of one
+    /// swaps in. Their `CommonJS` files go to the host's compiler. Otherwise the host imports them.
+    pub is_serving_dependencies: bool,
 }
 
 /// One project to serve.

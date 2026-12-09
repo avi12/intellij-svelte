@@ -31,6 +31,11 @@ internal class BuildRun(
     }
   }
 
+  fun problem(problem: ProblemReport) {
+    val event = problemEvent(idOf(problem.stepId), problem)
+    listener.onStatusChange(ExternalSystemBuildEvent(taskId, event))
+  }
+
   fun output(
     text: String,
     isError: Boolean,

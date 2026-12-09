@@ -225,3 +225,44 @@ test("an inspection's settings are spelled out, and run reads the user's values 
   });
   assert.equal(problem?.message, '{"maxLength":100,"isStrict":false}');
 });
+
+test("a click runs the handler the provider has now, so a line printed before an edit runs the edited one", async () => {
+  const clicked: string[] = [];
+  const providers = {
+    notes: {
+      run: (line: string) => [
+        {
+          start: 0,
+          end: line.length,
+          onClick() {
+            clicked.push("old");
+          }
+        }
+      ]
+    }
+  };
+  const ide = await createFakeIde({ features: [consoleLinksFeature(providers)] });
+  const line = {
+    provider: "notes",
+    text: "TODO"
+  };
+  const links = await ide.host.sendMessage(MessageType.CONSOLE_LINKS, line);
+  assert.equal(links[0]?.isClickable, true);
+  providers.notes = {
+    run: text => [
+      {
+        start: 0,
+        end: text.length,
+        onClick() {
+          clicked.push("new");
+        }
+      }
+    ]
+  };
+  await ide.host.sendMessage(MessageType.CONSOLE_LINK_CLICK, {
+    ...line,
+    start: 0,
+    end: 4
+  });
+  assert.deepEqual(clicked, ["new"]);
+});

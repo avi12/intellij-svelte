@@ -22,6 +22,7 @@ import { copyProjectFiles } from "./bundle/project-files.ts";
 import { developmentDescriptor, optionalDescriptorFile } from "./descriptor/dev/development.ts";
 import { planPointDescriptors, withPointDependencies } from "./descriptor/plugin-points.ts";
 import { renderPluginXml } from "./descriptor/plugin-xml.ts";
+import { splitMode } from "./descriptor/split-mode.ts";
 import { discoverEntrypoints } from "./discover.ts";
 import { developmentProperties } from "./host/dev-properties.ts";
 import {
@@ -267,6 +268,13 @@ export async function prepareProject({
         files: pluginXml.includes(OPTIONAL_DESCRIPTOR) ? optionalDescriptorFile() : {}
       };
   const productCode = config.declarative?.productDescriptor?.code;
+  // After the development split: the modules need their points declared in the jar's own descriptor
+  const split = config.splitMode
+    ? splitMode({
+        pluginId: manifest.id,
+        pluginXml: descriptor.pluginXml
+      })
+    : undefined;
   writeHostProject({
     hostDirectory,
     pluginId: manifest.id,
@@ -276,7 +284,7 @@ export async function prepareProject({
       bundledPlugins: [...new Set([...declared.bundledPlugins, ...plan.flatMap(kind => kind.bundledPlugins)])],
       pluginDependencies: plugins
     },
-    pluginXml: descriptor.pluginXml,
+    pluginXml: split?.pluginXml ?? descriptor.pluginXml,
     properties: Object.assign(
       {
         [HostProperty.NOTIFICATION_GROUP]: manifest.id,
@@ -287,6 +295,7 @@ export async function prepareProject({
       },
       config.activeWhen === undefined ? {} : { [HostProperty.ACTIVE_WHEN]: renderProjectGate(config.activeWhen) },
       productCode === undefined ? {} : { [HostProperty.PRODUCT_CODE]: productCode },
+      split?.properties,
       ...plan.map(kind => kind.hostProperties)
     ),
     root,
@@ -294,6 +303,7 @@ export async function prepareProject({
       {},
       descriptor.files,
       isDevelopment ? attachFiles(hostDirectory) : {},
+      split?.files,
       ...plan.map(kind => kind.hostFiles)
     )
   });

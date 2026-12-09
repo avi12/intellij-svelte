@@ -92,7 +92,7 @@ fn binding(name: &str) -> Cow<'_, str> {
 }
 
 fn member_type(member: &SurfaceMember<'_>, model: &IndexedModel) -> Option<String> {
-    let shape = shape_of(member.result, member.is_result_nullable, model).ok()?;
+    let shape = shape_of(&member.result, member.is_result_nullable, model).ok()?;
     let parameters: Vec<String> = member
         .parameters
         .iter()
@@ -117,7 +117,7 @@ fn member_type(member: &SurfaceMember<'_>, model: &IndexedModel) -> Option<Strin
         .collect();
     let is_by_handle = shape.kind == ShapeKind::Object;
     let result = if is_by_handle {
-        answer_type(member.result, shape.is_nullable, model)
+        answer_type(&member.result, shape.is_nullable, model)
     } else {
         shape_type(&shape)
     };

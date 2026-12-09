@@ -69,6 +69,8 @@ internal class NodeRegistry(
     next.forEach(StyleApplier::applyCursor)
   }
 
+  fun disposeAll() = nodes.keys.toList().forEach(::dispose)
+
   fun dispose(id: Int) {
     val node = nodes.remove(id) ?: return
     cellOwners.remove(id)

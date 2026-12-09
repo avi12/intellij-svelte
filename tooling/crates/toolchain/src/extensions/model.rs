@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use rayon::prelude::*;
 use serde::Deserialize;
 
+use crate::extensions::jvm::declared::KotlinMember;
 use crate::extensions::jvm::signature::{
     parse_class_signature, parse_method_signature, ClassSignature, Interner, MethodSignature,
     ParseError,
@@ -91,6 +92,9 @@ pub(crate) struct ExtensionPoint {
 pub(crate) struct MemberParameter {
     pub(crate) name: Option<String>,
     pub(crate) is_nullable: Option<bool>,
+    /// The type arguments a type annotation marks nullable, by position.
+    #[serde(default)]
+    pub(crate) nullable_arguments: Vec<usize>,
 }
 
 /// One member of a type.
@@ -105,7 +109,7 @@ pub(crate) struct ModelMember {
     pub(crate) is_static: bool,
     pub(crate) is_abstract: bool,
     pub(crate) is_final: Option<bool>,
-    pub(crate) is_kotlin_property: Option<bool>,
+    pub(crate) kotlin: Option<KotlinMember>,
     pub(crate) is_suspend: bool,
     pub(crate) api_status: Vec<ApiStatus>,
 }
@@ -139,20 +143,30 @@ pub(crate) struct Model {
     pub(crate) build: String,
     pub(crate) extension_points: Vec<ExtensionPoint>,
     pub(crate) types: Vec<ModelType>,
+    #[serde(default)]
+    pub(crate) classes: HashMap<String, ClassFacts>,
 }
 
-/// Java library classes the model does not carry that are generic.
-fn library_arity(name: &str) -> usize {
-    match name {
-        "java.lang.Class"
-        | "java.lang.Enum"
-        | "java.util.Comparator"
-        | "java.util.function.Consumer"
-        | "java.util.function.Supplier"
-        | "java.util.function.Predicate" => 1,
-        "java.util.function.Function" => 2,
-        _ => 0,
-    }
+/// What a generated class must know about a class its signatures name.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ClassFacts {
+    pub(crate) arity: usize,
+    #[serde(default)]
+    pub(crate) is_internal: bool,
+    #[serde(default)]
+    pub(crate) is_final: bool,
+    #[serde(default)]
+    pub(crate) permitted: Vec<String>,
+    pub(crate) value: Option<ValueClass>,
+}
+
+/// A Kotlin value class: its wrapped property when public, and whether a plugin may construct it.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ValueClass {
+    pub(crate) property: Option<String>,
+    pub(crate) is_constructible: bool,
 }
 
 /// The model with its lookups and every signature read once, names interned.
@@ -305,11 +319,16 @@ impl IndexedModel {
             .and_then(|read| read.members.get(member))
     }
 
-    /// How many type arguments a class takes: the model's classes by their signature, a few Java library classes by
-    /// table, else none.
+    /// What the model says of a class by its binary name.
+    pub(crate) fn facts(&self, name: &str) -> Option<&ClassFacts> {
+        self.model.classes.get(name)
+    }
+
+    /// How many type arguments a class takes: a described class by its signature, any other by what is said of it.
     pub(crate) fn arity(&self, name: &str) -> usize {
-        self.types
-            .get(name)
-            .map_or_else(|| library_arity(name), |entry| entry.arity)
+        self.types.get(name).map_or_else(
+            || self.facts(name).map_or(0, |facts| facts.arity),
+            |entry| entry.arity,
+        )
     }
 }

@@ -117,7 +117,13 @@
       "isNullable": false,
       "tsType": "string",
       "result": {
-        "reason": "an unknown primitive"
+        "shape": {
+          "kind": "string",
+          "isNullable": false
+        },
+        "tsType": "string",
+        "reader": "ValueKind.TEXT",
+        "zero": "\"\""
       }
     },
     {
@@ -449,7 +455,13 @@
       "isNullable": true,
       "tsType": "string",
       "result": {
-        "reason": "an unknown primitive"
+        "shape": {
+          "kind": "string",
+          "isNullable": false
+        },
+        "tsType": "string",
+        "reader": "ValueKind.TEXT",
+        "zero": "\"\""
       }
     },
     {

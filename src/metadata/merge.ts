@@ -62,6 +62,8 @@ export function mergeModels(models: readonly Model[]) {
     types: unionBy({
       lists: models.map(model => model.types),
       key: type => type.name
-    })
+    }),
+    // The first model wins where two have a class in common
+    classes: Object.fromEntries(models.toReversed().flatMap(model => Object.entries(model.classes)))
   };
 }

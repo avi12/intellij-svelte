@@ -1,9 +1,10 @@
 //! The URL of everything served, and the id behind a URL.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use percent_encoding::{percent_decode_str, utf8_percent_encode, AsciiSet, CONTROLS};
-use url::Url;
+use percent_encoding::{
+    percent_decode_str, utf8_percent_encode, AsciiSet, CONTROLS, NON_ALPHANUMERIC,
+};
 
 /// Project modules: `/@m/<page>/<absolute path>`, so a relative URL of a module is its neighbour.
 pub(crate) const MODULES: &str = "/@m/";
@@ -11,8 +12,6 @@ pub(crate) const MODULES: &str = "/@m/";
 pub(crate) const DEPENDENCIES: &str = "/@dep/";
 /// Files named by a stylesheet or a `?url` import.
 pub(crate) const FILES: &str = "/@file/";
-/// The prefix the core gives a dependency, before its file URL.
-const EXTERNAL: &str = "external:";
 /// Kept: `/` separates, and `:` follows a Windows drive.
 const ENCODED: &AsciiSet = &CONTROLS
     .add(b' ')
@@ -37,7 +36,7 @@ pub(crate) fn decode(path: &str) -> Option<String> {
         .map(std::borrow::Cow::into_owned)
 }
 
-/// A module id's path and its query (`raw`, `url`).
+/// A module id's path and its query (`raw`, `url`, or one the compiler knows).
 pub(crate) fn split(id: &str) -> (&str, Option<&str>) {
     id.split_once('?')
         .map_or((id, None), |(path, query)| (path, Some(query)))
@@ -46,7 +45,10 @@ pub(crate) fn split(id: &str) -> (&str, Option<&str>) {
 /// The URL of a page's module, at one version of it.
 pub(crate) fn module_url(page: usize, id: &str, version: &str) -> String {
     let (path, query) = split(id);
-    let query = query.map_or_else(String::new, |query| format!("&q={query}"));
+    // Its own `&` and `=` must not read as the URL's
+    let query = query.map_or_else(String::new, |query| {
+        format!("&q={}", utf8_percent_encode(query, NON_ALPHANUMERIC))
+    });
     format!("{MODULES}{page}/{}?v={version}{query}", encode(path))
 }
 
@@ -56,15 +58,9 @@ pub(crate) fn module_of(path: &str, query: &str) -> Option<(usize, String)> {
     let mut id = decode(file)?;
     if let Some(asked) = query.split('&').find_map(|part| part.strip_prefix("q=")) {
         id.push('?');
-        id.push_str(asked);
+        id.push_str(&decode(asked)?);
     }
     Some((page.parse().ok()?, id))
-}
-
-/// The file of a specifier the core left to the runtime.
-pub(crate) fn dependency_file(specifier: &str) -> Option<PathBuf> {
-    let url = specifier.strip_prefix(EXTERNAL)?;
-    Url::parse(url).ok()?.to_file_path().ok()
 }
 
 /// A path with forward slashes, as ids write them.
@@ -83,5 +79,9 @@ mod tests {
         let (path, query) = url.split_once('?').unwrap();
         assert_eq!(path, "/@m/2/C:/my%20project/a%23b.svg");
         assert_eq!(module_of(path, query), Some((2, id.to_owned())));
+        let id = "C:/p/a.svg?component&size=2";
+        let url = module_url(0, id, "x-1");
+        let (path, query) = url.split_once('?').unwrap();
+        assert_eq!(module_of(path, query), Some((0, id.to_owned())));
     }
 }

@@ -9,12 +9,18 @@ import com.avi12.intellijsvelte.ide.appearance.ThemeWatcher
 import com.avi12.intellijsvelte.ide.appearance.themePayload
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.language.ProviderChanges
+import com.avi12.intellijsvelte.split.SplitRelay
+import com.avi12.intellijsvelte.split.SplitRouting
+import com.avi12.intellijsvelte.split.SplitSide
+import com.avi12.intellijsvelte.split.connectToBackend
+import com.avi12.intellijsvelte.split.splitSide
 import com.avi12.intellijsvelte.surface.SurfaceRegistry
 import com.avi12.intellijsvelte.ui.UiHost
 import com.avi12.intellijsvelte.web.runtime.RuntimeEnvironment
 import com.avi12.intellijsvelte.wire.LineTransport
 import com.avi12.intellijsvelte.wire.MessageType
 import com.avi12.intellijsvelte.wire.Messenger
+import com.avi12.intellijsvelte.wire.RequestHandler
 import com.avi12.intellijsvelte.wire.RequestRouter
 import com.avi12.intellijsvelte.wire.describeFailure
 import com.intellij.openapi.Disposable
@@ -28,6 +34,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.function.Consumer
 
 /** One project's app: its Node process, the conversation with it, and the components it asked for. */
 @Service(Service.Level.PROJECT)
@@ -46,6 +53,18 @@ class HostService(
   @Volatile
   private var transport: LineTransport? = null
 
+  /** In a development run, the process that waits for an edit after the app's ended on its own. */
+  @Volatile
+  private var reviving: NodeProcess? = null
+
+  /** In remote development, which side of a split plugin this is. */
+  private val side = splitSide()
+  internal val relay = SplitRelay(isBackend = side == SplitSide.BACKEND)
+
+  /** Takes the lines for the app: its process, or on a frontend the backend that runs it. */
+  @Volatile
+  private var toApp: Consumer<String>? = null
+
   internal val surfaces = SurfaceRegistry(::send)
   internal val ui = UiHost(surfaces, ::send, log::warn)
   private val ideQueue = IdeQueue(coroutineScope)
@@ -58,7 +77,13 @@ class HostService(
       onFailure = ::fail,
       onShutdown = ::stop
     )
-  internal val messenger = Messenger({ transport?.send(it) }, RequestRouter(routes.table()), log::warn)
+  internal val messenger =
+    Messenger(
+      { toApp?.accept(it) },
+      RequestRouter(routes.table() + (SplitRouting.APP_RESTARTED to RequestHandler { _, _ -> reopenSurfaces({}) })),
+      log::warn,
+      SplitRouting.firstId(side)
+    )
 
   private val environment = EnvironmentReporter(::send, this)
 
@@ -91,6 +116,13 @@ class HostService(
   override fun dispose() = stop()
 
   private fun start() {
+    val isFrontend = side == SplitSide.FRONTEND
+    if (isFrontend) {
+      toApp = connectToBackend(project, messenger::receive)
+      // The app already greeted the backend: this wire is open as it connects
+      greeted()
+      return
+    }
     // The default project runs the app only for the New Project wizard, so the app skips what runs on a project
     val isWizardRun = project.isDefault
     val environment =
@@ -106,16 +138,57 @@ class HostService(
       if (!isStopping.get()) {
         project.service<SessionResources>().end()
         fail("The app's Node process ended with exit code $exitCode.\n\n${started.stderr.text()}")
+        reviveAtNextEdit()
       }
     }
-    transport = LineTransport(started.input, started.output, messenger::receive).also { it.start() }
+    val wire =
+      LineTransport(started.input, started.output) {
+        val isForScreen = relay.fromApp(it)
+        if (!isForScreen) {
+          messenger.receive(it)
+        }
+      }
+    transport = wire
+    toApp = Consumer(wire::send)
+    wire.start()
     if (isStopping.get()) {
       stop()
     }
   }
 
+  private fun reviveAtNextEdit() {
+    val script = NodeProcess.reviver(pluginPath()) ?: return
+    val waiting = NodeProcess.start(pluginPath(), script = script) { log.info("[revive] $it") }
+    reviving = waiting
+    waiting.onExit { exitCode ->
+      val isEdited = exitCode == 0 && !isStopping.get()
+      if (isEdited) {
+        startAgain()
+      }
+    }
+  }
+
+  private fun startAgain() {
+    transport?.close()
+    messenger.close()
+    relay.appStopped()
+    reopenSurfaces {
+      isStarted.set(false)
+      ensureStarted()
+    }
+  }
+
+  private fun reopenSurfaces(then: () -> Unit) {
+    onUiThread(project) {
+      ui.reset()
+      surfaces.recover()
+      then()
+    }
+  }
+
   private fun stop() {
     isStopping.set(true)
+    reviving?.stop()
     transport?.close()
     process?.stop()
   }
@@ -130,6 +203,13 @@ class HostService(
     val isStartedAgain = runs.incrementAndGet() > 1
     if (isStartedAgain) {
       project.service<ProviderChanges>().changed()
+    }
+    // A backend has no screen to describe: its frontend does that
+    val isBackend = side == SplitSide.BACKEND
+    if (isBackend) {
+      messenger.open {}
+      toApp?.let(relay::appStarted)
+      return
     }
     messenger.open {
       send(MessageType.THEME_CHANGED, themePayload())

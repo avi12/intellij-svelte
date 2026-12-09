@@ -10,6 +10,9 @@ use crate::app::App;
 use crate::args::Args;
 use crate::wire::PageReport;
 
+mod bundled;
+mod transforms;
+
 /// How long a test waits for what an edit sends the browser.
 const EVENT_WAIT: Duration = Duration::from_secs(20);
 
@@ -21,6 +24,8 @@ export const compile = source => ({
 });
 export const compileModule = compile;
 "#;
+
+const REACTIVITY: &str = "export const createSubscriber = () => () => {};";
 
 /// Puts the partial's text where the component names it, as Sass does with `@use`.
 fn config(mark: &str) -> String {
@@ -58,6 +63,16 @@ impl Served {
     }
 
     fn start_among(config_name: &str, settings: &str, files: &[(&str, &str)]) -> Self {
+        Self::start_asking(config_name, settings, files, &[])
+    }
+
+    /// `extra` are more arguments of the server, run in the project's folder.
+    fn start_asking(
+        config_name: &str,
+        settings: &str,
+        files: &[(&str, &str)],
+        extra: &[&str],
+    ) -> Self {
         let folder = tempfile::tempdir().unwrap();
         let write = |path: &str, content: &str| {
             let file = folder.path().join(path);
@@ -67,8 +82,9 @@ impl Served {
         write("package.json", r#"{"type":"module"}"#);
         write(
             "node_modules/svelte/package.json",
-            r#"{"type":"module","exports":{"./compiler":"./compiler.js"}}"#,
+            r#"{"type":"module","exports":{"./compiler":"./compiler.js","./reactivity":"./reactivity.js"}}"#,
         );
+        write("node_modules/svelte/reactivity.js", REACTIVITY);
         write("node_modules/svelte/compiler.js", COMPILER);
         write(config_name, settings);
         write("main.js", "import \"./App.svelte\";");
@@ -78,7 +94,7 @@ impl Served {
             write(path, content);
         }
         let root = folder.path().as_os_str().to_owned();
-        let arguments = [
+        let mut arguments = vec![
             OsString::from("--root"),
             root.clone(),
             OsString::from("--pages"),
@@ -86,6 +102,7 @@ impl Served {
             OsString::from("--port"),
             OsString::from("1"),
         ];
+        arguments.extend(extra.iter().map(OsString::from));
         let app = App::new(Args::parse(arguments).unwrap()).unwrap();
         let page = app.open(&folder.path().join("main.js")).unwrap();
         let events = page.connect().unwrap();
@@ -106,6 +123,29 @@ impl Served {
     fn served(&self) -> String {
         let page = self.app.page(0).unwrap();
         self.app.serve_module(&page, &self.component()).unwrap()
+    }
+
+    /// The code a page's module is served as, by its path in the project.
+    fn module(&self, path: &str) -> String {
+        let page = self.app.page(0).unwrap();
+        let id = page.entry.replace("main.js", path);
+        self.app.serve_module(&page, &id).unwrap()
+    }
+
+    /// Writes the file, with the module at `path` accepting its own update, and returns the event.
+    fn edit_under(&self, path: &str, edited: &str, content: &str) -> Value {
+        let page = self.app.page(0).unwrap();
+        page.report(&PageReport::Accepts {
+            id: page.entry.replace("main.js", path),
+            dependency: None,
+        });
+        std::fs::write(self.folder.path().join(edited), content).unwrap();
+        let event = self.events.recv_timeout(EVENT_WAIT).unwrap();
+        page.report(&PageReport::Applied {
+            is_ok: true,
+            message: None,
+        });
+        serde_json::from_str(&event).unwrap()
     }
 
     /// Writes the file and returns the update it sends, with the component accepting its own.

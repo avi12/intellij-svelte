@@ -10,11 +10,27 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.toJson
+import com.avi12.intellijsvelte.language.naming.declarationIndexName
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
 import com.intellij.openapi.application.smartReadAction
 import com.intellij.openapi.project.Project
 import com.intellij.util.indexing.ID
+
+/** `declarations:<language id>` asks a grammar language's own index. */
+private const val DECLARATIONS_PREFIX = "declarations:"
+
+private fun indexIdOf(name: String): String {
+  val isDeclarations = name.startsWith(DECLARATIONS_PREFIX)
+  if (isDeclarations) {
+    return declarationIndexName(name.removePrefix(DECLARATIONS_PREFIX))
+  }
+  val definition =
+    requireNotNull(IndexSettings.definitions.firstOrNull { it.name == name }) {
+      "This plugin has no index named $name: add entrypoints/$name.index.ts"
+    }
+  return definition.id
+}
 
 // What runs in the read action, rather than a suspend function that runs it: detekt resolves only the stdlib, so it
 // calls the modifier of such a function redundant
@@ -24,13 +40,10 @@ private fun <Answer> querying(
   query: IndexQueries.() -> Answer
 ): () -> Answer {
   val name = data.requireString(Field.NAME)
-  val definition =
-    requireNotNull(IndexSettings.definitions.firstOrNull { it.name == name }) {
-      "This plugin has no index named $name: add entrypoints/$name.index.ts"
-    }
+  val indexId = indexIdOf(name)
   return {
     val id =
-      checkNotNull(ID.findByName<String, List<Int>>(definition.id)) {
+      checkNotNull(ID.findByName<String, List<Int>>(indexId)) {
         "The IDE has not registered the index $name yet"
       }
     IndexQueries(project, id).query()

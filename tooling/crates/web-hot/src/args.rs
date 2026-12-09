@@ -11,10 +11,12 @@ use crate::serve::auth::Access;
 /// The usage line.
 pub(crate) const USAGE: &str = "--root <project> --pages <folder> --port <number> \
     [--alias <prefix>=<path>] [--define <name>=<expression>] [--watch <folder>] [--public <folder>] [--route <url suffix>=<file>] \
-    [--node <executable>] [--remote [--bind <address>] [--token <secret>]]";
+    [--transform <file>] [--compile <file name suffix>]     [--node <executable>] [--remote [--bind <address>] [--token <secret>]]";
 const ASSIGNMENT: char = '=';
 const DEFAULT_NODE: &str = "node";
 const REMOTE: &str = "--remote";
+/// What every installed package is built for, unless the project defines it otherwise.
+const ENVIRONMENT: (&str, &str) = ("process.env.NODE_ENV", "\"development\"");
 const DEFAULT_BIND: &str = "0.0.0.0";
 
 /// What one server serves.
@@ -26,7 +28,7 @@ pub(crate) struct Args {
     pub(crate) pages: PathBuf,
     pub(crate) port: u16,
     pub(crate) aliases: Vec<Mapping>,
-    /// Vite's `define`, as written, for the dependencies' bundler.
+    /// Vite's `define` and `process.env.NODE_ENV`, as written, for the dependencies' bundler.
     pub(crate) define_pairs: Vec<Define>,
     /// The same, checked, for the transform of the pages' own modules.
     pub(crate) defines: Defines,
@@ -36,6 +38,10 @@ pub(crate) struct Args {
     pub(crate) public: Option<PathBuf>,
     /// URL path suffixes answered by one file each.
     pub(crate) routes: Vec<Mapping>,
+    /// The module that makes JavaScript or CSS of files that are no component.
+    pub(crate) transform: Option<PathBuf>,
+    /// Suffixes of script files that go to the transform instead of being only type stripped.
+    pub(crate) compiled: Vec<String>,
     /// The Node executable the Svelte compiler runs in.
     pub(crate) node: String,
     /// Opt-in access from other machines; `None` keeps the server on the loopback addresses.
@@ -62,6 +68,8 @@ struct Given {
     public: Option<PathBuf>,
     routes: Vec<Mapping>,
     node: Option<String>,
+    transform: Option<PathBuf>,
+    compiled: Vec<String>,
     is_remote: bool,
     bind: Option<String>,
     token: Option<String>,
@@ -82,6 +90,8 @@ impl Given {
                 let (suffix, file) = mapping(flag, value)?;
                 self.routes.push((suffix, canonical(&file)?));
             }
+            "--transform" => self.transform = Some(PathBuf::from(value)),
+            "--compile" => self.compiled.push(text(flag, value)?),
             "--node" => self.node = Some(text(flag, value)?),
             "--bind" => self.bind = Some(text(flag, value)?),
             "--token" => self.token = Some(text(flag, value)?),
@@ -149,18 +159,30 @@ impl Args {
         }
         let remote = remote(given.is_remote, given.bind, given.token)?;
         let root = required(given.root, "--root")?;
+        // Relative to the project, as a package script would name it
+        let transform = given
+            .transform
+            .map(|file| canonical(&root.join(file)))
+            .transpose()?;
         let mut watched = given.watched;
         watched.extend(outside_folders(&root, &given.aliases));
+        let mut define_pairs = given.defines;
+        let (name, value) = ENVIRONMENT;
+        if !define_pairs.iter().any(|(defined, _)| defined == name) {
+            define_pairs.push((name.to_owned(), value.to_owned()));
+        }
         Ok(Self {
             root,
             pages: required(given.pages, "--pages")?,
             port: required(given.port, "--port")?,
             aliases: given.aliases,
-            defines: Defines::new(&given.defines)?,
-            define_pairs: given.defines,
+            defines: Defines::new(&define_pairs)?,
+            define_pairs,
             watched,
             public: given.public,
             routes: given.routes,
+            transform,
+            compiled: given.compiled,
             node: given.node.unwrap_or_else(|| DEFAULT_NODE.to_owned()),
             remote,
         })

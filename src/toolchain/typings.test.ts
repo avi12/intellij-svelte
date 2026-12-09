@@ -7,7 +7,7 @@ import { loadCachedModel } from "#src/metadata/loader.js";
 
 import { dummyAttributes, planExtension, planSample, renderExtensionTypings } from "./extensions.ts";
 
-const IDE_MODEL = loadCachedModel("WS-263.7307.202");
+const IDE_MODEL = loadCachedModel("WS-263.8311.213");
 const NEEDS_IDE_MODEL = {
   skip:
     IDE_MODEL === undefined
@@ -92,7 +92,7 @@ test(
     for (const result of refused) {
       assert.match(
         result.reason ?? "",
-        /Internal|XML attributes only|every keystroke|concrete class|cannot be answered|must be implemented|needs the attribute|constructor needs|Kotlin internal|Kotlin signature the model cannot show/u,
+        /Internal|XML attributes only|every keystroke|concrete class|cannot be answered|must be implemented|needs the attribute|constructor needs|Kotlin internal|is final|sealed/u,
         result.point
       );
     }

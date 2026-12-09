@@ -10,11 +10,8 @@ import { planSample } from "#src/toolchain/extensions.js";
 
 // Proves the generator on shapes: plans a sample of the IDE's own extension
 // points, writes the classes, and has the host's Gradle build compile them.
-//   bun run test:extensions --ide <IDE folder> [--count 40]
+//   bun run test:extensions --ide <IDE folder> [--count 40 | --all] [--internal] [--host <a copy of host/>]
 // Every point must compile, or be refused with a reason; the exit code is the compiler's.
-
-const SAMPLE_DIRECTORY = "host/build/extension-sample";
-const HOST_DIRECTORY = "host";
 
 const { values } = parseArgs({
   args: process.argv.slice(2).filter(argument => argument !== "--"),
@@ -25,6 +22,18 @@ const { values } = parseArgs({
     count: {
       type: "string",
       default: "40"
+    },
+    all: {
+      type: "boolean",
+      default: false
+    },
+    internal: {
+      type: "boolean",
+      default: false
+    },
+    host: {
+      type: "string",
+      default: "host"
     }
   }
 });
@@ -33,12 +42,16 @@ if (ideHome === undefined) {
   throw new Error(`pass --ide <IDE folder> or set ${IDE_HOME_VARIABLE}`);
 }
 
+// A copy keeps a long compile of every point out of the build folder other work uses
+const hostDirectory = values.host;
+const sampleDirectory = path.join(hostDirectory, "build/extension-sample");
 const model = await loadModel({ ideHome });
 const results = planSample({
   model,
-  count: Number(values.count)
+  count: values.all ? undefined : Number(values.count),
+  isInternalAllowed: values.internal
 });
-rmSync(SAMPLE_DIRECTORY, {
+rmSync(sampleDirectory, {
   recursive: true,
   force: true
 });
@@ -48,7 +61,7 @@ await Promise.all(
       return;
     }
 
-    const file = path.join(SAMPLE_DIRECTORY, planned.kotlin.path);
+    const file = path.join(sampleDirectory, planned.kotlin.path);
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, planned.kotlin.text);
   })
@@ -70,16 +83,16 @@ for (const [reason, points] of reasons) {
 // Points of other bundled plugins compile against them
 const bundledPlugins = [...new Set(built.flatMap(({ planned }) => planned?.plugin ?? []))];
 const gradle = spawnSync(
-  `"${path.resolve(HOST_DIRECTORY, GRADLE_WRAPPER)}"`,
+  `"${path.resolve(hostDirectory, GRADLE_WRAPPER)}"`,
   [
     "compileKotlin",
     "--offline",
     `-PideHome=${ideHome}`,
-    `-PextensionSample=${path.resolve(SAMPLE_DIRECTORY)}`,
+    `-PextensionSample=${path.resolve(sampleDirectory)}`,
     `-PbundledPlugins=${bundledPlugins.join(",")}`
   ],
   {
-    cwd: HOST_DIRECTORY,
+    cwd: hostDirectory,
     stdio: "inherit",
     shell: true
   }

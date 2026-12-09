@@ -1,5 +1,7 @@
 //! The grammar as `defineGrammar` of `intellij-svelte/grammar` writes it.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 /// A whole grammar: tokens, rules (the first is the whole file) and what the editor does with them.
@@ -37,6 +39,31 @@ pub struct Grammar {
     /// The text of the color settings page.
     #[serde(default)]
     pub sample: Option<String>,
+    /// For a template language, the token that is another language's text.
+    #[serde(default)]
+    pub template: Option<Template>,
+}
+
+/// The other language of a template language.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Template {
+    /// The token whose text is that language.
+    pub content: String,
+    /// The IDE's id of the language.
+    pub language: String,
+}
+
+/// When the items of a node go on lines of their own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum WrapStyle {
+    /// Those past the right margin.
+    IfLong,
+    /// All of them once the node does not fit.
+    ChopDown,
+    /// All of them.
+    Always,
 }
 
 /// What the formatter does: the rules it indents and the tokens, literals or named, it spaces.
@@ -55,6 +82,10 @@ pub struct Format {
     pub no_space_before: Vec<String>,
     /// Tokens with nothing after.
     pub no_space_after: Vec<String>,
+    /// Rules whose items wrap.
+    pub wrap: BTreeMap<String, WrapStyle>,
+    /// Rules whose items line up.
+    pub align: Vec<String>,
 }
 
 /// A token matched by a regular expression.

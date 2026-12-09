@@ -23,6 +23,35 @@ import java.util.concurrent.TimeUnit
 
 private const val ANSWER_TIMEOUT_SECONDS = 10L
 
+/** The refactorings of the caret, which need no selection. */
+private val CARET_ACTIONS = setOf(RefactoringAction.MOVE, RefactoringAction.CHANGE_SIGNATURE)
+
+/** What the dialog starts with: the file to move from, or the line whose signature changes. */
+private fun initialInput(
+  editor: Editor,
+  action: RefactoringAction
+): String {
+  val document = editor.document
+  return when (action) {
+    RefactoringAction.MOVE -> {
+      FileDocumentManager
+        .getInstance()
+        .getFile(document)
+        ?.path
+        .orEmpty()
+    }
+
+    RefactoringAction.CHANGE_SIGNATURE -> {
+      val line = document.getLineNumber(editor.caretModel.offset)
+      document.getText(TextRange(document.getLineStartOffset(line), document.getLineEndOffset(line))).trim()
+    }
+
+    else -> {
+      ""
+    }
+  }
+}
+
 /** The languages any refactoring entrypoint names. */
 internal fun refactoringLanguages(): Set<String> =
   LanguageKind.REFACTORING.providers.flatMapTo(mutableSetOf()) { it.settings.member(Field.LANGUAGES).stringsOrEmpty() }
@@ -99,16 +128,19 @@ internal fun refactor(
   val selection = editor.selectionModel
   val range = TextRange(selection.selectionStart, selection.selectionEnd)
   val call = RefactoringCall(editor, spec, snapshot, action, range)
-  val isInline = action == RefactoringAction.INLINE
-  if (isInline) {
+  val prompt = action.prompt
+  val isUnprompted = prompt == null
+  if (isUnprompted) {
     request(call)
     return
   }
-  if (range.isEmpty) {
+  val isExtraction = action !in CARET_ACTIONS
+  val hasNothingToExtract = isExtraction && range.isEmpty
+  if (hasNothingToExtract) {
     HintManager.getInstance().showErrorHint(editor, "Select what to extract")
     return
   }
-  val name = Messages.showInputDialog(project, "Name:", action.title, null)
+  val name = Messages.showInputDialog(project, prompt, action.title, null, initialInput(editor, action), null)
   val isDropped = name.isNullOrBlank() || editor.document.text != snapshot.text
   if (isDropped) {
     return

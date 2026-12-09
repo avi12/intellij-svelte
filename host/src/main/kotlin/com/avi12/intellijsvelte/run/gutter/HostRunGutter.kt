@@ -20,6 +20,7 @@ import com.avi12.intellijsvelte.run.HostConfigurationType
 import com.avi12.intellijsvelte.run.HostRunConfiguration
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
+import com.avi12.intellijsvelte.wire.TestField
 import com.intellij.execution.Executor
 import com.intellij.execution.ProgramRunnerUtil
 import com.intellij.execution.RunManager
@@ -42,7 +43,8 @@ internal data class GutterItem(
   val type: HostConfigurationType,
   val offset: Int,
   val name: String,
-  val options: JsonObject
+  val options: JsonObject,
+  val testUrl: String?
 )
 
 private const val TIMEOUT_MS = 2000L
@@ -90,7 +92,7 @@ internal class RunGutterAnswers(
       val offset = item.member(Field.OFFSET).intOrNull() ?: return@mapNotNull null
       val name = item.member(Field.NAME).stringOrNull() ?: return@mapNotNull null
       val options = item.member(Field.OPTIONS) as? JsonObject ?: return@mapNotNull null
-      GutterItem(type, offset, name, options)
+      GutterItem(type, offset, name, options, item.member(TestField.TEST_URL).stringOrNull())
     }
   }
 }
@@ -152,6 +154,8 @@ class HostRunGutter :
           )
         executors.map { RunGutterAction(item, it) }
       }
-    return Info(actions.first().templatePresentation.icon, actions.toTypedArray<AnAction>())
+    // A test's icon is its last result, as the IDE draws it beside its own tests
+    val testIcon = items.firstNotNullOfOrNull { it.testUrl }?.let { getTestStateIcon(it, element.project, false) }
+    return Info(testIcon ?: actions.first().templatePresentation.icon, actions.toTypedArray<AnAction>())
   }
 }

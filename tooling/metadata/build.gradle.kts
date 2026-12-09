@@ -13,6 +13,8 @@ repositories {
 dependencies {
   // Reads class files without loading them; a dependency of this tool only, never of a plugin
   implementation("org.ow2.asm:asm:9.10.1")
+  // Reads what Kotlin declares (properties, nullability, value classes), which the JVM signatures leave out
+  implementation("org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.21")
   testImplementation(platform("org.junit:junit-bom:6.1.3"))
   testImplementation("org.junit.jupiter:junit-jupiter")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")

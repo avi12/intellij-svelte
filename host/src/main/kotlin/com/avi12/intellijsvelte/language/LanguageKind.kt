@@ -42,7 +42,10 @@ internal enum class LanguageKind(
   SIGNATURE_HELP("signatureHelp", MessageType.SIGNATURE_HELP),
   CODE_VISION("codeVision", MessageType.CODE_VISION),
   CONSOLE_LINKS("consoleLinks", MessageType.CONSOLE_LINKS),
-  BEFORE_RUN("beforeRun", MessageType.BEFORE_RUN_TASK);
+  BEFORE_RUN("beforeRun", MessageType.BEFORE_RUN_TASK),
+  SURROUND("surround", MessageType.EXPAND_SURROUND),
+  TEMPLATE_FUNCTIONS("templateFunctions", MessageType.TEMPLATE_FUNCTION),
+  HIERARCHY("hierarchy", MessageType.HIERARCHY);
 
   /** Every provider of this kind; read once, since the properties are part of the plugin. */
   val providers: List<ProviderSpec> by HostSettings.derived { ProviderSpec.parseAll(HostSettings.valueOf(property)) }

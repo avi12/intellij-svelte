@@ -175,3 +175,27 @@ fn a_name_that_would_do_nothing_is_refused() {
         assert!(message.contains(expected), "{message}");
     }
 }
+
+#[test]
+fn compiles_wrapping_alignment_and_the_template_language() -> Result<(), Box<dyn std::error::Error>>
+{
+    let input = r#"{"key": "toy", "bracePairs": [], "grammar": {
+        "tokens": [{"name": "text", "pattern": {"source": "[a-z]+", "flags": ""}, "isSkipped": false, "color": null}],
+        "rules": [
+            {"name": "file", "isHidden": false, "body": {"type": "ref", "name": "list"}},
+            {"name": "list", "isHidden": false, "body": {"type": "ref", "name": "text"}}
+        ],
+        "format": {"wrap": {"list": "chopDown"}, "align": ["list"]},
+        "template": {"content": "text", "language": "HTML"}
+    }}"#;
+    let compiled: Value = serde_json::from_str(&compile_json(input)?)?;
+    assert_eq!(
+        compiled.pointer("/format/wrap/list"),
+        Some(&"chopDown".into())
+    );
+    assert_eq!(compiled.pointer("/format/align/0"), Some(&"list".into()));
+    assert_eq!(compiled.pointer("/template/language"), Some(&"HTML".into()));
+    let refused = compile_json(&input.replace("\"content\": \"text\"", "\"content\": \"nope\""));
+    assert!(refused.is_err_and(|error| error.to_string().contains("template.content")));
+    Ok(())
+}

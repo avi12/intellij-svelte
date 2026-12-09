@@ -13,10 +13,12 @@ import { styledThemeKind, themeKind } from "./cosmetics/theme.ts";
 import { bindKind } from "./definition.ts";
 import { EXECUTION_PROVIDER_KINDS } from "./execution/execution-provider-kinds.ts";
 import { runConfigurationKind } from "./execution/run-configuration.ts";
+import { ideTestKind } from "./execution/tests/ide-test.ts";
 import { extensionKind } from "./extension.ts";
 import { KINDS } from "./kinds.ts";
 import { EDITING_KINDS } from "./language/editing/editing-kinds.ts";
 import { injectionKind } from "./language/injection.ts";
+import { hierarchyKind } from "./language/insight/hierarchy.ts";
 import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
 import { indexKind } from "./navigation/file-index.ts";
 import { NAVIGATION_KINDS } from "./navigation/navigation-kinds.ts";
@@ -58,6 +60,7 @@ test("the registry lists every kind once, each naming its entrypoints by a `name
     themeKind.kind,
     styledThemeKind.kind,
     ...LANGUAGE_KINDS.map(kind => kind.kind),
+    hierarchyKind.kind,
     fileIconsKind.kind,
     editorTabsKind.kind,
     projectBadgesKind.kind,
@@ -79,6 +82,7 @@ test("the registry lists every kind once, each naming its entrypoints by a `name
     buildSystemKind.kind,
     buildToolKind.kind,
     runConfigurationKind.kind,
+    ideTestKind.kind,
     ...EXECUTION_PROVIDER_KINDS.map(kind => kind.kind)
   ]);
   assert.equal(new Set(names).size, names.length);

@@ -5,7 +5,7 @@ import { configSchema } from "#src/entrypoints/options.js";
 import { renderEntryModule } from "#src/pipeline/bundle/entry-module.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 
-import { kotlinString, settingsKind, settingsPageClass, SettingsParent } from "./settings.ts";
+import { settingsKind, settingsPageClass, SettingsParent } from "./settings.ts";
 
 const CONFIG = configSchema.parse({
   manifest: {
@@ -92,12 +92,6 @@ test("the host gets one class per page that names its surface and whether it tak
   assert.ok(!general.includes("openapi.project.Project"));
   assert.ok(project.includes("import com.intellij.openapi.project.Project\n"));
   assert.ok(project.includes('class SettingsPage1(project: Project) : HostConfigurable("settings:project", project)'));
-});
-
-test("a Kotlin string literal escapes what would end it, start a template or break the line", () => {
-  assert.equal(kotlinString("Todo"), '"Todo"');
-  assert.equal(kotlinString(String.raw`a"b\c$d`), String.raw`"a\"b\\c\$d"`);
-  assert.equal(kotlinString("a\nb\fc"), String.raw`"a\u000ab\u000cc"`);
 });
 
 test("the entry registers every page as a surface through one feature", async () => {

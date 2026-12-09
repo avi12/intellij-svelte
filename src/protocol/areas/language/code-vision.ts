@@ -27,7 +27,7 @@ const codeVisionEntrySchema = textRangeSchema.extend({
 export const codeVisionSchema = z.array(codeVisionEntrySchema);
 
 /** A click on what a provider returned: the provider and the id of the kept function. */
-export const clickSchema = z.object({
+const clickSchema = z.object({
   provider: z.string().min(1),
   clickId: z.string().min(1)
 });

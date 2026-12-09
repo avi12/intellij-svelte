@@ -54,11 +54,14 @@ file on disk.
 `tooling/crates/hot-core/tests/wire.json` holds one example of each; the Rust tests and `wire-mirror.test.ts` both
 check it.
 
-A module `id` is an absolute path with forward slashes, followed by `?raw` or `?url` when the import asked for that.
+A module `id` is an absolute path with forward slashes, followed by the import's query when it had one. The server
+answers `?raw` and `?url` itself; a file asked about in any other way goes to `compile`, its id with the query.
 `code` is ESM JavaScript whose static and literal dynamic import specifiers, and the dependencies of
 `import.meta.hot.accept`, the server has rewritten: a project module to its `id`; a dependency to
 `external:<absolute file URL>`. JavaScript keeps its text but for those literals; TypeScript is printed again with an
-inline source map. A project module is any file outside `node_modules`, a linked framework's `dist` included.
+inline source map. A project module is any file outside `node_modules`, a linked framework's `dist` included. A host
+whose profile serves dependencies (`web-hot`) gets installed packages as project modules too, their `CommonJS` files
+as `compile` requests.
 
 - runtime: `{"type":"fetch","requestId":1,"id":"..."}`
 - server: `{"type":"module","requestId":1,"id":"...","code":"..."}`
@@ -109,7 +112,7 @@ without one means `restart`.
 
 | Import                  | Module                                                                             |
 | ----------------------- | ---------------------------------------------------------------------------------- |
-| `.ts`, `.mts`           | types stripped, source map                                                         |
+| `.ts`, `.tsx`, `.mts`   | types and JSX stripped (`jsxImportSource` of the `tsconfig.json`), source map      |
 | `.js`, `.mjs`           | as written                                                                         |
 | any file with `?raw`    | its text as the default export                                                     |
 | any file with `?url`    | its absolute path as the default export, as an `assets/` import is                 |
@@ -142,7 +145,8 @@ replaced versions stay in memory until the process ends.
 
 ## Differences from Vite
 
-- Import queries other than `?raw` and `?url` are dropped; `?url` is a file path, not a served URL
+- Import queries other than `?raw` and `?url` mean nothing to `svelte-hot`'s compiler; `?url` is a file path, not a
+  served URL
 - `import.meta.glob` takes no alias patterns, no `base`, and no object `query`
 - A `.svelte.ts` module may only use erasable TypeScript, as in the package's other engines
 - A config's `vite` options beyond `resolve.alias` are refused
@@ -170,7 +174,7 @@ public folder changed: the open pages fetch it again where they show it.
 | `/<script under pages>`  | A bootstrap that starts `browser/client.js` for that entry                             |
 | `/<other file>`          | The file under `--pages`, else under `--public`                                        |
 | `/@m/<page>/<path>?v=`   | A module of a page: imports are URLs, `import.meta.hot` is its own                     |
-| `/@dep/<chunk>`          | Dependencies, pre-bundled together by Rolldown (`CommonJS` becomes ESM)                |
+| `/@dep/<chunk>`          | `CommonJS` dependencies, pre-bundled together by Rolldown into ESM                     |
 | `/@file/<path>`          | A file of the project named by a stylesheet or an asset import                         |
 | `/@web-hot/events?path=` | Server-sent events: `hello` (instance, page, entry URL), `update`, `restart`, `public` |
 | `/@web-hot/message`      | A page's `accepts`, `applied`, `invalidate` and `broken`                               |
@@ -183,8 +187,12 @@ public folder changed: the open pages fetch it again where they show it.
 - A server started again under an open page runs the page's entry anew in it
 - A dependency added during a run is bundled then; if it shares code that changed chunks, the open page may hold two
   copies until the user reloads it (the server says so)
-- A project module that imports a name from a `CommonJS` dependency is not supported: use its default export
-- Dependencies that ship uncompiled `.svelte` files are not supported: link them, so they are project files
+- ES modules and `.svelte` files of installed packages are served as the project's are, so an edit of one swaps in. An
+  edit inside a `CommonJS` package bundles the page's `CommonJS` dependencies again
+- Imports of names from a `CommonJS` package, `export * from` one included, read its default export; the names an
+  `export *` gives are those the package has when the Node child loads it
+- `.module.css` (and `.scss`, `.sass`) names stay current in an importer as they change; plain `.scss`, `.sass` and
+  `.mdx` compile with the project's `sass` and `@mdx-js/mdx`
 
 ## Fingerprint
 

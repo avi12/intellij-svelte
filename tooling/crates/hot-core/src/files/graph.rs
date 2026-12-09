@@ -109,6 +109,22 @@ impl ModuleGraph {
         ids.filter(|id| !id.as_path().exists()).cloned().collect()
     }
 
+    /// A file that is off the disk is never read again: each such id of `changed` gives way to the
+    /// modules that imported it, which either dropped the import or say that it does not resolve.
+    pub(crate) fn answer_for_removed(&self, changed: &mut BTreeSet<ModuleId>) {
+        let mut seen = BTreeSet::new();
+        while let Some(removed) = changed.iter().find(|id| !id.as_path().exists()).cloned() {
+            changed.remove(&removed);
+            let importers = self.nodes.get(&removed).map(|node| &node.importers);
+            let unseen = importers
+                .into_iter()
+                .flatten()
+                .filter(|id| !seen.contains(*id));
+            changed.extend(unseen.cloned());
+            seen.insert(removed);
+        }
+    }
+
     /// Whether `id` is off the disk and no module of the developer's own imports it, so nothing of
     /// it is left to run or to report.
     pub(crate) fn is_gone(&self, id: &ModuleId) -> bool {

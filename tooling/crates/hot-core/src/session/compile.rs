@@ -35,7 +35,8 @@ impl<O: Outbox> Session<O> {
     pub(super) fn fetch(&mut self, request_id: RequestId, id: &ModuleId) -> Result<()> {
         // A dependency is the host's to import, unless the import asks something of the file
         // that only the server answers
-        let is_foreign = id.is_dependency() && id.query().is_none();
+        let is_foreign =
+            !self.store.is_serving_dependencies() && id.is_dependency() && !id.has_query();
         let loaded = if is_foreign {
             Err(Error::Dependency(id.to_string()))
         } else {

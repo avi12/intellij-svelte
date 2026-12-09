@@ -4,10 +4,11 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use crate::extensions::jvm::kotlin_types::{
-    kotlin_type, no_arity, Arity, KotlinContext, TypeEnvironment, Unsupported,
+    kotlin_type, Arity, KotlinContext, TypeEnvironment, Unsupported,
 };
 use crate::extensions::jvm::signature::{ClassSignature, JvmType};
 use crate::extensions::model::IndexedModel;
+use crate::extensions::surface::erase::erase;
 use crate::extensions::surface::SurfaceError;
 
 /// Types that carry no abstract member a generated class would have to implement.
@@ -37,59 +38,89 @@ fn signature_of(
     }
 }
 
-/// What a type's type variables stand for, given the Kotlin text of the arguments it is extended with.
+/// A type argument a supertype is extended with: its Kotlin text, and its JVM type when it says one.
+pub(crate) type Argument = (String, Option<JvmType>);
+
+/// What a type's type variables stand for, given the arguments it is extended with.
 pub(crate) fn environment_of(
     model: &IndexedModel,
     position: usize,
-    texts: Vec<String>,
+    arguments: Vec<Argument>,
 ) -> Result<TypeEnvironment, SurfaceError> {
     let formals =
         signature_of(model, position)?.map_or(&[][..], |signature| signature.formals.as_slice());
-    let mut texts = texts.into_iter();
-    Ok(TypeEnvironment::new(
-        formals
-            .iter()
-            .map(|formal| {
-                (
-                    Arc::clone(&formal.name),
-                    texts.next().unwrap_or_else(|| ANY.to_owned()),
-                )
-            })
-            .collect(),
-    ))
+    let mut arguments = arguments.into_iter();
+    let mut entries = Vec::with_capacity(formals.len());
+    let mut erasures = Vec::new();
+    for formal in formals {
+        let (text, jvm_type) = arguments
+            .next()
+            .unwrap_or_else(|| (ANY.to_owned(), formal.bounds.first().cloned()));
+        entries.push((Arc::clone(&formal.name), text));
+        erasures.extend(jvm_type.map(|jvm_type| (Arc::clone(&formal.name), jvm_type)));
+    }
+    Ok(TypeEnvironment::new(entries).erased_as(erasures))
 }
 
-/// The type arguments a generated class gives its base type: each type parameter's bound, or `Any`; fails for a
-/// bound that refers to its own parameter.
-pub(crate) fn bound_texts(
+/// The type arguments a generated class gives its base type.
+#[derive(Debug, Default)]
+pub(crate) struct BaseArguments {
+    pub(crate) arguments: Vec<Argument>,
+    /// The type parameters the class declares itself, for those with several bounds, which no one type spells.
+    pub(crate) type_parameters: Vec<String>,
+    pub(crate) constraints: Vec<String>,
+}
+
+/// Each type parameter's bound, or `Any`; fails for a bound that refers to its own parameter.
+pub(crate) fn base_arguments(
     model: &IndexedModel,
     position: usize,
-) -> Result<Vec<String>, SurfaceError> {
+    arity: Arity<'_>,
+) -> Result<BaseArguments, SurfaceError> {
+    let mut base = BaseArguments::default();
     let Some(signature) = signature_of(model, position)? else {
-        return Ok(Vec::new());
+        return Ok(base);
     };
     let empty = TypeEnvironment::default();
     let context = KotlinContext {
         environment: &empty,
-        arity: &no_arity,
+        arity,
     };
-    signature
-        .formals
-        .iter()
-        .map(|formal| match formal.bounds.first() {
-            None => Ok(ANY.to_owned()),
-            Some(bound) if bound.class_name() == Some("java.lang.Object") => Ok(ANY.to_owned()),
-            Some(bound) => kotlin_type(bound, context).map_err(|_| {
-                let owner = model
-                    .type_at(position)
-                    .map_or("", |model_type| model_type.name.as_str());
+    let owner = model
+        .type_at(position)
+        .map_or("", |model_type| model_type.name.as_str());
+    for formal in &signature.formals {
+        // `Object & PsiElement` is bounded by what is not `Object`
+        let bounds: Vec<&JvmType> = formal
+            .bounds
+            .iter()
+            .filter(|bound| bound.class_name() != Some("java.lang.Object"))
+            .collect();
+        let texts = bounds
+            .iter()
+            .map(|bound| kotlin_type(bound, context))
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|_| {
                 SurfaceError::Unsupported(format!(
                     "{owner} has a type parameter {} whose bound refers to itself",
                     formal.name
                 ))
-            }),
-        })
-        .collect()
+            })?;
+        let text = match texts.as_slice() {
+            [] => ANY.to_owned(),
+            [bound] => bound.clone(),
+            several => {
+                let name = formal.name.to_string();
+                base.type_parameters.push(name.clone());
+                base.constraints
+                    .extend(several.iter().map(|bound| format!("{name} : {bound}")));
+                name
+            }
+        };
+        base.arguments
+            .push((text, bounds.first().map(|&bound| bound.clone())));
+    }
+    Ok(base)
 }
 
 struct Walker<'m, 'a> {
@@ -100,7 +131,7 @@ struct Walker<'m, 'a> {
 }
 
 impl<'m> Walker<'m, '_> {
-    fn parents(&self, visit: &Visit) -> Result<Vec<(&'m str, Vec<String>)>, SurfaceError> {
+    fn parents(&self, visit: &Visit) -> Result<Vec<(&'m str, Vec<Argument>)>, SurfaceError> {
         let model = self.model;
         let Some(model_type) = model.type_at(visit.position) else {
             return Ok(Vec::new());
@@ -121,16 +152,17 @@ impl<'m> Walker<'m, '_> {
             let JvmType::Class { name, args } = parent else {
                 continue;
             };
-            let texts = args
+            let arguments = args
                 .iter()
                 .map(|argument| {
-                    argument
-                        .jvm_type
-                        .as_ref()
-                        .map_or_else(|| Ok(ANY.to_owned()), |inner| kotlin_type(inner, context))
+                    let Some(inner) = &argument.jvm_type else {
+                        return Ok((ANY.to_owned(), None));
+                    };
+                    let erased = erase(inner, &[], &visit.environment);
+                    Ok((kotlin_type(inner, context)?, Some(erased)))
                 })
                 .collect::<Result<Vec<_>, Unsupported>>()?;
-            parents.push((&**name, texts));
+            parents.push((&**name, arguments));
         }
         Ok(parents)
     }
@@ -145,7 +177,7 @@ impl<'m> Walker<'m, '_> {
         }
         let parents = self.parents(&visit)?;
         self.visits.push(visit);
-        for (name, texts) in parents {
+        for (name, arguments) in parents {
             let Some(position) = model.mapped_type(name) else {
                 if MARKER_TYPES.contains(&name) {
                     continue;
@@ -155,7 +187,7 @@ impl<'m> Walker<'m, '_> {
                     model_type.name
                 )));
             };
-            let environment = environment_of(model, position, texts)?;
+            let environment = environment_of(model, position, arguments)?;
             self.walk(Visit {
                 position,
                 environment,

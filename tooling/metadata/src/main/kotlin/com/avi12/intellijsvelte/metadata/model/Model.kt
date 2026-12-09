@@ -6,7 +6,8 @@ internal data class Model(
   val depth: Int,
   val extensionPoints: List<ExtensionPoint>,
   val listenerTopics: List<ListenerTopic>,
-  val types: List<TypeInfo>
+  val types: List<TypeInfo>,
+  val classes: Map<String, ClassFacts>
 )
 
 internal data class ExtensionPoint(
@@ -61,7 +62,7 @@ internal data class Member(
   val isStatic: Boolean,
   val isAbstract: Boolean,
   val isFinal: Boolean,
-  val isKotlinProperty: Boolean?,
+  val kotlin: KotlinMember?,
   val isSuspend: Boolean,
   val apiStatus: List<String>
 )
@@ -69,7 +70,8 @@ internal data class Member(
 internal data class Parameter(
   val name: String?,
   val type: String,
-  val isNullable: Boolean?
+  val isNullable: Boolean?,
+  val nullableArguments: List<Int>? = null
 )
 
 /** The closed sets of words the model uses, each named once. */
@@ -86,6 +88,13 @@ internal object Words {
   const val KIND_ENUM = "enum"
   const val KIND_ANNOTATION = "annotation"
   const val KIND_UNKNOWN = "unknown"
+
+  const val MEMBER_FUNCTION = "function"
+  const val MEMBER_GETTER = "getter"
+  const val MEMBER_SETTER = "setter"
+
+  const val VARIANCE_IN = "in"
+  const val VARIANCE_OUT = "out"
 
   const val VIA_ATTRIBUTE = "attribute"
   const val VIA_TAG = "tag"

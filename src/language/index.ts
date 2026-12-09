@@ -15,6 +15,9 @@ export { hoverFeature } from "#src/app/features/language/hover.js";
 export { inlaysFeature } from "#src/app/features/language/markers/inlays.js";
 export { referencesFeature } from "#src/app/features/language/references.js";
 export { postfixFeature } from "#src/app/features/language/editing/postfix.js";
+export { surroundFeature } from "#src/app/features/language/editing/surround.js";
+export { templateFunctionsFeature } from "#src/app/features/language/editing/template-functions.js";
+export { hierarchyFeature } from "#src/app/features/language/hierarchy.js";
 export { buildSystemFeature } from "#src/app/features/project/build-system/build-system.js";
 export { logColumnFeature } from "#src/app/features/project/vcs/log-column.js";
 export { vcsFeature } from "#src/app/features/project/vcs/vcs.js";
@@ -32,3 +35,7 @@ export { symbolsFeature } from "#src/app/features/navigation/symbols.js";
 
 export { matchRanges, offsetAt, positionAt, wordAt } from "./text.ts";
 export type { DocumentPosition, LanguageDocument } from "#src/protocol/areas/language/language-document.js";
+export { parseXml } from "./xml/parse.ts";
+export type { XmlAttribute, XmlElement, XmlError } from "./xml/parse.ts";
+export { defineXmlSchema } from "./xml/schema.ts";
+export type { XmlAttributeSchema, XmlElementSchema, XmlSchema } from "./xml/schema.ts";

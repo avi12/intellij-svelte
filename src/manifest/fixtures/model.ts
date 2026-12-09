@@ -14,7 +14,8 @@ const POINT: ExtensionPoint = {
 
 /** A model small enough to read: one point of each sort the generator and the census tell apart. */
 export const FIXTURE_MODEL: Model = {
-  schemaVersion: 1,
+  schemaVersion: 2,
+  classes: {},
   build: "XX-1.2.3",
   depth: 1,
   extensionPoints: [

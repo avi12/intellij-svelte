@@ -1,0 +1,4 @@
+coroutines:
+  SuspendFunWithFlowReturnType:
+    # Every function of a `fleet.rpc.RemoteApi` must be `suspend`, one that streams its answer included
+    excludes: ["**/split/shared/WireApi.kt", "**/split/shared/**/WireApi.kt", "**/split/backend/**/BackendWire.kt"]

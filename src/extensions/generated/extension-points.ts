@@ -1,5 +1,5 @@
-// Generated from the metadata model of WS-263.7307.202. Do not edit: run `bun run gen:extensions`.
-// 1487 extension points an extension can be written for; 956 left out (see the catalog in API.md).
+// Generated from the metadata model of WS-263.8311.213. Do not edit: run `bun run gen:extensions`.
+// 1543 extension points an extension can be written for; 928 left out (see the catalog in API.md).
 import type { EnumValue, ExtensionPoint, Handle, MaybePromise, TaggedMap, IdeObject, OutCollection } from "../types.ts";
 
 interface Required_git4idea_checkin_GitCheckinExplicitMovementProvider {
@@ -132,7 +132,7 @@ interface Optional_com_intellij_lang_javascript_dialects_JSDialectSpecificHandle
   readonly createCustomIndexer?: (file: Handle<"com.intellij.psi.PsiFile">, indexBuilder: Handle<"com.intellij.lang.javascript.index.JSIndexContentBuilder">) => MaybePromise<IdeObject<"com.intellij.lang.javascript.index.JSCustomIndexer">>;
   readonly createJSQualifiedItemProcessor?: (sink: Handle<"com.intellij.lang.javascript.psi.resolve.ResultSink">, place: Handle<"com.intellij.psi.PsiElement">) => MaybePromise<IdeObject<"com.intellij.lang.javascript.psi.resolve.processors.JSQualifiedItemProcessor">>;
   readonly createJSResolveProcessorEx?: (name: string | null, place: Handle<"com.intellij.psi.PsiElement"> | null, executeHandler: Handle<"java.util.function.BiFunction">) => MaybePromise<IdeObject<"com.intellij.lang.javascript.psi.resolve.JSResolveProcessorEx">>;
-  readonly createQualifiedItemProcessor?: (sink: unknown, place: Handle<"com.intellij.psi.PsiElement">) => MaybePromise<IdeObject<"com.intellij.lang.javascript.psi.resolve.QualifiedItemProcessor">>;
+  readonly createQualifiedItemProcessor?: (sink: Handle<"com.intellij.lang.javascript.psi.resolve.ResultSink">, place: Handle<"com.intellij.psi.PsiElement">) => MaybePromise<IdeObject<"com.intellij.lang.javascript.psi.resolve.QualifiedItemProcessor">>;
   readonly createReferenceExpressionResolver?: (referenceExpression: Handle<"com.intellij.lang.javascript.psi.impl.JSReferenceExpressionImpl">, ignorePerformanceLimits: boolean) => MaybePromise<IdeObject<"com.intellij.psi.impl.source.resolve.ResolveCache$PolyVariantResolver">>;
   readonly createSinkResolveProcessor?: (resultSink: Handle<"com.intellij.lang.javascript.psi.resolve.ResultSink">) => MaybePromise<IdeObject<"com.intellij.lang.javascript.psi.resolve.JSSinkResolveProcessor">>;
   readonly createTypeGuard?: (element: Handle<"com.intellij.psi.PsiElement">) => MaybePromise<IdeObject<"com.intellij.lang.javascript.psi.types.guard.TypeScriptTypeGuard">>;
@@ -164,7 +164,7 @@ type Optional_com_intellij_lang_javascript_config_JSDirectFileReferenceResolverP
 
 interface Required_com_intellij_lang_javascript_psi_JSElementIndexingDataCalculator {
   readonly accepts: (arg0: Handle<"com.intellij.lang.javascript.psi.JSIndexingDataHolder">) => MaybePromise<boolean>;
-  readonly calculate: (arg0: unknown) => MaybePromise<IdeObject<"com.intellij.lang.javascript.psi.stubs.JSElementIndexingData"> | null | undefined>;
+  readonly calculate: (arg0: Handle<"com.intellij.lang.javascript.psi.JSIndexingDataHolder">) => MaybePromise<IdeObject<"com.intellij.lang.javascript.psi.stubs.JSElementIndexingData"> | null | undefined>;
 }
 type Optional_com_intellij_lang_javascript_psi_JSElementIndexingDataCalculator = Record<never, never>;
 
@@ -347,23 +347,23 @@ interface Optional_com_intellij_lang_javascript_psi_resolve_JSModuleReferenceCon
 }
 
 interface Required_com_intellij_javascript_nodejs_execution_runConfiguration_AbstractNodeRunConfigurationExtension {
-  readonly isApplicableFor: (arg0: unknown) => MaybePromise<boolean>;
+  readonly isApplicableFor: (arg0: Handle<"com.intellij.javascript.nodejs.execution.AbstractNodeTargetRunProfile">) => MaybePromise<boolean>;
 }
 interface Optional_com_intellij_javascript_nodejs_execution_runConfiguration_AbstractNodeRunConfigurationExtension {
   readonly checkConfiguration?: (configuration: Handle<"com.intellij.javascript.nodejs.execution.AbstractNodeTargetRunProfile">) => MaybePromise<void>;
-  readonly createEditor?: (configuration: unknown) => MaybePromise<IdeObject<"com.intellij.openapi.options.SettingsEditor"> | null | undefined>;
+  readonly createEditor?: (configuration: Handle<"com.intellij.javascript.nodejs.execution.AbstractNodeTargetRunProfile">) => MaybePromise<IdeObject<"com.intellij.openapi.options.SettingsEditor"> | null | undefined>;
   readonly createLaunchSession?: (configuration: Handle<"com.intellij.javascript.nodejs.execution.AbstractNodeTargetRunProfile">, environment: Handle<"com.intellij.execution.runners.ExecutionEnvironment">) => MaybePromise<IdeObject<"com.intellij.javascript.nodejs.execution.runConfiguration.NodeRunConfigurationLaunchSession"> | null | undefined>;
   readonly getEditorTitle?: string | null | undefined | (() => MaybePromise<string | null | undefined>);
   readonly shouldExtendMainEditor?: boolean | (() => MaybePromise<boolean>);
-  readonly attachToProcess?: (configuration: unknown, handler: Handle<"com.intellij.execution.process.ProcessHandler">, runnerSettings: Handle<"com.intellij.execution.configurations.RunnerSettings"> | null) => MaybePromise<void>;
+  readonly attachToProcess?: (configuration: Handle<"com.intellij.javascript.nodejs.execution.AbstractNodeTargetRunProfile">, handler: Handle<"com.intellij.execution.process.ProcessHandler">, runnerSettings: Handle<"com.intellij.execution.configurations.RunnerSettings"> | null) => MaybePromise<void>;
   readonly createFragments?: (configuration: unknown) => MaybePromise<readonly IdeObject<"com.intellij.openapi.options.SettingsEditor">[]>;
-  readonly extendCreatedConfiguration?: (configuration: unknown, location: Handle<"com.intellij.execution.Location">) => MaybePromise<void>;
-  readonly extendTemplateConfiguration?: (configuration: unknown) => MaybePromise<void>;
+  readonly extendCreatedConfiguration?: (configuration: Handle<"com.intellij.javascript.nodejs.execution.AbstractNodeTargetRunProfile">, location: Handle<"com.intellij.execution.Location">) => MaybePromise<void>;
+  readonly extendTemplateConfiguration?: (configuration: Handle<"com.intellij.javascript.nodejs.execution.AbstractNodeTargetRunProfile">) => MaybePromise<void>;
   readonly getSerializationId?: string | (() => MaybePromise<string>);
-  readonly patchCommandLine?: (configuration: unknown, runnerSettings: Handle<"com.intellij.execution.configurations.RunnerSettings"> | null, cmdLine: Handle<"com.intellij.execution.configurations.GeneralCommandLine">, runnerId: string, executor: Handle<"com.intellij.execution.Executor">) => MaybePromise<void>;
-  readonly readExternal?: (runConfiguration: unknown, element: Handle<"org.jdom.Element">) => MaybePromise<void>;
-  readonly validateConfiguration?: (configuration: unknown, isExecution: boolean) => MaybePromise<void>;
-  readonly writeExternal?: (runConfiguration: unknown, element: Handle<"org.jdom.Element">) => MaybePromise<void>;
+  readonly patchCommandLine?: (configuration: Handle<"com.intellij.javascript.nodejs.execution.AbstractNodeTargetRunProfile">, runnerSettings: Handle<"com.intellij.execution.configurations.RunnerSettings"> | null, cmdLine: Handle<"com.intellij.execution.configurations.GeneralCommandLine">, runnerId: string, executor: Handle<"com.intellij.execution.Executor">) => MaybePromise<void>;
+  readonly readExternal?: (runConfiguration: Handle<"com.intellij.javascript.nodejs.execution.AbstractNodeTargetRunProfile">, element: Handle<"org.jdom.Element">) => MaybePromise<void>;
+  readonly validateConfiguration?: (configuration: Handle<"com.intellij.javascript.nodejs.execution.AbstractNodeTargetRunProfile">, isExecution: boolean) => MaybePromise<void>;
+  readonly writeExternal?: (runConfiguration: Handle<"com.intellij.javascript.nodejs.execution.AbstractNodeTargetRunProfile">, element: Handle<"org.jdom.Element">) => MaybePromise<void>;
 }
 
 type Required_com_intellij_lang_javascript_library_JSPredefinedLibraryProvider = Record<never, never>;
@@ -405,8 +405,8 @@ type Optional_com_intellij_javascript_backend_spellchecker_JSSpellcheckerProvide
 
 interface Required_com_intellij_javascript_testing_watch_JsTestWatchProvider {
   readonly getRunConfigurationClass: IdeObject<"java.lang.Class"> | (() => MaybePromise<IdeObject<"java.lang.Class">>);
-  readonly isWatchEnabled: (arg0: unknown) => MaybePromise<boolean>;
-  readonly setWatchEnabled: (arg0: unknown, arg1: boolean) => MaybePromise<void>;
+  readonly isWatchEnabled: (arg0: Handle<"com.intellij.execution.configurations.RunConfiguration">) => MaybePromise<boolean>;
+  readonly setWatchEnabled: (arg0: Handle<"com.intellij.execution.configurations.RunConfiguration">, arg1: boolean) => MaybePromise<void>;
 }
 type Optional_com_intellij_javascript_testing_watch_JsTestWatchProvider = Record<never, never>;
 
@@ -548,10 +548,17 @@ interface Required_com_intellij_air_acp_runtime_registry_AcpRegistryLifecycleLis
 }
 type Optional_com_intellij_air_acp_runtime_registry_AcpRegistryLifecycleListener = Record<never, never>;
 
-interface Required_com_intellij_air_backend_session_api_AgentToolingExperimentProvider {
+interface Required_com_intellij_air_session_api_AgentToolingExperimentProvider {
   readonly experimentArm: number | null | undefined | (() => MaybePromise<number | null | undefined>);
 }
-type Optional_com_intellij_air_backend_session_api_AgentToolingExperimentProvider = Record<never, never>;
+type Optional_com_intellij_air_session_api_AgentToolingExperimentProvider = Record<never, never>;
+
+interface Required_com_intellij_air_frontend_llm_access_api_AiFeature {
+  readonly getApiTypes: readonly IdeObject<"com.intellij.air.frontend.llm.access.api.AirLlmAccessApiType">[] | (() => MaybePromise<readonly IdeObject<"com.intellij.air.frontend.llm.access.api.AirLlmAccessApiType">[]>);
+  readonly getDisplayName: string | (() => MaybePromise<string>);
+  readonly getId: string | (() => MaybePromise<string>);
+}
+type Optional_com_intellij_air_frontend_llm_access_api_AiFeature = Record<never, never>;
 
 interface Required_com_intellij_air_frontend_llm_api_AirByokProvider {
   readonly connection: (arg0: Handle<"com.intellij.air.frontend.llm.api.AirByokConfiguration">) => MaybePromise<IdeObject<"com.intellij.air.frontend.llm.api.AirByokConnection"> | null | undefined>;
@@ -570,6 +577,7 @@ interface Optional_com_intellij_air_frontend_llm_api_AirByokProvider {
   readonly connections?: (configuration: Handle<"com.intellij.air.frontend.llm.api.AirByokConfiguration">) => MaybePromise<TaggedMap<EnumValue<"com.intellij.air.shared.llm.AirLlmApiType">, IdeObject<"com.intellij.air.frontend.llm.api.AirByokConnection">>>;
   readonly getAuthorizationAction?: IdeObject<"com.intellij.air.frontend.llm.api.AirByokAuthorizationAction"> | null | undefined | (() => MaybePromise<IdeObject<"com.intellij.air.frontend.llm.api.AirByokAuthorizationAction"> | null | undefined>);
   readonly getSupportedApiTypes?: readonly EnumValue<"com.intellij.air.shared.llm.AirLlmApiType">[] | (() => MaybePromise<readonly EnumValue<"com.intellij.air.shared.llm.AirLlmApiType">[]>);
+  readonly getSupportsModelSelection?: boolean | (() => MaybePromise<boolean>);
   readonly getTelemetryProvider?: string | (() => MaybePromise<string>);
   readonly usesApiKey?: (settings: TaggedMap<string, string>) => MaybePromise<boolean>;
   readonly validate?: (configuration: Handle<"com.intellij.air.frontend.llm.api.AirByokConfiguration">) => MaybePromise<string | null | undefined>;
@@ -582,7 +590,7 @@ type Optional_com_intellij_air_codeNotes_ui_frontend_api_CodeNoteDiffLiveTargetP
 
 interface Required_com_intellij_air_codeNotes_ui_frontend_api_CodeNoteDiffOpener {
   readonly getKind: string | (() => MaybePromise<string>);
-  readonly open: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.air.codeNotes.api.CodeNoteDiffRef">, arg2: EnumValue<"com.intellij.air.codeNotes.api.CodeNoteDiffSide">, arg3: number | null) => MaybePromise<IdeObject<"com.intellij.air.codeNotes.api.CodeNoteDiffRef">>;
+  readonly open: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.air.codeNotes.api.CodeNoteDiffRef">, arg2: EnumValue<"com.intellij.air.codeNotes.api.CodeNoteDiffSide">, arg3: number | null) => MaybePromise<IdeObject<"com.intellij.air.codeNotes.api.CodeNoteDiffRef"> | null | undefined>;
 }
 type Optional_com_intellij_air_codeNotes_ui_frontend_api_CodeNoteDiffOpener = Record<never, never>;
 
@@ -602,9 +610,8 @@ interface Required_com_intellij_air_codeNotes_ui_frontend_api_CodeNoteDiffTextPr
 type Optional_com_intellij_air_codeNotes_ui_frontend_api_CodeNoteDiffTextProvider = Record<never, never>;
 
 interface Required_com_intellij_air_codeNotes_ui_frontend_api_CodeNotesEditorPolicy {
-  readonly codeReviewRuns: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"kotlinx.coroutines.flow.StateFlow">>;
-  readonly configure: (arg0: Handle<"com.intellij.openapi.project.Project"> | null) => MaybePromise<void>;
-  readonly getGutterAvailability: IdeObject<"kotlinx.coroutines.flow.StateFlow"> | (() => MaybePromise<IdeObject<"kotlinx.coroutines.flow.StateFlow">>);
+  readonly getCanAddNotes: IdeObject<"kotlinx.coroutines.flow.StateFlow"> | (() => MaybePromise<IdeObject<"kotlinx.coroutines.flow.StateFlow">>);
+  readonly isCodeReviewRunning: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<boolean>;
 }
 type Optional_com_intellij_air_codeNotes_ui_frontend_api_CodeNotesEditorPolicy = Record<never, never>;
 
@@ -620,10 +627,14 @@ interface Required_com_intellij_air_codeNotes_data_backend_api_CodeNoteParentPro
 }
 interface Optional_com_intellij_air_codeNotes_data_backend_api_CodeNoteParentProvider {
   readonly getAnchorContext?: (project: Handle<"com.intellij.openapi.project.Project">, parent: Handle<"com.intellij.air.codeNotes.api.CodeNoteParentRef">) => MaybePromise<IdeObject<"com.intellij.air.codeNotes.api.AnchorContext"> | null | undefined>;
+  readonly getNoteHeader?: (project: Handle<"com.intellij.openapi.project.Project">, parent: Handle<"com.intellij.air.codeNotes.api.CodeNoteParentRef">, finding: Handle<"com.intellij.air.codeNotes.api.model.Finding">) => MaybePromise<IdeObject<"com.intellij.air.codeNotes.data.backend.api.CodeNoteParentPresentation"> | null | undefined>;
   readonly getNoteStatus?: (project: Handle<"com.intellij.openapi.project.Project">, parent: Handle<"com.intellij.air.codeNotes.api.CodeNoteParentRef">, finding: Handle<"com.intellij.air.codeNotes.api.model.Finding">) => MaybePromise<string | null | undefined>;
   readonly getPolicy?: (project: Handle<"com.intellij.openapi.project.Project">, parent: Handle<"com.intellij.air.codeNotes.api.CodeNoteParentRef">) => MaybePromise<IdeObject<"com.intellij.air.codeNotes.data.backend.api.CodeNoteParentPolicy">>;
   readonly getTextPlaces?: (project: Handle<"com.intellij.openapi.project.Project">, parent: Handle<"com.intellij.air.codeNotes.api.CodeNoteParentRef">, text: Handle<"com.intellij.air.codeNotes.api.CodeNoteDiffText">) => MaybePromise<readonly IdeObject<"com.intellij.air.codeNotes.api.anchor.CodeNotePlace">[]>;
   readonly isHiddenByOwner?: (project: Handle<"com.intellij.openapi.project.Project">, parent: Handle<"com.intellij.air.codeNotes.api.CodeNoteParentRef">, finding: Handle<"com.intellij.air.codeNotes.api.model.Finding">) => MaybePromise<boolean>;
+  readonly noteCreated?: (project: Handle<"com.intellij.openapi.project.Project">, parent: Handle<"com.intellij.air.codeNotes.api.CodeNoteParentRef">, noteId: string, recipient: string | null) => MaybePromise<void>;
+  readonly notesRemoved?: (project: Handle<"com.intellij.openapi.project.Project">, removed: readonly Handle<"com.intellij.air.codeNotes.api.OwnedFinding">[]) => MaybePromise<void>;
+  readonly notesRestored?: (project: Handle<"com.intellij.openapi.project.Project">, restored: readonly Handle<"com.intellij.air.codeNotes.api.OwnedFinding">[]) => MaybePromise<void>;
   readonly openParent?: (project: Handle<"com.intellij.openapi.project.Project">, parent: Handle<"com.intellij.air.codeNotes.api.CodeNoteParentRef">, finding: Handle<"com.intellij.air.codeNotes.api.model.Finding">) => MaybePromise<boolean>;
   readonly placeNote?: (project: Handle<"com.intellij.openapi.project.Project">, parent: Handle<"com.intellij.air.codeNotes.api.CodeNoteParentRef">, option: Handle<"com.intellij.air.codeNotes.api.CodeNoteParentOptionRef"> | null, surface: Handle<"com.intellij.air.codeNotes.api.CodeNoteSurface">, anchor: Handle<"com.intellij.air.codeNotes.api.anchor.Anchor">) => MaybePromise<IdeObject<"com.intellij.air.codeNotes.data.backend.api.CodeNotePlacement">>;
 }
@@ -649,27 +660,12 @@ interface Required_com_intellij_air_frontend_session_view_gui_mcp_render_api_Mcp
 }
 type Optional_com_intellij_air_frontend_session_view_gui_mcp_render_api_McpContentRenderer = Record<never, never>;
 
-interface Required_com_intellij_air_light_extensions_contributions_LightExtensionContributionKind {
-  readonly getName: string | (() => MaybePromise<string>);
-  readonly getPayload: IdeObject<"kotlinx.serialization.KSerializer"> | (() => MaybePromise<IdeObject<"kotlinx.serialization.KSerializer">>);
-  readonly getSpec: IdeObject<"kotlinx.serialization.KSerializer"> | (() => MaybePromise<IdeObject<"kotlinx.serialization.KSerializer">>);
-  readonly register: (arg0: Handle<"com.intellij.air.light.extensions.contributions.LightExtensionRevision">, arg1: readonly unknown[]) => MaybePromise<void>;
-}
-interface Optional_com_intellij_air_light_extensions_contributions_LightExtensionContributionKind {
-  readonly getMethods?: readonly EnumValue<"com.intellij.air.light.extensions.protocol.HostMethod">[] | (() => MaybePromise<readonly EnumValue<"com.intellij.air.light.extensions.protocol.HostMethod">[]>);
-  readonly handle?: (revision: Handle<"com.intellij.air.light.extensions.contributions.LightExtensionRevision">, method: EnumValue<"com.intellij.air.light.extensions.protocol.HostMethod">, payload: unknown) => MaybePromise<void>;
-}
-
-interface Required_com_intellij_air_backend_session_launch_McpStreamUrlProvider {
-  readonly getStreamUrl: string | null | undefined | (() => MaybePromise<string | null | undefined>);
-}
-type Optional_com_intellij_air_backend_session_launch_McpStreamUrlProvider = Record<never, never>;
-
-interface Required_com_intellij_air_frontend_prompt_api_AgentPromptContextContributorBridge {
-  readonly collect: (arg0: Handle<"com.intellij.air.frontend.prompt.api.AgentPromptInvocationData">) => MaybePromise<readonly IdeObject<"com.intellij.air.frontend.prompt.api.AgentPromptContextItem">[]>;
-}
+type Required_com_intellij_air_frontend_prompt_api_AgentPromptContextContributorBridge = Record<never, never>;
 interface Optional_com_intellij_air_frontend_prompt_api_AgentPromptContextContributorBridge {
+  readonly collect?: (invocationData: Handle<"com.intellij.air.frontend.prompt.api.AgentPromptInvocationData">) => MaybePromise<readonly IdeObject<"com.intellij.air.frontend.prompt.api.AgentPromptContextItem">[]>;
+  readonly collectTabDrop?: (invocationData: Handle<"com.intellij.air.frontend.prompt.api.AgentPromptInvocationData">) => MaybePromise<readonly IdeObject<"com.intellij.air.frontend.prompt.api.AgentPromptContextItem">[]>;
   readonly getPhase?: string | (() => MaybePromise<string>);
+  readonly tabDropContentType?: (invocationData: Handle<"com.intellij.air.frontend.prompt.api.AgentPromptInvocationData">) => MaybePromise<string | null | undefined>;
 }
 
 interface Required_com_intellij_air_frontend_prompt_api_AgentPromptContextOwnerBridge {
@@ -683,6 +679,8 @@ interface Optional_com_intellij_air_frontend_prompt_api_AgentPromptContextOwnerB
   readonly draftItemsReturningToComposer?: (target: Handle<"com.intellij.air.frontend.prompt.api.AgentPromptDraftContextTarget">, items: readonly Handle<"com.intellij.air.frontend.prompt.api.AgentPromptContextItem">[]) => MaybePromise<void>;
   readonly draftSubmitted?: (receipt: Handle<"com.intellij.air.frontend.prompt.api.AgentPromptDraftSubmissionReceipt">) => MaybePromise<void>;
   readonly getSupportsDrafts?: boolean | (() => MaybePromise<boolean>);
+  readonly getTakesMarkedImages?: boolean | (() => MaybePromise<boolean>);
+  readonly imageMarkedUp?: (project: Handle<"com.intellij.openapi.project.Project">, item: Handle<"com.intellij.air.frontend.prompt.api.AgentPromptContextItem">, image: Handle<"java.awt.image.BufferedImage">) => MaybePromise<void>;
   readonly itemsReturningToComposer?: (target: Handle<"com.intellij.air.frontend.prompt.api.AgentPromptContextTarget">, items: readonly Handle<"com.intellij.air.frontend.prompt.api.AgentPromptContextItem">[]) => MaybePromise<void>;
   readonly observeDraftItems?: (target: Handle<"com.intellij.air.frontend.prompt.api.AgentPromptDraftContextTarget">) => MaybePromise<IdeObject<"kotlinx.coroutines.flow.Flow">>;
   readonly retainDraftSubmission?: (target: Handle<"com.intellij.air.frontend.prompt.api.AgentPromptDraftContextTarget">, items: readonly Handle<"com.intellij.air.frontend.prompt.api.AgentPromptContextItem">[]) => MaybePromise<IdeObject<"java.lang.AutoCloseable">>;
@@ -740,30 +738,44 @@ type Optional_com_intellij_air_frontend_prompt_api_AgentPromptSuggestionSeedsCon
 
 type Required_com_intellij_air_settings_AgentSettingsContributor = Record<never, never>;
 interface Optional_com_intellij_air_settings_AgentSettingsContributor {
+  readonly advancedGroups?: readonly IdeObject<"com.intellij.air.settings.AgentSettingsComponent">[] | (() => MaybePromise<readonly IdeObject<"com.intellij.air.settings.AgentSettingsComponent">[]>);
+  readonly agentCheckboxSettings?: (agentId: string) => MaybePromise<readonly IdeObject<"com.intellij.air.settings.AgentCheckboxSetting">[]>;
+  readonly agentDescription?: (agentId: string) => MaybePromise<string | null | undefined>;
   readonly checkboxSettings?: readonly IdeObject<"com.intellij.air.settings.AgentCheckboxSetting">[] | (() => MaybePromise<readonly IdeObject<"com.intellij.air.settings.AgentCheckboxSetting">[]>);
   readonly components?: readonly IdeObject<"com.intellij.air.settings.AgentSettingsComponent">[] | (() => MaybePromise<readonly IdeObject<"com.intellij.air.settings.AgentSettingsComponent">[]>);
   readonly createSessionConfigurable?: IdeObject<"com.intellij.openapi.options.UnnamedConfigurable"> | null | undefined | (() => MaybePromise<IdeObject<"com.intellij.openapi.options.UnnamedConfigurable"> | null | undefined>);
   readonly rootGroups?: readonly IdeObject<"com.intellij.air.settings.AgentSettingsComponent">[] | (() => MaybePromise<readonly IdeObject<"com.intellij.air.settings.AgentSettingsComponent">[]>);
 }
 
-interface Required_com_intellij_air_backend_session_api_AgentThreadArchiveListener {
-  readonly threadsArchived: (arg0: readonly Handle<"com.intellij.air.backend.session.api.ArchivedThreadInfo">[]) => MaybePromise<void>;
+interface Required_com_intellij_air_session_api_AgentThreadArchiveListener {
+  readonly threadsArchived: (arg0: readonly Handle<"com.intellij.air.session.api.ArchivedThreadInfo">[]) => MaybePromise<void>;
 }
-interface Optional_com_intellij_air_backend_session_api_AgentThreadArchiveListener {
-  readonly threadsUnarchived?: (unarchived: readonly Handle<"com.intellij.air.backend.session.api.ArchivedThreadInfo">[]) => MaybePromise<void>;
+interface Optional_com_intellij_air_session_api_AgentThreadArchiveListener {
+  readonly threadsDeleted?: (deleted: readonly Handle<"com.intellij.air.session.api.ArchivedThreadInfo">[]) => MaybePromise<void>;
+  readonly threadsUnarchived?: (unarchived: readonly Handle<"com.intellij.air.session.api.ArchivedThreadInfo">[]) => MaybePromise<void>;
 }
 
-interface Required_com_intellij_air_backend_session_cost_AgentThreadUsageCostCalculator {
-  readonly calculateCost: (arg0: Handle<"com.intellij.air.backend.session.cost.AgentThreadUsageSnapshot">) => MaybePromise<IdeObject<"com.intellij.air.shared.core.thread.AgentThreadCost">>;
+interface Required_com_intellij_air_session_launch_AgentThreadLaunchContributor {
+  readonly contribute: (arg0: string, arg1: string | null, arg2: string, arg3: Handle<"com.intellij.air.shared.core.identity.AgentSessionId"> | null, arg4: Handle<"com.intellij.air.shared.core.thread.AgentThreadLaunchSpec">) => MaybePromise<IdeObject<"com.intellij.air.shared.core.thread.AgentThreadLaunchSpec">>;
 }
-interface Optional_com_intellij_air_backend_session_cost_AgentThreadUsageCostCalculator {
+type Optional_com_intellij_air_session_launch_AgentThreadLaunchContributor = Record<never, never>;
+
+interface Required_com_intellij_air_session_launch_AgentThreadLaunchSpecAugmenter {
+  readonly augment: (arg0: string, arg1: string | null, arg2: string, arg3: Handle<"com.intellij.air.shared.core.thread.AgentThreadLaunchSpec">) => MaybePromise<IdeObject<"com.intellij.air.shared.core.thread.AgentThreadLaunchSpec">>;
+}
+type Optional_com_intellij_air_session_launch_AgentThreadLaunchSpecAugmenter = Record<never, never>;
+
+interface Required_com_intellij_air_session_cost_AgentThreadUsageCostCalculator {
+  readonly calculateCost: (arg0: Handle<"com.intellij.air.session.cost.AgentThreadUsageSnapshot">) => MaybePromise<IdeObject<"com.intellij.air.shared.core.thread.AgentThreadCost">>;
+}
+interface Optional_com_intellij_air_session_cost_AgentThreadUsageCostCalculator {
   readonly resolvePricingRevision?: IdeObject<"kotlinx.coroutines.flow.StateFlow"> | (() => MaybePromise<IdeObject<"kotlinx.coroutines.flow.StateFlow">>);
 }
 
-interface Required_com_intellij_air_backend_session_api_AgentThreadViewSurfaceLifecycleListener {
-  readonly surfaceLifecycleChanged: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: EnumValue<"com.intellij.air.backend.session.api.AgentThreadViewSurfaceLifecyclePhase">, arg2: Handle<"com.intellij.air.shared.session.AgentThreadViewSelection"> | null, arg3: Handle<"com.intellij.air.shared.session.AgentThreadViewSurfaceKey"> | null) => MaybePromise<void>;
+interface Required_com_intellij_air_session_api_AgentThreadViewSurfaceLifecycleListener {
+  readonly surfaceLifecycleChanged: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: EnumValue<"com.intellij.air.session.api.AgentThreadViewSurfaceLifecyclePhase">, arg2: Handle<"com.intellij.air.shared.session.AgentThreadViewSelection"> | null, arg3: string | null) => MaybePromise<void>;
 }
-type Optional_com_intellij_air_backend_session_api_AgentThreadViewSurfaceLifecycleListener = Record<never, never>;
+type Optional_com_intellij_air_session_api_AgentThreadViewSurfaceLifecycleListener = Record<never, never>;
 
 interface Required_com_intellij_psi_targets_AliasingPsiTargetMapper {
   readonly getTargets: (arg0: Handle<"com.intellij.pom.PomTarget">) => MaybePromise<readonly IdeObject<"com.intellij.psi.targets.AliasingPsiTarget">[]>;
@@ -783,7 +795,7 @@ interface Optional_com_intellij_execution_filters_Filter {
 }
 
 interface Required_com_intellij_unscramble_StacktraceTabContentProvider {
-  readonly createRunTabDescriptor: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string) => MaybePromise<IdeObject<"com.intellij.execution.ui.RunContentDescriptor">>;
+  readonly createRunTabDescriptor: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string) => MaybePromise<IdeObject<"com.intellij.execution.ui.RunContentDescriptor"> | null | undefined>;
 }
 type Optional_com_intellij_unscramble_StacktraceTabContentProvider = Record<never, never>;
 
@@ -807,6 +819,15 @@ interface Optional_com_intellij_openapi_application_ApplicationStarter {
   readonly main?: (args: readonly string[]) => MaybePromise<void>;
   readonly premain?: (args: readonly string[]) => MaybePromise<void>;
   readonly processExternalCommandLine?: (args: readonly string[], currentDirectory: string | null) => MaybePromise<IdeObject<"com.intellij.ide.CliResult">>;
+}
+
+interface Required_com_intellij_openapi_components_PersistentStateComponent {
+  readonly getState: unknown | null | undefined | (() => MaybePromise<unknown | null | undefined>);
+  readonly loadState: (arg0: unknown) => MaybePromise<void>;
+}
+interface Optional_com_intellij_openapi_components_PersistentStateComponent {
+  readonly initializeComponent?: () => MaybePromise<void>;
+  readonly noStateLoaded?: () => MaybePromise<void>;
 }
 
 interface Required_com_intellij_application_options_editor_AutoImportOptionsProvider {
@@ -936,6 +957,20 @@ interface Required_com_intellij_refactoring_changeSignature_ChangeSignatureUsage
 }
 type Optional_com_intellij_refactoring_changeSignature_ChangeSignatureUsageProvider = Record<never, never>;
 
+interface Required_com_intellij_refactoring_changeSignature_inplace_LanguageChangeSignatureDetector {
+  readonly createInitialChangeInfo: (arg0: Handle<"com.intellij.psi.PsiElement">) => MaybePromise<IdeObject<"com.intellij.refactoring.changeSignature.ChangeInfo">>;
+  readonly createNextChangeInfo: (arg0: string, arg1: Handle<"com.intellij.refactoring.changeSignature.ChangeInfo">, arg2: boolean) => MaybePromise<IdeObject<"com.intellij.refactoring.changeSignature.ChangeInfo"> | null | undefined>;
+  readonly getFileType: IdeObject<"com.intellij.openapi.fileTypes.FileType"> | (() => MaybePromise<IdeObject<"com.intellij.openapi.fileTypes.FileType">>);
+  readonly getHighlightingRange: (arg0: Handle<"com.intellij.refactoring.changeSignature.ChangeInfo">) => MaybePromise<IdeObject<"com.intellij.openapi.util.TextRange">>;
+  readonly ignoreChanges: (arg0: Handle<"com.intellij.psi.PsiElement">) => MaybePromise<boolean>;
+  readonly isChangeSignatureAvailableOnElement: (arg0: Handle<"com.intellij.psi.PsiElement">, arg1: Handle<"com.intellij.refactoring.changeSignature.ChangeInfo">) => MaybePromise<boolean>;
+  readonly performChange: (arg0: Handle<"com.intellij.refactoring.changeSignature.ChangeInfo">, arg1: Handle<"com.intellij.openapi.editor.Editor">, arg2: string) => MaybePromise<void>;
+}
+interface Optional_com_intellij_refactoring_changeSignature_inplace_LanguageChangeSignatureDetector {
+  readonly extractSignature?: (initialChangeInfo: Handle<"com.intellij.refactoring.changeSignature.ChangeInfo">) => MaybePromise<string>;
+  readonly getMethodSignaturePreview?: (info: Handle<"com.intellij.refactoring.changeSignature.ChangeInfo">, deleteRanges: OutCollection<IdeObject<"com.intellij.openapi.util.TextRange">>, newRanges: OutCollection<IdeObject<"com.intellij.openapi.util.TextRange">>) => MaybePromise<string>;
+}
+
 interface Required_com_intellij_openapi_vcs_changes_ui_ChangesGroupingPolicyFactory {
   readonly createGroupingPolicy: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"javax.swing.tree.DefaultTreeModel">) => MaybePromise<IdeObject<"com.intellij.openapi.vcs.changes.ui.ChangesGroupingPolicy">>;
 }
@@ -1031,6 +1066,26 @@ interface Optional_com_intellij_codeInsight_codeVision_settings_CodeVisionSettin
   readonly getDefaultPosition?: string | (() => MaybePromise<string>);
 }
 
+interface Required_com_intellij_codeInsight_codeVision_CodeVisionProvider {
+  readonly getDefaultAnchor: string | (() => MaybePromise<string>);
+  readonly getId: string | (() => MaybePromise<string>);
+  readonly getName: string | (() => MaybePromise<string>);
+  readonly getRelativeOrderings: readonly IdeObject<"com.intellij.codeInsight.codeVision.CodeVisionRelativeOrdering">[] | (() => MaybePromise<readonly IdeObject<"com.intellij.codeInsight.codeVision.CodeVisionRelativeOrdering">[]>);
+  readonly precomputeOnUiThread: (arg0: Handle<"com.intellij.openapi.editor.Editor">) => MaybePromise<unknown>;
+}
+interface Optional_com_intellij_codeInsight_codeVision_CodeVisionProvider {
+  readonly computeCodeVision?: (editor: Handle<"com.intellij.openapi.editor.Editor">, uiData: unknown) => MaybePromise<IdeObject<"com.intellij.codeInsight.codeVision.CodeVisionState">>;
+  readonly computeForEditor?: (editor: Handle<"com.intellij.openapi.editor.Editor">, uiData: unknown) => MaybePromise<readonly IdeObject<"kotlin.Pair">[]>;
+  readonly getGroupId?: string | (() => MaybePromise<string>);
+  readonly getPlaceholderCollector?: (editor: Handle<"com.intellij.openapi.editor.Editor">, psiFile: Handle<"com.intellij.psi.PsiFile"> | null) => MaybePromise<IdeObject<"com.intellij.codeInsight.codeVision.CodeVisionPlaceholderCollector"> | null | undefined>;
+  readonly getSingleEntryPerLine?: boolean | (() => MaybePromise<boolean>);
+  readonly handleClick?: (editor: Handle<"com.intellij.openapi.editor.Editor">, textRange: Handle<"com.intellij.openapi.util.TextRange">, entry: Handle<"com.intellij.codeInsight.codeVision.CodeVisionEntry">) => MaybePromise<void>;
+  readonly handleExtraAction?: (editor: Handle<"com.intellij.openapi.editor.Editor">, textRange: Handle<"com.intellij.openapi.util.TextRange">, entry: Handle<"com.intellij.codeInsight.codeVision.CodeVisionEntry">, actionId: string) => MaybePromise<void>;
+  readonly isAvailableFor?: (project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<boolean>;
+  readonly preparePreview?: (editor: Handle<"com.intellij.openapi.editor.Editor">, file: Handle<"com.intellij.psi.PsiFile">) => MaybePromise<void>;
+  readonly shouldRecomputeForEditor?: (editor: Handle<"com.intellij.openapi.editor.Editor">, uiData: unknown | null) => MaybePromise<boolean>;
+}
+
 interface Required_com_intellij_codeInsight_codeVision_CodeVisionProviderFactory {
   readonly createProviders: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"kotlin.sequences.Sequence">>;
 }
@@ -1043,6 +1098,7 @@ interface Optional_com_intellij_codeInsight_completion_command_CommandCompletion
   readonly isApplicable?: (psiFile: Handle<"com.intellij.psi.PsiFile">, offset: number) => MaybePromise<boolean>;
   readonly isApplicableForHost?: (psiFile: Handle<"com.intellij.psi.PsiFile">, offset: number) => MaybePromise<boolean>;
   readonly filterSuffix?: string | null | undefined | (() => MaybePromise<string | null | undefined>);
+  readonly suffix?: string | (() => MaybePromise<string>);
   readonly supportFiltersWithDoublePrefix?: boolean | (() => MaybePromise<boolean>);
   readonly isDumbAware?: boolean | (() => MaybePromise<boolean>);
 }
@@ -1061,6 +1117,7 @@ interface Optional_com_intellij_codeInsight_completion_command_CommandProvider {
 type Required_com_intellij_codeInsight_completion_command_CommandCompletionSuffixProvider = Record<never, never>;
 interface Optional_com_intellij_codeInsight_completion_command_CommandCompletionSuffixProvider {
   readonly filterSuffix?: string | null | undefined | (() => MaybePromise<string | null | undefined>);
+  readonly suffix?: string | (() => MaybePromise<string>);
   readonly supportFiltersWithDoublePrefix?: boolean | (() => MaybePromise<boolean>);
 }
 
@@ -1106,6 +1163,15 @@ interface Required_com_intellij_codeInsight_hints_declarative_InlayHintsProvider
 interface Optional_com_intellij_codeInsight_hints_declarative_InlayHintsProvider {
   readonly isDumbAware?: boolean | (() => MaybePromise<boolean>);
 }
+
+interface Required_com_intellij_codeInsight_hints_declarative_InlayHintsCustomSettingsProvider {
+  readonly createComponent: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.lang.Language">) => MaybePromise<IdeObject<"javax.swing.JComponent">>;
+  readonly getSettingsCopy: unknown | (() => MaybePromise<unknown>);
+  readonly isDifferentFrom: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: unknown) => MaybePromise<boolean>;
+  readonly persistSettings: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: unknown, arg2: Handle<"com.intellij.lang.Language">) => MaybePromise<void>;
+  readonly putSettings: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: unknown, arg2: Handle<"com.intellij.lang.Language">) => MaybePromise<void>;
+}
+type Optional_com_intellij_codeInsight_hints_declarative_InlayHintsCustomSettingsProvider = Record<never, never>;
 
 interface Required_com_intellij_codeInsight_hints_declarative_InlayHintsProviderFactory {
   readonly getProviderInfo: (arg0: Handle<"com.intellij.lang.Language">, arg1: string) => MaybePromise<IdeObject<"com.intellij.codeInsight.hints.declarative.InlayProviderInfo"> | null | undefined>;
@@ -1162,6 +1228,27 @@ interface Required_com_intellij_codeInsight_hints_InlayHintsSwitch {
 }
 type Optional_com_intellij_codeInsight_hints_InlayHintsSwitch = Record<never, never>;
 
+interface Required_com_intellij_codeInsight_hints_InlayHintsProvider {
+  readonly createConfigurable: (arg0: unknown) => MaybePromise<IdeObject<"com.intellij.codeInsight.hints.ImmediateConfigurable">>;
+  readonly createSettings: unknown | (() => MaybePromise<unknown>);
+  readonly getCollectorFor: (arg0: Handle<"com.intellij.psi.PsiFile">, arg1: Handle<"com.intellij.openapi.editor.Editor">, arg2: unknown, arg3: Handle<"com.intellij.codeInsight.hints.InlayHintsSink">) => MaybePromise<IdeObject<"com.intellij.codeInsight.hints.InlayHintsCollector"> | null | undefined>;
+  readonly getKey: IdeObject<"com.intellij.codeInsight.hints.SettingsKey"> | (() => MaybePromise<IdeObject<"com.intellij.codeInsight.hints.SettingsKey">>);
+  readonly getName: string | (() => MaybePromise<string>);
+  readonly getPreviewText: string | null | undefined | (() => MaybePromise<string | null | undefined>);
+}
+interface Optional_com_intellij_codeInsight_hints_InlayHintsProvider {
+  readonly createFile?: (project: Handle<"com.intellij.openapi.project.Project">, fileType: Handle<"com.intellij.openapi.fileTypes.FileType">, document: Handle<"com.intellij.openapi.editor.Document">) => MaybePromise<IdeObject<"com.intellij.psi.PsiFile">>;
+  readonly getCaseDescription?: (arg0: Handle<"com.intellij.codeInsight.hints.ImmediateConfigurable$Case">) => MaybePromise<string | null | undefined>;
+  readonly getDescription?: string | null | undefined | (() => MaybePromise<string | null | undefined>);
+  readonly getGroup?: string | (() => MaybePromise<string>);
+  readonly getPlaceholdersCollectorFor?: (file: Handle<"com.intellij.psi.PsiFile">, editor: Handle<"com.intellij.openapi.editor.Editor">, settings: unknown, sink: Handle<"com.intellij.codeInsight.hints.InlayHintsSink">) => MaybePromise<IdeObject<"com.intellij.codeInsight.hints.InlayHintsCollector"> | null | undefined>;
+  readonly getProperty?: (key: string) => MaybePromise<string | null | undefined>;
+  readonly getSettingsLanguage?: (language: Handle<"com.intellij.lang.Language">) => MaybePromise<IdeObject<"com.intellij.lang.Language">>;
+  readonly isLanguageSupported?: (language: Handle<"com.intellij.lang.Language">) => MaybePromise<boolean>;
+  readonly isVisibleInSettings?: boolean | (() => MaybePromise<boolean>);
+  readonly preparePreview?: (editor: Handle<"com.intellij.openapi.editor.Editor">, file: Handle<"com.intellij.psi.PsiFile">, settings: unknown) => MaybePromise<void>;
+}
+
 type Required_com_intellij_codeInsight_hints_InlayHintsProviderFactory = Record<never, never>;
 interface Optional_com_intellij_codeInsight_hints_InlayHintsProviderFactory {
   readonly getLanguages?: readonly IdeObject<"com.intellij.lang.Language">[] | (() => MaybePromise<readonly IdeObject<"com.intellij.lang.Language">[]>);
@@ -1175,6 +1262,29 @@ interface Optional_com_intellij_codeInsight_highlighting_TooltipLinkHandler {
   readonly getDescription?: (refSuffix: string, editor: Handle<"com.intellij.openapi.editor.Editor">) => MaybePromise<string | null | undefined>;
   readonly getDescriptionTitle?: (refSuffix: string, editor: Handle<"com.intellij.openapi.editor.Editor">) => MaybePromise<string>;
   readonly handleLink?: (refSuffix: string, editor: Handle<"com.intellij.openapi.editor.Editor">) => MaybePromise<boolean>;
+}
+
+interface Required_com_intellij_lang_parameterInfo_ParameterInfoHandler {
+  readonly findElementForParameterInfo: (arg0: Handle<"com.intellij.lang.parameterInfo.CreateParameterInfoContext">) => MaybePromise<IdeObject<"com.intellij.psi.PsiElement"> | null | undefined>;
+  readonly findElementForUpdatingParameterInfo: (arg0: Handle<"com.intellij.lang.parameterInfo.UpdateParameterInfoContext">) => MaybePromise<IdeObject<"com.intellij.psi.PsiElement"> | null | undefined>;
+  readonly showParameterInfo: (arg0: Handle<"com.intellij.psi.PsiElement">, arg1: Handle<"com.intellij.lang.parameterInfo.CreateParameterInfoContext">) => MaybePromise<void>;
+  readonly updateParameterInfo: (arg0: Handle<"com.intellij.psi.PsiElement">, arg1: Handle<"com.intellij.lang.parameterInfo.UpdateParameterInfoContext">) => MaybePromise<void>;
+  readonly updateUI: (arg0: unknown, arg1: Handle<"com.intellij.lang.parameterInfo.ParameterInfoUIContext">) => MaybePromise<void>;
+}
+interface Optional_com_intellij_lang_parameterInfo_ParameterInfoHandler {
+  readonly couldShowInLookup?: boolean | (() => MaybePromise<boolean>);
+  readonly createBottomComponent?: IdeObject<"javax.swing.JComponent"> | null | undefined | (() => MaybePromise<IdeObject<"javax.swing.JComponent"> | null | undefined>);
+  readonly dispose?: (context: Handle<"com.intellij.lang.parameterInfo.DeleteParameterInfoContext">) => MaybePromise<void>;
+  readonly getParameterCloseChars?: string | null | undefined | (() => MaybePromise<string | null | undefined>);
+  readonly getParametersForDocumentation?: (p: unknown, context: Handle<"com.intellij.lang.parameterInfo.ParameterInfoContext">) => MaybePromise<readonly unknown[]>;
+  readonly getParametersForLookup?: (item: Handle<"com.intellij.codeInsight.lookup.LookupElement">, context: Handle<"com.intellij.lang.parameterInfo.ParameterInfoContext">) => MaybePromise<readonly unknown[]>;
+  readonly isWhitespaceSensitive?: boolean | (() => MaybePromise<boolean>);
+  readonly processFoundElementForUpdatingParameterInfo?: (parameterOwner: Handle<"com.intellij.psi.PsiElement"> | null, context: Handle<"com.intellij.lang.parameterInfo.UpdateParameterInfoContext">) => MaybePromise<void>;
+  readonly supportsOverloadSwitching?: boolean | (() => MaybePromise<boolean>);
+  readonly syncUpdateOnCaretMove?: (context: Handle<"com.intellij.lang.parameterInfo.UpdateParameterInfoContext">) => MaybePromise<void>;
+  readonly tracksParameterIndex?: boolean | (() => MaybePromise<boolean>);
+  readonly updateBottomComponent?: (component: Handle<"javax.swing.JComponent">) => MaybePromise<void>;
+  readonly isDumbAware?: boolean | (() => MaybePromise<boolean>);
 }
 
 interface Required_com_intellij_codeInsight_hint_ParameterInfoControllerProvider {
@@ -1228,9 +1338,20 @@ interface Optional_com_intellij_codeInsight_template_postfix_templates_PostfixTe
   readonly writeExternalTemplate?: (template: Handle<"com.intellij.codeInsight.template.postfix.templates.PostfixTemplate">, parentElement: Handle<"org.jdom.Element">) => MaybePromise<void>;
 }
 
+interface Required_com_intellij_lang_ExpressionTypeProvider {
+  readonly getErrorHint: string | (() => MaybePromise<string>);
+  readonly getExpressionsAt: (arg0: Handle<"com.intellij.psi.PsiElement">) => MaybePromise<readonly IdeObject<"com.intellij.psi.PsiElement">[]>;
+  readonly getInformationHint: (arg0: Handle<"com.intellij.psi.PsiElement">) => MaybePromise<string>;
+}
+interface Optional_com_intellij_lang_ExpressionTypeProvider {
+  readonly getAdvancedInformationHint?: (element: Handle<"com.intellij.psi.PsiElement">) => MaybePromise<string>;
+  readonly hasAdvancedInformation?: boolean | (() => MaybePromise<boolean>);
+  readonly isDumbAware?: boolean | (() => MaybePromise<boolean>);
+}
+
 interface Required_com_intellij_codeInsight_quickfix_UnresolvedReferenceQuickFixProvider {
   readonly getReferenceClass: IdeObject<"java.lang.Class"> | (() => MaybePromise<IdeObject<"java.lang.Class">>);
-  readonly registerFixes: (arg0: unknown, arg1: Handle<"com.intellij.codeInsight.daemon.QuickFixActionRegistrar">) => MaybePromise<void>;
+  readonly registerFixes: (arg0: Handle<"com.intellij.psi.PsiReference">, arg1: Handle<"com.intellij.codeInsight.daemon.QuickFixActionRegistrar">) => MaybePromise<void>;
 }
 type Optional_com_intellij_codeInsight_quickfix_UnresolvedReferenceQuickFixProvider = Record<never, never>;
 
@@ -1498,6 +1619,15 @@ interface Required_com_intellij_codeInsight_controlflow_ControlFlowProvider {
 }
 type Optional_com_intellij_codeInsight_controlflow_ControlFlowProvider = Record<never, never>;
 
+interface Required_com_intellij_codeInsight_editorActions_CopyPastePostProcessor {
+  readonly collectTransferableData: (arg0: Handle<"com.intellij.psi.PsiFile">, arg1: Handle<"com.intellij.openapi.editor.Editor">, arg2: readonly number[], arg3: readonly number[]) => MaybePromise<readonly IdeObject<"com.intellij.codeInsight.editorActions.TextBlockTransferableData">[]>;
+}
+interface Optional_com_intellij_codeInsight_editorActions_CopyPastePostProcessor {
+  readonly extractTransferableData?: (content: Handle<"java.awt.datatransfer.Transferable">) => MaybePromise<readonly IdeObject<"com.intellij.codeInsight.editorActions.TextBlockTransferableData">[]>;
+  readonly processTransferableData?: (project: Handle<"com.intellij.openapi.project.Project">, editor: Handle<"com.intellij.openapi.editor.Editor">, bounds: Handle<"com.intellij.openapi.editor.RangeMarker">, caretOffset: number, indented: Handle<"com.intellij.openapi.util.Ref">, values: readonly Handle<"com.intellij.codeInsight.editorActions.TextBlockTransferableData">[]) => MaybePromise<void>;
+  readonly requiresAllDocumentsToBeCommitted?: (editor: Handle<"com.intellij.openapi.editor.Editor">, project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<boolean>;
+}
+
 interface Required_com_intellij_codeInsight_editorActions_CopyPastePreProcessor {
   readonly preprocessOnCopy: (arg0: Handle<"com.intellij.psi.PsiFile">, arg1: readonly number[], arg2: readonly number[], arg3: string) => MaybePromise<string | null | undefined>;
   readonly preprocessOnPaste: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.psi.PsiFile">, arg2: Handle<"com.intellij.openapi.editor.Editor">, arg3: string, arg4: Handle<"com.intellij.openapi.editor.RawText">) => MaybePromise<string>;
@@ -1617,8 +1747,8 @@ interface Required_com_intellij_psi_css_impl_util_CssAdditionalScopeProvider {
 type Optional_com_intellij_psi_css_impl_util_CssAdditionalScopeProvider = Record<never, never>;
 
 interface Required_com_intellij_psi_css_CssBlockManipulator {
-  readonly addDeclaration: (arg0: unknown, arg1: string, arg2: string, arg3: Handle<"com.intellij.psi.css.CssDeclaration"> | null) => MaybePromise<IdeObject<"com.intellij.psi.css.CssDeclaration"> | null | undefined>;
-  readonly removeDeclaration: (arg0: unknown, arg1: Handle<"com.intellij.psi.css.CssDeclaration">) => MaybePromise<void>;
+  readonly addDeclaration: (arg0: Handle<"com.intellij.psi.css.CssBlock">, arg1: string, arg2: string, arg3: Handle<"com.intellij.psi.css.CssDeclaration"> | null) => MaybePromise<IdeObject<"com.intellij.psi.css.CssDeclaration"> | null | undefined>;
+  readonly removeDeclaration: (arg0: Handle<"com.intellij.psi.css.CssBlock">, arg1: Handle<"com.intellij.psi.css.CssDeclaration">) => MaybePromise<void>;
 }
 type Optional_com_intellij_psi_css_CssBlockManipulator = Record<never, never>;
 
@@ -1704,7 +1834,7 @@ interface Optional_com_intellij_psi_css_resolve_CssInclusionContext {
 }
 
 interface Required_com_intellij_psi_css_CssMatcher {
-  readonly isMatch: (arg0: unknown, arg1: Handle<"com.intellij.psi.xml.XmlTag">, arg2: Handle<"com.intellij.psi.css.resolve.CssResolver">) => MaybePromise<boolean>;
+  readonly isMatch: (arg0: Handle<"com.intellij.psi.css.CssMatcherSelector">, arg1: Handle<"com.intellij.psi.xml.XmlTag">, arg2: Handle<"com.intellij.psi.css.resolve.CssResolver">) => MaybePromise<boolean>;
 }
 type Optional_com_intellij_psi_css_CssMatcher = Record<never, never>;
 
@@ -1720,9 +1850,9 @@ interface Optional_com_intellij_psi_css_impl_structure_CssStructureViewElementsP
 }
 
 interface Required_com_intellij_psi_css_CssStylesheetResolver {
-  readonly getAtRules: (arg0: unknown) => MaybePromise<readonly IdeObject<"com.intellij.psi.css.CssAtRule">[]>;
-  readonly getDependentStylesheets: (arg0: unknown, arg1: boolean) => MaybePromise<readonly IdeObject<"com.intellij.psi.css.CssStylesheet">[]>;
-  readonly getRulesets: (arg0: unknown) => MaybePromise<readonly IdeObject<"com.intellij.psi.css.CssRuleset">[]>;
+  readonly getAtRules: (arg0: Handle<"com.intellij.psi.css.CssStylesheet">) => MaybePromise<readonly IdeObject<"com.intellij.psi.css.CssAtRule">[]>;
+  readonly getDependentStylesheets: (arg0: Handle<"com.intellij.psi.css.CssStylesheet">, arg1: boolean) => MaybePromise<readonly IdeObject<"com.intellij.psi.css.CssStylesheet">[]>;
+  readonly getRulesets: (arg0: Handle<"com.intellij.psi.css.CssStylesheet">) => MaybePromise<readonly IdeObject<"com.intellij.psi.css.CssRuleset">[]>;
 }
 type Optional_com_intellij_psi_css_CssStylesheetResolver = Record<never, never>;
 
@@ -1759,6 +1889,17 @@ interface Optional_com_intellij_lang_folding_CustomFoldingProvider {
   readonly isSupportedBy?: (foldingBuilder: Handle<"com.intellij.lang.folding.FoldingBuilder">) => MaybePromise<boolean>;
   readonly wrapStartEndMarkerTextInLanguageSpecificComment?: boolean | (() => MaybePromise<boolean>);
 }
+
+interface Required_com_intellij_codeInsight_template_CustomLiveTemplate {
+  readonly computeTemplateKey: (arg0: Handle<"com.intellij.codeInsight.template.CustomTemplateCallback">) => MaybePromise<string | null | undefined>;
+  readonly expand: (arg0: string, arg1: Handle<"com.intellij.codeInsight.template.CustomTemplateCallback">) => MaybePromise<void>;
+  readonly getShortcut: string | (() => MaybePromise<string>);
+  readonly getTitle: string | (() => MaybePromise<string>);
+  readonly isApplicable: (arg0: Handle<"com.intellij.codeInsight.template.CustomTemplateCallback">, arg1: number, arg2: boolean) => MaybePromise<boolean>;
+  readonly supportsWrapping: boolean | (() => MaybePromise<boolean>);
+  readonly wrap: (arg0: string, arg1: Handle<"com.intellij.codeInsight.template.CustomTemplateCallback">) => MaybePromise<void>;
+}
+type Optional_com_intellij_codeInsight_template_CustomLiveTemplate = Record<never, never>;
 
 interface Required_com_intellij_ide_PasteProvider {
   readonly isPasteEnabled: (arg0: Handle<"com.intellij.openapi.actionSystem.DataContext">) => MaybePromise<boolean>;
@@ -1834,8 +1975,8 @@ type Optional_com_jetbrains_rd_platform_codeWithMe_toolWindow_ToolWindowContentT
 
 interface Required_com_jetbrains_rd_platform_codeWithMe_focus_UserFocusHandler {
   readonly acceptComponent: (arg0: Handle<"java.awt.Component">) => MaybePromise<boolean>;
-  readonly follow: (arg0: unknown, arg1: unknown, arg2: boolean) => MaybePromise<IdeObject<"java.awt.Component"> | null | undefined>;
-  readonly getNode: (arg0: unknown, arg1: Handle<"java.awt.Component">) => MaybePromise<IdeObject<"com.jetbrains.codeWithMe.model.RdUserFocusNode"> | null | undefined>;
+  readonly follow: (arg0: Handle<"java.awt.Component">, arg1: Handle<"com.jetbrains.codeWithMe.model.RdUserFocusNode">, arg2: boolean) => MaybePromise<IdeObject<"java.awt.Component"> | null | undefined>;
+  readonly getNode: (arg0: Handle<"java.awt.Component">, arg1: Handle<"java.awt.Component">) => MaybePromise<IdeObject<"com.jetbrains.codeWithMe.model.RdUserFocusNode"> | null | undefined>;
 }
 interface Optional_com_jetbrains_rd_platform_codeWithMe_focus_UserFocusHandler {
   readonly isOptional?: boolean | (() => MaybePromise<boolean>);
@@ -1882,10 +2023,10 @@ interface Required_com_intellij_database_ai_DriverForDbmsSelector {
 }
 type Optional_com_intellij_database_ai_DriverForDbmsSelector = Record<never, never>;
 
-interface Required_com_intellij_database_connectivity_ex_dataSource_artifacts_ArtifactRepositoriesProvider {
-  readonly getRepositories: (arg0: Handle<"com.intellij.database.dataSource.artifacts.DatabaseArtifactContext">) => MaybePromise<readonly IdeObject<"com.intellij.database.connectivity.ex.dataSource.artifacts.RemoteRepositoryDescription">[]>;
+interface Required_com_intellij_database_connectivity_artifacts_ArtifactRepositoriesProvider {
+  readonly getRepositories: (arg0: Handle<"com.intellij.database.dataSource.artifacts.DatabaseArtifactContext">) => MaybePromise<readonly IdeObject<"com.intellij.database.connectivity.artifacts.RemoteRepositoryDescription">[]>;
 }
-type Optional_com_intellij_database_connectivity_ex_dataSource_artifacts_ArtifactRepositoriesProvider = Record<never, never>;
+type Optional_com_intellij_database_connectivity_artifacts_ArtifactRepositoriesProvider = Record<never, never>;
 
 interface Required_com_intellij_database_cli_CliRunTargetProvider {
   readonly createRunTarget: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"com.intellij.database.cli.CliRunTarget">>;
@@ -1893,25 +2034,34 @@ interface Required_com_intellij_database_cli_CliRunTargetProvider {
 }
 type Optional_com_intellij_database_cli_CliRunTargetProvider = Record<never, never>;
 
-interface Required_com_intellij_database_cloud_jba_CloudCommunicatorProvider {
-  readonly getCommunicator: IdeObject<"com.intellij.database.cloud.jba.CloudCommunicator"> | (() => MaybePromise<IdeObject<"com.intellij.database.cloud.jba.CloudCommunicator">>);
+interface Required_com_intellij_database_config_editor_cloud_jba_CloudCommunicatorProvider {
+  readonly getCommunicator: IdeObject<"com.intellij.database.config.editor.cloud.jba.CloudCommunicator"> | (() => MaybePromise<IdeObject<"com.intellij.database.config.editor.cloud.jba.CloudCommunicator">>);
 }
-type Optional_com_intellij_database_cloud_jba_CloudCommunicatorProvider = Record<never, never>;
+type Optional_com_intellij_database_config_editor_cloud_jba_CloudCommunicatorProvider = Record<never, never>;
 
-interface Required_com_intellij_database_cloud_explorer_CloudDataSourceProvider {
-  readonly createConnectionData: IdeObject<"com.intellij.database.cloud.explorer.CloudConnectionData"> | (() => MaybePromise<IdeObject<"com.intellij.database.cloud.explorer.CloudConnectionData">>);
-  readonly createDataSourceProvider: (arg0: Handle<"com.intellij.database.cloud.explorer.CloudConnectionData">, arg1: Handle<"kotlinx.coroutines.CoroutineScope">, arg2: Handle<"java.util.function.Consumer">) => MaybePromise<IdeObject<"com.intellij.database.cloud.explorer.RemoteDataSourceProvider">>;
-  readonly createUI: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.database.cloud.explorer.CloudConnectionData">, arg2: Handle<"com.intellij.openapi.Disposable">, arg3: Handle<"kotlinx.coroutines.CoroutineScope">) => MaybePromise<IdeObject<"com.intellij.database.cloud.explorer.CloudConnectionUI">>;
+interface Required_com_intellij_database_config_editor_cloud_explorer_CloudDataSourceProvider {
+  readonly createConnectionData: IdeObject<"com.intellij.database.config.editor.cloud.explorer.CloudConnectionData"> | (() => MaybePromise<IdeObject<"com.intellij.database.config.editor.cloud.explorer.CloudConnectionData">>);
+  readonly createDataSourceProvider: (arg0: Handle<"com.intellij.database.config.editor.cloud.explorer.CloudConnectionData">, arg1: Handle<"kotlinx.coroutines.CoroutineScope">, arg2: Handle<"java.util.function.Consumer">) => MaybePromise<IdeObject<"com.intellij.database.config.editor.cloud.explorer.RemoteDataSourceProvider">>;
+  readonly createUI: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.database.config.editor.cloud.explorer.CloudConnectionData">, arg2: Handle<"com.intellij.openapi.Disposable">, arg3: Handle<"kotlinx.coroutines.CoroutineScope">) => MaybePromise<IdeObject<"com.intellij.database.config.editor.cloud.explorer.CloudConnectionUI">>;
   readonly getDisplayName: string | (() => MaybePromise<string>);
   readonly getIcon: IdeObject<"javax.swing.Icon"> | null | undefined | (() => MaybePromise<IdeObject<"javax.swing.Icon"> | null | undefined>);
 }
-type Optional_com_intellij_database_cloud_explorer_CloudDataSourceProvider = Record<never, never>;
+type Optional_com_intellij_database_config_editor_cloud_explorer_CloudDataSourceProvider = Record<never, never>;
 
 interface Required_com_intellij_database_dataSource_validation_DatabaseConfigValidator {
   readonly collectProblems: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: unknown, arg2: Handle<"com.intellij.util.Consumer">, arg3: Handle<"com.intellij.database.view.ui.ActualConfigInfoProvider"> | null) => MaybePromise<void>;
   readonly getTargetClass: IdeObject<"java.lang.Class"> | (() => MaybePromise<IdeObject<"java.lang.Class">>);
 }
 type Optional_com_intellij_database_dataSource_validation_DatabaseConfigValidator = Record<never, never>;
+
+interface Required_com_intellij_database_console_ConnectionExtraParamProvider {
+  readonly getParam: (arg0: Handle<"com.intellij.database.dataSource.DatabaseConnection">) => MaybePromise<unknown | null | undefined>;
+  readonly getProviderKey: IdeObject<"com.intellij.openapi.util.Key"> | (() => MaybePromise<IdeObject<"com.intellij.openapi.util.Key">>);
+  readonly isApplicable: (arg0: Handle<"com.intellij.database.Dbms">) => MaybePromise<boolean>;
+  readonly isToUpdateAfterRequest: (arg0: readonly Handle<"com.intellij.psi.PsiElement">[]) => MaybePromise<boolean>;
+  readonly setParam: (arg0: Handle<"com.intellij.database.dataSource.DatabaseConnection">, arg1: unknown | null) => MaybePromise<boolean>;
+}
+type Optional_com_intellij_database_console_ConnectionExtraParamProvider = Record<never, never>;
 
 type Required_com_intellij_database_dataSource_DatabaseConnectionInterceptor = Record<never, never>;
 interface Optional_com_intellij_database_dataSource_DatabaseConnectionInterceptor {
@@ -1971,6 +2121,28 @@ interface Optional_com_intellij_database_autoconfig_DataSourceDetector {
   readonly collectDataSources?: (project: Handle<"com.intellij.openapi.project.Project">, builder: Handle<"com.intellij.database.autoconfig.DataSourceDetector$Builder">) => MaybePromise<void>;
   readonly isApplicable?: (project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<boolean>;
   readonly isRelevantFile?: (file: Handle<"com.intellij.psi.PsiFile">) => MaybePromise<boolean>;
+}
+
+interface Required_com_intellij_database_psi_DataSourceManager {
+  readonly addDataSource: (arg0: Handle<"com.intellij.database.model.RawDataSource">) => MaybePromise<void>;
+  readonly containsDataSource: (arg0: Handle<"com.intellij.database.model.RawDataSource">) => MaybePromise<boolean>;
+  readonly copyDataSource: (arg0: string, arg1: Handle<"com.intellij.database.model.RawDataSource">) => MaybePromise<IdeObject<"com.intellij.database.model.RawDataSource">>;
+  readonly createEmpty: IdeObject<"com.intellij.database.model.RawDataSource"> | (() => MaybePromise<IdeObject<"com.intellij.database.model.RawDataSource">>);
+  readonly getCreateDataSourceAction: (arg0: Handle<"com.intellij.util.Consumer">) => MaybePromise<IdeObject<"com.intellij.openapi.actionSystem.AnAction"> | null | undefined>;
+  readonly getDataSources: readonly IdeObject<"com.intellij.database.model.RawDataSource">[] | (() => MaybePromise<readonly IdeObject<"com.intellij.database.model.RawDataSource">[]>);
+  readonly getDatabaseDialect: (arg0: Handle<"com.intellij.database.model.RawDataSource">) => MaybePromise<IdeObject<"com.intellij.database.dialects.DatabaseDialect"> | null | undefined>;
+  readonly getLoadingPromise: (arg0: Handle<"com.intellij.database.model.RawDataSource">) => MaybePromise<IdeObject<"org.jetbrains.concurrency.Promise">>;
+  readonly getPushedQueryLanguage: (arg0: Handle<"com.intellij.database.model.RawDataSource">) => MaybePromise<IdeObject<"com.intellij.lang.Language"> | null | undefined>;
+  readonly getQueryLanguage: (arg0: Handle<"com.intellij.database.model.RawDataSource">) => MaybePromise<IdeObject<"com.intellij.lang.Language"> | null | undefined>;
+  readonly isLoading: (arg0: Handle<"com.intellij.database.model.RawDataSource">) => MaybePromise<boolean>;
+  readonly isMyDataSource: (arg0: Handle<"java.lang.Class">) => MaybePromise<boolean>;
+  readonly removeDataSource: (arg0: Handle<"com.intellij.database.model.RawDataSource">) => MaybePromise<void>;
+  readonly renameDataSource: (arg0: Handle<"com.intellij.database.model.RawDataSource">, arg1: string) => MaybePromise<void>;
+  readonly saveDataSource: (arg0: Handle<"com.intellij.database.model.RawDataSource">) => MaybePromise<void>;
+  readonly setGroupName: (arg0: Handle<"com.intellij.database.model.RawDataSource">, arg1: string | null) => MaybePromise<void>;
+}
+interface Optional_com_intellij_database_psi_DataSourceManager {
+  readonly getActionPreferedPosition?: string | (() => MaybePromise<string>);
 }
 
 type Required_com_intellij_database_explorer_structure_DvStructureExtension = Record<never, never>;
@@ -2063,11 +2235,31 @@ interface Required_com_intellij_database_dialects_DatabaseDialect {
 }
 type Optional_com_intellij_database_dialects_DatabaseDialect = Record<never, never>;
 
+interface Required_com_intellij_database_script_generator_dml_DmlHelper {
+  readonly appendPlaceholderForInsert: (arg0: Handle<"com.intellij.database.datagrid.AutoValueDescriptor">, arg1: Handle<"com.intellij.database.model.DasObject">, arg2: Handle<"com.intellij.database.util.DdlBuilder">, arg3: boolean) => MaybePromise<void>;
+  readonly appendPlaceholderForUpdate: (arg0: Handle<"com.intellij.database.datagrid.mutating.ColumnQueryData">, arg1: Handle<"com.intellij.database.model.DasObject">, arg2: Handle<"com.intellij.database.util.DdlBuilder">) => MaybePromise<boolean>;
+  readonly generate: (arg0: Handle<"com.intellij.database.script.generator.dml.DmlTask">) => MaybePromise<unknown>;
+  readonly getHideRowId: boolean | (() => MaybePromise<boolean>);
+  readonly getNeedAliasInDeleteStatement: boolean | (() => MaybePromise<boolean>);
+  readonly getNeedAliasInUpdateStatement: boolean | (() => MaybePromise<boolean>);
+  readonly getSupportsInsertDefaultValues: boolean | (() => MaybePromise<boolean>);
+  readonly hasRowId: (arg0: Handle<"com.intellij.database.model.DasTable">, arg1: Handle<"com.intellij.database.util.Version"> | null) => MaybePromise<boolean>;
+  readonly isEditableTable: (arg0: Handle<"com.intellij.database.model.ObjectKind"> | null, arg1: Handle<"com.intellij.database.model.ModelHelper$ObjectKindVariant"> | null) => MaybePromise<boolean>;
+  readonly supportsOffset: (arg0: Handle<"com.intellij.database.model.DasObject"> | null) => MaybePromise<boolean>;
+}
+interface Optional_com_intellij_database_script_generator_dml_DmlHelper {
+  readonly getCurrentTimestampExpression?: string | (() => MaybePromise<string>);
+  readonly supportsExpressionValues?: boolean | (() => MaybePromise<boolean>);
+}
+
 interface Required_com_intellij_database_data_types_DomainRegistry {
   readonly getDomain: (arg0: Handle<"com.intellij.database.datagrid.mutating.ColumnDescriptor">) => MaybePromise<IdeObject<"com.intellij.database.data.types.domain.Domain"> | null | undefined>;
   readonly getDomains: readonly IdeObject<"com.intellij.database.data.types.domain.Domain">[] | (() => MaybePromise<readonly IdeObject<"com.intellij.database.data.types.domain.Domain">[]>);
 }
-type Optional_com_intellij_database_data_types_DomainRegistry = Record<never, never>;
+interface Optional_com_intellij_database_data_types_DomainRegistry {
+  readonly forTableFunction?: IdeObject<"com.intellij.database.data.types.DomainRegistry"> | (() => MaybePromise<IdeObject<"com.intellij.database.data.types.DomainRegistry">>);
+  readonly getDomainComparator?: (domain: Handle<"com.intellij.database.data.types.domain.Domain">) => MaybePromise<IdeObject<"java.util.Comparator">>;
+}
 
 interface Required_com_intellij_database_dialects_DatabaseErrorHandler {
   readonly getErrorInfo: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.database.dataSource.LocalDataSource"> | null, arg2: Handle<"java.lang.Throwable">) => MaybePromise<IdeObject<"com.intellij.database.connection.throwable.info.ErrorInfo">>;
@@ -2151,6 +2343,30 @@ interface Optional_com_intellij_database_introspection_DBIntrospectorStatsProvid
   readonly registerStage?: (stageName: string, additionalFields: readonly Handle<"com.intellij.internal.statistic.eventLog.events.EventField">[]) => MaybePromise<IdeObject<"com.intellij.internal.statistic.eventLog.events.VarargEventId">>;
 }
 
+interface Required_com_intellij_database_remote_jdbc_helpers_JdbcHelper {
+  readonly adjustType: (arg0: Handle<"com.intellij.database.remote.jdbc.helpers.JdbcHelper$Type">) => MaybePromise<void>;
+  readonly createFacade: (arg0: Handle<"com.intellij.database.remote.jdba.jdbc.JdbcConnectionProvider">) => MaybePromise<IdeObject<"com.intellij.database.remote.jdba.jdbc.JdbcIntermediateFacade">>;
+  readonly detectUnparsedValueKind: (arg0: string | null, arg1: number) => MaybePromise<string | null | undefined>;
+  readonly escapeSqlRegex: (arg0: unknown, arg1: boolean) => MaybePromise<unknown>;
+  readonly getCaseMode: (arg0: boolean, arg1: boolean, arg2: boolean, arg3: boolean) => MaybePromise<string>;
+  readonly getEscapeChar: string | (() => MaybePromise<string>);
+  readonly getLikeSupport: string | (() => MaybePromise<string>);
+  readonly hasLazyConnection: boolean | (() => MaybePromise<boolean>);
+  readonly isTimestamp: (arg0: number) => MaybePromise<boolean>;
+  readonly isZonedColumn: (arg0: string | null, arg1: number) => MaybePromise<boolean>;
+  readonly isZonedTimeColumn: (arg0: string | null, arg1: number) => MaybePromise<boolean>;
+  readonly isZonedTimestampColumn: (arg0: string | null, arg1: number) => MaybePromise<boolean>;
+  readonly parseVersion: (arg0: string | null) => MaybePromise<string | null | undefined>;
+  readonly supportedSslModes: readonly EnumValue<"com.intellij.database.remote.jdbc.helpers.JdbcSettings$SslMode">[] | (() => MaybePromise<readonly EnumValue<"com.intellij.database.remote.jdbc.helpers.JdbcSettings$SslMode">[]>);
+  readonly supportsCalendarInPreparedStatement: boolean | (() => MaybePromise<boolean>);
+  readonly supportsEscape: boolean | (() => MaybePromise<boolean>);
+  readonly supportsIlike: boolean | (() => MaybePromise<boolean>);
+  readonly supportsIntegratedSecurity: boolean | (() => MaybePromise<boolean>);
+  readonly supportsLimitMaxRows: boolean | (() => MaybePromise<boolean>);
+  readonly supportsTransactions: boolean | (() => MaybePromise<boolean>);
+}
+type Optional_com_intellij_database_remote_jdbc_helpers_JdbcHelper = Record<never, never>;
+
 type Required_com_intellij_database_jdbc_wrappers_DatabaseMetaDataWrapper_MDFactory = Record<never, never>;
 interface Optional_com_intellij_database_jdbc_wrappers_DatabaseMetaDataWrapper_MDFactory {
   readonly create?: (connection: Handle<"com.intellij.database.dataSource.DatabaseConnectionCore">, metaData: Handle<"com.intellij.database.remote.jdbc.RemoteDatabaseMetaData">) => MaybePromise<IdeObject<"com.intellij.database.jdbc.wrappers.DatabaseMetaDataWrapper">>;
@@ -2224,6 +2440,23 @@ interface Required_com_intellij_database_script_generator_NamingService_Provider
 }
 type Optional_com_intellij_database_script_generator_NamingService_Provider = Record<never, never>;
 
+interface Required_com_intellij_database_dataSource_DbOptionProvider {
+  readonly getDescription: string | (() => MaybePromise<string>);
+  readonly getDisplayName: string | (() => MaybePromise<string>);
+  readonly getEditor: (arg0: unknown, arg1: Handle<"com.intellij.openapi.actionSystem.DataContext">) => MaybePromise<IdeObject<"com.intellij.database.dataSource.DbOptionProvider$EditorDesc">>;
+  readonly getLocation: string | (() => MaybePromise<string>);
+  readonly getStoredDefault: (arg0: unknown) => MaybePromise<unknown>;
+  readonly isAcceptable: (arg0: Handle<"java.lang.Class">) => MaybePromise<boolean>;
+  readonly isApplicable: (arg0: Handle<"com.intellij.openapi.project.Project"> | null, arg1: unknown) => MaybePromise<boolean>;
+  readonly load: (arg0: unknown) => MaybePromise<unknown>;
+  readonly store: (arg0: unknown, arg1: unknown) => MaybePromise<void>;
+}
+interface Optional_com_intellij_database_dataSource_DbOptionProvider {
+  readonly getPassToConnectKey?: string | null | undefined | (() => MaybePromise<string | null | undefined>);
+  readonly getValue?: (target: unknown) => MaybePromise<unknown>;
+  readonly isAffectsIntrospection?: boolean | (() => MaybePromise<boolean>);
+}
+
 interface Required_com_intellij_database_settings_DatabaseParameterPatternProvider {
   readonly getPatterns: readonly IdeObject<"com.intellij.database.settings.UserPatterns$ParameterPattern">[] | (() => MaybePromise<readonly IdeObject<"com.intellij.database.settings.UserPatterns$ParameterPattern">[]>);
 }
@@ -2242,7 +2475,7 @@ interface Required_com_intellij_database_run_ConsoleConfigurationParamProvider {
 type Optional_com_intellij_database_run_ConsoleConfigurationParamProvider = Record<never, never>;
 
 interface Required_com_intellij_database_script_QueryParametersProvider {
-  readonly getParameters: (arg0: unknown) => MaybePromise<TaggedMap<string, IdeObject<"com.intellij.psi.PsiElement">> | null | undefined>;
+  readonly getParameters: (arg0: Handle<"com.intellij.psi.PsiFile">) => MaybePromise<TaggedMap<string, IdeObject<"com.intellij.psi.PsiElement">> | null | undefined>;
 }
 type Optional_com_intellij_database_script_QueryParametersProvider = Record<never, never>;
 
@@ -2292,10 +2525,10 @@ interface Required_com_intellij_database_script_generator_ScriptGenerator {
 }
 type Optional_com_intellij_database_script_generator_ScriptGenerator = Record<never, never>;
 
-interface Required_com_intellij_database_view_SelectInDatabaseView_Extension {
+interface Required_com_intellij_database_view_SelectInDatabaseProvider {
   readonly findTarget: (arg0: Handle<"com.intellij.ide.SelectInContext">, arg1: boolean, arg2: boolean) => MaybePromise<IdeObject<"com.intellij.psi.PsiElement"> | null | undefined>;
 }
-type Optional_com_intellij_database_view_SelectInDatabaseView_Extension = Record<never, never>;
+type Optional_com_intellij_database_view_SelectInDatabaseProvider = Record<never, never>;
 
 interface Required_com_intellij_database_dialects_SqlAffectAnalyzer {
   readonly determineAffectedObjects: (arg0: Handle<"com.intellij.database.model.DasDataSource">, arg1: readonly Handle<"com.intellij.psi.PsiElement">[], arg2: Handle<"com.intellij.database.util.SearchPath"> | null) => MaybePromise<IdeObject<"com.intellij.database.introspection.Impactees">>;
@@ -2322,10 +2555,10 @@ interface Required_com_intellij_database_ssh_DatabaseSshCredentialsProvider {
 }
 type Optional_com_intellij_database_ssh_DatabaseSshCredentialsProvider = Record<never, never>;
 
-interface Required_com_intellij_database_dataSource_DataSourceSshPanelBridgeProvider {
-  readonly createPanel: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.database.dataSource.LocalDataSource">, arg2: Handle<"com.intellij.openapi.Disposable">, arg3: Handle<"com.intellij.database.dataSource.DataSourceSshHostPortProvider">) => MaybePromise<IdeObject<"com.intellij.database.dataSource.DataSourceSshPanelBridge">>;
+interface Required_com_intellij_database_config_editor_DataSourceSshPanelBridgeProvider {
+  readonly createPanel: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.database.dataSource.LocalDataSource">, arg2: Handle<"com.intellij.openapi.Disposable">, arg3: Handle<"com.intellij.database.config.editor.DataSourceSshHostPortProvider">) => MaybePromise<IdeObject<"com.intellij.database.config.editor.DataSourceSshPanelBridge">>;
 }
-type Optional_com_intellij_database_dataSource_DataSourceSshPanelBridgeProvider = Record<never, never>;
+type Optional_com_intellij_database_config_editor_DataSourceSshPanelBridgeProvider = Record<never, never>;
 
 interface Required_com_intellij_database_console_ssh_DatabaseSshTunnelsProvider {
   readonly createManager: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"com.intellij.database.console.ssh.DatabaseSshTunnelsHandler">>;
@@ -2340,7 +2573,9 @@ interface Optional_com_intellij_database_SynchronizeHandler {
 interface Required_com_intellij_database_script_translator_ToDatabaseScriptTranslator {
   readonly translate: (arg0: Handle<"com.intellij.psi.PsiElement">) => MaybePromise<string>;
 }
-type Optional_com_intellij_database_script_translator_ToDatabaseScriptTranslator = Record<never, never>;
+interface Optional_com_intellij_database_script_translator_ToDatabaseScriptTranslator {
+  readonly isApplicable?: (rootPsiElement: Handle<"com.intellij.psi.PsiElement">) => MaybePromise<boolean>;
+}
 
 interface Required_com_intellij_database_types_DasTypeSystem {
   readonly createUnionArrayType: (arg0: readonly Handle<"com.intellij.database.types.DasType">[]) => MaybePromise<IdeObject<"com.intellij.database.types.DasArrayType">>;
@@ -2375,10 +2610,10 @@ interface Required_com_intellij_database_dataSource_url_TypesRegistry_TypeDescri
 }
 type Optional_com_intellij_database_dataSource_url_TypesRegistry_TypeDescriptorFactory = Record<never, never>;
 
-interface Required_com_intellij_database_dataSource_url_TypesRegistryUi_TypeDescriptorUiFactory {
+interface Required_com_intellij_database_config_editor_url_TypesRegistryUi_TypeDescriptorUiFactory {
   readonly createTypeDescriptor: (arg0: Handle<"com.intellij.util.Consumer">) => MaybePromise<void>;
 }
-type Optional_com_intellij_database_dataSource_url_TypesRegistryUi_TypeDescriptorUiFactory = Record<never, never>;
+type Optional_com_intellij_database_config_editor_url_TypesRegistryUi_TypeDescriptorUiFactory = Record<never, never>;
 
 interface Required_com_intellij_database_util_VirtualFileDataSourceProvider {
   readonly getDataSource: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<IdeObject<"com.intellij.database.psi.DbDataSource"> | null | undefined>;
@@ -2393,7 +2628,7 @@ interface Optional_com_intellij_codeInspection_dataFlow_lang_ir_DataFlowIRProvid
 }
 
 interface Required_com_intellij_codeInsight_hint_DeclarationRangeHandler {
-  readonly getDeclarationRange: (arg0: unknown) => MaybePromise<IdeObject<"com.intellij.openapi.util.TextRange"> | null | undefined>;
+  readonly getDeclarationRange: (arg0: Handle<"com.intellij.psi.PsiElement">) => MaybePromise<IdeObject<"com.intellij.openapi.util.TextRange"> | null | undefined>;
 }
 type Optional_com_intellij_codeInsight_hint_DeclarationRangeHandler = Record<never, never>;
 
@@ -2451,7 +2686,7 @@ interface Required_com_intellij_dev_psiViewer_properties_tree_PsiViewerPropertyN
 type Optional_com_intellij_dev_psiViewer_properties_tree_PsiViewerPropertyNodeAppender = Record<never, never>;
 
 interface Required_com_intellij_dev_psiViewer_properties_tree_PsiViewerPropertyNode_Factory {
-  readonly createNode: (arg0: Handle<"com.intellij.dev.psiViewer.properties.tree.PsiViewerPropertyNode$Context">, arg1: unknown) => MaybePromise<IdeObject<"com.intellij.dev.psiViewer.properties.tree.PsiViewerPropertyNode">>;
+  readonly createNode: (arg0: Handle<"com.intellij.dev.psiViewer.properties.tree.PsiViewerPropertyNode$Context">, arg1: unknown) => MaybePromise<IdeObject<"com.intellij.dev.psiViewer.properties.tree.PsiViewerPropertyNode"> | null | undefined>;
   readonly isMatchingType: (arg0: Handle<"java.lang.Class">) => MaybePromise<boolean>;
 }
 type Optional_com_intellij_dev_psiViewer_properties_tree_PsiViewerPropertyNode_Factory = Record<never, never>;
@@ -2545,7 +2780,7 @@ type Optional_com_intellij_diff_merge_MergeTool = Record<never, never>;
 
 interface Required_com_intellij_diff_merge_LangSpecificMergeConflictResolver {
   readonly isApplicable: (arg0: Handle<"com.intellij.lang.Language">) => MaybePromise<boolean>;
-  readonly tryResolveMergeConflicts: (arg0: Handle<"com.intellij.diff.merge.LangSpecificMergeContext">) => MaybePromise<readonly string[]>;
+  readonly tryResolveMergeConflicts: (arg0: Handle<"com.intellij.diff.merge.LangSpecificMergeContext">) => MaybePromise<readonly string[] | null | undefined>;
 }
 type Optional_com_intellij_diff_merge_LangSpecificMergeConflictResolver = Record<never, never>;
 
@@ -2596,6 +2831,26 @@ interface Required_com_intellij_psi_impl_source_DisabledIndentRangesProvider {
 }
 type Optional_com_intellij_psi_impl_source_DisabledIndentRangesProvider = Record<never, never>;
 
+interface Required_com_intellij_docker_connection_DockerConnectionConfigurator {
+  readonly createEditors: (arg0: Handle<"com.intellij.docker.connection.DockerConnectionConfigurator$ConfiguratorContext">) => MaybePromise<IdeObject<"com.intellij.docker.connection.DockerConnectionConfigurator$ContributedEditors"> | null | undefined>;
+  readonly getContainerManagementTool: (arg0: Handle<"com.intellij.docker.DockerCloudConfiguration">) => MaybePromise<IdeObject<"com.intellij.docker.settings.ContainerManagementTool"> | null | undefined>;
+  readonly getId: string | (() => MaybePromise<string>);
+  readonly getLabel: string | (() => MaybePromise<string>);
+  readonly isEditorModified: (arg0: Handle<"com.intellij.openapi.options.SettingsEditor">, arg1: Handle<"com.intellij.docker.DockerCloudConfiguration">) => MaybePromise<boolean>;
+}
+interface Optional_com_intellij_docker_connection_DockerConnectionConfigurator {
+  readonly configureConnection?: (config: Handle<"com.intellij.docker.DockerCloudConfiguration">) => MaybePromise<IdeObject<"com.intellij.docker.agent.DockerAgentConfig"> | null | undefined>;
+  readonly getCliProcessCreator?: IdeObject<"kotlin.jvm.functions.Function3"> | null | undefined | (() => MaybePromise<IdeObject<"kotlin.jvm.functions.Function3"> | null | undefined>);
+  readonly getCommandLocator?: IdeObject<"kotlin.jvm.functions.Function3"> | null | undefined | (() => MaybePromise<IdeObject<"kotlin.jvm.functions.Function3"> | null | undefined>);
+  readonly getDockerCliConnectionHint?: (config: Handle<"com.intellij.docker.DockerCloudConfiguration">) => MaybePromise<IdeObject<"com.intellij.docker.agent.DockerCliConnectionHint">>;
+  readonly getDockerCliCreator?: IdeObject<"kotlin.jvm.functions.Function2"> | null | undefined | (() => MaybePromise<IdeObject<"kotlin.jvm.functions.Function2"> | null | undefined>);
+  readonly getDockerComposeCliCreator?: IdeObject<"kotlin.jvm.functions.Function2"> | null | undefined | (() => MaybePromise<IdeObject<"kotlin.jvm.functions.Function2"> | null | undefined>);
+  readonly getEelApiProvider?: IdeObject<"kotlin.jvm.functions.Function2"> | (() => MaybePromise<IdeObject<"kotlin.jvm.functions.Function2">>);
+  readonly getPathMapper?: IdeObject<"kotlin.jvm.functions.Function2"> | null | undefined | (() => MaybePromise<IdeObject<"kotlin.jvm.functions.Function2"> | null | undefined>);
+  readonly isApplicableTo?: (configuration: Handle<"com.intellij.docker.DockerCloudConfiguration">, project: Handle<"com.intellij.openapi.project.Project"> | null) => MaybePromise<boolean>;
+  readonly isShouldBeSelected?: (config: Handle<"com.intellij.docker.DockerCloudConfiguration">) => MaybePromise<boolean>;
+}
+
 interface Required_com_intellij_docker_settings_ContainerManagementTool {
   readonly getIcon: IdeObject<"javax.swing.Icon"> | (() => MaybePromise<IdeObject<"javax.swing.Icon">>);
   readonly getId: string | (() => MaybePromise<string>);
@@ -2629,6 +2884,21 @@ interface Optional_com_intellij_docker_view_registry_DockerRegistryProvider {
   readonly checkCredentials?: (registry: Handle<"com.intellij.docker.registry.DockerRegistryConfiguration">) => MaybePromise<void>;
   readonly getAuthServerAddress?: (registryAddress: string | null) => MaybePromise<string | null | undefined>;
   readonly isApplicableTo?: (registry: Handle<"com.intellij.docker.registry.DockerRegistryConfiguration">) => MaybePromise<boolean>;
+}
+
+interface Required_com_intellij_docker_remote_DockerComposeCredentialsEditorLanguageContribution {
+  readonly getDefaultHelpersPath: string | (() => MaybePromise<string>);
+  readonly getLanguageContribution: IdeObject<"com.intellij.remote.ext.CredentialsLanguageContribution"> | (() => MaybePromise<IdeObject<"com.intellij.remote.ext.CredentialsLanguageContribution">>);
+}
+type Optional_com_intellij_docker_remote_DockerComposeCredentialsEditorLanguageContribution = Record<never, never>;
+
+interface Required_com_intellij_docker_remote_DockerCredentialsEditorLanguageContribution {
+  readonly getDefaultHelpersPath: string | (() => MaybePromise<string>);
+  readonly getImages: (arg0: Handle<"com.intellij.docker.DockerCloudConfiguration">) => MaybePromise<readonly (readonly string[])[]>;
+  readonly getLanguageContribution: IdeObject<"com.intellij.remote.ext.CredentialsLanguageContribution"> | (() => MaybePromise<IdeObject<"com.intellij.remote.ext.CredentialsLanguageContribution">>);
+}
+interface Optional_com_intellij_docker_remote_DockerCredentialsEditorLanguageContribution {
+  readonly getDefaultImageName?: string | (() => MaybePromise<string>);
 }
 
 interface Required_com_intellij_docker_deployment_DockerRunConfigurationPathHandler {
@@ -2673,7 +2943,7 @@ interface Optional_com_intellij_lang_documentation_DocumentationProvider {
 }
 
 interface Required_com_intellij_util_xml_highlighting_DomCustomAnnotationChecker {
-  readonly checkForProblems: (arg0: unknown, arg1: Handle<"com.intellij.util.xml.DomElement">, arg2: Handle<"com.intellij.util.xml.highlighting.DomElementAnnotationHolder">, arg3: Handle<"com.intellij.util.xml.highlighting.DomHighlightingHelper">) => MaybePromise<readonly IdeObject<"com.intellij.util.xml.highlighting.DomElementProblemDescriptor">[]>;
+  readonly checkForProblems: (arg0: Handle<"java.lang.annotation.Annotation">, arg1: Handle<"com.intellij.util.xml.DomElement">, arg2: Handle<"com.intellij.util.xml.highlighting.DomElementAnnotationHolder">, arg3: Handle<"com.intellij.util.xml.highlighting.DomHighlightingHelper">) => MaybePromise<readonly IdeObject<"com.intellij.util.xml.highlighting.DomElementProblemDescriptor">[]>;
   readonly getAnnotationClass: IdeObject<"java.lang.Class"> | (() => MaybePromise<IdeObject<"java.lang.Class">>);
 }
 type Optional_com_intellij_util_xml_highlighting_DomCustomAnnotationChecker = Record<never, never>;
@@ -2888,7 +3158,7 @@ interface Required_com_intellij_openapi_fileEditor_impl_EditorTabTitleProvider {
   readonly getEditorTabTitle: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<string | null | undefined>;
 }
 interface Optional_com_intellij_openapi_fileEditor_impl_EditorTabTitleProvider {
-  readonly getEditorTabTitleAsync?: (project: Handle<"com.intellij.openapi.project.Project">, file: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<string>;
+  readonly getEditorTabTitleAsync?: (project: Handle<"com.intellij.openapi.project.Project">, file: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<string | null | undefined>;
   readonly getEditorTabTooltipHtml?: (project: Handle<"com.intellij.openapi.project.Project">, virtualFile: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<IdeObject<"com.intellij.openapi.util.text.HtmlChunk"> | null | undefined>;
   readonly getEditorTabTooltipText?: (project: Handle<"com.intellij.openapi.project.Project">, virtualFile: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<string | null | undefined>;
 }
@@ -2900,8 +3170,8 @@ type Optional_com_intellij_platform_eel_impl_base_EelEnvironmentHousekeepingServ
 
 interface Required_com_intellij_platform_eel_provider_EelMachineResolver {
   readonly getResolvedEelMachine: (arg0: Handle<"com.intellij.platform.eel.EelDescriptor">) => MaybePromise<IdeObject<"com.intellij.platform.eel.EelMachine"> | null | undefined>;
-  readonly resolveEelMachine: (arg0: Handle<"com.intellij.platform.eel.EelDescriptor">) => MaybePromise<IdeObject<"com.intellij.platform.eel.EelMachine">>;
-  readonly resolveEelMachineByInternalName: (arg0: string) => MaybePromise<IdeObject<"com.intellij.platform.eel.EelMachine">>;
+  readonly resolveEelMachine: (arg0: Handle<"com.intellij.platform.eel.EelDescriptor">) => MaybePromise<IdeObject<"com.intellij.platform.eel.EelMachine"> | null | undefined>;
+  readonly resolveEelMachineByInternalName: (arg0: string) => MaybePromise<IdeObject<"com.intellij.platform.eel.EelMachine"> | null | undefined>;
 }
 interface Optional_com_intellij_platform_eel_provider_EelMachineResolver {
   readonly getCachedDescriptors?: readonly IdeObject<"com.intellij.platform.eel.EelDescriptor">[] | (() => MaybePromise<readonly IdeObject<"com.intellij.platform.eel.EelDescriptor">[]>);
@@ -3031,10 +3301,48 @@ interface Required_com_intellij_execution_configurations_SyntheticConfigurationT
 }
 type Optional_com_intellij_execution_configurations_SyntheticConfigurationTypeProvider = Record<never, never>;
 
+interface Required_com_intellij_execution_target_LanguageRuntimeType {
+  readonly createConfigurable: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.execution.target.LanguageRuntimeConfiguration">, arg2: Handle<"com.intellij.execution.target.TargetEnvironmentType">, arg3: Handle<"java.util.function.Supplier">) => MaybePromise<IdeObject<"com.intellij.openapi.options.Configurable">>;
+  readonly findLanguageRuntime: (arg0: Handle<"com.intellij.execution.target.TargetEnvironmentConfiguration">) => MaybePromise<IdeObject<"com.intellij.execution.target.LanguageRuntimeConfiguration"> | null | undefined>;
+  readonly getConfigurableDescription: string | (() => MaybePromise<string>);
+  readonly getLaunchDescription: string | (() => MaybePromise<string>);
+  readonly isApplicableTo: (arg0: Handle<"com.intellij.execution.RunnerAndConfigurationSettings">) => MaybePromise<boolean>;
+  readonly createDefaultConfig: IdeObject<"com.intellij.execution.target.LanguageRuntimeConfiguration"> | (() => MaybePromise<IdeObject<"com.intellij.execution.target.LanguageRuntimeConfiguration">>);
+  readonly createSerializer: (arg0: Handle<"com.intellij.execution.target.LanguageRuntimeConfiguration">) => MaybePromise<IdeObject<"com.intellij.openapi.components.PersistentStateComponent">>;
+  readonly duplicateConfig: (arg0: Handle<"com.intellij.execution.target.LanguageRuntimeConfiguration">) => MaybePromise<IdeObject<"com.intellij.execution.target.LanguageRuntimeConfiguration">>;
+  readonly getDisplayName: string | (() => MaybePromise<string>);
+  readonly getIcon: IdeObject<"javax.swing.Icon"> | (() => MaybePromise<IdeObject<"javax.swing.Icon">>);
+}
+interface Optional_com_intellij_execution_target_LanguageRuntimeType {
+  readonly createIntrospector?: (config: Handle<"com.intellij.execution.target.LanguageRuntimeConfiguration">) => MaybePromise<IdeObject<"com.intellij.execution.target.LanguageRuntimeType$Introspector"> | null | undefined>;
+  readonly volumeDescriptors?: readonly IdeObject<"com.intellij.execution.target.LanguageRuntimeType$VolumeDescriptor">[] | (() => MaybePromise<readonly IdeObject<"com.intellij.execution.target.LanguageRuntimeType$VolumeDescriptor">[]>);
+  readonly getHelpTopic?: string | null | undefined | (() => MaybePromise<string | null | undefined>);
+  readonly initializeNewlyCreated?: (config: Handle<"com.intellij.execution.target.LanguageRuntimeConfiguration">) => MaybePromise<void>;
+}
+
 interface Required_com_intellij_execution_ExecutionTargetProvider {
   readonly getTargets: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.execution.configurations.RunConfiguration">) => MaybePromise<readonly IdeObject<"com.intellij.execution.ExecutionTarget">[]>;
 }
 type Optional_com_intellij_execution_ExecutionTargetProvider = Record<never, never>;
+
+interface Required_com_intellij_execution_target_TargetEnvironmentType {
+  readonly createConfigurable: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.execution.target.TargetEnvironmentConfiguration">, arg2: Handle<"com.intellij.execution.target.LanguageRuntimeType"> | null, arg3: Handle<"com.intellij.openapi.options.Configurable"> | null) => MaybePromise<IdeObject<"com.intellij.openapi.options.Configurable">>;
+  readonly createEnvironmentRequest: (arg0: Handle<"com.intellij.openapi.project.Project"> | null, arg1: Handle<"com.intellij.execution.target.TargetEnvironmentConfiguration">) => MaybePromise<IdeObject<"com.intellij.execution.target.TargetEnvironmentRequest">>;
+  readonly createDefaultConfig: IdeObject<"com.intellij.execution.target.TargetEnvironmentConfiguration"> | (() => MaybePromise<IdeObject<"com.intellij.execution.target.TargetEnvironmentConfiguration">>);
+  readonly createSerializer: (arg0: Handle<"com.intellij.execution.target.TargetEnvironmentConfiguration">) => MaybePromise<IdeObject<"com.intellij.openapi.components.PersistentStateComponent">>;
+  readonly duplicateConfig: (arg0: Handle<"com.intellij.execution.target.TargetEnvironmentConfiguration">) => MaybePromise<IdeObject<"com.intellij.execution.target.TargetEnvironmentConfiguration">>;
+  readonly getDisplayName: string | (() => MaybePromise<string>);
+  readonly getIcon: IdeObject<"javax.swing.Icon"> | (() => MaybePromise<IdeObject<"javax.swing.Icon">>);
+}
+interface Optional_com_intellij_execution_target_TargetEnvironmentType {
+  readonly createStepsForNewWizard?: (module: Handle<"com.intellij.openapi.module.Module">, configToConfigure: Handle<"com.intellij.execution.target.TargetEnvironmentConfiguration">, runtimeType: Handle<"com.intellij.execution.target.LanguageRuntimeType"> | null) => MaybePromise<readonly IdeObject<"com.intellij.ide.wizard.AbstractWizardStepEx">[] | null | undefined>;
+  readonly createVolumeContributionUI?: IdeObject<"com.intellij.execution.target.TargetEnvironmentType$TargetSpecificVolumeContributionUI"> | null | undefined | (() => MaybePromise<IdeObject<"com.intellij.execution.target.TargetEnvironmentType$TargetSpecificVolumeContributionUI"> | null | undefined>);
+  readonly isLocalTarget?: boolean | (() => MaybePromise<boolean>);
+  readonly isSystemCompatible?: boolean | (() => MaybePromise<boolean>);
+  readonly providesNewWizard?: (project: Handle<"com.intellij.openapi.project.Project">, runtimeType: Handle<"com.intellij.execution.target.LanguageRuntimeType"> | null) => MaybePromise<boolean>;
+  readonly getHelpTopic?: string | null | undefined | (() => MaybePromise<string | null | undefined>);
+  readonly initializeNewlyCreated?: (config: Handle<"com.intellij.execution.target.TargetEnvironmentConfiguration">) => MaybePromise<void>;
+}
 
 interface Required_com_intellij_execution_Executor {
   readonly getActionName: string | (() => MaybePromise<string>);
@@ -3148,28 +3456,34 @@ interface Required_com_intellij_externalSystem_ExternalDependencyModificator {
 }
 type Optional_com_intellij_externalSystem_ExternalDependencyModificator = Record<never, never>;
 
+interface Required_com_intellij_openapi_externalSystem_service_project_settings_FacetConfigurationImporter {
+  readonly canHandle: (arg0: string) => MaybePromise<boolean>;
+  readonly process: (arg0: Handle<"com.intellij.openapi.module.Module">, arg1: string, arg2: TaggedMap<string, unknown>, arg3: Handle<"com.intellij.facet.FacetManager">) => MaybePromise<readonly IdeObject<"com.intellij.facet.Facet">[]>;
+}
+type Optional_com_intellij_openapi_externalSystem_service_project_settings_FacetConfigurationImporter = Record<never, never>;
+
 interface Required_com_intellij_openapi_externalSystem_service_project_ModifiableModelsProviderExtension {
   readonly create: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.openapi.externalSystem.service.project.IdeModifiableModelsProvider">) => MaybePromise<IdeObject<"com.intellij.openapi.util.Pair">>;
 }
 type Optional_com_intellij_openapi_externalSystem_service_project_ModifiableModelsProviderExtension = Record<never, never>;
 
 interface Required_com_intellij_openapi_externalSystem_service_execution_configuration_ExternalSystemRunConfigurationExtension {
-  readonly isApplicableFor: (arg0: unknown) => MaybePromise<boolean>;
-  readonly isEnabledFor: (arg0: unknown, arg1: Handle<"com.intellij.execution.configurations.RunnerSettings"> | null) => MaybePromise<boolean>;
-  readonly patchCommandLine: (arg0: unknown, arg1: Handle<"com.intellij.execution.configurations.RunnerSettings"> | null, arg2: Handle<"com.intellij.execution.configurations.GeneralCommandLine">, arg3: string) => MaybePromise<void>;
+  readonly isApplicableFor: (arg0: Handle<"com.intellij.openapi.externalSystem.service.execution.ExternalSystemRunConfiguration">) => MaybePromise<boolean>;
+  readonly isEnabledFor: (arg0: Handle<"com.intellij.openapi.externalSystem.service.execution.ExternalSystemRunConfiguration">, arg1: Handle<"com.intellij.execution.configurations.RunnerSettings"> | null) => MaybePromise<boolean>;
+  readonly patchCommandLine: (arg0: Handle<"com.intellij.openapi.externalSystem.service.execution.ExternalSystemRunConfiguration">, arg1: Handle<"com.intellij.execution.configurations.RunnerSettings"> | null, arg2: Handle<"com.intellij.execution.configurations.GeneralCommandLine">, arg3: string) => MaybePromise<void>;
 }
 interface Optional_com_intellij_openapi_externalSystem_service_execution_configuration_ExternalSystemRunConfigurationExtension {
   readonly updateVMParameters?: (configuration: Handle<"com.intellij.openapi.externalSystem.service.execution.ExternalSystemRunConfiguration">, javaParameters: Handle<"com.intellij.execution.configurations.SimpleJavaParameters">, runnerSettings: Handle<"com.intellij.execution.configurations.RunnerSettings"> | null, executor: Handle<"com.intellij.execution.Executor">) => MaybePromise<void>;
-  readonly attachToProcess?: (configuration: unknown, handler: Handle<"com.intellij.execution.process.ProcessHandler">, runnerSettings: Handle<"com.intellij.execution.configurations.RunnerSettings"> | null) => MaybePromise<void>;
+  readonly attachToProcess?: (configuration: Handle<"com.intellij.openapi.externalSystem.service.execution.ExternalSystemRunConfiguration">, handler: Handle<"com.intellij.execution.process.ProcessHandler">, runnerSettings: Handle<"com.intellij.execution.configurations.RunnerSettings"> | null) => MaybePromise<void>;
   readonly createEditor?: (configuration: unknown) => MaybePromise<IdeObject<"com.intellij.openapi.options.SettingsEditor"> | null | undefined>;
   readonly createFragments?: (configuration: unknown) => MaybePromise<readonly IdeObject<"com.intellij.openapi.options.SettingsEditor">[]>;
-  readonly extendCreatedConfiguration?: (configuration: unknown, location: Handle<"com.intellij.execution.Location">) => MaybePromise<void>;
-  readonly extendTemplateConfiguration?: (configuration: unknown) => MaybePromise<void>;
+  readonly extendCreatedConfiguration?: (configuration: Handle<"com.intellij.openapi.externalSystem.service.execution.ExternalSystemRunConfiguration">, location: Handle<"com.intellij.execution.Location">) => MaybePromise<void>;
+  readonly extendTemplateConfiguration?: (configuration: Handle<"com.intellij.openapi.externalSystem.service.execution.ExternalSystemRunConfiguration">) => MaybePromise<void>;
   readonly getEditorTitle?: string | null | undefined | (() => MaybePromise<string | null | undefined>);
   readonly getSerializationId?: string | (() => MaybePromise<string>);
-  readonly readExternal?: (runConfiguration: unknown, element: Handle<"org.jdom.Element">) => MaybePromise<void>;
-  readonly validateConfiguration?: (configuration: unknown, isExecution: boolean) => MaybePromise<void>;
-  readonly writeExternal?: (runConfiguration: unknown, element: Handle<"org.jdom.Element">) => MaybePromise<void>;
+  readonly readExternal?: (runConfiguration: Handle<"com.intellij.openapi.externalSystem.service.execution.ExternalSystemRunConfiguration">, element: Handle<"org.jdom.Element">) => MaybePromise<void>;
+  readonly validateConfiguration?: (configuration: Handle<"com.intellij.openapi.externalSystem.service.execution.ExternalSystemRunConfiguration">, isExecution: boolean) => MaybePromise<void>;
+  readonly writeExternal?: (runConfiguration: Handle<"com.intellij.openapi.externalSystem.service.execution.ExternalSystemRunConfiguration">, element: Handle<"org.jdom.Element">) => MaybePromise<void>;
 }
 
 interface Required_com_intellij_openapi_externalSystem_service_project_settings_RunConfigurationImporter {
@@ -3217,16 +3531,17 @@ type Optional_com_intellij_openapi_externalSystem_dependency_analyzer_Dependency
 
 interface Required_com_intellij_openapi_externalSystem_execution_ExternalSystemExecutionConsoleManager {
   readonly getExternalSystemId: IdeObject<"com.intellij.openapi.externalSystem.model.ProjectSystemId"> | (() => MaybePromise<IdeObject<"com.intellij.openapi.externalSystem.model.ProjectSystemId">>);
-  readonly getRestartActions: (arg0: unknown) => MaybePromise<readonly IdeObject<"com.intellij.openapi.actionSystem.AnAction">[]>;
+  readonly getRestartActions: (arg0: Handle<"com.intellij.execution.ui.ExecutionConsole">) => MaybePromise<readonly IdeObject<"com.intellij.openapi.actionSystem.AnAction">[]>;
   readonly isApplicableFor: (arg0: Handle<"com.intellij.openapi.externalSystem.model.task.ExternalSystemTask">) => MaybePromise<boolean>;
-  readonly onOutput: (arg0: unknown, arg1: unknown, arg2: string, arg3: Handle<"com.intellij.openapi.util.Key">) => MaybePromise<void>;
+  readonly onOutput: (arg0: Handle<"com.intellij.execution.ui.ExecutionConsole">, arg1: Handle<"com.intellij.execution.process.ProcessHandler">, arg2: string, arg3: Handle<"com.intellij.openapi.util.Key">) => MaybePromise<void>;
 }
 interface Optional_com_intellij_openapi_externalSystem_execution_ExternalSystemExecutionConsoleManager {
+  readonly attachExecutionConsole?: (project: Handle<"com.intellij.openapi.project.Project">, task: Handle<"com.intellij.openapi.externalSystem.model.task.ExternalSystemTask">, env: Handle<"com.intellij.execution.runners.ExecutionEnvironment"> | null, processHandler: Handle<"com.intellij.execution.process.ProcessHandler"> | null) => MaybePromise<IdeObject<"com.intellij.execution.ui.ExecutionConsole"> | null | undefined>;
   readonly getCustomActions?: (project: Handle<"com.intellij.openapi.project.Project">, task: Handle<"com.intellij.openapi.externalSystem.model.task.ExternalSystemTask">, env: Handle<"com.intellij.execution.runners.ExecutionEnvironment"> | null) => MaybePromise<readonly IdeObject<"com.intellij.openapi.actionSystem.AnAction">[]>;
   readonly getCustomContextActions?: (project: Handle<"com.intellij.openapi.project.Project">, task: Handle<"com.intellij.openapi.externalSystem.model.task.ExternalSystemTask">, env: Handle<"com.intellij.execution.runners.ExecutionEnvironment"> | null) => MaybePromise<readonly IdeObject<"com.intellij.openapi.actionSystem.AnAction">[]>;
   readonly getCustomExecutionFilters?: (project: Handle<"com.intellij.openapi.project.Project">, task: Handle<"com.intellij.openapi.externalSystem.model.task.ExternalSystemTask">, env: Handle<"com.intellij.execution.runners.ExecutionEnvironment"> | null) => MaybePromise<readonly IdeObject<"com.intellij.execution.filters.Filter">[]>;
   readonly getExecutionConsoleSettings?: IdeObject<"com.intellij.build.BuildViewSettingsProvider"> | (() => MaybePromise<IdeObject<"com.intellij.build.BuildViewSettingsProvider">>);
-  readonly onStatusChange?: (executionConsole: unknown, event: Handle<"com.intellij.openapi.externalSystem.model.task.ExternalSystemTaskNotificationEvent">) => MaybePromise<void>;
+  readonly onStatusChange?: (executionConsole: Handle<"com.intellij.execution.ui.ExecutionConsole">, event: Handle<"com.intellij.openapi.externalSystem.model.task.ExternalSystemTaskNotificationEvent">) => MaybePromise<void>;
 }
 
 interface Required_com_intellij_openapi_externalSystem_service_project_manage_ExternalSystemKeymapExtension_ActionsProvider {
@@ -3357,7 +3672,7 @@ interface Optional_com_intellij_platform_feedback_FeedbackSurvey {
 }
 
 interface Required_com_intellij_ide_FeedbackDescriptionProvider {
-  readonly getDescription: (arg0: Handle<"com.intellij.openapi.project.Project"> | null) => MaybePromise<string>;
+  readonly getDescription: (arg0: Handle<"com.intellij.openapi.project.Project"> | null) => MaybePromise<string | null | undefined>;
 }
 type Optional_com_intellij_ide_FeedbackDescriptionProvider = Record<never, never>;
 
@@ -3391,14 +3706,18 @@ interface Optional_com_intellij_figma_frontend_inspect_FigmaInspectCodeProvider 
 interface Required_com_intellij_figma_backend_context_FigmaMcpInstaller {
   readonly checkDesktopMcpReachable: IdeObject<"com.intellij.figma.shared.FigmaDesktopMcpReachability"> | (() => MaybePromise<IdeObject<"com.intellij.figma.shared.FigmaDesktopMcpReachability">>);
   readonly configure: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: EnumValue<"com.intellij.figma.shared.FigmaMcpScope">) => MaybePromise<boolean>;
+  readonly getKind: string | (() => MaybePromise<string>);
   readonly openSettings: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<void>;
   readonly reconnect: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<boolean>;
-  readonly reportEffectiveStatus: (arg0: Handle<"com.intellij.figma.shared.FigmaMcpStatus">) => MaybePromise<void>;
-  readonly reportStatusSnapshot: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: EnumValue<"com.intellij.figma.shared.FigmaMcpStatusSnapshotTrigger">) => MaybePromise<void>;
   readonly statusByScopeFlow: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"kotlinx.coroutines.flow.Flow">>;
   readonly statusFlow: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"kotlinx.coroutines.flow.Flow">>;
 }
-type Optional_com_intellij_figma_backend_context_FigmaMcpInstaller = Record<never, never>;
+interface Optional_com_intellij_figma_backend_context_FigmaMcpInstaller {
+  readonly isAvailable?: boolean | (() => MaybePromise<boolean>);
+  readonly isAvailableFor?: (project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<boolean>;
+  readonly reportEffectiveStatus?: (status: Handle<"com.intellij.figma.shared.FigmaMcpStatus">) => MaybePromise<void>;
+  readonly reportStatusSnapshot?: (project: Handle<"com.intellij.openapi.project.Project">, trigger: EnumValue<"com.intellij.figma.shared.FigmaMcpStatusSnapshotTrigger">) => MaybePromise<void>;
+}
 
 interface Required_com_intellij_codeInsight_breadcrumbs_FileBreadcrumbsCollector {
   readonly computeCrumbs: (arg0: Handle<"com.intellij.openapi.vfs.VirtualFile">, arg1: Handle<"com.intellij.openapi.editor.Document">, arg2: number, arg3: boolean | null) => MaybePromise<readonly IdeObject<"com.intellij.ui.components.breadcrumbs.Crumb">[]>;
@@ -3491,6 +3810,21 @@ interface Required_com_intellij_psi_file_FileLookupInfoProvider {
   readonly getLookupInfo: (arg0: Handle<"com.intellij.openapi.vfs.VirtualFile">, arg1: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"com.intellij.openapi.util.Pair"> | null | undefined>;
 }
 type Optional_com_intellij_psi_file_FileLookupInfoProvider = Record<never, never>;
+
+interface Required_com_intellij_openapi_roots_impl_FilePropertyPusher {
+  readonly acceptsDirectory: (arg0: Handle<"com.intellij.openapi.vfs.VirtualFile">, arg1: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<boolean>;
+  readonly getDefaultValue: unknown | (() => MaybePromise<unknown>);
+  readonly getImmediateValue: (arg0: Handle<"com.intellij.openapi.module.Module">) => MaybePromise<unknown | null | undefined>;
+  readonly persistAttribute: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.openapi.vfs.VirtualFile">, arg2: unknown) => MaybePromise<void>;
+  readonly pushDirectoriesOnly: boolean | (() => MaybePromise<boolean>);
+}
+interface Optional_com_intellij_openapi_roots_impl_FilePropertyPusher {
+  readonly acceptsFile?: (file: Handle<"com.intellij.openapi.vfs.VirtualFile">, project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<boolean>;
+  readonly afterRootsChanged?: (project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<void>;
+  readonly getFileDataKey?: IdeObject<"com.intellij.openapi.util.Key"> | (() => MaybePromise<IdeObject<"com.intellij.openapi.util.Key">>);
+  readonly getFilePropertyKey?: IdeObject<"com.intellij.psi.FilePropertyKey"> | (() => MaybePromise<IdeObject<"com.intellij.psi.FilePropertyKey">>);
+  readonly initExtra?: (project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<void>;
+}
 
 interface Required_com_intellij_formatting_fileSet_FileSetDescriptorFactory {
   readonly createDescriptor: (arg0: Handle<"com.intellij.formatting.fileSet.FileSetDescriptor$State">) => MaybePromise<IdeObject<"com.intellij.formatting.fileSet.FileSetDescriptor"> | null | undefined>;
@@ -3822,7 +4156,7 @@ interface Required_com_intellij_codeInsight_navigation_GotoTargetRendererProvide
 type Optional_com_intellij_codeInsight_navigation_GotoTargetRendererProvider = Record<never, never>;
 
 interface Required_com_intellij_grazie_cloud_GrazieCloudConnector {
-  readonly api: IdeObject<"ai.grazie.api.gateway.client.SuspendableAPIGatewayClient"> | null | undefined | (() => MaybePromise<IdeObject<"ai.grazie.api.gateway.client.SuspendableAPIGatewayClient"> | null | undefined>);
+  readonly api: IdeObject<"com.intellij.grazie.cloud.GrazieCloudApi"> | null | undefined | (() => MaybePromise<IdeObject<"com.intellij.grazie.cloud.GrazieCloudApi"> | null | undefined>);
   readonly hasQuota: boolean | (() => MaybePromise<boolean>);
   readonly seemsCloudConnected: boolean | (() => MaybePromise<boolean>);
 }
@@ -3894,6 +4228,11 @@ interface Required_com_intellij_openapi_editor_HectorComponentPanelsProvider {
   readonly createConfigurable: (arg0: Handle<"com.intellij.psi.PsiFile">) => MaybePromise<IdeObject<"com.intellij.openapi.editor.HectorComponentPanel"> | null | undefined>;
 }
 type Optional_com_intellij_openapi_editor_HectorComponentPanelsProvider = Record<never, never>;
+
+interface Required_com_intellij_openapi_help_HelpTargetProvider {
+  readonly getHelpTarget: (arg0: string) => MaybePromise<IdeObject<"com.intellij.openapi.help.HelpTarget"> | null | undefined>;
+}
+type Optional_com_intellij_openapi_help_HelpTargetProvider = Record<never, never>;
 
 interface Required_com_intellij_codeInsight_highlighting_HighlightErrorFilter {
   readonly shouldHighlightErrorElement: (arg0: Handle<"com.intellij.psi.PsiErrorElement">) => MaybePromise<boolean>;
@@ -3976,7 +4315,7 @@ interface Optional_com_intellij_httpClient_http_request_debug_HttpRequestDebugge
 }
 
 interface Required_com_intellij_httpClient_http_request_dynamicVariables_HttpClientDynamicVariables_DynamicVariablesProvider {
-  readonly provideDynamicVariables: (arg0: Handle<"com.intellij.httpClient.http.request.dynamicVariables.HttpClientDynamicVariablesCollection$VariableBuilder">) => MaybePromise<void>;
+  readonly provideDynamicVariables: (receiver: Handle<"com.intellij.httpClient.http.request.dynamicVariables.HttpClientDynamicVariablesCollection$VariableBuilder">) => MaybePromise<void>;
 }
 type Optional_com_intellij_httpClient_http_request_dynamicVariables_HttpClientDynamicVariables_DynamicVariablesProvider = Record<never, never>;
 
@@ -4017,11 +4356,6 @@ interface Required_com_intellij_httpClient_retrofit_minimal_RetrofitCustomizer {
   readonly getLineMarkerIcon: IdeObject<"javax.swing.Icon"> | (() => MaybePromise<IdeObject<"javax.swing.Icon">>);
 }
 type Optional_com_intellij_httpClient_retrofit_minimal_RetrofitCustomizer = Record<never, never>;
-
-interface Required_com_intellij_httpClient_http_request_psi_codeStyle_HttpClientScriptBodyBlockProvider {
-  readonly provideFormattingBlock: (arg0: Handle<"com.intellij.lang.ASTNode">, arg1: Handle<"com.intellij.psi.codeStyle.CodeStyleSettings">) => MaybePromise<IdeObject<"com.intellij.formatting.Block"> | null | undefined>;
-}
-type Optional_com_intellij_httpClient_http_request_psi_codeStyle_HttpClientScriptBodyBlockProvider = Record<never, never>;
 
 interface Required_com_intellij_httpClient_http_request_notification_HttpClientWhatsNewContentProvider {
   readonly getContent: string | (() => MaybePromise<string>);
@@ -4178,6 +4512,7 @@ interface Required_com_intellij_indexing_shared_java_maven_MavenPackageCoordinat
 type Optional_com_intellij_indexing_shared_java_maven_MavenPackageCoordinatesInferenceExtension = Record<never, never>;
 
 interface Required_com_intellij_codeInsight_inline_completion_InlineCompletionProvider {
+  readonly getId: string | (() => MaybePromise<string>);
   readonly getSuggestion: (arg0: Handle<"com.intellij.codeInsight.inline.completion.InlineCompletionRequest">) => MaybePromise<IdeObject<"com.intellij.codeInsight.inline.completion.suggestion.InlineCompletionSuggestion">>;
   readonly isEnabled: (arg0: Handle<"com.intellij.codeInsight.inline.completion.InlineCompletionEvent">) => MaybePromise<boolean>;
 }
@@ -4218,6 +4553,7 @@ type Required_com_intellij_codeInspection_options_CustomComponentExtension = Rec
 interface Optional_com_intellij_codeInspection_options_CustomComponentExtension {
   readonly component?: (t: unknown) => MaybePromise<IdeObject<"com.intellij.codeInspection.options.OptCustom">>;
   readonly componentId?: string | (() => MaybePromise<string>);
+  readonly deserializeData?: (data: string) => MaybePromise<unknown>;
   readonly serializeData?: (t: unknown) => MaybePromise<string>;
 }
 
@@ -4300,7 +4636,7 @@ interface Required_com_intellij_internal_statistic_extensibility_StatisticsEvent
 type Optional_com_intellij_internal_statistic_extensibility_StatisticsEventLogToolWindowEPLogProvider = Record<never, never>;
 
 interface Required_com_intellij_navigation_ItemPresentationProvider {
-  readonly getPresentation: (arg0: unknown) => MaybePromise<IdeObject<"com.intellij.navigation.ItemPresentation"> | null | undefined>;
+  readonly getPresentation: (arg0: Handle<"com.intellij.navigation.NavigationItem">) => MaybePromise<IdeObject<"com.intellij.navigation.ItemPresentation"> | null | undefined>;
 }
 type Optional_com_intellij_navigation_ItemPresentationProvider = Record<never, never>;
 
@@ -4435,8 +4771,8 @@ type Optional_com_intellij_javascript_ideaUltimate_IdeaWebFileReferenceFileTypeP
 
 type Required_com_intellij_openapi_application_JBProtocolCommand = Record<never, never>;
 interface Optional_com_intellij_openapi_application_JBProtocolCommand {
-  readonly execute?: (target: string | null, parameters: TaggedMap<string, string>, fragment: string | null) => MaybePromise<string>;
-  readonly executeAndGetResult?: (target: string | null, parameters: TaggedMap<string, string>, fragment: string | null) => MaybePromise<IdeObject<"com.intellij.openapi.application.JBProtocolCommandResult">>;
+  readonly execute?: (target: string | null, parameters: TaggedMap<string, string>, fragment: string | null) => MaybePromise<string | null | undefined>;
+  readonly executeAndGetResult?: (target: string | null, parameters: TaggedMap<string, string>, fragment: string | null) => MaybePromise<IdeObject<"com.intellij.openapi.application.JBProtocolCommandResult"> | null | undefined>;
   readonly perform?: (target: string | null, parameters: TaggedMap<string, string>, fragment: string | null) => MaybePromise<IdeObject<"java.util.concurrent.Future">>;
 }
 
@@ -4561,12 +4897,12 @@ type Optional_com_intellij_junie_rpc_ide_chronicles_events_listeners_ChroniclesB
 
 interface Required_com_intellij_junie_rpc_ide_core_search_IdeSemanticSearchProvider {
   readonly isAvailable: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<boolean>;
-  readonly search: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string, arg2: string | null) => MaybePromise<string>;
+  readonly search: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string, arg2: string | null) => MaybePromise<string | null | undefined>;
 }
 type Optional_com_intellij_junie_rpc_ide_core_search_IdeSemanticSearchProvider = Record<never, never>;
 
 interface Required_com_intellij_junie_rpc_ide_core_testing_IdeTestRunProvider {
-  readonly runTest: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string, arg2: number) => MaybePromise<IdeObject<"com.intellij.junie.rpc.ide.core.testing.IdeTestExecutionResult">>;
+  readonly runTest: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string, arg2: number) => MaybePromise<IdeObject<"com.intellij.junie.rpc.ide.core.testing.IdeTestExecutionResult"> | null | undefined>;
 }
 type Optional_com_intellij_junie_rpc_ide_core_testing_IdeTestRunProvider = Record<never, never>;
 
@@ -4575,6 +4911,13 @@ interface Required_com_intellij_junie_rpc_ide_core_settings_JunieProjectSettings
   readonly getJunieProjectPath: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"java.nio.file.Path">>;
 }
 type Optional_com_intellij_junie_rpc_ide_core_settings_JunieProjectSettingsProvider = Record<never, never>;
+
+interface Required_com_intellij_junie_rpc_ide_core_search_JunieSearchEx {
+  readonly search: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: EnumValue<"com.intellij.junie.rpc.ide.core.search.IdeSearchType">, arg2: string, arg3: Handle<"kotlin.jvm.functions.Function2">) => MaybePromise<void>;
+}
+interface Optional_com_intellij_junie_rpc_ide_core_search_JunieSearchEx {
+  readonly prepareForSearching?: (project: Handle<"com.intellij.openapi.project.Project">, searchType: EnumValue<"com.intellij.junie.rpc.ide.core.search.IdeSearchType">) => MaybePromise<void>;
+}
 
 interface Required_com_intellij_junie_rpc_ide_core_ModelRegistryProvider {
   readonly getAvailableModels: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"com.intellij.junie.rpc.ide.core.llm.ModelRegistry">>;
@@ -4586,18 +4929,13 @@ interface Required_com_intellij_junie_rpc_ide_core_ProgrammingLanguageGuidelines
 }
 type Optional_com_intellij_junie_rpc_ide_core_ProgrammingLanguageGuidelinesProvider = Record<never, never>;
 
-interface Required_com_intellij_junie_rpc_ide_core_sync_ProjectModelUpdater {
-  readonly updateProjectModelAndWait: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"com.intellij.junie.rpc.ide.core.sync.ProjectModelUpdateResult">>;
-}
-type Optional_com_intellij_junie_rpc_ide_core_sync_ProjectModelUpdater = Record<never, never>;
-
 interface Required_com_intellij_junie_rpc_ide_core_sync_ProjectUpdateTrigger {
   readonly shouldLaunchUpdate: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.openapi.editor.Document">) => MaybePromise<boolean>;
 }
 type Optional_com_intellij_junie_rpc_ide_core_sync_ProjectUpdateTrigger = Record<never, never>;
 
 interface Required_com_intellij_junie_rpc_ide_core_rpc_QuotaInfoProvider {
-  readonly getQuotaInfo: IdeObject<"com.intellij.junie.rpc.ide.core.rpc.QuotaInfoSnapshot"> | (() => MaybePromise<IdeObject<"com.intellij.junie.rpc.ide.core.rpc.QuotaInfoSnapshot">>);
+  readonly getQuotaInfo: IdeObject<"com.intellij.junie.rpc.ide.core.rpc.QuotaInfoSnapshot"> | null | undefined | (() => MaybePromise<IdeObject<"com.intellij.junie.rpc.ide.core.rpc.QuotaInfoSnapshot"> | null | undefined>);
 }
 type Optional_com_intellij_junie_rpc_ide_core_rpc_QuotaInfoProvider = Record<never, never>;
 
@@ -4767,6 +5105,13 @@ interface Optional_com_intellij_openapi_editor_LineWrapPositionStrategy {
   readonly isSoftWrappingAllowed?: (editor: Handle<"com.intellij.openapi.editor.Editor">, offset: number) => MaybePromise<boolean>;
 }
 
+interface Required_com_intellij_ide_structureView_logical_LogicalStructureElementsProvider {
+  readonly getElements: (arg0: unknown) => MaybePromise<readonly unknown[]>;
+}
+interface Optional_com_intellij_ide_structureView_logical_LogicalStructureElementsProvider {
+  readonly isApplicable?: (parent: unknown) => MaybePromise<boolean>;
+}
+
 interface Required_com_intellij_ide_structureView_logical_LogicalStructureTreeElementProvider {
   readonly getModelClass: IdeObject<"java.lang.Class"> | (() => MaybePromise<IdeObject<"java.lang.Class">>);
   readonly getTreeElement: (arg0: unknown) => MaybePromise<IdeObject<"com.intellij.ide.structureView.StructureViewTreeElement"> | null | undefined>;
@@ -4789,6 +5134,14 @@ interface Required_com_intellij_lang_PsiStructureViewFactory {
   readonly getStructureViewBuilder: (arg0: Handle<"com.intellij.psi.PsiFile">) => MaybePromise<IdeObject<"com.intellij.ide.structureView.StructureViewBuilder"> | null | undefined>;
 }
 type Optional_com_intellij_lang_PsiStructureViewFactory = Record<never, never>;
+
+interface Required_com_intellij_psi_codeStyle_arrangement_Rearranger {
+  readonly getBlankLines: (arg0: Handle<"com.intellij.psi.codeStyle.CodeStyleSettings">, arg1: Handle<"com.intellij.psi.codeStyle.arrangement.ArrangementEntry"> | null, arg2: Handle<"com.intellij.psi.codeStyle.arrangement.ArrangementEntry"> | null, arg3: Handle<"com.intellij.psi.codeStyle.arrangement.ArrangementEntry">) => MaybePromise<number>;
+  readonly getSerializer: IdeObject<"com.intellij.psi.codeStyle.arrangement.ArrangementSettingsSerializer"> | (() => MaybePromise<IdeObject<"com.intellij.psi.codeStyle.arrangement.ArrangementSettingsSerializer">>);
+  readonly parse: (arg0: Handle<"com.intellij.psi.PsiElement">, arg1: Handle<"com.intellij.openapi.editor.Document"> | null, arg2: readonly Handle<"com.intellij.openapi.util.TextRange">[], arg3: Handle<"com.intellij.psi.codeStyle.arrangement.ArrangementSettings">) => MaybePromise<readonly IdeObject<"com.intellij.psi.codeStyle.arrangement.ArrangementEntry">[]>;
+  readonly parseWithNew: (arg0: Handle<"com.intellij.psi.PsiElement">, arg1: Handle<"com.intellij.openapi.editor.Document"> | null, arg2: readonly Handle<"com.intellij.openapi.util.TextRange">[], arg3: Handle<"com.intellij.psi.PsiElement">, arg4: Handle<"com.intellij.psi.codeStyle.arrangement.ArrangementSettings">) => MaybePromise<IdeObject<"com.intellij.openapi.util.Pair"> | null | undefined>;
+}
+type Optional_com_intellij_psi_codeStyle_arrangement_Rearranger = Record<never, never>;
 
 type Required_com_intellij_lang_refactoring_RefactoringSupportProvider = Record<never, never>;
 interface Optional_com_intellij_lang_refactoring_RefactoringSupportProvider {
@@ -4814,7 +5167,7 @@ interface Optional_com_intellij_lang_refactoring_RefactoringSupportProvider {
 }
 
 interface Required_com_intellij_refactoring_classMembers_ClassMembersRefactoringSupport {
-  readonly createDependentMembersCollector: (arg0: unknown, arg1: unknown) => MaybePromise<IdeObject<"com.intellij.refactoring.classMembers.DependentMembersCollectorBase">>;
+  readonly createDependentMembersCollector: (arg0: Handle<"com.intellij.psi.PsiElement">, arg1: Handle<"com.intellij.psi.PsiElement">) => MaybePromise<IdeObject<"com.intellij.refactoring.classMembers.DependentMembersCollectorBase">>;
   readonly isProperMember: (arg0: Handle<"com.intellij.refactoring.classMembers.MemberInfoBase">) => MaybePromise<boolean>;
 }
 type Optional_com_intellij_refactoring_classMembers_ClassMembersRefactoringSupport = Record<never, never>;
@@ -5058,6 +5411,29 @@ interface Required_com_intellij_vcs_log_ui_highlighters_VcsLogHighlighterFactory
 }
 type Optional_com_intellij_vcs_log_ui_highlighters_VcsLogHighlighterFactory = Record<never, never>;
 
+interface Required_com_intellij_vcs_log_VcsLogProvider {
+  readonly getContainingBranches: (arg0: Handle<"com.intellij.openapi.vfs.VirtualFile">, arg1: Handle<"com.intellij.vcs.log.Hash">) => MaybePromise<readonly string[]>;
+  readonly getCurrentBranch: (arg0: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<string | null | undefined>;
+  readonly getCurrentUser: (arg0: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<IdeObject<"com.intellij.vcs.log.VcsUser"> | null | undefined>;
+  readonly getPropertyValue: (arg0: Handle<"com.intellij.vcs.log.VcsLogProperties$VcsLogProperty">) => MaybePromise<unknown | null | undefined>;
+  readonly getReferenceManager: IdeObject<"com.intellij.vcs.log.VcsLogRefManager"> | (() => MaybePromise<IdeObject<"com.intellij.vcs.log.VcsLogRefManager">>);
+  readonly getSupportedVcs: IdeObject<"com.intellij.openapi.vcs.VcsKey"> | (() => MaybePromise<IdeObject<"com.intellij.openapi.vcs.VcsKey">>);
+  readonly readAllHashes: (arg0: Handle<"com.intellij.openapi.vfs.VirtualFile">, arg1: Handle<"com.intellij.util.Consumer">) => MaybePromise<IdeObject<"com.intellij.vcs.log.VcsLogProvider$LogData">>;
+  readonly readFullDetails: (arg0: Handle<"com.intellij.openapi.vfs.VirtualFile">, arg1: readonly string[], arg2: Handle<"com.intellij.util.Consumer">) => MaybePromise<void>;
+  readonly readMetadata: (arg0: Handle<"com.intellij.openapi.vfs.VirtualFile">, arg1: readonly string[], arg2: Handle<"com.intellij.util.Consumer">) => MaybePromise<void>;
+  readonly subscribeToRootRefreshEvents: (arg0: readonly Handle<"com.intellij.openapi.vfs.VirtualFile">[], arg1: Handle<"com.intellij.vcs.log.VcsLogRefresher">) => MaybePromise<IdeObject<"com.intellij.openapi.Disposable">>;
+}
+interface Optional_com_intellij_vcs_log_VcsLogProvider {
+  readonly getCommitsMatchingFilter?: (root: Handle<"com.intellij.openapi.vfs.VirtualFile">, filterCollection: Handle<"com.intellij.vcs.log.VcsLogFilterCollection">, graphOptions: Handle<"com.intellij.vcs.log.graph.PermanentGraph$Options">, maxCount: number) => MaybePromise<readonly IdeObject<"com.intellij.vcs.log.TimedVcsCommit">[]>;
+  readonly getDiffHandler?: IdeObject<"com.intellij.vcs.log.VcsLogDiffHandler"> | null | undefined | (() => MaybePromise<IdeObject<"com.intellij.vcs.log.VcsLogDiffHandler"> | null | undefined>);
+  readonly getFileHistoryHandler?: (project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"com.intellij.vcs.log.VcsLogFileHistoryHandler"> | null | undefined>;
+  readonly getVcsRoot?: (project: Handle<"com.intellij.openapi.project.Project">, detectedRoot: Handle<"com.intellij.openapi.vfs.VirtualFile">, filePath: Handle<"com.intellij.openapi.vcs.FilePath">) => MaybePromise<IdeObject<"com.intellij.openapi.vfs.VirtualFile"> | null | undefined>;
+  readonly isFullHash?: (root: Handle<"com.intellij.openapi.vfs.VirtualFile">, hash: string) => MaybePromise<boolean>;
+  readonly readFirstBlock?: (root: Handle<"com.intellij.openapi.vfs.VirtualFile">, requirements: Handle<"com.intellij.vcs.log.VcsLogProvider$Requirements">) => MaybePromise<IdeObject<"com.intellij.vcs.log.VcsLogProvider$DetailedLogData">>;
+  readonly readRecentCommits?: (root: Handle<"com.intellij.openapi.vfs.VirtualFile">, requirements: Handle<"com.intellij.vcs.log.VcsLogProvider$Requirements">, refsLoadingPolicy: Handle<"com.intellij.vcs.log.VcsLogProvider$RefsLoadingPolicy">) => MaybePromise<IdeObject<"com.intellij.vcs.log.VcsLogProvider$DetailedLogData">>;
+  readonly resolveReference?: (ref: string, root: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<IdeObject<"com.intellij.vcs.log.Hash"> | null | undefined>;
+}
+
 interface Required_com_intellij_codeInspection_longLine_LongLineInspectionPolicy {
   readonly ignoreLongLineFor: (arg0: Handle<"com.intellij.psi.PsiElement">) => MaybePromise<boolean>;
 }
@@ -5106,7 +5482,7 @@ interface Optional_com_intellij_mcpserver_skills_BundledSkillsProvider {
 
 interface Required_com_intellij_mcpserver_elicitation_McpElicitationProvider {
   readonly isApplicable: (arg0: EnumValue<"com.intellij.mcpserver.elicitation.McpElicitationKind">) => MaybePromise<boolean>;
-  readonly requestElicitation: (arg0: Handle<"com.intellij.mcpserver.elicitation.ElicitationForm">, arg1: Handle<"kotlinx.serialization.DeserializationStrategy">) => MaybePromise<IdeObject<"com.intellij.mcpserver.elicitation.ElicitationResult">>;
+  readonly requestElicitation: (arg0: Handle<"com.intellij.mcpserver.elicitation.ElicitationForm">, arg1: Handle<"kotlinx.serialization.DeserializationStrategy">) => MaybePromise<IdeObject<"com.intellij.mcpserver.elicitation.ElicitationResult"> | null | undefined>;
 }
 type Optional_com_intellij_mcpserver_elicitation_McpElicitationProvider = Record<never, never>;
 
@@ -5146,7 +5522,7 @@ interface Required_com_intellij_mcpserver_McpProjectDependenciesProvider {
 type Optional_com_intellij_mcpserver_McpProjectDependenciesProvider = Record<never, never>;
 
 interface Required_com_intellij_mermaid_lang_validation_MermaidSyntaxValidator {
-  readonly validate: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.openapi.vfs.VirtualFile">, arg2: string) => MaybePromise<readonly IdeObject<"com.intellij.mermaid.lang.validation.MermaidSyntaxProblem">[]>;
+  readonly validate: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.openapi.vfs.VirtualFile">, arg2: string) => MaybePromise<readonly IdeObject<"com.intellij.mermaid.lang.validation.MermaidSyntaxProblem">[] | null | undefined>;
 }
 type Optional_com_intellij_mermaid_lang_validation_MermaidSyntaxValidator = Record<never, never>;
 
@@ -5185,6 +5561,23 @@ interface Required_com_intellij_microservices_endpoints_EndpointsProjectModel {
 }
 interface Optional_com_intellij_microservices_endpoints_EndpointsProjectModel {
   readonly getModuleEntityForFile?: (file: Handle<"com.intellij.psi.PsiFile">) => MaybePromise<IdeObject<"com.intellij.microservices.endpoints.EndpointsModuleEntity"> | null | undefined>;
+}
+
+interface Required_com_intellij_microservices_endpoints_EndpointsProvider {
+  readonly getEndpointGroups: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.microservices.endpoints.EndpointsFilter">) => MaybePromise<readonly unknown[]>;
+  readonly getEndpointPresentation: (arg0: unknown, arg1: unknown) => MaybePromise<IdeObject<"com.intellij.navigation.ItemPresentation">>;
+  readonly getEndpointType: IdeObject<"com.intellij.microservices.endpoints.EndpointType"> | (() => MaybePromise<IdeObject<"com.intellij.microservices.endpoints.EndpointType">>);
+  readonly getEndpoints: (arg0: unknown) => MaybePromise<readonly unknown[]>;
+  readonly getModificationTracker: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"com.intellij.openapi.util.ModificationTracker">>;
+  readonly getPresentation: IdeObject<"com.intellij.microservices.endpoints.FrameworkPresentation"> | (() => MaybePromise<IdeObject<"com.intellij.microservices.endpoints.FrameworkPresentation">>);
+  readonly getStatus: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<string>;
+  readonly isValidEndpoint: (arg0: unknown, arg1: unknown) => MaybePromise<boolean>;
+}
+interface Optional_com_intellij_microservices_endpoints_EndpointsProvider {
+  readonly getDocumentationElement?: (group: unknown, endpoint: unknown) => MaybePromise<IdeObject<"com.intellij.psi.PsiElement"> | null | undefined>;
+  readonly getEndpointData?: (group: unknown, endpoint: unknown, dataId: string) => MaybePromise<unknown | null | undefined>;
+  readonly getNavigationElement?: (group: unknown, endpoint: unknown) => MaybePromise<IdeObject<"com.intellij.psi.PsiElement"> | null | undefined>;
+  readonly uiDataSnapshot?: (sink: Handle<"com.intellij.openapi.actionSystem.DataSink">, group: unknown, endpoint: unknown) => MaybePromise<void>;
 }
 
 interface Required_com_intellij_microservices_endpoints_EndpointsSidePanelProvider {
@@ -5268,9 +5661,15 @@ type Optional_com_intellij_ml_inline_completion_kotlin_KotlinSkipLocationPatcher
 
 interface Required_com_intellij_ml_llm_completion_cloud_client_selection_ClientSelectionStrategy {
   readonly isApplicable: (arg0: Handle<"com.intellij.ml.llm.completion.cloud.CloudCompletionRequest">, arg1: readonly Handle<"com.intellij.ml.inline.completion.api.LlmIdEx">[]) => MaybePromise<boolean>;
-  readonly resolveClient: (arg0: Handle<"com.intellij.ml.llm.completion.cloud.CloudCompletionRequest">, arg1: readonly Handle<"com.intellij.ml.inline.completion.api.LlmIdEx">[]) => MaybePromise<IdeObject<"com.intellij.ml.llm.completion.cloud.client.CloudCompletionClient">>;
+  readonly resolveClient: (arg0: Handle<"com.intellij.ml.llm.completion.cloud.CloudCompletionRequest">, arg1: readonly Handle<"com.intellij.ml.inline.completion.api.LlmIdEx">[]) => MaybePromise<IdeObject<"com.intellij.ml.llm.completion.cloud.client.CloudCompletionClient"> | null | undefined>;
 }
 type Optional_com_intellij_ml_llm_completion_cloud_client_selection_ClientSelectionStrategy = Record<never, never>;
+
+interface Required_com_intellij_ml_llm_completion_cloud_inline_CloudCompletionDebounceResolver {
+  readonly getDebounce: number | (() => MaybePromise<number>);
+  readonly isApplicable: (arg0: Handle<"com.intellij.codeInsight.inline.completion.InlineCompletionRequest">) => MaybePromise<boolean>;
+}
+type Optional_com_intellij_ml_llm_completion_cloud_inline_CloudCompletionDebounceResolver = Record<never, never>;
 
 interface Required_com_intellij_ml_llm_completion_cloud_kit_CloudCompletionLanguageKit {
   readonly getContextCollector: IdeObject<"com.intellij.ml.llm.completion.cloud.context.mainEditor.ContextCollector"> | (() => MaybePromise<IdeObject<"com.intellij.ml.llm.completion.cloud.context.mainEditor.ContextCollector">>);
@@ -5320,7 +5719,7 @@ interface Required_com_intellij_ml_llm_nextEdits_agent_delegation_backend_langua
   readonly findTriggerMatch: (arg0: Handle<"com.intellij.psi.PsiFile">, arg1: number) => MaybePromise<IdeObject<"com.intellij.ml.llm.nextEdits.agent.delegation.backend.language.classifier.DelegationTriggerMatch"> | null | undefined>;
 }
 interface Optional_com_intellij_ml_llm_nextEdits_agent_delegation_backend_language_classifier_DelegationTrigger {
-  readonly checkTrigger?: (request: Handle<"com.intellij.ml.llm.nextEdits.backend.provider.request.BackendNextEditRequest">) => MaybePromise<IdeObject<"com.intellij.ml.llm.nextEdits.agent.delegation.backend.language.classifier.DelegationTriggerResult">>;
+  readonly checkTrigger?: (request: Handle<"com.intellij.ml.llm.nextEdits.backend.provider.request.BackendNextEditRequest">) => MaybePromise<IdeObject<"com.intellij.ml.llm.nextEdits.agent.delegation.backend.language.classifier.DelegationTriggerResult"> | null | undefined>;
 }
 
 interface Required_com_intellij_ml_llm_nextEdits_agent_delegation_backend_provider_function_FunctionDelegationContext {
@@ -5367,14 +5766,14 @@ interface Required_com_intellij_ml_llm_nextEdits_backend_history_NextEditRecentF
 }
 type Optional_com_intellij_ml_llm_nextEdits_backend_history_NextEditRecentFileChangesFactory = Record<never, never>;
 
-interface Required_com_intellij_ml_llm_nextEdits_backend_language_NextEditSuggestionHighlighter {
-  readonly highlight: (arg0: Handle<"com.intellij.psi.PsiFile">, arg1: Handle<"com.intellij.openapi.util.TextRange">, arg2: Handle<"com.intellij.openapi.editor.colors.EditorColorsScheme">) => MaybePromise<readonly IdeObject<"com.intellij.ml.llm.nextEdits.common.highlight.NextEditHighlightedRange">[]>;
+interface Required_com_intellij_ml_llm_nextEdits_backend_language_NextEditSuggestionHighlighter_AnnotatorBased {
+  readonly getAnnotators: (arg0: Handle<"com.intellij.psi.PsiFile">) => MaybePromise<readonly IdeObject<"com.intellij.lang.annotation.Annotator">[]>;
 }
-type Optional_com_intellij_ml_llm_nextEdits_backend_language_NextEditSuggestionHighlighter = Record<never, never>;
+type Optional_com_intellij_ml_llm_nextEdits_backend_language_NextEditSuggestionHighlighter_AnnotatorBased = Record<never, never>;
 
 interface Required_com_intellij_ml_llm_nextEdits_backend_provider_BackendNextEditSuggestionProvider {
   readonly getProviderId: IdeObject<"com.intellij.ml.llm.nextEdits.common.provider.NextEditProviderId"> | (() => MaybePromise<IdeObject<"com.intellij.ml.llm.nextEdits.common.provider.NextEditProviderId">>);
-  readonly provideSuggestion: (arg0: Handle<"com.intellij.ml.llm.nextEdits.backend.provider.request.BackendNextEditRequest">, arg1: Handle<"com.intellij.ml.llm.nextEdits.backend.diagnostics.NextEditProviderReporter">, arg2: Handle<"com.intellij.ml.llm.nextEdits.backend.provider.triggering.ProviderUsefulnessPredictor">) => MaybePromise<IdeObject<"com.intellij.ml.llm.nextEdits.backend.provider.suggestion.BackendNextEditSuggestion">>;
+  readonly provideSuggestion: (arg0: Handle<"com.intellij.ml.llm.nextEdits.backend.provider.request.BackendNextEditRequest">, arg1: Handle<"com.intellij.ml.llm.nextEdits.backend.diagnostics.NextEditProviderReporter">, arg2: Handle<"com.intellij.ml.llm.nextEdits.backend.provider.triggering.ProviderUsefulnessPredictor">) => MaybePromise<IdeObject<"com.intellij.ml.llm.nextEdits.backend.provider.suggestion.BackendNextEditSuggestion"> | null | undefined>;
   readonly supports: (arg0: Handle<"com.intellij.ml.llm.nextEdits.backend.provider.request.BackendNextEditRequest">) => MaybePromise<boolean>;
 }
 interface Optional_com_intellij_ml_llm_nextEdits_backend_provider_BackendNextEditSuggestionProvider {
@@ -5528,6 +5927,24 @@ interface Optional_com_intellij_ide_util_ModuleRendererFactory {
   readonly rendersLocationString?: boolean | (() => MaybePromise<boolean>);
 }
 
+interface Required_com_intellij_openapi_module_ModuleType {
+  readonly createModuleBuilder: IdeObject<"com.intellij.ide.util.projectWizard.ModuleBuilder"> | (() => MaybePromise<IdeObject<"com.intellij.ide.util.projectWizard.ModuleBuilder">>);
+  readonly getDescription: string | (() => MaybePromise<string>);
+  readonly getName: string | (() => MaybePromise<string>);
+  readonly getNodeIcon: (arg0: boolean) => MaybePromise<IdeObject<"javax.swing.Icon">>;
+}
+interface Optional_com_intellij_openapi_module_ModuleType {
+  readonly createWizardSteps?: (wizardContext: Handle<"com.intellij.ide.util.projectWizard.WizardContext">, moduleBuilder: Handle<"com.intellij.ide.util.projectWizard.ModuleBuilder">, modulesProvider: Handle<"com.intellij.openapi.roots.ui.configuration.ModulesProvider">) => MaybePromise<readonly IdeObject<"com.intellij.ide.util.projectWizard.ModuleWizardStep">[]>;
+  readonly getDefaultAcceptableRole?: IdeObject<"com.intellij.ide.util.frameworkSupport.FrameworkRole"> | (() => MaybePromise<IdeObject<"com.intellij.ide.util.frameworkSupport.FrameworkRole">>);
+  readonly getIcon?: IdeObject<"javax.swing.Icon"> | (() => MaybePromise<IdeObject<"javax.swing.Icon">>);
+  readonly isMarkInnerSupportedFor?: (type: Handle<"org.jetbrains.jps.model.module.JpsModuleSourceRootType">) => MaybePromise<boolean>;
+  readonly isSupportedRootType?: (type: Handle<"org.jetbrains.jps.model.module.JpsModuleSourceRootType">) => MaybePromise<boolean>;
+  readonly isValidSdk?: (module: Handle<"com.intellij.openapi.module.Module">, projectSdk: Handle<"com.intellij.openapi.projectRoots.Sdk"> | null) => MaybePromise<boolean>;
+  readonly modifyProjectTypeStep?: (settingsStep: Handle<"com.intellij.ide.util.projectWizard.SettingsStep">, moduleBuilder: Handle<"com.intellij.ide.util.projectWizard.ModuleBuilder">) => MaybePromise<IdeObject<"com.intellij.ide.util.projectWizard.ModuleWizardStep"> | null | undefined>;
+  readonly modifySettingsStep?: (settingsStep: Handle<"com.intellij.ide.util.projectWizard.SettingsStep">, moduleBuilder: Handle<"com.intellij.ide.util.projectWizard.ModuleBuilder">) => MaybePromise<IdeObject<"com.intellij.ide.util.projectWizard.ModuleWizardStep"> | null | undefined>;
+  readonly toString?: string | (() => MaybePromise<string>);
+}
+
 interface Required_com_intellij_refactoring_move_moveFilesOrDirectories_MoveFileHandler {
   readonly canProcessElement: (arg0: Handle<"com.intellij.psi.PsiFile">) => MaybePromise<boolean>;
   readonly findUsages: (arg0: Handle<"com.intellij.psi.PsiFile">, arg1: Handle<"com.intellij.psi.PsiDirectory">, arg2: boolean, arg3: boolean) => MaybePromise<readonly IdeObject<"com.intellij.usageView.UsageInfo">[] | null | undefined>;
@@ -5565,23 +5982,24 @@ interface Required_com_intellij_execution_actions_MultipleRunLocationsProvider {
 type Optional_com_intellij_execution_actions_MultipleRunLocationsProvider = Record<never, never>;
 
 interface Required_com_intellij_codeInsight_multiverse_CodeInsightContextPresentationProvider {
-  readonly getIcon: (arg0: unknown, arg1: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"javax.swing.Icon">>;
-  readonly getPresentableText: (arg0: unknown, arg1: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<string>;
+  readonly getIcon: (arg0: Handle<"com.intellij.codeInsight.multiverse.CodeInsightContext">, arg1: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"javax.swing.Icon">>;
+  readonly getPresentableText: (arg0: Handle<"com.intellij.codeInsight.multiverse.CodeInsightContext">, arg1: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<string>;
   readonly isApplicable: (arg0: Handle<"com.intellij.codeInsight.multiverse.CodeInsightContext">) => MaybePromise<boolean>;
 }
 interface Optional_com_intellij_codeInsight_multiverse_CodeInsightContextPresentationProvider {
-  readonly getTooltipText?: (context: unknown, project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<string | null | undefined>;
+  readonly getTooltipText?: (context: Handle<"com.intellij.codeInsight.multiverse.CodeInsightContext">, project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<string | null | undefined>;
 }
 
 interface Required_com_intellij_codeInsight_multiverse_CodeInsightContextProvider {
-  readonly getContexts: (arg0: Handle<"com.intellij.openapi.vfs.VirtualFile">, arg1: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<readonly IdeObject<"com.intellij.codeInsight.multiverse.CodeInsightContext">[] | null | undefined>;
+  readonly getContexts: (arg0: Handle<"com.intellij.openapi.vfs.VirtualFile">, arg1: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"com.intellij.codeInsight.multiverse.CodeInsightContextProvider$Answer">>;
   readonly isOwnerOf: (arg0: Handle<"com.intellij.codeInsight.multiverse.CodeInsightContext">) => MaybePromise<boolean>;
   readonly subscribeToChanges: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.codeInsight.multiverse.CodeInsightContextProvider$Invalidator">) => MaybePromise<void>;
 }
 interface Optional_com_intellij_codeInsight_multiverse_CodeInsightContextProvider {
-  readonly getContextResetAction?: (file: Handle<"com.intellij.openapi.vfs.VirtualFile">, project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"kotlin.jvm.functions.Function1">>;
+  readonly getContextResetAction?: (file: Handle<"com.intellij.openapi.vfs.VirtualFile">, project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"kotlin.jvm.functions.Function1"> | null | undefined>;
   readonly getPreferredContext?: (file: Handle<"com.intellij.openapi.vfs.VirtualFile">, project: Handle<"com.intellij.openapi.project.Project">, contexts: readonly Handle<"com.intellij.codeInsight.multiverse.CodeInsightContext">[]) => MaybePromise<IdeObject<"com.intellij.codeInsight.multiverse.CodeInsightContext"> | null | undefined>;
   readonly onContextPicked?: (file: Handle<"com.intellij.openapi.vfs.VirtualFile">, project: Handle<"com.intellij.openapi.project.Project">, context: Handle<"com.intellij.codeInsight.multiverse.CodeInsightContext">) => MaybePromise<void>;
+  readonly supportsSimultaneousRendering?: boolean | (() => MaybePromise<boolean>);
 }
 
 interface Required_com_intellij_refactoring_rename_NameSuggestionProvider {
@@ -5818,6 +6236,12 @@ interface Required_com_intellij_platform_backend_documentation_DocumentationTarg
 }
 type Optional_com_intellij_platform_backend_documentation_DocumentationTargetProvider = Record<never, never>;
 
+interface Required_com_intellij_platform_dap_DebugAdapterSupportProvider {
+  readonly createDebugAdapterDescriptor: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"com.intellij.platform.dap.DebugAdapterDescriptor">>;
+  readonly getAdapterId: IdeObject<"com.intellij.platform.dap.DebugAdapterId"> | (() => MaybePromise<IdeObject<"com.intellij.platform.dap.DebugAdapterId">>);
+}
+type Optional_com_intellij_platform_dap_DebugAdapterSupportProvider = Record<never, never>;
+
 interface Required_com_intellij_platform_dap_DapLaunchArgumentsProvider {
   readonly getLaunchArguments: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.execution.configurations.RunProfile">) => MaybePromise<IdeObject<"com.intellij.platform.dap.LaunchRequestArguments">>;
   readonly isApplicable: (arg0: string, arg1: Handle<"com.intellij.execution.configurations.RunProfile">) => MaybePromise<boolean>;
@@ -5871,7 +6295,7 @@ type Required_fleet_rpc_RemoteApi = Record<never, never>;
 type Optional_fleet_rpc_RemoteApi = Record<never, never>;
 
 interface Required_com_intellij_platform_rpc_backend_RemoteApiProvider {
-  readonly remoteApis: (arg0: Handle<"com.intellij.platform.rpc.backend.RemoteApiProvider$Sink">) => MaybePromise<void>;
+  readonly remoteApis: (receiver: Handle<"com.intellij.platform.rpc.backend.RemoteApiProvider$Sink">) => MaybePromise<void>;
 }
 type Optional_com_intellij_platform_rpc_backend_RemoteApiProvider = Record<never, never>;
 
@@ -6153,6 +6577,23 @@ interface Required_com_intellij_profiler_PerformanceHintsManagerListener {
 }
 type Optional_com_intellij_profiler_PerformanceHintsManagerListener = Record<never, never>;
 
+interface Required_com_intellij_profiler_api_configurations_ProfilerConfigurationType {
+  readonly copyState: (arg0: Handle<"com.intellij.profiler.api.configurations.ProfilerConfigurationState">) => MaybePromise<IdeObject<"com.intellij.profiler.api.configurations.ProfilerConfigurationState">>;
+  readonly createAttacher: (arg0: Handle<"com.intellij.profiler.api.configurations.ProfilerConfigurationState">) => MaybePromise<IdeObject<"com.intellij.profiler.api.configurations.ProfilerAttacher"> | null | undefined>;
+  readonly createConfigurable: (arg0: Handle<"com.intellij.profiler.api.configurations.ProfilerConfigurationState">) => MaybePromise<IdeObject<"com.intellij.openapi.options.UnnamedConfigurable">>;
+  readonly createStarter: (arg0: Handle<"com.intellij.profiler.api.configurations.ProfilerConfigurationState">) => MaybePromise<IdeObject<"com.intellij.profiler.api.configurations.ProfilerStarter"> | null | undefined>;
+  readonly getDisplayName: string | (() => MaybePromise<string>);
+  readonly getHelpTopic: string | null | undefined | (() => MaybePromise<string | null | undefined>);
+  readonly getIcon: IdeObject<"javax.swing.Icon"> | (() => MaybePromise<IdeObject<"javax.swing.Icon">>);
+  readonly getId: string | (() => MaybePromise<string>);
+  readonly getLanguageSettingsGroup: string | (() => MaybePromise<string>);
+  readonly getTemplateState: IdeObject<"com.intellij.profiler.api.configurations.ProfilerConfigurationState"> | (() => MaybePromise<IdeObject<"com.intellij.profiler.api.configurations.ProfilerConfigurationState">>);
+  readonly isAvailable: boolean | (() => MaybePromise<boolean>);
+  readonly readState: (arg0: Handle<"org.jdom.Element">) => MaybePromise<IdeObject<"com.intellij.profiler.api.configurations.ProfilerConfigurationState">>;
+  readonly writeState: (arg0: Handle<"com.intellij.profiler.api.configurations.ProfilerConfigurationState">) => MaybePromise<IdeObject<"org.jdom.Element"> | null | undefined>;
+}
+type Optional_com_intellij_profiler_api_configurations_ProfilerConfigurationType = Record<never, never>;
+
 interface Required_com_intellij_execution_runners_ProgramRunner {
   readonly canRun: (arg0: string, arg1: Handle<"com.intellij.execution.configurations.RunProfile">) => MaybePromise<boolean>;
   readonly execute: (arg0: Handle<"com.intellij.execution.runners.ExecutionEnvironment">) => MaybePromise<void>;
@@ -6160,6 +6601,7 @@ interface Required_com_intellij_execution_runners_ProgramRunner {
 }
 interface Optional_com_intellij_execution_runners_ProgramRunner {
   readonly checkConfiguration?: (settings: Handle<"com.intellij.execution.configurations.RunnerSettings">, configurationPerRunnerSettings: Handle<"com.intellij.execution.configurations.ConfigurationPerRunnerSettings"> | null) => MaybePromise<void>;
+  readonly createConfigurationData?: (settingsProvider: Handle<"com.intellij.execution.configurations.ConfigurationInfoProvider">) => MaybePromise<IdeObject<"com.intellij.execution.configurations.RunnerSettings"> | null | undefined>;
   readonly getContentToolWindowId?: (environment: Handle<"com.intellij.execution.runners.ExecutionEnvironment">) => MaybePromise<string | null | undefined>;
   readonly getSettingsEditor?: (executor: Handle<"com.intellij.execution.Executor">, configuration: Handle<"com.intellij.execution.configurations.RunConfiguration">) => MaybePromise<IdeObject<"com.intellij.openapi.options.SettingsEditor"> | null | undefined>;
   readonly getStartActionText?: (executor: Handle<"com.intellij.execution.Executor">, configuration: Handle<"com.intellij.execution.configurations.RunConfiguration">) => MaybePromise<string | null | undefined>;
@@ -6171,6 +6613,11 @@ interface Required_com_intellij_conversion_ConverterProvider {
   readonly getConversionDescription: string | (() => MaybePromise<string>);
 }
 type Optional_com_intellij_conversion_ConverterProvider = Record<never, never>;
+
+interface Required_com_intellij_platform_ijent_community_impl_nio_IjentUnavailableHandler {
+  readonly showModalDialog: (arg0: Handle<"com.intellij.platform.eel.EelDescriptor">, arg1: Handle<"com.intellij.platform.ijent.community.impl.nio.ReconnectUiHandleImpl">) => MaybePromise<unknown>;
+}
+type Optional_com_intellij_platform_ijent_community_impl_nio_IjentUnavailableHandler = Record<never, never>;
 
 interface Required_com_intellij_platform_projectView_frontend_pane_PureUiProjectViewPaneProvider {
   readonly getPaneModelsFlow: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"kotlinx.coroutines.flow.Flow">>;
@@ -6195,10 +6642,10 @@ interface Optional_com_intellij_openapi_project_ProjectCustomDataSynchronizer {
 type Required_com_intellij_facet_ProjectFacetListener = Record<never, never>;
 interface Optional_com_intellij_facet_ProjectFacetListener {
   readonly allFacetsRemoved?: (project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<void>;
-  readonly beforeFacetRemoved?: (facet: unknown) => MaybePromise<void>;
-  readonly facetAdded?: (facet: unknown) => MaybePromise<void>;
-  readonly facetConfigurationChanged?: (facet: unknown) => MaybePromise<void>;
-  readonly facetRemoved?: (facet: unknown, project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<void>;
+  readonly beforeFacetRemoved?: (facet: Handle<"com.intellij.facet.Facet">) => MaybePromise<void>;
+  readonly facetAdded?: (facet: Handle<"com.intellij.facet.Facet">) => MaybePromise<void>;
+  readonly facetConfigurationChanged?: (facet: Handle<"com.intellij.facet.Facet">) => MaybePromise<void>;
+  readonly facetRemoved?: (facet: Handle<"com.intellij.facet.Facet">, project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<void>;
   readonly firstFacetAdded?: (project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<void>;
 }
 
@@ -6229,7 +6676,7 @@ interface Optional_com_intellij_projectImport_ProjectOpenProcessor {
   readonly isProjectFile?: (file: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<boolean>;
   readonly isStrongProjectInfoHolder?: boolean | (() => MaybePromise<boolean>);
   readonly lookForProjectsInDirectory?: boolean | (() => MaybePromise<boolean>);
-  readonly openProjectAsync?: (virtualFile: Handle<"com.intellij.openapi.vfs.VirtualFile">, projectOpenOptions: Handle<"com.intellij.projectImport.ProjectOpenProcessor$ProjectOpenOptions">) => MaybePromise<IdeObject<"com.intellij.openapi.project.Project">>;
+  readonly openProjectAsync?: (virtualFile: Handle<"com.intellij.openapi.vfs.VirtualFile">, projectOpenOptions: Handle<"com.intellij.projectImport.ProjectOpenProcessor$ProjectOpenOptions">) => MaybePromise<IdeObject<"com.intellij.openapi.project.Project"> | null | undefined>;
 }
 
 interface Required_com_intellij_ide_projectView_ProjectPaneSelectableFileContributor {
@@ -6302,7 +6749,7 @@ interface Required_com_intellij_openapi_command_impl_UndoProvider {
 type Optional_com_intellij_openapi_command_impl_UndoProvider = Record<never, never>;
 
 interface Required_com_intellij_ide_projectView_impl_nodes_ExternalLibrariesWorkspaceModelNodesProvider {
-  readonly createNode: (arg0: unknown, arg1: Handle<"com.intellij.openapi.project.Project">, arg2: Handle<"com.intellij.ide.projectView.ViewSettings">) => MaybePromise<IdeObject<"com.intellij.ide.util.treeView.AbstractTreeNode"> | null | undefined>;
+  readonly createNode: (arg0: Handle<"com.intellij.platform.workspace.storage.WorkspaceEntity">, arg1: Handle<"com.intellij.openapi.project.Project">, arg2: Handle<"com.intellij.ide.projectView.ViewSettings">) => MaybePromise<IdeObject<"com.intellij.ide.util.treeView.AbstractTreeNode"> | null | undefined>;
   readonly getWorkspaceClass: IdeObject<"java.lang.Class"> | (() => MaybePromise<IdeObject<"java.lang.Class">>);
 }
 type Optional_com_intellij_ide_projectView_impl_nodes_ExternalLibrariesWorkspaceModelNodesProvider = Record<never, never>;
@@ -6408,8 +6855,28 @@ interface Required_com_intellij_psi_impl_PsiTreeChangePreprocessor {
 }
 type Optional_com_intellij_psi_impl_PsiTreeChangePreprocessor = Record<never, never>;
 
+interface Required_com_intellij_dvcs_push_PushSupport {
+  readonly createTargetPanel: (arg0: Handle<"com.intellij.dvcs.repo.Repository">, arg1: Handle<"com.intellij.dvcs.push.PushSource">, arg2: Handle<"com.intellij.dvcs.push.PushTarget"> | null) => MaybePromise<IdeObject<"com.intellij.dvcs.push.PushTargetPanel">>;
+  readonly getDefaultTarget: (arg0: Handle<"com.intellij.dvcs.repo.Repository">) => MaybePromise<IdeObject<"com.intellij.dvcs.push.PushTarget"> | null | undefined>;
+  readonly getOutgoingCommitsProvider: IdeObject<"com.intellij.dvcs.push.OutgoingCommitsProvider"> | (() => MaybePromise<IdeObject<"com.intellij.dvcs.push.OutgoingCommitsProvider">>);
+  readonly getPusher: IdeObject<"com.intellij.dvcs.push.Pusher"> | (() => MaybePromise<IdeObject<"com.intellij.dvcs.push.Pusher">>);
+  readonly getRepositoryManager: IdeObject<"com.intellij.dvcs.repo.RepositoryManager"> | (() => MaybePromise<IdeObject<"com.intellij.dvcs.repo.RepositoryManager">>);
+  readonly getSource: (arg0: Handle<"com.intellij.dvcs.repo.Repository">) => MaybePromise<IdeObject<"com.intellij.dvcs.push.PushSource"> | null | undefined>;
+  readonly getVcs: IdeObject<"com.intellij.openapi.vcs.AbstractVcs"> | (() => MaybePromise<IdeObject<"com.intellij.openapi.vcs.AbstractVcs">>);
+  readonly isForcePushAllowed: (arg0: Handle<"com.intellij.dvcs.repo.Repository">, arg1: Handle<"com.intellij.dvcs.push.PushTarget">) => MaybePromise<boolean>;
+  readonly isSilentForcePushAllowed: (arg0: Handle<"com.intellij.dvcs.push.PushTarget">) => MaybePromise<boolean>;
+  readonly saveSilentForcePushTarget: (arg0: Handle<"com.intellij.dvcs.push.PushTarget">) => MaybePromise<void>;
+}
+interface Optional_com_intellij_dvcs_push_PushSupport {
+  readonly canBePushed?: (repository: Handle<"com.intellij.dvcs.repo.Repository">, source: Handle<"com.intellij.dvcs.push.PushSource">, target: Handle<"com.intellij.dvcs.push.PushTarget">) => MaybePromise<boolean>;
+  readonly createOptionsPanel?: IdeObject<"com.intellij.dvcs.push.VcsPushOptionsPanel"> | null | undefined | (() => MaybePromise<IdeObject<"com.intellij.dvcs.push.VcsPushOptionsPanel"> | null | undefined>);
+  readonly getForcePushConfigurablePath?: string | null | undefined | (() => MaybePromise<string | null | undefined>);
+  readonly mayChangeTargetsSync?: boolean | (() => MaybePromise<boolean>);
+  readonly shouldRequestIncomingChangesForNotCheckedRepositories?: boolean | (() => MaybePromise<boolean>);
+}
+
 interface Required_org_jetbrains_qodana_staticAnalysis_inspections_coverage_CoverageCloudArtifactsProcessor {
-  readonly process: (arg0: TaggedMap<string, Handle<"org.jetbrains.qodana.report.ReportMetadata">>, arg1: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"com.intellij.coverage.CoverageSuitesBundle">>;
+  readonly process: (arg0: TaggedMap<string, Handle<"org.jetbrains.qodana.report.ReportMetadata">>, arg1: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"com.intellij.coverage.CoverageSuitesBundle"> | null | undefined>;
 }
 type Optional_org_jetbrains_qodana_staticAnalysis_inspections_coverage_CoverageCloudArtifactsProcessor = Record<never, never>;
 
@@ -6436,9 +6903,9 @@ interface Optional_com_jetbrains_rd_actions_ActionProvider {
 
 type Required_com_jetbrains_rdserver_rdPatchHandlers_BackendRdPatchItemHandler = Record<never, never>;
 interface Optional_com_jetbrains_rdserver_rdPatchHandlers_BackendRdPatchItemHandler {
-  readonly apply?: (step: unknown, context: Handle<"com.jetbrains.rdserver.rdPatchHandlers.BackendRdPatchContext">) => MaybePromise<boolean>;
-  readonly update?: (version: unknown, context: Handle<"com.jetbrains.rdserver.rdPatchHandlers.BackendRdPatchContext">) => MaybePromise<void>;
-  readonly validate?: (version: unknown, context: Handle<"com.jetbrains.rdserver.rdPatchHandlers.BackendRdPatchContext">) => MaybePromise<boolean>;
+  readonly apply?: (step: Handle<"com.jetbrains.rd.ide.model.RdPatchItem">, context: Handle<"com.jetbrains.rdserver.rdPatchHandlers.BackendRdPatchContext">) => MaybePromise<boolean>;
+  readonly update?: (version: Handle<"com.jetbrains.rd.ide.model.RdPatchItemVersion">, context: Handle<"com.jetbrains.rdserver.rdPatchHandlers.BackendRdPatchContext">) => MaybePromise<void>;
+  readonly validate?: (version: Handle<"com.jetbrains.rd.ide.model.RdPatchItemVersion">, context: Handle<"com.jetbrains.rdserver.rdPatchHandlers.BackendRdPatchContext">) => MaybePromise<boolean>;
 }
 
 interface Required_com_jetbrains_rd_ui_bindable_popup_BeShowPopupHandler {
@@ -6464,7 +6931,7 @@ interface Required_com_jetbrains_rd_ide_editor_EditorSynchronizerListener {
 type Optional_com_jetbrains_rd_ide_editor_EditorSynchronizerListener = Record<never, never>;
 
 interface Required_com_jetbrains_rd_protocol_ProtocolExtListener {
-  readonly extensionCreated: (arg0: Handle<"com.jetbrains.rd.util.lifetime.Lifetime">, arg1: Handle<"com.intellij.openapi.client.ClientSession">, arg2: unknown, arg3: unknown) => MaybePromise<void>;
+  readonly extensionCreated: (arg0: Handle<"com.jetbrains.rd.util.lifetime.Lifetime">, arg1: Handle<"com.intellij.openapi.client.ClientSession">, arg2: Handle<"com.jetbrains.rd.framework.base.RdBindableBase">, arg3: Handle<"com.jetbrains.rd.framework.base.RdExtBase">) => MaybePromise<void>;
 }
 type Optional_com_jetbrains_rd_protocol_ProtocolExtListener = Record<never, never>;
 
@@ -6474,11 +6941,11 @@ interface Required_com_jetbrains_rdclient_engine_handlers_FrontendPatchAccessTok
 type Optional_com_jetbrains_rdclient_engine_handlers_FrontendPatchAccessTokenProvider = Record<never, never>;
 
 interface Required_com_jetbrains_rdclient_engine_handlers_FrontendRdPatchItemHandler {
-  readonly apply: (arg0: unknown, arg1: Handle<"com.jetbrains.rdclient.engine.handlers.FrontendRdPatchHandlerContext">) => MaybePromise<void>;
+  readonly apply: (arg0: Handle<"com.jetbrains.rd.ide.model.RdPatchItem">, arg1: Handle<"com.jetbrains.rdclient.engine.handlers.FrontendRdPatchHandlerContext">) => MaybePromise<void>;
 }
 interface Optional_com_jetbrains_rdclient_engine_handlers_FrontendRdPatchItemHandler {
-  readonly update?: (version: unknown, context: Handle<"com.jetbrains.rdclient.engine.handlers.FrontendRdPatchHandlerContext">) => MaybePromise<void>;
-  readonly validate?: (version: unknown, context: Handle<"com.jetbrains.rdclient.engine.handlers.FrontendRdPatchHandlerContext">) => MaybePromise<boolean>;
+  readonly update?: (version: Handle<"com.jetbrains.rd.ide.model.RdPatchItemVersion">, context: Handle<"com.jetbrains.rdclient.engine.handlers.FrontendRdPatchHandlerContext">) => MaybePromise<void>;
+  readonly validate?: (version: Handle<"com.jetbrains.rd.ide.model.RdPatchItemVersion">, context: Handle<"com.jetbrains.rdclient.engine.handlers.FrontendRdPatchHandlerContext">) => MaybePromise<boolean>;
 }
 
 interface Required_com_jetbrains_rdclient_engine_handlers_FrontendRdPatchPreprocessor {
@@ -6487,8 +6954,8 @@ interface Required_com_jetbrains_rdclient_engine_handlers_FrontendRdPatchPreproc
 type Optional_com_jetbrains_rdclient_engine_handlers_FrontendRdPatchPreprocessor = Record<never, never>;
 
 interface Required_com_jetbrains_rd_ui_icons_ProtocolIconConverter {
-  readonly createIcon: (arg0: unknown, arg1: Handle<"com.jetbrains.rd.ui.icons.ProtocolIconRegistry">) => MaybePromise<IdeObject<"javax.swing.Icon"> | null | undefined>;
-  readonly createModel: (arg0: unknown, arg1: Handle<"com.jetbrains.rd.ui.icons.ProtocolIconModelRegistry">) => MaybePromise<IdeObject<"com.jetbrains.rd.ide.model.IconModel"> | null | undefined>;
+  readonly createIcon: (arg0: Handle<"com.jetbrains.rd.ide.model.IconModel">, arg1: Handle<"com.jetbrains.rd.ui.icons.ProtocolIconRegistry">) => MaybePromise<IdeObject<"javax.swing.Icon"> | null | undefined>;
+  readonly createModel: (arg0: Handle<"javax.swing.Icon">, arg1: Handle<"com.jetbrains.rd.ui.icons.ProtocolIconModelRegistry">) => MaybePromise<IdeObject<"com.jetbrains.rd.ide.model.IconModel"> | null | undefined>;
 }
 type Optional_com_jetbrains_rd_ui_icons_ProtocolIconConverter = Record<never, never>;
 
@@ -6509,12 +6976,12 @@ interface Optional_com_jetbrains_rd_ui_bindable_popup_PopupProvider {
 }
 
 interface Required_com_jetbrains_rd_protocol_RootExtListener {
-  readonly extensionCreated: (arg0: Handle<"com.jetbrains.rd.util.lifetime.Lifetime">, arg1: Handle<"com.intellij.openapi.client.ClientAppSession">, arg2: unknown) => MaybePromise<void>;
+  readonly extensionCreated: (arg0: Handle<"com.jetbrains.rd.util.lifetime.Lifetime">, arg1: Handle<"com.intellij.openapi.client.ClientAppSession">, arg2: Handle<"com.jetbrains.rd.framework.base.RdExtBase">) => MaybePromise<void>;
 }
 type Optional_com_jetbrains_rd_protocol_RootExtListener = Record<never, never>;
 
 interface Required_com_jetbrains_rd_protocol_SolutionExtListener {
-  readonly extensionCreated: (arg0: Handle<"com.jetbrains.rd.util.lifetime.Lifetime">, arg1: Handle<"com.intellij.openapi.client.ClientProjectSession">, arg2: unknown) => MaybePromise<void>;
+  readonly extensionCreated: (arg0: Handle<"com.jetbrains.rd.util.lifetime.Lifetime">, arg1: Handle<"com.intellij.openapi.client.ClientProjectSession">, arg2: Handle<"com.jetbrains.rd.framework.base.RdExtBase">) => MaybePromise<void>;
 }
 type Optional_com_jetbrains_rd_protocol_SolutionExtListener = Record<never, never>;
 
@@ -6549,6 +7016,11 @@ interface Optional_com_jetbrains_rdclient_actions_cwm_ActionTimestampModelProvid
   readonly getAffectedDocuments?: (timestampModel: Handle<"com.jetbrains.rd.ide.model.ActionTimestampModel">) => MaybePromise<readonly IdeObject<"com.jetbrains.rd.ide.model.RdDocumentId">[]>;
   readonly getAffectedEditors?: (timestampModel: Handle<"com.jetbrains.rd.ide.model.ActionTimestampModel">) => MaybePromise<readonly IdeObject<"com.jetbrains.rd.ide.model.TextControlId">[]>;
 }
+
+interface Required_com_jetbrains_rdclient_actions_cwm_updater_FrontendActionTimestampSoftUpdater {
+  readonly softUpdate: (arg0: string, arg1: Handle<"com.intellij.openapi.actionSystem.DataContext">, arg2: Handle<"com.jetbrains.rd.ide.model.ActionTimestampModel">) => MaybePromise<IdeObject<"com.jetbrains.rd.ide.model.ActionTimestampModel">>;
+}
+type Optional_com_jetbrains_rdclient_actions_cwm_updater_FrontendActionTimestampSoftUpdater = Record<never, never>;
 
 interface Required_com_jetbrains_rdclient_actions_cwm_FrontendActionTimestampValidator {
   readonly validate: (arg0: string, arg1: Handle<"com.jetbrains.rd.ide.model.ActionTimestampSetModel">, arg2: Handle<"com.jetbrains.rd.ide.model.ActionTimestampSetModel">) => MaybePromise<boolean>;
@@ -6689,11 +7161,6 @@ interface Required_com_jetbrains_rdserver_ui_BeBackendContextProvider {
 }
 type Optional_com_jetbrains_rdserver_ui_BeBackendContextProvider = Record<never, never>;
 
-interface Required_com_jetbrains_rdserver_lux_util_BeneluxViewProvider {
-  readonly createBeneluxView: (arg0: Handle<"com.jetbrains.rd.util.lifetime.Lifetime">, arg1: Handle<"com.intellij.openapi.client.ClientAppSession"> | null, arg2: Handle<"java.awt.Component">, arg3: Handle<"com.jetbrains.rdserver.lux.adapter.LuxPanelAdapter">) => MaybePromise<IdeObject<"com.jetbrains.ide.model.uiautomation.BeneluxView"> | null | undefined>;
-}
-type Optional_com_jetbrains_rdserver_lux_util_BeneluxViewProvider = Record<never, never>;
-
 interface Required_com_jetbrains_rdserver_document_BackendDocumentExtensionsProvider {
   readonly getExtensions: (arg0: Handle<"com.intellij.openapi.client.ClientAppSession">, arg1: Handle<"com.intellij.openapi.editor.Document">) => MaybePromise<readonly IdeObject<"com.jetbrains.rd.ide.model.DocumentExtension">[]>;
 }
@@ -6727,7 +7194,7 @@ interface Required_com_jetbrains_rdserver_document_BackendProjectAwareDocumentEx
 type Optional_com_jetbrains_rdserver_document_BackendProjectAwareDocumentExtensionsProvider = Record<never, never>;
 
 interface Required_com_jetbrains_rdserver_requests_BackendRdRequestProcessor {
-  readonly execute: (arg0: Handle<"com.jetbrains.rdserver.requests.RequestExecutionContext">, arg1: Handle<"com.jetbrains.rd.ide.requests.ChangeScope">, arg2: unknown) => MaybePromise<void>;
+  readonly execute: (arg0: Handle<"com.jetbrains.rdserver.requests.RequestExecutionContext">, arg1: Handle<"com.jetbrains.rd.ide.requests.ChangeScope">, arg2: Handle<"com.jetbrains.rd.ide.model.RdRequest">) => MaybePromise<void>;
   readonly getDescription: string | (() => MaybePromise<string>);
 }
 type Optional_com_jetbrains_rdserver_requests_BackendRdRequestProcessor = Record<never, never>;
@@ -6803,6 +7270,12 @@ interface Required_com_intellij_refactoring_RefactoringActionHandler {
   readonly invoke: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: readonly Handle<"com.intellij.psi.PsiElement">[], arg2: Handle<"com.intellij.openapi.actionSystem.DataContext">) => MaybePromise<void>;
 }
 type Optional_com_intellij_refactoring_RefactoringActionHandler = Record<never, never>;
+
+interface Required_com_intellij_refactoring_RefactoringHelper {
+  readonly performOperation: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: unknown) => MaybePromise<void>;
+  readonly prepareOperation: (arg0: readonly Handle<"com.intellij.usageView.UsageInfo">[], arg1: readonly Handle<"com.intellij.psi.PsiElement">[]) => MaybePromise<unknown>;
+}
+type Optional_com_intellij_refactoring_RefactoringHelper = Record<never, never>;
 
 interface Required_com_intellij_lang_refactoring_InlineHandler {
   readonly createInliner: (arg0: Handle<"com.intellij.psi.PsiElement">, arg1: Handle<"com.intellij.lang.refactoring.InlineHandler$Settings">) => MaybePromise<IdeObject<"com.intellij.lang.refactoring.InlineHandler$Inliner"> | null | undefined>;
@@ -6934,6 +7407,27 @@ interface Required_org_intellij_lang_regexp_RegExpModifierProvider {
 }
 type Optional_org_intellij_lang_regexp_RegExpModifierProvider = Record<never, never>;
 
+interface Required_com_intellij_remote_ext_CredentialsLanguageContribution {
+  readonly getLanguageContribution: unknown | (() => MaybePromise<unknown>);
+  readonly getLanguageContributionClass: IdeObject<"java.lang.Class"> | (() => MaybePromise<IdeObject<"java.lang.Class">>);
+  readonly getType: IdeObject<"com.intellij.remote.CredentialsType"> | (() => MaybePromise<IdeObject<"com.intellij.remote.CredentialsType">>);
+}
+type Optional_com_intellij_remote_ext_CredentialsLanguageContribution = Record<never, never>;
+
+interface Required_com_intellij_remote_CredentialsType {
+  readonly createCredentials: unknown | (() => MaybePromise<unknown>);
+  readonly getCredentialsKey: IdeObject<"com.intellij.openapi.util.Key"> | (() => MaybePromise<IdeObject<"com.intellij.openapi.util.Key">>);
+  readonly getHandler: (arg0: unknown) => MaybePromise<IdeObject<"com.intellij.remote.ext.RemoteCredentialsHandler">>;
+}
+interface Optional_com_intellij_remote_CredentialsType {
+  readonly getCredentials?: (dataHolder: Handle<"com.intellij.openapi.util.UserDataHolderBase">) => MaybePromise<unknown>;
+  readonly getName?: string | (() => MaybePromise<string>);
+  readonly getWeight?: number | (() => MaybePromise<number>);
+  readonly hasPrefix?: (path: string) => MaybePromise<boolean>;
+  readonly putCredentials?: (dataHolder: Handle<"com.intellij.openapi.util.UserDataHolderBase">, credentials: unknown) => MaybePromise<void>;
+  readonly saveCredentials?: (data: Handle<"com.intellij.remote.RemoteSdkAdditionalData">, cases: readonly Handle<"com.intellij.remote.ext.CredentialsCase">[]) => MaybePromise<void>;
+}
+
 interface Required_com_intellij_ide_CustomDataContextSerializer {
   readonly getKey: IdeObject<"com.intellij.openapi.actionSystem.DataKey"> | (() => MaybePromise<IdeObject<"com.intellij.openapi.actionSystem.DataKey">>);
   readonly getSerializer: IdeObject<"kotlinx.serialization.KSerializer"> | (() => MaybePromise<IdeObject<"kotlinx.serialization.KSerializer">>);
@@ -6952,28 +7446,58 @@ interface Required_com_intellij_remoteDev_downloader_ConfigureClientHook {
 }
 type Optional_com_intellij_remoteDev_downloader_ConfigureClientHook = Record<never, never>;
 
+interface Required_com_intellij_remoteServer_ServerType {
+  readonly createConnector: (arg0: Handle<"com.intellij.remoteServer.configuration.ServerConfiguration">, arg1: Handle<"com.intellij.remoteServer.runtime.ServerTaskExecutor">) => MaybePromise<IdeObject<"com.intellij.remoteServer.runtime.ServerConnector">>;
+  readonly createDefaultConfiguration: IdeObject<"com.intellij.remoteServer.configuration.ServerConfiguration"> | (() => MaybePromise<IdeObject<"com.intellij.remoteServer.configuration.ServerConfiguration">>);
+  readonly createDeploymentConfigurator: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"com.intellij.remoteServer.configuration.deployment.DeploymentConfigurator">>;
+  readonly getIcon: IdeObject<"javax.swing.Icon"> | (() => MaybePromise<IdeObject<"javax.swing.Icon">>);
+  readonly getPresentableName: string | (() => MaybePromise<string>);
+}
+interface Optional_com_intellij_remoteServer_ServerType {
+  readonly canAutoDetectConfiguration?: boolean | (() => MaybePromise<boolean>);
+  readonly createDebugConnector?: IdeObject<"com.intellij.remoteServer.runtime.deployment.debug.DebugConnector"> | null | undefined | (() => MaybePromise<IdeObject<"com.intellij.remoteServer.runtime.deployment.debug.DebugConnector"> | null | undefined>);
+  readonly createServerConfigurable?: (configuration: Handle<"com.intellij.remoteServer.configuration.ServerConfiguration">) => MaybePromise<IdeObject<"com.intellij.remoteServer.RemoteServerConfigurable">>;
+  readonly getCustomToolWindowId?: string | null | undefined | (() => MaybePromise<string | null | undefined>);
+  readonly getDeploymentComparator?: IdeObject<"java.util.Comparator"> | (() => MaybePromise<IdeObject<"java.util.Comparator">>);
+  readonly getDeploymentConfigurationFactoryId?: string | (() => MaybePromise<string>);
+  readonly getDeploymentConfigurationTypePresentableName?: string | (() => MaybePromise<string>);
+  readonly getHelpTopic?: string | (() => MaybePromise<string>);
+  readonly getSingletonDeploymentSourceTypes?: readonly IdeObject<"com.intellij.remoteServer.configuration.deployment.SingletonDeploymentSourceType">[] | (() => MaybePromise<readonly IdeObject<"com.intellij.remoteServer.configuration.deployment.SingletonDeploymentSourceType">[]>);
+  readonly mayHaveProjectSpecificDeploymentSources?: boolean | (() => MaybePromise<boolean>);
+}
+
 interface Required_com_intellij_remoteServer_impl_configuration_deployment_DeployToServerStateProvider {
   readonly getState: (arg0: Handle<"com.intellij.remoteServer.configuration.RemoteServer">, arg1: Handle<"com.intellij.execution.Executor">, arg2: Handle<"com.intellij.execution.runners.ExecutionEnvironment">, arg3: Handle<"com.intellij.remoteServer.configuration.deployment.DeploymentSource">, arg4: Handle<"com.intellij.remoteServer.configuration.deployment.DeploymentConfiguration">) => MaybePromise<IdeObject<"com.intellij.execution.configurations.RunProfileState"> | null | undefined>;
 }
 type Optional_com_intellij_remoteServer_impl_configuration_deployment_DeployToServerStateProvider = Record<never, never>;
 
+interface Required_com_intellij_remoteServer_configuration_deployment_DeploymentSourceType {
+  readonly load: (arg0: Handle<"org.jdom.Element">, arg1: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"com.intellij.remoteServer.configuration.deployment.DeploymentSource">>;
+  readonly save: (arg0: Handle<"com.intellij.remoteServer.configuration.deployment.DeploymentSource">, arg1: Handle<"org.jdom.Element">) => MaybePromise<void>;
+}
+interface Optional_com_intellij_remoteServer_configuration_deployment_DeploymentSourceType {
+  readonly isEditableInDumbMode?: boolean | (() => MaybePromise<boolean>);
+  readonly setBuildBeforeRunTask?: (configuration: Handle<"com.intellij.execution.configurations.RunConfiguration">, source: Handle<"com.intellij.remoteServer.configuration.deployment.DeploymentSource">) => MaybePromise<void>;
+  readonly updateBuildBeforeRunOption?: (runConfigurationEditorComponent: Handle<"javax.swing.JComponent">, project: Handle<"com.intellij.openapi.project.Project">, source: Handle<"com.intellij.remoteServer.configuration.deployment.DeploymentSource">, select: boolean) => MaybePromise<void>;
+}
+
 interface Required_com_intellij_remoteServer_impl_configuration_deployment_DeployToServerRunConfigurationExtension {
-  readonly isApplicableFor: (arg0: unknown) => MaybePromise<boolean>;
-  readonly isEnabledFor: (arg0: unknown, arg1: Handle<"com.intellij.execution.configurations.RunnerSettings"> | null) => MaybePromise<boolean>;
-  readonly patchCommandLine: (arg0: unknown, arg1: Handle<"com.intellij.execution.configurations.RunnerSettings"> | null, arg2: Handle<"com.intellij.execution.configurations.GeneralCommandLine">, arg3: string) => MaybePromise<void>;
+  readonly isApplicableFor: (arg0: Handle<"com.intellij.remoteServer.impl.configuration.deployment.DeployToServerRunConfiguration">) => MaybePromise<boolean>;
+  readonly isEnabledFor: (arg0: Handle<"com.intellij.remoteServer.impl.configuration.deployment.DeployToServerRunConfiguration">, arg1: Handle<"com.intellij.execution.configurations.RunnerSettings"> | null) => MaybePromise<boolean>;
+  readonly patchCommandLine: (arg0: Handle<"com.intellij.remoteServer.impl.configuration.deployment.DeployToServerRunConfiguration">, arg1: Handle<"com.intellij.execution.configurations.RunnerSettings"> | null, arg2: Handle<"com.intellij.execution.configurations.GeneralCommandLine">, arg3: string) => MaybePromise<void>;
 }
 interface Optional_com_intellij_remoteServer_impl_configuration_deployment_DeployToServerRunConfigurationExtension {
   readonly extendCreatedConfiguration?: (configuration: Handle<"com.intellij.remoteServer.impl.configuration.deployment.DeployToServerRunConfiguration">) => MaybePromise<void>;
   readonly patchDeploymentTask?: (runConfiguration: Handle<"com.intellij.remoteServer.impl.configuration.deployment.DeployToServerRunConfiguration">, deploymentTask: Handle<"com.intellij.remoteServer.runtime.deployment.DeploymentTask">) => MaybePromise<void>;
-  readonly attachToProcess?: (configuration: unknown, handler: Handle<"com.intellij.execution.process.ProcessHandler">, runnerSettings: Handle<"com.intellij.execution.configurations.RunnerSettings"> | null) => MaybePromise<void>;
+  readonly attachToProcess?: (configuration: Handle<"com.intellij.remoteServer.impl.configuration.deployment.DeployToServerRunConfiguration">, handler: Handle<"com.intellij.execution.process.ProcessHandler">, runnerSettings: Handle<"com.intellij.execution.configurations.RunnerSettings"> | null) => MaybePromise<void>;
   readonly createEditor?: (configuration: unknown) => MaybePromise<IdeObject<"com.intellij.openapi.options.SettingsEditor"> | null | undefined>;
   readonly createFragments?: (configuration: unknown) => MaybePromise<readonly IdeObject<"com.intellij.openapi.options.SettingsEditor">[]>;
-  readonly extendTemplateConfiguration?: (configuration: unknown) => MaybePromise<void>;
+  readonly extendTemplateConfiguration?: (configuration: Handle<"com.intellij.remoteServer.impl.configuration.deployment.DeployToServerRunConfiguration">) => MaybePromise<void>;
   readonly getEditorTitle?: string | null | undefined | (() => MaybePromise<string | null | undefined>);
   readonly getSerializationId?: string | (() => MaybePromise<string>);
-  readonly readExternal?: (runConfiguration: unknown, element: Handle<"org.jdom.Element">) => MaybePromise<void>;
-  readonly validateConfiguration?: (configuration: unknown, isExecution: boolean) => MaybePromise<void>;
-  readonly writeExternal?: (runConfiguration: unknown, element: Handle<"org.jdom.Element">) => MaybePromise<void>;
+  readonly readExternal?: (runConfiguration: Handle<"com.intellij.remoteServer.impl.configuration.deployment.DeployToServerRunConfiguration">, element: Handle<"org.jdom.Element">) => MaybePromise<void>;
+  readonly validateConfiguration?: (configuration: Handle<"com.intellij.remoteServer.impl.configuration.deployment.DeployToServerRunConfiguration">, isExecution: boolean) => MaybePromise<void>;
+  readonly writeExternal?: (runConfiguration: Handle<"com.intellij.remoteServer.impl.configuration.deployment.DeployToServerRunConfiguration">, element: Handle<"org.jdom.Element">) => MaybePromise<void>;
 }
 
 interface Required_com_intellij_refactoring_rename_ResolveSnapshotProvider {
@@ -7085,14 +7609,31 @@ interface Optional_com_intellij_ide_actions_runAnything_handlers_RunAnythingComm
   readonly shouldKillProcessSoftly?: boolean | (() => MaybePromise<boolean>);
 }
 
+interface Required_com_intellij_ide_actions_runAnything_activity_RunAnythingProvider {
+  readonly execute: (arg0: Handle<"com.intellij.openapi.actionSystem.DataContext">, arg1: unknown) => MaybePromise<void>;
+  readonly findMatchingValue: (arg0: Handle<"com.intellij.openapi.actionSystem.DataContext">, arg1: string) => MaybePromise<unknown | null | undefined>;
+  readonly getAdText: string | null | undefined | (() => MaybePromise<string | null | undefined>);
+  readonly getCommand: (arg0: unknown) => MaybePromise<string>;
+  readonly getCompletionGroupTitle: string | null | undefined | (() => MaybePromise<string | null | undefined>);
+  readonly getExecutionContexts: (arg0: Handle<"com.intellij.openapi.actionSystem.DataContext">) => MaybePromise<readonly IdeObject<"com.intellij.ide.actions.runAnything.RunAnythingContext">[]>;
+  readonly getHelpItem: (arg0: Handle<"com.intellij.openapi.actionSystem.DataContext">) => MaybePromise<IdeObject<"com.intellij.ide.actions.runAnything.items.RunAnythingItem"> | null | undefined>;
+  readonly getIcon: (arg0: unknown) => MaybePromise<IdeObject<"javax.swing.Icon"> | null | undefined>;
+  readonly getMainListItem: (arg0: Handle<"com.intellij.openapi.actionSystem.DataContext">, arg1: unknown) => MaybePromise<IdeObject<"com.intellij.ide.actions.runAnything.items.RunAnythingItem">>;
+  readonly getMatcher: (arg0: Handle<"com.intellij.openapi.actionSystem.DataContext">, arg1: string) => MaybePromise<IdeObject<"com.intellij.util.text.Matcher"> | null | undefined>;
+  readonly getValues: (arg0: Handle<"com.intellij.openapi.actionSystem.DataContext">, arg1: string) => MaybePromise<readonly unknown[]>;
+}
+interface Optional_com_intellij_ide_actions_runAnything_activity_RunAnythingProvider {
+  readonly getHelpGroupTitle?: string | null | undefined | (() => MaybePromise<string | null | undefined>);
+}
+
 interface Required_com_intellij_execution_impl_RunConfigurationBeforeRunProviderDelegate {
   readonly beforeRun: (arg0: Handle<"com.intellij.execution.runners.ExecutionEnvironment">) => MaybePromise<void>;
 }
 type Optional_com_intellij_execution_impl_RunConfigurationBeforeRunProviderDelegate = Record<never, never>;
 
 interface Required_com_intellij_execution_actions_RunConfigurationProducer {
-  readonly isConfigurationFromContext: (arg0: unknown, arg1: Handle<"com.intellij.execution.actions.ConfigurationContext">) => MaybePromise<boolean>;
-  readonly setupConfigurationFromContext: (arg0: unknown, arg1: Handle<"com.intellij.execution.actions.ConfigurationContext">, arg2: Handle<"com.intellij.openapi.util.Ref">) => MaybePromise<boolean>;
+  readonly isConfigurationFromContext: (arg0: Handle<"com.intellij.execution.configurations.RunConfiguration">, arg1: Handle<"com.intellij.execution.actions.ConfigurationContext">) => MaybePromise<boolean>;
+  readonly setupConfigurationFromContext: (arg0: Handle<"com.intellij.execution.configurations.RunConfiguration">, arg1: Handle<"com.intellij.execution.actions.ConfigurationContext">, arg2: Handle<"com.intellij.openapi.util.Ref">) => MaybePromise<boolean>;
 }
 interface Optional_com_intellij_execution_actions_RunConfigurationProducer {
   readonly cloneTemplateConfiguration?: (context: Handle<"com.intellij.execution.actions.ConfigurationContext">) => MaybePromise<IdeObject<"com.intellij.execution.RunnerAndConfigurationSettings">>;
@@ -7311,15 +7852,20 @@ interface Required_com_intellij_ide_SearchTopHitProvider {
 }
 type Optional_com_intellij_ide_SearchTopHitProvider = Record<never, never>;
 
+interface Required_com_intellij_platform_searchEverywhere_equalityProviders_SeItemsEqualityProvider {
+  readonly compareItems: (arg0: Handle<"com.intellij.platform.searchEverywhere.equalityProviders.SeFoundItemInfo">, arg1: readonly Handle<"com.intellij.platform.searchEverywhere.equalityProviders.SeFoundItemInfo">[]) => MaybePromise<IdeObject<"com.intellij.platform.searchEverywhere.equalityProviders.SeEqualItemsAction">>;
+}
+type Optional_com_intellij_platform_searchEverywhere_equalityProviders_SeItemsEqualityProvider = Record<never, never>;
+
 interface Required_com_intellij_platform_searchEverywhere_SeItemsProviderFactory {
   readonly getId: string | (() => MaybePromise<string>);
-  readonly getItemsProvider: (arg0: Handle<"com.intellij.openapi.project.Project"> | null, arg1: Handle<"com.intellij.openapi.actionSystem.DataContext">) => MaybePromise<IdeObject<"com.intellij.platform.searchEverywhere.SeItemsProvider">>;
+  readonly getItemsProvider: (arg0: Handle<"com.intellij.openapi.project.Project"> | null, arg1: Handle<"com.intellij.openapi.actionSystem.DataContext">) => MaybePromise<IdeObject<"com.intellij.platform.searchEverywhere.SeItemsProvider"> | null | undefined>;
 }
 type Optional_com_intellij_platform_searchEverywhere_SeItemsProviderFactory = Record<never, never>;
 
 interface Required_com_intellij_platform_searchEverywhere_SeLegacyItemPresentationProvider {
   readonly getId: string | (() => MaybePromise<string>);
-  readonly getPresentation: (arg0: unknown) => MaybePromise<IdeObject<"com.intellij.platform.searchEverywhere.presentations.SeItemPresentation">>;
+  readonly getPresentation: (arg0: unknown) => MaybePromise<IdeObject<"com.intellij.platform.searchEverywhere.presentations.SeItemPresentation"> | null | undefined>;
 }
 type Optional_com_intellij_platform_searchEverywhere_SeLegacyItemPresentationProvider = Record<never, never>;
 
@@ -7327,17 +7873,17 @@ interface Required_com_intellij_platform_searchEverywhere_frontend_SeTabFactory 
   readonly getId: string | (() => MaybePromise<string>);
 }
 interface Optional_com_intellij_platform_searchEverywhere_frontend_SeTabFactory {
-  readonly getTab?: (scope: Handle<"kotlinx.coroutines.CoroutineScope">, project: Handle<"com.intellij.openapi.project.Project"> | null, session: Handle<"com.intellij.platform.searchEverywhere.SeSession">, initEvent: Handle<"com.intellij.openapi.actionSystem.AnActionEvent">, registerShortcut: Handle<"kotlin.jvm.functions.Function1">) => MaybePromise<IdeObject<"com.intellij.platform.searchEverywhere.frontend.SeTab">>;
+  readonly getTab?: (scope: Handle<"kotlinx.coroutines.CoroutineScope">, project: Handle<"com.intellij.openapi.project.Project"> | null, session: Handle<"com.intellij.platform.searchEverywhere.SeSession">, initEvent: Handle<"com.intellij.openapi.actionSystem.AnActionEvent">, registerShortcut: Handle<"kotlin.jvm.functions.Function1">) => MaybePromise<IdeObject<"com.intellij.platform.searchEverywhere.frontend.SeTab"> | null | undefined>;
 }
 
 interface Required_com_intellij_platform_searchEverywhere_providers_target_selection_SeTargetItemSelectionProcessor {
-  readonly process: (arg0: Handle<"com.intellij.platform.searchEverywhere.SeItem">, arg1: Handle<"com.intellij.platform.searchEverywhere.SeItemsProvider">, arg2: number, arg3: string) => MaybePromise<boolean>;
+  readonly process: (arg0: Handle<"com.intellij.platform.searchEverywhere.SeItem">, arg1: Handle<"com.intellij.platform.searchEverywhere.SeItemsProvider">, arg2: number, arg3: string) => MaybePromise<boolean | null | undefined>;
 }
 type Optional_com_intellij_platform_searchEverywhere_providers_target_selection_SeTargetItemSelectionProcessor = Record<never, never>;
 
 interface Required_com_intellij_platform_searchEverywhere_providers_target_presentation_SeTargetPresentationProvider {
   readonly appliesTo: (arg0: unknown) => MaybePromise<boolean>;
-  readonly getPresentation: (arg0: unknown) => MaybePromise<IdeObject<"com.intellij.platform.backend.presentation.TargetPresentation">>;
+  readonly getPresentation: (arg0: unknown) => MaybePromise<IdeObject<"com.intellij.platform.backend.presentation.TargetPresentation"> | null | undefined>;
 }
 type Optional_com_intellij_platform_searchEverywhere_providers_target_presentation_SeTargetPresentationProvider = Record<never, never>;
 
@@ -7381,12 +7927,6 @@ interface Optional_com_intellij_psi_search_SearchScopeProvider {
   readonly getSearchScopes?: (project: Handle<"com.intellij.openapi.project.Project">, dataContext: Handle<"com.intellij.openapi.actionSystem.DataContext">) => MaybePromise<readonly IdeObject<"com.intellij.psi.search.SearchScope">[]>;
 }
 
-interface Required_com_intellij_searchEverywhereMl_ranking_core_model_SearchEverywhereMLRankingModelLoader {
-  readonly getBundledModel: IdeObject<"com.intellij.internal.ml.DecisionFunction"> | (() => MaybePromise<IdeObject<"com.intellij.internal.ml.DecisionFunction">>);
-  readonly getSupportedTab: IdeObject<"com.intellij.searchEverywhereMl.SearchEverywhereTab$TabWithMlRanking"> | (() => MaybePromise<IdeObject<"com.intellij.searchEverywhereMl.SearchEverywhereTab$TabWithMlRanking">>);
-}
-type Optional_com_intellij_searchEverywhereMl_ranking_core_model_SearchEverywhereMLRankingModelLoader = Record<never, never>;
-
 interface Required_com_intellij_ide_SelectInTarget {
   readonly canSelect: (arg0: Handle<"com.intellij.ide.SelectInContext">) => MaybePromise<boolean>;
   readonly selectIn: (arg0: Handle<"com.intellij.ide.SelectInContext">, arg1: boolean) => MaybePromise<void>;
@@ -7405,6 +7945,15 @@ interface Required_com_intellij_semantic_SemContributor {
 }
 interface Optional_com_intellij_semantic_SemContributor {
   readonly isAvailable?: (project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<boolean>;
+}
+
+interface Required_com_intellij_execution_services_ServiceViewContributor {
+  readonly getServiceDescriptor: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: unknown) => MaybePromise<IdeObject<"com.intellij.execution.services.ServiceViewDescriptor">>;
+  readonly getServices: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<readonly unknown[]>;
+  readonly getViewDescriptor: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"com.intellij.execution.services.ServiceViewDescriptor">>;
+}
+interface Optional_com_intellij_execution_services_ServiceViewContributor {
+  readonly getEmptyTreeSuggestion?: IdeObject<"com.intellij.execution.services.ServiceViewEmptyTreeSuggestion"> | null | undefined | (() => MaybePromise<IdeObject<"com.intellij.execution.services.ServiceViewEmptyTreeSuggestion"> | null | undefined>);
 }
 
 interface Required_com_intellij_ide_actions_SettingsEntryPointAction_ActionProvider {
@@ -7435,6 +7984,17 @@ interface Required_com_intellij_indexing_shared_download_SharedIndexDownloadAuth
   readonly newAuthExtension: (arg0: Handle<"com.intellij.indexing.shared.download.SharedIndexAuthParams">) => MaybePromise<IdeObject<"com.intellij.indexing.shared.download.SharedIndexDownloadAuthExtension"> | null | undefined>;
 }
 type Optional_com_intellij_indexing_shared_download_SharedIndexDownloadAuthProviderExtension = Record<never, never>;
+
+interface Required_com_intellij_indexing_shared_generator_DumpSharedIndexCommand {
+  readonly executeCommand: (arg0: unknown, arg1: Handle<"com.intellij.openapi.progress.ProgressIndicator">) => MaybePromise<void>;
+  readonly getCommandDescription: string | (() => MaybePromise<string>);
+  readonly getCommandName: string | (() => MaybePromise<string>);
+  readonly parseArgs: (arg0: Handle<"com.intellij.platform.util.ArgsParser">) => MaybePromise<unknown>;
+}
+interface Optional_com_intellij_indexing_shared_generator_DumpSharedIndexCommand {
+  readonly disableUsualIndexing?: boolean | (() => MaybePromise<boolean>);
+  readonly setupProperties?: () => MaybePromise<void>;
+}
 
 interface Required_com_intellij_indexing_shared_platform_hash_SharedIndexContentHashExporter {
   readonly createHashProvider: (arg0: Handle<"com.intellij.indexing.shared.platform.hash.SharedIndexContentHashExporterContext">, arg1: Handle<"com.intellij.openapi.progress.ProgressIndicator">) => MaybePromise<IdeObject<"com.intellij.indexing.shared.platform.hash.SharedIndexContentHashProvider"> | null | undefined>;
@@ -7477,6 +8037,17 @@ interface Required_com_intellij_psi_impl_smartPointers_SmartPointerAnchorProvide
   readonly restoreElement: (arg0: Handle<"com.intellij.psi.PsiElement">) => MaybePromise<IdeObject<"com.intellij.psi.PsiElement"> | null | undefined>;
 }
 type Optional_com_intellij_psi_impl_smartPointers_SmartPointerAnchorProvider = Record<never, never>;
+
+interface Required_com_intellij_openapi_ide_SmartSelectProvider {
+  readonly canDecreaseSelection: (arg0: unknown) => MaybePromise<boolean>;
+  readonly canIncreaseSelection: (arg0: unknown) => MaybePromise<boolean>;
+  readonly decreaseSelection: (arg0: unknown) => MaybePromise<void>;
+  readonly getSource: (arg0: Handle<"com.intellij.openapi.actionSystem.DataContext">) => MaybePromise<unknown | null | undefined>;
+  readonly increaseSelection: (arg0: unknown) => MaybePromise<void>;
+}
+interface Optional_com_intellij_openapi_ide_SmartSelectProvider {
+  readonly isEnabled?: (context: Handle<"com.intellij.openapi.actionSystem.DataContext">) => MaybePromise<boolean>;
+}
 
 interface Required_com_intellij_spellchecker_BundledDictionaryProvider {
   readonly getBundledDictionaries: readonly string[] | (() => MaybePromise<readonly string[]>);
@@ -7639,10 +8210,11 @@ interface Optional_com_intellij_codeInsight_editorActions_moveUpDown_StatementUp
   readonly beforeMove?: (editor: Handle<"com.intellij.openapi.editor.Editor">, info: Handle<"com.intellij.codeInsight.editorActions.moveUpDown.StatementUpDownMover$MoveInfo">, down: boolean) => MaybePromise<void>;
 }
 
-interface Required_com_intellij_station_comms_common_api_StationServiceRequestHandler {
+interface Required_com_intellij_station_comms_common_api_StationRestRequestHandler {
+  readonly handle: (arg0: unknown, arg1: Handle<"com.intellij.station.comms.common.api.HttpContext">) => MaybePromise<unknown>;
   readonly getMetaInfo: IdeObject<"com.intellij.station.comms.common.api.ServiceMetaInfo"> | (() => MaybePromise<IdeObject<"com.intellij.station.comms.common.api.ServiceMetaInfo">>);
 }
-interface Optional_com_intellij_station_comms_common_api_StationServiceRequestHandler {
+interface Optional_com_intellij_station_comms_common_api_StationRestRequestHandler {
   readonly accept?: (context: Handle<"com.intellij.station.comms.common.api.HttpContext">) => MaybePromise<boolean>;
 }
 
@@ -7708,6 +8280,23 @@ interface Required_com_intellij_openapi_wm_StatusBarWidgetProvider {
 interface Optional_com_intellij_openapi_wm_StatusBarWidgetProvider {
   readonly getAnchor?: string | (() => MaybePromise<string>);
   readonly isCompatibleWith?: (frame: Handle<"com.intellij.openapi.wm.IdeFrame">) => MaybePromise<boolean>;
+}
+
+interface Required_com_intellij_execution_BeforeRunTaskProvider {
+  readonly createTask: (arg0: Handle<"com.intellij.execution.configurations.RunConfiguration">) => MaybePromise<IdeObject<"com.intellij.execution.BeforeRunTask"> | null | undefined>;
+  readonly executeTask: (arg0: Handle<"com.intellij.openapi.actionSystem.DataContext">, arg1: Handle<"com.intellij.execution.configurations.RunConfiguration">, arg2: Handle<"com.intellij.execution.runners.ExecutionEnvironment">, arg3: Handle<"com.intellij.execution.BeforeRunTask">) => MaybePromise<boolean>;
+  readonly getId: IdeObject<"com.intellij.openapi.util.Key"> | (() => MaybePromise<IdeObject<"com.intellij.openapi.util.Key">>);
+  readonly getName: string | (() => MaybePromise<string>);
+}
+interface Optional_com_intellij_execution_BeforeRunTaskProvider {
+  readonly canExecuteTask?: (configuration: Handle<"com.intellij.execution.configurations.RunConfiguration">, task: Handle<"com.intellij.execution.BeforeRunTask">) => MaybePromise<boolean>;
+  readonly configureTask?: (context: Handle<"com.intellij.openapi.actionSystem.DataContext">, configuration: Handle<"com.intellij.execution.configurations.RunConfiguration">, task: Handle<"com.intellij.execution.BeforeRunTask">) => MaybePromise<IdeObject<"org.jetbrains.concurrency.Promise">>;
+  readonly getDescription?: (task: Handle<"com.intellij.execution.BeforeRunTask">) => MaybePromise<string>;
+  readonly getIcon?: IdeObject<"javax.swing.Icon"> | null | undefined | (() => MaybePromise<IdeObject<"javax.swing.Icon"> | null | undefined>);
+  readonly getTaskIcon?: (task: Handle<"com.intellij.execution.BeforeRunTask">) => MaybePromise<IdeObject<"javax.swing.Icon"> | null | undefined>;
+  readonly isConfigurable?: boolean | (() => MaybePromise<boolean>);
+  readonly isSingleton?: boolean | (() => MaybePromise<boolean>);
+  readonly isDumbAware?: boolean | (() => MaybePromise<boolean>);
 }
 
 interface Required_com_intellij_openapi_editor_StripTrailingSpacesFilterFactory {
@@ -8112,6 +8701,18 @@ interface Optional_com_intellij_codeInsight_navigation_actions_TypeDeclarationPr
   readonly getActionText?: (context: Handle<"com.intellij.openapi.actionSystem.DataContext">) => MaybePromise<string | null | undefined>;
 }
 
+interface Required_com_intellij_lang_typescript_lsp_TypeScriptGoContentMappedFileSupport {
+  readonly isAcceptable: (arg0: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<boolean>;
+  readonly isHighlightingCandidate: (arg0: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<boolean>;
+}
+interface Optional_com_intellij_lang_typescript_lsp_TypeScriptGoContentMappedFileSupport {
+  readonly getInferredProjectContentMappers?: readonly IdeObject<"com.intellij.lang.typescript.lsp.TypeScriptContentMapperContribution">[] | (() => MaybePromise<readonly IdeObject<"com.intellij.lang.typescript.lsp.TypeScriptContentMapperContribution">[]>);
+  readonly skipInternalErrors?: (element: Handle<"com.intellij.psi.PsiElement">) => MaybePromise<boolean>;
+  readonly supportsInjectedFile?: (file: Handle<"com.intellij.psi.PsiFile">) => MaybePromise<boolean>;
+  readonly supportsInlayHints?: (file: Handle<"com.intellij.psi.PsiFile">) => MaybePromise<boolean>;
+  readonly supportsTypeEvaluation?: (virtualFile: Handle<"com.intellij.openapi.vfs.VirtualFile">, element: Handle<"com.intellij.psi.PsiElement">) => MaybePromise<boolean>;
+}
+
 interface Required_com_intellij_lang_typescript_kolar_KolarTranspiler {
   readonly getFileInfo: (arg0: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<IdeObject<"com.intellij.lang.typescript.kolar.KolarFileInfo"> | null | undefined>;
   readonly isEnabled: (arg0: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<boolean>;
@@ -8322,7 +8923,7 @@ type Required_com_intellij_vcs_commit_message_BaseCommitMessageInspection = Reco
 interface Optional_com_intellij_vcs_commit_message_BaseCommitMessageInspection {
   readonly canReformat?: (project: Handle<"com.intellij.openapi.project.Project">, document: Handle<"com.intellij.openapi.editor.Document">) => MaybePromise<boolean>;
   readonly checkFile?: (file: Handle<"com.intellij.psi.PsiFile">, manager: Handle<"com.intellij.codeInspection.InspectionManager">, isOnTheFly: boolean) => MaybePromise<readonly IdeObject<"com.intellij.codeInspection.ProblemDescriptor">[] | null | undefined>;
-  readonly createOptions?: (arg0: Handle<"com.intellij.ui.dsl.builder.Panel">, project: Handle<"com.intellij.openapi.project.Project">, disposable: Handle<"com.intellij.openapi.Disposable">) => MaybePromise<boolean>;
+  readonly createOptions?: (receiver: Handle<"com.intellij.ui.dsl.builder.Panel">, project: Handle<"com.intellij.openapi.project.Project">, disposable: Handle<"com.intellij.openapi.Disposable">) => MaybePromise<boolean>;
   readonly createOptionsConfigurable?: IdeObject<"com.intellij.openapi.options.ConfigurableUi"> | null | undefined | (() => MaybePromise<IdeObject<"com.intellij.openapi.options.ConfigurableUi"> | null | undefined>);
   readonly getGroupDisplayName?: string | (() => MaybePromise<string>);
   readonly getStaticDescription?: string | null | undefined | (() => MaybePromise<string | null | undefined>);
@@ -8379,7 +8980,7 @@ type Optional_com_intellij_vcs_console_VcsConsoleFolding = Record<never, never>;
 
 interface Required_com_intellij_openapi_diff_impl_DiffRevisionMetadataProvider {
   readonly canApply: (arg0: Handle<"com.intellij.openapi.vcs.changes.ContentRevision">) => MaybePromise<boolean>;
-  readonly getMetadata: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.openapi.vcs.changes.ContentRevision">) => MaybePromise<IdeObject<"com.intellij.vcs.log.VcsCommitMetadata">>;
+  readonly getMetadata: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.openapi.vcs.changes.ContentRevision">) => MaybePromise<IdeObject<"com.intellij.vcs.log.VcsCommitMetadata"> | null | undefined>;
 }
 type Optional_com_intellij_openapi_diff_impl_DiffRevisionMetadataProvider = Record<never, never>;
 
@@ -8419,7 +9020,7 @@ interface Required_com_intellij_openapi_vcs_IssueDocumentationTargetProvider {
 type Optional_com_intellij_openapi_vcs_IssueDocumentationTargetProvider = Record<never, never>;
 
 interface Required_com_intellij_openapi_vcs_changes_shelf_ShelveSilentlyTitleProvider {
-  readonly getTitle: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: readonly Handle<"com.intellij.openapi.vcs.changes.Change">[]) => MaybePromise<string>;
+  readonly getTitle: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: readonly Handle<"com.intellij.openapi.vcs.changes.Change">[]) => MaybePromise<string | null | undefined>;
 }
 type Optional_com_intellij_openapi_vcs_changes_shelf_ShelveSilentlyTitleProvider = Record<never, never>;
 
@@ -8482,9 +9083,23 @@ type Optional_com_intellij_openapi_vcs_VcsIgnoreChecker = Record<never, never>;
 interface Required_com_intellij_vcs_log_ui_frame_VcsCommitExternalStatusProvider {
   readonly createLoader: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"com.intellij.vcs.log.data.util.VcsCommitsDataLoader">>;
   readonly getId: string | (() => MaybePromise<string>);
-  readonly getPresentation: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: unknown) => MaybePromise<IdeObject<"com.intellij.vcs.log.ui.frame.VcsCommitExternalStatusPresentation"> | null | undefined>;
+  readonly getPresentation: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.vcs.log.data.VcsCommitExternalStatus">) => MaybePromise<IdeObject<"com.intellij.vcs.log.ui.frame.VcsCommitExternalStatusPresentation"> | null | undefined>;
 }
 type Optional_com_intellij_vcs_log_ui_frame_VcsCommitExternalStatusProvider = Record<never, never>;
+
+interface Required_com_intellij_vcs_log_ui_table_column_VcsLogCustomColumn {
+  readonly createTableCellRenderer: (arg0: Handle<"com.intellij.vcs.log.ui.table.VcsLogGraphTable">) => MaybePromise<IdeObject<"javax.swing.table.TableCellRenderer">>;
+  readonly getId: string | (() => MaybePromise<string>);
+  readonly getLocalizedName: string | (() => MaybePromise<string>);
+  readonly getStubValue: (arg0: Handle<"com.intellij.vcs.log.ui.table.GraphTableModel">) => MaybePromise<unknown>;
+  readonly getValue: (arg0: Handle<"com.intellij.vcs.log.ui.table.GraphTableModel">, arg1: number) => MaybePromise<unknown | null | undefined>;
+  readonly isDynamic: boolean | (() => MaybePromise<boolean>);
+}
+interface Optional_com_intellij_vcs_log_ui_table_column_VcsLogCustomColumn {
+  readonly isAvailable?: (project: Handle<"com.intellij.openapi.project.Project">, roots: readonly Handle<"com.intellij.openapi.vfs.VirtualFile">[]) => MaybePromise<boolean>;
+  readonly isEnabledByDefault?: boolean | (() => MaybePromise<boolean>);
+  readonly isResizable?: boolean | (() => MaybePromise<boolean>);
+}
 
 interface Required_com_intellij_vcs_log_VcsLogFileHistoryHandler {
   readonly collectHistory: (arg0: Handle<"com.intellij.openapi.vfs.VirtualFile">, arg1: Handle<"com.intellij.openapi.vcs.FilePath">, arg2: Handle<"com.intellij.vcs.log.Hash"> | null, arg3: Handle<"com.intellij.vcs.log.VcsLogFilterCollection">, arg4: Handle<"kotlin.jvm.functions.Function1">) => MaybePromise<void>;
@@ -8593,6 +9208,7 @@ type Required_org_jetbrains_vuejs_model_source_VueContainerInfoProvider = Record
 interface Optional_org_jetbrains_vuejs_model_source_VueContainerInfoProvider {
   readonly getAdditionalComponents?: (scope: Handle<"com.intellij.psi.search.GlobalSearchScope">, sourceComponents: Handle<"org.jetbrains.vuejs.model.source.VueContainerInfoProvider$ComponentsInfo">) => MaybePromise<IdeObject<"org.jetbrains.vuejs.model.source.VueContainerInfoProvider$ComponentsInfo"> | null | undefined>;
   readonly getThisTypePropertySymbols?: (instanceOwner: Handle<"org.jetbrains.vuejs.model.VueInstanceOwner">, standardProperties: readonly Handle<"com.intellij.polySymbols.PolySymbol">[]) => MaybePromise<readonly IdeObject<"com.intellij.polySymbols.PolySymbol">[]>;
+  readonly getInfo?: (descriptor: Handle<"org.jetbrains.vuejs.model.source.EntityContainerInfoProvider$EntityDescriptor">) => MaybePromise<IdeObject<"org.jetbrains.vuejs.model.source.VueContainerInfoProvider$VueContainerInfo"> | null | undefined>;
 }
 
 interface Required_org_jetbrains_vuejs_codeInsight_template_VueTemplateScopesProvider {
@@ -8667,7 +9283,7 @@ type Optional_com_intellij_platform_workspace_jps_serialization_CustomImlCompone
 
 interface Required_com_intellij_workspaceModel_core_fileIndex_WorkspaceFileIndexContributor {
   readonly getEntityClass: IdeObject<"java.lang.Class"> | (() => MaybePromise<IdeObject<"java.lang.Class">>);
-  readonly registerFileSets: (arg0: unknown, arg1: Handle<"com.intellij.workspaceModel.core.fileIndex.WorkspaceFileSetRegistrar">, arg2: Handle<"com.intellij.platform.workspace.storage.EntityStorage">) => MaybePromise<void>;
+  readonly registerFileSets: (arg0: Handle<"com.intellij.platform.workspace.storage.WorkspaceEntity">, arg1: Handle<"com.intellij.workspaceModel.core.fileIndex.WorkspaceFileSetRegistrar">, arg2: Handle<"com.intellij.platform.workspace.storage.EntityStorage">) => MaybePromise<void>;
 }
 interface Optional_com_intellij_workspaceModel_core_fileIndex_WorkspaceFileIndexContributor {
   readonly getDependenciesOnOtherEntities?: readonly IdeObject<"com.intellij.workspaceModel.core.fileIndex.DependencyDescription">[] | (() => MaybePromise<readonly IdeObject<"com.intellij.workspaceModel.core.fileIndex.DependencyDescription">[]>);
@@ -8697,6 +9313,14 @@ interface Optional_com_intellij_xdebugger_attach_XAttachDebuggerProvider {
   readonly getPresentationGroup?: IdeObject<"com.intellij.xdebugger.attach.XAttachPresentationGroup"> | (() => MaybePromise<IdeObject<"com.intellij.xdebugger.attach.XAttachPresentationGroup">>);
 }
 
+interface Required_com_intellij_xdebugger_attach_XAttachHostProvider {
+  readonly getAvailableHosts: (arg0: Handle<"com.intellij.openapi.project.Project"> | null) => MaybePromise<readonly IdeObject<"com.intellij.xdebugger.attach.XAttachHost">[]>;
+  readonly getPresentationGroup: IdeObject<"com.intellij.xdebugger.attach.XAttachPresentationGroup"> | (() => MaybePromise<IdeObject<"com.intellij.xdebugger.attach.XAttachPresentationGroup">>);
+}
+interface Optional_com_intellij_xdebugger_attach_XAttachHostProvider {
+  readonly getAvailableHostsAsync?: (project: Handle<"com.intellij.openapi.project.Project"> | null) => MaybePromise<readonly IdeObject<"com.intellij.xdebugger.attach.XAttachHost">[]>;
+}
+
 type Required_com_intellij_xdebugger_impl_ui_attach_dialog_extensions_XAttachHostSettingsProvider = Record<never, never>;
 interface Optional_com_intellij_xdebugger_impl_ui_attach_dialog_extensions_XAttachHostSettingsProvider {
   readonly addSettingsChangedListener?: (project: Handle<"com.intellij.openapi.project.Project">, disposable: Handle<"com.intellij.openapi.Disposable">, runnable: Handle<"java.lang.Runnable">) => MaybePromise<void>;
@@ -8708,6 +9332,17 @@ interface Required_com_intellij_xdebugger_XBreakpointBehaviorPolicy {
   readonly chooseBreakpointErrorAction: (arg0: Handle<"com.intellij.xdebugger.XDebugSession">, arg1: Handle<"com.intellij.xdebugger.breakpoints.XBreakpoint">, arg2: Handle<"com.intellij.xdebugger.BreakpointErrorData">) => MaybePromise<string>;
 }
 type Optional_com_intellij_xdebugger_XBreakpointBehaviorPolicy = Record<never, never>;
+
+interface Required_com_intellij_xdebugger_breakpoints_ui_XBreakpointGroupingRule {
+  readonly getGroup: (arg0: unknown) => MaybePromise<IdeObject<"com.intellij.xdebugger.breakpoints.ui.XBreakpointGroup"> | null | undefined>;
+}
+interface Optional_com_intellij_xdebugger_breakpoints_ui_XBreakpointGroupingRule {
+  readonly getIcon?: IdeObject<"javax.swing.Icon"> | null | undefined | (() => MaybePromise<IdeObject<"javax.swing.Icon"> | null | undefined>);
+  readonly getId?: string | (() => MaybePromise<string>);
+  readonly getPresentableName?: string | (() => MaybePromise<string>);
+  readonly getPriority?: number | (() => MaybePromise<number>);
+  readonly isAlwaysEnabled?: boolean | (() => MaybePromise<boolean>);
+}
 
 type Required_com_intellij_xdebugger_settings_DebuggerConfigurableProvider = Record<never, never>;
 interface Optional_com_intellij_xdebugger_settings_DebuggerConfigurableProvider {
@@ -8762,9 +9397,22 @@ interface Optional_com_intellij_xdebugger_impl_inline_InlineValuePopupProvider {
 }
 
 interface Required_com_intellij_xdebugger_impl_collection_visualizer_XDebuggerNodeLinkActionProvider {
-  readonly provideHyperlink: (arg0: Handle<"kotlinx.coroutines.CoroutineScope">, arg1: Handle<"com.intellij.openapi.project.Project">, arg2: Handle<"com.intellij.xdebugger.impl.ui.tree.nodes.XValueNodeImpl">) => MaybePromise<IdeObject<"com.intellij.xdebugger.frame.XDebuggerTreeNodeHyperlink">>;
+  readonly provideHyperlink: (receiver: Handle<"kotlinx.coroutines.CoroutineScope">, arg1: Handle<"com.intellij.openapi.project.Project">, arg2: Handle<"com.intellij.xdebugger.impl.ui.tree.nodes.XValueNodeImpl">) => MaybePromise<IdeObject<"com.intellij.xdebugger.frame.XDebuggerTreeNodeHyperlink"> | null | undefined>;
 }
 type Optional_com_intellij_xdebugger_impl_collection_visualizer_XDebuggerNodeLinkActionProvider = Record<never, never>;
+
+interface Required_com_intellij_xdebugger_settings_XDebuggerSettings {
+  readonly getState: unknown | null | undefined | (() => MaybePromise<unknown | null | undefined>);
+  readonly loadState: (arg0: unknown) => MaybePromise<void>;
+}
+interface Optional_com_intellij_xdebugger_settings_XDebuggerSettings {
+  readonly createConfigurable?: IdeObject<"com.intellij.openapi.options.Configurable"> | null | undefined | (() => MaybePromise<IdeObject<"com.intellij.openapi.options.Configurable"> | null | undefined>);
+  readonly createConfigurables?: (category: EnumValue<"com.intellij.xdebugger.settings.DebuggerSettingsCategory">) => MaybePromise<readonly IdeObject<"com.intellij.openapi.options.Configurable">[]>;
+  readonly generalApplied?: (category: EnumValue<"com.intellij.xdebugger.settings.DebuggerSettingsCategory">) => MaybePromise<void>;
+  readonly isTargetedToProduct?: (configurable: Handle<"com.intellij.openapi.options.Configurable">) => MaybePromise<boolean>;
+  readonly initializeComponent?: () => MaybePromise<void>;
+  readonly noStateLoaded?: () => MaybePromise<void>;
+}
 
 interface Required_com_intellij_xdebugger_ui_TextValueVisualizer {
   readonly visualize: (arg0: string) => MaybePromise<readonly IdeObject<"com.intellij.xdebugger.ui.VisualizedContentTab">[]>;
@@ -8988,11 +9636,6 @@ interface Required_org_jetbrains_yaml_psi_YamlTagRecogniser {
 }
 type Optional_org_jetbrains_yaml_psi_YamlTagRecogniser = Record<never, never>;
 
-interface Required_com_intellij_platform_daemon_connection_api_SshConfigProvider {
-  readonly getConfigs: IdeObject<"kotlin.Pair"> | (() => MaybePromise<IdeObject<"kotlin.Pair">>);
-}
-type Optional_com_intellij_platform_daemon_connection_api_SshConfigProvider = Record<never, never>;
-
 interface Required_com_jetbrains_javascript_debugger_FileUrlMapper {
   readonly getFile: (arg0: Handle<"com.intellij.util.Url">, arg1: Handle<"com.intellij.openapi.project.Project">, arg2: Handle<"com.intellij.util.Url"> | null) => MaybePromise<IdeObject<"com.intellij.openapi.vfs.VirtualFile"> | null | undefined>;
 }
@@ -9004,7 +9647,7 @@ interface Optional_com_jetbrains_javascript_debugger_FileUrlMapper {
 }
 
 interface Required_com_jetbrains_gateway_api_GatewayConnectionProvider {
-  readonly connect: (arg0: TaggedMap<string, string>, arg1: EnumValue<"com.jetbrains.gateway.api.ConnectionRequestor">) => MaybePromise<IdeObject<"com.jetbrains.gateway.api.GatewayConnectionHandle">>;
+  readonly connect: (arg0: TaggedMap<string, string>, arg1: EnumValue<"com.jetbrains.gateway.api.ConnectionRequestor">) => MaybePromise<IdeObject<"com.jetbrains.gateway.api.GatewayConnectionHandle"> | null | undefined>;
   readonly isApplicable: (arg0: TaggedMap<string, string>) => MaybePromise<boolean>;
 }
 type Optional_com_jetbrains_gateway_api_GatewayConnectionProvider = Record<never, never>;
@@ -9034,7 +9677,7 @@ type Optional_com_jetbrains_gateway_ssh_RemoteDevWorkerDownloader = Record<never
 
 interface Required_com_jetbrains_gateway_api_RemoteLogCollector {
   readonly collectLogs: (arg0: Handle<"com.intellij.openapi.progress.ProgressIndicator">) => MaybePromise<void>;
-  readonly collectLogsPerProject: (arg0: Handle<"com.intellij.openapi.progress.ProgressIndicator">, arg1: unknown, arg2: Handle<"com.jetbrains.gateway.ssh.panels.RecentProject">) => MaybePromise<IdeObject<"com.jetbrains.gateway.api.RemoteLogCollectorBase$CollectedLogs">>;
+  readonly collectLogsPerProject: (arg0: Handle<"com.intellij.openapi.progress.ProgressIndicator">, arg1: unknown, arg2: Handle<"com.jetbrains.gateway.ssh.panels.RecentProject">) => MaybePromise<IdeObject<"com.jetbrains.gateway.api.RemoteLogCollectorBase$CollectedLogs"> | null | undefined>;
   readonly getPresentableName: string | (() => MaybePromise<string>);
 }
 type Optional_com_jetbrains_gateway_api_RemoteLogCollector = Record<never, never>;
@@ -9060,6 +9703,7 @@ interface Optional_com_jetbrains_javascript_debugger_JavaScriptDebugAware {
 }
 
 interface Required_com_intellij_javascript_debugger_JavaScriptDebugEngine {
+  readonly createDebugProcess: (arg0: Handle<"com.intellij.xdebugger.XDebugSession">, arg1: Handle<"java.util.UUID">, arg2: Handle<"com.intellij.javascript.debugger.DebuggableFileFinder">, arg3: Handle<"com.intellij.util.Url"> | null, arg4: Handle<"com.intellij.execution.ExecutionResult"> | null, arg5: boolean) => MaybePromise<IdeObject<"com.intellij.javascript.debugger.JavaScriptDebugProcess">>;
   readonly getBrowserFamily: string | (() => MaybePromise<string>);
 }
 interface Optional_com_intellij_javascript_debugger_JavaScriptDebugEngine {
@@ -9067,10 +9711,20 @@ interface Optional_com_intellij_javascript_debugger_JavaScriptDebugEngine {
   readonly isBrowserSupported?: (browser: Handle<"com.intellij.ide.browsers.WebBrowser">) => MaybePromise<boolean>;
 }
 
+interface Required_com_intellij_javascript_debugger_RunnerContentProvider {
+  readonly registerContent: (arg0: Handle<"com.intellij.execution.ui.RunnerLayoutUi">, arg1: Handle<"com.intellij.javascript.debugger.JavaScriptDebugProcess">, arg2: Handle<"java.util.concurrent.atomic.AtomicInteger">) => MaybePromise<void>;
+}
+type Optional_com_intellij_javascript_debugger_RunnerContentProvider = Record<never, never>;
+
 interface Required_com_intellij_util_Processor {
   readonly process: (arg0: unknown) => MaybePromise<boolean>;
 }
 type Optional_com_intellij_util_Processor = Record<never, never>;
+
+interface Required_com_jetbrains_liveEdit_rangeValue_RangeValueSynchronizerFactory {
+  readonly create: (arg0: Handle<"com.intellij.openapi.fileTypes.FileType">, arg1: Handle<"com.intellij.psi.PsiElement">, arg2: Handle<"com.intellij.psi.PsiFile">) => MaybePromise<unknown | null | undefined>;
+}
+type Optional_com_jetbrains_liveEdit_rangeValue_RangeValueSynchronizerFactory = Record<never, never>;
 
 interface Required_com_jetbrains_liveEdit_PsiSynchronizer {
   readonly canHandle: (arg0: Handle<"com.intellij.openapi.fileTypes.FileType">, arg1: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<boolean>;
@@ -9110,7 +9764,7 @@ interface Required_com_jetbrains_performancePlugin_profilers_Profiler {
 }
 interface Optional_com_jetbrains_performancePlugin_profilers_Profiler {
   readonly startProfilingAsync?: (activityName: string, options: readonly string[]) => MaybePromise<void>;
-  readonly stopProfileAsyncWithNotification?: (arguments_: string) => MaybePromise<string>;
+  readonly stopProfileAsyncWithNotification?: (arguments_: string) => MaybePromise<string | null | undefined>;
 }
 
 interface Required_com_jetbrains_performancePlugin_remotedriver_dataextractor_TextExtractorExtension {
@@ -9160,6 +9814,11 @@ interface Required_com_jetbrains_plugins_webDeployment_UploadableRunConfiguratio
 }
 type Optional_com_jetbrains_plugins_webDeployment_UploadableRunConfigurationsFilter = Record<never, never>;
 
+interface Required_com_jetbrains_toolbox_api_remoteDev_RemoteDevExtension {
+  readonly createRemoteProviderPluginInstance: (arg0: Handle<"com.jetbrains.toolbox.api.core.ServiceLocator">) => MaybePromise<IdeObject<"com.jetbrains.toolbox.api.remoteDev.RemoteProvider">>;
+}
+type Optional_com_jetbrains_toolbox_api_remoteDev_RemoteDevExtension = Record<never, never>;
+
 interface Required_com_intellij_javascript_debugger_breakpoints_JavaScriptTemplateLanguageHandler {
   readonly isTemplateFileType: (arg0: Handle<"com.intellij.openapi.fileTypes.FileType">) => MaybePromise<boolean>;
 }
@@ -9205,13 +9864,6 @@ interface Required_org_angular2_codeInsight_Angular2JSHandlersFactory {
 interface Optional_org_angular2_codeInsight_Angular2JSHandlersFactory {
   readonly createImportFactories?: (place: Handle<"com.intellij.psi.PsiElement">) => MaybePromise<readonly IdeObject<"com.intellij.lang.javascript.modules.imports.JSImportExecutorFactory">[]>;
   readonly createImportPlaceInfo?: (place: Handle<"com.intellij.psi.PsiElement">, results: readonly Handle<"com.intellij.psi.ResolveResult">[]) => MaybePromise<IdeObject<"com.intellij.lang.javascript.modules.JSImportPlaceInfo">>;
-}
-
-interface Required_org_angular2_codeInsight_template_Angular2TemplateScopesProvider {
-  readonly getScopes: (arg0: Handle<"com.intellij.psi.PsiElement">, arg1: Handle<"com.intellij.psi.PsiElement"> | null) => MaybePromise<readonly IdeObject<"org.angular2.codeInsight.template.Angular2TemplateScope">[]>;
-}
-interface Optional_org_angular2_codeInsight_template_Angular2TemplateScopesProvider {
-  readonly isImplicitReferenceExpression?: (expression: Handle<"com.intellij.lang.javascript.psi.JSReferenceExpression">) => MaybePromise<boolean>;
 }
 
 interface Required_org_intellij_images_editor_impl_SvgImageViewerProvider {
@@ -9302,7 +9954,7 @@ interface Required_org_intellij_plugins_markdown_fileActions_export_MarkdownExpo
   readonly validate: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<string | null | undefined>;
 }
 interface Optional_org_intellij_plugins_markdown_fileActions_export_MarkdownExportProvider {
-  readonly createSettingsComponent?: (arg0: Handle<"com.intellij.ui.dsl.builder.Panel">, project: Handle<"com.intellij.openapi.project.Project">, suggestedTargetFile: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<IdeObject<"com.intellij.ui.dsl.builder.RowsRange"> | null | undefined>;
+  readonly createSettingsComponent?: (receiver: Handle<"com.intellij.ui.dsl.builder.Panel">, project: Handle<"com.intellij.openapi.project.Project">, suggestedTargetFile: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<IdeObject<"com.intellij.ui.dsl.builder.RowsRange"> | null | undefined>;
 }
 
 interface Required_org_intellij_plugins_markdown_extensions_jcef_commandRunner_MarkdownRunner {
@@ -9313,22 +9965,22 @@ interface Required_org_intellij_plugins_markdown_extensions_jcef_commandRunner_M
 type Optional_org_intellij_plugins_markdown_extensions_jcef_commandRunner_MarkdownRunner = Record<never, never>;
 
 interface Required_org_jetbrains_qodana_extensions_ci_AzureCIConfigHandler {
-  readonly insertStepToAzurePipelinesBuild: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string, arg2: string) => MaybePromise<string>;
+  readonly insertStepToAzurePipelinesBuild: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string, arg2: string) => MaybePromise<string | null | undefined>;
   readonly isQodanaTaskPresent: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<boolean>;
 }
 type Optional_org_jetbrains_qodana_extensions_ci_AzureCIConfigHandler = Record<never, never>;
 
 interface Required_org_jetbrains_qodana_extensions_ci_BitbucketCIConfigHandler {
-  readonly addCachesSection: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string) => MaybePromise<string>;
-  readonly addQodanaStepToBranches: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string, arg2: string, arg3: readonly string[]) => MaybePromise<string>;
+  readonly addCachesSection: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string) => MaybePromise<string | null | undefined>;
+  readonly addQodanaStepToBranches: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string, arg2: string, arg3: readonly string[]) => MaybePromise<string | null | undefined>;
   readonly isQodanaStepPresent: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<boolean>;
 }
 type Optional_org_jetbrains_qodana_extensions_ci_BitbucketCIConfigHandler = Record<never, never>;
 
 interface Required_org_jetbrains_qodana_extensions_ci_CircleCIConfigHandler {
-  readonly addJob: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string, arg2: string) => MaybePromise<string>;
-  readonly addOrb: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string, arg2: string, arg3: string) => MaybePromise<string>;
-  readonly addWorkflowJob: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string, arg2: string, arg3: string) => MaybePromise<string>;
+  readonly addJob: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string, arg2: string) => MaybePromise<string | null | undefined>;
+  readonly addOrb: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string, arg2: string, arg3: string) => MaybePromise<string | null | undefined>;
+  readonly addWorkflowJob: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string, arg2: string, arg3: string) => MaybePromise<string | null | undefined>;
   readonly isQodanaStepPresent: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<boolean>;
 }
 type Optional_org_jetbrains_qodana_extensions_ci_CircleCIConfigHandler = Record<never, never>;
@@ -9352,7 +10004,9 @@ type Optional_org_jetbrains_qodana_staticAnalysis_sarif_ContextMarginProvider = 
 interface Required_org_jetbrains_qodana_license_CustomInspectionLicenseRule {
   readonly requiresUltimatePlus: (arg0: Handle<"com.intellij.codeInspection.ex.InspectionToolWrapper">) => MaybePromise<boolean>;
 }
-type Optional_org_jetbrains_qodana_license_CustomInspectionLicenseRule = Record<never, never>;
+interface Optional_org_jetbrains_qodana_license_CustomInspectionLicenseRule {
+  readonly requiresUltimate?: (wrapper: Handle<"com.intellij.codeInspection.ex.InspectionToolWrapper">) => MaybePromise<boolean>;
+}
 
 interface Required_org_jetbrains_qodana_staticAnalysis_inspections_metrics_inspections_cyclomaticComplexity_CyclomaticComplexityMetricFileVisitor {
   readonly getLanguage: string | (() => MaybePromise<string>);
@@ -9361,7 +10015,7 @@ interface Required_org_jetbrains_qodana_staticAnalysis_inspections_metrics_inspe
 type Optional_org_jetbrains_qodana_staticAnalysis_inspections_metrics_inspections_cyclomaticComplexity_CyclomaticComplexityMetricFileVisitor = Record<never, never>;
 
 interface Required_org_jetbrains_qodana_staticAnalysis_sarif_DependencyLicenseAuditProvider {
-  readonly computeAudit: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"org.jetbrains.qodana.staticAnalysis.inspections.config.QodanaConfig">) => MaybePromise<IdeObject<"org.jetbrains.qodana.staticAnalysis.sarif.DependencyLicenseAuditResult">>;
+  readonly computeAudit: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"org.jetbrains.qodana.staticAnalysis.inspections.config.QodanaConfig">) => MaybePromise<IdeObject<"org.jetbrains.qodana.staticAnalysis.sarif.DependencyLicenseAuditResult"> | null | undefined>;
 }
 type Optional_org_jetbrains_qodana_staticAnalysis_sarif_DependencyLicenseAuditProvider = Record<never, never>;
 
@@ -9416,8 +10070,8 @@ interface Required_org_jetbrains_qodana_staticAnalysis_profile_QodanaInspectionP
 type Optional_org_jetbrains_qodana_staticAnalysis_profile_QodanaInspectionProfileProvider = Record<never, never>;
 
 interface Required_org_jetbrains_qodana_extensions_ci_JenkinsConfigHandler {
-  readonly addStage: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string, arg2: string) => MaybePromise<string>;
-  readonly isQodanaStagePresent: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<boolean>;
+  readonly addStage: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: string, arg2: string) => MaybePromise<string | null | undefined>;
+  readonly isQodanaStagePresent: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"com.intellij.openapi.vfs.VirtualFile">) => MaybePromise<boolean | null | undefined>;
 }
 type Optional_org_jetbrains_qodana_extensions_ci_JenkinsConfigHandler = Record<never, never>;
 
@@ -9435,7 +10089,7 @@ interface Required_org_jetbrains_qodana_staticAnalysis_inspections_metrics_datab
 type Optional_org_jetbrains_qodana_staticAnalysis_inspections_metrics_database_tables_MetricTable = Record<never, never>;
 
 interface Required_org_jetbrains_qodana_staticAnalysis_inspections_metrics_aggregators_MetricAggregator {
-  readonly getData: (arg0: Handle<"org.jetbrains.qodana.staticAnalysis.inspections.runner.QodanaToolResultDatabase">) => MaybePromise<IdeObject<"org.jetbrains.qodana.staticAnalysis.inspections.metrics.results.MetricResult">>;
+  readonly getData: (arg0: Handle<"org.jetbrains.qodana.staticAnalysis.inspections.runner.QodanaToolResultDatabase">) => MaybePromise<IdeObject<"org.jetbrains.qodana.staticAnalysis.inspections.metrics.results.MetricResult"> | null | undefined>;
 }
 type Optional_org_jetbrains_qodana_staticAnalysis_inspections_metrics_aggregators_MetricAggregator = Record<never, never>;
 
@@ -9481,7 +10135,7 @@ interface Required_org_jetbrains_qodana_extensions_QodanaInspectionRetrievalLaun
 type Optional_org_jetbrains_qodana_extensions_QodanaInspectionRetrievalLauncher = Record<never, never>;
 
 interface Required_org_jetbrains_qodana_settings_QodanaYamlItemProvider {
-  readonly provide: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"org.jetbrains.qodana.settings.DefaultQodanaYamlContext">) => MaybePromise<IdeObject<"org.jetbrains.qodana.settings.QodanaYamlItem">>;
+  readonly provide: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"org.jetbrains.qodana.settings.DefaultQodanaYamlContext">) => MaybePromise<IdeObject<"org.jetbrains.qodana.settings.QodanaYamlItem"> | null | undefined>;
 }
 type Optional_org_jetbrains_qodana_settings_QodanaYamlItemProvider = Record<never, never>;
 
@@ -9494,7 +10148,7 @@ interface Required_org_jetbrains_qodana_report_ReportMetadataArtifactProvider {
   readonly getFileName: string | (() => MaybePromise<string>);
   readonly getName: string | (() => MaybePromise<string>);
   readonly getPresentableFileName: string | (() => MaybePromise<string>);
-  readonly readReport: (arg0: Handle<"java.nio.file.Path">) => MaybePromise<IdeObject<"org.jetbrains.qodana.report.ReportMetadata">>;
+  readonly readReport: (arg0: Handle<"java.nio.file.Path">) => MaybePromise<IdeObject<"org.jetbrains.qodana.report.ReportMetadata"> | null | undefined>;
 }
 type Optional_org_jetbrains_qodana_report_ReportMetadataArtifactProvider = Record<never, never>;
 
@@ -9664,6 +10318,16 @@ interface Optional_org_jetbrains_plugins_terminal_startup_ShellExecOptionsCustom
   readonly getDefaultStartWorkingDirectory?: (project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"java.nio.file.Path"> | null | undefined>;
 }
 
+interface Required_org_jetbrains_plugins_terminal_exp_completion_TerminalShellSupport {
+  readonly getLineContinuationChar: string | (() => MaybePromise<string>);
+  readonly getPromptContentElementType: IdeObject<"com.intellij.psi.tree.IElementType"> | null | undefined | (() => MaybePromise<IdeObject<"com.intellij.psi.tree.IElementType"> | null | undefined>);
+}
+interface Optional_org_jetbrains_plugins_terminal_exp_completion_TerminalShellSupport {
+  readonly getCommandTokens?: (project: Handle<"com.intellij.openapi.project.Project">, command: string) => MaybePromise<readonly string[]>;
+  readonly parseAliases?: (aliasesDefinition: string) => MaybePromise<TaggedMap<string, string>>;
+  readonly parseCommandHistory?: (history: string) => MaybePromise<readonly string[]>;
+}
+
 interface Required_com_intellij_terminal_frontend_settings_TerminalSettingsProvider {
   readonly createConfigurable: (arg0: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"com.intellij.openapi.options.UnnamedConfigurable"> | null | undefined>;
 }
@@ -9671,7 +10335,7 @@ type Optional_com_intellij_terminal_frontend_settings_TerminalSettingsProvider =
 
 type Required_org_jetbrains_plugins_terminal_startup_TerminalWorkingDirectoryCustomizer = Record<never, never>;
 interface Optional_org_jetbrains_plugins_terminal_startup_TerminalWorkingDirectoryCustomizer {
-  readonly getContextualStartWorkingDirectory?: (project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"java.nio.file.Path">>;
+  readonly getContextualStartWorkingDirectory?: (project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"java.nio.file.Path"> | null | undefined>;
   readonly getDefaultStartWorkingDirectory?: (project: Handle<"com.intellij.openapi.project.Project">) => MaybePromise<IdeObject<"java.nio.file.Path"> | null | undefined>;
 }
 
@@ -9689,7 +10353,7 @@ type Optional_org_jetbrains_qodana_inspectionKts_core_CustomPluginsForKtsClasspa
 
 interface Required_org_jetbrains_qodana_inspectionKts_fileFactory_CustomPsiFileFactory {
   readonly canHandle: (arg0: Handle<"java.nio.file.Path">) => MaybePromise<boolean>;
-  readonly createFile: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"java.nio.file.Path">, arg2: string) => MaybePromise<IdeObject<"com.intellij.psi.PsiFile">>;
+  readonly createFile: (arg0: Handle<"com.intellij.openapi.project.Project">, arg1: Handle<"java.nio.file.Path">, arg2: string) => MaybePromise<IdeObject<"com.intellij.psi.PsiFile"> | null | undefined>;
 }
 type Optional_org_jetbrains_qodana_inspectionKts_fileFactory_CustomPsiFileFactory = Record<never, never>;
 
@@ -9914,7 +10578,8 @@ export interface ExtensionPoints {
   "com.intellij.activityTracker": ExtensionPoint<Required_com_intellij_platform_backend_observation_ActivityTracker, Optional_com_intellij_platform_backend_observation_ActivityTracker, Record<never, never>>;
   "com.intellij.additionalLibraryRootsProvider": ExtensionPoint<Required_com_intellij_openapi_roots_AdditionalLibraryRootsProvider, Optional_com_intellij_openapi_roots_AdditionalLibraryRootsProvider, Record<never, never>>;
   "com.intellij.air.acp.registryLifecycleListener": ExtensionPoint<Required_com_intellij_air_acp_runtime_registry_AcpRegistryLifecycleListener, Optional_com_intellij_air_acp_runtime_registry_AcpRegistryLifecycleListener, Record<never, never>>;
-  "com.intellij.air.agentToolingExperimentProvider": ExtensionPoint<Required_com_intellij_air_backend_session_api_AgentToolingExperimentProvider, Optional_com_intellij_air_backend_session_api_AgentToolingExperimentProvider, Record<never, never>>;
+  "com.intellij.air.agentToolingExperimentProvider": ExtensionPoint<Required_com_intellij_air_session_api_AgentToolingExperimentProvider, Optional_com_intellij_air_session_api_AgentToolingExperimentProvider, Record<never, never>>;
+  "com.intellij.air.aiFeature": ExtensionPoint<Required_com_intellij_air_frontend_llm_access_api_AiFeature, Optional_com_intellij_air_frontend_llm_access_api_AiFeature, Record<never, never>>;
   "com.intellij.air.byokProvider": ExtensionPoint<Required_com_intellij_air_frontend_llm_api_AirByokProvider, Optional_com_intellij_air_frontend_llm_api_AirByokProvider, Record<never, never>>;
   "com.intellij.air.codeNotes.diffLiveTargetProvider": ExtensionPoint<Required_com_intellij_air_codeNotes_ui_frontend_api_CodeNoteDiffLiveTargetProvider, Optional_com_intellij_air_codeNotes_ui_frontend_api_CodeNoteDiffLiveTargetProvider, Record<never, never>>;
   "com.intellij.air.codeNotes.diffOpener": ExtensionPoint<Required_com_intellij_air_codeNotes_ui_frontend_api_CodeNoteDiffOpener, Optional_com_intellij_air_codeNotes_ui_frontend_api_CodeNoteDiffOpener, Record<never, never>>;
@@ -9927,8 +10592,6 @@ export interface ExtensionPoints {
   "com.intellij.air.codeNotes.parentSelectionProvider": ExtensionPoint<Required_com_intellij_air_codeNotes_data_backend_api_CodeNoteParentSelectionProvider, Optional_com_intellij_air_codeNotes_data_backend_api_CodeNoteParentSelectionProvider, Record<never, never>>;
   "com.intellij.air.codeNotes.repositoryProvider": ExtensionPoint<Required_com_intellij_air_codeNotes_data_backend_api_CodeNotesRepositoryProvider, Optional_com_intellij_air_codeNotes_data_backend_api_CodeNotesRepositoryProvider, Record<never, never>>;
   "com.intellij.air.frontend.session.view.gui.mcpContentRenderer": ExtensionPoint<Required_com_intellij_air_frontend_session_view_gui_mcp_render_api_McpContentRenderer, Optional_com_intellij_air_frontend_session_view_gui_mcp_render_api_McpContentRenderer, Record<never, never>>;
-  "com.intellij.air.lightExtensionContributionKind": ExtensionPoint<Required_com_intellij_air_light_extensions_contributions_LightExtensionContributionKind, Optional_com_intellij_air_light_extensions_contributions_LightExtensionContributionKind, Record<never, never>>;
-  "com.intellij.air.mcpStreamUrlProvider": ExtensionPoint<Required_com_intellij_air_backend_session_launch_McpStreamUrlProvider, Optional_com_intellij_air_backend_session_launch_McpStreamUrlProvider, Record<never, never>>;
   "com.intellij.air.promptContextContributor": ExtensionPoint<Required_com_intellij_air_frontend_prompt_api_AgentPromptContextContributorBridge, Optional_com_intellij_air_frontend_prompt_api_AgentPromptContextContributorBridge, Record<never, never>>;
   "com.intellij.air.promptContextOwner": ExtensionPoint<Required_com_intellij_air_frontend_prompt_api_AgentPromptContextOwnerBridge, Optional_com_intellij_air_frontend_prompt_api_AgentPromptContextOwnerBridge, Record<never, never>>;
   "com.intellij.air.promptContextRenderer": ExtensionPoint<Required_com_intellij_air_frontend_prompt_api_AgentPromptContextRendererBridge, Optional_com_intellij_air_frontend_prompt_api_AgentPromptContextRendererBridge, Record<never, never>>;
@@ -9936,9 +10599,11 @@ export interface ExtensionPoints {
   "com.intellij.air.promptPaletteExtension": ExtensionPoint<Required_com_intellij_air_frontend_prompt_api_AgentPromptPaletteExtension, Optional_com_intellij_air_frontend_prompt_api_AgentPromptPaletteExtension, Record<never, never>>;
   "com.intellij.air.promptSuggestionSeedsContributor": ExtensionPoint<Required_com_intellij_air_frontend_prompt_api_AgentPromptSuggestionSeedsContributorBridge, Optional_com_intellij_air_frontend_prompt_api_AgentPromptSuggestionSeedsContributorBridge, Record<never, never>>;
   "com.intellij.air.settingsContributor": ExtensionPoint<Required_com_intellij_air_settings_AgentSettingsContributor, Optional_com_intellij_air_settings_AgentSettingsContributor, Record<never, never>>;
-  "com.intellij.air.threadArchiveListener": ExtensionPoint<Required_com_intellij_air_backend_session_api_AgentThreadArchiveListener, Optional_com_intellij_air_backend_session_api_AgentThreadArchiveListener, Record<never, never>>;
-  "com.intellij.air.threadUsageCostCalculator": ExtensionPoint<Required_com_intellij_air_backend_session_cost_AgentThreadUsageCostCalculator, Optional_com_intellij_air_backend_session_cost_AgentThreadUsageCostCalculator, Record<never, never>>;
-  "com.intellij.air.threadViewSurfaceLifecycleListener": ExtensionPoint<Required_com_intellij_air_backend_session_api_AgentThreadViewSurfaceLifecycleListener, Optional_com_intellij_air_backend_session_api_AgentThreadViewSurfaceLifecycleListener, Record<never, never>>;
+  "com.intellij.air.threadArchiveListener": ExtensionPoint<Required_com_intellij_air_session_api_AgentThreadArchiveListener, Optional_com_intellij_air_session_api_AgentThreadArchiveListener, Record<never, never>>;
+  "com.intellij.air.threadLaunchContributor": ExtensionPoint<Required_com_intellij_air_session_launch_AgentThreadLaunchContributor, Optional_com_intellij_air_session_launch_AgentThreadLaunchContributor, Record<never, never>>;
+  "com.intellij.air.threadLaunchSpecAugmenter": ExtensionPoint<Required_com_intellij_air_session_launch_AgentThreadLaunchSpecAugmenter, Optional_com_intellij_air_session_launch_AgentThreadLaunchSpecAugmenter, Record<never, never>>;
+  "com.intellij.air.threadUsageCostCalculator": ExtensionPoint<Required_com_intellij_air_session_cost_AgentThreadUsageCostCalculator, Optional_com_intellij_air_session_cost_AgentThreadUsageCostCalculator, Record<never, never>>;
+  "com.intellij.air.threadViewSurfaceLifecycleListener": ExtensionPoint<Required_com_intellij_air_session_api_AgentThreadViewSurfaceLifecycleListener, Optional_com_intellij_air_session_api_AgentThreadViewSurfaceLifecycleListener, Record<never, never>>;
   "com.intellij.aliasingPsiTargetMapper": ExtensionPoint<Required_com_intellij_psi_targets_AliasingPsiTargetMapper, Optional_com_intellij_psi_targets_AliasingPsiTargetMapper, Record<never, never>>;
   "com.intellij.allowedLogMessage": ExtensionPoint<Required_com_intellij_ml_inline_completion_impl_logs_validation_LogMessageValidator, Optional_com_intellij_ml_inline_completion_impl_logs_validation_LogMessageValidator, Record<never, never>>;
   "com.intellij.analyzeStacktraceFilter": ExtensionPoint<Required_com_intellij_execution_filters_Filter, Optional_com_intellij_execution_filters_Filter, Record<never, never>>;
@@ -9947,6 +10612,7 @@ export interface ExtensionPoints {
   "com.intellij.anonymousElementProvider": ExtensionPoint<Required_com_intellij_navigation_AnonymousElementProvider, Optional_com_intellij_navigation_AnonymousElementProvider, Record<never, never>>;
   "com.intellij.appStarter": ExtensionPoint<Required_com_intellij_openapi_application_ApplicationStarter, Optional_com_intellij_openapi_application_ApplicationStarter, { readonly bundle?: string; readonly internal?: boolean; readonly key?: string }>;
   "com.intellij.applicationConfigurable": ExtensionPoint<Required_com_intellij_openapi_options_Configurable, Optional_com_intellij_openapi_options_Configurable, { readonly beta?: boolean; readonly bundle?: string; readonly children?: string; readonly childrenEPName?: string; readonly displayName?: string; readonly dynamic?: boolean; readonly groupId?: string; readonly groupWeight?: number; readonly id?: string; readonly implementation?: string; readonly key?: string; readonly newOptions?: boolean; readonly nonDefaultProject?: boolean; readonly parentId?: string; readonly promo?: boolean; readonly promoIcon?: string; readonly provider?: string; readonly searchableInActions?: boolean; readonly treeRenderer?: string }>;
+  "com.intellij.applicationSettings": ExtensionPoint<Required_com_intellij_openapi_components_PersistentStateComponent, Optional_com_intellij_openapi_components_PersistentStateComponent, Record<never, never>>;
   "com.intellij.autoImportOptionsProvider": ExtensionPoint<Required_com_intellij_application_options_editor_AutoImportOptionsProvider, Optional_com_intellij_application_options_editor_AutoImportOptionsProvider, { readonly beta?: boolean; readonly bundle?: string; readonly children?: string; readonly childrenEPName?: string; readonly displayName?: string; readonly dynamic?: boolean; readonly groupId?: string; readonly groupWeight?: number; readonly id?: string; readonly implementation?: string; readonly key?: string; readonly newOptions?: boolean; readonly nonDefaultProject?: boolean; readonly parentId?: string; readonly promo?: boolean; readonly promoIcon?: string; readonly provider?: string; readonly searchableInActions?: boolean; readonly treeRenderer?: string }>;
   "com.intellij.automaticRenamerFactory": ExtensionPoint<Required_com_intellij_refactoring_rename_naming_AutomaticRenamerFactory, Optional_com_intellij_refactoring_rename_naming_AutomaticRenamerFactory, Record<never, never>>;
   "com.intellij.backedVirtualFileProvider": ExtensionPoint<Required_com_intellij_notebook_editor_BackedVirtualFileProvider, Optional_com_intellij_notebook_editor_BackedVirtualFileProvider, Record<never, never>>;
@@ -9964,6 +10630,7 @@ export interface ExtensionPoints {
   "com.intellij.cachesInvalidator": ExtensionPoint<Required_com_intellij_ide_caches_CachesInvalidator, Optional_com_intellij_ide_caches_CachesInvalidator, Record<never, never>>;
   "com.intellij.callHierarchyProvider": ExtensionPoint<Required_com_intellij_ide_hierarchy_HierarchyProvider, Optional_com_intellij_ide_hierarchy_HierarchyProvider, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.changeSignature.usageProvider": ExtensionPoint<Required_com_intellij_refactoring_changeSignature_ChangeSignatureUsageProvider, Optional_com_intellij_refactoring_changeSignature_ChangeSignatureUsageProvider, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
+  "com.intellij.changeSignatureDetector": ExtensionPoint<Required_com_intellij_refactoring_changeSignature_inplace_LanguageChangeSignatureDetector, Optional_com_intellij_refactoring_changeSignature_inplace_LanguageChangeSignatureDetector, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.changesGroupingPolicy": ExtensionPoint<Required_com_intellij_openapi_vcs_changes_ui_ChangesGroupingPolicyFactory, Optional_com_intellij_openapi_vcs_changes_ui_ChangesGroupingPolicyFactory, { readonly key: string; readonly weight?: number }>;
   "com.intellij.checkinHandlerFactory": ExtensionPoint<Required_com_intellij_openapi_vcs_checkin_CheckinHandlerFactory, Optional_com_intellij_openapi_vcs_checkin_CheckinHandlerFactory, Record<never, never>>;
   "com.intellij.checkoutCompletedListener": ExtensionPoint<Required_com_intellij_openapi_vcs_checkout_CheckoutListener, Optional_com_intellij_openapi_vcs_checkout_CheckoutListener, Record<never, never>>;
@@ -9979,6 +10646,7 @@ export interface ExtensionPoints {
   "com.intellij.codeCompletionConfigurable": ExtensionPoint<Required_com_intellij_openapi_options_UnnamedConfigurable, Optional_com_intellij_openapi_options_UnnamedConfigurable, { readonly beta?: boolean; readonly bundle?: string; readonly children?: string; readonly childrenEPName?: string; readonly displayName?: string; readonly dynamic?: boolean; readonly groupId?: string; readonly groupWeight?: number; readonly id?: string; readonly implementation?: string; readonly key?: string; readonly newOptions?: boolean; readonly nonDefaultProject?: boolean; readonly parentId?: string; readonly promo?: boolean; readonly promoIcon?: string; readonly provider?: string; readonly searchableInActions?: boolean; readonly treeRenderer?: string }>;
   "com.intellij.codeFoldingOptionsProvider": ExtensionPoint<Required_com_intellij_application_options_editor_CodeFoldingOptionsProvider, Optional_com_intellij_application_options_editor_CodeFoldingOptionsProvider, { readonly beta?: boolean; readonly bundle?: string; readonly children?: string; readonly childrenEPName?: string; readonly displayName?: string; readonly dynamic?: boolean; readonly groupId?: string; readonly groupWeight?: number; readonly id?: string; readonly implementation?: string; readonly key?: string; readonly newOptions?: boolean; readonly nonDefaultProject?: boolean; readonly parentId?: string; readonly promo?: boolean; readonly promoIcon?: string; readonly provider?: string; readonly searchableInActions?: boolean; readonly treeRenderer?: string }>;
   "com.intellij.codeInsight.codeVision.settings.defaults": ExtensionPoint<Required_com_intellij_codeInsight_codeVision_settings_CodeVisionSettingsDefaults, Optional_com_intellij_codeInsight_codeVision_settings_CodeVisionSettingsDefaults, Record<never, never>>;
+  "com.intellij.codeInsight.codeVisionProvider": ExtensionPoint<Required_com_intellij_codeInsight_codeVision_CodeVisionProvider, Optional_com_intellij_codeInsight_codeVision_CodeVisionProvider, Record<never, never>>;
   "com.intellij.codeInsight.codeVisionProviderFactory": ExtensionPoint<Required_com_intellij_codeInsight_codeVision_CodeVisionProviderFactory, Optional_com_intellij_codeInsight_codeVision_CodeVisionProviderFactory, Record<never, never>>;
   "com.intellij.codeInsight.completion.command.factory": ExtensionPoint<Required_com_intellij_codeInsight_completion_command_CommandCompletionFactory, Optional_com_intellij_codeInsight_completion_command_CommandCompletionFactory, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.codeInsight.completion.command.provider": ExtensionPoint<Required_com_intellij_codeInsight_completion_command_CommandProvider, Optional_com_intellij_codeInsight_completion_command_CommandProvider, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
@@ -9989,6 +10657,7 @@ export interface ExtensionPoints {
   "com.intellij.codeInsight.containerProvider": ExtensionPoint<Required_com_intellij_codeInsight_ContainerProvider, Optional_com_intellij_codeInsight_ContainerProvider, Record<never, never>>;
   "com.intellij.codeInsight.daemonBoundCodeVisionProvider": ExtensionPoint<Required_com_intellij_codeInsight_hints_codeVision_DaemonBoundCodeVisionProvider, Optional_com_intellij_codeInsight_hints_codeVision_DaemonBoundCodeVisionProvider, Record<never, never>>;
   "com.intellij.codeInsight.declarativeInlayProvider": ExtensionPoint<Required_com_intellij_codeInsight_hints_declarative_InlayHintsProvider, Optional_com_intellij_codeInsight_hints_declarative_InlayHintsProvider, { readonly bundle?: string; readonly descriptionKey?: string; readonly factoryArgument?: string; readonly factoryClass?: string; readonly group: "CODE_VISION_GROUP_NEW" | "CODE_VISION_GROUP" | "PARAMETERS_GROUP" | "TYPES_GROUP" | "VALUES_GROUP" | "ANNOTATIONS_GROUP" | "METHOD_CHAINS_GROUP" | "LAMBDAS_GROUP" | "CODE_AUTHOR_GROUP" | "URL_PATH_GROUP" | "OTHER_GROUP"; readonly isEnabledByDefault: boolean; readonly language: string; readonly nameKey: string; readonly options?: string; readonly providerId: string }>;
+  "com.intellij.codeInsight.declarativeInlayProviderCustomSettingsProvider": ExtensionPoint<Required_com_intellij_codeInsight_hints_declarative_InlayHintsCustomSettingsProvider, Optional_com_intellij_codeInsight_hints_declarative_InlayHintsCustomSettingsProvider, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string; readonly providerId: string }>;
   "com.intellij.codeInsight.declarativeInlayProviderFactory": ExtensionPoint<Required_com_intellij_codeInsight_hints_declarative_InlayHintsProviderFactory, Optional_com_intellij_codeInsight_hints_declarative_InlayHintsProviderFactory, Record<never, never>>;
   "com.intellij.codeInsight.delegateMethods": ExtensionPoint<Required_com_intellij_lang_LanguageCodeInsightActionHandler, Optional_com_intellij_lang_LanguageCodeInsightActionHandler, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.codeInsight.fillParagraph": ExtensionPoint<Required_com_intellij_codeInsight_editorActions_fillParagraph_ParagraphFillHandler, Optional_com_intellij_codeInsight_editorActions_fillParagraph_ParagraphFillHandler, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
@@ -9997,14 +10666,17 @@ export interface ExtensionPoints {
   "com.intellij.codeInsight.implementMethod": ExtensionPoint<Required_com_intellij_lang_LanguageCodeInsightActionHandler, Optional_com_intellij_lang_LanguageCodeInsightActionHandler, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.codeInsight.inlayActionHandler": ExtensionPoint<Required_com_intellij_codeInsight_hints_declarative_InlayActionHandler, Optional_com_intellij_codeInsight_hints_declarative_InlayActionHandler, { readonly handlerId: string }>;
   "com.intellij.codeInsight.inlayHintsSwitch": ExtensionPoint<Required_com_intellij_codeInsight_hints_InlayHintsSwitch, Optional_com_intellij_codeInsight_hints_InlayHintsSwitch, Record<never, never>>;
+  "com.intellij.codeInsight.inlayProvider": ExtensionPoint<Required_com_intellij_codeInsight_hints_InlayHintsProvider, Optional_com_intellij_codeInsight_hints_InlayHintsProvider, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly isEnabledByDefault?: boolean; readonly language: string; readonly settingsKeyId?: string }>;
   "com.intellij.codeInsight.inlayProviderFactory": ExtensionPoint<Required_com_intellij_codeInsight_hints_InlayHintsProviderFactory, Optional_com_intellij_codeInsight_hints_InlayHintsProviderFactory, Record<never, never>>;
   "com.intellij.codeInsight.linkHandler": ExtensionPoint<Required_com_intellij_codeInsight_highlighting_TooltipLinkHandler, Optional_com_intellij_codeInsight_highlighting_TooltipLinkHandler, { readonly prefix?: string }>;
   "com.intellij.codeInsight.overrideMethod": ExtensionPoint<Required_com_intellij_lang_LanguageCodeInsightActionHandler, Optional_com_intellij_lang_LanguageCodeInsightActionHandler, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
+  "com.intellij.codeInsight.parameterInfo": ExtensionPoint<Required_com_intellij_lang_parameterInfo_ParameterInfoHandler, Optional_com_intellij_lang_parameterInfo_ParameterInfoHandler, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.codeInsight.parameterInfo.controller.provider": ExtensionPoint<Required_com_intellij_codeInsight_hint_ParameterInfoControllerProvider, Optional_com_intellij_codeInsight_hint_ParameterInfoControllerProvider, Record<never, never>>;
   "com.intellij.codeInsight.parameterNameHints": ExtensionPoint<Required_com_intellij_codeInsight_hints_InlayParameterHintsProvider, Optional_com_intellij_codeInsight_hints_InlayParameterHintsProvider, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.codeInsight.parameterNameHintsSuppressor": ExtensionPoint<Required_com_intellij_codeInsight_hints_ParameterNameHintsSuppressor, Optional_com_intellij_codeInsight_hints_ParameterNameHintsSuppressor, Record<never, never>>;
   "com.intellij.codeInsight.surroundWithRangeAdjuster": ExtensionPoint<Required_com_intellij_codeInsight_generation_surroundWith_SurroundWithRangeAdjuster, Optional_com_intellij_codeInsight_generation_surroundWith_SurroundWithRangeAdjuster, Record<never, never>>;
   "com.intellij.codeInsight.template.postfixTemplateProvider": ExtensionPoint<Required_com_intellij_codeInsight_template_postfix_templates_PostfixTemplateProvider, Optional_com_intellij_codeInsight_template_postfix_templates_PostfixTemplateProvider, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
+  "com.intellij.codeInsight.typeInfo": ExtensionPoint<Required_com_intellij_lang_ExpressionTypeProvider, Optional_com_intellij_lang_ExpressionTypeProvider, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.codeInsight.unresolvedReferenceQuickFixProvider": ExtensionPoint<Required_com_intellij_codeInsight_quickfix_UnresolvedReferenceQuickFixProvider, Optional_com_intellij_codeInsight_quickfix_UnresolvedReferenceQuickFixProvider, Record<never, never>>;
   "com.intellij.codeInsight.wordCompletionFilter": ExtensionPoint<Required_com_intellij_lang_WordCompletionElementFilter, Optional_com_intellij_lang_WordCompletionElementFilter, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.codeInspection.InspectionExtension": ExtensionPoint<Required_com_intellij_codeInspection_lang_InspectionExtensionsFactory, Optional_com_intellij_codeInspection_lang_InspectionExtensionsFactory, Record<never, never>>;
@@ -10043,6 +10715,7 @@ export interface ExtensionPoints {
   "com.intellij.contentTabActionProvider": ExtensionPoint<Required_com_intellij_openapi_wm_impl_content_tabActions_ContentTabActionProvider, Optional_com_intellij_openapi_wm_impl_content_tabActions_ContentTabActionProvider, Record<never, never>>;
   "com.intellij.controlCenter.singleSide.tabs.customization": ExtensionPoint<Required_com_intellij_platform_split_connection_controlCenter_ControlCenterSingleSideTabsCustomization, Optional_com_intellij_platform_split_connection_controlCenter_ControlCenterSingleSideTabsCustomization, Record<never, never>>;
   "com.intellij.controlFlowProvider": ExtensionPoint<Required_com_intellij_codeInsight_controlflow_ControlFlowProvider, Optional_com_intellij_codeInsight_controlflow_ControlFlowProvider, Record<never, never>>;
+  "com.intellij.copyPastePostProcessor": ExtensionPoint<Required_com_intellij_codeInsight_editorActions_CopyPastePostProcessor, Optional_com_intellij_codeInsight_editorActions_CopyPastePostProcessor, Record<never, never>>;
   "com.intellij.copyPastePreProcessor": ExtensionPoint<Required_com_intellij_codeInsight_editorActions_CopyPastePreProcessor, Optional_com_intellij_codeInsight_editorActions_CopyPastePreProcessor, Record<never, never>>;
   "com.intellij.copyright.updater": ExtensionPoint<Required_com_maddyhome_idea_copyright_psi_UpdateCopyrightsProvider, Optional_com_maddyhome_idea_copyright_psi_UpdateCopyrightsProvider, { readonly filetype: string }>;
   "com.intellij.copyright.variablesProvider": ExtensionPoint<Required_com_maddyhome_idea_copyright_pattern_CopyrightVariablesProvider, Optional_com_maddyhome_idea_copyright_pattern_CopyrightVariablesProvider, { readonly filetype: string }>;
@@ -10071,6 +10744,7 @@ export interface ExtensionPoints {
   "com.intellij.css.unknownHtmlTagQuickFixesProvider": ExtensionPoint<Required_com_intellij_psi_css_inspections_invalid_UnknownHtmlTagQuickFixesProvider, Optional_com_intellij_psi_css_inspections_invalid_UnknownHtmlTagQuickFixesProvider, Record<never, never>>;
   "com.intellij.customFileDropHandler": ExtensionPoint<Required_com_intellij_openapi_editor_CustomFileDropHandler, Optional_com_intellij_openapi_editor_CustomFileDropHandler, Record<never, never>>;
   "com.intellij.customFoldingProvider": ExtensionPoint<Required_com_intellij_lang_folding_CustomFoldingProvider, Optional_com_intellij_lang_folding_CustomFoldingProvider, Record<never, never>>;
+  "com.intellij.customLiveTemplate": ExtensionPoint<Required_com_intellij_codeInsight_template_CustomLiveTemplate, Optional_com_intellij_codeInsight_template_CustomLiveTemplate, Record<never, never>>;
   "com.intellij.customPasteProvider": ExtensionPoint<Required_com_intellij_ide_PasteProvider, Optional_com_intellij_ide_PasteProvider, Record<never, never>>;
   "com.intellij.customPushOptionsPanelFactory": ExtensionPoint<Required_com_intellij_dvcs_push_CustomPushOptionsPanelFactory, Optional_com_intellij_dvcs_push_CustomPushOptionsPanelFactory, Record<never, never>>;
   "com.intellij.customScopesFilter": ExtensionPoint<Required_com_intellij_psi_search_scope_packageSet_CustomScopesFilter, Optional_com_intellij_psi_search_scope_packageSet_CustomScopesFilter, Record<never, never>>;
@@ -10092,11 +10766,12 @@ export interface ExtensionPoints {
   "com.intellij.daemon.statusItemMerger": ExtensionPoint<Required_com_intellij_codeInsight_daemon_impl_StatusItemMerger, Optional_com_intellij_codeInsight_daemon_impl_StatusItemMerger, Record<never, never>>;
   "com.intellij.daemon.tooltipActionProvider": ExtensionPoint<Required_com_intellij_codeInsight_daemon_impl_tooltips_TooltipActionProvider, Optional_com_intellij_codeInsight_daemon_impl_tooltips_TooltipActionProvider, Record<never, never>>;
   "com.intellij.database.ai.driverForDbmsSelector": ExtensionPoint<Required_com_intellij_database_ai_DriverForDbmsSelector, Optional_com_intellij_database_ai_DriverForDbmsSelector, Record<never, never>>;
-  "com.intellij.database.artifactRepositoriesProvider": ExtensionPoint<Required_com_intellij_database_connectivity_ex_dataSource_artifacts_ArtifactRepositoriesProvider, Optional_com_intellij_database_connectivity_ex_dataSource_artifacts_ArtifactRepositoriesProvider, Record<never, never>>;
+  "com.intellij.database.artifactRepositoriesProvider": ExtensionPoint<Required_com_intellij_database_connectivity_artifacts_ArtifactRepositoriesProvider, Optional_com_intellij_database_connectivity_artifacts_ArtifactRepositoriesProvider, Record<never, never>>;
   "com.intellij.database.cli.runTargetProvider": ExtensionPoint<Required_com_intellij_database_cli_CliRunTargetProvider, Optional_com_intellij_database_cli_CliRunTargetProvider, Record<never, never>>;
-  "com.intellij.database.cloudCommunicatorProvider": ExtensionPoint<Required_com_intellij_database_cloud_jba_CloudCommunicatorProvider, Optional_com_intellij_database_cloud_jba_CloudCommunicatorProvider, { readonly key?: string }>;
-  "com.intellij.database.cloudDataSourceProvider": ExtensionPoint<Required_com_intellij_database_cloud_explorer_CloudDataSourceProvider, Optional_com_intellij_database_cloud_explorer_CloudDataSourceProvider, { readonly key?: string }>;
+  "com.intellij.database.cloudCommunicatorProvider": ExtensionPoint<Required_com_intellij_database_config_editor_cloud_jba_CloudCommunicatorProvider, Optional_com_intellij_database_config_editor_cloud_jba_CloudCommunicatorProvider, { readonly key?: string }>;
+  "com.intellij.database.cloudDataSourceProvider": ExtensionPoint<Required_com_intellij_database_config_editor_cloud_explorer_CloudDataSourceProvider, Optional_com_intellij_database_config_editor_cloud_explorer_CloudDataSourceProvider, { readonly key?: string }>;
   "com.intellij.database.configValidator": ExtensionPoint<Required_com_intellij_database_dataSource_validation_DatabaseConfigValidator, Optional_com_intellij_database_dataSource_validation_DatabaseConfigValidator, Record<never, never>>;
+  "com.intellij.database.connectionExtraParamProvider": ExtensionPoint<Required_com_intellij_database_console_ConnectionExtraParamProvider, Optional_com_intellij_database_console_ConnectionExtraParamProvider, Record<never, never>>;
   "com.intellij.database.connectionInterceptor": ExtensionPoint<Required_com_intellij_database_dataSource_DatabaseConnectionInterceptor, Optional_com_intellij_database_dataSource_DatabaseConnectionInterceptor, Record<never, never>>;
   "com.intellij.database.consoleProvider": ExtensionPoint<Required_com_intellij_database_script_PersistenceConsoleProvider, Optional_com_intellij_database_script_PersistenceConsoleProvider, Record<never, never>>;
   "com.intellij.database.consoleRunContextParametersTuner": ExtensionPoint<Required_com_intellij_database_run_ConsoleRunContextParametersTuner, Optional_com_intellij_database_run_ConsoleRunContextParametersTuner, Record<never, never>>;
@@ -10104,6 +10779,7 @@ export interface ExtensionPoints {
   "com.intellij.database.dataConsumer": ExtensionPoint<Required_com_intellij_database_datagrid_DataConsumer, Optional_com_intellij_database_datagrid_DataConsumer, Record<never, never>>;
   "com.intellij.database.dataProducer": ExtensionPoint<Required_com_intellij_database_datagrid_DataProducer, Optional_com_intellij_database_datagrid_DataProducer, Record<never, never>>;
   "com.intellij.database.dataSourceDetector": ExtensionPoint<Required_com_intellij_database_autoconfig_DataSourceDetector, Optional_com_intellij_database_autoconfig_DataSourceDetector, Record<never, never>>;
+  "com.intellij.database.dataSourceManager": ExtensionPoint<Required_com_intellij_database_psi_DataSourceManager, Optional_com_intellij_database_psi_DataSourceManager, Record<never, never>>;
   "com.intellij.database.databaseViewStructureExtension": ExtensionPoint<Required_com_intellij_database_explorer_structure_DvStructureExtension, Optional_com_intellij_database_explorer_structure_DvStructureExtension, { readonly dbms?: string }>;
   "com.intellij.database.datagrid.cellViewerFactory": ExtensionPoint<Required_com_intellij_database_run_ui_CellViewerFactory, Optional_com_intellij_database_run_ui_CellViewerFactory, Record<never, never>>;
   "com.intellij.database.datagrid.customToolbarProvider": ExtensionPoint<Required_com_intellij_database_datagrid_CustomGridToolbarProvider, Optional_com_intellij_database_datagrid_CustomGridToolbarProvider, Record<never, never>>;
@@ -10116,6 +10792,7 @@ export interface ExtensionPoints {
   "com.intellij.database.debuggerFacade": ExtensionPoint<Required_com_intellij_database_debugger_SqlDebuggerFacade, Optional_com_intellij_database_debugger_SqlDebuggerFacade, { readonly dbms?: string }>;
   "com.intellij.database.definitionProvider": ExtensionPoint<Required_com_intellij_database_dialects_DefinitionProvider, Optional_com_intellij_database_dialects_DefinitionProvider, { readonly dbms?: string }>;
   "com.intellij.database.dialect": ExtensionPoint<Required_com_intellij_database_dialects_DatabaseDialect, Optional_com_intellij_database_dialects_DatabaseDialect, { readonly dbms?: string }>;
+  "com.intellij.database.dmlHelper": ExtensionPoint<Required_com_intellij_database_script_generator_dml_DmlHelper, Optional_com_intellij_database_script_generator_dml_DmlHelper, { readonly dbms?: string }>;
   "com.intellij.database.domainRegistry": ExtensionPoint<Required_com_intellij_database_data_types_DomainRegistry, Optional_com_intellij_database_data_types_DomainRegistry, { readonly dbms?: string }>;
   "com.intellij.database.errorHandler": ExtensionPoint<Required_com_intellij_database_dialects_DatabaseErrorHandler, Optional_com_intellij_database_dialects_DatabaseErrorHandler, { readonly dbms?: string }>;
   "com.intellij.database.errorProvider": ExtensionPoint<Required_com_intellij_database_console_ConsoleErrorProviderFactory, Optional_com_intellij_database_console_ConsoleErrorProviderFactory, { readonly dbms?: string }>;
@@ -10126,6 +10803,7 @@ export interface ExtensionPoints {
   "com.intellij.database.gridHelper": ExtensionPoint<Required_com_intellij_database_datagrid_CoreGridHelper, Optional_com_intellij_database_datagrid_CoreGridHelper, { readonly dbms?: string }>;
   "com.intellij.database.hookUpHelper": ExtensionPoint<Required_com_intellij_database_datagrid_HookUpHelper, Optional_com_intellij_database_datagrid_HookUpHelper, { readonly dbms?: string }>;
   "com.intellij.database.introspectorStatsProvider": ExtensionPoint<Required_com_intellij_database_introspection_DBIntrospectorStatsProvider, Optional_com_intellij_database_introspection_DBIntrospectorStatsProvider, Record<never, never>>;
+  "com.intellij.database.jdbcHelper": ExtensionPoint<Required_com_intellij_database_remote_jdbc_helpers_JdbcHelper, Optional_com_intellij_database_remote_jdbc_helpers_JdbcHelper, { readonly dbms?: string }>;
   "com.intellij.database.jdbcMetadataWrapper": ExtensionPoint<Required_com_intellij_database_jdbc_wrappers_DatabaseMetaDataWrapper_MDFactory, Optional_com_intellij_database_jdbc_wrappers_DatabaseMetaDataWrapper_MDFactory, { readonly dbms?: string }>;
   "com.intellij.database.linkedDataSourceHelper": ExtensionPoint<Required_com_intellij_database_dataSource_LinkedDataSourceHelper, Optional_com_intellij_database_dataSource_LinkedDataSourceHelper, { readonly dbms?: string }>;
   "com.intellij.database.localDataSourceKind": ExtensionPoint<Required_com_intellij_database_dataSource_LocalDataSourceKind, Optional_com_intellij_database_dataSource_LocalDataSourceKind, Record<never, never>>;
@@ -10133,6 +10811,7 @@ export interface ExtensionPoints {
   "com.intellij.database.modelRelationProvider": ExtensionPoint<Required_com_intellij_database_model_ModelRelationManager_ModelRelationProvider, Optional_com_intellij_database_model_ModelRelationManager_ModelRelationProvider, Record<never, never>>;
   "com.intellij.database.mongo.resolveHelper": ExtensionPoint<Required_com_intellij_sql_dialects_mongo_js_psi_resolve_MongoJSResolveHelper, Optional_com_intellij_sql_dialects_mongo_js_psi_resolve_MongoJSResolveHelper, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.database.namingService": ExtensionPoint<Required_com_intellij_database_script_generator_NamingService_Provider, Optional_com_intellij_database_script_generator_NamingService_Provider, { readonly dbms?: string }>;
+  "com.intellij.database.optionProvider": ExtensionPoint<Required_com_intellij_database_dataSource_DbOptionProvider, Optional_com_intellij_database_dataSource_DbOptionProvider, Record<never, never>>;
   "com.intellij.database.parameterPatternProvider": ExtensionPoint<Required_com_intellij_database_settings_DatabaseParameterPatternProvider, Optional_com_intellij_database_settings_DatabaseParameterPatternProvider, Record<never, never>>;
   "com.intellij.database.predicatesHelper": ExtensionPoint<Required_com_intellij_database_data_types_PredicatesHelper, Optional_com_intellij_database_data_types_PredicatesHelper, { readonly dbms?: string }>;
   "com.intellij.database.processParamProvider": ExtensionPoint<Required_com_intellij_database_run_ConsoleConfigurationParamProvider, Optional_com_intellij_database_run_ConsoleConfigurationParamProvider, Record<never, never>>;
@@ -10144,19 +10823,19 @@ export interface ExtensionPoints {
   "com.intellij.database.runtimeErrorFixProvider": ExtensionPoint<Required_com_intellij_database_connection_throwable_info_RuntimeErrorActionProvider, Optional_com_intellij_database_connection_throwable_info_RuntimeErrorActionProvider, Record<never, never>>;
   "com.intellij.database.schemaDiffCustomization": ExtensionPoint<Required_com_intellij_database_model_diff_SchemaDiffCustomization, Optional_com_intellij_database_model_diff_SchemaDiffCustomization, Record<never, never>>;
   "com.intellij.database.scriptGenerator": ExtensionPoint<Required_com_intellij_database_script_generator_ScriptGenerator, Optional_com_intellij_database_script_generator_ScriptGenerator, { readonly dbms?: string }>;
-  "com.intellij.database.selectInProvider": ExtensionPoint<Required_com_intellij_database_view_SelectInDatabaseView_Extension, Optional_com_intellij_database_view_SelectInDatabaseView_Extension, Record<never, never>>;
+  "com.intellij.database.selectInProvider": ExtensionPoint<Required_com_intellij_database_view_SelectInDatabaseProvider, Optional_com_intellij_database_view_SelectInDatabaseProvider, Record<never, never>>;
   "com.intellij.database.sqlEffectAnalyzer": ExtensionPoint<Required_com_intellij_database_dialects_SqlAffectAnalyzer, Optional_com_intellij_database_dialects_SqlAffectAnalyzer, { readonly dbms?: string }>;
   "com.intellij.database.sqlObjectBuilder": ExtensionPoint<Required_com_intellij_database_model_SqlObjectBuilder, Optional_com_intellij_database_model_SqlObjectBuilder, { readonly dbms?: string }>;
   "com.intellij.database.sshConfigurationProvider": ExtensionPoint<Required_com_intellij_database_dataSource_DataSourceSshConfigurationProvider, Optional_com_intellij_database_dataSource_DataSourceSshConfigurationProvider, Record<never, never>>;
   "com.intellij.database.sshCredentialsProvider": ExtensionPoint<Required_com_intellij_database_ssh_DatabaseSshCredentialsProvider, Optional_com_intellij_database_ssh_DatabaseSshCredentialsProvider, Record<never, never>>;
-  "com.intellij.database.sshPanelProvider": ExtensionPoint<Required_com_intellij_database_dataSource_DataSourceSshPanelBridgeProvider, Optional_com_intellij_database_dataSource_DataSourceSshPanelBridgeProvider, Record<never, never>>;
+  "com.intellij.database.sshPanelProvider": ExtensionPoint<Required_com_intellij_database_config_editor_DataSourceSshPanelBridgeProvider, Optional_com_intellij_database_config_editor_DataSourceSshPanelBridgeProvider, Record<never, never>>;
   "com.intellij.database.sshTunnelsProvider": ExtensionPoint<Required_com_intellij_database_console_ssh_DatabaseSshTunnelsProvider, Optional_com_intellij_database_console_ssh_DatabaseSshTunnelsProvider, Record<never, never>>;
   "com.intellij.database.synchronizeHandler": ExtensionPoint<Required_com_intellij_database_SynchronizeHandler, Optional_com_intellij_database_SynchronizeHandler, Record<never, never>>;
   "com.intellij.database.toDatabaseScriptTranslator": ExtensionPoint<Required_com_intellij_database_script_translator_ToDatabaseScriptTranslator, Optional_com_intellij_database_script_translator_ToDatabaseScriptTranslator, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.database.typeSystem": ExtensionPoint<Required_com_intellij_database_types_DasTypeSystem, Optional_com_intellij_database_types_DasTypeSystem, { readonly dbms?: string }>;
   "com.intellij.database.urlEditorInspector": ExtensionPoint<Required_com_intellij_database_dataSource_url_ui_UrlEditorInspector, Optional_com_intellij_database_dataSource_url_ui_UrlEditorInspector, Record<never, never>>;
   "com.intellij.database.urlParamEditorProvider": ExtensionPoint<Required_com_intellij_database_dataSource_url_TypesRegistry_TypeDescriptorFactory, Optional_com_intellij_database_dataSource_url_TypesRegistry_TypeDescriptorFactory, Record<never, never>>;
-  "com.intellij.database.urlParamEditorUiProvider": ExtensionPoint<Required_com_intellij_database_dataSource_url_TypesRegistryUi_TypeDescriptorUiFactory, Optional_com_intellij_database_dataSource_url_TypesRegistryUi_TypeDescriptorUiFactory, Record<never, never>>;
+  "com.intellij.database.urlParamEditorUiProvider": ExtensionPoint<Required_com_intellij_database_config_editor_url_TypesRegistryUi_TypeDescriptorUiFactory, Optional_com_intellij_database_config_editor_url_TypesRegistryUi_TypeDescriptorUiFactory, Record<never, never>>;
   "com.intellij.database.virtualFileDataSourceProvider": ExtensionPoint<Required_com_intellij_database_util_VirtualFileDataSourceProvider, Optional_com_intellij_database_util_VirtualFileDataSourceProvider, Record<never, never>>;
   "com.intellij.dataflowIRProvider": ExtensionPoint<Required_com_intellij_codeInspection_dataFlow_lang_ir_DataFlowIRProvider, Optional_com_intellij_codeInspection_dataFlow_lang_ir_DataFlowIRProvider, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.declarationRangeHandler": ExtensionPoint<Required_com_intellij_codeInsight_hint_DeclarationRangeHandler, Optional_com_intellij_codeInsight_hint_DeclarationRangeHandler, { readonly key?: string }>;
@@ -10189,11 +10868,14 @@ export interface ExtensionPoints {
   "com.intellij.directoryProjectGenerator": ExtensionPoint<Required_com_intellij_platform_DirectoryProjectGenerator, Optional_com_intellij_platform_DirectoryProjectGenerator, Record<never, never>>;
   "com.intellij.directorySearchEngine": ExtensionPoint<Required_com_intellij_find_DirectorySearchEngine, Optional_com_intellij_find_DirectorySearchEngine, Record<never, never>>;
   "com.intellij.disabledIndentRangesProvider": ExtensionPoint<Required_com_intellij_psi_impl_source_DisabledIndentRangesProvider, Optional_com_intellij_psi_impl_source_DisabledIndentRangesProvider, Record<never, never>>;
+  "com.intellij.docker.connection.configurator": ExtensionPoint<Required_com_intellij_docker_connection_DockerConnectionConfigurator, Optional_com_intellij_docker_connection_DockerConnectionConfigurator, Record<never, never>>;
   "com.intellij.docker.containerManagementTool": ExtensionPoint<Required_com_intellij_docker_settings_ContainerManagementTool, Optional_com_intellij_docker_settings_ContainerManagementTool, Record<never, never>>;
   "com.intellij.docker.databaseIntegration": ExtensionPoint<Required_com_intellij_docker_database_DockerDatabaseIntegration, Optional_com_intellij_docker_database_DockerDatabaseIntegration, Record<never, never>>;
   "com.intellij.docker.image.completion.provider": ExtensionPoint<Required_com_intellij_docker_image_DockerImageSearchResultProvider, Optional_com_intellij_docker_image_DockerImageSearchResultProvider, Record<never, never>>;
   "com.intellij.docker.pull.intention.helper": ExtensionPoint<Required_com_intellij_docker_image_DockerPullIntentionHelper, Optional_com_intellij_docker_image_DockerPullIntentionHelper, Record<never, never>>;
   "com.intellij.docker.registry.provider": ExtensionPoint<Required_com_intellij_docker_view_registry_DockerRegistryProvider, Optional_com_intellij_docker_view_registry_DockerRegistryProvider, Record<never, never>>;
+  "com.intellij.docker.remote.dockerComposeCredentialsEditorLanguageContribution": ExtensionPoint<Required_com_intellij_docker_remote_DockerComposeCredentialsEditorLanguageContribution, Optional_com_intellij_docker_remote_DockerComposeCredentialsEditorLanguageContribution, Record<never, never>>;
+  "com.intellij.docker.remote.dockerCredentialsEditorLanguageContribution": ExtensionPoint<Required_com_intellij_docker_remote_DockerCredentialsEditorLanguageContribution, Optional_com_intellij_docker_remote_DockerCredentialsEditorLanguageContribution, Record<never, never>>;
   "com.intellij.docker.runConfiguration.pathHandler": ExtensionPoint<Required_com_intellij_docker_deployment_DockerRunConfigurationPathHandler, Optional_com_intellij_docker_deployment_DockerRunConfigurationPathHandler, Record<never, never>>;
   "com.intellij.documentMerger": ExtensionPoint<Required_com_intellij_formatting_service_DocumentMerger, Optional_com_intellij_formatting_service_DocumentMerger, Record<never, never>>;
   "com.intellij.documentWriteAccessGuard": ExtensionPoint<Required_com_intellij_openapi_editor_impl_DocumentWriteAccessGuard, Optional_com_intellij_openapi_editor_impl_DocumentWriteAccessGuard, Record<never, never>>;
@@ -10247,7 +10929,9 @@ export interface ExtensionPoints {
   "com.intellij.execution.displayDescriptorChooser": ExtensionPoint<Required_com_intellij_execution_DisplayDescriptorChooser, Optional_com_intellij_execution_DisplayDescriptorChooser, Record<never, never>>;
   "com.intellij.execution.inlineResumeCreator": ExtensionPoint<Required_com_intellij_execution_InlineResumeCreator, Optional_com_intellij_execution_InlineResumeCreator, Record<never, never>>;
   "com.intellij.execution.syntheticConfigurationTypeProvider": ExtensionPoint<Required_com_intellij_execution_configurations_SyntheticConfigurationTypeProvider, Optional_com_intellij_execution_configurations_SyntheticConfigurationTypeProvider, Record<never, never>>;
+  "com.intellij.executionTargetLanguageRuntimeType": ExtensionPoint<Required_com_intellij_execution_target_LanguageRuntimeType, Optional_com_intellij_execution_target_LanguageRuntimeType, Record<never, never>>;
   "com.intellij.executionTargetProvider": ExtensionPoint<Required_com_intellij_execution_ExecutionTargetProvider, Optional_com_intellij_execution_ExecutionTargetProvider, Record<never, never>>;
+  "com.intellij.executionTargetType": ExtensionPoint<Required_com_intellij_execution_target_TargetEnvironmentType, Optional_com_intellij_execution_target_TargetEnvironmentType, Record<never, never>>;
   "com.intellij.executor": ExtensionPoint<Required_com_intellij_execution_Executor, Optional_com_intellij_execution_Executor, Record<never, never>>;
   "com.intellij.extendWordSelectionHandler": ExtensionPoint<Required_com_intellij_codeInsight_editorActions_ExtendWordSelectionHandler, Optional_com_intellij_codeInsight_editorActions_ExtendWordSelectionHandler, Record<never, never>>;
   "com.intellij.externalComponentSource": ExtensionPoint<Required_com_intellij_ide_externalComponents_ExternalComponentSource, Optional_com_intellij_ide_externalComponents_ExternalComponentSource, Record<never, never>>;
@@ -10259,6 +10943,7 @@ export interface ExtensionPoints {
   "com.intellij.externalSystem.beforeRunTaskImporter": ExtensionPoint<Required_com_intellij_openapi_externalSystem_service_project_settings_BeforeRunTaskImporter, Optional_com_intellij_openapi_externalSystem_service_project_settings_BeforeRunTaskImporter, Record<never, never>>;
   "com.intellij.externalSystem.debuggerBackend": ExtensionPoint<Required_com_intellij_openapi_externalSystem_debugger_DebuggerBackendExtension, Optional_com_intellij_openapi_externalSystem_debugger_DebuggerBackendExtension, Record<never, never>>;
   "com.intellij.externalSystem.dependencyModifier": ExtensionPoint<Required_com_intellij_externalSystem_ExternalDependencyModificator, Optional_com_intellij_externalSystem_ExternalDependencyModificator, Record<never, never>>;
+  "com.intellij.externalSystem.facetConfigurationImporter": ExtensionPoint<Required_com_intellij_openapi_externalSystem_service_project_settings_FacetConfigurationImporter, Optional_com_intellij_openapi_externalSystem_service_project_settings_FacetConfigurationImporter, Record<never, never>>;
   "com.intellij.externalSystem.modifiableModelsProvider": ExtensionPoint<Required_com_intellij_openapi_externalSystem_service_project_ModifiableModelsProviderExtension, Optional_com_intellij_openapi_externalSystem_service_project_ModifiableModelsProviderExtension, Record<never, never>>;
   "com.intellij.externalSystem.runConfigurationEx": ExtensionPoint<Required_com_intellij_openapi_externalSystem_service_execution_configuration_ExternalSystemRunConfigurationExtension, Optional_com_intellij_openapi_externalSystem_service_execution_configuration_ExternalSystemRunConfigurationExtension, Record<never, never>>;
   "com.intellij.externalSystem.runConfigurationImporter": ExtensionPoint<Required_com_intellij_openapi_externalSystem_service_project_settings_RunConfigurationImporter, Optional_com_intellij_openapi_externalSystem_service_project_settings_RunConfigurationImporter, Record<never, never>>;
@@ -10303,6 +10988,7 @@ export interface ExtensionPoints {
   "com.intellij.fileIndentOptionsProvider": ExtensionPoint<Required_com_intellij_psi_codeStyle_FileIndentOptionsProvider, Optional_com_intellij_psi_codeStyle_FileIndentOptionsProvider, Record<never, never>>;
   "com.intellij.fileLookupInfoProvider": ExtensionPoint<Required_com_intellij_psi_file_FileLookupInfoProvider, Optional_com_intellij_psi_file_FileLookupInfoProvider, Record<never, never>>;
   "com.intellij.filePasteProvider": ExtensionPoint<Required_com_intellij_ide_PasteProvider, Optional_com_intellij_ide_PasteProvider, Record<never, never>>;
+  "com.intellij.filePropertyPusher": ExtensionPoint<Required_com_intellij_openapi_roots_impl_FilePropertyPusher, Optional_com_intellij_openapi_roots_impl_FilePropertyPusher, Record<never, never>>;
   "com.intellij.fileSetDescriptorFactory": ExtensionPoint<Required_com_intellij_formatting_fileSet_FileSetDescriptorFactory, Optional_com_intellij_formatting_fileSet_FileSetDescriptorFactory, Record<never, never>>;
   "com.intellij.fileStructureGroupRuleProvider": ExtensionPoint<Required_com_intellij_usages_impl_FileStructureGroupRuleProvider, Optional_com_intellij_usages_impl_FileStructureGroupRuleProvider, Record<never, never>>;
   "com.intellij.fileTemplateGroup": ExtensionPoint<Required_com_intellij_ide_fileTemplates_FileTemplateGroupDescriptorFactory, Optional_com_intellij_ide_fileTemplates_FileTemplateGroupDescriptorFactory, Record<never, never>>;
@@ -10356,6 +11042,7 @@ export interface ExtensionPoints {
   "com.intellij.gutterMarkPreprocessor": ExtensionPoint<Required_com_intellij_openapi_editor_GutterMarkPreprocessor, Optional_com_intellij_openapi_editor_GutterMarkPreprocessor, Record<never, never>>;
   "com.intellij.headlessRenamePsiElementProcessor": ExtensionPoint<Required_com_intellij_refactoring_rename_HeadlessRenamePsiElementProcessor, Optional_com_intellij_refactoring_rename_HeadlessRenamePsiElementProcessor, Record<never, never>>;
   "com.intellij.hectorComponentProvider": ExtensionPoint<Required_com_intellij_openapi_editor_HectorComponentPanelsProvider, Optional_com_intellij_openapi_editor_HectorComponentPanelsProvider, Record<never, never>>;
+  "com.intellij.helpTargetProvider": ExtensionPoint<Required_com_intellij_openapi_help_HelpTargetProvider, Optional_com_intellij_openapi_help_HelpTargetProvider, Record<never, never>>;
   "com.intellij.highlightErrorFilter": ExtensionPoint<Required_com_intellij_codeInsight_highlighting_HighlightErrorFilter, Optional_com_intellij_codeInsight_highlighting_HighlightErrorFilter, Record<never, never>>;
   "com.intellij.highlightInfoPostFilter": ExtensionPoint<Required_com_intellij_codeInsight_daemon_impl_HighlightInfoPostFilter, Optional_com_intellij_codeInsight_daemon_impl_HighlightInfoPostFilter, Record<never, never>>;
   "com.intellij.highlightRangeExtension": ExtensionPoint<Required_com_intellij_codeInsight_daemon_impl_HighlightRangeExtension, Optional_com_intellij_codeInsight_daemon_impl_HighlightRangeExtension, Record<never, never>>;
@@ -10378,7 +11065,6 @@ export interface ExtensionPoints {
   "com.intellij.httpClient.requestExecutionSupport": ExtensionPoint<Required_com_intellij_httpClient_execution_common_RequestExecutionSupport, Optional_com_intellij_httpClient_execution_common_RequestExecutionSupport, Record<never, never>>;
   "com.intellij.httpClient.responseCustomPresentation": ExtensionPoint<Required_com_intellij_httpClient_http_request_run_console_HttpResponseCustomPresentation, Optional_com_intellij_httpClient_http_request_run_console_HttpResponseCustomPresentation, Record<never, never>>;
   "com.intellij.httpClient.retrofit.minimal.customisation": ExtensionPoint<Required_com_intellij_httpClient_retrofit_minimal_RetrofitCustomizer, Optional_com_intellij_httpClient_retrofit_minimal_RetrofitCustomizer, Record<never, never>>;
-  "com.intellij.httpClient.scriptBodyBlockProvider": ExtensionPoint<Required_com_intellij_httpClient_http_request_psi_codeStyle_HttpClientScriptBodyBlockProvider, Optional_com_intellij_httpClient_http_request_psi_codeStyle_HttpClientScriptBodyBlockProvider, Record<never, never>>;
   "com.intellij.httpClient.whatsNewContentProvider": ExtensionPoint<Required_com_intellij_httpClient_http_request_notification_HttpClientWhatsNewContentProvider, Optional_com_intellij_httpClient_http_request_notification_HttpClientWhatsNewContentProvider, Record<never, never>>;
   "com.intellij.httpRequestHandler": ExtensionPoint<Required_org_jetbrains_ide_HttpRequestHandler, Optional_org_jetbrains_ide_HttpRequestHandler, Record<never, never>>;
   "com.intellij.hwFacadeProvider": ExtensionPoint<Required_com_intellij_ui_HwFacadeProvider, Optional_com_intellij_ui_HwFacadeProvider, Record<never, never>>;
@@ -10464,9 +11150,9 @@ export interface ExtensionPoints {
   "com.intellij.junie.rpc.ideSemanticSearchProvider": ExtensionPoint<Required_com_intellij_junie_rpc_ide_core_search_IdeSemanticSearchProvider, Optional_com_intellij_junie_rpc_ide_core_search_IdeSemanticSearchProvider, Record<never, never>>;
   "com.intellij.junie.rpc.ideTestRunProvider": ExtensionPoint<Required_com_intellij_junie_rpc_ide_core_testing_IdeTestRunProvider, Optional_com_intellij_junie_rpc_ide_core_testing_IdeTestRunProvider, Record<never, never>>;
   "com.intellij.junie.rpc.junieProjectSettingsProvider": ExtensionPoint<Required_com_intellij_junie_rpc_ide_core_settings_JunieProjectSettingsProvider, Optional_com_intellij_junie_rpc_ide_core_settings_JunieProjectSettingsProvider, Record<never, never>>;
+  "com.intellij.junie.rpc.junieSearchEx": ExtensionPoint<Required_com_intellij_junie_rpc_ide_core_search_JunieSearchEx, Optional_com_intellij_junie_rpc_ide_core_search_JunieSearchEx, Record<never, never>>;
   "com.intellij.junie.rpc.modelRegistryProvider": ExtensionPoint<Required_com_intellij_junie_rpc_ide_core_ModelRegistryProvider, Optional_com_intellij_junie_rpc_ide_core_ModelRegistryProvider, Record<never, never>>;
   "com.intellij.junie.rpc.programmingLanguageGuidelinesProvider": ExtensionPoint<Required_com_intellij_junie_rpc_ide_core_ProgrammingLanguageGuidelinesProvider, Optional_com_intellij_junie_rpc_ide_core_ProgrammingLanguageGuidelinesProvider, Record<never, never>>;
-  "com.intellij.junie.rpc.projectModelUpdater": ExtensionPoint<Required_com_intellij_junie_rpc_ide_core_sync_ProjectModelUpdater, Optional_com_intellij_junie_rpc_ide_core_sync_ProjectModelUpdater, Record<never, never>>;
   "com.intellij.junie.rpc.projectUpdateTrigger": ExtensionPoint<Required_com_intellij_junie_rpc_ide_core_sync_ProjectUpdateTrigger, Optional_com_intellij_junie_rpc_ide_core_sync_ProjectUpdateTrigger, Record<never, never>>;
   "com.intellij.junie.rpc.quotaInfoProvider": ExtensionPoint<Required_com_intellij_junie_rpc_ide_core_rpc_QuotaInfoProvider, Optional_com_intellij_junie_rpc_ide_core_rpc_QuotaInfoProvider, Record<never, never>>;
   "com.intellij.junie.rpc.relevance.extractors.ejElementProvider": ExtensionPoint<Required_com_intellij_junie_rpc_ide_core_structure_ElementProvider, Optional_com_intellij_junie_rpc_ide_core_structure_ElementProvider, { readonly filetype: string }>;
@@ -10494,10 +11180,12 @@ export interface ExtensionPoints {
   "com.intellij.lang.indentStrategy": ExtensionPoint<Required_com_intellij_openapi_editor_IndentStrategy, Optional_com_intellij_openapi_editor_IndentStrategy, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.lang.inspectionSuppressor": ExtensionPoint<Required_com_intellij_codeInspection_InspectionSuppressor, Optional_com_intellij_codeInspection_InspectionSuppressor, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.lang.lineWrapStrategy": ExtensionPoint<Required_com_intellij_openapi_editor_LineWrapPositionStrategy, Optional_com_intellij_openapi_editor_LineWrapPositionStrategy, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
+  "com.intellij.lang.logicalStructureElementsProvider": ExtensionPoint<Required_com_intellij_ide_structureView_logical_LogicalStructureElementsProvider, Optional_com_intellij_ide_structureView_logical_LogicalStructureElementsProvider, { readonly forClass: string }>;
   "com.intellij.lang.logicalStructureTreeElementProvider": ExtensionPoint<Required_com_intellij_ide_structureView_logical_LogicalStructureTreeElementProvider, Optional_com_intellij_ide_structureView_logical_LogicalStructureTreeElementProvider, Record<never, never>>;
   "com.intellij.lang.namesValidator": ExtensionPoint<Required_com_intellij_lang_refactoring_NamesValidator, Optional_com_intellij_lang_refactoring_NamesValidator, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.lang.psiElementExternalizer": ExtensionPoint<Required_com_intellij_lang_PsiElementExternalizer, Optional_com_intellij_lang_PsiElementExternalizer, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.lang.psiStructureViewFactory": ExtensionPoint<Required_com_intellij_lang_PsiStructureViewFactory, Optional_com_intellij_lang_PsiStructureViewFactory, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
+  "com.intellij.lang.rearranger": ExtensionPoint<Required_com_intellij_psi_codeStyle_arrangement_Rearranger, Optional_com_intellij_psi_codeStyle_arrangement_Rearranger, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.lang.refactoringSupport": ExtensionPoint<Required_com_intellij_lang_refactoring_RefactoringSupportProvider, Optional_com_intellij_lang_refactoring_RefactoringSupportProvider, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.lang.refactoringSupport.classMembersRefactoringSupport": ExtensionPoint<Required_com_intellij_refactoring_classMembers_ClassMembersRefactoringSupport, Optional_com_intellij_refactoring_classMembers_ClassMembersRefactoringSupport, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.lang.sliceProvider": ExtensionPoint<Required_com_intellij_slicer_SliceLanguageSupportProvider, Optional_com_intellij_slicer_SliceLanguageSupportProvider, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
@@ -10528,6 +11216,7 @@ export interface ExtensionPoints {
   "com.intellij.llmInstaller.aiOnboardingPromoDelayer": ExtensionPoint<Required_com_intellij_llmInstaller_ui_promo2_AIOnboardingPromoDelayer, Optional_com_intellij_llmInstaller_ui_promo2_AIOnboardingPromoDelayer, Record<never, never>>;
   "com.intellij.llmInstaller.installJunieActionManagerExt": ExtensionPoint<Required_com_intellij_llmInstaller_InstallJunieActionManagerExt, Optional_com_intellij_llmInstaller_InstallJunieActionManagerExt, Record<never, never>>;
   "com.intellij.logHighlighterFactory": ExtensionPoint<Required_com_intellij_vcs_log_ui_highlighters_VcsLogHighlighterFactory, Optional_com_intellij_vcs_log_ui_highlighters_VcsLogHighlighterFactory, Record<never, never>>;
+  "com.intellij.logProvider": ExtensionPoint<Required_com_intellij_vcs_log_VcsLogProvider, Optional_com_intellij_vcs_log_VcsLogProvider, Record<never, never>>;
   "com.intellij.longLineInspectionPolicy": ExtensionPoint<Required_com_intellij_codeInspection_longLine_LongLineInspectionPolicy, Optional_com_intellij_codeInspection_longLine_LongLineInspectionPolicy, Record<never, never>>;
   "com.intellij.lookup.actionProvider": ExtensionPoint<Required_com_intellij_codeInsight_lookup_LookupActionProvider, Optional_com_intellij_codeInsight_lookup_LookupActionProvider, Record<never, never>>;
   "com.intellij.lookup.bottomPanelProvider": ExtensionPoint<Required_com_intellij_codeInsight_lookup_LookupBottomPanelProvider, Optional_com_intellij_codeInsight_lookup_LookupBottomPanelProvider, Record<never, never>>;
@@ -10548,6 +11237,7 @@ export interface ExtensionPoints {
   "com.intellij.methodNavigationOffsetProvider": ExtensionPoint<Required_com_intellij_codeInsight_navigation_MethodNavigationOffsetProvider, Optional_com_intellij_codeInsight_navigation_MethodNavigationOffsetProvider, Record<never, never>>;
   "com.intellij.microservices.clientGenerator": ExtensionPoint<Required_com_intellij_microservices_client_generator_ClientGenerator, Optional_com_intellij_microservices_client_generator_ClientGenerator, Record<never, never>>;
   "com.intellij.microservices.endpointsProjectModel": ExtensionPoint<Required_com_intellij_microservices_endpoints_EndpointsProjectModel, Optional_com_intellij_microservices_endpoints_EndpointsProjectModel, Record<never, never>>;
+  "com.intellij.microservices.endpointsProvider": ExtensionPoint<Required_com_intellij_microservices_endpoints_EndpointsProvider, Optional_com_intellij_microservices_endpoints_EndpointsProvider, Record<never, never>>;
   "com.intellij.microservices.endpointsSidePanelProvider": ExtensionPoint<Required_com_intellij_microservices_endpoints_EndpointsSidePanelProvider, Optional_com_intellij_microservices_endpoints_EndpointsSidePanelProvider, Record<never, never>>;
   "com.intellij.microservices.featuresAvailabilityProvider": ExtensionPoint<Required_com_intellij_microservices_MicroservicesFeaturesAvailabilityProvider, Optional_com_intellij_microservices_MicroservicesFeaturesAvailabilityProvider, Record<never, never>>;
   "com.intellij.microservices.oasSpecificationProvider": ExtensionPoint<Required_com_intellij_microservices_oas_OasSpecificationProvider, Optional_com_intellij_microservices_oas_OasSpecificationProvider, Record<never, never>>;
@@ -10561,6 +11251,7 @@ export interface ExtensionPoints {
   "com.intellij.ml.inline.completion.editorLanguageResolver": ExtensionPoint<Required_com_intellij_ml_inline_completion_impl_lang_MLCompletionEditorLanguageResolver, Optional_com_intellij_ml_inline_completion_impl_lang_MLCompletionEditorLanguageResolver, Record<never, never>>;
   "com.intellij.ml.inline.completion.kotlin.skipLocationPatcher": ExtensionPoint<Required_com_intellij_ml_inline_completion_kotlin_KotlinSkipLocationPatcher, Optional_com_intellij_ml_inline_completion_kotlin_KotlinSkipLocationPatcher, Record<never, never>>;
   "com.intellij.ml.llm.completion.clientSelectionStrategy": ExtensionPoint<Required_com_intellij_ml_llm_completion_cloud_client_selection_ClientSelectionStrategy, Optional_com_intellij_ml_llm_completion_cloud_client_selection_ClientSelectionStrategy, Record<never, never>>;
+  "com.intellij.ml.llm.completion.cloud.debounceResolver": ExtensionPoint<Required_com_intellij_ml_llm_completion_cloud_inline_CloudCompletionDebounceResolver, Optional_com_intellij_ml_llm_completion_cloud_inline_CloudCompletionDebounceResolver, Record<never, never>>;
   "com.intellij.ml.llm.completion.cloudLanguageKit": ExtensionPoint<Required_com_intellij_ml_llm_completion_cloud_kit_CloudCompletionLanguageKit, Optional_com_intellij_ml_llm_completion_cloud_kit_CloudCompletionLanguageKit, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.ml.llm.completion.experimentConnector": ExtensionPoint<Required_com_intellij_ml_llm_completion_cloud_experiments_AIExperimentConnector, Optional_com_intellij_ml_llm_completion_cloud_experiments_AIExperimentConnector, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.ml.llm.completion.experimentLanguageMapper": ExtensionPoint<Required_com_intellij_ml_llm_completion_cloud_experiments_AIExperimentLanguageMapper, Optional_com_intellij_ml_llm_completion_cloud_experiments_AIExperimentLanguageMapper, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string; readonly parent: string }>;
@@ -10575,7 +11266,7 @@ export interface ExtensionPoints {
   "com.intellij.ml.llm.nextEdits.backend.languageSettingsGroup": ExtensionPoint<Required_com_intellij_ml_llm_nextEdits_backend_settings_lang_NextEditLanguageSettings_Group, Optional_com_intellij_ml_llm_nextEdits_backend_settings_lang_NextEditLanguageSettings_Group, Record<never, never>>;
   "com.intellij.ml.llm.nextEdits.backend.languageSettingsGroup.affiliation": ExtensionPoint<Required_com_intellij_ml_llm_nextEdits_backend_settings_lang_NextEditLanguageSettings_Group, Optional_com_intellij_ml_llm_nextEdits_backend_settings_lang_NextEditLanguageSettings_Group, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.ml.llm.nextEdits.backend.recentFileChangesProvider": ExtensionPoint<Required_com_intellij_ml_llm_nextEdits_backend_history_NextEditRecentFileChangesFactory, Optional_com_intellij_ml_llm_nextEdits_backend_history_NextEditRecentFileChangesFactory, Record<never, never>>;
-  "com.intellij.ml.llm.nextEdits.backend.suggestionHighlighter": ExtensionPoint<Required_com_intellij_ml_llm_nextEdits_backend_language_NextEditSuggestionHighlighter, Optional_com_intellij_ml_llm_nextEdits_backend_language_NextEditSuggestionHighlighter, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
+  "com.intellij.ml.llm.nextEdits.backend.suggestionHighlighter": ExtensionPoint<Required_com_intellij_ml_llm_nextEdits_backend_language_NextEditSuggestionHighlighter_AnnotatorBased, Optional_com_intellij_ml_llm_nextEdits_backend_language_NextEditSuggestionHighlighter_AnnotatorBased, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.ml.llm.nextEdits.backend.suggestionProvider": ExtensionPoint<Required_com_intellij_ml_llm_nextEdits_backend_provider_BackendNextEditSuggestionProvider, Optional_com_intellij_ml_llm_nextEdits_backend_provider_BackendNextEditSuggestionProvider, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.ml.llm.nextEdits.frontend.diagnosticsFactory": ExtensionPoint<Required_com_intellij_ml_llm_nextEdits_frontend_diagnostics_FrontendNextEditDiagnosticsLogger_Factory, Optional_com_intellij_ml_llm_nextEdits_frontend_diagnostics_FrontendNextEditDiagnosticsLogger_Factory, Record<never, never>>;
   "com.intellij.ml.llm.nextEdits.iterationFilterPolicy": ExtensionPoint<Required_com_intellij_ml_llm_nextEdits_common_pipeline_NextEditIterationFilterPolicy, Optional_com_intellij_ml_llm_nextEdits_common_pipeline_NextEditIterationFilterPolicy, Record<never, never>>;
@@ -10592,6 +11283,7 @@ export interface ExtensionPoints {
   "com.intellij.moduleExtension": ExtensionPoint<Required_com_intellij_openapi_roots_ModuleExtension, Optional_com_intellij_openapi_roots_ModuleExtension, Record<never, never>>;
   "com.intellij.moduleNameGenerator": ExtensionPoint<Required_com_intellij_ide_util_projectWizard_ModuleNameGenerator, Optional_com_intellij_ide_util_projectWizard_ModuleNameGenerator, Record<never, never>>;
   "com.intellij.moduleRendererFactory": ExtensionPoint<Required_com_intellij_ide_util_ModuleRendererFactory, Optional_com_intellij_ide_util_ModuleRendererFactory, Record<never, never>>;
+  "com.intellij.moduleType": ExtensionPoint<Required_com_intellij_openapi_module_ModuleType, Optional_com_intellij_openapi_module_ModuleType, Record<never, never>>;
   "com.intellij.moveFileHandler": ExtensionPoint<Required_com_intellij_refactoring_move_moveFilesOrDirectories_MoveFileHandler, Optional_com_intellij_refactoring_move_moveFilesOrDirectories_MoveFileHandler, Record<never, never>>;
   "com.intellij.moveLeftRightHandler": ExtensionPoint<Required_com_intellij_codeInsight_editorActions_moveLeftRight_MoveElementLeftRightHandler, Optional_com_intellij_codeInsight_editorActions_moveLeftRight_MoveElementLeftRightHandler, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.multiHostInjector": ExtensionPoint<Required_com_intellij_lang_injection_MultiHostInjector, Optional_com_intellij_lang_injection_MultiHostInjector, Record<never, never>>;
@@ -10639,6 +11331,7 @@ export interface ExtensionPoints {
   "com.intellij.platform.backend.documentation.psiTargetProvider": ExtensionPoint<Required_com_intellij_platform_backend_documentation_PsiDocumentationTargetProvider, Optional_com_intellij_platform_backend_documentation_PsiDocumentationTargetProvider, Record<never, never>>;
   "com.intellij.platform.backend.documentation.symbolTargetProvider": ExtensionPoint<Required_com_intellij_platform_backend_documentation_SymbolDocumentationTargetProvider, Optional_com_intellij_platform_backend_documentation_SymbolDocumentationTargetProvider, Record<never, never>>;
   "com.intellij.platform.backend.documentation.targetProvider": ExtensionPoint<Required_com_intellij_platform_backend_documentation_DocumentationTargetProvider, Optional_com_intellij_platform_backend_documentation_DocumentationTargetProvider, Record<never, never>>;
+  "com.intellij.platform.dap.debugAdapterSupportProvider": ExtensionPoint<Required_com_intellij_platform_dap_DebugAdapterSupportProvider, Optional_com_intellij_platform_dap_DebugAdapterSupportProvider, Record<never, never>>;
   "com.intellij.platform.dap.launchArgumentsProvider": ExtensionPoint<Required_com_intellij_platform_dap_DapLaunchArgumentsProvider, Optional_com_intellij_platform_dap_DapLaunchArgumentsProvider, Record<never, never>>;
   "com.intellij.platform.entityTypes": ExtensionPoint<Required_com_intellij_platform_kernel_EntityTypeProvider, Optional_com_intellij_platform_kernel_EntityTypeProvider, Record<never, never>>;
   "com.intellij.platform.lang.lsWidget.itemsProvider": ExtensionPoint<Required_com_intellij_platform_lang_lsWidget_LanguageServiceWidgetItemsProvider, Optional_com_intellij_platform_lang_lsWidget_LanguageServiceWidgetItemsProvider, Record<never, never>>;
@@ -10695,8 +11388,10 @@ export interface ExtensionPoints {
   "com.intellij.profiler.diff.profilerCallStackElementsCombiner": ExtensionPoint<Required_com_intellij_profiler_diff_ProfilerCallStackElementsCombiner, Optional_com_intellij_profiler_diff_ProfilerCallStackElementsCombiner, Record<never, never>>;
   "com.intellij.profiler.executor": ExtensionPoint<Required_com_intellij_execution_Executor, Optional_com_intellij_execution_Executor, Record<never, never>>;
   "com.intellij.profiler.performanceHints.listener": ExtensionPoint<Required_com_intellij_profiler_PerformanceHintsManagerListener, Optional_com_intellij_profiler_PerformanceHintsManagerListener, Record<never, never>>;
+  "com.intellij.profiler.profilerConfigurationType": ExtensionPoint<Required_com_intellij_profiler_api_configurations_ProfilerConfigurationType, Optional_com_intellij_profiler_api_configurations_ProfilerConfigurationType, Record<never, never>>;
   "com.intellij.programRunner": ExtensionPoint<Required_com_intellij_execution_runners_ProgramRunner, Optional_com_intellij_execution_runners_ProgramRunner, Record<never, never>>;
   "com.intellij.project.converterProvider": ExtensionPoint<Required_com_intellij_conversion_ConverterProvider, Optional_com_intellij_conversion_ConverterProvider, Record<never, never>>;
+  "com.intellij.project.root.unavailable": ExtensionPoint<Required_com_intellij_platform_ijent_community_impl_nio_IjentUnavailableHandler, Optional_com_intellij_platform_ijent_community_impl_nio_IjentUnavailableHandler, Record<never, never>>;
   "com.intellij.project.view.pane.pure.ui": ExtensionPoint<Required_com_intellij_platform_projectView_frontend_pane_PureUiProjectViewPaneProvider, Optional_com_intellij_platform_projectView_frontend_pane_PureUiProjectViewPaneProvider, Record<never, never>>;
   "com.intellij.projectCloseHandler": ExtensionPoint<Required_com_intellij_openapi_project_ProjectCloseHandler, Optional_com_intellij_openapi_project_ProjectCloseHandler, Record<never, never>>;
   "com.intellij.projectConfigurable": ExtensionPoint<Required_com_intellij_openapi_options_Configurable, Optional_com_intellij_openapi_options_Configurable, { readonly beta?: boolean; readonly bundle?: string; readonly children?: string; readonly childrenEPName?: string; readonly displayName?: string; readonly dynamic?: boolean; readonly groupId?: string; readonly groupWeight?: number; readonly id?: string; readonly implementation?: string; readonly key?: string; readonly newOptions?: boolean; readonly nonDefaultProject?: boolean; readonly parentId?: string; readonly promo?: boolean; readonly promoIcon?: string; readonly provider?: string; readonly searchableInActions?: boolean; readonly treeRenderer?: string }>;
@@ -10708,6 +11403,7 @@ export interface ExtensionPoints {
   "com.intellij.projectPaneSelectableFileContributor": ExtensionPoint<Required_com_intellij_ide_projectView_ProjectPaneSelectableFileContributor, Optional_com_intellij_ide_projectView_ProjectPaneSelectableFileContributor, Record<never, never>>;
   "com.intellij.projectSdkSetupValidator": ExtensionPoint<Required_com_intellij_codeInsight_daemon_ProjectSdkSetupValidator, Optional_com_intellij_codeInsight_daemon_ProjectSdkSetupValidator, Record<never, never>>;
   "com.intellij.projectSetProcessor": ExtensionPoint<Required_com_intellij_projectImport_ProjectSetProcessor, Optional_com_intellij_projectImport_ProjectSetProcessor, Record<never, never>>;
+  "com.intellij.projectSettings": ExtensionPoint<Required_com_intellij_openapi_components_PersistentStateComponent, Optional_com_intellij_openapi_components_PersistentStateComponent, Record<never, never>>;
   "com.intellij.projectSharedIndexSourceProvider": ExtensionPoint<Required_com_intellij_indexing_shared_project_api_ProjectSharedIndexSourceProvider, Optional_com_intellij_indexing_shared_project_api_ProjectSharedIndexSourceProvider, Record<never, never>>;
   "com.intellij.projectTaskRunner": ExtensionPoint<Required_com_intellij_task_ProjectTaskRunner, Optional_com_intellij_task_ProjectTaskRunner, Record<never, never>>;
   "com.intellij.projectTemplateFileProcessor": ExtensionPoint<Required_com_intellij_ide_util_projectWizard_ProjectTemplateFileProcessor, Optional_com_intellij_ide_util_projectWizard_ProjectTemplateFileProcessor, Record<never, never>>;
@@ -10731,6 +11427,7 @@ export interface ExtensionPoints {
   "com.intellij.psi.referenceContributor": ExtensionPoint<Required_com_intellij_psi_PsiReferenceContributor, Optional_com_intellij_psi_PsiReferenceContributor, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language?: string }>;
   "com.intellij.psi.treeChangeListener": ExtensionPoint<Required_com_intellij_psi_PsiTreeChangeListener, Optional_com_intellij_psi_PsiTreeChangeListener, Record<never, never>>;
   "com.intellij.psi.treeChangePreprocessor": ExtensionPoint<Required_com_intellij_psi_impl_PsiTreeChangePreprocessor, Optional_com_intellij_psi_impl_PsiTreeChangePreprocessor, Record<never, never>>;
+  "com.intellij.pushSupport": ExtensionPoint<Required_com_intellij_dvcs_push_PushSupport, Optional_com_intellij_dvcs_push_PushSupport, Record<never, never>>;
   "com.intellij.qodana.coverage.cloudArtifactsProcessor": ExtensionPoint<Required_org_jetbrains_qodana_staticAnalysis_inspections_coverage_CoverageCloudArtifactsProcessor, Optional_org_jetbrains_qodana_staticAnalysis_inspections_coverage_CoverageCloudArtifactsProcessor, Record<never, never>>;
   "com.intellij.qualifiedNameProvider": ExtensionPoint<Required_com_intellij_ide_actions_QualifiedNameProvider, Optional_com_intellij_ide_actions_QualifiedNameProvider, Record<never, never>>;
   "com.intellij.rd.actionModelProvider": ExtensionPoint<Required_com_jetbrains_rd_actions_ActionModelProvider, Optional_com_jetbrains_rd_actions_ActionModelProvider, Record<never, never>>;
@@ -10755,6 +11452,7 @@ export interface ExtensionPoints {
   "com.intellij.rdStartUpSerializerRegistrar": ExtensionPoint<Required_com_jetbrains_rdclient_protocol_RdStartUpSerializerRegistrar, Optional_com_jetbrains_rdclient_protocol_RdStartUpSerializerRegistrar, Record<never, never>>;
   "com.intellij.rdclient.actionCustomization": ExtensionPoint<Required_com_jetbrains_rdclient_actions_base_BackendDelegatingActionCustomization, Optional_com_jetbrains_rdclient_actions_base_BackendDelegatingActionCustomization, { readonly actionId: string; readonly backend: string }>;
   "com.intellij.rdclient.actionTimestampProvider": ExtensionPoint<Required_com_jetbrains_rdclient_actions_cwm_ActionTimestampModelProvider, Optional_com_jetbrains_rdclient_actions_cwm_ActionTimestampModelProvider, Record<never, never>>;
+  "com.intellij.rdclient.actionTimestampSoftUpdater": ExtensionPoint<Required_com_jetbrains_rdclient_actions_cwm_updater_FrontendActionTimestampSoftUpdater, Optional_com_jetbrains_rdclient_actions_cwm_updater_FrontendActionTimestampSoftUpdater, { readonly forClass: string }>;
   "com.intellij.rdclient.actionTimestampValidator": ExtensionPoint<Required_com_jetbrains_rdclient_actions_cwm_FrontendActionTimestampValidator, Optional_com_jetbrains_rdclient_actions_cwm_FrontendActionTimestampValidator, Record<never, never>>;
   "com.intellij.rdclient.daemon.frontendMarkupSuppressorFactory": ExtensionPoint<Required_com_jetbrains_rdclient_daemon_FrontendMarkupSuppressorFactory, Optional_com_jetbrains_rdclient_daemon_FrontendMarkupSuppressorFactory, Record<never, never>>;
   "com.intellij.rdclient.documentBindingPolicy": ExtensionPoint<Required_com_jetbrains_rdclient_document_FrontendDocumentBindingPolicy, Optional_com_jetbrains_rdclient_document_FrontendDocumentBindingPolicy, Record<never, never>>;
@@ -10781,7 +11479,6 @@ export interface ExtensionPoints {
   "com.intellij.rdserver.backendPatchAccessTokenProvider": ExtensionPoint<Required_com_jetbrains_rdserver_rdPatchHandlers_BackendPatchAccessTokenProvider, Optional_com_jetbrains_rdserver_rdPatchHandlers_BackendPatchAccessTokenProvider, Record<never, never>>;
   "com.intellij.rdserver.backendTypedActionExecutorDelegateHandler": ExtensionPoint<Required_com_jetbrains_rdserver_actions_BackendTypeKeyRequestProcessor_Handler, Optional_com_jetbrains_rdserver_actions_BackendTypeKeyRequestProcessor_Handler, Record<never, never>>;
   "com.intellij.rdserver.beContextProvider": ExtensionPoint<Required_com_jetbrains_rdserver_ui_BeBackendContextProvider, Optional_com_jetbrains_rdserver_ui_BeBackendContextProvider, Record<never, never>>;
-  "com.intellij.rdserver.benelux.view.provider": ExtensionPoint<Required_com_jetbrains_rdserver_lux_util_BeneluxViewProvider, Optional_com_jetbrains_rdserver_lux_util_BeneluxViewProvider, Record<never, never>>;
   "com.intellij.rdserver.documentExtensionsProvider": ExtensionPoint<Required_com_jetbrains_rdserver_document_BackendDocumentExtensionsProvider, Optional_com_jetbrains_rdserver_document_BackendDocumentExtensionsProvider, Record<never, never>>;
   "com.intellij.rdserver.documentProvider": ExtensionPoint<Required_com_jetbrains_rdserver_document_BackendDocumentProvider, Optional_com_jetbrains_rdserver_document_BackendDocumentProvider, Record<never, never>>;
   "com.intellij.rdserver.editorExtensionsProvider": ExtensionPoint<Required_com_jetbrains_rdserver_editors_BackendEditorExtensionsProvider, Optional_com_jetbrains_rdserver_editors_BackendEditorExtensionsProvider, Record<never, never>>;
@@ -10800,6 +11497,7 @@ export interface ExtensionPoints {
   "com.intellij.refactoring.copyHandler": ExtensionPoint<Required_com_intellij_refactoring_copy_CopyHandlerDelegate, Optional_com_intellij_refactoring_copy_CopyHandlerDelegate, Record<never, never>>;
   "com.intellij.refactoring.elementListenerProvider": ExtensionPoint<Required_com_intellij_refactoring_listeners_RefactoringElementListenerProvider, Optional_com_intellij_refactoring_listeners_RefactoringElementListenerProvider, Record<never, never>>;
   "com.intellij.refactoring.extractIncludeHandler": ExtensionPoint<Required_com_intellij_refactoring_RefactoringActionHandler, Optional_com_intellij_refactoring_RefactoringActionHandler, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
+  "com.intellij.refactoring.helper": ExtensionPoint<Required_com_intellij_refactoring_RefactoringHelper, Optional_com_intellij_refactoring_RefactoringHelper, Record<never, never>>;
   "com.intellij.refactoring.inlineHandler": ExtensionPoint<Required_com_intellij_lang_refactoring_InlineHandler, Optional_com_intellij_lang_refactoring_InlineHandler, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.refactoring.invertBoolean": ExtensionPoint<Required_com_intellij_refactoring_invertBoolean_InvertBooleanDelegate, Optional_com_intellij_refactoring_invertBoolean_InvertBooleanDelegate, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.refactoring.moveDirectoryWithClassesHelper": ExtensionPoint<Required_com_intellij_refactoring_move_moveClassesOrPackages_MoveDirectoryWithClassesHelper, Optional_com_intellij_refactoring_move_moveClassesOrPackages_MoveDirectoryWithClassesHelper, Record<never, never>>;
@@ -10812,11 +11510,16 @@ export interface ExtensionPoints {
   "com.intellij.regExpLanguageHost": ExtensionPoint<Required_org_intellij_lang_regexp_RegExpLanguageHost, Optional_org_intellij_lang_regexp_RegExpLanguageHost, { readonly forClass: string }>;
   "com.intellij.regExpMatcherProvider": ExtensionPoint<Required_org_intellij_lang_regexp_RegExpMatcherProvider, Optional_org_intellij_lang_regexp_RegExpMatcherProvider, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.regExpModifierProvider": ExtensionPoint<Required_org_intellij_lang_regexp_RegExpModifierProvider, Optional_org_intellij_lang_regexp_RegExpModifierProvider, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
+  "com.intellij.remote.credentialsLanguageContribution": ExtensionPoint<Required_com_intellij_remote_ext_CredentialsLanguageContribution, Optional_com_intellij_remote_ext_CredentialsLanguageContribution, Record<never, never>>;
+  "com.intellij.remote.credentialsType": ExtensionPoint<Required_com_intellij_remote_CredentialsType, Optional_com_intellij_remote_CredentialsType, Record<never, never>>;
   "com.intellij.remote.customDataContextSerializer": ExtensionPoint<Required_com_intellij_ide_CustomDataContextSerializer, Optional_com_intellij_ide_CustomDataContextSerializer, Record<never, never>>;
   "com.intellij.remote.pathMappingProvider": ExtensionPoint<Required_com_intellij_remote_PathMappingProvider, Optional_com_intellij_remote_PathMappingProvider, Record<never, never>>;
   "com.intellij.remoteDev.configureClientHook": ExtensionPoint<Required_com_intellij_remoteDev_downloader_ConfigureClientHook, Optional_com_intellij_remoteDev_downloader_ConfigureClientHook, Record<never, never>>;
+  "com.intellij.remoteServer.defaultConfigurable.includeServerType": ExtensionPoint<Required_com_intellij_remoteServer_ServerType, Optional_com_intellij_remoteServer_ServerType, Record<never, never>>;
   "com.intellij.remoteServer.deploymentConfiguration.stateProvider": ExtensionPoint<Required_com_intellij_remoteServer_impl_configuration_deployment_DeployToServerStateProvider, Optional_com_intellij_remoteServer_impl_configuration_deployment_DeployToServerStateProvider, Record<never, never>>;
+  "com.intellij.remoteServer.deploymentSource.type": ExtensionPoint<Required_com_intellij_remoteServer_configuration_deployment_DeploymentSourceType, Optional_com_intellij_remoteServer_configuration_deployment_DeploymentSourceType, Record<never, never>>;
   "com.intellij.remoteServer.runConfigurationExtension": ExtensionPoint<Required_com_intellij_remoteServer_impl_configuration_deployment_DeployToServerRunConfigurationExtension, Optional_com_intellij_remoteServer_impl_configuration_deployment_DeployToServerRunConfigurationExtension, Record<never, never>>;
+  "com.intellij.remoteServer.type": ExtensionPoint<Required_com_intellij_remoteServer_ServerType, Optional_com_intellij_remoteServer_ServerType, Record<never, never>>;
   "com.intellij.rename.inplace.resolveSnapshotProvider": ExtensionPoint<Required_com_intellij_refactoring_rename_ResolveSnapshotProvider, Optional_com_intellij_refactoring_rename_ResolveSnapshotProvider, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.intellij.rename.symbolRenameTargetFactory": ExtensionPoint<Required_com_intellij_refactoring_rename_symbol_SymbolRenameTargetFactory, Optional_com_intellij_refactoring_rename_symbol_SymbolRenameTargetFactory, Record<never, never>>;
   "com.intellij.renameFileActionProvider": ExtensionPoint<Required_com_intellij_refactoring_actions_RenameFileActionProvider, Optional_com_intellij_refactoring_actions_RenameFileActionProvider, Record<never, never>>;
@@ -10832,6 +11535,7 @@ export interface ExtensionPoints {
   "com.intellij.roots.watchedRootsProvider": ExtensionPoint<Required_com_intellij_openapi_roots_WatchedRootsProvider, Optional_com_intellij_openapi_roots_WatchedRootsProvider, Record<never, never>>;
   "com.intellij.runAnything.commandCustomizer": ExtensionPoint<Required_com_intellij_ide_actions_runAnything_commands_RunAnythingCommandCustomizer, Optional_com_intellij_ide_actions_runAnything_commands_RunAnythingCommandCustomizer, Record<never, never>>;
   "com.intellij.runAnything.commandHandler": ExtensionPoint<Required_com_intellij_ide_actions_runAnything_handlers_RunAnythingCommandHandler, Optional_com_intellij_ide_actions_runAnything_handlers_RunAnythingCommandHandler, Record<never, never>>;
+  "com.intellij.runAnything.executionProvider": ExtensionPoint<Required_com_intellij_ide_actions_runAnything_activity_RunAnythingProvider, Optional_com_intellij_ide_actions_runAnything_activity_RunAnythingProvider, Record<never, never>>;
   "com.intellij.runConfigurationBeforeRunProviderDelegate": ExtensionPoint<Required_com_intellij_execution_impl_RunConfigurationBeforeRunProviderDelegate, Optional_com_intellij_execution_impl_RunConfigurationBeforeRunProviderDelegate, Record<never, never>>;
   "com.intellij.runConfigurationProducer": ExtensionPoint<Required_com_intellij_execution_actions_RunConfigurationProducer, Optional_com_intellij_execution_actions_RunConfigurationProducer, Record<never, never>>;
   "com.intellij.runConfigurationProducerSuppressor": ExtensionPoint<Required_com_intellij_execution_RunConfigurationProducerSuppressor, Optional_com_intellij_execution_RunConfigurationProducerSuppressor, Record<never, never>>;
@@ -10858,6 +11562,7 @@ export interface ExtensionPoints {
   "com.intellij.search.optionContributor": ExtensionPoint<Required_com_intellij_ide_ui_search_SearchableOptionContributor, Optional_com_intellij_ide_ui_search_SearchableOptionContributor, Record<never, never>>;
   "com.intellij.search.projectOptionsTopHitProvider": ExtensionPoint<Required_com_intellij_ide_ui_OptionsSearchTopHitProvider_ProjectLevelProvider, Optional_com_intellij_ide_ui_OptionsSearchTopHitProvider_ProjectLevelProvider, Record<never, never>>;
   "com.intellij.search.topHitProvider": ExtensionPoint<Required_com_intellij_ide_SearchTopHitProvider, Optional_com_intellij_ide_SearchTopHitProvider, Record<never, never>>;
+  "com.intellij.searchEverywhere.itemsEqualityProvider": ExtensionPoint<Required_com_intellij_platform_searchEverywhere_equalityProviders_SeItemsEqualityProvider, Optional_com_intellij_platform_searchEverywhere_equalityProviders_SeItemsEqualityProvider, Record<never, never>>;
   "com.intellij.searchEverywhere.itemsProviderFactory": ExtensionPoint<Required_com_intellij_platform_searchEverywhere_SeItemsProviderFactory, Optional_com_intellij_platform_searchEverywhere_SeItemsProviderFactory, Record<never, never>>;
   "com.intellij.searchEverywhere.legacyItemPresentationProvider": ExtensionPoint<Required_com_intellij_platform_searchEverywhere_SeLegacyItemPresentationProvider, Optional_com_intellij_platform_searchEverywhere_SeLegacyItemPresentationProvider, Record<never, never>>;
   "com.intellij.searchEverywhere.tabFactory": ExtensionPoint<Required_com_intellij_platform_searchEverywhere_frontend_SeTabFactory, Optional_com_intellij_platform_searchEverywhere_frontend_SeTabFactory, Record<never, never>>;
@@ -10869,13 +11574,14 @@ export interface ExtensionPoints {
   "com.intellij.searchEverywhereRemoteConverter": ExtensionPoint<Required_com_intellij_ide_actions_searcheverywhere_remote_RemoteSearchEverywhereConverterSupplier, Optional_com_intellij_ide_actions_searcheverywhere_remote_RemoteSearchEverywhereConverterSupplier, Record<never, never>>;
   "com.intellij.searchEverywhereResultsEqualityProvider": ExtensionPoint<Required_com_intellij_ide_actions_searcheverywhere_SEResultsEqualityProvider, Optional_com_intellij_ide_actions_searcheverywhere_SEResultsEqualityProvider, Record<never, never>>;
   "com.intellij.searchScopesProvider": ExtensionPoint<Required_com_intellij_psi_search_SearchScopeProvider, Optional_com_intellij_psi_search_SearchScopeProvider, Record<never, never>>;
-  "com.intellij.searcheverywhere.ml.rankingModelLoader": ExtensionPoint<Required_com_intellij_searchEverywhereMl_ranking_core_model_SearchEverywhereMLRankingModelLoader, Optional_com_intellij_searchEverywhereMl_ranking_core_model_SearchEverywhereMLRankingModelLoader, Record<never, never>>;
   "com.intellij.selectInTarget": ExtensionPoint<Required_com_intellij_ide_SelectInTarget, Optional_com_intellij_ide_SelectInTarget, Record<never, never>>;
   "com.intellij.semContributor": ExtensionPoint<Required_com_intellij_semantic_SemContributor, Optional_com_intellij_semantic_SemContributor, Record<never, never>>;
+  "com.intellij.serviceViewContributor": ExtensionPoint<Required_com_intellij_execution_services_ServiceViewContributor, Optional_com_intellij_execution_services_ServiceViewContributor, Record<never, never>>;
   "com.intellij.settingsEntryPointActionProvider": ExtensionPoint<Required_com_intellij_ide_actions_SettingsEntryPointAction_ActionProvider, Optional_com_intellij_ide_actions_SettingsEntryPointAction_ActionProvider, Record<never, never>>;
   "com.intellij.settingsEntryPointIconCustomizer": ExtensionPoint<Required_com_intellij_ide_actions_SettingsEntryPointAction_IconCustomizer, Optional_com_intellij_ide_actions_SettingsEntryPointAction_IconCustomizer, Record<never, never>>;
   "com.intellij.severitiesProvider": ExtensionPoint<Required_com_intellij_codeInsight_daemon_impl_SeveritiesProvider, Optional_com_intellij_codeInsight_daemon_impl_SeveritiesProvider, Record<never, never>>;
   "com.intellij.sharedIndexDownloadExtension": ExtensionPoint<Required_com_intellij_indexing_shared_download_SharedIndexDownloadAuthProviderExtension, Optional_com_intellij_indexing_shared_download_SharedIndexDownloadAuthProviderExtension, Record<never, never>>;
+  "com.intellij.sharedIndexDumpCommand": ExtensionPoint<Required_com_intellij_indexing_shared_generator_DumpSharedIndexCommand, Optional_com_intellij_indexing_shared_generator_DumpSharedIndexCommand, Record<never, never>>;
   "com.intellij.sharedIndexHashExporter": ExtensionPoint<Required_com_intellij_indexing_shared_platform_hash_SharedIndexContentHashExporter, Optional_com_intellij_indexing_shared_platform_hash_SharedIndexContentHashExporter, Record<never, never>>;
   "com.intellij.sharedIndexHashProvider": ExtensionPoint<Required_com_intellij_indexing_shared_platform_hash_SharedIndexContentHashProvider, Optional_com_intellij_indexing_shared_platform_hash_SharedIndexContentHashProvider, Record<never, never>>;
   "com.intellij.sharedIndexLocalFinder": ExtensionPoint<Required_com_intellij_indexing_shared_local_SharedIndexLocalFinder, Optional_com_intellij_indexing_shared_local_SharedIndexLocalFinder, Record<never, never>>;
@@ -10883,6 +11589,7 @@ export interface ExtensionPoints {
   "com.intellij.sharedIndexSuggesterConfigurable": ExtensionPoint<Required_com_intellij_indexing_shared_download_SharedIndexSuggesterConfigurable, Optional_com_intellij_indexing_shared_download_SharedIndexSuggesterConfigurable, Record<never, never>>;
   "com.intellij.shellOccurrencesHighlightingSuppressor": ExtensionPoint<Required_com_intellij_sh_highlighting_ShOccurrencesHighlightingSuppressor, Optional_com_intellij_sh_highlighting_ShOccurrencesHighlightingSuppressor, Record<never, never>>;
   "com.intellij.smartPointer.anchorProvider": ExtensionPoint<Required_com_intellij_psi_impl_smartPointers_SmartPointerAnchorProvider, Optional_com_intellij_psi_impl_smartPointers_SmartPointerAnchorProvider, Record<never, never>>;
+  "com.intellij.smartSelectProvider": ExtensionPoint<Required_com_intellij_openapi_ide_SmartSelectProvider, Optional_com_intellij_openapi_ide_SmartSelectProvider, Record<never, never>>;
   "com.intellij.spellchecker.bundledDictionaryProvider": ExtensionPoint<Required_com_intellij_spellchecker_BundledDictionaryProvider, Optional_com_intellij_spellchecker_BundledDictionaryProvider, Record<never, never>>;
   "com.intellij.spellchecker.dictionary.checker": ExtensionPoint<Required_com_intellij_spellchecker_dictionary_DictionaryChecker, Optional_com_intellij_spellchecker_dictionary_DictionaryChecker, Record<never, never>>;
   "com.intellij.spellchecker.dictionary.customDictionaryProvider": ExtensionPoint<Required_com_intellij_spellchecker_dictionary_CustomDictionaryProvider, Optional_com_intellij_spellchecker_dictionary_CustomDictionaryProvider, Record<never, never>>;
@@ -10905,7 +11612,7 @@ export interface ExtensionPoints {
   "com.intellij.standardResourceProvider": ExtensionPoint<Required_com_intellij_javaee_StandardResourceProvider, Optional_com_intellij_javaee_StandardResourceProvider, Record<never, never>>;
   "com.intellij.startupWizardPages": ExtensionPoint<Required_com_intellij_ide_startup_importSettings_data_StartupWizardService, Optional_com_intellij_ide_startup_importSettings_data_StartupWizardService, Record<never, never>>;
   "com.intellij.statementUpDownMover": ExtensionPoint<Required_com_intellij_codeInsight_editorActions_moveUpDown_StatementUpDownMover, Optional_com_intellij_codeInsight_editorActions_moveUpDown_StatementUpDownMover, Record<never, never>>;
-  "com.intellij.station.core.handler": ExtensionPoint<Required_com_intellij_station_comms_common_api_StationServiceRequestHandler, Optional_com_intellij_station_comms_common_api_StationServiceRequestHandler, { readonly endpoint?: string }>;
+  "com.intellij.station.core.handler": ExtensionPoint<Required_com_intellij_station_comms_common_api_StationRestRequestHandler, Optional_com_intellij_station_comms_common_api_StationRestRequestHandler, { readonly endpoint?: string }>;
   "com.intellij.statistic.eventLog.eventLoggerProvider": ExtensionPoint<Required_com_intellij_internal_statistic_eventLog_StatisticsEventLoggerProvider, Optional_com_intellij_internal_statistic_eventLog_StatisticsEventLoggerProvider, Record<never, never>>;
   "com.intellij.statistician": ExtensionPoint<Required_com_intellij_psi_statistics_Statistician, Optional_com_intellij_psi_statistics_Statistician, { readonly key?: string }>;
   "com.intellij.statistics.collectorExtension": ExtensionPoint<Required_com_intellij_internal_statistic_service_fus_collectors_FeatureUsageCollectorExtension, Optional_com_intellij_internal_statistic_service_fus_collectors_FeatureUsageCollectorExtension, Record<never, never>>;
@@ -10913,6 +11620,7 @@ export interface ExtensionPoints {
   "com.intellij.statistics.validation.customValidationRuleFactory": ExtensionPoint<Required_com_intellij_internal_statistic_eventLog_validator_rules_impl_CustomValidationRuleFactory, Optional_com_intellij_internal_statistic_eventLog_validator_rules_impl_CustomValidationRuleFactory, Record<never, never>>;
   "com.intellij.statusBarWidgetFactory": ExtensionPoint<Required_com_intellij_openapi_wm_StatusBarWidgetFactory, Optional_com_intellij_openapi_wm_StatusBarWidgetFactory, Record<never, never>>;
   "com.intellij.statusBarWidgetProvider": ExtensionPoint<Required_com_intellij_openapi_wm_StatusBarWidgetProvider, Optional_com_intellij_openapi_wm_StatusBarWidgetProvider, Record<never, never>>;
+  "com.intellij.stepsBeforeRunProvider": ExtensionPoint<Required_com_intellij_execution_BeforeRunTaskProvider, Optional_com_intellij_execution_BeforeRunTaskProvider, Record<never, never>>;
   "com.intellij.stripTrailingSpacesFilterFactory": ExtensionPoint<Required_com_intellij_openapi_editor_StripTrailingSpacesFilterFactory, Optional_com_intellij_openapi_editor_StripTrailingSpacesFilterFactory, Record<never, never>>;
   "com.intellij.structuralsearch.filterProvider": ExtensionPoint<Required_com_intellij_structuralsearch_plugin_ui_filters_FilterProvider, Optional_com_intellij_structuralsearch_plugin_ui_filters_FilterProvider, Record<never, never>>;
   "com.intellij.structuralsearch.profile": ExtensionPoint<Required_com_intellij_structuralsearch_StructuralSearchProfile, Optional_com_intellij_structuralsearch_StructuralSearchProfile, Record<never, never>>;
@@ -10969,6 +11677,7 @@ export interface ExtensionPoints {
   "com.intellij.tslint.configDetector": ExtensionPoint<Required_com_intellij_lang_javascript_linter_tslint_config_TsLintConfigDetector, Optional_com_intellij_lang_javascript_linter_tslint_config_TsLintConfigDetector, Record<never, never>>;
   "com.intellij.typeDeclarationProvider": ExtensionPoint<Required_com_intellij_codeInsight_navigation_actions_TypeDeclarationProvider, Optional_com_intellij_codeInsight_navigation_actions_TypeDeclarationProvider, Record<never, never>>;
   "com.intellij.typeHierarchyProvider": ExtensionPoint<Required_com_intellij_ide_hierarchy_HierarchyProvider, Optional_com_intellij_ide_hierarchy_HierarchyProvider, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
+  "com.intellij.typescript.go.contentMappedFileSupport": ExtensionPoint<Required_com_intellij_lang_typescript_lsp_TypeScriptGoContentMappedFileSupport, Optional_com_intellij_lang_typescript_lsp_TypeScriptGoContentMappedFileSupport, Record<never, never>>;
   "com.intellij.typescript.kolar.transpiler": ExtensionPoint<Required_com_intellij_lang_typescript_kolar_KolarTranspiler, Optional_com_intellij_lang_typescript_kolar_KolarTranspiler, Record<never, never>>;
   "com.intellij.typingActionsExtension": ExtensionPoint<Required_com_intellij_codeInsight_editorActions_TypingActionsExtension, Optional_com_intellij_codeInsight_editorActions_TypingActionsExtension, Record<never, never>>;
   "com.intellij.ui.optionEditorProvider": ExtensionPoint<Required_com_intellij_openapi_options_OptionEditorProvider, Optional_com_intellij_openapi_options_OptionEditorProvider, { readonly forClass: string }>;
@@ -11025,6 +11734,7 @@ export interface ExtensionPoints {
   "com.intellij.vcsConfigurableProvider": ExtensionPoint<Required_com_intellij_openapi_vcs_VcsConfigurableProvider, Optional_com_intellij_openapi_vcs_VcsConfigurableProvider, Record<never, never>>;
   "com.intellij.vcsIgnoreChecker": ExtensionPoint<Required_com_intellij_openapi_vcs_VcsIgnoreChecker, Optional_com_intellij_openapi_vcs_VcsIgnoreChecker, Record<never, never>>;
   "com.intellij.vcsLogCommitStatusProvider": ExtensionPoint<Required_com_intellij_vcs_log_ui_frame_VcsCommitExternalStatusProvider, Optional_com_intellij_vcs_log_ui_frame_VcsCommitExternalStatusProvider, Record<never, never>>;
+  "com.intellij.vcsLogCustomColumn": ExtensionPoint<Required_com_intellij_vcs_log_ui_table_column_VcsLogCustomColumn, Optional_com_intellij_vcs_log_ui_table_column_VcsLogCustomColumn, Record<never, never>>;
   "com.intellij.vcsLogFileHistoryHandler": ExtensionPoint<Required_com_intellij_vcs_log_VcsLogFileHistoryHandler, Optional_com_intellij_vcs_log_VcsLogFileHistoryHandler, Record<never, never>>;
   "com.intellij.vcsPopupProvider": ExtensionPoint<Required_com_intellij_openapi_vcs_actions_VcsQuickListContentProvider, Optional_com_intellij_openapi_vcs_actions_VcsQuickListContentProvider, Record<never, never>>;
   "com.intellij.vcsRepositoryCreator": ExtensionPoint<Required_com_intellij_dvcs_repo_VcsRepositoryCreator, Optional_com_intellij_dvcs_repo_VcsRepositoryCreator, Record<never, never>>;
@@ -11056,8 +11766,10 @@ export interface ExtensionPoints {
   "com.intellij.workspaceModel.optionalExclusionContributor": ExtensionPoint<Required_com_intellij_workspaceModel_ide_OptionalExclusionContributor, Optional_com_intellij_workspaceModel_ide_OptionalExclusionContributor, Record<never, never>>;
   "com.intellij.writingAccessProvider": ExtensionPoint<Required_com_intellij_openapi_vfs_WritingAccessProvider, Optional_com_intellij_openapi_vfs_WritingAccessProvider, Record<never, never>>;
   "com.intellij.xdebugger.attachDebuggerProvider": ExtensionPoint<Required_com_intellij_xdebugger_attach_XAttachDebuggerProvider, Optional_com_intellij_xdebugger_attach_XAttachDebuggerProvider, Record<never, never>>;
+  "com.intellij.xdebugger.attachHostProvider": ExtensionPoint<Required_com_intellij_xdebugger_attach_XAttachHostProvider, Optional_com_intellij_xdebugger_attach_XAttachHostProvider, Record<never, never>>;
   "com.intellij.xdebugger.attachHostSettingsProvider": ExtensionPoint<Required_com_intellij_xdebugger_impl_ui_attach_dialog_extensions_XAttachHostSettingsProvider, Optional_com_intellij_xdebugger_impl_ui_attach_dialog_extensions_XAttachHostSettingsProvider, Record<never, never>>;
   "com.intellij.xdebugger.breakpointBehaviorPolicy": ExtensionPoint<Required_com_intellij_xdebugger_XBreakpointBehaviorPolicy, Optional_com_intellij_xdebugger_XBreakpointBehaviorPolicy, Record<never, never>>;
+  "com.intellij.xdebugger.breakpointGroupingRule": ExtensionPoint<Required_com_intellij_xdebugger_breakpoints_ui_XBreakpointGroupingRule, Optional_com_intellij_xdebugger_breakpoints_ui_XBreakpointGroupingRule, Record<never, never>>;
   "com.intellij.xdebugger.configurableProvider": ExtensionPoint<Required_com_intellij_xdebugger_settings_DebuggerConfigurableProvider, Optional_com_intellij_xdebugger_settings_DebuggerConfigurableProvider, Record<never, never>>;
   "com.intellij.xdebugger.controlExceptionBreakpointSupport": ExtensionPoint<Required_com_intellij_xdebugger_codeinsight_ControlExceptionBreakpointSupport, Optional_com_intellij_xdebugger_codeinsight_ControlExceptionBreakpointSupport, Record<never, never>>;
   "com.intellij.xdebugger.debuggerTabCustomizer": ExtensionPoint<Required_com_intellij_xdebugger_impl_ui_SessionTabComponentProvider, Optional_com_intellij_xdebugger_impl_ui_SessionTabComponentProvider, Record<never, never>>;
@@ -11067,6 +11779,7 @@ export interface ExtensionPoints {
   "com.intellij.xdebugger.inlineBreakpointsDisabler": ExtensionPoint<Required_com_intellij_xdebugger_breakpoints_InlineBreakpointsDisabler, Optional_com_intellij_xdebugger_breakpoints_InlineBreakpointsDisabler, Record<never, never>>;
   "com.intellij.xdebugger.inlineValuePopupProvider": ExtensionPoint<Required_com_intellij_xdebugger_impl_inline_InlineValuePopupProvider, Optional_com_intellij_xdebugger_impl_inline_InlineValuePopupProvider, Record<never, never>>;
   "com.intellij.xdebugger.nodeLinkActionProvider": ExtensionPoint<Required_com_intellij_xdebugger_impl_collection_visualizer_XDebuggerNodeLinkActionProvider, Optional_com_intellij_xdebugger_impl_collection_visualizer_XDebuggerNodeLinkActionProvider, Record<never, never>>;
+  "com.intellij.xdebugger.settings": ExtensionPoint<Required_com_intellij_xdebugger_settings_XDebuggerSettings, Optional_com_intellij_xdebugger_settings_XDebuggerSettings, Record<never, never>>;
   "com.intellij.xdebugger.textValueVisualizer": ExtensionPoint<Required_com_intellij_xdebugger_ui_TextValueVisualizer, Optional_com_intellij_xdebugger_ui_TextValueVisualizer, Record<never, never>>;
   "com.intellij.xdebugger.xTextValueModificationPreparatorProvider": ExtensionPoint<Required_com_intellij_xdebugger_frame_XValueTextModificationPreparatorProvider, Optional_com_intellij_xdebugger_frame_XValueTextModificationPreparatorProvider, Record<never, never>>;
   "com.intellij.xml.attributeDescriptorsProvider": ExtensionPoint<Required_com_intellij_xml_XmlAttributeDescriptorsProvider, Optional_com_intellij_xml_XmlAttributeDescriptorsProvider, Record<never, never>>;
@@ -11096,7 +11809,6 @@ export interface ExtensionPoints {
   "com.intellij.xmlStructureViewElementProvider": ExtensionPoint<Required_com_intellij_ide_structureView_xml_XmlStructureViewElementProvider, Optional_com_intellij_ide_structureView_xml_XmlStructureViewElementProvider, Record<never, never>>;
   "com.intellij.yaml.customStructureViewFactory": ExtensionPoint<Required_org_jetbrains_yaml_structureView_YAMLCustomStructureViewFactory, Optional_org_jetbrains_yaml_structureView_YAMLCustomStructureViewFactory, Record<never, never>>;
   "com.intellij.yaml.tagRecogniser": ExtensionPoint<Required_org_jetbrains_yaml_psi_YamlTagRecogniser, Optional_org_jetbrains_yaml_psi_YamlTagRecogniser, Record<never, never>>;
-  "com.jetbrains.daemonSshConfigProvider": ExtensionPoint<Required_com_intellij_platform_daemon_connection_api_SshConfigProvider, Optional_com_intellij_platform_daemon_connection_api_SshConfigProvider, Record<never, never>>;
   "com.jetbrains.fileUrlMapper": ExtensionPoint<Required_com_jetbrains_javascript_debugger_FileUrlMapper, Optional_com_jetbrains_javascript_debugger_FileUrlMapper, Record<never, never>>;
   "com.jetbrains.gatewayConnectionProvider": ExtensionPoint<Required_com_jetbrains_gateway_api_GatewayConnectionProvider, Optional_com_jetbrains_gateway_api_GatewayConnectionProvider, Record<never, never>>;
   "com.jetbrains.gatewayConnector": ExtensionPoint<Required_com_jetbrains_gateway_api_GatewayConnector, Optional_com_jetbrains_gateway_api_GatewayConnector, Record<never, never>>;
@@ -11105,7 +11817,10 @@ export interface ExtensionPoints {
   "com.jetbrains.gatewayRemoteRecentProjectsHelper": ExtensionPoint<Required_com_jetbrains_gateway_ssh_util_RemoteRecentProjectsHelperExtension, Optional_com_jetbrains_gateway_ssh_util_RemoteRecentProjectsHelperExtension, Record<never, never>>;
   "com.jetbrains.javaScriptDebugAware": ExtensionPoint<Required_com_jetbrains_javascript_debugger_JavaScriptDebugAware, Optional_com_jetbrains_javascript_debugger_JavaScriptDebugAware, Record<never, never>>;
   "com.jetbrains.javaScriptDebugEngine": ExtensionPoint<Required_com_intellij_javascript_debugger_JavaScriptDebugEngine, Optional_com_intellij_javascript_debugger_JavaScriptDebugEngine, Record<never, never>>;
+  "com.jetbrains.javaScriptRunnerContentProvider": ExtensionPoint<Required_com_intellij_javascript_debugger_RunnerContentProvider, Optional_com_intellij_javascript_debugger_RunnerContentProvider, Record<never, never>>;
   "com.jetbrains.liveEdit.compilerInvoker": ExtensionPoint<Required_com_intellij_util_Processor, Optional_com_intellij_util_Processor, Record<never, never>>;
+  "com.jetbrains.liveEdit.lookupSynchronizerFactory": ExtensionPoint<Required_com_jetbrains_liveEdit_rangeValue_RangeValueSynchronizerFactory, Optional_com_jetbrains_liveEdit_rangeValue_RangeValueSynchronizerFactory, Record<never, never>>;
+  "com.jetbrains.liveEdit.rangeValueSynchronizerFactory": ExtensionPoint<Required_com_jetbrains_liveEdit_rangeValue_RangeValueSynchronizerFactory, Optional_com_jetbrains_liveEdit_rangeValue_RangeValueSynchronizerFactory, Record<never, never>>;
   "com.jetbrains.liveEdit.synchronizer": ExtensionPoint<Required_com_jetbrains_liveEdit_PsiSynchronizer, Optional_com_jetbrains_liveEdit_PsiSynchronizer, Record<never, never>>;
   "com.jetbrains.liveEdit.updateConfigurationProvider": ExtensionPoint<Required_com_jetbrains_liveEdit_update_UpdateConfigurationProvider, Optional_com_jetbrains_liveEdit_update_UpdateConfigurationProvider, Record<never, never>>;
   "com.jetbrains.performancePlugin.commandProvider": ExtensionPoint<Required_com_jetbrains_performancePlugin_CommandProvider, Optional_com_jetbrains_performancePlugin_CommandProvider, Record<never, never>>;
@@ -11118,6 +11833,7 @@ export interface ExtensionPoints {
   "com.jetbrains.plugins.webDeployment.deploymentConfigurableTabProvider": ExtensionPoint<Required_com_jetbrains_plugins_webDeployment_ui_config_DeploymentConfigurableTabProvider, Optional_com_jetbrains_plugins_webDeployment_ui_config_DeploymentConfigurableTabProvider, Record<never, never>>;
   "com.jetbrains.plugins.webDeployment.uploadPostponer": ExtensionPoint<Required_com_jetbrains_plugins_webDeployment_UploadPostponer, Optional_com_jetbrains_plugins_webDeployment_UploadPostponer, Record<never, never>>;
   "com.jetbrains.plugins.webDeployment.uploadableRunConfigurationsFilter": ExtensionPoint<Required_com_jetbrains_plugins_webDeployment_UploadableRunConfigurationsFilter, Optional_com_jetbrains_plugins_webDeployment_UploadableRunConfigurationsFilter, Record<never, never>>;
+  "com.jetbrains.remoteDevExtension": ExtensionPoint<Required_com_jetbrains_toolbox_api_remoteDev_RemoteDevExtension, Optional_com_jetbrains_toolbox_api_remoteDev_RemoteDevExtension, Record<never, never>>;
   "com.jetbrains.remoteDevelopment.autoImportOptionsProvider": ExtensionPoint<Required_com_intellij_application_options_editor_AutoImportOptionsProvider, Optional_com_intellij_application_options_editor_AutoImportOptionsProvider, { readonly beta?: boolean; readonly bundle?: string; readonly children?: string; readonly childrenEPName?: string; readonly displayName?: string; readonly dynamic?: boolean; readonly groupId?: string; readonly groupWeight?: number; readonly id?: string; readonly implementation?: string; readonly key?: string; readonly newOptions?: boolean; readonly nonDefaultProject?: boolean; readonly parentId?: string; readonly promo?: boolean; readonly promoIcon?: string; readonly provider?: string; readonly searchableInActions?: boolean; readonly treeRenderer?: string }>;
   "com.jetbrains.remoteDevelopment.automaticRenamerFactory": ExtensionPoint<Required_com_intellij_refactoring_rename_naming_AutomaticRenamerFactory, Optional_com_intellij_refactoring_rename_naming_AutomaticRenamerFactory, Record<never, never>>;
   "com.jetbrains.remoteDevelopment.backgroundPostStartupActivity": ExtensionPoint<Required_com_intellij_openapi_startup_ProjectActivity, Optional_com_intellij_openapi_startup_ProjectActivity, Record<never, never>>;
@@ -11170,6 +11886,7 @@ export interface ExtensionPoints {
   "com.jetbrains.remoteDevelopment.lang.inspectionSuppressor": ExtensionPoint<Required_com_intellij_codeInspection_InspectionSuppressor, Optional_com_intellij_codeInspection_InspectionSuppressor, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.jetbrains.remoteDevelopment.lang.lineWrapStrategy": ExtensionPoint<Required_com_intellij_openapi_editor_LineWrapPositionStrategy, Optional_com_intellij_openapi_editor_LineWrapPositionStrategy, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.jetbrains.remoteDevelopment.lang.namesValidator": ExtensionPoint<Required_com_intellij_lang_refactoring_NamesValidator, Optional_com_intellij_lang_refactoring_NamesValidator, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
+  "com.jetbrains.remoteDevelopment.lang.rearranger": ExtensionPoint<Required_com_intellij_psi_codeStyle_arrangement_Rearranger, Optional_com_intellij_psi_codeStyle_arrangement_Rearranger, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.jetbrains.remoteDevelopment.lang.refactoringSupport": ExtensionPoint<Required_com_intellij_lang_refactoring_RefactoringSupportProvider, Optional_com_intellij_lang_refactoring_RefactoringSupportProvider, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.jetbrains.remoteDevelopment.lang.tokenSeparatorGenerator": ExtensionPoint<Required_com_intellij_lang_TokenSeparatorGenerator, Optional_com_intellij_lang_TokenSeparatorGenerator, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.jetbrains.remoteDevelopment.lang.treePatcher": ExtensionPoint<Required_com_intellij_psi_templateLanguages_TreePatcher, Optional_com_intellij_psi_templateLanguages_TreePatcher, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
@@ -11188,6 +11905,7 @@ export interface ExtensionPoints {
   "com.jetbrains.remoteDevelopment.postFormatProcessor": ExtensionPoint<Required_com_intellij_psi_impl_source_codeStyle_PostFormatProcessor, Optional_com_intellij_psi_impl_source_codeStyle_PostFormatProcessor, Record<never, never>>;
   "com.jetbrains.remoteDevelopment.postStartupActivity": ExtensionPoint<Required_com_intellij_openapi_startup_ProjectActivity, Optional_com_intellij_openapi_startup_ProjectActivity, Record<never, never>>;
   "com.jetbrains.remoteDevelopment.preFormatProcessor": ExtensionPoint<Required_com_intellij_psi_impl_source_codeStyle_PreFormatProcessor, Optional_com_intellij_psi_impl_source_codeStyle_PreFormatProcessor, Record<never, never>>;
+  "com.jetbrains.remoteDevelopment.project.root.unavailable": ExtensionPoint<Required_com_intellij_platform_ijent_community_impl_nio_IjentUnavailableHandler, Optional_com_intellij_platform_ijent_community_impl_nio_IjentUnavailableHandler, Record<never, never>>;
   "com.jetbrains.remoteDevelopment.projectIndexingActivityHistoryListener": ExtensionPoint<Required_com_intellij_util_indexing_diagnostic_ProjectIndexingActivityHistoryListener, Optional_com_intellij_util_indexing_diagnostic_ProjectIndexingActivityHistoryListener, Record<never, never>>;
   "com.jetbrains.remoteDevelopment.psi.batchReferenceProcessingSuppressor": ExtensionPoint<Required_com_intellij_psi_impl_PsiFileEx_BatchReferenceProcessingSuppressor, Optional_com_intellij_psi_impl_PsiFileEx_BatchReferenceProcessingSuppressor, Record<never, never>>;
   "com.jetbrains.remoteDevelopment.psi.fileReferenceHelper": ExtensionPoint<Required_com_intellij_psi_impl_source_resolve_reference_impl_providers_FileReferenceHelper, Optional_com_intellij_psi_impl_source_resolve_reference_impl_providers_FileReferenceHelper, Record<never, never>>;
@@ -11196,6 +11914,7 @@ export interface ExtensionPoints {
   "com.jetbrains.remoteDevelopment.refactoring.changeSignatureUsageProcessor": ExtensionPoint<Required_com_intellij_refactoring_changeSignature_ChangeSignatureUsageProcessor, Optional_com_intellij_refactoring_changeSignature_ChangeSignatureUsageProcessor, Record<never, never>>;
   "com.jetbrains.remoteDevelopment.refactoring.elementListenerProvider": ExtensionPoint<Required_com_intellij_refactoring_listeners_RefactoringElementListenerProvider, Optional_com_intellij_refactoring_listeners_RefactoringElementListenerProvider, Record<never, never>>;
   "com.jetbrains.remoteDevelopment.refactoring.extractIncludeHandler": ExtensionPoint<Required_com_intellij_refactoring_RefactoringActionHandler, Optional_com_intellij_refactoring_RefactoringActionHandler, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
+  "com.jetbrains.remoteDevelopment.refactoring.helper": ExtensionPoint<Required_com_intellij_refactoring_RefactoringHelper, Optional_com_intellij_refactoring_RefactoringHelper, Record<never, never>>;
   "com.jetbrains.remoteDevelopment.refactoring.inlineHandler": ExtensionPoint<Required_com_intellij_lang_refactoring_InlineHandler, Optional_com_intellij_lang_refactoring_InlineHandler, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "com.jetbrains.remoteDevelopment.referencesSearch": ExtensionPoint<Required_com_intellij_util_QueryExecutor, Optional_com_intellij_util_QueryExecutor, Record<never, never>>;
   "com.jetbrains.remoteDevelopment.regExpCapabilitiesProvider": ExtensionPoint<Required_org_intellij_lang_regexp_RegExpCapabilitiesProvider, Optional_org_intellij_lang_regexp_RegExpCapabilitiesProvider, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
@@ -11210,6 +11929,7 @@ export interface ExtensionPoints {
   "com.jetbrains.remoteDevelopment.renamerFactory": ExtensionPoint<Required_com_intellij_refactoring_rename_RenamerFactory, Optional_com_intellij_refactoring_rename_RenamerFactory, Record<never, never>>;
   "com.jetbrains.remoteDevelopment.requiredForSmartModeStartupActivity": ExtensionPoint<Required_com_intellij_openapi_startup_StartupActivity_RequiredForSmartMode, Optional_com_intellij_openapi_startup_StartupActivity_RequiredForSmartMode, Record<never, never>>;
   "com.jetbrains.remoteDevelopment.retypeFileAssistant": ExtensionPoint<Required_com_intellij_internal_retype_RetypeFileAssistant, Optional_com_intellij_internal_retype_RetypeFileAssistant, Record<never, never>>;
+  "com.jetbrains.remoteDevelopment.searchEverywhere.itemsEqualityProvider": ExtensionPoint<Required_com_intellij_platform_searchEverywhere_equalityProviders_SeItemsEqualityProvider, Optional_com_intellij_platform_searchEverywhere_equalityProviders_SeItemsEqualityProvider, Record<never, never>>;
   "com.jetbrains.remoteDevelopment.searchEverywhere.itemsProviderFactory": ExtensionPoint<Required_com_intellij_platform_searchEverywhere_SeItemsProviderFactory, Optional_com_intellij_platform_searchEverywhere_SeItemsProviderFactory, Record<never, never>>;
   "com.jetbrains.remoteDevelopment.searchEverywhere.legacyItemPresentationProvider": ExtensionPoint<Required_com_intellij_platform_searchEverywhere_SeLegacyItemPresentationProvider, Optional_com_intellij_platform_searchEverywhere_SeLegacyItemPresentationProvider, Record<never, never>>;
   "com.jetbrains.remoteDevelopment.searchEverywhere.tabFactory": ExtensionPoint<Required_com_intellij_platform_searchEverywhere_frontend_SeTabFactory, Optional_com_intellij_platform_searchEverywhere_frontend_SeTabFactory, Record<never, never>>;
@@ -11242,7 +11962,6 @@ export interface ExtensionPoints {
   "org.angular2.frameworkHandler": ExtensionPoint<Required_org_angular2_entities_Angular2FrameworkHandler, Optional_org_angular2_entities_Angular2FrameworkHandler, Record<never, never>>;
   "org.angular2.importsHandler": ExtensionPoint<Required_org_angular2_codeInsight_imports_Angular2ImportsHandler, Optional_org_angular2_codeInsight_imports_Angular2ImportsHandler, Record<never, never>>;
   "org.angular2.jsHandlersFactory": ExtensionPoint<Required_org_angular2_codeInsight_Angular2JSHandlersFactory, Optional_org_angular2_codeInsight_Angular2JSHandlersFactory, Record<never, never>>;
-  "org.angular2.templateScopesProvider": ExtensionPoint<Required_org_angular2_codeInsight_template_Angular2TemplateScopesProvider, Optional_org_angular2_codeInsight_template_Angular2TemplateScopesProvider, Record<never, never>>;
   "org.intellij.images.svgImageViewerProvider": ExtensionPoint<Required_org_intellij_images_editor_impl_SvgImageViewerProvider, Optional_org_intellij_images_editor_impl_SvgImageViewerProvider, Record<never, never>>;
   "org.intellij.intelliLang.fallbackInjectorSuppressor": ExtensionPoint<Required_org_intellij_plugins_intelliLang_inject_FallbackInjectorSuppressor, Optional_org_intellij_plugins_intelliLang_inject_FallbackInjectorSuppressor, { readonly factoryArgument?: string; readonly factoryClass?: string; readonly language: string }>;
   "org.intellij.intelliLang.languageSupport": ExtensionPoint<Required_org_intellij_plugins_intelliLang_inject_LanguageInjectionSupport, Optional_org_intellij_plugins_intelliLang_inject_LanguageInjectionSupport, Record<never, never>>;
@@ -11309,6 +12028,7 @@ export interface ExtensionPoints {
   "org.jetbrains.plugins.terminal.localTerminalCustomizer": ExtensionPoint<Required_org_jetbrains_plugins_terminal_LocalTerminalCustomizer, Optional_org_jetbrains_plugins_terminal_LocalTerminalCustomizer, Record<never, never>>;
   "org.jetbrains.plugins.terminal.openPredefinedTerminalProvider": ExtensionPoint<Required_org_jetbrains_plugins_terminal_ui_OpenPredefinedTerminalActionProvider, Optional_org_jetbrains_plugins_terminal_ui_OpenPredefinedTerminalActionProvider, Record<never, never>>;
   "org.jetbrains.plugins.terminal.shellExecOptionsCustomizer": ExtensionPoint<Required_org_jetbrains_plugins_terminal_startup_ShellExecOptionsCustomizer, Optional_org_jetbrains_plugins_terminal_startup_ShellExecOptionsCustomizer, Record<never, never>>;
+  "org.jetbrains.plugins.terminal.shellSupport": ExtensionPoint<Required_org_jetbrains_plugins_terminal_exp_completion_TerminalShellSupport, Optional_org_jetbrains_plugins_terminal_exp_completion_TerminalShellSupport, { readonly key?: string }>;
   "org.jetbrains.plugins.terminal.terminalSettingsProvider": ExtensionPoint<Required_com_intellij_terminal_frontend_settings_TerminalSettingsProvider, Optional_com_intellij_terminal_frontend_settings_TerminalSettingsProvider, Record<never, never>>;
   "org.jetbrains.plugins.terminal.workingDirectoryCustomizer": ExtensionPoint<Required_org_jetbrains_plugins_terminal_startup_TerminalWorkingDirectoryCustomizer, Optional_org_jetbrains_plugins_terminal_startup_TerminalWorkingDirectoryCustomizer, Record<never, never>>;
   "org.jetbrains.qodana.inspectionKts.btaCompiler": ExtensionPoint<Required_org_jetbrains_qodana_inspectionKts_api_bta_InspectionKtsBtaCompiler, Optional_org_jetbrains_qodana_inspectionKts_api_bta_InspectionKtsBtaCompiler, Record<never, never>>;

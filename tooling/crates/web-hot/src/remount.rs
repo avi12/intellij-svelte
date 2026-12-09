@@ -3,13 +3,13 @@
 use crate::app::MOUNTS_PATH;
 
 const IMPORT_START: &str = "import {";
-const IMPORT_FROM: &str = "from \"external:";
+const IMPORT_FROM: &str = "from \"";
 const IMPORT_END: &str = "\";";
-const SVELTE: &str = "/svelte/";
+const SVELTE: &str = "/node_modules/svelte/";
 const MOUNT: &str = "mount";
 const ALIAS: &str = " as ";
 
-/// `import { a, mount as b } from "external:<svelte>";`, taken apart around its `mount`.
+/// `import { a, mount as b } from "<svelte>";`, taken apart around its `mount`.
 struct MountImport<'a> {
     before: &'a str,
     others: Vec<&'a str>,
@@ -75,7 +75,7 @@ pub(crate) fn remounting(code: &str) -> Option<String> {
     let others: String = others.iter().flat_map(|name| [*name, ", "]).collect();
     Some(format!(
         "{before}import {{ {others}mount as __webHotMount, tick as __webHotTick, \
-         unmount as __webHotUnmount }} from \"external:{target}\";\
+         unmount as __webHotUnmount }} from \"{target}\";\
          import {{ createMounts }} from \"{MOUNTS_PATH}\";\
          const {{ mount: {local}, unmountAll: __webHotUnmountAll }} = createMounts({{ \
          mount: __webHotMount, tick: __webHotTick, unmount: __webHotUnmount }});\

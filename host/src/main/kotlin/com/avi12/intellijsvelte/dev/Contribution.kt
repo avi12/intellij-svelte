@@ -43,8 +43,12 @@ internal data class Contribution(
       return "${kind.wireName} ${point.orEmpty()} $xml $stamps"
     }
 
-  /** Whether the host can take back the jar's registration of it: an extension of a point that may change. */
-  val isWithdrawable: Boolean get() = kind == ContributionKind.EXTENSION && point != null && isDynamic
+  /** Whether the host can take back the jar's registration of it: a point, or an extension of a point that may change. */
+  val isWithdrawable: Boolean
+    get() {
+      val isChangingExtension = kind == ContributionKind.EXTENSION && point != null && isDynamic
+      return isChangingExtension || kind == ContributionKind.EXTENSION_POINT
+    }
 
   /** How the console names it: the point or the kind, and the element's id when it has one. */
   val label: String

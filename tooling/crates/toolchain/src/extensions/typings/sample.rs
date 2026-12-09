@@ -150,15 +150,14 @@ pub(crate) fn dummy_attributes(model: &IndexedModel, name: &str) -> OrderedMap<V
     attributes
 }
 
-fn try_plan(model: &IndexedModel, name: &str) -> SampleResult {
+fn try_plan(model: &IndexedModel, name: &str, rules: &PointRules) -> SampleResult {
     let category = category_of(model, name).map_or(REFUSED, Category::as_str);
     let extension = RawExtension::bare(name.to_owned(), dummy_attributes(model, name));
     let id = format!("sample-{}", name.replace('.', "-"));
-    let (planned, reason) =
-        match plan_extension(model, &extension, &id, &PointRules::default(), false) {
-            Ok(planned) => (Some(planned), None),
-            Err(reason) => (None, Some(reason)),
-        };
+    let (planned, reason) = match plan_extension(model, &extension, &id, rules, false) {
+        Ok(planned) => (Some(planned), None),
+        Err(reason) => (None, Some(reason)),
+    };
     SampleResult {
         point: name.to_owned(),
         category,
@@ -169,12 +168,19 @@ fn try_plan(model: &IndexedModel, name: &str) -> SampleResult {
 
 /// Plans a sample of the model's points: the catalog's working points first, then classes drawn evenly from every
 /// category of base type (skipping points that are refused) up to `count`, then examples of every way a point is
-/// refused, each with its reason.
+/// refused, each with its reason. Without a count every point is planned.
 pub(crate) fn plan_sample(
     model: &IndexedModel,
-    count: usize,
+    wanted: Option<usize>,
     catalog: &[CatalogEntry],
+    rules: &PointRules,
 ) -> Vec<SampleResult> {
+    let Some(count) = wanted else {
+        return sorted_points(model)
+            .par_iter()
+            .map(|point| try_plan(model, &point.name, rules))
+            .collect();
+    };
     let points = sorted_points(model);
     let categories: Vec<Option<Category>> = points
         .par_iter()
@@ -224,7 +230,7 @@ pub(crate) fn plan_sample(
             if is_skipped {
                 continue;
             }
-            let result = try_plan(model, next);
+            let result = try_plan(model, next, rules);
             if result.planned.is_some() {
                 results.push(result);
             }
@@ -232,7 +238,7 @@ pub(crate) fn plan_sample(
     }
     let refusals: Vec<SampleResult> = refusal_examples(model)
         .into_par_iter()
-        .map(|name| try_plan(model, name))
+        .map(|name| try_plan(model, name, rules))
         .collect();
     results.extend(refusals);
     results

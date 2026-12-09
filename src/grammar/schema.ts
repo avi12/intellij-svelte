@@ -110,13 +110,35 @@ const namedRuleSchema = z.strictObject({
 
 const spacedSchema = z.array(z.string().min(1)).default([]);
 
+/** When the formatter puts the items of a node on lines of their own. */
+export const WrapStyle = {
+  /** The items past the right margin move to new lines. */
+  IF_LONG: "ifLong",
+  /** Every item gets its own line once the node does not fit. */
+  CHOP_DOWN: "chopDown",
+  ALWAYS: "always"
+} as const;
+/** A value of {@link WrapStyle}. */
+export type WrapStyle = (typeof WrapStyle)[keyof typeof WrapStyle];
+
 const formatSchema = z.strictObject({
   indent: z.array(z.string()).default([]),
   spaceAround: spacedSchema,
   spaceBefore: spacedSchema,
   spaceAfter: spacedSchema,
   noSpaceBefore: spacedSchema,
-  noSpaceAfter: spacedSchema
+  noSpaceAfter: spacedSchema,
+  /** The rules whose items wrap, and when; the right margin is the code style's. */
+  wrap: z.record(z.string(), z.enum(WrapStyle)).default({}),
+  /** The rules whose items on lines of their own line up under the first. */
+  align: z.array(z.string()).default([])
+});
+
+const templateLanguageSchema = z.strictObject({
+  /** The token whose text is the other language, such as the markup between the template's tags. */
+  content: z.string(),
+  /** The IDE's id of that language, such as `HTML`, `XML`, `JSON` or `Markdown`. */
+  language: z.string().min(1)
 });
 
 /** How the IDE's formatter lays a language out. */
@@ -152,7 +174,8 @@ export const grammarSchema = z.strictObject({
   exports: z.array(z.string()).default([]),
   format: formatSchema.nullable().default(null),
   quotes: z.array(z.string().length(1, "a quote is one character")).default([]),
-  sample: z.string().nullable().default(null)
+  sample: z.string().nullable().default(null),
+  template: templateLanguageSchema.nullable().default(null)
 });
 
 /** A grammar as data, as `defineGrammar` returns it. */

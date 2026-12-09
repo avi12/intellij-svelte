@@ -4,7 +4,8 @@ use crate::remount::remounting;
 
 #[test]
 fn a_mount_imported_beside_other_names_is_remembered() {
-    let code = "import { tick, mount as render, unmount } from \"external:/x/svelte/index.js\";\
+    let code =
+        "import { tick, mount as render, unmount } from \"/x/node_modules/svelte/index.js\";\
                 render(App);";
     let mounting = remounting(code).unwrap();
     assert!(mounting.contains("import { tick, unmount, mount as __webHotMount,"));
@@ -14,8 +15,8 @@ fn a_mount_imported_beside_other_names_is_remembered() {
 
 #[test]
 fn a_mount_of_something_else_is_left_alone() {
-    assert!(remounting("import { mount } from \"external:/x/vue/index.js\";").is_none());
-    assert!(remounting("import { tick } from \"external:/x/svelte/index.js\";").is_none());
+    assert!(remounting("import { mount } from \"/x/vue/index.js\";").is_none());
+    assert!(remounting("import { tick } from \"/x/node_modules/svelte/index.js\";").is_none());
 }
 
 #[test]

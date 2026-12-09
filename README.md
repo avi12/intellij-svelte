@@ -140,8 +140,11 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.point.ts`               | An extension point of your own: `export const point = defineExtensionPoint({ name, methods })`                                                                       |
 | `<name>.theme.ts`               | A theme: `export const theme = defineTheme({ name, colors, ui, editorScheme })`; no `isDark` makes light and dark                                                    |
 | `<name>.postfix.ts`             | Postfix completion, `expr.key`: `definePostfixTemplates({ filePatterns, languages, templates })`                                                                     |
+| `<name>.surround.ts`            | Surround With: `defineSurroundTemplates({ filePatterns, languages, templates })`                                                                                     |
+| `<name>.template-functions.ts`  | Live template functions: `defineTemplateFunctions({ functions })`                                                                                                    |
+| `<name>.hierarchy.ts`           | Type and Call Hierarchy: `defineHierarchy({ filePatterns, languages, prepare, type, call })`                                                                         |
 | `<name>.rename.ts`              | Shift+F6 as text edits, with a preview: `defineRename({ filePatterns, prepare, run })`                                                                               |
-| `<name>.refactoring.ts`         | Extract and Inline as text edits: `defineRefactorings({ filePatterns, languages, extractVariable, inline })`                                                         |
+| `<name>.refactoring.ts`         | Extract, Inline, Move, Change Signature: `defineRefactorings({ filePatterns, languages, move })`                                                                     |
 | `<name>.column.ts`              | A column of the VCS Log: `defineLogColumn({ title, values })`                                                                                                        |
 | `<name>.vcs.ts`                 | A version control: `export const vcs = defineVcs({ name, rootMarker, changes, contentBefore, commit })`                                                              |
 | `<name>.buildsystem.ts`         | A build system the IDE imports projects of, like Gradle's: `defineBuildSystem({ name, projectFile, resolve, run })`                                                  |

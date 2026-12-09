@@ -30,6 +30,12 @@ export function isSvelteFile(location: string) {
   return SVELTE_COMPONENT.test(location) || SVELTE_MODULE.test(location);
 }
 
+// The project's own filter still hears every warning that is kept, and may drop more.
+function combinedFilter(projectFilter: unknown) {
+  return (warning: { code: string }) =>
+    isRelevantWarning(warning) && (typeof projectFilter !== "function" || Boolean(projectFilter(warning)));
+}
+
 // A component's `<style>` is not Svelte's: it is a stylesheet of the whole tree, read by the style engine, and Svelte
 // would drop the selectors it cannot find an element for (every component of the tree is a component, not an
 // element). It is blanked out, keeping the lines, and registered by the module the component imports.
@@ -120,7 +126,7 @@ export function compileSvelte({
       css: "external",
       dev: isDevelopment,
       hmr: isDevelopment,
-      warningFilter: isRelevantWarning
+      warningFilter: combinedFilter(compilerOptions["warningFilter"])
     }).js;
     // The map goes last: a source map comment counts only at the end of a module.
     return [

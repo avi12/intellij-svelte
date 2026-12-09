@@ -9,9 +9,11 @@ import { bindKind } from "./definition.ts";
 import type { EntrypointKind } from "./definition.ts";
 import { EXECUTION_PROVIDER_KINDS } from "./execution/execution-provider-kinds.ts";
 import { runConfigurationKind } from "./execution/run-configuration.ts";
+import { ideTestKind } from "./execution/tests/ide-test.ts";
 import { extensionKind } from "./extension.ts";
 import { EDITING_KINDS } from "./language/editing/editing-kinds.ts";
 import { injectionKind } from "./language/injection.ts";
+import { hierarchyKind } from "./language/insight/hierarchy.ts";
 import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
 import { indexKind } from "./navigation/file-index.ts";
 import { NAVIGATION_KINDS } from "./navigation/navigation-kinds.ts";
@@ -45,6 +47,7 @@ export const KINDS: readonly EntrypointKind[] = [
   bindKind(themeKind),
   bindKind(styledThemeKind),
   ...LANGUAGE_KINDS,
+  bindKind(hierarchyKind),
   bindKind(fileIconsKind),
   bindKind(editorTabsKind),
   bindKind(projectBadgesKind),
@@ -66,5 +69,6 @@ export const KINDS: readonly EntrypointKind[] = [
   bindKind(buildSystemKind),
   bindKind(buildToolKind),
   bindKind(runConfigurationKind),
+  bindKind(ideTestKind),
   ...EXECUTION_PROVIDER_KINDS
 ];

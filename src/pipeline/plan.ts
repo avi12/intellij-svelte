@@ -5,6 +5,7 @@ import type { ResolvedConfig } from "#src/entrypoints/options.js";
 import { pluginAliases } from "./bundle/aliases.ts";
 import type { Entrypoint, KindPlan } from "./kinds/definition.ts";
 import { KINDS } from "./kinds/kinds.ts";
+import { checkFacetSettings } from "./kinds/project/model/facet.ts";
 import { createEntryLoader } from "./load/entry-loader.ts";
 
 const moduleSchema = z.record(z.string(), z.unknown());
@@ -56,6 +57,10 @@ async function readPlan({
   config: ResolvedConfig;
   exportsOf: (file: string) => Promise<Record<string, unknown>>;
 }) {
+  await checkFacetSettings({
+    entrypoints,
+    exportsOf
+  });
   const plan: BuildPlan = await Promise.all(
     KINDS.map(kind =>
       kind.plan({

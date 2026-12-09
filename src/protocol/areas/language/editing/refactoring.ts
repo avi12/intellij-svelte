@@ -10,10 +10,12 @@ export const RefactoringAction = {
   EXTRACT_VARIABLE: "extractVariable",
   EXTRACT_METHOD: "extractMethod",
   INTRODUCE_CONSTANT: "introduceConstant",
-  INLINE: "inline"
+  INLINE: "inline",
+  MOVE: "move",
+  CHANGE_SIGNATURE: "changeSignature"
 } as const;
 
-/** Refactorings: the host sends `refactor` on Extract Variable, Extract Method, Introduce Constant or Inline. */
+/** Refactorings: the host sends `refactor` on Extract, Introduce Constant, Inline, Move or Change Signature. */
 export const RefactoringMessageType = {
   REFACTOR: "refactor"
 } as const;
@@ -21,7 +23,7 @@ export const RefactoringMessageType = {
 const refactoringRequestSchema = positionRequestSchema.extend({
   ...textRangeSchema.shape,
   action: z.enum(RefactoringAction),
-  /** The name the user typed, for the extractions. */
+  /** What the user typed: a name, the destination of a move or the new signature. Empty for inline. */
   name: z.string()
 });
 

@@ -8,27 +8,51 @@ use crate::extensions::jvm::signature::{JvmType, TypeArgument, Variance};
 /// How many type arguments a class takes; a raw use of a generic class is written with stars.
 pub(crate) type Arity<'a> = &'a (dyn Fn(&str) -> usize + Sync);
 
-/// The arity of a lookup that knows no generic class.
-pub(crate) fn no_arity(_name: &str) -> usize {
-    0
-}
-
 /// A type or member the generated Kotlin cannot spell; the message says why, for the build error.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Unsupported(pub(crate) String);
 
 /// What each type variable of a class stands for: the Kotlin text its type argument is written as.
 #[derive(Debug, Clone, Default)]
-pub(crate) struct TypeEnvironment(Vec<(Arc<str>, String)>);
+pub(crate) struct TypeEnvironment {
+    entries: Vec<(Arc<str>, String)>,
+    /// What the JVM types a variable as, where an argument says more than `Any`.
+    erasures: Vec<(Arc<str>, JvmType)>,
+}
 
 impl TypeEnvironment {
     /// An environment from its entries; a repeated name means its last text.
     pub(crate) fn new(entries: Vec<(Arc<str>, String)>) -> Self {
-        Self(entries)
+        Self {
+            entries,
+            erasures: Vec::new(),
+        }
     }
 
-    fn get(&self, name: &str) -> Option<&str> {
-        self.0
+    /// The same environment where the variables are also given their JVM types.
+    pub(crate) fn erased_as(mut self, erasures: Vec<(Arc<str>, JvmType)>) -> Self {
+        self.erasures = erasures;
+        self
+    }
+
+    /// The environment with more variables in scope, each given as its text and name.
+    pub(crate) fn with(&self, more: impl Iterator<Item = (String, Arc<str>)>) -> Self {
+        let mut inner = self.clone();
+        inner.entries.extend(more.map(|(text, name)| (name, text)));
+        inner
+    }
+
+    /// What the JVM types a variable as, when an argument says.
+    pub(crate) fn erasure(&self, name: &str) -> Option<&JvmType> {
+        self.erasures
+            .iter()
+            .rev()
+            .find(|(variable, _)| &**variable == name)
+            .map(|(_, jvm_type)| jvm_type)
+    }
+
+    pub(crate) fn get(&self, name: &str) -> Option<&str> {
+        self.entries
             .iter()
             .rev()
             .find(|(variable, _)| &**variable == name)
@@ -74,6 +98,7 @@ fn kotlin_name(name: &str) -> Option<&'static str> {
         "java.lang.Float" => "Float",
         "java.lang.Iterable" => "Iterable",
         "java.lang.Comparable" => "Comparable",
+        "java.lang.annotation.Annotation" => "Annotation",
         "java.lang.Throwable" => "Throwable",
         "java.util.Collection" => "Collection",
         "java.util.List" => "List",
@@ -106,7 +131,7 @@ fn mutable_name(kotlin: &str) -> Option<&'static str> {
     })
 }
 
-fn is_function_type(name: &str) -> bool {
+pub(crate) fn is_function_type(name: &str) -> bool {
     name.strip_prefix("kotlin.jvm.functions.Function")
         .is_some_and(|digits| {
             !digits.is_empty() && digits.chars().all(|digit| digit.is_ascii_digit())
@@ -246,6 +271,7 @@ pub(crate) fn write_kotlin_type(
             }
         }
         JvmType::Class { name, args } => write_class(out, name, args, context)?,
+        JvmType::Spelled { text } => out.push_str(text),
     }
     Ok(())
 }

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { classFactsSchema, kotlinMemberSchema } from "./kotlin.ts";
+
 // The shape of model.json, which tooling/metadata writes from an IDE's own
 // descriptors and class files. This schema is the one place it is typed.
 
@@ -7,7 +9,7 @@ import { z } from "zod";
 export const PLATFORM_PLUGIN = "com.intellij";
 
 /** The version of the model's shape; a cached model of another version is dumped again. */
-const MODEL_SCHEMA_VERSION = 1;
+export const MODEL_SCHEMA_VERSION = 2 as const;
 
 /** Where an extension point or a listener lives. */
 export const Area = {
@@ -111,7 +113,9 @@ const memberSchema = z.object({
     z.object({
       name: z.string().optional(),
       type: z.string(),
-      isNullable: z.boolean().optional()
+      isNullable: z.boolean().optional(),
+      /** The type arguments a type annotation marks nullable, by position. */
+      nullableArguments: z.array(z.number()).optional()
     })
   ),
   returnType: z.string(),
@@ -120,8 +124,8 @@ const memberSchema = z.object({
   isAbstract: z.boolean(),
   /** A final method cannot be overridden; a model dumped before this field was added leaves it out. */
   isFinal: z.boolean().optional(),
-  /** In a Kotlin type: whether a getter is a property's, which is overridden as `override val`. Else null or absent. */
-  isKotlinProperty: z.boolean().nullish(),
+  /** What Kotlin declares, for a member of a Kotlin type. */
+  kotlin: kotlinMemberSchema.optional(),
   isSuspend: z.boolean(),
   apiStatus: apiStatusSchema
 });
@@ -144,7 +148,9 @@ export const modelSchema = z.object({
   depth: z.number(),
   extensionPoints: z.array(extensionPointSchema),
   listenerTopics: z.array(listenerTopicSchema),
-  types: z.array(typeSchema)
+  types: z.array(typeSchema),
+  /** By binary name, the classes signatures name that are generic, `internal`, sealed or value classes. */
+  classes: z.record(z.string(), classFactsSchema)
 });
 
 /** The metadata model of an IDE build. */

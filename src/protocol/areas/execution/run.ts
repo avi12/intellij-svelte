@@ -35,7 +35,9 @@ export const runCommandSchema = z.object({
 const runRequestSchema = z.object({
   type: z.string().min(1),
   options: runOptionsSchema,
-  projectPath: z.string().nullable()
+  projectPath: z.string().nullable(),
+  /** The suites and name of each test to run again; left out for a plain run. */
+  failed: z.array(z.array(z.string())).optional()
 });
 
 const produceRequestSchema = z.object({
@@ -65,7 +67,9 @@ const gutterSchema = z.object({
     z.object({
       offset: z.number().int().nonnegative(),
       name: z.string().min(1),
-      options: runOptionsSchema
+      options: runOptionsSchema,
+      /** The address of the test on the line, whose last result the icon shows. */
+      testUrl: z.string().optional()
     })
   )
 });

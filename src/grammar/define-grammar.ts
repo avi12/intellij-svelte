@@ -4,7 +4,7 @@
 import { z } from "zod";
 
 import { type RuleInput, toRule } from "./rules.ts";
-import { type GrammarFormat, grammarSchema, type RuleExpression, RuleType } from "./schema.ts";
+import { type GrammarFormat, grammarSchema, type RuleExpression, RuleType, type WrapStyle } from "./schema.ts";
 import type { TokenColor } from "./token-color.ts";
 
 /** A token with more to say than its pattern. */
@@ -84,7 +84,8 @@ export function defineGrammar<TokenName extends string, RuleName extends string>
   exports = [],
   format,
   quotes = [],
-  sample
+  sample,
+  template
 }: {
   /** The tokens, by name: a regular expression, or one with a color or skipped. */
   tokens: Readonly<Record<TokenName, RegExp | TokenDefinition>>;
@@ -105,11 +106,23 @@ export function defineGrammar<TokenName extends string, RuleName extends string>
   /** The declaring rules whose names at the top of a file are seen from the language's other files. */
   exports?: readonly NoInfer<RuleName>[];
   /** What Reformat Code and Enter do; left out, they leave the text as it is. */
-  format?: Omit<GrammarFormat, "indent"> & { readonly indent?: NoInfer<RuleName>[] };
+  format?: Omit<GrammarFormat, "indent" | "wrap" | "align"> & {
+    readonly indent?: NoInfer<RuleName>[];
+    readonly wrap?: Readonly<Partial<Record<NoInfer<RuleName>, WrapStyle>>>;
+    readonly align?: NoInfer<RuleName>[];
+  };
   /** The characters typed in pairs, such as `"`. */
   quotes?: readonly string[];
   /** The text of the language's color settings page. */
   sample?: string;
+  /**
+   * For a template language: the token whose text is another language, which the IDE then parses, highlights and
+   * completes as that language.
+   */
+  template?: {
+    readonly content: NoInfer<TokenName>;
+    readonly language: string;
+  };
 }) {
   const ruleNames = keysOf(rules);
   const ruleReferences = referencesTo<TokenName | RuleName>([...keysOf(tokens), ...ruleNames]);
@@ -129,6 +142,7 @@ export function defineGrammar<TokenName extends string, RuleName extends string>
     exports,
     format: format ?? null,
     quotes,
-    sample: sample ?? null
+    sample: sample ?? null,
+    template: template ?? null
   });
 }

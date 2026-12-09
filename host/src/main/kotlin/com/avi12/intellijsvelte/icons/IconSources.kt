@@ -29,6 +29,7 @@ internal object IconSources {
     if (isUnreadable) {
       return null
     }
-    return runCatching { IconLoader.findIcon(file.toUri().toURL()) }.getOrNull()
+    // Not from the IDE's cache, which is by address: the file is read as it is now each time it is named
+    return runCatching { IconLoader.findIcon(file.toUri().toURL(), false) }.getOrNull()
   }
 }

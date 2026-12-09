@@ -8,6 +8,7 @@ export const Command = {
   PREPARE: "prepare",
   BUILD: "build",
   DEV: "dev",
+  TEST: "test",
   METADATA: "metadata",
   SIGN: "sign",
   PUBLISH: "publish"
@@ -22,6 +23,8 @@ export const USAGE = [
   "           --sandbox: run a sandbox IDE with the plugin instead",
   "           --open <project folder>: with --sandbox, the project it opens, instead of the plugin's own folder",
   "           --no-hot-fields: leave the host's classes as built; adding a field to one then waits for a restart",
+  "  test     run the plugin's .ide-test.ts files in a sandbox IDE (--open <project folder>: the project it opens)",
+  "           --watch: keep the IDE open and run a file's tests again as it is edited",
   "  build    build the plugin zip (in <outDir>/host/build/distributions)",
   "  prepare  only generate the host project and the bundle",
   "  sign     sign the built zip into <name>-signed.zip, with CERTIFICATE_CHAIN and PRIVATE_KEY (or *_FILE), PRIVATE_KEY_PASSWORD",
@@ -70,6 +73,10 @@ export function readArguments() {
         "no-hot-fields": {
           type: "boolean",
           default: false
+        },
+        // Keeps the IDE of `test` open and reruns tests as they are edited.
+        watch: {
+          type: "boolean"
         },
         // The project the sandbox of `dev` opens, to try the plugin on.
         open: {

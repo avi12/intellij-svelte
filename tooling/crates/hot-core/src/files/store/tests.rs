@@ -120,3 +120,58 @@ fn a_failed_module_is_retried_when_files_appear() {
     );
     assert!(load(&mut store, &main).is_ok());
 }
+
+#[test]
+fn a_file_asked_about_in_a_way_of_the_hosts_goes_to_the_compiler_with_its_query() {
+    let project = Project::new(&[
+        ("main.ts", "import \"./a.ts?worker\";"),
+        ("a.ts", "export {};"),
+    ]);
+    let mut store = store(&project);
+    load(&mut store, &project.id("main.ts")).unwrap();
+    let id = store
+        .module(&project.id("main.ts"))
+        .unwrap()
+        .imports
+        .iter()
+        .next()
+        .unwrap()
+        .clone();
+    assert!(id.as_str().ends_with("a.ts?worker"), "{id}");
+    let Load::Compile { pending, .. } = store.load(&id).unwrap() else {
+        unreachable!("only the host knows what the query means");
+    };
+    assert_eq!(pending.id, id);
+}
+
+#[test]
+fn tsx_is_a_script_whose_jsx_runtime_the_tsconfig_names() {
+    let project = Project::new(&[
+        ("main.ts", ""),
+        (
+            "tsconfig.json",
+            r#"{"compilerOptions":{"jsxImportSource":"preact"}}"#,
+        ),
+        (
+            "node_modules/preact/package.json",
+            r#"{"name":"preact","exports":{"./jsx-runtime":"./jsx.js"}}"#,
+        ),
+        ("node_modules/preact/jsx.js", ""),
+        (
+            "View.tsx",
+            "export const View = (name: string) => <p>{name}</p>;",
+        ),
+    ]);
+    let mut store = store(&project);
+    let view = project.id("View.tsx");
+    assert!(matches!(
+        store.load(&view).unwrap(),
+        Load::Ready { is_new: true }
+    ));
+    let code = store.module(&view).unwrap().code;
+    assert!(code.contains("node_modules/preact/jsx.js"), "{code}");
+    assert!(
+        !code.contains("<p>") && !code.contains(": string"),
+        "{code}"
+    );
+}

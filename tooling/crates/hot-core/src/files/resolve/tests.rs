@@ -113,3 +113,36 @@ fn a_query_stays_on_the_id_and_makes_a_dependency_the_servers() {
         assert!(id.as_str().ends_with(file), "{id}");
     }
 }
+
+#[test]
+fn a_query_the_server_does_not_answer_stays_on_the_id() {
+    let project = project();
+    let resolver = ProjectResolver::new(&project.config());
+    let main = project.id("src/main.ts");
+    for (specifier, file) in [
+        (
+            "./Panel.svelte?component&x=1",
+            "src/Panel.svelte?component&x=1",
+        ),
+        ("./format?worker", "src/format.ts?worker"),
+        ("kit?inline", "node_modules/kit/dev.js?inline"),
+    ] {
+        let found = resolver.resolve(&main, specifier);
+        let Ok(Target::Project(id)) = found else {
+            panic!("{specifier}: {found:?}");
+        };
+        assert!(id.as_str().ends_with(file), "{id}");
+    }
+}
+
+#[test]
+fn tsx_files_resolve_without_their_extension() {
+    let project = project();
+    project.write("src/View.tsx", "");
+    let resolver = ProjectResolver::new(&project.config());
+    for specifier in ["./View", "./View.js", "./View.jsx"] {
+        let found = resolver.resolve(&project.id("src/main.ts"), specifier);
+        let expected = Target::Project(project.id("src/View.tsx"));
+        assert_eq!(found.unwrap(), expected, "{specifier}");
+    }
+}

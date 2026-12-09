@@ -134,7 +134,11 @@
     },
     {
       // The Debug Adapter Protocol's own keys (`request_seq`) are written as it spells them.
-      "files": ["src/app/features/execution/dap/connection.ts", "examples/runner-mini/public/steps-adapter.mjs"],
+      "files": [
+        "src/app/features/execution/dap/connection.ts",
+        "src/app/features/execution/dap/inline.ts",
+        "examples/runner-mini/public/steps-adapter.mjs"
+      ],
       "rules": { "naming/convention": "off" }
     },
     {

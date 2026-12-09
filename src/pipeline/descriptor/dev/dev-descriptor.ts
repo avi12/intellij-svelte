@@ -5,7 +5,7 @@
 
 import { PLATFORM_PLUGIN } from "#src/metadata/model.js";
 import { childrenOf, linesOf } from "#src/pipeline/descriptor/descriptor-spans.js";
-import { JCEF_MODULE, OPTIONAL_DESCRIPTOR, VCS_MODULE } from "#src/pipeline/host/host-contract.js";
+import { JCEF_MODULE, OPTIONAL_DESCRIPTOR, TEST_RUNNER_MODULE, VCS_MODULE } from "#src/pipeline/host/host-contract.js";
 
 import { ContributionKind, contributionOf, ownPoints } from "./dev-contributions.ts";
 import type { Contribution, DescriptorFacts } from "./dev-contributions.ts";
@@ -18,6 +18,14 @@ const CONTAINER_KINDS: ReadonlyMap<string, ContributionKind> = new Map([
   ["applicationListeners", ContributionKind.APPLICATION_LISTENER],
   ["projectListeners", ContributionKind.PROJECT_LISTENER]
 ]);
+
+function registrationRank({ kind, point }: Contribution) {
+  if (kind === ContributionKind.EXTENSION_POINT) {
+    return 0;
+  }
+
+  return point === "com.intellij.bundledColorScheme" ? 1 : 2;
+}
 
 /** A development run is never sold: leaving the element out keeps an edit of it from changing the jar's descriptor. */
 const PRODUCT_DESCRIPTOR_LINE = /^[ \t]*<product-descriptor\b[^>]*\/>\r?\n/gmu;
@@ -129,11 +137,9 @@ export function splitForDevelopment({
     }
   }
 
-  // The points are registered before any extension, wherever the descriptor declares them
-  contributions.sort(
-    (left, right) =>
-      Number(right.kind === ContributionKind.EXTENSION_POINT) - Number(left.kind === ContributionKind.EXTENSION_POINT)
-  );
+  // The points are registered before any extension, wherever the descriptor declares them, and a colour scheme
+  // before the theme that names it: the IDE switches to a theme as it appears, and looks its scheme up at once
+  contributions.sort((left, right) => registrationRank(left) - registrationRank(right));
 
   const head = pluginXml.slice(0, root.bodyStart);
   const tail = pluginXml.slice(root.bodyEnd);
@@ -144,7 +150,7 @@ export function splitForDevelopment({
 }
 
 /** What a development run always depends on optionally, as an entrypoint may need it from one edit to the next. */
-const ALWAYS_OPTIONAL = [VCS_MODULE, JCEF_MODULE];
+const ALWAYS_OPTIONAL = [VCS_MODULE, JCEF_MODULE, TEST_RUNNER_MODULE];
 /** A dependency line the build wrote: a plain one, or an optional one on the empty descriptor, never the config's. */
 const OWN_DEPENDS_LINE = new RegExp(
   `^[ \\t]*<depends(?: optional="true" config-file="${OPTIONAL_DESCRIPTOR}")?>([^<]*)</depends>\\r?\\n`,

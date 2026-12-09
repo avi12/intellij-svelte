@@ -4,11 +4,15 @@ import {
   JCEF_MODULE,
   OPTIONAL_DESCRIPTOR,
   PLATFORM_MODULE,
-  stickyNotificationGroupId
+  stickyNotificationGroupId,
+  TEST_RUNNER_MODULE
 } from "#src/pipeline/host/host-contract.js";
 import type { BuildPlan } from "#src/pipeline/plan.js";
 
 import { element } from "./xml.ts";
+
+/** Modules an IDE may not have, which the plugin loads without. */
+const OPTIONAL_MODULES: ReadonlySet<string> = new Set([JCEF_MODULE, TEST_RUNNER_MODULE]);
 
 /**
  * The plugin descriptor for a build plan: the identity from the manifest, and
@@ -107,13 +111,12 @@ export function renderPluginXml({
       ...[...new Set([...required, ...plan.flatMap(kind => kind.pluginXml.dependencies ?? [])])].flatMap(dependency =>
         element({
           name: "depends",
-          attributes:
-            dependency === JCEF_MODULE
-              ? {
-                  optional: "true",
-                  "config-file": OPTIONAL_DESCRIPTOR
-                }
-              : {},
+          attributes: OPTIONAL_MODULES.has(dependency)
+            ? {
+                optional: "true",
+                "config-file": OPTIONAL_DESCRIPTOR
+              }
+            : {},
           body: dependency
         })
       ),

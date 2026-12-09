@@ -18,6 +18,13 @@ async function main() {
     return;
   }
 
+  // Watching tests is a sandbox `dev` run that carries them, so an edit is hot swapped in and run again
+  const isTestWatch = positionals[0] === Command.TEST && values.watch;
+  if (isTestWatch) {
+    const { watchIdeTests } = await import("./test/watch.ts");
+    watchIdeTests(parsed);
+  }
+
   const cli = fileURLToPath(import.meta.url);
   const isLoop = positionals[0] === Command.DEV && values.report === undefined;
   if (isLoop) {

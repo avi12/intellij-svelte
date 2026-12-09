@@ -11,7 +11,10 @@ import { formatterFeature } from "#src/app/features/language/editing/formatter.j
 import { postfixFeature } from "#src/app/features/language/editing/postfix.js";
 import { refactoringFeature } from "#src/app/features/language/editing/refactoring.js";
 import { renameFeature } from "#src/app/features/language/editing/rename.js";
+import { surroundFeature } from "#src/app/features/language/editing/surround.js";
+import { templateFunctionsFeature } from "#src/app/features/language/editing/template-functions.js";
 import { typingFeature } from "#src/app/features/language/editing/typing.js";
+import { hierarchyFeature } from "#src/app/features/language/hierarchy.js";
 import { hoverFeature } from "#src/app/features/language/hover.js";
 import { intentionsFeature } from "#src/app/features/language/intentions.js";
 import { bannerFeature } from "#src/app/features/language/markers/banner.js";
@@ -123,6 +126,19 @@ const TABLES = {
   postfix: table({
     feature: postfixFeature,
     shape: templatesSchema
+  }),
+  surround: table({
+    feature: surroundFeature,
+    shape: templatesSchema
+  }),
+  "template-functions": table({
+    feature: templateFunctionsFeature,
+    shape: z.looseObject({ functions: templatesSchema.shape.templates }),
+    exportName: "templateFunctions"
+  }),
+  hierarchy: table({
+    feature: hierarchyFeature,
+    shape: z.looseObject({ prepare: providerSchema.shape.run })
   }),
   rename: table({ feature: renameFeature }),
   refactoring: table({ feature: refactoringFeature }),

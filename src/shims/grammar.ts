@@ -20,7 +20,8 @@ export const GRAMMAR_FOLDER = `${HostPlace.RESOURCES}/${TABLES_FOLDER}`;
 const GrammarArea = {
   SYNTAX: "syntax",
   NAMING: "naming",
-  EDITING: "editing"
+  EDITING: "editing",
+  TEMPLATE: "template"
 } as const;
 
 /**
@@ -93,6 +94,38 @@ const GRAMMAR_CLASSES = [
     classAttribute: "implementationClass"
   },
   {
+    suffix: "DeclarationIndex",
+    base: "GrammarDeclarationIndex",
+    area: GrammarArea.NAMING,
+    point: "fileBasedIndex",
+    keyAttribute: undefined,
+    classAttribute: "implementation"
+  },
+  {
+    suffix: "GotoContributor",
+    base: "GrammarGotoContributor",
+    area: GrammarArea.NAMING,
+    point: "gotoSymbolContributor",
+    keyAttribute: undefined,
+    classAttribute: "implementation"
+  },
+  {
+    suffix: "FileViewProviderFactory",
+    base: "GrammarFileViewProviderFactory",
+    area: GrammarArea.TEMPLATE,
+    point: "lang.fileViewProviderFactory",
+    keyAttribute: "language",
+    classAttribute: "implementationClass"
+  },
+  {
+    suffix: "EditorHighlighterProvider",
+    base: "GrammarEditorHighlighterProvider",
+    area: GrammarArea.TEMPLATE,
+    point: "editorHighlighterProvider",
+    keyAttribute: "filetype",
+    classAttribute: "implementationClass"
+  },
+  {
     suffix: "FormattingModelBuilder",
     base: "GrammarFormattingModelBuilder",
     area: GrammarArea.EDITING,
@@ -152,12 +185,14 @@ function renderClasses({ className, language, slug }: NamedLanguage) {
   });
 }
 
-function registrations({ className, language }: NamedLanguage) {
+function registrations({ className, language, slug }: NamedLanguage) {
   return GRAMMAR_CLASSES.flatMap(({ suffix, point, keyAttribute, classAttribute }) =>
     element({
       name: point,
       attributes: {
         ...(keyAttribute === undefined ? {} : { [keyAttribute]: language.id }),
+        // An index is built from the tables, so a development run registers it again when they change
+        ...(point === "fileBasedIndex" ? { tables: `${TABLES_FOLDER}/${slug}.json` } : {}),
         [classAttribute]: generatedClass(`${className}${suffix}`)
       }
     })

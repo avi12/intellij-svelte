@@ -7,10 +7,14 @@ import { z } from "zod";
 import { DUMPER_PROJECT, GradleTask, runGradle } from "#src/pipeline/host/host-project.js";
 
 import { BUILD_SEPARATOR, mergeModels } from "./merge.ts";
-import { modelSchema } from "./model.ts";
+import { MODEL_SCHEMA_VERSION, modelSchema } from "./model.ts";
 
 const CACHE_DIRECTORY = path.join(homedir(), ".intellij-svelte", "models");
 const BUILD_FILE = "build.txt";
+const earlierModelSchema = modelSchema.extend({
+  schemaVersion: z.literal(1).transform(() => MODEL_SCHEMA_VERSION),
+  classes: modelSchema.shape.classes.default({})
+});
 
 /** The environment variable that names the IDE folder when no `--ide` flag does. */
 export const IDE_HOME_VARIABLE = "INTELLIJ_SVELTE_IDE_HOME";
@@ -32,9 +36,12 @@ export function ideBuild(ideHome: string) {
   return readFileSync(file, "utf8").trim();
 }
 
-/** Where the model of a build is kept, so an IDE is read once. */
+/**
+ * Where the model of a build is kept, so an IDE is read once. The name holds the shape's version, so projects on two
+ * releases of the framework do not overwrite each other's models.
+ */
 export function cachedModelPath(build: string) {
-  return path.join(CACHE_DIRECTORY, `${build}.json`);
+  return path.join(CACHE_DIRECTORY, `${build}.v${MODEL_SCHEMA_VERSION}.json`);
 }
 
 /**
@@ -44,7 +51,30 @@ export function cachedModelPath(build: string) {
  * @returns The model, or nothing when it was never dumped or was written by another version of the dumper.
  */
 export function loadCachedModel(build: string) {
-  const models = build.split(BUILD_SEPARATOR).map(readCachedModel);
+  return mergedFrom({
+    build,
+    read: readCachedModel
+  });
+}
+
+/**
+ * Like `loadCachedModel`, but a model of the earlier shape will do: for a generator that reads no Kotlin declarations,
+ * which must check a file made from a build that is no longer installed.
+ *
+ * @example
+ * const model = loadGeneratorModel("WS-263.7307.202");
+ * @param build - The build number, or several joined by `+`.
+ * @returns The model, or nothing when neither shape was dumped.
+ */
+export function loadGeneratorModel(build: string) {
+  return mergedFrom({
+    build,
+    read: named => readCachedModel(named) ?? readEarlierModel(named)
+  });
+}
+
+function mergedFrom({ build, read }: { build: string; read: typeof readCachedModel }) {
+  const models = build.split(BUILD_SEPARATOR).map(read);
   const isComplete = models.every(model => model !== undefined);
   return isComplete ? mergeModels(models) : undefined;
 }
@@ -56,6 +86,15 @@ function readCachedModel(build: string) {
   }
 
   return modelSchema.safeParse(JSON.parse(readFileSync(file, "utf8"))).data;
+}
+
+function readEarlierModel(build: string) {
+  const file = path.join(CACHE_DIRECTORY, `${build}.json`);
+  if (!existsSync(file)) {
+    return undefined;
+  }
+
+  return earlierModelSchema.safeParse(JSON.parse(readFileSync(file, "utf8"))).data;
 }
 
 /**

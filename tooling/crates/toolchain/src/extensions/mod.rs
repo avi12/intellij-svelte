@@ -47,12 +47,16 @@ struct PlanRequest {
     is_strict: bool,
 }
 
-/// `planSample`'s input: how many classes to build, and the catalog whose working points are always in.
+/// `planSample`'s input: how many classes to build (every point of the model when left out), and the catalog whose
+/// working points are always in.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct SampleRequest {
-    count: usize,
+    #[serde(default)]
+    count: Option<usize>,
     catalog: Vec<CatalogEntry>,
+    #[serde(default)]
+    rules: Option<PointRules>,
 }
 
 /// The metadata model of one IDE build (`model.json`), indexed with every signature read once.
@@ -102,10 +106,12 @@ impl ExtensionModel {
     /// `planned` or `reason`) out.
     pub fn plan_sample(&self, request_json: &str) -> Result<String, ExtensionError> {
         let request: SampleRequest = serde_json::from_str(request_json)?;
+        let rules = request.rules.unwrap_or_default();
         Ok(serde_json::to_string(&plan_sample(
             &self.0,
             request.count,
             &request.catalog,
+            &rules,
         ))?)
     }
 }

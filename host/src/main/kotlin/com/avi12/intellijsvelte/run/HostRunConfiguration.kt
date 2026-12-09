@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.run
 
+import com.avi12.intellijsvelte.run.tests.HostTestState
 import com.intellij.execution.Executor
 import com.intellij.execution.configurations.ConfigurationFactory
 import com.intellij.execution.configurations.LocatableConfigurationBase
@@ -51,5 +52,8 @@ internal class HostRunConfiguration(
   override fun getState(
     executor: Executor,
     environment: ExecutionEnvironment
-  ): RunProfileState = HostRunState(environment, this)
+  ): RunProfileState {
+    val tests = configurationTypeOf(type).spec.tests ?: return HostRunState(environment, this)
+    return HostTestState(environment, this, tests)
+  }
 }

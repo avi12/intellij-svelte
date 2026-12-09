@@ -33,10 +33,16 @@ function emit(event) {
   }
 }
 
-/** The module id a served URL stands for. */
+/** The module id a served URL stands for, the import's query included. */
 function idOf(url) {
   const [, path] = /\/@m\/\d+\/([^?]*)/.exec(url) ?? [];
-  return path === undefined ? url : decodeURIComponent(path);
+  if (path === undefined) {
+    return url;
+  }
+
+  const [, query] = /[?&]q=([^&]*)/.exec(url) ?? [];
+  const asked = query === undefined ? "" : `?${decodeURIComponent(query)}`;
+  return `${decodeURIComponent(path)}${asked}`;
 }
 
 function recordOf(id) {

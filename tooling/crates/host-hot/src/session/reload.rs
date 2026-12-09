@@ -111,8 +111,14 @@ impl Session<'_> {
                     .take_if(|said| said.reason == Reason::UserCodeFailed);
                 report
             }
-            Prepared::UserCode(failure) => return self.say_pending(failure),
-            Prepared::Failed => return Ok(()),
+            Prepared::UserCode(failure) => {
+                self.edits.retry();
+                return self.say_pending(failure);
+            }
+            Prepared::Failed => {
+                self.edits.retry();
+                return Ok(());
+            }
         };
         self.report.sources = report.sources;
         self.report.non_dynamic_points = report.non_dynamic_points;

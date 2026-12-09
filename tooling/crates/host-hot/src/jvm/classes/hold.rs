@@ -258,8 +258,10 @@ pub(crate) fn split(running: &Entries, built: &Entries, is_hot_fields: bool) -> 
         };
         plugin.held.insert(name, reason);
     }
+    // A held version is not defined, so a contribution that named it could only fail to load it
     let renewed = versions
         .changed_since(&current_renames(running))
+        .filter(|(_, to)| !plugin.held.contains_key(to.as_str()))
         .map(|(from, to)| (dotted(from), dotted(&to)))
         .collect();
     Split {

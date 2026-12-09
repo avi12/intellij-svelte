@@ -25,6 +25,10 @@ pub(crate) enum JvmType {
     Variable {
         name: Arc<str>,
     },
+    /// Kotlin text already written, which no signature reads as.
+    Spelled {
+        text: String,
+    },
 }
 
 impl JvmType {

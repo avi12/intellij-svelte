@@ -24,7 +24,7 @@ open class HostFacetType(
 
   override fun getIcon(): Icon = facets.textOf(facet, Field.ICON)?.let(IconResolver::resolve) ?: AllIcons.Nodes.Module
 
-  override fun createDefaultConfiguration() = HostFacetConfiguration()
+  override fun createDefaultConfiguration() = HostFacetConfiguration { facets.textOf(facet, Field.SURFACE) }
 
   override fun createFacet(
     module: Module,

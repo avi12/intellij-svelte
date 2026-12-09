@@ -7,7 +7,7 @@ import { splitForDevelopment } from "#src/pipeline/descriptor/dev/dev-descriptor
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKind } from "#src/pipeline/kinds/definition.js";
 
-import { facetKind, FACETS_PROPERTY } from "./facet.ts";
+import { checkFacetSettings, facetKind, FACETS_PROPERTY } from "./facet.ts";
 import { sdkKind, SDKS_PROPERTY } from "./sdk.ts";
 
 const config = configSchema.parse({
@@ -124,4 +124,39 @@ test("detect is a file name, and a misspelt option is refused", () => {
 
   assert.equal(withFolder.success, false);
   assert.equal(sdkKind.optionsSchema.safeParse({ name: "Deno" }).success, false);
+});
+
+test("a facet that names a settings page the plugin lacks fails the build with the file to add", async () => {
+  const entrypoint = {
+    kind: "facet",
+    name: "deno",
+    file: "deno.facet.ts"
+  };
+  async function exportsOf() {
+    return {
+      facet: {
+        name: "Deno",
+        settings: "runtime"
+      }
+    };
+  }
+
+  await assert.rejects(
+    checkFacetSettings({
+      entrypoints: [entrypoint],
+      exportsOf
+    }),
+    /no runtime\.settings\.svelte/u
+  );
+  await checkFacetSettings({
+    entrypoints: [
+      entrypoint,
+      {
+        kind: "settings",
+        name: "runtime",
+        file: "runtime.settings.svelte"
+      }
+    ],
+    exportsOf
+  });
 });

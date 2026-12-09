@@ -1,4 +1,5 @@
 import { ideLink } from "#src/ide/connection.js";
+import { SyntaxView } from "#src/protocol/areas/editor/syntax-tree.js";
 import type { TextRange } from "#src/protocol/areas/language/language-document.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
@@ -13,7 +14,28 @@ import { MessageType } from "#src/protocol/names/message-type.js";
  *   const functions = tree?.children.filter(node => node.type === "function") ?? [];
  */
 export function readSyntaxTree(path: string) {
-  return ideLink().sendMessage(MessageType.READ_SYNTAX_TREE, { path });
+  return ideLink().sendMessage(MessageType.READ_SYNTAX_TREE, {
+    path,
+    view: SyntaxView.PSI
+  });
+}
+
+/**
+ * The IDE's language-independent tree of a Java, Kotlin or other JVM file (UAST), in the shape of
+ * {@link readSyntaxTree}: nodes such as `UClass`, `UMethod` and `UCallExpression`, with their `name`.
+ *
+ * @param path - The file, by its full path.
+ * @returns The file's node, or null for no such file or a language UAST does not cover.
+ * @throws {Error} In an IDE without JVM support.
+ * @example
+ *   const tree = await readUastTree(file.path);
+ *   const methods = tree ? querySelectorAll({ node: tree, selector: "UClass > UMethod" }) : [];
+ */
+export function readUastTree(path: string) {
+  return ideLink().sendMessage(MessageType.READ_SYNTAX_TREE, {
+    path,
+    view: SyntaxView.UAST
+  });
 }
 
 /** A node of {@link readSyntaxTree} and the text an edit of it writes. */

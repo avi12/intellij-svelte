@@ -1,8 +1,11 @@
 package com.avi12.intellijsvelte.buildsystem.run
 
+import com.intellij.build.FilePosition
 import com.intellij.build.events.BuildEvent
 import com.intellij.build.events.EventResult
+import com.intellij.build.events.FileMessageEvent
 import com.intellij.build.events.FinishEvent
+import com.intellij.build.events.MessageEvent
 import com.intellij.build.events.OutputBuildEvent
 import com.intellij.build.events.ProgressBuildEvent
 import com.intellij.build.events.StartEvent
@@ -10,8 +13,10 @@ import com.intellij.build.events.impl.FailureResultImpl
 import com.intellij.build.events.impl.SkippedResultImpl
 import com.intellij.build.events.impl.SuccessResultImpl
 import com.intellij.execution.process.ProcessOutputType
+import java.nio.file.Path
 
 private const val PROGRESS_UNIT = "steps"
+private const val PROBLEM_GROUP = "Problems"
 
 private fun resultOf(report: StepReport): EventResult =
   when (report.status) {
@@ -72,3 +77,23 @@ internal fun outputEvent(
         ProcessOutputType.STDOUT
       }
     ).build()
+
+/** The Build tool window's node for a problem: grouped under its file, and a click opens the line. */
+internal fun problemEvent(
+  parent: Any,
+  problem: ProblemReport
+): BuildEvent {
+  val kind =
+    when (problem.severity) {
+      "warning" -> MessageEvent.Kind.WARNING
+      "info" -> MessageEvent.Kind.INFO
+      else -> MessageEvent.Kind.ERROR
+    }
+  val position = FilePosition(Path.of(problem.path), problem.line, problem.column)
+  return FileMessageEvent
+    .builder(problem.message, kind, position)
+    .withParentId(parent)
+    .withGroup(PROBLEM_GROUP)
+    .withDescription(problem.detail ?: problem.message)
+    .build()
+}

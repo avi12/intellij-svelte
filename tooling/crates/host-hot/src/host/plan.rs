@@ -20,8 +20,9 @@ const CODE_FOLDERS: [&str; 6] = [
 ];
 /// What no running plugin holds: the tests, and the agent the next sandbox starts with.
 const INERT_FOLDERS: [&str; 3] = ["src/test/", "src/testFixtures/", "src/hotswap/"];
-/// The build's settings: what they change for a development run is the compile's classpath.
-const COMPILE_SETTINGS: &str = "gradle.properties";
+/// The build's settings and script: what they change for a development run is how its classes
+/// compile, so the rebuilt ones are swapped in.
+const COMPILE_SETTINGS: [&str; 2] = ["gradle.properties", "build.gradle.kts"];
 /// A theme and its colour scheme, which a running host reads again by itself.
 const LIVE_FILES: [(&str, &str); 2] = [
     ("src/main/resources/themes/", ".theme.json"),
@@ -78,7 +79,7 @@ impl Plan {
 }
 
 fn is_code_file(file: &str) -> bool {
-    file == COMPILE_SETTINGS || CODE_FOLDERS.iter().any(|folder| file.starts_with(folder))
+    COMPILE_SETTINGS.contains(&file) || CODE_FOLDERS.iter().any(|folder| file.starts_with(folder))
 }
 
 fn is_applied_file(file: &str) -> bool {

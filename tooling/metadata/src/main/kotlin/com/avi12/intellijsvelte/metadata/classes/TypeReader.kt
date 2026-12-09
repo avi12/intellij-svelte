@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.metadata.classes
 
+import com.avi12.intellijsvelte.metadata.model.KotlinMember
 import com.avi12.intellijsvelte.metadata.model.Member
 import com.avi12.intellijsvelte.metadata.model.Parameter
 import com.avi12.intellijsvelte.metadata.model.TypeInfo
@@ -11,7 +12,6 @@ internal object TypeReader {
   private const val OBJECT = "java/lang/Object"
   private const val CONTINUATION = "kotlin.coroutines.Continuation"
   private const val STATIC_INITIALIZER = "<clinit>"
-  private const val GET_PREFIX = "get"
 
   fun kindOf(raw: RawClass): String =
     when {
@@ -26,8 +26,9 @@ internal object TypeReader {
 
   fun apiStatus(raw: RawClass): List<String> = Annotations.apiStatus(raw.annotations.map { it.descriptor })
 
-  fun read(raw: RawClass): TypeInfo =
-    TypeInfo(
+  fun read(raw: RawClass): TypeInfo {
+    val declared = KotlinDeclarations.of(raw)?.members.orEmpty()
+    return TypeInfo(
       name = className(raw.name),
       kind = kindOf(raw),
       superTypes = superTypes(raw).map(::className).sorted(),
@@ -37,9 +38,10 @@ internal object TypeReader {
       members =
         raw.methods
           .filter { it.isVisible && !it.isCompilerMade && it.name != STATIC_INITIALIZER }
-          .map { member(it, raw.isKotlin, raw.kotlinNames) }
+          .map { member(it, raw.isKotlin, declared[it.name + it.descriptor]) }
           .sortedWith(compareBy({ it.name }, { it.jvmDescriptor }))
     )
+  }
 
   /** The classes a type's visible methods take and return, as JVM internal names. */
   fun referenced(raw: RawClass): Set<String> =
@@ -54,26 +56,15 @@ internal object TypeReader {
     return element.takeIf { it.sort == Type.OBJECT }?.internalName
   }
 
-  /**
-   * Whether a getter of a Kotlin class is a property's: Kotlin lists the names a class declares, and a property
-   * `val presentableName` is there as `presentableName`, where `fun getPresentableName()` is not. A property named
-   * `isX` has its own name for a getter, so it cannot be told from `fun isX()`; it is taken for a function.
-   */
-  private fun isProperty(
-    name: String,
-    kotlinNames: Set<String>
-  ): Boolean {
-    val isGetter = name.startsWith(GET_PREFIX) && name.length > GET_PREFIX.length
-    return isGetter && name.removePrefix(GET_PREFIX).replaceFirstChar { it.lowercase() } in kotlinNames
-  }
-
   private fun member(
     method: RawMethod,
     isKotlin: Boolean,
-    kotlinNames: Set<String>
+    declared: KotlinMember?
   ): Member {
     val types = Type.getArgumentTypes(method.descriptor).map(::typeName)
     val descriptors = method.annotations.map { it.descriptor }
+    // Kotlin says what may be null for each of its parameters, the receiver of an extension first
+    val kotlinParameters = declared?.let { listOfNotNull(it.receiver) + it.parameters }.orEmpty()
     return Member(
       name = method.name,
       jvmDescriptor = method.descriptor,
@@ -83,15 +74,18 @@ internal object TypeReader {
           Parameter(
             name = method.parameterNames.getOrNull(index),
             type = type,
-            isNullable = Annotations.nullability(method.parameterAnnotations.getOrNull(index).orEmpty())
+            isNullable =
+              kotlinParameters.getOrNull(index)?.isNullable
+                ?: Annotations.nullability(method.parameterAnnotations.getOrNull(index).orEmpty()),
+            nullableArguments = method.nullableArguments[index]
           )
         },
       returnType = typeName(Type.getReturnType(method.descriptor)),
-      isReturnNullable = Annotations.nullability(descriptors),
+      isReturnNullable = declared?.result?.isNullable ?: Annotations.nullability(descriptors),
       isStatic = method.isStatic,
       isAbstract = method.isAbstract,
       isFinal = method.isFinal,
-      isKotlinProperty = isKotlin.takeIf { it }?.let { isProperty(method.name, kotlinNames) },
+      kotlin = declared,
       // A Kotlin suspend function compiles to a method whose last parameter is the continuation
       isSuspend = isKotlin && types.lastOrNull() == CONTINUATION,
       apiStatus = Annotations.apiStatus(descriptors)

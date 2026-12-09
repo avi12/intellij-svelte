@@ -190,6 +190,7 @@ impl<O: Outbox> Session<O> {
             return self.announce(Propagation::Restart { invalidated });
         }
         changed.extend(self.unsettled.iter().cloned());
+        self.graph.answer_for_removed(&mut changed);
         self.unsettled.clone_from(&changed);
         let changed: Vec<ModuleId> = changed.into_iter().collect();
         let propagation = self.graph.propagate(&changed);

@@ -23,7 +23,9 @@ const QUIET: Duration = Duration::from_millis(1);
 const FRAMEWORK_QUIET: Duration = Duration::from_millis(500);
 const IGNORED_DIRECTORIES: [&str; 3] = ["node_modules", ".git", "target"];
 /// The files of a dependency whose edit in place counts: a change of one reloads what imports it.
-const DEPENDENCY_SOURCES: [&str; 7] = ["js", "mjs", "cjs", "json", "ts", "svelte", "css"];
+const DEPENDENCY_SOURCES: [&str; 12] = [
+    "js", "mjs", "cjs", "json", "ts", "mts", "cts", "tsx", "svelte", "css", "scss", "sass",
+];
 /// The folders of `node_modules` that only tools write into.
 const DEPENDENCY_TOOL_FOLDERS: [&str; 3] = [".bin", ".cache", ".vite"];
 /// Prefixes of the JSON files that change how imports resolve.

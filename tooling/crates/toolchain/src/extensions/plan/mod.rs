@@ -1,9 +1,14 @@
 //! Plans one extension: checks it against the model and writes its class, its
 //! line of `plugin.xml` and the shapes of its answers.
 
+mod answer;
+mod declaration;
 mod emit;
+mod internal;
 mod methods;
 pub(crate) mod point;
+#[cfg(test)]
+mod tests;
 mod xml;
 
 use serde::de::IgnoredAny;
@@ -20,8 +25,9 @@ use crate::extensions::surface::exposed::expose_members;
 use crate::extensions::text::kotlin::{generated_class, KotlinFile};
 use crate::extensions::text::ordered::OrderedMap;
 use emit::{render_extension_class, ExtensionClass};
+use internal::uses_internal;
 use methods::{plan_methods, Given};
-use point::resolve_point;
+use point::{resolve_point, ResolvedPoint};
 
 /// Why an extension cannot be planned: a refusal the extension's name prefixes, or an error that stands as it is.
 #[derive(Debug)]
@@ -116,6 +122,31 @@ fn pascal(id: &str) -> String {
     out
 }
 
+/// Moves a sealed point to the permitted subtype that has every method the extension gives.
+fn choose_subtype<'m>(
+    model: &'m IndexedModel,
+    point: &mut ResolvedPoint<'m>,
+    extension: &RawExtension,
+) {
+    if point.alternatives.is_empty() {
+        return;
+    }
+    let has_every_method = |base_type: &&str| {
+        build_surface(model, base_type).is_ok_and(|surface| {
+            extension
+                .implementation
+                .keys()
+                .all(|name| surface.members.iter().any(|member| member.name == name))
+        })
+    };
+    let chosen = std::iter::once(point.base_type)
+        .chain(point.alternatives.iter().copied())
+        .find(has_every_method);
+    if let Some(chosen) = chosen {
+        point.base_type = chosen;
+    }
+}
+
 /// Plans one extension: `is_strict` for an extension file (only the methods it gives are overridden and anything it
 /// cannot answer is an error), else every method that can be answered is, which is how the catalog is proven. The
 /// error names the extension, the point and the fix.
@@ -126,7 +157,9 @@ pub(crate) fn plan_extension(
     rules: &PointRules,
     is_strict: bool,
 ) -> Result<PlannedExtension, String> {
-    let point = resolve_point(model, &extension.point, rules.allow_internal == Some(true))?;
+    let is_internal_allowed = rules.allow_internal == Some(true);
+    let mut point = resolve_point(model, &extension.point, is_internal_allowed)?;
+    choose_subtype(model, &mut point, extension);
     let refuse = |reason: &str| format!("extension \"{id}\" of {}: {reason}", point.name);
     let surface =
         build_surface(model, point.base_type).map_err(|error| refuse(&error.message()))?;
@@ -148,6 +181,7 @@ pub(crate) fn plan_extension(
             .and_then(|options| options.waits.as_ref())
             .unwrap_or(&empty_waits),
         is_strict,
+        class_parameters: &surface.type_parameters,
     };
     let planned = plan_methods(model, point.base_type, &exposed, adapter, &given).map_err(
         |error| match error {
@@ -155,16 +189,26 @@ pub(crate) fn plan_extension(
             PlanError::Fatal(message) => message,
         },
     )?;
+    let is_using_internal = uses_internal(model, point.base_type, &planned);
+    let is_refused_internal = is_using_internal && !is_internal_allowed;
+    if is_refused_internal {
+        return Err(refuse(
+            "its methods name Kotlin internal types; set `extensions: { allowInternal: true }` in the config to use it anyway",
+        ));
+    }
     let class_name = format!("Ext{}", pascal(id));
     let kotlin = render_extension_class(ExtensionClass {
         class_name: &class_name,
         extension_id: id,
         point_name: point.name,
         supertype: &surface.supertype,
+        type_parameters: &surface.type_parameters,
+        constraints: &surface.constraints,
         is_interface: point.is_interface,
         base_arguments: &base_arguments,
         methods: &planned,
         extra_members: adapter.map_or_else(Vec::new, |adapter| adapter.members(id)),
+        is_using_internal,
     });
     let attributes = options
         .and_then(|options| options.attributes.as_ref())

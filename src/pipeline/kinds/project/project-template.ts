@@ -3,7 +3,7 @@ import { hostClass, PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKindDefinition, HostFile } from "#src/pipeline/kinds/definition.js";
 import { iconHostFiles, planIcon } from "#src/pipeline/kinds/icon-resource.js";
-import { kotlinString } from "#src/pipeline/kinds/views/settings.js";
+import { kotlinString } from "#src/shims/kotlin.js";
 
 import { TemplateKind, templateSchema } from "./template.ts";
 

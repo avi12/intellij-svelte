@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { resolve } from "node:path";
 import { test } from "node:test";
 
 import { PROVIDER, startFakeHost } from "#src/app/features/language/tests/fixtures.js";
@@ -206,4 +207,30 @@ test("a task is a step of the Build tree, its steps hang under it, and parallel 
     "5<1 lint failure lint failed",
     "1<- first failure lint failed"
   ]);
+});
+
+test("a problem names its file in full, counts from zero and is an error unless it says otherwise", async () => {
+  const { host, stop } = await started(({ problem }) => {
+    problem({
+      message: "Unknown name",
+      path: "src/main.notes"
+    });
+  });
+  const problems: Record<string, unknown>[] = [];
+  host.onMessage(MessageType.BUILD_TASK_PROBLEM, ({ data: { path, line, severity } }) => {
+    problems.push({
+      path,
+      line,
+      severity
+    });
+  });
+  await host.sendMessage(MessageType.RUN_BUILD_TASKS, RUN_REQUEST);
+  assert.deepEqual(problems.slice(0, 1), [
+    {
+      path: resolve(RUN_REQUEST.projectPath, "src/main.notes"),
+      line: 0,
+      severity: "error"
+    }
+  ]);
+  stop();
 });

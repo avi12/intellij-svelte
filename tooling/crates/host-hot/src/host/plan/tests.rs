@@ -139,18 +139,27 @@ fn host_code_alone_is_swapped_and_a_resource_beside_it_is_pending() {
 #[test]
 fn a_pending_change_names_the_files_that_forced_it() {
     let after = descriptor("org.jetbrains.plugins.textmate", "Walk", "toolWindow");
-    let files = [DESCRIPTOR, "build.gradle.kts"];
+    let files = [DESCRIPTOR, "gradle/wrapper/gradle-wrapper.properties"];
     let found = changed(&files, (&walk("Walk"), &after), true);
     assert_eq!(found.action, Action::Pending);
-    assert_eq!(found.forced_by, ["build.gradle.kts"]);
+    assert_eq!(
+        found.forced_by,
+        ["gradle/wrapper/gradle-wrapper.properties"]
+    );
     assert!(found.has_new_dependencies);
 }
 
 #[test]
 fn a_pending_change_with_a_changed_jar_descriptor_is_a_restart() {
-    let files = [DESCRIPTOR, "build.gradle.kts"];
+    let files = [DESCRIPTOR, "gradle/wrapper/gradle-wrapper.properties"];
     let found = changed(&files, (&walk("Walk"), &walk("Walk again")), true);
     assert!(matches!(found.action, Action::Restart { .. }));
+}
+
+#[test]
+fn an_edit_of_the_build_script_swaps_what_it_compiles() {
+    let found = changed(&["build.gradle.kts"], ("", ""), true);
+    assert_eq!(found.action, Action::Swap { is_applied: false });
 }
 
 #[test]

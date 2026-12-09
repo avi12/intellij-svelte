@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { ensureServerBinary } from "#src/dev/native/processes/binary.js";
 import { ensureAddonBuild } from "#src/native-addon/building/build.js";
-import { BUNDLE_FILE, DEV_MANIFEST_FILE } from "#src/pipeline/host/host-contract.js";
+import { BUNDLE_FILE, DEV_MANIFEST_FILE, DEV_REVIVE_FILE } from "#src/pipeline/host/host-contract.js";
 import { PROVIDER_KINDS } from "#src/pipeline/kinds/provider-kinds.js";
 import type { DevelopmentManifest } from "#src/web-apis/runtime/plugin-info.js";
 
@@ -12,6 +12,7 @@ import { PROVIDERS_FILE, renderProvidersModule } from "./entry-module.ts";
 /** The entry module's file, which the dev server reads from disk. */
 const ENTRY_FILE = "entry.js";
 const RUNTIME_MODULE = new URL("../../dev/native/boot.js", import.meta.url).href;
+const REVIVE_MODULE = new URL("../../dev/native/watch/revive.js", import.meta.url).href;
 
 /**
  * Writes, where the host looks for the bundle, a few lines that start the
@@ -69,5 +70,13 @@ export function writeDevelopmentEntry({
       `await startDevelopmentServer(${options});`,
       ""
     ].join("\n")
+  );
+  const watched = JSON.stringify({
+    folders: [path.resolve(root)],
+    ignored: ["node_modules", ".git", ...ignoredFolders]
+  });
+  writeFileSync(
+    path.join(outDir, DEV_REVIVE_FILE),
+    [`import { waitForEdit } from ${JSON.stringify(REVIVE_MODULE)};`, `waitForEdit(${watched});`, ""].join("\n")
   );
 }

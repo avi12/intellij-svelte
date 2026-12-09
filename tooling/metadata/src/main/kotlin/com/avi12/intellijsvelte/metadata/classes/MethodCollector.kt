@@ -5,6 +5,8 @@ import org.objectweb.asm.Label
 import org.objectweb.asm.MethodVisitor
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
+import org.objectweb.asm.TypePath
+import org.objectweb.asm.TypeReference
 
 /**
  * The names and annotations of a method's parameters. Names come from the `MethodParameters` attribute, or else from
@@ -27,6 +29,7 @@ internal class MethodCollector(
   private val declaredNames = mutableListOf<String?>()
   private val slotNames = mutableMapOf<Int, String>()
   private val annotated = mutableMapOf<Int, MutableList<String>>()
+  private val nullable = mutableMapOf<Int, MutableList<Int>>()
   private var annotableCount = argumentTypes.size
 
   fun parameterNames(): List<String?> {
@@ -46,6 +49,31 @@ internal class MethodCollector(
   fun parameterAnnotations(): List<List<String>> {
     val shift = argumentTypes.size - annotableCount
     return argumentTypes.indices.map { index -> annotated[index - shift].orEmpty() }
+  }
+
+  fun nullableArguments(): Map<Int, List<Int>> = nullable
+
+  /** A type-use annotation on a type argument of a parameter: `Lazy<@Nullable VirtualFile>`. */
+  override fun visitTypeAnnotation(
+    typeRef: Int,
+    typePath: TypePath?,
+    descriptor: String?,
+    visible: Boolean
+  ): AnnotationVisitor? {
+    val reference = TypeReference(typeRef)
+    val isParameter = reference.sort == TypeReference.METHOD_FORMAL_PARAMETER
+    val isArgument = typePath != null && typePath.length > 0 && typePath.getStep(0) == TypePath.TYPE_ARGUMENT
+    val isNullable = Annotations.nullability(listOf(descriptor.orEmpty())) == true
+    val isRecorded = isParameter && isArgument && isNullable
+    if (!isRecorded) {
+      return null
+    }
+    // Only the argument itself, or the bound of its wildcard: not an annotation deeper inside it
+    val isOwn = (1 until typePath.length).all { typePath.getStep(it) == TypePath.WILDCARD_BOUND }
+    if (isOwn) {
+      nullable.getOrPut(reference.formalParameterIndex) { mutableListOf() } += typePath.getStepArgument(0)
+    }
+    return null
   }
 
   override fun visitParameter(

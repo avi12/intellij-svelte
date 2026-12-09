@@ -13,6 +13,7 @@ import { BeforeRunMessageType } from "#src/protocol/areas/execution/before-run.j
 import { ConsoleLinksMessageType } from "#src/protocol/areas/execution/console-links.js";
 import { DebugMessageType } from "#src/protocol/areas/execution/debug.js";
 import { RunMessageType } from "#src/protocol/areas/execution/run.js";
+import { TestingMessageType } from "#src/protocol/areas/execution/testing.js";
 import { CodeVisionMessageType } from "#src/protocol/areas/language/code-vision.js";
 import { ColorsMessageType } from "#src/protocol/areas/language/colors.js";
 import { CompletionMessageType } from "#src/protocol/areas/language/completion.js";
@@ -21,7 +22,9 @@ import { FormatterMessageType } from "#src/protocol/areas/language/editing/forma
 import { PostfixMessageType } from "#src/protocol/areas/language/editing/postfix.js";
 import { RefactoringMessageType } from "#src/protocol/areas/language/editing/refactoring.js";
 import { RenameMessageType } from "#src/protocol/areas/language/editing/rename.js";
+import { TemplateFunctionMessageType } from "#src/protocol/areas/language/editing/template-functions.js";
 import { FileIconsMessageType } from "#src/protocol/areas/language/file-icons.js";
+import { HierarchyMessageType } from "#src/protocol/areas/language/hierarchy.js";
 import { HoverMessageType } from "#src/protocol/areas/language/hover.js";
 import { InlaysMessageType } from "#src/protocol/areas/language/inlays.js";
 import { InlineCompletionMessageType } from "#src/protocol/areas/language/inline-completion.js";
@@ -109,6 +112,8 @@ export const MessageType = {
   ...ConsoleLinksMessageType,
   ...CodeVisionMessageType,
   ...SignatureHelpMessageType,
+  ...HierarchyMessageType,
+  ...TemplateFunctionMessageType,
   ...ReferencesMessageType,
   ...ProvidersMessageType,
   ...BridgeMessageType,
@@ -140,6 +145,7 @@ export const MessageType = {
   ...LicensingMessageType,
   ...BuildToolMessageType,
   ...RunMessageType,
+  ...TestingMessageType,
   ...DebugMessageType,
   ...DownloadsMessageType,
   ...TabsMessageType,
@@ -161,4 +167,4 @@ export const MessageType = {
 export type MessageType = (typeof MessageType)[keyof typeof MessageType];
 
 /** The version both ends must agree on in `hello`; bump it when a message changes shape. */
-export const PROTOCOL_VERSION = 32;
+export const PROTOCOL_VERSION = 33;

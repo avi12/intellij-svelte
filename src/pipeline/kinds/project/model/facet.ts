@@ -1,8 +1,9 @@
 import { z } from "zod";
 
 import { hostClass } from "#src/pipeline/host/host-contract.js";
-import type { EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js";
+import type { Entrypoint, EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js";
 import { planIcon } from "#src/pipeline/kinds/icon-resource.js";
+import { settingsSurface } from "#src/pipeline/kinds/views/settings.js";
 import { pascalCase } from "#src/shims/kotlin.js";
 
 import { modelClass, modelHostFiles, modelProperties, registration } from "./data-kind.ts";
@@ -17,7 +18,8 @@ const facetSchema = z.strictObject({
     .string()
     .regex(/^[^/\\*?]+$/u, 'detect is one file name, like "deno.json": no folders and no wildcards')
     .optional(),
-  icon: z.string().min(1).optional()
+  icon: z.string().min(1).optional(),
+  settings: z.string().min(1).optional()
 });
 
 /** What a facet says of itself. */
@@ -28,12 +30,15 @@ export interface FacetOptions {
   detect?: string;
   /** An icon of the IDE (`"AllIcons.Nodes.Module"`) or an `.svg`/`.png` file of the project. */
   icon?: string;
+  /** The name of a `<name>.settings.svelte` entrypoint to show as the facet's tab. */
+  settings?: string;
 }
 
 type PlannedFacet = PlannedModelEntry & {
   readonly entry: string;
   readonly title: string;
   readonly detect: string | undefined;
+  readonly surface: string | undefined;
 };
 
 const TYPE_CLASS = hostClass("facets.HostFacetType");
@@ -41,6 +46,29 @@ const DETECTOR_CLASS = hostClass("facets.HostFrameworkDetector");
 
 function detectorName(className: string) {
   return `${className}Detector`;
+}
+
+/** Fails when a facet names a settings page the plugin does not have. */
+export async function checkFacetSettings({
+  entrypoints,
+  exportsOf
+}: {
+  entrypoints: readonly Entrypoint[];
+  exportsOf: (file: string) => Promise<Record<string, unknown>>;
+}) {
+  const pages = entrypoints.filter(({ kind }) => kind === "settings").map(({ name }) => name);
+  for (const { kind, file } of entrypoints) {
+    if (kind !== "facet") {
+      continue;
+    }
+
+    const exported = await exportsOf(file);
+    const settings = facetSchema.safeParse(exported["facet"]).data?.settings;
+    const isMissing = settings !== undefined && !pages.includes(settings);
+    if (isMissing) {
+      throw new Error(`${file}: settings is "${settings}", but there is no ${settings}.settings.svelte entrypoint`);
+    }
+  }
 }
 
 /**
@@ -54,12 +82,13 @@ export const facetKind = {
   exportName: "facet",
   optionsSchema: facetSchema,
   async plan({ entrypoint: { name, file }, config, readOptions }) {
-    const { name: title, detect, icon } = await readOptions();
+    const { name: title, detect, icon, settings } = await readOptions();
     return {
       name,
       entry: name,
       title,
       detect,
+      surface: settings === undefined ? undefined : settingsSurface(settings),
       file,
       id: `${config.manifest.id}.${name}`,
       className: `${pascalCase(name)}FacetType`,
@@ -88,10 +117,11 @@ export const facetKind = {
   hostProperties: planned =>
     modelProperties({
       key: FACETS_PROPERTY,
-      entries: planned.map(({ entry, title, icon }) => ({
+      entries: planned.map(({ entry, title, icon, surface }) => ({
         provider: entry,
         title,
-        icon
+        icon,
+        surface
       }))
     }),
   hostFiles: planned =>

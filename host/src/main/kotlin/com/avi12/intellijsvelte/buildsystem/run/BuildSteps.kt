@@ -31,6 +31,17 @@ internal data class StepReport(
   val progress: StepProgress?
 )
 
+/** A problem the app found in a file; [severity] is the app's word, line and column count from zero. */
+internal data class ProblemReport(
+  val stepId: String?,
+  val message: String,
+  val path: String,
+  val line: Int,
+  val column: Int,
+  val severity: String?,
+  val detail: String?
+)
+
 /** What the Build tree is told of a step. */
 internal sealed interface StepEvent {
   val report: StepReport
