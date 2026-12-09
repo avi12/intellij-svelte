@@ -190,7 +190,8 @@ abstract class ListHotOverrides : DefaultTask() {
     val urls = (roots + classpath.files).map { it.toURI().toURL() }.toTypedArray()
     URLClassLoader(urls, ClassLoader.getPlatformClassLoader()).use { loader ->
       val own = names.toSet()
-      val lines = names.flatMap { name -> overridable(loader, own, name) }
+      // Parallel: loading every class once is most of the task, and the stream keeps the order of `names`
+      val lines = names.parallelStream().flatMap { name -> overridable(loader, own, name).stream() }.toList()
       output
         .get()
         .asFile
