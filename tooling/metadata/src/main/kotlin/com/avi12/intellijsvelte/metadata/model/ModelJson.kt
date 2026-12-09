@@ -5,7 +5,7 @@ package com.avi12.intellijsvelte.metadata.model
  * builds of an IDE compare line by line. An absent value is left out, never written as null.
  */
 internal object ModelJson {
-  const val SCHEMA_VERSION = 1
+  const val SCHEMA_VERSION = 2
   private const val CONTROL_LIMIT = ' '
   private const val HEX = 16
   private const val ESCAPE_WIDTH = 4
@@ -26,12 +26,18 @@ internal object ModelJson {
       append("\"depth\":${model.depth},\n")
       append("\"extensionPoints\":${lines(model.extensionPoints.map(::point))},\n")
       append("\"listenerTopics\":${lines(model.listenerTopics.map(::topic))},\n")
-      append("\"types\":${lines(model.types.map(::type))}\n")
+      append("\"types\":${lines(model.types.map(::type))},\n")
+      append("\"classes\":${entries(model.classes)}\n")
       append("}\n")
     }
 
   private fun lines(items: List<Map<String, Any?>>): String =
     items.joinToString(",\n", "[\n", "\n]", transform = ::value).takeIf { items.isNotEmpty() } ?: "[]"
+
+  private fun entries(classes: Map<String, ClassFacts>): String {
+    val lines = classes.map { (name, facts) -> "${quoted(name)}:${value(KotlinJson.facts(facts))}" }
+    return lines.joinToString(",\n", "{\n", "\n}").takeIf { lines.isNotEmpty() } ?: "{}"
+  }
 
   private fun point(point: ExtensionPoint): Map<String, Any?> =
     mapOf(
@@ -84,13 +90,20 @@ internal object ModelJson {
       "jvmDescriptor" to member.jvmDescriptor,
       "signature" to member.signature,
       "parameters" to
-        member.parameters.map { mapOf("name" to it.name, "type" to it.type, "isNullable" to it.isNullable) },
+        member.parameters.map {
+          mapOf(
+            "name" to it.name,
+            "type" to it.type,
+            "isNullable" to it.isNullable,
+            "nullableArguments" to it.nullableArguments
+          )
+        },
       "returnType" to member.returnType,
       "isReturnNullable" to member.isReturnNullable,
       "isStatic" to member.isStatic,
       "isAbstract" to member.isAbstract,
       "isFinal" to member.isFinal,
-      "isKotlinProperty" to member.isKotlinProperty,
+      "kotlin" to member.kotlin?.let(KotlinJson::member),
       "isSuspend" to member.isSuspend,
       "apiStatus" to member.apiStatus
     )

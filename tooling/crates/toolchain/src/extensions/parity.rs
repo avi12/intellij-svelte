@@ -17,7 +17,7 @@ use crate::extensions::shape::ts_types::{shape_type, ts_type};
 use crate::extensions::shape::{shape_of, Shape};
 use crate::extensions::ExtensionModel;
 
-const IDE_BUILD: &str = "WS-263.7307.202";
+const IDE_BUILD: &str = "WS-263.8311.213";
 
 fn fixture(name: &str) -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -163,7 +163,7 @@ fn cached_ide_model() -> Option<PathBuf> {
     let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME"))?;
     let path = PathBuf::from(home)
         .join(".intellij-svelte/models")
-        .join(format!("{IDE_BUILD}.json"));
+        .join(format!("{IDE_BUILD}.v2.json"));
     path.exists().then_some(path)
 }
 

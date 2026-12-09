@@ -3,6 +3,7 @@
 use serde_json::Value;
 
 use crate::extensions::model::IndexedModel;
+use crate::extensions::plan::answer::{conversion_of, Conversion};
 use crate::extensions::plan::PlanError;
 use crate::extensions::policy::wait::{MethodPolicy, Wait, WaitOverride};
 use crate::extensions::policy::{resolve_policy, substitute_for};
@@ -10,7 +11,8 @@ use crate::extensions::shape::adapters::Adapter;
 use crate::extensions::shape::kotlin::kotlin_literal;
 use crate::extensions::shape::{shape_of, Shape};
 use crate::extensions::surface::exposed::Exposed;
-use crate::extensions::surface::member::{KotlinSpelling, SurfaceMember};
+use crate::extensions::surface::member::SurfaceMember;
+use crate::extensions::surface::spelling::KotlinSpelling;
 use crate::extensions::text::ordered::OrderedMap;
 
 /// The key a method given as a function carries across JSON: `{ "$function": true }`.
@@ -30,6 +32,7 @@ pub(crate) struct PlannedMethod<'s, 'm> {
     pub(crate) kotlin: &'s KotlinSpelling,
     pub(crate) shape: Shape,
     pub(crate) policy: MethodPolicy,
+    pub(crate) conversion: Option<Conversion>,
     /// The value written into the class, for a method the extension file gives as a constant.
     pub(crate) constant: Option<String>,
 }
@@ -41,6 +44,8 @@ pub(crate) struct Given<'g> {
     /// A real extension file: only its methods are overridden, and one it cannot answer is an error; else every
     /// method that can be answered is, which is how the catalog is proven.
     pub(crate) is_strict: bool,
+    /// The type parameters the class declares itself.
+    pub(crate) class_parameters: &'g [String],
 }
 
 fn plan_method<'s, 'm>(
@@ -48,22 +53,34 @@ fn plan_method<'s, 'm>(
     model: &IndexedModel,
     value: Option<&Value>,
     override_wait: Option<&WaitOverride>,
+    class_parameters: &[String],
 ) -> Result<Result<PlannedMethod<'s, 'm>, String>, PlanError> {
     let kotlin = match &member.kotlin {
         Ok(kotlin) => kotlin,
         Err(reason) => return Ok(Err(reason.clone())),
     };
-    let shape = match shape_of(member.result, member.is_result_nullable, model) {
+    let mut shape = match shape_of(&member.result, member.is_result_nullable, model) {
         Ok(shape) => shape,
         Err(reason) => return Ok(Err(reason)),
     };
+    let conversion = conversion_of(model, member, &mut shape, class_parameters);
     let is_constant = value.is_some_and(|given| !is_function(given));
-    let policy = resolve_policy(member, &shape, is_constant, override_wait);
+    let mut policy = resolve_policy(member, &shape, is_constant, override_wait);
+    let is_defaulted = policy
+        .default_answer
+        .as_deref()
+        .is_some_and(|answer| answer != "null");
+    if let (Some(conversion), true) = (&conversion, is_defaulted) {
+        policy.default_answer = Some(conversion.default_answer().to_owned());
+    }
     let is_constant_wait = policy.wait == Wait::Constant;
     let constant = if is_constant_wait {
         let literal =
             kotlin_literal(value.unwrap_or(&Value::Null), &shape).map_err(PlanError::Fatal)?;
-        Some(literal)
+        Some(match &conversion {
+            Some(conversion) => conversion.constant(&literal),
+            None => literal,
+        })
     } else {
         None
     };
@@ -72,6 +89,7 @@ fn plan_method<'s, 'm>(
         kotlin,
         shape,
         policy,
+        conversion,
         constant,
     }))
 }
@@ -117,6 +135,7 @@ pub(crate) fn plan_methods<'s, 'm>(
             model,
             implementation.get(name),
             given.waits.get(name),
+            given.class_parameters,
         )? {
             Ok(planned) => methods.push(planned),
             Err(reason) if given.is_strict || member.is_abstract => {

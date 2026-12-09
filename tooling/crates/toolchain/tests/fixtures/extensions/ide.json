@@ -1,5 +1,5 @@
 {
-  "build": "WS-263.7307.202",
+  "build": "WS-263.8311.213",
   "catalog": [
     {
       "request": {
@@ -20,7 +20,7 @@
           "className": "ExtCatalog",
           "kotlin": {
             "path": "com/avi12/intellijsvelte/generated/ExtCatalog.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension catalog of com.intellij.postStartupActivity: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtCatalog : com.intellij.openapi.startup.ProjectActivity {\n  override suspend fun execute(p0: com.intellij.openapi.project.Project): Unit =\n    ExtensionCall.suspending(\"catalog\", \"execute\", listOf<Any?>(p0), ValueKind.UNIT) ?: Unit\n}\n"
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension catalog of com.intellij.postStartupActivity: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtCatalog : com.intellij.openapi.startup.ProjectActivity {\n  override suspend fun execute(p0: com.intellij.openapi.project.Project): kotlin.Unit =\n    ExtensionCall.suspending(\"catalog\", \"execute\", listOf<Any?>(p0), ValueKind.UNIT) ?: Unit\n}\n"
           },
           "xml": [
             "<postStartupActivity implementation=\"com.avi12.intellijsvelte.generated.ExtCatalog\"/>"
@@ -53,7 +53,7 @@
           "className": "ExtCatalog",
           "kotlin": {
             "path": "com/avi12/intellijsvelte/generated/ExtCatalog.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension catalog of com.intellij.backgroundPostStartupActivity: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtCatalog : com.intellij.openapi.startup.ProjectActivity {\n  override suspend fun execute(p0: com.intellij.openapi.project.Project): Unit =\n    ExtensionCall.suspending(\"catalog\", \"execute\", listOf<Any?>(p0), ValueKind.UNIT) ?: Unit\n}\n"
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension catalog of com.intellij.backgroundPostStartupActivity: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtCatalog : com.intellij.openapi.startup.ProjectActivity {\n  override suspend fun execute(p0: com.intellij.openapi.project.Project): kotlin.Unit =\n    ExtensionCall.suspending(\"catalog\", \"execute\", listOf<Any?>(p0), ValueKind.UNIT) ?: Unit\n}\n"
           },
           "xml": [
             "<backgroundPostStartupActivity implementation=\"com.avi12.intellijsvelte.generated.ExtCatalog\"/>"
@@ -158,7 +158,7 @@
           "className": "ExtCatalog",
           "kotlin": {
             "path": "com/avi12/intellijsvelte/generated/ExtCatalog.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension catalog of com.intellij.toolWindow: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtCatalog : com.intellij.openapi.wm.ToolWindowFactory {\n  override fun createToolWindowContent(p0: com.intellij.openapi.project.Project, p1: com.intellij.openapi.wm.ToolWindow) {\n    ExtensionCall.tell(\"catalog\", \"createToolWindowContent\", listOf<Any?>(p0, p1))\n  }\n  override val anchor: com.intellij.openapi.wm.ToolWindowAnchor?\n    get() = ExtensionCall.ask(\"catalog\", \"getAnchor\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override val icon: javax.swing.Icon?\n    get() = ExtensionCall.ask(\"catalog\", \"getIcon\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override fun init(p0: com.intellij.openapi.wm.ToolWindow) {\n    ExtensionCall.tell(\"catalog\", \"init\", listOf<Any?>(p0))\n  }\n  override fun isApplicable(p0: com.intellij.openapi.project.Project): Boolean =\n    ExtensionCall.ask(\"catalog\", \"isApplicable\", listOf<Any?>(p0), Waiting.cached(), ValueKind.BOOLEAN) ?: true\n  override suspend fun isApplicableAsync(p0: com.intellij.openapi.project.Project): Boolean =\n    ExtensionCall.suspending(\"catalog\", \"isApplicableAsync\", listOf<Any?>(p0), ValueKind.BOOLEAN) ?: false\n  override val isDoNotActivateOnStart: Boolean\n    get() = ExtensionCall.ask(\"catalog\", \"isDoNotActivateOnStart\", listOf<Any?>(), Waiting.cached(), ValueKind.BOOLEAN) ?: false\n  override suspend fun manage(p0: com.intellij.openapi.wm.ToolWindow, p1: com.intellij.openapi.wm.ToolWindowManager): Unit =\n    ExtensionCall.suspending(\"catalog\", \"manage\", listOf<Any?>(p0, p1), ValueKind.UNIT) ?: Unit\n  override fun shouldBeAvailable(p0: com.intellij.openapi.project.Project): Boolean =\n    ExtensionCall.ask(\"catalog\", \"shouldBeAvailable\", listOf<Any?>(p0), Waiting.cached(), ValueKind.BOOLEAN) ?: true\n  override fun isDumbAware(): Boolean =\n    ExtensionCall.ask(\"catalog\", \"isDumbAware\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n}\n"
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension catalog of com.intellij.toolWindow: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtCatalog : com.intellij.openapi.wm.ToolWindowFactory {\n  override fun createToolWindowContent(p0: com.intellij.openapi.project.Project, p1: com.intellij.openapi.wm.ToolWindow) {\n    ExtensionCall.tell(\"catalog\", \"createToolWindowContent\", listOf<Any?>(p0, p1))\n  }\n  override val anchor: com.intellij.openapi.wm.ToolWindowAnchor?\n    get() = ExtensionCall.ask(\"catalog\", \"getAnchor\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override val icon: javax.swing.Icon?\n    get() = ExtensionCall.ask(\"catalog\", \"getIcon\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override fun init(p0: com.intellij.openapi.wm.ToolWindow) {\n    ExtensionCall.tell(\"catalog\", \"init\", listOf<Any?>(p0))\n  }\n  override fun isApplicable(p0: com.intellij.openapi.project.Project): kotlin.Boolean =\n    ExtensionCall.ask(\"catalog\", \"isApplicable\", listOf<Any?>(p0), Waiting.cached(), ValueKind.BOOLEAN) ?: true\n  override suspend fun isApplicableAsync(p0: com.intellij.openapi.project.Project): kotlin.Boolean =\n    ExtensionCall.suspending(\"catalog\", \"isApplicableAsync\", listOf<Any?>(p0), ValueKind.BOOLEAN) ?: false\n  override val isDoNotActivateOnStart: kotlin.Boolean\n    get() = ExtensionCall.ask(\"catalog\", \"isDoNotActivateOnStart\", listOf<Any?>(), Waiting.cached(), ValueKind.BOOLEAN) ?: false\n  override suspend fun manage(p0: com.intellij.openapi.wm.ToolWindow, p1: com.intellij.openapi.wm.ToolWindowManager): kotlin.Unit =\n    ExtensionCall.suspending(\"catalog\", \"manage\", listOf<Any?>(p0, p1), ValueKind.UNIT) ?: Unit\n  override fun shouldBeAvailable(p0: com.intellij.openapi.project.Project): kotlin.Boolean =\n    ExtensionCall.ask(\"catalog\", \"shouldBeAvailable\", listOf<Any?>(p0), Waiting.cached(), ValueKind.BOOLEAN) ?: true\n  override fun isDumbAware(): Boolean =\n    ExtensionCall.ask(\"catalog\", \"isDumbAware\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n}\n"
           },
           "xml": [
             "<toolWindow factoryClass=\"com.avi12.intellijsvelte.generated.ExtCatalog\" id=\"sample\"/>"
@@ -391,7 +391,7 @@
           "className": "ExtCatalog",
           "kotlin": {
             "path": "com/avi12/intellijsvelte/generated/ExtCatalog.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension catalog of com.intellij.fileEditorProvider: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtCatalog : com.intellij.openapi.fileEditor.FileEditorProvider {\n  override fun accept(p0: com.intellij.openapi.project.Project, p1: com.intellij.openapi.vfs.VirtualFile): Boolean =\n    ExtensionCall.ask(\"catalog\", \"accept\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun acceptRequiresReadAction(): Boolean =\n    ExtensionCall.ask(\"catalog\", \"acceptRequiresReadAction\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun createEditor(p0: com.intellij.openapi.project.Project, p1: com.intellij.openapi.vfs.VirtualFile): com.intellij.openapi.fileEditor.FileEditor =\n    ExtensionCall.ask(\"catalog\", \"createEditor\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun disposeEditor(p0: com.intellij.openapi.fileEditor.FileEditor) {\n    ExtensionCall.tell(\"catalog\", \"disposeEditor\", listOf<Any?>(p0))\n  }\n  override fun getEditorTypeId(): String =\n    ExtensionCall.ask(\"catalog\", \"getEditorTypeId\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun getPolicy(): com.intellij.openapi.fileEditor.FileEditorPolicy =\n    ExtensionCall.ask(\"catalog\", \"getPolicy\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.enumOf(com.intellij.openapi.fileEditor.FileEditorPolicy::valueOf)) ?: ExtensionCall.unanswered()\n  override fun writeState(p0: com.intellij.openapi.fileEditor.FileEditorState, p1: com.intellij.openapi.project.Project, p2: org.jdom.Element) {\n    ExtensionCall.tell(\"catalog\", \"writeState\", listOf<Any?>(p0, p1, p2))\n  }\n  override fun isDumbAware(): Boolean =\n    ExtensionCall.ask(\"catalog\", \"isDumbAware\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n}\n"
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension catalog of com.intellij.fileEditorProvider: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtCatalog : com.intellij.openapi.fileEditor.FileEditorProvider {\n  override fun accept(p0: com.intellij.openapi.project.Project, p1: com.intellij.openapi.vfs.VirtualFile): Boolean =\n    ExtensionCall.ask(\"catalog\", \"accept\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun acceptRequiresReadAction(): Boolean =\n    ExtensionCall.ask(\"catalog\", \"acceptRequiresReadAction\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun createEditor(p0: com.intellij.openapi.project.Project, p1: com.intellij.openapi.vfs.VirtualFile): com.intellij.openapi.fileEditor.FileEditor =\n    ExtensionCall.ask(\"catalog\", \"createEditor\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun disposeEditor(p0: com.intellij.openapi.fileEditor.FileEditor) {\n    ExtensionCall.tell(\"catalog\", \"disposeEditor\", listOf<Any?>(p0))\n  }\n  override fun getEditorTypeId(): String =\n    ExtensionCall.ask(\"catalog\", \"getEditorTypeId\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun getPolicy(): com.intellij.openapi.fileEditor.FileEditorPolicy =\n    ExtensionCall.ask(\"catalog\", \"getPolicy\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.enumOf(com.intellij.openapi.fileEditor.FileEditorPolicy::valueOf)) ?: ExtensionCall.unanswered()\n  override fun readState(p0: org.jdom.Element, p1: com.intellij.openapi.project.Project, p2: kotlin.Lazy<com.intellij.openapi.vfs.VirtualFile?>): com.intellij.openapi.fileEditor.FileEditorState =\n    ExtensionCall.ask(\"catalog\", \"readState\", listOf<Any?>(p0, p1, p2), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun writeState(p0: com.intellij.openapi.fileEditor.FileEditorState, p1: com.intellij.openapi.project.Project, p2: org.jdom.Element) {\n    ExtensionCall.tell(\"catalog\", \"writeState\", listOf<Any?>(p0, p1, p2))\n  }\n  override fun isDumbAware(): Boolean =\n    ExtensionCall.ask(\"catalog\", \"isDumbAware\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n}\n"
           },
           "xml": [
             "<fileEditorProvider implementation=\"com.avi12.intellijsvelte.generated.ExtCatalog\"/>"
@@ -421,6 +421,10 @@
               "kind": "enum",
               "isNullable": false,
               "enumType": "com.intellij.openapi.fileEditor.FileEditorPolicy"
+            },
+            "readState": {
+              "kind": "object",
+              "isNullable": false
             },
             "writeState": {
               "kind": "void",
@@ -560,7 +564,7 @@
           "className": "ExtSampleComIntellijPostStartupActivity",
           "kotlin": {
             "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijPostStartupActivity.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-postStartupActivity of com.intellij.postStartupActivity: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijPostStartupActivity : com.intellij.openapi.startup.ProjectActivity {\n  override suspend fun execute(p0: com.intellij.openapi.project.Project): Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-postStartupActivity\", \"execute\", listOf<Any?>(p0), ValueKind.UNIT) ?: Unit\n}\n"
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-postStartupActivity of com.intellij.postStartupActivity: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijPostStartupActivity : com.intellij.openapi.startup.ProjectActivity {\n  override suspend fun execute(p0: com.intellij.openapi.project.Project): kotlin.Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-postStartupActivity\", \"execute\", listOf<Any?>(p0), ValueKind.UNIT) ?: Unit\n}\n"
           },
           "xml": [
             "<postStartupActivity implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijPostStartupActivity\"/>"
@@ -660,7 +664,7 @@
           "className": "ExtSampleGit4IdeaGitFetchHandler",
           "kotlin": {
             "path": "com/avi12/intellijsvelte/generated/ExtSampleGit4IdeaGitFetchHandler.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-Git4Idea-gitFetchHandler of Git4Idea.gitFetchHandler: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleGit4IdeaGitFetchHandler : git4idea.fetch.GitFetchHandler {\n  override fun doAfterSuccessfulFetch(p0: com.intellij.openapi.project.Project, p1: Map<git4idea.repo.GitRepository, out List<git4idea.repo.GitRemote>>, p2: com.intellij.openapi.progress.ProgressIndicator) {\n    ExtensionCall.tell(\"sample-Git4Idea-gitFetchHandler\", \"doAfterSuccessfulFetch\", listOf<Any?>(p0, p1, p2))\n  }\n}\n"
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-Git4Idea-gitFetchHandler of Git4Idea.gitFetchHandler: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleGit4IdeaGitFetchHandler : git4idea.fetch.GitFetchHandler {\n  override fun doAfterSuccessfulFetch(p0: com.intellij.openapi.project.Project, p1: kotlin.collections.Map<git4idea.repo.GitRepository, kotlin.collections.List<git4idea.repo.GitRemote>>, p2: com.intellij.openapi.progress.ProgressIndicator) {\n    ExtensionCall.tell(\"sample-Git4Idea-gitFetchHandler\", \"doAfterSuccessfulFetch\", listOf<Any?>(p0, p1, p2))\n  }\n}\n"
           },
           "xml": [
             "<gitFetchHandler implementation=\"com.avi12.intellijsvelte.generated.ExtSampleGit4IdeaGitFetchHandler\"/>"
@@ -684,7 +688,7 @@
           "className": "ExtSampleGit4IdeaWorktreeAdditionalConfigCopier",
           "kotlin": {
             "path": "com/avi12/intellijsvelte/generated/ExtSampleGit4IdeaWorktreeAdditionalConfigCopier.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-Git4Idea-worktreeAdditionalConfigCopier of Git4Idea.worktreeAdditionalConfigCopier: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleGit4IdeaWorktreeAdditionalConfigCopier : git4idea.workingTrees.GitWorktreeAdditionalConfigCopier {\n  override suspend fun copyAdditionalConfig(p0: git4idea.workingTrees.GitWorktreeConfigCopyContext): Unit =\n    ExtensionCall.suspending(\"sample-Git4Idea-worktreeAdditionalConfigCopier\", \"copyAdditionalConfig\", listOf<Any?>(p0), ValueKind.UNIT) ?: Unit\n  override val checkboxText: String\n    get() = ExtensionCall.ask(\"sample-Git4Idea-worktreeAdditionalConfigCopier\", \"getCheckboxText\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n}\n"
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-Git4Idea-worktreeAdditionalConfigCopier of Git4Idea.worktreeAdditionalConfigCopier: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleGit4IdeaWorktreeAdditionalConfigCopier : git4idea.workingTrees.GitWorktreeAdditionalConfigCopier {\n  override suspend fun copyAdditionalConfig(p0: git4idea.workingTrees.GitWorktreeConfigCopyContext): kotlin.Unit =\n    ExtensionCall.suspending(\"sample-Git4Idea-worktreeAdditionalConfigCopier\", \"copyAdditionalConfig\", listOf<Any?>(p0), ValueKind.UNIT) ?: Unit\n  override val checkboxText: kotlin.String\n    get() = ExtensionCall.ask(\"sample-Git4Idea-worktreeAdditionalConfigCopier\", \"getCheckboxText\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n}\n"
           },
           "xml": [
             "<worktreeAdditionalConfigCopier implementation=\"com.avi12.intellijsvelte.generated.ExtSampleGit4IdeaWorktreeAdditionalConfigCopier\"/>"
@@ -712,7 +716,7 @@
           "className": "ExtSampleJavaScriptElementIndexingDataCalculator",
           "kotlin": {
             "path": "com/avi12/intellijsvelte/generated/ExtSampleJavaScriptElementIndexingDataCalculator.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-JavaScript-elementIndexingDataCalculator of JavaScript.elementIndexingDataCalculator: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleJavaScriptElementIndexingDataCalculator : com.intellij.lang.javascript.psi.JSElementIndexingDataCalculator<com.intellij.lang.javascript.psi.JSIndexingDataHolder> {\n  override fun accepts(p0: com.intellij.lang.javascript.psi.JSIndexingDataHolder): Boolean =\n    ExtensionCall.ask(\"sample-JavaScript-elementIndexingDataCalculator\", \"accepts\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun calculate(p0: com.intellij.lang.javascript.psi.JSIndexingDataHolder): com.intellij.lang.javascript.psi.stubs.JSElementIndexingData? =\n    ExtensionCall.ask(\"sample-JavaScript-elementIndexingDataCalculator\", \"calculate\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n}\n"
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-JavaScript-elementIndexingDataCalculator of JavaScript.elementIndexingDataCalculator: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleJavaScriptElementIndexingDataCalculator : com.intellij.lang.javascript.psi.JSElementIndexingDataCalculator<com.intellij.lang.javascript.psi.JSIndexingDataHolder> {\n  override fun accepts(p0: com.intellij.lang.javascript.psi.JSIndexingDataHolder): kotlin.Boolean =\n    ExtensionCall.ask(\"sample-JavaScript-elementIndexingDataCalculator\", \"accepts\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun calculate(p0: com.intellij.lang.javascript.psi.JSIndexingDataHolder): com.intellij.lang.javascript.psi.stubs.JSElementIndexingData? =\n    ExtensionCall.ask(\"sample-JavaScript-elementIndexingDataCalculator\", \"calculate\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n}\n"
           },
           "xml": [
             "<elementIndexingDataCalculator implementation=\"com.avi12.intellijsvelte.generated.ExtSampleJavaScriptElementIndexingDataCalculator\"/>"
@@ -739,7 +743,7 @@
           "className": "ExtSampleComIntellijDatabaseCliRunTargetProvider",
           "kotlin": {
             "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijDatabaseCliRunTargetProvider.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-database-cli-runTargetProvider of com.intellij.database.cli.runTargetProvider: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijDatabaseCliRunTargetProvider : com.intellij.database.cli.CliRunTargetProvider(\"\") {\n  override fun createRunTarget(p0: com.intellij.openapi.project.Project): com.intellij.database.cli.CliRunTarget =\n    ExtensionCall.ask(\"sample-com-intellij-database-cli-runTargetProvider\", \"createRunTarget\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override val displayName: String\n    get() = ExtensionCall.ask(\"sample-com-intellij-database-cli-runTargetProvider\", \"getDisplayName\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n}\n"
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-database-cli-runTargetProvider of com.intellij.database.cli.runTargetProvider: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijDatabaseCliRunTargetProvider : com.intellij.database.cli.CliRunTargetProvider(\"\") {\n  override fun createRunTarget(p0: com.intellij.openapi.project.Project): com.intellij.database.cli.CliRunTarget =\n    ExtensionCall.ask(\"sample-com-intellij-database-cli-runTargetProvider\", \"createRunTarget\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override val displayName: kotlin.String\n    get() = ExtensionCall.ask(\"sample-com-intellij-database-cli-runTargetProvider\", \"getDisplayName\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n}\n"
           },
           "xml": [
             "<database.cli.runTargetProvider implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijDatabaseCliRunTargetProvider\"/>"
@@ -765,7 +769,7 @@
           "className": "ExtSampleComIntellijBackgroundPostStartupActivity",
           "kotlin": {
             "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijBackgroundPostStartupActivity.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-backgroundPostStartupActivity of com.intellij.backgroundPostStartupActivity: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijBackgroundPostStartupActivity : com.intellij.openapi.startup.ProjectActivity {\n  override suspend fun execute(p0: com.intellij.openapi.project.Project): Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-backgroundPostStartupActivity\", \"execute\", listOf<Any?>(p0), ValueKind.UNIT) ?: Unit\n}\n"
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-backgroundPostStartupActivity of com.intellij.backgroundPostStartupActivity: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijBackgroundPostStartupActivity : com.intellij.openapi.startup.ProjectActivity {\n  override suspend fun execute(p0: com.intellij.openapi.project.Project): kotlin.Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-backgroundPostStartupActivity\", \"execute\", listOf<Any?>(p0), ValueKind.UNIT) ?: Unit\n}\n"
           },
           "xml": [
             "<backgroundPostStartupActivity implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijBackgroundPostStartupActivity\"/>"
@@ -817,7 +821,7 @@
           "className": "ExtSampleGit4IdeaGitPostUpdateHandler",
           "kotlin": {
             "path": "com/avi12/intellijsvelte/generated/ExtSampleGit4IdeaGitPostUpdateHandler.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-Git4Idea-gitPostUpdateHandler of Git4Idea.gitPostUpdateHandler: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleGit4IdeaGitPostUpdateHandler : git4idea.update.GitPostUpdateHandler {\n  override fun getActions(p0: com.intellij.openapi.project.Project, p1: Map<git4idea.repo.GitRepository, git4idea.update.HashRange>): List<com.intellij.notification.NotificationAction> =\n    ExtensionCall.ask(\"sample-Git4Idea-gitPostUpdateHandler\", \"getActions\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n}\n"
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-Git4Idea-gitPostUpdateHandler of Git4Idea.gitPostUpdateHandler: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleGit4IdeaGitPostUpdateHandler : git4idea.update.GitPostUpdateHandler {\n  override fun getActions(p0: com.intellij.openapi.project.Project, p1: kotlin.collections.Map<git4idea.repo.GitRepository, git4idea.update.HashRange>): kotlin.collections.List<com.intellij.notification.NotificationAction> =\n    ExtensionCall.ask(\"sample-Git4Idea-gitPostUpdateHandler\", \"getActions\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n}\n"
           },
           "xml": [
             "<gitPostUpdateHandler implementation=\"com.avi12.intellijsvelte.generated.ExtSampleGit4IdeaGitPostUpdateHandler\"/>"
@@ -840,13 +844,17 @@
           "className": "ExtSampleComIntellijAirThreadArchiveListener",
           "kotlin": {
             "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijAirThreadArchiveListener.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-air-threadArchiveListener of com.intellij.air.threadArchiveListener: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijAirThreadArchiveListener : com.intellij.air.backend.session.api.AgentThreadArchiveListener {\n  override fun threadsArchived(p0: List<com.intellij.air.backend.session.api.ArchivedThreadInfo>) {\n    ExtensionCall.tell(\"sample-com-intellij-air-threadArchiveListener\", \"threadsArchived\", listOf<Any?>(p0))\n  }\n  override fun threadsUnarchived(p0: List<com.intellij.air.backend.session.api.ArchivedThreadInfo>) {\n    ExtensionCall.tell(\"sample-com-intellij-air-threadArchiveListener\", \"threadsUnarchived\", listOf<Any?>(p0))\n  }\n}\n"
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-air-threadArchiveListener of com.intellij.air.threadArchiveListener: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijAirThreadArchiveListener : com.intellij.air.session.api.AgentThreadArchiveListener {\n  override fun threadsArchived(p0: kotlin.collections.List<com.intellij.air.session.api.ArchivedThreadInfo>) {\n    ExtensionCall.tell(\"sample-com-intellij-air-threadArchiveListener\", \"threadsArchived\", listOf<Any?>(p0))\n  }\n  override fun threadsDeleted(p0: kotlin.collections.List<com.intellij.air.session.api.ArchivedThreadInfo>) {\n    ExtensionCall.tell(\"sample-com-intellij-air-threadArchiveListener\", \"threadsDeleted\", listOf<Any?>(p0))\n  }\n  override fun threadsUnarchived(p0: kotlin.collections.List<com.intellij.air.session.api.ArchivedThreadInfo>) {\n    ExtensionCall.tell(\"sample-com-intellij-air-threadArchiveListener\", \"threadsUnarchived\", listOf<Any?>(p0))\n  }\n}\n"
           },
           "xml": [
             "<air.threadArchiveListener implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijAirThreadArchiveListener\"/>"
           ],
           "shapes": {
             "threadsArchived": {
+              "kind": "void",
+              "isNullable": false
+            },
+            "threadsDeleted": {
               "kind": "void",
               "isNullable": false
             },
@@ -867,13 +875,17 @@
           "className": "ExtSampleComIntellijAirCodeNotesParentProvider",
           "kotlin": {
             "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijAirCodeNotesParentProvider.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-air-codeNotes-parentProvider of com.intellij.air.codeNotes.parentProvider: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijAirCodeNotesParentProvider : com.intellij.air.codeNotes.data.backend.api.CodeNoteParentProvider {\n  override fun getAnchorContext(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.codeNotes.api.CodeNoteParentRef): com.intellij.air.codeNotes.api.AnchorContext? =\n    ExtensionCall.ask(\"sample-com-intellij-air-codeNotes-parentProvider\", \"getAnchorContext\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override fun getNoteStatus(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.codeNotes.api.CodeNoteParentRef, p2: com.intellij.air.codeNotes.api.model.Finding): String? =\n    ExtensionCall.ask(\"sample-com-intellij-air-codeNotes-parentProvider\", \"getNoteStatus\", listOf<Any?>(p0, p1, p2), Waiting.cancellable(5000), ValueKind.TEXT) ?: null\n  override fun getPolicy(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.codeNotes.api.CodeNoteParentRef): com.intellij.air.codeNotes.data.backend.api.CodeNoteParentPolicy =\n    ExtensionCall.ask(\"sample-com-intellij-air-codeNotes-parentProvider\", \"getPolicy\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun getPresentation(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.codeNotes.api.CodeNoteParentRef): com.intellij.air.codeNotes.data.backend.api.CodeNoteParentPresentation? =\n    ExtensionCall.ask(\"sample-com-intellij-air-codeNotes-parentProvider\", \"getPresentation\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override val repositoryId: String\n    get() = ExtensionCall.ask(\"sample-com-intellij-air-codeNotes-parentProvider\", \"getRepositoryId\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun getTextPlaces(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.codeNotes.api.CodeNoteParentRef, p2: com.intellij.air.codeNotes.api.CodeNoteDiffText): List<com.intellij.air.codeNotes.api.anchor.CodeNotePlace> =\n    ExtensionCall.ask(\"sample-com-intellij-air-codeNotes-parentProvider\", \"getTextPlaces\", listOf<Any?>(p0, p1, p2), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override val typeId: String\n    get() = ExtensionCall.ask(\"sample-com-intellij-air-codeNotes-parentProvider\", \"getTypeId\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun isHiddenByOwner(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.codeNotes.api.CodeNoteParentRef, p2: com.intellij.air.codeNotes.api.model.Finding): Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-air-codeNotes-parentProvider\", \"isHiddenByOwner\", listOf<Any?>(p0, p1, p2), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override suspend fun openParent(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.codeNotes.api.CodeNoteParentRef, p2: com.intellij.air.codeNotes.api.model.Finding): Boolean =\n    ExtensionCall.suspending(\"sample-com-intellij-air-codeNotes-parentProvider\", \"openParent\", listOf<Any?>(p0, p1, p2), ValueKind.BOOLEAN) ?: false\n  override suspend fun placeNote(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.codeNotes.api.CodeNoteParentRef, p2: com.intellij.air.codeNotes.api.CodeNoteParentOptionRef?, p3: com.intellij.air.codeNotes.api.CodeNoteSurface, p4: com.intellij.air.codeNotes.api.anchor.Anchor): com.intellij.air.codeNotes.data.backend.api.CodeNotePlacement =\n    ExtensionCall.suspending(\"sample-com-intellij-air-codeNotes-parentProvider\", \"placeNote\", listOf<Any?>(p0, p1, p2, p3, p4), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n}\n"
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-air-codeNotes-parentProvider of com.intellij.air.codeNotes.parentProvider: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijAirCodeNotesParentProvider : com.intellij.air.codeNotes.data.backend.api.CodeNoteParentProvider {\n  override fun getAnchorContext(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.codeNotes.api.CodeNoteParentRef): com.intellij.air.codeNotes.api.AnchorContext? =\n    ExtensionCall.ask(\"sample-com-intellij-air-codeNotes-parentProvider\", \"getAnchorContext\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override fun getNoteHeader(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.codeNotes.api.CodeNoteParentRef, p2: com.intellij.air.codeNotes.api.model.Finding): com.intellij.air.codeNotes.data.backend.api.CodeNoteParentPresentation? =\n    ExtensionCall.ask(\"sample-com-intellij-air-codeNotes-parentProvider\", \"getNoteHeader\", listOf<Any?>(p0, p1, p2), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override fun getNoteStatus(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.codeNotes.api.CodeNoteParentRef, p2: com.intellij.air.codeNotes.api.model.Finding): kotlin.String? =\n    ExtensionCall.ask(\"sample-com-intellij-air-codeNotes-parentProvider\", \"getNoteStatus\", listOf<Any?>(p0, p1, p2), Waiting.cancellable(5000), ValueKind.TEXT) ?: null\n  override fun getPolicy(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.codeNotes.api.CodeNoteParentRef): com.intellij.air.codeNotes.data.backend.api.CodeNoteParentPolicy =\n    ExtensionCall.ask(\"sample-com-intellij-air-codeNotes-parentProvider\", \"getPolicy\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun getPresentation(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.codeNotes.api.CodeNoteParentRef): com.intellij.air.codeNotes.data.backend.api.CodeNoteParentPresentation? =\n    ExtensionCall.ask(\"sample-com-intellij-air-codeNotes-parentProvider\", \"getPresentation\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override val repositoryId: kotlin.String\n    get() = ExtensionCall.ask(\"sample-com-intellij-air-codeNotes-parentProvider\", \"getRepositoryId\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun getTextPlaces(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.codeNotes.api.CodeNoteParentRef, p2: com.intellij.air.codeNotes.api.CodeNoteDiffText): kotlin.collections.List<com.intellij.air.codeNotes.api.anchor.CodeNotePlace> =\n    ExtensionCall.ask(\"sample-com-intellij-air-codeNotes-parentProvider\", \"getTextPlaces\", listOf<Any?>(p0, p1, p2), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override val typeId: kotlin.String\n    get() = ExtensionCall.ask(\"sample-com-intellij-air-codeNotes-parentProvider\", \"getTypeId\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun isHiddenByOwner(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.codeNotes.api.CodeNoteParentRef, p2: com.intellij.air.codeNotes.api.model.Finding): kotlin.Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-air-codeNotes-parentProvider\", \"isHiddenByOwner\", listOf<Any?>(p0, p1, p2), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override suspend fun noteCreated(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.codeNotes.api.CodeNoteParentRef, p2: com.intellij.air.codeNotes.api.model.CodeNoteId, p3: com.intellij.air.codeNotes.api.model.CodeNoteRecipient?): kotlin.Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-air-codeNotes-parentProvider\", \"noteCreated\", listOf<Any?>(p0, p1, p2.value, p3?.value), ValueKind.UNIT) ?: Unit\n  override suspend fun notesRemoved(p0: com.intellij.openapi.project.Project, p1: kotlin.collections.List<com.intellij.air.codeNotes.api.OwnedFinding>): kotlin.Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-air-codeNotes-parentProvider\", \"notesRemoved\", listOf<Any?>(p0, p1), ValueKind.UNIT) ?: Unit\n  override suspend fun notesRestored(p0: com.intellij.openapi.project.Project, p1: kotlin.collections.List<com.intellij.air.codeNotes.api.OwnedFinding>): kotlin.Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-air-codeNotes-parentProvider\", \"notesRestored\", listOf<Any?>(p0, p1), ValueKind.UNIT) ?: Unit\n  override suspend fun openParent(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.codeNotes.api.CodeNoteParentRef, p2: com.intellij.air.codeNotes.api.model.Finding): kotlin.Boolean =\n    ExtensionCall.suspending(\"sample-com-intellij-air-codeNotes-parentProvider\", \"openParent\", listOf<Any?>(p0, p1, p2), ValueKind.BOOLEAN) ?: false\n  override suspend fun placeNote(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.codeNotes.api.CodeNoteParentRef, p2: com.intellij.air.codeNotes.api.CodeNoteParentOptionRef?, p3: com.intellij.air.codeNotes.api.CodeNoteSurface, p4: com.intellij.air.codeNotes.api.anchor.Anchor): com.intellij.air.codeNotes.data.backend.api.CodeNotePlacement =\n    ExtensionCall.suspending(\"sample-com-intellij-air-codeNotes-parentProvider\", \"placeNote\", listOf<Any?>(p0, p1, p2, p3, p4), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n}\n"
           },
           "xml": [
             "<air.codeNotes.parentProvider implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijAirCodeNotesParentProvider\"/>"
           ],
           "shapes": {
             "getAnchorContext": {
+              "kind": "object",
+              "isNullable": true
+            },
+            "getNoteHeader": {
               "kind": "object",
               "isNullable": true
             },
@@ -905,12 +917,78 @@
               "kind": "boolean",
               "isNullable": false
             },
+            "noteCreated": {
+              "kind": "void",
+              "isNullable": false
+            },
+            "notesRemoved": {
+              "kind": "void",
+              "isNullable": false
+            },
+            "notesRestored": {
+              "kind": "void",
+              "isNullable": false
+            },
             "openParent": {
               "kind": "boolean",
               "isNullable": false
             },
             "placeNote": {
               "kind": "object",
+              "isNullable": false
+            }
+          }
+        }
+      },
+      {
+        "point": "com.intellij.changeSignatureDetector",
+        "category": "generic base type",
+        "planned": {
+          "id": "sample-com-intellij-changeSignatureDetector",
+          "point": "com.intellij.changeSignatureDetector",
+          "className": "ExtSampleComIntellijChangeSignatureDetector",
+          "kotlin": {
+            "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijChangeSignatureDetector.kt",
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-changeSignatureDetector of com.intellij.changeSignatureDetector: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijChangeSignatureDetector : com.intellij.refactoring.changeSignature.inplace.LanguageChangeSignatureDetector<com.intellij.refactoring.changeSignature.ChangeInfo> {\n  override fun createInitialChangeInfo(p0: com.intellij.psi.PsiElement): com.intellij.refactoring.changeSignature.ChangeInfo =\n    ExtensionCall.ask(\"sample-com-intellij-changeSignatureDetector\", \"createInitialChangeInfo\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun createNextChangeInfo(p0: String, p1: com.intellij.refactoring.changeSignature.ChangeInfo, p2: Boolean): com.intellij.refactoring.changeSignature.ChangeInfo? =\n    ExtensionCall.ask(\"sample-com-intellij-changeSignatureDetector\", \"createNextChangeInfo\", listOf<Any?>(p0, p1, p2), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override fun extractSignature(p0: com.intellij.refactoring.changeSignature.ChangeInfo): String =\n    ExtensionCall.ask(\"sample-com-intellij-changeSignatureDetector\", \"extractSignature\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun getFileType(): com.intellij.openapi.fileTypes.FileType =\n    ExtensionCall.ask(\"sample-com-intellij-changeSignatureDetector\", \"getFileType\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun getHighlightingRange(p0: com.intellij.refactoring.changeSignature.ChangeInfo): com.intellij.openapi.util.TextRange =\n    ExtensionCall.ask(\"sample-com-intellij-changeSignatureDetector\", \"getHighlightingRange\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun getMethodSignaturePreview(p0: com.intellij.refactoring.changeSignature.ChangeInfo, p1: MutableList<in com.intellij.openapi.util.TextRange>, p2: MutableList<in com.intellij.openapi.util.TextRange>): String =\n    ExtensionCall.ask(\"sample-com-intellij-changeSignatureDetector\", \"getMethodSignaturePreview\", listOf<Any?>(p0, com.avi12.intellijsvelte.shims.ByHandle(p1), com.avi12.intellijsvelte.shims.ByHandle(p2)), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun ignoreChanges(p0: com.intellij.psi.PsiElement): Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-changeSignatureDetector\", \"ignoreChanges\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun isChangeSignatureAvailableOnElement(p0: com.intellij.psi.PsiElement, p1: com.intellij.refactoring.changeSignature.ChangeInfo): Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-changeSignatureDetector\", \"isChangeSignatureAvailableOnElement\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun performChange(p0: com.intellij.refactoring.changeSignature.ChangeInfo, p1: com.intellij.openapi.editor.Editor, p2: String) {\n    ExtensionCall.tell(\"sample-com-intellij-changeSignatureDetector\", \"performChange\", listOf<Any?>(p0, p1, p2))\n  }\n}\n"
+          },
+          "xml": [
+            "<changeSignatureDetector implementationClass=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijChangeSignatureDetector\" language=\"sample\"/>"
+          ],
+          "shapes": {
+            "createInitialChangeInfo": {
+              "kind": "object",
+              "isNullable": false
+            },
+            "createNextChangeInfo": {
+              "kind": "object",
+              "isNullable": true
+            },
+            "extractSignature": {
+              "kind": "string",
+              "isNullable": false
+            },
+            "getFileType": {
+              "kind": "object",
+              "isNullable": false
+            },
+            "getHighlightingRange": {
+              "kind": "object",
+              "isNullable": false
+            },
+            "getMethodSignaturePreview": {
+              "kind": "string",
+              "isNullable": false
+            },
+            "ignoreChanges": {
+              "kind": "boolean",
+              "isNullable": false
+            },
+            "isChangeSignatureAvailableOnElement": {
+              "kind": "boolean",
+              "isNullable": false
+            },
+            "performChange": {
+              "kind": "void",
               "isNullable": false
             }
           }
@@ -1042,7 +1120,7 @@
           "className": "ExtSampleComIntellijAirPromptContextOwner",
           "kotlin": {
             "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijAirPromptContextOwner.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-air-promptContextOwner of com.intellij.air.promptContextOwner: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijAirPromptContextOwner : com.intellij.air.frontend.prompt.api.AgentPromptContextOwnerBridge {\n  override suspend fun draftItemsLeavingComposer(p0: com.intellij.air.frontend.prompt.api.AgentPromptDraftContextTarget, p1: List<com.intellij.air.frontend.prompt.api.AgentPromptContextItem>): Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-air-promptContextOwner\", \"draftItemsLeavingComposer\", listOf<Any?>(p0, p1), ValueKind.UNIT) ?: Unit\n  override suspend fun draftItemsReturningToComposer(p0: com.intellij.air.frontend.prompt.api.AgentPromptDraftContextTarget, p1: List<com.intellij.air.frontend.prompt.api.AgentPromptContextItem>): Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-air-promptContextOwner\", \"draftItemsReturningToComposer\", listOf<Any?>(p0, p1), ValueKind.UNIT) ?: Unit\n  override suspend fun draftSubmitted(p0: com.intellij.air.frontend.prompt.api.AgentPromptDraftSubmissionReceipt): Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-air-promptContextOwner\", \"draftSubmitted\", listOf<Any?>(p0), ValueKind.UNIT) ?: Unit\n  override val contextSource: String\n    get() = ExtensionCall.ask(\"sample-com-intellij-air-promptContextOwner\", \"getContextSource\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override val supportsDrafts: Boolean\n    get() = ExtensionCall.ask(\"sample-com-intellij-air-promptContextOwner\", \"getSupportsDrafts\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override suspend fun itemsDelivered(p0: com.intellij.air.frontend.prompt.api.AgentPromptContextTarget, p1: com.intellij.air.frontend.prompt.api.AgentPromptContextDelivery): Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-air-promptContextOwner\", \"itemsDelivered\", listOf<Any?>(p0, p1), ValueKind.UNIT) ?: Unit\n  override suspend fun itemsLeavingComposer(p0: com.intellij.air.frontend.prompt.api.AgentPromptContextTarget, p1: List<com.intellij.air.frontend.prompt.api.AgentPromptContextItem>): Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-air-promptContextOwner\", \"itemsLeavingComposer\", listOf<Any?>(p0, p1), ValueKind.UNIT) ?: Unit\n  override suspend fun itemsReturningToComposer(p0: com.intellij.air.frontend.prompt.api.AgentPromptContextTarget, p1: List<com.intellij.air.frontend.prompt.api.AgentPromptContextItem>): Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-air-promptContextOwner\", \"itemsReturningToComposer\", listOf<Any?>(p0, p1), ValueKind.UNIT) ?: Unit\n  override fun observeCurrentItems(p0: com.intellij.air.frontend.prompt.api.AgentPromptContextTarget): kotlinx.coroutines.flow.Flow<List<com.intellij.air.frontend.prompt.api.AgentPromptContextItem>> =\n    ExtensionCall.ask(\"sample-com-intellij-air-promptContextOwner\", \"observeCurrentItems\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun observeDraftItems(p0: com.intellij.air.frontend.prompt.api.AgentPromptDraftContextTarget): kotlinx.coroutines.flow.Flow<List<com.intellij.air.frontend.prompt.api.AgentPromptContextItem>> =\n    ExtensionCall.ask(\"sample-com-intellij-air-promptContextOwner\", \"observeDraftItems\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun retainDraftSubmission(p0: com.intellij.air.frontend.prompt.api.AgentPromptDraftContextTarget, p1: List<com.intellij.air.frontend.prompt.api.AgentPromptContextItem>): java.lang.AutoCloseable =\n    ExtensionCall.ask(\"sample-com-intellij-air-promptContextOwner\", \"retainDraftSubmission\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n}\n"
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-air-promptContextOwner of com.intellij.air.promptContextOwner: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijAirPromptContextOwner : com.intellij.air.frontend.prompt.api.AgentPromptContextOwnerBridge {\n  override suspend fun draftItemsLeavingComposer(p0: com.intellij.air.frontend.prompt.api.AgentPromptDraftContextTarget, p1: kotlin.collections.List<com.intellij.air.frontend.prompt.api.AgentPromptContextItem>): kotlin.Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-air-promptContextOwner\", \"draftItemsLeavingComposer\", listOf<Any?>(p0, p1), ValueKind.UNIT) ?: Unit\n  override suspend fun draftItemsReturningToComposer(p0: com.intellij.air.frontend.prompt.api.AgentPromptDraftContextTarget, p1: kotlin.collections.List<com.intellij.air.frontend.prompt.api.AgentPromptContextItem>): kotlin.Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-air-promptContextOwner\", \"draftItemsReturningToComposer\", listOf<Any?>(p0, p1), ValueKind.UNIT) ?: Unit\n  override suspend fun draftSubmitted(p0: com.intellij.air.frontend.prompt.api.AgentPromptDraftSubmissionReceipt): kotlin.Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-air-promptContextOwner\", \"draftSubmitted\", listOf<Any?>(p0), ValueKind.UNIT) ?: Unit\n  override val contextSource: kotlin.String\n    get() = ExtensionCall.ask(\"sample-com-intellij-air-promptContextOwner\", \"getContextSource\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override val supportsDrafts: kotlin.Boolean\n    get() = ExtensionCall.ask(\"sample-com-intellij-air-promptContextOwner\", \"getSupportsDrafts\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override val takesMarkedImages: kotlin.Boolean\n    get() = ExtensionCall.ask(\"sample-com-intellij-air-promptContextOwner\", \"getTakesMarkedImages\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override suspend fun imageMarkedUp(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.frontend.prompt.api.AgentPromptContextItem, p2: java.awt.image.BufferedImage): kotlin.Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-air-promptContextOwner\", \"imageMarkedUp\", listOf<Any?>(p0, p1, p2), ValueKind.UNIT) ?: Unit\n  override suspend fun itemsDelivered(p0: com.intellij.air.frontend.prompt.api.AgentPromptContextTarget, p1: com.intellij.air.frontend.prompt.api.AgentPromptContextDelivery): kotlin.Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-air-promptContextOwner\", \"itemsDelivered\", listOf<Any?>(p0, p1), ValueKind.UNIT) ?: Unit\n  override suspend fun itemsLeavingComposer(p0: com.intellij.air.frontend.prompt.api.AgentPromptContextTarget, p1: kotlin.collections.List<com.intellij.air.frontend.prompt.api.AgentPromptContextItem>): kotlin.Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-air-promptContextOwner\", \"itemsLeavingComposer\", listOf<Any?>(p0, p1), ValueKind.UNIT) ?: Unit\n  override suspend fun itemsReturningToComposer(p0: com.intellij.air.frontend.prompt.api.AgentPromptContextTarget, p1: kotlin.collections.List<com.intellij.air.frontend.prompt.api.AgentPromptContextItem>): kotlin.Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-air-promptContextOwner\", \"itemsReturningToComposer\", listOf<Any?>(p0, p1), ValueKind.UNIT) ?: Unit\n  override fun observeCurrentItems(p0: com.intellij.air.frontend.prompt.api.AgentPromptContextTarget): kotlinx.coroutines.flow.Flow<kotlin.collections.List<com.intellij.air.frontend.prompt.api.AgentPromptContextItem>> =\n    ExtensionCall.ask(\"sample-com-intellij-air-promptContextOwner\", \"observeCurrentItems\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun observeDraftItems(p0: com.intellij.air.frontend.prompt.api.AgentPromptDraftContextTarget): kotlinx.coroutines.flow.Flow<kotlin.collections.List<com.intellij.air.frontend.prompt.api.AgentPromptContextItem>> =\n    ExtensionCall.ask(\"sample-com-intellij-air-promptContextOwner\", \"observeDraftItems\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun retainDraftSubmission(p0: com.intellij.air.frontend.prompt.api.AgentPromptDraftContextTarget, p1: kotlin.collections.List<com.intellij.air.frontend.prompt.api.AgentPromptContextItem>): java.lang.AutoCloseable =\n    ExtensionCall.ask(\"sample-com-intellij-air-promptContextOwner\", \"retainDraftSubmission\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n}\n"
           },
           "xml": [
             "<air.promptContextOwner implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijAirPromptContextOwner\"/>"
@@ -1068,6 +1146,14 @@
               "kind": "boolean",
               "isNullable": false
             },
+            "getTakesMarkedImages": {
+              "kind": "boolean",
+              "isNullable": false
+            },
+            "imageMarkedUp": {
+              "kind": "void",
+              "isNullable": false
+            },
             "itemsDelivered": {
               "kind": "void",
               "isNullable": false
@@ -1090,6 +1176,163 @@
             },
             "retainDraftSubmission": {
               "kind": "object",
+              "isNullable": false
+            }
+          }
+        }
+      },
+      {
+        "point": "com.intellij.codeInsight.inlayProvider",
+        "category": "generic base type",
+        "planned": {
+          "id": "sample-com-intellij-codeInsight-inlayProvider",
+          "point": "com.intellij.codeInsight.inlayProvider",
+          "className": "ExtSampleComIntellijCodeInsightInlayProvider",
+          "kotlin": {
+            "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijCodeInsightInlayProvider.kt",
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-codeInsight-inlayProvider of com.intellij.codeInsight.inlayProvider: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijCodeInsightInlayProvider : com.intellij.codeInsight.hints.InlayHintsProvider<Any> {\n  override fun createConfigurable(p0: Any): com.intellij.codeInsight.hints.ImmediateConfigurable =\n    ExtensionCall.ask(\"sample-com-intellij-codeInsight-inlayProvider\", \"createConfigurable\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun createFile(p0: com.intellij.openapi.project.Project, p1: com.intellij.openapi.fileTypes.FileType, p2: com.intellij.openapi.editor.Document): com.intellij.psi.PsiFile =\n    ExtensionCall.ask(\"sample-com-intellij-codeInsight-inlayProvider\", \"createFile\", listOf<Any?>(p0, p1, p2), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun createSettings(): Any =\n    ExtensionCall.ask(\"sample-com-intellij-codeInsight-inlayProvider\", \"createSettings\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun getCaseDescription(p0: com.intellij.codeInsight.hints.ImmediateConfigurable.Case): kotlin.String? =\n    ExtensionCall.ask(\"sample-com-intellij-codeInsight-inlayProvider\", \"getCaseDescription\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.TEXT) ?: null\n  override fun getCollectorFor(p0: com.intellij.psi.PsiFile, p1: com.intellij.openapi.editor.Editor, p2: Any, p3: com.intellij.codeInsight.hints.InlayHintsSink): com.intellij.codeInsight.hints.InlayHintsCollector? =\n    ExtensionCall.ask(\"sample-com-intellij-codeInsight-inlayProvider\", \"getCollectorFor\", listOf<Any?>(p0, p1, p2, p3), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override val description: kotlin.String?\n    get() = ExtensionCall.ask(\"sample-com-intellij-codeInsight-inlayProvider\", \"getDescription\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: null\n  override val group: com.intellij.codeInsight.hints.InlayGroup\n    get() = ExtensionCall.ask(\"sample-com-intellij-codeInsight-inlayProvider\", \"getGroup\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.enumOf(com.intellij.codeInsight.hints.InlayGroup::valueOf)) ?: ExtensionCall.unanswered()\n  override val key: com.intellij.codeInsight.hints.SettingsKey<Any>\n    get() = ExtensionCall.ask(\"sample-com-intellij-codeInsight-inlayProvider\", \"getKey\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override val name: kotlin.String\n    get() = ExtensionCall.ask(\"sample-com-intellij-codeInsight-inlayProvider\", \"getName\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun getPlaceholdersCollectorFor(p0: com.intellij.psi.PsiFile, p1: com.intellij.openapi.editor.Editor, p2: Any, p3: com.intellij.codeInsight.hints.InlayHintsSink): com.intellij.codeInsight.hints.InlayHintsCollector? =\n    ExtensionCall.ask(\"sample-com-intellij-codeInsight-inlayProvider\", \"getPlaceholdersCollectorFor\", listOf<Any?>(p0, p1, p2, p3), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override val previewText: kotlin.String?\n    get() = ExtensionCall.ask(\"sample-com-intellij-codeInsight-inlayProvider\", \"getPreviewText\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: null\n  override fun getProperty(p0: kotlin.String): kotlin.String? =\n    ExtensionCall.ask(\"sample-com-intellij-codeInsight-inlayProvider\", \"getProperty\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.TEXT) ?: null\n  override fun getSettingsLanguage(p0: com.intellij.lang.Language): com.intellij.lang.Language =\n    ExtensionCall.ask(\"sample-com-intellij-codeInsight-inlayProvider\", \"getSettingsLanguage\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun isLanguageSupported(p0: com.intellij.lang.Language): kotlin.Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-codeInsight-inlayProvider\", \"isLanguageSupported\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override val isVisibleInSettings: kotlin.Boolean\n    get() = ExtensionCall.ask(\"sample-com-intellij-codeInsight-inlayProvider\", \"isVisibleInSettings\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun preparePreview(p0: com.intellij.openapi.editor.Editor, p1: com.intellij.psi.PsiFile, p2: Any) {\n    ExtensionCall.tell(\"sample-com-intellij-codeInsight-inlayProvider\", \"preparePreview\", listOf<Any?>(p0, p1, p2))\n  }\n}\n"
+          },
+          "xml": [
+            "<codeInsight.inlayProvider implementationClass=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijCodeInsightInlayProvider\" language=\"sample\"/>"
+          ],
+          "shapes": {
+            "createConfigurable": {
+              "kind": "object",
+              "isNullable": false
+            },
+            "createFile": {
+              "kind": "object",
+              "isNullable": false
+            },
+            "createSettings": {
+              "kind": "object",
+              "isNullable": false
+            },
+            "getCaseDescription": {
+              "kind": "string",
+              "isNullable": true
+            },
+            "getCollectorFor": {
+              "kind": "object",
+              "isNullable": true
+            },
+            "getDescription": {
+              "kind": "string",
+              "isNullable": true
+            },
+            "getGroup": {
+              "kind": "enum",
+              "isNullable": false,
+              "enumType": "com.intellij.codeInsight.hints.InlayGroup"
+            },
+            "getKey": {
+              "kind": "object",
+              "isNullable": false
+            },
+            "getName": {
+              "kind": "string",
+              "isNullable": false
+            },
+            "getPlaceholdersCollectorFor": {
+              "kind": "object",
+              "isNullable": true
+            },
+            "getPreviewText": {
+              "kind": "string",
+              "isNullable": true
+            },
+            "getProperty": {
+              "kind": "string",
+              "isNullable": true
+            },
+            "getSettingsLanguage": {
+              "kind": "object",
+              "isNullable": false
+            },
+            "isLanguageSupported": {
+              "kind": "boolean",
+              "isNullable": false
+            },
+            "isVisibleInSettings": {
+              "kind": "boolean",
+              "isNullable": false
+            },
+            "preparePreview": {
+              "kind": "void",
+              "isNullable": false
+            }
+          }
+        }
+      },
+      {
+        "point": "com.intellij.executionTargetLanguageRuntimeType",
+        "category": "abstract class whose constructor takes arguments",
+        "planned": {
+          "id": "sample-com-intellij-executionTargetLanguageRuntimeType",
+          "point": "com.intellij.executionTargetLanguageRuntimeType",
+          "className": "ExtSampleComIntellijExecutionTargetLanguageRuntimeType",
+          "kotlin": {
+            "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijExecutionTargetLanguageRuntimeType.kt",
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-executionTargetLanguageRuntimeType of com.intellij.executionTargetLanguageRuntimeType: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijExecutionTargetLanguageRuntimeType : com.intellij.execution.target.LanguageRuntimeType<com.intellij.execution.target.LanguageRuntimeConfiguration>(\"\") {\n  override fun createConfigurable(p0: com.intellij.openapi.project.Project, p1: com.intellij.execution.target.LanguageRuntimeConfiguration, p2: com.intellij.execution.target.TargetEnvironmentType<*>, p3: java.util.function.Supplier<com.intellij.execution.target.TargetEnvironmentConfiguration>): com.intellij.openapi.options.Configurable =\n    ExtensionCall.ask(\"sample-com-intellij-executionTargetLanguageRuntimeType\", \"createConfigurable\", listOf<Any?>(p0, p1, p2, p3), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun createIntrospector(p0: com.intellij.execution.target.LanguageRuntimeConfiguration): com.intellij.execution.target.LanguageRuntimeType.Introspector<com.intellij.execution.target.LanguageRuntimeConfiguration>? =\n    ExtensionCall.ask(\"sample-com-intellij-executionTargetLanguageRuntimeType\", \"createIntrospector\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override fun findLanguageRuntime(p0: com.intellij.execution.target.TargetEnvironmentConfiguration): com.intellij.execution.target.LanguageRuntimeConfiguration? =\n    ExtensionCall.ask(\"sample-com-intellij-executionTargetLanguageRuntimeType\", \"findLanguageRuntime\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override val configurableDescription: kotlin.String\n    get() = ExtensionCall.ask(\"sample-com-intellij-executionTargetLanguageRuntimeType\", \"getConfigurableDescription\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override val launchDescription: kotlin.String\n    get() = ExtensionCall.ask(\"sample-com-intellij-executionTargetLanguageRuntimeType\", \"getLaunchDescription\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun isApplicableTo(p0: com.intellij.execution.RunnerAndConfigurationSettings): kotlin.Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-executionTargetLanguageRuntimeType\", \"isApplicableTo\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun volumeDescriptors(): kotlin.collections.List<com.intellij.execution.target.LanguageRuntimeType.VolumeDescriptor> =\n    ExtensionCall.ask(\"sample-com-intellij-executionTargetLanguageRuntimeType\", \"volumeDescriptors\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun createDefaultConfig(): com.intellij.execution.target.LanguageRuntimeConfiguration =\n    ExtensionCall.ask(\"sample-com-intellij-executionTargetLanguageRuntimeType\", \"createDefaultConfig\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun createSerializer(p0: com.intellij.execution.target.LanguageRuntimeConfiguration): com.intellij.openapi.components.PersistentStateComponent<*> =\n    ExtensionCall.ask(\"sample-com-intellij-executionTargetLanguageRuntimeType\", \"createSerializer\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun duplicateConfig(p0: com.intellij.execution.target.LanguageRuntimeConfiguration): com.intellij.execution.target.LanguageRuntimeConfiguration =\n    ExtensionCall.ask(\"sample-com-intellij-executionTargetLanguageRuntimeType\", \"duplicateConfig\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override val displayName: kotlin.String\n    get() = ExtensionCall.ask(\"sample-com-intellij-executionTargetLanguageRuntimeType\", \"getDisplayName\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override val helpTopic: kotlin.String?\n    get() = ExtensionCall.ask(\"sample-com-intellij-executionTargetLanguageRuntimeType\", \"getHelpTopic\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: null\n  override val icon: javax.swing.Icon\n    get() = ExtensionCall.ask(\"sample-com-intellij-executionTargetLanguageRuntimeType\", \"getIcon\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun initializeNewlyCreated(p0: com.intellij.execution.target.LanguageRuntimeConfiguration) {\n    ExtensionCall.tell(\"sample-com-intellij-executionTargetLanguageRuntimeType\", \"initializeNewlyCreated\", listOf<Any?>(p0))\n  }\n}\n"
+          },
+          "xml": [
+            "<executionTargetLanguageRuntimeType implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijExecutionTargetLanguageRuntimeType\"/>"
+          ],
+          "shapes": {
+            "createConfigurable": {
+              "kind": "object",
+              "isNullable": false
+            },
+            "createIntrospector": {
+              "kind": "object",
+              "isNullable": true
+            },
+            "findLanguageRuntime": {
+              "kind": "object",
+              "isNullable": true
+            },
+            "getConfigurableDescription": {
+              "kind": "string",
+              "isNullable": false
+            },
+            "getLaunchDescription": {
+              "kind": "string",
+              "isNullable": false
+            },
+            "isApplicableTo": {
+              "kind": "boolean",
+              "isNullable": false
+            },
+            "volumeDescriptors": {
+              "kind": "object",
+              "isNullable": false
+            },
+            "createDefaultConfig": {
+              "kind": "object",
+              "isNullable": false
+            },
+            "createSerializer": {
+              "kind": "object",
+              "isNullable": false
+            },
+            "duplicateConfig": {
+              "kind": "object",
+              "isNullable": false
+            },
+            "getDisplayName": {
+              "kind": "string",
+              "isNullable": false
+            },
+            "getHelpTopic": {
+              "kind": "string",
+              "isNullable": true
+            },
+            "getIcon": {
+              "kind": "object",
+              "isNullable": false
+            },
+            "initializeNewlyCreated": {
+              "kind": "void",
               "isNullable": false
             }
           }
@@ -1190,22 +1433,48 @@
         }
       },
       {
-        "point": "com.intellij.air.threadViewSurfaceLifecycleListener",
+        "point": "com.intellij.air.threadLaunchSpecAugmenter",
         "category": "has suspend methods",
         "planned": {
-          "id": "sample-com-intellij-air-threadViewSurfaceLifecycleListener",
-          "point": "com.intellij.air.threadViewSurfaceLifecycleListener",
+          "id": "sample-com-intellij-air-threadLaunchSpecAugmenter",
+          "point": "com.intellij.air.threadLaunchSpecAugmenter",
           "plugin": "com.intellij.air",
-          "className": "ExtSampleComIntellijAirThreadViewSurfaceLifecycleListener",
+          "className": "ExtSampleComIntellijAirThreadLaunchSpecAugmenter",
           "kotlin": {
-            "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijAirThreadViewSurfaceLifecycleListener.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-air-threadViewSurfaceLifecycleListener of com.intellij.air.threadViewSurfaceLifecycleListener: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijAirThreadViewSurfaceLifecycleListener : com.intellij.air.backend.session.api.AgentThreadViewSurfaceLifecycleListener {\n  override suspend fun surfaceLifecycleChanged(p0: com.intellij.openapi.project.Project, p1: com.intellij.air.backend.session.api.AgentThreadViewSurfaceLifecyclePhase, p2: com.intellij.air.shared.session.AgentThreadViewSelection?, p3: com.intellij.air.shared.session.AgentThreadViewSurfaceKey?): Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-air-threadViewSurfaceLifecycleListener\", \"surfaceLifecycleChanged\", listOf<Any?>(p0, p1, p2, p3), ValueKind.UNIT) ?: Unit\n}\n"
+            "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijAirThreadLaunchSpecAugmenter.kt",
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-air-threadLaunchSpecAugmenter of com.intellij.air.threadLaunchSpecAugmenter: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijAirThreadLaunchSpecAugmenter : com.intellij.air.session.launch.AgentThreadLaunchSpecAugmenter {\n  override suspend fun augment(p0: kotlin.String, p1: kotlin.String?, p2: com.intellij.air.shared.core.thread.AgentId, p3: com.intellij.air.shared.core.thread.AgentThreadLaunchSpec): com.intellij.air.shared.core.thread.AgentThreadLaunchSpec =\n    ExtensionCall.suspending(\"sample-com-intellij-air-threadLaunchSpecAugmenter\", \"augment\", listOf<Any?>(p0, p1, p2.value, p3), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n}\n"
           },
           "xml": [
-            "<air.threadViewSurfaceLifecycleListener implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijAirThreadViewSurfaceLifecycleListener\"/>"
+            "<air.threadLaunchSpecAugmenter implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijAirThreadLaunchSpecAugmenter\"/>"
           ],
           "shapes": {
-            "surfaceLifecycleChanged": {
+            "augment": {
+              "kind": "object",
+              "isNullable": false
+            }
+          }
+        }
+      },
+      {
+        "point": "com.intellij.codeInsight.unresolvedReferenceQuickFixProvider",
+        "category": "generic base type",
+        "planned": {
+          "id": "sample-com-intellij-codeInsight-unresolvedReferenceQuickFixProvider",
+          "point": "com.intellij.codeInsight.unresolvedReferenceQuickFixProvider",
+          "className": "ExtSampleComIntellijCodeInsightUnresolvedReferenceQuickFixProvider",
+          "kotlin": {
+            "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijCodeInsightUnresolvedReferenceQuickFixProvider.kt",
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-codeInsight-unresolvedReferenceQuickFixProvider of com.intellij.codeInsight.unresolvedReferenceQuickFixProvider: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijCodeInsightUnresolvedReferenceQuickFixProvider : com.intellij.codeInsight.quickfix.UnresolvedReferenceQuickFixProvider<com.intellij.psi.PsiReference>() {\n  override fun getReferenceClass(): java.lang.Class<com.intellij.psi.PsiReference> =\n    ExtensionCall.ask(\"sample-com-intellij-codeInsight-unresolvedReferenceQuickFixProvider\", \"getReferenceClass\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun registerFixes(p0: com.intellij.psi.PsiReference, p1: com.intellij.codeInsight.daemon.QuickFixActionRegistrar): Unit =\n    ExtensionCall.ask(\"sample-com-intellij-codeInsight-unresolvedReferenceQuickFixProvider\", \"registerFixes\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.UNIT) ?: Unit\n}\n"
+          },
+          "xml": [
+            "<codeInsight.unresolvedReferenceQuickFixProvider implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijCodeInsightUnresolvedReferenceQuickFixProvider\"/>"
+          ],
+          "shapes": {
+            "getReferenceClass": {
+              "kind": "object",
+              "isNullable": false
+            },
+            "registerFixes": {
               "kind": "void",
               "isNullable": false
             }
@@ -1259,7 +1528,7 @@
           "className": "ExtSampleComIntellijToolWindow",
           "kotlin": {
             "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijToolWindow.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-toolWindow of com.intellij.toolWindow: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijToolWindow : com.intellij.openapi.wm.ToolWindowFactory {\n  override fun createToolWindowContent(p0: com.intellij.openapi.project.Project, p1: com.intellij.openapi.wm.ToolWindow) {\n    ExtensionCall.tell(\"sample-com-intellij-toolWindow\", \"createToolWindowContent\", listOf<Any?>(p0, p1))\n  }\n  override val anchor: com.intellij.openapi.wm.ToolWindowAnchor?\n    get() = ExtensionCall.ask(\"sample-com-intellij-toolWindow\", \"getAnchor\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override val icon: javax.swing.Icon?\n    get() = ExtensionCall.ask(\"sample-com-intellij-toolWindow\", \"getIcon\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override fun init(p0: com.intellij.openapi.wm.ToolWindow) {\n    ExtensionCall.tell(\"sample-com-intellij-toolWindow\", \"init\", listOf<Any?>(p0))\n  }\n  override fun isApplicable(p0: com.intellij.openapi.project.Project): Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-toolWindow\", \"isApplicable\", listOf<Any?>(p0), Waiting.cached(), ValueKind.BOOLEAN) ?: true\n  override suspend fun isApplicableAsync(p0: com.intellij.openapi.project.Project): Boolean =\n    ExtensionCall.suspending(\"sample-com-intellij-toolWindow\", \"isApplicableAsync\", listOf<Any?>(p0), ValueKind.BOOLEAN) ?: false\n  override val isDoNotActivateOnStart: Boolean\n    get() = ExtensionCall.ask(\"sample-com-intellij-toolWindow\", \"isDoNotActivateOnStart\", listOf<Any?>(), Waiting.cached(), ValueKind.BOOLEAN) ?: false\n  override suspend fun manage(p0: com.intellij.openapi.wm.ToolWindow, p1: com.intellij.openapi.wm.ToolWindowManager): Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-toolWindow\", \"manage\", listOf<Any?>(p0, p1), ValueKind.UNIT) ?: Unit\n  override fun shouldBeAvailable(p0: com.intellij.openapi.project.Project): Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-toolWindow\", \"shouldBeAvailable\", listOf<Any?>(p0), Waiting.cached(), ValueKind.BOOLEAN) ?: true\n  override fun isDumbAware(): Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-toolWindow\", \"isDumbAware\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n}\n"
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-toolWindow of com.intellij.toolWindow: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijToolWindow : com.intellij.openapi.wm.ToolWindowFactory {\n  override fun createToolWindowContent(p0: com.intellij.openapi.project.Project, p1: com.intellij.openapi.wm.ToolWindow) {\n    ExtensionCall.tell(\"sample-com-intellij-toolWindow\", \"createToolWindowContent\", listOf<Any?>(p0, p1))\n  }\n  override val anchor: com.intellij.openapi.wm.ToolWindowAnchor?\n    get() = ExtensionCall.ask(\"sample-com-intellij-toolWindow\", \"getAnchor\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override val icon: javax.swing.Icon?\n    get() = ExtensionCall.ask(\"sample-com-intellij-toolWindow\", \"getIcon\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override fun init(p0: com.intellij.openapi.wm.ToolWindow) {\n    ExtensionCall.tell(\"sample-com-intellij-toolWindow\", \"init\", listOf<Any?>(p0))\n  }\n  override fun isApplicable(p0: com.intellij.openapi.project.Project): kotlin.Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-toolWindow\", \"isApplicable\", listOf<Any?>(p0), Waiting.cached(), ValueKind.BOOLEAN) ?: true\n  override suspend fun isApplicableAsync(p0: com.intellij.openapi.project.Project): kotlin.Boolean =\n    ExtensionCall.suspending(\"sample-com-intellij-toolWindow\", \"isApplicableAsync\", listOf<Any?>(p0), ValueKind.BOOLEAN) ?: false\n  override val isDoNotActivateOnStart: kotlin.Boolean\n    get() = ExtensionCall.ask(\"sample-com-intellij-toolWindow\", \"isDoNotActivateOnStart\", listOf<Any?>(), Waiting.cached(), ValueKind.BOOLEAN) ?: false\n  override suspend fun manage(p0: com.intellij.openapi.wm.ToolWindow, p1: com.intellij.openapi.wm.ToolWindowManager): kotlin.Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-toolWindow\", \"manage\", listOf<Any?>(p0, p1), ValueKind.UNIT) ?: Unit\n  override fun shouldBeAvailable(p0: com.intellij.openapi.project.Project): kotlin.Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-toolWindow\", \"shouldBeAvailable\", listOf<Any?>(p0), Waiting.cached(), ValueKind.BOOLEAN) ?: true\n  override fun isDumbAware(): Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-toolWindow\", \"isDumbAware\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n}\n"
           },
           "xml": [
             "<toolWindow factoryClass=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijToolWindow\" id=\"sample\"/>"
@@ -1402,27 +1671,45 @@
         }
       },
       {
-        "point": "com.intellij.css.blockManipulator",
-        "category": "generic base type",
+        "point": "com.intellij.analyzeStacktraceRunContentProvider",
+        "category": "has suspend methods",
         "planned": {
-          "id": "sample-com-intellij-css-blockManipulator",
-          "point": "com.intellij.css.blockManipulator",
-          "plugin": "com.intellij.css",
-          "className": "ExtSampleComIntellijCssBlockManipulator",
+          "id": "sample-com-intellij-analyzeStacktraceRunContentProvider",
+          "point": "com.intellij.analyzeStacktraceRunContentProvider",
+          "className": "ExtSampleComIntellijAnalyzeStacktraceRunContentProvider",
           "kotlin": {
-            "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijCssBlockManipulator.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-css-blockManipulator of com.intellij.css.blockManipulator: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijCssBlockManipulator : com.intellij.psi.css.CssBlockManipulator<com.intellij.psi.css.CssBlock> {\n  override fun addDeclaration(p0: com.intellij.psi.css.CssBlock, p1: String, p2: String, p3: com.intellij.psi.css.CssDeclaration?): com.intellij.psi.css.CssDeclaration? =\n    ExtensionCall.ask(\"sample-com-intellij-css-blockManipulator\", \"addDeclaration\", listOf<Any?>(p0, p1, p2, p3), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override fun removeDeclaration(p0: com.intellij.psi.css.CssBlock, p1: com.intellij.psi.css.CssDeclaration) {\n    ExtensionCall.tell(\"sample-com-intellij-css-blockManipulator\", \"removeDeclaration\", listOf<Any?>(p0, p1))\n  }\n}\n"
+            "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijAnalyzeStacktraceRunContentProvider.kt",
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-analyzeStacktraceRunContentProvider of com.intellij.analyzeStacktraceRunContentProvider: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijAnalyzeStacktraceRunContentProvider : com.intellij.unscramble.StacktraceTabContentProvider {\n  override suspend fun createRunTabDescriptor(p0: com.intellij.openapi.project.Project, p1: kotlin.String): com.intellij.execution.ui.RunContentDescriptor? =\n    ExtensionCall.suspending(\"sample-com-intellij-analyzeStacktraceRunContentProvider\", \"createRunTabDescriptor\", listOf<Any?>(p0, p1), ValueKind.jvm()) ?: null\n}\n"
           },
           "xml": [
-            "<css.blockManipulator implementationClass=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijCssBlockManipulator\" forClass=\"sample\"/>"
+            "<analyzeStacktraceRunContentProvider implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijAnalyzeStacktraceRunContentProvider\"/>"
           ],
           "shapes": {
-            "addDeclaration": {
+            "createRunTabDescriptor": {
               "kind": "object",
               "isNullable": true
-            },
-            "removeDeclaration": {
-              "kind": "void",
+            }
+          }
+        }
+      },
+      {
+        "point": "com.intellij.css.selectorMatcher",
+        "category": "generic base type",
+        "planned": {
+          "id": "sample-com-intellij-css-selectorMatcher",
+          "point": "com.intellij.css.selectorMatcher",
+          "plugin": "com.intellij.css",
+          "className": "ExtSampleComIntellijCssSelectorMatcher",
+          "kotlin": {
+            "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijCssSelectorMatcher.kt",
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-css-selectorMatcher of com.intellij.css.selectorMatcher: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijCssSelectorMatcher : com.intellij.psi.css.CssMatcher<com.intellij.psi.css.CssMatcherSelector> {\n  override fun isMatch(p0: com.intellij.psi.css.CssMatcherSelector, p1: com.intellij.psi.xml.XmlTag, p2: com.intellij.psi.css.resolve.CssResolver): kotlin.Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-css-selectorMatcher\", \"isMatch\", listOf<Any?>(p0, p1, p2), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n}\n"
+          },
+          "xml": [
+            "<css.selectorMatcher implementationClass=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijCssSelectorMatcher\" forClass=\"sample\"/>"
+          ],
+          "shapes": {
+            "isMatch": {
+              "kind": "boolean",
               "isNullable": false
             }
           }
@@ -1437,7 +1724,7 @@
           "className": "ExtSampleComIntellijInspectionCustomComponent",
           "kotlin": {
             "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijInspectionCustomComponent.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-inspectionCustomComponent of com.intellij.inspectionCustomComponent: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijInspectionCustomComponent : com.intellij.codeInspection.options.CustomComponentExtension<Any>(\"\") {\n  override fun component(p0: Any): com.intellij.codeInspection.options.OptCustom =\n    ExtensionCall.ask(\"sample-com-intellij-inspectionCustomComponent\", \"component\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun componentId(): String =\n    ExtensionCall.ask(\"sample-com-intellij-inspectionCustomComponent\", \"componentId\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun serializeData(p0: Any): String =\n    ExtensionCall.ask(\"sample-com-intellij-inspectionCustomComponent\", \"serializeData\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n}\n"
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-inspectionCustomComponent of com.intellij.inspectionCustomComponent: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijInspectionCustomComponent : com.intellij.codeInspection.options.CustomComponentExtension<Any>(\"\") {\n  override fun component(p0: Any): com.intellij.codeInspection.options.OptCustom =\n    ExtensionCall.ask(\"sample-com-intellij-inspectionCustomComponent\", \"component\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun componentId(): String =\n    ExtensionCall.ask(\"sample-com-intellij-inspectionCustomComponent\", \"componentId\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun deserializeData(p0: String): Any =\n    ExtensionCall.ask(\"sample-com-intellij-inspectionCustomComponent\", \"deserializeData\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun serializeData(p0: Any): String =\n    ExtensionCall.ask(\"sample-com-intellij-inspectionCustomComponent\", \"serializeData\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n}\n"
           },
           "xml": [
             "<inspectionCustomComponent implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijInspectionCustomComponent\"/>"
@@ -1449,6 +1736,10 @@
             },
             "componentId": {
               "kind": "string",
+              "isNullable": false
+            },
+            "deserializeData": {
+              "kind": "object",
               "isNullable": false
             },
             "serializeData": {
@@ -1565,7 +1856,7 @@
           "className": "ExtSampleJavaScriptComponentUsageProvider",
           "kotlin": {
             "path": "com/avi12/intellijsvelte/generated/ExtSampleJavaScriptComponentUsageProvider.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-JavaScript-componentUsageProvider of JavaScript.componentUsageProvider: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleJavaScriptComponentUsageProvider : com.intellij.lang.javascript.hints.JSComponentUsageProvider {\n  override fun computeRangeForInlineHint(p0: com.intellij.psi.PsiFile, p1: com.intellij.openapi.editor.Document): com.intellij.openapi.util.TextRange? =\n    ExtensionCall.ask(\"sample-JavaScript-componentUsageProvider\", \"computeRangeForInlineHint\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override fun contributeSearchScope(p0: com.intellij.psi.PsiFile): com.intellij.psi.search.GlobalSearchScope? =\n    ExtensionCall.ask(\"sample-JavaScript-componentUsageProvider\", \"contributeSearchScope\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override fun isAvailable(p0: com.intellij.psi.PsiFile): Boolean =\n    ExtensionCall.ask(\"sample-JavaScript-componentUsageProvider\", \"isAvailable\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n}\n"
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-JavaScript-componentUsageProvider of JavaScript.componentUsageProvider: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleJavaScriptComponentUsageProvider : com.intellij.lang.javascript.hints.JSComponentUsageProvider {\n  override fun computeRangeForInlineHint(p0: com.intellij.psi.PsiFile, p1: com.intellij.openapi.editor.Document): com.intellij.openapi.util.TextRange? =\n    ExtensionCall.ask(\"sample-JavaScript-componentUsageProvider\", \"computeRangeForInlineHint\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override fun contributeSearchScope(p0: com.intellij.psi.PsiFile): com.intellij.psi.search.GlobalSearchScope? =\n    ExtensionCall.ask(\"sample-JavaScript-componentUsageProvider\", \"contributeSearchScope\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override fun isAvailable(p0: com.intellij.psi.PsiFile): kotlin.Boolean =\n    ExtensionCall.ask(\"sample-JavaScript-componentUsageProvider\", \"isAvailable\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n}\n"
           },
           "xml": [
             "<componentUsageProvider implementationClass=\"com.avi12.intellijsvelte.generated.ExtSampleJavaScriptComponentUsageProvider\" language=\"sample\"/>"
@@ -1610,26 +1901,21 @@
         }
       },
       {
-        "point": "com.intellij.database.remoteProcessInitializer",
+        "point": "com.intellij.configFolderChangedListener",
         "category": "has suspend methods",
         "planned": {
-          "id": "sample-com-intellij-database-remoteProcessInitializer",
-          "point": "com.intellij.database.remoteProcessInitializer",
-          "plugin": "com.intellij.database",
-          "className": "ExtSampleComIntellijDatabaseRemoteProcessInitializer",
+          "id": "sample-com-intellij-configFolderChangedListener",
+          "point": "com.intellij.configFolderChangedListener",
+          "className": "ExtSampleComIntellijConfigFolderChangedListener",
           "kotlin": {
-            "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijDatabaseRemoteProcessInitializer.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-database-remoteProcessInitializer of com.intellij.database.remoteProcessInitializer: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijDatabaseRemoteProcessInitializer : com.intellij.database.dataSource.RemoteProcessInitializer() {\n  override suspend fun beforeProcessStart(p0: com.intellij.database.dataSource.LocalDataSource, p1: com.intellij.database.run.ConsoleRunConfiguration, p2: com.intellij.openapi.project.Project): Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-database-remoteProcessInitializer\", \"beforeProcessStart\", listOf<Any?>(p0, p1, p2), ValueKind.UNIT) ?: Unit\n  override suspend fun initProcess(p0: com.intellij.database.remote.jdbc.RemoteProcessController, p1: com.intellij.database.dataSource.LocalDataSource, p2: com.intellij.database.run.ConsoleRunConfiguration, p3: com.intellij.openapi.project.Project): Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-database-remoteProcessInitializer\", \"initProcess\", listOf<Any?>(p0, p1, p2, p3), ValueKind.UNIT) ?: Unit\n}\n"
+            "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijConfigFolderChangedListener.kt",
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-configFolderChangedListener of com.intellij.configFolderChangedListener: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijConfigFolderChangedListener : com.intellij.openapi.project.impl.shared.ConfigFolderChangedListener {\n  override suspend fun onChange(p0: kotlin.collections.Set<kotlin.String>, p1: kotlin.collections.Set<kotlin.String>, p2: com.intellij.openapi.components.impl.stores.IComponentStore): kotlin.Unit =\n    ExtensionCall.suspending(\"sample-com-intellij-configFolderChangedListener\", \"onChange\", listOf<Any?>(p0, p1, p2), ValueKind.UNIT) ?: Unit\n}\n"
           },
           "xml": [
-            "<database.remoteProcessInitializer implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijDatabaseRemoteProcessInitializer\"/>"
+            "<configFolderChangedListener implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijConfigFolderChangedListener\"/>"
           ],
           "shapes": {
-            "beforeProcessStart": {
-              "kind": "void",
-              "isNullable": false
-            },
-            "initProcess": {
+            "onChange": {
               "kind": "void",
               "isNullable": false
             }
@@ -1637,178 +1923,28 @@
         }
       },
       {
-        "point": "com.intellij.cwm.userFocusHandler",
+        "point": "com.intellij.database.configValidator",
         "category": "generic base type",
         "planned": {
-          "id": "sample-com-intellij-cwm-userFocusHandler",
-          "point": "com.intellij.cwm.userFocusHandler",
-          "plugin": "com.jetbrains.remoteDevelopment",
-          "className": "ExtSampleComIntellijCwmUserFocusHandler",
+          "id": "sample-com-intellij-database-configValidator",
+          "point": "com.intellij.database.configValidator",
+          "plugin": "com.intellij.database",
+          "className": "ExtSampleComIntellijDatabaseConfigValidator",
           "kotlin": {
-            "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijCwmUserFocusHandler.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-cwm-userFocusHandler of com.intellij.cwm.userFocusHandler: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijCwmUserFocusHandler : com.jetbrains.rd.platform.codeWithMe.focus.UserFocusHandler<com.jetbrains.codeWithMe.model.RdUserFocusNode, java.awt.Component> {\n  override fun acceptComponent(p0: java.awt.Component): Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-cwm-userFocusHandler\", \"acceptComponent\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun follow(p0: java.awt.Component, p1: com.jetbrains.codeWithMe.model.RdUserFocusNode, p2: Boolean): java.awt.Component? =\n    ExtensionCall.ask(\"sample-com-intellij-cwm-userFocusHandler\", \"follow\", listOf<Any?>(p0, p1, p2), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override fun getNode(p0: java.awt.Component, p1: java.awt.Component): com.jetbrains.codeWithMe.model.RdUserFocusNode? =\n    ExtensionCall.ask(\"sample-com-intellij-cwm-userFocusHandler\", \"getNode\", listOf<Any?>(p0, p1), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n  override fun isOptional(): Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-cwm-userFocusHandler\", \"isOptional\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n}\n"
+            "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijDatabaseConfigValidator.kt",
+            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-database-configValidator of com.intellij.database.configValidator: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijDatabaseConfigValidator : com.intellij.database.dataSource.validation.DatabaseConfigValidator<Any>() {\n  override fun collectProblems(p0: com.intellij.openapi.project.Project, p1: Any, p2: com.intellij.util.Consumer<in com.intellij.database.dataSource.validation.DataSourceProblem>, p3: com.intellij.database.view.ui.ActualConfigInfoProvider?): Unit =\n    ExtensionCall.ask(\"sample-com-intellij-database-configValidator\", \"collectProblems\", listOf<Any?>(p0, p1, p2, p3), Waiting.cancellable(5000), ValueKind.UNIT) ?: Unit\n  override fun getTargetClass(): java.lang.Class<out Any> =\n    ExtensionCall.ask(\"sample-com-intellij-database-configValidator\", \"getTargetClass\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n}\n"
           },
           "xml": [
-            "<cwm.userFocusHandler implementationClass=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijCwmUserFocusHandler\"/>"
+            "<database.configValidator implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijDatabaseConfigValidator\"/>"
           ],
           "shapes": {
-            "acceptComponent": {
-              "kind": "boolean",
-              "isNullable": false
-            },
-            "follow": {
-              "kind": "object",
-              "isNullable": true
-            },
-            "getNode": {
-              "kind": "object",
-              "isNullable": true
-            },
-            "isOptional": {
-              "kind": "boolean",
-              "isNullable": false
-            }
-          }
-        }
-      },
-      {
-        "point": "com.intellij.checkinHandlerFactory",
-        "category": "abstract class",
-        "planned": {
-          "id": "sample-com-intellij-checkinHandlerFactory",
-          "point": "com.intellij.checkinHandlerFactory",
-          "dependency": "com.intellij.modules.vcs",
-          "className": "ExtSampleComIntellijCheckinHandlerFactory",
-          "kotlin": {
-            "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijCheckinHandlerFactory.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-checkinHandlerFactory of com.intellij.checkinHandlerFactory: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijCheckinHandlerFactory : com.intellij.openapi.vcs.checkin.CheckinHandlerFactory() {\n  override fun createSystemReadyHandler(p0: com.intellij.openapi.project.Project): com.intellij.openapi.vcs.checkin.BeforeCheckinDialogHandler =\n    ExtensionCall.ask(\"sample-com-intellij-checkinHandlerFactory\", \"createSystemReadyHandler\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n  override fun createHandler(\n    p0: com.intellij.openapi.vcs.CheckinProjectPanel,\n    p1: com.intellij.openapi.vcs.changes.CommitContext\n  ): com.intellij.openapi.vcs.checkin.CheckinHandler = com.avi12.intellijsvelte.shims.curated.NodeCheckinHandler(p0, \"sample-com-intellij-checkinHandlerFactory\")\n}\n"
-          },
-          "xml": [
-            "<checkinHandlerFactory implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijCheckinHandlerFactory\"/>"
-          ],
-          "shapes": {
-            "createSystemReadyHandler": {
-              "kind": "object",
-              "isNullable": false
-            },
-            "beforeCheckin": {
-              "kind": "string",
-              "isNullable": true
-            }
-          }
-        }
-      },
-      {
-        "point": "com.intellij.cherryPicker",
-        "category": "abstract class",
-        "planned": {
-          "id": "sample-com-intellij-cherryPicker",
-          "point": "com.intellij.cherryPicker",
-          "dependency": "com.intellij.modules.vcs",
-          "className": "ExtSampleComIntellijCherryPicker",
-          "kotlin": {
-            "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijCherryPicker.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-cherryPicker of com.intellij.cherryPicker: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijCherryPicker : com.intellij.dvcs.cherrypick.VcsCherryPicker() {\n  override fun canHandleForRoots(p0: Collection<com.intellij.openapi.vfs.VirtualFile>): Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-cherryPicker\", \"canHandleForRoots\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun cherryPick(p0: List<com.intellij.vcs.log.VcsCommitMetadata>): Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-cherryPicker\", \"cherryPick\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override fun getActionTitle(): String =\n    ExtensionCall.ask(\"sample-com-intellij-cherryPicker\", \"getActionTitle\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.TEXT) ?: \"\"\n  override fun getSupportedVcs(): com.intellij.openapi.vcs.VcsKey =\n    ExtensionCall.ask(\"sample-com-intellij-cherryPicker\", \"getSupportedVcs\", listOf<Any?>(), Waiting.cancellable(5000), ValueKind.jvm()) ?: ExtensionCall.unanswered()\n}\n"
-          },
-          "xml": [
-            "<cherryPicker implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijCherryPicker\"/>"
-          ],
-          "shapes": {
-            "canHandleForRoots": {
-              "kind": "boolean",
-              "isNullable": false
-            },
-            "cherryPick": {
-              "kind": "boolean",
-              "isNullable": false
-            },
-            "getActionTitle": {
-              "kind": "string",
-              "isNullable": false
-            },
-            "getSupportedVcs": {
-              "kind": "object",
-              "isNullable": false
-            }
-          }
-        }
-      },
-      {
-        "point": "JavaScript.elementScopeProvider",
-        "category": "interface",
-        "planned": {
-          "id": "sample-JavaScript-elementScopeProvider",
-          "point": "JavaScript.elementScopeProvider",
-          "plugin": "JavaScript",
-          "namespace": "JavaScript",
-          "className": "ExtSampleJavaScriptElementScopeProvider",
-          "kotlin": {
-            "path": "com/avi12/intellijsvelte/generated/ExtSampleJavaScriptElementScopeProvider.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-JavaScript-elementScopeProvider of JavaScript.elementScopeProvider: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleJavaScriptElementScopeProvider : com.intellij.lang.javascript.psi.resolve.JSElementResolveScopeProvider {\n  override fun getElementResolveScope(p0: com.intellij.psi.PsiElement): com.intellij.psi.search.GlobalSearchScope? =\n    ExtensionCall.ask(\"sample-JavaScript-elementScopeProvider\", \"getElementResolveScope\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.jvm()) ?: null\n}\n"
-          },
-          "xml": [
-            "<elementScopeProvider implementation=\"com.avi12.intellijsvelte.generated.ExtSampleJavaScriptElementScopeProvider\"/>"
-          ],
-          "shapes": {
-            "getElementResolveScope": {
-              "kind": "object",
-              "isNullable": true
-            }
-          }
-        }
-      },
-      {
-        "point": "com.intellij.defaultToolWindowLayout",
-        "category": "interface with void methods only",
-        "planned": {
-          "id": "sample-com-intellij-defaultToolWindowLayout",
-          "point": "com.intellij.defaultToolWindowLayout",
-          "className": "ExtSampleComIntellijDefaultToolWindowLayout",
-          "kotlin": {
-            "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijDefaultToolWindowLayout.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-defaultToolWindowLayout of com.intellij.defaultToolWindowLayout: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijDefaultToolWindowLayout : com.intellij.toolWindow.DefaultToolWindowLayoutExtension {\n  override fun buildV1Layout(p0: com.intellij.toolWindow.DefaultToolWindowLayoutBuilder): Unit =\n    ExtensionCall.ask(\"sample-com-intellij-defaultToolWindowLayout\", \"buildV1Layout\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.UNIT) ?: Unit\n  override fun buildV2Layout(p0: com.intellij.toolWindow.DefaultToolWindowLayoutBuilder): Unit =\n    ExtensionCall.ask(\"sample-com-intellij-defaultToolWindowLayout\", \"buildV2Layout\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.UNIT) ?: Unit\n}\n"
-          },
-          "xml": [
-            "<defaultToolWindowLayout implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijDefaultToolWindowLayout\"/>"
-          ],
-          "shapes": {
-            "buildV1Layout": {
+            "collectProblems": {
               "kind": "void",
               "isNullable": false
             },
-            "buildV2Layout": {
-              "kind": "void",
+            "getTargetClass": {
+              "kind": "object",
               "isNullable": false
-            }
-          }
-        }
-      },
-      {
-        "point": "com.intellij.diff.merge.conflict.semantic.resolver",
-        "category": "has suspend methods",
-        "planned": {
-          "id": "sample-com-intellij-diff-merge-conflict-semantic-resolver",
-          "point": "com.intellij.diff.merge.conflict.semantic.resolver",
-          "className": "ExtSampleComIntellijDiffMergeConflictSemanticResolver",
-          "kotlin": {
-            "path": "com/avi12/intellijsvelte/generated/ExtSampleComIntellijDiffMergeConflictSemanticResolver.kt",
-            "text": "package com.avi12.intellijsvelte.generated\n\nimport com.avi12.intellijsvelte.shims.ExtensionCall\nimport com.avi12.intellijsvelte.shims.ValueKind\nimport com.avi12.intellijsvelte.shims.Waiting\n\n/**\n * The extension sample-com-intellij-diff-merge-conflict-semantic-resolver of com.intellij.diff.merge.conflict.semantic.resolver: each method forwards to the plugin's app.\n * Generated from an extension entrypoint by intellij-svelte; do not edit.\n */\nclass ExtSampleComIntellijDiffMergeConflictSemanticResolver : com.intellij.diff.merge.LangSpecificMergeConflictResolver {\n  override fun isApplicable(p0: com.intellij.lang.Language): Boolean =\n    ExtensionCall.ask(\"sample-com-intellij-diff-merge-conflict-semantic-resolver\", \"isApplicable\", listOf<Any?>(p0), Waiting.cancellable(5000), ValueKind.BOOLEAN) ?: false\n  override suspend fun tryResolveMergeConflicts(p0: com.intellij.diff.merge.LangSpecificMergeContext): List<CharSequence> =\n    ExtensionCall.suspending(\"sample-com-intellij-diff-merge-conflict-semantic-resolver\", \"tryResolveMergeConflicts\", listOf<Any?>(p0), ValueKind.listOf(ValueKind.TEXT)) ?: emptyList()\n}\n"
-          },
-          "xml": [
-            "<diff.merge.conflict.semantic.resolver implementation=\"com.avi12.intellijsvelte.generated.ExtSampleComIntellijDiffMergeConflictSemanticResolver\"/>"
-          ],
-          "shapes": {
-            "isApplicable": {
-              "kind": "boolean",
-              "isNullable": false
-            },
-            "tryResolveMergeConflicts": {
-              "kind": "list",
-              "isNullable": false,
-              "item": {
-                "kind": "string",
-                "isNullable": false
-              }
             }
           }
         }
@@ -1854,6 +1990,11 @@
         "reason": "extension point com.intellij.applicationService: it takes XML attributes only, no class: declare it under `declarative` in intellij-svelte.config.ts"
       },
       {
+        "point": "com.intellij.air.lightExtensionContributionKind",
+        "category": "refused",
+        "reason": "extension point com.intellij.air.lightExtensionContributionKind: com.intellij.air.light.extensions.contributions.LightExtensionContributionKind is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
+      },
+      {
         "point": "com.intellij.air.session.linkConsumer",
         "category": "refused",
         "reason": "extension point com.intellij.air.session.linkConsumer: com.intellij.air.thread.view.AgentSessionLinkConsumer is @ApiStatus.Internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
@@ -1866,12 +2007,7 @@
       {
         "point": "com.intellij.air.thread.view.agentThreadViewBehavior",
         "category": "refused",
-        "reason": "extension point com.intellij.air.thread.view.agentThreadViewBehavior: com.intellij.air.backend.session.api.AgentThreadViewBehavior is @ApiStatus.Internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
-      },
-      {
-        "point": "com.intellij.air.threadLaunchContributor",
-        "category": "refused",
-        "reason": "extension point com.intellij.air.threadLaunchContributor: com.intellij.air.backend.session.launch.AgentThreadLaunchContributor has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)"
+        "reason": "extension point com.intellij.air.thread.view.agentThreadViewBehavior: com.intellij.air.session.api.AgentThreadViewBehavior is @ApiStatus.Internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
       },
       {
         "point": "com.intellij.annotator",
@@ -1886,7 +2022,12 @@
       {
         "point": "com.intellij.backend.luxBackendLocalBinder",
         "category": "refused",
-        "reason": "extension point com.intellij.backend.luxBackendLocalBinder: com.jetbrains.rdserver.lux.local.LuxBackendLocalBinder is a Kotlin internal type, which no plugin may extend"
+        "reason": "extension point com.intellij.backend.luxBackendLocalBinder: com.jetbrains.rdserver.lux.local.LuxBackendLocalBinder is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
+      },
+      {
+        "point": "com.intellij.rdserver.benelux.view.provider",
+        "category": "refused",
+        "reason": "extension point com.intellij.rdserver.benelux.view.provider: com.jetbrains.rdserver.lux.util.BeneluxViewProvider is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
       },
       {
         "point": "com.intellij.backspaceHandlerDelegate",
@@ -1917,11 +2058,6 @@
         "point": "com.intellij.dependencyCollector",
         "category": "refused",
         "reason": "extension point com.intellij.dependencyCollector: com.intellij.ide.plugins.DependencyCollector is @ApiStatus.Internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
-      },
-      {
-        "point": "com.intellij.docker.connection.configurator",
-        "category": "refused",
-        "reason": "extension point com.intellij.docker.connection.configurator: com.intellij.docker.connection.DockerConnectionConfigurator has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)"
       },
       {
         "point": "com.intellij.externalIconProvider",
@@ -1976,12 +2112,12 @@
       {
         "point": "com.intellij.frontendChangesViewContentProvider",
         "category": "refused",
-        "reason": "extension point com.intellij.frontendChangesViewContentProvider: com.intellij.platform.vcs.impl.frontend.changes.FrontendChangesViewContentProvider is a Kotlin internal type, which no plugin may extend"
+        "reason": "extension point com.intellij.frontendChangesViewContentProvider: com.intellij.platform.vcs.impl.frontend.changes.FrontendChangesViewContentProvider is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
       },
       {
         "point": "com.intellij.frontendProblemsViewContentProvider",
         "category": "refused",
-        "reason": "extension point com.intellij.frontendProblemsViewContentProvider: com.intellij.platform.problemsView.frontend.FrontendProblemsViewContentProvider is a Kotlin internal type, which no plugin may extend"
+        "reason": "extension point com.intellij.frontendProblemsViewContentProvider: com.intellij.platform.problemsView.frontend.FrontendProblemsViewContentProvider is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
       },
       {
         "point": "com.intellij.gotoClassContributor",
@@ -1996,12 +2132,12 @@
       {
         "point": "com.intellij.httpClient.customVariableDeclarationProvider",
         "category": "refused",
-        "reason": "extension point com.intellij.httpClient.customVariableDeclarationProvider: com.intellij.httpClient.http.request.environment.HttpClientCustomVariableDeclarationProvider is a Kotlin internal type, which no plugin may extend"
+        "reason": "extension point com.intellij.httpClient.customVariableDeclarationProvider: com.intellij.httpClient.http.request.environment.HttpClientCustomVariableDeclarationProvider is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
       },
       {
         "point": "com.intellij.httpClient.embeddedSyntaxHighlighterProvider",
         "category": "refused",
-        "reason": "extension point com.intellij.httpClient.embeddedSyntaxHighlighterProvider: com.intellij.httpClient.http.request.highlighting.EmbeddedSyntaxHighlighterProvider is called on every keystroke, token or element, so it cannot wait for Node; use a TextMate grammar or a language server (`languages`), whose tokens the IDE reads without a call per token"
+        "reason": "extension point com.intellij.httpClient.embeddedSyntaxHighlighterProvider: com.intellij.httpClient.http.request.highlighting.EmbeddedSyntaxHighlighterProvider is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
       },
       {
         "point": "com.intellij.iconProvider",
@@ -2017,11 +2153,6 @@
         "point": "com.intellij.ide.newUiOnboarding.step",
         "category": "refused",
         "reason": "extension point com.intellij.ide.newUiOnboarding.step: com.intellij.platform.ide.newUiOnboarding.NewUiOnboardingStep is @ApiStatus.Internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
-      },
-      {
-        "point": "com.intellij.junie.rpc.junieSearchEx",
-        "category": "refused",
-        "reason": "extension point com.intellij.junie.rpc.junieSearchEx: com.intellij.junie.rpc.ide.core.search.JunieSearchEx has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)"
       },
       {
         "point": "com.intellij.lang.ast.factory",
@@ -2099,14 +2230,9 @@
         "reason": "extension point com.intellij.refGraphAnnotator: com.intellij.codeInspection.reference.RefGraphAnnotator is called on every keystroke, token or element, so it cannot wait for Node; use a `<name>.diagnostics.ts` entrypoint, which answers once per file"
       },
       {
-        "point": "com.intellij.ml.llm.completion.cloud.debounceResolver",
-        "category": "refused",
-        "reason": "extension point com.intellij.ml.llm.completion.cloud.debounceResolver: com.intellij.ml.llm.completion.cloud.inline.CloudCompletionDebounceResolver has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)"
-      },
-      {
         "point": "com.intellij.ml.llm.nextEdits.agent.delegation.backend.delegateClassifier",
         "category": "refused",
-        "reason": "extension point com.intellij.ml.llm.nextEdits.agent.delegation.backend.delegateClassifier: com.intellij.ml.llm.nextEdits.agent.delegation.backend.language.classifier.DelegateLLMClassifier has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)"
+        "reason": "extension point com.intellij.ml.llm.nextEdits.agent.delegation.backend.delegateClassifier: com.intellij.ml.llm.nextEdits.agent.delegation.backend.language.classifier.DelegateLLMClassifier is final, so the point takes only the platform's own class: name it under `declarative`"
       },
       {
         "point": "com.intellij.ml.llm.nextEdits.backend.deterministic.inspectionSuppressor",
@@ -2129,16 +2255,6 @@
         "reason": "extension point com.intellij.polySymbols.webTypes.symbolTypeSupportFactory: com.intellij.polySymbols.webTypes.WebTypesSymbolTypeSupportFactory is @ApiStatus.Internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
       },
       {
-        "point": "com.intellij.project.root.unavailable",
-        "category": "refused",
-        "reason": "extension point com.intellij.project.root.unavailable: com.intellij.platform.ijent.community.impl.nio.IjentUnavailableHandler has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)"
-      },
-      {
-        "point": "com.jetbrains.remoteDevelopment.project.root.unavailable",
-        "category": "refused",
-        "reason": "extension point com.jetbrains.remoteDevelopment.project.root.unavailable: com.intellij.platform.ijent.community.impl.nio.IjentUnavailableHandler has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)"
-      },
-      {
         "point": "com.intellij.rdclient.typedHandlerPolicy",
         "category": "refused",
         "reason": "extension point com.intellij.rdclient.typedHandlerPolicy: com.jetbrains.rdclient.editorActions.cwm.FrontendAsyncRawTypedHandlerPolicy is called on every keystroke, token or element, so it cannot wait for Node; use the `languages` data shims for brackets and quotes; per-keystroke handlers cannot wait for Node"
@@ -2147,6 +2263,11 @@
         "point": "com.intellij.refactoring.pushDown",
         "category": "refused",
         "reason": "extension point com.intellij.refactoring.pushDown: com.intellij.refactoring.memberPushDown.PushDownDelegate is @ApiStatus.Internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
+      },
+      {
+        "point": "com.intellij.searcheverywhere.ml.rankingModelLoader",
+        "category": "refused",
+        "reason": "extension point com.intellij.searcheverywhere.ml.rankingModelLoader: com.intellij.searchEverywhereMl.ranking.core.model.SearchEverywhereMLRankingModelLoader is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
       },
       {
         "point": "com.intellij.stubElementTypeHolder",
@@ -2161,7 +2282,7 @@
       {
         "point": "com.intellij.swagger.fileHistoryCollector",
         "category": "refused",
-        "reason": "extension point com.intellij.swagger.fileHistoryCollector: com.intellij.swagger.core.diff.collectors.SwFileHistoryCollector is a Kotlin internal type, which no plugin may extend"
+        "reason": "extension point com.intellij.swagger.fileHistoryCollector: com.intellij.swagger.core.diff.collectors.SwFileHistoryCollector is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
       },
       {
         "point": "com.intellij.toolWindowEditorTabPersistenceProvider",
@@ -2189,9 +2310,14 @@
         "reason": "extension point com.intellij.xml.xmlTypedHandlersAdditionalSupport: com.intellij.openapi.editor.XmlTypedHandlersAdditionalSupport is called on every keystroke, token or element, so it cannot wait for Node; use the `languages` data shims for brackets and quotes; per-keystroke handlers cannot wait for Node"
       },
       {
-        "point": "com.jetbrains.javaScriptRunnerContentProvider",
+        "point": "com.jetbrains.daemonSshConfigProvider",
         "category": "refused",
-        "reason": "extension point com.jetbrains.javaScriptRunnerContentProvider: com.intellij.javascript.debugger.RunnerContentProvider has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)"
+        "reason": "extension point com.jetbrains.daemonSshConfigProvider: com.intellij.platform.daemon.connection.api.SshConfigProvider is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
+      },
+      {
+        "point": "org.angular2.templateScopesProvider",
+        "category": "refused",
+        "reason": "extension point org.angular2.templateScopesProvider: org.angular2.codeInsight.template.Angular2TemplateScopesProvider is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
       },
       {
         "point": "org.intellij.qodana.qodanaHighlightInfoComparator",
@@ -2283,7 +2409,7 @@
     },
     {
       "point": "JavaScript.analysisHandlersFactory",
-      "lines": 23
+      "lines": 25
     },
     {
       "point": "JavaScript.classInheritorsProvider",
@@ -2307,7 +2433,7 @@
     },
     {
       "point": "JavaScript.dialectSpecificHandlersFactory",
-      "lines": 67
+      "lines": 69
     },
     {
       "point": "JavaScript.directFileReferenceResolverProvider",
@@ -2423,7 +2549,7 @@
     },
     {
       "point": "JavaScript.nodeRunConfigurationExtension",
-      "lines": 47
+      "lines": 51
     },
     {
       "point": "JavaScript.predefinedLibraryProvider",
@@ -2622,6 +2748,10 @@
       "error": "extension point com.intellij.air.acp.browserCallbackProvider: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
+      "point": "com.intellij.air.acp.clientCapabilityContributor",
+      "error": "extension point com.intellij.air.acp.clientCapabilityContributor: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
       "point": "com.intellij.air.acp.cloudGitTargetResolver",
       "error": "extension point com.intellij.air.acp.cloudGitTargetResolver: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
@@ -2644,6 +2774,14 @@
     {
       "point": "com.intellij.air.acp.initializeMetaContributor",
       "error": "extension point com.intellij.air.acp.initializeMetaContributor: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
+      "point": "com.intellij.air.acp.machineAgentsDirProvider",
+      "error": "extension point com.intellij.air.acp.machineAgentsDirProvider: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
+      "point": "com.intellij.air.acp.machineStartConfigProvider",
+      "error": "extension point com.intellij.air.acp.machineStartConfigProvider: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.air.acp.mcpServerProvider",
@@ -2718,6 +2856,10 @@
       "lines": 15
     },
     {
+      "point": "com.intellij.air.aiFeature",
+      "lines": 19
+    },
+    {
       "point": "com.intellij.air.aiGovernanceProxyAuthProvider",
       "error": "extension point com.intellij.air.aiGovernanceProxyAuthProvider: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
@@ -2726,8 +2868,12 @@
       "error": "extension point com.intellij.air.aiGovernanceSource: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
+      "point": "com.intellij.air.backendToFrontendSettingsMigration",
+      "error": "extension point com.intellij.air.backendToFrontendSettingsMigration: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
       "point": "com.intellij.air.byokProvider",
-      "lines": 47
+      "lines": 49
     },
     {
       "point": "com.intellij.air.codeNotes.diffLiveTargetProvider",
@@ -2751,7 +2897,7 @@
     },
     {
       "point": "com.intellij.air.codeNotes.editorPolicy",
-      "lines": 20
+      "lines": 17
     },
     {
       "point": "com.intellij.air.codeNotes.fieldControlsProvider",
@@ -2759,7 +2905,7 @@
     },
     {
       "point": "com.intellij.air.codeNotes.parentProvider",
-      "lines": 33
+      "lines": 41
     },
     {
       "point": "com.intellij.air.codeNotes.parentSelectionProvider",
@@ -2770,16 +2916,40 @@
       "lines": 21
     },
     {
+      "point": "com.intellij.air.durableDirectory",
+      "error": "extension point com.intellij.air.durableDirectory: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
+      "point": "com.intellij.air.earlierArchiveStore",
+      "error": "extension point com.intellij.air.earlierArchiveStore: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
       "point": "com.intellij.air.enabledSkillsProvider",
       "error": "extension point com.intellij.air.enabledSkillsProvider: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
+      "point": "com.intellij.air.frameModel",
+      "error": "extension point com.intellij.air.frameModel: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
+      "point": "com.intellij.air.frameUiModel",
+      "error": "extension point com.intellij.air.frameUiModel: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.air.frontend.session.view.gui.mcpContentRenderer",
       "lines": 15
     },
     {
-      "point": "com.intellij.air.gitWorktreeListService",
-      "error": "extension point com.intellij.air.gitWorktreeListService: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+      "point": "com.intellij.air.genUiSwingRenderer",
+      "error": "extension point com.intellij.air.genUiSwingRenderer: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
+      "point": "com.intellij.air.hostComponentImporter",
+      "error": "extension point com.intellij.air.hostComponentImporter: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
+      "point": "com.intellij.air.hostStateImporter",
+      "error": "extension point com.intellij.air.hostStateImporter: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.air.ideThemePaletteProvider",
@@ -2791,31 +2961,31 @@
     },
     {
       "point": "com.intellij.air.lightExtensionContributionKind",
-      "lines": 27
-    },
-    {
-      "point": "com.intellij.air.mcpStreamUrlProvider",
-      "lines": 15
+      "error": "extension point com.intellij.air.lightExtensionContributionKind: com.intellij.air.light.extensions.contributions.LightExtensionContributionKind is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.air.nextEdits.acp.repositoryMetadataProvider",
       "error": "extension point com.intellij.air.nextEdits.acp.repositoryMetadataProvider: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
-      "point": "com.intellij.air.pi.controlRequestHandler",
-      "error": "extension point com.intellij.air.pi.controlRequestHandler: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+      "point": "com.intellij.air.optionalFeature",
+      "error": "extension point com.intellij.air.optionalFeature: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.air.promoSessionStarter",
       "error": "extension point com.intellij.air.promoSessionStarter: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
+      "point": "com.intellij.air.promptCacheLifetimeReader",
+      "error": "extension point com.intellij.air.promptCacheLifetimeReader: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
       "point": "com.intellij.air.promptContextContributor",
-      "lines": 17
+      "lines": 21
     },
     {
       "point": "com.intellij.air.promptContextOwner",
-      "lines": 35
+      "lines": 39
     },
     {
       "point": "com.intellij.air.promptContextRenderer",
@@ -2834,6 +3004,10 @@
       "error": "extension point com.intellij.air.promptPasteContributor: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
+      "point": "com.intellij.air.promptQualifiedNameLookup",
+      "error": "extension point com.intellij.air.promptQualifiedNameLookup: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
       "point": "com.intellij.air.promptSuggestionSeedsContributor",
       "lines": 15
     },
@@ -2850,6 +3024,14 @@
       "error": "extension point com.intellij.air.remoteOperationHandler: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
+      "point": "com.intellij.air.sandboxEngine",
+      "error": "extension point com.intellij.air.sandboxEngine: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
+      "point": "com.intellij.air.sandboxMachineConnector",
+      "error": "extension point com.intellij.air.sandboxMachineConnector: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
       "point": "com.intellij.air.session.linkConsumer",
       "error": "extension point com.intellij.air.session.linkConsumer: com.intellij.air.thread.view.AgentSessionLinkConsumer is @ApiStatus.Internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
@@ -2862,16 +3044,20 @@
       "error": "extension point com.intellij.air.session.linkProvider: com.intellij.air.thread.view.AgentSessionLinkProvider is @ApiStatus.Internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
+      "point": "com.intellij.air.sessionBundleDiagnosticsContributor",
+      "error": "extension point com.intellij.air.sessionBundleDiagnosticsContributor: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
       "point": "com.intellij.air.sessionCostEstimator",
       "error": "extension point com.intellij.air.sessionCostEstimator: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
-      "point": "com.intellij.air.sessionGroupProvider",
-      "error": "extension point com.intellij.air.sessionGroupProvider: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+      "point": "com.intellij.air.sessionExperimentSnapshotRecorder",
+      "error": "extension point com.intellij.air.sessionExperimentSnapshotRecorder: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
-      "point": "com.intellij.air.sessionMcpLaunchServer",
-      "error": "extension point com.intellij.air.sessionMcpLaunchServer: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+      "point": "com.intellij.air.sessionGroupProvider",
+      "error": "extension point com.intellij.air.sessionGroupProvider: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.air.sessionMcpRetainedConfigs",
@@ -2910,12 +3096,28 @@
       "error": "extension point com.intellij.air.sessionRowProviderContributor: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
+      "point": "com.intellij.air.sessionSkillView",
+      "error": "extension point com.intellij.air.sessionSkillView: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
+      "point": "com.intellij.air.sessionTerminalHyperlinkProvider",
+      "error": "extension point com.intellij.air.sessionTerminalHyperlinkProvider: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
       "point": "com.intellij.air.sessionTreeListContributor",
       "error": "extension point com.intellij.air.sessionTreeListContributor: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.air.sessionTreeWorkspaceContributor",
       "error": "extension point com.intellij.air.sessionTreeWorkspaceContributor: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
+      "point": "com.intellij.air.sessionTurnFinishedListener",
+      "error": "extension point com.intellij.air.sessionTurnFinishedListener: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
+      "point": "com.intellij.air.sessionUserPromptAcceptedListener",
+      "error": "extension point com.intellij.air.sessionUserPromptAcceptedListener: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.air.sessionWorkspaceIntegration",
@@ -2931,7 +3133,7 @@
     },
     {
       "point": "com.intellij.air.settingsContributor",
-      "lines": 21
+      "lines": 27
     },
     {
       "point": "com.intellij.air.skillNamesProvider",
@@ -2947,11 +3149,15 @@
     },
     {
       "point": "com.intellij.air.thread.view.agentThreadViewBehavior",
-      "error": "extension point com.intellij.air.thread.view.agentThreadViewBehavior: com.intellij.air.backend.session.api.AgentThreadViewBehavior is @ApiStatus.Internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
+      "error": "extension point com.intellij.air.thread.view.agentThreadViewBehavior: com.intellij.air.session.api.AgentThreadViewBehavior is @ApiStatus.Internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.air.thread.view.agentThreadViewContent",
       "error": "extension point com.intellij.air.thread.view.agentThreadViewContent: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
+      "point": "com.intellij.air.thread.view.chatPageFileProvider",
+      "error": "extension point com.intellij.air.thread.view.chatPageFileProvider: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.air.thread.view.sessionBannerContributor",
@@ -2971,15 +3177,15 @@
     },
     {
       "point": "com.intellij.air.threadArchiveListener",
-      "lines": 19
+      "lines": 22
     },
     {
       "point": "com.intellij.air.threadLaunchContributor",
-      "error": "extension point com.intellij.air.threadLaunchContributor: com.intellij.air.backend.session.launch.AgentThreadLaunchContributor has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)"
+      "lines": 15
     },
     {
       "point": "com.intellij.air.threadLaunchSpecAugmenter",
-      "error": "extension point com.intellij.air.threadLaunchSpecAugmenter: com.intellij.air.backend.session.launch.AgentThreadLaunchSpecAugmenter has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)"
+      "lines": 15
     },
     {
       "point": "com.intellij.air.threadUsageCostCalculator",
@@ -2988,6 +3194,10 @@
     {
       "point": "com.intellij.air.threadViewSurfaceLifecycleListener",
       "lines": 15
+    },
+    {
+      "point": "com.intellij.air.tuiLaunchIntentContributor",
+      "error": "extension point com.intellij.air.tuiLaunchIntentContributor: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.air.ui.markdownCodeFenceRenderer",
@@ -3002,8 +3212,8 @@
       "error": "extension point com.intellij.air.workspaceWorkingTreeSourceProvider: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
-      "point": "com.intellij.air.writerHostChangeObserver",
-      "error": "extension point com.intellij.air.writerHostChangeObserver: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+      "point": "com.intellij.air.writerHostRuntimeProvider",
+      "error": "extension point com.intellij.air.writerHostRuntimeProvider: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.aliasingPsiTargetMapper",
@@ -3063,7 +3273,7 @@
     },
     {
       "point": "com.intellij.applicationSettings",
-      "error": "extension \"every\" of com.intellij.applicationSettings: getState cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 24
     },
     {
       "point": "com.intellij.authorizationProvider",
@@ -3095,7 +3305,7 @@
     },
     {
       "point": "com.intellij.backend.luxBackendLocalBinder",
-      "error": "extension point com.intellij.backend.luxBackendLocalBinder: com.jetbrains.rdserver.lux.local.LuxBackendLocalBinder is a Kotlin internal type, which no plugin may extend"
+      "error": "extension point com.intellij.backend.luxBackendLocalBinder: com.jetbrains.rdserver.lux.local.LuxBackendLocalBinder is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.backend.markupExtensionHandler",
@@ -3227,7 +3437,7 @@
     },
     {
       "point": "com.intellij.changeSignatureDetector",
-      "error": "extension \"every\" of com.intellij.changeSignatureDetector: createInitialChangeInfo cannot be answered from TypeScript: the type variable C stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 32
     },
     {
       "point": "com.intellij.changesGroupingPolicy",
@@ -3307,7 +3517,7 @@
     },
     {
       "point": "com.intellij.codeInsight.codeVisionProvider",
-      "error": "extension \"every\" of com.intellij.codeInsight.codeVisionProvider: precomputeOnUiThread cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 46
     },
     {
       "point": "com.intellij.codeInsight.codeVisionProviderAnchorProvider",
@@ -3323,7 +3533,7 @@
     },
     {
       "point": "com.intellij.codeInsight.completion.command.factory",
-      "lines": 27
+      "lines": 29
     },
     {
       "point": "com.intellij.codeInsight.completion.command.provider",
@@ -3331,7 +3541,7 @@
     },
     {
       "point": "com.intellij.codeInsight.completion.command.suffixProvider",
-      "lines": 17
+      "lines": 19
     },
     {
       "point": "com.intellij.codeInsight.completion.error.intention",
@@ -3363,7 +3573,7 @@
     },
     {
       "point": "com.intellij.codeInsight.declarativeInlayProviderCustomSettingsProvider",
-      "error": "extension \"every\" of com.intellij.codeInsight.declarativeInlayProviderCustomSettingsProvider: getSettingsCopy cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 25
     },
     {
       "point": "com.intellij.codeInsight.declarativeInlayProviderFactory",
@@ -3411,7 +3621,7 @@
     },
     {
       "point": "com.intellij.codeInsight.inlayProvider",
-      "error": "extension \"every\" of com.intellij.codeInsight.inlayProvider: createSettings cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 46
     },
     {
       "point": "com.intellij.codeInsight.inlayProviderFactory",
@@ -3435,7 +3645,7 @@
     },
     {
       "point": "com.intellij.codeInsight.parameterInfo",
-      "error": "extension \"every\" of com.intellij.codeInsight.parameterInfo: findElementForParameterInfo cannot be answered from TypeScript: the type variable ParameterOwner stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 56
     },
     {
       "point": "com.intellij.codeInsight.parameterInfo.controller.provider",
@@ -3463,7 +3673,7 @@
     },
     {
       "point": "com.intellij.codeInsight.typeInfo",
-      "error": "extension \"every\" of com.intellij.codeInsight.typeInfo: getExpressionsAt cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 25
     },
     {
       "point": "com.intellij.codeInsight.unresolvedReferenceQuickFixProvider",
@@ -3535,7 +3745,7 @@
     },
     {
       "point": "com.intellij.commandLineEnvCustomizer",
-      "error": "extension \"every\" of com.intellij.commandLineEnvCustomizer: customizeEnv cannot be answered from TypeScript: it is a Kotlin extension function, which TypeScript has no way to write; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 16
     },
     {
       "point": "com.intellij.commandLineInspectionProjectConfigurator",
@@ -3691,7 +3901,7 @@
     },
     {
       "point": "com.intellij.copyPastePostProcessor",
-      "error": "extension \"every\" of com.intellij.copyPastePostProcessor: collectTransferableData cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 22
     },
     {
       "point": "com.intellij.copyPastePreProcessor",
@@ -3823,7 +4033,7 @@
     },
     {
       "point": "com.intellij.customLiveTemplate",
-      "error": "extension \"every\" of com.intellij.customLiveTemplate: getShortcut cannot be answered from TypeScript: an unknown primitive; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 29
     },
     {
       "point": "com.intellij.customPasteProvider",
@@ -3963,7 +4173,7 @@
     },
     {
       "point": "com.intellij.database.connectionExtraParamProvider",
-      "error": "extension \"every\" of com.intellij.database.connectionExtraParamProvider: getParam cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 23
     },
     {
       "point": "com.intellij.database.connectionInterceptor",
@@ -3999,7 +4209,7 @@
     },
     {
       "point": "com.intellij.database.dataSourceManager",
-      "error": "extension \"every\" of com.intellij.database.dataSourceManager: copyDataSource cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 52
     },
     {
       "point": "com.intellij.database.databaseViewStructureExtension",
@@ -4055,11 +4265,11 @@
     },
     {
       "point": "com.intellij.database.dmlHelper",
-      "error": "extension \"every\" of com.intellij.database.dmlHelper: generate cannot be answered from TypeScript: it is a generic method; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 37
     },
     {
       "point": "com.intellij.database.domainRegistry",
-      "lines": 17
+      "lines": 21
     },
     {
       "point": "com.intellij.database.driversConfig",
@@ -4115,7 +4325,7 @@
     },
     {
       "point": "com.intellij.database.jdbcHelper",
-      "error": "extension \"every\" of com.intellij.database.jdbcHelper: escapeSqlRegex cannot be answered from TypeScript: it is a generic method; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 54
     },
     {
       "point": "com.intellij.database.jdbcMetadataWrapper",
@@ -4171,7 +4381,7 @@
     },
     {
       "point": "com.intellij.database.optionProvider",
-      "error": "extension \"every\" of com.intellij.database.optionProvider: getStoredDefault cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 38
     },
     {
       "point": "com.intellij.database.parameterPatternProvider",
@@ -4251,7 +4461,7 @@
     },
     {
       "point": "com.intellij.database.toDatabaseScriptTranslator",
-      "lines": 15
+      "lines": 17
     },
     {
       "point": "com.intellij.database.transactionControlLanguageHandler",
@@ -4463,7 +4673,7 @@
     },
     {
       "point": "com.intellij.docker.connection.configurator",
-      "error": "extension point com.intellij.docker.connection.configurator: com.intellij.docker.connection.DockerConnectionConfigurator has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)"
+      "lines": 43
     },
     {
       "point": "com.intellij.docker.containerManagementTool",
@@ -4495,11 +4705,11 @@
     },
     {
       "point": "com.intellij.docker.remote.dockerComposeCredentialsEditorLanguageContribution",
-      "error": "extension \"every\" of com.intellij.docker.remote.dockerComposeCredentialsEditorLanguageContribution: getLanguageContribution cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 17
     },
     {
       "point": "com.intellij.docker.remote.dockerCredentialsEditorLanguageContribution",
-      "error": "extension \"every\" of com.intellij.docker.remote.dockerCredentialsEditorLanguageContribution: getLanguageContribution cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 21
     },
     {
       "point": "com.intellij.docker.runConfiguration.pathHandler",
@@ -4847,7 +5057,7 @@
     },
     {
       "point": "com.intellij.executionTargetLanguageRuntimeType",
-      "error": "extension \"every\" of com.intellij.executionTargetLanguageRuntimeType: findLanguageRuntime cannot be answered from TypeScript: the type variable C stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 42
     },
     {
       "point": "com.intellij.executionTargetProvider",
@@ -4855,7 +5065,7 @@
     },
     {
       "point": "com.intellij.executionTargetType",
-      "error": "extension \"every\" of com.intellij.executionTargetType: createDefaultConfig cannot be answered from TypeScript: the type variable C stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 42
     },
     {
       "point": "com.intellij.executor",
@@ -4923,7 +5133,7 @@
     },
     {
       "point": "com.intellij.externalSystem.facetConfigurationImporter",
-      "error": "extension \"every\" of com.intellij.externalSystem.facetConfigurationImporter: process cannot be answered from TypeScript: the type variable F stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 17
     },
     {
       "point": "com.intellij.externalSystem.modifiableModelsProvider",
@@ -4931,7 +5141,7 @@
     },
     {
       "point": "com.intellij.externalSystem.runConfigurationEx",
-      "lines": 45
+      "lines": 49
     },
     {
       "point": "com.intellij.externalSystem.runConfigurationImporter",
@@ -4963,7 +5173,7 @@
     },
     {
       "point": "com.intellij.externalSystemExecutionConsoleManager",
-      "lines": 33
+      "lines": 35
     },
     {
       "point": "com.intellij.externalSystemKeymapProvider",
@@ -5027,7 +5237,7 @@
     },
     {
       "point": "com.intellij.facetType",
-      "error": "extension \"every\" of com.intellij.facetType: its constructor needs objects of the IDE ((com.intellij.facet.FacetTypeId<com.intellij.facet.Facet>, String, String) or (com.intellij.facet.FacetTypeId<com.intellij.facet.Facet>, String, String, com.intellij.facet.FacetTypeId<*>)) that the generated class cannot make up"
+      "error": "extension \"every\" of com.intellij.facetType: its constructor needs objects of the IDE ((com.intellij.facet.FacetTypeId<com.intellij.facet.Facet<*>>, String, String) or (com.intellij.facet.FacetTypeId<com.intellij.facet.Facet<*>>, String, String, com.intellij.facet.FacetTypeId<*>)) that the generated class cannot make up"
     },
     {
       "point": "com.intellij.favoriteNodeProvider",
@@ -5062,8 +5272,16 @@
       "error": "extension point com.intellij.figma.contextDestination: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
+      "point": "com.intellij.figma.coreValueSink",
+      "error": "extension point com.intellij.figma.coreValueSink: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
       "point": "com.intellij.figma.cssSyntaxHighlighter",
       "error": "extension point com.intellij.figma.cssSyntaxHighlighter: com.intellij.figma.frontend.ui.FigmaCssSyntaxHighlighter is called on every keystroke, token or element, so it cannot wait for Node; use a TextMate grammar or a language server (`languages`), whose tokens the IDE reads without a call per token"
+    },
+    {
+      "point": "com.intellij.figma.feedbackActivityCheck",
+      "error": "extension point com.intellij.figma.feedbackActivityCheck: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.figma.inspectCodeProvider",
@@ -5071,7 +5289,7 @@
     },
     {
       "point": "com.intellij.figma.mcpInstaller",
-      "lines": 31
+      "lines": 37
     },
     {
       "point": "com.intellij.fileBasedIndex",
@@ -5119,7 +5337,7 @@
     },
     {
       "point": "com.intellij.fileEditorProvider",
-      "lines": 31
+      "lines": 33
     },
     {
       "point": "com.intellij.fileEditorProviderSuppressor",
@@ -5315,7 +5533,7 @@
     },
     {
       "point": "com.intellij.frontendChangesViewContentProvider",
-      "error": "extension point com.intellij.frontendChangesViewContentProvider: com.intellij.platform.vcs.impl.frontend.changes.FrontendChangesViewContentProvider is a Kotlin internal type, which no plugin may extend"
+      "error": "extension point com.intellij.frontendChangesViewContentProvider: com.intellij.platform.vcs.impl.frontend.changes.FrontendChangesViewContentProvider is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.frontendDocumentIdRegistry",
@@ -5327,7 +5545,7 @@
     },
     {
       "point": "com.intellij.frontendProblemsViewContentProvider",
-      "error": "extension point com.intellij.frontendProblemsViewContentProvider: com.intellij.platform.problemsView.frontend.FrontendProblemsViewContentProvider is a Kotlin internal type, which no plugin may extend"
+      "error": "extension point com.intellij.frontendProblemsViewContentProvider: com.intellij.platform.problemsView.frontend.FrontendProblemsViewContentProvider is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.gateway.customization.metrics",
@@ -5518,6 +5736,10 @@
       "lines": 15
     },
     {
+      "point": "com.intellij.helpTargetProvider",
+      "lines": 15
+    },
+    {
       "point": "com.intellij.highlightErrorFilter",
       "lines": 15
     },
@@ -5591,7 +5813,7 @@
     },
     {
       "point": "com.intellij.httpClient.customVariableDeclarationProvider",
-      "error": "extension point com.intellij.httpClient.customVariableDeclarationProvider: com.intellij.httpClient.http.request.environment.HttpClientCustomVariableDeclarationProvider is a Kotlin internal type, which no plugin may extend"
+      "error": "extension point com.intellij.httpClient.customVariableDeclarationProvider: com.intellij.httpClient.http.request.environment.HttpClientCustomVariableDeclarationProvider is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.httpClient.debugger",
@@ -5599,15 +5821,15 @@
     },
     {
       "point": "com.intellij.httpClient.dynamicVariablesProvider",
-      "error": "extension \"every\" of com.intellij.httpClient.dynamicVariablesProvider: provideDynamicVariables cannot be answered from TypeScript: it is a Kotlin extension function, which TypeScript has no way to write; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 15
     },
     {
       "point": "com.intellij.httpClient.embeddedSyntaxHighlighterProvider",
-      "error": "extension point com.intellij.httpClient.embeddedSyntaxHighlighterProvider: com.intellij.httpClient.http.request.highlighting.EmbeddedSyntaxHighlighterProvider is called on every keystroke, token or element, so it cannot wait for Node; use a TextMate grammar or a language server (`languages`), whose tokens the IDE reads without a call per token"
+      "error": "extension point com.intellij.httpClient.embeddedSyntaxHighlighterProvider: com.intellij.httpClient.http.request.highlighting.EmbeddedSyntaxHighlighterProvider is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.httpClient.handlerScriptInitializer",
-      "error": "extension point com.intellij.httpClient.handlerScriptInitializer: com.intellij.httpClient.http.request.codeInsight.HttpClientHandlerScriptInitializer is a Kotlin internal type, which no plugin may extend"
+      "error": "extension point com.intellij.httpClient.handlerScriptInitializer: com.intellij.httpClient.http.request.codeInsight.HttpClientHandlerScriptInitializer is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.httpClient.injection.request.customBodyInjector",
@@ -5635,7 +5857,7 @@
     },
     {
       "point": "com.intellij.httpClient.scriptBodyBlockProvider",
-      "lines": 15
+      "error": "extension point com.intellij.httpClient.scriptBodyBlockProvider: com.intellij.httpClient.http.request.psi.codeStyle.HttpClientScriptBodyBlockProvider is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.httpClient.whatsNewContentProvider",
@@ -5827,7 +6049,7 @@
     },
     {
       "point": "com.intellij.inline.completion.provider",
-      "lines": 27
+      "lines": 29
     },
     {
       "point": "com.intellij.inline.completion.quoteHandlerEx",
@@ -5879,7 +6101,7 @@
     },
     {
       "point": "com.intellij.inspectionCustomComponent",
-      "lines": 19
+      "lines": 21
     },
     {
       "point": "com.intellij.inspectionElementsMerger",
@@ -6179,7 +6401,7 @@
     },
     {
       "point": "com.intellij.junie.rpc.junieSearchEx",
-      "error": "extension point com.intellij.junie.rpc.junieSearchEx: com.intellij.junie.rpc.ide.core.search.JunieSearchEx has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)"
+      "lines": 17
     },
     {
       "point": "com.intellij.junie.rpc.modelRegistryProvider",
@@ -6187,10 +6409,6 @@
     },
     {
       "point": "com.intellij.junie.rpc.programmingLanguageGuidelinesProvider",
-      "lines": 15
-    },
-    {
-      "point": "com.intellij.junie.rpc.projectModelUpdater",
       "lines": 15
     },
     {
@@ -6327,7 +6545,7 @@
     },
     {
       "point": "com.intellij.lang.logicalStructureElementsProvider",
-      "error": "extension \"every\" of com.intellij.lang.logicalStructureElementsProvider: getElements cannot be answered from TypeScript: the type variable C stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 17
     },
     {
       "point": "com.intellij.lang.logicalStructureTreeElementProvider",
@@ -6355,7 +6573,7 @@
     },
     {
       "point": "com.intellij.lang.rearranger",
-      "error": "extension \"every\" of com.intellij.lang.rearranger: parse cannot be answered from TypeScript: the type variable E stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 21
     },
     {
       "point": "com.intellij.lang.refactoringSupport",
@@ -6459,7 +6677,7 @@
     },
     {
       "point": "com.intellij.library.type",
-      "error": "extension \"every\" of com.intellij.library.type: its constructor needs objects of the IDE ((com.intellij.openapi.roots.libraries.PersistentLibraryKind<com.intellij.openapi.roots.libraries.LibraryProperties>)) that the generated class cannot make up"
+      "error": "extension \"every\" of com.intellij.library.type: its constructor needs objects of the IDE ((com.intellij.openapi.roots.libraries.PersistentLibraryKind<com.intellij.openapi.roots.libraries.LibraryProperties<*>>)) that the generated class cannot make up"
     },
     {
       "point": "com.intellij.libraryDataServiceExtension",
@@ -6543,7 +6761,7 @@
     },
     {
       "point": "com.intellij.logProvider",
-      "error": "extension \"every\" of com.intellij.logProvider: getPropertyValue cannot be answered from TypeScript: it is a generic method; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 49
     },
     {
       "point": "com.intellij.logsPreprocessor",
@@ -6603,7 +6821,7 @@
     },
     {
       "point": "com.intellij.managedCacheFactory",
-      "error": "extension \"every\" of com.intellij.managedCacheFactory: createCache cannot be answered from TypeScript: it is a generic method; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 15
     },
     {
       "point": "com.intellij.marketplaceCustomization",
@@ -6623,7 +6841,7 @@
     },
     {
       "point": "com.intellij.mcpServer.elicitationProvider",
-      "error": "extension \"every\" of com.intellij.mcpServer.elicitationProvider: requestElicitation cannot be answered from TypeScript: it is a generic method; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 17
     },
     {
       "point": "com.intellij.mcpServer.freshInstallPolicy",
@@ -6703,7 +6921,7 @@
     },
     {
       "point": "com.intellij.microservices.endpointsProvider",
-      "error": "extension \"every\" of com.intellij.microservices.endpointsProvider: getEndpointGroups cannot be answered from TypeScript: the type variable G stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 37
     },
     {
       "point": "com.intellij.microservices.endpointsSidePanelProvider",
@@ -6883,7 +7101,7 @@
     },
     {
       "point": "com.intellij.ml.llm.completion.cloud.debounceResolver",
-      "error": "extension point com.intellij.ml.llm.completion.cloud.debounceResolver: com.intellij.ml.llm.completion.cloud.inline.CloudCompletionDebounceResolver has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)"
+      "lines": 17
     },
     {
       "point": "com.intellij.ml.llm.completion.cloud.settings.completionFeatureOnDisableListener",
@@ -6939,7 +7157,7 @@
     },
     {
       "point": "com.intellij.ml.llm.nextEdits.agent.delegation.backend.delegateClassifier",
-      "error": "extension point com.intellij.ml.llm.nextEdits.agent.delegation.backend.delegateClassifier: com.intellij.ml.llm.nextEdits.agent.delegation.backend.language.classifier.DelegateLLMClassifier has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)"
+      "error": "extension point com.intellij.ml.llm.nextEdits.agent.delegation.backend.delegateClassifier: com.intellij.ml.llm.nextEdits.agent.delegation.backend.language.classifier.DelegateLLMClassifier is final, so the point takes only the platform's own class: name it under `declarative`"
     },
     {
       "point": "com.intellij.ml.llm.nextEdits.agent.delegation.backend.delegationTrigger",
@@ -7131,7 +7349,7 @@
     },
     {
       "point": "com.intellij.moduleType",
-      "error": "extension \"every\" of com.intellij.moduleType: createModuleBuilder cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 39
     },
     {
       "point": "com.intellij.mouseWheelEventProcessor",
@@ -7171,7 +7389,7 @@
     },
     {
       "point": "com.intellij.multiverse.codeInsightContextProvider",
-      "lines": 27
+      "lines": 29
     },
     {
       "point": "com.intellij.multiverseEnabler",
@@ -7459,7 +7677,7 @@
     },
     {
       "point": "com.intellij.platform.dap.debugAdapterSupportProvider",
-      "error": "extension \"every\" of com.intellij.platform.dap.debugAdapterSupportProvider: getAdapterId cannot be answered from TypeScript: the type variable Id stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 17
     },
     {
       "point": "com.intellij.platform.dap.launchArgumentsProvider",
@@ -7543,7 +7761,7 @@
     },
     {
       "point": "com.intellij.platform.rpc.backend.remoteApiProvider",
-      "error": "extension \"every\" of com.intellij.platform.rpc.backend.remoteApiProvider: remoteApis cannot be answered from TypeScript: it is a Kotlin extension function, which TypeScript has no way to write; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 15
     },
     {
       "point": "com.intellij.platform.rpc.projectRemoteTopicListener",
@@ -7859,7 +8077,7 @@
     },
     {
       "point": "com.intellij.profiler.profilerConfigurationType",
-      "error": "extension \"every\" of com.intellij.profiler.profilerConfigurationType: copyState cannot be answered from TypeScript: the type variable State stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 39
     },
     {
       "point": "com.intellij.profiler.profilerConfigurationsMigrator",
@@ -7871,7 +8089,7 @@
     },
     {
       "point": "com.intellij.programRunner",
-      "lines": 32
+      "lines": 34
     },
     {
       "point": "com.intellij.project.converterProvider",
@@ -7879,7 +8097,7 @@
     },
     {
       "point": "com.intellij.project.root.unavailable",
-      "error": "extension point com.intellij.project.root.unavailable: com.intellij.platform.ijent.community.impl.nio.IjentUnavailableHandler has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)"
+      "lines": 15
     },
     {
       "point": "com.intellij.project.view.pane.model.backend",
@@ -7991,7 +8209,7 @@
     },
     {
       "point": "com.intellij.projectSettings",
-      "error": "extension \"every\" of com.intellij.projectSettings: getState cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 24
     },
     {
       "point": "com.intellij.projectSharedIndexSourceProvider",
@@ -8151,7 +8369,7 @@
     },
     {
       "point": "com.intellij.pushSupport",
-      "error": "extension \"every\" of com.intellij.pushSupport: getDefaultTarget cannot be answered from TypeScript: the type variable Target stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 44
     },
     {
       "point": "com.intellij.qodana.coverage.cloudArtifactsProcessor",
@@ -8287,7 +8505,7 @@
     },
     {
       "point": "com.intellij.rdclient.actionTimestampSoftUpdater",
-      "error": "extension \"every\" of com.intellij.rdclient.actionTimestampSoftUpdater: softUpdate cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 15
     },
     {
       "point": "com.intellij.rdclient.actionTimestampValidator",
@@ -8463,7 +8681,7 @@
     },
     {
       "point": "com.intellij.rdserver.benelux.view.provider",
-      "lines": 15
+      "error": "extension point com.intellij.rdserver.benelux.view.provider: com.jetbrains.rdserver.lux.util.BeneluxViewProvider is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.rdserver.conversionHandler",
@@ -8595,7 +8813,7 @@
     },
     {
       "point": "com.intellij.refactoring.helper",
-      "error": "extension \"every\" of com.intellij.refactoring.helper: prepareOperation cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 18
     },
     {
       "point": "com.intellij.refactoring.inlineHandler",
@@ -8675,11 +8893,11 @@
     },
     {
       "point": "com.intellij.remote.credentialsLanguageContribution",
-      "error": "extension \"every\" of com.intellij.remote.credentialsLanguageContribution: getLanguageContribution cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 19
     },
     {
       "point": "com.intellij.remote.credentialsType",
-      "error": "extension \"every\" of com.intellij.remote.credentialsType: createCredentials cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 33
     },
     {
       "point": "com.intellij.remote.customDataContextSerializer",
@@ -8707,7 +8925,7 @@
     },
     {
       "point": "com.intellij.remoteServer.defaultConfigurable.includeServerType",
-      "error": "extension \"every\" of com.intellij.remoteServer.defaultConfigurable.includeServerType: createDefaultConfiguration cannot be answered from TypeScript: the type variable C stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 43
     },
     {
       "point": "com.intellij.remoteServer.deploymentConfiguration.stateProvider",
@@ -8715,15 +8933,15 @@
     },
     {
       "point": "com.intellij.remoteServer.deploymentSource.type",
-      "error": "extension \"every\" of com.intellij.remoteServer.deploymentSource.type: load cannot be answered from TypeScript: the type variable S stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 26
     },
     {
       "point": "com.intellij.remoteServer.runConfigurationExtension",
-      "lines": 45
+      "lines": 49
     },
     {
       "point": "com.intellij.remoteServer.type",
-      "error": "extension \"every\" of com.intellij.remoteServer.type: createDefaultConfiguration cannot be answered from TypeScript: the type variable C stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 43
     },
     {
       "point": "com.intellij.rename.inplace.resolveSnapshotProvider",
@@ -8795,7 +9013,7 @@
     },
     {
       "point": "com.intellij.runAnything.executionProvider",
-      "error": "extension \"every\" of com.intellij.runAnything.executionProvider: findMatchingValue cannot be answered from TypeScript: the type variable V stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 38
     },
     {
       "point": "com.intellij.runAnything.helpGroup",
@@ -8950,6 +9168,10 @@
       "error": "extension point com.intellij.searchCandidateBatcher: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
+      "point": "com.intellij.searchEverywhere.itemsEqualityProvider",
+      "lines": 15
+    },
+    {
       "point": "com.intellij.searchEverywhere.itemsProviderFactory",
       "lines": 17
     },
@@ -9043,7 +9265,7 @@
     },
     {
       "point": "com.intellij.searcheverywhere.ml.rankingModelLoader",
-      "lines": 17
+      "error": "extension point com.intellij.searcheverywhere.ml.rankingModelLoader: com.intellij.searchEverywhereMl.ranking.core.model.SearchEverywhereMLRankingModelLoader is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.searcheverywhere.ml.searchEverywhereElementFeaturesProvider",
@@ -9071,7 +9293,7 @@
     },
     {
       "point": "com.intellij.serviceViewContributor",
-      "error": "extension \"every\" of com.intellij.serviceViewContributor: getServices cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 21
     },
     {
       "point": "com.intellij.serviceViewLocatableSearcher",
@@ -9115,7 +9337,7 @@
     },
     {
       "point": "com.intellij.sharedIndexDumpCommand",
-      "error": "extension \"every\" of com.intellij.sharedIndexDumpCommand: parseArgs cannot be answered from TypeScript: the type variable Args stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 26
     },
     {
       "point": "com.intellij.sharedIndexHashExporter",
@@ -9155,7 +9377,7 @@
     },
     {
       "point": "com.intellij.smartSelectProvider",
-      "error": "extension \"every\" of com.intellij.smartSelectProvider: getSource cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 27
     },
     {
       "point": "com.intellij.soundSignalProvider",
@@ -9211,7 +9433,7 @@
     },
     {
       "point": "com.intellij.sql.evaluationHelper",
-      "error": "extension \"every\" of com.intellij.sql.evaluationHelper: externals cannot be answered from TypeScript: it is a generic method; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 43
     },
     {
       "point": "com.intellij.sql.executionFlowAnalyzerProvider",
@@ -9283,7 +9505,7 @@
     },
     {
       "point": "com.intellij.station.core.handler",
-      "lines": 17
+      "lines": 19
     },
     {
       "point": "com.intellij.station.discovery.remoteDevExtension",
@@ -9367,7 +9589,7 @@
     },
     {
       "point": "com.intellij.stepsBeforeRunProvider",
-      "error": "extension \"every\" of com.intellij.stepsBeforeRunProvider: createTask cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 37
     },
     {
       "point": "com.intellij.streamProviderFactory",
@@ -9423,7 +9645,7 @@
     },
     {
       "point": "com.intellij.swagger.fileHistoryCollector",
-      "error": "extension point com.intellij.swagger.fileHistoryCollector: com.intellij.swagger.core.diff.collectors.SwFileHistoryCollector is a Kotlin internal type, which no plugin may extend"
+      "error": "extension point com.intellij.swagger.fileHistoryCollector: com.intellij.swagger.core.diff.collectors.SwFileHistoryCollector is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.intellij.swagger.generatedCodeProcessor",
@@ -9603,7 +9825,7 @@
     },
     {
       "point": "com.intellij.thinClient.localManagedCacheFactory",
-      "error": "extension \"every\" of com.intellij.thinClient.localManagedCacheFactory: createCache cannot be answered from TypeScript: it is a generic method; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 17
     },
     {
       "point": "com.intellij.thinClient.luxFrontendLocalBinder",
@@ -9702,6 +9924,10 @@
       "lines": 15
     },
     {
+      "point": "com.intellij.transferSettings.partialImportPerformer",
+      "error": "extension point com.intellij.transferSettings.partialImportPerformer: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
       "point": "com.intellij.transferSettings.thirdPartyProductSettingItem",
       "lines": 15
     },
@@ -9776,6 +10002,10 @@
     {
       "point": "com.intellij.typedHandler",
       "error": "extension point com.intellij.typedHandler: com.intellij.codeInsight.editorActions.TypedHandlerDelegate is called on every keystroke, token or element, so it cannot wait for Node; use the `languages` data shims for brackets and quotes; per-keystroke handlers cannot wait for Node"
+    },
+    {
+      "point": "com.intellij.typescript.go.contentMappedFileSupport",
+      "lines": 27
     },
     {
       "point": "com.intellij.typescript.kolar.transpiler",
@@ -9991,7 +10221,7 @@
     },
     {
       "point": "com.intellij.vcs.commitMessageInspection",
-      "lines": 108
+      "lines": 110
     },
     {
       "point": "com.intellij.vcs.commitMessageProvider",
@@ -10127,7 +10357,7 @@
     },
     {
       "point": "com.intellij.vcsLogCustomColumn",
-      "error": "extension \"every\" of com.intellij.vcsLogCustomColumn: getStubValue cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 31
     },
     {
       "point": "com.intellij.vcsLogFileHistoryHandler",
@@ -10223,7 +10453,7 @@
     },
     {
       "point": "com.intellij.vuejs.containerInfoProvider",
-      "lines": 17
+      "lines": 19
     },
     {
       "point": "com.intellij.vuejs.templateScopesProvider",
@@ -10355,7 +10585,7 @@
     },
     {
       "point": "com.intellij.xdebugger.attachHostProvider",
-      "error": "extension \"every\" of com.intellij.xdebugger.attachHostProvider: getAvailableHosts cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 19
     },
     {
       "point": "com.intellij.xdebugger.attachHostSettingsProvider",
@@ -10375,7 +10605,7 @@
     },
     {
       "point": "com.intellij.xdebugger.breakpointGroupingRule",
-      "error": "extension \"every\" of com.intellij.xdebugger.breakpointGroupingRule: getGroup cannot be answered from TypeScript: the type variable G stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 25
     },
     {
       "point": "com.intellij.xdebugger.breakpointInterLinePlacementDetector",
@@ -10475,7 +10705,7 @@
     },
     {
       "point": "com.intellij.xdebugger.settings",
-      "error": "extension \"every\" of com.intellij.xdebugger.settings: getState cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 33
     },
     {
       "point": "com.intellij.xdebugger.textValueVisualizer",
@@ -10611,7 +10841,7 @@
     },
     {
       "point": "com.jetbrains.daemonSshConfigProvider",
-      "lines": 15
+      "error": "extension point com.jetbrains.daemonSshConfigProvider: com.intellij.platform.daemon.connection.api.SshConfigProvider is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "com.jetbrains.fileUrlMapper",
@@ -10663,11 +10893,11 @@
     },
     {
       "point": "com.jetbrains.javaScriptDebugEngine",
-      "lines": 19
+      "lines": 21
     },
     {
       "point": "com.jetbrains.javaScriptRunnerContentProvider",
-      "error": "extension point com.jetbrains.javaScriptRunnerContentProvider: com.intellij.javascript.debugger.RunnerContentProvider has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)"
+      "lines": 16
     },
     {
       "point": "com.jetbrains.liveEdit.compilerInvoker",
@@ -10679,11 +10909,11 @@
     },
     {
       "point": "com.jetbrains.liveEdit.lookupSynchronizerFactory",
-      "error": "extension \"every\" of com.jetbrains.liveEdit.lookupSynchronizerFactory: create cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 15
     },
     {
       "point": "com.jetbrains.liveEdit.rangeValueSynchronizerFactory",
-      "error": "extension \"every\" of com.jetbrains.liveEdit.rangeValueSynchronizerFactory: create cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 15
     },
     {
       "point": "com.jetbrains.liveEdit.synchronizer",
@@ -10740,6 +10970,10 @@
     {
       "point": "com.jetbrains.remoteConnectionStartedListener",
       "error": "extension point com.jetbrains.remoteConnectionStartedListener: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
+      "point": "com.jetbrains.remoteDevExtension",
+      "lines": 15
     },
     {
       "point": "com.jetbrains.remoteDevelopment.adjustCodeStyleSettingsHandler",
@@ -11015,7 +11249,7 @@
     },
     {
       "point": "com.jetbrains.remoteDevelopment.inspectionCustomComponent",
-      "lines": 19
+      "lines": 21
     },
     {
       "point": "com.jetbrains.remoteDevelopment.inspectionProblemAddedListener",
@@ -11079,7 +11313,7 @@
     },
     {
       "point": "com.jetbrains.remoteDevelopment.lang.rearranger",
-      "error": "extension \"every\" of com.jetbrains.remoteDevelopment.lang.rearranger: parse cannot be answered from TypeScript: the type variable E stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 21
     },
     {
       "point": "com.jetbrains.remoteDevelopment.lang.refactoringSupport",
@@ -11183,7 +11417,7 @@
     },
     {
       "point": "com.jetbrains.remoteDevelopment.project.root.unavailable",
-      "error": "extension point com.jetbrains.remoteDevelopment.project.root.unavailable: com.intellij.platform.ijent.community.impl.nio.IjentUnavailableHandler has a Kotlin signature the model cannot show (a value class, a suspend lambda or a raw generic)"
+      "lines": 15
     },
     {
       "point": "com.jetbrains.remoteDevelopment.projectFrameCapabilitiesProvider",
@@ -11239,7 +11473,7 @@
     },
     {
       "point": "com.jetbrains.remoteDevelopment.refactoring.helper",
-      "error": "extension \"every\" of com.jetbrains.remoteDevelopment.refactoring.helper: prepareOperation cannot be answered from TypeScript: the type variable T stands for a type the generated class does not know; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 18
     },
     {
       "point": "com.jetbrains.remoteDevelopment.refactoring.inlineHandler",
@@ -11300,6 +11534,10 @@
     {
       "point": "com.jetbrains.remoteDevelopment.searchCandidateBatcher",
       "error": "extension point com.jetbrains.remoteDevelopment.searchCandidateBatcher: it is @ApiStatus.Internal, which the Marketplace verifier rejects; set `extensions: { allowInternal: true }` in the config to use it anyway"
+    },
+    {
+      "point": "com.jetbrains.remoteDevelopment.searchEverywhere.itemsEqualityProvider",
+      "lines": 15
     },
     {
       "point": "com.jetbrains.remoteDevelopment.searchEverywhere.itemsProviderFactory",
@@ -11519,7 +11757,7 @@
     },
     {
       "point": "org.angular2.templateScopesProvider",
-      "lines": 17
+      "error": "extension point org.angular2.templateScopesProvider: org.angular2.codeInsight.template.Angular2TemplateScopesProvider is Kotlin internal; set `extensions: { allowInternal: true }` in the config to use it anyway"
     },
     {
       "point": "org.intellij.images.svgImageViewerProvider",
@@ -11583,7 +11821,7 @@
     },
     {
       "point": "org.intellij.markdown.markdownExportProvider",
-      "lines": 20
+      "lines": 22
     },
     {
       "point": "org.intellij.markdown.markdownRunner",
@@ -11623,7 +11861,7 @@
     },
     {
       "point": "org.intellij.qodana.customInspectionLicenseRule",
-      "lines": 15
+      "lines": 17
     },
     {
       "point": "org.intellij.qodana.cyclomaticComplexityFileVisitor",
@@ -11871,7 +12109,7 @@
     },
     {
       "point": "org.jetbrains.plugins.terminal.shellSupport",
-      "error": "extension \"every\" of org.jetbrains.plugins.terminal.shellSupport: getLineContinuationChar cannot be answered from TypeScript: an unknown primitive; use a curated adapter of the catalog, or the bridge (`intellij-svelte/bridge`) which hands IDE objects over by handle"
+      "lines": 23
     },
     {
       "point": "org.jetbrains.plugins.terminal.shellsDetector",

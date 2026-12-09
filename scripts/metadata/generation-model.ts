@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 
-import { IDE_HOME_VARIABLE, loadCachedModel, loadModel } from "#src/metadata/loader.js";
+import { IDE_HOME_VARIABLE, loadCachedModel, loadGeneratorModel, loadModel } from "#src/metadata/loader.js";
 import { mergeModels } from "#src/metadata/merge.js";
 
 const BUILD_IN_HEADER = /metadata model of (\S+)\. Do not edit/u;
@@ -41,7 +41,7 @@ export async function generationModel({ ides = [], output }: { ides?: readonly s
   }
 
   const build = generatedBuild(output);
-  const model = build === undefined ? undefined : loadCachedModel(build);
+  const model = build === undefined ? undefined : loadGeneratorModel(build);
   if (model === undefined) {
     throw new Error(
       `No metadata model${build === undefined ? "" : ` of ${build}`} in the cache: pass --ide <IDE folder> or set ${IDE_HOME_VARIABLE}`

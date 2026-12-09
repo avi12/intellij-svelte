@@ -4,7 +4,7 @@
 use crate::extensions::model::{
     ApiStatus, BeanAttribute, ExtensionPoint, IndexedModel, PointKind, TypeKind,
 };
-use crate::extensions::policy::table::{unusable_base_type, HOT_BASE_TYPES};
+use crate::extensions::policy::table::HOT_BASE_TYPES;
 
 /// The id of the platform core, and the namespace of the points named after it.
 pub(crate) const PLATFORM: &str = "com.intellij";
@@ -57,6 +57,8 @@ fn element_of(name: &str) -> (&str, &str) {
 pub(crate) struct ResolvedPoint<'m> {
     pub(crate) name: &'m str,
     pub(crate) base_type: &'m str,
+    /// The other subtypes a sealed base permits, tried when an extension's methods are not of the first.
+    pub(crate) alternatives: Vec<&'m str>,
     pub(crate) is_abstract_class: bool,
     /// Whether the generated class implements the base type, or else extends it and calls its constructor.
     pub(crate) is_interface: bool,
@@ -130,6 +132,81 @@ fn class_attribute_of(point: &ExtensionPoint) -> Option<&BeanAttribute> {
     classes.next().is_none().then_some(first)
 }
 
+/// The subtypes of a sealed type a plugin may implement: interfaces and abstract classes that are not sealed again.
+fn open_subtypes<'m>(model: &'m IndexedModel, base_type: &str) -> Vec<&'m str> {
+    let permitted = model
+        .facts(base_type)
+        .map_or(&[][..], |facts| facts.permitted.as_slice());
+    permitted
+        .iter()
+        .filter(|name| {
+            let is_extendable = model.find_type(name).is_some_and(|found| {
+                matches!(found.kind, TypeKind::Interface | TypeKind::AbstractClass)
+            });
+            let is_restricted = model
+                .facts(name)
+                .is_some_and(|facts| facts.is_internal || !facts.permitted.is_empty());
+            is_extendable && !is_restricted
+        })
+        .map(String::as_str)
+        .collect()
+}
+
+/// Checks that a plugin may implement a base type; for a sealed one, the subtypes it permits.
+fn implementable_subtypes<'m>(
+    model: &'m IndexedModel,
+    base_type: &str,
+    is_internal_allowed: bool,
+) -> Result<Vec<&'m str>, String> {
+    let base_model = model.find_type(base_type);
+    let base_status = base_model.map_or(&[][..], |base| base.api_status.as_slice());
+    if base_status.contains(&ApiStatus::NonExtendable) {
+        return Err(format!(
+            "{base_type} is @ApiStatus.NonExtendable: the platform forbids implementing it"
+        ));
+    }
+    let is_refused_internal_base =
+        base_status.contains(&ApiStatus::Internal) && !is_internal_allowed;
+    if is_refused_internal_base {
+        return Err(format!(
+            "{base_type} is @ApiStatus.Internal; set `extensions: {{ allowInternal: true }}` in the config to use it anyway"
+        ));
+    }
+    let is_refused_kotlin_internal = model
+        .facts(base_type)
+        .is_some_and(|facts| facts.is_internal)
+        && !is_internal_allowed;
+    if is_refused_kotlin_internal {
+        return Err(format!(
+            "{base_type} is Kotlin internal; set `extensions: {{ allowInternal: true }}` in the config to use it anyway"
+        ));
+    }
+    if let Some(hot) = HOT_BASE_TYPES.iter().find(|rule| rule.matches(base_type)) {
+        return Err(format!(
+            "{base_type} is called on every keystroke, token or element, so it cannot wait for Node; use {}",
+            hot.substitute
+        ));
+    }
+    let is_final = model.facts(base_type).is_some_and(|facts| facts.is_final);
+    if is_final {
+        return Err(format!(
+            "{base_type} is final, so the point takes only the platform's own class: name it under `declarative`"
+        ));
+    }
+    // A sealed type is implemented through a subtype it permits, which is open to everyone
+    let subtypes = open_subtypes(model, base_type);
+    let is_sealed = model
+        .facts(base_type)
+        .is_some_and(|facts| !facts.permitted.is_empty());
+    let is_closed = is_sealed && subtypes.is_empty();
+    if is_closed {
+        return Err(format!(
+            "{base_type} is sealed and permits no subtype a plugin may implement"
+        ));
+    }
+    Ok(subtypes)
+}
+
 /// Looks a point up and checks it can be implemented; the error names the point and the fix when it is unknown,
 /// internal or not a class.
 pub(crate) fn resolve_point<'m>(
@@ -174,33 +251,14 @@ pub(crate) fn resolve_point<'m>(
             "it takes XML attributes only, no class: declare it under `declarative` in intellij-svelte.config.ts".to_owned()
         }));
     };
+    let subtypes = implementable_subtypes(model, base_type, is_internal_allowed).map_err(refuse)?;
+    let base_type = subtypes.first().copied().unwrap_or(base_type);
     let base_model = model.find_type(base_type);
-    let base_status = base_model.map_or(&[][..], |base| base.api_status.as_slice());
-    if base_status.contains(&ApiStatus::NonExtendable) {
-        return Err(refuse(format!(
-            "{base_type} is @ApiStatus.NonExtendable: the platform forbids implementing it"
-        )));
-    }
-    let is_refused_internal_base =
-        base_status.contains(&ApiStatus::Internal) && !is_internal_allowed;
-    if is_refused_internal_base {
-        return Err(refuse(format!(
-            "{base_type} is @ApiStatus.Internal; set `extensions: {{ allowInternal: true }}` in the config to use it anyway"
-        )));
-    }
-    if let Some(unusable) = unusable_base_type(base_type) {
-        return Err(refuse(format!("{base_type} {unusable}")));
-    }
-    if let Some(hot) = HOT_BASE_TYPES.iter().find(|rule| rule.matches(base_type)) {
-        return Err(refuse(format!(
-            "{base_type} is called on every keystroke, token or element, so it cannot wait for Node; use {}",
-            hot.substitute
-        )));
-    }
     let class_name = class_attribute.map(|attribute| attribute.name.as_str());
     let (namespace, element) = element_of(&point.name);
     let origin = origin_of(&point.declaring_plugin);
     Ok(ResolvedPoint {
+        alternatives: subtypes.get(1..).unwrap_or_default().to_vec(),
         name: &point.name,
         base_type,
         is_abstract_class: base_model.is_some_and(|base| base.kind == TypeKind::AbstractClass),

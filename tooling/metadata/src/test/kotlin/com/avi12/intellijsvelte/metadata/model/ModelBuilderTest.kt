@@ -109,7 +109,7 @@ class ModelBuilderTest {
     val text = ModelJson.write(model)
     assertEquals(text, ModelJson.write(ModelBuilder.build(home, 1)))
     assertTrue(
-      text.startsWith("{\n\"schemaVersion\":1,\n\"build\":\"XX-1.2.3\",\n\"depth\":1,\n\"extensionPoints\":[\n")
+      text.startsWith("{\n\"schemaVersion\":2,\n\"build\":\"XX-1.2.3\",\n\"depth\":1,\n\"extensionPoints\":[\n")
     )
     val line = text.lines().single { it.contains("\"com.intellij.base\"") }
     val expected =

@@ -2,9 +2,11 @@
 //! whole hierarchy, each with its types already written in Kotlin.
 
 pub(crate) mod constructor;
+mod erase;
 pub(crate) mod exposed;
 mod hierarchy;
 pub(crate) mod member;
+pub(crate) mod spelling;
 
 use std::collections::{HashMap, HashSet};
 
@@ -12,8 +14,8 @@ use crate::extensions::jvm::kotlin_types::{
     kotlin_type, Arity, KotlinContext, TypeEnvironment, Unsupported,
 };
 use crate::extensions::model::{IndexedModel, TypeKind};
-use hierarchy::{bound_texts, environment_of, visit_hierarchy, Visit};
-use member::{describe_member, SurfaceMember};
+use hierarchy::{base_arguments, environment_of, visit_hierarchy, Visit};
+use member::{accessor_of, describe_member, SurfaceMember};
 
 const CONSTRUCTOR: &str = "<init>";
 
@@ -53,6 +55,9 @@ pub(crate) struct ConstructorParameter {
 pub(crate) struct Surface<'m> {
     /// The base type with its type arguments, as the supertype clause writes it (`Base<Any>`).
     pub(crate) supertype: String,
+    /// The type parameters the class declares itself, and their bounds.
+    pub(crate) type_parameters: Vec<String>,
+    pub(crate) constraints: Vec<String>,
     pub(crate) members: Vec<SurfaceMember<'m>>,
     /// The parameters of each constructor of the base type.
     pub(crate) constructors: Vec<Vec<ConstructorParameter>>,
@@ -124,7 +129,9 @@ fn collect<'m>(
                 || member.name == CONSTRUCTOR
                 // Identity is the object's own: an answer from Node would break every map that holds it
                 || member.name == "equals"
-                || member.name.contains(['$', '-'])
+                || member.name.contains('$')
+                // Only a value class's mangling leaves a name Kotlin can still override
+                || (member.name.contains('-') && member.kotlin.is_none())
                 || sealed.contains(&key)
                 || is_sealed_by_type;
             if is_hidden {
@@ -140,6 +147,10 @@ fn collect<'m>(
                 && !is_interface;
             let is_kept = known.is_some() && !is_implemented_by_a_class;
             if is_kept {
+                // A Java type that redeclares a Kotlin accessor still overrides the property
+                if let Some(slot) = known.and_then(|slot| members.get_mut(slot)) {
+                    slot.accessor = slot.accessor.or_else(|| accessor_of(member));
+                }
                 continue;
             }
             let signature = match model.member_signature(visit.position, i_member) {
@@ -147,7 +158,7 @@ fn collect<'m>(
                 Some(Err(error)) => return Err(SurfaceError::Malformed(error.clone())),
                 None => continue,
             };
-            let described = describe_member(member, signature, &model_type.name, context);
+            let described = describe_member(model, member, signature, &model_type.name, context);
             if is_interface {
                 from_interface.insert(key.clone());
             } else {
@@ -212,14 +223,19 @@ pub(crate) fn build_surface<'m>(
         return Err(SurfaceError::Malformed(error.clone()));
     }
     let arity = |name: &str| model.arity(name);
-    let texts = bound_texts(model, position)?;
+    let base = base_arguments(model, position, &arity)?;
     let mut supertype = base_type.replace('$', ".");
-    if !texts.is_empty() {
+    if !base.arguments.is_empty() {
+        let texts: Vec<&str> = base
+            .arguments
+            .iter()
+            .map(|(text, _)| text.as_str())
+            .collect();
         supertype.push('<');
         supertype.push_str(&texts.join(", "));
         supertype.push('>');
     }
-    let environment = environment_of(model, position, texts)?;
+    let environment = environment_of(model, position, base.arguments)?;
     let visits = visit_hierarchy(
         model,
         Visit {
@@ -237,6 +253,8 @@ pub(crate) fn build_surface<'m>(
     };
     Ok(Surface {
         supertype,
+        type_parameters: base.type_parameters,
+        constraints: base.constraints,
         members,
         constructors: constructors_of(model, position, context)?,
     })

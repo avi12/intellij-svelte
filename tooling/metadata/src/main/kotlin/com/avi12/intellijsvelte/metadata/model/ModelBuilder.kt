@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.metadata.model
 
+import com.avi12.intellijsvelte.metadata.classes.ClassFactsReader
 import com.avi12.intellijsvelte.metadata.classes.ListenerTopics
 import com.avi12.intellijsvelte.metadata.classes.ReachableTypes
 import com.avi12.intellijsvelte.metadata.classes.RootClasses
@@ -39,12 +40,14 @@ internal object ModelBuilder {
           listOfNotNull(point.baseType, point.beanClass) + point.attributes.mapNotNull { it.implements }
         }
       val roots = pointTypes + topics.map { it.listenerInterface } + rootClasses
+      val reached = ReachableTypes(index).collect(roots.distinct(), depth)
       Model(
         build = IdeLayout.buildNumber(home),
         depth = depth,
         extensionPoints = points,
         listenerTopics = topics,
-        types = ReachableTypes(index).collect(roots.distinct(), depth)
+        types = reached.map(TypeReader::read).sortedBy { it.name },
+        classes = ClassFactsReader(index).collect(reached)
       )
     }
   }
@@ -52,16 +55,21 @@ internal object ModelBuilder {
   /** The public classes of some jars, with no extension points: what a plugin's own libraries are typed from. */
   fun ofJars(jars: List<Path>): Model =
     JarIndex(jars).use { index ->
-      val types =
+      val read =
         index
           .classNamesByJar()
           .flatten()
           .filterNot { it.startsWith("META-INF/") || it.endsWith("-info") }
           .mapNotNull(index::read)
           .filter { it.isPublic }
-          .map(TypeReader::read)
-          .sortedBy { it.name }
-      Model(build = "java", depth = 0, extensionPoints = emptyList(), listenerTopics = emptyList(), types = types)
+      Model(
+        build = "java",
+        depth = 0,
+        extensionPoints = emptyList(),
+        listenerTopics = emptyList(),
+        types = read.map(TypeReader::read).sortedBy { it.name },
+        classes = ClassFactsReader(index).collect(read)
+      )
     }
 
   private fun extensionPoints(

@@ -25,8 +25,14 @@ private class ClassCollector : ClassVisitor(API) {
   private val annotations = mutableListOf<RawAnnotation>()
   private val fields = mutableListOf<RawField>()
   private val methods = mutableListOf<RawMethod>()
+  private val permitted = mutableListOf<String>()
 
-  fun result(): RawClass = RawClass(name, access, superName, interfaces, signature, annotations, fields, methods)
+  fun result(): RawClass =
+    RawClass(name, access, superName, interfaces, signature, annotations, fields, methods, permitted)
+
+  override fun visitPermittedSubclass(permittedSubclass: String?) {
+    permitted += permittedSubclass.orEmpty()
+  }
 
   override fun visit(
     version: Int,
@@ -81,7 +87,8 @@ private class ClassCollector : ClassVisitor(API) {
           access = access,
           annotations = collected.annotations,
           parameterNames = collected.parameterNames(),
-          parameterAnnotations = collected.parameterAnnotations()
+          parameterAnnotations = collected.parameterAnnotations(),
+          nullableArguments = collected.nullableArguments()
         )
     }
 }

@@ -11,26 +11,19 @@ internal data class RawClass(
   val signature: String?,
   val annotations: List<RawAnnotation>,
   val fields: List<RawField>,
-  val methods: List<RawMethod>
+  val methods: List<RawMethod>,
+  val permitted: List<String>
 ) {
   val isPublic: Boolean get() = access and Opcodes.ACC_PUBLIC != 0
   val isInterface: Boolean get() = access and Opcodes.ACC_INTERFACE != 0
   val isAbstract: Boolean get() = access and Opcodes.ACC_ABSTRACT != 0
   val isEnum: Boolean get() = access and Opcodes.ACC_ENUM != 0
+  val isFinal: Boolean get() = access and Opcodes.ACC_FINAL != 0
   val isAnnotation: Boolean get() = access and Opcodes.ACC_ANNOTATION != 0
-  val isKotlin: Boolean get() = annotations.any { it.descriptor == KOTLIN_METADATA }
+  val isKotlin: Boolean get() = metadata != null
 
-  /** The names a Kotlin class declares as functions and properties (`d2` of its metadata): a getter missing here is a property. */
-  val kotlinNames: Set<String>
-    get() =
-      annotations
-        .firstOrNull { it.descriptor == KOTLIN_METADATA }
-        ?.values
-        ?.get("d2")
-        .let { it as? List<*> }
-        .orEmpty()
-        .filterIsInstance<String>()
-        .toSet()
+  /** The values of `@kotlin.Metadata`, which a Kotlin class file carries. */
+  val metadata: Map<String, Any>? get() = annotations.firstOrNull { it.descriptor == KOTLIN_METADATA }?.values
 
   private companion object {
     const val KOTLIN_METADATA = "Lkotlin/Metadata;"
@@ -61,7 +54,9 @@ internal data class RawMethod(
   val access: Int,
   val annotations: List<RawAnnotation>,
   val parameterNames: List<String?>,
-  val parameterAnnotations: List<List<String>>
+  val parameterAnnotations: List<List<String>>,
+  /** Per parameter, the positions of its type arguments a type annotation marks nullable. */
+  val nullableArguments: Map<Int, List<Int>>
 ) {
   val isStatic: Boolean get() = access and Opcodes.ACC_STATIC != 0
   val isAbstract: Boolean get() = access and Opcodes.ACC_ABSTRACT != 0

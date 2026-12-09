@@ -90,7 +90,10 @@ fn scalar(name: &str) -> Option<ShapeKind> {
         "F" | "java.lang.Float" => ShapeKind::Float,
         "D" | "java.lang.Double" => ShapeKind::Double,
         "V" | "kotlin.Unit" => ShapeKind::Void,
-        "java.lang.String" | "java.lang.CharSequence" => ShapeKind::String,
+        // A `Char` crosses as text, which the override cuts to its first character
+        "C" | "java.lang.Character" | "java.lang.String" | "java.lang.CharSequence" => {
+            ShapeKind::String
+        }
         _ => return None,
     })
 }
@@ -145,6 +148,7 @@ pub(crate) fn shape_of(
                 Ok(Shape::plain(ShapeKind::Object, is_nullable))
             }
         }
+        JvmType::Spelled { text } => Err(format!("{text} is Kotlin source, not a type")),
         JvmType::Variable { name } => Err(format!(
             "the type variable {name} stands for a type the generated class does not know"
         )),
@@ -184,9 +188,7 @@ pub(crate) fn shape_of(
                     enum_type: Some(Arc::clone(name)),
                 });
             }
-            // The override spells a function type without `?`, so its default cannot be `null`
-            let is_function = name.starts_with("kotlin.jvm.functions.");
-            Ok(Shape::plain(ShapeKind::Object, is_nullable && !is_function))
+            Ok(Shape::plain(ShapeKind::Object, is_nullable))
         }
     }
 }

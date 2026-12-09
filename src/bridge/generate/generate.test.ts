@@ -26,7 +26,8 @@ function member(overrides: Partial<Member> & Pick<Member, "name" | "jvmDescripto
 }
 
 const MODEL: Model = {
-  schemaVersion: 1,
+  schemaVersion: 2,
+  classes: {},
   build: "FIXTURE-1",
   depth: 1,
   extensionPoints: [],

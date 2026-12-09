@@ -125,7 +125,7 @@ pub(crate) fn answer_type(jvm_type: &JvmType, is_nullable: bool, model: &Indexed
 
 fn spelled(jvm_type: Option<&JvmType>, model: &IndexedModel, wrapper: &str) -> String {
     match jvm_type {
-        None | Some(JvmType::Variable { .. }) => "unknown".to_owned(),
+        None | Some(JvmType::Variable { .. } | JvmType::Spelled { .. }) => "unknown".to_owned(),
         Some(JvmType::Primitive { code }) => primitive_type(*code).to_owned(),
         Some(JvmType::Array { element }) => {
             format!(

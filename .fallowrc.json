@@ -16,10 +16,15 @@
     "tooling/crates/web-hot/browser/mounts.test.mjs",
     "tooling/crates/web-hot/browser/compiler.mjs",
     "tooling/crates/web-hot/browser/svelte-settings.mjs",
+    "tooling/crates/web-hot/browser/settings-worker.mjs",
+    "tooling/crates/web-hot/browser/css-module.js",
+    "tooling/crates/web-hot/browser/css-module.test.mjs",
     "src/cli/main.ts",
     "src/dev/native/host.ts",
     // The entry a development run writes imports it by URL (src/pipeline/bundle/development-entry.ts)
     "src/dev/native/boot.ts",
+    // The entry a development run writes imports it by URL (src/pipeline/bundle/development-entry.ts)
+    "src/dev/native/watch/revive.ts",
     "src/dev/native/fixtures/runtime-child.ts",
     "tooling/fixture/main.ts",
     "**/*.test.ts",
@@ -53,6 +58,8 @@
       "file": "src/theme/generated/theme-keys.ts",
       "exports": ["THEME_UI_KEYS", "THEME_WILDCARD_KEYS", "EDITOR_COLOR_KEYS", "TEXT_ATTRIBUTES_KEYS"]
     },
+    // Declaration files of the model's exports name it, so tsrs needs it exported (TS4023)
+    { "file": "src/metadata/kotlin.ts", "exports": ["KotlinType"] },
     { "file": "src/css/stylesheet/registry.ts", "exports": ["registerStylesheet"] },
     { "file": "src/components/input/TextArea.svelte", "exports": ["focus"] },
     { "file": "src/components/input/TextField.svelte", "exports": ["focus"] }
