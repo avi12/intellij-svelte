@@ -60,6 +60,16 @@ function watchLoads(loaded) {
   });
 }
 
+/**
+ * What was loaded since the last answer, which is all that is new: a module is loaded once in a thread. A file that
+ * is gone by now was a temporary one, such as a bundled config, whose removal says nothing about the thread.
+ */
+function takeLoaded(loaded) {
+  const taken = [...loaded].filter(([file]) => existsSync(file));
+  loaded.clear();
+  return taken;
+}
+
 /** Sass the project installed. */
 async function compileSass({ require, file, source, isIndented, dependencies }) {
   const sass = await import(pathToFileURL(require.resolve("sass")).href);
@@ -294,7 +304,7 @@ function serveSettings({ root, transform }) {
       requestId,
       answer,
       dependencies,
-      loaded: [...loaded]
+      loaded: takeLoaded(loaded)
     };
     if (port) {
       wake({

@@ -4,6 +4,7 @@
 // Only Node builtins are imported here, as `web-hot` loads this file from a `data:` URL.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { stat } from "node:fs/promises";
 import path from "node:path";
 import { MessageChannel, receiveMessageOnPort, Worker } from "node:worker_threads";
 
@@ -18,13 +19,19 @@ const WORKER = process.env.WEB_HOT_SETTINGS_WORKER
 /** How long a caller that cannot wait asynchronously waits for the settings' thread. */
 const SYNC_TIMEOUT_MILLISECONDS = 60_000;
 
+function isInstalled(file) {
+  return file.split(path.sep).includes("node_modules");
+}
+
+function stampOf({ size, mtimeMs }) {
+  return `${size}:${mtimeMs}`;
+}
+
 /** What a file held, or for one of an installed package, of which there may be hundreds, when it was written. */
 export function digest(file) {
   try {
-    const isInstalled = file.split(path.sep).includes("node_modules");
-    if (isInstalled) {
-      const { size, mtimeMs } = statSync(file);
-      return `${size}:${mtimeMs}`;
+    if (isInstalled(file)) {
+      return stampOf(statSync(file));
     }
 
     return createHash("sha1").update(readFileSync(file)).digest("base64");
@@ -32,6 +39,17 @@ export function digest(file) {
     // A file that is not there is a state of its own: one that appears differs from it
     return "";
   }
+}
+
+/** Whether a file differs from what `loaded` saw of it, asking about the installed ones all at once. */
+async function hasChanged(loaded) {
+  const differences = await Promise.all(
+    [...loaded].map(async ([file, seen]) => {
+      const now = isInstalled(file) ? await stat(file).then(stampOf, () => "") : digest(file);
+      return now !== seen;
+    })
+  );
+  return differences.includes(true);
 }
 
 /** The file as a watcher spells it; `undefined` when not even its folder is there. */
@@ -123,6 +141,8 @@ function startWorker({ root, transform, candidates }) {
   const state = {
     /** What the worker's settings were read from, as it was then. */
     loaded: new Map(candidates.map(file => [file, digest(file)])),
+    /** Those files as a watcher spells them, each resolved once: with a bundler loaded there are hundreds. */
+    spelled: new Set(spellAll(candidates)),
     isRetired: false,
     isDead: false,
     lastRequest: 0
@@ -153,6 +173,10 @@ function startWorker({ root, transform, candidates }) {
   function remember(reply) {
     for (const [file, seen] of reply.loaded) {
       state.loaded.set(file, seen);
+    }
+
+    for (const file of spellAll(reply.loaded.map(([file]) => file))) {
+      state.spelled.add(file);
     }
   }
 
@@ -217,10 +241,10 @@ export function createSvelteSettings({ root, transform }) {
   const candidates = CONFIG_NAMES.map(name => path.join(root, name));
   let running;
 
-  function current() {
-    const isStale =
-      running && (running.state.isDead || [...running.state.loaded].some(([file, seen]) => digest(file) !== seen));
-    if (isStale) {
+  /** The running worker, or a new one when `checked`, the one asked about, is no longer current. */
+  function replaced({ checked, isStale }) {
+    const isRetiring = isStale && running === checked;
+    if (isRetiring) {
       running.retire();
       running = undefined;
     }
@@ -233,6 +257,24 @@ export function createSvelteSettings({ root, transform }) {
     return running;
   }
 
+  async function current() {
+    const checked = running;
+    const isStale = checked && (checked.state.isDead || (await hasChanged(checked.state.loaded)));
+    return replaced({
+      checked,
+      isStale
+    });
+  }
+
+  function currentSync() {
+    const isStale =
+      running && (running.state.isDead || [...running.state.loaded].some(([file, seen]) => digest(file) !== seen));
+    return replaced({
+      checked: running,
+      isStale
+    });
+  }
+
   function answerOf({ worker, reply: { answer, dependencies } }) {
     const { functions = [], ...made } = answer;
     for (const name of functions) {
@@ -241,7 +283,7 @@ export function createSvelteSettings({ root, transform }) {
 
     return {
       ...made,
-      inputs: spellAll([...worker.state.loaded.keys(), ...dependencies])
+      inputs: [...new Set([...worker.state.spelled, ...spellAll(dependencies)])]
     };
   }
 
@@ -251,7 +293,7 @@ export function createSvelteSettings({ root, transform }) {
     configCandidates: () => spellAll(candidates),
     /** `inputs` of the answer are the other files it was made from: an edit of one calls for another call. */
     async process(job) {
-      const worker = current();
+      const worker = await current();
       const reply = await worker.ask(job);
       return answerOf({
         worker,
@@ -260,7 +302,7 @@ export function createSvelteSettings({ root, transform }) {
     },
     /** As `process`, for a caller that cannot wait asynchronously, such as a module hook. */
     processSync(job) {
-      const worker = current();
+      const worker = currentSync();
       return answerOf({
         worker,
         reply: worker.askSync(job)
