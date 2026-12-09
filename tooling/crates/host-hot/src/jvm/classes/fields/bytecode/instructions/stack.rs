@@ -1,7 +1,7 @@
 //! What each instruction whose effect its opcode alone says takes from the stack and puts there,
 //! counted in words.
 
-use crate::jvm::classes::fields::instructions::opcodes;
+use crate::jvm::classes::fields::bytecode::instructions::opcodes;
 
 const THREE: usize = 3;
 const FOUR: usize = 4;

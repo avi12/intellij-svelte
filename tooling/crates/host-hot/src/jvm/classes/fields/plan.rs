@@ -3,9 +3,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::jvm::classes::fields::class_file::{ClassFile, Item};
+use crate::jvm::classes::fields::bytecode::class_file::{ClassFile, Item};
+use crate::jvm::classes::fields::bytecode::instructions::{
+    decode, opcodes, parameters, Instruction,
+};
 use crate::jvm::classes::fields::initial::{after_super, code_of};
-use crate::jvm::classes::fields::instructions::{decode, opcodes, parameters, Instruction};
 use crate::jvm::classes::fields::names::{self, GENERATED_MARK, RUNTIME_PACKAGE};
 use crate::jvm::classes::parse::{ACC_FINAL, ACC_INTERFACE, ACC_PRIVATE, ACC_STATIC};
 

@@ -3,7 +3,7 @@
 use serde::Deserialize;
 use serde_json::Value;
 
-use crate::schema::Name;
+use crate::model::schema::Name;
 
 /// One change of the element tree. `Surface` says which elements are a shown surface's content.
 #[derive(Debug, Clone, Deserialize)]

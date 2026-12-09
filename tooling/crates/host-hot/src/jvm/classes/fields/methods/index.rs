@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-use crate::jvm::classes::fields::class_file::ClassFile;
+use crate::jvm::classes::fields::bytecode::class_file::ClassFile;
 use crate::jvm::classes::fields::plan::Classes;
 use crate::jvm::classes::jar::Entries;
 use crate::jvm::classes::parse::{ACC_PRIVATE, ACC_STATIC};

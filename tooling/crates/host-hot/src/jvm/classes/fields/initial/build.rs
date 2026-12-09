@@ -3,11 +3,11 @@
 
 use std::collections::BTreeSet;
 
-use crate::jvm::classes::fields::class_file::{Attribute, ClassFile, Item};
-use crate::jvm::classes::fields::frames::{self, Frame, Type};
+use crate::jvm::classes::fields::bytecode::class_file::{Attribute, ClassFile, Item};
+use crate::jvm::classes::fields::bytecode::frames::{self, Frame, Type};
+use crate::jvm::classes::fields::bytecode::instructions::{decode, opcodes, Code, Handler};
 use crate::jvm::classes::fields::initial::slice::Statement;
 use crate::jvm::classes::fields::initial::Wanted;
-use crate::jvm::classes::fields::instructions::{decode, opcodes, Code, Handler};
 use crate::jvm::classes::fields::names::GENERATED_MARK;
 
 /// What the operands of a switch are aligned to.

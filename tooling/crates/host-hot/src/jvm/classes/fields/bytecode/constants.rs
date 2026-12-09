@@ -3,11 +3,14 @@
 
 use std::collections::BTreeSet;
 
-use crate::jvm::classes::fields::class_file::ClassFile;
+use crate::jvm::classes::fields::bytecode::class_file::ClassFile;
 use crate::jvm::classes::parse::ACC_STATIC;
 
 /// Leaves out of `class` the constants `running` does not declare; answers whether there were any.
-pub(super) fn leave_out_added(class: &mut ClassFile, running: &ClassFile) -> bool {
+pub(in crate::jvm::classes::fields) fn leave_out_added(
+    class: &mut ClassFile,
+    running: &ClassFile,
+) -> bool {
     let declared: BTreeSet<(&str, &str)> = running
         .fields
         .iter()

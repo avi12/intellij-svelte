@@ -5,39 +5,41 @@ mod pool;
 
 use crate::jvm::classes::parse::pool::Reader;
 
-pub(super) use pool::{Pool, Reference};
+pub(in crate::jvm::classes::fields) use pool::{Pool, Reference};
 
 const MAGIC: u32 = 0xCAFE_BABE;
 
 #[derive(Debug, Clone)]
-pub(super) struct Attribute {
-    pub(super) name: u16,
-    pub(super) body: Vec<u8>,
+pub(in crate::jvm::classes::fields) struct Attribute {
+    pub(in crate::jvm::classes::fields) name: u16,
+    pub(in crate::jvm::classes::fields) body: Vec<u8>,
 }
 
 /// A field or a method.
 #[derive(Debug, Clone)]
-pub(super) struct Item {
-    pub(super) access: u16,
-    pub(super) name: u16,
-    pub(super) descriptor: u16,
-    pub(super) attributes: Vec<Attribute>,
+pub(in crate::jvm::classes::fields) struct Item {
+    pub(in crate::jvm::classes::fields) access: u16,
+    pub(in crate::jvm::classes::fields) name: u16,
+    pub(in crate::jvm::classes::fields) descriptor: u16,
+    pub(in crate::jvm::classes::fields) attributes: Vec<Attribute>,
 }
 
 #[derive(Debug, Clone)]
-pub(super) struct ClassFile {
-    pub(super) version: u32,
-    pub(super) pool: Pool,
-    pub(super) access: u16,
-    pub(super) this: u16,
-    pub(super) parent: u16,
-    pub(super) interfaces: Vec<u16>,
-    pub(super) fields: Vec<Item>,
-    pub(super) methods: Vec<Item>,
-    pub(super) attributes: Vec<Attribute>,
+pub(in crate::jvm::classes::fields) struct ClassFile {
+    pub(in crate::jvm::classes::fields) version: u32,
+    pub(in crate::jvm::classes::fields) pool: Pool,
+    pub(in crate::jvm::classes::fields) access: u16,
+    pub(in crate::jvm::classes::fields) this: u16,
+    pub(in crate::jvm::classes::fields) parent: u16,
+    pub(in crate::jvm::classes::fields) interfaces: Vec<u16>,
+    pub(in crate::jvm::classes::fields) fields: Vec<Item>,
+    pub(in crate::jvm::classes::fields) methods: Vec<Item>,
+    pub(in crate::jvm::classes::fields) attributes: Vec<Attribute>,
 }
 
-pub(super) fn read_attributes(reader: &mut Reader<'_>) -> Option<Vec<Attribute>> {
+pub(in crate::jvm::classes::fields) fn read_attributes(
+    reader: &mut Reader<'_>,
+) -> Option<Vec<Attribute>> {
     (0..reader.short()?)
         .map(|_| {
             let name = reader.short()?;
@@ -48,7 +50,10 @@ pub(super) fn read_attributes(reader: &mut Reader<'_>) -> Option<Vec<Attribute>>
         .collect()
 }
 
-pub(super) fn write_attributes(attributes: &[Attribute], out: &mut Vec<u8>) -> Option<()> {
+pub(in crate::jvm::classes::fields) fn write_attributes(
+    attributes: &[Attribute],
+    out: &mut Vec<u8>,
+) -> Option<()> {
     out.extend(u16::try_from(attributes.len()).ok()?.to_be_bytes());
     for attribute in attributes {
         out.extend(attribute.name.to_be_bytes());
@@ -84,7 +89,11 @@ fn write_items(items: &[Item], out: &mut Vec<u8>) -> Option<()> {
 
 impl ClassFile {
     /// An empty class that extends `parent`.
-    pub(super) fn new(version: u32, name: &str, parent: &str) -> Option<Self> {
+    pub(in crate::jvm::classes::fields) fn new(
+        version: u32,
+        name: &str,
+        parent: &str,
+    ) -> Option<Self> {
         let mut pool = Pool::new();
         Some(Self {
             version,
@@ -99,7 +108,7 @@ impl ClassFile {
         })
     }
 
-    pub(super) fn read(bytes: &[u8]) -> Option<Self> {
+    pub(in crate::jvm::classes::fields) fn read(bytes: &[u8]) -> Option<Self> {
         let mut reader = Reader(bytes);
         let is_class_file = reader.int()? == MAGIC;
         if !is_class_file {
@@ -124,7 +133,7 @@ impl ClassFile {
         })
     }
 
-    pub(super) fn write(&self) -> Option<Vec<u8>> {
+    pub(in crate::jvm::classes::fields) fn write(&self) -> Option<Vec<u8>> {
         let mut out = MAGIC.to_be_bytes().to_vec();
         out.extend(self.version.to_be_bytes());
         self.pool.write(&mut out)?;
@@ -141,12 +150,12 @@ impl ClassFile {
         Some(out)
     }
 
-    pub(super) fn name(&self) -> Option<&str> {
+    pub(in crate::jvm::classes::fields) fn name(&self) -> Option<&str> {
         self.pool.class(self.this)
     }
 
     /// The attribute of that name among `attributes`.
-    pub(super) fn attribute<'a>(
+    pub(in crate::jvm::classes::fields) fn attribute<'a>(
         &self,
         attributes: &'a [Attribute],
         name: &str,
@@ -157,7 +166,7 @@ impl ClassFile {
     }
 
     /// The name and descriptor of a field or method.
-    pub(super) fn signature(&self, item: &Item) -> Option<(&str, &str)> {
+    pub(in crate::jvm::classes::fields) fn signature(&self, item: &Item) -> Option<(&str, &str)> {
         Some((self.pool.text(item.name)?, self.pool.text(item.descriptor)?))
     }
 }

@@ -3,11 +3,11 @@
 use serde_json::Value;
 
 use crate::javascript::{js_string, split_runs};
+use crate::model::tree::{Node, Tree};
 use crate::selectors::parts::HostState;
 use crate::selectors::selector::{
     AttributeTest, Combinator, ComplexSelector, Compound, SimplePseudo,
 };
-use crate::tree::{Node, Tree};
 
 const TABS: &str = "tabs";
 const TAB: &str = "tab";

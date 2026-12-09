@@ -1,6 +1,6 @@
 //! The stack map of a method, as whole frames rather than as each differs from the one before.
 
-use crate::jvm::classes::fields::instructions::parameters;
+use crate::jvm::classes::fields::bytecode::instructions::parameters;
 use crate::jvm::classes::parse::pool::Reader;
 
 /// The tags of the verification types.
@@ -27,7 +27,7 @@ const FULL: u8 = 255;
 
 /// What a local or a stack place holds (JVMS 4.7.4).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Type {
+pub(in crate::jvm::classes::fields) enum Type {
     Top,
     /// A type of one word that names nothing.
     Simple(u8),
@@ -38,7 +38,7 @@ pub(super) enum Type {
 }
 
 impl Type {
-    pub(super) const fn slots(self) -> usize {
+    pub(in crate::jvm::classes::fields) const fn slots(self) -> usize {
         match self {
             Self::Wide(_) => 2,
             _ => 1,
@@ -73,15 +73,18 @@ impl Type {
 }
 
 #[derive(Debug, Clone)]
-pub(super) struct Frame {
-    pub(super) offset: usize,
-    pub(super) locals: Vec<Type>,
-    pub(super) stack: Vec<Type>,
+pub(in crate::jvm::classes::fields) struct Frame {
+    pub(in crate::jvm::classes::fields) offset: usize,
+    pub(in crate::jvm::classes::fields) locals: Vec<Type>,
+    pub(in crate::jvm::classes::fields) stack: Vec<Type>,
 }
 
 /// The frame a method starts with, of which only the count of locals matters: the first stored
 /// frame may keep or drop some.
-pub(super) fn initial(descriptor: &str, class: &dyn Fn(&str) -> Option<u16>) -> Option<Frame> {
+pub(in crate::jvm::classes::fields) fn initial(
+    descriptor: &str,
+    class: &dyn Fn(&str) -> Option<u16>,
+) -> Option<Frame> {
     let mut locals = vec![Type::Simple(UNINITIALIZED_THIS)];
     for parameter in parameters(descriptor)?.0 {
         locals.push(match parameter.bytes().next()? {
@@ -147,7 +150,7 @@ fn next(reader: &mut Reader<'_>, kind: u8, last: &Frame) -> Option<(usize, Frame
 }
 
 /// The frames of a `StackMapTable` attribute.
-pub(super) fn read(body: &[u8], start: &Frame) -> Option<Vec<Frame>> {
+pub(in crate::jvm::classes::fields) fn read(body: &[u8], start: &Frame) -> Option<Vec<Frame>> {
     let mut reader = Reader(body);
     let count = reader.short()?;
     let mut found: Vec<Frame> = Vec::new();
@@ -162,7 +165,7 @@ pub(super) fn read(body: &[u8], start: &Frame) -> Option<Vec<Frame>> {
 }
 
 /// A `StackMapTable` of full frames; `frames` are in the order of their offsets.
-pub(super) fn write(frames: &[Frame]) -> Option<Vec<u8>> {
+pub(in crate::jvm::classes::fields) fn write(frames: &[Frame]) -> Option<Vec<u8>> {
     let mut out = u16::try_from(frames.len()).ok()?.to_be_bytes().to_vec();
     let mut after = 0;
     for frame in frames {
@@ -213,7 +216,7 @@ fn copy_nulled(
 /// A `StackMapTable` as it is, but for the objects made by the `new` instructions at `news`:
 /// those become `null`, which an instruction that replaced the `new` leaves there. Each frame
 /// keeps its kind, so no offset moves.
-pub(super) fn nulled(body: &[u8], news: &[u16]) -> Option<Vec<u8>> {
+pub(in crate::jvm::classes::fields) fn nulled(body: &[u8], news: &[u16]) -> Option<Vec<u8>> {
     let mut reader = Reader(body);
     let count = reader.short()?;
     let mut out = count.to_be_bytes().to_vec();

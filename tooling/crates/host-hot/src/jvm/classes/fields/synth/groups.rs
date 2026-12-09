@@ -1,8 +1,8 @@
 //! The classes of the statements a constructor gained: one for each statement, which runs it, and
 //! one for the class, which asks each to bring an object up to date. Neither branches.
 
-use crate::jvm::classes::fields::class_file::Reference;
-use crate::jvm::classes::fields::instructions::opcodes;
+use crate::jvm::classes::fields::bytecode::class_file::Reference;
+use crate::jvm::classes::fields::bytecode::instructions::opcodes;
 use crate::jvm::classes::fields::names::{GROUPS_CLASS, SLOT_DESCRIPTOR};
 use crate::jvm::classes::fields::synth::{Body, Field, Writer, PUBLIC_STATIC_SYNTHETIC};
 

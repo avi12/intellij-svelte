@@ -1,11 +1,13 @@
 //! The instructions of a method, as far as moving a statement needs them: where each starts, where
 //! it jumps, what it does to the stack and which local it uses.
 
-use crate::jvm::classes::fields::class_file::{read_attributes, write_attributes, Attribute, Pool};
-use crate::jvm::classes::fields::instructions::stack::fixed;
+use crate::jvm::classes::fields::bytecode::class_file::{
+    read_attributes, write_attributes, Attribute, Pool,
+};
+use crate::jvm::classes::fields::bytecode::instructions::stack::fixed;
 use crate::jvm::classes::parse::pool::Reader;
 
-pub(super) mod opcodes;
+pub(in crate::jvm::classes::fields) mod opcodes;
 mod stack;
 
 /// The bytes of one operand of a switch.
@@ -23,33 +25,33 @@ const WIDE_INCREMENT: usize = 6;
 const SHORT_FORMS: u8 = 4;
 
 #[derive(Debug, Clone, Copy)]
-pub(super) struct Instruction<'a> {
-    pub(super) offset: usize,
-    pub(super) opcode: u8,
+pub(in crate::jvm::classes::fields) struct Instruction<'a> {
+    pub(in crate::jvm::classes::fields) offset: usize,
+    pub(in crate::jvm::classes::fields) opcode: u8,
     /// The bytes after the opcode.
-    pub(super) operands: &'a [u8],
+    pub(in crate::jvm::classes::fields) operands: &'a [u8],
 }
 
 #[derive(Debug, Clone, Copy)]
-pub(super) struct Handler {
-    pub(super) start: u16,
-    pub(super) end: u16,
-    pub(super) target: u16,
-    pub(super) catch: u16,
+pub(in crate::jvm::classes::fields) struct Handler {
+    pub(in crate::jvm::classes::fields) start: u16,
+    pub(in crate::jvm::classes::fields) end: u16,
+    pub(in crate::jvm::classes::fields) target: u16,
+    pub(in crate::jvm::classes::fields) catch: u16,
 }
 
 /// The `Code` attribute of a method.
 #[derive(Debug, Clone)]
-pub(super) struct Code {
-    pub(super) max_stack: u16,
-    pub(super) max_locals: u16,
-    pub(super) bytes: Vec<u8>,
-    pub(super) handlers: Vec<Handler>,
-    pub(super) attributes: Vec<Attribute>,
+pub(in crate::jvm::classes::fields) struct Code {
+    pub(in crate::jvm::classes::fields) max_stack: u16,
+    pub(in crate::jvm::classes::fields) max_locals: u16,
+    pub(in crate::jvm::classes::fields) bytes: Vec<u8>,
+    pub(in crate::jvm::classes::fields) handlers: Vec<Handler>,
+    pub(in crate::jvm::classes::fields) attributes: Vec<Attribute>,
 }
 
 impl Code {
-    pub(super) fn read(body: &[u8]) -> Option<Self> {
+    pub(in crate::jvm::classes::fields) fn read(body: &[u8]) -> Option<Self> {
         let mut reader = Reader(body);
         let (max_stack, max_locals) = (reader.short()?, reader.short()?);
         let length = usize::try_from(reader.int()?).ok()?;
@@ -73,7 +75,7 @@ impl Code {
         })
     }
 
-    pub(super) fn write(&self) -> Option<Vec<u8>> {
+    pub(in crate::jvm::classes::fields) fn write(&self) -> Option<Vec<u8>> {
         let mut out = self.max_stack.to_be_bytes().to_vec();
         out.extend(self.max_locals.to_be_bytes());
         out.extend(u32::try_from(self.bytes.len()).ok()?.to_be_bytes());
@@ -145,7 +147,7 @@ fn length(bytes: &[u8], offset: usize) -> Option<usize> {
 }
 
 /// Every instruction, in order.
-pub(super) fn decode(bytes: &[u8]) -> Option<Vec<Instruction<'_>>> {
+pub(in crate::jvm::classes::fields) fn decode(bytes: &[u8]) -> Option<Vec<Instruction<'_>>> {
     let mut found = Vec::new();
     let mut offset = 0;
     loop {
@@ -165,7 +167,7 @@ pub(super) fn decode(bytes: &[u8]) -> Option<Vec<Instruction<'_>>> {
 }
 
 /// The slots a type takes.
-pub(super) fn width(descriptor: &str) -> usize {
+pub(in crate::jvm::classes::fields) fn width(descriptor: &str) -> usize {
     match descriptor.bytes().next() {
         Some(b'V') | None => 0,
         Some(b'J' | b'D') => 2,
@@ -174,7 +176,7 @@ pub(super) fn width(descriptor: &str) -> usize {
 }
 
 /// The parameters of a method descriptor, one text each, and its return type.
-pub(super) fn parameters(descriptor: &str) -> Option<(Vec<&str>, &str)> {
+pub(in crate::jvm::classes::fields) fn parameters(descriptor: &str) -> Option<(Vec<&str>, &str)> {
     let (mut rest, returned) = descriptor.strip_prefix('(')?.split_once(')')?;
     let mut found = Vec::new();
     while !rest.is_empty() {
@@ -194,16 +196,16 @@ pub(super) fn parameters(descriptor: &str) -> Option<(Vec<&str>, &str)> {
 
 impl Instruction<'_> {
     /// The first two operand bytes, which index the pool.
-    pub(super) fn index(&self) -> Option<u16> {
+    pub(in crate::jvm::classes::fields) fn index(&self) -> Option<u16> {
         Reader(self.operands).short()
     }
 
-    pub(super) fn end(&self) -> usize {
+    pub(in crate::jvm::classes::fields) fn end(&self) -> usize {
         self.offset + 1 + self.operands.len()
     }
 
     /// Whether control never reaches the next instruction.
-    pub(super) fn is_terminal(&self) -> bool {
+    pub(in crate::jvm::classes::fields) fn is_terminal(&self) -> bool {
         matches!(
             self.opcode,
             opcodes::GOTO | opcodes::TABLESWITCH | opcodes::LOOKUPSWITCH | opcodes::IRETURN
@@ -225,7 +227,7 @@ impl Instruction<'_> {
     }
 
     /// The offsets this instruction can jump to.
-    pub(super) fn targets(&self) -> Option<Vec<usize>> {
+    pub(in crate::jvm::classes::fields) fn targets(&self) -> Option<Vec<usize>> {
         let relative = match self.opcode {
             opcodes::IFEQ..=opcodes::JSR | opcodes::IFNULL | opcodes::IFNONNULL => {
                 let found = self.operands.try_into().ok().map(i16::from_be_bytes)?;
@@ -242,7 +244,7 @@ impl Instruction<'_> {
     }
 
     /// The local this reads, and the one it writes.
-    pub(super) fn locals(&self) -> (Option<u16>, Option<u16>) {
+    pub(in crate::jvm::classes::fields) fn locals(&self) -> (Option<u16>, Option<u16>) {
         let is_wide = self.opcode == opcodes::WIDE;
         let (opcode, operand) = if is_wide {
             let inner = self.operands.first().copied().unwrap_or_default();
@@ -300,7 +302,11 @@ impl Instruction<'_> {
     }
 
     /// The depth of the stack after this, from the depth before it.
-    pub(super) fn depth_after(&self, before: usize, pool: &Pool) -> Option<usize> {
+    pub(in crate::jvm::classes::fields) fn depth_after(
+        &self,
+        before: usize,
+        pool: &Pool,
+    ) -> Option<usize> {
         let (popped, pushed) = self.effect(pool)?;
         Some(before.checked_sub(popped)? + pushed)
     }

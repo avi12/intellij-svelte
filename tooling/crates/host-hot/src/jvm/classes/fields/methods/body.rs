@@ -6,9 +6,9 @@
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine as _;
 
-use crate::jvm::classes::fields::class_file::{Attribute, ClassFile, Item, Reference};
+use crate::jvm::classes::fields::bytecode::class_file::{Attribute, ClassFile, Item, Reference};
+use crate::jvm::classes::fields::bytecode::instructions::{decode, opcodes, Code};
 use crate::jvm::classes::fields::initial::code_of;
-use crate::jvm::classes::fields::instructions::{decode, opcodes, Code};
 use crate::jvm::classes::fields::methods::index::{Index, Signature};
 use crate::jvm::classes::fields::methods::plan::received;
 use crate::jvm::classes::fields::methods::replace_call;

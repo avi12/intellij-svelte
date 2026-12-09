@@ -1,5 +1,5 @@
 //! Prints what the app running in the IDE writes: the host appends it to a file of the exchange
-//! folder (`host/.../dev/DevConsole.kt`), where a component that does not compile says so.
+//! folder (`host/.../dev/exchange/DevConsole.kt`), where a component that does not compile says so.
 
 use std::fs::File;
 use std::io::{Read as _, Seek as _, SeekFrom};

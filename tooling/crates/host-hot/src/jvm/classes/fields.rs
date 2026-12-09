@@ -3,13 +3,10 @@
 //! `getfield`/`putfield` becomes a call of the same size and stack effect, so no jump and no stack
 //! map moves. To the JVM the class keeps its shape whatever the sources declare.
 
-mod class_file;
-mod constants;
-mod frames;
+mod bytecode;
 mod groups;
 mod initial;
 mod initializer;
-mod instructions;
 mod methods;
 mod names;
 mod plan;
@@ -18,7 +15,7 @@ mod synth;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::jvm::classes::fields::class_file::ClassFile;
+use crate::jvm::classes::fields::bytecode::class_file::ClassFile;
 use crate::jvm::classes::fields::plan::{Classes, Key, Plan};
 use crate::jvm::classes::jar::{class_name, Entries};
 use crate::jvm::classes::parse::parse;
@@ -176,7 +173,7 @@ pub(crate) fn rewrite(built: &Entries, running_entries: &Entries) -> Rewritten {
         let Some(running) = running.and_then(|bytes| ClassFile::read(bytes)) else {
             continue;
         };
-        if constants::leave_out_added(class, &running) {
+        if bytecode::constants::leave_out_added(class, &running) {
             changed.insert(name.clone());
         }
     }

@@ -14,8 +14,8 @@ pub(super) use slice::after_super;
 pub(in crate::jvm::classes::fields) use slice::Statement;
 pub(super) use slice::NEEDS_PARAMETER;
 
-use crate::jvm::classes::fields::class_file::{ClassFile, Item};
-use crate::jvm::classes::fields::instructions::{decode, opcodes, Code, Instruction};
+use crate::jvm::classes::fields::bytecode::class_file::{ClassFile, Item};
+use crate::jvm::classes::fields::bytecode::instructions::{decode, opcodes, Code, Instruction};
 
 /// The longest text a constant holds.
 const PAYLOAD_LIMIT: usize = 65_535;
