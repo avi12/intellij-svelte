@@ -66,6 +66,10 @@ export function createChromeEvent<Args extends unknown[]>({ start }: EventSource
 
   return {
     event,
+    /** Calls every listener and resolves once those that returned a promise have finished. */
+    async dispatchAndWait(...args: Args) {
+      await Promise.all(Array.from(listeners.keys(), listener => Promise.resolve(listener(...args))));
+    },
     dispatch(...args: Args) {
       for (const listener of listeners.keys()) {
         listener(...args);

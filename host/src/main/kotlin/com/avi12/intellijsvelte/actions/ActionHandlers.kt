@@ -9,6 +9,7 @@ import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.surface.HostAction
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
@@ -54,6 +55,15 @@ private fun setState(
   return JsonNull
 }
 
+private fun setUpdaters(
+  project: Project,
+  data: JsonValue
+): JsonValue {
+  project.service<ActionStates>().updaters = data.member(Field.ACTION_IDS).stringsOrEmpty().toSet()
+  ActivityTracker.getInstance().inc()
+  return JsonNull
+}
+
 // An expression body on purpose: detekt 1.23.8 (IgnoredReturnValue) throws an NPE resolving the package of
 // ActionCallback when a call on it is a bare statement
 private fun reject(callback: ActionCallback) = callback.setRejected()
@@ -83,6 +93,7 @@ internal fun actionHandlers(context: IdeContext): Map<String, IdeHandler> {
   context.scope.launch { ActionGroups.warnOfMissing() }
   return mapOf(
     MessageType.SET_ACTION_STATE to { data -> setState(context.project, data) },
-    MessageType.RUN_ACTION to { data -> runAction(data) }
+    MessageType.RUN_ACTION to { data -> runAction(data) },
+    MessageType.SET_ACTION_UPDATERS to { data -> setUpdaters(context.project, data) }
   )
 }

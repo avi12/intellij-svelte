@@ -2,7 +2,7 @@
 
 import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
-import type { MenuClick, MenuItem } from "#src/protocol/areas/web/commands.js";
+import type { MenuClick, MenuItem, MenuShownPlace } from "#src/protocol/areas/web/commands.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { createChromeEvent } from "#src/web-apis/events.js";
 
@@ -17,11 +17,20 @@ export interface UpdateProperties {
   title?: string;
   type?: ItemType;
 
-  /** Whether a checkbox is checked. */
+  /** Whether a checkbox or a radio item is checked. */
   checked?: boolean;
 
-  /** Where the item shows; the editor when left out. */
+  /** Where the item shows; when it and `groups` are left out, where its parent does, else the editor. */
   contexts?: readonly ContextType[];
+
+  /**
+   * Action groups of the IDE the item shows in besides `contexts`: an `ActionGroup` (`"ToolsMenu"`) or any other
+   * group's id. With `onShown` this is a computed action group.
+   */
+  groups?: readonly string[];
+
+  /** An `AllIcons` name or the path of an image file. */
+  icon?: string;
   enabled?: boolean;
   visible?: boolean;
 
@@ -40,13 +49,16 @@ export interface OnClickData extends Omit<MenuClick, "id" | "selectionText"> {
   menuItemId: MenuItemId;
   parentMenuItemId?: MenuItemId;
 
-  /** For a checkbox, what it is now. */
+  /** For a checkbox or a radio item, what it is now. */
   checked?: boolean;
 
-  /** For a checkbox, what it was before the click. */
+  /** For a checkbox or a radio item, what it was before the click. */
   wasChecked?: boolean;
   selectionText?: string;
 }
+
+/** What `onShown` is given: where the menu opened. */
+export type OnShownData = Omit<MenuShownPlace, "selectionText"> & { selectionText?: string };
 
 interface Entry {
   id: MenuItemId;
@@ -61,24 +73,102 @@ export class ContextMenuError extends Error {
 
 const entries = new Map<string, Entry>();
 const clicked = createChromeEvent<[info: OnClickData]>();
+const shown = createChromeEvent<[info: OnShownData]>({
+  start() {
+    queueMicrotask(republish);
+    return () => queueMicrotask(republish);
+  }
+});
 let nextId = 1;
 
+/** Where an item shows: what it says, else what the item it is inside says, else the editor. */
+function shownIn({ contexts, groups, parentId }: UpdateProperties) {
+  const isSaid = contexts !== undefined || groups !== undefined;
+  let above = parentId;
+  let said: UpdateProperties = {
+    contexts: contexts ?? [],
+    groups: groups ?? []
+  };
+  while (!isSaid && above !== undefined) {
+    const { properties } = entryOf(above);
+    const isSaidAbove = properties.contexts !== undefined || properties.groups !== undefined;
+    if (isSaidAbove) {
+      said = properties;
+      break;
+    }
+
+    above = properties.parentId;
+  }
+
+  const isDefault = !isSaid && above === undefined;
+  return {
+    contexts: isDefault ? [ContextType.EDITOR] : (said.contexts ?? []),
+    groups: said.groups ?? []
+  };
+}
+
 function wireItem({ id, properties }: Entry) {
-  const { type = ItemType.NORMAL, title = "", contexts, parentId } = properties;
+  const { type = ItemType.NORMAL, title = "", icon, parentId } = properties;
+  const { contexts, groups } = shownIn(properties);
   return {
     id: String(id),
     parentId: parentId === undefined ? null : String(parentId),
     type,
     title,
-    contexts: [...(contexts ?? [ContextType.EDITOR])],
+    contexts: [...contexts],
+    groups: [...groups],
+    ...(icon === undefined ? {} : { icon }),
     isSelected: properties.checked ?? false,
     isEnabled: properties.enabled ?? true,
     isVisible: properties.visible ?? true
   } satisfies MenuItem;
 }
 
+function wireItems() {
+  return {
+    items: [...entries.values()].map(wireItem),
+    isComputedOnShow: shown.event.hasListeners()
+  };
+}
+
 function publish() {
-  return ideLink().sendMessage(MessageType.SET_CONTEXT_MENUS, { items: [...entries.values()].map(wireItem) });
+  return ideLink().sendMessage(MessageType.SET_CONTEXT_MENUS, wireItems());
+}
+
+// A listener may be added before the plugin has an item, and removed as it stops: neither has anyone to fail to
+function republish() {
+  publish().catch(() => {});
+}
+
+/** Whether two items are choices of one group: radio items with the same parent and nothing else between them. */
+function radioRunOf(clickedEntry: Entry) {
+  const siblings = [...entries.values()].filter(
+    ({ properties }) => String(properties.parentId) === String(clickedEntry.properties.parentId)
+  );
+  const runs: Entry[][] = [[]];
+  for (const sibling of siblings) {
+    if (sibling.properties.type === ItemType.RADIO) {
+      runs.at(-1)?.push(sibling);
+    } else {
+      runs.push([]);
+    }
+  }
+
+  return runs.find(run => run.includes(clickedEntry)) ?? [];
+}
+
+/**
+ * Lets the `onShown` listeners change the items for the place a menu opened at.
+ *
+ * @param place - Where it opened.
+ * @returns The items to draw.
+ */
+export async function computeMenuItems({ selectionText, ...place }: MenuShownPlace) {
+  await shown.dispatchAndWait({
+    ...place,
+    ...(selectionText === null ? {} : { selectionText })
+  });
+  return wireItems();
 }
 
 function entryOf(id: MenuItemId) {
@@ -143,8 +233,15 @@ export async function routeMenuClick({ id, selectionText, ...place }: MenuClick)
 
   const { type, checked = false, parentId } = entry.properties;
   const isCheckbox = type === ItemType.CHECKBOX;
-  if (isCheckbox) {
-    entry.properties.checked = !checked;
+  const isRadio = type === ItemType.RADIO;
+  const isCheckable = isCheckbox || isRadio;
+  const isChecked = isRadio || !checked;
+  if (isCheckable) {
+    for (const other of isRadio ? radioRunOf(entry) : []) {
+      other.properties.checked = false;
+    }
+
+    entry.properties.checked = isChecked;
     await publish();
   }
 
@@ -152,9 +249,9 @@ export async function routeMenuClick({ id, selectionText, ...place }: MenuClick)
     ...place,
     menuItemId: entry.id,
     ...(parentId === undefined ? {} : { parentMenuItemId: parentId }),
-    ...(isCheckbox
+    ...(isCheckable
       ? {
-          checked: !checked,
+          checked: isChecked,
           wasChecked: checked
         }
       : {}),
@@ -231,6 +328,14 @@ export const contextMenus = {
 
     await publish();
   },
+  /**
+   * A menu is about to open: change the items for it, as `browser.menus.onShown` does. The menu waits for a
+   * promise the listener returns, for a moment.
+   *
+   * @example
+   * contextMenus.onShown.addListener(({ path }) => contextMenus.update("lookup", { visible: !!path?.endsWith(".ts") }));
+   */
+  onShown: shown.event,
   /**
    * The user clicked one of the items.
    *

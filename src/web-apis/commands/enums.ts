@@ -21,12 +21,14 @@ export const ContextType = {
 /** One of `ContextType`'s values. */
 export type ContextType = (typeof ContextType)[keyof typeof ContextType];
 
-/** What a context menu item is, as `chrome.contextMenus.ItemType` names it; the IDE's menus have no radio items. */
+/** What a menu or toolbar item is, as `chrome.contextMenus.ItemType` names it. */
 export const ItemType = {
   /** An item that runs. */
   NORMAL: "normal",
   /** An item with a check mark, flipped by each click. */
   CHECKBOX: "checkbox",
+  /** One choice of a run of radio items: choosing it unchecks the others next to it. */
+  RADIO: "radio",
   /** A line between items. */
   SEPARATOR: "separator"
 } as const;
