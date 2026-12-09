@@ -6,7 +6,7 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.DownloadsField
+import com.avi12.intellijsvelte.wire.web.data.DownloadsField
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException

@@ -7,7 +7,7 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.wire.Field
 
-/** The colour of a banner, as `BannerStatus` of `src/protocol/areas/editor/banner.ts` spells it. */
+/** The colour of a banner, as `BannerStatus` of `src/protocol/areas/editor/markers/banner.ts` spells it. */
 internal enum class BannerStatus(
   val wireName: String
 ) {

@@ -1,11 +1,11 @@
 package com.avi12.intellijsvelte.dev.internal
 
-import com.avi12.intellijsvelte.dev.Contribution
-import com.avi12.intellijsvelte.dev.ContributionKind
+import com.avi12.intellijsvelte.dev.contributions.Contribution
+import com.avi12.intellijsvelte.dev.contributions.ContributionKind
 import com.avi12.intellijsvelte.dev.pluginLoader
 import com.avi12.intellijsvelte.dev.register.Withdrawals
-import com.avi12.intellijsvelte.dev.register.areasOf
-import com.avi12.intellijsvelte.dev.register.instantiate
+import com.avi12.intellijsvelte.dev.register.registrars.areasOf
+import com.avi12.intellijsvelte.dev.register.registrars.instantiate
 import com.intellij.ide.plugins.cl.PluginAwareClassLoader
 import com.intellij.openapi.extensions.ExtensionPoint
 import com.intellij.openapi.extensions.impl.ExtensionsAreaImpl

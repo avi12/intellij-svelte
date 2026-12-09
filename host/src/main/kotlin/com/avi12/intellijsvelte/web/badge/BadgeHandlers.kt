@@ -6,8 +6,8 @@ import com.avi12.intellijsvelte.ide.SessionResources
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
-import com.avi12.intellijsvelte.wire.web.BadgeField
 import com.avi12.intellijsvelte.wire.web.BadgeMessage
+import com.avi12.intellijsvelte.wire.web.windows.BadgeField
 import com.intellij.openapi.application.EDT
 import com.intellij.openapi.application.invokeLater
 import com.intellij.openapi.components.service

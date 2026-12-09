@@ -1,9 +1,9 @@
 package com.avi12.intellijsvelte.diagnostics
 
 import com.avi12.intellijsvelte.json.JsonObject
-import com.avi12.intellijsvelte.language.DocumentSnapshot
 import com.avi12.intellijsvelte.language.LanguageKind
-import com.avi12.intellijsvelte.language.ProviderSpec
+import com.avi12.intellijsvelte.language.documents.DocumentSnapshot
+import com.avi12.intellijsvelte.language.providers.ProviderSpec
 import com.intellij.codeInsight.daemon.HighlightDisplayKey
 import com.intellij.lang.annotation.AnnotationHolder
 import com.intellij.lang.annotation.ExternalAnnotator

@@ -1,7 +1,7 @@
 package com.avi12.intellijsvelte.customeditor
 
 import com.avi12.intellijsvelte.dev.resources.DevResources
-import com.avi12.intellijsvelte.language.ProviderChanges
+import com.avi12.intellijsvelte.language.providers.ProviderChanges
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState

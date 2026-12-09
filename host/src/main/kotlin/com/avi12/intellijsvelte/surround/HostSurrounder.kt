@@ -1,10 +1,10 @@
 package com.avi12.intellijsvelte.surround
 
 import com.avi12.intellijsvelte.json.toJson
-import com.avi12.intellijsvelte.language.DocumentSnapshot
 import com.avi12.intellijsvelte.language.LanguageKind
-import com.avi12.intellijsvelte.language.NodeQuery
-import com.avi12.intellijsvelte.language.ProviderSpec
+import com.avi12.intellijsvelte.language.documents.DocumentSnapshot
+import com.avi12.intellijsvelte.language.documents.NodeQuery
+import com.avi12.intellijsvelte.language.providers.ProviderSpec
 import com.avi12.intellijsvelte.postfix.PostfixExpansion
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType

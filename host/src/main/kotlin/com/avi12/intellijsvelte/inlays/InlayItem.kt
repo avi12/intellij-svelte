@@ -15,7 +15,7 @@ internal data class OpenTarget(
   val line: Int
 )
 
-/** Where a text hint is drawn, as `InlayPlacement` of `src/protocol/areas/language/inlays.ts` spells it. */
+/** Where a text hint is drawn, as `InlayPlacement` of `src/protocol/areas/language/insight/inlays.ts` spells it. */
 internal enum class InlayPlacement(
   val wireName: String
 ) {

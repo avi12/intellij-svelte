@@ -1,7 +1,7 @@
 package com.avi12.intellijsvelte.markers
 
 import com.avi12.intellijsvelte.language.LanguageKind
-import com.avi12.intellijsvelte.language.ProviderAnswers
+import com.avi12.intellijsvelte.language.providers.ProviderAnswers
 import com.intellij.codeInsight.daemon.DaemonCodeAnalyzer
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.editor.Document

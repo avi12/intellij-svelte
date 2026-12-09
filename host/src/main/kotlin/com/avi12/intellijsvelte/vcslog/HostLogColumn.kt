@@ -4,7 +4,7 @@ import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.language.LanguageKind
-import com.avi12.intellijsvelte.language.ProviderSpec
+import com.avi12.intellijsvelte.language.providers.ProviderSpec
 import com.avi12.intellijsvelte.wire.Field
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.ProjectLocator

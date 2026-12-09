@@ -1,11 +1,11 @@
 package com.avi12.intellijsvelte.projecttree
 
 import com.avi12.intellijsvelte.language.LanguageKind
-import com.avi12.intellijsvelte.language.NodeQuery
-import com.avi12.intellijsvelte.language.ProviderChanges
-import com.avi12.intellijsvelte.language.ProviderKey
-import com.avi12.intellijsvelte.language.Stamp
 import com.avi12.intellijsvelte.language.VersionCache
+import com.avi12.intellijsvelte.language.documents.NodeQuery
+import com.avi12.intellijsvelte.language.documents.ProviderKey
+import com.avi12.intellijsvelte.language.documents.Stamp
+import com.avi12.intellijsvelte.language.providers.ProviderChanges
 import com.avi12.intellijsvelte.process.onUiThread
 import com.intellij.ide.projectView.ProjectView
 import com.intellij.openapi.Disposable

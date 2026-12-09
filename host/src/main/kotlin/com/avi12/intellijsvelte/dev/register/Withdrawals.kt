@@ -1,6 +1,6 @@
 package com.avi12.intellijsvelte.dev.register
 
-import com.avi12.intellijsvelte.dev.Contribution
+import com.avi12.intellijsvelte.dev.contributions.Contribution
 import com.intellij.openapi.project.Project
 
 /**

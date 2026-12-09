@@ -6,10 +6,10 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.toJson
-import com.avi12.intellijsvelte.language.NodeQuery
+import com.avi12.intellijsvelte.language.documents.NodeQuery
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.CommandsField
 import com.avi12.intellijsvelte.wire.web.CommandsMessage
+import com.avi12.intellijsvelte.wire.web.windows.CommandsField
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.actionSystem.ActionManager
 import com.intellij.openapi.actionSystem.AnActionEvent

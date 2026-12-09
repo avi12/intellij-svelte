@@ -13,9 +13,9 @@ import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.MediaField
-import com.avi12.intellijsvelte.wire.web.MediaKind
 import com.avi12.intellijsvelte.wire.web.MediaMessage
+import com.avi12.intellijsvelte.wire.web.runtime.MediaField
+import com.avi12.intellijsvelte.wire.web.runtime.MediaKind
 import com.intellij.openapi.application.EDT
 import com.intellij.openapi.ui.Messages
 import kotlinx.coroutines.Dispatchers

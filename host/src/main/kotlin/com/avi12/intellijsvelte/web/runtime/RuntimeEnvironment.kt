@@ -1,12 +1,12 @@
 package com.avi12.intellijsvelte.web.runtime
 
-import com.avi12.intellijsvelte.dev.DevProperties
+import com.avi12.intellijsvelte.dev.exchange.DevProperties
 import com.avi12.intellijsvelte.json.JsonWriter
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.process.ownPluginDescriptor
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.RuntimeField
+import com.avi12.intellijsvelte.wire.web.runtime.RuntimeField
 import com.intellij.openapi.application.PathManager
 import com.intellij.openapi.util.text.StringUtil
 import kotlinx.coroutines.CoroutineScope

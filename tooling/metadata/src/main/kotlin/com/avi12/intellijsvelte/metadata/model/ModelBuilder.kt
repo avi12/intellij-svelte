@@ -1,12 +1,12 @@
 package com.avi12.intellijsvelte.metadata.model
 
-import com.avi12.intellijsvelte.metadata.classes.ClassFactsReader
-import com.avi12.intellijsvelte.metadata.classes.ListenerTopics
 import com.avi12.intellijsvelte.metadata.classes.ReachableTypes
-import com.avi12.intellijsvelte.metadata.classes.RootClasses
-import com.avi12.intellijsvelte.metadata.classes.TopicConstants
-import com.avi12.intellijsvelte.metadata.classes.TypeReader
+import com.avi12.intellijsvelte.metadata.classes.collect.RootClasses
 import com.avi12.intellijsvelte.metadata.classes.internalName
+import com.avi12.intellijsvelte.metadata.classes.read.ClassFactsReader
+import com.avi12.intellijsvelte.metadata.classes.read.TypeReader
+import com.avi12.intellijsvelte.metadata.classes.topics.ListenerTopics
+import com.avi12.intellijsvelte.metadata.classes.topics.TopicConstants
 import com.avi12.intellijsvelte.metadata.classes.typeName
 import com.avi12.intellijsvelte.metadata.descriptor.BeanAttributes
 import com.avi12.intellijsvelte.metadata.descriptor.DeclaredPoint

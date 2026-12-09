@@ -6,11 +6,11 @@ import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.language.LanguageKind
-import com.avi12.intellijsvelte.language.NodeQuery
-import com.avi12.intellijsvelte.language.ProviderChanges
-import com.avi12.intellijsvelte.language.ProviderKey
-import com.avi12.intellijsvelte.language.ProviderSpec
-import com.avi12.intellijsvelte.language.Stamp
+import com.avi12.intellijsvelte.language.documents.NodeQuery
+import com.avi12.intellijsvelte.language.documents.ProviderKey
+import com.avi12.intellijsvelte.language.documents.Stamp
+import com.avi12.intellijsvelte.language.providers.ProviderChanges
+import com.avi12.intellijsvelte.language.providers.ProviderSpec
 import com.avi12.intellijsvelte.process.onUiThread
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType

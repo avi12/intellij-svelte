@@ -6,7 +6,7 @@ import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.CommandsField
+import com.avi12.intellijsvelte.wire.web.windows.CommandsField
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
 

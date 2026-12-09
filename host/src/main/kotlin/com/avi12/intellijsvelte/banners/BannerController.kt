@@ -1,8 +1,8 @@
 package com.avi12.intellijsvelte.banners
 
 import com.avi12.intellijsvelte.language.LanguageKind
-import com.avi12.intellijsvelte.language.ProviderAnswers
-import com.avi12.intellijsvelte.language.ProviderKey
+import com.avi12.intellijsvelte.language.documents.ProviderKey
+import com.avi12.intellijsvelte.language.providers.ProviderAnswers
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service

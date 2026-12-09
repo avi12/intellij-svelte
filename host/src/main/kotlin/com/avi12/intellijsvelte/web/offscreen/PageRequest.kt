@@ -9,7 +9,7 @@ import com.avi12.intellijsvelte.webview.assets.WebViewSource
 import com.avi12.intellijsvelte.webview.page.MediaDevice
 import com.avi12.intellijsvelte.webview.page.PageView
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.PageField
+import com.avi12.intellijsvelte.wire.web.windows.PageField
 
 /** The page a request names, and the devices it is allowed. */
 internal class PageRequest(

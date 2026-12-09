@@ -9,8 +9,8 @@ import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.TabsField
-import com.avi12.intellijsvelte.wire.web.WindowStateName
+import com.avi12.intellijsvelte.wire.web.windows.TabsField
+import com.avi12.intellijsvelte.wire.web.windows.WindowStateName
 import com.intellij.ide.impl.ProjectUtil
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.EDT

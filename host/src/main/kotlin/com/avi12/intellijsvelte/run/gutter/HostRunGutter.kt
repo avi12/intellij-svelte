@@ -11,11 +11,11 @@ import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.language.FileGlob
 import com.avi12.intellijsvelte.language.LanguageKind
-import com.avi12.intellijsvelte.language.NodeQuery
-import com.avi12.intellijsvelte.language.ProviderKey
-import com.avi12.intellijsvelte.language.Stamp
 import com.avi12.intellijsvelte.language.VersionCache
-import com.avi12.intellijsvelte.language.coveredFileOf
+import com.avi12.intellijsvelte.language.documents.NodeQuery
+import com.avi12.intellijsvelte.language.documents.ProviderKey
+import com.avi12.intellijsvelte.language.documents.Stamp
+import com.avi12.intellijsvelte.language.documents.coveredFileOf
 import com.avi12.intellijsvelte.run.HostConfigurationType
 import com.avi12.intellijsvelte.run.HostRunConfiguration
 import com.avi12.intellijsvelte.wire.Field

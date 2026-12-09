@@ -1,8 +1,8 @@
 package com.avi12.intellijsvelte.dev.internal
 
-import com.avi12.intellijsvelte.dev.Contribution
+import com.avi12.intellijsvelte.dev.contributions.Contribution
 import com.avi12.intellijsvelte.dev.register.OwnPoints
-import com.avi12.intellijsvelte.dev.register.PROJECT_AREA
+import com.avi12.intellijsvelte.dev.register.registrars.PROJECT_AREA
 import com.intellij.ide.plugins.IdeaPluginDescriptorImpl
 import com.intellij.ide.plugins.PluginDependencyImpl
 import com.intellij.ide.plugins.PluginManager

@@ -1,7 +1,7 @@
 package com.avi12.intellijsvelte.metadata.model
 
 import com.avi12.intellijsvelte.metadata.FixtureIde
-import com.avi12.intellijsvelte.metadata.classes.RootClasses
+import com.avi12.intellijsvelte.metadata.classes.collect.RootClasses
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue

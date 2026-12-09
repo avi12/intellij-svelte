@@ -2,7 +2,7 @@ package com.avi12.intellijsvelte.formatting
 
 import com.avi12.intellijsvelte.gate.ProjectGateService
 import com.avi12.intellijsvelte.ide.HostSettings
-import com.avi12.intellijsvelte.language.ProviderSpec
+import com.avi12.intellijsvelte.language.providers.ProviderSpec
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile

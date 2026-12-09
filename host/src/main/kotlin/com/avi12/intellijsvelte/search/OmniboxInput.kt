@@ -3,7 +3,7 @@ package com.avi12.intellijsvelte.search
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
-import com.avi12.intellijsvelte.language.NodeQuery
+import com.avi12.intellijsvelte.language.documents.NodeQuery
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.web.PanelsMessage
 import com.intellij.openapi.project.Project

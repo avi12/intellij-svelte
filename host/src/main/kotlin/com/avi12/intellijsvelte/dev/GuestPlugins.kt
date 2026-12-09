@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.dev
 
+import com.avi12.intellijsvelte.dev.exchange.pollEvery
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.extensions.PluginId
 import java.nio.file.Files

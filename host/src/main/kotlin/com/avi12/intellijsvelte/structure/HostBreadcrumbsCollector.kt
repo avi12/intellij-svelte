@@ -2,7 +2,7 @@ package com.avi12.intellijsvelte.structure
 
 import com.avi12.intellijsvelte.cosmetics.IconResolver
 import com.avi12.intellijsvelte.language.LanguageKind
-import com.avi12.intellijsvelte.language.ProviderChanges
+import com.avi12.intellijsvelte.language.providers.ProviderChanges
 import com.intellij.codeInsight.breadcrumbs.FileBreadcrumbsCollector
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.service

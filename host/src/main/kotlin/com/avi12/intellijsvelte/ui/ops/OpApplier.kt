@@ -2,10 +2,10 @@ package com.avi12.intellijsvelte.ui.ops
 
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonValue
-import com.avi12.intellijsvelte.ui.CommonAttributes
-import com.avi12.intellijsvelte.ui.NodeRegistry
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.access.Accessibility
+import com.avi12.intellijsvelte.ui.nodes.CommonAttributes
+import com.avi12.intellijsvelte.ui.nodes.NodeRegistry
 import com.avi12.intellijsvelte.wire.describeFailure
 
 /** Applies operations to the tree, in order. One that fails is logged and the rest still apply. */

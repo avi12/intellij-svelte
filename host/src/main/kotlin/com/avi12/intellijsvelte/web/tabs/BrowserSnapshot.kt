@@ -6,8 +6,8 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.TabsField
-import com.avi12.intellijsvelte.wire.web.WindowStateName
+import com.avi12.intellijsvelte.wire.web.windows.TabsField
+import com.avi12.intellijsvelte.wire.web.windows.WindowStateName
 import com.intellij.openapi.components.service
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.fileEditor.ex.FileEditorManagerEx

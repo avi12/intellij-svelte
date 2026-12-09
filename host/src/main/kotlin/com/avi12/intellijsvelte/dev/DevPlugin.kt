@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.dev
 
+import com.avi12.intellijsvelte.dev.contributions.Contribution
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.ProjectManager
 

@@ -5,11 +5,11 @@ import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.ui.Attribute
 import com.avi12.intellijsvelte.ui.AttributeSetter
-import com.avi12.intellijsvelte.ui.CellOwner
 import com.avi12.intellijsvelte.ui.EventName
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.nodes.CellOwner
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.paint.ScrollbarLook
 import com.avi12.intellijsvelte.ui.paint.ScrollbarPainter

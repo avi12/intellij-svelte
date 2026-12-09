@@ -14,8 +14,8 @@ import com.avi12.intellijsvelte.webview.page.PageViewOpening
 import com.avi12.intellijsvelte.webview.page.PageViewRequest
 import com.avi12.intellijsvelte.webview.page.requestPageView
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.PictureInPictureEventName
 import com.avi12.intellijsvelte.wire.web.PictureInPictureMessage
+import com.avi12.intellijsvelte.wire.web.windows.PictureInPictureEventName
 import com.intellij.openapi.util.Disposer
 import java.awt.Dimension
 import java.awt.Frame

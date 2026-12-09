@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.dev.register
 
+import com.avi12.intellijsvelte.dev.register.registrars.beanOf
 import com.intellij.openapi.project.Project
 import com.intellij.util.xmlb.annotations.Attribute
 import org.jdom.Element

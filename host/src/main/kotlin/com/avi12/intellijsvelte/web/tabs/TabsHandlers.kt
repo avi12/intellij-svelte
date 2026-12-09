@@ -10,8 +10,8 @@ import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireInt
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.TabsField
 import com.avi12.intellijsvelte.wire.web.TabsMessage
+import com.avi12.intellijsvelte.wire.web.windows.TabsField
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.EDT
 import com.intellij.openapi.components.service

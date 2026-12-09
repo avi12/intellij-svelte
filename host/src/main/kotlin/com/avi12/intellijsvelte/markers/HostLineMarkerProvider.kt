@@ -1,7 +1,7 @@
 package com.avi12.intellijsvelte.markers
 
 import com.avi12.intellijsvelte.cosmetics.IconResolver
-import com.avi12.intellijsvelte.language.coveredFileOf
+import com.avi12.intellijsvelte.language.documents.coveredFileOf
 import com.intellij.codeInsight.daemon.GutterIconNavigationHandler
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.codeInsight.daemon.LineMarkerProvider

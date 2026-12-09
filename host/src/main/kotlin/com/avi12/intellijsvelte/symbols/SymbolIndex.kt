@@ -3,10 +3,10 @@ package com.avi12.intellijsvelte.symbols
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.language.LanguageKind
-import com.avi12.intellijsvelte.language.NodeQuery
-import com.avi12.intellijsvelte.language.ProviderSpec
-import com.avi12.intellijsvelte.language.Stamp
 import com.avi12.intellijsvelte.language.VersionCache
+import com.avi12.intellijsvelte.language.documents.NodeQuery
+import com.avi12.intellijsvelte.language.documents.Stamp
+import com.avi12.intellijsvelte.language.providers.ProviderSpec
 import com.avi12.intellijsvelte.wire.Field
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.Service

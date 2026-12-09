@@ -6,9 +6,9 @@ import com.avi12.intellijsvelte.diagnostics.DiagnosticFix
 import com.avi12.intellijsvelte.diagnostics.TextEditFix
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.itemsOrEmpty
-import com.avi12.intellijsvelte.language.DocumentSnapshot
 import com.avi12.intellijsvelte.language.LanguageKind
-import com.avi12.intellijsvelte.language.NodeQuery
+import com.avi12.intellijsvelte.language.documents.DocumentSnapshot
+import com.avi12.intellijsvelte.language.documents.NodeQuery
 import com.intellij.codeInsight.intention.IntentionAction
 import com.intellij.codeInsight.intention.IntentionActionWithOptions
 import com.intellij.codeInsight.intention.preview.IntentionPreviewInfo

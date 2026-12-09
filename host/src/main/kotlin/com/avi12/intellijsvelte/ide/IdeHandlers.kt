@@ -5,7 +5,7 @@ import com.avi12.intellijsvelte.audio.audioHandlers
 import com.avi12.intellijsvelte.buildsystem.buildSystemHandlers
 import com.avi12.intellijsvelte.buildtool.buildToolHandlers
 import com.avi12.intellijsvelte.clipboard.clipboardHandlers
-import com.avi12.intellijsvelte.debug.debugHandlers
+import com.avi12.intellijsvelte.debug.process.debugHandlers
 import com.avi12.intellijsvelte.decorations.decorationHandlers
 import com.avi12.intellijsvelte.dialogs.dialogHandlers
 import com.avi12.intellijsvelte.diff.diffHandlers
@@ -16,7 +16,7 @@ import com.avi12.intellijsvelte.gate.trustHandlers
 import com.avi12.intellijsvelte.harness.ideTestHandlers
 import com.avi12.intellijsvelte.icons.iconHandlers
 import com.avi12.intellijsvelte.indexes.indexHandlers
-import com.avi12.intellijsvelte.language.providerHandlers
+import com.avi12.intellijsvelte.language.providers.providerHandlers
 import com.avi12.intellijsvelte.licensing.licensingHandlers
 import com.avi12.intellijsvelte.notifications.notificationHandlers
 import com.avi12.intellijsvelte.progress.progressHandlers

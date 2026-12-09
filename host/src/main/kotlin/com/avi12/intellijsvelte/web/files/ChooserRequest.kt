@@ -7,7 +7,7 @@ import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.FilesField
+import com.avi12.intellijsvelte.wire.web.data.FilesField
 
 /** What a `chooseFiles` message asks for. */
 internal data class ChooserRequest(

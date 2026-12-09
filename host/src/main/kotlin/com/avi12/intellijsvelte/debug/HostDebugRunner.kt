@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.debug
 
+import com.avi12.intellijsvelte.debug.process.HostDebugProcess
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.avi12.intellijsvelte.run.HostRunConfiguration
 import com.avi12.intellijsvelte.run.RunSpecHandle

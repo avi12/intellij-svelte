@@ -1,7 +1,7 @@
 package com.avi12.intellijsvelte.dev.internal
 
-import com.avi12.intellijsvelte.dev.register.NamedExtension
-import com.avi12.intellijsvelte.dev.register.NamedExtensions
+import com.avi12.intellijsvelte.dev.register.registrars.NamedExtension
+import com.avi12.intellijsvelte.dev.register.registrars.NamedExtensions
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.extensions.ExtensionDescriptor
 import com.intellij.openapi.extensions.ExtensionPoint

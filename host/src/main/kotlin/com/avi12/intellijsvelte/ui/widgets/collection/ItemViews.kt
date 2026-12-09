@@ -3,6 +3,7 @@ package com.avi12.intellijsvelte.ui.widgets.collection
 import com.avi12.intellijsvelte.ui.interaction.ItemHit
 import com.avi12.intellijsvelte.ui.interaction.ItemTargets
 import com.avi12.intellijsvelte.ui.interaction.ItemsSelected
+import com.avi12.intellijsvelte.ui.widgets.collection.tree.treeSpecOf
 import com.avi12.intellijsvelte.ui.widgets.input.NO_SELECTION
 import java.awt.Point
 import java.awt.Rectangle

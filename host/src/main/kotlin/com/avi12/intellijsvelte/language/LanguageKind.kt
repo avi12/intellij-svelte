@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.language
 
 import com.avi12.intellijsvelte.gate.ProjectGateService
 import com.avi12.intellijsvelte.ide.HostSettings
+import com.avi12.intellijsvelte.language.providers.ProviderSpec
 import com.avi12.intellijsvelte.wire.MessageType
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
