@@ -313,3 +313,19 @@ fn every_folder_of_the_main_source_set_is_code() {
     );
     assert_eq!(plan.action, Action::Swap { is_applied: false });
 }
+
+#[test]
+fn a_revert_after_a_partial_swap_is_swapped_again() {
+    let running = host(&["src/main/kotlin/A.kt"], 1, "");
+    let attempted = host(&["src/main/kotlin/A.kt"], 2, "");
+    // The bug: compared with what it was asked to run, the reverted source needs nothing
+    assert_eq!(
+        plan(&running, &running, &is_non_dynamic, true).action,
+        Action::None
+    );
+    let none = |partial| plan_for_ide(&running, partial, &running, &is_non_dynamic, true);
+    assert_eq!(none(None).action, Action::None);
+    let reverted = none(Some(&attempted));
+    assert_eq!(reverted.action, Action::Swap { is_applied: false });
+    assert!(reverted.has_code());
+}

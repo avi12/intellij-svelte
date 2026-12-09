@@ -241,5 +241,24 @@ pub(crate) fn plan(
     made(action, forced_by)
 }
 
+/// As `plan`, for an IDE that may run something between `running` and `after`: `partial` is the
+/// host a swap brought only some classes of. A change back to `running` then still has classes to
+/// swap, so it is planned from what was attempted.
+pub(crate) fn plan_for_ide(
+    running: &Host,
+    partial: Option<&Host>,
+    after: &Host,
+    is_non_dynamic: &dyn Fn(&str) -> bool,
+    can_apply: bool,
+) -> Plan {
+    let found = plan(running, after, is_non_dynamic, can_apply);
+    match partial {
+        Some(partial) if found.action == Action::None => {
+            plan(partial, after, is_non_dynamic, can_apply)
+        }
+        _ => found,
+    }
+}
+
 #[cfg(test)]
 mod tests;

@@ -7,7 +7,7 @@ use crate::error::Result;
 use crate::host::changes::fingerprint;
 use crate::host::failure::{ide_build, Failure, Ide, Reason, NOTICE_TITLE};
 use crate::host::live_apply::{apply_live, notify, summary, Changes, Notice, Timing, TIMING};
-use crate::host::plan::{plan, Action};
+use crate::host::plan::{plan_for_ide, Action};
 use crate::host::snapshot::{self, Host};
 use crate::session::batch::Batch;
 use crate::session::prepare::{self, Prepared};
@@ -134,7 +134,13 @@ impl Session<'_> {
         }
         let points = &self.report.non_dynamic_points;
         let is_non_dynamic = |name: &str| points.iter().any(|point| point == name);
-        let plan = plan(&self.running, &after, &is_non_dynamic, true);
+        let partial = self
+            .said_pending
+            .as_ref()
+            .is_some_and(Failure::is_partial)
+            .then_some(self.attempted.as_ref())
+            .flatten();
+        let plan = plan_for_ide(&self.running, partial, &after, &is_non_dynamic, true);
         if !plan.stale_identity.is_empty() {
             println!(
                 "The plugin's {} changed: the running IDE keeps the old one, because it reads them from the descriptor as it loads the plugin and has no way to change them afterwards. The new one shows at the IDE's next start",
