@@ -1,7 +1,7 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
-import type { DiagnosticsOptions } from "#src/pipeline/kinds/language/diagnostics.js";
-import { describeOptions } from "#src/pipeline/kinds/language/inspection-options.js";
-import { DiagnosticsMessageType, diagnosticsSchema } from "#src/protocol/areas/language/diagnostics.js";
+import type { DiagnosticsOptions } from "#src/pipeline/kinds/language/insight/diagnostics.js";
+import { describeOptions } from "#src/pipeline/kinds/language/insight/inspection-options.js";
+import { DiagnosticsMessageType, diagnosticsSchema } from "#src/protocol/areas/language/insight/diagnostics.js";
 
 import { createProviderRunner } from "./provider-runner.ts";
 

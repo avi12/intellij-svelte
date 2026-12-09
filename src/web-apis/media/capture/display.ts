@@ -1,5 +1,5 @@
 import { ideLink } from "#src/ide/connection.js";
-import { MediaSourceKind } from "#src/protocol/areas/web/media.js";
+import { MediaSourceKind } from "#src/protocol/areas/web/runtime/media.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { MediaStreamTrackKind } from "#src/web-apis/media/enums.js";
 import { mediaError, MediaErrorName } from "#src/web-apis/media/errors.js";

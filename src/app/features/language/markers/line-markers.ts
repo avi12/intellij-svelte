@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
 import type { MarkersOptions } from "#src/pipeline/kinds/editor/line-markers.js";
-import { LineMarkersMessageType, lineMarkersSchema } from "#src/protocol/areas/editor/line-markers.js";
+import { LineMarkersMessageType, lineMarkersSchema } from "#src/protocol/areas/editor/markers/line-markers.js";
 
 const answerSchema = z.preprocess(value => value ?? [], lineMarkersSchema);
 

@@ -12,8 +12,8 @@ use indexmap::IndexSet;
 
 use crate::cascade::{BoxSize, ComputedStyle};
 use crate::environment::{Environment, HostEnvironment};
+use crate::model::tree::Tree;
 use crate::selectors::parts::{HostState, HostStates};
-use crate::tree::Tree;
 use sheets::Sheets;
 
 pub use operation::Operation;

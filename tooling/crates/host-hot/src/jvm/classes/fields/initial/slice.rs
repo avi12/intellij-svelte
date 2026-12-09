@@ -4,12 +4,12 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::jvm::classes::fields::class_file::{ClassFile, Item};
-use crate::jvm::classes::fields::frames::{self, Frame};
-use crate::jvm::classes::fields::initial::{is_store, Wanted};
-use crate::jvm::classes::fields::instructions::{
+use crate::jvm::classes::fields::bytecode::class_file::{ClassFile, Item};
+use crate::jvm::classes::fields::bytecode::frames::{self, Frame};
+use crate::jvm::classes::fields::bytecode::instructions::{
     decode, opcodes, parameters, width, Code, Instruction,
 };
+use crate::jvm::classes::fields::initial::{is_store, Wanted};
 
 /// The shorts of one `LocalVariableTable` entry.
 const LOCAL_ENTRY: usize = 5;

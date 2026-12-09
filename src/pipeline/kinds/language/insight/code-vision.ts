@@ -11,7 +11,7 @@ import {
   runSchema
 } from "#src/pipeline/kinds/language/language-kind.js";
 import type { MaybePromise, PlannedProvider } from "#src/pipeline/kinds/language/language-kind.js";
-import type { LanguageDocument, TextRange } from "#src/protocol/areas/language/language-document.js";
+import type { LanguageDocument, TextRange } from "#src/protocol/areas/language/document/language-document.js";
 
 /** One piece of grey text above the line of `start`; `onClick` makes it a link. */
 export type CodeVisionEntry = TextRange & {

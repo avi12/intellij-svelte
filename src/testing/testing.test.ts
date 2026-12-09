@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import Counter from "#src/app/fixtures/Counter.svelte";
-import { readThemeColors } from "#src/ide/project/workspace.js";
-import { FixScope } from "#src/protocol/areas/language/diagnostics.js";
+import { readThemeColors } from "#src/ide/project/workspace/workspace.js";
+import { FixScope } from "#src/protocol/areas/language/insight/diagnostics.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
-import { credentials } from "#src/web-apis/storage/credentials.js";
+import { credentials } from "#src/web-apis/storage/services/credentials.js";
 
 import { createFakeIde } from "./fake-ide.ts";
 import { runProvider } from "./run-provider.ts";
@@ -83,7 +83,7 @@ test("the fake IDE holds documents and applies edits atomically with the version
       [PATH]: "hello world"
     }
   });
-  const { readDocument, applyEdits } = await import("#src/ide/editor/documents.js");
+  const { readDocument, applyEdits } = await import("#src/ide/editor/documents/documents.js");
   const document = await readDocument(PATH);
   assert.equal(document?.text, "hello world");
   await applyEdits({

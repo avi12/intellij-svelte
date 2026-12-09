@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.dev.hot
 
 import com.sun.tools.attach.VirtualMachine
+import java.io.IOException
 import java.lang.instrument.ClassDefinition
 import java.lang.instrument.Instrumentation
 import java.lang.management.ManagementFactory
@@ -18,6 +19,7 @@ import kotlin.io.path.outputStream
 import kotlin.io.path.writeText
 
 private const val CLASS_SUFFIX = ".class"
+private const val ATTACH_ATTEMPTS = 3
 
 private fun classesIn(jar: Path): Map<String, ByteArray> =
   JarInputStream(jar.inputStream()).use { stream ->
@@ -26,6 +28,40 @@ private fun classesIn(jar: Path): Map<String, ByteArray> =
       .associate { it.name.removeSuffix(CLASS_SUFFIX).replace('/', '.') to stream.readBytes() }
   }
 
+/**
+ * Attaching to the JVM's own pid goes through a named pipe the attach listener answers on, and under load (a build
+ * running beside the tests) that listener sometimes closes it unanswered: an `EOFException` from `loadAgent` on a JVM
+ * that is fine. Asking again gets the answer, and the agent that did load is not asked for twice.
+ */
+private fun attachAgent(agent: Path) {
+  val pid = ManagementFactory.getRuntimeMXBean().pid.toString()
+  repeat(ATTACH_ATTEMPTS - 1) {
+    try {
+      attachOnce(pid, agent)
+      return
+    } catch (_: IOException) {
+      if (System.getProperties().containsKey(HotTestAgent.INSTRUMENTATION)) {
+        return
+      }
+    }
+  }
+  attachOnce(pid, agent)
+}
+
+private fun attachOnce(
+  pid: String,
+  agent: Path
+) {
+  val machine = VirtualMachine.attach(pid)
+  try {
+    machine.loadAgent(agent.toString())
+  } finally {
+    machine.detach()
+  }
+}
+
+// One test at a time attaches: two attaching at once is the other way the listener answers nobody
+@Synchronized
 private fun instrumentation(folder: Path): Instrumentation {
   val key = HotTestAgent.INSTRUMENTATION
   System.getProperties()[key]?.let { return it as Instrumentation }
@@ -39,12 +75,7 @@ private fun instrumentation(folder: Path): Instrumentation {
     jar.putNextEntry(JarEntry(entry))
     checkNotNull(HotTestAgent::class.java.classLoader.getResourceAsStream(entry)).use { it.copyTo(jar) }
   }
-  val machine = VirtualMachine.attach(ManagementFactory.getRuntimeMXBean().pid.toString())
-  try {
-    machine.loadAgent(agent.toString())
-  } finally {
-    machine.detach()
-  }
+  attachAgent(agent)
   return System.getProperties()[key] as Instrumentation
 }
 

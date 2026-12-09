@@ -1,6 +1,6 @@
 package com.avi12.intellijsvelte.themes
 
-import com.avi12.intellijsvelte.dev.pollEvery
+import com.avi12.intellijsvelte.dev.exchange.pollEvery
 import com.avi12.intellijsvelte.dev.resources.DevResources
 import com.avi12.intellijsvelte.json.JsonReader
 import com.intellij.ide.ui.LafManager

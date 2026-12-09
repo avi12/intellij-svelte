@@ -1,6 +1,6 @@
 package com.avi12.intellijsvelte.completion
 
-import com.avi12.intellijsvelte.language.HtmlDocumentationTarget
+import com.avi12.intellijsvelte.language.documents.HtmlDocumentationTarget
 import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.platform.backend.documentation.DocumentationTarget
 import com.intellij.platform.backend.documentation.LookupElementDocumentationTargetProvider

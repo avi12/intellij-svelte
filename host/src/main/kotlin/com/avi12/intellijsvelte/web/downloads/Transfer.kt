@@ -2,8 +2,8 @@ package com.avi12.intellijsvelte.web.downloads
 
 import com.avi12.intellijsvelte.ide.HostSender
 import com.avi12.intellijsvelte.json.JsonValue
-import com.avi12.intellijsvelte.wire.web.DownloadsField
 import com.avi12.intellijsvelte.wire.web.DownloadsMessage
+import com.avi12.intellijsvelte.wire.web.data.DownloadsField
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.util.io.HttpRequests
 import java.io.InputStream

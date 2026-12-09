@@ -1,5 +1,5 @@
 import { ExtensionInstallType } from "./enums.ts";
-import { pluginInfo } from "./plugin-info.ts";
+import { pluginInfo } from "./environment/plugin-info.ts";
 
 /** One plugin in `chrome.management`'s shape. */
 export interface ExtensionInfo {

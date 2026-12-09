@@ -2,8 +2,8 @@ package com.avi12.intellijsvelte.colors
 
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.toJson
-import com.avi12.intellijsvelte.language.DocumentSnapshot
-import com.avi12.intellijsvelte.language.NodeQuery
+import com.avi12.intellijsvelte.language.documents.DocumentSnapshot
+import com.avi12.intellijsvelte.language.documents.NodeQuery
 import com.avi12.intellijsvelte.process.onUiThread
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType

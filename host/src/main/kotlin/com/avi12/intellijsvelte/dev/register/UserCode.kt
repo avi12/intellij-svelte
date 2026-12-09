@@ -2,8 +2,8 @@ package com.avi12.intellijsvelte.dev.register
 
 import com.avi12.intellijsvelte.bridge.resolve.USER_CLASSPATH_PROPERTY
 import com.avi12.intellijsvelte.bridge.resolve.UserClassPath
-import com.avi12.intellijsvelte.dev.Contribution
-import com.avi12.intellijsvelte.dev.DevProperties
+import com.avi12.intellijsvelte.dev.contributions.Contribution
+import com.avi12.intellijsvelte.dev.exchange.DevProperties
 import com.avi12.intellijsvelte.dev.pluginLoader
 import com.avi12.intellijsvelte.dev.pluginLoading
 import com.intellij.ide.plugins.PluginManagerCore

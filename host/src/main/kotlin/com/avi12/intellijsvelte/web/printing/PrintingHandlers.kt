@@ -11,9 +11,9 @@ import com.avi12.intellijsvelte.json.requireInt
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.PrintingField
 import com.avi12.intellijsvelte.wire.web.PrintingMessage
-import com.avi12.intellijsvelte.wire.web.PrintingValue
+import com.avi12.intellijsvelte.wire.web.windows.PrintingField
+import com.avi12.intellijsvelte.wire.web.windows.PrintingValue
 import com.intellij.openapi.application.EDT
 import com.intellij.openapi.ui.Messages
 import kotlinx.coroutines.Dispatchers

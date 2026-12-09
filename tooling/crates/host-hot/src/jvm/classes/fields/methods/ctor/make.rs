@@ -5,9 +5,11 @@
 
 use std::collections::BTreeMap;
 
-use crate::jvm::classes::fields::class_file::{Attribute, ClassFile, Item, Pool, Reference};
+use crate::jvm::classes::fields::bytecode::class_file::{
+    Attribute, ClassFile, Item, Pool, Reference,
+};
+use crate::jvm::classes::fields::bytecode::instructions::{opcodes, parameters, width, Code};
 use crate::jvm::classes::fields::initial::code_of;
-use crate::jvm::classes::fields::instructions::{opcodes, parameters, width, Code};
 use crate::jvm::classes::fields::methods::body;
 use crate::jvm::classes::fields::methods::ctor::{
     layout, Ctor, Layout, Started, INITIALIZER, MAKE,

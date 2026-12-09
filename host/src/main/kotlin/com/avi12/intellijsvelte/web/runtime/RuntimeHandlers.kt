@@ -9,8 +9,8 @@ import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireInt
 import com.avi12.intellijsvelte.json.toJson
-import com.avi12.intellijsvelte.wire.web.RuntimeField
 import com.avi12.intellijsvelte.wire.web.RuntimeMessage
+import com.avi12.intellijsvelte.wire.web.runtime.RuntimeField
 import com.intellij.openapi.application.EDT
 import com.intellij.openapi.components.service
 import kotlinx.coroutines.Dispatchers

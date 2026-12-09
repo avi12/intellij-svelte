@@ -10,8 +10,8 @@ import {
   runSchema
 } from "#src/pipeline/kinds/language/language-kind.js";
 import type { MaybePromise, PlannedProvider } from "#src/pipeline/kinds/language/language-kind.js";
-import type { DocumentPosition } from "#src/protocol/areas/language/language-document.js";
-import type { SignatureHelp } from "#src/protocol/areas/language/signature-help.js";
+import type { SignatureHelp } from "#src/protocol/areas/language/completion/signature-help.js";
+import type { DocumentPosition } from "#src/protocol/areas/language/document/language-document.js";
 
 type SignatureHelpRun = (position: DocumentPosition) => MaybePromise<SignatureHelp | null | undefined>;
 

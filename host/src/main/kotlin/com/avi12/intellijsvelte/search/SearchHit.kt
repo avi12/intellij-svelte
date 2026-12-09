@@ -6,7 +6,7 @@ import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.PanelsField
+import com.avi12.intellijsvelte.wire.web.windows.PanelsField
 
 /** What choosing a result opens. */
 internal sealed interface SearchTarget {

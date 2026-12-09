@@ -9,7 +9,7 @@ import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 import { assetModule } from "./asset-imports.ts";
 import { compileSvelte, isStylesheetFile, isSvelteFile } from "./compile.ts";
 import { isPatchedRuntime, patchSvelteRuntime } from "./runtime-patch.ts";
-import { loadSvelteSettings, type SvelteSettings } from "./svelte-settings.ts";
+import { loadSvelteSettings, type SvelteSettings } from "./svelte/svelte-settings.ts";
 
 const PLUGIN_NAME = PACKAGE_NAME;
 // Svelte's client build, the one that mounts components, is behind the browser condition.

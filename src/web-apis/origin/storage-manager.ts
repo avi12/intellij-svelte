@@ -4,7 +4,7 @@ import { readdir, stat, statfs } from "node:fs/promises";
 import { join } from "node:path";
 
 import { FileSystemDirectoryHandle } from "#src/web-apis/files/handles.js";
-import { dataFolder } from "#src/web-apis/runtime/data-folder.js";
+import { dataFolder } from "#src/web-apis/runtime/environment/data-folder.js";
 
 async function sizeOf(folder: string) {
   const entries = await readdir(folder, {

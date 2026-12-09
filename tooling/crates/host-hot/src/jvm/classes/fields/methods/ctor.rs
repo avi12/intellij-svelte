@@ -9,10 +9,10 @@ mod scan;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::jvm::classes::fields::class_file::{ClassFile, Reference};
-use crate::jvm::classes::fields::frames;
+use crate::jvm::classes::fields::bytecode::class_file::{ClassFile, Reference};
+use crate::jvm::classes::fields::bytecode::frames;
+use crate::jvm::classes::fields::bytecode::instructions::{opcodes, parameters, width, Code};
 use crate::jvm::classes::fields::initial::code_of;
-use crate::jvm::classes::fields::instructions::{opcodes, parameters, width, Code};
 use crate::jvm::classes::fields::methods::index::Declared;
 use crate::jvm::classes::fields::methods::replace_call;
 use crate::jvm::classes::fields::names;

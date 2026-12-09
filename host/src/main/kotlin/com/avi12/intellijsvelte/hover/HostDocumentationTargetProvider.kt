@@ -4,10 +4,10 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
-import com.avi12.intellijsvelte.language.DocumentSnapshot
-import com.avi12.intellijsvelte.language.HtmlDocumentationTarget
 import com.avi12.intellijsvelte.language.LanguageKind
-import com.avi12.intellijsvelte.language.NodeQuery
+import com.avi12.intellijsvelte.language.documents.DocumentSnapshot
+import com.avi12.intellijsvelte.language.documents.HtmlDocumentationTarget
+import com.avi12.intellijsvelte.language.documents.NodeQuery
 import com.avi12.intellijsvelte.wire.Field
 import com.intellij.platform.backend.documentation.DocumentationTarget
 import com.intellij.platform.backend.documentation.DocumentationTargetProvider

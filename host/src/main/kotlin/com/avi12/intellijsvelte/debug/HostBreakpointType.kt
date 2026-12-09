@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.debug
 
+import com.avi12.intellijsvelte.debug.model.HostEditorsProvider
 import com.avi12.intellijsvelte.language.FileGlob
 import com.avi12.intellijsvelte.run.RunSpecHandle
 import com.intellij.openapi.project.Project

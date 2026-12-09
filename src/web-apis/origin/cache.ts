@@ -6,7 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 
 import { fetch } from "#src/web-apis/network/fetch.js";
-import { dataFolder } from "#src/web-apis/runtime/data-folder.js";
+import { dataFolder } from "#src/web-apis/runtime/environment/data-folder.js";
 
 const BUSY_MILLISECONDS = 5000;
 const PARTIAL_CONTENT = 206;

@@ -1,7 +1,7 @@
 import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
-import { MediaSourceKind } from "#src/protocol/areas/web/media.js";
-import type { MediaDevice } from "#src/protocol/areas/web/media.js";
+import { MediaSourceKind } from "#src/protocol/areas/web/runtime/media.js";
+import type { MediaDevice } from "#src/protocol/areas/web/runtime/media.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { openDisplayTrack } from "./capture/display.ts";

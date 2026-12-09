@@ -3,7 +3,7 @@ package com.avi12.intellijsvelte.bridge.callbacks
 import com.avi12.intellijsvelte.bridge.session.BridgeSession
 import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.toJson
-import com.avi12.intellijsvelte.language.NodeQuery
+import com.avi12.intellijsvelte.language.documents.NodeQuery
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
 import com.intellij.openapi.application.ApplicationManager

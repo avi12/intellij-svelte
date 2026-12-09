@@ -1,6 +1,6 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
-import type { ReferencesOptions } from "#src/pipeline/kinds/language/references.js";
-import { ReferencesMessageType, referencesSchema } from "#src/protocol/areas/language/references.js";
+import type { ReferencesOptions } from "#src/pipeline/kinds/language/insight/references.js";
+import { ReferencesMessageType, referencesSchema } from "#src/protocol/areas/language/insight/references.js";
 
 import { createProviderRunner } from "./provider-runner.ts";
 

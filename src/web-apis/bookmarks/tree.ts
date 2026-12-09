@@ -1,6 +1,6 @@
 // The pure part of chrome.bookmarks: the IDE's groups as a bookmark tree, its ids, searching and what changed.
 
-import type { BookmarkGroupSnapshot } from "#src/protocol/areas/web/bookmarks.js";
+import type { BookmarkGroupSnapshot } from "#src/protocol/areas/web/data/bookmarks.js";
 
 import type { BookmarkMnemonic } from "./enums.ts";
 import { toFileUrl } from "./file-urls.ts";

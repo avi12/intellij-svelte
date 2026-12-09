@@ -3,7 +3,16 @@ package com.avi12.intellijsvelte.vcs
 import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.language.LanguageKind
-import com.avi12.intellijsvelte.language.ProviderChanges
+import com.avi12.intellijsvelte.language.providers.ProviderChanges
+import com.avi12.intellijsvelte.vcs.environment.HostChangeProvider
+import com.avi12.intellijsvelte.vcs.environment.HostCheckinEnvironment
+import com.avi12.intellijsvelte.vcs.environment.HostRollbackEnvironment
+import com.avi12.intellijsvelte.vcs.environment.HostUpdateEnvironment
+import com.avi12.intellijsvelte.vcs.history.HostAnnotationProvider
+import com.avi12.intellijsvelte.vcs.history.HostDiffProvider
+import com.avi12.intellijsvelte.vcs.history.HostHistoryProvider
+import com.avi12.intellijsvelte.vcs.requests.BaseContents
+import com.avi12.intellijsvelte.vcs.requests.VcsRequests
 import com.avi12.intellijsvelte.wire.Field
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.service

@@ -3,8 +3,8 @@
 
 use std::collections::BTreeSet;
 
-use crate::jvm::classes::fields::class_file::{Attribute, ClassFile, Item, Reference};
-use crate::jvm::classes::fields::instructions::{decode, opcodes, Code};
+use crate::jvm::classes::fields::bytecode::class_file::{Attribute, ClassFile, Item, Reference};
+use crate::jvm::classes::fields::bytecode::instructions::{decode, opcodes, Code};
 use crate::jvm::classes::fields::names::GENERATED_MARK;
 use crate::jvm::classes::fields::{rewrite, Rewritten};
 use crate::jvm::classes::jar::Entries;

@@ -1,8 +1,8 @@
 //! Gives a rebuilt class the method table the running one has: what moved out goes, what the
 //! sources dropped stays as a stub, and what dispatch took over only calls it.
 
-use crate::jvm::classes::fields::class_file::{ClassFile, Item, Reference};
-use crate::jvm::classes::fields::instructions::opcodes;
+use crate::jvm::classes::fields::bytecode::class_file::{ClassFile, Item, Reference};
+use crate::jvm::classes::fields::bytecode::instructions::opcodes;
 use crate::jvm::classes::fields::methods::index::{Declared, Signature};
 use crate::jvm::classes::fields::methods::plan::{family_side, Moves};
 use crate::jvm::classes::fields::methods::side::{self, loads, returns, straight};

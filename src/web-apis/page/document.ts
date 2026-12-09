@@ -1,4 +1,4 @@
-import type { WindowState } from "#src/protocol/areas/web/files.js";
+import type { WindowState } from "#src/protocol/areas/web/data/files.js";
 
 import { DocumentVisibilityState } from "./enums.ts";
 

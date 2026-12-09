@@ -14,8 +14,7 @@ import { testIdeFolder } from "#src/pipeline/environment/test-ide.js";
 import { developmentProperties } from "#src/pipeline/host/dev-properties.js";
 import { OPEN_SURFACE_PROPERTY, TEST_IDE_PROPERTY } from "#src/pipeline/host/host-contract.js";
 import { GradleTask, runGradle } from "#src/pipeline/host/host-project.js";
-import { prepareProject } from "#src/pipeline/project.js";
-import { svelteHooks } from "#src/vite/loader.js";
+import { prepareUnlessUnchanged } from "#src/pipeline/skip/skip-prepare.js";
 
 import { type Arguments, Command, USAGE } from "./arguments.ts";
 import { createProject } from "./create.ts";
@@ -24,6 +23,12 @@ import { writeDevReport } from "./dev/dev-report.ts";
 
 /** Held by a build of the framework while it writes dist/, which preparing reads. */
 const FRAMEWORK_LOCK = fileURLToPath(new URL("../../.build-lock", import.meta.url));
+
+/** Lets the entrypoints import .svelte files. Loaded on the first need: Vite, behind it, is the largest import there is. */
+async function registerSvelteHooks() {
+  const { svelteHooks } = await import("#src/vite/loader.js");
+  registerHooks(svelteHooks());
+}
 
 /** The extension points (`com.intellij.toolWindow`) that are not dynamic, from the IDE's cached model; none when there is none. */
 function nonDynamicPoints(ideHome: string | undefined) {
@@ -82,7 +87,7 @@ export async function runCommand({ values, positionals }: Arguments) {
   const isRelease = name === Command.SIGN || name === Command.PUBLISH;
   if (isRelease) {
     // The config imports the package, as it does for a build.
-    registerHooks(svelteHooks());
+    await registerSvelteHooks();
     const { runRelease } = await import("./release/release.ts");
     await runRelease({
       command: name,
@@ -94,7 +99,7 @@ export async function runCommand({ values, positionals }: Arguments) {
 
   if (name === Command.TEST) {
     // The config and the test files import .svelte files, as for a build
-    registerHooks(svelteHooks());
+    await registerSvelteHooks();
     const { runIdeTests } = await import("./test/ide-tests.ts");
     await runIdeTests(values);
     exitOnceWritten();
@@ -123,10 +128,12 @@ export async function runCommand({ values, positionals }: Arguments) {
   // The dev loop's `prepare --dev` is told the folder with --attach.
   const attachTo = isDevRun ? ownFolder : values.attach;
 
-  // The entrypoints are loaded to read their options, and they import .svelte files.
-  registerHooks(svelteHooks());
   const isDevelopment = name === Command.DEV || values.dev;
-  function prepare() {
+  async function prepare() {
+    // Imported here, so a prepare that is skipped never loads the bundler and the descriptor code
+    // The entrypoints are loaded to read their options, and they import .svelte files.
+    await registerSvelteHooks();
+    const { prepareProject } = await import("#src/pipeline/project.js");
     return prepareProject({
       root: values.root,
       isMinified: name === Command.BUILD,
@@ -137,12 +144,34 @@ export async function runCommand({ values, positionals }: Arguments) {
 
   // The dev loop's regeneration waits for a build of a linked framework to be through
   const isRegeneration = values.dev && values.report !== undefined;
-  const project = isRegeneration
+  const prepared = isRegeneration
     ? await withBuildLock({
         lock: FRAMEWORK_LOCK,
-        work: prepare
+        work: () =>
+          prepareUnlessUnchanged({
+            root: values.root,
+            // The report's file names where the answer goes, not what it is
+            flags: {
+              command: name,
+              ...values,
+              report: undefined
+            },
+            ide:
+              ide === undefined
+                ? undefined
+                : {
+                    home: ide.home,
+                    build: ide.buildNumber
+                  },
+            prepare,
+            readNonDynamicPoints: () => nonDynamicPoints(ide?.home)
+          })
       })
-    : await prepare();
+    : {
+        project: await prepare(),
+        nonDynamicPoints: undefined
+      };
+  const { project } = prepared;
   const { hostDirectory, properties, devOpenHint } = project;
   const isSandboxRun = target?.kind === DevTargetKind.SANDBOX && ide !== undefined;
   const testIde = isSandboxRun ? testIdeFolder({ ideHome: ide.home }) : undefined;
@@ -171,7 +200,7 @@ export async function runCommand({ values, positionals }: Arguments) {
         pluginsFolder: attachTo,
         testIde,
         ideArguments: target?.kind === DevTargetKind.SANDBOX ? devIdeArguments(values) : [],
-        nonDynamicPoints: nonDynamicPoints(ide?.home)
+        nonDynamicPoints: prepared.nonDynamicPoints ?? nonDynamicPoints(ide?.home)
       }
     });
   }

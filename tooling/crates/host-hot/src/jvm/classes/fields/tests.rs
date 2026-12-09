@@ -1,9 +1,9 @@
 //! The rewrite on classes built here, so these need no Java; the host's `HotFieldsTest` loads and
 //! redefines compiled ones in a JVM.
 
-use crate::jvm::classes::fields::class_file::{Attribute, ClassFile, Item, Reference};
-use crate::jvm::classes::fields::frames::{self, Frame, Type};
-use crate::jvm::classes::fields::instructions::{decode, opcodes, parameters, Code};
+use crate::jvm::classes::fields::bytecode::class_file::{Attribute, ClassFile, Item, Reference};
+use crate::jvm::classes::fields::bytecode::frames::{self, Frame, Type};
+use crate::jvm::classes::fields::bytecode::instructions::{decode, opcodes, parameters, Code};
 use crate::jvm::classes::fields::*;
 use crate::jvm::classes::hold::split;
 use crate::jvm::classes::parse::{parse, ACC_PUBLIC};

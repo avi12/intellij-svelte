@@ -9,8 +9,8 @@ import {
   providerProperties
 } from "#src/pipeline/kinds/language/language-kind.js";
 import type { MaybePromise, PlannedProvider } from "#src/pipeline/kinds/language/language-kind.js";
-import type { HierarchyItem } from "#src/protocol/areas/language/hierarchy.js";
-import type { DocumentPosition } from "#src/protocol/areas/language/language-document.js";
+import type { DocumentPosition } from "#src/protocol/areas/language/document/language-document.js";
+import type { HierarchyItem } from "#src/protocol/areas/language/insight/hierarchy.js";
 
 type Items = MaybePromise<readonly HierarchyItem[] | null | undefined>;
 type Prepare = (position: DocumentPosition) => MaybePromise<HierarchyItem | null | undefined>;

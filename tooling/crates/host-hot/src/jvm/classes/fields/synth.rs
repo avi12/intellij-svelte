@@ -1,8 +1,8 @@
 //! Writes the small classes the rewritten code calls. None of their methods branches, so none
 //! needs a stack map.
 
-use crate::jvm::classes::fields::class_file::{Attribute, ClassFile, Item, Reference};
-use crate::jvm::classes::fields::instructions::{opcodes, Code};
+use crate::jvm::classes::fields::bytecode::class_file::{Attribute, ClassFile, Item, Reference};
+use crate::jvm::classes::fields::bytecode::instructions::{opcodes, Code};
 use crate::jvm::classes::fields::names::{SLOT_CLASS, SLOT_DESCRIPTOR};
 
 mod groups;

@@ -8,7 +8,7 @@ import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.CommandsField
+import com.avi12.intellijsvelte.wire.web.windows.CommandsField
 
 /** The IDE's menus the `contexts` of an item name, by the group's id. */
 internal enum class MenuPlace(

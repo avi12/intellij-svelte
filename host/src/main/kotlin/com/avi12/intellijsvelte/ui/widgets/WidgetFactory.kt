@@ -11,8 +11,8 @@ import com.avi12.intellijsvelte.ui.widgets.button.ToolbarWidget
 import com.avi12.intellijsvelte.ui.widgets.canvas.CanvasWidget
 import com.avi12.intellijsvelte.ui.widgets.collection.CellWidget
 import com.avi12.intellijsvelte.ui.widgets.collection.ListWidget
-import com.avi12.intellijsvelte.ui.widgets.collection.TableWidget
-import com.avi12.intellijsvelte.ui.widgets.collection.TreeWidget
+import com.avi12.intellijsvelte.ui.widgets.collection.table.TableWidget
+import com.avi12.intellijsvelte.ui.widgets.collection.tree.TreeWidget
 import com.avi12.intellijsvelte.ui.widgets.dialog.DialogWidget
 import com.avi12.intellijsvelte.ui.widgets.input.ComboBoxWidget
 import com.avi12.intellijsvelte.ui.widgets.input.NumberFieldWidget

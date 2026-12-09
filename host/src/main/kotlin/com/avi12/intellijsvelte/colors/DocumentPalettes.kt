@@ -1,8 +1,8 @@
 package com.avi12.intellijsvelte.colors
 
-import com.avi12.intellijsvelte.language.DocumentAnswers
 import com.avi12.intellijsvelte.language.LanguageKind
-import com.avi12.intellijsvelte.language.ProviderAnswer
+import com.avi12.intellijsvelte.language.documents.DocumentAnswers
+import com.avi12.intellijsvelte.language.documents.ProviderAnswer
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.project.Project

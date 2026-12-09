@@ -1,8 +1,8 @@
 package com.avi12.intellijsvelte.references
 
-import com.avi12.intellijsvelte.language.Asked
 import com.avi12.intellijsvelte.language.LanguageKind
-import com.avi12.intellijsvelte.language.ProviderAnswers
+import com.avi12.intellijsvelte.language.providers.Asked
+import com.avi12.intellijsvelte.language.providers.ProviderAnswers
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.project.Project

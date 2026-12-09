@@ -5,9 +5,9 @@ import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
-import com.avi12.intellijsvelte.wire.web.ProxyModeName
-import com.avi12.intellijsvelte.wire.web.ProxySchemeName
-import com.avi12.intellijsvelte.wire.web.RuntimeField
+import com.avi12.intellijsvelte.wire.web.runtime.ProxyModeName
+import com.avi12.intellijsvelte.wire.web.runtime.ProxySchemeName
+import com.avi12.intellijsvelte.wire.web.runtime.RuntimeField
 import com.intellij.util.net.ProxyConfiguration
 import com.intellij.util.net.ProxySettings
 

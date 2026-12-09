@@ -10,8 +10,8 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.CommandsField
 import com.avi12.intellijsvelte.wire.web.CommandsMessage
+import com.avi12.intellijsvelte.wire.web.windows.CommandsField
 import com.intellij.openapi.actionSystem.ActionManager
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.keymap.KeymapUtil

@@ -10,8 +10,8 @@ import {
   runSchema
 } from "#src/pipeline/kinds/language/language-kind.js";
 import type { MaybePromise, PlannedProvider } from "#src/pipeline/kinds/language/language-kind.js";
-import type { BannerStatus } from "#src/protocol/areas/editor/banner.js";
-import type { IconSource, LanguageDocument } from "#src/protocol/areas/language/language-document.js";
+import type { BannerStatus } from "#src/protocol/areas/editor/markers/banner.js";
+import type { IconSource, LanguageDocument } from "#src/protocol/areas/language/document/language-document.js";
 
 /** A link at the end of a banner: its text, and what a click does. */
 export interface BannerAction {

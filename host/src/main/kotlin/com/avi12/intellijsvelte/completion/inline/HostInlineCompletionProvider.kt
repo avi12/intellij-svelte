@@ -2,10 +2,10 @@ package com.avi12.intellijsvelte.completion.inline
 
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.member
-import com.avi12.intellijsvelte.language.DocumentSnapshot
 import com.avi12.intellijsvelte.language.LanguageKind
-import com.avi12.intellijsvelte.language.NodeQuery
-import com.avi12.intellijsvelte.language.ProviderSpec
+import com.avi12.intellijsvelte.language.documents.DocumentSnapshot
+import com.avi12.intellijsvelte.language.documents.NodeQuery
+import com.avi12.intellijsvelte.language.providers.ProviderSpec
 import com.avi12.intellijsvelte.secrets.hostPluginId
 import com.avi12.intellijsvelte.secrets.hostPluginName
 import com.avi12.intellijsvelte.wire.Field

@@ -6,7 +6,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
-import { TransferFailure } from "#src/protocol/areas/web/downloads.js";
+import { TransferFailure } from "#src/protocol/areas/web/data/downloads.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { downloads } from "./downloads.ts";

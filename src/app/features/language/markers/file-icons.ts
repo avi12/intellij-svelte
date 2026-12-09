@@ -1,7 +1,7 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
 import type { IconProviderOptions } from "#src/pipeline/kinds/cosmetics/icon-provider.js";
-import { FileIconsMessageType, iconAnswerSchema } from "#src/protocol/areas/language/file-icons.js";
+import { FileIconsMessageType, iconAnswerSchema } from "#src/protocol/areas/language/document/file-icons.js";
 
 /**
  * Answers the host's `fileIcon` with a provider's icon.

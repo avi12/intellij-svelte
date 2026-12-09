@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdtempSync, rmSync, symlinkSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -30,16 +31,24 @@ test("a scaffolded area and kind type-check and keep the aggregators and the wir
     }
 
     symlinkSync(path.join(REPOSITORY, "node_modules"), modules, "junction");
-    for (const [what, target] of [
+    for (const [what, target, ...group] of [
       ["area", "ui/sample-area"],
-      ["area", "web/sample-web"],
+      ["area", "web/sample-web", "--group", "data"],
+      ["area", "editor/sample-editor", "--group", "embeds"],
       ["kind", "views/sample-kind"]
     ]) {
       node({
         cwd: copy,
-        args: ["scripts/scaffold/scaffold.ts", what ?? "", target ?? "", "--root", copy]
+        args: ["scripts/scaffold/scaffold.ts", what ?? "", target ?? "", ...group, "--root", copy]
       });
     }
+
+    assert.throws(() =>
+      node({
+        cwd: copy,
+        args: ["scripts/scaffold/scaffold.ts", "area", "editor/sample-closed", "--root", copy]
+      })
+    );
 
     node({
       cwd: copy,

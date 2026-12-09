@@ -14,6 +14,16 @@ const ROOT_FILES: [&str; 3] = [
     "gradle.properties",
 ];
 
+/// Where `build.gradle.kts` keeps the scripts it applies, one per concern.
+const SCRIPTS_FOLDER: &str = "gradle/";
+const SCRIPT_SUFFIX: &str = ".gradle.kts";
+
+/// Whether a file is one of the scripts `build.gradle.kts` applies (the wrapper beside them is not).
+pub(crate) fn is_applied_script(file: &str) -> bool {
+    file.strip_prefix(SCRIPTS_FOLDER)
+        .is_some_and(|name| !name.contains('/') && name.ends_with(SCRIPT_SUFFIX))
+}
+
 /// The host project's files by `/` separated path, each with a digest of its content.
 pub(crate) type Snapshot = BTreeMap<String, u64>;
 
@@ -55,19 +65,40 @@ pub(crate) fn read(host_directory: &Path) -> Host {
     let files = folders
         .iter()
         .flat_map(|folder| files_under(&host_directory.join(folder)))
-        .chain(ROOT_FILES.iter().map(|file| host_directory.join(file)));
+        .chain(ROOT_FILES.iter().map(|file| host_directory.join(file)))
+        .chain(files_under(&host_directory.join(SCRIPTS_FOLDER)));
     let snapshot = files
         .filter_map(|file| {
             // A file a regeneration removed is a change, and is simply absent
             let bytes = std::fs::read(&file).ok()?;
             let relative = file.strip_prefix(host_directory).ok()?;
             let slashed = relative.to_string_lossy().replace('\\', "/");
-            Some((slashed, digest(&bytes)))
+            // The wrapper beside the scripts is no part of the build's code
+            let is_kept = !slashed.starts_with(SCRIPTS_FOLDER) || is_applied_script(&slashed);
+            is_kept.then(|| (slashed, digest(&bytes)))
         })
         .collect();
     let descriptor = host_directory.join(RESOURCES).join(PLUGIN_XML_FILE);
     Host {
         snapshot,
         descriptor: std::fs::read_to_string(descriptor).unwrap_or_default(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_scripts_the_build_applies_are_in_the_snapshot_and_the_wrapper_is_not() {
+        let root = std::env::temp_dir().join(format!("host-snapshot-{}", std::process::id()));
+        let scripts = root.join("gradle");
+        std::fs::create_dir_all(scripts.join("wrapper")).unwrap();
+        std::fs::write(scripts.join("tests.gradle.kts"), "a").unwrap();
+        std::fs::write(scripts.join("wrapper/gradle-wrapper.properties"), "b").unwrap();
+        std::fs::write(root.join("build.gradle.kts"), "c").unwrap();
+        let found: Vec<String> = read(&root).snapshot.into_keys().collect();
+        std::fs::remove_dir_all(&root).unwrap();
+        assert_eq!(found, ["build.gradle.kts", "gradle/tests.gradle.kts"]);
     }
 }

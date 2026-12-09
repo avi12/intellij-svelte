@@ -1,8 +1,8 @@
 package com.avi12.intellijsvelte.metadata.ide
 
 import com.avi12.intellijsvelte.metadata.classes.RawClass
+import com.avi12.intellijsvelte.metadata.classes.collect.readRawClass
 import com.avi12.intellijsvelte.metadata.classes.internalName
-import com.avi12.intellijsvelte.metadata.classes.readRawClass
 import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.ZipFile

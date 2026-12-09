@@ -1,6 +1,6 @@
 package com.avi12.intellijsvelte.dev.internal
 
-import com.avi12.intellijsvelte.dev.register.Services
+import com.avi12.intellijsvelte.dev.register.registrars.Services
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.ComponentManager
 import com.intellij.openapi.extensions.PluginDescriptor

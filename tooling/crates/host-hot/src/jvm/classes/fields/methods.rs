@@ -13,9 +13,9 @@ mod stubs;
 
 use std::collections::BTreeSet;
 
-use crate::jvm::classes::fields::class_file::{ClassFile, Reference};
+use crate::jvm::classes::fields::bytecode::class_file::{ClassFile, Reference};
+use crate::jvm::classes::fields::bytecode::instructions::{decode, opcodes};
 use crate::jvm::classes::fields::initial::code_of;
-use crate::jvm::classes::fields::instructions::{decode, opcodes};
 use crate::jvm::classes::fields::plan::Classes;
 use crate::jvm::classes::fields::Rewritten;
 

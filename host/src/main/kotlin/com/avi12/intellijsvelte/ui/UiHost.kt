@@ -4,6 +4,9 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.surface.SurfaceRegistry
+import com.avi12.intellijsvelte.ui.nodes.NodeRegistry
+import com.avi12.intellijsvelte.ui.nodes.RESIZE_EVENT
+import com.avi12.intellijsvelte.ui.nodes.SurfaceSizeReporter
 import com.avi12.intellijsvelte.ui.ops.Commit
 import com.avi12.intellijsvelte.ui.ops.Op
 import com.avi12.intellijsvelte.ui.ops.OpApplier

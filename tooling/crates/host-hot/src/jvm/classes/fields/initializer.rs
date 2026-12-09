@@ -3,8 +3,8 @@
 //! field added later is given its value by the rewrite's accessor, from the statement the build put
 //! here.
 
-use crate::jvm::classes::fields::class_file::{Attribute, ClassFile, Item};
-use crate::jvm::classes::fields::instructions::{opcodes, Code};
+use crate::jvm::classes::fields::bytecode::class_file::{Attribute, ClassFile, Item};
+use crate::jvm::classes::fields::bytecode::instructions::{opcodes, Code};
 
 const INITIALIZER: &str = "<clinit>";
 const STATIC: u16 = 0x0008;

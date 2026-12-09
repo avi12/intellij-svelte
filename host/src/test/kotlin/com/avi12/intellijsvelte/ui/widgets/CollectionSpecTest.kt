@@ -2,9 +2,9 @@ package com.avi12.intellijsvelte.ui.widgets
 
 import com.avi12.intellijsvelte.json.JsonReader
 import com.avi12.intellijsvelte.ui.widgets.collection.CellKeys
-import com.avi12.intellijsvelte.ui.widgets.collection.TableColumn
-import com.avi12.intellijsvelte.ui.widgets.collection.TableSpec
-import com.avi12.intellijsvelte.ui.widgets.collection.TreeSpec
+import com.avi12.intellijsvelte.ui.widgets.collection.table.TableColumn
+import com.avi12.intellijsvelte.ui.widgets.collection.table.TableSpec
+import com.avi12.intellijsvelte.ui.widgets.collection.tree.TreeSpec
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 

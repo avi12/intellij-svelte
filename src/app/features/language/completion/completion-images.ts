@@ -1,4 +1,4 @@
-import type { LanguageImage } from "#src/protocol/areas/language/language-document.js";
+import type { LanguageImage } from "#src/protocol/areas/language/document/language-document.js";
 
 /**
  * Sends every picture once: a suggestion with its own `image` gets an `imageId` instead, and suggestions with the

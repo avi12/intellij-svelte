@@ -1,6 +1,6 @@
 import { ideLink } from "#src/ide/connection.js";
 import { readIconSource } from "#src/ide/ui/icon-source.js";
-import type { IconSource } from "#src/protocol/areas/language/language-document.js";
+import type { IconSource } from "#src/protocol/areas/language/document/language-document.js";
 import { NotificationType } from "#src/protocol/areas/ui/notifications.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 

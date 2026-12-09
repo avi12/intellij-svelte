@@ -5,7 +5,7 @@ import { surroundFeature } from "#src/app/features/language/editing/surround.js"
 import { templateFunctionsFeature } from "#src/app/features/language/editing/template-functions.js";
 import { hierarchyFeature } from "#src/app/features/language/hierarchy.js";
 import { DOCUMENT, PROVIDER, startFakeHost } from "#src/app/features/language/tests/fixtures.js";
-import { HierarchyStep } from "#src/protocol/areas/language/hierarchy.js";
+import { HierarchyStep } from "#src/protocol/areas/language/insight/hierarchy.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 const ITEM = {

@@ -2,7 +2,7 @@ package com.avi12.intellijsvelte.typing
 
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.avi12.intellijsvelte.language.LanguageKind
-import com.avi12.intellijsvelte.language.ProviderSpec
+import com.avi12.intellijsvelte.language.providers.ProviderSpec
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiFile

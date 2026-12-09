@@ -11,8 +11,8 @@ import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.web.files.chooseSavePath
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.DownloadsField
 import com.avi12.intellijsvelte.wire.web.DownloadsMessage
+import com.avi12.intellijsvelte.wire.web.data.DownloadsField
 import com.intellij.ide.BrowserUtil
 import com.intellij.ide.actions.RevealFileAction
 import com.intellij.openapi.application.ApplicationManager

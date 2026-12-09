@@ -10,7 +10,7 @@ import com.avi12.intellijsvelte.json.requireInt
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.DownloadsField
+import com.avi12.intellijsvelte.wire.web.data.DownloadsField
 import java.nio.file.Path
 
 /** One request to write into a file, as the app asked for it. A `null` option keeps `HttpRequests`' own default. */

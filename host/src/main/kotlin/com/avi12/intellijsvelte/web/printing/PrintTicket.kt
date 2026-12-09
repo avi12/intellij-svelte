@@ -7,7 +7,7 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.PrintingField
+import com.avi12.intellijsvelte.wire.web.windows.PrintingField
 import javax.print.DocFlavor
 import javax.print.attribute.HashPrintRequestAttributeSet
 import javax.print.attribute.PrintRequestAttribute

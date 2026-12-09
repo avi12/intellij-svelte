@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 import type { PluginFeatureContext } from "#src/app/feature.js";
-import type { HoverOptions } from "#src/pipeline/kinds/language/hover.js";
-import { HoverMessageType, hoverSchema } from "#src/protocol/areas/language/hover.js";
+import type { HoverOptions } from "#src/pipeline/kinds/language/insight/hover.js";
+import { HoverMessageType, hoverSchema } from "#src/protocol/areas/language/insight/hover.js";
 
 import { createProviderRunner } from "./provider-runner.ts";
 

@@ -1,7 +1,7 @@
 package com.avi12.intellijsvelte.structure
 
-import com.avi12.intellijsvelte.language.DocumentAnswers
 import com.avi12.intellijsvelte.language.LanguageKind
+import com.avi12.intellijsvelte.language.documents.DocumentAnswers
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.project.Project

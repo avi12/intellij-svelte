@@ -2,7 +2,7 @@ import type { Project } from "#src/bridge/generated/com/intellij/openapi/project
 import type { VirtualFile } from "#src/bridge/generated/com/intellij/openapi/vfs/VirtualFile.js";
 import { bridge, currentProject } from "#src/bridge/index.js";
 import { ExtensionPointArea } from "#src/manifest/declarative.js";
-import { pluginInfo } from "#src/web-apis/runtime/plugin-info.js";
+import { pluginInfo } from "#src/web-apis/runtime/environment/plugin-info.js";
 
 import type { PointType } from "./point-type.ts";
 

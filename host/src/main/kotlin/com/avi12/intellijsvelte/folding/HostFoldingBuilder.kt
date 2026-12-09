@@ -1,6 +1,6 @@
 package com.avi12.intellijsvelte.folding
 
-import com.avi12.intellijsvelte.language.coveredFileOf
+import com.avi12.intellijsvelte.language.documents.coveredFileOf
 import com.intellij.lang.ASTNode
 import com.intellij.lang.folding.FoldingBuilderEx
 import com.intellij.lang.folding.FoldingDescriptor

@@ -1,7 +1,7 @@
 package com.avi12.intellijsvelte.ui.style.cursor
 
-import com.avi12.intellijsvelte.ui.NodeRegistry
 import com.avi12.intellijsvelte.ui.Tag
+import com.avi12.intellijsvelte.ui.nodes.NodeRegistry
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.StyleApplier
 import org.junit.jupiter.api.Assertions.assertEquals

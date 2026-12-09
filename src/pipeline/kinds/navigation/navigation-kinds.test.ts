@@ -6,7 +6,7 @@ import type { ExtensionPoint } from "#src/metadata/model.js";
 import { splitForDevelopment } from "#src/pipeline/descriptor/dev/dev-descriptor.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKind } from "#src/pipeline/kinds/definition.js";
-import { COLOR_MARKER_CLASS, COLORS_PROPERTY, colorsKind } from "#src/pipeline/kinds/language/colors.js";
+import { COLOR_MARKER_CLASS, COLORS_PROPERTY, colorsKind } from "#src/pipeline/kinds/language/insight/colors.js";
 
 import { NAVIGATION_KINDS } from "./navigation-kinds.ts";
 import { SEARCH_FACTORY_CLASS, SEARCH_PROPERTY, searchKind } from "./search.ts";

@@ -1,5 +1,9 @@
 package com.avi12.intellijsvelte.dev
 
+import com.avi12.intellijsvelte.dev.contributions.Contribution
+import com.avi12.intellijsvelte.dev.contributions.ContributionKind
+import com.avi12.intellijsvelte.dev.contributions.isIndexChange
+import com.avi12.intellijsvelte.dev.contributions.planContributions
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test

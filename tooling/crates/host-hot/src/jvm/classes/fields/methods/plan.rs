@@ -2,8 +2,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::jvm::classes::fields::class_file::{ClassFile, Reference};
-use crate::jvm::classes::fields::instructions::opcodes;
+use crate::jvm::classes::fields::bytecode::class_file::{ClassFile, Reference};
+use crate::jvm::classes::fields::bytecode::instructions::opcodes;
 use crate::jvm::classes::fields::methods::ctor::{self, Ctors};
 use crate::jvm::classes::fields::methods::index::{Declared, Index, Signature};
 use crate::jvm::classes::fields::names::{self, GENERATED_MARK, RUNTIME_PACKAGE};

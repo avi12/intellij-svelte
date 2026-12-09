@@ -3,8 +3,8 @@ package com.avi12.intellijsvelte.web.panels
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.PanelsField
-import com.avi12.intellijsvelte.wire.web.SearchViewName
+import com.avi12.intellijsvelte.wire.web.windows.PanelsField
+import com.avi12.intellijsvelte.wire.web.windows.SearchViewName
 import com.intellij.find.FindManager
 import com.intellij.find.findInProject.FindInProjectManager
 import com.intellij.ide.actions.searcheverywhere.SearchEverywhereManager

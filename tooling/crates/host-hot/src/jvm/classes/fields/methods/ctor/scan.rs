@@ -1,8 +1,8 @@
 //! Where a constructor starts its object, and which constructions a method makes.
 
-use crate::jvm::classes::fields::class_file::ClassFile;
-use crate::jvm::classes::fields::frames;
-use crate::jvm::classes::fields::instructions::{
+use crate::jvm::classes::fields::bytecode::class_file::ClassFile;
+use crate::jvm::classes::fields::bytecode::frames;
+use crate::jvm::classes::fields::bytecode::instructions::{
     decode, opcodes, parameters, width, Code, Instruction,
 };
 use crate::jvm::classes::fields::methods::ctor::INITIALIZER;

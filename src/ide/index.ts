@@ -10,17 +10,27 @@ export { ActionPlace } from "#src/protocol/areas/ui/actions.js";
 export type { ActionContext } from "#src/protocol/areas/ui/actions.js";
 export { IdeNotConnectedError } from "./connection.ts";
 export { runForPluginLifetime } from "./session.ts";
-export { showDiff, showMerge } from "./editor/diff.ts";
+export { showDiff, showMerge } from "./editor/documents/diff.ts";
 export type { DiffRequest, MergeRequest } from "#src/protocol/areas/editor/diff.js";
-export { addHighlighters } from "./editor/decorations.ts";
-export type { GutterClick, HighlightersOptions, HighlightersStyle } from "./editor/decorations.ts";
-export { HighlighterLayer, LineStatus } from "#src/protocol/areas/editor/decorations.js";
-export type { AddHighlighters, HighlighterStyle, HighlightRange } from "#src/protocol/areas/editor/decorations.js";
-export { applyEdits, onDocumentChanged, onEditorClosed, readDocument, scrollTo } from "./editor/documents.ts";
-export { insertAfterNode, insertBeforeNode, readSyntaxTree, readUastTree, replaceNode } from "./editor/syntax-tree.ts";
-export type { NodeText } from "./editor/syntax-tree.ts";
-export { querySelector, querySelectorAll, WalkAction, walkSyntaxTree } from "./editor/syntax-query.ts";
-export type { SyntaxVisitor, SyntaxVisitors, WalkContext } from "./editor/syntax-query.ts";
+export { addHighlighters } from "./editor/highlights/decorations.ts";
+export type { GutterClick, HighlightersOptions, HighlightersStyle } from "./editor/highlights/decorations.ts";
+export { HighlighterLayer, LineStatus } from "#src/protocol/areas/editor/markers/decorations.js";
+export type {
+  AddHighlighters,
+  HighlighterStyle,
+  HighlightRange
+} from "#src/protocol/areas/editor/markers/decorations.js";
+export { applyEdits, onDocumentChanged, onEditorClosed, readDocument, scrollTo } from "./editor/documents/documents.ts";
+export {
+  insertAfterNode,
+  insertBeforeNode,
+  readSyntaxTree,
+  readUastTree,
+  replaceNode
+} from "./editor/syntax/syntax-tree.ts";
+export type { NodeText } from "./editor/syntax/syntax-tree.ts";
+export { querySelector, querySelectorAll, WalkAction, walkSyntaxTree } from "./editor/syntax/syntax-query.ts";
+export type { SyntaxVisitor, SyntaxVisitors, WalkContext } from "./editor/syntax/syntax-query.ts";
 export type { SyntaxNode } from "#src/protocol/areas/editor/syntax-tree.js";
 export type {
   ApplyEdits,
@@ -35,28 +45,28 @@ export { readIcon, readImage } from "./ui/icons.ts";
 export type { ImageBox } from "./ui/icons.ts";
 export { ICON_NAMES } from "#src/icons/generated/icon-names.js";
 export type { IconName } from "#src/icons/generated/icon-names.js";
-export { mountEmbed } from "./editor/embeds.ts";
-export type { EmbedOptions } from "./editor/embeds.ts";
-export { allIndexKeys, queryIndex } from "./project/indexes.ts";
+export { mountEmbed } from "./editor/embeds/embeds.ts";
+export type { EmbedOptions } from "./editor/embeds/embeds.ts";
+export { allIndexKeys, queryIndex } from "./project/framework/indexes.ts";
 export type { IndexOccurrence } from "#src/protocol/areas/navigation/indexes.js";
-export { hideCoverage, parseLcov, showCoverage } from "./editor/coverage.ts";
-export type { CoveredFile, CoveredLine } from "./editor/coverage.ts";
-export { offerFrameworkSupport } from "./project/framework.ts";
-export type { FrameworkSupport } from "./project/framework.ts";
-export { changedFiles } from "./project/changed-files.ts";
-export type { ChangedFilesOptions } from "./project/changed-files.ts";
-export { refreshProviders } from "./project/providers.ts";
-export type { ProviderKind } from "#src/protocol/areas/language/providers.js";
+export { hideCoverage, parseLcov, showCoverage } from "./editor/highlights/coverage.ts";
+export type { CoveredFile, CoveredLine } from "./editor/highlights/coverage.ts";
+export { offerFrameworkSupport } from "./project/framework/framework.ts";
+export type { FrameworkSupport } from "./project/framework/framework.ts";
+export { changedFiles } from "./project/workspace/changed-files.ts";
+export type { ChangedFilesOptions } from "./project/workspace/changed-files.ts";
+export { refreshProviders } from "./project/framework/providers.ts";
+export type { ProviderKind } from "#src/protocol/areas/language/document/providers.js";
 export { withProgress } from "./ui/progress.ts";
 export type { Progress, ProgressOptions } from "./ui/progress.ts";
 export { ProgressLocation } from "#src/protocol/areas/ui/progress.js";
 export { setStatusBarMessage, showHint } from "./ui/status-bar.ts";
 export type { StatusBarWidget, StatusBarWidgetUpdate } from "./ui/status-bar.ts";
-export { readProjectInfo, readThemeColors, resolveReferences, sendKeys } from "./project/workspace.ts";
+export { readProjectInfo, readThemeColors, resolveReferences, sendKeys } from "./project/workspace/workspace.ts";
 export { ThemeColorKey } from "#src/protocol/areas/editor/workspace.js";
 export type { ThemeColors } from "#src/protocol/areas/editor/workspace.js";
-export { findPadeSession } from "./project/pade.ts";
-export type { PadeSessionOptions } from "./project/pade.ts";
+export { findPadeSession } from "./project/framework/pade.ts";
+export type { PadeSessionOptions } from "./project/framework/pade.ts";
 export { PadeSendStatus } from "pade-ide-bridge";
 export type { PadeSendResult, PadeSession } from "pade-ide-bridge";
 
@@ -101,7 +111,7 @@ export function replaceSelection(text: string) {
 export function isProjectActive() {
   return ideLink().sendMessage(MessageType.IS_PROJECT_ACTIVE);
 }
-export { license } from "./project/license.ts";
-export { isProjectTrusted, whenProjectTrusted } from "./project/trust.ts";
+export { license } from "./project/access/license.ts";
+export { isProjectTrusted, whenProjectTrusted } from "./project/access/trust.ts";
 export { LicenseState } from "#src/protocol/areas/platform/licensing.js";
 export type { License } from "#src/protocol/areas/platform/licensing.js";

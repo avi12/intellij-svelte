@@ -5,7 +5,7 @@ import com.avi12.intellijsvelte.ide.blocking
 import com.avi12.intellijsvelte.json.JsonArray
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.toJson
-import com.avi12.intellijsvelte.wire.web.ChooserMode
+import com.avi12.intellijsvelte.wire.web.data.ChooserMode
 import com.intellij.openapi.application.EDT
 import com.intellij.openapi.fileChooser.FileChooser
 import com.intellij.openapi.fileChooser.FileChooserDescriptor

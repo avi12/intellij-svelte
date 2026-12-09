@@ -2,7 +2,7 @@ package com.avi12.intellijsvelte.injection
 
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
-import com.avi12.intellijsvelte.language.ProviderSpec
+import com.avi12.intellijsvelte.language.providers.ProviderSpec
 import com.avi12.intellijsvelte.wire.Field
 import java.util.regex.Pattern
 

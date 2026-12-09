@@ -1,7 +1,7 @@
 package com.avi12.intellijsvelte.surface
 
-import com.avi12.intellijsvelte.dev.DevContributions
-import com.avi12.intellijsvelte.dev.DevProperties
+import com.avi12.intellijsvelte.dev.contributions.DevContributions
+import com.avi12.intellijsvelte.dev.exchange.DevProperties
 import com.avi12.intellijsvelte.dev.resources.DevResources
 import com.avi12.intellijsvelte.process.HostService
 import com.avi12.intellijsvelte.themes.DevThemeApplier

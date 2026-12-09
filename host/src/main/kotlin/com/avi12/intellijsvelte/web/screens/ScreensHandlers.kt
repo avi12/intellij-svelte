@@ -8,8 +8,8 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.ScreensField
 import com.avi12.intellijsvelte.wire.web.ScreensMessage
+import com.avi12.intellijsvelte.wire.web.windows.ScreensField
 import com.intellij.openapi.application.EDT
 import com.intellij.openapi.wm.WindowManager
 import kotlinx.coroutines.Dispatchers

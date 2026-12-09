@@ -18,8 +18,8 @@ import {
   ThemeParent,
   ToolWindowAnchor
 } from "#src/enums.js";
-import type { DiagnosticsOptions } from "#src/pipeline/kinds/language/diagnostics.js";
-import type { DiagnosticSeverity } from "#src/protocol/areas/language/diagnostics.js";
+import type { DiagnosticsOptions } from "#src/pipeline/kinds/language/insight/diagnostics.js";
+import type { DiagnosticSeverity } from "#src/protocol/areas/language/insight/diagnostics.js";
 import type { MessageIcon } from "#src/protocol/areas/ui/dialogs.js";
 import type { NotificationEventKind, NotificationType } from "#src/protocol/areas/ui/notifications.js";
 import type { ThemeTextAttributes } from "#src/theme/types.js";

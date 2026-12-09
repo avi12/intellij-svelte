@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { actionUpdatesFeature, setActionUpdater } from "#src/app/features/actions.js";
 import { runPlugin } from "#src/app/run-plugin.js";
 import type { Frame } from "#src/messaging/frame.js";
-import type { ContextMenuItems } from "#src/protocol/areas/web/commands.js";
+import type { ContextMenuItems } from "#src/protocol/areas/web/windows/commands.js";
 import { createIdeLink } from "#src/protocol/link.js";
 import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";

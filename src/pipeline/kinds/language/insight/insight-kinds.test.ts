@@ -10,8 +10,8 @@ import { configSchema } from "#src/entrypoints/options.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKind } from "#src/pipeline/kinds/definition.js";
 import { beforeRunKind } from "#src/pipeline/kinds/execution/before-run.js";
-import { describeOptions } from "#src/pipeline/kinds/language/inspection-options.js";
-import { inlaysSchema } from "#src/protocol/areas/language/inlays.js";
+import { describeOptions } from "#src/pipeline/kinds/language/insight/inspection-options.js";
+import { inlaysSchema } from "#src/protocol/areas/language/insight/inlays.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 

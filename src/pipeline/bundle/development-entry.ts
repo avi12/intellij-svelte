@@ -5,7 +5,7 @@ import { ensureServerBinary } from "#src/dev/native/processes/binary.js";
 import { ensureAddonBuild } from "#src/native-addon/building/build.js";
 import { BUNDLE_FILE, DEV_MANIFEST_FILE, DEV_REVIVE_FILE } from "#src/pipeline/host/host-contract.js";
 import { PROVIDER_KINDS } from "#src/pipeline/kinds/provider-kinds.js";
-import type { DevelopmentManifest } from "#src/web-apis/runtime/plugin-info.js";
+import type { DevelopmentManifest } from "#src/web-apis/runtime/environment/plugin-info.js";
 
 import { PROVIDERS_FILE, renderProvidersModule } from "./entry-module.ts";
 

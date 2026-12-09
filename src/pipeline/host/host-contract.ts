@@ -76,7 +76,7 @@ export const OPEN_SURFACE_PROPERTY = "intellij.svelte.open";
 export const RESOURCES_PROPERTY = "intellij.svelte.resources";
 /**
  * Beside the host's properties in a development run: the descriptor's contributions the host registers itself
- * (`src/pipeline/descriptor/dev/dev-contributions.ts`), read by `host/.../dev/DevContributions.kt`.
+ * (`src/pipeline/descriptor/dev/dev-contributions.ts`), read by `host/.../dev/contributions/DevContributions.kt`.
  */
 export const DEV_CONTRIBUTIONS_FILE = "intellij-svelte-dev.json";
 /** The empty descriptor the optional dependencies the build adds name (the platform requires one), in META-INF. */
@@ -87,7 +87,7 @@ export const HOTSWAP_PROPERTY = "intellij.svelte.hotswap";
 export const TEST_IDE_PROPERTY = "intellij.svelte.testIde";
 /**
  * In the jar of a development run: the properties above, which an IDE the plugin joins (your own, or a test IDE another
- * plugin started) was not started with (`host/.../dev/DevProperties.kt`).
+ * plugin started) was not started with (`host/.../dev/exchange/DevProperties.kt`).
  */
 export const DEV_ATTACH_FILE = "intellij-svelte-attach.properties";
 

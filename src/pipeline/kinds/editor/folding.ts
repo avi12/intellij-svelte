@@ -10,8 +10,8 @@ import {
   runSchema
 } from "#src/pipeline/kinds/language/language-kind.js";
 import type { MaybePromise, PlannedProvider } from "#src/pipeline/kinds/language/language-kind.js";
-import type { FoldingRange } from "#src/protocol/areas/editor/folding.js";
-import type { LanguageDocument } from "#src/protocol/areas/language/language-document.js";
+import type { FoldingRange } from "#src/protocol/areas/editor/markers/folding.js";
+import type { LanguageDocument } from "#src/protocol/areas/language/document/language-document.js";
 
 type FoldingRun = (document: LanguageDocument) => MaybePromise<readonly FoldingRange[] | null | undefined>;
 

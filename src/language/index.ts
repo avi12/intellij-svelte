@@ -34,7 +34,7 @@ export { structureFeature } from "#src/app/features/navigation/structure.js";
 export { symbolsFeature } from "#src/app/features/navigation/symbols.js";
 
 export { matchRanges, offsetAt, positionAt, wordAt } from "./text.ts";
-export type { DocumentPosition, LanguageDocument } from "#src/protocol/areas/language/language-document.js";
+export type { DocumentPosition, LanguageDocument } from "#src/protocol/areas/language/document/language-document.js";
 export { parseXml } from "./xml/parse.ts";
 export type { XmlAttribute, XmlElement, XmlError } from "./xml/parse.ts";
 export { defineXmlSchema } from "./xml/schema.ts";

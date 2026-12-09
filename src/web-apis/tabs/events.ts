@@ -1,7 +1,7 @@
 // Turns the host's snapshots of windows and tabs into chrome's events.
 
 import { ideLink } from "#src/ide/connection.js";
-import type { TabsSnapshot } from "#src/protocol/areas/web/tabs.js";
+import type { TabsSnapshot } from "#src/protocol/areas/web/windows/tabs.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { createChromeEvent } from "#src/web-apis/events.js";
 

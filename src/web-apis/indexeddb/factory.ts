@@ -3,11 +3,11 @@
 import { readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 
-import { connectionsTo, IDBDatabase } from "./database.ts";
-import { emit, IDBEvent, IDBRequest, toDOMException } from "./request.ts";
 import { encodeKey } from "./sqlite/keys.ts";
 import { databaseFile, databasesFolder, openStorage, readMeta } from "./sqlite/storage.ts";
-import type { IDBTransaction } from "./transaction.ts";
+import { connectionsTo, IDBDatabase } from "./store/database.ts";
+import { emit, IDBEvent, IDBRequest, toDOMException } from "./store/request.ts";
+import type { IDBTransaction } from "./store/transaction.ts";
 
 /** The request of `indexedDB.open`: `onupgradeneeded` is where object stores are made. */
 export class IDBOpenDBRequest extends IDBRequest<IDBDatabase> {

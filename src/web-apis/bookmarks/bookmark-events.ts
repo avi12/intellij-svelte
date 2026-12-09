@@ -1,5 +1,5 @@
 import { ideLink } from "#src/ide/connection.js";
-import { WatchTopic } from "#src/protocol/areas/web/bookmarks.js";
+import { WatchTopic } from "#src/protocol/areas/web/data/bookmarks.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { createChromeEvent } from "#src/web-apis/events.js";
 

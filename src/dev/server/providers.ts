@@ -32,7 +32,7 @@ import { treeFeature } from "#src/app/features/navigation/tree.js";
 import { buildSystemFeature } from "#src/app/features/project/build-system/build-system.js";
 import { logColumnFeature } from "#src/app/features/project/vcs/log-column.js";
 import { vcsFeature } from "#src/app/features/project/vcs/vcs.js";
-import { refreshProviders } from "#src/ide/project/providers.js";
+import { refreshProviders } from "#src/ide/project/framework/providers.js";
 import { vcsOptionsSchema } from "#src/pipeline/kinds/project/vcs.js";
 import { BUILD_SYSTEM_EXPORT } from "#src/protocol/areas/project/build-system.js";
 

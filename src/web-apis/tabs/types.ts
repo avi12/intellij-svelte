@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { HostTab, HostWindow } from "#src/protocol/areas/web/tabs.js";
+import type { HostTab, HostWindow } from "#src/protocol/areas/web/windows/tabs.js";
 
 import { WindowState } from "./enums.ts";
 import type { WindowType } from "./enums.ts";

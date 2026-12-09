@@ -1,6 +1,6 @@
 package com.avi12.intellijsvelte.process
 
-import com.avi12.intellijsvelte.dev.DevConsole
+import com.avi12.intellijsvelte.dev.exchange.DevConsole
 import com.avi12.intellijsvelte.ide.IdeContext
 import com.avi12.intellijsvelte.ide.IdeQueue
 import com.avi12.intellijsvelte.ide.SessionResources
@@ -8,7 +8,7 @@ import com.avi12.intellijsvelte.ide.appearance.EnvironmentReporter
 import com.avi12.intellijsvelte.ide.appearance.ThemeWatcher
 import com.avi12.intellijsvelte.ide.appearance.themePayload
 import com.avi12.intellijsvelte.json.JsonValue
-import com.avi12.intellijsvelte.language.ProviderChanges
+import com.avi12.intellijsvelte.language.providers.ProviderChanges
 import com.avi12.intellijsvelte.split.SplitRelay
 import com.avi12.intellijsvelte.split.SplitRouting
 import com.avi12.intellijsvelte.split.SplitSide

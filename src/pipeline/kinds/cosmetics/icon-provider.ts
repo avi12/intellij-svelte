@@ -2,8 +2,8 @@ import { z } from "zod";
 
 import { filePatternsSchema, runSchema } from "#src/pipeline/kinds/language/language-kind.js";
 import type { MaybePromise, PlannedProvider } from "#src/pipeline/kinds/language/language-kind.js";
-import type { IconFile } from "#src/protocol/areas/language/file-icons.js";
-import type { IconSource } from "#src/protocol/areas/language/language-document.js";
+import type { IconFile } from "#src/protocol/areas/language/document/file-icons.js";
+import type { IconSource } from "#src/protocol/areas/language/document/language-document.js";
 
 type IconRun = (file: IconFile) => MaybePromise<IconSource | null | undefined>;
 

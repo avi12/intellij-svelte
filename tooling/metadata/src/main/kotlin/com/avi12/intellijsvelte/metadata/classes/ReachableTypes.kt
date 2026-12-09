@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.metadata.classes
 
+import com.avi12.intellijsvelte.metadata.classes.read.TypeReader
 import com.avi12.intellijsvelte.metadata.ide.JarIndex
 
 /**

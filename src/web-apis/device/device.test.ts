@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { createReleaseScope } from "#src/ide/session.js";
-import { addEventListener } from "#src/web-apis/runtime/page-hide.js";
+import { addEventListener } from "#src/web-apis/runtime/environment/page-hide.js";
 
 import { parseMacBattery, parseWindowsBattery } from "./battery-readings.ts";
 import { BatteryManager } from "./battery.ts";

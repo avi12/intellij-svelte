@@ -7,11 +7,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::jvm::classes::fields::class_file::{Attribute, ClassFile, Reference};
+use crate::jvm::classes::fields::bytecode::class_file::{Attribute, ClassFile, Reference};
+use crate::jvm::classes::fields::bytecode::instructions::opcodes;
 use crate::jvm::classes::fields::initial::{
     code_of, effects, payload, Effect, Statement, Wanted, STUB_LENGTH,
 };
-use crate::jvm::classes::fields::instructions::opcodes;
 use crate::jvm::classes::fields::names::{self, GROUPS_ATTRIBUTE};
 use crate::jvm::classes::fields::synth::{check_class, group_class};
 use crate::jvm::classes::fields::Rewritten;

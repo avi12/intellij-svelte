@@ -4,8 +4,8 @@
 
 use std::collections::BTreeMap;
 
-use crate::jvm::classes::fields::class_file::{Attribute, ClassFile, Item, Reference};
-use crate::jvm::classes::fields::instructions::{opcodes, parameters, width, Code};
+use crate::jvm::classes::fields::bytecode::class_file::{Attribute, ClassFile, Item, Reference};
+use crate::jvm::classes::fields::bytecode::instructions::{opcodes, parameters, width, Code};
 use crate::jvm::classes::fields::methods::index::Signature;
 use crate::jvm::classes::fields::methods::plan::{direct_side, family_side, received, Moves};
 use crate::jvm::classes::fields::methods::{body, ctor, Method};

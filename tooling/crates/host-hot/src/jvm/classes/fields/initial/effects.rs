@@ -2,10 +2,10 @@
 //! so one the build adds can be run on the objects that live, and a build's copy can stand in the
 //! place of one that already moved.
 
-use crate::jvm::classes::fields::class_file::{Item, Reference};
+use crate::jvm::classes::fields::bytecode::class_file::{Item, Reference};
+use crate::jvm::classes::fields::bytecode::instructions::{opcodes, Code, Instruction};
 use crate::jvm::classes::fields::initial::slice::{constructor_of, Constructor, Statement};
 use crate::jvm::classes::fields::initial::{after_super, is_store, Wanted};
-use crate::jvm::classes::fields::instructions::{opcodes, Code, Instruction};
 
 /// The room the call that takes a statement's place needs: `aload_0` and an `invokestatic`.
 pub(in crate::jvm::classes::fields) const STUB_LENGTH: usize = 4;

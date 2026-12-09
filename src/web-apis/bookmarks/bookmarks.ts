@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { ideLink } from "#src/ide/connection.js";
-import type { BookmarkPlace } from "#src/protocol/areas/web/bookmarks.js";
+import type { BookmarkPlace } from "#src/protocol/areas/web/data/bookmarks.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { changed, created, readTree, removed } from "./bookmark-events.ts";

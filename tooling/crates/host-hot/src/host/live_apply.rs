@@ -1,5 +1,5 @@
 //! Asks the host of a development run to apply what changed on disk
-//! (`host/.../dev/DevContributions.kt`): nothing is rebuilt and the plugin is not reloaded.
+//! (`host/.../dev/contributions/DevContributions.kt`): nothing is rebuilt and the plugin is not reloaded.
 
 use std::collections::BTreeMap;
 use std::path::Path;

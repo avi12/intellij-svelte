@@ -7,7 +7,7 @@ import { deserialize, serialize } from "node:v8";
 
 import { z } from "zod";
 
-import { dataFolder } from "#src/web-apis/runtime/data-folder.js";
+import { dataFolder } from "#src/web-apis/runtime/environment/data-folder.js";
 
 import { decodeKey, encodeKey, rangeClause } from "./keys.ts";
 

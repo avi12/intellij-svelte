@@ -2,8 +2,8 @@ import { rm, stat } from "node:fs/promises";
 import path from "node:path";
 
 import { ideLink } from "#src/ide/connection.js";
-import { TransferFailure, TransferPhase } from "#src/protocol/areas/web/downloads.js";
-import type { TransferEvent } from "#src/protocol/areas/web/downloads.js";
+import { TransferFailure, TransferPhase } from "#src/protocol/areas/web/data/downloads.js";
+import type { TransferEvent } from "#src/protocol/areas/web/data/downloads.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { DownloadHttpMethod, DownloadState, FilenameConflictAction, InterruptReason } from "./enums.ts";

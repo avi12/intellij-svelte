@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 import type { PluginFeatureContext } from "#src/app/feature.js";
-import type { IntentionsOptions } from "#src/pipeline/kinds/language/intentions.js";
-import { IntentionsMessageType, intentionsSchema } from "#src/protocol/areas/language/intentions.js";
+import type { IntentionsOptions } from "#src/pipeline/kinds/language/completion/intentions.js";
+import { IntentionsMessageType, intentionsSchema } from "#src/protocol/areas/language/completion/intentions.js";
 
 import { createProviderRunner } from "./provider-runner.ts";
 

@@ -1,6 +1,6 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import type { CodeVisionOptions } from "#src/pipeline/kinds/language/insight/code-vision.js";
-import { CodeVisionMessageType, codeVisionSchema } from "#src/protocol/areas/language/code-vision.js";
+import { CodeVisionMessageType, codeVisionSchema } from "#src/protocol/areas/language/insight/code-vision.js";
 
 import { createClickRegistry } from "./click-registry.ts";
 import { createProviderRunner } from "./provider-runner.ts";

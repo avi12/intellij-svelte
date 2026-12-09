@@ -1,9 +1,9 @@
 import type { Component } from "svelte";
 
 import type { PluginFeatureContext } from "#src/app/feature.js";
-import { followDocument } from "#src/ide/editor/document-follower.js";
-import { trackEmbedClose } from "#src/ide/editor/embed-closes.js";
-import { createReactiveProps } from "#src/ide/editor/embed-props.js";
+import { followDocument } from "#src/ide/editor/documents/document-follower.js";
+import { trackEmbedClose } from "#src/ide/editor/embeds/embed-closes.js";
+import { createReactiveProps } from "#src/ide/editor/embeds/embed-props.js";
 import type { EditorProps } from "#src/pipeline/kinds/views/editor.js";
 import { customEditorOf } from "#src/protocol/areas/editor/custom-editors.js";
 import { MessageType } from "#src/protocol/names/message-type.js";

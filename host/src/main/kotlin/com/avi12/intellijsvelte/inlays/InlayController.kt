@@ -1,12 +1,12 @@
 package com.avi12.intellijsvelte.inlays
 
-import com.avi12.intellijsvelte.language.DocumentSnapshot
 import com.avi12.intellijsvelte.language.LanguageKind
-import com.avi12.intellijsvelte.language.NodeQuery
-import com.avi12.intellijsvelte.language.ProviderKey
-import com.avi12.intellijsvelte.language.ProviderSpec
-import com.avi12.intellijsvelte.language.Stamp
 import com.avi12.intellijsvelte.language.VersionCache
+import com.avi12.intellijsvelte.language.documents.DocumentSnapshot
+import com.avi12.intellijsvelte.language.documents.NodeQuery
+import com.avi12.intellijsvelte.language.documents.ProviderKey
+import com.avi12.intellijsvelte.language.documents.Stamp
+import com.avi12.intellijsvelte.language.providers.ProviderSpec
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.EDT
 import com.intellij.openapi.application.ModalityState

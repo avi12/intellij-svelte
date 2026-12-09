@@ -1,6 +1,6 @@
 use crate::host::descriptor::restart_reason;
 use crate::host::plan::*;
-use crate::host::snapshot::Snapshot;
+use crate::host::snapshot::{is_applied_script, Snapshot};
 
 const DESCRIPTOR: &str = "src/main/resources/META-INF/plugin.xml";
 const PLATFORM: &str = "com.intellij.modules.platform";
@@ -160,6 +160,21 @@ fn a_pending_change_with_a_changed_jar_descriptor_is_a_restart() {
 fn an_edit_of_the_build_script_swaps_what_it_compiles() {
     let found = changed(&["build.gradle.kts"], ("", ""), true);
     assert_eq!(found.action, Action::Swap { is_applied: false });
+}
+
+#[test]
+fn an_edit_of_an_applied_build_script_swaps_what_it_compiles() {
+    let found = changed(&["gradle/tests.gradle.kts"], ("", ""), true);
+    assert_eq!(found.action, Action::Swap { is_applied: false });
+}
+
+#[test]
+fn an_edit_of_the_wrapper_beside_the_scripts_is_no_code() {
+    assert!(!is_applied_script(
+        "gradle/wrapper/gradle-wrapper.properties"
+    ));
+    assert!(!is_applied_script("gradle/notes.txt"));
+    assert!(is_applied_script("gradle/dev-run.gradle.kts"));
 }
 
 #[test]

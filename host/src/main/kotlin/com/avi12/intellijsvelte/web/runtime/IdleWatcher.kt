@@ -4,9 +4,9 @@ import com.avi12.intellijsvelte.ide.IdeContext
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.wire.Field
-import com.avi12.intellijsvelte.wire.web.IdleStateName
-import com.avi12.intellijsvelte.wire.web.RuntimeField
 import com.avi12.intellijsvelte.wire.web.RuntimeMessage
+import com.avi12.intellijsvelte.wire.web.runtime.IdleStateName
+import com.avi12.intellijsvelte.wire.web.runtime.RuntimeField
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.util.Disposer
 import kotlinx.coroutines.Job

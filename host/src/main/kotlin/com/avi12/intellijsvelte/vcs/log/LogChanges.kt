@@ -4,7 +4,7 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
-import com.avi12.intellijsvelte.vcs.HostRevision
+import com.avi12.intellijsvelte.vcs.history.HostRevision
 import com.avi12.intellijsvelte.wire.Field
 import com.intellij.openapi.vcs.changes.Change
 import com.intellij.openapi.vcs.changes.ContentRevision

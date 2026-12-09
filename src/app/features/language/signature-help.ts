@@ -2,7 +2,10 @@ import { z } from "zod";
 
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import type { SignatureHelpOptions } from "#src/pipeline/kinds/language/insight/signature-help.js";
-import { signatureHelpAnswerSchema, SignatureHelpMessageType } from "#src/protocol/areas/language/signature-help.js";
+import {
+  signatureHelpAnswerSchema,
+  SignatureHelpMessageType
+} from "#src/protocol/areas/language/completion/signature-help.js";
 
 import { createProviderRunner } from "./provider-runner.ts";
 

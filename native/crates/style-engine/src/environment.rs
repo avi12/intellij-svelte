@@ -3,7 +3,7 @@
 
 use serde::Deserialize;
 
-use crate::schema::{Name, Positive};
+use crate::model::schema::{Name, Positive};
 
 /// The size of a surface the host has not reported yet.
 pub const UNKNOWN_SIZE: f64 = f64::INFINITY;

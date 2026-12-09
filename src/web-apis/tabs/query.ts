@@ -1,4 +1,4 @@
-import type { TabsSnapshot } from "#src/protocol/areas/web/tabs.js";
+import type { TabsSnapshot } from "#src/protocol/areas/web/windows/tabs.js";
 
 import { WINDOW_ID_CURRENT } from "./arguments.ts";
 import { allTabs } from "./snapshot.ts";

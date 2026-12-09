@@ -1,7 +1,7 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
 import type { TypingRulesOptions } from "#src/pipeline/kinds/language/editing/typing.js";
-import { typedAnswerSchema, TypingMessageType } from "#src/protocol/areas/language/typing.js";
+import { typedAnswerSchema, TypingMessageType } from "#src/protocol/areas/language/completion/typing.js";
 
 const NOTHING = { edits: [] };
 

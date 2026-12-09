@@ -15,14 +15,14 @@ import {
 
 import { CODE_STYLE_PROPERTY, codeStyleKind, INDENT_OPTIONS_CLASS, RIGHT_MARGIN_CLASS } from "./code-style.ts";
 import { FORMATTER_PROPERTY, formatterKind, FORMATTING_SERVICE_CLASS } from "./formatter.ts";
-import { POSTFIX_PROPERTY, POSTFIX_PROVIDER_CLASS, postfixKind } from "./postfix.ts";
 import {
   INLINE_HANDLER_CLASS,
   REFACTORING_PROPERTY,
   REFACTORING_SUPPORT_CLASS,
   refactoringKind
-} from "./refactoring.ts";
-import { RENAME_HANDLER_CLASS, RENAME_PROPERTY, renameKind } from "./rename.ts";
+} from "./refactoring/refactoring.ts";
+import { RENAME_HANDLER_CLASS, RENAME_PROPERTY, renameKind } from "./refactoring/rename.ts";
+import { POSTFIX_PROPERTY, POSTFIX_PROVIDER_CLASS, postfixKind } from "./templates/postfix.ts";
 
 test("postfix registers its provider once per language and lists the templates for the host", async () => {
   const planned = await plan({

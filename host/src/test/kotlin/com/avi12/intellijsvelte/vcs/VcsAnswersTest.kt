@@ -1,6 +1,9 @@
 package com.avi12.intellijsvelte.vcs
 
 import com.avi12.intellijsvelte.json.JsonReader
+import com.avi12.intellijsvelte.vcs.requests.FileChangeStatus
+import com.avi12.intellijsvelte.vcs.requests.fileChangesOf
+import com.avi12.intellijsvelte.vcs.requests.historyOf
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test

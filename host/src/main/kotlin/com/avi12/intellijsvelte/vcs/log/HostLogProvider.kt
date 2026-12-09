@@ -1,10 +1,10 @@
 package com.avi12.intellijsvelte.vcs.log
 
 import com.avi12.intellijsvelte.json.toJson
-import com.avi12.intellijsvelte.language.ProviderChanges
+import com.avi12.intellijsvelte.language.providers.ProviderChanges
 import com.avi12.intellijsvelte.vcs.HostVcs
-import com.avi12.intellijsvelte.vcs.VcsRequests
-import com.avi12.intellijsvelte.vcs.VcsTimeout
+import com.avi12.intellijsvelte.vcs.requests.VcsRequests
+import com.avi12.intellijsvelte.vcs.requests.VcsTimeout
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
 import com.intellij.openapi.Disposable

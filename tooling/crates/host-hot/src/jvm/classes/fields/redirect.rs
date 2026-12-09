@@ -3,10 +3,10 @@
 
 use std::collections::BTreeSet;
 
-use crate::jvm::classes::fields::class_file::{Attribute, ClassFile, Item, Reference};
+use crate::jvm::classes::fields::bytecode::class_file::{Attribute, ClassFile, Item, Reference};
+use crate::jvm::classes::fields::bytecode::instructions::{decode, opcodes};
 use crate::jvm::classes::fields::groups::{self, Needs, Planned};
 use crate::jvm::classes::fields::initial::{code_of, initial_value, Wanted, NEEDS_PARAMETER};
-use crate::jvm::classes::fields::instructions::{decode, opcodes};
 use crate::jvm::classes::fields::names::{FIELDS_ATTRIBUTE, STATE_DESCRIPTOR, STATE_FIELD};
 use crate::jvm::classes::fields::plan::{Classes, Key, Plan, Target};
 use crate::jvm::classes::fields::synth::{accessor_class, delegate_class, Delegated, Field};

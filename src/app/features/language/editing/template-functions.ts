@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
-import type { TemplateFunctionsOptions } from "#src/pipeline/kinds/language/editing/template-functions.js";
+import type { TemplateFunctionsOptions } from "#src/pipeline/kinds/language/editing/templates/template-functions.js";
 import { TemplateFunctionMessageType } from "#src/protocol/areas/language/editing/template-functions.js";
 
 const answerSchema = z.preprocess(value => value ?? null, z.string().nullable());

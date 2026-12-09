@@ -3,8 +3,8 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { ideLink } from "#src/ide/connection.js";
-import { ChooserMode } from "#src/protocol/areas/web/files.js";
-import type { ChooseFiles } from "#src/protocol/areas/web/files.js";
+import { ChooserMode } from "#src/protocol/areas/web/data/files.js";
+import type { ChooseFiles } from "#src/protocol/areas/web/data/files.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { FileSystemHandleKind, WellKnownDirectory } from "./enums.ts";

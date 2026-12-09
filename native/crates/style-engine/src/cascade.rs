@@ -10,7 +10,7 @@ use std::collections::HashMap;
 
 use crate::environment::Environment;
 use crate::javascript::object::{JsObject, WireValue};
-use crate::tree::Tree;
+use crate::model::tree::Tree;
 use crate::values::keys::{engine, wire as keys};
 use crate::values::properties::{is_engine_key, is_inherited_key};
 use apply::Application;

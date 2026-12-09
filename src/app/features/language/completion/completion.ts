@@ -1,7 +1,7 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
-import type { CompletionOptions } from "#src/pipeline/kinds/language/completion.js";
-import { CompletionMessageType, completionResultSchema } from "#src/protocol/areas/language/completion.js";
+import type { CompletionOptions } from "#src/pipeline/kinds/language/completion/completion.js";
+import { CompletionMessageType, completionResultSchema } from "#src/protocol/areas/language/completion/completion.js";
 
 import { shareImages } from "./completion-images.ts";
 

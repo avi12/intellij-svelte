@@ -1,11 +1,11 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
-import type { ColorChange, ColorsOptions } from "#src/pipeline/kinds/language/colors.js";
+import type { ColorChange, ColorsOptions } from "#src/pipeline/kinds/language/insight/colors.js";
 import {
   colorPresentationSchema,
   ColorsMessageType,
   documentColorsSchema
-} from "#src/protocol/areas/language/colors.js";
+} from "#src/protocol/areas/language/insight/colors.js";
 
 type Provider = Pick<ColorsOptions, "run" | "present">;
 

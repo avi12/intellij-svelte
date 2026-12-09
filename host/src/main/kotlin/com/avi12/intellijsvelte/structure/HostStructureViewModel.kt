@@ -1,7 +1,7 @@
 package com.avi12.intellijsvelte.structure
 
 import com.avi12.intellijsvelte.cosmetics.IconResolver
-import com.avi12.intellijsvelte.language.ProviderChanges
+import com.avi12.intellijsvelte.language.providers.ProviderChanges
 import com.intellij.ide.projectView.PresentationData
 import com.intellij.ide.structureView.StructureViewTreeElement
 import com.intellij.ide.structureView.TextEditorBasedStructureViewModel
