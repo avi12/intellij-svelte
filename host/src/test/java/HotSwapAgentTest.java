@@ -38,9 +38,9 @@ class HotSwapAgentTest {
 
   @Test
   void onlyTheLoaderOfThePluginFolderIsItsOwn(@TempDir Path own, @TempDir Path other) {
-    assertTrue(HotSwapAgent.loads(new FakeLoader(own), own));
-    assertFalse(HotSwapAgent.loads(new FakeLoader(other), own));
-    assertFalse(HotSwapAgent.loads(ClassLoader.getSystemClassLoader(), own));
+    assertTrue(HotSwapSwap.loads(new FakeLoader(own), own));
+    assertFalse(HotSwapSwap.loads(new FakeLoader(other), own));
+    assertFalse(HotSwapSwap.loads(ClassLoader.getSystemClassLoader(), own));
   }
 
   /** The class path of the IDE's plugin class loader, as far as the agent asks it. */
@@ -92,7 +92,7 @@ class HotSwapAgentTest {
     Files.writeString(source.resolve("installed.txt"), installed.toString());
     Files.writeString(source.resolve("next.jar"), "new");
 
-    HotSwapAgent.mirror(source, own, root.resolve("frontend"));
+    HotSwapFollower.mirror(source, own, root.resolve("frontend"));
 
     assertEquals(mine.toString(), Files.readString(own.resolve("installed.txt")));
     assertEquals("new", Files.readString(own.resolve("next.jar")));
