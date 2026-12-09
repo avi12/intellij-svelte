@@ -92,6 +92,7 @@ function describePoint(point: ExtensionPoint) {
   return [
     `Bean \`${point.beanClass ?? ""}\``,
     `The IDE itself registers ${point.uses}`,
+    ...(point.onlyIn === undefined ? [] : [`Only in ${point.onlyIn} builds`]),
     ...(point.declaringPlugin === PLATFORM_PLUGIN
       ? []
       : [`Declared by the plugin \`${point.declaringPlugin}\`, which the plugin must depend on`]),
