@@ -355,3 +355,29 @@ fn remapped_paths_update_their_importers_and_the_new_folder_is_watched() {
     assert!(code.contains(target.as_str()), "{code}");
     assert!(session.take_uncovered().contains(&target));
 }
+
+#[test]
+fn a_removed_file_is_answered_for_by_the_module_that_imported_it() {
+    let (project, mut session) = accepting();
+    project.write("format.ts", "import \"./helper\";");
+    project.write("helper.ts", "export const a = 1;");
+    change(&mut session, &project, "format.ts");
+    fetch(&mut session, project.id("helper.ts"));
+    applied(&mut session, true);
+    std::fs::remove_file(project.root().join("helper.ts")).unwrap();
+    // A removal is structural: the watcher says so, and the imports are resolved again
+    let batch = Batch {
+        paths: BTreeSet::from([project.root().join("helper.ts")]),
+        is_structural: true,
+    };
+    session.change(&batch).unwrap();
+    // The removed file is never asked for: its importer is, and no longer has code to send
+    let sent = last(&session);
+    let importer = project.id("format.ts").to_string();
+    let invalidated = sent["invalidated"].as_array().unwrap();
+    assert!(
+        invalidated.iter().any(|id| id == importer.as_str()),
+        "{sent}"
+    );
+    assert!(!sent.to_string().contains("helper"), "{sent}");
+}
