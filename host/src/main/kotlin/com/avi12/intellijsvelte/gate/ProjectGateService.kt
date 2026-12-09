@@ -47,11 +47,14 @@ class ProjectGateService(
       return isKnownActive ?: runReadActionBlocking { current.isActive(facts()) }.also { isKnownActive = it }
     }
 
+  /** Whether trusting the project could still make the plugin active. */
+  val isAwaitingTrust: Boolean
+    get() = gate?.isTrustRequired == true && !TrustedProjects.isProjectTrusted(project)
+
   /**
    * Runs [start] now, or, for a plugin that waits for trust in a project not trusted yet, once the user trusts it.
    */
   fun onceAllowedToRun(start: () -> Unit) {
-    val isAwaitingTrust = gate?.isTrustRequired == true && !TrustedProjects.isProjectTrusted(project)
     if (!isAwaitingTrust) {
       start()
       return

@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.run.console
 
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
@@ -15,7 +16,7 @@ internal data class ConsoleLink(
   val path: String?,
   val line: Int,
   val column: Int,
-  val clickId: String?
+  val isClickable: Boolean
 ) {
   companion object {
     /** Reads the answer to `consoleLinks`; a link outside the line is dropped. */
@@ -34,7 +35,7 @@ internal data class ConsoleLink(
           value.member(Field.PATH).stringOrNull(),
           value.member(Field.LINE).intOrNull() ?: 0,
           value.member(Field.COLUMN).intOrNull() ?: 0,
-          value.member(Field.CLICK_ID).stringOrNull()
+          value.member(Field.IS_CLICKABLE).booleanOrNull() == true
         ).takeIf { isInside }
       }
 

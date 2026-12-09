@@ -55,6 +55,13 @@ export const configSchema = z.object({
   prebuild: z.string().min(1).optional(),
   /** Folders beside the project (relative to it) whose sources the plugin imports, such as a `shared/` folder: `dev` generates the host again when a file in one changes. */
   watch: z.array(z.string().min(1)).readonly().default([]),
+  /**
+   * Remote development in split mode: the screen runs on the user's machine while the app and the project stay on the
+   * host, so typing and clicking in the plugin's UI do not wait for the network. `false` by default.
+   *
+   * @see https://plugins.jetbrains.com/docs/intellij/split-mode-and-remote-development.html
+   */
+  splitMode: z.boolean().optional(),
   /** The folder the build writes to. */
   outDir: z.string().min(1).default(".intellij-svelte"),
   /** The reflective bridge: whether `@ApiStatus.Internal` members may be called, and classes to write typings for. */

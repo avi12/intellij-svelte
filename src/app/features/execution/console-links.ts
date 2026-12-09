@@ -1,5 +1,4 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
-import { createClickRegistry } from "#src/app/features/language/click-registry.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
 import type { ConsoleLinksOptions } from "#src/pipeline/kinds/execution/console-links.js";
 import { ConsoleLinksMessageType, consoleLinksSchema } from "#src/protocol/areas/execution/console-links.js";
@@ -18,23 +17,41 @@ export function consoleLinksFeature(providers: Readonly<Record<string, Pick<Cons
       kind: "console-links",
       providers
     });
-    const clicks = createClickRegistry();
+    async function linksOf({ provider, text }: { provider: string; text: string }) {
+      await connected;
+      let handlers: readonly (() => unknown)[] = [];
+      const links = await answer({
+        provider,
+        schema: consoleLinksSchema,
+        fallback: [],
+        async call({ run }) {
+          const found = (await run(text)) ?? [];
+          handlers = found.map(({ onClick }) => onClick ?? (() => undefined));
+          return found.map(({ onClick, ...item }) => ({
+            ...item,
+            isClickable: onClick !== undefined
+          }));
+        }
+      });
+      return {
+        links,
+        handlers
+      };
+    }
+
     const stops = [
-      link.onMessage(ConsoleLinksMessageType.CONSOLE_LINKS, async ({ data: { provider, text } }) => {
-        await connected;
-        return answer({
-          provider,
-          schema: consoleLinksSchema,
-          fallback: [],
-          call: async ({ run }) =>
-            clicks.keep({
-              key: `${provider}:${text}`,
-              items: (await run(text)) ?? []
-            })
-        });
+      link.onMessage(ConsoleLinksMessageType.CONSOLE_LINKS, async ({ data }) => {
+        const { links } = await linksOf(data);
+        return links;
       }),
-      link.onMessage(ConsoleLinksMessageType.CONSOLE_LINK_CLICK, async ({ data: { clickId } }) => {
-        await clicks.click(clickId);
+      // The provider runs again, so a line printed before an edit runs the edited handler
+      link.onMessage(ConsoleLinksMessageType.CONSOLE_LINK_CLICK, async ({ data: { provider, text, start, end } }) => {
+        const { links, handlers } = await linksOf({
+          provider,
+          text
+        });
+        const iClicked = links.findIndex(found => found.start === start && found.end === end);
+        await handlers[iClicked]?.();
       })
     ];
     return () => {

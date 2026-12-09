@@ -20,6 +20,12 @@ export type ExtractionContext = DocumentPosition & TextRange & { readonly name: 
 
 type Extraction = (context: ExtractionContext) => RefactoringAnswer;
 
+/** What a move is given: the caret or selection, and the destination the user typed as `name`. */
+export type MoveContext = ExtractionContext;
+
+/** What a change of signature is given: the caret, and the new signature the user typed as `name`. */
+export type SignatureContext = ExtractionContext;
+
 type Inlining = (position: DocumentPosition) => RefactoringAnswer;
 
 function optionalFunction<Run extends (input: never) => unknown>(name: string) {
@@ -35,7 +41,9 @@ const refactoringOptionsSchema = z
     [RefactoringAction.EXTRACT_VARIABLE]: optionalFunction<Extraction>(RefactoringAction.EXTRACT_VARIABLE),
     [RefactoringAction.EXTRACT_METHOD]: optionalFunction<Extraction>(RefactoringAction.EXTRACT_METHOD),
     [RefactoringAction.INTRODUCE_CONSTANT]: optionalFunction<Extraction>(RefactoringAction.INTRODUCE_CONSTANT),
-    [RefactoringAction.INLINE]: optionalFunction<Inlining>(RefactoringAction.INLINE)
+    [RefactoringAction.INLINE]: optionalFunction<Inlining>(RefactoringAction.INLINE),
+    [RefactoringAction.MOVE]: optionalFunction<Extraction>(RefactoringAction.MOVE),
+    [RefactoringAction.CHANGE_SIGNATURE]: optionalFunction<Extraction>(RefactoringAction.CHANGE_SIGNATURE)
   })
   .refine(
     options => Object.values(RefactoringAction).some(action => options[action] !== undefined),
@@ -51,6 +59,9 @@ export const REFACTORING_SUPPORT_CLASS = hostClass("refactoring.HostRefactoringS
 /** The host's handler of the IDE's Inline action. */
 export const INLINE_HANDLER_CLASS = hostClass("refactoring.HostInlineHandler");
 
+/** The host's handler of the IDE's Move action. */
+export const MOVE_HANDLER_CLASS = hostClass("refactoring.HostMoveHandler");
+
 /** The key of `intellij-svelte.properties` the host reads the refactorings from. */
 export const REFACTORING_PROPERTY = "refactoring";
 const EXPORT_NAME = "refactoring";
@@ -60,7 +71,7 @@ interface PlannedRefactoring extends PlannedProvider {
   readonly actions: readonly string[];
 }
 
-/** `<name>.refactoring.ts`: Extract Variable, Extract Method, Introduce Constant and Inline, as text edits. */
+/** `<name>.refactoring.ts`: Extract, Introduce Constant, Inline, Move and Change Signature, as text edits. */
 export const refactoringKind = {
   kind: "refactoring",
   pattern: /^(?<name>[\w-]+)\.refactoring$/u,
@@ -96,6 +107,13 @@ export const refactoringKind = {
             }
           })
         ),
+        element({
+          name: "refactoring.moveHandler",
+          attributes: {
+            implementation: MOVE_HANDLER_CLASS,
+            order: "first"
+          }
+        }),
         element({
           name: "inlineActionHandler",
           attributes: {

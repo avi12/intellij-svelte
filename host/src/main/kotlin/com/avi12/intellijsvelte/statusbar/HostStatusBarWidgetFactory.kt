@@ -2,6 +2,8 @@ package com.avi12.intellijsvelte.statusbar
 
 import com.avi12.intellijsvelte.gate.ProjectGateService
 import com.avi12.intellijsvelte.process.HostService
+import com.avi12.intellijsvelte.split.SplitSide
+import com.avi12.intellijsvelte.split.splitSide
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.wm.StatusBar
@@ -22,7 +24,8 @@ open class HostStatusBarWidgetFactory(
 
   override fun getDisplayName(): String = displayName
 
-  override fun isAvailable(project: Project): Boolean = project.service<ProjectGateService>().isActive
+  override fun isAvailable(project: Project): Boolean =
+    splitSide() != SplitSide.BACKEND && project.service<ProjectGateService>().isActive
 
   override fun createWidget(project: Project): StatusBarWidget {
     project.service<HostService>().ensureStarted()

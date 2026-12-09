@@ -1,6 +1,6 @@
 import { HostPlace } from "#src/manifest/files.js";
 import { element } from "#src/pipeline/descriptor/xml.js";
-import { hostClass, PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
+import { hostClass, PACKAGE_NAME, TEST_RUNNER_MODULE } from "#src/pipeline/host/host-contract.js";
 import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKindDefinition, HostFile } from "#src/pipeline/kinds/definition.js";
 import { iconHostFiles, planIcon } from "#src/pipeline/kinds/icon-resource.js";
@@ -42,6 +42,13 @@ interface PlannedRunConfiguration {
   readonly filePatterns: readonly string[];
   readonly gutterFilePatterns: readonly string[];
   readonly hasEditor: boolean;
+  /** Present when runs of the type show a test results tree. */
+  readonly tests:
+    | {
+        readonly hasReporter: boolean;
+        readonly canRerunFailed: boolean;
+      }
+    | undefined;
   /** The files a breakpoint can be set in; none for a type with no `debug`. */
   readonly debugFilePatterns: readonly string[];
   readonly runnerId: string;
@@ -80,7 +87,7 @@ export const runConfigurationKind = {
   exportName: EXPORT_NAME,
   optionsSchema: runConfigurationSchema,
   async plan({ entrypoint: { name: type, file }, config, readOptions }) {
-    const { name = type, description = name, icon, editor, producer, debug, gutter } = await readOptions();
+    const { name = type, description = name, icon, editor, producer, debug, gutter, tests } = await readOptions();
     return {
       type,
       id: `${config.manifest.id}.run.${type}`,
@@ -94,12 +101,19 @@ export const runConfigurationKind = {
       filePatterns: producer?.filePatterns ?? [],
       gutterFilePatterns: gutter?.filePatterns ?? [],
       hasEditor: editor !== undefined,
+      tests: tests && {
+        hasReporter: tests.reporter !== undefined,
+        canRerunFailed: tests.rerunFailed !== undefined
+      },
       debugFilePatterns: debug?.filePatterns ?? [],
       runnerId: `${config.manifest.id}.debugRunner`,
       file
     };
   },
   pluginXml: planned => ({
+    ...(planned.some(({ tests }) => tests !== undefined) && {
+      dependencies: [TEST_RUNNER_MODULE]
+    }),
     extensions: [
       ...planned
         .filter(({ debugFilePatterns }) => debugFilePatterns.length > 0)

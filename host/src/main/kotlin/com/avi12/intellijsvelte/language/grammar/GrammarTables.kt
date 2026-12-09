@@ -115,13 +115,30 @@ internal data class BracePairTokens(
   val close: Int
 )
 
-/** The formatter's rules: the node types indented and the tokens spaced. */
+/** When the items of a node go on lines of their own, as `WrapStyle` of `intellij-svelte/grammar` spells it. */
+internal enum class WrapStyle(
+  val wireName: String
+) {
+  IF_LONG("ifLong"),
+  CHOP_DOWN("chopDown"),
+  ALWAYS("always")
+}
+
+/** The other language of a template language: the token whose text it is. */
+internal data class TemplateRules(
+  val content: Int,
+  val language: String
+)
+
+/** The formatter's rules: the node types indented, wrapped and aligned, and the tokens spaced. */
 internal data class FormatRules(
   val indent: Set<String>,
   val spaceBefore: Set<Int>,
   val spaceAfter: Set<Int>,
   val noSpaceBefore: Set<Int>,
-  val noSpaceAfter: Set<Int>
+  val noSpaceAfter: Set<Int>,
+  val wrap: Map<String, WrapStyle> = emptyMap(),
+  val align: Set<String> = emptySet()
 )
 
 /** What names are: who declares and uses them, and how far they are seen. */
@@ -143,7 +160,8 @@ internal data class OutlineRules(
 internal data class EditingRules(
   val format: FormatRules? = null,
   val quotes: Set<Char> = emptySet(),
-  val sample: String? = null
+  val sample: String? = null,
+  val template: TemplateRules? = null
 )
 
 internal class GrammarTables(

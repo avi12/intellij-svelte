@@ -1,11 +1,14 @@
 package com.avi12.intellijsvelte.dev.internal
 
 import com.avi12.intellijsvelte.dev.Contribution
+import com.avi12.intellijsvelte.dev.ContributionKind
 import com.avi12.intellijsvelte.dev.pluginLoader
 import com.avi12.intellijsvelte.dev.register.Withdrawals
 import com.avi12.intellijsvelte.dev.register.areasOf
 import com.avi12.intellijsvelte.dev.register.instantiate
+import com.intellij.ide.plugins.cl.PluginAwareClassLoader
 import com.intellij.openapi.extensions.ExtensionPoint
+import com.intellij.openapi.extensions.impl.ExtensionsAreaImpl
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.JDOMUtil
 import com.intellij.util.xmlb.XmlSerializer
@@ -40,11 +43,27 @@ internal class InternalWithdrawals : Withdrawals {
     contribution: Contribution,
     projects: List<Project>
   ) {
+    val isOwnPoint = contribution.kind == ContributionKind.EXTENSION_POINT
+    if (isOwnPoint) {
+      withdrawPoint(contribution, projects)
+      return
+    }
     val name = contribution.point ?: error("names no extension point")
     val isMatch = matcherOf(contribution, JDOMUtil.load(contribution.xml))
     for ((area, _) in areasOf(contribution, projects)) {
       val point: ExtensionPoint<Any> = area.getExtensionPointIfRegistered(name) ?: continue
       point.extensionList.firstOrNull(isMatch)?.let(point::unregisterExtension)
+    }
+  }
+
+  private fun withdrawPoint(
+    contribution: Contribution,
+    projects: List<Project>
+  ) {
+    val declared = JDOMUtil.load(contribution.xml).getAttributeValue("name") ?: error("names no extension point")
+    val owner = (pluginLoader as PluginAwareClassLoader).pluginId
+    for ((area, _) in areasOf(contribution, projects)) {
+      (area as ExtensionsAreaImpl).unregisterExtensionPoint("${owner.idString}.$declared")
     }
   }
 }

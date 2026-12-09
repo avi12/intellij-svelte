@@ -1,5 +1,10 @@
 import { BuildStepStatus } from "#src/protocol/areas/project/build-system.js";
-import type { BuildStep, BuildStepOptions, BuildStepProgress } from "#src/protocol/areas/project/build-system.js";
+import type {
+  BuildProblem,
+  BuildStep,
+  BuildStepOptions,
+  BuildStepProgress
+} from "#src/protocol/areas/project/build-system.js";
 
 /** One change of a step, as the host is told. */
 export interface StepUpdate {
@@ -15,6 +20,7 @@ export interface StepUpdate {
 export interface StepSink {
   step(update: StepUpdate): void;
   output(output: { stepId: string; text: string; isError: boolean }): void;
+  problem(problem: BuildProblem & { stepId: string }): void;
 }
 
 function messageOf(error: unknown) {
@@ -63,6 +69,11 @@ export function createStepRunner({ sink, signal }: { sink: StepSink; signal: Abo
           stepId,
           text,
           isError: true
+        }),
+      problem: problem =>
+        sink.problem({
+          ...problem,
+          stepId
         }),
       progress: progress => report({ progress }),
       skip() {

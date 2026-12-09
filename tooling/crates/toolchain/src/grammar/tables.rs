@@ -1,8 +1,10 @@
 //! The compiled grammar, as the host's `GrammarTables.kt` reads it.
 
+use std::collections::BTreeMap;
+
 use serde::Serialize;
 
-use crate::grammar::input::{NamedRule, TokenColor};
+use crate::grammar::input::{NamedRule, TokenColor, WrapStyle};
 
 /// The format of the tables, which the host checks.
 pub(super) const TABLES_VERSION: u32 = 2;
@@ -39,6 +41,18 @@ pub struct Tables {
     /// The text of the color settings page.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sample: Option<String>,
+    /// The other language of a template language.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub template: Option<CompiledTemplate>,
+}
+
+/// The other language of a template language, with the token resolved.
+#[derive(Debug, Serialize)]
+pub struct CompiledTemplate {
+    /// The index of the token whose text is that language.
+    pub content: usize,
+    /// The IDE's id of the language.
+    pub language: String,
 }
 
 /// The formatter's rules, with the tokens resolved to indexes.
@@ -55,6 +69,12 @@ pub struct CompiledFormat {
     pub no_space_before: Vec<usize>,
     /// Tokens with nothing after.
     pub no_space_after: Vec<usize>,
+    /// Node types whose items wrap.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub wrap: BTreeMap<String, WrapStyle>,
+    /// Node types whose items line up.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub align: Vec<String>,
 }
 
 /// What the parser does with a token.

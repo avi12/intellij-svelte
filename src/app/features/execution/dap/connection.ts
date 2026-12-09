@@ -1,14 +1,11 @@
-// The Debug Adapter Protocol's base protocol: JSON messages behind a `Content-Length` header, requests answered by
-// responses, and events of the adapter's own.
+// A conversation over the Debug Adapter Protocol: requests answered by responses, and events of the adapter's own.
 
 import type { Readable, Writable } from "node:stream";
 
 import { z } from "zod";
 
+import { readFrames, writeFrame } from "./framing.ts";
 import { DapMessageType } from "./names.ts";
-
-const HEADER_END = "\r\n\r\n";
-const LENGTH_HEADER = /Content-Length: *(?<length>\d+)/iu;
 
 const messageSchema = z.discriminatedUnion("type", [
   z.object({
@@ -60,17 +57,20 @@ export function connectDebugAdapter({
   onMalformed(reason: string): void;
 }) {
   const waiting = new Map<number, Waiting>();
-  let buffered = Buffer.alloc(0);
   let sequence = 1;
   let closedBecause: string | null = null;
 
   function send(message: Record<string, unknown>) {
-    const text = JSON.stringify({
-      ...message,
-      seq: sequence
-    });
-    output.write(`Content-Length: ${Buffer.byteLength(text)}${HEADER_END}${text}`);
+    const seq = sequence;
+    // Counted first: an adapter in this process answers within the write, and what hears it may send
     sequence += 1;
+    writeFrame({
+      output,
+      message: {
+        ...message,
+        seq
+      }
+    });
   }
 
   function receive(text: string) {
@@ -119,36 +119,10 @@ export function connectDebugAdapter({
     }
   }
 
-  function readMessages() {
-    for (;;) {
-      const headerEnd = buffered.indexOf(HEADER_END);
-      if (headerEnd === -1) {
-        return;
-      }
-
-      const header = buffered.subarray(0, headerEnd).toString();
-      const length = Number(LENGTH_HEADER.exec(header)?.groups?.["length"]);
-      const bodyStart = headerEnd + HEADER_END.length;
-      if (Number.isNaN(length)) {
-        onMalformed(`the adapter sent a header with no Content-Length: ${header}`);
-        buffered = buffered.subarray(bodyStart);
-        continue;
-      }
-
-      const isWhole = buffered.length >= bodyStart + length;
-      if (!isWhole) {
-        return;
-      }
-
-      const text = buffered.subarray(bodyStart, bodyStart + length).toString();
-      buffered = buffered.subarray(bodyStart + length);
-      receive(text);
-    }
-  }
-
-  input.on("data", (chunk: Buffer) => {
-    buffered = Buffer.concat([buffered, chunk]);
-    readMessages();
+  readFrames({
+    input,
+    onText: receive,
+    onMalformed: reason => onMalformed(`the adapter sent ${reason}`)
   });
 
   return {

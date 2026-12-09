@@ -135,7 +135,8 @@ export function defineSdk(options: SdkOptions) {
 
 /**
  * A facet, from `<name>.facet.ts`: a mark on a module that says it uses your framework. With `detect`, the IDE offers
- * to add it to a module that holds a file of that name. Read a module's facets with `intellij-svelte/bridge`.
+ * to add it to a module that holds a file of that name. `settings` names a `<name>.settings.svelte` page to show as
+ * the facet's tab. Read a module's facets with `intellij-svelte/bridge`.
  *
  * @example
  * export const facet = defineFacet({

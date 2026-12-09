@@ -14,3 +14,4 @@ export {
   replaceRunConfigurationInDevelopment,
   runConfigurationsFeature
 } from "./app/features/execution/run-configurations.ts";
+export { ideTestsFeature, replaceIdeTestsInDevelopment } from "./app/features/execution/tests/ide-tests.ts";

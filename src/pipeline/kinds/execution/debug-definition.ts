@@ -2,6 +2,8 @@
 
 import { z } from "zod";
 
+import type { DebuggerFactory } from "./debugger-definition.ts";
+
 /** Whether the adapter starts the program or joins one that runs: the Debug Adapter Protocol's two requests. */
 export const DebugRequest = {
   LAUNCH: "launch",
@@ -11,9 +13,10 @@ export const DebugRequest = {
 /** One of `DebugRequest`'s values. */
 export type DebugRequest = (typeof DebugRequest)[keyof typeof DebugRequest];
 
-/** An adapter the plugin starts (it speaks on stdin and stdout), or one already listening on a port. */
+/** A debugger of the plugin's own, an adapter it starts (speaking on stdin and stdout), or one listening on a port. */
 const adapterSchema = z.union(
   [
+    z.custom<DebuggerFactory>(value => typeof value === "function"),
     z.object({
       command: z.string().min(1),
       args: z.array(z.string()).optional(),
@@ -25,7 +28,7 @@ const adapterSchema = z.union(
       host: z.string().min(1).optional()
     })
   ],
-  { error: "adapter is { command, args } to start one, or { port } to join one" }
+  { error: "adapter is defineDebugger(...), { command, args } to start one, or { port } to join one" }
 );
 
 /** What `debug.start` returns: the adapter, and the arguments of its `launch` or `attach` request. */

@@ -3,7 +3,10 @@ import type { FormatterOptions } from "#src/pipeline/kinds/language/editing/form
 import type { PostfixOptions } from "#src/pipeline/kinds/language/editing/postfix.js";
 import type { RefactoringOptions } from "#src/pipeline/kinds/language/editing/refactoring.js";
 import type { RenameOptions } from "#src/pipeline/kinds/language/editing/rename.js";
+import type { SurroundOptions } from "#src/pipeline/kinds/language/editing/surround.js";
+import type { TemplateFunctionsOptions } from "#src/pipeline/kinds/language/editing/template-functions.js";
 import type { TypingRulesOptions } from "#src/pipeline/kinds/language/editing/typing.js";
+import type { HierarchyOptions } from "#src/pipeline/kinds/language/insight/hierarchy.js";
 
 // The editing features: postfix templates, rename, formatting and code style.
 // Like the language providers, each is one file that names the files it covers.
@@ -79,7 +82,8 @@ export function defineCodeStyle(options: CodeStyleOptions) {
 }
 
 /**
- * Extract Variable, Extract Method, Introduce Constant and Inline, from `<name>.refactoring.ts`. An extraction is given
+ * Extract Variable, Extract Method, Introduce Constant, Inline, Move (`move`, given the destination) and Change
+ * Signature (`changeSignature`, given the new signature), from `<name>.refactoring.ts`. An extraction is given
  * the selection as `start` and `end` and the `name` the user typed; `inline` is given the caret. Each returns edits as a
  * rename does, or `{ error }`. Safe Delete needs a `grammar` language.
  *
@@ -110,5 +114,55 @@ export function defineRefactorings(options: RefactoringOptions) {
  * @see https://plugins.jetbrains.com/docs/intellij/additional-minor-features.html
  */
 export function defineTypingRules(options: TypingRulesOptions) {
+  return options;
+}
+
+/**
+ * Surround With (Ctrl+Alt+T) templates, from `<name>.surround.ts`: the selection becomes what the template's `run`
+ * returns, as text or as `{ text, caret }`.
+ *
+ * @example
+ * export const surround = defineSurroundTemplates({
+ *   filePatterns: ["*.js"], languages: ["JavaScript"],
+ *   templates: { block: { description: "{ }", run: ({ selection }) => `{\n${selection}\n}` } }
+ * });
+ * @param options - The files, their languages and the templates by key.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/surround-with.html
+ */
+export function defineSurroundTemplates(options: SurroundOptions) {
+  return options;
+}
+
+/**
+ * Functions for the variables of live templates, from `<name>.template-functions.ts`: a template writes
+ * `expression="shout(NAME)"`. The IDE waits for the answer as the user types, so answer at once.
+ *
+ * @example
+ * export const templateFunctions = defineTemplateFunctions({
+ *   functions: { shout: { run: ({ args: [text = ""] }) => text.toUpperCase() } }
+ * });
+ * @param options - The functions by name.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/providing-live-template-support.html
+ */
+export function defineTemplateFunctions(options: TemplateFunctionsOptions) {
+  return options;
+}
+
+/**
+ * Type Hierarchy and Call Hierarchy, from `<name>.hierarchy.ts`: `prepare` names the item at the caret, and `type`
+ * or `call` list the items one level from it.
+ *
+ * @example
+ * export const hierarchy = defineHierarchy({
+ *   filePatterns: ["*.toy"], languages: ["Toy"], prepare: ({ path, offset }) => ({ name: "main", path, offset }),
+ *   call: { incoming: () => [], outgoing: () => [] }
+ * });
+ * @param options - The files, their languages, the root and the steps.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/code-hierarchy.html
+ */
+export function defineHierarchy(options: HierarchyOptions) {
   return options;
 }

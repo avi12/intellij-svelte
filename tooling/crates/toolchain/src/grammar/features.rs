@@ -1,8 +1,8 @@
 //! What the editor does with a grammar beyond parsing it: checked against its rules and tokens, so a
 //! name that would silently do nothing is refused at build time.
 
-use crate::grammar::input::{Format, Grammar, NamedRule};
-use crate::grammar::tables::CompiledFormat;
+use crate::grammar::input::{Format, Grammar, NamedRule, Template};
+use crate::grammar::tables::{CompiledFormat, CompiledTemplate};
 
 /// A rule an editor feature lists must be one that makes nodes.
 fn check_node(grammar: &Grammar, name: &str, key: &str) -> Result<(), String> {
@@ -78,10 +78,37 @@ pub(super) fn check(grammar: &Grammar) -> Result<(), String> {
     check_nodes(grammar, &grammar.folds, "folds")?;
     check_structure(grammar)?;
     check_naming(grammar)?;
-    match &grammar.format {
-        Some(format) => check_nodes(grammar, &format.indent, "format.indent"),
-        None => Ok(()),
-    }
+    let Some(format) = &grammar.format else {
+        return Ok(());
+    };
+    check_nodes(grammar, &format.indent, "format.indent")?;
+    check_nodes(grammar, &format.align, "format.align")?;
+    format
+        .wrap
+        .keys()
+        .try_for_each(|name| check_node(grammar, name, "format.wrap"))
+}
+
+/// Resolves the token of a template language's other language.
+pub(super) fn compile_template(
+    template: &Template,
+    grammar: &Grammar,
+    index: impl Fn(&str) -> Option<usize>,
+) -> Result<CompiledTemplate, String> {
+    let content = &template.content;
+    let is_seen = grammar
+        .tokens
+        .iter()
+        .any(|token| &token.name == content && !token.is_skipped);
+    let found = index(content).filter(|_| is_seen).ok_or_else(|| {
+        format!(
+            "template.content: \"{content}\" is not a token the rules see; name one of `tokens`"
+        )
+    })?;
+    Ok(CompiledTemplate {
+        content: found,
+        language: template.language.clone(),
+    })
 }
 
 /// Resolves the spaced tokens by `index`, which knows the literals and the named tokens.
@@ -104,5 +131,7 @@ pub(super) fn compile_format(
         space_after: tokens("spaceAfter", &format.space_after, around)?,
         no_space_before: tokens("noSpaceBefore", &format.no_space_before, &[])?,
         no_space_after: tokens("noSpaceAfter", &format.no_space_after, &[])?,
+        wrap: format.wrap.clone(),
+        align: format.align.clone(),
     })
 }

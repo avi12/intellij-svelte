@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.buildsystem
 
 import com.avi12.intellijsvelte.buildsystem.run.BuildRuns
+import com.avi12.intellijsvelte.buildsystem.run.ProblemReport
 import com.avi12.intellijsvelte.buildsystem.run.StepProgress
 import com.avi12.intellijsvelte.buildsystem.run.StepReport
 import com.avi12.intellijsvelte.buildsystem.run.StepStatus
@@ -11,6 +12,7 @@ import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.doubleOrNull
+import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.stringOrNull
@@ -38,7 +40,25 @@ internal fun buildSystemHandlers(context: IdeContext): Map<String, IdeHandler> =
         .find(data.requireString(Field.RUN_ID))
         ?.step(stepReportOf(data))
       JsonNull
+    },
+    MessageType.BUILD_TASK_PROBLEM to { data ->
+      context.project
+        .service<BuildRuns>()
+        .find(data.requireString(Field.RUN_ID))
+        ?.problem(problemReportOf(data))
+      JsonNull
     }
+  )
+
+private fun problemReportOf(data: JsonValue) =
+  ProblemReport(
+    stepId = data.member(Field.STEP_ID).stringOrNull(),
+    message = data.requireString(Field.MESSAGE),
+    path = data.requireString(Field.PATH),
+    line = data.member(Field.LINE).intOrNull() ?: 0,
+    column = data.member(Field.COLUMN).intOrNull() ?: 0,
+    severity = data.member(Field.SEVERITY).stringOrNull(),
+    detail = data.member(Field.DETAIL).stringOrNull()
   )
 
 private fun stepReportOf(data: JsonValue): StepReport {

@@ -17,8 +17,10 @@ export type { GutterClick, HighlightersOptions, HighlightersStyle } from "./edit
 export { HighlighterLayer, LineStatus } from "#src/protocol/areas/editor/decorations.js";
 export type { AddHighlighters, HighlighterStyle, HighlightRange } from "#src/protocol/areas/editor/decorations.js";
 export { applyEdits, onDocumentChanged, onEditorClosed, readDocument, scrollTo } from "./editor/documents.ts";
-export { insertAfterNode, insertBeforeNode, readSyntaxTree, replaceNode } from "./editor/syntax-tree.ts";
+export { insertAfterNode, insertBeforeNode, readSyntaxTree, readUastTree, replaceNode } from "./editor/syntax-tree.ts";
 export type { NodeText } from "./editor/syntax-tree.ts";
+export { querySelector, querySelectorAll, WalkAction, walkSyntaxTree } from "./editor/syntax-query.ts";
+export type { SyntaxVisitor, SyntaxVisitors, WalkContext } from "./editor/syntax-query.ts";
 export type { SyntaxNode } from "#src/protocol/areas/editor/syntax-tree.js";
 export type {
   ApplyEdits,
@@ -37,6 +39,12 @@ export { mountEmbed } from "./editor/embeds.ts";
 export type { EmbedOptions } from "./editor/embeds.ts";
 export { allIndexKeys, queryIndex } from "./project/indexes.ts";
 export type { IndexOccurrence } from "#src/protocol/areas/navigation/indexes.js";
+export { hideCoverage, parseLcov, showCoverage } from "./editor/coverage.ts";
+export type { CoveredFile, CoveredLine } from "./editor/coverage.ts";
+export { offerFrameworkSupport } from "./project/framework.ts";
+export type { FrameworkSupport } from "./project/framework.ts";
+export { changedFiles } from "./project/changed-files.ts";
+export type { ChangedFilesOptions } from "./project/changed-files.ts";
 export { refreshProviders } from "./project/providers.ts";
 export type { ProviderKind } from "#src/protocol/areas/language/providers.js";
 export { withProgress } from "./ui/progress.ts";

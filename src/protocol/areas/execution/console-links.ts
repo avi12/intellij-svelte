@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
-import { clickSchema } from "#src/protocol/areas/language/code-vision.js";
 import { nonNegativeSchema, nothingSchema } from "#src/protocol/schemas/message-schemas.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
@@ -25,7 +24,8 @@ const consoleLinkSchema = z.object({
   /** The line and column of `path`, from zero. */
   line: nonNegativeSchema.optional(),
   column: nonNegativeSchema.optional(),
-  clickId: z.string().optional()
+  /** Whether the link has an `onClick`. */
+  isClickable: z.boolean().optional()
 });
 
 /** Every link a provider finds in a line. */
@@ -37,13 +37,19 @@ const consoleLineSchema = z.object({
   text: z.string()
 });
 
+/** The line and the link in it that was clicked: the app asks the provider about the line again. */
+const consoleClickSchema = consoleLineSchema.extend({
+  start: nonNegativeSchema,
+  end: nonNegativeSchema
+});
+
 /** What each message of this area carries and what answering it returns. */
 export interface ConsoleLinksProtocolMap {
   [ConsoleLinksMessageType.CONSOLE_LINKS]: ProtocolWithReturn<
     z.infer<typeof consoleLineSchema>,
     z.infer<typeof consoleLinksSchema>
   >;
-  [ConsoleLinksMessageType.CONSOLE_LINK_CLICK]: ProtocolWithReturn<z.infer<typeof clickSchema>, void>;
+  [ConsoleLinksMessageType.CONSOLE_LINK_CLICK]: ProtocolWithReturn<z.infer<typeof consoleClickSchema>, void>;
 }
 
 export const CONSOLE_LINKS_SCHEMAS = {
@@ -52,7 +58,7 @@ export const CONSOLE_LINKS_SCHEMAS = {
     returns: consoleLinksSchema
   },
   [ConsoleLinksMessageType.CONSOLE_LINK_CLICK]: {
-    data: clickSchema,
+    data: consoleClickSchema,
     returns: nothingSchema
   }
 } as const satisfies Record<keyof ConsoleLinksProtocolMap, MessageSchemas>;

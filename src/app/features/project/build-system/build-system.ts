@@ -1,8 +1,14 @@
+import { resolve } from "node:path";
+
 import { z } from "zod";
 
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import type { BuildSystemOptions } from "#src/pipeline/kinds/project/build-system.js";
-import { buildProjectSchema, BuildSystemMessageType } from "#src/protocol/areas/project/build-system.js";
+import {
+  BuildProblemSeverity,
+  buildProjectSchema,
+  BuildSystemMessageType
+} from "#src/protocol/areas/project/build-system.js";
 import type { BuildTaskRun } from "#src/protocol/areas/project/build-system.js";
 
 import { createStepRunner } from "./build-steps.ts";
@@ -82,6 +88,7 @@ async function runTasks({
             task,
             write: step.write,
             writeError: step.writeError,
+            problem: step.problem,
             step: options => step.step(options)
           })
       });
@@ -119,6 +126,17 @@ export function buildSystemFeature(providers: Providers) {
         // Before anything is awaited, so a stop that follows right away finds it
         running.set(runId, controller);
         const sink: StepSink = {
+          problem: ({ stepId, message, path, line = 0, column = 0, severity = BuildProblemSeverity.ERROR, detail }) =>
+            link.notify(BuildSystemMessageType.BUILD_TASK_PROBLEM, {
+              runId,
+              stepId,
+              message,
+              path: resolve(projectPath, path),
+              line,
+              column,
+              severity,
+              detail: detail ?? null
+            }),
           step: update =>
             link.notify(BuildSystemMessageType.BUILD_TASK_STEP, {
               runId,

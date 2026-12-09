@@ -91,15 +91,16 @@ test("a point gets a Kotlin interface in the package of the plugin's id, and a d
   ]);
 });
 
-test("a development run registers the point itself, again when its area changes, and not at all once removed", async () => {
+test("a development jar keeps the point, which the host may withdraw once it changes or is removed", async () => {
   const point = {
     name: "greeter",
     methods: GREET
   };
   const before = await contributionsOf({ greeters: point });
-  assert.doesNotMatch(before.pluginXml, /extensionPoint/u);
+  // A plugin that extends the point looks it up as it loads, before the host could register it
+  assert.match(before.pluginXml, /<extensionPoint name="greeter"/u);
   assert.equal(before.contributions.length, 1);
-  assert.equal(before.contributions[0]?.isStatic, false);
+  assert.equal(before.contributions[0]?.isStatic, true);
   assert.match(before.contributions[0]?.xml ?? "", /interface="com\.example\.my_greetings\.Greeter"/u);
 
   const moved = await contributionsOf({
@@ -109,10 +110,10 @@ test("a development run registers the point itself, again when its area changes,
     }
   });
   assert.notEqual(moved.contributions[0]?.xml, before.contributions[0]?.xml);
-  assert.equal(moved.pluginXml, before.pluginXml);
 
   const removed = await contributionsOf({});
   assert.deepEqual(removed.contributions, []);
+  assert.doesNotMatch(removed.pluginXml, /extensionPoint/u);
 });
 
 test("mistakes name the file or the key and the fix", async () => {

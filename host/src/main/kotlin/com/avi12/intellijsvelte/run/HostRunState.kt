@@ -1,12 +1,15 @@
 package com.avi12.intellijsvelte.run
 
+import com.avi12.intellijsvelte.json.JsonArray
+import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.JsonReader
 import com.avi12.intellijsvelte.json.JsonValue
-import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.process.HostService
+import com.avi12.intellijsvelte.run.tests.OutputPipe
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
+import com.avi12.intellijsvelte.wire.TestField
 import com.intellij.execution.configurations.CommandLineState
 import com.intellij.execution.configurations.GeneralCommandLine
 import com.intellij.execution.process.KillableColoredProcessHandler
@@ -58,21 +61,30 @@ private fun commandLineOf(
 }
 
 /** What Run does: the console shows at once, and the process starts when the app has said what to start. */
-internal class HostRunState(
+internal open class HostRunState(
   environment: ExecutionEnvironment,
-  private val configuration: HostRunConfiguration
+  private val configuration: HostRunConfiguration,
+  private val failed: List<List<String>>? = null
 ) : CommandLineState(environment) {
+  /** The configuration as a question to the app names it, taken on the thread the IDE runs the configuration on. */
+  protected fun requestMembers(): Map<String, JsonValue> =
+    mapOf(
+      Field.TYPE to configuration.type.toJson(),
+      Field.OPTIONS to JsonReader(configuration.storedOptions).readDocument(),
+      Field.PROJECT_PATH to environment.project.basePath.toJson()
+    )
+
+  /** What stands between the process's output and the console; nothing for a plain run. */
+  protected open fun pipeTo(show: (String) -> Unit): OutputPipe? = null
+
   override fun startProcess(): ProcessHandler {
     val project = environment.project
-    // Taken now, on the thread the IDE runs the configuration on, not when the answer comes
-    val data =
-      jsonObject(
-        Field.TYPE to configuration.type.toJson(),
-        Field.OPTIONS to JsonReader(configuration.storedOptions).readDocument(),
-        Field.PROJECT_PATH to project.basePath.toJson()
-      )
+    // Taken now, not when the answer comes
+    val rerun = failed?.map { path -> JsonArray(path.map { it.toJson() }) }
+    val failedMember = rerun?.let { mapOf(TestField.FAILED to JsonArray(it)) }.orEmpty()
+    val data = JsonObject(requestMembers() + failedMember)
     val handler =
-      DeferredProcessHandler {
+      DeferredProcessHandler(::pipeTo) {
         askRunQuestion(project, MessageType.RUN_COMMAND, data)
           .orTimeout(ANSWER_TIMEOUT_SECONDS, TimeUnit.SECONDS)
           .thenApplyAsync(

@@ -71,22 +71,28 @@ internal class HostConsoleFilter(
     val isOnUiThread = ApplicationManager.getApplication().isDispatchThread
     val value = NodeQuery.arrived(answer, isOnUiThread, TIMEOUT_MS) ?: return emptyList()
     return ConsoleLink.parseAll(value, text.length).map {
-      Filter.ResultItem(lineStart + it.start, lineStart + it.end, hyperlinkOf(spec.provider, it))
+      Filter.ResultItem(lineStart + it.start, lineStart + it.end, hyperlinkOf(spec.provider, text, it))
     }
   }
 
   private fun hyperlinkOf(
     provider: String,
+    text: String,
     link: ConsoleLink
   ): HyperlinkInfo =
     HyperlinkInfo { project ->
       link.url?.let(BrowserUtil::browse)
       link.path?.let { open(project, it, link) }
-      link.clickId?.let {
+      if (link.isClickable) {
         NodeQuery.request(
           project,
           MessageType.CONSOLE_LINK_CLICK,
-          jsonObject(Field.PROVIDER to provider.toJson(), Field.CLICK_ID to it.toJson())
+          jsonObject(
+            Field.PROVIDER to provider.toJson(),
+            Field.TEXT to text.toJson(),
+            Field.START to link.start.toJson(),
+            Field.END to link.end.toJson()
+          )
         )
       }
     }

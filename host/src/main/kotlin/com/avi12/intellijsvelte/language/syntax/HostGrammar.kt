@@ -9,8 +9,10 @@ import com.avi12.intellijsvelte.language.grammar.TokenKind
 import com.avi12.intellijsvelte.language.grammar.readGrammarTables
 import com.intellij.lang.Language
 import com.intellij.psi.TokenType
+import com.intellij.psi.templateLanguages.TemplateDataElementType
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.tree.IFileElementType
+import com.intellij.psi.tree.OuterLanguageElementType
 import com.intellij.psi.tree.TokenSet
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.io.path.readText
@@ -36,6 +38,18 @@ open class HostGrammar(
   private val loaded = Reloadable(::grammarGeneration, ::load)
 
   internal val tables: GrammarTables get() = loaded.get()
+
+  // The platform keeps every element type for the run, so one is made per other language and token
+  private val templateTypes = ConcurrentHashMap<String, TemplateDataElementType>()
+  private val outerType: IElementType by lazy { OuterLanguageElementType("OUTER", language) }
+
+  internal fun templateDataType(
+    dataLanguage: Language,
+    content: IElementType
+  ): TemplateDataElementType =
+    templateTypes.computeIfAbsent("${dataLanguage.id} $content") {
+      TemplateDataElementType("${language.id} ${dataLanguage.id} $content", language, content, outerType)
+    }
 
   internal fun tokenType(token: TokenInfo): IElementType {
     val isSpacing = token.kind == TokenKind.WHITESPACE

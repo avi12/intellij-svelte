@@ -154,10 +154,12 @@ export function contributionOf({
 }) {
   if (kind === ContributionKind.EXTENSION_POINT) {
     const isOfProject = item.attributes.get("area") === DESCRIPTOR_PROJECT_AREA;
+    // The jar keeps it: another plugin that extends it looks it up as it loads, before the host could register it.
+    // One added or changed while the IDE runs is still the host's to register
     return {
       kind,
       xml,
-      isStatic: false,
+      isStatic: true,
       area: isOfProject ? HOST_PROJECT_AREA : undefined
     };
   }

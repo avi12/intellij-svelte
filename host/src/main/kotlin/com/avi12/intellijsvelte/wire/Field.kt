@@ -361,4 +361,11 @@ internal object Field {
   const val REFS = "refs"
   const val BEFORE = "before"
   const val AFTER = "after"
+
+  const val VIEW = "view"
+  const val FUNCTIONS = "functions"
+  const val SIGNATURE = "signature"
+  const val STEP = "step"
+  const val ITEM = "item"
+  const val KINDS = "kinds"
 }

@@ -6,7 +6,7 @@ package com.avi12.intellijsvelte.wire
  * `wire/web/<Area>Wire.kt`, as `<Area>Message` and `<Area>Field` objects, so each is edited on its own.
  */
 internal object MessageType {
-  const val PROTOCOL_VERSION = 32
+  const val PROTOCOL_VERSION = 33
 
   const val HELLO = "hello"
   const val THEME_CHANGED = "themeChanged"
@@ -109,6 +109,8 @@ internal object MessageType {
 
   const val INTENTIONS = "intentions"
   const val SIGNATURE_HELP = "signatureHelp"
+  const val HIERARCHY = "hierarchy"
+  const val TEMPLATE_FUNCTION = "templateFunction"
   const val CODE_VISION = "codeVision"
   const val CODE_VISION_CLICK = "codeVisionClick"
   const val CONSOLE_LINKS = "consoleLinks"
@@ -117,6 +119,8 @@ internal object MessageType {
   const val SHOW_DIFF = "showDiff"
   const val SHOW_MERGE = "showMerge"
   const val RUN_GUTTER = "runGutter"
+  const val READ_TEST_OUTPUT = "readTestOutput"
+  const val IDE_TEST_STEP = "ideTestStep"
 
   const val REFERENCES = "references"
 
@@ -146,6 +150,7 @@ internal object MessageType {
   const val AUDIO_INPUT_EVENT = "audioInputEvent"
 
   const val EXPAND_POSTFIX = "expandPostfix"
+  const val EXPAND_SURROUND = "expandSurround"
   const val PREPARE_RENAME = "prepareRename"
   const val RENAME_EDITS = "renameEdits"
   const val REFACTOR = "refactor"
@@ -156,6 +161,7 @@ internal object MessageType {
   const val CANCEL_BUILD_TASKS = "cancelBuildTasks"
   const val BUILD_TASK_OUTPUT = "buildTaskOutput"
   const val BUILD_TASK_STEP = "buildTaskStep"
+  const val BUILD_TASK_PROBLEM = "buildTaskProblem"
   const val FORMAT_DOCUMENT = "formatDocument"
   const val FOLDING_RANGES = "foldingRanges"
 

@@ -85,6 +85,18 @@ internal class SurfaceRegistry(
     views.values.forEach { it.showFailure(reason) }
   }
 
+  /** The app starts afresh: what is on show is empty again, and the app is told which places are open. */
+  fun recover() {
+    failure = null
+    clearing.values.forEach(Timer::stop)
+    clearing.clear()
+    roots.clear()
+    for ((surface, view) in views) {
+      view.showContent(null)
+      send(MessageType.SURFACE_OPENED, payload(surface))
+    }
+  }
+
   private fun payload(surface: String): JsonValue = jsonObject(Field.SURFACE to surface.toJson())
 
   private companion object {

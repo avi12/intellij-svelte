@@ -9,6 +9,7 @@ import typescript from "typescript";
 const DECLARATION = /\.d\.ts$/u;
 const DIST = `${path.sep}dist${path.sep}`;
 const SOURCE = `${path.sep}src${path.sep}`;
+const IDENTIFIER = /^[A-Za-z_$][\w$]*$/u;
 const PROPS_DESTRUCTURE = /(?:let|const)\s*\{(?<fields>[^}]*)\}\s*:\s*\w+(?:<\w+>)?\s*=\s*\$props\(\)/u;
 const FIELD_DEFAULT = /(?<name>\w+)\s*=\s*(?:\$bindable\((?<bound>[^)]*)\)|(?<plain>[^,]+))/gu;
 const BINDABLE = /(?<name>\w+)\s*=\s*\$bindable/gu;
@@ -47,6 +48,12 @@ function defaultCallArgument(root: typescript.Node) {
 }
 
 function constantValue({ source, text }: { source: typescript.SourceFile; text: string }) {
+  // Only a name can be that of a constant; a literal such as `{}` is the value itself
+  const isName = IDENTIFIER.test(text);
+  if (!isName) {
+    return text;
+  }
+
   const declaration = new RegExp(String.raw`const ${text} = (?<value>[^;]+);`, "u").exec(source.text);
   return declaration?.groups?.["value"] ?? text;
 }

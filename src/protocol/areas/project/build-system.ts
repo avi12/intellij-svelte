@@ -15,7 +15,8 @@ export const BuildSystemMessageType = {
   RUN_BUILD_TASKS: "runBuildTasks",
   CANCEL_BUILD_TASKS: "cancelBuildTasks",
   BUILD_TASK_OUTPUT: "buildTaskOutput",
-  BUILD_TASK_STEP: "buildTaskStep"
+  BUILD_TASK_STEP: "buildTaskStep",
+  BUILD_TASK_PROBLEM: "buildTaskProblem"
 } as const;
 
 /**
@@ -34,6 +35,16 @@ export const BuildStepStatus = {
 
 /** One of `BuildStepStatus`'s values. */
 export type BuildStepStatus = (typeof BuildStepStatus)[keyof typeof BuildStepStatus];
+
+/** How bad a problem of a build is. */
+export const BuildProblemSeverity = {
+  ERROR: "error",
+  WARNING: "warning",
+  INFO: "info"
+} as const;
+
+/** One of `BuildProblemSeverity`'s values. */
+export type BuildProblemSeverity = (typeof BuildProblemSeverity)[keyof typeof BuildProblemSeverity];
 
 /** What a build system's entrypoint exports. */
 export const BUILD_SYSTEM_EXPORT = "buildSystem";
@@ -153,6 +164,21 @@ const resolveRequestSchema = z.object({
 /** The project, or why it could not be read, which the IDE's sync view shows. */
 const buildAnswerSchema = z.union([z.object({ project: buildProjectSchema }), z.object({ error: z.string() })]);
 
+/** A compiler error or warning: the Build tool window lists it under its file, and a click opens the line. */
+export interface BuildProblem {
+  /** One line that says what is wrong. */
+  readonly message: string;
+  /** The file, absolute or relative to the project's folder. */
+  readonly path: string;
+  /** The line and column, from zero. */
+  readonly line?: number;
+  readonly column?: number;
+  /** An error when left out. */
+  readonly severity?: BuildProblemSeverity;
+  /** The whole text of the problem, shown beside the tree. */
+  readonly detail?: string;
+}
+
 /** How far a step is: `done` of `total` units. */
 export interface BuildStepProgress {
   readonly done: number;
@@ -169,6 +195,8 @@ export interface BuildStep {
   write(text: string): void;
   /** Adds text to the error output of this step. */
   writeError(text: string): void;
+  /** Lists a problem under this step. */
+  problem(problem: BuildProblem): void;
   /** Moves the step's progress bar. */
   progress(progress: BuildStepProgress): void;
   /** Ends the step as skipped, not as done, when its work returns. */
@@ -204,6 +232,13 @@ export interface BuildTaskRun {
   write(text: string): void;
   /** Adds text to the run's error output. */
   writeError(text: string): void;
+  /**
+   * Lists an error or warning that opens its file and line.
+   *
+   * @example
+   * problem({ message: "Unknown name", path: "src/main.notes", line: 2 });
+   */
+  problem(problem: BuildProblem): void;
   /**
    * Opens a step under the task in the Build tool window's tree. It ends as done when `work` returns, and as failed
    * when it throws.
@@ -250,6 +285,16 @@ const taskStepSchema = runIdSchema.extend({
     .nullable()
 });
 
+const taskProblemSchema = runIdSchema.extend({
+  stepId: z.string().nullable(),
+  message: nameSchema,
+  path: nameSchema,
+  line: z.int().nonnegative(),
+  column: z.int().nonnegative(),
+  severity: z.enum(BuildProblemSeverity),
+  detail: z.string().nullable()
+});
+
 /** What each message of this area carries and what answering it returns. */
 export interface BuildSystemProtocolMap {
   [BuildSystemMessageType.RESOLVE_BUILD_PROJECT]: ProtocolWithReturn<
@@ -263,6 +308,7 @@ export interface BuildSystemProtocolMap {
   [BuildSystemMessageType.CANCEL_BUILD_TASKS]: ProtocolWithReturn<z.infer<typeof runIdSchema>, void>;
   [BuildSystemMessageType.BUILD_TASK_OUTPUT]: ProtocolWithReturn<z.infer<typeof taskOutputSchema>, void>;
   [BuildSystemMessageType.BUILD_TASK_STEP]: ProtocolWithReturn<z.infer<typeof taskStepSchema>, void>;
+  [BuildSystemMessageType.BUILD_TASK_PROBLEM]: ProtocolWithReturn<z.infer<typeof taskProblemSchema>, void>;
 }
 
 export const BUILD_SYSTEM_SCHEMAS = {
@@ -284,6 +330,10 @@ export const BUILD_SYSTEM_SCHEMAS = {
   },
   [BuildSystemMessageType.BUILD_TASK_STEP]: {
     data: taskStepSchema,
+    returns: nothingSchema
+  },
+  [BuildSystemMessageType.BUILD_TASK_PROBLEM]: {
+    data: taskProblemSchema,
     returns: nothingSchema
   }
 } as const satisfies Record<keyof BuildSystemProtocolMap, MessageSchemas>;

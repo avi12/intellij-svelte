@@ -1,4 +1,5 @@
 import groovy.json.JsonSlurper
+import org.jetbrains.intellij.platform.gradle.tasks.aware.SplitModeAware
 import java.security.MessageDigest
 import java.util.zip.ZipFile
 
@@ -68,6 +69,7 @@ dependencies {
     // own adapters use, which the platform's compile classpath leaves out; at run time the IDE provides them
     compileOnly(fileTree("${ideHome.get()}/lib") { include("*.jar") })
     compileOnly(fileTree("${ideHome.get()}/plugins/platform-vcs-plugin/lib") { include("**/*.jar") })
+    compileOnly(fileTree("${ideHome.get()}/plugins/platform-testRunner-plugin/lib") { include("**/*.jar") })
     // The IDE's browser, for web views
     if (isJcefPlugin.get()) {
       bundledPlugin("com.intellij.modules.jcef")
@@ -121,6 +123,24 @@ intellijPlatform {
   pluginVerification {
     ides {
       local(ideHome.get())
+    }
+  }
+}
+
+// A plugin built with `splitMode` has modules for the two sides of remote development, which `src/split` builds
+val isSplitMode =
+  layout.projectDirectory
+    .dir("src/split/descriptors")
+    .asFile.isDirectory
+if (isSplitMode) {
+  intellijPlatform {
+    splitMode = true
+    pluginInstallationTarget = SplitModeAware.PluginInstallationTarget.BOTH
+  }
+  tasks.withType<org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask>().configureEach {
+    dependsOn(gradle.includedBuild("split").task(":modules"))
+    from(layout.buildDirectory.dir("split/modules")) {
+      into(pluginName.map { "$it/lib/modules" })
     }
   }
 }
@@ -236,6 +256,9 @@ providers.gradleProperty("intellij.svelte.testIde").orNull?.let { folder ->
   }
 }
 
+/** A line as a Java argument file reads it: quoted, with backslashes and quotes escaped. */
+fun quoted(argument: String): String = "\"" + argument.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
 // The command `dev` starts the test IDE with, so that the IDE is no child of Gradle and outlives it and `dev`
 tasks.register("testIdeLaunch") {
   // What `runIde` needs, never `runIde` itself: a provider mapped from it would bring it along and start the IDE
@@ -243,11 +266,25 @@ tasks.register("testIdeLaunch") {
   val output = layout.buildDirectory.dir("test-ide")
   notCompatibleWithConfigurationCache("reads the command of runIde as it is when run")
   doLast {
-    val ide = tasks.runIde.get()
-    val arguments = ide.allJvmArgs + listOf("-cp", ide.classpath.asPath, ide.mainClass.get())
-    // As an argument file reads it: quoted, with backslashes and quotes escaped
-    val lines = arguments.map { "\"" + it.replace("\\", "\\\\").replace("\"", "\\\"") + "\"" }
     val folder = output.get().asFile.apply { mkdirs() }
+    val ide = tasks.runIde.get()
+    // The two processes of remote development are started by Gradle alone, so the command is Gradle's
+    if (isSplitMode) {
+      val java =
+        ide.javaLauncher
+          .get()
+          .executablePath.asFile.absolutePath
+      val wrapper = file("gradle/wrapper/gradle-wrapper.jar").absolutePath
+      val properties = gradle.startParameter.projectProperties.map { (name, value) -> "-P$name=$value" }
+      val gradleArguments =
+        listOf("-cp", wrapper, "org.gradle.wrapper.GradleWrapperMain", "-p", projectDir.absolutePath) +
+          "runIdeSplitMode" + properties
+      folder.resolve("java.txt").writeText(java)
+      folder.resolve("arguments.txt").writeText(gradleArguments.joinToString("\n", transform = ::quoted))
+      return@doLast
+    }
+    val arguments = ide.allJvmArgs + listOf("-cp", ide.classpath.asPath, ide.mainClass.get())
+    val lines = arguments.map(::quoted)
     val java =
       ide.javaLauncher
         .get()
@@ -373,7 +410,8 @@ detekt {
     "src/hot/kotlin",
     "src/css/kotlin",
     "src/jcef/kotlin",
-    "src/nojcef/kotlin"
+    "src/nojcef/kotlin",
+    "src/split"
   )
 }
 
@@ -456,4 +494,13 @@ abstract class UserClassPath : DefaultTask() {
       }
       "${target.invariantSeparatorsPath}\n"
     }
+}
+
+// The frontend of a split development run swaps classes too: its agent follows the exchange folder of the backend's
+providers.gradleProperty("intellij.svelte.hotswap").orNull?.takeIf { isSplitMode }?.let { exchange ->
+  tasks.withType<JavaExec>().matching { it.name == "runIdeFrontend" }.configureEach {
+    dependsOn(hotswapJar)
+    val agent = hotswapJar.flatMap { it.archiveFile }.get().asFile
+    jvmArgs("-javaagent:$agent=follow:$exchange", "-Dintellij.svelte.hotswap=$exchange")
+  }
 }

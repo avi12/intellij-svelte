@@ -14,6 +14,6 @@ export const PROVIDER_KINDS: readonly string[] = [
     [...LANGUAGE_KINDS, ...EDITING_KINDS, ...NAVIGATION_KINDS, ...EXECUTION_PROVIDER_KINDS]
       .map(({ kind }) => kind)
       .filter(kind => kind !== OPTIONS_ONLY)
-      .concat("colors", "column", "buildsystem", "icons", "tree", "vcs")
+      .concat("colors", "column", "buildsystem", "icons", "tree", "vcs", "hierarchy")
   )
 ];

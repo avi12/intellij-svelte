@@ -42,6 +42,9 @@ internal class UiHost(
     node.widget.control.requestFocusInWindow()
   }
 
+  /** The app that made the components is gone, and the next one numbers its own from the start. */
+  fun reset() = nodes.disposeAll()
+
   fun apply(commit: Commit) {
     isApplying = true
     try {

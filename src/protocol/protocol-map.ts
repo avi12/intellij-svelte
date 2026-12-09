@@ -13,6 +13,7 @@ import type { BeforeRunProtocolMap } from "./areas/execution/before-run.ts";
 import type { ConsoleLinksProtocolMap } from "./areas/execution/console-links.ts";
 import type { DebugProtocolMap } from "./areas/execution/debug.ts";
 import type { RunProtocolMap } from "./areas/execution/run.ts";
+import type { TestingProtocolMap } from "./areas/execution/testing.ts";
 import type { CodeVisionProtocolMap } from "./areas/language/code-vision.ts";
 import type { ColorsProtocolMap } from "./areas/language/colors.ts";
 import type { CompletionProtocolMap } from "./areas/language/completion.ts";
@@ -21,7 +22,9 @@ import type { FormatterProtocolMap } from "./areas/language/editing/formatter.ts
 import type { PostfixProtocolMap } from "./areas/language/editing/postfix.ts";
 import type { RefactoringProtocolMap } from "./areas/language/editing/refactoring.ts";
 import type { RenameProtocolMap } from "./areas/language/editing/rename.ts";
+import type { TemplateFunctionProtocolMap } from "./areas/language/editing/template-functions.ts";
 import type { FileIconsProtocolMap } from "./areas/language/file-icons.ts";
+import type { HierarchyProtocolMap } from "./areas/language/hierarchy.ts";
 import type { HoverProtocolMap } from "./areas/language/hover.ts";
 import type { InlaysProtocolMap } from "./areas/language/inlays.ts";
 import type { InlineCompletionProtocolMap } from "./areas/language/inline-completion.ts";
@@ -112,6 +115,8 @@ export interface IdeProtocolMap
     ConsoleLinksProtocolMap,
     CodeVisionProtocolMap,
     SignatureHelpProtocolMap,
+    HierarchyProtocolMap,
+    TemplateFunctionProtocolMap,
     ReferencesProtocolMap,
     ProvidersProtocolMap,
     BridgeProtocolMap,
@@ -143,6 +148,7 @@ export interface IdeProtocolMap
     LicensingProtocolMap,
     BuildToolProtocolMap,
     RunProtocolMap,
+    TestingProtocolMap,
     DebugProtocolMap,
     DownloadsProtocolMap,
     TabsProtocolMap,

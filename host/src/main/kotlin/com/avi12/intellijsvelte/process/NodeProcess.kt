@@ -54,14 +54,22 @@ internal class NodeProcess private constructor(
     const val ENTRY_PROPERTY = "intellij.svelte.entry"
     const val WIZARD_ENVIRONMENT = "INTELLIJ_SVELTE_WIZARD"
     private const val BUNDLED_ENTRY = "app/main.mjs"
+
+    /** What a development run writes beside the entry: it ends at the next edit (DEV_REVIVE_FILE of the toolchain). */
+    private const val REVIVE_FILE = "revive.mjs"
     private const val GRACE_SECONDS = 2L
 
     fun entry(pluginPath: Path?): Path? =
       System.getProperty(ENTRY_PROPERTY)?.let(Path::of) ?: pluginPath?.resolve(BUNDLED_ENTRY)
 
+    /** The script that waits for an edit, in a development run only. */
+    fun reviver(pluginPath: Path?): Path? =
+      entry(pluginPath)?.resolveSibling(REVIVE_FILE)?.takeIf { it.isRegularFile() }
+
     fun start(
       pluginPath: Path?,
       environment: Map<String, String> = emptyMap(),
+      script: Path? = entry(pluginPath),
       onLog: (String) -> Unit
     ): NodeProcess {
       val node =
@@ -70,7 +78,7 @@ internal class NodeProcess private constructor(
             "Node.js was not found. Install it, or point ${NodeLocator.ENVIRONMENT} " +
               "(or the system property ${NodeLocator.PROPERTY}) at the node executable."
           )
-      val entry = entry(pluginPath)
+      val entry = script
       val isEntryMissing = entry == null || !entry.isRegularFile()
       if (isEntryMissing) {
         throw HostStartException("The app's entry was not found: ${entry ?: BUNDLED_ENTRY}")

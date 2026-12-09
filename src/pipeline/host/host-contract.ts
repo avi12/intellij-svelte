@@ -19,6 +19,8 @@ export const PACKAGE_NAME = "intellij-svelte";
 /** The bundle, relative to the folder of the plugin inside the IDE. */
 export const BUNDLE_DIRECTORY = "app";
 export const BUNDLE_FILE = "main.mjs";
+/** Beside it in a development run: what the host runs after the app's process ended, until an edit (`NodeProcess.kt`). */
+export const DEV_REVIVE_FILE = "revive.mjs";
 
 /**
  * Beside the development entry: the manifest as the last `prepare` read it. The IDE reads a plugin's descriptor only
@@ -58,6 +60,9 @@ export function stickyNotificationGroupId(pluginId: string) {
 
 /** The version control of the IDE: a plugin with a check-in handler needs it, and the build declares it. */
 export const VCS_MODULE = "com.intellij.modules.vcs";
+
+/** The IDE's test results tree, a bundled plugin of its own; a plugin with test runs depends on it optionally. */
+export const TEST_RUNNER_MODULE = "com.intellij.platform.testRunner";
 
 /**
  * The IDE's browser. A plugin that shows a `WebView` depends on it optionally: an IDE without one (Android Studio)

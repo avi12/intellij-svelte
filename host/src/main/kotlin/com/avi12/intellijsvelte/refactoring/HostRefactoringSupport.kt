@@ -9,6 +9,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.refactoring.RefactoringActionHandler
+import com.intellij.refactoring.changeSignature.ChangeSignatureHandler
 
 private class HostExtraction(
   private val action: RefactoringAction
@@ -46,6 +47,8 @@ class HostRefactoringSupport : RefactoringSupportProvider() {
     element: PsiElement,
     context: PsiElement?
   ): Boolean = element is GrammarNamedElement
+
+  override fun getChangeSignatureHandler(): ChangeSignatureHandler = HostChangeSignature()
 
   override fun getIntroduceVariableHandler(): RefactoringActionHandler =
     HostExtraction(RefactoringAction.EXTRACT_VARIABLE)

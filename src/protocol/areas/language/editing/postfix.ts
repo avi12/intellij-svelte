@@ -5,9 +5,13 @@ import { positionRequestSchema } from "#src/protocol/areas/language/language-doc
 import { nonNegativeSchema } from "#src/protocol/schemas/message-schemas.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
-/** Postfix completion: the host sends `expandPostfix` once the user chose `expression.key`. */
+/**
+ * Templates that rewrite a piece of text: the host sends `expandPostfix` once the user chose `expression.key`, and
+ * `expandSurround` once they chose a Surround With template for a selection.
+ */
 export const PostfixMessageType = {
-  EXPAND_POSTFIX: "expandPostfix"
+  EXPAND_POSTFIX: "expandPostfix",
+  EXPAND_SURROUND: "expandSurround"
 } as const;
 
 const expandPostfixSchema = positionRequestSchema.extend({
@@ -32,10 +36,15 @@ export type PostfixResult = z.infer<typeof postfixResultSchema>;
 /** What each message of this area carries and what answering it returns. */
 export interface PostfixProtocolMap {
   [PostfixMessageType.EXPAND_POSTFIX]: ProtocolWithReturn<z.infer<typeof expandPostfixSchema>, PostfixResult | null>;
+  [PostfixMessageType.EXPAND_SURROUND]: ProtocolWithReturn<z.infer<typeof expandPostfixSchema>, PostfixResult | null>;
 }
 
 export const POSTFIX_SCHEMAS = {
   [PostfixMessageType.EXPAND_POSTFIX]: {
+    data: expandPostfixSchema,
+    returns: postfixResultSchema.nullable()
+  },
+  [PostfixMessageType.EXPAND_SURROUND]: {
     data: expandPostfixSchema,
     returns: postfixResultSchema.nullable()
   }

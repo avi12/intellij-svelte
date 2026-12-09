@@ -41,8 +41,24 @@ private fun readFormat(value: JsonValue): FormatRules? {
     spaceBefore = format.ints("spaceBefore").toSet(),
     spaceAfter = format.ints("spaceAfter").toSet(),
     noSpaceBefore = format.ints("noSpaceBefore").toSet(),
-    noSpaceAfter = format.ints("noSpaceAfter").toSet()
+    noSpaceAfter = format.ints("noSpaceAfter").toSet(),
+    wrap = readWraps(format.member("wrap")),
+    align = format.member("align").stringsOrEmpty().toSet()
   )
+}
+
+private fun readWraps(value: JsonValue): Map<String, WrapStyle> {
+  val entries = (value as? JsonObject)?.members.orEmpty()
+  return entries.entries
+    .mapNotNull { (rule, style) ->
+      WrapStyle.entries.firstOrNull { it.wireName == style.stringOrNull() }?.let { rule to it }
+    }.toMap()
+}
+
+private fun readTemplate(value: JsonValue): TemplateRules? {
+  val content = value.member("content").intOrNull() ?: return null
+  val language = value.member("language").stringOrNull() ?: return null
+  return TemplateRules(content, language)
 }
 
 internal fun readEditing(document: JsonValue): EditingRules =
@@ -54,5 +70,6 @@ internal fun readEditing(document: JsonValue): EditingRules =
         .stringsOrEmpty()
         .map { it.single() }
         .toSet(),
-    sample = document.member("sample").stringOrNull()
+    sample = document.member("sample").stringOrNull(),
+    template = readTemplate(document.member("template"))
   )

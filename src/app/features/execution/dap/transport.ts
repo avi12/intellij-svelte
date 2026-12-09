@@ -1,4 +1,4 @@
-// How an adapter is reached: a process the plugin starts, or a port it joins.
+// How an adapter is reached: a debugger of the plugin's own, a process the plugin starts, or a port it joins.
 
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -6,6 +6,8 @@ import { createConnection } from "node:net";
 import type { Readable, Writable } from "node:stream";
 
 import type { DebugAdapter } from "#src/pipeline/kinds/execution/debug-definition.js";
+
+import { openInline } from "./inline.ts";
 
 const LOCALHOST = "127.0.0.1";
 
@@ -64,6 +66,10 @@ async function joinPort({ port, host = LOCALHOST }: Extract<DebugAdapter, { port
 }
 
 /** Starts or joins the adapter; rejects when it cannot be started or reached. */
-export function openAdapter(adapter: DebugAdapter) {
+export async function openAdapter(adapter: DebugAdapter) {
+  if (typeof adapter === "function") {
+    return openInline(adapter);
+  }
+
   return "command" in adapter ? startProcess(adapter) : joinPort(adapter);
 }

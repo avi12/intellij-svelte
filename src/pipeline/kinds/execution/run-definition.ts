@@ -9,6 +9,7 @@ import { filePatternsSchema } from "#src/pipeline/kinds/language/language-kind.j
 import type { runCommandSchema } from "#src/protocol/areas/execution/run.js";
 
 import type { DebugConfiguration } from "./debug-definition.ts";
+import type { TestReporter } from "./tests/test-results.ts";
 
 type MaybePromise<Value> = Value | Promise<Value>;
 
@@ -50,6 +51,8 @@ export interface GutterFile extends ProducerFile {
 /** A run icon beside the line of `offset`, and the configuration a click runs. */
 export interface GutterRun<Input> extends ProducedConfiguration<Input> {
   readonly offset: number;
+  /** The suites and name of the test on this line: the icon then shows its last result. */
+  readonly test?: readonly string[];
 }
 
 /** Puts run icons in the gutter, as the IDE does beside a `main` or a test. */
@@ -68,6 +71,19 @@ export interface RunDebugger<Options> {
 
   /** The adapter to start or join for a configuration, and the arguments of its `launch` or `attach`. */
   start(context: RunContext<Options>): MaybePromise<DebugConfiguration>;
+}
+
+/** What `rerunFailed` is given: as `run`, and the suites and name of each failed test. */
+export interface RerunContext<Options> extends RunContext<Options> {
+  readonly failed: readonly (readonly string[])[];
+}
+
+/** Shows a run as a test results tree. `{}` is enough for a runner that prints TeamCity service messages. */
+export interface RunTests<Options> {
+  /** Reads the runner's output, one reporter per run: `() => tapReporter()`, or your own `line => result`. */
+  reporter?(context: RunContext<Options>): TestReporter;
+  /** What "Rerun Failed Tests" starts; without it the button is not offered. */
+  rerunFailed?(context: RerunContext<Options>): MaybePromise<RunCommand>;
 }
 
 /** The props of a run configuration's editor component. */
@@ -96,6 +112,8 @@ export interface RunConfigurationDefinition<Schema extends z.ZodObject = z.ZodOb
   readonly producer?: RunProducer<Partial<z.input<Schema>>>;
   /** Run icons beside lines of files. */
   readonly gutter?: RunGutter<Partial<z.input<Schema>>>;
+  /** Makes a run of this type a test run, with a results tree. */
+  readonly tests?: RunTests<z.output<Schema>>;
   /** What the Debug button does; without it the type cannot be debugged. */
   readonly debug?: RunDebugger<z.output<Schema>>;
 }
@@ -141,6 +159,17 @@ const debuggerOptionsSchema = z.object({
   )
 });
 
+const testsOptionsSchema = z.object({
+  /** One reporter per run. */
+  reporter: functionSchema<NonNullable<NonNullable<AnyDefinition["tests"]>["reporter"]>>(
+    "reporter returns a line reader: () => tapReporter()"
+  ).optional(),
+  /** What reruns the failed tests. */
+  rerunFailed: functionSchema<NonNullable<NonNullable<AnyDefinition["tests"]>["rerunFailed"]>>(
+    "rerunFailed returns what to start: ({ failed }) => ({ command: 'node' })"
+  ).optional()
+});
+
 const NO_OPTIONS = z.object({});
 
 /** What a `<name>.run.ts` file must export. */
@@ -164,6 +193,8 @@ export const runConfigurationSchema = z.object(
     producer: producerOptionsSchema.optional(),
     /** Run icons beside lines. */
     gutter: gutterOptionsSchema.optional(),
+    /** Shows runs as a test results tree. */
+    tests: testsOptionsSchema.optional(),
     /** What the Debug button does. */
     debug: debuggerOptionsSchema.optional()
   },

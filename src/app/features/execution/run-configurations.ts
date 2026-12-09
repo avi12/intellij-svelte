@@ -6,10 +6,12 @@ import type { PluginFeatureContext } from "#src/app/feature.js";
 import { trackEmbedClose } from "#src/ide/editor/embed-closes.js";
 import { runConfigurationSchema } from "#src/pipeline/kinds/execution/run-definition.js";
 import type { RunConfiguration } from "#src/pipeline/kinds/execution/run-definition.js";
+import { testLocationUrl } from "#src/pipeline/kinds/execution/tests/test-results.js";
 import { RUN_EDITOR_SURFACE_PREFIX, runCommandSchema } from "#src/protocol/areas/execution/run.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { attachDebugging } from "./debug-sessions.ts";
+import { createTestOutput } from "./tests/test-output.ts";
 
 type Options = Record<string, unknown>;
 
@@ -171,8 +173,9 @@ export function runConfigurationsFeature(definitions: Readonly<Record<string, un
       definitionOf
     });
     askAgain = () => link.notify(MessageType.REFRESH_PROVIDERS, {});
+    const testOutput = createTestOutput();
     const listeners = [
-      link.onMessage(MessageType.RUN_COMMAND, async ({ data: { type, options: stored, projectPath } }) => {
+      link.onMessage(MessageType.RUN_COMMAND, async ({ data: { type, options: stored, projectPath, failed } }) => {
         await connected;
         const definition = definitionOf(type);
         const options = readOptions({
@@ -184,13 +187,44 @@ export function runConfigurationsFeature(definitions: Readonly<Record<string, un
           throw new Error(problem);
         }
 
+        const context = {
+          options,
+          projectPath
+        };
+        const rerun = failed && definition.tests?.rerunFailed;
         return runCommandSchema.parse(
-          await definition.run({
-            options,
-            projectPath
-          })
+          await (rerun
+            ? rerun({
+                ...context,
+                failed
+              })
+            : definition.run(context))
         );
       }),
+      link.onMessage(
+        MessageType.READ_TEST_OUTPUT,
+        async ({ data: { type, options: stored, projectPath, ...chunk } }) => {
+          await connected;
+          const { tests, options: schema } = definitionOf(type);
+          return {
+            output: testOutput.read({
+              ...chunk,
+              createReporter() {
+                const options = readOptions({
+                  schema,
+                  stored
+                });
+                return (
+                  tests?.reporter?.({
+                    options,
+                    projectPath
+                  }) ?? (() => undefined)
+                );
+              }
+            })
+          };
+        }
+      ),
       link.onMessage(MessageType.PRODUCE_RUN_CONFIGURATION, async ({ data: { type, path, projectPath } }) => {
         await connected;
         const { producer, options: schema } = definitionOf(type);
@@ -219,10 +253,16 @@ export function runConfigurationsFeature(definitions: Readonly<Record<string, un
             projectPath
           })) ?? [];
         return {
-          items: found.map(({ offset, name, options }) => ({
+          items: found.map(({ offset, name, options, test }) => ({
             offset,
             name,
-            options: jsonOptionsSchema.parse(schema.parse(options ?? {}))
+            options: jsonOptionsSchema.parse(schema.parse(options ?? {})),
+            ...(test && {
+              testUrl: testLocationUrl({
+                file: path,
+                test
+              })
+            })
           }))
         };
       }),

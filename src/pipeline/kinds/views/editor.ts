@@ -5,8 +5,7 @@ import { hostClass, PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKindDefinition, HostFile } from "#src/pipeline/kinds/definition.js";
 import { filePatternsSchema, providerProperties } from "#src/pipeline/kinds/language/language-kind.js";
-
-import { kotlinString } from "./settings.ts";
+import { kotlinString } from "#src/shims/kotlin.js";
 
 /**
  * How a custom editor stands next to the text editor of a file.

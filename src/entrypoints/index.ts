@@ -70,8 +70,14 @@ export type { VcsChange, VcsCommitChange, VcsOptions, VcsRevision } from "#src/p
 export type { LogCommit } from "#src/protocol/areas/project/log-column.js";
 export type { CheckinCommit } from "#src/protocol/areas/project/checkin.js";
 export type { BuildSystemOptions } from "#src/pipeline/kinds/project/build-system.js";
-export { BUILD_TASK_GROUP, BuildDependencyScope, BuildStepStatus } from "#src/protocol/areas/project/build-system.js";
+export {
+  BUILD_TASK_GROUP,
+  BuildDependencyScope,
+  BuildProblemSeverity,
+  BuildStepStatus
+} from "#src/protocol/areas/project/build-system.js";
 export type {
+  BuildProblem,
   BuildProject,
   BuildStep,
   BuildStepOptions,
@@ -91,7 +97,18 @@ export type {
   RunEditorProps,
   RunProducer
 } from "#src/pipeline/kinds/execution/run-definition.js";
-export { defineRunConfiguration } from "./run.ts";
+export { defineIdeTests, defineRunConfiguration } from "./run.ts";
+export type {
+  IdeGutterIcon,
+  IdeHighlight,
+  IdeTestContext,
+  IdeTestFile,
+  IdeTests
+} from "#src/pipeline/kinds/execution/tests/ide-test-definition.js";
+export { tapReporter } from "#src/pipeline/kinds/execution/tests/tap.js";
+export { TestStatus } from "#src/pipeline/kinds/execution/tests/test-results.js";
+export type { TestReporter, TestResult } from "#src/pipeline/kinds/execution/tests/test-results.js";
+export type { RerunContext, RunTests } from "#src/pipeline/kinds/execution/run-definition.js";
 export type { GutterFile, GutterRun, RunGutter } from "#src/pipeline/kinds/execution/run-definition.js";
 export { defineBeforeRunTask, defineCodeVision, defineConsoleLinks, defineSignatureHelp } from "./define-insight.ts";
 export type { BeforeRunContext, BeforeRunOptions } from "#src/pipeline/kinds/execution/before-run.js";
@@ -104,4 +121,14 @@ export type { VcsAnnotatedLine, VcsCommit, VcsCommitFile, VcsRef } from "#src/pi
 export { VcsRefKind } from "#src/protocol/areas/project/vcs.js";
 export { DebugRequest } from "#src/pipeline/kinds/execution/debug-definition.js";
 export type { DebugAdapter, DebugConfiguration } from "#src/pipeline/kinds/execution/debug-definition.js";
+export { defineDebugger } from "#src/pipeline/kinds/execution/debugger-definition.js";
+export type {
+  Debugger,
+  DebuggerBreakpointState,
+  DebuggerFactory,
+  DebuggerFrame,
+  DebuggerHost,
+  DebuggerValue
+} from "#src/pipeline/kinds/execution/debugger-definition.js";
+export { DebugOutputCategory } from "#src/protocol/areas/execution/debug.js";
 export type { RunDebugger } from "#src/pipeline/kinds/execution/run-definition.js";

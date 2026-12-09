@@ -19,6 +19,7 @@ export const HOST_TEMPLATE = fileURLToPath(new URL("../../../host", import.meta.
 /** The JVM tool that reads class files into a metadata model. */
 export const DUMPER_PROJECT = fileURLToPath(new URL("../../../tooling/metadata", import.meta.url));
 const SOURCES = "src";
+const SPLIT_BUILD = "split";
 const RESOURCES = path.join(SOURCES, "main", "resources");
 const SKIPPED_FOLDERS: ReadonlySet<string> = new Set(["build", ".gradle", ".kotlin", "app"]);
 /** The Gradle wrapper of the host project, as the running platform names it. */
@@ -27,6 +28,8 @@ export const GRADLE_WRAPPER = process.platform === NodePlatform.WINDOWS ? "gradl
 /** The Gradle tasks the CLI runs; the dev loop (`tooling/crates/host-hot`) runs its own. */
 export const GradleTask = {
   BUILD_PLUGIN: "buildPlugin",
+  /** The IDE with the plugin, until it closes: how `test` runs the tests. */
+  RUN_IDE: "runIde",
   /** Compiles and resolves the plugin's own Java code. */
   USER_CLASS_PATH: "userClassPath",
   /** The `application` plugin's task: how the metadata dumper in `tooling/metadata` is run. */
@@ -134,13 +137,18 @@ export function writeHostProject({
   // plugin's own Java code, which `buildUserCode` wrote.
   const sources = path.join(hostDirectory, SOURCES);
   const stale = existsSync(sources) ? readdirSync(sources) : [];
-  for (const name of stale) {
-    if (path.join(SOURCES, name) !== path.normalize(USER_CODE_FOLDER)) {
-      rmSync(path.join(sources, name), {
-        recursive: true,
-        force: true
-      });
-    }
+  // `src/split` is a Gradle build of its own, whose cache a running Gradle holds open
+  const split = path.join(sources, SPLIT_BUILD);
+  const staleSplit = existsSync(split) ? readdirSync(split) : [];
+  const removed = [
+    ...stale.filter(name => name !== SPLIT_BUILD && path.join(SOURCES, name) !== path.normalize(USER_CODE_FOLDER)),
+    ...staleSplit.filter(name => !SKIPPED_FOLDERS.has(name)).map(name => path.join(SPLIT_BUILD, name))
+  ];
+  for (const name of removed) {
+    rmSync(path.join(sources, name), {
+      recursive: true,
+      force: true
+    });
   }
 
   copyHostTemplate({ hostDirectory });
@@ -214,10 +222,13 @@ export function runGradle({
   hostDirectory,
   task,
   properties,
-  ideHome
+  ideHome,
+  taskArguments = []
 }: {
   hostDirectory: string;
   task: GradleTask;
+  /** Options of the task itself, each quoted for the shell. */
+  taskArguments?: readonly string[];
   properties: Readonly<Record<string, string>>;
   /** The IDE built against, whose own Java runs Gradle when `JAVA_HOME` is missing or too old. */
   ideHome: string | undefined;
@@ -229,18 +240,22 @@ export function runGradle({
   });
   const { promise, resolve, reject } = Promise.withResolvers<undefined>();
   // The wrapper is a batch file on Windows, which only a shell can start; the quotes keep a path with spaces whole.
-  const gradle = spawn(`"${path.join(hostDirectory, GRADLE_WRAPPER)}"`, [task, ...priorityFlags(), ...flags], {
-    cwd: hostDirectory,
-    env:
-      javaHome === undefined
-        ? process.env
-        : {
-            ...process.env,
-            JAVA_HOME: javaHome
-          },
-    stdio: "inherit",
-    shell: true
-  });
+  const gradle = spawn(
+    `"${path.join(hostDirectory, GRADLE_WRAPPER)}"`,
+    [task, ...taskArguments, ...priorityFlags(), ...flags],
+    {
+      cwd: hostDirectory,
+      env:
+        javaHome === undefined
+          ? process.env
+          : {
+              ...process.env,
+              JAVA_HOME: javaHome
+            },
+      stdio: "inherit",
+      shell: true
+    }
+  );
   gradle.on("error", reject);
   gradle.on("exit", code =>
     code === 0 ? resolve(undefined) : reject(new GradleError(`gradle ${task} exited with ${code}`))

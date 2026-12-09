@@ -92,6 +92,15 @@ export async function runCommand({ values, positionals }: Arguments) {
     return;
   }
 
+  if (name === Command.TEST) {
+    // The config and the test files import .svelte files, as for a build
+    registerHooks(svelteHooks());
+    const { runIdeTests } = await import("./test/ide-tests.ts");
+    await runIdeTests(values);
+    exitOnceWritten();
+    return;
+  }
+
   // Building and running need an IDE: --ide, the variable, or the best one installed. A prepare may go without.
   const ide = name === Command.PREPARE ? tryResolveIdeHome(values.ide) : resolveIdeHome({ flag: values.ide });
   if (ide !== undefined) {

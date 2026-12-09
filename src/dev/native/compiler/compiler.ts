@@ -25,6 +25,8 @@ const compilerSchema = z.object({
   parse: z.custom<SvelteCompiler["parse"]>(isFunction)
 });
 const COMPONENT_EXTENSION = ".svelte";
+// An import's query reaches the compiler with the id; none means anything to this one
+const QUERY = /\?.*$/u;
 const manifestSchema = z.object({ exports: z.object({ "./compiler": z.object({ default: z.string() }) }) });
 
 /**
@@ -86,7 +88,11 @@ export async function createCompiler(root: string) {
     }
   }
 
-  return (request: CompileRequest) => {
+  return (asked: CompileRequest) => {
+    const request = {
+      ...asked,
+      id: asked.id.replace(QUERY, "")
+    };
     const { id, source } = request;
     const isComponent = id.endsWith(COMPONENT_EXTENSION);
     const isPreprocessed = isComponent && settings.hasConfig();

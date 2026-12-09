@@ -1,9 +1,11 @@
 package com.avi12.intellijsvelte.run
 
+import com.avi12.intellijsvelte.run.tests.OutputPipe
 import com.avi12.intellijsvelte.wire.describeFailure
 import com.intellij.execution.process.ProcessEvent
 import com.intellij.execution.process.ProcessHandler
 import com.intellij.execution.process.ProcessListener
+import com.intellij.execution.process.ProcessOutputType
 import com.intellij.execution.process.ProcessOutputTypes
 import com.intellij.openapi.util.Key
 import java.io.OutputStream
@@ -17,6 +19,7 @@ private const val FAILED_EXIT_CODE = 1
  * stays running.
  */
 internal class DeferredProcessHandler(
+  private val pipeTo: ((String) -> Unit) -> OutputPipe? = { null },
   private val start: () -> CompletableFuture<out ProcessHandler>
 ) : ProcessHandler() {
   @Volatile private var delegate: ProcessHandler? = null
@@ -63,14 +66,25 @@ internal class DeferredProcessHandler(
     }
 
   private fun follow(started: ProcessHandler) {
+    val pipe = pipeTo { notifyTextAvailable(it, ProcessOutputTypes.STDOUT) }
     started.addProcessListener(
       object : ProcessListener {
         override fun onTextAvailable(
           event: ProcessEvent,
           outputType: Key<*>
-        ) = notifyTextAvailable(event.text, outputType)
+        ) {
+          val isPiped = pipe != null && ProcessOutputType.isStdout(outputType)
+          if (isPiped) {
+            pipe.add(event.text)
+          } else {
+            notifyTextAvailable(event.text, outputType)
+          }
+        }
 
-        override fun processTerminated(event: ProcessEvent) = notifyProcessTerminated(event.exitCode)
+        override fun processTerminated(event: ProcessEvent) {
+          val shown = pipe?.finish() ?: return notifyProcessTerminated(event.exitCode)
+          shown.whenComplete { _, _ -> notifyProcessTerminated(event.exitCode) }
+        }
       }
     )
     delegate = started

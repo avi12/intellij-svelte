@@ -5,7 +5,7 @@ import { z } from "zod";
 import { element } from "#src/pipeline/descriptor/xml.js";
 import { hostClass } from "#src/pipeline/host/host-contract.js";
 import type { EntrypointKindDefinition, HostFile } from "#src/pipeline/kinds/definition.js";
-import { kotlinString } from "#src/pipeline/kinds/views/settings.js";
+import { kotlinString } from "#src/shims/kotlin.js";
 
 import { javaPatternOf } from "./index-pattern.ts";
 

@@ -134,7 +134,9 @@ export async function startDevelopmentServer({
     isWatched: !FRAMEWORK_DIST.split(path.sep).includes("node_modules"),
     onReplaced: server => connected.runtime?.adopt(linkTo(server)),
     onExit(code) {
-      console.error(`svelte-hot stopped (exit ${code}): edits no longer show; run \`intellij-svelte dev\` again`);
+      // Nothing watches the sources any more: ending lets the host start the app afresh at the next edit
+      console.error(`svelte-hot stopped (exit ${code}): the app starts again at the next edit`);
+      process.exit(1);
     }
   });
   void closing.promise.then(() => {

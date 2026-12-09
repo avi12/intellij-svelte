@@ -4,6 +4,7 @@ import { element } from "#src/pipeline/descriptor/xml.js";
 import { hostClass, PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKindDefinition, HostFile } from "#src/pipeline/kinds/definition.js";
+import { kotlinString } from "#src/shims/kotlin.js";
 
 /**
  * The section of the Settings dialog a page appears under: the `parentId` of the configurable.
@@ -85,38 +86,19 @@ const PAGES_PACKAGE = `${CONFIGURABLE_PACKAGE}.pages`;
 const PAGES_FOLDER = `src/main/kotlin/${PAGES_PACKAGE.replaceAll(".", "/")}`;
 const SURFACE_PREFIX = "settings:";
 const FEATURE = "settingsPagesFeature";
-const LAST_CONTROL_CODE = 0x1f;
-const DELETE_CODE = 0x7f;
-const CODE_DIGITS = 4;
-const ESCAPED_CHARACTERS: ReadonlySet<string> = new Set(["\\", '"', "$"]);
 
 function pageClass(iPage: number) {
   return `SettingsPage${iPage}`;
 }
 
+/** The surface of the settings page an entrypoint name makes. */
+export function settingsSurface(name: string) {
+  return `${SURFACE_PREFIX}${name}`;
+}
+
 /** The full name of the class the build writes for the page at an index; `plugin.xml` names it. */
 export function settingsPageClass(iPage: number) {
   return `${PAGES_PACKAGE}.${pageClass(iPage)}`;
-}
-
-/**
- * A Kotlin string literal: what JSON escapes Kotlin escapes the same way, except a template's `$` and the control
- * characters Kotlin has no short escape for.
- *
- * @param text - Any text.
- * @returns The literal, quotes included.
- */
-export function kotlinString(text: string) {
-  const escaped = Array.from(text, character => {
-    const code = character.charCodeAt(0);
-    const isControl = code <= LAST_CONTROL_CODE || code === DELETE_CODE;
-    if (isControl) {
-      return `\\u${code.toString(16).padStart(CODE_DIGITS, "0")}`;
-    }
-
-    return ESCAPED_CHARACTERS.has(character) ? `\\${character}` : character;
-  });
-  return `"${escaped.join("")}"`;
 }
 
 // A plugin.xml entry cannot tell a shared class which page it is, so each page gets a subclass that only says so.
@@ -146,7 +128,7 @@ export const settingsKind = {
     const { title, parent, isProjectLevel } = await readOptions();
     return {
       id: `${config.manifest.id}.settings.${name}`,
-      surface: `${SURFACE_PREFIX}${name}`,
+      surface: settingsSurface(name),
       title: title ?? name,
       parent,
       isProjectLevel,
