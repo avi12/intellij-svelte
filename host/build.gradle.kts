@@ -123,6 +123,8 @@ intellijPlatform {
     }
   }
   buildSearchableOptions = false
+  // It rewrites Java sources and GUI forms, of which the host has none, and costs every build its time twice
+  instrumentCode = false
   pluginVerification {
     ides {
       local(ideHome.get())

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
@@ -77,4 +77,20 @@ test("every name of the shared package moves, in code, descriptor and resources"
   const service = texts.map(text => /serviceImplementation="(?<name>[^"]+)"/u.exec(text)?.groups?.["name"]);
   const descriptorName = service.find(name => name !== undefined);
   assert.ok(classNames(texts).includes(descriptorName ?? ""));
+});
+
+test("a regeneration leaves the files that did not change as they are, and drops the ones gone", () => {
+  const first = writeHost("com.example.again");
+  const hostDirectory = path.join(folder, "com.example.again");
+  const kept = path.join(hostDirectory, "src", "main", "kotlin", "com", "avi12", "intellijsvelte", "wire");
+  const file = path.join(kept, "MessageType.kt");
+  const written = statSync(file).mtimeMs;
+  const gone = path.join(kept, "Gone.kt");
+  writeFileSync(gone, "package gone");
+
+  const second = writeHost("com.example.again");
+
+  assert.deepEqual(second, first);
+  assert.equal(statSync(file).mtimeMs, written);
+  assert.equal(existsSync(gone), false);
 });
