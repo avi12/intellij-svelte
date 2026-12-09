@@ -11933,6 +11933,7 @@ class IDBRequest extends EventTarget {
   error: DOMException | null;
   onsuccess: IDBHandler;
   onerror: IDBHandler;
+  outcome: Outcome<Result, DOMException> | undefined;
   succeed(result: Result): void;
   fail(error: DOMException): IDBEvent;
 }

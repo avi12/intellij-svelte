@@ -43,6 +43,10 @@ test("a scaffolded area and kind type-check and keep the aggregators and the wir
 
     node({
       cwd: copy,
+      args: ["scripts/wire/gen-kotlin-names.ts"]
+    });
+    node({
+      cwd: copy,
       args: ["node_modules/tsrs/bin/tsrs", "--noEmit"]
     });
     node({

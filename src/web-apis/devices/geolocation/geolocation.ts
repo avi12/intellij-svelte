@@ -1,10 +1,18 @@
 import { holdUntilStop } from "#src/ide/session.js";
+import { failed, ok, type Outcome, OutcomeKind } from "#src/outcome/outcome.js";
 import { positionSchema } from "#src/web-apis/devices/addon/exports.js";
 import { devicesAddon } from "#src/web-apis/devices/addon/load.js";
 import { DeviceErrorName, settleAddon } from "#src/web-apis/devices/core/errors.js";
 import { confirm } from "#src/web-apis/page/dialogs.js";
 
 const WATCH_INTERVAL_MS = 5000;
+
+/** Why the consent prompt did not allow a location. */
+const GeolocationConsent = {
+  DENIED: "denied"
+} as const;
+
+type GeolocationConsent = (typeof GeolocationConsent)[keyof typeof GeolocationConsent];
 
 /** The web's `PositionOptions`; `maximumAge` is the platform's. */
 export interface PositionOptions {
@@ -67,7 +75,7 @@ function toError(error: unknown) {
 
 /** The web's `Geolocation`: where the machine the IDE runs on is. Windows, macOS (CoreLocation) and Linux (GeoClue2); the last two are not yet verified on a machine. */
 class Geolocation {
-  #consent: Promise<boolean> | undefined;
+  #consent: Promise<Outcome<void, GeolocationConsent>> | undefined;
   readonly #watches = new Map<number, () => void>();
   #nextWatch = 1;
 
@@ -125,10 +133,12 @@ class Geolocation {
 
   async #locate({ enableHighAccuracy = false, timeout }: PositionOptions) {
     // The browser's permission prompt, once a run
-    this.#consent ??= confirm("Allow this plugin to know your location?");
+    this.#consent ??= confirm("Allow this plugin to know your location?").then(isAllowed =>
+      isAllowed ? ok(undefined) : failed(GeolocationConsent.DENIED)
+    );
 
-    const isAllowed = await this.#consent;
-    if (!isAllowed) {
+    const consent = await this.#consent;
+    if (consent.kind === OutcomeKind.FAILED) {
       throw new GeolocationPositionError({
         code: GeolocationPositionError.PERMISSION_DENIED,
         message: "The user denied geolocation."

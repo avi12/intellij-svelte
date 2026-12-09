@@ -4,6 +4,8 @@ import type { Readable, Writable } from "node:stream";
 
 import { z } from "zod";
 
+import { assertNever, failed, ok, type Outcome, OutcomeKind } from "#src/outcome/outcome.js";
+
 import { readFrames, writeFrame } from "./framing.ts";
 import { DapMessageType } from "./names.ts";
 
@@ -112,10 +114,18 @@ export function connectDebugAdapter({
     const asked = waiting.get(message.request_seq);
     waiting.delete(message.request_seq);
 
-    if (message.success) {
-      asked?.resolve(message.body);
-    } else {
-      asked?.reject(new DebugAdapterError(message.message ?? "the debug adapter failed a request"));
+    const outcome: Outcome<unknown> = message.success
+      ? ok(message.body)
+      : failed(message.message ?? "the debug adapter failed a request");
+    switch (outcome.kind) {
+      case OutcomeKind.OK:
+        asked?.resolve(outcome.value);
+        return;
+      case OutcomeKind.FAILED:
+        asked?.reject(new DebugAdapterError(outcome.reason));
+        return;
+      default:
+        assertNever(outcome);
     }
   }
 

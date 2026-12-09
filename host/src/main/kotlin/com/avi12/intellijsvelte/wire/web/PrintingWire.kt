@@ -1,11 +1,5 @@
 package com.avi12.intellijsvelte.wire.web
 
-/** The messages of chrome.printing: mirrors `src/protocol/areas/web/printing.ts`. */
-internal object PrintingMessage {
-  const val LIST_PRINTERS = "listPrinters"
-  const val SUBMIT_PRINT_JOB = "submitPrintJob"
-}
-
 /** The member names of those messages that `Field` does not already have. */
 internal object PrintingField {
   const val PRINTER_ID = "printerId"

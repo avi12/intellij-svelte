@@ -1,19 +1,5 @@
 package com.avi12.intellijsvelte.wire.web
 
-/** The messages of chrome.tabs and chrome.windows: mirrors `src/protocol/areas/web/tabs.ts`. */
-internal object TabsMessage {
-  const val READ_TABS = "readTabs"
-  const val WATCH_TABS = "watchTabs"
-  const val TABS_CHANGED = "tabsChanged"
-  const val OPEN_TAB = "openTab"
-  const val UPDATE_TAB = "updateTab"
-  const val CLOSE_TABS = "closeTabs"
-  const val RELOAD_TAB = "reloadTab"
-  const val OPEN_WINDOW = "openWindow"
-  const val UPDATE_WINDOW = "updateWindow"
-  const val CLOSE_WINDOW = "closeWindow"
-}
-
 /** The member names of those messages that `Field` does not already have. */
 internal object TabsField {
   const val WINDOWS = "windows"

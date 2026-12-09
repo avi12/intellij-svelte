@@ -22,7 +22,7 @@ Ease of use, developer experience and scalability, as in `winui-svelte`: judge e
 - Building a plugin needs cargo: no addon is prebuilt in this repository. An addon or dev server is built only when it is missing, so after editing a crate run `cargo build --release` at the root
 - The index and the reference of `API.md` are generated from the doc comments in `dist/`: after changing an export run `bun run build && bun run gen:api`. A new `package.json` subpath goes in `scripts/api-doc/sections.ts`; `src/api-coverage.test.ts` fails otherwise
 - A capability is an **area** (one protocol file, one Node API, one Kotlin package, one line in each aggregator) or an entrypoint **kind** (one module in `src/pipeline/kinds/<group>/`): see `README.md` "Extending"
-- Wire strings are a contract: the TS `MessageType` and the Kotlin `wire/MessageType.kt` must match (`src/protocol/kotlin-mirror.test.ts` checks), and any shape change bumps `PROTOCOL_VERSION`
+- Wire strings are a contract: the Kotlin `wire/MessageType.kt`, `wire/web/WebMessages.kt`, `ui/Tag.kt` and `ui/style/StyleKey.kt` are generated from `src/protocol/names` by `bun run gen:wire` (never edit them; `--check` and `src/protocol/kotlin-mirror.test.ts` fail on drift), and any shape change bumps `PROTOCOL_VERSION`
 
 # Which rules win
 
@@ -52,7 +52,7 @@ After each change run `bun run lint` and `bun run test`; after anything that rem
 
 - Never silence a rule to pass: exemptions are file-scoped entries in the config (`.oxlintrc.json`, `eslint.config.js`, `.fallowrc.json`) with their reason, never at the line
 - `bun run lint:fix` runs fixers only; JS/TS fixers on your own files are `bunx oxlint --fix <paths>` and `bunx oxfmt <paths>`
-- Gates before a change is done: `bun run check`, `bun run lint`, `bun run build && bun run test`, `bun run check:svelte-matrix`, `fallow dead-code`, `bun run gen:manifest --check`, from `host/` `./gradlew.bat compileKotlin test ktLint verifyPlugin --offline "-PideHome=<IDE>"`, from `tooling/metadata/` `./gradlew.bat test`, and `bun run verify:examples` (every `examples/*` builds a zip the verifier accepts; `--changed` while iterating)
+- Gates before a change is done: `bun run check`, `bun run lint`, `bun run build && bun run test`, `bun run check:svelte-matrix`, `fallow dead-code`, `bun run gen:manifest --check`, `bun run gen:wire --check`, from `host/` `./gradlew.bat compileKotlin test ktLint verifyPlugin --offline "-PideHome=<IDE>"`, from `tooling/metadata/` `./gradlew.bat test`, and `bun run verify:examples` (every `examples/*` builds a zip the verifier accepts; `--changed` while iterating)
 
 # Dev reload (`src/cli/dev/`, `src/dev/`, `tooling/crates/host-hot/`)
 

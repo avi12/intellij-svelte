@@ -2,10 +2,11 @@
 //! the plugin or restarts the IDE: what cannot arrive waits, and the developer is told.
 
 use std::collections::BTreeMap;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use crate::build::output::gradle_failure;
 use crate::build::process::{self, GradleTask};
+use crate::build::timing::Phases;
 use crate::error::Result;
 use crate::host::failure::{Failure, Reason};
 use crate::host::live_apply::Changes;
@@ -107,7 +108,14 @@ impl Session<'_> {
 
     /// Writes no jar into the sandbox: the IDE would reload the plugin on seeing one.
     pub(super) fn swap_sandbox(&self) -> Result<Classes> {
+        self.swap_sandbox_after(None)
+    }
+
+    /// As `swap_sandbox`, given the time the edit took to prepare, for the timing line.
+    fn swap_sandbox_after(&self, prepare: Option<Duration>) -> Result<Classes> {
+        let gradle_started = Instant::now();
         let (is_ok, output) = self.gradle(GradleTask::ComposedJar);
+        let gradle = gradle_started.elapsed();
         if !is_ok {
             say_build_failed(&output);
             return Ok(Classes::BuildFailed);
@@ -119,10 +127,13 @@ impl Session<'_> {
                 let is_hot_fields = self.options.is_hot_fields;
                 let started = Instant::now();
                 let swapped = swap(&self.report.exchange, &installed, &built, is_hot_fields)?;
-                println!(
-                    "  Rewrite and swap: {:.1} s",
-                    started.elapsed().as_secs_f64()
-                );
+                let phases = Phases {
+                    prepare,
+                    gradle: (GradleTask::ComposedJar.name(), gradle),
+                    rewrite_and_swap: started.elapsed(),
+                };
+                println!("{}", phases.breakdown());
+                println!("{}", Phases::report_line(&self.report.host_directory));
                 swapped
             }
             None => Swapped::Refused,
@@ -162,7 +173,7 @@ impl Session<'_> {
             Some(failure) => Classes::Waiting(failure.clone(), BTreeMap::new()),
             None if !plan.has_code() => Classes::Arrived(BTreeMap::new()),
             None if is_attached => self.swap_attached()?,
-            None => self.swap_sandbox()?,
+            None => self.swap_sandbox_after(Some(started.elapsed()))?,
         };
         let Some((waiting, renewed)) = classes.waiting_and_renewed() else {
             return Ok(());

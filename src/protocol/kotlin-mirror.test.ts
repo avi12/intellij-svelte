@@ -1,64 +1,20 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { MessageType, PROTOCOL_VERSION } from "./names/message-type.ts";
+import { MessageType } from "./names/message-type.ts";
 import { HOST_STATES, Part } from "./names/parts.ts";
-import { Tag } from "./names/tag.ts";
-import { WireKey } from "./names/wire-keys.ts";
 
 const KOTLIN_ROOT = new URL("../../host/src/main/kotlin/com/avi12/intellijsvelte/", import.meta.url);
+const REPOSITORY_ROOT = new URL("../../", import.meta.url);
 
-/** The `const val NAME = "value"` of one object of a Kotlin file, by name. */
-function stringConstants({ file, object }: { file: string; object: string }) {
-  const text = readFileSync(new URL(file, KOTLIN_ROOT), "utf8");
-  const start = text.indexOf(`object ${object} {`);
-  assert.notEqual(start, -1, `${file} has no object ${object}`);
-  const body = text.slice(start, text.indexOf("\n}", start));
-  return Object.fromEntries(
-    [...body.matchAll(/const val (\w+) = "([^"]*)"/gu)].map(([, name, value]) => [name, value])
-  );
-}
-
-/** The names of `wire/web/`: one `<Area>Wire.kt` per area of web APIs, whose `<Area>Message` holds its messages. */
-function webMessageTypes() {
-  const folder = new URL("wire/web/", KOTLIN_ROOT);
-  const files = existsSync(folder) ? readdirSync(folder) : [];
-  return files.map(file =>
-    stringConstants({
-      file: `wire/web/${file}`,
-      object: file.replace(/Wire\.kt$/u, "Message")
-    })
-  );
-}
-
-test("the protocol version is the same constant on both ends", () => {
-  const text = readFileSync(new URL("wire/MessageType.kt", KOTLIN_ROOT), "utf8");
-  assert.equal(Number(/const val PROTOCOL_VERSION = (\d+)/u.exec(text)?.[1]), PROTOCOL_VERSION);
-});
-
-test("every message type of the TypeScript side is in the Kotlin host, spelled the same, and the reverse", () => {
-  const kotlin = stringConstants({
-    file: "wire/MessageType.kt",
-    object: "MessageType"
+test("the generated Kotlin names are what the TypeScript names give (bun run gen:wire)", () => {
+  const { status, stderr } = spawnSync(process.execPath, ["scripts/wire/gen-kotlin-names.ts", "--check"], {
+    cwd: REPOSITORY_ROOT,
+    encoding: "utf8"
   });
-  assert.deepEqual(Object.assign({}, kotlin, ...webMessageTypes()), MessageType);
-});
-
-test("every widget tag of the TypeScript side is in the Kotlin host, spelled the same, and the reverse", () => {
-  const kotlin = stringConstants({
-    file: "ui/Names.kt",
-    object: "Tag"
-  });
-  assert.deepEqual(kotlin, Tag);
-});
-
-test("every key of the style attribute is in the Kotlin host, spelled the same, and the reverse", () => {
-  const kotlin = stringConstants({
-    file: "ui/style/StyleKey.kt",
-    object: "StyleKey"
-  });
-  assert.deepEqual(kotlin, WireKey);
+  assert.equal(status, 0, stderr);
 });
 
 test("every message type is named by one area only", () => {
