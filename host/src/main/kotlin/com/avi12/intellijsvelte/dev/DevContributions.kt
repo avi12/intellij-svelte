@@ -44,6 +44,7 @@ internal class DevContributions(
   private val scope: CoroutineScope
 ) : Disposable {
   private var applier: LiveApplier? = null
+  private val platformOverrides by lazy { PlatformOverrides.find(javaClass.classLoader) }
 
   @Volatile private var handledStamp = 0L
 
@@ -112,6 +113,7 @@ internal class DevContributions(
     exchange: Path,
     folder: Path
   ) {
+    platformOverrides?.invoke(exchange)
     val request = exchange.resolve(REQUEST_FILE)
     if (!Files.isRegularFile(request)) {
       return
