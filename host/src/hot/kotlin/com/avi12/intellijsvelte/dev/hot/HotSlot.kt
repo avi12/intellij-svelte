@@ -5,6 +5,12 @@ import java.lang.invoke.MethodType
 import java.lang.invoke.VarHandle
 import java.util.Base64
 
+/** What a static field keeps, by the class that declares it: the class itself is the target of its slots. */
+private val STATIC_STATES =
+  object : ClassValue<HotState>() {
+    override fun computeValue(type: Class<*>): HotState = HotState(type)
+  }
+
 /** The name of the field the rewrite adds to each class. */
 private const val STATE_FIELD = "\$\$hot"
 
@@ -13,7 +19,7 @@ private const val STATE_FIELD = "\$\$hot"
  * every read and write.
  *
  * [initial], where a read takes it, is a class that gives an object its first value: the field was added after the
- * object was made. It runs on the object's first read, as a nest mate of the owner, and so may use what the
+ * object was made. A static field's target is its class, and its value is given on the first read. It runs on the object's first read, as a nest mate of the owner, and so may use what the
  * constructor it was taken from could.
  */
 class HotSlot<T : Any>(
@@ -56,6 +62,9 @@ class HotSlot<T : Any>(
   }
 
   private fun stateOf(target: Any): HotState {
+    if (target is Class<*>) {
+      return STATIC_STATES.get(target)
+    }
     val found = state.getVolatile(target) as HotState?
     val isOwn = found != null && found.owner === target
     if (isOwn) {
@@ -103,9 +112,11 @@ class HotSlot<T : Any>(
   ) {
     val hidden =
       inside.defineHiddenClass(Base64.getDecoder().decode(initial), true, MethodHandles.Lookup.ClassOption.NESTMATE)
+    // A class's own field is given its value by a statement that needs no object
+    val argument = target.takeUnless { it is Class<*> }
     hidden
       .findStatic(hidden.lookupClass(), "run", MethodType.methodType(Void.TYPE, owner))
-      .invokeWithArguments(target)
+      .invokeWithArguments(argument)
   }
 
   override fun toString(): String = "${owner.name}.$name"

@@ -51,6 +51,8 @@ pub(super) struct Plan {
     /// Calls of the methods that go away.
     pub(super) calls: BTreeMap<Key, Target>,
     pub(super) delegates: Vec<Delegate>,
+    /// The moved fields that are static: their class holds one value for all, in a state of its own.
+    pub(super) statics: BTreeSet<Key>,
 }
 
 fn is_serialized(class: &ClassFile) -> bool {
@@ -108,6 +110,30 @@ fn movable_fields(class: &ClassFile) -> Vec<(String, String)> {
         })
         .filter_map(|field| class.signature(field))
         .filter(|(name, _)| !early.contains(*name))
+        .map(|(name, descriptor)| (name.to_owned(), descriptor.to_owned()))
+        .collect()
+}
+
+/// The private static fields nothing reaches by name or constant: the properties of an `object`, a
+/// companion or a file, each of which a class that runs may gain.
+fn movable_statics(class: &ClassFile) -> Vec<(String, String)> {
+    class
+        .fields
+        .iter()
+        .filter(|field| {
+            let is_private = field.access & (ACC_PRIVATE | ACC_STATIC) == ACC_PRIVATE | ACC_STATIC;
+            let is_annotated = class
+                .attribute(&field.attributes, "RuntimeVisibleAnnotations")
+                .is_some();
+            // A constant is in every use of it, and the compiler's own fields are read by name
+            let is_constant = class
+                .attribute(&field.attributes, "ConstantValue")
+                .is_some();
+            let is_synthetic = field.access & ACC_SYNTHETIC != 0;
+            is_private && !is_annotated && !is_constant && !is_synthetic
+        })
+        .filter_map(|field| class.signature(field))
+        .filter(|(name, _)| !name.contains('$'))
         .map(|(name, descriptor)| (name.to_owned(), descriptor.to_owned()))
         .collect()
 }
@@ -212,20 +238,37 @@ impl Plan {
         self.reads.get(key)
     }
 
-    fn add_fields(&mut self, owner: &str, fields: Vec<(String, String)>) {
+    fn add_fields(
+        &mut self,
+        owner: &str,
+        fields: Vec<(String, String)>,
+        statics: &[(String, String)],
+    ) {
+        let fields: Vec<(String, String)> =
+            fields.into_iter().chain(statics.iter().cloned()).collect();
         for (name, descriptor) in &fields {
             let key = (owner.to_owned(), name.clone(), descriptor.clone());
             let class = names::accessor(owner, name, descriptor);
+            let is_static = statics.contains(&(name.clone(), descriptor.clone()));
+            if is_static {
+                self.statics.insert(key.clone());
+            }
+            // A static field has no object to name: the accessor is of the class
+            let receiver = if is_static {
+                String::new()
+            } else {
+                format!("L{owner};")
+            };
             let read = Target {
                 class: class.clone(),
                 method: "get",
-                descriptor: format!("(L{owner};){descriptor}"),
+                descriptor: format!("({receiver}){descriptor}"),
                 reads: Some(key.clone()),
             };
             let write = Target {
                 class,
                 method: "set",
-                descriptor: format!("(L{owner};{descriptor})V"),
+                descriptor: format!("({receiver}{descriptor})V"),
                 reads: None,
             };
             self.reads.insert(key.clone(), read);
@@ -291,7 +334,7 @@ impl Plan {
             .filter(|(name, class)| is_eligible(name, class) && !is_kept_plain(name))
             .collect();
         for (name, class) in &eligible {
-            plan.add_fields(name, movable_fields(class));
+            plan.add_fields(name, movable_fields(class), &movable_statics(class));
         }
         for (name, class) in &eligible {
             for method in &class.methods {
