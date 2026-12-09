@@ -1,12 +1,10 @@
 package com.avi12.intellijsvelte.vcs
 
 import com.avi12.intellijsvelte.json.JsonArray
-import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
 import com.intellij.openapi.vcs.FilePath
-import com.intellij.openapi.vcs.ProjectLevelVcsManager
 import com.intellij.openapi.vcs.VcsException
 import com.intellij.openapi.vcs.changes.Change
 import com.intellij.openapi.vcs.changes.CommitContext
@@ -33,7 +31,7 @@ internal class HostCheckinEnvironment(
         MessageType.VCS_COMMIT,
         VcsTimeout.WRITE,
         Field.MESSAGE to commitMessage.toJson(),
-        Field.CHANGES to JsonArray(changes.mapNotNull(::requestOf))
+        Field.CHANGES to JsonArray(changes.mapNotNull { changeRequestOf(vcs.project, it) })
       )
       vcs.readAgain()
       emptyList()
@@ -47,14 +45,4 @@ internal class HostCheckinEnvironment(
   override fun scheduleUnversionedFilesForAddition(files: List<VirtualFile>): List<VcsException> = emptyList()
 
   override fun isRefreshAfterCommitNeeded(): Boolean = true
-
-  private fun requestOf(change: Change): JsonValue? {
-    val before = change.beforeRevision?.file
-    val after = change.afterRevision?.file
-    val file = after ?: before ?: return null
-    val root = ProjectLevelVcsManager.getInstance(vcs.project).getVcsRootFor(file) ?: return null
-    val status = FileChangeStatus.between(before?.path, after?.path)
-    val previousPath = before?.path.takeIf { status == FileChangeStatus.MOVED }
-    return FileChange(file.path, status, previousPath).toRequest(root.path)
-  }
 }
