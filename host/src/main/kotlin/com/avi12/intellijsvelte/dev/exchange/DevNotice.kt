@@ -28,7 +28,7 @@ internal fun showStartFailure(failure: SwapFailure) {
   warn(
     "Hot swap did not happen",
     "${failure.reason.wireName} (${failure.detail}). IDE build $build. The IDE runs the plugin as it started. " +
-      "To run the updated code: stop `dev`, quit the IDE and run `dev` again."
+      "To run the updated code: restart the IDE yourself when convenient (stop `dev`, quit the IDE, run `dev` again)."
   )
 }
 

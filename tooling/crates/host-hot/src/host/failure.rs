@@ -82,6 +82,11 @@ impl Failure {
         self.reason == Reason::HostMoved
     }
 
+    /// Whether some classes arrived and the rest wait: the IDE runs neither the old host nor the new.
+    pub(crate) fn is_partial(&self) -> bool {
+        self.reason == Reason::ClassesHeld
+    }
+
     /// What the agent answered after `failed`; nothing when the plugin is merely not loaded yet,
     /// which is no failure of the build.
     pub(crate) fn of_agent(said: &str) -> Option<Self> {
@@ -99,22 +104,26 @@ impl Failure {
 
     /// What failed, in which build, and the exact step.
     pub(crate) fn message(&self, build: &str, ide: Ide) -> String {
+        // The IDE keeps running the old classes until it restarts, whatever `dev` does
         let restart = match ide {
-            Ide::Sandbox => "stop `dev` (Ctrl+C) and run it again",
+            Ide::Sandbox => "restart the IDE yourself when convenient: stop `dev` (Ctrl+C) and run it again",
             Ide::Attached => {
-                "quit your IDE, wait for `dev` to say the new host is installed, then start it"
+                "restart the IDE yourself when convenient: quit it, wait for `dev` to say the new host is installed, then start it"
             }
         };
         // The developer's own error needs no restart: the next save builds again
         let step = match self.reason {
             Reason::UserCodeFailed | Reason::FrameworkBuildFailed => "fix the error and save",
-            // The IDE holds the old classes until it ends, whatever `dev` does
             Reason::HostMoved if ide == Ide::Sandbox => "close the test IDE and run `dev` again",
             _ => restart,
         };
+        let kept = if self.is_partial() {
+            "The rest was applied; the IDE keeps running the old version of these classes."
+        } else {
+            "The IDE keeps running the old code."
+        };
         format!(
-            "{} ({}). IDE build {build}. The IDE keeps running the old code. To run the updated \
-             code: {step}.",
+            "{} ({}). IDE build {build}. {kept} To run the updated code: {step}.",
             self.reason.what(),
             without_colors(&self.detail)
         )

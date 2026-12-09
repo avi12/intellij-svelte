@@ -55,7 +55,7 @@ fn the_message_says_what_which_build_and_the_step() {
         assert!(said.contains(part), "{said}");
     }
     let attached = failure.message("WS-1.2", Ide::Attached);
-    assert!(attached.contains("quit your IDE"), "{attached}");
+    assert!(attached.contains("quit it"), "{attached}");
 }
 
 #[test]
@@ -86,4 +86,15 @@ fn a_notice_holds_no_terminal_colour_codes() {
     let message = failure.message("263", Ide::Sandbox);
 
     assert!(message.contains("(error: [x] is missing)"), "{message}");
+}
+
+#[test]
+fn held_classes_say_the_rest_arrived_and_the_one_step() {
+    let failure = Failure::new(Reason::ClassesHeld, "  A: schema");
+    let said = failure.message("WS-1", Ide::Sandbox);
+    assert!(said.contains("The rest was applied"), "{said}");
+    assert!(
+        said.contains("restart the IDE yourself when convenient"),
+        "{said}"
+    );
 }
