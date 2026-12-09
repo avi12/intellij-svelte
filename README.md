@@ -151,6 +151,8 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.filetemplate.svelte`    | A New menu wizard: `defineFileTemplate({ title, values, generate })`; the component is the dialog                                                                    |
 | `<name>.checkin.ts`             | A check the Commit runs: `export const checkin = defineCheckinHandler({ beforeCheckin, afterCheckin })`                                                              |
 | `<name>.buildtool.ts`           | A build tool whose files the IDE watches: `export const buildTool = defineBuildTool({ name, settingsFiles, reload })`                                                |
+| `<name>.sdk.ts`                 | An SDK type: `export const sdk = defineSdk({ name, executable, homes })`; a folder that holds the program is an SDK                                                  |
+| `<name>.facet.ts`               | A facet of a module, offered where a file is found: `export const facet = defineFacet({ name, detect })`                                                             |
 | `<name>.run.ts`                 | A run configuration type: `export const runConfiguration = defineRunConfiguration({ options, editor, run, producer })`                                               |
 
 `intellij-svelte.config.ts` exports `config = defineConfig({ manifest, ... })`: the manifest is the plugin's identity;
@@ -406,23 +408,23 @@ IDE open Settings, Plugins, the gear, Install Plugin from Disk, and pick the zip
 
 What a browser has, backed by the IDE, as globals or from `intellij-svelte/web-apis`
 
-| API                                                | In the IDE                                                        |
-| -------------------------------------------------- | ----------------------------------------------------------------- |
-| `new Notification(title, { body, actions, type })` | A balloon; `onclick` hears an action, `onclose` its end           |
-| `localStorage`, `sessionStorage`, `projectStorage` | The IDE's property store, per IDE, per run, per project           |
-| `storage.local` / `session` / `project`            | `chrome.storage`: JSON values over those three, with `onChanged`  |
-| `navigator.credentials`, `PasswordCredential`      | The IDE's password store; `credentials.delete(id)` forgets one    |
-| `alarms`                                           | `chrome.alarms`; kept with the project, silent while it is closed |
-| `navigator.clipboard.readText()` / `writeText()`   | The clipboard                                                     |
-| `matchMedia("(prefers-color-scheme: dark)")`       | The IDE theme, with `change` events                               |
-| `alert`, `confirm`, `prompt`                       | Modal dialogs; each returns a promise                             |
-| `commands`, `action`, `contextMenus`               | As in `chrome.*`, over the IDE's actions and menus                |
-| `bookmarks`                                        | `chrome.bookmarks`: folders are bookmark groups, URLs are `file:` |
-| `history`, `sessions`, `topSites`                  | Recent files, closed editor files, recent projects                |
-| `sidePanel`                                        | `chrome.sidePanel` over tool windows, by `id`; `close` too        |
-| `omnibox`                                          | Suggestions in your `<name>.search.ts` tab of Search Everywhere   |
-| `search.query`                                     | Search Everywhere or Find in Files, with the text filled in       |
-| `identity`                                         | `launchWebAuthFlow` over the browser and a loopback redirect      |
+| API                                                | In the IDE                                                                   |
+| -------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `new Notification(title, { body, actions, type })` | A balloon; `onclick` hears an action, `onclose` its end                      |
+| `localStorage`, `sessionStorage`, `projectStorage` | The IDE's property store, per IDE, per run, per project                      |
+| `storage.local` / `sync` / `session` / `project`   | `chrome.storage`: JSON values with `onChanged`; `sync` follows Settings Sync |
+| `navigator.credentials`, `PasswordCredential`      | The IDE's password store; `credentials.delete(id)` forgets one               |
+| `alarms`                                           | `chrome.alarms`; kept with the project, silent while it is closed            |
+| `navigator.clipboard.readText()` / `writeText()`   | The clipboard                                                                |
+| `matchMedia("(prefers-color-scheme: dark)")`       | The IDE theme, with `change` events                                          |
+| `alert`, `confirm`, `prompt`                       | Modal dialogs; each returns a promise                                        |
+| `commands`, `action`, `contextMenus`               | As in `chrome.*`, over the IDE's actions and menus                           |
+| `bookmarks`                                        | `chrome.bookmarks`: folders are bookmark groups, URLs are `file:`            |
+| `history`, `sessions`, `topSites`                  | Recent files, closed editor files, recent projects                           |
+| `sidePanel`                                        | `chrome.sidePanel` over tool windows, by `id`; `close` too                   |
+| `omnibox`                                          | Suggestions in your `<name>.search.ts` tab of Search Everywhere              |
+| `search.query`                                     | Search Everywhere or Find in Files, with the text filled in                  |
+| `identity`                                         | `launchWebAuthFlow` over the browser and a loopback redirect                 |
 
 Bookmarks differ from Chrome where the IDE does: groups don't nest or move, a URL takes a line as `#L12`, a new URL or folder
 gives a bookmark a new `id`, and `mnemonic` and `isDefault` are IntelliJ's own. The IDE keeps no dates or visit counts

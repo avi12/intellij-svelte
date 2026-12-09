@@ -90,6 +90,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -169,6 +198,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             },
             {
               "name": "name",
@@ -4508,6 +4566,35 @@
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
             },
             {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
+            },
+            {
               "name": "icon",
               "value": {
                 "type": "\"AllIcons.Actions.AddDirectory\" | \"AllIcons.Actions.AddFile\" | \"AllIcons.Actions.AddList\" | \"AllIcons.Actions.AddMulticaret\" | \"AllIcons.Actions.AddToDictionary\" | \"AllIcons.Actions.AiIntentionBulb\" | \"AllIcons.Actions.Annotate\" | \"AllIcons.Actions.ArrowCollapse\" | \"AllIcons.Actions.ArrowExpand\" | \"AllIcons.Actions.Attach\" | \"AllIcons.Actions.Back\" | \"AllIcons.Actions.BuildAutoReloadChanges\" | \"AllIcons.Actions.BuildLoadChanges\" | \"AllIcons.Actions.Cancel\" | \"AllIcons.Actions.ChangeView\" | \"AllIcons.Actions.CheckMulticaret\" | \"AllIcons.Actions.CheckOut\" | \"AllIcons.Actions.Checked\" | \"AllIcons.Actions.Checked_selected\" | \"AllIcons.Actions.ClearCash\" | \"AllIcons.Actions.Close\" | \"AllIcons.Actions.CloseDarkGrey\" | \"AllIcons.Actions.CloseHovered\" | \"AllIcons.Actions.Collapseall\" | \"AllIcons.Actions.Colors\" | \"AllIcons.Actions.Commit\" | \"AllIcons.Actions.Compile\" | \"AllIcons.Actions.Copy\" | \"AllIcons.Actions.DeleteTag\" | \"AllIcons.Actions.DeleteTagHover\" | \"AllIcons.Actions.DependencyAnalyzer\" | \"AllIcons.Actions.DiagramDiff\" | \"AllIcons.Actions.Diff\" | \"AllIcons.Actions.DiffWithClipboard\" | \"AllIcons.Actions.Download\" | \"AllIcons.Actions.Dump\" | \"AllIcons.Actions.DynamicUsages\" | \"AllIcons.Actions.Edit\" | \"AllIcons.Actions.EditScheme\" | \"AllIcons.Actions.EditSource\" | \"AllIcons.Actions.EnableNewUi\" | \"AllIcons.Actions.Execute\" | \"AllIcons.Actions.Exit\" | \"AllIcons.Actions.Expandall\" | \"AllIcons.Actions.Find\" | \"AllIcons.Actions.FindAndShowNextMatches\" | \"AllIcons.Actions.FindAndShowNextMatchesSmall\" | \"AllIcons.Actions.FindAndShowPrevMatches\" | \"AllIcons.Actions.FindAndShowPrevMatchesSmall\" | \"AllIcons.Actions.FindBackward\" | \"AllIcons.Actions.FindEntireFile\" | \"AllIcons.Actions.FindForward\" | \"AllIcons.Actions.ForceRefresh\" | \"AllIcons.Actions.Forward\" | \"AllIcons.Actions.GC\" | \"AllIcons.Actions.GeneratedFolder\" | \"AllIcons.Actions.GroupBy\" | \"AllIcons.Actions.GroupByClass\" | \"AllIcons.Actions.GroupByFile\" | \"AllIcons.Actions.GroupByMethod\" | \"AllIcons.Actions.GroupByModule\" | \"AllIcons.Actions.GroupByModuleGroup\" | \"AllIcons.Actions.GroupByPackage\" | \"AllIcons.Actions.GroupByPrefix\" | \"AllIcons.Actions.GroupByTestProduction\" | \"AllIcons.Actions.Help\" | \"AllIcons.Actions.Highlighting\" | \"AllIcons.Actions.InSelection\" | \"AllIcons.Actions.InlayDropTriangle\" | \"AllIcons.Actions.InlayGear\" | \"AllIcons.Actions.InlayGlobe\" | \"AllIcons.Actions.InlayRenameInComments\" | \"AllIcons.Actions.InlayRenameInCommentsActive\" | \"AllIcons.Actions.InlayRenameInNoCodeFiles\" | \"AllIcons.Actions.InlayRenameInNoCodeFilesActive\" | \"AllIcons.Actions.InlaySecuredShield\" | \"AllIcons.Actions.InlineDropFrame\" | \"AllIcons.Actions.InlineDropFrameSelected\" | \"AllIcons.Actions.Install\" | \"AllIcons.Actions.IntentionBulb\" | \"AllIcons.Actions.IntentionBulbGrey\" | \"AllIcons.Actions.Learn\" | \"AllIcons.Actions.Lightning\" | \"AllIcons.Actions.ListChanges\" | \"AllIcons.Actions.ListFiles\" | \"AllIcons.Actions.MatchCase\" | \"AllIcons.Actions.MatchCaseHovered\" | \"AllIcons.Actions.MatchCaseSelected\" | \"AllIcons.Actions.MenuCut\" | \"AllIcons.Actions.MenuOpen\" | \"AllIcons.Actions.MenuPaste\" | \"AllIcons.Actions.MenuSaveall\" | \"AllIcons.Actions.Minimap\" | \"AllIcons.Actions.ModuleDirectory\" | \"AllIcons.Actions.More\" | \"AllIcons.Actions.MoreHorizontal\" | \"AllIcons.Actions.MoveDown\" | \"AllIcons.Actions.MoveTo2\" | \"AllIcons.Actions.MoveToBottomLeft\" | \"AllIcons.Actions.MoveToBottomRight\" | \"AllIcons.Actions.MoveToButton\" | \"AllIcons.Actions.MoveToLeft\" | \"AllIcons.Actions.MoveToLeftBottom\" | \"AllIcons.Actions.MoveToLeftSideBySide\" | \"AllIcons.Actions.MoveToLeftTop\" | \"AllIcons.Actions.MoveToRight\" | \"AllIcons.Actions.MoveToRightBottom\" | \"AllIcons.Actions.MoveToRightSideBySide\" | \"AllIcons.Actions.MoveToRightTop\" | \"AllIcons.Actions.MoveToTopLeft\" | \"AllIcons.Actions.MoveToTopRight\" | \"AllIcons.Actions.MoveToWindow\" | \"AllIcons.Actions.MoveUp\" | \"AllIcons.Actions.New\" | \"AllIcons.Actions.NewFolder\" | \"AllIcons.Actions.NextOccurence\" | \"AllIcons.Actions.NotificationsBottomLeft\" | \"AllIcons.Actions.NotificationsBottomRight\" | \"AllIcons.Actions.NotificationsTopLeft\" | \"AllIcons.Actions.NotificationsTopRight\" | \"AllIcons.Actions.OfflineMode\" | \"AllIcons.Actions.OpenNewTab\" | \"AllIcons.Actions.Pause\" | \"AllIcons.Actions.PinTab\" | \"AllIcons.Actions.PlaySound\" | \"AllIcons.Actions.Play_back\" | \"AllIcons.Actions.Play_first\" | \"AllIcons.Actions.Play_forward\" | \"AllIcons.Actions.Play_last\" | \"AllIcons.Actions.PopFrame\" | \"AllIcons.Actions.PresentationAssistantSettings\" | \"AllIcons.Actions.PreserveCase\" | \"AllIcons.Actions.PreserveCaseHover\" | \"AllIcons.Actions.PreserveCaseSelected\" | \"AllIcons.Actions.PrettyPrint\" | \"AllIcons.Actions.Preview\" | \"AllIcons.Actions.PreviewDetails\" | \"AllIcons.Actions.PreviewDetailsVertically\" | \"AllIcons.Actions.PreviousOccurence\" | \"AllIcons.Actions.Profile\" | \"AllIcons.Actions.ProfileBlue\" | \"AllIcons.Actions.ProfileCPU\" | \"AllIcons.Actions.ProfileMemory\" | \"AllIcons.Actions.ProfileRed\" | \"AllIcons.Actions.ProfileYellow\" | \"AllIcons.Actions.ProjectDirectory\" | \"AllIcons.Actions.ProjectWideAnalysisOff\" | \"AllIcons.Actions.ProjectWideAnalysisOn\" | \"AllIcons.Actions.Properties\" | \"AllIcons.Actions.QuickfixBulb\" | \"AllIcons.Actions.QuickfixOffBulb\" | \"AllIcons.Actions.RealIntentionBulb\" | \"AllIcons.Actions.Rebuild\" | \"AllIcons.Actions.Redo\" | \"AllIcons.Actions.RefactoringBulb\" | \"AllIcons.Actions.ReformatCode\" | \"AllIcons.Actions.Refresh\" | \"AllIcons.Actions.Regex\" | \"AllIcons.Actions.RegexHovered\" | \"AllIcons.Actions.RegexSelected\" | \"AllIcons.Actions.RemoveMulticaret\" | \"AllIcons.Actions.Replace\" | \"AllIcons.Actions.Report\" | \"AllIcons.Actions.Rerun\" | \"AllIcons.Actions.RerunAutomatically\" | \"AllIcons.Actions.Restart\" | \"AllIcons.Actions.RestartDebugger\" | \"AllIcons.Actions.RestartFrame\" | \"AllIcons.Actions.RestartStop\" | \"AllIcons.Actions.Resume\" | \"AllIcons.Actions.Rollback\" | \"AllIcons.Actions.RunAll\" | \"AllIcons.Actions.RunAnything\" | \"AllIcons.Actions.RunToCursor\" | \"AllIcons.Actions.Scratch\" | \"AllIcons.Actions.Search\" | \"AllIcons.Actions.SearchNewLine\" | \"AllIcons.Actions.SearchNewLineHover\" | \"AllIcons.Actions.SearchWithHistory\" | \"AllIcons.Actions.Selectall\" | \"AllIcons.Actions.SetDefault\" | \"AllIcons.Actions.Share\" | \"AllIcons.Actions.ShortcutFilter\" | \"AllIcons.Actions.Show\" | \"AllIcons.Actions.ShowAsTree\" | \"AllIcons.Actions.ShowCode\" | \"AllIcons.Actions.ShowImportStatements\" | \"AllIcons.Actions.ShowReadAccess\" | \"AllIcons.Actions.ShowWriteAccess\" | \"AllIcons.Actions.SplitHorizontally\" | \"AllIcons.Actions.SplitVertically\" | \"AllIcons.Actions.StartDebugger\" | \"AllIcons.Actions.StartMemoryProfile\" | \"AllIcons.Actions.StepOut\" | \"AllIcons.Actions.StepOutCodeBlock\" | \"AllIcons.Actions.StopAndRestart\" | \"AllIcons.Actions.StopRefresh\" | \"AllIcons.Actions.StopWatch\" | \"AllIcons.Actions.Stub\" | \"AllIcons.Actions.SuggestedRefactoringBulb\" | \"AllIcons.Actions.Suspend\" | \"AllIcons.Actions.SwapPanels\" | \"AllIcons.Actions.SyncPanels\" | \"AllIcons.Actions.SynchronizeScrolling\" | \"AllIcons.Actions.ToggleSoftWrap\" | \"AllIcons.Actions.ToggleVisibility\" | \"AllIcons.Actions.TraceInto\" | \"AllIcons.Actions.TraceOver\" | \"AllIcons.Actions.Undo\" | \"AllIcons.Actions.Uninstall\" | \"AllIcons.Actions.Unselectall\" | \"AllIcons.Actions.Unshare\" | \"AllIcons.Actions.Upload\" | \"AllIcons.Actions.ViewAsImage\" | \"AllIcons.Actions.Words\" | \"AllIcons.Actions.WordsHovered\" | \"AllIcons.Actions.WordsSelected\" | \"AllIcons.Breakpoints.BreakpointFieldUnsuspendentDisabled\" | \"AllIcons.Breakpoints.BreakpointMethodUnsuspendentDisabled\" | \"AllIcons.Breakpoints.BreakpointUnsuspendentDisabled\" | \"AllIcons.Breakpoints.ConditionalInstrumentation\" | \"AllIcons.Breakpoints.LoggingInstrumentation\" | \"AllIcons.Breakpoints.MultipleBreakpointsDisabled\" | \"AllIcons.Breakpoints.MultipleBreakpointsMuted\" | \"AllIcons.Build.CompletionCloud\" | \"AllIcons.Build.CompletionLocalCache\" | \"AllIcons.Chooser.Bottom\" | \"AllIcons.Chooser.Left\" | \"AllIcons.Chooser.Right\" | \"AllIcons.Chooser.Top\" | \"AllIcons.CodeStyle.AddNewSectionRule\" | \"AllIcons.CodeWithMe.CwmAccess\" | \"AllIcons.CodeWithMe.CwmAccessDotOff\" | \"AllIcons.CodeWithMe.CwmAccessDotOn\" | \"AllIcons.CodeWithMe.CwmAccessOff\" | \"AllIcons.CodeWithMe.CwmAccessOn\" | \"AllIcons.CodeWithMe.CwmCamAvatarOff\" | \"AllIcons.CodeWithMe.CwmCamAvatarOn\" | \"AllIcons.CodeWithMe.CwmCamOff\" | \"AllIcons.CodeWithMe.CwmCamOn\" | \"AllIcons.CodeWithMe.CwmDisableCall\" | \"AllIcons.CodeWithMe.CwmEnableCall\" | \"AllIcons.CodeWithMe.CwmFollow\" | \"AllIcons.CodeWithMe.CwmFollowMe\" | \"AllIcons.CodeWithMe.CwmForceFollowMe\" | \"AllIcons.CodeWithMe.CwmFullSync\" | \"AllIcons.CodeWithMe.CwmIconModificator\" | \"AllIcons.CodeWithMe.CwmIconModificatorMenu\" | \"AllIcons.CodeWithMe.CwmInvite\" | \"AllIcons.CodeWithMe.CwmJoin\" | \"AllIcons.CodeWithMe.CwmJump\" | \"AllIcons.CodeWithMe.CwmKick\" | \"AllIcons.CodeWithMe.CwmLeaveCall\" | \"AllIcons.CodeWithMe.CwmLogoToolbar\" | \"AllIcons.CodeWithMe.CwmMicAvatarOff\" | \"AllIcons.CodeWithMe.CwmMicAvatarOn\" | \"AllIcons.CodeWithMe.CwmMicOff\" | \"AllIcons.CodeWithMe.CwmMicOn\" | \"AllIcons.CodeWithMe.CwmPermissionEdit\" | \"AllIcons.CodeWithMe.CwmPermissionFull\" | \"AllIcons.CodeWithMe.CwmPermissionView\" | \"AllIcons.CodeWithMe.CwmPermissions\" | \"AllIcons.CodeWithMe.CwmPermissionsDenied\" | \"AllIcons.CodeWithMe.CwmPermissionsGranted\" | \"AllIcons.CodeWithMe.CwmScreenInBrowserOff\" | \"AllIcons.CodeWithMe.CwmScreenInBrowserOn\" | \"AllIcons.CodeWithMe.CwmScreenOff\" | \"AllIcons.CodeWithMe.CwmScreenOn\" | \"AllIcons.CodeWithMe.CwmShared\" | \"AllIcons.CodeWithMe.CwmSharingAvatarOn\" | \"AllIcons.CodeWithMe.CwmTerminate\" | \"AllIcons.CodeWithMe.CwmVerified\" | \"AllIcons.CodeWithMe.Users\" | \"AllIcons.Debugger.AddToWatch\" | \"AllIcons.Debugger.AttachToProcess\" | \"AllIcons.Debugger.ClassLevelWatch\" | \"AllIcons.Debugger.Console\" | \"AllIcons.Debugger.Db_array\" | \"AllIcons.Debugger.Db_db_object\" | \"AllIcons.Debugger.Db_dep_field_breakpoint\" | \"AllIcons.Debugger.Db_dep_line_breakpoint\" | \"AllIcons.Debugger.Db_dep_method_breakpoint\" | \"AllIcons.Debugger.Db_disabled_breakpoint\" | \"AllIcons.Debugger.Db_disabled_breakpoint_process\" | \"AllIcons.Debugger.Db_disabled_exception_breakpoint\" | \"AllIcons.Debugger.Db_disabled_field_breakpoint\" | \"AllIcons.Debugger.Db_disabled_method_breakpoint\" | \"AllIcons.Debugger.Db_evaluateNode\" | \"AllIcons.Debugger.Db_exception_breakpoint\" | \"AllIcons.Debugger.Db_field_breakpoint\" | \"AllIcons.Debugger.Db_invalid_breakpoint\" | \"AllIcons.Debugger.Db_method_breakpoint\" | \"AllIcons.Debugger.Db_muted_breakpoint\" | \"AllIcons.Debugger.Db_muted_dep_field_breakpoint\" | \"AllIcons.Debugger.Db_muted_dep_line_breakpoint\" | \"AllIcons.Debugger.Db_muted_dep_method_breakpoint\" | \"AllIcons.Debugger.Db_muted_disabled_breakpoint\" | \"AllIcons.Debugger.Db_muted_disabled_field_breakpoint\" | \"AllIcons.Debugger.Db_muted_disabled_method_breakpoint\" | \"AllIcons.Debugger.Db_muted_field_breakpoint\" | \"AllIcons.Debugger.Db_muted_method_breakpoint\" | \"AllIcons.Debugger.Db_no_suspend_breakpoint\" | \"AllIcons.Debugger.Db_no_suspend_field_breakpoint\" | \"AllIcons.Debugger.Db_no_suspend_method_breakpoint\" | \"AllIcons.Debugger.Db_obsolete\" | \"AllIcons.Debugger.Db_primitive\" | \"AllIcons.Debugger.Db_set_breakpoint\" | \"AllIcons.Debugger.Db_verified_breakpoint\" | \"AllIcons.Debugger.Db_verified_field_breakpoint\" | \"AllIcons.Debugger.Db_verified_method_breakpoint\" | \"AllIcons.Debugger.Db_verified_no_suspend_breakpoint\" | \"AllIcons.Debugger.Db_verified_no_suspend_field_breakpoint\" | \"AllIcons.Debugger.Db_verified_no_suspend_method_breakpoint\" | \"AllIcons.Debugger.Db_watch\" | \"AllIcons.Debugger.DebuggerSync\" | \"AllIcons.Debugger.EvaluateExpression\" | \"AllIcons.Debugger.EvaluationResult\" | \"AllIcons.Debugger.ExecuteCurrentStatement\" | \"AllIcons.Debugger.ForceRunToCursor\" | \"AllIcons.Debugger.ForceStepInto\" | \"AllIcons.Debugger.ForceStepOver\" | \"AllIcons.Debugger.Frame\" | \"AllIcons.Debugger.Freeze\" | \"AllIcons.Debugger.FreezeAll\" | \"AllIcons.Debugger.InspectionSeverity\" | \"AllIcons.Debugger.KillProcess\" | \"AllIcons.Debugger.LambdaBreakpoint\" | \"AllIcons.Debugger.MultipleBreakpoints\" | \"AllIcons.Debugger.MultipleBreakpointsDisabled\" | \"AllIcons.Debugger.MultipleBreakpointsMuted\" | \"AllIcons.Debugger.MuteBreakpoints\" | \"AllIcons.Debugger.NextStatement\" | \"AllIcons.Debugger.Overhead\" | \"AllIcons.Debugger.PinToTop.PinnedItem\" | \"AllIcons.Debugger.PinToTop.UnpinnedItem\" | \"AllIcons.Debugger.PromptInput\" | \"AllIcons.Debugger.PromptInputHistory\" | \"AllIcons.Debugger.Question_badge\" | \"AllIcons.Debugger.RestoreLayout\" | \"AllIcons.Debugger.Selfreference\" | \"AllIcons.Debugger.ShowCurrentFrame\" | \"AllIcons.Debugger.SmartStepInto\" | \"AllIcons.Debugger.SpecialVar\" | \"AllIcons.Debugger.StepIntoMyCode\" | \"AllIcons.Debugger.Thaw\" | \"AllIcons.Debugger.ThawAll\" | \"AllIcons.Debugger.ThreadAtBreakpoint\" | \"AllIcons.Debugger.ThreadCurrent\" | \"AllIcons.Debugger.ThreadDaemon\" | \"AllIcons.Debugger.ThreadFrozen\" | \"AllIcons.Debugger.ThreadGroup\" | \"AllIcons.Debugger.ThreadGroupCurrent\" | \"AllIcons.Debugger.ThreadRunning\" | \"AllIcons.Debugger.ThreadStates.Idle\" | \"AllIcons.Debugger.ThreadStates.Socket\" | \"AllIcons.Debugger.ThreadSuspended\" | \"AllIcons.Debugger.ThreadVirtual\" | \"AllIcons.Debugger.Threads\" | \"AllIcons.Debugger.Value\" | \"AllIcons.Debugger.VariablesTab\" | \"AllIcons.Debugger.ViewBreakpoints\" | \"AllIcons.Debugger.Watch\" | \"AllIcons.Debugger.WatchLastReturnValue\" | \"AllIcons.Diff.AddComment_14x14\" | \"AllIcons.Diff.ApplyNotConflicts\" | \"AllIcons.Diff.ApplyNotConflictsLeft\" | \"AllIcons.Diff.ApplyNotConflictsRight\" | \"AllIcons.Diff.Arrow\" | \"AllIcons.Diff.ArrowLeftDown\" | \"AllIcons.Diff.ArrowLeftRight\" | \"AllIcons.Diff.ArrowRight\" | \"AllIcons.Diff.ArrowRightDown\" | \"AllIcons.Diff.Compare3LeftMiddle\" | \"AllIcons.Diff.Compare3LeftRight\" | \"AllIcons.Diff.Compare3MiddleRight\" | \"AllIcons.Diff.Compare4LeftBottom\" | \"AllIcons.Diff.Compare4LeftMiddle\" | \"AllIcons.Diff.Compare4LeftRight\" | \"AllIcons.Diff.Compare4MiddleBottom\" | \"AllIcons.Diff.Compare4MiddleRight\" | \"AllIcons.Diff.Compare4RightBottom\" | \"AllIcons.Diff.GutterCheckBox\" | \"AllIcons.Diff.GutterCheckBoxIndeterminate\" | \"AllIcons.Diff.GutterCheckBoxSelected\" | \"AllIcons.Diff.HiddenComment_14x14\" | \"AllIcons.Diff.Lock\" | \"AllIcons.Diff.MagicResolve\" | \"AllIcons.Diff.MagicResolveToolbar\" | \"AllIcons.Diff.Remove\" | \"AllIcons.Diff.Revert\" | \"AllIcons.Diff.SideBySide\" | \"AllIcons.Diff.Unified\" | \"AllIcons.Duplicates.SendToTheLeft\" | \"AllIcons.Duplicates.SendToTheLeftGrayed\" | \"AllIcons.Duplicates.SendToTheRight\" | \"AllIcons.Duplicates.SendToTheRightGrayed\" | \"AllIcons.Empty\" | \"AllIcons.FileTypes.AS\" | \"AllIcons.FileTypes.AddAny\" | \"AllIcons.FileTypes.Any_type\" | \"AllIcons.FileTypes.Archive\" | \"AllIcons.FileTypes.Aspectj\" | \"AllIcons.FileTypes.Bazel\" | \"AllIcons.FileTypes.BinaryData\" | \"AllIcons.FileTypes.C\" | \"AllIcons.FileTypes.Config\" | \"AllIcons.FileTypes.Contexts\" | \"AllIcons.FileTypes.ContextsModifier\" | \"AllIcons.FileTypes.Cpp\" | \"AllIcons.FileTypes.Csharp\" | \"AllIcons.FileTypes.Css\" | \"AllIcons.FileTypes.Csv\" | \"AllIcons.FileTypes.Custom\" | \"AllIcons.FileTypes.Diagram\" | \"AllIcons.FileTypes.Docker\" | \"AllIcons.FileTypes.Dtd\" | \"AllIcons.FileTypes.Font\" | \"AllIcons.FileTypes.Gitignore\" | \"AllIcons.FileTypes.Gradle\" | \"AllIcons.FileTypes.Graphql\" | \"AllIcons.FileTypes.Groovy\" | \"AllIcons.FileTypes.H\" | \"AllIcons.FileTypes.Hprof\" | \"AllIcons.FileTypes.Htaccess\" | \"AllIcons.FileTypes.Html\" | \"AllIcons.FileTypes.Http\" | \"AllIcons.FileTypes.I18n\" | \"AllIcons.FileTypes.Idl\" | \"AllIcons.FileTypes.Image\" | \"AllIcons.FileTypes.Java\" | \"AllIcons.FileTypes.JavaClass\" | \"AllIcons.FileTypes.JavaOutsideSource\" | \"AllIcons.FileTypes.JavaScript\" | \"AllIcons.FileTypes.Jenkins\" | \"AllIcons.FileTypes.Jfr\" | \"AllIcons.FileTypes.Json\" | \"AllIcons.FileTypes.JsonSchema\" | \"AllIcons.FileTypes.Jsp\" | \"AllIcons.FileTypes.Jspx\" | \"AllIcons.FileTypes.Jupyter\" | \"AllIcons.FileTypes.Manifest\" | \"AllIcons.FileTypes.Markdown\" | \"AllIcons.FileTypes.MicrosoftWindows\" | \"AllIcons.FileTypes.Perl\" | \"AllIcons.FileTypes.Properties\" | \"AllIcons.FileTypes.Regexp\" | \"AllIcons.FileTypes.Rst\" | \"AllIcons.FileTypes.SourceMap\" | \"AllIcons.FileTypes.Sql\" | \"AllIcons.FileTypes.SwiftLang\" | \"AllIcons.FileTypes.Terraform\" | \"AllIcons.FileTypes.Text\" | \"AllIcons.FileTypes.Toml\" | \"AllIcons.FileTypes.TypeScript\" | \"AllIcons.FileTypes.UiForm\" | \"AllIcons.FileTypes.Unknown\" | \"AllIcons.FileTypes.Vue\" | \"AllIcons.FileTypes.WsdlFile\" | \"AllIcons.FileTypes.Xhtml\" | \"AllIcons.FileTypes.Xml\" | \"AllIcons.FileTypes.XsdFile\" | \"AllIcons.FileTypes.Yaml\" | \"AllIcons.General.ActualZoom\" | \"AllIcons.General.Add\" | \"AllIcons.General.AddJdk\" | \"AllIcons.General.Add_20x20\" | \"AllIcons.General.Alpha\" | \"AllIcons.General.ArrowDown\" | \"AllIcons.General.ArrowDownSmall\" | \"AllIcons.General.ArrowLeft\" | \"AllIcons.General.ArrowRight\" | \"AllIcons.General.ArrowSplitCenterH\" | \"AllIcons.General.ArrowSplitCenterV\" | \"AllIcons.General.ArrowUp\" | \"AllIcons.General.AutoscrollFromSource\" | \"AllIcons.General.AutoscrollToSource\" | \"AllIcons.General.Balloon\" | \"AllIcons.General.BalloonError\" | \"AllIcons.General.BalloonInformation\" | \"AllIcons.General.BalloonWarning\" | \"AllIcons.General.BalloonWarning12\" | \"AllIcons.General.Beta\" | \"AllIcons.General.ButtonDropTriangle\" | \"AllIcons.General.ChevronDown\" | \"AllIcons.General.ChevronDownLargeWhite\" | \"AllIcons.General.ChevronLeft\" | \"AllIcons.General.ChevronRight\" | \"AllIcons.General.ChevronUp\" | \"AllIcons.General.Close\" | \"AllIcons.General.CloseSmall\" | \"AllIcons.General.CloseSmallHovered\" | \"AllIcons.General.CollapseComponent\" | \"AllIcons.General.CollapseComponentHover\" | \"AllIcons.General.ContextHelp\" | \"AllIcons.General.Copy\" | \"AllIcons.General.CopyHovered\" | \"AllIcons.General.DebugDisabled\" | \"AllIcons.General.Delete\" | \"AllIcons.General.Divider\" | \"AllIcons.General.Drag\" | \"AllIcons.General.DropPlace\" | \"AllIcons.General.Dropdown\" | \"AllIcons.General.DropdownGutter\" | \"AllIcons.General.EditorPreviewVertical\" | \"AllIcons.General.Ellipsis\" | \"AllIcons.General.Error\" | \"AllIcons.General.ErrorDialog\" | \"AllIcons.General.ExclMark\" | \"AllIcons.General.ExpandComponent\" | \"AllIcons.General.ExpandComponentHover\" | \"AllIcons.General.Export\" | \"AllIcons.General.ExternalTools\" | \"AllIcons.General.Filter\" | \"AllIcons.General.FitContent\" | \"AllIcons.General.Gear\" | \"AllIcons.General.GearHover\" | \"AllIcons.General.GearPlain\" | \"AllIcons.General.GreenCheckmark\" | \"AllIcons.General.Groups\" | \"AllIcons.General.Hashtag\" | \"AllIcons.General.HideToolWindow\" | \"AllIcons.General.History\" | \"AllIcons.General.ImplementingMethod\" | \"AllIcons.General.IndentDetected\" | \"AllIcons.General.Information\" | \"AllIcons.General.InformationDialog\" | \"AllIcons.General.InheritedMethod\" | \"AllIcons.General.InlineAdd\" | \"AllIcons.General.InlineAddHover\" | \"AllIcons.General.InlineClose\" | \"AllIcons.General.InlineCloseHover\" | \"AllIcons.General.InlineCopy\" | \"AllIcons.General.InlineCopyHover\" | \"AllIcons.General.InlineRefresh\" | \"AllIcons.General.InlineRefreshHover\" | \"AllIcons.General.InlineVariables\" | \"AllIcons.General.InlineVariablesHover\" | \"AllIcons.General.Inline_edit\" | \"AllIcons.General.Inline_edit_hovered\" | \"AllIcons.General.InspectionsError\" | \"AllIcons.General.InspectionsErrorEmpty\" | \"AllIcons.General.InspectionsEye\" | \"AllIcons.General.InspectionsGrammar\" | \"AllIcons.General.InspectionsMixed\" | \"AllIcons.General.InspectionsOK\" | \"AllIcons.General.InspectionsOKEmpty\" | \"AllIcons.General.InspectionsPause\" | \"AllIcons.General.InspectionsPowerSaveMode\" | \"AllIcons.General.InspectionsTrafficOff\" | \"AllIcons.General.InspectionsTypos\" | \"AllIcons.General.InspectionsWarning\" | \"AllIcons.General.InspectionsWarningEmpty\" | \"AllIcons.General.Keyboard\" | \"AllIcons.General.Language\" | \"AllIcons.General.Layout\" | \"AllIcons.General.LayoutEditorOnly\" | \"AllIcons.General.LayoutEditorPreview\" | \"AllIcons.General.LayoutPreviewOnly\" | \"AllIcons.General.Learn\" | \"AllIcons.General.LinkDropTriangle\" | \"AllIcons.General.Locate\" | \"AllIcons.General.LockedUltimate\" | \"AllIcons.General.Menu\" | \"AllIcons.General.Modified\" | \"AllIcons.General.ModifiedSelected\" | \"AllIcons.General.MoreTabs\" | \"AllIcons.General.Mouse\" | \"AllIcons.General.New_badge\" | \"AllIcons.General.Note\" | \"AllIcons.General.NotificationError\" | \"AllIcons.General.NotificationInfo\" | \"AllIcons.General.NotificationWarning\" | \"AllIcons.General.OpenDisk\" | \"AllIcons.General.OpenDiskHover\" | \"AllIcons.General.OpenInToolWindow\" | \"AllIcons.General.OverridenMethod\" | \"AllIcons.General.OverridingMethod\" | \"AllIcons.General.Pin\" | \"AllIcons.General.PinHovered\" | \"AllIcons.General.PinSelected\" | \"AllIcons.General.PinSelectedHovered\" | \"AllIcons.General.Pin_tab\" | \"AllIcons.General.PreviewHorizontally\" | \"AllIcons.General.Print\" | \"AllIcons.General.ProjectConfigurable\" | \"AllIcons.General.ProjectStructure\" | \"AllIcons.General.ProjectTab\" | \"AllIcons.General.QuestionDialog\" | \"AllIcons.General.ReaderMode\" | \"AllIcons.General.Refresh\" | \"AllIcons.General.RefreshAuto\" | \"AllIcons.General.Remove\" | \"AllIcons.General.Reset\" | \"AllIcons.General.RunWithCoverage\" | \"AllIcons.General.SelectIn\" | \"AllIcons.General.SeparatorH\" | \"AllIcons.General.Settings\" | \"AllIcons.General.Show\" | \"AllIcons.General.ShowInfos\" | \"AllIcons.General.ShowWarning\" | \"AllIcons.General.Show_to_implement\" | \"AllIcons.General.SortBy\" | \"AllIcons.General.SuccessDialog\" | \"AllIcons.General.SuccessLogin\" | \"AllIcons.General.TbHidden\" | \"AllIcons.General.TbShown\" | \"AllIcons.General.Tip\" | \"AllIcons.General.TodoDefault\" | \"AllIcons.General.TodoImportant\" | \"AllIcons.General.TodoQuestion\" | \"AllIcons.General.Tree\" | \"AllIcons.General.TreeHovered\" | \"AllIcons.General.TreeSelected\" | \"AllIcons.General.TrialBadge\" | \"AllIcons.General.User\" | \"AllIcons.General.Vcs\" | \"AllIcons.General.Warning\" | \"AllIcons.General.WarningDecorator\" | \"AllIcons.General.WarningDialog\" | \"AllIcons.General.Web\" | \"AllIcons.General.WindowsMenu_20x20\" | \"AllIcons.General.ZoomIn\" | \"AllIcons.General.ZoomOut\" | \"AllIcons.Graph.ActualZoom\" | \"AllIcons.Graph.Grid\" | \"AllIcons.Graph.Layout\" | \"AllIcons.Graph.NodeSelectionMode\" | \"AllIcons.Graph.SnapToGrid\" | \"AllIcons.Graph.ZoomIn\" | \"AllIcons.Graph.ZoomOut\" | \"AllIcons.Gutter.Bookmark\" | \"AllIcons.Gutter.Colors\" | \"AllIcons.Gutter.DataSchema\" | \"AllIcons.Gutter.ExtAnnotation\" | \"AllIcons.Gutter.Fold\" | \"AllIcons.Gutter.FoldBottom\" | \"AllIcons.Gutter.ImplementedMethod\" | \"AllIcons.Gutter.ImplementingFunctionalInterface\" | \"AllIcons.Gutter.ImplementingMethod\" | \"AllIcons.Gutter.Java9Service\" | \"AllIcons.Gutter.JavadocEdit\" | \"AllIcons.Gutter.JavadocRead\" | \"AllIcons.Gutter.Mnemonic\" | \"AllIcons.Gutter.OverridenMethod\" | \"AllIcons.Gutter.OverridingMethod\" | \"AllIcons.Gutter.ReadAccess\" | \"AllIcons.Gutter.RecursiveMethod\" | \"AllIcons.Gutter.RunInQueue\" | \"AllIcons.Gutter.SiblingInheritedMethod\" | \"AllIcons.Gutter.SuggestedRefactoringBulb\" | \"AllIcons.Gutter.SuggestedRefactoringBulbDisabled\" | \"AllIcons.Gutter.Unfold\" | \"AllIcons.Gutter.Unique\" | \"AllIcons.Gutter.Web\" | \"AllIcons.Gutter.WriteAccess\" | \"AllIcons.Hierarchy.Class\" | \"AllIcons.Hierarchy.MethodDefined\" | \"AllIcons.Hierarchy.MethodNotDefined\" | \"AllIcons.Hierarchy.ShouldDefineMethod\" | \"AllIcons.Hierarchy.Subtypes\" | \"AllIcons.Hierarchy.Supertypes\" | \"AllIcons.Icon\" | \"AllIcons.Icons.Ide.MenuArrow\" | \"AllIcons.Icons.Ide.MenuArrowSelected\" | \"AllIcons.Icons.Ide.NextStep\" | \"AllIcons.Icons.Ide.NextStepInverted\" | \"AllIcons.Ide.ConfigFile\" | \"AllIcons.Ide.Dislike\" | \"AllIcons.Ide.DislikeDimmed\" | \"AllIcons.Ide.DislikeSelected\" | \"AllIcons.Ide.ErrorPoint\" | \"AllIcons.Ide.ExternalLinkArrowWhite\" | \"AllIcons.Ide.External_link_arrow\" | \"AllIcons.Ide.FatalError\" | \"AllIcons.Ide.FatalErrorRead\" | \"AllIcons.Ide.Feedback\" | \"AllIcons.Ide.FeedbackRating\" | \"AllIcons.Ide.FeedbackRatingFocused\" | \"AllIcons.Ide.FeedbackRatingFocusedOn\" | \"AllIcons.Ide.FeedbackRatingOn\" | \"AllIcons.Ide.FeedbackRatingOnFocused\" | \"AllIcons.Ide.Gift\" | \"AllIcons.Ide.GrayDot\" | \"AllIcons.Ide.HectorOff\" | \"AllIcons.Ide.HectorOn\" | \"AllIcons.Ide.HectorSyntax\" | \"AllIcons.Ide.IncomingChangesOn\" | \"AllIcons.Ide.Like\" | \"AllIcons.Ide.LikeDimmed\" | \"AllIcons.Ide.LikeSelected\" | \"AllIcons.Ide.Link\" | \"AllIcons.Ide.LocalScope\" | \"AllIcons.Ide.LocalScopeAction\" | \"AllIcons.Ide.Macro.Recording_1\" | \"AllIcons.Ide.Macro.Recording_2\" | \"AllIcons.Ide.Macro.Recording_3\" | \"AllIcons.Ide.Macro.Recording_4\" | \"AllIcons.Ide.NavBarSeparator\" | \"AllIcons.Ide.Notification.Close\" | \"AllIcons.Ide.Notification.CloseHover\" | \"AllIcons.Ide.Notification.Collapse\" | \"AllIcons.Ide.Notification.CollapseHover\" | \"AllIcons.Ide.Notification.DropTriangle\" | \"AllIcons.Ide.Notification.ErrorEvents\" | \"AllIcons.Ide.Notification.Expand\" | \"AllIcons.Ide.Notification.ExpandHover\" | \"AllIcons.Ide.Notification.Gear\" | \"AllIcons.Ide.Notification.GearHover\" | \"AllIcons.Ide.Notification.IdeUpdate\" | \"AllIcons.Ide.Notification.InfoEvents\" | \"AllIcons.Ide.Notification.NoEvents\" | \"AllIcons.Ide.Notification.PluginUpdate\" | \"AllIcons.Ide.Notification.WarningEvents\" | \"AllIcons.Ide.OutgoingChangesOn\" | \"AllIcons.Ide.Pipette\" | \"AllIcons.Ide.PipetteRollover\" | \"AllIcons.Ide.PowerSaveMode\" | \"AllIcons.Ide.Rating\" | \"AllIcons.Ide.Rating1\" | \"AllIcons.Ide.Rating2\" | \"AllIcons.Ide.Rating3\" | \"AllIcons.Ide.Rating4\" | \"AllIcons.Ide.Readonly\" | \"AllIcons.Ide.Readwrite\" | \"AllIcons.Ide.RoundShadow.Bottom\" | \"AllIcons.Ide.RoundShadow.BottomLeft\" | \"AllIcons.Ide.RoundShadow.BottomRight\" | \"AllIcons.Ide.RoundShadow.Left\" | \"AllIcons.Ide.RoundShadow.Right\" | \"AllIcons.Ide.RoundShadow.Top\" | \"AllIcons.Ide.RoundShadow.TopLeft\" | \"AllIcons.Ide.RoundShadow.TopRight\" | \"AllIcons.Ide.Shadow.Bottom\" | \"AllIcons.Ide.Shadow.BottomLeft\" | \"AllIcons.Ide.Shadow.BottomRight\" | \"AllIcons.Ide.Shadow.Left\" | \"AllIcons.Ide.Shadow.Right\" | \"AllIcons.Ide.Shadow.Top\" | \"AllIcons.Ide.Shadow.TopLeft\" | \"AllIcons.Ide.Shadow.TopRight\" | \"AllIcons.Ide.SharedScope\" | \"AllIcons.Ide.Statusbar_arrows\" | \"AllIcons.Ide.UpDown\" | \"AllIcons.Idea_logo_welcome\" | \"AllIcons.Javaee.Home\" | \"AllIcons.Javaee.PersistenceEntity\" | \"AllIcons.Javaee.UpdateRunningApplication\" | \"AllIcons.Javaee.WebModuleGroup\" | \"AllIcons.Javaee.WebService\" | \"AllIcons.Javaee.WebServiceClient\" | \"AllIcons.Json.Array\" | \"AllIcons.Json.Object\" | \"AllIcons.Language.GO\" | \"AllIcons.Language.Kotlin\" | \"AllIcons.Language.Php\" | \"AllIcons.Language.Python\" | \"AllIcons.Language.Ruby\" | \"AllIcons.Language.Rust\" | \"AllIcons.Language.Scala\" | \"AllIcons.Linux.Linux\" | \"AllIcons.Linux.Theme.Gnome.Close\" | \"AllIcons.Linux.Theme.Gnome.CloseHover\" | \"AllIcons.Linux.Theme.Gnome.CloseInactive\" | \"AllIcons.Linux.Theme.Gnome.ClosePressed\" | \"AllIcons.Linux.Theme.Gnome.Maximize\" | \"AllIcons.Linux.Theme.Gnome.MaximizeHover\" | \"AllIcons.Linux.Theme.Gnome.MaximizeInactive\" | \"AllIcons.Linux.Theme.Gnome.MaximizePressed\" | \"AllIcons.Linux.Theme.Gnome.Minimize\" | \"AllIcons.Linux.Theme.Gnome.MinimizeHover\" | \"AllIcons.Linux.Theme.Gnome.MinimizeInactive\" | \"AllIcons.Linux.Theme.Gnome.MinimizePressed\" | \"AllIcons.Linux.Theme.Gnome.Restore\" | \"AllIcons.Linux.Theme.Gnome.RestoreHover\" | \"AllIcons.Linux.Theme.Gnome.RestoreInactive\" | \"AllIcons.Linux.Theme.Gnome.RestorePressed\" | \"AllIcons.Linux.Theme.Kde.Close\" | \"AllIcons.Linux.Theme.Kde.CloseHover\" | \"AllIcons.Linux.Theme.Kde.CloseInactive\" | \"AllIcons.Linux.Theme.Kde.ClosePressed\" | \"AllIcons.Linux.Theme.Kde.Maximize\" | \"AllIcons.Linux.Theme.Kde.MaximizeHover\" | \"AllIcons.Linux.Theme.Kde.MaximizeInactive\" | \"AllIcons.Linux.Theme.Kde.MaximizePressed\" | \"AllIcons.Linux.Theme.Kde.Minimize\" | \"AllIcons.Linux.Theme.Kde.MinimizeHover\" | \"AllIcons.Linux.Theme.Kde.MinimizeInactive\" | \"AllIcons.Linux.Theme.Kde.MinimizePressed\" | \"AllIcons.Linux.Theme.Kde.Restore\" | \"AllIcons.Linux.Theme.Kde.RestoreHover\" | \"AllIcons.Linux.Theme.Kde.RestoreInactive\" | \"AllIcons.Linux.Theme.Kde.RestorePressed\" | \"AllIcons.Mac.AppIconOk512\" | \"AllIcons.Mac.Touchbar.PopoverArrow\" | \"AllIcons.Mac.Touchbar.PopoverClose\" | \"AllIcons.MeetNewUi.DarkTheme\" | \"AllIcons.MeetNewUi.LightTheme\" | \"AllIcons.Modifiers.Arrow\" | \"AllIcons.Modifiers.Arrowright\" | \"AllIcons.Modifiers.Asterisk\" | \"AllIcons.Modifiers.Bean\" | \"AllIcons.Modifiers.Bench\" | \"AllIcons.Modifiers.Blocked\" | \"AllIcons.Modifiers.Braces\" | \"AllIcons.Modifiers.Build\" | \"AllIcons.Modifiers.Chat\" | \"AllIcons.Modifiers.Check\" | \"AllIcons.Modifiers.Client\" | \"AllIcons.Modifiers.Clock\" | \"AllIcons.Modifiers.Cloud\" | \"AllIcons.Modifiers.Code\" | \"AllIcons.Modifiers.Config\" | \"AllIcons.Modifiers.Console\" | \"AllIcons.Modifiers.Contexts\" | \"AllIcons.Modifiers.Cross\" | \"AllIcons.Modifiers.Cup\" | \"AllIcons.Modifiers.DB\" | \"AllIcons.Modifiers.Data\" | \"AllIcons.Modifiers.Debug\" | \"AllIcons.Modifiers.Dot\" | \"AllIcons.Modifiers.Down\" | \"AllIcons.Modifiers.Edit\" | \"AllIcons.Modifiers.Embeddable\" | \"AllIcons.Modifiers.Factory\" | \"AllIcons.Modifiers.Failed\" | \"AllIcons.Modifiers.Flow\" | \"AllIcons.Modifiers.Gear\" | \"AllIcons.Modifiers.Generated\" | \"AllIcons.Modifiers.Git\" | \"AllIcons.Modifiers.Github\" | \"AllIcons.Modifiers.GoTo\" | \"AllIcons.Modifiers.Group\" | \"AllIcons.Modifiers.Inside\" | \"AllIcons.Modifiers.Items\" | \"AllIcons.Modifiers.JS\" | \"AllIcons.Modifiers.Jetbrains\" | \"AllIcons.Modifiers.Key\" | \"AllIcons.Modifiers.Kotlin\" | \"AllIcons.Modifiers.Library\" | \"AllIcons.Modifiers.List\" | \"AllIcons.Modifiers.Locked\" | \"AllIcons.Modifiers.Memory\" | \"AllIcons.Modifiers.Module\" | \"AllIcons.Modifiers.Package\" | \"AllIcons.Modifiers.Plug\" | \"AllIcons.Modifiers.Plus\" | \"AllIcons.Modifiers.Record\" | \"AllIcons.Modifiers.Ref\" | \"AllIcons.Modifiers.Refresh\" | \"AllIcons.Modifiers.Replay\" | \"AllIcons.Modifiers.Resources\" | \"AllIcons.Modifiers.Run\" | \"AllIcons.Modifiers.Save\" | \"AllIcons.Modifiers.Schema\" | \"AllIcons.Modifiers.Search\" | \"AllIcons.Modifiers.Share\" | \"AllIcons.Modifiers.Snapshot\" | \"AllIcons.Modifiers.Spring\" | \"AllIcons.Modifiers.Star\" | \"AllIcons.Modifiers.Stop\" | \"AllIcons.Modifiers.Suspend\" | \"AllIcons.Modifiers.Table\" | \"AllIcons.Modifiers.Test\" | \"AllIcons.Modifiers.Watch\" | \"AllIcons.Modifiers.Web\" | \"AllIcons.Modifiers.Zip\" | \"AllIcons.Modules.AddExcludedRoot\" | \"AllIcons.Modules.Annotation\" | \"AllIcons.Modules.EditFolder\" | \"AllIcons.Modules.ExcludeRoot\" | \"AllIcons.Modules.ExcludedGeneratedRoot\" | \"AllIcons.Modules.GeneratedFolder\" | \"AllIcons.Modules.GeneratedSourceRoot\" | \"AllIcons.Modules.GeneratedTestRoot\" | \"AllIcons.Modules.ResourcesRoot\" | \"AllIcons.Modules.SourceRoot\" | \"AllIcons.Modules.SourceRootFileLayer\" | \"AllIcons.Modules.Split\" | \"AllIcons.Modules.TestResourcesRoot\" | \"AllIcons.Modules.TestRoot\" | \"AllIcons.Modules.UnloadedModule\" | \"AllIcons.Modules.UnmarkWebroot\" | \"AllIcons.Nodes.AbstractClass\" | \"AllIcons.Nodes.AbstractException\" | \"AllIcons.Nodes.AbstractMethod\" | \"AllIcons.Nodes.Alias\" | \"AllIcons.Nodes.Annotationtype\" | \"AllIcons.Nodes.AnonymousClass\" | \"AllIcons.Nodes.Artifact\" | \"AllIcons.Nodes.Aspect\" | \"AllIcons.Nodes.Bookmark\" | \"AllIcons.Nodes.BookmarkGroup\" | \"AllIcons.Nodes.C_plocal\" | \"AllIcons.Nodes.C_private\" | \"AllIcons.Nodes.C_protected\" | \"AllIcons.Nodes.C_public\" | \"AllIcons.Nodes.Class\" | \"AllIcons.Nodes.ClassInitializer\" | \"AllIcons.Nodes.CompiledClassesFolder\" | \"AllIcons.Nodes.ConfigFolder\" | \"AllIcons.Nodes.Console\" | \"AllIcons.Nodes.Constant\" | \"AllIcons.Nodes.Constructor\" | \"AllIcons.Nodes.Controller\" | \"AllIcons.Nodes.CopyOfFolder\" | \"AllIcons.Nodes.CustomRegion\" | \"AllIcons.Nodes.DataColumn\" | \"AllIcons.Nodes.DataSchema\" | \"AllIcons.Nodes.DataTables\" | \"AllIcons.Nodes.Deploy\" | \"AllIcons.Nodes.Desktop\" | \"AllIcons.Nodes.DoneMark\" | \"AllIcons.Nodes.Editorconfig\" | \"AllIcons.Nodes.EmptyNode\" | \"AllIcons.Nodes.EnterpriseProject\" | \"AllIcons.Nodes.EntryPoints\" | \"AllIcons.Nodes.Enum\" | \"AllIcons.Nodes.ErrorIntroduction\" | \"AllIcons.Nodes.ErrorMark\" | \"AllIcons.Nodes.ExceptionClass\" | \"AllIcons.Nodes.ExcludedFromCompile\" | \"AllIcons.Nodes.ExtractedFolder\" | \"AllIcons.Nodes.Favorite\" | \"AllIcons.Nodes.Field\" | \"AllIcons.Nodes.FieldPK\" | \"AllIcons.Nodes.FilePrivate\" | \"AllIcons.Nodes.FinalMark\" | \"AllIcons.Nodes.Folder\" | \"AllIcons.Nodes.FolderGithub\" | \"AllIcons.Nodes.Function\" | \"AllIcons.Nodes.Gvariable\" | \"AllIcons.Nodes.HomeFolder\" | \"AllIcons.Nodes.IdeaModule\" | \"AllIcons.Nodes.IdeaProject\" | \"AllIcons.Nodes.Include\" | \"AllIcons.Nodes.Interface\" | \"AllIcons.Nodes.JarDirectory\" | \"AllIcons.Nodes.JavaDocFolder\" | \"AllIcons.Nodes.JavaModule\" | \"AllIcons.Nodes.JunitTestMark\" | \"AllIcons.Nodes.KeymapAnt\" | \"AllIcons.Nodes.KeymapEditor\" | \"AllIcons.Nodes.KeymapMainMenu\" | \"AllIcons.Nodes.KeymapOther\" | \"AllIcons.Nodes.KeymapTools\" | \"AllIcons.Nodes.Lambda\" | \"AllIcons.Nodes.Library\" | \"AllIcons.Nodes.Locked\" | \"AllIcons.Nodes.LogFolder\" | \"AllIcons.Nodes.McpServer\" | \"AllIcons.Nodes.McpServerWidget\" | \"AllIcons.Nodes.Method\" | \"AllIcons.Nodes.MethodReference\" | \"AllIcons.Nodes.Mnemonic\" | \"AllIcons.Nodes.ModelClass\" | \"AllIcons.Nodes.Models\" | \"AllIcons.Nodes.Module\" | \"AllIcons.Nodes.Module8x8\" | \"AllIcons.Nodes.ModuleGroup\" | \"AllIcons.Nodes.MultipleTypeDefinitions\" | \"AllIcons.Nodes.NativeLibrariesFolder\" | \"AllIcons.Nodes.NewParameter\" | \"AllIcons.Nodes.NodePlaceholder\" | \"AllIcons.Nodes.NotFavoriteOnHover\" | \"AllIcons.Nodes.ObjectTypeAttribute\" | \"AllIcons.Nodes.Package\" | \"AllIcons.Nodes.PackageLocal\" | \"AllIcons.Nodes.Padlock\" | \"AllIcons.Nodes.Parameter\" | \"AllIcons.Nodes.Plugin\" | \"AllIcons.Nodes.PluginJB\" | \"AllIcons.Nodes.PluginRestart\" | \"AllIcons.Nodes.Pluginnotinstalled\" | \"AllIcons.Nodes.Pluginobsolete\" | \"AllIcons.Nodes.PpInvalid\" | \"AllIcons.Nodes.PpJar\" | \"AllIcons.Nodes.PpJdk\" | \"AllIcons.Nodes.PpLib\" | \"AllIcons.Nodes.PpLibFolder\" | \"AllIcons.Nodes.PpWeb\" | \"AllIcons.Nodes.Private\" | \"AllIcons.Nodes.ProcessMark\" | \"AllIcons.Nodes.Project\" | \"AllIcons.Nodes.Property\" | \"AllIcons.Nodes.PropertyRead\" | \"AllIcons.Nodes.PropertyReadStatic\" | \"AllIcons.Nodes.PropertyReadWrite\" | \"AllIcons.Nodes.PropertyReadWriteStatic\" | \"AllIcons.Nodes.PropertyWrite\" | \"AllIcons.Nodes.PropertyWriteStatic\" | \"AllIcons.Nodes.Protected\" | \"AllIcons.Nodes.Public\" | \"AllIcons.Nodes.ReadAccess\" | \"AllIcons.Nodes.Record\" | \"AllIcons.Nodes.Related\" | \"AllIcons.Nodes.ResourceBundle\" | \"AllIcons.Nodes.RunnableMark\" | \"AllIcons.Nodes.RwAccess\" | \"AllIcons.Nodes.SecurityRole\" | \"AllIcons.Nodes.Services\" | \"AllIcons.Nodes.Servlet\" | \"AllIcons.Nodes.Shared\" | \"AllIcons.Nodes.SortBySeverity\" | \"AllIcons.Nodes.Ssh\" | \"AllIcons.Nodes.Static\" | \"AllIcons.Nodes.StaticMark\" | \"AllIcons.Nodes.Symlink\" | \"AllIcons.Nodes.TabAlert\" | \"AllIcons.Nodes.TabPin\" | \"AllIcons.Nodes.Tag\" | \"AllIcons.Nodes.Target\" | \"AllIcons.Nodes.Template\" | \"AllIcons.Nodes.TemplateRoot\" | \"AllIcons.Nodes.Test\" | \"AllIcons.Nodes.TestGroup\" | \"AllIcons.Nodes.TestIgnored\" | \"AllIcons.Nodes.TestSourceFolder\" | \"AllIcons.Nodes.TextArea\" | \"AllIcons.Nodes.Toolbox\" | \"AllIcons.Nodes.Type\" | \"AllIcons.Nodes.Undeploy\" | \"AllIcons.Nodes.Unknown\" | \"AllIcons.Nodes.UnknownJdk\" | \"AllIcons.Nodes.UnloadedProject\" | \"AllIcons.Nodes.UpFolder\" | \"AllIcons.Nodes.UpLevel\" | \"AllIcons.Nodes.Variable\" | \"AllIcons.Nodes.WarningIntroduction\" | \"AllIcons.Nodes.WarningMark\" | \"AllIcons.Nodes.WebFolder\" | \"AllIcons.Nodes.Word\" | \"AllIcons.Nodes.Workspace\" | \"AllIcons.Nodes.WriteAccess\" | \"AllIcons.ObjectBrowser.AbbreviatePackageNames\" | \"AllIcons.ObjectBrowser.CompactEmptyPackages\" | \"AllIcons.ObjectBrowser.FlattenModules\" | \"AllIcons.ObjectBrowser.FlattenPackages\" | \"AllIcons.ObjectBrowser.ShowLibraryContents\" | \"AllIcons.ObjectBrowser.ShowMembers\" | \"AllIcons.ObjectBrowser.SortByType\" | \"AllIcons.ObjectBrowser.Sorted\" | \"AllIcons.ObjectBrowser.SortedByUsage\" | \"AllIcons.ObjectBrowser.VisibilitySort\" | \"AllIcons.Plugins.Disabled\" | \"AllIcons.Plugins.Downloads\" | \"AllIcons.Plugins.ModifierInvalid\" | \"AllIcons.Plugins.PluginLogo\" | \"AllIcons.Plugins.PluginLogoDisabled\" | \"AllIcons.Plugins.Rating\" | \"AllIcons.Plugins.Refresh\" | \"AllIcons.Plugins.Updated\" | \"AllIcons.Process.Big.Step_1\" | \"AllIcons.Process.Big.Step_2\" | \"AllIcons.Process.Big.Step_3\" | \"AllIcons.Process.Big.Step_4\" | \"AllIcons.Process.Big.Step_5\" | \"AllIcons.Process.Big.Step_6\" | \"AllIcons.Process.Big.Step_7\" | \"AllIcons.Process.Big.Step_8\" | \"AllIcons.Process.Big.Step_passive\" | \"AllIcons.Process.FS.Step_1\" | \"AllIcons.Process.FS.Step_10\" | \"AllIcons.Process.FS.Step_11\" | \"AllIcons.Process.FS.Step_12\" | \"AllIcons.Process.FS.Step_13\" | \"AllIcons.Process.FS.Step_14\" | \"AllIcons.Process.FS.Step_15\" | \"AllIcons.Process.FS.Step_16\" | \"AllIcons.Process.FS.Step_17\" | \"AllIcons.Process.FS.Step_18\" | \"AllIcons.Process.FS.Step_2\" | \"AllIcons.Process.FS.Step_3\" | \"AllIcons.Process.FS.Step_4\" | \"AllIcons.Process.FS.Step_5\" | \"AllIcons.Process.FS.Step_6\" | \"AllIcons.Process.FS.Step_7\" | \"AllIcons.Process.FS.Step_8\" | \"AllIcons.Process.FS.Step_9\" | \"AllIcons.Process.FS.Step_mask\" | \"AllIcons.Process.FS.Step_passive\" | \"AllIcons.Process.ProgressPause\" | \"AllIcons.Process.ProgressPauseHover\" | \"AllIcons.Process.ProgressPauseSmall\" | \"AllIcons.Process.ProgressPauseSmallHover\" | \"AllIcons.Process.ProgressResume\" | \"AllIcons.Process.ProgressResumeHover\" | \"AllIcons.Process.ProgressResumeSmall\" | \"AllIcons.Process.ProgressResumeSmallHover\" | \"AllIcons.Process.Step_1\" | \"AllIcons.Process.Step_2\" | \"AllIcons.Process.Step_3\" | \"AllIcons.Process.Step_4\" | \"AllIcons.Process.Step_5\" | \"AllIcons.Process.Step_6\" | \"AllIcons.Process.Step_7\" | \"AllIcons.Process.Step_8\" | \"AllIcons.Process.Step_mask\" | \"AllIcons.Process.Step_passive\" | \"AllIcons.Process.Stop\" | \"AllIcons.Process.StopHovered\" | \"AllIcons.Process.StopSmall\" | \"AllIcons.Process.StopSmallHovered\" | \"AllIcons.Profiler.CollapseNode\" | \"AllIcons.Profiler.ExpandNode\" | \"AllIcons.Profiler.Rec\" | \"AllIcons.Providers.ActiveMQ\" | \"AllIcons.Providers.AmazonWebServices\" | \"AllIcons.Providers.Apache\" | \"AllIcons.Providers.ApacheDerby\" | \"AllIcons.Providers.ApacheIgnite\" | \"AllIcons.Providers.ApachePhoenix\" | \"AllIcons.Providers.Athena\" | \"AllIcons.Providers.Azure\" | \"AllIcons.Providers.BigQuery\" | \"AllIcons.Providers.Cassandra\" | \"AllIcons.Providers.ClickHouse\" | \"AllIcons.Providers.CockroachDB\" | \"AllIcons.Providers.Couchbase\" | \"AllIcons.Providers.DB2\" | \"AllIcons.Providers.Databricks\" | \"AllIcons.Providers.Denodo\" | \"AllIcons.Providers.DocumentDB\" | \"AllIcons.Providers.DuckDB\" | \"AllIcons.Providers.DynamoDB\" | \"AllIcons.Providers.Eclipse\" | \"AllIcons.Providers.Elasticsearch\" | \"AllIcons.Providers.Exasol\" | \"AllIcons.Providers.Firebird\" | \"AllIcons.Providers.GaussDB\" | \"AllIcons.Providers.GeminiDb\" | \"AllIcons.Providers.GoogleCloud\" | \"AllIcons.Providers.GoogleCloudSpanner\" | \"AllIcons.Providers.Greenplum\" | \"AllIcons.Providers.H2\" | \"AllIcons.Providers.HANA\" | \"AllIcons.Providers.Hive\" | \"AllIcons.Providers.Hsqldb\" | \"AllIcons.Providers.Ibm\" | \"AllIcons.Providers.Impala\" | \"AllIcons.Providers.InfluxDB\" | \"AllIcons.Providers.Informix\" | \"AllIcons.Providers.IntersystemCache\" | \"AllIcons.Providers.Kafka\" | \"AllIcons.Providers.Liquibase\" | \"AllIcons.Providers.Mariadb\" | \"AllIcons.Providers.Microsoft\" | \"AllIcons.Providers.MimerSQL\" | \"AllIcons.Providers.MongoDB\" | \"AllIcons.Providers.Mysql\" | \"AllIcons.Providers.Netezza\" | \"AllIcons.Providers.Openedge\" | \"AllIcons.Providers.Oracle\" | \"AllIcons.Providers.Postgresql\" | \"AllIcons.Providers.Presto\" | \"AllIcons.Providers.RabbitMQ\" | \"AllIcons.Providers.Redis\" | \"AllIcons.Providers.Redshift\" | \"AllIcons.Providers.Singlestore\" | \"AllIcons.Providers.Snowflake\" | \"AllIcons.Providers.Spark\" | \"AllIcons.Providers.SqlServer\" | \"AllIcons.Providers.Sqlite\" | \"AllIcons.Providers.Sun\" | \"AllIcons.Providers.Sybase\" | \"AllIcons.Providers.Tair\" | \"AllIcons.Providers.Tarantool\" | \"AllIcons.Providers.TaurusDB\" | \"AllIcons.Providers.TensorFlow\" | \"AllIcons.Providers.Teradata\" | \"AllIcons.Providers.Tibero\" | \"AllIcons.Providers.Tidb\" | \"AllIcons.Providers.Trino\" | \"AllIcons.Providers.Turso\" | \"AllIcons.Providers.Vertica\" | \"AllIcons.Providers.Yugabyte\" | \"AllIcons.RemoteServers.ResumeScaled\" | \"AllIcons.RemoteServers.SuspendScaled\" | \"AllIcons.Run.Restart\" | \"AllIcons.Run.ShowIgnored\" | \"AllIcons.Run.Stop\" | \"AllIcons.Run.Widget.Build\" | \"AllIcons.Run.Widget.Restart\" | \"AllIcons.RunConfigurations.Applet\" | \"AllIcons.RunConfigurations.Application\" | \"AllIcons.RunConfigurations.Compound\" | \"AllIcons.RunConfigurations.HidePassed\" | \"AllIcons.RunConfigurations.IgnoredTest\" | \"AllIcons.RunConfigurations.InvalidConfigurationLayer\" | \"AllIcons.RunConfigurations.Junit\" | \"AllIcons.RunConfigurations.MultiLaunch\" | \"AllIcons.RunConfigurations.Remote\" | \"AllIcons.RunConfigurations.RemoteDebug\" | \"AllIcons.RunConfigurations.RerunFailedTests\" | \"AllIcons.RunConfigurations.Scroll_down\" | \"AllIcons.RunConfigurations.Scroll_up\" | \"AllIcons.RunConfigurations.ShowIgnored\" | \"AllIcons.RunConfigurations.ShowPassed\" | \"AllIcons.RunConfigurations.SortbyDuration\" | \"AllIcons.RunConfigurations.TestCustom\" | \"AllIcons.RunConfigurations.TestError\" | \"AllIcons.RunConfigurations.TestFailed\" | \"AllIcons.RunConfigurations.TestIgnored\" | \"AllIcons.RunConfigurations.TestMark\" | \"AllIcons.RunConfigurations.TestNotRan\" | \"AllIcons.RunConfigurations.TestPassed\" | \"AllIcons.RunConfigurations.TestPassedIgnored\" | \"AllIcons.RunConfigurations.TestPaused\" | \"AllIcons.RunConfigurations.TestSkipped\" | \"AllIcons.RunConfigurations.TestState.Green2\" | \"AllIcons.RunConfigurations.TestState.Red2\" | \"AllIcons.RunConfigurations.TestState.Run\" | \"AllIcons.RunConfigurations.TestState.Run_run\" | \"AllIcons.RunConfigurations.TestState.Yellow2\" | \"AllIcons.RunConfigurations.TestTerminated\" | \"AllIcons.RunConfigurations.TestUnknown\" | \"AllIcons.RunConfigurations.Tomcat\" | \"AllIcons.RunConfigurations.ToolbarError\" | \"AllIcons.RunConfigurations.ToolbarFailed\" | \"AllIcons.RunConfigurations.ToolbarPassed\" | \"AllIcons.RunConfigurations.ToolbarPassedIgnored\" | \"AllIcons.RunConfigurations.ToolbarSkipped\" | \"AllIcons.RunConfigurations.ToolbarTerminated\" | \"AllIcons.RunConfigurations.TrackCoverage\" | \"AllIcons.RunConfigurations.Web_app\" | \"AllIcons.RunConfigurations.Wsl\" | \"AllIcons.Scope.ChangedFiles\" | \"AllIcons.Scope.ChangedFilesAll\" | \"AllIcons.Scope.Problems\" | \"AllIcons.Scope.Production\" | \"AllIcons.Scope.Scratches\" | \"AllIcons.Scope.Tests\" | \"AllIcons.Status.FailedInProgress\" | \"AllIcons.Status.Success\" | \"AllIcons.Stub\" | \"AllIcons.Survey.Dissatisfied\" | \"AllIcons.Survey.Neutral\" | \"AllIcons.Survey.Satisfied\" | \"AllIcons.Survey.VeryDissatisfied\" | \"AllIcons.Survey.VerySatisfied\" | \"AllIcons.Table.Pagination\" | \"AllIcons.Toolbar.AddSlot\" | \"AllIcons.Toolbar.Collapse\" | \"AllIcons.Toolbar.Expand\" | \"AllIcons.Toolbar.Filterdups\" | \"AllIcons.Toolbar.Locale\" | \"AllIcons.Toolbar.Pin\" | \"AllIcons.Toolbar.RemoveSlot\" | \"AllIcons.Toolbar.Unknown\" | \"AllIcons.Toolbar.Xcode\" | \"AllIcons.ToolbarDecorator.AddBlankLine\" | \"AllIcons.ToolbarDecorator.AddClass\" | \"AllIcons.ToolbarDecorator.AddFolder\" | \"AllIcons.ToolbarDecorator.AddIcon\" | \"AllIcons.ToolbarDecorator.AddJira\" | \"AllIcons.ToolbarDecorator.AddLink\" | \"AllIcons.ToolbarDecorator.AddPattern\" | \"AllIcons.ToolbarDecorator.AddRemoteDatasource\" | \"AllIcons.ToolbarDecorator.AddYouTrack\" | \"AllIcons.ToolbarDecorator.Export\" | \"AllIcons.ToolbarDecorator.ExportSmall\" | \"AllIcons.ToolbarDecorator.Import\" | \"AllIcons.Toolwindows.Changes\" | \"AllIcons.Toolwindows.Dependencies\" | \"AllIcons.Toolwindows.Documentation\" | \"AllIcons.Toolwindows.ErrorEvents\" | \"AllIcons.Toolwindows.InfoEvents\" | \"AllIcons.Toolwindows.Learn\" | \"AllIcons.Toolwindows.NoEvents\" | \"AllIcons.Toolwindows.Notifications\" | \"AllIcons.Toolwindows.NotificationsNew\" | \"AllIcons.Toolwindows.NotificationsNewImportant\" | \"AllIcons.Toolwindows.Problems\" | \"AllIcons.Toolwindows.ProblemsEmpty\" | \"AllIcons.Toolwindows.Repositories\" | \"AllIcons.Toolwindows.SettingSync\" | \"AllIcons.Toolwindows.Task\" | \"AllIcons.Toolwindows.ToolWindowAnalyzeDataflow\" | \"AllIcons.Toolwindows.ToolWindowAnt\" | \"AllIcons.Toolwindows.ToolWindowAskAI\" | \"AllIcons.Toolwindows.ToolWindowBookmarks\" | \"AllIcons.Toolwindows.ToolWindowBuild\" | \"AllIcons.Toolwindows.ToolWindowChanges\" | \"AllIcons.Toolwindows.ToolWindowCommander\" | \"AllIcons.Toolwindows.ToolWindowCommit\" | \"AllIcons.Toolwindows.ToolWindowComponents\" | \"AllIcons.Toolwindows.ToolWindowCoverage\" | \"AllIcons.Toolwindows.ToolWindowDataView\" | \"AllIcons.Toolwindows.ToolWindowDebugger\" | \"AllIcons.Toolwindows.ToolWindowDevMode\" | \"AllIcons.Toolwindows.ToolWindowDuplicates\" | \"AllIcons.Toolwindows.ToolWindowFind\" | \"AllIcons.Toolwindows.ToolWindowHierarchy\" | \"AllIcons.Toolwindows.ToolWindowInspection\" | \"AllIcons.Toolwindows.ToolWindowInternal\" | \"AllIcons.Toolwindows.ToolWindowJsonPath\" | \"AllIcons.Toolwindows.ToolWindowMessages\" | \"AllIcons.Toolwindows.ToolWindowModuleDependencies\" | \"AllIcons.Toolwindows.ToolWindowOverflow\" | \"AllIcons.Toolwindows.ToolWindowPalette\" | \"AllIcons.Toolwindows.ToolWindowProblems\" | \"AllIcons.Toolwindows.ToolWindowProblemsEmpty\" | \"AllIcons.Toolwindows.ToolWindowProfiler\" | \"AllIcons.Toolwindows.ToolWindowProfilerAndroid\" | \"AllIcons.Toolwindows.ToolWindowProject\" | \"AllIcons.Toolwindows.ToolWindowRun\" | \"AllIcons.Toolwindows.ToolWindowRunWithCoverage\" | \"AllIcons.Toolwindows.ToolWindowServer\" | \"AllIcons.Toolwindows.ToolWindowServices\" | \"AllIcons.Toolwindows.ToolWindowStructure\" | \"AllIcons.Toolwindows.ToolWindowTodo\" | \"AllIcons.Toolwindows.ToolWindowVariableView\" | \"AllIcons.Toolwindows.WarningEvents\" | \"AllIcons.Toolwindows.WebToolWindow\" | \"AllIcons.TransferSettings.Keymap\" | \"AllIcons.TransferSettings.PluginsAndFeatures\" | \"AllIcons.TransferSettings.RecentProjects\" | \"AllIcons.TransferSettings.Resharper\" | \"AllIcons.TransferSettings.Settings\" | \"AllIcons.TransferSettings.VS\" | \"AllIcons.TransferSettings.Vscode\" | \"AllIcons.TransferSettings.Vsmac\" | \"AllIcons.TransferSettings.Xcode\" | \"AllIcons.Ultimate.IdeaUltimatePromo\" | \"AllIcons.Ultimate.Lock\" | \"AllIcons.Ultimate.LockWhite\" | \"AllIcons.Ultimate.PycharmLock\" | \"AllIcons.Ultimate.PycharmPromo\" | \"AllIcons.Vcs.Abort\" | \"AllIcons.Vcs.Arrow_left\" | \"AllIcons.Vcs.Arrow_right\" | \"AllIcons.Vcs.Author\" | \"AllIcons.Vcs.Branch\" | \"AllIcons.Vcs.BranchNode\" | \"AllIcons.Vcs.Changelist\" | \"AllIcons.Vcs.Clone\" | \"AllIcons.Vcs.CommitNode\" | \"AllIcons.Vcs.Equal\" | \"AllIcons.Vcs.Fetch\" | \"AllIcons.Vcs.Fetch_20x20\" | \"AllIcons.Vcs.Folders\" | \"AllIcons.Vcs.FromVCSDialog\" | \"AllIcons.Vcs.History\" | \"AllIcons.Vcs.HistoryInline\" | \"AllIcons.Vcs.HistoryInlineHovered\" | \"AllIcons.Vcs.Ignore_file\" | \"AllIcons.Vcs.Merge\" | \"AllIcons.Vcs.Not_equal\" | \"AllIcons.Vcs.Patch\" | \"AllIcons.Vcs.Patch_applied\" | \"AllIcons.Vcs.Patch_file\" | \"AllIcons.Vcs.Push\" | \"AllIcons.Vcs.Push_20x20\" | \"AllIcons.Vcs.Remove\" | \"AllIcons.Vcs.ShelveSilent\" | \"AllIcons.Vcs.ShowUnversionedFiles\" | \"AllIcons.Vcs.Unshelve\" | \"AllIcons.Vcs.UnshelveSilent\" | \"AllIcons.Vcs.Update_20x20\" | \"AllIcons.Vcs.Vendors.Github\" | \"AllIcons.Webreferences.MessageQueue\" | \"AllIcons.Webreferences.Openapi\" | \"AllIcons.Webreferences.Server\" | \"AllIcons.Webreferences.WebSocket\" | \"AllIcons.Welcome.CreateNewProjectTab\" | \"AllIcons.Welcome.CreateNewProjectTabSelected\" | \"AllIcons.Welcome.FromVCSTab\" | \"AllIcons.Welcome.FromVCSTabSelected\" | \"AllIcons.Welcome.LearnTab.JetBrainsAcademy\" | \"AllIcons.Welcome.Open\" | \"AllIcons.Welcome.OpenSelected\" | \"AllIcons.Welcome.RecentProjects.RemoteProject\" | \"AllIcons.Welcome.RecentProjects.Remove\" | \"AllIcons.Welcome.RecentProjects.RemoveDisabled\" | \"AllIcons.Welcome.RecentProjects.RemoveDisabledHover\" | \"AllIcons.Welcome.RecentProjects.RemoveHover\" | \"AllIcons.Windows.Close\" | \"AllIcons.Windows.CloseActive\" | \"AllIcons.Windows.CloseHover\" | \"AllIcons.Windows.CloseInactive\" | \"AllIcons.Windows.CloseSmall\" | \"AllIcons.Windows.Collapse\" | \"AllIcons.Windows.Help\" | \"AllIcons.Windows.HelpButton\" | \"AllIcons.Windows.HelpButtonInactive\" | \"AllIcons.Windows.HelpInactive\" | \"AllIcons.Windows.Maximize\" | \"AllIcons.Windows.MaximizeInactive\" | \"AllIcons.Windows.MaximizeSmall\" | \"AllIcons.Windows.Minimize\" | \"AllIcons.Windows.MinimizeInactive\" | \"AllIcons.Windows.MinimizeSmall\" | \"AllIcons.Windows.Mouse.CursorPointingHand\" | \"AllIcons.Windows.Mouse.CursorText\" | \"AllIcons.Windows.Restore\" | \"AllIcons.Windows.RestoreInactive\" | \"AllIcons.Windows.RestoreSmall\" | \"AllIcons.Xml.Browsers.Brave\" | \"AllIcons.Xml.Browsers.Canary\" | \"AllIcons.Xml.Browsers.Chrome\" | \"AllIcons.Xml.Browsers.Chromium\" | \"AllIcons.Xml.Browsers.Edge\" | \"AllIcons.Xml.Browsers.Explorer\" | \"AllIcons.Xml.Browsers.Firefox\" | \"AllIcons.Xml.Browsers.FirefoxDeveloper\" | \"AllIcons.Xml.Browsers.Nwjs\" | \"AllIcons.Xml.Browsers.Opera\" | \"AllIcons.Xml.Browsers.Safari\" | \"AllIcons.Xml.Browsers.Vivaldi\" | \"AllIcons.Xml.Browsers.Yandex\" | \"AllIcons.Xml.Css_class\" | \"AllIcons.Xml.Html5\" | \"AllIcons.Xml.Html_id\""
@@ -8837,6 +8924,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             },
             {
               "name": "icon",
@@ -13183,6 +13299,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -13262,6 +13407,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -13356,6 +13530,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -13464,6 +13667,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -13586,6 +13818,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -13673,6 +13934,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             },
             {
               "name": "icon",
@@ -18012,6 +18302,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -18099,6 +18418,157 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
+            }
+          ]
+        },
+        {
+          "name": "Radio",
+          "description": "The props of `Radio`; its child is the text beside the button.",
+          "attributes": [
+            {
+              "name": "value",
+              "value": {
+                "type": "NonNullable<Value>"
+              },
+              "description": "What this button stands for."
+            },
+            {
+              "name": "group",
+              "value": {
+                "type": "NonNullable<Value>"
+              },
+              "description": "The chosen value of the buttons that share it; bind it: `bind:group={size}`."
+            },
+            {
+              "name": "isEnabled",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can use it; a disabled component is shown dimmed."
+            },
+            {
+              "name": "isVisible",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether it is shown at all."
+            },
+            {
+              "name": "tooltip",
+              "value": {
+                "type": "string"
+              },
+              "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
+              "name": "id",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a stylesheet's `#name` selector picks it by."
+            },
+            {
+              "name": "class",
+              "value": {
+                "type": "ClassValue"
+              },
+              "description": "The classes the stylesheets' `.name` selectors pick it by: `class=\"row\"`, or the array and object forms."
+            },
+            {
+              "name": "style",
+              "value": {
+                "type": "string"
+              },
+              "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -18200,6 +18670,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -18220,6 +18719,21 @@
                 "type": "number"
               },
               "description": "The index of the selected item, from zero."
+            },
+            {
+              "name": "multiple",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can select several, as `<select multiple>`."
+            },
+            {
+              "name": "selectedIndices",
+              "value": {
+                "type": "readonly number[]"
+              },
+              "description": "With `multiple`, the indices of the selected items, from zero."
             },
             {
               "name": "isEnabled",
@@ -18293,6 +18807,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -18400,6 +18943,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -18507,6 +19079,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -18607,6 +19208,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -18634,6 +19264,21 @@
                 "type": "number"
               },
               "description": "The index of the selected row, or -1 for none."
+            },
+            {
+              "name": "multiple",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can select several, as `<select multiple>`."
+            },
+            {
+              "name": "selectedIndices",
+              "value": {
+                "type": "readonly number[]"
+              },
+              "description": "With `multiple`, the indices of the selected rows, from zero."
             },
             {
               "name": "isEnabled",
@@ -18707,6 +19352,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -18815,6 +19489,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -18923,6 +19626,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -18943,6 +19675,21 @@
                 "type": "string"
               },
               "description": "The id of the selected node, or null for none."
+            },
+            {
+              "name": "multiple",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can select several."
+            },
+            {
+              "name": "selectedIds",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "With `multiple`, the ids of the selected nodes."
             },
             {
               "name": "isEnabled",
@@ -19016,6 +19763,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -19095,6 +19871,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -19182,6 +19987,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -19192,15 +20026,15 @@
             {
               "name": "horizontalScrollBarPolicy",
               "value": {
-                "type": "\"asNeeded\" | \"never\""
+                "type": "\"never\" | \"asNeeded\""
               },
               "description": "`\"never\"` holds the child at the pane's width, so its text wraps; `\"asNeeded\"` when left out.",
               "values": [
                 {
-                  "name": "asNeeded"
+                  "name": "never"
                 },
                 {
-                  "name": "never"
+                  "name": "asNeeded"
                 }
               ]
             },
@@ -19284,6 +20118,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -19363,6 +20226,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -19457,6 +20349,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -19543,6 +20464,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             },
             {
               "name": "icon",
@@ -23881,6 +24831,158 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
+            }
+          ]
+        },
+        {
+          "name": "Toolbar",
+          "description": "The props of `Toolbar`: a row (or column) of the IDE's toolbar buttons.",
+          "attributes": [
+            {
+              "name": "items",
+              "value": {
+                "type": "readonly MenuEntry[]"
+              },
+              "description": "The buttons, left to right; `type` makes a toggle, a radio choice or a separator, `children` a drop-down."
+            },
+            {
+              "name": "isVertical",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the buttons run top to bottom."
+            },
+            {
+              "name": "isEnabled",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can use it; a disabled component is shown dimmed."
+            },
+            {
+              "name": "isVisible",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether it is shown at all."
+            },
+            {
+              "name": "tooltip",
+              "value": {
+                "type": "string"
+              },
+              "description": "The text shown when the pointer rests on it."
+            },
+            {
+              "name": "label",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a screen reader calls it, without its role (\"Search\", not \"Search button\"). When left out the name is the\ncomponent's text, its `tooltip`, its `placeholder`, or the words of its icon's name, in that order; an icon-only\ncomponent with none of them has no name, which `findUnnamedWidgets` reports."
+            },
+            {
+              "name": "description",
+              "value": {
+                "type": "string"
+              },
+              "description": "Extra words a screen reader says after the name; the `tooltip` when it says more than the name does."
+            },
+            {
+              "name": "live",
+              "value": {
+                "type": "\"assertive\" | \"polite\""
+              },
+              "description": "Makes a screen reader say the component's name as soon as it changes, without taking the focus: `\"polite\"` waits for the reader to finish, `\"assertive\"` interrupts it.",
+              "values": [
+                {
+                  "name": "assertive"
+                },
+                {
+                  "name": "polite"
+                }
+              ]
+            },
+            {
+              "name": "id",
+              "value": {
+                "type": "string"
+              },
+              "description": "What a stylesheet's `#name` selector picks it by."
+            },
+            {
+              "name": "class",
+              "value": {
+                "type": "ClassValue"
+              },
+              "description": "The classes the stylesheets' `.name` selectors pick it by: `class=\"row\"`, or the array and object forms."
+            },
+            {
+              "name": "style",
+              "value": {
+                "type": "string"
+              },
+              "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -23996,6 +25098,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -24098,6 +25229,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         },
@@ -24177,6 +25337,35 @@
                 "type": "string"
               },
               "description": "Declarations for this component alone, written as in CSS: `style=\"flex: 1; width: 120px\"`."
+            },
+            {
+              "name": "contextMenu",
+              "value": {
+                "type": "readonly MenuEntry[] | ((target: { x: number; y: number; index: number | null; id: string | null; selectedIndices: number[]; selectedIds: string[]; }) => readonly MenuEntry[])"
+              },
+              "description": "The menu a right click (or the menu key) opens: the items, or a function that computes them for the row or node\nunder the pointer, as the menu opens."
+            },
+            {
+              "name": "draggable",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Whether the user can drag it, or the selected rows of a list, tree or table."
+            },
+            {
+              "name": "dragData",
+              "value": {
+                "type": "Readonly<Record<string, string>>"
+              },
+              "description": "What a drag carries, by type, as `dataTransfer.setData` takes it: `\"text/plain\"` reaches editors and other apps,\n`\"text/uri-list\"` (`file:` URLs, one per line) is dropped as files, and any other type is the plugin's own."
+            },
+            {
+              "name": "dropAccept",
+              "value": {
+                "type": "readonly string[]"
+              },
+              "description": "Makes it a drop target for these types: `\"Files\"` for files, `\"text/plain\"`, or a type of `dragData`."
             }
           ]
         }
@@ -24189,8 +25378,64 @@
           "description": "Called when the user clicks a link."
         },
         {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
           "name": "click",
           "description": "Called when the user presses it."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
         },
         {
           "name": "pointerdown",
@@ -24221,6 +25466,14 @@
           "description": "The picture was lost (the window moved to a screen of another density): paint it again."
         },
         {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
           "name": "message",
           "description": "What the page posted with `acquireVsCodeApi().postMessage(data)`."
         },
@@ -24229,20 +25482,72 @@
           "description": "Called once when the view cannot show a page, for a fallback of your own. Android Studio has no built-in browser."
         },
         {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
           "name": "click",
           "description": "Called when the user presses it."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
         },
         {
           "name": "change",
           "description": "Called when the user checks or unchecks the box."
         },
         {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
           "name": "change",
           "description": "Called when the user flips the switch."
         },
         {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "change",
+          "description": "Called when the user chooses this button."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
           "name": "change",
           "description": "Called when the user selects another item."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
         },
         {
           "name": "select",
@@ -24253,12 +25558,36 @@
           "description": "A double click or Enter on an item."
         },
         {
-          "name": "input",
-          "description": "Called as the user changes the number."
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
         },
         {
           "name": "input",
           "description": "Called as the user changes the number."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "input",
+          "description": "Called as the user changes the number."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
         },
         {
           "name": "input",
@@ -24267,6 +25596,14 @@
         {
           "name": "submit",
           "description": "Called when the user presses Enter."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
         },
         {
           "name": "select",
@@ -24277,12 +25614,28 @@
           "description": "A double click or Enter on a row."
         },
         {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
           "name": "input",
           "description": "Called as the user types."
         },
         {
           "name": "submit",
           "description": "Called when the user presses Enter without Shift."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
         },
         {
           "name": "input",
@@ -24293,12 +25646,76 @@
           "description": "Called when the user presses Enter."
         },
         {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
           "name": "select",
           "description": "Called when the user selects a node."
         },
         {
           "name": "activate",
           "description": "A double click or Enter on a node."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
         },
         {
           "name": "change",
@@ -24309,6 +25726,22 @@
           "description": "Called when the user clicks a title, the selected one included, with its index."
         },
         {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
           "name": "ok",
           "description": "Called when the user presses OK, which is only possible while there is no `error`."
         },
@@ -24317,8 +25750,32 @@
           "description": "Called when the user cancels, with Cancel, Escape or the window's close button."
         },
         {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
           "name": "close",
           "description": "Called when the user closes it, with Escape or a press outside."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
         }
       ]
     },
