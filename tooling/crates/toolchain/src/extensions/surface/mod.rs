@@ -122,6 +122,8 @@ fn collect<'m>(
             let is_hidden = member.is_static
                 || is_final
                 || member.name == CONSTRUCTOR
+                // Identity is the object's own: an answer from Node would break every map that holds it
+                || member.name == "equals"
                 || member.name.contains(['$', '-'])
                 || sealed.contains(&key)
                 || is_sealed_by_type;

@@ -1,4 +1,7 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
+import { decodeResult } from "#src/bridge/calls/call.js";
+import { runInInvocation } from "#src/bridge/calls/invocation.js";
+import { encodeValue } from "#src/bridge/calls/values.js";
 import { errorText } from "#src/lib/errors.js";
 import { jsonSchema } from "#src/messaging/json.js";
 import { ExtensionsMessageType } from "#src/protocol/areas/platform/extensions.js";
@@ -36,7 +39,9 @@ export function extensionsFeature(bindings: readonly ExtensionBinding[]) {
     }
   }
 
-  async function answer({ extensionId, method, args }: ExtensionCall) {
+  async function answer({ extensionId, method, args, invocationId }: ExtensionCall) {
+    // Decoded before anything can give up, so every object the host sent has a handle that releases it.
+    const values = args.map(decodeResult);
     const binding = byId.get(extensionId);
     if (binding === undefined) {
       report({
@@ -54,13 +59,16 @@ export function extensionsFeature(bindings: readonly ExtensionBinding[]) {
     }
 
     try {
-      const value: unknown = await member.apply(implementation, args);
+      const value: unknown = await runInInvocation({
+        invocationId,
+        run: () => member.apply(implementation, values)
+      });
       if (shape.kind === ShapeKind.VOID) {
         return null;
       }
 
       const parsed = shapeSchema(shape).safeParse(value);
-      const json = parsed.success ? jsonSchema.safeParse(parsed.data ?? null) : undefined;
+      const json = parsed.success ? jsonSchema.safeParse(encodeValue(parsed.data)) : undefined;
       if (json?.success === true) {
         return json.data;
       }

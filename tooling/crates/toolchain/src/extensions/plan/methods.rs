@@ -58,10 +58,7 @@ fn plan_method<'s, 'm>(
         Err(reason) => return Ok(Err(reason)),
     };
     let is_constant = value.is_some_and(|given| !is_function(given));
-    let policy = match resolve_policy(member, &shape, is_constant, override_wait) {
-        Ok(policy) => policy,
-        Err(reason) => return Ok(Err(reason)),
-    };
+    let policy = resolve_policy(member, &shape, is_constant, override_wait);
     let is_constant_wait = policy.wait == Wait::Constant;
     let constant = if is_constant_wait {
         let literal =

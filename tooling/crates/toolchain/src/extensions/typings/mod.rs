@@ -6,11 +6,13 @@ pub(crate) mod sample;
 
 use rayon::prelude::*;
 
+use std::borrow::Cow;
+
 use crate::extensions::model::{AttributeType, BeanAttribute, ExtensionPoint, IndexedModel};
 use crate::extensions::plan::point::{resolve_point, ResolvedPoint};
 use crate::extensions::shape::adapters::adapter_for;
-use crate::extensions::shape::ts_types::{shape_type, ts_type};
-use crate::extensions::shape::{shape_of, ShapeKind};
+use crate::extensions::shape::ts_types::{answer_type, out_type, shape_type, ts_type};
+use crate::extensions::shape::{is_out_parameter, shape_of, ShapeKind};
 use crate::extensions::surface::build_surface;
 use crate::extensions::surface::constructor::base_constructor_arguments;
 use crate::extensions::surface::exposed::expose_members;
@@ -80,6 +82,15 @@ fn attributes_type(point: &ResolvedPoint<'_>) -> String {
     }
 }
 
+/// A parameter's name where a TypeScript module may not bind it (`arguments` and `eval` are strict mode's).
+fn binding(name: &str) -> Cow<'_, str> {
+    if matches!(name, "arguments" | "eval") {
+        Cow::Owned(format!("{name}_"))
+    } else {
+        Cow::Borrowed(name)
+    }
+}
+
 fn member_type(member: &SurfaceMember<'_>, model: &IndexedModel) -> Option<String> {
     let shape = shape_of(member.result, member.is_result_nullable, model).ok()?;
     let parameters: Vec<String> = member
@@ -87,20 +98,29 @@ fn member_type(member: &SurfaceMember<'_>, model: &IndexedModel) -> Option<Strin
         .iter()
         .enumerate()
         .map(|(index, jvm_type)| {
-            let text = ts_type(Some(jvm_type), model);
             let name = member
                 .parameter_names
                 .get(index)
                 .map_or("", |name| name.as_ref());
+            let text = if is_out_parameter(jvm_type, name) {
+                out_type(jvm_type, model)
+            } else {
+                ts_type(Some(jvm_type), model)
+            };
             let is_nullable = member.nullable_parameters.get(index) == Some(&true);
             if is_nullable {
-                format!("{name}: {text} | null")
+                format!("{}: {text} | null", binding(name))
             } else {
-                format!("{name}: {text}")
+                format!("{}: {text}", binding(name))
             }
         })
         .collect();
-    let result = shape_type(&shape);
+    let is_by_handle = shape.kind == ShapeKind::Object;
+    let result = if is_by_handle {
+        answer_type(member.result, shape.is_nullable, model)
+    } else {
+        shape_type(&shape)
+    };
     let method = format!("({}) => MaybePromise<{result}>", parameters.join(", "));
     let is_constant_able = parameters.is_empty() && shape.kind != ShapeKind::Void;
     Some(if is_constant_able {
@@ -215,8 +235,16 @@ pub(crate) fn render_extension_typings(model: &IndexedModel) -> String {
         }
         entries.push(&point.entry);
     }
+    let extras: String = ["IdeObject", "OutCollection"]
+        .into_iter()
+        .filter(|name| {
+            let used = format!("{name}<");
+            interfaces.iter().any(|(_, text)| text.contains(&used))
+        })
+        .flat_map(|name| [", ", name])
+        .collect();
     let mut out = format!(
-        "// Generated from the metadata model of {}. Do not edit: run `bun run gen:extensions`.\n// {} extension points an extension can be written for; {left_out} left out (see the catalog in API.md).\nimport type {{ EnumValue, ExtensionPoint, Handle, MaybePromise, TaggedMap }} from \"../types.ts\";\n\n",
+        "// Generated from the metadata model of {}. Do not edit: run `bun run gen:extensions`.\n// {} extension points an extension can be written for; {left_out} left out (see the catalog in API.md).\nimport type {{ EnumValue, ExtensionPoint, Handle, MaybePromise, TaggedMap{extras} }} from \"../types.ts\";\n\n",
         model.model.build,
         entries.len()
     );

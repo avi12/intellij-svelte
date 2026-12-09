@@ -1,11 +1,12 @@
+import type { JavaClasses } from "#src/bridge/generated/classes.js";
+import type { JavaObject } from "#src/bridge/types.js";
+
 import type { ExtensionPoints } from "./generated/extension-points.ts";
 import type { WaitOverride } from "./wait.ts";
 
 // The types an extension is written against. The per-point part is generated
 // from the metadata model (`generated/extension-points.ts`); this file is the
 // hand-written frame it hangs on.
-
-declare const TYPE: unique symbol;
 
 /** What a method may return: the value, or a promise of it. */
 export type MaybePromise<Value> = Value | Promise<Value>;
@@ -22,27 +23,39 @@ export interface HandleProjections {
   };
 }
 
+/** The typings of a class: the bridge's generated interface when it has one, else an opaque object of it. */
+type ClassTyping<Type extends string> = Type extends keyof JavaClasses ? JavaClasses[Type] : JavaObject<Type>;
+
 /**
- * An object of the IDE that cannot cross by value: the extension receives it and can pass it back, nothing more
- * until the bridge lets it call into it. `Type` is the class the platform declares for it.
+ * An object of the IDE the platform passes to a method, live: its methods are bridge calls that answer with a
+ * promise, and it can be passed to any other call or answered back. While the IDE waits for the method's answer
+ * those calls run on the waiting thread, under its locks. The object is let go of when nothing holds the handle.
+ * A class without generated typings is called with `bridge.call({ kind: "method", target, member })`.
+ *
+ * @example
+ * isAvailable: async (file: Handle<"com.intellij.psi.PsiFile">) => (await file.getName()).endsWith(".md")
  */
-export type Handle<Type extends string> = {
-  readonly $handle: number;
-  readonly class: string;
-  readonly [TYPE]?: Type;
-} & (Type extends keyof HandleProjections ? HandleProjections[Type] : unknown);
+export type Handle<Type extends string> = ClassTyping<Type> &
+  (Type extends keyof HandleProjections ? HandleProjections[Type] : unknown);
 
-/** An enum constant the platform passes: its name and the class it belongs to. */
-export interface EnumValue<Type extends string> {
-  readonly $enum: string;
-  readonly class: string;
-  readonly [TYPE]?: Type;
-}
+/**
+ * An object of the IDE an extension answers with: one it was passed, or one a bridge call made or returned. A method
+ * that must answer an object and gives none makes the IDE report an error.
+ */
+export type IdeObject<Type extends string> = ClassTyping<Type>;
 
-/** A `Map` the platform passes: its entries, as the bridge encodes maps. */
-export interface TaggedMap<Key, Value> {
-  readonly $map: readonly (readonly [Key, Value])[];
-}
+declare const TYPE: unique symbol;
+
+/** A collection the platform passes for the method to fill: `add` puts into the IDE's own collection. */
+export type OutCollection<Item> = JavaObject<"java.util.Collection"> & {
+  add(item: Item): Promise<boolean>;
+};
+
+/** An enum constant of the platform: its name. */
+export type EnumValue<Type extends string> = string & { readonly [TYPE]?: Type };
+
+/** A `Map` the platform passes or takes. */
+export type TaggedMap<Key, Value> = ReadonlyMap<Key, Value>;
 
 /** What the generated file says about one point: the methods an extension must have, may have, and the XML attributes. */
 export interface ExtensionPoint<Required extends object, Optional extends object, Attributes extends object> {

@@ -35,7 +35,8 @@ fn is_list(name: &str) -> bool {
 
 /// A union or intersection in parentheses, so `[]` applies to all of it.
 fn wrapped(text: &str) -> String {
-    if text.contains(['|', '&']) {
+    let is_compound = text.contains(['|', '&']) || text.starts_with("readonly ");
+    if is_compound {
         format!("({text})")
     } else {
         text.to_owned()
@@ -52,8 +53,17 @@ fn primitive_type(code: char) -> &'static str {
     }
 }
 
-fn class_type(name: &str, args: &[Option<&JvmType>], model: &IndexedModel) -> String {
-    let argument = |index: usize| ts_type(args.get(index).copied().flatten(), model);
+/// How an object of the IDE is spelled where the platform passes it, and where an extension answers it.
+const PASSED: &str = "Handle";
+const ANSWERED: &str = "IdeObject";
+
+fn class_type(
+    name: &str,
+    args: &[Option<&JvmType>],
+    model: &IndexedModel,
+    wrapper: &str,
+) -> String {
+    let argument = |index: usize| spelled(args.get(index).copied().flatten(), model, wrapper);
     if is_text(name) {
         return "string".to_owned();
     }
@@ -85,24 +95,50 @@ fn class_type(name: &str, args: &[Option<&JvmType>], model: &IndexedModel) -> St
     {
         return format!("EnumValue<{}>", javascript::quoted(name));
     }
-    format!("Handle<{}>", javascript::quoted(name))
+    format!("{wrapper}<{}>", javascript::quoted(name))
 }
 
 /// A JVM type as a parameter's TypeScript type: values by value, every other object of the IDE a `Handle`; an
 /// unbound argument is unknown.
 pub(crate) fn ts_type(jvm_type: Option<&JvmType>, model: &IndexedModel) -> String {
+    spelled(jvm_type, model, PASSED)
+}
+
+/// A collection the method fills, as the `OutCollection` of its element.
+pub(crate) fn out_type(jvm_type: &JvmType, model: &IndexedModel) -> String {
+    let item = match jvm_type {
+        JvmType::Class { args, .. } => args.first().and_then(|argument| argument.jvm_type.as_ref()),
+        _ => None,
+    };
+    format!("OutCollection<{}>", spelled(item, model, ANSWERED))
+}
+
+/// A JVM result as what an extension answers when it crosses by handle.
+pub(crate) fn answer_type(jvm_type: &JvmType, is_nullable: bool, model: &IndexedModel) -> String {
+    let base = spelled(Some(jvm_type), model, ANSWERED);
+    if is_nullable {
+        format!("{base} | null | undefined")
+    } else {
+        base
+    }
+}
+
+fn spelled(jvm_type: Option<&JvmType>, model: &IndexedModel, wrapper: &str) -> String {
     match jvm_type {
         None | Some(JvmType::Variable { .. }) => "unknown".to_owned(),
         Some(JvmType::Primitive { code }) => primitive_type(*code).to_owned(),
         Some(JvmType::Array { element }) => {
-            format!("readonly {}[]", wrapped(&ts_type(Some(element), model)))
+            format!(
+                "readonly {}[]",
+                wrapped(&spelled(Some(element), model, wrapper))
+            )
         }
         Some(JvmType::Class { name, args }) => {
             let types: Vec<Option<&JvmType>> = args
                 .iter()
                 .map(|argument| argument.jvm_type.as_ref())
                 .collect();
-            class_type(name, &types, model)
+            class_type(name, &types, model, wrapper)
         }
     }
 }
@@ -122,6 +158,8 @@ pub(crate) fn shape_type(shape: &Shape) -> String {
         ShapeKind::Void => "void".to_owned(),
         ShapeKind::Boolean => "boolean".to_owned(),
         ShapeKind::String | ShapeKind::Enum => "string".to_owned(),
+        // Spelled from the JVM type by `answer_type`; a shape alone does not name the class
+        ShapeKind::Object => "unknown".to_owned(),
         ShapeKind::StringArray => "readonly string[]".to_owned(),
         ShapeKind::Byte
         | ShapeKind::Short

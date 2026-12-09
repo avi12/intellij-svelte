@@ -44,17 +44,18 @@ pub(crate) fn write_kotlin_reader(out: &mut String, shape: &Shape) {
         ShapeKind::String => "ValueKind.TEXT",
         ShapeKind::StringArray => "ValueKind.TEXT_ARRAY",
         ShapeKind::Void => "ValueKind.UNIT",
+        ShapeKind::Object => "ValueKind.jvm()",
     };
     out.push_str(reader);
 }
 
-/// What a call answers when Node cannot: nothing for a nullable result, else the zero of its kind; none for an enum
-/// that is not nullable.
-pub(crate) fn kotlin_zero(shape: &Shape) -> Option<&'static str> {
+/// What a call answers when Node cannot: nothing for a nullable result, else the zero of its kind; an enum or an
+/// object that is not nullable has none, so the call throws and the IDE reports it.
+pub(crate) fn kotlin_zero(shape: &Shape) -> &'static str {
     if shape.is_nullable {
-        return Some("null");
+        return "null";
     }
-    Some(match shape.kind {
+    match shape.kind {
         ShapeKind::Void => "Unit",
         ShapeKind::Boolean => "false",
         ShapeKind::Byte => "0.toByte()",
@@ -66,8 +67,8 @@ pub(crate) fn kotlin_zero(shape: &Shape) -> Option<&'static str> {
         ShapeKind::String => "\"\"",
         ShapeKind::StringArray => "emptyArray()",
         ShapeKind::List => "emptyList()",
-        ShapeKind::Enum => return None,
-    })
+        ShapeKind::Enum | ShapeKind::Object => "ExtensionCall.unanswered()",
+    }
 }
 
 fn number_literal(value: f64, kind: ShapeKind) -> Result<String, String> {

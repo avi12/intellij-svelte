@@ -18,7 +18,9 @@ export const ShapeKind = {
   STRING: "string",
   ENUM: "enum",
   LIST: "list",
-  STRING_ARRAY: "stringArray"
+  STRING_ARRAY: "stringArray",
+  /** Anything the bridge encodes: an object of the IDE by handle, an array, a set or a map of them. */
+  OBJECT: "object"
 } as const;
 
 /** One of `ShapeKind`'s values. */
@@ -70,6 +72,10 @@ function baseSchema({ kind, item, enumType }: Shape): z.ZodType {
 
   if (kind === ShapeKind.ENUM) {
     return z.union([z.string(), z.object({ $enum: z.string() })]).describe(enumType ?? "enum");
+  }
+
+  if (kind === ShapeKind.OBJECT) {
+    return z.custom(value => value !== null && value !== undefined);
   }
 
   if (kind === ShapeKind.STRING_ARRAY) {

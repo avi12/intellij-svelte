@@ -188,7 +188,7 @@
         },
         "tsType": "string",
         "reader": "ValueKind.enumOf(demo.Level::valueOf)",
-        "zero": null
+        "zero": "ExtensionCall.unanswered()"
       }
     },
     {
@@ -251,7 +251,13 @@
       "isNullable": false,
       "tsType": "readonly unknown[]",
       "result": {
-        "reason": "a list whose element type is not known cannot cross by value"
+        "shape": {
+          "kind": "object",
+          "isNullable": false
+        },
+        "tsType": "unknown",
+        "reader": "ValueKind.jvm()",
+        "zero": "ExtensionCall.unanswered()"
       }
     },
     {
@@ -259,7 +265,13 @@
       "isNullable": false,
       "tsType": "readonly unknown[]",
       "result": {
-        "reason": "a list whose element type is not known cannot cross by value"
+        "shape": {
+          "kind": "object",
+          "isNullable": false
+        },
+        "tsType": "unknown",
+        "reader": "ValueKind.jvm()",
+        "zero": "ExtensionCall.unanswered()"
       }
     },
     {
@@ -289,7 +301,13 @@
       "isNullable": false,
       "tsType": "Handle<\"javax.swing.Icon\">",
       "result": {
-        "reason": "javax.swing.Icon is an object of the IDE, which cannot be answered from TypeScript by value"
+        "shape": {
+          "kind": "object",
+          "isNullable": false
+        },
+        "tsType": "unknown",
+        "reader": "ValueKind.jvm()",
+        "zero": "ExtensionCall.unanswered()"
       }
     },
     {
@@ -297,7 +315,13 @@
       "isNullable": false,
       "tsType": "readonly number[]",
       "result": {
-        "reason": "an array of anything but strings cannot cross by value"
+        "shape": {
+          "kind": "object",
+          "isNullable": false
+        },
+        "tsType": "unknown",
+        "reader": "ValueKind.jvm()",
+        "zero": "ExtensionCall.unanswered()"
       }
     },
     {
@@ -559,7 +583,13 @@
       "isNullable": true,
       "tsType": "readonly unknown[]",
       "result": {
-        "reason": "a list whose element type is not known cannot cross by value"
+        "shape": {
+          "kind": "object",
+          "isNullable": true
+        },
+        "tsType": "unknown | null | undefined",
+        "reader": "ValueKind.jvm()",
+        "zero": "null"
       }
     },
     {
@@ -567,7 +597,13 @@
       "isNullable": true,
       "tsType": "readonly unknown[]",
       "result": {
-        "reason": "a list whose element type is not known cannot cross by value"
+        "shape": {
+          "kind": "object",
+          "isNullable": true
+        },
+        "tsType": "unknown | null | undefined",
+        "reader": "ValueKind.jvm()",
+        "zero": "null"
       }
     },
     {
@@ -597,7 +633,13 @@
       "isNullable": true,
       "tsType": "Handle<\"javax.swing.Icon\">",
       "result": {
-        "reason": "javax.swing.Icon is an object of the IDE, which cannot be answered from TypeScript by value"
+        "shape": {
+          "kind": "object",
+          "isNullable": true
+        },
+        "tsType": "unknown | null | undefined",
+        "reader": "ValueKind.jvm()",
+        "zero": "null"
       }
     },
     {
@@ -605,7 +647,13 @@
       "isNullable": true,
       "tsType": "readonly number[]",
       "result": {
-        "reason": "an array of anything but strings cannot cross by value"
+        "shape": {
+          "kind": "object",
+          "isNullable": true
+        },
+        "tsType": "unknown | null | undefined",
+        "reader": "ValueKind.jvm()",
+        "zero": "null"
       }
     },
     {
