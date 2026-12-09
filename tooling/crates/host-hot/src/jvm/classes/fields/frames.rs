@@ -179,3 +179,72 @@ pub(super) fn write(frames: &[Frame]) -> Option<Vec<u8>> {
     }
     Some(out)
 }
+
+/// Copies `count` verification types, and writes `Null` in the place of a type that is the object
+/// made by one of the `new` instructions at `news`.
+fn copy_nulled(
+    reader: &mut Reader<'_>,
+    count: usize,
+    news: &[u16],
+    out: &mut Vec<u8>,
+) -> Option<()> {
+    for _ in 0..count {
+        let tag = reader.byte()?;
+        match tag {
+            OBJECT => {
+                out.push(tag);
+                out.extend(reader.short()?.to_be_bytes());
+            }
+            UNINITIALIZED => {
+                let offset = reader.short()?;
+                if news.contains(&offset) {
+                    out.push(NULL);
+                } else {
+                    out.push(tag);
+                    out.extend(offset.to_be_bytes());
+                }
+            }
+            _ => out.push(tag),
+        }
+    }
+    Some(())
+}
+
+/// A `StackMapTable` as it is, but for the objects made by the `new` instructions at `news`:
+/// those become `null`, which an instruction that replaced the `new` leaves there. Each frame
+/// keeps its kind, so no offset moves.
+pub(super) fn nulled(body: &[u8], news: &[u16]) -> Option<Vec<u8>> {
+    let mut reader = Reader(body);
+    let count = reader.short()?;
+    let mut out = count.to_be_bytes().to_vec();
+    for _ in 0..count {
+        let kind = reader.byte()?;
+        let is_reserved = kind > SAME_ONE_LIMIT && kind < SAME_ONE_EXTENDED;
+        if is_reserved {
+            return None;
+        }
+        out.push(kind);
+        let is_ranged = kind > SAME_LIMIT && !(SAME_ONE_FIRST..=SAME_ONE_LIMIT).contains(&kind);
+        if is_ranged {
+            out.extend(reader.short()?.to_be_bytes());
+        }
+        match kind {
+            SAME_ONE_FIRST..=SAME_ONE_LIMIT | SAME_ONE_EXTENDED => {
+                copy_nulled(&mut reader, 1, news, &mut out)?;
+            }
+            APPEND_FIRST..=APPEND_LIMIT => {
+                let added = usize::from(kind - SAME_EXTENDED);
+                copy_nulled(&mut reader, added, news, &mut out)?;
+            }
+            FULL => {
+                for _ in 0..2 {
+                    let length = reader.short()?;
+                    out.extend(length.to_be_bytes());
+                    copy_nulled(&mut reader, length.into(), news, &mut out)?;
+                }
+            }
+            _ => {}
+        }
+    }
+    Some(out)
+}

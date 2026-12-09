@@ -8,7 +8,7 @@ use crate::jvm::classes::fields::class_file::{Attribute, ClassFile, Item, Refere
 use crate::jvm::classes::fields::instructions::{opcodes, parameters, width, Code};
 use crate::jvm::classes::fields::methods::index::Signature;
 use crate::jvm::classes::fields::methods::plan::{direct_side, family_side, received, Moves};
-use crate::jvm::classes::fields::methods::{body, Method};
+use crate::jvm::classes::fields::methods::{body, ctor, Method};
 use crate::jvm::classes::fields::names::{self, METHOD_CLASS};
 use crate::jvm::classes::fields::plan::Classes;
 use crate::jvm::classes::fields::Rewritten;
@@ -209,20 +209,25 @@ fn bodies(moves: &Moves, classes: &Classes, result: &mut Rewritten) -> Bodies {
         .collect()
 }
 
-fn direct(moves: &Moves, method: &Method, chunks: &[String]) -> Option<(String, Vec<u8>)> {
-    let side = direct_side(&moves.index, method);
-    let version = moves.index.classes.get(&method.0)?.version;
-    let arguments: Vec<Argument<'_>> = std::iter::once(Argument::Class(&method.0))
+/// The class whose `call` runs the one body of `owner` that the nest mate holds in `chunks`.
+pub(super) fn direct_class(
+    version: u32,
+    name: &str,
+    descriptor: &str,
+    body: (&str, &[String]),
+) -> Option<Vec<u8>> {
+    let (owner, chunks) = body;
+    let arguments: Vec<Argument<'_>> = std::iter::once(Argument::Class(owner))
         .chain(chunks.iter().map(|chunk| Argument::Text(chunk)))
         .collect();
     let taken = "Ljava/lang/Class;[Ljava/lang/String;";
-    let bytes = generated(
-        version,
-        &side.class,
-        &side.descriptor,
-        ("direct", taken),
-        &arguments,
-    )?;
+    generated(version, name, descriptor, ("direct", taken), &arguments)
+}
+
+fn direct(moves: &Moves, method: &Method, chunks: &[String]) -> Option<(String, Vec<u8>)> {
+    let side = direct_side(&moves.index, method);
+    let version = moves.index.classes.get(&method.0)?.version;
+    let bytes = direct_class(version, &side.class, &side.descriptor, (&method.0, chunks))?;
     Some((side.class, bytes))
 }
 
@@ -259,7 +264,7 @@ pub(super) fn write(
     result: &mut Rewritten,
 ) -> BTreeMap<String, String> {
     let bodies = bodies(moves, classes, result);
-    let mut failed = BTreeMap::new();
+    let mut failed = ctor::write(moves, classes, result);
     let mut keep = |owner: &str, made: Option<(String, Vec<u8>)>| {
         let Some((class, bytes)) = made else {
             let reason = "has a new method that cannot be moved".to_owned();

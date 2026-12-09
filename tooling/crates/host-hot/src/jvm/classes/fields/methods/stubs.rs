@@ -94,8 +94,12 @@ pub(super) fn restore(moves: &Moves, owner: &str, class: &mut ClassFile) -> Opti
         let is_same_link = old.is_some_and(|old| {
             old & (ACC_PRIVATE | ACC_STATIC) == method.access & (ACC_PRIVATE | ACC_STATIC)
         });
-        let is_moved =
-            !is_same_link && (moves.direct.contains(&key) || moves.members.contains_key(&key));
+        let is_moved = !is_same_link
+            && (moves.direct.contains(&key)
+                || moves.members.contains_key(&key)
+                || moves
+                    .ctors
+                    .contains_key(&(owner.to_owned(), key.1 .1.clone())));
         if is_moved {
             is_changed = true;
             continue;

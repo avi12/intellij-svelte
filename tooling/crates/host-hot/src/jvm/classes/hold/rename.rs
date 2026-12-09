@@ -113,7 +113,7 @@ pub(super) fn versioned(
 
 /// The outermost classes, as `p/C`, that a contribution of the built jar names: the host
 /// registers each again from the class it now has, which makes its objects anew.
-pub(super) fn contributed(built: &Entries) -> BTreeSet<String> {
+pub(in crate::jvm::classes) fn contributed(built: &Entries) -> BTreeSet<String> {
     let mut texts = Vec::new();
     for (entry, bytes) in built {
         if entry.ends_with(CONTRIBUTIONS_FILE) {

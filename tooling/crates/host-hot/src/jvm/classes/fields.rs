@@ -68,12 +68,16 @@ pub(crate) struct Rewritten {
 struct Running {
     fields: BTreeMap<String, BTreeMap<(String, String), bool>>,
     plain: BTreeSet<String>,
+    /// The fields each rewritten class still holds itself: a build of an older rewrite left
+    /// them, and a field the JVM has cannot be taken out of its class.
+    held: BTreeMap<String, BTreeSet<(String, String)>>,
 }
 
 impl Running {
     fn read_from(running: &Entries) -> Self {
         let mut fields = BTreeMap::new();
         let mut plain = BTreeSet::new();
+        let mut held = BTreeMap::new();
         for (entry, bytes) in running {
             let found = class_name(entry).zip(parse(bytes));
             let Some((name, class)) = found else {
@@ -86,13 +90,25 @@ impl Running {
                         .map(|(member, is_late)| ((member.name, member.descriptor), is_late))
                         .collect();
                     fields.insert(name.to_owned(), declared);
+                    held.insert(name.to_owned(), physical_fields(bytes));
                 }
                 None => {
                     plain.insert(name.to_owned());
                 }
             }
         }
-        Self { fields, plain }
+        Self {
+            fields,
+            plain,
+            held,
+        }
+    }
+
+    /// Whether the running class has the field itself.
+    fn holds(&self, owner: &str, field: &(String, String)) -> bool {
+        self.held
+            .get(owner)
+            .is_some_and(|fields| fields.contains(field))
     }
 
     /// Whether an object that lives may have been made without the field.
@@ -103,6 +119,19 @@ impl Running {
             found.copied().unwrap_or(true)
         })
     }
+}
+
+/// The fields a class file declares, by name and descriptor.
+fn physical_fields(bytes: &[u8]) -> BTreeSet<(String, String)> {
+    let Some(class) = ClassFile::read(bytes) else {
+        return BTreeSet::new();
+    };
+    class
+        .fields
+        .iter()
+        .filter_map(|field| class.signature(field))
+        .map(|(name, descriptor)| (name.to_owned(), descriptor.to_owned()))
+        .collect()
 }
 
 fn read_classes(entries: &Entries) -> Classes {
@@ -120,7 +149,11 @@ fn read_classes(entries: &Entries) -> Classes {
 pub(crate) fn rewrite(built: &Entries, running_entries: &Entries) -> Rewritten {
     let running = Running::read_from(running_entries);
     let mut classes = read_classes(built);
-    let plan = Plan::drawn(&classes, &|name| running.plain.contains(name));
+    let plan = Plan::drawn(
+        &classes,
+        &|name| running.plain.contains(name),
+        &|owner, field| running.holds(owner, field),
+    );
     let mut read = BTreeSet::new();
     let mut changed = BTreeSet::new();
     for (name, class) in &mut classes {
@@ -131,7 +164,8 @@ pub(crate) fn rewrite(built: &Entries, running_entries: &Entries) -> Rewritten {
         read.extend(found.read);
     }
     let shortcuts = plan.calls.keys().cloned().collect();
-    let moves = methods::Moves::planned(&classes, built, running_entries, &shortcuts);
+    let contributed = crate::jvm::classes::hold::rename::contributed(built);
+    let moves = methods::Moves::planned(&classes, built, running_entries, &shortcuts, &contributed);
     for (name, class) in &mut classes {
         if moves.redirect(class) {
             changed.insert(name.clone());

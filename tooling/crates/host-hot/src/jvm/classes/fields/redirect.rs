@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 
 use crate::jvm::classes::fields::class_file::{Attribute, ClassFile, Item, Reference};
 use crate::jvm::classes::fields::groups::{self, Needs, Planned};
-use crate::jvm::classes::fields::initial::{code_of, initial_value, Wanted};
+use crate::jvm::classes::fields::initial::{code_of, initial_value, Wanted, NEEDS_PARAMETER};
 use crate::jvm::classes::fields::instructions::{decode, opcodes};
 use crate::jvm::classes::fields::names::{FIELDS_ATTRIBUTE, STATE_DESCRIPTOR, STATE_FIELD};
 use crate::jvm::classes::fields::plan::{Classes, Key, Plan, Target};
@@ -223,6 +223,13 @@ impl Context<'_> {
                 Some(payload)
             }
             Ok(None) => None,
+            // Objects made before the build never had the value: they get the type's default
+            Err(why) if why.starts_with(NEEDS_PARAMETER) => {
+                result.notes.push(format!(
+ "{dotted}.{name} is the default of its type on objects made before the build: it is a constructor parameter they never had"
+                ));
+                None
+            }
             Err(why) => {
                 let reason = format!("adds field {name}, which {why}");
                 result.blocked.entry(owner.clone()).or_insert(reason);
