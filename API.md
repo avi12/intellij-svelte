@@ -16255,7 +16255,6 @@ function. A plugin running against an IDE that is a few lines of code, over an i
 
 ```ts
 function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): Promise<{
-  appBadges: (string | null)[];
   bookmarks: {
     groups: {
       name: string;
@@ -16310,37 +16309,6 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
     closeFile(file: string, closedAt?: number): Promise<void>;
     setRecentProjects(recent: import("../protocol/areas/web/data/bookmarks.ts").RecentProject[]): void;
   };
-  canvasBatches: (string | number)[][];
-  canvasCopies: {
-    id: number;
-    source: number;
-    image: number;
-  }[];
-  textMeasurements: string[];
-  canvasFrames: {
-    id: number;
-    width: number;
-    height: number;
-    isOpaque: boolean;
-    pixels: Uint8Array;
-  }[];
-  contextMenuItems: () => {
-    id: string;
-    parentId: string | null;
-    type: "checkbox" | "normal" | "radio" | "separator";
-    title: string;
-    isSelected: boolean;
-    isEnabled: boolean;
-    isVisible: boolean;
-    icon?: string | undefined;
-    actionId?: string | undefined;
-    contexts: ("all" | "editor" | "file" | "selection" | "tab")[];
-    groups: string[];
-  }[];
-  clickContextMenu(
-    id: string,
-    place?: Partial<Omit<import("../protocol/areas/web/windows/commands.ts").MenuClick, "id">>
-  ): Promise<void>;
   files: Map<
     string,
     {
@@ -16403,6 +16371,24 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
   }[];
   chooseFiles(...paths: string[]): void;
   setWindowState(state: Partial<import("../protocol/areas/web/data/files.ts").WindowState>): Promise<void>;
+  keepStorage(): {
+    properties: Map<string, string>;
+    secrets: Map<string, string>;
+  };
+  canvasBatches: (string | number)[][];
+  canvasCopies: {
+    id: number;
+    source: number;
+    image: number;
+  }[];
+  textMeasurements: string[];
+  canvasFrames: {
+    id: number;
+    width: number;
+    height: number;
+    isOpaque: boolean;
+    pixels: Uint8Array;
+  }[];
   microphones: {
     audioId: number;
     sampleRate: number;
@@ -16415,6 +16401,32 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
   failMicrophone(next: import("../protocol/areas/platform/audio.ts").AudioFailure | null): void;
   sendMicrophoneAudio({ pcm, level }: { pcm: Uint8Array; level?: number }): Promise<void>;
   endMicrophone(error: import("../protocol/areas/platform/audio.ts").AudioFailure): Promise<void>;
+  setPlugin(changes?: Partial<import("../web-apis/runtime/environment/plugin-info.ts").PluginInfo>): void;
+  setOptionsPage(isThere: boolean): void;
+  setProxy(next: import("../protocol/areas/web/runtime/runtime.ts").HostProxy): void;
+  idleWatches: {
+    watchId: number;
+    threshold: number | null;
+  }[];
+  changeIdleState(state: import("../enums.ts").UserIdleState, watchId?: number): Promise<void>;
+  appBadges: (string | null)[];
+  contextMenuItems: () => {
+    id: string;
+    parentId: string | null;
+    type: "checkbox" | "normal" | "radio" | "separator";
+    title: string;
+    isSelected: boolean;
+    isEnabled: boolean;
+    isVisible: boolean;
+    icon?: string | undefined;
+    actionId?: string | undefined;
+    contexts: ("all" | "editor" | "file" | "selection" | "tab")[];
+    groups: string[];
+  }[];
+  clickContextMenu(
+    id: string,
+    place?: Partial<Omit<import("../protocol/areas/web/windows/commands.ts").MenuClick, "id">>
+  ): Promise<void>;
   loadedDocuments: {
     url: string;
     allow: string[];
@@ -16443,19 +16455,7 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
     copies: number;
   }[];
   setPrinters(...next: import("../web-apis/index.ts").Printer[]): void;
-  setPlugin(changes?: Partial<import("../web-apis/runtime/environment/plugin-info.ts").PluginInfo>): void;
-  setOptionsPage(isThere: boolean): void;
-  setProxy(next: import("../protocol/areas/web/runtime/runtime.ts").HostProxy): void;
-  idleWatches: {
-    watchId: number;
-    threshold: number | null;
-  }[];
-  changeIdleState(state: import("../enums.ts").UserIdleState, watchId?: number): Promise<void>;
   setScreens(next: import("../protocol/areas/web/windows/screens.ts").HostScreens): void;
-  keepStorage(): {
-    properties: Map<string, string>;
-    secrets: Map<string, string>;
-  };
   tabs: {
     reloaded: number[];
     open(file: string): Promise<number>;
