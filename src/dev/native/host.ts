@@ -18,7 +18,7 @@ import { createStdioTransport, reserveStdout } from "#src/transport/stdio.js";
 
 import type { createCompiler } from "./compiler/compiler.ts";
 import { parseEngine } from "./loading/engine-module.ts";
-import { reloadable } from "./loading/reload-modules.ts";
+import { reloadable, reloadableOnUse } from "./loading/reload-modules.ts";
 import { type Server, superviseServer } from "./processes/server-process.ts";
 import type { RuntimeMessage } from "./protocol.ts";
 import { connectRuntime } from "./runtime.ts";
@@ -148,8 +148,9 @@ export async function startDevelopmentServer({
     void servers.stop();
     process.exit(0);
   });
-  // The compiler holds nothing, so a rebuild of the framework's own takes effect at the next compile
-  const compiler = await reloadable({
+  // The compiler holds nothing, so a rebuild of the framework's own takes effect at the next compile. It is imported at
+  // the first compile, not before the link to the runtime is up: Svelte's compiler is the start's largest import.
+  const compiler = reloadableOnUse({
     file: path.join(import.meta.dirname, "compiler/compiler.js"),
     make: async module => compilerModule.parse(module).createCompiler(root),
     isWatched: !FRAMEWORK_DIST.split(path.sep).includes("node_modules")
@@ -169,7 +170,7 @@ export async function startDevelopmentServer({
       }
     },
     engine: () => engine.current(),
-    compile: request => compiler.current()(request),
+    compile: async request => (await compiler.use())(request),
     transport: linkTo(servers.first),
     onClosed() {}
   });

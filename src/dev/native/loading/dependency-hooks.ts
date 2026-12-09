@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import type { RegisterHooksOptions } from "node:module";
 import { fileURLToPath } from "node:url";
 
-import { jsonModule } from "#src/dev/native/compiler/module-source.js";
+import { jsonModule } from "#src/dev/native/compiler/json-module.js";
 
 // Dependencies are imported by Node as published. A package written for a bundler leaves out extensions and the
 // attribute of a JSON import, which these hooks make up for.
