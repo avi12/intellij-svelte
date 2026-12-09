@@ -2,10 +2,11 @@ import type { BannerOptions } from "#src/pipeline/kinds/editor/banner.js";
 import type { FoldingOptions } from "#src/pipeline/kinds/editor/folding.js";
 import type { MarkersOptions } from "#src/pipeline/kinds/editor/line-markers.js";
 import type { CompletionOptions } from "#src/pipeline/kinds/language/completion.js";
-import type { DiagnosticsOptions } from "#src/pipeline/kinds/language/diagnostics.js";
+import type { DiagnosticsDefinition } from "#src/pipeline/kinds/language/diagnostics.js";
 import type { HoverOptions } from "#src/pipeline/kinds/language/hover.js";
 import type { InlaysOptions } from "#src/pipeline/kinds/language/inlays.js";
 import type { InlineCompletionOptions } from "#src/pipeline/kinds/language/inline-completion.js";
+import type { InspectionOptions } from "#src/pipeline/kinds/language/inspection-options.js";
 import type { IntentionsOptions } from "#src/pipeline/kinds/language/intentions.js";
 import type { ReferencesOptions } from "#src/pipeline/kinds/language/references.js";
 
@@ -29,7 +30,9 @@ import type { ReferencesOptions } from "#src/pipeline/kinds/language/references.
  * @returns The options.
  * @see https://plugins.jetbrains.com/docs/intellij/code-inspections.html
  */
-export function defineDiagnostics(options: DiagnosticsOptions) {
+export function defineDiagnostics<const Settings extends InspectionOptions = Record<never, never>>(
+  options: DiagnosticsDefinition<Settings>
+) {
   return options;
 }
 

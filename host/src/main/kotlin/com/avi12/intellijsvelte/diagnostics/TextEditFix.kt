@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.diagnostics
 
+import com.avi12.intellijsvelte.documents.TextEdit
 import com.avi12.intellijsvelte.documents.TextEdits
 import com.intellij.codeInsight.intention.IntentionAction
 import com.intellij.codeInsight.intention.preview.IntentionPreviewInfo
@@ -54,17 +55,19 @@ internal class TextEditFix(
       ?.let { apply(project, it) }
   }
 
-  /** The edits are offsets in the real document, so a preview on a copy of the file has nothing to show. */
   override fun generatePreview(
     project: Project,
     editor: Editor,
     file: PsiFile
-  ): IntentionPreviewInfo = IntentionPreviewInfo.EMPTY
+  ): IntentionPreviewInfo = previewOf(file, fix.edits)
 
   override fun generatePreview(
     project: Project,
     previewDescriptor: ProblemDescriptor
-  ): IntentionPreviewInfo = IntentionPreviewInfo.EMPTY
+  ): IntentionPreviewInfo {
+    val file = previewDescriptor.psiElement?.containingFile ?: return IntentionPreviewInfo.EMPTY
+    return previewOf(file, fix.edits)
+  }
 
   private fun apply(
     project: Project,
@@ -80,4 +83,14 @@ internal class TextEditFix(
     }
     PsiDocumentManager.getInstance(project).commitDocument(document)
   }
+}
+
+/** The preview is a diff of the file's text with the edits made, since [file] is a copy no edit can run on. */
+private fun previewOf(
+  file: PsiFile,
+  edits: List<TextEdit>
+): IntentionPreviewInfo {
+  val text = file.text
+  val changed = TextEdits.applied(text, edits) ?: return IntentionPreviewInfo.EMPTY
+  return IntentionPreviewInfo.CustomDiff(file.fileType, text, changed)
 }

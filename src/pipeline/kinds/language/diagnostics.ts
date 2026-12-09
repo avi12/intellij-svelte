@@ -8,10 +8,20 @@ import { DiagnosticSeverity } from "#src/protocol/areas/language/diagnostics.js"
 import type { Diagnostic } from "#src/protocol/areas/language/diagnostics.js";
 import type { LanguageDocument } from "#src/protocol/areas/language/language-document.js";
 
+import { describeOptions, inspectionOptionsSchema } from "./inspection-options.ts";
+import type { InspectionOptions, InspectionValue, InspectionValues } from "./inspection-options.ts";
 import { filePatternsSchema, providerEntryModule, providerProperties, runSchema } from "./language-kind.ts";
 import type { MaybePromise, PlannedProvider } from "./language-kind.ts";
 
-type DiagnosticsRun = (document: LanguageDocument) => MaybePromise<readonly Diagnostic[]>;
+/** A document with the values the user gave the inspection's settings. */
+export type DiagnosedDocument<Options = Record<string, InspectionValue>> = LanguageDocument & {
+  readonly options: InspectionValues<Options>;
+};
+
+// Declared as a method so that a `run` typed for its own settings still fits the general options
+type DiagnosticsRun<Options = Record<string, InspectionValue>> = {
+  run(document: DiagnosedDocument<Options>): MaybePromise<readonly Diagnostic[]>;
+}["run"];
 
 /** What a diagnostics entrypoint says about itself: the files it checks, how its inspection is listed, and the check. */
 const diagnosticsOptionsSchema = z.object({
@@ -53,12 +63,23 @@ const diagnosticsOptionsSchema = z.object({
    * @see https://plugins.jetbrains.com/docs/intellij/code-inspections.html
    */
   isEnabledByDefault: z.boolean().default(true),
+  /**
+   * The inspection's own settings, shown beside it in Settings > Editor > Inspections; `run` reads the user's values
+   * from `document.options`.
+   */
+  options: inspectionOptionsSchema.optional(),
   /** Checks a document and returns its problems. */
   run: runSchema<DiagnosticsRun>()
 });
 
 /** The options of a diagnostics provider as an entrypoint writes them, before the defaults are filled in. */
 export type DiagnosticsOptions = z.input<typeof diagnosticsOptionsSchema>;
+
+/** The options as `defineDiagnostics` takes them: `run` is typed by the settings declared beside it. */
+export type DiagnosticsDefinition<Options extends InspectionOptions> = Omit<DiagnosticsOptions, "options" | "run"> & {
+  options?: Options;
+  run: DiagnosticsRun<Options>;
+};
 
 /** A diagnostics provider as plugin.xml lists its inspection and the host asks it. */
 interface PlannedDiagnostics extends PlannedProvider {
@@ -68,6 +89,7 @@ interface PlannedDiagnostics extends PlannedProvider {
   readonly groupName: string;
   readonly level: DiagnosticSeverity;
   readonly isEnabledByDefault: boolean;
+  readonly options: ReturnType<typeof describeOptions>;
 }
 
 /** The host's annotator, which asks every provider while the user edits. */
@@ -115,7 +137,8 @@ export const diagnosticsKind = {
   exportName: EXPORT_NAME,
   optionsSchema: diagnosticsOptionsSchema,
   async plan({ entrypoint: { name, file }, config: { manifest }, readOptions }) {
-    const { filePatterns, shortName, displayName, description, level, isEnabledByDefault } = await readOptions();
+    const { filePatterns, shortName, displayName, description, level, isEnabledByDefault, options } =
+      await readOptions();
     const title = displayName ?? sentenceOf(name);
     return {
       name,
@@ -126,7 +149,8 @@ export const diagnosticsKind = {
       description: description ?? title,
       groupName: manifest.name,
       level,
-      isEnabledByDefault
+      isEnabledByDefault,
+      options: describeOptions(options)
     };
   },
   pluginXml: planned => ({
@@ -154,9 +178,10 @@ export const diagnosticsKind = {
     providerProperties({
       key: DIAGNOSTICS_PROPERTY,
       planned,
-      describe: ({ shortName, description }) => ({
+      describe: ({ shortName, description, options }) => ({
         shortName,
-        description
+        description,
+        options: options.length === 0 ? undefined : options
       })
     })
 } satisfies EntrypointKindDefinition<typeof diagnosticsOptionsSchema, PlannedDiagnostics>;
