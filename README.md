@@ -939,8 +939,8 @@ see it after the next `dev` run. The console names anything that did not apply, 
 An extension point the plugin declares itself is registered, edited and removed live too, before the extensions of it
 A resource no extension names (a file template, say) applies live too: the host reads the plugin's resources from the host
 project, ahead of the jar. `dev` never reloads the plugin: an edit of the host's build scripts keeps the old code, and the console and an IDE notification say what is pending
-The jar also depends optionally on every plugin that declares an extension point, so a dependency added while the IDE
-runs is linked already; a startup activity added while a project is open runs at once, as it would have at the start
+The jar also depends optionally on the plugins whose extension points the plugin extends (and on the VCS, JCEF and
+test-runner modules), so a dependency added while the IDE runs is linked already; a startup activity added while a project is open runs at once, as it would have at the start
 The plugin's name, version, vendor and since-build mean nothing to a running IDE; the build picks them up
 Gradle runs on `JAVA_HOME` when it is Java 17 or newer, else on the Java the IDE ships, so no JDK is needed
 
