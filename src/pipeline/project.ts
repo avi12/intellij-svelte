@@ -12,13 +12,15 @@ import { planDeclared } from "#src/manifest/plan.js";
 import { copyAddons } from "#src/native-addon/building/build.js";
 import { Addon } from "#src/native-addon/platform.js";
 import { withEntrypointPoints } from "#src/pipeline/descriptor/own-points.js";
-import { applyI18n, readI18n, withPrelude } from "#src/toolchain/i18n.js";
+import { applyI18n, readI18n, withPrelude } from "#src/toolchain/i18n/i18n.js";
 
 import { bundlerResolve, pluginAliases } from "./bundle/aliases.ts";
 import { bundlePlugin } from "./bundle/bundle.ts";
 import { writeDevelopmentEntry } from "./bundle/development-entry.ts";
 import { renderDevelopmentEntryModule, renderEntryModule } from "./bundle/entry-module.ts";
 import { copyProjectFiles } from "./bundle/project-files.ts";
+import { renderProjectGate } from "./checks/project-gate.ts";
+import { isDevicesAddonNeeded, isGpuAddonNeeded, requiredPlugins } from "./checks/requirements.ts";
 import { developmentDescriptor, optionalDescriptorFile } from "./descriptor/dev/development.ts";
 import { planPointDescriptors, withPointDependencies } from "./descriptor/plugin-points.ts";
 import { renderPluginXml } from "./descriptor/plugin-xml.ts";
@@ -39,8 +41,6 @@ import type { HostFile } from "./kinds/definition.ts";
 import { planBuild } from "./plan.ts";
 import { runPrebuild } from "./prebuild.ts";
 import { HOST_FOLDER, loadConfig, pluginVersion } from "./project-config.ts";
-import { renderProjectGate } from "./project-gate.ts";
-import { isDevicesAddonNeeded, isGpuAddonNeeded, requiredPlugins } from "./requirements.ts";
 
 /** A kind's host files as planned ones; a missing optional file is none. */
 function plannedFilesOf({ hostFiles, root }: { hostFiles: Readonly<Record<string, HostFile>>; root: string }) {

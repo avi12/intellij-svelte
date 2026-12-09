@@ -8,7 +8,7 @@ import { MessageType } from "#src/protocol/names/message-type.js";
 import type { ChromeEvent } from "#src/web-apis/events.js";
 
 import { OnInstalledReason } from "./enums.ts";
-import { pluginInfo } from "./plugin-info.ts";
+import { pluginInfo } from "./environment/plugin-info.ts";
 
 const PROPERTY = {
   key: "intellij-svelte.runtime",

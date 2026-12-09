@@ -2897,9 +2897,9 @@ function. A message with actions above a file's editor, from `<name>.banner.ts`:
 function defineBanner(options: BannerOptions): {
   filePatterns: string[];
   run: (
-    document: import("./language.ts").LanguageDocument
-  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-    import("../pipeline/kinds/editor/banner.js").Banner | null | undefined
+    document: import("../language.ts").LanguageDocument
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    import("../../pipeline/kinds/editor/banner.js").Banner | null | undefined
   >;
 };
 ```
@@ -2926,8 +2926,8 @@ function defineBeforeRunTask(options: BeforeRunOptions): {
   name?: string | undefined;
   isAddedByDefault?: boolean | undefined;
   run: (
-    context: import("../pipeline/kinds/execution/before-run.js").BeforeRunContext
-  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<boolean | void>;
+    context: import("../../pipeline/kinds/execution/before-run.js").BeforeRunContext
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<boolean | void>;
 };
 ```
 
@@ -3037,9 +3037,9 @@ function defineCodeVision(options: CodeVisionOptions): {
   filePatterns: string[];
   name?: string | undefined;
   run: (
-    document: import("./language.ts").LanguageDocument
-  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-    readonly import("../pipeline/kinds/language/insight/code-vision.js").CodeVisionEntry[] | null | undefined
+    document: import("../language.ts").LanguageDocument
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    readonly import("../../pipeline/kinds/language/insight/code-vision.js").CodeVisionEntry[] | null | undefined
   >;
 };
 ```
@@ -3063,11 +3063,11 @@ function defineColors(options: ColorsOptions): {
   run: (
     document: import("./language.ts").LanguageDocument
   ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-    readonly import("../protocol/areas/language/colors.js").ColorInformation[]
+    readonly import("../protocol/areas/language/insight/colors.js").ColorInformation[]
   >;
   present?:
     | ((
-        change: import("../pipeline/kinds/language/colors.js").ColorChange
+        change: import("../pipeline/kinds/language/insight/colors.js").ColorChange
       ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<string | null>)
     | undefined;
 };
@@ -3093,8 +3093,8 @@ function defineCompletion(options: CompletionOptions): {
   timeoutMs?: number | undefined;
   triggerCharacters?: readonly string[] | undefined;
   run: (
-    position: import("./language.ts").DocumentPosition
-  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<import("./language.ts").CompletionResult>;
+    position: import("../language.ts").DocumentPosition
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<import("../language.ts").CompletionResult>;
 };
 ```
 
@@ -3132,8 +3132,8 @@ function defineConsoleLinks(options: ConsoleLinksOptions): {
   contains?: string[] | undefined;
   run: (
     line: string
-  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-    readonly import("../pipeline/kinds/execution/console-links.js").ConsoleLink[] | null | undefined
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    readonly import("../../pipeline/kinds/execution/console-links.js").ConsoleLink[] | null | undefined
   >;
 };
 ```
@@ -3327,9 +3327,9 @@ function. Stretches of a file the editor can fold, from `<name>.folding.ts`: eac
 function defineFolding(options: FoldingOptions): {
   filePatterns: string[];
   run: (
-    document: import("./language.ts").LanguageDocument
-  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-    readonly import("./language.ts").FoldingRange[] | null | undefined
+    document: import("../language.ts").LanguageDocument
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    readonly import("../language.ts").FoldingRange[] | null | undefined
   >;
 };
 ```
@@ -3353,17 +3353,17 @@ function defineFormatter(options: FormatterOptions): {
   filePatterns: string[];
   name?: string | undefined;
   run: (
-    context: import("../pipeline/kinds/language/editing/formatter.js").FormatContext
-  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<string | null | undefined>;
+    context: import("../../pipeline/kinds/language/editing/formatter.js").FormatContext
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<string | null | undefined>;
   formatRange?:
     | ((
-        context: import("../pipeline/kinds/language/editing/formatter.js").FormatRangeContext
-      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<string | null | undefined>)
+        context: import("../../pipeline/kinds/language/editing/formatter.js").FormatRangeContext
+      ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<string | null | undefined>)
     | undefined;
   optimizeImports?:
     | ((
-        context: import("../pipeline/kinds/language/editing/formatter.js").FormatContext
-      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<string | null | undefined>)
+        context: import("../../pipeline/kinds/language/editing/formatter.js").FormatContext
+      ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<string | null | undefined>)
     | undefined;
 };
 ```
@@ -3386,13 +3386,13 @@ function defineHierarchy(options: HierarchyOptions): {
   filePatterns: string[];
   languages: string[];
   prepare: (
-    position: import("./language.ts").DocumentPosition
-  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-    import("./language.ts").HierarchyItem | null | undefined
+    position: import("../language.ts").DocumentPosition
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    import("../language.ts").HierarchyItem | null | undefined
   >;
   type?:
     | {
-        supertypes: (item: import("./language.ts").HierarchyItem) =>
+        supertypes: (item: import("../language.ts").HierarchyItem) =>
           | Promise<
               | readonly {
                   name: string;
@@ -3413,7 +3413,7 @@ function defineHierarchy(options: HierarchyOptions): {
             }[]
           | null
           | undefined;
-        subtypes: (item: import("./language.ts").HierarchyItem) =>
+        subtypes: (item: import("../language.ts").HierarchyItem) =>
           | Promise<
               | readonly {
                   name: string;
@@ -3438,7 +3438,7 @@ function defineHierarchy(options: HierarchyOptions): {
     | undefined;
   call?:
     | {
-        incoming: (item: import("./language.ts").HierarchyItem) =>
+        incoming: (item: import("../language.ts").HierarchyItem) =>
           | Promise<
               | readonly {
                   name: string;
@@ -3459,7 +3459,7 @@ function defineHierarchy(options: HierarchyOptions): {
             }[]
           | null
           | undefined;
-        outgoing: (item: import("./language.ts").HierarchyItem) =>
+        outgoing: (item: import("../language.ts").HierarchyItem) =>
           | Promise<
               | readonly {
                   name: string;
@@ -3504,9 +3504,9 @@ function. The documentation of the text under the pointer, or at the caret on qu
 function defineHover(options: HoverOptions): {
   filePatterns: string[];
   run: (
-    position: import("./language.ts").DocumentPosition
-  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-    import("./language.ts").Hover | null | undefined
+    position: import("../language.ts").DocumentPosition
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    import("../language.ts").Hover | null | undefined
   >;
 };
 ```
@@ -3531,9 +3531,9 @@ function. Icons worked out in Node, from `<name>.icons.ts`: the IDE paints its o
 function defineIconProvider(options: IconProviderOptions): {
   filePatterns: string[];
   run: (
-    file: import("../protocol/areas/language/file-icons.js").IconFile
+    file: import("../protocol/areas/language/document/file-icons.js").IconFile
   ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-    import("../protocol/areas/language/language-document.ts").IconSource | null | undefined
+    import("../protocol/areas/language/document/language-document.ts").IconSource | null | undefined
   >;
 };
 ```
@@ -3628,8 +3628,8 @@ function. Small pictures inside the lines of a file, from `<name>.inlays.ts`: ea
 function defineInlays(options: InlaysOptions): {
   filePatterns: string[];
   run: (
-    document: import("./language.ts").LanguageDocument
-  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<readonly import("./language.ts").Inlay[]>;
+    document: import("../language.ts").LanguageDocument
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<readonly import("../language.ts").Inlay[]>;
 };
 ```
 
@@ -3655,10 +3655,10 @@ function defineInlineCompletion(options: InlineCompletionOptions): {
   filePatterns: string[];
   debounceMs?: number | undefined;
   run: (
-    request: import("./language.ts").DocumentPosition,
+    request: import("../language.ts").DocumentPosition,
     signal: AbortSignal
-  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-    import("../pipeline/kinds/language/inline-completion.js").InlineSuggestion
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    import("../../pipeline/kinds/language/completion/inline-completion.js").InlineSuggestion
   >;
 };
 ```
@@ -3680,9 +3680,9 @@ function. Actions of the Alt+Enter menu at the caret, from `<name>.intentions.ts
 function defineIntentions(options: IntentionsOptions): {
   filePatterns: string[];
   run: (
-    position: import("./language.ts").DocumentPosition
-  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-    readonly import("./language.ts").Intention[] | null | undefined
+    position: import("../language.ts").DocumentPosition
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    readonly import("../language.ts").Intention[] | null | undefined
   >;
 };
 ```
@@ -3728,9 +3728,9 @@ function. Icons in the gutter beside lines, from `<name>.markers.ts`: a click op
 function defineMarkers(options: MarkersOptions): {
   filePatterns: string[];
   run: (
-    document: import("./language.ts").LanguageDocument
-  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-    readonly import("./language.ts").LineMarker[] | null | undefined
+    document: import("../language.ts").LanguageDocument
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    readonly import("../language.ts").LineMarker[] | null | undefined
   >;
 };
 ```
@@ -3759,9 +3759,9 @@ function definePostfixTemplates(options: PostfixOptions): {
       example: string;
       description?: string | undefined;
       run: (
-        context: import("../pipeline/kinds/language/editing/postfix.js").PostfixContext
-      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-        string | import("./language.ts").PostfixResult | null | undefined
+        context: import("../../pipeline/kinds/language/editing/templates/postfix.js").PostfixContext
+      ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+        string | import("../language.ts").PostfixResult | null | undefined
       >;
     }
   >;
@@ -3831,7 +3831,7 @@ function defineRefactorings(options: RefactoringOptions): {
   filePatterns: string[];
   languages: string[];
   extractVariable?:
-    | ((context: import("../pipeline/kinds/language/editing/refactoring.js").ExtractionContext) =>
+    | ((context: import("../../pipeline/kinds/language/editing/refactoring/refactoring.js").ExtractionContext) =>
         | Promise<
             | readonly {
                 path?: string | undefined;
@@ -3858,7 +3858,7 @@ function defineRefactorings(options: RefactoringOptions): {
         | undefined)
     | undefined;
   extractMethod?:
-    | ((context: import("../pipeline/kinds/language/editing/refactoring.js").ExtractionContext) =>
+    | ((context: import("../../pipeline/kinds/language/editing/refactoring/refactoring.js").ExtractionContext) =>
         | Promise<
             | readonly {
                 path?: string | undefined;
@@ -3885,7 +3885,7 @@ function defineRefactorings(options: RefactoringOptions): {
         | undefined)
     | undefined;
   introduceConstant?:
-    | ((context: import("../pipeline/kinds/language/editing/refactoring.js").ExtractionContext) =>
+    | ((context: import("../../pipeline/kinds/language/editing/refactoring/refactoring.js").ExtractionContext) =>
         | Promise<
             | readonly {
                 path?: string | undefined;
@@ -3912,7 +3912,7 @@ function defineRefactorings(options: RefactoringOptions): {
         | undefined)
     | undefined;
   inline?:
-    | ((position: import("./language.ts").DocumentPosition) =>
+    | ((position: import("../language.ts").DocumentPosition) =>
         | Promise<
             | readonly {
                 path?: string | undefined;
@@ -3939,7 +3939,7 @@ function defineRefactorings(options: RefactoringOptions): {
         | undefined)
     | undefined;
   move?:
-    | ((context: import("../pipeline/kinds/language/editing/refactoring.js").ExtractionContext) =>
+    | ((context: import("../../pipeline/kinds/language/editing/refactoring/refactoring.js").ExtractionContext) =>
         | Promise<
             | readonly {
                 path?: string | undefined;
@@ -3966,7 +3966,7 @@ function defineRefactorings(options: RefactoringOptions): {
         | undefined)
     | undefined;
   changeSignature?:
-    | ((context: import("../pipeline/kinds/language/editing/refactoring.js").ExtractionContext) =>
+    | ((context: import("../../pipeline/kinds/language/editing/refactoring/refactoring.js").ExtractionContext) =>
         | Promise<
             | readonly {
                 path?: string | undefined;
@@ -4014,8 +4014,10 @@ function defineReferences(options: ReferencesOptions): {
   filePatterns: string[];
   isCssUsage?: boolean | undefined;
   run: (
-    document: import("./language.ts").LanguageDocument
-  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<readonly import("./language.ts").Reference[]>;
+    document: import("../language.ts").LanguageDocument
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    readonly import("../language.ts").Reference[]
+  >;
 };
 ```
 
@@ -4042,15 +4044,15 @@ function defineRename(options: RenameOptions): {
   filePatterns: string[];
   prepare?:
     | ((
-        position: import("./language.ts").DocumentPosition
-      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-        import("../pipeline/kinds/language/editing/rename.js").RenamePreparation | null | undefined
+        position: import("../language.ts").DocumentPosition
+      ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+        import("../../pipeline/kinds/language/editing/refactoring/rename.js").RenamePreparation | null | undefined
       >)
     | undefined;
   run: (
-    context: import("../pipeline/kinds/language/editing/rename.js").RenameContext
-  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-    | readonly import("./language.ts").RenameEdit[]
+    context: import("../../pipeline/kinds/language/editing/refactoring/rename.js").RenameContext
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    | readonly import("../language.ts").RenameEdit[]
     | {
         readonly error: string;
       }
@@ -4163,9 +4165,9 @@ function. The parameter info popup (Ctrl+P, and typing `(`), from `<name>.signat
 function defineSignatureHelp(options: SignatureHelpOptions): {
   filePatterns: string[];
   run: (
-    position: import("./language.ts").DocumentPosition
-  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-    import("./index.ts").SignatureHelp | null | undefined
+    position: import("../language.ts").DocumentPosition
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    import("../index.ts").SignatureHelp | null | undefined
   >;
 };
 ```
@@ -4184,7 +4186,7 @@ export const signatureHelp = defineSignatureHelp({
 function. A status bar widget, from `<name>.statusbar.ts` or the module script of `<name>.statusbar.svelte`; every option is optional. The returned widget has `update`, which changes what the user sees at once (no polling).
 
 ```ts
-function defineStatusBarWidget(options: StatusBarWidgetOptions): import("../ide/ui/status-bar.js").StatusBarWidget;
+function defineStatusBarWidget(options: StatusBarWidgetOptions): import("../../ide/ui/status-bar.js").StatusBarWidget;
 ```
 
 Example:
@@ -4233,9 +4235,9 @@ function defineSurroundTemplates(options: SurroundOptions): {
     {
       description: string;
       run: (
-        context: import("../pipeline/kinds/language/editing/surround.js").SurroundContext
-      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-        string | import("./language.ts").PostfixResult | null | undefined
+        context: import("../../pipeline/kinds/language/editing/templates/surround.js").SurroundContext
+      ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+        string | import("../language.ts").PostfixResult | null | undefined
       >;
     }
   >;
@@ -4283,8 +4285,8 @@ function defineTemplateFunctions(options: TemplateFunctionsOptions): {
     {
       signature?: string | undefined;
       run: (
-        context: import("../pipeline/kinds/language/editing/template-functions.js").TemplateFunctionContext
-      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<string | null | undefined>;
+        context: import("../../pipeline/kinds/language/editing/templates/template-functions.js").TemplateFunctionContext
+      ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<string | null | undefined>;
     }
   >;
 };
@@ -4397,10 +4399,10 @@ function defineTypingRules(options: TypingRulesOptions): {
   triggerCharacters?: readonly string[] | undefined;
   onTyped?:
     | ((
-        event: import("./language.ts").TypedEvent,
+        event: import("../language.ts").TypedEvent,
         signal: AbortSignal
-      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-        readonly import("./language.ts").TextEdit[] | null | undefined
+      ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+        readonly import("../language.ts").TextEdit[] | null | undefined
       >)
     | undefined;
 };
@@ -9051,7 +9053,9 @@ console.error(name, "lives in", basePath ?? "no folder");
 function. The syntax tree the IDE parsed a file into, with the text as it is typed: a `grammar` language's rules and tokens by name, and any other language's element types.
 
 ```ts
-function readSyntaxTree(path: string): Promise<import("../../protocol/areas/editor/syntax-tree.js").SyntaxNode | null>;
+function readSyntaxTree(
+  path: string
+): Promise<import("../../../protocol/areas/editor/syntax-tree.js").SyntaxNode | null>;
 ```
 
 Example:
@@ -9097,7 +9101,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => void
 function. The IDE's language-independent tree of a Java, Kotlin or other JVM file (UAST), in the shape of {@link readSyntaxTree}: nodes such as `UClass`, `UMethod` and `UCallExpression`, with their `name`.
 
 ```ts
-function readUastTree(path: string): Promise<import("../../protocol/areas/editor/syntax-tree.js").SyntaxNode | null>;
+function readUastTree(path: string): Promise<import("../../../protocol/areas/editor/syntax-tree.js").SyntaxNode | null>;
 ```
 
 Example:
@@ -10528,7 +10532,7 @@ const alarms: {
     }>[]>;
     readonly clear: (name?: string) => Promise<boolean>;
     readonly clearAll: () => Promise<boolean>;
-    readonly onAlarm: import("../events.js").ChromeEvent<[
+    readonly onAlarm: import("../../events.js").ChromeEvent<[
         alarm: Readonly<{
             name: string;
             scheduledTime: number;
@@ -11721,7 +11725,7 @@ const history: {
         url: string;
     }): Promise<void>;
     deleteAll(): Promise<void>;
-    onVisited: import("../events.js").ChromeEvent<[
+    onVisited: import("../../events.js").ChromeEvent<[
         result: HistoryItem
     ]>;
 };
@@ -13087,7 +13091,7 @@ const sessions: {
     MAX_SESSION_RESULTS: number;
     getRecentlyClosed(filter?: z.input<typeof filterSchema>): Promise<Session[]>;
     restore(sessionId?: string): Promise<Session>;
-    onChanged: import("../events.js").ChromeEvent<[
+    onChanged: import("../../events.js").ChromeEvent<[
     ]>;
 };
 ```
@@ -16300,11 +16304,11 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
           | null;
       }[];
     }[];
-    watched: Set<import("../protocol/areas/web/bookmarks.ts").WatchTopic>;
+    watched: Set<import("../protocol/areas/web/data/bookmarks.ts").WatchTopic>;
     changed(): Promise<void>;
     visit(file: string): Promise<void>;
     closeFile(file: string, closedAt?: number): Promise<void>;
-    setRecentProjects(recent: import("../protocol/areas/web/bookmarks.ts").RecentProject[]): void;
+    setRecentProjects(recent: import("../protocol/areas/web/data/bookmarks.ts").RecentProject[]): void;
   };
   canvasBatches: (string | number)[][];
   canvasCopies: {
@@ -16335,7 +16339,7 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
   }[];
   clickContextMenu(
     id: string,
-    place?: Partial<Omit<import("../protocol/areas/web/commands.ts").MenuClick, "id">>
+    place?: Partial<Omit<import("../protocol/areas/web/windows/commands.ts").MenuClick, "id">>
   ): Promise<void>;
   files: Map<
     string,
@@ -16383,7 +16387,7 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
       failure,
       status
     }: {
-      failure: import("../protocol/areas/web/downloads.ts").TransferFailure;
+      failure: import("../protocol/areas/web/data/downloads.ts").TransferFailure;
       status?: number;
     }): Promise<void>;
   };
@@ -16398,15 +16402,15 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
     suggestedName?: string | undefined;
   }[];
   chooseFiles(...paths: string[]): void;
-  setWindowState(state: Partial<import("../protocol/areas/web/files.ts").WindowState>): Promise<void>;
+  setWindowState(state: Partial<import("../protocol/areas/web/data/files.ts").WindowState>): Promise<void>;
   microphones: {
     audioId: number;
     sampleRate: number;
     deviceId: string | null;
   }[];
   closedAudio: number[];
-  setMediaDevices(...next: import("../protocol/areas/web/media.ts").MediaDevice[]): void;
-  chooseMediaSource(source: import("../protocol/areas/web/media.ts").MediaSource | null): void;
+  setMediaDevices(...next: import("../protocol/areas/web/runtime/media.ts").MediaDevice[]): void;
+  chooseMediaSource(source: import("../protocol/areas/web/runtime/media.ts").MediaSource | null): void;
   setDisplayFrame(png: Uint8Array | null): void;
   failMicrophone(next: import("../protocol/areas/platform/audio.ts").AudioFailure | null): void;
   sendMicrophoneAudio({ pcm, level }: { pcm: Uint8Array; level?: number }): Promise<void>;
@@ -16439,15 +16443,15 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
     copies: number;
   }[];
   setPrinters(...next: import("../web-apis/index.ts").Printer[]): void;
-  setPlugin(changes?: Partial<import("../web-apis/runtime/plugin-info.ts").PluginInfo>): void;
+  setPlugin(changes?: Partial<import("../web-apis/runtime/environment/plugin-info.ts").PluginInfo>): void;
   setOptionsPage(isThere: boolean): void;
-  setProxy(next: import("../protocol/areas/web/runtime.ts").HostProxy): void;
+  setProxy(next: import("../protocol/areas/web/runtime/runtime.ts").HostProxy): void;
   idleWatches: {
     watchId: number;
     threshold: number | null;
   }[];
   changeIdleState(state: import("../enums.ts").UserIdleState, watchId?: number): Promise<void>;
-  setScreens(next: import("../protocol/areas/web/screens.ts").HostScreens): void;
+  setScreens(next: import("../protocol/areas/web/windows/screens.ts").HostScreens): void;
   keepStorage(): {
     properties: Map<string, string>;
     secrets: Map<string, string>;

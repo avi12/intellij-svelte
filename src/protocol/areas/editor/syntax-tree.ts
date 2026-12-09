@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
-import { textRangeSchema } from "#src/protocol/areas/language/language-document.js";
-import type { TextRange } from "#src/protocol/areas/language/language-document.js";
+import { textRangeSchema } from "#src/protocol/areas/language/document/language-document.js";
+import type { TextRange } from "#src/protocol/areas/language/document/language-document.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
 /** The syntax tree the IDE parsed a file into: the app asks. */

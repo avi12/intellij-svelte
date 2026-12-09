@@ -3,7 +3,7 @@ import { mkdir, opendir, rm, rmdir, stat, writeFile } from "node:fs/promises";
 import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 import { FileSystemHandleKind } from "./enums.ts";
-import { mimeTypeOf } from "./mime.ts";
+import { mimeTypeOf } from "./reading/mime.ts";
 import { FileSystemWritableFileStream } from "./writable.ts";
 
 function hasCode(error: unknown, code: string) {

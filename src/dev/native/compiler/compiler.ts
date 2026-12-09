@@ -8,7 +8,7 @@ import { z } from "zod";
 import { type CompileRequest, NativeMessageType, type RuntimeMessage } from "#src/dev/native/protocol.js";
 import { errorMessage } from "#src/lib/errors.js";
 import type { SvelteCompiler } from "#src/vite/compile.js";
-import { loadSvelteSettings, type Preprocessed } from "#src/vite/svelte-settings.js";
+import { loadSvelteSettings, type Preprocessed } from "#src/vite/svelte/svelte-settings.js";
 
 import { moduleSource } from "./module-source.ts";
 

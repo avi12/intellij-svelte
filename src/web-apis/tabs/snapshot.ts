@@ -1,5 +1,5 @@
 import { ideLink } from "#src/ide/connection.js";
-import type { HostWindow, TabsSnapshot } from "#src/protocol/areas/web/tabs.js";
+import type { HostWindow, TabsSnapshot } from "#src/protocol/areas/web/windows/tabs.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { WindowType } from "./enums.ts";

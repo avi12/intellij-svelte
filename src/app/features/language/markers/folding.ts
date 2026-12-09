@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
 import type { FoldingOptions } from "#src/pipeline/kinds/editor/folding.js";
-import { FoldingMessageType, foldingRangesSchema } from "#src/protocol/areas/editor/folding.js";
+import { FoldingMessageType, foldingRangesSchema } from "#src/protocol/areas/editor/markers/folding.js";
 
 const answerSchema = z.preprocess(value => value ?? [], foldingRangesSchema);
 

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
-import type { SurroundOptions } from "#src/pipeline/kinds/language/editing/surround.js";
+import type { SurroundOptions } from "#src/pipeline/kinds/language/editing/templates/surround.js";
 import { PostfixMessageType, postfixResultSchema } from "#src/protocol/areas/language/editing/postfix.js";
 
 // A template may return just the text, and nothing to leave the selection as it was.

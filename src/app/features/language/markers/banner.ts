@@ -4,7 +4,7 @@ import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
 import { errorText } from "#src/lib/errors.js";
 import type { BannerOptions } from "#src/pipeline/kinds/editor/banner.js";
-import { bannerActionSchema, BannerMessageType, bannerSchema } from "#src/protocol/areas/editor/banner.js";
+import { bannerActionSchema, BannerMessageType, bannerSchema } from "#src/protocol/areas/editor/markers/banner.js";
 
 type Click = () => unknown;
 

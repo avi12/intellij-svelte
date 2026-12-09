@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
-import { documentRequestSchema, textRangeSchema } from "#src/protocol/areas/language/language-document.js";
+import { documentRequestSchema, textRangeSchema } from "#src/protocol/areas/language/document/language-document.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
 /**

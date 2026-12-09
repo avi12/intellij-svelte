@@ -6,7 +6,7 @@ import { parseArgs } from "node:util";
 
 import { renderClassMap } from "#src/bridge/generate/class-map.js";
 import { CURATED_SELECTION } from "#src/bridge/generate/curated.js";
-import { generateBridge } from "#src/bridge/generate/render-project.js";
+import { generateBridge } from "#src/bridge/generate/render/render-project.js";
 import { IDE_HOME_VARIABLE, loadCachedModel, loadModel } from "#src/metadata/loader.js";
 
 // Writes the typed bridge's generated modules from the metadata model:

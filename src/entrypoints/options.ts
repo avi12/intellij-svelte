@@ -6,8 +6,8 @@ import { i18nSchema } from "#src/i18n/config.js";
 import { javaSchema } from "#src/java/config.js";
 import { declarativeSchema, resourcesSchema } from "#src/manifest/declarative.js";
 import { viteOptionsSchema } from "#src/pipeline/bundle/aliases.js";
+import { projectGateSchema } from "#src/pipeline/checks/project-gate.js";
 import { actionGroupSchema } from "#src/pipeline/kinds/actions/action-groups.js";
-import { projectGateSchema } from "#src/pipeline/project-gate.js";
 import { languagesSchema } from "#src/shims/language.js";
 
 const FORBIDDEN_NAME_WORD = /intellij/iu;

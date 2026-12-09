@@ -11,12 +11,16 @@ import {
   COMPLETION_PROPERTY,
   COMPLETION_TYPED_HANDLER_CLASS,
   completionKind
-} from "./completion.ts";
-import { DIAGNOSTICS_PROPERTY, diagnosticsKind, EXTERNAL_ANNOTATOR_CLASS, INSPECTION_CLASS } from "./diagnostics.ts";
-import { HOVER_PROPERTY, HOVER_TARGET_PROVIDER_CLASS, hoverKind } from "./hover.ts";
-import { INLAY_ACTIVITY_CLASS, INLAYS_PROPERTY, inlaysKind } from "./inlays.ts";
-import { INTENTION_ACTION_CLASS, INTENTIONS_PROPERTY, intentionsKind } from "./intentions.ts";
-import { LANGUAGE_KINDS } from "./language-kinds.ts";
+} from "./completion/completion.ts";
+import { INTENTION_ACTION_CLASS, INTENTIONS_PROPERTY, intentionsKind } from "./completion/intentions.ts";
+import {
+  DIAGNOSTICS_PROPERTY,
+  diagnosticsKind,
+  EXTERNAL_ANNOTATOR_CLASS,
+  INSPECTION_CLASS
+} from "./insight/diagnostics.ts";
+import { HOVER_PROPERTY, HOVER_TARGET_PROVIDER_CLASS, hoverKind } from "./insight/hover.ts";
+import { INLAY_ACTIVITY_CLASS, INLAYS_PROPERTY, inlaysKind } from "./insight/inlays.ts";
 import {
   CSS_USAGES_PROVIDER_CLASS,
   GOTO_DECLARATION_CLASS,
@@ -24,7 +28,8 @@ import {
   REFERENCES_PROPERTY,
   REFERENCES_SEARCH_CLASS,
   referencesKind
-} from "./references.ts";
+} from "./insight/references.ts";
+import { LANGUAGE_KINDS } from "./language-kinds.ts";
 
 const CONFIG = configSchema.parse({
   manifest: {

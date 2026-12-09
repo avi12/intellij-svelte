@@ -1,6 +1,6 @@
 // The items of a component's context menu and of a toolbar, and the flat list the host draws them from.
 
-import type { DrawnMenuItem } from "#src/protocol/areas/web/commands.js";
+import type { DrawnMenuItem } from "#src/protocol/areas/web/windows/commands.js";
 import { ItemType } from "#src/web-apis/commands/enums.js";
 
 /** One item of a context menu or a toolbar, with the names `chrome.contextMenus` gives them. */

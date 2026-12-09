@@ -11,7 +11,7 @@ import {
 import type { MaybePromise, PlannedProvider } from "#src/pipeline/kinds/language/language-kind.js";
 import { javaSourceOf } from "#src/pipeline/kinds/navigation/index-pattern.js";
 import type { TextEdit } from "#src/protocol/areas/editor/documents.js";
-import type { TypedEvent } from "#src/protocol/areas/language/typing.js";
+import type { TypedEvent } from "#src/protocol/areas/language/completion/typing.js";
 
 type OnTyped = (event: TypedEvent, signal: AbortSignal) => MaybePromise<readonly TextEdit[] | null | undefined>;
 

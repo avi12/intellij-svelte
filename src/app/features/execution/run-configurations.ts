@@ -3,7 +3,7 @@ import { writable } from "svelte/store";
 import { z } from "zod";
 
 import type { PluginFeatureContext } from "#src/app/feature.js";
-import { trackEmbedClose } from "#src/ide/editor/embed-closes.js";
+import { trackEmbedClose } from "#src/ide/editor/embeds/embed-closes.js";
 import { runConfigurationSchema } from "#src/pipeline/kinds/execution/run-definition.js";
 import type { RunConfiguration } from "#src/pipeline/kinds/execution/run-definition.js";
 import { testLocationUrl } from "#src/pipeline/kinds/execution/tests/test-results.js";

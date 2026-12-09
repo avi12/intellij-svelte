@@ -2,7 +2,7 @@ import { unmount } from "svelte";
 
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { mountOnTree } from "#src/dom/document.js";
-import { routeEmbedClose } from "#src/ide/editor/embed-closes.js";
+import { routeEmbedClose } from "#src/ide/editor/embeds/embed-closes.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { mountingSurface } from "#src/renderer/surface-mount.js";
 

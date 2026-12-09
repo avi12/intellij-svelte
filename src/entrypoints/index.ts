@@ -32,7 +32,7 @@ export {
   defineStatusBarWidget,
   defineTheme,
   defineToolWindow
-} from "./define.ts";
+} from "./define/define.ts";
 export type { Config, Manifest } from "./options.ts";
 export type { ActionGroupId, Register } from "./register.ts";
 export * from "./cosmetics.ts";
@@ -110,13 +110,18 @@ export { TestStatus } from "#src/pipeline/kinds/execution/tests/test-results.js"
 export type { TestReporter, TestResult } from "#src/pipeline/kinds/execution/tests/test-results.js";
 export type { RerunContext, RunTests } from "#src/pipeline/kinds/execution/run-definition.js";
 export type { GutterFile, GutterRun, RunGutter } from "#src/pipeline/kinds/execution/run-definition.js";
-export { defineBeforeRunTask, defineCodeVision, defineConsoleLinks, defineSignatureHelp } from "./define-insight.ts";
+export {
+  defineBeforeRunTask,
+  defineCodeVision,
+  defineConsoleLinks,
+  defineSignatureHelp
+} from "./define/define-insight.ts";
 export type { BeforeRunContext, BeforeRunOptions } from "#src/pipeline/kinds/execution/before-run.js";
 export type { ConsoleLink, ConsoleLinksOptions } from "#src/pipeline/kinds/execution/console-links.js";
 export type { CodeVisionEntry, CodeVisionOptions } from "#src/pipeline/kinds/language/insight/code-vision.js";
 export type { SignatureHelpOptions } from "#src/pipeline/kinds/language/insight/signature-help.js";
-export type { SignatureHelp } from "#src/protocol/areas/language/signature-help.js";
-export { InlayPlacement } from "#src/protocol/areas/language/inlays.js";
+export type { SignatureHelp } from "#src/protocol/areas/language/completion/signature-help.js";
+export { InlayPlacement } from "#src/protocol/areas/language/insight/inlays.js";
 export type { VcsAnnotatedLine, VcsCommit, VcsCommitFile, VcsRef } from "#src/pipeline/kinds/project/vcs.js";
 export { VcsRefKind } from "#src/protocol/areas/project/vcs.js";
 export { DebugRequest } from "#src/pipeline/kinds/execution/debug-definition.js";

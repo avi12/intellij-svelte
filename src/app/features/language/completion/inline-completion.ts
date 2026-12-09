@@ -1,7 +1,10 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
-import type { InlineCompletionOptions } from "#src/pipeline/kinds/language/inline-completion.js";
-import { inlineChunkSchema, InlineCompletionMessageType } from "#src/protocol/areas/language/inline-completion.js";
+import type { InlineCompletionOptions } from "#src/pipeline/kinds/language/completion/inline-completion.js";
+import {
+  inlineChunkSchema,
+  InlineCompletionMessageType
+} from "#src/protocol/areas/language/completion/inline-completion.js";
 
 const NOTHING = {
   text: null,

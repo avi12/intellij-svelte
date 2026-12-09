@@ -1,7 +1,7 @@
 // A development run splits the descriptor in two: what the IDE must read from the jar as it starts (the plugin's
 // identity, its themes, extensions of points that are not dynamic, the dev opener), and what the host registers
 // itself from DEV_CONTRIBUTIONS_FILE, each with its own disposable, so that adding, removing or changing it applies to
-// the running IDE without a reload (`host/.../dev/DevContributions.kt`).
+// the running IDE without a reload (`host/.../dev/contributions/DevContributions.kt`).
 
 import { PLATFORM_PLUGIN } from "#src/metadata/model.js";
 import { childrenOf, linesOf } from "#src/pipeline/descriptor/descriptor-spans.js";

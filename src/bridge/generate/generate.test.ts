@@ -4,8 +4,8 @@ import { test } from "node:test";
 
 import type { Model } from "#src/metadata/model.js";
 
-import { PROJECT_STYLE } from "./import-style.ts";
-import { generateBridge } from "./render-project.ts";
+import { PROJECT_STYLE } from "./render/import-style.ts";
+import { generateBridge } from "./render/render-project.ts";
 import { selectClasses } from "./select.ts";
 import { parseMethodSignature } from "./signature.ts";
 

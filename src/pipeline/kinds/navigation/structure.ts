@@ -10,7 +10,7 @@ import {
   runSchema
 } from "#src/pipeline/kinds/language/language-kind.js";
 import type { MaybePromise, PlannedProvider } from "#src/pipeline/kinds/language/language-kind.js";
-import type { LanguageDocument } from "#src/protocol/areas/language/language-document.js";
+import type { LanguageDocument } from "#src/protocol/areas/language/document/language-document.js";
 import type { DocumentSymbol } from "#src/protocol/areas/navigation/document-symbols.js";
 
 type StructureRun = (document: LanguageDocument) => MaybePromise<readonly DocumentSymbol[]>;

@@ -14,23 +14,23 @@ import type { IdeProtocolMap } from "#src/protocol/protocol-map.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 import type { Transport } from "#src/transport/transport.js";
 
-import { badgeFake } from "./areas/badge.ts";
-import { bookmarksFake } from "./areas/bookmarks.ts";
-import { canvasFake } from "./areas/canvas.ts";
-import { commandsFake } from "./areas/commands.ts";
-import type { FakeAreaContext } from "./areas/context.ts";
-import { documentsFake } from "./areas/documents.ts";
-import { downloadsFake } from "./areas/downloads.ts";
-import { filesFake } from "./areas/files.ts";
-import { mediaFake } from "./areas/media.ts";
-import { offscreenFake } from "./areas/offscreen.ts";
-import { panelsFake } from "./areas/panels.ts";
-import { pictureInPictureFake } from "./areas/picture-in-picture.ts";
-import { printingFake } from "./areas/printing.ts";
-import { runtimeFake } from "./areas/runtime.ts";
-import { screensFake } from "./areas/screens.ts";
-import { storageFake } from "./areas/storage.ts";
-import { tabsFake } from "./areas/tabs.ts";
+import { bookmarksFake } from "./areas/data/bookmarks.ts";
+import { documentsFake } from "./areas/data/documents.ts";
+import { downloadsFake } from "./areas/data/downloads.ts";
+import { filesFake } from "./areas/data/files.ts";
+import { storageFake } from "./areas/data/storage.ts";
+import { canvasFake } from "./areas/runtime/canvas.ts";
+import type { FakeAreaContext } from "./areas/runtime/context.ts";
+import { mediaFake } from "./areas/runtime/media.ts";
+import { runtimeFake } from "./areas/runtime/runtime.ts";
+import { badgeFake } from "./areas/windows/badge.ts";
+import { commandsFake } from "./areas/windows/commands.ts";
+import { offscreenFake } from "./areas/windows/offscreen.ts";
+import { panelsFake } from "./areas/windows/panels.ts";
+import { pictureInPictureFake } from "./areas/windows/picture-in-picture.ts";
+import { printingFake } from "./areas/windows/printing.ts";
+import { screensFake } from "./areas/windows/screens.ts";
+import { tabsFake } from "./areas/windows/tabs.ts";
 
 /** A message the plugin sent to the IDE, in the order it was sent. */
 export interface SentMessage {

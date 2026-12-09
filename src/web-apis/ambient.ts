@@ -11,10 +11,10 @@ import type {
 } from "./files/pickers.ts";
 import type { MediaStreamTrackProcessor as IdeMediaStreamTrackProcessor } from "./media/record/processor.ts";
 import type { queryLocalFonts as ideQueryLocalFonts } from "./page/fonts.ts";
-import type { IdleDetector as IdeIdleDetector } from "./runtime/idle-detector.ts";
-import type { userAgentData as ideUserAgentData } from "./runtime/user-agent-data.ts";
+import type { IdleDetector as IdeIdleDetector } from "./runtime/environment/idle-detector.ts";
+import type { userAgentData as ideUserAgentData } from "./runtime/environment/user-agent-data.ts";
 import type { getScreenDetails as ideGetScreenDetails } from "./screens/screen-details.ts";
-import type { PasswordCredential as IdePasswordCredential } from "./storage/credentials.ts";
+import type { PasswordCredential as IdePasswordCredential } from "./storage/services/credentials.ts";
 
 declare global {
   var BatteryManager: typeof IdeBatteryManager;

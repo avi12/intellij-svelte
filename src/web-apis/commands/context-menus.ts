@@ -2,7 +2,7 @@
 
 import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
-import type { MenuClick, MenuItem, MenuShownPlace } from "#src/protocol/areas/web/commands.js";
+import type { MenuClick, MenuItem, MenuShownPlace } from "#src/protocol/areas/web/windows/commands.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { createChromeEvent } from "#src/web-apis/events.js";
 

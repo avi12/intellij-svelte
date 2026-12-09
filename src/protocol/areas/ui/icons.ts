@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
-import { imageSchema } from "#src/protocol/areas/language/language-document.js";
+import { imageSchema } from "#src/protocol/areas/language/document/language-document.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
 /** Icons and pictures: the app asks the host to draw an icon it names, or to decode a picture Node cannot. */

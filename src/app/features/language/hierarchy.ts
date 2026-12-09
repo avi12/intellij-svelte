@@ -3,7 +3,11 @@ import { z } from "zod";
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
 import type { HierarchyOptions } from "#src/pipeline/kinds/language/insight/hierarchy.js";
-import { hierarchyItemSchema, HierarchyMessageType, HierarchyStep } from "#src/protocol/areas/language/hierarchy.js";
+import {
+  hierarchyItemSchema,
+  HierarchyMessageType,
+  HierarchyStep
+} from "#src/protocol/areas/language/insight/hierarchy.js";
 
 // A step may answer one item, a list, or nothing.
 const answerSchema = z.preprocess(

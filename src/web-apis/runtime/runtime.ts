@@ -5,8 +5,8 @@ import { publicPath } from "#src/ide/public-files.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { onMessage, sendMessage } from "#src/web-apis/offscreen/messaging.js";
 
+import { pluginInfo } from "./environment/plugin-info.ts";
 import { onInstalled, onStartup } from "./lifecycle.ts";
-import { pluginInfo } from "./plugin-info.ts";
 
 /**
  * `chrome.runtime`: the plugin itself. `getURL` answers a `file:` URL, which `<WebView src>`, `<Icon src>` and

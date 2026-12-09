@@ -4,15 +4,15 @@ import path from "node:path";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
-import { WatchTopic } from "#src/protocol/areas/web/bookmarks.js";
+import { WatchTopic } from "#src/protocol/areas/web/data/bookmarks.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { bookmarks } from "./bookmarks.ts";
+import { history } from "./browsing/history.ts";
+import { sessions } from "./browsing/sessions.ts";
+import { topSites } from "./browsing/top-sites.ts";
 import { BookmarkMnemonic } from "./enums.ts";
 import { fromFileUrl, toFileUrl } from "./file-urls.ts";
-import { history } from "./history.ts";
-import { sessions } from "./sessions.ts";
-import { topSites } from "./top-sites.ts";
 
 const FILE = path.join(tmpdir(), "my project", "main.ts").replaceAll("\\", "/");
 const OTHER = path.join(tmpdir(), "other.svelte").replaceAll("\\", "/");

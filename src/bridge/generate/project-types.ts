@@ -5,8 +5,8 @@ import { IDE_HOME_VARIABLE, loadModel } from "#src/metadata/loader.js";
 import type { Model } from "#src/metadata/model.js";
 
 import { CURATED_SELECTION } from "./curated.ts";
-import { PROJECT_STYLE } from "./import-style.ts";
-import { generateBridge } from "./render-project.ts";
+import { PROJECT_STYLE } from "./render/import-style.ts";
+import { generateBridge } from "./render/render-project.ts";
 import { selectClasses } from "./select.ts";
 
 /** Where in the build folder the typings of a project's own classes go. */

@@ -3,14 +3,14 @@ import { z } from "zod";
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
 import { wordAt } from "#src/language/text.js";
-import type { RenameOptions } from "#src/pipeline/kinds/language/editing/rename.js";
+import type { RenameOptions } from "#src/pipeline/kinds/language/editing/refactoring/rename.js";
+import { textRangeSchema } from "#src/protocol/areas/language/document/language-document.js";
+import type { DocumentPosition } from "#src/protocol/areas/language/document/language-document.js";
 import {
   renameAnswerSchema,
   RenameMessageType,
   renameTargetSchema
 } from "#src/protocol/areas/language/editing/rename.js";
-import { textRangeSchema } from "#src/protocol/areas/language/language-document.js";
-import type { DocumentPosition } from "#src/protocol/areas/language/language-document.js";
 
 const preparationSchema = z.preprocess(
   value => value ?? null,

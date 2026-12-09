@@ -10,7 +10,7 @@ import { bindKind } from "#src/pipeline/kinds/definition.js";
 import {
   INLINE_COMPLETION_PROVIDER_CLASS,
   inlineCompletionKind
-} from "#src/pipeline/kinds/language/inline-completion.js";
+} from "#src/pipeline/kinds/language/completion/inline-completion.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 

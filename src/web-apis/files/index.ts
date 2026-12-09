@@ -8,4 +8,4 @@ export { showDirectoryPicker, showOpenFilePicker, showSaveFilePicker } from "./p
 export type { FilePickerAcceptType, OpenFilePickerOptions, PickerOptions, SaveFilePickerOptions } from "./pickers.ts";
 export { FileSystemWritableFileStream } from "./writable.ts";
 export type { FileSystemWriteChunk } from "./writable.ts";
-export { FileReader } from "./file-reader.ts";
+export { FileReader } from "./reading/file-reader.ts";

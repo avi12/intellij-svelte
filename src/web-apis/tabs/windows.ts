@@ -1,5 +1,5 @@
 import { ideLink } from "#src/ide/connection.js";
-import type { TabsSnapshot } from "#src/protocol/areas/web/tabs.js";
+import type { TabsSnapshot } from "#src/protocol/areas/web/windows/tabs.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { parseArgument, toPath, WINDOW_ID_CURRENT, WINDOW_ID_NONE } from "./arguments.ts";

@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 import { createReleaseScope } from "#src/ide/session.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
-import { dataFolder } from "#src/web-apis/runtime/data-folder.js";
+import { dataFolder } from "#src/web-apis/runtime/environment/data-folder.js";
 
 import { caches } from "./cache-storage.ts";
 

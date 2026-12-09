@@ -10,8 +10,8 @@ import {
   runSchema
 } from "#src/pipeline/kinds/language/language-kind.js";
 import type { MaybePromise, PlannedProvider } from "#src/pipeline/kinds/language/language-kind.js";
-import type { LineMarker } from "#src/protocol/areas/editor/line-markers.js";
-import type { LanguageDocument } from "#src/protocol/areas/language/language-document.js";
+import type { LineMarker } from "#src/protocol/areas/editor/markers/line-markers.js";
+import type { LanguageDocument } from "#src/protocol/areas/language/document/language-document.js";
 
 type MarkersRun = (document: LanguageDocument) => MaybePromise<readonly LineMarker[] | null | undefined>;
 

@@ -1,8 +1,8 @@
 // An XML dialect described once, which then completes, checks and documents its files: what the IDE's XML DOM does.
 
-import { DiagnosticSeverity } from "#src/protocol/areas/language/diagnostics.js";
-import type { Diagnostic } from "#src/protocol/areas/language/diagnostics.js";
-import type { DocumentPosition, LanguageDocument } from "#src/protocol/areas/language/language-document.js";
+import type { DocumentPosition, LanguageDocument } from "#src/protocol/areas/language/document/language-document.js";
+import { DiagnosticSeverity } from "#src/protocol/areas/language/insight/diagnostics.js";
+import type { Diagnostic } from "#src/protocol/areas/language/insight/diagnostics.js";
 
 import { parseXml } from "./parse.ts";
 import type { XmlElement } from "./parse.ts";

@@ -1,5 +1,5 @@
 // What the host of a development run registers itself: one element of the descriptor each, with what registering it
-// needs (`host/.../dev/DevContributions.kt`).
+// needs (`host/.../dev/contributions/DevContributions.kt`).
 
 import type { ExtensionPoint, ListenerTopic } from "#src/metadata/model.js";
 import { attributesOf, type Span } from "#src/pipeline/descriptor/descriptor-spans.js";

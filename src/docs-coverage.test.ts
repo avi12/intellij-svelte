@@ -9,8 +9,8 @@ import typescript from "typescript";
 // every concept the IntelliJ Platform names links to its page of the Plugin SDK docs.
 
 const DEFINE_FILES = [
-  "src/entrypoints/define.ts",
-  "src/entrypoints/define-language.ts",
+  "src/entrypoints/define/define.ts",
+  "src/entrypoints/define/define-language.ts",
   "src/entrypoints/cosmetics.ts",
   "src/extensions/define.ts",
   "src/entrypoints/navigation.ts"
@@ -21,7 +21,7 @@ const OPTION_SCHEMA_FILES = [
   "src/pipeline/kinds/actions/action.ts",
   "src/pipeline/kinds/actions/action-groups.ts",
   "src/pipeline/kinds/actions/shortcuts.ts",
-  "src/pipeline/kinds/language/diagnostics.ts",
+  "src/pipeline/kinds/language/insight/diagnostics.ts",
   "src/pipeline/kinds/views/editor.ts",
   "src/pipeline/kinds/views/settings.ts",
   "src/pipeline/kinds/views/tool-window.ts"
@@ -37,17 +37,17 @@ const SDK_MAPPED = [
   ["src/pipeline/kinds/views/settings.ts", "SettingsParent"],
   ["src/pipeline/kinds/views/editor.ts", "EditorPlacement"],
   ["src/protocol/areas/ui/notifications.ts", "NotificationType"],
-  ["src/protocol/areas/language/diagnostics.ts", "DiagnosticSeverity"],
+  ["src/protocol/areas/language/insight/diagnostics.ts", "DiagnosticSeverity"],
   ["src/protocol/areas/ui/dialogs.ts", "MessageIcon"],
   ["src/protocol/areas/ui/actions.ts", "ActionPlace"],
-  ["src/protocol/areas/editor/decorations.ts", "LineStatus"],
+  ["src/protocol/areas/editor/markers/decorations.ts", "LineStatus"],
   ["src/protocol/areas/ui/progress.ts", "ProgressLocation"],
   ["src/pipeline/kinds/views/status-bar.ts", "StatusBarAnchor"],
   ["src/theme/types.ts", "ThemeParent"],
   ["src/theme/types.ts", "FontStyle"],
   ["src/manifest/point-schema.ts", "ExtensionOs"],
   ["src/manifest/declarative.ts", "ExtensionPointArea"],
-  ["src/protocol/areas/editor/banner.ts", "BannerStatus"]
+  ["src/protocol/areas/editor/markers/banner.ts", "BannerStatus"]
 ] as const;
 
 function sourceOf(file: string) {

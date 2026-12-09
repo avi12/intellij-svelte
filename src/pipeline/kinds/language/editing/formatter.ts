@@ -10,9 +10,9 @@ import {
   runSchema
 } from "#src/pipeline/kinds/language/language-kind.js";
 import type { MaybePromise, PlannedProvider } from "#src/pipeline/kinds/language/language-kind.js";
+import type { LanguageDocument, TextRange } from "#src/protocol/areas/language/document/language-document.js";
 import { FormatAction } from "#src/protocol/areas/language/editing/formatter.js";
 import type { FormatStyle } from "#src/protocol/areas/language/editing/formatter.js";
-import type { LanguageDocument, TextRange } from "#src/protocol/areas/language/language-document.js";
 
 /** What a formatter's `run` is given: the document and the IDE's code style for its file. */
 export type FormatContext = LanguageDocument & Readonly<FormatStyle>;

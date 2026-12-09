@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
-import type { RefactoringOptions } from "#src/pipeline/kinds/language/editing/refactoring.js";
+import type { RefactoringOptions } from "#src/pipeline/kinds/language/editing/refactoring/refactoring.js";
 import { RefactoringMessageType } from "#src/protocol/areas/language/editing/refactoring.js";
 import type { RefactoringAction } from "#src/protocol/areas/language/editing/refactoring.js";
 import { renameAnswerSchema } from "#src/protocol/areas/language/editing/rename.js";

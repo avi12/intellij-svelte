@@ -1,11 +1,11 @@
 import { ApiStatus } from "#src/metadata/model.js";
 import type { Model } from "#src/metadata/model.js";
 
+import { renderType } from "./render/ts-type.ts";
+import type { TypeContext } from "./render/ts-type.ts";
 import { isCallable } from "./select.ts";
 import type { CoveredClass } from "./select.ts";
 import { parseMethodSignature } from "./signature.ts";
-import { renderType } from "./ts-type.ts";
-import type { TypeContext } from "./ts-type.ts";
 
 /** A method, constructor or static of a class of the metadata model. */
 export type ModelMember = Model["types"][number]["members"][number];

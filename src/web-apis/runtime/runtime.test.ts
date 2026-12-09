@@ -10,13 +10,13 @@ import { MessageType } from "#src/protocol/names/message-type.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { ExtensionInstallType, OnInstalledReason, ProxyMode, ProxyScheme, UserIdleState } from "./enums.ts";
-import { IdleDetector } from "./idle-detector.ts";
+import { IdleDetector } from "./environment/idle-detector.ts";
+import { addEventListener, removeEventListener } from "./environment/page-hide.ts";
+import { userAgentData } from "./environment/user-agent-data.ts";
 import type { InstalledDetails } from "./lifecycle.ts";
 import { management } from "./management.ts";
-import { addEventListener, removeEventListener } from "./page-hide.ts";
 import { proxy } from "./proxy.ts";
 import { runtime } from "./runtime.ts";
-import { userAgentData } from "./user-agent-data.ts";
 
 test("runtime says which plugin runs and where its public files are", async () => {
   process.env[PUBLIC_ENV] = path.resolve("public");

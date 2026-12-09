@@ -8,7 +8,7 @@ import type { BridgeCall, BridgeValue } from "#src/protocol/areas/platform/bridg
 import { createIdeLink } from "#src/protocol/link.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
-import { PLUGIN_ENV } from "#src/web-apis/runtime/plugin-info.js";
+import { PLUGIN_ENV } from "#src/web-apis/runtime/environment/plugin-info.js";
 
 import { defineExtensionPoint } from "./define-point.ts";
 import { PointType } from "./point-type.ts";

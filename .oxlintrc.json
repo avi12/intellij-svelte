@@ -178,12 +178,12 @@
       // APIs (Storage.setItem(key, value), prompt(message, initialValue)), the
       // DOM methods Svelte's runtime calls (insertBefore, setAttribute,
       // addEventListener), and Node's module resolve hook.
-      "files": ["src/web-apis/**", "src/dom/dom.ts", "src/vite/svelte-resolve.ts"],
+      "files": ["src/web-apis/**", "src/dom/dom.ts", "src/vite/svelte/svelte-resolve.ts"],
       "rules": { "house/positional-parameters": "off" }
     },
     {
       // `queryIndex(name, key)` reads like `IDBIndex.get(key)` behind the index's name.
-      "files": ["src/ide/project/indexes.ts"],
+      "files": ["src/ide/project/framework/indexes.ts"],
       "rules": { "house/positional-parameters": "off" }
     },
     {
@@ -203,7 +203,7 @@
       // cannot infer the type of a function that returns itself, so they write their return types, which this rule forbids elsewhere.
       "files": [
         "src/bridge/generate/signature.ts",
-        "src/bridge/generate/ts-type.ts",
+        "src/bridge/generate/render/ts-type.ts",
         "src/bridge/calls/values.ts",
         "src/web-apis/indexeddb/sqlite/keys.ts",
         "src/bridge/calls/batch.ts"
@@ -248,7 +248,7 @@
     },
     {
       // `IDBTransaction.db` is the web's own name for a transaction's database.
-      "files": ["src/web-apis/indexeddb/*.ts"],
+      "files": ["src/web-apis/indexeddb/*.ts", "src/web-apis/indexeddb/store/*.ts"],
       "rules": {
         "id-length": [
           "error",

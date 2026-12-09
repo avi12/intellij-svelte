@@ -7,8 +7,8 @@ import { stylesheetModule, STYLESHEETS_FILE, STYLESHEETS_SPECIFIER } from "#src/
 
 import { compileSvelte, isStylesheetFile, isSvelteFile } from "./compile.ts";
 import { isPatchedRuntime, patchSvelteRuntime } from "./runtime-patch.ts";
-import { resolveSvelte } from "./svelte-resolve.ts";
-import { loadSvelteSettingsSync } from "./svelte-settings.ts";
+import { resolveSvelte } from "./svelte/svelte-resolve.ts";
+import { loadSvelteSettingsSync } from "./svelte/svelte-settings.ts";
 
 const COMPONENT_SUFFIX = ".svelte";
 

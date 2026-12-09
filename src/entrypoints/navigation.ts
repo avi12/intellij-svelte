@@ -1,8 +1,8 @@
 // The navigation entrypoints (outline and breadcrumbs, color swatches, Go to, Search Everywhere): their `define*`
 // helpers and the types a provider is written with. Each returns what it is given; it exists for the types.
 
-import type { ColorsOptions } from "#src/pipeline/kinds/language/colors.js";
 import type { InjectionOptions } from "#src/pipeline/kinds/language/injection.js";
+import type { ColorsOptions } from "#src/pipeline/kinds/language/insight/colors.js";
 import type { IndexOptions } from "#src/pipeline/kinds/navigation/file-index.js";
 import type { SearchOptions } from "#src/pipeline/kinds/navigation/search.js";
 import type { StructureOptions } from "#src/pipeline/kinds/navigation/structure.js";
@@ -13,11 +13,11 @@ export type { IndexOptions } from "#src/pipeline/kinds/navigation/file-index.js"
 export type { InjectionOptions } from "#src/pipeline/kinds/language/injection.js";
 export type { TreeDecoratorOptions } from "#src/pipeline/kinds/views/tree.js";
 export type { TreeDecoration, TreeItem, TreeNode } from "#src/protocol/areas/navigation/tree-decorations.js";
-export type { ColorChange, ColorsOptions } from "#src/pipeline/kinds/language/colors.js";
+export type { ColorChange, ColorsOptions } from "#src/pipeline/kinds/language/insight/colors.js";
 export type { SearchOptions } from "#src/pipeline/kinds/navigation/search.js";
 export type { StructureOptions } from "#src/pipeline/kinds/navigation/structure.js";
 export type { SymbolsOptions } from "#src/pipeline/kinds/navigation/symbols.js";
-export type { ColorInformation } from "#src/protocol/areas/language/colors.js";
+export type { ColorInformation } from "#src/protocol/areas/language/insight/colors.js";
 export type { DocumentSymbol } from "#src/protocol/areas/navigation/document-symbols.js";
 export type { SearchResult } from "#src/protocol/areas/navigation/search.js";
 export { GoTo } from "#src/protocol/areas/navigation/workspace-symbols.js";

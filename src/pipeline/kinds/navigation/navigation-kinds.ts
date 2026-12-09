@@ -1,6 +1,6 @@
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKind } from "#src/pipeline/kinds/definition.js";
-import { colorsKind } from "#src/pipeline/kinds/language/colors.js";
+import { colorsKind } from "#src/pipeline/kinds/language/insight/colors.js";
 
 import { searchKind } from "./search.ts";
 import { structureKind } from "./structure.ts";

@@ -4,7 +4,7 @@ import type { IconProviderOptions } from "#src/pipeline/kinds/cosmetics/icon-pro
 import type { ProjectBadgesOptions } from "#src/pipeline/kinds/cosmetics/project-badges.js";
 
 export type { EditorTabsOptions, FileIconsOptions, IconProviderOptions, ProjectBadgesOptions };
-export type { IconFile } from "#src/protocol/areas/language/file-icons.js";
+export type { IconFile } from "#src/protocol/areas/language/document/file-icons.js";
 
 // The cosmetic entrypoints: each is a table from a glob on the file name to
 // what the IDE shows, the first match winning. The host reads the table

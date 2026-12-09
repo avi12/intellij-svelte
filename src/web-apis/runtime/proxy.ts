@@ -1,5 +1,5 @@
 import { ideLink } from "#src/ide/connection.js";
-import type { HostProxy } from "#src/protocol/areas/web/runtime.js";
+import type { HostProxy } from "#src/protocol/areas/web/runtime/runtime.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { LevelOfControl, ProxyMode } from "./enums.ts";
