@@ -154,6 +154,11 @@ pub enum FromHost {
         /// The module.
         id: ModuleId,
     },
+    /// Modules whose code reads as before, but whose dependencies are new: they run again.
+    Changed {
+        /// The modules.
+        ids: Vec<ModuleId>,
+    },
     /// The running modules threw: the next change starts them afresh.
     Broken,
     /// Ask to be told when the changes made so far have had their commands sent.

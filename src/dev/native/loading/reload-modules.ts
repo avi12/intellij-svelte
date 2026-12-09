@@ -80,6 +80,11 @@ export async function reloadable<Value>({
     : undefined;
   return {
     current: () => value,
+    /** Loads the module again now, for a change its own folder does not show. */
+    async reload() {
+      queue = queue.then(reload);
+      await queue;
+    },
     close() {
       watcher?.close();
       clearTimeout(timer);

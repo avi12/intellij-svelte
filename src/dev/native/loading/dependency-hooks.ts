@@ -10,7 +10,7 @@ import { jsonModule } from "#src/dev/native/compiler/module-source.js";
 const DEPENDENCY_DIRECTORY = "/node_modules/";
 const RELATIVE_SPECIFIER = /^\.{1,2}(?:\/|$)/u;
 const TRAILING_SLASH = /\/$/u;
-const JSON_FILE = /\.json$/u;
+const JSON_FILE = /\.json(?:\?|$)/u;
 /** What a bundler tries after a specifier that names no file, in its order. */
 const COMPLETIONS = [".js", ".mjs", ".cjs", ".json", "/index.js", "/index.mjs", "/index.cjs", "/index.json"];
 const COMPLETABLE_CODES: ReadonlySet<unknown> = new Set(["ERR_MODULE_NOT_FOUND", "ERR_UNSUPPORTED_DIR_IMPORT"]);

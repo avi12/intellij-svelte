@@ -90,6 +90,8 @@ as `compile` requests.
 - runtime: `{"type":"accepts","id":"..."}` for `import.meta.hot.accept()` (self-accepting), with
   `"dependency":"..."` for `accept(dependency, callback)`
 - runtime: `{"type":"invalidate","id":"..."}`: the server continues propagation to the importers
+- runtime: `{"type":"changed","ids":["..."]}`: packages those modules import were installed again; the server builds
+  and runs them again as it does an edited file
 - runtime: `{"type":"broken"}`: the running modules threw outside a command; the next change is a restart of all
 - runtime: `{"type":"applied","isOk":true}` or `{"type":"applied","isOk":false,"message":"..."}`; a failed command
   leaves the previous modules running

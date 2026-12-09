@@ -161,6 +161,13 @@ export async function startDevelopmentServer({
     isWatched: !FRAMEWORK_DIST.split(path.sep).includes("node_modules")
   });
   const runtime = await connectRuntime({
+    root,
+    // The compiler is the project's own, so a new installation of it compiles from here on
+    onDependencies(packages) {
+      if ([...packages].some(folder => folder.endsWith("/node_modules/svelte"))) {
+        void compiler.reload();
+      }
+    },
     engine: () => engine.current(),
     compile: request => compiler.current()(request),
     transport: linkTo(servers.first),

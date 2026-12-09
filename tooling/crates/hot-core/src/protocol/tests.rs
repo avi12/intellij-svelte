@@ -100,6 +100,9 @@ fn the_server_reads_every_example_of_the_host() {
             message: Some("no".to_owned()),
         },
         FromHost::Invalidate { id: module.clone() },
+        FromHost::Changed {
+            ids: vec![module.clone()],
+        },
         FromHost::Broken,
         FromHost::Sync { request_id },
         FromHost::Adopt {
