@@ -11,7 +11,7 @@ import { PROVIDERS_FILE, renderProvidersModule } from "./entry-module.ts";
 
 /** The entry module's file, which the dev server reads from disk. */
 const ENTRY_FILE = "entry.js";
-const RUNTIME_MODULE = new URL("../../dev/native/host.js", import.meta.url).href;
+const RUNTIME_MODULE = new URL("../../dev/native/boot.js", import.meta.url).href;
 
 /**
  * Writes, where the host looks for the bundle, a few lines that start the

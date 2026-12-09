@@ -9,6 +9,7 @@ import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 import { assetModule } from "./asset-imports.ts";
 import { compileSvelte, isStylesheetFile, isSvelteFile } from "./compile.ts";
 import { isPatchedRuntime, patchSvelteRuntime } from "./runtime-patch.ts";
+import { loadSvelteSettings, type SvelteSettings } from "./svelte-settings.ts";
 
 const PLUGIN_NAME = PACKAGE_NAME;
 // Svelte's client build, the one that mounts components, is behind the browser condition.
@@ -17,10 +18,12 @@ const QUERY = /[?#].*$/u;
 // Not `.css`, so no CSS plugin of Vite takes the module for a stylesheet.
 const STYLESHEET_MODULE_SUFFIX = ".css.js";
 const JAVASCRIPT_SUFFIX = ".js";
+const COMPONENT_SUFFIX = ".svelte";
 
 /**
  * The Vite plugin that turns a plugin's sources into what the Node process
- * runs: `.svelte` files and rune modules are compiled for the client runtime,
+ * runs: `.svelte` files and rune modules are compiled for the client runtime, after the preprocessors of the project's
+ * `svelte.config.*`,
  * Svelte resolves to its browser build, and the files of its runtime that
  * assume a real DOM are read with the edits of `runtime-patch.ts`.
  *
@@ -35,6 +38,7 @@ export function intellijSvelte() {
     root: "",
     isBuild: false
   };
+  let settings: SvelteSettings | undefined;
   const plugin: Plugin = {
     name: PLUGIN_NAME,
     enforce: "pre",
@@ -51,9 +55,10 @@ export function intellijSvelte() {
         }
       };
     },
-    configResolved({ root, command }) {
+    async configResolved({ root, command }) {
       project.root = root;
       project.isBuild = command === "build";
+      settings = await loadSvelteSettings(root);
     },
     async resolveId(source, importer, options) {
       if (source === STYLESHEETS_SPECIFIER) {
@@ -95,7 +100,7 @@ export function intellijSvelte() {
       }
       return code;
     },
-    transform(source, id) {
+    async transform(source, id) {
       const filename = id.replace(QUERY, "");
       if (isPatchedRuntime(filename)) {
         return {
@@ -107,18 +112,35 @@ export function intellijSvelte() {
         };
       }
 
-      if (isSvelteFile(filename)) {
-        return {
-          code: compileSvelte({
-            filename,
-            source,
-            onWarning: message => this.warn(message)
-          }),
-          map: null
-        };
+      if (!isSvelteFile(filename)) {
+        return null;
       }
 
-      return null;
+      const isPreprocessed = filename.endsWith(COMPONENT_SUFFIX) && settings?.hasConfig();
+      const processed = isPreprocessed
+        ? await settings?.preprocess({
+            id: filename,
+            source
+          })
+        : undefined;
+      for (const input of processed?.inputs ?? []) {
+        this.addWatchFile(input);
+      }
+
+      if (processed && "error" in processed) {
+        this.error(`${filename}: ${processed.error}`);
+      }
+
+      return {
+        code: compileSvelte({
+          filename,
+          source: processed?.code ?? source,
+          compilerOptions: processed?.compilerOptions,
+          sourcemap: processed?.map,
+          onWarning: message => this.warn(message)
+        }),
+        map: null
+      };
     }
   };
   return plugin;

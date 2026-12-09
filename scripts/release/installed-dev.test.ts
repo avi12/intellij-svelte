@@ -23,6 +23,8 @@ import { Binary, WORKSPACE } from "#src/dev/native/processes/binary.js";
 import { PLATFORM_PACKAGE_FOLDER, platformPackageName } from "#src/native-addon/building/prebuilt.js";
 import { executableName, hostTarget } from "#src/native-addon/platform.js";
 
+// The one shipped source `dist` imports: the Svelte settings the dev servers share
+const SHARED_SCRIPTS = "tooling/crates/web-hot/browser";
 const DEPENDENCIES = ["es-module-lexer", "svelte", "vite", "zod"];
 const WAIT_MILLISECONDS = 100;
 const WAIT_ATTEMPTS = 200;
@@ -52,6 +54,7 @@ function install(project: string) {
   writeFileSync(path.join(programs, "..", "package.json"), "{}");
   copyFileSync(built, path.join(programs, server));
   cpSync(dist, path.join(installed, "dist"), { recursive: true });
+  cpSync(path.join(WORKSPACE, SHARED_SCRIPTS), path.join(installed, SHARED_SCRIPTS), { recursive: true });
   copyFileSync(path.join(WORKSPACE, "package.json"), path.join(installed, "package.json"));
   for (const name of DEPENDENCIES) {
     symlinkSync(path.join(WORKSPACE, "node_modules", name), path.join(modules, name), "junction");
