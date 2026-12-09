@@ -59,6 +59,12 @@ impl Edits {
         self.is_forced |= !is_source || is_entrypoint_moved;
     }
 
+    /// The host project was not generated: the next edit tries again, whatever it changes, as the
+    /// fix may leave every exported value as it was.
+    pub(crate) fn retry(&mut self) {
+        self.is_forced = true;
+    }
+
     /// Whether the host project can differ now, which starts the next batch. A source that does
     /// not parse leaves the previous host standing until it does.
     pub(crate) fn take(&mut self, next: Option<u64>) -> bool {
@@ -100,6 +106,15 @@ mod tests {
             Change::Structural,
         );
         assert!(edits.take(Some(1)));
+    }
+
+    #[test]
+    fn a_failed_generation_is_tried_again_at_the_next_edit() {
+        let mut edits = Edits::new(Some(1));
+        assert!(edits.take(Some(2)));
+        edits.retry();
+        note(&mut edits, "p/row.ts", Change::Edited);
+        assert!(edits.take(Some(2)));
     }
 
     #[test]

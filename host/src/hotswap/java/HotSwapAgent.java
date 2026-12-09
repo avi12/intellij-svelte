@@ -51,6 +51,8 @@ public final class HotSwapAgent {
   private static final String PLUGIN_NOT_LOADED = "pluginNotLoaded";
   private static final String REFLECTION_DENIED = "reflectionDenied";
   private static final long INTERVAL_MILLISECONDS = 500;
+  /** The argument of a second process of the same plugin, the frontend of split mode: {@code follow:<exchange>}. */
+  private static final String FOLLOW = "follow:";
 
   private static final Pattern INSTANCE = Pattern.compile("instanceId=([0-9]+)");
 
@@ -62,7 +64,9 @@ public final class HotSwapAgent {
   /** An exception out of here would stop the IDE's JVM from starting, so none leaves. */
   public static void premain(String argument, Instrumentation instrumentation) {
     try {
-      start(Path.of(argument), instrumentation);
+      boolean isFollower = argument.startsWith(FOLLOW);
+      Path folder = isFollower ? follow(Path.of(argument.substring(FOLLOW.length()))) : Path.of(argument);
+      start(folder, instrumentation);
     } catch (Throwable error) {
       System.err.println("intellij-svelte hotswap: did not start: " + error);
       try {
@@ -70,6 +74,51 @@ public final class HotSwapAgent {
       } catch (Throwable unwritten) {
         System.err.println("intellij-svelte hotswap: " + unwritten);
       }
+    }
+  }
+
+  /**
+   * Gives the second process an exchange folder of its own inside the first's, kept up to date with what `dev` hands
+   * that one: each process then swaps its own classes and answers for itself.
+   */
+  private static Path follow(Path source) throws IOException {
+    Path own = Files.createDirectories(source.resolve("frontend"));
+    String plugins = System.getProperty("idea.plugins.path");
+    Thread mirror = new Thread(() -> {
+      while (true) {
+        try {
+          mirror(source, own, plugins == null ? null : Path.of(plugins));
+          Thread.sleep(INTERVAL_MILLISECONDS);
+        } catch (InterruptedException stopped) {
+          return;
+        } catch (IOException error) {
+          System.err.println("intellij-svelte hotswap: " + error);
+        }
+      }
+    }, "intellij-svelte-hotswap-follow");
+    mirror.setDaemon(true);
+    mirror.start();
+    return own;
+  }
+
+  /** Names the same plugin's jar among this process's plugins, then copies the handed jar when it is newer. */
+  static void mirror(Path source, Path own, Path plugins) throws IOException {
+    Path installed = installedJar(source);
+    if (installed != null) {
+      Path folder = installed.getParent().getParent();
+      Path mine = plugins == null ? installed
+        : plugins.resolve(folder.getFileName()).resolve("lib").resolve(installed.getFileName());
+      Path jar = Files.exists(mine) ? mine : installed;
+      Files.writeString(own.resolve("installed.txt"), jar.toString(), StandardCharsets.UTF_8);
+    }
+    Path handed = source.resolve("next.jar");
+    Path copy = own.resolve("next.jar");
+    boolean isNewer = Files.exists(handed)
+      && (!Files.exists(copy) || Files.getLastModifiedTime(handed).compareTo(Files.getLastModifiedTime(copy)) > 0);
+    if (isNewer) {
+      Path whole = own.resolve("next.jar.tmp");
+      Files.copy(handed, whole, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
+      Files.move(whole, copy, StandardCopyOption.REPLACE_EXISTING);
     }
   }
 
