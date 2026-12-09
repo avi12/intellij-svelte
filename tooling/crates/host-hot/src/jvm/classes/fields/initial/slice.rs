@@ -23,7 +23,7 @@ pub(super) struct Restored {
     pub(super) descriptor: String,
 }
 
-pub(super) struct Statement {
+pub(in crate::jvm::classes::fields) struct Statement {
     pub(super) start: usize,
     pub(super) end: usize,
     pub(super) prologue: Vec<Restored>,
@@ -31,12 +31,12 @@ pub(super) struct Statement {
     pub(super) frames: Vec<Frame>,
 }
 
-struct Constructor<'a> {
-    instructions: Vec<Instruction<'a>>,
+pub(super) struct Constructor<'a> {
+    pub(super) instructions: Vec<Instruction<'a>>,
     /// The depth of the stack before each instruction.
-    depths: Vec<usize>,
-    code: &'a Code,
-    frames: Vec<Frame>,
+    pub(super) depths: Vec<usize>,
+    pub(super) code: &'a Code,
+    pub(super) frames: Vec<Frame>,
     /// The parameter in each local, with its type and the name it has in the sources.
     parameters: BTreeMap<u16, (String, String)>,
     /// The parameters a field keeps, with what reads each back.
@@ -220,7 +220,10 @@ impl Constructor<'_> {
     }
 
     /// The parameters the instructions read, which must all be kept.
-    fn restored(&self, instructions: &[Instruction<'_>]) -> Result<Vec<Restored>, String> {
+    pub(super) fn restored(
+        &self,
+        instructions: &[Instruction<'_>],
+    ) -> Result<Vec<Restored>, String> {
         let mut written = BTreeSet::new();
         let mut needed = BTreeMap::new();
         for instruction in instructions {
@@ -301,24 +304,33 @@ fn stack_map(wanted: &Wanted<'_>, descriptor: &str, code: &Code) -> Option<Vec<F
     frames::read(&table.body, &start)
 }
 
-/// The statement of `method` that stores the field.
-pub(super) fn statement(
+/// What `method` does, read as far as moving a statement needs.
+pub(super) fn constructor_of<'a>(
     wanted: &Wanted<'_>,
     method: &Item,
-    code: &Code,
-) -> Result<Statement, String> {
+    code: &'a Code,
+) -> Result<Constructor<'a>, String> {
     let (_, descriptor) = wanted.class.signature(method).ok_or_else(unreadable)?;
     let instructions = decode(&code.bytes).ok_or_else(unreadable)?;
     let frames = stack_map(wanted, descriptor, code).ok_or_else(unreadable)?;
     let names = local_names(wanted.class, code);
-    let constructor = Constructor {
+    Ok(Constructor {
         depths: depths(wanted, &instructions, &frames).ok_or_else(unreadable)?,
         kept: kept_parameters(wanted, &instructions),
         parameters: parameter_locals(descriptor, &names).ok_or_else(unreadable)?,
         instructions,
         code,
         frames,
-    };
+    })
+}
+
+/// The statement of `method` that stores the field.
+pub(super) fn statement(
+    wanted: &Wanted<'_>,
+    method: &Item,
+    code: &Code,
+) -> Result<Statement, String> {
+    let constructor = constructor_of(wanted, method, code)?;
     let site = constructor
         .instructions
         .iter()

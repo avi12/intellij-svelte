@@ -6,6 +6,7 @@
 mod class_file;
 mod constants;
 mod frames;
+mod groups;
 mod initial;
 mod initializer;
 mod instructions;
@@ -27,6 +28,30 @@ pub(super) use names::{GENERATED_MARK, STATE_FIELD};
 /// The field list the rewrite leaves on a class, as `parse` reads it.
 pub(super) const FIELDS_ATTRIBUTE: &str = names::FIELDS_ATTRIBUTE;
 
+/// A method a class gained that the platform calls. The platform reaches the class's own method
+/// through the method it overrides, which the runtime changes to ask for `side` first.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct PlatformOverride {
+    /// The class that has the method now, as `p/C`.
+    pub(crate) root: String,
+    pub(crate) name: String,
+    pub(crate) descriptor: String,
+    /// The generated class whose `call` runs the method's body for a receiver of `root`.
+    pub(crate) side: String,
+    pub(crate) side_descriptor: String,
+}
+
+impl PlatformOverride {
+    /// The line the runtime reads: the five parts, the classes by their dotted names.
+    pub(crate) fn line(&self) -> String {
+        let (root, side) = (self.root.replace('/', "."), self.side.replace('/', "."));
+        format!(
+            "{root}	{}	{}	{side}	{}",
+            self.name, self.descriptor, self.side_descriptor
+        )
+    }
+}
+
 #[derive(Debug, Default)]
 pub(crate) struct Rewritten {
     pub(crate) entries: Entries,
@@ -34,6 +59,8 @@ pub(crate) struct Rewritten {
     pub(crate) blocked: BTreeMap<String, String>,
     /// What a developer should know of when a new value is made.
     pub(crate) notes: Vec<String>,
+    /// The methods the platform calls that classes gained.
+    pub(crate) platform: Vec<PlatformOverride>,
 }
 
 /// What the running classes say of their fields: for each rewritten one the fields it declares,
@@ -127,6 +154,7 @@ pub(crate) fn rewrite(built: &Entries, running_entries: &Entries) -> Rewritten {
         plan: &plan,
         running: &running,
         read: &read,
+        entries: running_entries,
     };
     for (name, class) in &mut classes {
         if plan.classes.contains_key(name) {

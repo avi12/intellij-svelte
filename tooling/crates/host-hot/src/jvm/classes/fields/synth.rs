@@ -5,6 +5,10 @@ use crate::jvm::classes::fields::class_file::{Attribute, ClassFile, Item, Refere
 use crate::jvm::classes::fields::instructions::{opcodes, Code};
 use crate::jvm::classes::fields::names::{SLOT_CLASS, SLOT_DESCRIPTOR};
 
+mod groups;
+
+pub(super) use groups::{check_class, group_class};
+
 const PUBLIC_SYNTHETIC: u16 = 0x1001;
 const PUBLIC_STATIC_SYNTHETIC: u16 = 0x1009;
 const STATIC_FINAL_SYNTHETIC: u16 = 0x1018;
@@ -186,9 +190,26 @@ impl Writer {
         Some(())
     }
 
+    /// The call that first brings the object up to date, for a field an object has.
+    fn hooked(&mut self, field: &Field<'_>) -> Option<Body> {
+        let mut body = Body::default();
+        let Some(hook) = field.hook.filter(|_| !field.is_static) else {
+            return Some(body);
+        };
+        body.push(opcodes::ALOAD_0);
+        let wanted = format!("(L{};)V", field.owner);
+        let call = Reference {
+            owner: hook,
+            name: "check",
+            descriptor: &wanted,
+        };
+        self.invoke(&mut body, opcodes::INVOKESTATIC, call)?;
+        Some(body)
+    }
+
     fn getter(&mut self, field: &Field<'_>) -> Option<()> {
         let descriptor = field.descriptor;
-        let mut body = Body::default();
+        let mut body = self.hooked(field)?;
         self.slot(&mut body, opcodes::GETSTATIC)?;
         self.target(&mut body, field)?;
         match field.initial {
@@ -230,7 +251,7 @@ impl Writer {
 
     fn setter(&mut self, field: &Field<'_>) -> Option<()> {
         let descriptor = field.descriptor;
-        let mut body = Body::default();
+        let mut body = self.hooked(field)?;
         self.slot(&mut body, opcodes::GETSTATIC)?;
         self.target(&mut body, field)?;
         let is_reference = descriptor.starts_with(['L', '[']);
@@ -287,6 +308,9 @@ pub(super) struct Field<'a> {
     pub(super) is_static: bool,
     /// What makes the value of an object that was made before the field was there.
     pub(super) initial: Option<&'a str>,
+    /// The class that brings an object up to date with the statements its constructor gained, which
+    /// each use of an object's field asks first.
+    pub(super) hook: Option<&'a str>,
 }
 
 pub(super) fn accessor_class(version: u32, class_name: &str, field: &Field<'_>) -> Option<Vec<u8>> {

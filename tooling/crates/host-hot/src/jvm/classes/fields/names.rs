@@ -7,6 +7,10 @@ pub(super) const SLOT_DESCRIPTOR: &str = "Lcom/avi12/intellijsvelte/dev/hot/HotS
 pub(super) const STATE_DESCRIPTOR: &str = "Lcom/avi12/intellijsvelte/dev/hot/HotState;";
 /// The bootstrap methods of what moved out of its class.
 pub(super) const METHOD_CLASS: &str = "com/avi12/intellijsvelte/dev/hot/HotMethod";
+/// What gives the objects that live the statements a constructor gained.
+pub(super) const GROUPS_CLASS: &str = "com/avi12/intellijsvelte/dev/hot/HotGroups";
+/// The class attribute listing the statements that moved, which the JVM ignores.
+pub(super) const GROUPS_ATTRIBUTE: &str = "IntellijSvelteHotGroups";
 /// The one field a rewritten class holds its state in.
 pub(in crate::jvm::classes) const STATE_FIELD: &str = "$$hot";
 /// The class attribute listing the fields the sources declare, which the JVM ignores.
@@ -21,6 +25,16 @@ const FNV_PRIME: u32 = 0x0100_0193;
 /// new one, and no generated class ever changes shape.
 pub(super) fn accessor(owner: &str, field: &str, descriptor: &str) -> String {
     format!("{owner}{GENERATED_MARK}{field}${:08x}", hash(descriptor))
+}
+
+/// The class that runs one statement a constructor gained, by what the statement says.
+pub(super) fn group(owner: &str, hash: u64) -> String {
+    format!("{owner}{GENERATED_MARK}g${hash:016x}")
+}
+
+/// The class that brings the objects of `owner` up to date with its groups.
+pub(super) fn group_check(owner: &str) -> String {
+    format!("{owner}{GENERATED_MARK}check")
 }
 
 /// The class that holds what the private getter of a delegated property did.
