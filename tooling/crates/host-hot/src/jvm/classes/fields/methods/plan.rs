@@ -4,6 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::jvm::classes::fields::class_file::{ClassFile, Reference};
 use crate::jvm::classes::fields::instructions::opcodes;
+use crate::jvm::classes::fields::methods::ctor::{self, Ctors};
 use crate::jvm::classes::fields::methods::index::{Declared, Index, Signature};
 use crate::jvm::classes::fields::names::{self, GENERATED_MARK, RUNTIME_PACKAGE};
 use crate::jvm::classes::fields::plan::{Classes, Key};
@@ -42,6 +43,8 @@ pub(in crate::jvm::classes::fields) struct Moves {
     /// The new methods that override one the platform calls, which its caller reaches through the
     /// runtime (`HotOverrides`) and not through the class.
     pub(super) platform: BTreeSet<Method>,
+    /// The constructors the running classes lack, which are made through a factory.
+    pub(super) ctors: Ctors,
 }
 
 /// `(Lp/C;I)V` for `(I)V` of the class `p/C`.
@@ -162,6 +165,7 @@ impl Moves {
         built: &Entries,
         running: &Entries,
         shortcuts: &BTreeSet<Key>,
+        contributed: &BTreeSet<String>,
     ) -> Self {
         let mut moves = Self {
             index: Index::built(classes, built),
@@ -176,6 +180,7 @@ impl Moves {
                 .collect(),
             ..Self::default()
         };
+        moves.ctors = ctor::plan(classes, &moves.running, contributed);
         let added = moves.added(shortcuts);
         let new: BTreeSet<Method> = added.iter().cloned().collect();
         for method in added {

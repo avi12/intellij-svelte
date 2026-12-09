@@ -6,7 +6,7 @@ use crate::jvm::classes::fields::frames::{self, Frame, Type};
 use crate::jvm::classes::fields::instructions::{decode, opcodes, parameters, Code};
 use crate::jvm::classes::fields::*;
 use crate::jvm::classes::hold::split;
-use crate::jvm::classes::parse::parse;
+use crate::jvm::classes::parse::{parse, ACC_PUBLIC};
 
 const OWNER: &str = "p/C";
 const ENTRY: &str = "p/C.class";
@@ -221,6 +221,36 @@ fn written_frames_are_read_back() {
     assert_eq!(flat(&found), flat(&wanted));
 }
 
+#[test]
+fn the_object_a_new_made_is_null_in_every_frame_that_holds_it() {
+    let wanted = [
+        Frame {
+            offset: FIRST_FRAME,
+            locals: vec![Type::Object(1)],
+            stack: vec![
+                Type::Uninitialized(2),
+                Type::Uninitialized(2),
+                Type::Uninitialized(9),
+            ],
+        },
+        Frame {
+            offset: SECOND_FRAME,
+            locals: vec![Type::Top],
+            stack: Vec::new(),
+        },
+    ];
+    let table = frames::write(&wanted).unwrap();
+    let nulled = frames::nulled(&table, &[2]).unwrap();
+    let start = frames::initial("()V", &|_| None).unwrap();
+    let found = frames::read(&nulled, &start).unwrap();
+    assert_eq!(
+        found[0].stack,
+        [Type::Simple(5), Type::Simple(5), Type::Uninitialized(9)]
+    );
+    assert_eq!(found[1].offset, SECOND_FRAME);
+    assert_eq!(frames::nulled(&table, &[]).unwrap(), table);
+}
+
 const PRIVATE_STATIC: u16 = 0x000a;
 
 /// `class C { private static int <name> = 1; ...; static int read() { return <first>; } }`
@@ -256,6 +286,43 @@ fn built_statics(fields: &[&str]) -> Entries {
     method(&mut class, "<clinit>", "()V", initializer);
     method(&mut class, "read", "()I", read);
     Entries::from([(ENTRY.to_owned(), class.write().unwrap())])
+}
+
+/// What an older rewrite ran: it moved the instance fields (listing none here) and kept the
+/// private static field in its class.
+fn running_of_an_older_rewrite() -> Entries {
+    let mut class = ClassFile::read(&built_statics(&["first"])[ENTRY]).unwrap();
+    let state = Item {
+        access: ACC_PUBLIC,
+        name: class.pool.add_text(STATE_FIELD).unwrap(),
+        descriptor: class
+            .pool
+            .add_text("Lcom/avi12/intellijsvelte/dev/hot/HotState;")
+            .unwrap(),
+        attributes: Vec::new(),
+    };
+    class.fields.push(state);
+    class.attributes.push(Attribute {
+        name: class.pool.add_text(FIELDS_ATTRIBUTE).unwrap(),
+        body: vec![0, 0],
+    });
+    Entries::from([(ENTRY.to_owned(), class.write().unwrap())])
+}
+
+#[test]
+fn a_static_field_that_an_older_rewrite_left_in_its_class_stays_there() {
+    let running = running_of_an_older_rewrite();
+
+    let result = rewrite(&built_statics(&["first"]), &running);
+
+    assert!(result.blocked.is_empty(), "{:?}", result.blocked);
+    assert!(!result.entries.contains_key(&accessor("first")));
+    let class = parse(&result.entries[ENTRY]).unwrap();
+    assert!(class
+        .shape
+        .members
+        .keys()
+        .any(|member| member.name == "first"));
 }
 
 #[test]

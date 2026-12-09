@@ -107,10 +107,31 @@ pub(super) fn chunks(
         .methods
         .iter()
         .find(|method| class.signature(method) == Some((&signature.0, &signature.1)))?;
-    let mut code = code_of(class, method)?;
+    let code = code_of(class, method)?;
     let is_static = method.access & ACC_STATIC != 0;
+    let descriptor = if is_static {
+        signature.1.clone()
+    } else {
+        received(&owner, &signature.1)
+    };
+    encode(class, code, &descriptor, (index, result), &|_, _| Some(()))
+}
+
+/// `code` as the text chunks of the nest mate that runs it as `static run` of `descriptor`.
+/// `finish` may add to the code, with the pool of the nest mate, once the owner's rights are
+/// arranged.
+pub(super) fn encode(
+    class: &ClassFile,
+    mut code: Code,
+    descriptor: &str,
+    context: (&Index, &mut Rewritten),
+    finish: &dyn Fn(&mut ClassFile, &mut Code) -> Option<()>,
+) -> Option<Vec<String>> {
+    let (index, result) = context;
+    let owner = class.name()?.to_owned();
     let mut moved = class.clone();
     code.bytes = callable(&mut moved, index, &code, result)?;
+    finish(&mut moved, &mut code)?;
     moved
         .attributes
         .retain(|found| class.pool.text(found.name) == Some("BootstrapMethods"));
@@ -121,11 +142,6 @@ pub(super) fn chunks(
     moved.access = SUPER;
     moved.interfaces.clear();
     moved.fields.clear();
-    let descriptor = if is_static {
-        signature.1.clone()
-    } else {
-        received(&owner, &signature.1)
-    };
     let attribute = Attribute {
         name: moved.pool.add_text("Code")?,
         body: code.write()?,
@@ -133,7 +149,7 @@ pub(super) fn chunks(
     let run = Item {
         access: PUBLIC_STATIC,
         name: moved.pool.add_text("run")?,
-        descriptor: moved.pool.add_text(&descriptor)?,
+        descriptor: moved.pool.add_text(descriptor)?,
         attributes: vec![attribute],
     };
     moved.methods = vec![run];

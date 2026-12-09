@@ -5,6 +5,7 @@
 //! JVM already dispatches to into a dispatch over the receiver's class.
 
 mod body;
+mod ctor;
 mod index;
 mod plan;
 mod side;
@@ -97,6 +98,7 @@ impl Moves {
         for i_method in 0..class.methods.len() {
             // A method without code calls nothing
             is_changed |= redirect_method(class, i_method, self).unwrap_or_default();
+            is_changed |= ctor::redirect(class, i_method, &self.ctors).unwrap_or_default();
         }
         is_changed
     }

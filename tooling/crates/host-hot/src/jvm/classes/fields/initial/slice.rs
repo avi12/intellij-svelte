@@ -13,6 +13,9 @@ use crate::jvm::classes::fields::instructions::{
 
 /// The shorts of one `LocalVariableTable` entry.
 const LOCAL_ENTRY: usize = 5;
+/// What says that a statement reads a constructor parameter no field kept.
+pub(in crate::jvm::classes::fields) const NEEDS_PARAMETER: &str = "needs the constructor parameter";
+
 /// The instructions that keep a parameter in a field.
 const KEPT_PATTERN: usize = 3;
 
@@ -237,9 +240,7 @@ impl Constructor<'_> {
                 return Err("uses a local variable of its constructor".to_owned());
             };
             let Some(read) = self.kept.get(&local).copied() else {
-                return Err(format!(
-                    "needs the constructor parameter {name}, which no field kept"
-                ));
+                return Err(format!("{NEEDS_PARAMETER} {name}, which no field kept"));
             };
             let restored = Restored {
                 local,

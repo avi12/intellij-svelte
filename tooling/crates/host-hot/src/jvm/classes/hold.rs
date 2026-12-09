@@ -286,6 +286,6 @@ pub(crate) fn split(running: &Entries, built: &Entries, is_hot_fields: bool) -> 
     }
 }
 
-mod rename;
+pub(in crate::jvm::classes) mod rename;
 #[cfg(test)]
 mod tests;

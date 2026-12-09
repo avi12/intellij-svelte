@@ -9,6 +9,8 @@ pub(super) const STATE_DESCRIPTOR: &str = "Lcom/avi12/intellijsvelte/dev/hot/Hot
 pub(super) const METHOD_CLASS: &str = "com/avi12/intellijsvelte/dev/hot/HotMethod";
 /// What gives the objects that live the statements a constructor gained.
 pub(super) const GROUPS_CLASS: &str = "com/avi12/intellijsvelte/dev/hot/HotGroups";
+/// What makes the object of a constructor the running class has no slot for.
+pub(super) const CONSTRUCTORS_CLASS: &str = "com/avi12/intellijsvelte/dev/hot/HotConstructors";
 /// The class attribute listing the statements that moved, which the JVM ignores.
 pub(super) const GROUPS_ATTRIBUTE: &str = "IntellijSvelteHotGroups";
 /// The one field a rewritten class holds its state in.

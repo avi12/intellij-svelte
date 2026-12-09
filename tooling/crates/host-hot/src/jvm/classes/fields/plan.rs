@@ -327,14 +327,31 @@ impl Plan {
     }
 
     /// `running` says whether a class that runs now is a rewritten one: one that is not stays so.
-    pub(super) fn drawn(classes: &Classes, is_kept_plain: &dyn Fn(&str) -> bool) -> Self {
+    /// A field the running class has itself stays where it is, whatever the rewrite would do:
+    /// `is_held` says so. That is how a build is brought up to date for classes an older rewrite
+    /// made, which kept what it did not yet move.
+    pub(super) fn drawn(
+        classes: &Classes,
+        is_kept_plain: &dyn Fn(&str) -> bool,
+        is_held: &dyn Fn(&str, &(String, String)) -> bool,
+    ) -> Self {
         let mut plan = Self::default();
         let eligible: Vec<(&String, &ClassFile)> = classes
             .iter()
             .filter(|(name, class)| is_eligible(name, class) && !is_kept_plain(name))
             .collect();
         for (name, class) in &eligible {
-            plan.add_fields(name, movable_fields(class), &movable_statics(class));
+            let movable = |fields: Vec<(String, String)>| -> Vec<(String, String)> {
+                fields
+                    .into_iter()
+                    .filter(|field| !is_held(name, field))
+                    .collect()
+            };
+            plan.add_fields(
+                name,
+                movable(movable_fields(class)),
+                &movable(movable_statics(class)),
+            );
         }
         for (name, class) in &eligible {
             for method in &class.methods {
