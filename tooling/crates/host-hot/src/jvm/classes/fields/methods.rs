@@ -106,6 +106,7 @@ impl Moves {
     pub(super) fn apply(&self, classes: &mut Classes, result: &mut Rewritten) -> BTreeSet<String> {
         // Every body is taken out before any class loses one
         let failed = side::write(self, classes, result);
+        result.platform = self.platform_overrides();
         let mut changed = BTreeSet::new();
         for (name, class) in classes.iter_mut() {
             match stubs::restore(self, name, class) {

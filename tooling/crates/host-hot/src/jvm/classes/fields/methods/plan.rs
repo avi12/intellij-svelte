@@ -7,6 +7,7 @@ use crate::jvm::classes::fields::instructions::opcodes;
 use crate::jvm::classes::fields::methods::index::{Declared, Index, Signature};
 use crate::jvm::classes::fields::names::{self, GENERATED_MARK, RUNTIME_PACKAGE};
 use crate::jvm::classes::fields::plan::{Classes, Key};
+use crate::jvm::classes::fields::PlatformOverride;
 use crate::jvm::classes::jar::{class_name, Entries};
 use crate::jvm::classes::parse::{ACC_ABSTRACT, ACC_PRIVATE, ACC_STATIC};
 
@@ -38,6 +39,9 @@ pub(in crate::jvm::classes::fields) struct Moves {
     pub(super) stubbed: BTreeSet<Method>,
     /// Classes with a new method nothing can reach, with why.
     pub(super) blocked: BTreeMap<String, String>,
+    /// The new methods that override one the platform calls, which its caller reaches through the
+    /// runtime (`HotOverrides`) and not through the class.
+    pub(super) platform: BTreeSet<Method>,
 }
 
 /// `(Lp/C;I)V` for `(I)V` of the class `p/C`.
@@ -130,13 +134,9 @@ impl Moves {
             self.direct.insert(method);
             return;
         }
-        if self.index.is_outside_override(owner, signature) {
-            let reason = format!(
-                "adds method {}, an override the platform calls, which needs a slot",
-                signature.0
-            );
-            self.blocked.insert(owner.clone(), reason);
-            return;
+        let is_platform = !is_abstract && self.index.is_outside_override(owner, signature);
+        if is_platform {
+            self.platform.insert(method.clone());
         }
         let root = self
             .index
@@ -191,6 +191,29 @@ impl Moves {
             }
         }
         moves
+    }
+
+    /// What the runtime registers for the methods the platform calls: each by the root of its
+    /// family, which is where the dispatch over the receiver's class starts.
+    pub(super) fn platform_overrides(&self) -> Vec<PlatformOverride> {
+        let roots: BTreeSet<Method> = self
+            .platform
+            .iter()
+            .filter_map(|method| Some((self.members.get(method)?.clone(), method.1.clone())))
+            .collect();
+        roots
+            .into_iter()
+            .map(|(root, signature)| {
+                let side = family_side(&root, &signature);
+                PlatformOverride {
+                    root,
+                    name: signature.0,
+                    descriptor: signature.1,
+                    side: side.class,
+                    side_descriptor: side.descriptor,
+                }
+            })
+            .collect()
     }
 
     /// Where an invoke of `called` now goes, if the running JVM could not take it as it is.

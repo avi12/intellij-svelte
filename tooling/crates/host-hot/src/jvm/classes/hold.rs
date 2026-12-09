@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::jvm::classes::fields::GENERATED_MARK;
+use crate::jvm::classes::fields::{PlatformOverride, GENERATED_MARK};
 use crate::jvm::classes::hold::rename::{contributed, dotted, kept_by, versioned};
 use crate::jvm::classes::jar::{class_name, Entries};
 use crate::jvm::classes::parse::{
@@ -29,6 +29,9 @@ pub(crate) struct Split {
     pub(crate) renewed: BTreeMap<String, String>,
     /// What a developer should know of the values new fields get.
     pub(crate) notes: Vec<String>,
+    /// The methods classes gained that the platform calls: the runtime makes the platform ask for
+    /// them.
+    pub(crate) platform: Vec<PlatformOverride>,
 }
 
 fn simple(name: &str) -> &str {
@@ -210,6 +213,7 @@ pub(crate) fn split(running: &Entries, built: &Entries, is_hot_fields: bool) -> 
     let renewable = contributed(built);
     let (candidate, versions) = versioned(running, built, &renewable, is_hot_fields);
     let (rewritten, blocked) = (candidate.entries, candidate.blocked);
+    let platform = candidate.platform;
     let changed: Vec<&str> = rewritten
         .iter()
         .filter(|(entry, bytes)| running.get(*entry) != Some(*bytes))
@@ -269,6 +273,10 @@ pub(crate) fn split(running: &Entries, built: &Entries, is_hot_fields: bool) -> 
         swapped: changed.len() - plugin.held.len(),
         renewed,
         notes: candidate.notes,
+        platform: platform
+            .into_iter()
+            .filter(|found| !plugin.held.contains_key(found.root.as_str()))
+            .collect(),
         held: plugin
             .held
             .into_iter()

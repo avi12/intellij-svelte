@@ -140,13 +140,37 @@ object HotMethod {
     val received = { type.dropParameterTypes(0, 1) }
     val handle =
       when (kind) {
-        "super" -> inside.findSpecial(target, member, received(), caller)
-        "virtual" -> inside.findVirtual(caller, member, received())
-        "static" -> inside.findStatic(caller, member, type)
-        "get" -> inside.findGetter(caller, member, type.returnType())
-        "set" -> inside.findSetter(caller, member, type.parameterType(1))
-        "getStatic" -> inside.findStaticGetter(caller, member, type.returnType())
-        else -> inside.findStaticSetter(caller, member, type.parameterType(0))
+        "super" -> {
+          // A method of the platform that gained an override asks for it first: not when it is called from the override
+          HotOverrides.bypassing(
+            inside.findSpecial(target, member, received(), caller),
+            keyOf(member, received().toMethodDescriptorString())
+          )
+        }
+
+        "virtual" -> {
+          inside.findVirtual(caller, member, received())
+        }
+
+        "static" -> {
+          inside.findStatic(caller, member, type)
+        }
+
+        "get" -> {
+          inside.findGetter(caller, member, type.returnType())
+        }
+
+        "set" -> {
+          inside.findSetter(caller, member, type.parameterType(1))
+        }
+
+        "getStatic" -> {
+          inside.findStaticGetter(caller, member, type.returnType())
+        }
+
+        else -> {
+          inside.findStaticSetter(caller, member, type.parameterType(0))
+        }
       }
     return ConstantCallSite(handle.asType(type))
   }
