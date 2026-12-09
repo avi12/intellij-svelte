@@ -68,6 +68,16 @@ export interface CheckBoxProps extends TextProps {
   onchange?(event: SelectedEvent): void;
 }
 
+/** The props of `Radio`; its child is the text beside the button. */
+export interface RadioProps<Value> extends TextProps {
+  /** What this button stands for. */
+  value: Value;
+  /** The chosen value of the buttons that share it; bind it: `bind:group={size}`. */
+  group?: Value;
+  /** Called when the user chooses this button. */
+  onchange?(event: { value: Value }): void;
+}
+
 /** The props of `Switch`; its child is the text beside the switch. */
 export interface SwitchProps extends TextProps {
   /** Whether the switch is on. */

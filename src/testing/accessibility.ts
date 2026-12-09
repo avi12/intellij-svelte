@@ -12,6 +12,7 @@ export const NAMED_TAGS: ReadonlySet<Tag> = new Set([
   Tag.TEXT_AREA,
   Tag.CHECK_BOX,
   Tag.SWITCH,
+  Tag.RADIO,
   Tag.COMBO_BOX,
   Tag.LIST,
   Tag.TREE,

@@ -25,7 +25,8 @@ const UNNAMED_TAGS: ReadonlySet<Tag> = new Set([
   Tag.POPUP,
   Tag.TOOLTIP,
   Tag.CELL,
-  Tag.DIALOG
+  Tag.DIALOG,
+  Tag.TOOLBAR
 ]);
 
 test("every tag is decided: the user operates it and it needs a name, or it does not", () => {

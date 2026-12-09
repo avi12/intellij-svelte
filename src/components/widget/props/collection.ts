@@ -1,6 +1,6 @@
 import type { Snippet } from "svelte";
 
-import type { NodeEvent, SelectedIndexEvent } from "#src/protocol/names/widget-events.js";
+import type { NodeSelectionEvent, RowSelectionEvent } from "#src/protocol/names/widget-events.js";
 
 import type { WidgetProps } from "./base.ts";
 
@@ -10,10 +10,14 @@ export interface ListProps extends WidgetProps {
   items: readonly string[];
   /** The index of the selected item, from zero. */
   selectedIndex?: number;
+  /** Whether the user can select several, as `<select multiple>`. */
+  multiple?: boolean;
+  /** With `multiple`, the indices of the selected items, from zero. */
+  selectedIndices?: readonly number[];
   /** Called when the user selects an item. */
-  onselect?(event: SelectedIndexEvent): void;
+  onselect?(event: RowSelectionEvent): void;
   /** A double click or Enter on an item. */
-  onactivate?(event: SelectedIndexEvent): void;
+  onactivate?(event: RowSelectionEvent): void;
   /** Draws one item with any component, in place of its text; the row grows to fit what it draws. */
   row?: Snippet<[ListRowInfo]>;
 }
@@ -46,10 +50,14 @@ export interface TreeProps extends WidgetProps {
   node?: Snippet<[TreeNode]>;
   /** The id of the selected node, or null for none. */
   selectedId?: string | null;
+  /** Whether the user can select several. */
+  multiple?: boolean;
+  /** With `multiple`, the ids of the selected nodes. */
+  selectedIds?: readonly string[];
   /** Called when the user selects a node. */
-  onselect?(event: NodeEvent): void;
+  onselect?(event: NodeSelectionEvent): void;
   /** A double click or Enter on a node. */
-  onactivate?(event: NodeEvent): void;
+  onactivate?(event: NodeSelectionEvent): void;
 }
 
 /** One column of a `Table`. */
@@ -86,8 +94,12 @@ export interface TableProps<Row> extends WidgetProps {
   cell?: Snippet<[TableCellInfo<Row>]>;
   /** The index of the selected row, or -1 for none. */
   selectedIndex?: number;
+  /** Whether the user can select several, as `<select multiple>`. */
+  multiple?: boolean;
+  /** With `multiple`, the indices of the selected rows, from zero. */
+  selectedIndices?: readonly number[];
   /** Called when the user selects a row. */
-  onselect?(event: SelectedIndexEvent): void;
+  onselect?(event: RowSelectionEvent): void;
   /** A double click or Enter on a row. */
-  onactivate?(event: SelectedIndexEvent): void;
+  onactivate?(event: RowSelectionEvent): void;
 }

@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.ui
 
 import com.avi12.intellijsvelte.ui.access.AccessibleSources
+import com.avi12.intellijsvelte.ui.interaction.Interactions
 import com.avi12.intellijsvelte.ui.style.Look
 import com.avi12.intellijsvelte.ui.style.Style
 import javax.swing.JComponent
@@ -24,6 +25,9 @@ internal class UiNode(
   var isVisibleAttribute = true
   val look = Look(widget.control)
   val listenedEvents = mutableSetOf<String>()
+
+  /** The context menu and the drag and drop, set by the registry as it makes the node. */
+  var interactions: Interactions? = null
 
   val component: JComponent
     get() = widget.component

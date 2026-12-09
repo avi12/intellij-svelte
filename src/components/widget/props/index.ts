@@ -6,3 +6,4 @@ export type * from "./display.ts";
 export type * from "./input.ts";
 export type * from "./collection.ts";
 export type * from "./overlay.ts";
+export type * from "./interaction.ts";

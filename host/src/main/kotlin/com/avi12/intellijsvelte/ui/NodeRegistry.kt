@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.ui
 
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.ui.interaction.Interactions
 import com.avi12.intellijsvelte.ui.ops.ChildrenDiff
 import com.avi12.intellijsvelte.ui.paint.HostStateReporter
 import com.avi12.intellijsvelte.ui.style.StyleApplier
@@ -28,6 +29,7 @@ internal class NodeRegistry(
       )
     val node = UiNode(id, tag, WidgetFactory.create(tag, context))
     nodes[id] = node
+    node.interactions = Interactions(node.widget, context.emit)
     (node.widget as? CellOwner)?.let { cellOwners[id] = it }
     StyleApplier.applyCursor(node)
     HostStateReporter.install(node.widget.control) { name, payload -> emit(node, name, payload) }
@@ -72,6 +74,7 @@ internal class NodeRegistry(
     cellOwners.remove(id)
     node.parent?.let { setChildren(it, it.children - node) }
     node.children.forEach { it.parent = null }
+    node.interactions?.dispose()
     node.widget.dispose()
   }
 }

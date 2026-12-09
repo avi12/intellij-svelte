@@ -12,6 +12,7 @@ A 2D drawing surface painted by the IDE, with the web's canvas API.
   import { parsedHandler } from "#src/components/widget/payload.js";
   import type { CanvasProps } from "#src/components/widget/props/canvas.js";
   import { canvasPointerEventSchema, canvasWheelEventSchema } from "#src/protocol/areas/ui/canvas.js";
+  import Widget from "#src/components/widget/Widget.svelte";
   import { Tag } from "#src/protocol/names/tag.js";
   import { untrack } from "svelte";
 
@@ -116,4 +117,4 @@ A 2D drawing surface painted by the IDE, with the web's canvas API.
   }
 </script>
 
-<svelte:element this={Tag.CANVAS} bind:this={element} {...rest} {...events} {height} {width} />
+<Widget tag={Tag.CANVAS} {...rest} {...events} {height} {width} bind:element />

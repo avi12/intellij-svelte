@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.widgets.collection
 
+import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.ui.Attribute
@@ -15,9 +16,7 @@ import com.avi12.intellijsvelte.ui.paint.ScrollbarPainter
 import com.avi12.intellijsvelte.ui.paint.TextLook
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.widgets.input.NO_SELECTION
-import com.avi12.intellijsvelte.ui.widgets.input.SelectionReporter
 import com.avi12.intellijsvelte.ui.widgets.input.clampIndex
-import com.avi12.intellijsvelte.ui.widgets.input.selectedIndexPayload
 import com.intellij.ui.DoubleClickListener
 import com.intellij.ui.components.JBList
 import com.intellij.ui.components.JBScrollPane
@@ -44,11 +43,13 @@ internal class ListWidget(
   private val list = JBList(model)
   private val cells = CellStore()
   private val frame = CellFrame()
-  private val selection = SelectionReporter(context, EventName.SELECT)
+  private val selection = RowSelection(context)
   private var wantedIndex: Int? = null
+  private var wantedIndices: List<Int> = emptyList()
 
   private val pane = JBScrollPane(list)
   override val component: JComponent = pane
+  override val items = ListItems(list)
   override val control: JComponent
     get() = list
 
@@ -61,6 +62,14 @@ internal class ListWidget(
       Attribute.SELECTED_INDEX to {
         wantedIndex = it.intOrNull()
         select()
+      },
+      Attribute.MULTIPLE to {
+        list.selectionMode = selectionModeOf(it.booleanOrNull() == true)
+        select()
+      },
+      Attribute.SELECTED_INDICES to {
+        wantedIndices = it.intsOrEmpty()
+        select()
       }
     )
 
@@ -69,7 +78,7 @@ internal class ListWidget(
     list.cellRenderer = RowRenderer(list.cellRenderer)
     list.addListSelectionListener { event ->
       if (!event.valueIsAdjusting) {
-        selection.report(list.selectedIndex)
+        selection.report(list.selectedIndex, list.selectedIndices.toList())
       }
     }
     list.registerKeyboardAction({ activate() }, KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), JComponent.WHEN_FOCUSED)
@@ -106,6 +115,14 @@ internal class ListWidget(
   }
 
   private fun select() {
+    val isMultiple = list.selectionMode != ListSelectionModel.SINGLE_SELECTION
+    if (isMultiple) {
+      selection.applyQuietly {
+        list.selectedIndices = wantedIndices.filter { it < list.model.size }.toIntArray()
+        list.selectedIndex to list.selectedIndices.toList()
+      }
+      return
+    }
     val index = clampIndex(wantedIndex ?: NO_SELECTION, list.model.size)
     val isCleared = index == NO_SELECTION
     if (isCleared) {
@@ -113,14 +130,14 @@ internal class ListWidget(
     } else {
       list.selectedIndex = index
     }
-    selection.report(list.selectedIndex)
+    selection.report(list.selectedIndex, list.selectedIndices.toList())
   }
 
   private fun activate() {
     val index = list.selectedIndex
     val hasSelection = index != NO_SELECTION
     if (hasSelection) {
-      context.emit(EventName.ACTIVATE, selectedIndexPayload(index))
+      context.emit(EventName.ACTIVATE, rowsPayload(index, list.selectedIndices.toList()))
     }
   }
 
