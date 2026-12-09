@@ -1,5 +1,7 @@
 // `IDBRequest`, and the events that go from a request up to its transaction and database.
 
+import { failed, ok, type Outcome } from "#src/outcome/outcome.js";
+
 type IDBHandler = ((event: IDBEvent) => void) | null;
 
 /** An event of IndexedDB: `target` is the request it started at, and `preventDefault` keeps a transaction alive. */
@@ -35,12 +37,15 @@ export class IDBRequest<Result = unknown> extends EventTarget {
   error: DOMException | null = null;
   onsuccess: IDBHandler = null;
   onerror: IDBHandler = null;
+  /** How the request ended, or `undefined` while it is pending: one place for what `result` and `error` split. */
+  outcome: Outcome<Result, DOMException> | undefined = undefined;
 
   /** Ends the request with its result. */
   succeed(result: Result) {
     this.readyState = "done";
     this.result = result;
     this.error = null;
+    this.outcome = ok(result);
     emit({
       target: this,
       handler: this.onsuccess,
@@ -52,6 +57,7 @@ export class IDBRequest<Result = unknown> extends EventTarget {
   fail(error: DOMException) {
     this.readyState = "done";
     this.error = error;
+    this.outcome = failed(error);
     const event = new IDBEvent("error", this);
     emit({
       target: this,

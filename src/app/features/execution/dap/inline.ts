@@ -5,6 +5,7 @@ import { PassThrough } from "node:stream";
 
 import { z } from "zod";
 
+import { assertNever, failed, ok, type Outcome, OutcomeKind } from "#src/outcome/outcome.js";
 import type {
   Debugger,
   DebuggerFactory,
@@ -56,6 +57,24 @@ const STEPS: ReadonlyMap<string, Step> = new Map([
   ["stepIn", "stepInto"],
   ["stepOut", "stepOut"]
 ]);
+
+/** The `success` and `body` or `message` of a response, from how the request ended. */
+function responseFields(outcome: Outcome<unknown>) {
+  switch (outcome.kind) {
+    case OutcomeKind.OK:
+      return {
+        success: true,
+        body: outcome.value
+      };
+    case OutcomeKind.FAILED:
+      return {
+        success: false,
+        message: outcome.reason
+      };
+    default:
+      return assertNever(outcome);
+  }
+}
 
 function handles<Value>() {
   const values = new Map<number, Value>();
@@ -265,13 +284,12 @@ export function openInline(create: DebuggerFactory) {
   }
 
   function respond({ seq, command, body, error }: { seq: number; command: string; body?: unknown; error?: unknown }) {
-    const isFailed = error !== undefined;
+    const outcome = error === undefined ? ok(body) : failed(error instanceof Error ? error.message : String(error));
     send({
       type: DapMessageType.RESPONSE,
       request_seq: seq,
       command,
-      success: !isFailed,
-      ...(isFailed ? { message: error instanceof Error ? error.message : String(error) } : { body })
+      ...responseFields(outcome)
     });
   }
 
