@@ -12,6 +12,7 @@ import { isTemplateModule, templateSchema } from "./template.ts";
 function planned({ name, title = name }: { name: string; title?: string }) {
   return {
     name,
+    moduleTypeId: `com.example.${name}`,
     file: `/p/${name}.projecttemplate.svelte`,
     title,
     description: undefined,
@@ -32,7 +33,10 @@ test("a template's class and extension depend on its name only, so adding or rem
   const path = `${file}/ProjectTemplate_my_lib.kt`;
   assert.deepEqual(one[path], both[path]);
   assert.equal(Object.keys(one).length, 1);
-  assert.equal(projectTemplateKind.pluginXml([planned({ name: "my-lib" })]).extensions.length, 1);
+  // The generator of small IDEs, and the module type whose builder IntelliJ IDEA's wizard lists
+  const registered = projectTemplateKind.pluginXml([planned({ name: "my-lib" })]).extensions.join("\n");
+  assert.match(registered, /<directoryProjectGenerator /u);
+  assert.match(registered, /<moduleType id="com\.example\.my-lib" /u);
 });
 
 test("an edited title changes only the property the host reads again", () => {
