@@ -7,7 +7,7 @@ use crate::contract::{LSP_FOLDER, PLUGIN_XML_FILE, RESOURCES, TEXTMATE_FOLDER, U
 use crate::host::descriptor::{
     changed_identity, has_same_dependencies, restart_reason, without_dependencies,
 };
-use crate::host::snapshot::Host;
+use crate::host::snapshot::{is_applied_script, Host};
 
 /// The folders of the main source set, as `host/build.gradle.kts` puts it together.
 const CODE_FOLDERS: [&str; 6] = [
@@ -20,7 +20,7 @@ const CODE_FOLDERS: [&str; 6] = [
 ];
 /// What no running plugin holds: the tests, and the agent the next sandbox starts with.
 const INERT_FOLDERS: [&str; 3] = ["src/test/", "src/testFixtures/", "src/hotswap/"];
-/// The build's settings and script: what they change for a development run is how its classes
+/// The build's settings and script, and the scripts it applies (`gradle/*.gradle.kts`): what they change for a development run is how its classes
 /// compile, so the rebuilt ones are swapped in.
 const COMPILE_SETTINGS: [&str; 2] = ["gradle.properties", "build.gradle.kts"];
 /// A theme and its colour scheme, which a running host reads again by itself.
@@ -79,7 +79,9 @@ impl Plan {
 }
 
 fn is_code_file(file: &str) -> bool {
-    COMPILE_SETTINGS.contains(&file) || CODE_FOLDERS.iter().any(|folder| file.starts_with(folder))
+    COMPILE_SETTINGS.contains(&file)
+        || is_applied_script(file)
+        || CODE_FOLDERS.iter().any(|folder| file.starts_with(folder))
 }
 
 fn is_applied_file(file: &str) -> bool {
