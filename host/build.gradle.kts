@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import java.security.MessageDigest
 import java.util.zip.ZipFile
 
@@ -29,6 +30,20 @@ val hasJcef =
   }
 val browserSources = if (hasJcef.get()) "src/jcef/kotlin" else "src/nojcef/kotlin"
 
+// The plugins of `declarative.depends`, as `id` or `id:version`: bundled ones are the IDE's, the rest the Marketplace's
+val pluginDependencies =
+  providers
+    .gradleProperty("pluginDependencies")
+    .orNull
+    ?.split(',')
+    .orEmpty()
+val bundledByIde: Set<String> by lazy {
+  val info = JsonSlurper().parse(file("${ideHome.get()}/product-info.json")) as Map<*, *>
+  val layout = (info["layout"] as List<*>).filterIsInstance<Map<*, *>>()
+  (info["bundledPlugins"] as List<*>).map { it.toString() }.toSet() +
+    layout.filter { it["kind"] != "moduleV2" }.map { it["name"].toString() }
+}
+
 repositories {
   mavenCentral()
   intellijPlatform {
@@ -41,6 +56,14 @@ dependencies {
     local(ideHome.get())
     // Bundled plugins the classes generated from the config compile against (TextMate, for `languages`)
     bundledPlugins(providers.gradleProperty("bundledPlugins").map { it.split(',') }.orElse(emptyList()))
+    for (dependency in pluginDependencies) {
+      val id = dependency.substringBefore(':')
+      when {
+        id in bundledByIde -> bundledPlugin(id)
+        id != dependency -> plugin(dependency)
+        else -> compatiblePlugin(id)
+      }
+    }
     // Classes of the platform's modules (VCS, coverage, spell checker...) that extension shims extend and the host's
     // own adapters use, which the platform's compile classpath leaves out; at run time the IDE provides them
     compileOnly(fileTree("${ideHome.get()}/lib") { include("*.jar") })
@@ -285,6 +308,8 @@ if (userFolder.asFile.isDirectory) {
     userLines("repositories.txt").forEach { maven(it) }
   }
   val userCode = sourceSets.create("userCode")
+  // What the host compiles against: the IDE, the bundled plugins and the Marketplace ones
+  userCode.compileClasspath += sourceSets.main.get().compileClasspath
   userCode.java.setSrcDirs(listOf(userFolder.dir("sources")))
   kotlin.sourceSets.named("userCode") { kotlin.setSrcDirs(listOf(userFolder.dir("sources"))) }
   val userJars = fileTree(userFolder.dir("jars")) { include("*.jar") }
@@ -295,7 +320,6 @@ if (userFolder.asFile.isDirectory) {
     dependencies.add(direct.name, it)
   }
   dependencies.add("userCodeImplementation", userJars)
-  dependencies.add("userCodeCompileOnly", fileTree("${ideHome.get()}/lib") { include("*.jar") })
   // The IDE has its own copies, and a second one breaks against it
   configurations.named("userCodeImplementation") {
     exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
@@ -319,6 +343,9 @@ if (userFolder.asFile.isDirectory) {
     classPath.from(userJar, configurations["userCodeRuntimeClasspath"])
     typed.from(userJar, userJars, direct)
     output.set(layout.projectDirectory.dir(".intellijPlatform/java"))
+    plugins.set(pluginDependencies.map { it.substringBefore(':') })
+    pluginJars.from(sourceSets.main.get().compileClasspath)
+    ide.set(ideHome.get())
   }
 }
 
@@ -377,11 +404,44 @@ abstract class UserClassPath : DefaultTask() {
   @get:Internal
   abstract val output: DirectoryProperty
 
+  @get:Input
+  abstract val plugins: ListProperty<String>
+
+  @get:Classpath
+  abstract val pluginJars: ConfigurableFileCollection
+
+  @get:Input
+  abstract val ide: Property<String>
+
   @TaskAction
   fun write() {
     val folder = output.get().asFile
     folder.resolve("typed.txt").also { folder.mkdirs() }.writeText(copied(folder, typed.files))
     folder.resolve("classpath.txt").writeText(copied(folder, classPath.files))
+    folder.resolve("plugins.txt").writeText(located(plugins.get()))
+  }
+
+  /** Each plugin with the folder a running IDE can load it from; none for one the IDE bundles. */
+  private fun located(ids: List<String>): String {
+    val outsideIde = pluginJars.files.filter { it.extension == "jar" && !it.startsWith(File(ide.get())) }
+    val folders =
+      outsideIde
+        .mapNotNull { jar ->
+          val descriptor =
+            ZipFile(jar).use { zip ->
+              zip.getEntry("META-INF/plugin.xml")?.let { zip.getInputStream(it).reader().readText() }
+            } ?: return@mapNotNull null
+          val id = Regex("""<(?:id|name)>\s*([^<]+?)\s*</(?:id|name)>""").find(descriptor)?.groupValues?.get(1)
+          val isInLib = jar.parentFile.name == "lib"
+          val folder =
+            if (isInLib) {
+              jar.parentFile.parentFile
+            } else {
+              jar
+            }
+          id?.let { it to folder.invariantSeparatorsPath }
+        }.toMap()
+    return ids.joinToString("") { id -> "$id\t${folders[id].orEmpty()}\n" }
   }
 
   private fun copied(

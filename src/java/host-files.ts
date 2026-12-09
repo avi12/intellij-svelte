@@ -3,9 +3,7 @@ import path from "node:path";
 
 import { USER_CODE_FOLDER, UserCodeEntry } from "#src/pipeline/host/host-contract.js";
 
-import type { JavaConfig } from "./config.ts";
-
-const SOURCE_FILE = /\.(?:java|kt)$/u;
+import { type JavaConfig, SOURCE_FILE } from "./config.ts";
 
 function copySources({ from, to }: { from: string; to: string }) {
   const isFolder = existsSync(from) && statSync(from).isDirectory();

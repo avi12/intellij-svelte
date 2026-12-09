@@ -9,6 +9,7 @@ import { DEV_CONTRIBUTIONS_FILE, OPTIONAL_DESCRIPTOR } from "#src/pipeline/host/
 
 import { identityOf, splitForDevelopment, withOptionalDependencies } from "./dev-descriptor.ts";
 import { resourceDigests } from "./dev-resources.ts";
+import { type UserCode, userContributions, withOptionalPlugins } from "./dev-user-code.ts";
 
 /** A descriptor an optional dependency names (`config-file`), which `declarative.depends` writes beside plugin.xml. */
 function isOptionalDescriptor(file: PlannedFile): file is Extract<PlannedFile, { text: string }> {
@@ -28,6 +29,7 @@ export async function developmentDescriptor({
   declaredFiles,
   entrypointFiles,
   pointDescriptors,
+  userCode,
   pluginBundle
 }: {
   pluginXml: string;
@@ -35,6 +37,8 @@ export async function developmentDescriptor({
   /** The resources the entrypoints write (a theme's JSON), which an extension names like a declared one. */
   entrypointFiles: readonly PlannedFile[];
   pointDescriptors: readonly PointDescriptor[];
+  /** `java/plugin.xml` and the plugins the code compiles against. */
+  userCode?: UserCode;
   /** `declarative.resourceBundle`. */
   pluginBundle: string | undefined;
 }) {
@@ -76,12 +80,21 @@ export async function developmentDescriptor({
   const contributions = [
     ...main.contributions,
     ...optional.flatMap(({ split }) => split?.contributions ?? []),
-    ...points.contributions
+    ...points.contributions,
+    ...(userCode
+      ? userContributions({
+          userCode,
+          facts
+        })
+      : [])
   ];
   return {
     pluginXml: withOptionalDependencies({
       pluginXml: withPointDependencies({
-        pluginXml: main.pluginXml,
+        pluginXml: withOptionalPlugins({
+          pluginXml: main.pluginXml,
+          plugins: userCode?.dependencies ?? []
+        }),
         descriptors: points.kept
       }),
       plugins: model.extensionPoints.map(point => point.declaringPlugin)

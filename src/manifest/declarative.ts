@@ -23,6 +23,8 @@ const dependencySchema = z
   .strictObject({
     /** The id of the plugin or module, like `com.intellij.css` or `com.intellij.modules.lsp`. */
     plugin: z.string().min(1),
+    /** The Marketplace version to compile and develop against; without it, the newest one the IDE accepts. */
+    version: z.string().min(1).optional(),
     /** The plugin still loads where the dependency is absent; what needs it goes in `extensions` or `configFile`. */
     isOptional: z.boolean().default(false),
     /** Extensions registered only where the dependency is present; the build writes their descriptor. */

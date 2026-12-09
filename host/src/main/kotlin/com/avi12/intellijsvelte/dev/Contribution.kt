@@ -32,12 +32,14 @@ internal data class Contribution(
   /** Changes with the content of the resource files the element names; absent when it names none. */
   val resourceStamp: String? = null,
   /** Changes when a class the element names is swapped in a new shape, so it is registered again. */
-  val classStamp: String? = null
+  val classStamp: String? = null,
+  /** Set for an element of `java/plugin.xml`: changes with the code, which a loader of its own holds. */
+  val userStamp: String? = null
 ) {
   /** Two contributions are one registration when they say, and read, the same thing. */
   val key: String
     get() {
-      val stamps = listOf(pointStamp, resourceStamp, classStamp).joinToString(" ") { it.orEmpty() }
+      val stamps = listOf(pointStamp, resourceStamp, classStamp, userStamp).joinToString(" ") { it.orEmpty() }
       return "${kind.wireName} ${point.orEmpty()} $xml $stamps"
     }
 

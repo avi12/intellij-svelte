@@ -120,7 +120,10 @@ internal class ContributionRegistry(
   }
 
   private val Contribution.isOfProject: Boolean
-    get() = kind == ContributionKind.PROJECT_LISTENER || area == PROJECT_AREA
+    get() {
+      val isProjectService = point == ServicePoint.PROJECT.pointName
+      return kind == ContributionKind.PROJECT_LISTENER || area == PROJECT_AREA || isProjectService
+    }
 
   private fun register(
     contribution: Contribution,
@@ -128,14 +131,27 @@ internal class ContributionRegistry(
     projects: List<Project>
   ) {
     when (contribution.kind) {
-      ContributionKind.EXTENSION -> registerAndStart(contribution, disposable, projects)
+      ContributionKind.EXTENSION -> {
+        registerAndStart(contribution, disposable, projects)
+      }
 
-      ContributionKind.ACTION -> registerAction(contribution, plugin, disposable)
+      ContributionKind.ACTION -> {
+        registerAction(contribution, plugin, disposable)
+      }
 
-      ContributionKind.EXTENSION_POINT -> ownPoints.register(contribution, plugin, disposable, projects)
+      ContributionKind.EXTENSION_POINT -> {
+        ownPoints.register(
+          contribution,
+          contribution.descriptorOf(plugin),
+          disposable,
+          projects
+        )
+      }
 
       ContributionKind.APPLICATION_LISTENER,
-      ContributionKind.PROJECT_LISTENER -> subscribeListener(contribution, disposable, projects)
+      ContributionKind.PROJECT_LISTENER -> {
+        subscribeListener(contribution, disposable, projects)
+      }
     }
   }
 

@@ -2,7 +2,6 @@ package com.avi12.intellijsvelte.dev.register
 
 import com.avi12.intellijsvelte.cosmetics.IconResolver
 import com.avi12.intellijsvelte.dev.Contribution
-import com.avi12.intellijsvelte.dev.pluginLoader
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.actionSystem.ActionManager
 import com.intellij.openapi.actionSystem.AnAction
@@ -32,10 +31,12 @@ private enum class GroupAnchor(
   }
 }
 
-private fun newAction(element: Element): AnAction {
+private fun newAction(
+  element: Element,
+  loader: ClassLoader
+): AnAction {
   val className = element.getAttributeValue("class") ?: error("names no class (class=\"...\")")
-  val action =
-    instantiate(pluginLoader.loadClass(className), null) as? AnAction ?: error("$className is not an AnAction")
+  val action = instantiate(loader.loadClass(className), null) as? AnAction ?: error("$className is not an AnAction")
   val presentation = action.templatePresentation
   element.getAttributeValue("text")?.let { presentation.text = it }
   element.getAttributeValue("description")?.let { presentation.description = it }
@@ -43,11 +44,14 @@ private fun newAction(element: Element): AnAction {
   return action
 }
 
-private fun newGroup(element: Element): AnAction {
+private fun newGroup(
+  element: Element,
+  loader: ClassLoader
+): AnAction {
   val className = element.getAttributeValue("class")
   val hasClass = className != null
   if (hasClass) {
-    val group = instantiate(pluginLoader.loadClass(className), null)
+    val group = instantiate(loader.loadClass(className), null)
     return group as? AnAction ?: error("$className is not an AnAction")
   }
   val isPopup = element.getAttributeValue("popup") == "true"
@@ -96,8 +100,8 @@ internal fun registerAction(
   val id = element.getAttributeValue("id") ?: error("<${element.name}> has no id")
   val action =
     when (element.name) {
-      "action" -> newAction(element)
-      "group" -> newGroup(element)
+      "action" -> newAction(element, contribution.loader)
+      "group" -> newGroup(element, contribution.loader)
       else -> error("<${element.name}> is neither an <action> nor a <group>")
     }
   val manager = ActionManager.getInstance()

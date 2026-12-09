@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+/** A file the plugin's own code is made of. */
+export const SOURCE_FILE = /\.(?:java|kt)$/u;
 const MOVING_VERSION = /[+[\](),]|-SNAPSHOT$|^latest\./u;
 const COORDINATE = /^[\w.-]+:[\w.-]+:[^:\s]+(?::[\w.-]+)?$/u;
 const coordinateSchema = z
@@ -11,11 +13,12 @@ const coordinateSchema = z
   );
 
 /**
- * `java` in `intellij-svelte.config.ts`: Java and Kotlin code the plugin calls through `intellij-svelte/bridge`.
+ * `java` in `intellij-svelte.config.ts`: the plugin's last resort, Java and Kotlin code it calls through
+ * `intellij-svelte/bridge` or registers in `java/plugin.xml`. A `java/` folder counts with no config.
  *
  * - `dependencies`: Maven coordinates with exact versions.
  * - `jars`: jar files of the project.
- * - `sources`: a folder of the plugin's own `.java` and `.kt` files.
+ * - `sources`: a folder of the plugin's own `.java` and `.kt` files, `java` when it has any.
  * - `repositories`: Maven repositories beyond Maven Central.
  */
 export const javaSchema = z.strictObject({

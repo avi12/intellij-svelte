@@ -2,7 +2,6 @@ package com.avi12.intellijsvelte.dev.register
 
 import com.avi12.intellijsvelte.dev.Contribution
 import com.avi12.intellijsvelte.dev.ContributionKind
-import com.avi12.intellijsvelte.dev.pluginLoader
 import com.avi12.intellijsvelte.ide.subscribeUntyped
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
@@ -14,7 +13,10 @@ import com.intellij.util.messages.Topic
 private fun topicOf(contribution: Contribution): Topic<*> {
   val holder = contribution.topicClass ?: error("its topic is unknown to the IDE's metadata")
   val field = contribution.topicField ?: error("its topic is unknown to the IDE's metadata")
-  return pluginLoader.loadClass(holder).getField(field).get(null) as? Topic<*>
+  return contribution.loader
+    .loadClass(holder)
+    .getField(field)
+    .get(null) as? Topic<*>
     ?: error("$holder.$field is not a message bus topic")
 }
 
@@ -26,7 +28,7 @@ internal fun subscribeListener(
 ) {
   val element = JDOMUtil.load(contribution.xml)
   val className = element.getAttributeValue("class") ?: error("names no class (class=\"...\")")
-  val type = pluginLoader.loadClass(className)
+  val type = contribution.loader.loadClass(className)
   val topic = topicOf(contribution)
   val isProjectListener = contribution.kind == ContributionKind.PROJECT_LISTENER
   val buses: List<Pair<MessageBus, Project?>> =

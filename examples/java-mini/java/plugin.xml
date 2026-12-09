@@ -1,0 +1,7 @@
+<idea-plugin>
+  <actions>
+    <action id="com.avi12.javamini.About" class="com.avi12.javamini.AboutAction" text="About Java Mini">
+      <add-to-group group-id="ToolsMenu"/>
+    </action>
+  </actions>
+</idea-plugin>

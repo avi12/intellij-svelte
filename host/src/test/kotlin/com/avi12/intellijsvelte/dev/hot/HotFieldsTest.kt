@@ -62,6 +62,31 @@ private val SECOND =
       "greeting, \"\" + sizes[0], \"\" + unset)"
   )
 
+// As a run configuration is: copied by `Object.clone()`, then each copy edited on its own
+private val CLONEABLE =
+  mapOf(
+    WIDGET to
+      """
+      package fixture;
+
+      public class Widget implements Cloneable {
+        private int count;
+
+        public void bump() {
+          count++;
+        }
+
+        public Object copy() throws CloneNotSupportedException {
+          return clone();
+        }
+
+        public String describe() {
+          return "" + count;
+        }
+      }
+      """.trimIndent()
+  )
+
 class HotFieldsTest {
   @TempDir
   lateinit var folder: Path
@@ -70,6 +95,20 @@ class HotFieldsTest {
 
   private fun RedefinedJvm.widget(name: String): Any =
     loadClass(WIDGET).getConstructor(String::class.java).newInstance(name)
+
+  @Test
+  fun `a clone has its own copy of the fields`() {
+    val jvm = RedefinedJvm(folder)
+    jvm.take(CLONEABLE)
+    val original = jvm.loadClass(WIDGET).getConstructor().newInstance()
+    original.call("bump")
+    val clone = requireNotNull(original.call("copy"))
+
+    clone.call("bump")
+
+    assertEquals("1", original.call("describe"))
+    assertEquals("2", clone.call("describe"))
+  }
 
   @Test
   fun `fields added to a class reach the objects that already live`() {

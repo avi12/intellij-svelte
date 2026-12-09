@@ -19,6 +19,7 @@ internal object DevField {
   const val POINT_STAMP = "pointStamp"
   const val RESOURCE_STAMP = "resourceStamp"
   const val STAMP = "stamp"
+  const val USER_STAMP = "userStamp"
   const val RESOURCES = "resources"
   const val APP_FILES = "appFiles"
   const val IS_CODE_OLD = "isCodeOld"
