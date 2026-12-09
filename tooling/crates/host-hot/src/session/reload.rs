@@ -104,6 +104,7 @@ impl Session<'_> {
 
     fn reload(&mut self) -> Result<()> {
         let started = Instant::now();
+        let prepared = Instant::now();
         let report = match prepare::again(self.options, self.priority, &self.report)? {
             Prepared::Ready(report) => {
                 // The code builds again: the same error later is news
@@ -120,6 +121,7 @@ impl Session<'_> {
                 return Ok(());
             }
         };
+        println!("  Prepare: {:.1} s", prepared.elapsed().as_secs_f64());
         self.report.sources = report.sources;
         self.report.non_dynamic_points = report.non_dynamic_points;
         let after = snapshot::read(&self.report.host_directory);
