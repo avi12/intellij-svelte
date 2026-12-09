@@ -4,6 +4,8 @@ import { ideLink } from "#src/ide/connection.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 const PROPERTY_KEY = "intellij-svelte.storage";
+/** A key of its own, so a change another project made reaches the right area. */
+const SYNC_PROPERTY_KEY = "intellij-svelte.storage.sync";
 const entriesSchema = z.record(z.string(), z.string());
 
 /** What changed under one key of a `Storage`; a side is left out where the key was not there. */
@@ -27,13 +29,21 @@ export function applyPropertyChange({ key, value }: { key: string; value: string
   if (key === PROPERTY_KEY) {
     localStorage.receive(value);
   }
+
+  if (key === SYNC_PROPERTY_KEY) {
+    syncStorage.receive(value);
+  }
 }
 
-/** Where a storage area is kept: nowhere (the session), the IDE (every project) or the open project. */
+/**
+ * Where a storage area is kept: nowhere (the session), the IDE (every project), the open project, or the IDE's
+ * settings that Settings Sync carries to the user's other machines.
+ */
 export const StorageScope = {
   SESSION: "session",
   APPLICATION: "application",
-  PROJECT: "project"
+  PROJECT: "project",
+  SYNC: "sync"
 } as const;
 
 /** One of `StorageScope`'s values. */
@@ -167,9 +177,11 @@ export class Storage {
   }
 
   private get property() {
+    const isRoaming = this.scope === StorageScope.SYNC;
     return {
-      key: PROPERTY_KEY,
-      isGlobal: this.scope === StorageScope.APPLICATION
+      key: isRoaming ? SYNC_PROPERTY_KEY : PROPERTY_KEY,
+      isGlobal: this.scope !== StorageScope.PROJECT,
+      isRoaming
     };
   }
 
@@ -209,13 +221,23 @@ export const sessionStorage = new Storage(StorageScope.SESSION);
  */
 export const projectStorage = new Storage(StorageScope.PROJECT);
 
+/**
+ * What `chrome.storage.sync` keeps: every project's, and carried to the user's other machines by the IDE's
+ * Settings Sync.
+ *
+ * @example
+ *   syncStorage.setItem("accent", "teal");
+ */
+export const syncStorage = new Storage(StorageScope.SYNC);
+
 const AREAS: Readonly<Record<StorageScope, Storage>> = {
   [StorageScope.SESSION]: sessionStorage,
   [StorageScope.APPLICATION]: localStorage,
-  [StorageScope.PROJECT]: projectStorage
+  [StorageScope.PROJECT]: projectStorage,
+  [StorageScope.SYNC]: syncStorage
 };
 
-/** The storage area of a scope: `localStorage` for the IDE's, `projectStorage` for the project's, `sessionStorage` for neither. */
+/** The storage area of a scope: `localStorage` for the IDE's, `projectStorage` for the project's, `syncStorage` for the roaming one, `sessionStorage` for none. */
 export function storageOf(scope: StorageScope) {
   return AREAS[scope];
 }
@@ -227,5 +249,5 @@ export function storageOf(scope: StorageScope) {
  *   await loadStorage();
  */
 export async function loadStorage() {
-  await Promise.all([localStorage.load(), projectStorage.load()]);
+  await Promise.all([localStorage.load(), projectStorage.load(), syncStorage.load()]);
 }

@@ -58,7 +58,8 @@ test("runProvider hands the provider the document and answers nothing for a prov
       path: PATH,
       languageId: "markdown",
       text: "x",
-      version: 1
+      version: 1,
+      options: {}
     }
   ]);
 });

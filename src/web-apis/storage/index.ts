@@ -6,5 +6,5 @@ export type { StorageArea, StorageChange, StorageChanges, StorageKeys } from "./
 export { credentials, PasswordCredential } from "./credentials.ts";
 export type { CredentialRequestOptions, PasswordCredentialData } from "./credentials.ts";
 export { CredentialType, StorageAreaName } from "./enums.ts";
-export { localStorage, projectStorage, sessionStorage, Storage, StorageScope } from "./storage.ts";
+export { localStorage, projectStorage, sessionStorage, Storage, StorageScope, syncStorage } from "./storage.ts";
 export type { StorageItemChange, StorageListener } from "./storage.ts";

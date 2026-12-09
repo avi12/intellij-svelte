@@ -3,10 +3,10 @@ package com.avi12.intellijsvelte.properties
 import com.intellij.openapi.project.Project
 import com.intellij.util.messages.Topic
 
-/** A value of the IDE-wide store was written, by the app of [origin]. */
+/** A value of an IDE-wide store was written, by the app of [origin]; none when Settings Sync brought it. */
 internal fun interface PropertyChanges {
   fun changed(
-    origin: Project,
+    origin: Project?,
     key: String,
     value: String
   )

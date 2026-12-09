@@ -1,10 +1,11 @@
 // The closed sets of chrome.storage, navigator.credentials and chrome.alarms, which `intellij-svelte/enums` hands plugins.
 
-/** The areas of `storage`, as `storage.onChanged` names them; `PROJECT` is the IDE's own, beside Chrome's two. */
+/** The areas of `storage`, as `storage.onChanged` names them; `PROJECT` is the IDE's own, beside Chrome's three. */
 export const StorageAreaName = {
   LOCAL: "local",
   SESSION: "session",
-  PROJECT: "project"
+  PROJECT: "project",
+  SYNC: "sync"
 } as const;
 
 /** One of `StorageAreaName`'s values. */

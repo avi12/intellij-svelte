@@ -35,8 +35,9 @@ function readStored(raw: string | null) {
  * const { isCompact } = settings.get();
  *
  * @param options - The `schema` (an object whose every setting has a default); the `scope`, the IDE's
- *   (`StorageScope.APPLICATION`, the default) or the open project's (`StorageScope.PROJECT`); and the `key` the
- *   object is stored under, for a plugin with more than one.
+ *   (`StorageScope.APPLICATION`, the default), the open project's (`StorageScope.PROJECT`) or one Settings Sync
+ *   carries to the user's other machines (`StorageScope.SYNC`); and the `key` the object is stored under, for a
+ *   plugin with more than one.
  * @returns `get()`, `set(partial)` and `subscribe(listener)`, which hears the settings now and after every `set`,
  *   and returns what stops it.
  */

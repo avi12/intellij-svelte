@@ -13,24 +13,46 @@ import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
 import com.intellij.ide.util.PropertiesComponent
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.components.service
 
-/** Named strings in the IDE's own store: the project's, or the one every project shares when `isGlobal` is set. */
+/**
+ * Named strings in the IDE's own store: the project's, or the one every project shares when `isGlobal` is set;
+ * `isRoaming` keeps one where Settings Sync carries it.
+ */
 internal fun propertyHandlers(context: IdeContext): Map<String, IdeHandler> {
-  fun store(data: JsonValue): PropertiesComponent {
-    val isGlobal = data.member(Field.IS_GLOBAL).booleanOrNull() ?: false
-    return PropertiesComponent.getInstance().takeIf { isGlobal } ?: PropertiesComponent.getInstance(context.project)
+  fun JsonValue.isSet(field: String) = member(field).booleanOrNull() == true
+
+  fun store(isGlobal: Boolean): PropertiesComponent =
+    PropertiesComponent.getInstance().takeIf { isGlobal } ?: PropertiesComponent.getInstance(context.project)
+
+  fun read(data: JsonValue): String? {
+    val key = data.requireString(Field.KEY)
+    if (data.isSet(Field.IS_ROAMING)) {
+      return service<RoamingProperties>().valueOf(key)
+    }
+    return store(data.isSet(Field.IS_GLOBAL)).getValue(key)
+  }
+
+  fun write(data: JsonValue) {
+    val key = data.requireString(Field.KEY)
+    val value = data.requireString(Field.VALUE)
+    val isRoaming = data.isSet(Field.IS_ROAMING)
+    val isGlobal = data.isSet(Field.IS_GLOBAL)
+    if (isRoaming) {
+      service<RoamingProperties>().setValue(key, value)
+    } else {
+      store(isGlobal).setValue(key, value)
+    }
+    val isShared = isRoaming || isGlobal
+    if (isShared) {
+      publisher().changed(origin = context.project, key = key, value = value)
+    }
   }
   forwardOtherProjects(context)
   return mapOf(
-    MessageType.READ_PROPERTY to { data -> store(data).getValue(data.requireString(Field.KEY)).toJson() },
+    MessageType.READ_PROPERTY to { data -> read(data).toJson() },
     MessageType.WRITE_PROPERTY to { data ->
-      val key = data.requireString(Field.KEY)
-      val value = data.requireString(Field.VALUE)
-      store(data).setValue(key, value)
-      val isGlobal = data.member(Field.IS_GLOBAL).booleanOrNull() == true
-      if (isGlobal) {
-        publisher().changed(origin = context.project, key = key, value = value)
-      }
+      write(data)
       JsonNull
     }
   )
