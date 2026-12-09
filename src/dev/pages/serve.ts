@@ -23,9 +23,26 @@ export interface PagesOptions {
   publicFolder?: string;
   /** URL path suffixes answered by one file each. */
   routes?: Readonly<Record<string, string>>;
+  /**
+   * A module that makes JavaScript or CSS of files that are no component, read again as it changes. Its default
+   * export takes `{ id, source }` and returns `{ code, inputs }`, `{ css, inputs }` or nothing to leave the file as is.
+   */
+  transform?: string;
+  /** Suffixes of script files that go to `transform` instead of being only type stripped. */
+  compile?: readonly string[];
 }
 
-function serverArguments({ root, pages, port, alias = {}, watch = [], publicFolder, routes = {} }: PagesOptions) {
+function serverArguments({
+  root,
+  pages,
+  port,
+  alias = {},
+  watch = [],
+  publicFolder,
+  routes = {},
+  transform,
+  compile = []
+}: PagesOptions) {
   function pairs({ flag, record }: { flag: string; record: Readonly<Record<string, string>> }) {
     return Object.entries(record).flatMap(([name, value]) => [flag, `${name}=${value}`]);
   }
@@ -44,6 +61,8 @@ function serverArguments({ root, pages, port, alias = {}, watch = [], publicFold
     }),
     watch.flatMap(folder => ["--watch", folder]),
     publicFolder === undefined ? [] : ["--public", publicFolder],
+    transform === undefined ? [] : ["--transform", transform],
+    compile.flatMap(suffix => ["--compile", suffix]),
     pairs({
       flag: "--route",
       record: routes

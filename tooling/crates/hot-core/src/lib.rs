@@ -47,6 +47,59 @@ pub fn rewrite_imports(
     )
 }
 
+/// Returns served `JavaScript` whose imports of what `is_commonjs` names read their bindings off the
+/// default export, which is all a bundler gives of a `CommonJS` module: for a host that serves
+/// such dependencies as ES modules. `export * from` one takes the names `names_of` gives.
+///
+/// # Errors
+///
+/// When the code does not parse.
+pub fn bind_commonjs(
+    id: &ModuleId,
+    code: &str,
+    is_commonjs: impl Fn(&str) -> bool,
+    names_of: impl Fn(&str) -> Vec<String>,
+) -> Result<String> {
+    code::transform::interop::bind_commonjs(id, code, is_commonjs, names_of)
+}
+
+/// Returns served `JavaScript` that reads each name it imports from what `is_live` names as a
+/// property of that module's default export, at every use: for a default export that always has
+/// the names of the newest version, such as a CSS module's.
+///
+/// # Errors
+///
+/// When the code does not parse.
+pub fn bind_live(id: &ModuleId, code: &str, is_live: impl Fn(&str) -> bool) -> Result<String> {
+    code::transform::live::bind_live(id, code, is_live)
+}
+
+/// The `jsxImportSource` of the `tsconfig.json` in `root`.
+pub fn jsx_import_source(root: &Path) -> Option<String> {
+    files::resolve::jsx_import_source(root)
+}
+
+/// Whether the file of a dependency is `CommonJS`, so a host that bundles it must
+/// [`bind_commonjs`] the imports of it.
+pub fn is_commonjs(file: &Path, code: &str) -> bool {
+    code::transform::interop::is_commonjs(file, code)
+}
+
+/// A script as `JavaScript`, its imports as written: for a host that is asked to compile one.
+///
+/// # Errors
+///
+/// When the code does not parse.
+pub fn strip_types(id: &ModuleId, source: &str) -> Result<String> {
+    let extension = id.as_path().extension().and_then(|found| found.to_str());
+    let language = match extension {
+        Some("tsx") => code::transform::Language::Tsx,
+        Some("ts" | "mts") => code::transform::Language::TypeScript,
+        _ => code::transform::Language::JavaScript,
+    };
+    code::transform::transform(id, source, language, &Defines::default(), None)
+}
+
 /// Serves a project to the host: reads its messages from `input`, one JSON value per line, and
 /// writes the server's to `output`. Returns once `input` ends.
 ///

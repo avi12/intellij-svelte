@@ -12,7 +12,10 @@ console.log = console.error;
 // `svelte-settings.mjs`, which the server passes along: this script has no folder to import it from
 const SHARED = `data:text/javascript,${encodeURIComponent(process.env.WEB_HOT_SETTINGS)}`;
 const { createSvelteSettings } = await import(SHARED);
-const settings = createSvelteSettings(root);
+const settings = createSvelteSettings({
+  root,
+  transform: process.env.WEB_HOT_TRANSFORM
+});
 
 async function loadCompiler() {
   const compiler = await import(pathToFileURL(require.resolve("svelte/compiler")).href);
@@ -21,7 +24,17 @@ async function loadCompiler() {
 
 const compiling = loadCompiler();
 
-async function build({ id, source }) {
+/** `kind` is `svelte` for a component or rune module, `transform` or `names` for what the settings' thread does. */
+async function build({ id, source, kind, jsxImportSource }) {
+  if (kind !== "svelte") {
+    return settings.process({
+      id,
+      source,
+      jsxImportSource,
+      task: kind
+    });
+  }
+
   const options = {
     dev: true,
     generate: "client"
@@ -51,14 +64,16 @@ async function build({ id, source }) {
   };
 }
 
-createInterface({ input: process.stdin }).on("line", async line => {
-  const { requestId, id, source } = JSON.parse(line);
+const requests = createInterface({ input: process.stdin });
+// The server holds the other end: once it is gone, nothing waits for an answer, and a preprocessor that never
+// finishes must not keep this process alive
+requests.on("close", () => process.exit());
+requests.on("line", async line => {
+  const { requestId, ...job } = JSON.parse(line);
+  const { id } = job;
   let answer;
   try {
-    const { warnings = [], ...built } = await build({
-      id,
-      source
-    });
+    const { warnings = [], ...built } = await build(job);
     for (const warning of warnings) {
       console.error(`${id}: ${warning}`);
     }

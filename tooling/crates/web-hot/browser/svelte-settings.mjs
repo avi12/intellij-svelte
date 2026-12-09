@@ -3,17 +3,30 @@
 // changes: the only way to read ESM, CommonJS and TypeScript settings again without keeping the old copies.
 // Only Node builtins are imported here, as `web-hot` loads this file from a `data:` URL.
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { createRequire, registerHooks } from "node:module";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
+import { MessageChannel, receiveMessageOnPort, Worker } from "node:worker_threads";
 
 // The names Svelte's own tools look for, the first found winning
-const CONFIG_NAMES = ["js", "cjs", "mjs", "ts", "cts", "mts"].map(extension => `svelte.config.${extension}`);
+export const CONFIG_NAMES = ["js", "cjs", "mjs", "ts", "cts", "mts"].map(extension => `svelte.config.${extension}`);
+/** What stands for a function among the arguments of a compiler option that runs in the settings' thread. */
+export const HASH_ARGUMENT = "$$svelteHash";
+/** The thread's script: beside this file, or in the variable `web-hot` hands it over in. */
+const WORKER = process.env.WEB_HOT_SETTINGS_WORKER
+  ? new URL(`data:text/javascript,${encodeURIComponent(process.env.WEB_HOT_SETTINGS_WORKER)}`)
+  : new URL("./settings-worker.mjs", import.meta.url);
+/** How long a caller that cannot wait asynchronously waits for the settings' thread. */
+const SYNC_TIMEOUT_MILLISECONDS = 60_000;
 
-function digest(file) {
+/** What a file held, or for one of an installed package, of which there may be hundreds, when it was written. */
+export function digest(file) {
   try {
+    const isInstalled = file.split(path.sep).includes("node_modules");
+    if (isInstalled) {
+      const { size, mtimeMs } = statSync(file);
+      return `${size}:${mtimeMs}`;
+    }
+
     return createHash("sha1").update(readFileSync(file)).digest("base64");
   } catch {
     // A file that is not there is a state of its own: one that appears differs from it
@@ -42,102 +55,67 @@ function spellAll(files) {
   return [...new Set(files.map(spell).filter(file => file !== undefined))];
 }
 
-/** Plain values only, as a function cannot leave its thread. */
-function transferable(options = {}) {
-  return Object.fromEntries(Object.entries(options).filter(([, value]) => typeof value !== "function"));
+/** An argument with each function among its properties replaced, or each stand-in made the function again. */
+export function mapProperties({ argument, map }) {
+  const isObject = argument !== null && typeof argument === "object";
+  return isObject ? Object.fromEntries(Object.entries(argument).map(([key, value]) => [key, map(value)])) : argument;
 }
 
-function serveSettings(root) {
-  // A preprocessor that logs must not write into a protocol that runs over stdout
-  process.stdout.write = process.stderr.write.bind(process.stderr);
-  console.log = console.error;
-  console.info = console.error;
-  console.debug = console.error;
-  const loaded = new Map();
-  registerHooks({
-    load(url, context, nextLoad) {
-      if (url.startsWith("file:")) {
-        const file = fileURLToPath(url);
-        // An installed package does not change under a run
-        if (!file.split(path.sep).includes("node_modules")) {
-          loaded.set(file, digest(file));
+/** Posts a message and blocks until the thread answers it. */
+function askSync({ worker, message }) {
+  const { port1, port2 } = new MessageChannel();
+  const signal = new Int32Array(new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT));
+  worker.postMessage(
+    {
+      ...message,
+      port: port2,
+      signal
+    },
+    [port2]
+  );
+  Atomics.wait(signal, 0, 0, SYNC_TIMEOUT_MILLISECONDS);
+  const answered = receiveMessageOnPort(port1);
+  port1.close();
+
+  if (!answered) {
+    throw new Error("the Svelte settings did not answer");
+  }
+
+  return answered.message;
+}
+
+/** A function among the compiler options, as one this thread can call. */
+function proxyOption({ worker, name }) {
+  return (...args) => {
+    const portable = args.map(argument =>
+      mapProperties({
+        argument,
+        map: value => (typeof value === "function" ? HASH_ARGUMENT : value)
+      })
+    );
+    const { value, error } = askSync({
+      worker,
+      message: {
+        invocation: {
+          name,
+          args: portable
         }
       }
-
-      return nextLoad(url, context);
-    }
-  });
-  const require = createRequire(path.join(root, "package.json"));
-
-  async function load() {
-    const imported = await import(pathToFileURL(require.resolve("svelte/compiler")).href);
-    const file = CONFIG_NAMES.map(name => path.join(root, name)).find(candidate => existsSync(candidate));
-    const settings = file ? (await import(pathToFileURL(file).href)).default : {};
-    return {
-      compiler: imported.default ?? imported,
-      settings: settings ?? {}
-    };
-  }
-
-  let loading;
-
-  /** Preprocesses a component, and compiles it too when `options` are given: only here do functions among them work. */
-  async function run({ job: { id, source, options }, dependencies }) {
-    loading ??= load();
-    const { compiler, settings } = await loading;
-    let code = source;
-    let map;
-    if (settings.preprocess) {
-      const processed = await compiler.preprocess(source, settings.preprocess, { filename: id });
-      ({ code, map } = processed);
-      dependencies.push(...(processed.dependencies ?? []).map(file => path.resolve(path.dirname(id), file)));
-    }
-
-    if (!options) {
-      return {
-        code,
-        map: map ? JSON.parse(JSON.stringify(map)) : undefined,
-        compilerOptions: transferable(settings.compilerOptions)
-      };
-    }
-
-    const { js, warnings } = compiler.compile(code, {
-      ...settings.compilerOptions,
-      ...options,
-      filename: id,
-      sourcemap: map ?? undefined
     });
-    return {
-      code: `${js.code}\n//# sourceMappingURL=${js.map.toUrl()}`,
-      warnings: warnings.map(({ message }) => message)
-    };
-  }
-
-  parentPort.on("message", async ({ requestId, job }) => {
-    const dependencies = [];
-    let answer;
-    try {
-      answer = await run({
-        job,
-        dependencies
-      });
-    } catch (error) {
-      answer = { error: error instanceof Error ? error.message : String(error) };
+    if (error !== undefined) {
+      throw new Error(`compilerOptions.${name}: ${error}`);
     }
 
-    parentPort.postMessage({
-      requestId,
-      answer,
-      dependencies,
-      loaded: [...loaded]
-    });
-  });
+    return value;
+  };
 }
 
-function startWorker({ root, candidates }) {
-  const worker = new Worker(new URL(import.meta.url), {
+function startWorker({ root, transform, candidates }) {
+  const worker = new Worker(WORKER, {
     workerData: {
-      svelteSettingsRoot: root
+      shared: import.meta.url,
+      svelteSettingsRoot: root,
+      transform
     },
     execArgv: ["--disable-warning=ExperimentalWarning"]
   });
@@ -156,7 +134,8 @@ function startWorker({ root, candidates }) {
     }
 
     if (state.isRetired) {
-      void worker.terminate();
+      // After whoever was just answered has compiled with the functions of this thread
+      setImmediate(() => worker.terminate());
     } else {
       worker.unref();
     }
@@ -171,11 +150,14 @@ function startWorker({ root, candidates }) {
     pending.clear();
   }
 
-  worker.on("message", reply => {
+  function remember(reply) {
     for (const [file, seen] of reply.loaded) {
       state.loaded.set(file, seen);
     }
+  }
 
+  worker.on("message", reply => {
+    remember(reply);
     pending.get(reply.requestId)?.resolve(reply);
     pending.delete(reply.requestId);
     settle();
@@ -186,6 +168,21 @@ function startWorker({ root, candidates }) {
 
   return {
     state,
+    askSync(job) {
+      const reply = askSync({
+        worker,
+        message: {
+          job
+        }
+      });
+      remember(reply);
+      return reply;
+    },
+    proxy: name =>
+      proxyOption({
+        worker,
+        name
+      }),
     ask(job) {
       const { promise, resolve, reject } = Promise.withResolvers();
       state.lastRequest += 1;
@@ -209,13 +206,14 @@ function startWorker({ root, candidates }) {
 }
 
 /**
- * The settings of the project in `root`, current at every call.
+ * The settings of the project in `root`, current at every call. `transform` is the file of the project's transform
+ * of files that are no component.
  *
  * @example
- *   const settings = createSvelteSettings(root);
+ *   const settings = createSvelteSettings({ root });
  *   const { code, compilerOptions, inputs, error } = await settings.process({ id, source });
  */
-export function createSvelteSettings(root) {
+export function createSvelteSettings({ root, transform }) {
   const candidates = CONFIG_NAMES.map(name => path.join(root, name));
   let running;
 
@@ -229,9 +227,22 @@ export function createSvelteSettings(root) {
 
     running ??= startWorker({
       root,
+      transform,
       candidates
     });
     return running;
+  }
+
+  function answerOf({ worker, reply: { answer, dependencies } }) {
+    const { functions = [], ...made } = answer;
+    for (const name of functions) {
+      made.compilerOptions[name] = worker.proxy(name);
+    }
+
+    return {
+      ...made,
+      inputs: spellAll([...worker.state.loaded.keys(), ...dependencies])
+    };
   }
 
   return {
@@ -241,15 +252,19 @@ export function createSvelteSettings(root) {
     /** `inputs` of the answer are the other files it was made from: an edit of one calls for another call. */
     async process(job) {
       const worker = current();
-      const { answer, dependencies } = await worker.ask(job);
-      return {
-        ...answer,
-        inputs: spellAll([...worker.state.loaded.keys(), ...dependencies])
-      };
+      const reply = await worker.ask(job);
+      return answerOf({
+        worker,
+        reply
+      });
+    },
+    /** As `process`, for a caller that cannot wait asynchronously, such as a module hook. */
+    processSync(job) {
+      const worker = current();
+      return answerOf({
+        worker,
+        reply: worker.askSync(job)
+      });
     }
   };
-}
-
-if (!isMainThread && workerData?.svelteSettingsRoot) {
-  serveSettings(workerData.svelteSettingsRoot);
 }

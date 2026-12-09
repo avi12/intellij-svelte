@@ -29,15 +29,16 @@ impl Query {
         }
     }
 
-    /// The query among the `&` separated parts of `text`, which may start with `?`.
+    /// The query the server answers itself among the `&` separated parts of `text`, which may start
+    /// with `?`.
     pub(crate) fn parse(text: &str) -> Option<Self> {
         let mut parts = text.trim_start_matches(QUERY_START).split('&');
         parts.find_map(|part| Self::ALL.into_iter().find(|query| query.name() == part))
     }
 }
 
-/// An absolute file path written with forward slashes, with `?raw` or `?url` after it when the
-/// import asked for that.
+/// An absolute file path written with forward slashes, with the import's query after it, if it
+/// had one: `?raw` and `?url` are the server's to answer, any other is the host's compiler's.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct ModuleId(String);
@@ -55,10 +56,12 @@ impl ModuleId {
         Ok(Self(text.replace('\\', "/")))
     }
 
-    pub(crate) fn with_query(mut self, query: Option<Query>) -> Self {
-        if let Some(query) = query {
+    /// The id with the query of an import, which may start with `?`.
+    pub(crate) fn with_query(mut self, query: Option<&str>) -> Self {
+        let query = query.map(|text| text.trim_start_matches(QUERY_START));
+        if let Some(query) = query.filter(|text| !text.is_empty()) {
             self.0.push(QUERY_START);
-            self.0.push_str(query.name());
+            self.0.push_str(query);
         }
         self
     }
@@ -75,6 +78,10 @@ impl ModuleId {
 
     pub(crate) fn query(&self) -> Option<Query> {
         self.split().1.and_then(Query::parse)
+    }
+
+    pub(crate) fn has_query(&self) -> bool {
+        self.split().1.is_some()
     }
 
     fn split(&self) -> (&str, Option<&str>) {

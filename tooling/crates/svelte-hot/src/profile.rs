@@ -28,5 +28,7 @@ pub fn profile() -> Profile {
         compiled_suffixes: owned(&COMPILED_SUFFIXES),
         env_prefix: ENV_PREFIX.to_owned(),
         mode: MODE.to_owned(),
+        // The runtime imports them natively
+        is_serving_dependencies: false,
     }
 }

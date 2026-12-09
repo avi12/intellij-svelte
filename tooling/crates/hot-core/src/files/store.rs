@@ -4,6 +4,7 @@
 use std::collections::{BTreeSet, HashMap};
 
 use crate::code::expand::Expander;
+use crate::code::transform::interop::is_commonjs;
 use crate::code::transform::{transform, Language};
 use crate::config::{Config, Defines, Profile};
 use crate::error::{Error, Result};
@@ -77,20 +78,27 @@ pub(crate) struct ModuleStore {
 
 impl ModuleStore {
     pub(crate) fn new(config: &Config) -> Self {
+        let resolver = ProjectResolver::new(config);
+        let mut defines = config.defines.clone();
+        defines.set_jsx_import_source(resolver.jsx_import_source());
         Self {
-            resolver: ProjectResolver::new(config),
+            resolver,
             expander: Expander::new(
                 &config.root,
                 &config.profile,
                 &config.aliases,
                 &config.defines,
             ),
-            defines: config.defines.clone(),
+            defines,
             profile: config.profile.clone(),
             entries: HashMap::new(),
             failed: BTreeSet::new(),
             inputs: Inputs::default(),
         }
+    }
+
+    pub(crate) const fn is_serving_dependencies(&self) -> bool {
+        self.profile.is_serving_dependencies
     }
 
     /// The module as last built.
@@ -156,6 +164,8 @@ impl ModuleStore {
         }
         self.resolver.clear_cache();
         self.expander.refresh(&self.profile);
+        let jsx = self.resolver.jsx_import_source();
+        let is_jsx_new = self.defines.set_jsx_import_source(jsx);
         let mut different = self.failed.clone();
         for (id, entry) in &mut self.entries {
             entry.is_stale = true;
@@ -170,7 +180,9 @@ impl ModuleStore {
                 let again = self.resolver.resolve(id, specifier);
                 matches!(again, Ok(target) if rewrite_of(&target) != *rewritten)
             });
-            let is_read_otherwise = is_expanded_otherwise || is_resolved_otherwise;
+            let is_tsx = id.as_path().extension().is_some_and(|found| found == "tsx");
+            let is_read_otherwise =
+                is_expanded_otherwise || is_resolved_otherwise || (is_jsx_new && is_tsx);
             if is_read_otherwise {
                 different.insert(id.clone());
             }
@@ -193,7 +205,16 @@ impl ModuleStore {
             self.failed.remove(id);
             return Ok(Load::Ready { is_new: false });
         }
-        let kind = Kind::for_module(id, &self.profile.compiled_suffixes);
+        // A dependency in `CommonJS` is no module until the host has made one of it
+        let is_commonjs = self.profile.is_serving_dependencies
+            && id.is_dependency()
+            && !id.has_query()
+            && is_commonjs(id.as_path(), &source);
+        let kind = if is_commonjs {
+            Kind::Compiled
+        } else {
+            Kind::for_module(id, &self.profile.compiled_suffixes)
+        };
         let pending = Pending {
             id: id.clone(),
             kind,

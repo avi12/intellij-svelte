@@ -42,6 +42,7 @@ fn project() -> Result<(tempfile::TempDir, Config), Box<dyn std::error::Error>> 
             compiled_suffixes: Vec::new(),
             env_prefix: String::new(),
             mode: "development".to_owned(),
+            is_serving_dependencies: false,
         },
     };
     Ok((folder, config))

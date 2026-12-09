@@ -1,21 +1,25 @@
 //! The served project: its pages, and how a module becomes what a browser runs.
 
-use std::collections::{BTreeSet, HashSet, VecDeque};
+use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use hot_core::{canonical, rewrite_imports, Config, ModuleId, Profile};
+use hot_core::{bind_commonjs, bind_live, canonical, rewrite_imports, Config, ModuleId, Profile};
 
+use crate::app::files::Files;
 use crate::args::Args;
-use crate::bundle::compiler::{Compiled, Compiler};
+use crate::bundle::compiler::Compiler;
 use crate::bundle::deps::Dependencies;
 use crate::error::{Error, Result};
 use crate::remount::remounting;
-use crate::serve::assets::{self, Style};
+use crate::serve::assets;
+use crate::serve::assets::css_module::{is_css_module, CSS_MODULE_PATH};
 use crate::serve::page::{Compile, Page};
-use crate::urls::{dependency_file, slashed, split};
+use crate::urls::{split, DEPENDENCIES};
 use crate::wire::ToPage;
+
+mod files;
 
 const CONDITIONS: [&str; 6] = [
     "development",
@@ -30,46 +34,33 @@ const ALIAS_FIELDS: [&str; 1] = ["browser"];
 const COMPILED_SUFFIXES: [&str; 2] = [".svelte.ts", ".svelte.js"];
 const ENV_PREFIX: &str = "VITE_";
 const MODE: &str = "development";
+const DEPENDENCY_FOLDER: &str = "/node_modules/";
 /// Where the server answers with [`browser/mounts.js`].
 pub(crate) const MOUNTS_PATH: &str = "/@web-hot/mounts.js";
-const STYLESHEET: &str = ".css";
-
-fn profile() -> Profile {
-    let owned = |values: &[&str]| values.iter().map(ToString::to_string).collect();
+fn profile(compiled: &[String]) -> Profile {
+    let owned =
+        |values: &[&str]| -> Vec<String> { values.iter().map(ToString::to_string).collect() };
+    let mut compiled_suffixes = owned(&COMPILED_SUFFIXES);
+    compiled_suffixes.extend_from_slice(compiled);
     Profile {
         conditions: owned(&CONDITIONS),
         main_fields: owned(&MAIN_FIELDS),
         alias_fields: owned(&ALIAS_FIELDS),
-        kept: Vec::new(),
-        compiled_suffixes: owned(&COMPILED_SUFFIXES),
+        kept: owned(&[CSS_MODULE_PATH, DEPENDENCIES]),
+        compiled_suffixes,
         env_prefix: ENV_PREFIX.to_owned(),
         mode: MODE.to_owned(),
+        is_serving_dependencies: true,
     }
 }
 
 /// The project being served.
 pub(crate) struct App {
     pub(crate) args: Args,
-    pub(crate) dependencies: Dependencies,
-    compile: Arc<Compile>,
+    pub(crate) dependencies: Arc<Dependencies>,
+    files: Arc<Files>,
     pages: Mutex<Vec<Arc<Page>>>,
     instance: String,
-}
-
-/// Turns a file the core cannot read as a script into a module.
-fn compile_file(compiler: &Compiler, origin: &str, id: &str, source: &str) -> Compiled {
-    let path = Path::new(id);
-    let style = Style {
-        origin,
-        folder: path.parent().unwrap_or(path),
-    };
-    match path.extension().and_then(|extension| extension.to_str()) {
-        Some("svelte") => compiler.compile(id, &style.rewrite_component(source)),
-        Some("ts" | "js") => compiler.compile(id, source),
-        Some("css") => assets::stylesheet(id, source, style).into(),
-        Some("json") => assets::json(source).into(),
-        _ => assets::file_url(origin, id).into(),
-    }
 }
 
 impl App {
@@ -78,15 +69,19 @@ impl App {
             .duration_since(UNIX_EPOCH)
             .map(|since| format!("{:x}", since.as_millis()))
             .map_err(|_| Error::Stopped("the clock"))?;
-        let compiler = Compiler::start(&args.node, &args.root)?;
-        let origin = format!("http://localhost:{}", args.port);
-        let compile: Arc<Compile> =
-            Arc::new(move |id: &str, source: &str| compile_file(&compiler, &origin, id, source));
-        let dependencies = Dependencies::new(args.root.clone(), &args.define_pairs)?;
+        let transform = args.transform.as_deref();
+        let dependencies = Arc::new(Dependencies::new(args.root.clone(), &args.define_pairs)?);
+        let files = Arc::new(Files {
+            compiler: Compiler::start(&args.node, &args.root, transform)?,
+            dependencies: Arc::clone(&dependencies),
+            root: args.root.clone(),
+            origin: format!("http://localhost:{}", args.port),
+            has_transform: transform.is_some(),
+        });
         Ok(Self {
             args,
             dependencies,
-            compile,
+            files,
             pages: Mutex::default(),
             instance,
         })
@@ -127,21 +122,20 @@ impl App {
             defines: self.args.defines.clone(),
             modules: Vec::new(),
             is_adopting: false,
-            profile: profile(),
+            profile: profile(&self.args.compiled),
         };
-        let page = Page::start(
-            pages.len(),
-            self.instance.clone(),
-            config,
-            Arc::clone(&self.compile),
-        );
+        let index = pages.len();
+        let files = Arc::clone(&self.files);
+        let compile: Arc<Compile> =
+            Arc::new(move |id: &str, source: &str| files.compile(index, id, source));
+        let page = Page::start(index, self.instance.clone(), config, compile);
         pages.push(Arc::clone(&page));
         self.crawl(&page)?;
         Ok(page)
     }
 
-    /// Reads every module the entry reaches, and bundles all their dependencies in one build. A
-    /// module that fails is left for the browser to ask for, which says why.
+    /// Reads every module the entry reaches, and bundles all their `CommonJS` dependencies in one
+    /// build. A module that fails is left for the browser to ask for, which says why.
     fn crawl(&self, page: &Page) -> Result<()> {
         let mut queue = VecDeque::from([page.entry.clone()]);
         let mut seen: HashSet<String> = queue.iter().cloned().collect();
@@ -151,13 +145,10 @@ impl App {
                 continue;
             };
             rewrite_imports(&module, &code, |specifier| {
-                if let Some(file) = dependency_file(specifier) {
-                    if !is_stylesheet(&file) {
-                        dependencies.insert(file);
-                    }
-                } else {
-                    let is_unread = is_module(specifier) && seen.insert(specifier.to_owned());
-                    if is_unread {
+                if is_module(specifier) {
+                    if is_commonjs(specifier) {
+                        dependencies.insert(PathBuf::from(specifier));
+                    } else if seen.insert(specifier.to_owned()) {
                         queue.push_back(specifier.to_owned());
                     }
                 }
@@ -171,21 +162,17 @@ impl App {
     fn code(&self, page: &Page, id: &str) -> Result<(ModuleId, String)> {
         let module = module_id(id)?;
         let (path, query) = split(id);
-        let origin = self.origin();
         let is_url = query == Some("url");
-        // The core leaves dependencies to the runtime; a stylesheet of one is built here
-        let is_foreign_style =
-            path.contains("/node_modules/") && query.is_none() && path.ends_with(STYLESHEET);
         let code = if is_url {
-            assets::file_url(&origin, path)?
-        } else if is_foreign_style {
-            let source =
-                std::fs::read_to_string(path).map_err(|source| Error::file(path, source))?;
-            (self.compile)(path, &source).code?
+            assets::file_url(&self.origin(), path)?
         } else {
             page.fetch(id)?
         };
-        let code = match remounting(&code) {
+        // A package that mounts is not the module that mounts the page
+        let mounting = (!path.contains(DEPENDENCY_FOLDER))
+            .then(|| remounting(&code))
+            .flatten();
+        let code = match mounting {
             Some(mounting) => {
                 page.mounts(id);
                 mounting
@@ -200,23 +187,39 @@ impl App {
         let (module, code) = self.code(page, id)?;
         let mut dependencies = BTreeSet::new();
         rewrite_imports(&module, &code, |specifier| {
-            let file = dependency_file(specifier).filter(|file| !is_stylesheet(file));
-            dependencies.extend(file);
+            let is_commonjs_module = is_module(specifier) && is_commonjs(specifier);
+            if is_commonjs_module {
+                dependencies.insert(PathBuf::from(specifier));
+            }
             Ok(specifier.to_owned())
         })?;
         self.dependencies.ensure(page.index, &dependencies)?;
-        let served = rewrite_imports(&module, &code, |specifier| {
-            let url = match dependency_file(specifier) {
-                Some(file) if is_stylesheet(&file) => page.url(&slashed(&file)),
-                Some(file) => self
-                    .dependencies
-                    .url(page.index, &file)
-                    .map_err(|error| hot_core::Error::Compile(error.to_string()))?,
-                None if is_module(specifier) => page.url(specifier),
-                None => specifier.to_owned(),
-            };
+        let mut commonjs = HashMap::new();
+        let mut css_modules = HashSet::new();
+        let mut served = rewrite_imports(&module, &code, |specifier| {
+            if !is_module(specifier) {
+                return Ok(specifier.to_owned());
+            }
+            let url = page.url(specifier);
+            let (path, query) = split(specifier);
+            let is_plain_css_module = query.is_none() && is_css_module(path);
+            if is_commonjs(specifier) {
+                commonjs.insert(url.clone(), path.to_owned());
+            } else if is_plain_css_module {
+                css_modules.insert(url.clone());
+            }
             Ok(url)
         })?;
+        if !css_modules.is_empty() {
+            served = bind_live(&module, &served, |url| css_modules.contains(url))?;
+        }
+        if !commonjs.is_empty() {
+            let names = |url: &str| {
+                let file = commonjs.get(url);
+                file.map_or_else(Vec::new, |file| self.files.compiler.names(file))
+            };
+            served = bind_commonjs(&module, &served, |url| commonjs.contains_key(url), names)?;
+        }
         let quoted = serde_json::to_string(id)?;
         // On one line with the module's first, so source map lines still hold
         Ok(format!(
@@ -237,13 +240,21 @@ impl App {
     }
 }
 
-/// Whether a rewritten specifier is a module of the project: its id, not a path of the server.
+/// Whether a rewritten specifier is a module: its id, not a path of the server.
 fn is_module(specifier: &str) -> bool {
-    specifier != MOUNTS_PATH && Path::new(split(specifier).0).is_absolute()
+    let is_the_servers = specifier == MOUNTS_PATH
+        || specifier == CSS_MODULE_PATH
+        || specifier.starts_with(DEPENDENCIES);
+    !is_the_servers && Path::new(split(specifier).0).is_absolute()
 }
 
-fn is_stylesheet(file: &Path) -> bool {
-    file.to_str().is_some_and(|name| name.ends_with(STYLESHEET))
+/// Whether a module is a `CommonJS` file of an installed package, which is served bundled.
+fn is_commonjs(id: &str) -> bool {
+    let (path, query) = split(id);
+    let is_dependency = query.is_none() && path.contains(DEPENDENCY_FOLDER);
+    is_dependency
+        && std::fs::read_to_string(path)
+            .is_ok_and(|code| hot_core::is_commonjs(Path::new(path), &code))
 }
 
 fn module_id(id: &str) -> Result<ModuleId> {

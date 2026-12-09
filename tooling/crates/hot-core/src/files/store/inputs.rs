@@ -3,6 +3,7 @@
 use std::collections::hash_map::DefaultHasher;
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
+use std::time::SystemTime;
 
 use crate::module_id::ModuleId;
 
@@ -10,7 +11,12 @@ use crate::module_id::ModuleId;
 #[derive(Default)]
 pub(super) struct Inputs {
     files: HashMap<ModuleId, Input>,
+    /// What each file was last read as, so one that many modules are made from is read once.
+    read: HashMap<ModuleId, (Stamp, u64)>,
 }
+
+/// What tells whether a file was written since it was read.
+type Stamp = (u64, SystemTime);
 
 /// The hash of an input's contents when last read: Windows reports a change for a file a tool only
 /// read, so the contents decide.
@@ -27,7 +33,23 @@ fn digest(file: &ModuleId) -> Option<u64> {
     Some(hasher.finish())
 }
 
+fn stamp(file: &ModuleId) -> Option<Stamp> {
+    let found = file.as_path().metadata().ok()?;
+    Some((found.len(), found.modified().ok()?))
+}
+
 impl Inputs {
+    fn digest_of(&mut self, file: &ModuleId) -> Option<u64> {
+        let now = stamp(file)?;
+        let known = self.read.get(file).filter(|(then, _)| *then == now);
+        if let Some((_, seen)) = known {
+            return Some(*seen);
+        }
+        let seen = digest(file)?;
+        self.read.insert(file.clone(), (now, seen));
+        Some(seen)
+    }
+
     /// Replaces the inputs of `module`.
     pub(super) fn set(&mut self, module: &ModuleId, files: Vec<ModuleId>) {
         self.files.retain(|_, input| {
@@ -35,7 +57,7 @@ impl Inputs {
             !input.modules.is_empty()
         });
         for file in files {
-            let seen = digest(&file);
+            let seen = self.digest_of(&file);
             let input = self.files.entry(file).or_default();
             input.seen = seen;
             input.modules.push(module.clone());

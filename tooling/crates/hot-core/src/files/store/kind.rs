@@ -3,8 +3,9 @@
 use crate::code::transform::Language;
 use crate::module_id::{ModuleId, Query};
 
-const SCRIPTS: [(&str, Language); 4] = [
+const SCRIPTS: [(&str, Language); 5] = [
     (".ts", Language::TypeScript),
+    (".tsx", Language::Tsx),
     (".mts", Language::TypeScript),
     (".js", Language::JavaScript),
     (".mjs", Language::JavaScript),
@@ -26,6 +27,10 @@ impl Kind {
     pub(super) fn for_module(id: &ModuleId, compiled_suffixes: &[String]) -> Self {
         if let Some(query) = id.query() {
             return Self::Queried(query);
+        }
+        // What any other query asks of the file is the host's to know
+        if id.has_query() {
+            return Self::Compiled;
         }
         let ends_with = |suffix: &str| id.as_str().ends_with(suffix);
         if compiled_suffixes.iter().any(|suffix| ends_with(suffix)) {

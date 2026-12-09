@@ -1,21 +1,11 @@
 //! What can go wrong, as the terminal says it.
 
-use std::path::PathBuf;
-
 /// The failures of the server.
 #[derive(Debug, thiserror::Error)]
 pub(crate) enum Error {
     /// The command line cannot be honoured.
     #[error("{0}")]
     Usage(String),
-    /// A file or folder could not be used.
-    #[error("{}: {source}", path.display())]
-    File {
-        /// Which.
-        path: PathBuf,
-        /// Why.
-        source: std::io::Error,
-    },
     /// The port cannot be listened on.
     #[error("cannot listen on {address}: {reason} (is another dev server on this port?)")]
     Listen {
@@ -51,12 +41,3 @@ pub(crate) enum Error {
 
 /// A result of the server.
 pub(crate) type Result<T> = std::result::Result<T, Error>;
-
-impl Error {
-    pub(crate) fn file(path: impl Into<PathBuf>, source: std::io::Error) -> Self {
-        Self::File {
-            path: path.into(),
-            source,
-        }
-    }
-}

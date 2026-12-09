@@ -14,12 +14,16 @@ use crate::config::Defines;
 use crate::error::{Error, Result};
 use crate::module_id::ModuleId;
 
+pub(crate) mod interop;
+pub(crate) mod live;
 mod rewrite;
 
 /// The language of the text being transformed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Language {
     TypeScript,
+    /// `TypeScript` with JSX.
+    Tsx,
     JavaScript,
     /// `JavaScript` for a server that answers JSON as a module of it.
     JavaScriptByUrl,
@@ -29,6 +33,7 @@ impl Language {
     pub(crate) fn source_type(self) -> SourceType {
         match self {
             Self::TypeScript => SourceType::ts(),
+            Self::Tsx => SourceType::tsx(),
             Self::JavaScript | Self::JavaScriptByUrl => SourceType::mjs(),
         }
     }
@@ -62,7 +67,7 @@ pub(crate) fn transform(
         ));
     }
     let mut program = parsed.program;
-    let is_typescript = language == Language::TypeScript;
+    let is_typescript = matches!(language, Language::TypeScript | Language::Tsx);
     let mut is_defined = false;
     let needs_scoping = is_typescript || defines.config().is_some();
     if needs_scoping {
@@ -72,7 +77,8 @@ pub(crate) fn transform(
             .semantic
             .into_scoping();
         if is_typescript {
-            let options = TransformOptions::default();
+            let mut options = TransformOptions::default();
+            options.jsx.import_source = defines.jsx_import_source().map(str::to_owned);
             let transformed = Transformer::new(&allocator, id.as_path(), &options)
                 .build_with_scoping(scoping, &mut program);
             if !transformed.diagnostics.is_empty() {

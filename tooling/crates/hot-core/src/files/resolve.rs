@@ -10,12 +10,15 @@ use url::Url;
 
 use crate::config::{Config, Mapping};
 use crate::error::{Error, Result};
-use crate::module_id::{ModuleId, Query};
+use crate::module_id::ModuleId;
 
-const EXTENSIONS: [&str; 5] = [".ts", ".js", ".mts", ".mjs", ".json"];
+const EXTENSIONS: [&str; 6] = [".ts", ".tsx", ".js", ".mts", ".mjs", ".json"];
 /// TypeScript lets an import name the JavaScript file its source will become.
-const EXTENSION_ALIASES: [(&str, [&str; 2]); 2] =
-    [(".js", [".ts", ".js"]), (".mjs", [".mts", ".mjs"])];
+const EXTENSION_ALIASES: [(&str, &[&str]); 3] = [
+    (".js", &[".ts", ".tsx", ".js"]),
+    (".jsx", &[".tsx", ".jsx"]),
+    (".mjs", &[".mts", ".mjs"]),
+];
 const KEPT_SCHEMES: [&str; 2] = ["node:", "data:"];
 const TSCONFIG: &str = "tsconfig.json";
 
@@ -30,12 +33,19 @@ pub(crate) enum Target {
     Kept(String),
 }
 
+/// The `jsxImportSource` of the `tsconfig.json` in `root`.
+pub(crate) fn jsx_import_source(root: &Path) -> Option<String> {
+    let found = Resolver::default().resolve_tsconfig(root.join(TSCONFIG));
+    found.ok()?.compiler_options.jsx_import_source.clone()
+}
+
 /// The resolver of one project.
 pub(crate) struct ProjectResolver {
     inner: Resolver,
     root: PathBuf,
     modules: Vec<Mapping>,
     kept: Vec<String>,
+    is_serving_dependencies: bool,
 }
 
 impl ProjectResolver {
@@ -80,7 +90,14 @@ impl ProjectResolver {
             root: root.clone(),
             modules: config.modules.clone(),
             kept: config.profile.kept.clone(),
+            is_serving_dependencies: config.profile.is_serving_dependencies,
         }
+    }
+
+    /// The `jsxImportSource` of the project's `tsconfig.json`.
+    pub(crate) fn jsx_import_source(&self) -> Option<String> {
+        let found = self.inner.resolve_tsconfig(self.root.join(TSCONFIG)).ok()?;
+        found.compiler_options.jsx_import_source.clone()
     }
 
     /// Forgets what was read from disk, after files changed.
@@ -92,12 +109,16 @@ impl ProjectResolver {
         let has_kept_scheme = KEPT_SCHEMES
             .iter()
             .any(|scheme| specifier.starts_with(scheme));
-        let is_kept = has_kept_scheme || self.kept.iter().any(|name| name == specifier);
+        let is_kept_name = self.kept.iter().any(|name| {
+            let is_prefix = name.ends_with('/');
+            name == specifier || (is_prefix && specifier.starts_with(name.as_str()))
+        });
+        let is_kept = has_kept_scheme || is_kept_name;
         if is_kept {
             return Ok(Target::Kept(specifier.to_owned()));
         }
         if let Some((_, file)) = self.modules.iter().find(|(name, _)| name == specifier) {
-            return target_of(file, None);
+            return self.target_of(file, None);
         }
         // `/lib/a` is read from the project root unless it already names a file on disk
         let path = specifier
@@ -122,30 +143,31 @@ impl ProjectResolver {
                 })
             }
         };
-        let query = resolved.query().and_then(Query::parse);
+        let query = resolved.query().map(str::to_owned);
+        let query = query.as_deref();
         let resolved = resolved.into_path_buf();
         if !ModuleId::from_path(&resolved)?.is_dependency() {
-            return target_of(&resolved, query);
+            return self.target_of(&resolved, query);
         }
         // A bare dependency resolves from the project root first, so there is one copy of it
         let from_root = is_bare(specifier)
             .then(|| self.inner.resolve(&self.root, specifier).ok())
             .flatten()
             .map(oxc_resolver::Resolution::into_path_buf);
-        target_of(&from_root.unwrap_or(resolved), query)
+        self.target_of(&from_root.unwrap_or(resolved), query)
     }
-}
 
-/// Where a file leads. A dependency asked about (`?raw`) is the server's to answer.
-fn target_of(file: &Path, query: Option<Query>) -> Result<Target> {
-    let id = ModuleId::from_path(file)?;
-    let is_served = query.is_some() || !id.is_dependency();
-    if is_served {
-        return Ok(Target::Project(id.with_query(query)));
+    /// Where a file leads. A dependency asked about (`?raw`) is the server's to answer.
+    fn target_of(&self, file: &Path, query: Option<&str>) -> Result<Target> {
+        let id = ModuleId::from_path(file)?;
+        let is_served = self.is_serving_dependencies || query.is_some() || !id.is_dependency();
+        if is_served {
+            return Ok(Target::Project(id.with_query(query)));
+        }
+        Url::from_file_path(file)
+            .map(Target::Dependency)
+            .map_err(|()| Error::ModulePath(file.to_path_buf()))
     }
-    Url::from_file_path(file)
-        .map(Target::Dependency)
-        .map_err(|()| Error::ModulePath(file.to_path_buf()))
 }
 
 fn is_bare(specifier: &str) -> bool {

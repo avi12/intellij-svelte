@@ -5,6 +5,8 @@ use std::path::Path;
 use crate::error::Result;
 use crate::urls::{encode, slashed, FILES};
 
+pub(crate) mod css_module;
+
 const URL_FUNCTION: &str = "url(";
 const IMPORT_RULE: &str = "@import";
 /// URL beginnings that already name their target.
@@ -77,8 +79,8 @@ fn imported(line: &str) -> Option<&str> {
     (!is_remote).then_some(target)
 }
 
-/// A module that puts the stylesheet in the page, and replaces it in place when it changes.
-pub(crate) fn stylesheet(id: &str, css: &str, style: Style<'_>) -> Result<String> {
+/// The imports of a stylesheet's `@import`s, and the statements that put its rules in the page.
+fn sheet(id: &str, css: &str, style: Style<'_>) -> Result<(String, String)> {
     let mut imports = String::new();
     let mut rules = String::new();
     for line in css.lines() {
@@ -96,12 +98,15 @@ pub(crate) fn stylesheet(id: &str, css: &str, style: Style<'_>) -> Result<String
     }
     let css = serde_json::to_string(&style.rewrite_urls(&rules))?;
     let id = serde_json::to_string(id)?;
+    let put = format!("const css = {css};\nglobalThis.webHotStyle({id}, css);\n");
+    Ok((imports, put))
+}
+
+/// A module that puts the stylesheet in the page, and replaces it in place when it changes.
+pub(crate) fn stylesheet(id: &str, css: &str, style: Style<'_>) -> Result<String> {
+    let (imports, put) = sheet(id, css, style)?;
     Ok(format!(
-        "{imports}const css = {css};
-globalThis.webHotStyle({id}, css);
-         export default css;
-import.meta.hot.accept();
-"
+        "{imports}{put}export default css;\nimport.meta.hot.accept();\n"
     ))
 }
 
