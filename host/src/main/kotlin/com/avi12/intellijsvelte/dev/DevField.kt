@@ -4,6 +4,7 @@ package com.avi12.intellijsvelte.dev
 internal object DevField {
   const val CONTRIBUTIONS = "contributions"
   const val IDENTITY = "identity"
+  const val LINKS = "links"
   const val NAME = "name"
   const val VERSION = "version"
   const val KIND = "kind"

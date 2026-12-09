@@ -18,8 +18,10 @@ import com.avi12.intellijsvelte.json.JsonReader
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.themes.keepingShownTheme
 import com.intellij.openapi.application.WriteAction
+import com.intellij.openapi.extensions.PluginId
 import java.nio.file.Path
 import kotlin.io.path.readText
 
@@ -86,6 +88,7 @@ internal class LiveApplier(
     }
     val document = JsonReader(folder.resolve(CONTRIBUTIONS_FILE).readText()).readDocument()
     showIdentity(document.member(DevField.IDENTITY))
+    pluginLoading.link(document.member(DevField.LINKS).stringsOrEmpty().map(PluginId::getId))
     return readContributions(document).map { it.renewedBy(renewed) }
   }
 
