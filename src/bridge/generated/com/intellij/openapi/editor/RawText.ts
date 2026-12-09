@@ -9,7 +9,7 @@ export interface RawText extends JavaObject {
 }
 
 interface RawTextStatics {
-  new (rawText: string): Promise<RawText>;
+  "new"(rawText: string): Promise<RawText>;
   fromTransferable(content: JavaObject<"java.awt.datatransfer.Transferable">): Promise<RawText | null>;
   getDataFlavor(): Promise<JavaObject<"java.awt.datatransfer.DataFlavor">>;
 }

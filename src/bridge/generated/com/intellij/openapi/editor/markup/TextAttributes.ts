@@ -52,15 +52,15 @@ export interface TextAttributes extends JavaObject {
 }
 
 interface TextAttributesStatics {
-  new (): Promise<TextAttributes>;
-  new (
+  "new"(): Promise<TextAttributes>;
+  "new"(
     foregroundColor: JavaObject<"java.awt.Color"> | null,
     backgroundColor: JavaObject<"java.awt.Color"> | null,
     effectColor: JavaObject<"java.awt.Color"> | null,
     effectType: JavaObject<"com.intellij.openapi.editor.markup.EffectType">,
     fontType: number
   ): Promise<TextAttributes>;
-  new (element: JavaObject<"org.jdom.Element">): Promise<TextAttributes>;
+  "new"(element: JavaObject<"org.jdom.Element">): Promise<TextAttributes>;
   fromFlyweight(
     flyweight: JavaObject<"com.intellij.openapi.editor.markup.AttributesFlyweight">
   ): Promise<TextAttributes>;

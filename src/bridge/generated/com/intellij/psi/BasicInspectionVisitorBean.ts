@@ -7,7 +7,7 @@ import type { JavaObject } from "#src/bridge/types.js";
 export interface BasicInspectionVisitorBean extends JavaObject {}
 
 interface BasicInspectionVisitorBeanStatics {
-  new (): Promise<BasicInspectionVisitorBean>;
+  "new"(): Promise<BasicInspectionVisitorBean>;
   getVisitorClasses(): Promise<string[]>;
 }
 

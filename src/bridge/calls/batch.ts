@@ -5,6 +5,7 @@ import { ideLink } from "#src/ide/connection.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { cancellable, decodeResult, wireCall } from "./call.ts";
+import { invocationField } from "./invocation.ts";
 import { PENDING_KEY, pendingIndex } from "./values.ts";
 
 type Recording = CallSpec[];
@@ -244,6 +245,7 @@ export async function batch<Shape>(
     send: callId =>
       ideLink().sendMessage(MessageType.BRIDGE_BATCH, {
         callId,
+        ...invocationField(),
         calls: calls.map((spec, index) =>
           wireCall({
             spec,

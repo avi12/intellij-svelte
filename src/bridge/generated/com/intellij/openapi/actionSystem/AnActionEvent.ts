@@ -37,7 +37,7 @@ export interface AnActionEvent extends JavaObject, PlaceProvider {
 }
 
 interface AnActionEventStatics {
-  new (
+  "new"(
     dataContext: DataContext,
     presentation: Presentation,
     place: string,
@@ -47,7 +47,7 @@ interface AnActionEventStatics {
     actionManager: ActionManager
   ): Promise<AnActionEvent>;
   /** @deprecated */
-  new (
+  "new"(
     inputEvent: JavaObject<"java.awt.event.InputEvent"> | null,
     dataContext: DataContext,
     place: string,

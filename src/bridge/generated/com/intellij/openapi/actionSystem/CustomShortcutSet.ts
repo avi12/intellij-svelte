@@ -12,9 +12,9 @@ export interface CustomShortcutSet extends JavaObject, ShortcutSet {
 }
 
 interface CustomShortcutSetStatics {
-  new (shortcuts: readonly Shortcut[]): Promise<CustomShortcutSet>;
-  new (keyCodes: readonly number[]): Promise<CustomShortcutSet>;
-  new (keyStroke: JavaObject<"javax.swing.KeyStroke">): Promise<CustomShortcutSet>;
+  "new"(shortcuts: readonly Shortcut[]): Promise<CustomShortcutSet>;
+  "new"(keyCodes: readonly number[]): Promise<CustomShortcutSet>;
+  "new"(keyStroke: JavaObject<"javax.swing.KeyStroke">): Promise<CustomShortcutSet>;
   fromString(keyboardShortcuts: readonly string[]): Promise<CustomShortcutSet>;
   fromStrings(shortcuts: readonly string[]): Promise<CustomShortcutSet>;
 }

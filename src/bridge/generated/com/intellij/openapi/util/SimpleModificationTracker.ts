@@ -11,7 +11,7 @@ export interface SimpleModificationTracker extends JavaObject, ModificationTrack
 }
 
 interface SimpleModificationTrackerStatics {
-  new (): Promise<SimpleModificationTracker>;
+  "new"(): Promise<SimpleModificationTracker>;
 }
 
 export const SimpleModificationTracker = /* @__PURE__ */ javaClass<SimpleModificationTrackerStatics>({

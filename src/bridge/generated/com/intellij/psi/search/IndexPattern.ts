@@ -19,7 +19,7 @@ export interface IndexPattern extends JavaObject {
 }
 
 interface IndexPatternStatics {
-  new (patternString: string, caseSensitive: boolean): Promise<IndexPattern>;
+  "new"(patternString: string, caseSensitive: boolean): Promise<IndexPattern>;
 }
 
 export const IndexPattern = /* @__PURE__ */ javaClass<IndexPatternStatics>({

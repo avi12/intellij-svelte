@@ -5,6 +5,7 @@ import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { createHandle } from "./handles.ts";
 import type { HandleData } from "./handles.ts";
+import { invocationField } from "./invocation.ts";
 import { decodeValue, encodeValue } from "./values.ts";
 
 let lastCallId = 0;
@@ -120,6 +121,7 @@ export async function call<Result = unknown>(spec: CallSpec) {
     send: callId =>
       ideLink().sendMessage(MessageType.BRIDGE_CALL, {
         callId,
+        ...invocationField(),
         call: wireCall({ spec })
       })
   });

@@ -22,7 +22,7 @@ export interface ModuleTypeEP extends JavaObject {
 }
 
 interface ModuleTypeEPStatics {
-  new (): Promise<ModuleTypeEP>;
+  "new"(): Promise<ModuleTypeEP>;
 }
 
 export const ModuleTypeEP = /* @__PURE__ */ javaClass<ModuleTypeEPStatics>({

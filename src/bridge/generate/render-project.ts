@@ -109,6 +109,7 @@ export function generateBridge({
   return {
     files,
     shadowed,
+    covered,
     classCount: covered.size,
     memberCount
   };

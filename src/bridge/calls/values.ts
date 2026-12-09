@@ -3,6 +3,7 @@ import type { BridgeValue } from "#src/protocol/areas/platform/bridge.js";
 
 import { handleData } from "./handles.ts";
 import type { HandleData } from "./handles.ts";
+import { callbackValue } from "./implement.ts";
 
 const PENDING_INDEX = Symbol("intellij-svelte.pending");
 
@@ -38,7 +39,7 @@ export function encodeValue(value: unknown): BridgeValue {
     return { [ValueTag.HANDLE]: data.id };
   }
 
-  return encodePlain(value);
+  return callbackValue(value) ?? encodePlain(value);
 }
 
 function encodePlain(value: unknown): BridgeValue {
@@ -71,7 +72,7 @@ function encodePlain(value: unknown): BridgeValue {
   }
 
   throw new BridgeValueError(
-    `a ${typeof value} cannot be sent to the IDE: use bridge.subscribe to hear a listener's calls, and plain data for arguments`
+    `a ${typeof value} cannot be sent to the IDE: use bridge.implement for an interface the call takes (bridge.subscribe for a message topic), and plain data for the rest`
   );
 }
 
@@ -119,9 +120,13 @@ export function decodeValue({
       tag: ValueTag.HANDLE
     })
   ) {
+    const { [ValueTag.HANDLE]: id, [ValueTag.CLASS]: className, ...facts } = value;
     return makeHandle({
-      id: value[ValueTag.HANDLE] as number,
-      className: String(value[ValueTag.CLASS])
+      id: id as number,
+      className: String(className),
+      ...(Object.keys(facts).length > 0 && {
+        facts
+      })
     });
   }
 

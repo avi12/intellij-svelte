@@ -40,7 +40,7 @@ export interface UserDataHolderBase extends JavaObject {
 }
 
 interface UserDataHolderBaseStatics {
-  new (): Promise<UserDataHolderBase>;
+  "new"(): Promise<UserDataHolderBase>;
 }
 
 export const UserDataHolderBase = /* @__PURE__ */ javaClass<UserDataHolderBaseStatics>({

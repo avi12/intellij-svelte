@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.bridge.call
 
 import com.avi12.intellijsvelte.bridge.BridgeFailure
+import com.avi12.intellijsvelte.bridge.callbacks.Callbacks
 import com.avi12.intellijsvelte.bridge.resolve.ApiPolicy
 import com.avi12.intellijsvelte.bridge.resolve.Candidate
 import com.avi12.intellijsvelte.bridge.resolve.JvmDescriptor
@@ -23,13 +24,14 @@ internal class CallEngine(
   private val handles: HandleTable,
   private val resolver: MemberResolver,
   private val policy: ApiPolicy,
+  private val callbacks: Callbacks? = null,
   private val roots: (String) -> Any?
 ) {
   fun invoke(
     spec: CallSpec,
     results: List<Any?>
   ): Any? {
-    val decoder = ValueDecoder(handles, results)
+    val decoder = ValueDecoder(handles, results, callbacks)
     val member = spec.member.orEmpty()
     return when (spec.kind) {
       CallKind.ROOT -> roots(member) ?: throw BridgeFailure("'$member' is not a root: use project or application")

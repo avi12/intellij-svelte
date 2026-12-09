@@ -21,7 +21,7 @@ internal object ListenerProxy {
       zeroOf(method.returnType)
     }
 
-  private fun objectMethod(
+  fun objectMethod(
     proxy: Any,
     method: Method,
     args: Array<Any?>?
@@ -32,7 +32,7 @@ internal object ListenerProxy {
       else -> "bridge listener of ${proxy.javaClass.interfaces.joinToString { it.name }}"
     }
 
-  private fun zeroOf(type: Class<*>): Any? =
+  fun zeroOf(type: Class<*>): Any? =
     when (type) {
       java.lang.Boolean.TYPE -> false
       java.lang.Byte.TYPE -> 0.toByte()

@@ -10,7 +10,7 @@ export interface ElementDescriptionLocation extends JavaObject {
 }
 
 interface ElementDescriptionLocationStatics {
-  new (): Promise<ElementDescriptionLocation>;
+  "new"(): Promise<ElementDescriptionLocation>;
 }
 
 export const ElementDescriptionLocation = /* @__PURE__ */ javaClass<ElementDescriptionLocationStatics>({

@@ -38,6 +38,16 @@ internal class PlatformThreads(
       }
     }
 
+  /** Runs on the current thread, which must be able to give [thread]: see [NestedThread]. */
+  fun <Result> here(
+    thread: ThreadChoice,
+    block: () -> Result
+  ): Result =
+    when (thread) {
+      ThreadChoice.WRITE_COMMAND -> writeCommand(block)
+      else -> runReadActionBlocking { block() }
+    }
+
   private fun <Result> writeCommand(block: () -> Result): Result =
     WriteCommandAction
       .writeCommandAction(

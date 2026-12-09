@@ -19,7 +19,7 @@ export interface ToolWindowEP extends JavaObject {
 }
 
 interface ToolWindowEPStatics {
-  new (): Promise<ToolWindowEP>;
+  "new"(): Promise<ToolWindowEP>;
 }
 
 export const ToolWindowEP = /* @__PURE__ */ javaClass<ToolWindowEPStatics>({

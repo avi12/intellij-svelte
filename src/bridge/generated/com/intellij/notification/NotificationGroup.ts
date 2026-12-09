@@ -54,18 +54,18 @@ export interface NotificationGroup extends JavaObject {
 
 interface NotificationGroupStatics {
   /** @deprecated */
-  new (displayId: string, displayType: string): Promise<NotificationGroup>;
+  "new"(displayId: string, displayType: string): Promise<NotificationGroup>;
   /** @deprecated */
-  new (displayId: string, displayType: string, isLogByDefault: boolean): Promise<NotificationGroup>;
+  "new"(displayId: string, displayType: string, isLogByDefault: boolean): Promise<NotificationGroup>;
   /** @deprecated */
-  new (
+  "new"(
     displayId: string,
     displayType: string,
     isLogByDefault: boolean,
     toolWindowId: string | null
   ): Promise<NotificationGroup>;
   /** @deprecated */
-  new (
+  "new"(
     displayId: string,
     displayType: string,
     isLogByDefault: boolean,
@@ -73,7 +73,7 @@ interface NotificationGroupStatics {
     icon: JavaObject<"javax.swing.Icon"> | null
   ): Promise<NotificationGroup>;
   /** @deprecated */
-  new (
+  "new"(
     displayId: string,
     displayType: string,
     isLogByDefault: boolean,

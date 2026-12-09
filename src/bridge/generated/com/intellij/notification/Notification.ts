@@ -69,19 +69,19 @@ export interface Notification extends JavaObject {
 }
 
 interface NotificationStatics {
-  new (
+  "new"(
     groupId: string,
     content: string,
     type: JavaObject<"com.intellij.notification.NotificationType">
   ): Promise<Notification>;
-  new (
+  "new"(
     groupId: string,
     title: string,
     content: string,
     type: JavaObject<"com.intellij.notification.NotificationType">
   ): Promise<Notification>;
   /** @deprecated */
-  new (
+  "new"(
     groupId: string,
     title: string,
     content: string,
@@ -89,13 +89,13 @@ interface NotificationStatics {
     listener: JavaObject<"com.intellij.notification.NotificationListener"> | null
   ): Promise<Notification>;
   /** @deprecated */
-  new (
+  "new"(
     groupId: string,
     icon: JavaObject<"javax.swing.Icon"> | null,
     type: JavaObject<"com.intellij.notification.NotificationType">
   ): Promise<Notification>;
   /** @deprecated */
-  new (
+  "new"(
     groupId: string,
     icon: JavaObject<"javax.swing.Icon"> | null,
     title: string | null,

@@ -8,7 +8,7 @@ import type { JavaObject } from "#src/bridge/types.js";
 export interface PersistentOrderRootType extends JavaObject, OrderRootType {}
 
 interface PersistentOrderRootTypeStatics {
-  new (
+  "new"(
     name: string,
     sdkRootName: string | null,
     modulePathsName: string | null,

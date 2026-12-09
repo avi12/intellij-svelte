@@ -11,8 +11,8 @@ export interface IndentGuideDescriptor extends JavaObject {
 }
 
 interface IndentGuideDescriptorStatics {
-  new (indentLevel: number, startLine: number, endLine: number): Promise<IndentGuideDescriptor>;
-  new (
+  "new"(indentLevel: number, startLine: number, endLine: number): Promise<IndentGuideDescriptor>;
+  "new"(
     indentLevel: number,
     codeConstructStartLine: number,
     startLine: number,
