@@ -42,6 +42,25 @@ export interface RunProducer<Input> {
   produce(file: ProducerFile): MaybePromise<ProducedConfiguration<Input> | null>;
 }
 
+/** The file a gutter provider looks at. */
+export interface GutterFile extends ProducerFile {
+  readonly text: string;
+}
+
+/** A run icon beside the line of `offset`, and the configuration a click runs. */
+export interface GutterRun<Input> extends ProducedConfiguration<Input> {
+  readonly offset: number;
+}
+
+/** Puts run icons in the gutter, as the IDE does beside a `main` or a test. */
+export interface RunGutter<Input> {
+  /** Globs on the file's name. */
+  readonly filePatterns: readonly string[];
+
+  /** The icons of a file. */
+  run(file: GutterFile): MaybePromise<readonly GutterRun<Input>[]>;
+}
+
 /** Debugs configurations with a Debug Adapter Protocol adapter: breakpoints, stepping, frames and variables. */
 export interface RunDebugger<Options> {
   /** Globs on the names of the files a breakpoint can be set in (`*.py`). */
@@ -75,6 +94,8 @@ export interface RunConfigurationDefinition<Schema extends z.ZodObject = z.ZodOb
   run(context: RunContext<z.output<Schema>>): MaybePromise<RunCommand>;
   /** Offers configurations for files. */
   readonly producer?: RunProducer<Partial<z.input<Schema>>>;
+  /** Run icons beside lines of files. */
+  readonly gutter?: RunGutter<Partial<z.input<Schema>>>;
   /** What the Debug button does; without it the type cannot be debugged. */
   readonly debug?: RunDebugger<z.output<Schema>>;
 }
@@ -102,6 +123,13 @@ const producerOptionsSchema = z.object({
   filePatterns: filePatternsSchema,
   /** What to offer for a file. */
   produce: functionSchema<NonNullable<AnyDefinition["producer"]>["produce"]>("produce is a function")
+});
+
+const gutterOptionsSchema = z.object({
+  /** Globs on the file's name. */
+  filePatterns: filePatternsSchema,
+  /** The icons of a file. */
+  run: functionSchema<NonNullable<AnyDefinition["gutter"]>["run"]>("run returns the icons: ({ text }) => []")
 });
 
 const debuggerOptionsSchema = z.object({
@@ -134,6 +162,8 @@ export const runConfigurationSchema = z.object(
     run: functionSchema<AnyDefinition["run"]>("run returns what to start: ({ options }) => ({ command: 'node' })"),
     /** Offers configurations for files. */
     producer: producerOptionsSchema.optional(),
+    /** Run icons beside lines. */
+    gutter: gutterOptionsSchema.optional(),
     /** What the Debug button does. */
     debug: debuggerOptionsSchema.optional()
   },

@@ -14,7 +14,8 @@ export const RunMessageType = {
   PRODUCE_RUN_CONFIGURATION: "produceRunConfiguration",
   READ_RUN_EDITOR: "readRunEditor",
   RESET_RUN_EDITOR: "resetRunEditor",
-  CHANGE_RUN_EDITOR: "changeRunEditor"
+  CHANGE_RUN_EDITOR: "changeRunEditor",
+  RUN_GUTTER: "runGutter"
 } as const;
 
 /** What the surface of a run configuration's editor is named with, before its run type and number. */
@@ -52,6 +53,23 @@ const producedSchema = z.object({
     .nullable()
 });
 
+const gutterRequestSchema = z.object({
+  type: z.string().min(1),
+  path: z.string().min(1),
+  text: z.string(),
+  projectPath: z.string().nullable()
+});
+
+const gutterSchema = z.object({
+  items: z.array(
+    z.object({
+      offset: z.number().int().nonnegative(),
+      name: z.string().min(1),
+      options: runOptionsSchema
+    })
+  )
+});
+
 const runEditorSchema = z.object({
   type: z.string().min(1),
   options: runOptionsSchema
@@ -75,6 +93,8 @@ type RunRequest = z.infer<typeof runRequestSchema>;
 type WireRunCommand = z.infer<typeof runCommandSchema>;
 type ProduceRequest = z.infer<typeof produceRequestSchema>;
 type Produced = z.infer<typeof producedSchema>;
+type GutterRequest = z.infer<typeof gutterRequestSchema>;
+type Gutter = z.infer<typeof gutterSchema>;
 type RunEditorState = z.infer<typeof runEditorSchema>;
 type RunEditorReset = z.infer<typeof runEditorResetSchema>;
 type RunEditorChange = z.infer<typeof runEditorChangeSchema>;
@@ -86,6 +106,7 @@ export interface RunProtocolMap {
   [RunMessageType.READ_RUN_EDITOR]: ProtocolWithReturn<{ surface: string }, RunEditorState>;
   [RunMessageType.RESET_RUN_EDITOR]: ProtocolWithReturn<RunEditorReset, void>;
   [RunMessageType.CHANGE_RUN_EDITOR]: ProtocolWithReturn<RunEditorChange, void>;
+  [RunMessageType.RUN_GUTTER]: ProtocolWithReturn<GutterRequest, Gutter>;
 }
 
 export const RUN_SCHEMAS = {
@@ -108,5 +129,9 @@ export const RUN_SCHEMAS = {
   [RunMessageType.CHANGE_RUN_EDITOR]: {
     data: runEditorChangeSchema,
     returns: nothingSchema
+  },
+  [RunMessageType.RUN_GUTTER]: {
+    data: gutterRequestSchema,
+    returns: gutterSchema
   }
 } as const satisfies Record<keyof RunProtocolMap, MessageSchemas>;

@@ -18,6 +18,9 @@ const jsonOptionsSchema = z.record(z.string(), z.json());
 /** The definitions of the running plugin, by run type: read as the IDE asks, so a replaced one is the next answer. */
 const registry = new Map<string, RunConfiguration>();
 
+/** Has the IDE read the run icons again; set while the feature is attached. */
+let askAgain: (() => void) | undefined;
+
 function checked({ type, definition }: { type: string; definition: unknown }) {
   const parsed = runConfigurationSchema.safeParse(definition);
   if (!parsed.success) {
@@ -75,6 +78,7 @@ export function replaceRunConfigurationInDevelopment({ type, definition }: { typ
     })
   );
   console.error(`[hot] run configuration ${type} replaced`);
+  askAgain?.();
 }
 
 /**
@@ -166,6 +170,7 @@ export function runConfigurationsFeature(definitions: Readonly<Record<string, un
       context,
       definitionOf
     });
+    askAgain = () => link.notify(MessageType.REFRESH_PROVIDERS, {});
     const listeners = [
       link.onMessage(MessageType.RUN_COMMAND, async ({ data: { type, options: stored, projectPath } }) => {
         await connected;
@@ -204,6 +209,23 @@ export function runConfigurationsFeature(definitions: Readonly<Record<string, un
           }
         };
       }),
+      link.onMessage(MessageType.RUN_GUTTER, async ({ data: { type, path, text, projectPath } }) => {
+        await connected;
+        const { gutter, options: schema } = definitionOf(type);
+        const found =
+          (await gutter?.run({
+            path,
+            text,
+            projectPath
+          })) ?? [];
+        return {
+          items: found.map(({ offset, name, options }) => ({
+            offset,
+            name,
+            options: jsonOptionsSchema.parse(schema.parse(options ?? {}))
+          }))
+        };
+      }),
       link.onMessage(MessageType.RESET_RUN_EDITOR, ({ data: { surface, options } }) => {
         editors.get(surface)?.(options);
       })
@@ -212,6 +234,7 @@ export function runConfigurationsFeature(definitions: Readonly<Record<string, un
     return () => {
       detachDebugging();
       surfaceResolvers.delete(resolveEditor);
+      askAgain = undefined;
       editors.clear();
       for (const stop of listeners) {
         stop();
