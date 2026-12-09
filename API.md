@@ -99,6 +99,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `BridgeValueError`                     | class     | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `BUILD_TASK_GROUP`                     | const     | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `BuildDependencyScope`                 | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `BuildProblem`                         | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `BuildProblemSeverity`                 | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `BuildProject`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `BuildReload`                          | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `BuildStep`                            | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -142,6 +144,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `Catalog`                              | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `Catalogs`                             | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `catalogSchema`                        | const     | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `changedFiles`                         | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `ChangedFilesOptions`                  | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `CheckBox`                             | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `CheckBoxProps`                        | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `CheckinCommit`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -187,6 +191,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ContextType`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `ContextType`                          | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `CornerRadius`                         | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `CoveredFile`                          | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `CoveredLine`                          | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `CpuArchitecture`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `CpuArchitecture`                      | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `CreateDocumentParameters`             | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -208,6 +214,13 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `cut`                                  | const     | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `DebugAdapter`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `DebugConfiguration`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `Debugger`                             | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DebuggerBreakpointState`              | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DebuggerFactory`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DebuggerFrame`                        | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DebuggerHost`                         | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DebuggerValue`                        | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `DebugOutputCategory`                  | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `DebugRequest`                         | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `declarationProblem`                   | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
 | `declarationProblemSchema`             | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
@@ -225,6 +238,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineCompletion`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineConfig`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineConsoleLinks`                   | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineDebugger`                       | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineDiagnostics`                    | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineEditor`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineEditorTabs`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -237,9 +251,11 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineFolding`                        | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineFormatter`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineGrammar`                        | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `defineHierarchy`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineHover`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineI18n`                           | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `defineIconProvider`                   | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineIdeTests`                       | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineIndex`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineInjection`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineInlays`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -262,12 +278,15 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineSignatureHelp`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineStatusBarWidget`                | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineStructure`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineSurroundTemplates`              | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineSymbols`                        | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineTemplateFunctions`              | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineTheme`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineToolWindow`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineTreeDecorator`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineTypingRules`                    | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineVcs`                            | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineXmlSchema`                      | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `DetectedLanguage`                     | interface | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `detectLanguage`                       | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `DeviceErrorName`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
@@ -376,6 +395,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `FormatRangeContext`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `formatterFeature`                     | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `FormatterOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `FrameworkSupport`                     | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `Gamepad`                              | type      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `GamepadEvent`                         | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `gamepadEvents`                        | const     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
@@ -416,7 +436,11 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `HIDConnectionEvent`                   | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `HIDDevice`                            | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `HIDDeviceFilter`                      | interface | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `hideCoverage`                         | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `HIDInputReportEvent`                  | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `hierarchyFeature`                     | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `HierarchyItem`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `HierarchyOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `HighlighterLayer`                     | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `HighlighterLayer`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `HighlightersOptions`                  | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -456,9 +480,15 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `IDBTransactionMode`                   | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `IDBValidKey`                          | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `IDBVersionChangeEvent`                | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `IdeGutterIcon`                        | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `IdeHighlight`                         | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `IdeNotConnectedError`                 | class     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `identity`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `IdeObject`                            | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `IdeTestContext`                       | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `IdeTestFile`                          | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `IdeTests`                             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ideTestsFeature`                      | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `IdleDetector`                         | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `IdleOptions`                          | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ImageBitmap`                          | class     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -585,6 +615,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `MIDIPortType`                         | enum      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `MostVisitedURL`                       | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `mountEmbed`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `MoveContext`                          | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `NAMED_TAGS`                           | const     | [intellij-svelte/testing (internal)](#internal-intellij-sveltetesting)                  |
 | `NodeText`                             | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `normalizeLocale`                      | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
@@ -598,6 +629,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `NotificationType`                     | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `NumberField`                          | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `NumberFieldProps`                     | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `offerFrameworkSupport`                | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `offscreen`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `OffscreenReason`                      | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `offsetAt`                             | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
@@ -627,6 +659,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ParityType`                           | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `ParityType`                           | enum      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `parseCatalog`                         | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `parseLcov`                            | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `parseXml`                             | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `PasswordCredential`                   | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `PasswordCredentialData`               | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Path2D`                               | class     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -692,6 +726,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ProxyScheme`                          | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `queryIndex`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `queryLocalFonts`                      | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `querySelector`                        | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `querySelectorAll`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `Radio`                                | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `RadioProps`                           | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `readDocument`                         | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -701,6 +737,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `readProjectInfo`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `readSyntaxTree`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `readThemeColors`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `readUastTree`                         | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `RecorderMimeType`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `RecorderMimeType`                     | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `RecordingState`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
@@ -726,6 +763,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `repeat`                               | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `repeat1`                              | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `replaceActionInDevelopment`           | function  | [intellij-svelte/dev (internal)](#internal-intellij-sveltedev)                          |
+| `replaceIdeTestsInDevelopment`         | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `replaceNode`                          | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `replaceRunConfigurationInDevelopment` | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `replaceSelection`                     | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -734,6 +772,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `RequestFrame`                         | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `requestFrameSchema`                   | const     | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
 | `requestMIDIAccess`                    | function  | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `RerunContext`                         | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `resolveReferences`                    | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `ResponseFrame`                        | type      | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
 | `responseFrameSchema`                  | const     | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
@@ -755,6 +794,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `runPluginInDevelopment`               | function  | [intellij-svelte/dev (internal)](#internal-intellij-sveltedev)                          |
 | `RunProducer`                          | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `runProvider`                          | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `RunTests`                             | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `runtime`                              | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `runtimeAddon`                         | function  | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
 | `SaveFilePickerOptions`                | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -793,6 +833,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `SettingsParent`                       | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `SettingsParent`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `setUILanguage`                        | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
+| `showCoverage`                         | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `showDiff`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `showDirectoryPicker`                  | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `showHint`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -801,6 +842,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `showSaveFilePicker`                   | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `sidePanel`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `SidePanelTarget`                      | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `SignatureContext`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `SignatureHelp`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `signatureHelpFeature`                 | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `SignatureHelpOptions`                 | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -846,6 +888,9 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `SubmitJobRequest`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Substitutions`                        | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `SuggestResult`                        | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `SurroundContext`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `surroundFeature`                      | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `SurroundOptions`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `SvgImage`                             | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `SvgImageProps`                        | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `Switch`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -854,6 +899,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `SymbolsOptions`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `syncStorage`                          | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `SyntaxNode`                           | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `SyntaxVisitor`                        | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `SyntaxVisitors`                       | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `Tab`                                  | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `Tab`                                  | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `TabChangeInfo`                        | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -869,12 +916,19 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `TabsProps`                            | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `TabUpdateProperties`                  | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `TaggedMap`                            | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `tapReporter`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `TargetUIType`                         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `TemplateContext`                      | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `TemplateFiles`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `TemplateFunctionContext`              | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `templateFunctionsFeature`             | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `TemplateFunctionsOptions`             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `TemplateOptions`                      | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `TemplateProps`                        | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `TestDocument`                         | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
+| `TestReporter`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `TestResult`                           | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `TestStatus`                           | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `TextArea`                             | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `TextAreaProps`                        | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `TextEdit`                             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -957,6 +1011,9 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `WakeLockSentinel`                     | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `WakeLockType`                         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `WakeLockType`                         | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `WalkAction`                           | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `WalkContext`                          | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `walkSyntaxTree`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `WebView`                              | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `WebViewPermission`                    | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `WebViewProps`                         | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
@@ -980,8 +1037,15 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `Worker`                               | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `WorkerOptions`                        | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `WorkspaceSymbol`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `WrapStyle`                            | enum      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `WriteCommandType`                     | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `WriteCommandType`                     | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `XmlAttribute`                         | interface | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `XmlAttributeSchema`                   | interface | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `XmlElement`                           | interface | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `XmlElementSchema`                     | interface | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `XmlError`                             | interface | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `XmlSchema`                            | interface | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 
 <!-- /api:index -->
 
@@ -2295,6 +2359,33 @@ const BuildDependencyScope = {
 } as const;
 ```
 
+### `BuildProblem`
+
+interface. A compiler error or warning: the Build tool window lists it under its file, and a click opens the line.
+
+```ts
+interface BuildProblem {
+  message: string; // One line that says what is wrong.
+  path: string; // The file, absolute or relative to the project's folder. (default: ".")
+  line?: number; // The line and column, from zero.
+  column?: number;
+  severity?: BuildProblemSeverity; // An error when left out.
+  detail?: string; // The whole text of the problem, shown beside the tree.
+}
+```
+
+### `BuildProblemSeverity`
+
+enum. How bad a problem of a build is. One of `BuildProblemSeverity`'s values.
+
+```ts
+const BuildProblemSeverity = {
+  ERROR: "error",
+  WARNING: "warning",
+  INFO: "info"
+} as const;
+```
+
 ### `BuildProject`
 
 type. What `resolve` returns: the project graph the IDE imports.
@@ -2329,6 +2420,7 @@ interface BuildStep {
   signal: AbortSignal; // Aborted when the user stops the run.
   write: (text: string) => void; // Adds text to the output of this step, as it comes; end a line with `\n`.
   writeError: (text: string) => void; // Adds text to the error output of this step.
+  problem: (problem: BuildProblem) => void; // Lists a problem under this step.
   progress: (progress: BuildStepProgress) => void; // Moves the step's progress bar.
   skip: () => void; // Ends the step as skipped, not as done, when its work returns.
   step: <Result>(options: BuildStepOptions<Result>) => Promise<Result>; // Opens a step under this one. It ends as done when `work` returns, and as failed when it throws, so start independent steps together with `Promise.all` to run them in parallel.
@@ -2396,6 +2488,7 @@ interface BuildTaskRun {
   signal: AbortSignal; // Aborted when the user stops the run; pass it to `spawn`, `fetch` and the like.
   write: (text: string) => void; // Adds text to the run's output as it comes; end a line with `\n`.
   writeError: (text: string) => void; // Adds text to the run's error output.
+  problem: (problem: BuildProblem) => void; // Lists an error or warning that opens its file and line.
   step: <Result>(options: BuildStepOptions<Result>) => Promise<Result>; // Opens a step under the task in the Build tool window's tree. It ends as done when `work` returns, and as failed when it throws.
 }
 ```
@@ -2583,6 +2676,7 @@ type Config = {
   rootAlias?: boolean; // Whether `@/` imports resolve from the project folder; `false` for a plugin that maps `@/` itself. (default: true)
   prebuild?: string; // A command run in the project folder before `prepare`, `build` and `dev` generate anything (web pages, shared bundles); `dev` runs it once, at start.
   watch?: readonly string[]; // Folders beside the project (relative to it) whose sources the plugin imports, such as a `shared/` folder: `dev` generates the host again when a file in one changes. (default: [])
+  splitMode?: boolean; // Remote development in split mode: the screen runs on the user's machine while the app and the project stay on the host, so typing and clicking in the plugin's UI do not wait for the network. `false` by default.
   outDir?: string; // The folder the build writes to. (default: ".intellij-svelte")
   bridge?: { allowInternal?: boolean | undefined; classes?: readonly string[] | undefined; }; // The reflective bridge: whether `@ApiStatus.Internal` members may be called, and classes to write typings for.
   java?: { dependencies?: readonly string[] | undefined; jars?: readonly string[] | undefined; sources?: string | undefined; repositories?: readonly string[] | undefined; }; // Java and Kotlin code the plugin calls through the bridge: Maven dependencies, jars, its own sources.
@@ -2631,6 +2725,7 @@ type. The adapter of a debug session.
 
 ```ts
 type DebugAdapter =
+  | DebuggerFactory
   | { command: string; args?: string[] | undefined; cwd?: string | undefined; env?: Record<string, string> | undefined }
   | { port: number; host?: string | undefined };
 ```
@@ -2642,6 +2737,7 @@ type. The adapter to debug with and what to ask of it.
 ```ts
 type DebugConfiguration = {
   adapter:
+    | DebuggerFactory
     | {
         command: string;
         args?: string[] | undefined;
@@ -2653,6 +2749,102 @@ type DebugConfiguration = {
   arguments?: Record<string, z.core.util.JSONType>; // The arguments of the request, as the adapter documents them (`program`, `cwd`, `stopOnEntry`...).
   adapterId?: string; // The `adapterID` of the `initialize` request, for an adapter that reads it.
 };
+```
+
+### `Debugger`
+
+interface. The parts of a debugger; only `resume` and `stack` are required, and a missing step says it is unsupported.
+
+```ts
+interface Debugger {
+  start?: (args: Readonly<Record<string, unknown>>) => MaybePromise<void>; // Starts or joins the program, after its breakpoints are set; resolve once it runs, not when it ends.
+  setBreakpoints?: (file: {
+    path: string;
+    breakpoints: readonly SourceBreakpoint[];
+  }) => MaybePromise<readonly DebuggerBreakpointState[] | void>; // Replaces the breakpoints of a file; returning nothing marks all of them as set.
+  resume: (threadId: number) => MaybePromise<void>;
+  pause?: (threadId: number) => MaybePromise<void>;
+  stepOver?: (threadId: number) => MaybePromise<void>;
+  stepInto?: (threadId: number) => MaybePromise<void>;
+  stepOut?: (threadId: number) => MaybePromise<void>;
+  threads?: () => MaybePromise<readonly { id: number; name: string }[]>; // The program's threads; one called "main" with id 1 when left out.
+  stack: (threadId: number) => MaybePromise<readonly DebuggerFrame[]>;
+  stop?: () => MaybePromise<void>; // Ends the program and releases the connection to it.
+}
+```
+
+### `DebuggerBreakpointState`
+
+type. What became of one breakpoint; `false` leaves it marked as not set.
+
+```ts
+type DebuggerBreakpointState =
+  | boolean
+  | {
+      readonly isVerified: boolean;
+      readonly message?: string;
+    };
+```
+
+### `DebuggerFactory`
+
+type. Makes the debugger of one session.
+
+```ts
+type DebuggerFactory = (ide: DebuggerHost) => Debugger;
+```
+
+### `DebuggerFrame`
+
+interface. One frame of a stack, the innermost first. Lines and columns count from zero.
+
+```ts
+interface DebuggerFrame {
+  name: string;
+  path?: string; // The absolute path of the frame's file; a frame without one cannot be opened.
+  line?: number;
+  column?: number;
+  variables?: () => MaybePromise<readonly DebuggerValue[]>; // The locals of the frame.
+  evaluate?: (expression: string) => MaybePromise<DebuggerValue | string>; // A watch or the Evaluate dialog, in this frame.
+}
+```
+
+### `DebuggerHost`
+
+interface. What a debugger tells the IDE as its program runs.
+
+```ts
+interface DebuggerHost {
+  stopped: (stop?: { reason?: string; threadId?: number }) => void; // The program paused: the IDE then asks for `stack`. The reason is "breakpoint" unless said.
+  continued: () => void; // The program runs again without the user having said so.
+  output: (text: string, category?: DebugOutputCategory) => void; // Text for the Debug console, as stdout unless said.
+  terminated: (exitCode?: number) => void; // The program ended.
+}
+```
+
+### `DebuggerValue`
+
+interface. A name and value in the Variables view; `children` is asked only when the user opens it.
+
+```ts
+interface DebuggerValue {
+  name: string;
+  value: string;
+  type?: string;
+  children?: () => MaybePromise<readonly DebuggerValue[]>;
+}
+```
+
+### `DebugOutputCategory`
+
+enum. Where a debuggee's text goes in the console. One of `DebugOutputCategory`'s values.
+
+```ts
+const DebugOutputCategory = {
+  STDOUT: "stdout",
+  STDERR: "stderr",
+  CONSOLE: "console"
+} as const;
 ```
 
 ### `DebugRequest`
@@ -2955,6 +3147,21 @@ export const consoleLinks = defineConsoleLinks({
 });
 ```
 
+### `defineDebugger`
+
+function. A debugger of a protocol of your own, given as the `adapter` of a run configuration's `debug.start`: no Debug Adapter Protocol to implement, no process and no port. Lines count from zero.
+
+```ts
+function defineDebugger(create: DebuggerFactory): DebuggerFactory;
+```
+
+Example:
+
+```ts
+const myDebugger = defineDebugger(ide => ({ resume: () => runtime.resume(), stack: () => runtime.frames() }));
+// in <name>.run.ts: debug: { filePatterns: ["*.my"], start: () => ({ adapter: myDebugger }) }
+```
+
 ### `defineDiagnostics`
 
 function. Problems the editor underlines, from `<name>.diagnostics.ts`. Each provider is an inspection: it is listed in Settings > Editor > Inspections and runs in Code > Inspect Code. A problem with no `severity` has the inspection's level.
@@ -3062,7 +3269,7 @@ const greetings = await Promise.all(greeters.map(greeter => greeter.greet()));
 
 ### `defineFacet`
 
-function. A facet, from `<name>.facet.ts`: a mark on a module that says it uses your framework. With `detect`, the IDE offers to add it to a module that holds a file of that name. Read a module's facets with `intellij-svelte/bridge`.
+function. A facet, from `<name>.facet.ts`: a mark on a module that says it uses your framework. With `detect`, the IDE offers to add it to a module that holds a file of that name. `settings` names a `<name>.settings.svelte` page to show as the facet's tab. Read a module's facets with `intellij-svelte/bridge`.
 
 ```ts
 function defineFacet(options: FacetOptions): FacetOptions;
@@ -3170,6 +3377,125 @@ export const formatter = defineFormatter({
 });
 ```
 
+### `defineHierarchy`
+
+function. Type Hierarchy and Call Hierarchy, from `<name>.hierarchy.ts`: `prepare` names the item at the caret, and `type` or `call` list the items one level from it.
+
+```ts
+function defineHierarchy(options: HierarchyOptions): {
+  filePatterns: string[];
+  languages: string[];
+  prepare: (
+    position: import("./language.ts").DocumentPosition
+  ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    import("./language.ts").HierarchyItem | null | undefined
+  >;
+  type?:
+    | {
+        supertypes: (item: import("./language.ts").HierarchyItem) =>
+          | Promise<
+              | readonly {
+                  name: string;
+                  path: string;
+                  offset: number;
+                  detail?: string;
+                  data?: import("zod").JSONType;
+                }[]
+              | null
+              | undefined
+            >
+          | readonly {
+              name: string;
+              path: string;
+              offset: number;
+              detail?: string;
+              data?: import("zod").JSONType;
+            }[]
+          | null
+          | undefined;
+        subtypes: (item: import("./language.ts").HierarchyItem) =>
+          | Promise<
+              | readonly {
+                  name: string;
+                  path: string;
+                  offset: number;
+                  detail?: string;
+                  data?: import("zod").JSONType;
+                }[]
+              | null
+              | undefined
+            >
+          | readonly {
+              name: string;
+              path: string;
+              offset: number;
+              detail?: string;
+              data?: import("zod").JSONType;
+            }[]
+          | null
+          | undefined;
+      }
+    | undefined;
+  call?:
+    | {
+        incoming: (item: import("./language.ts").HierarchyItem) =>
+          | Promise<
+              | readonly {
+                  name: string;
+                  path: string;
+                  offset: number;
+                  detail?: string;
+                  data?: import("zod").JSONType;
+                }[]
+              | null
+              | undefined
+            >
+          | readonly {
+              name: string;
+              path: string;
+              offset: number;
+              detail?: string;
+              data?: import("zod").JSONType;
+            }[]
+          | null
+          | undefined;
+        outgoing: (item: import("./language.ts").HierarchyItem) =>
+          | Promise<
+              | readonly {
+                  name: string;
+                  path: string;
+                  offset: number;
+                  detail?: string;
+                  data?: import("zod").JSONType;
+                }[]
+              | null
+              | undefined
+            >
+          | readonly {
+              name: string;
+              path: string;
+              offset: number;
+              detail?: string;
+              data?: import("zod").JSONType;
+            }[]
+          | null
+          | undefined;
+      }
+    | undefined;
+};
+```
+
+Example:
+
+```ts
+export const hierarchy = defineHierarchy({
+  filePatterns: ["*.toy"],
+  languages: ["Toy"],
+  prepare: ({ path, offset }) => ({ name: "main", path, offset }),
+  call: { incoming: () => [], outgoing: () => [] }
+});
+```
+
 ### `defineHover`
 
 function. The documentation of the text under the pointer, or at the caret on quick documentation, from `<name>.hover.ts`: HTML for a range, or nothing.
@@ -3218,6 +3544,32 @@ Example:
 export const icons = defineIconProvider({
   filePatterns: ["*.json"],
   run: ({ name }) => (name === "package.json" ? "AllIcons.Nodes.Module" : null)
+});
+```
+
+### `defineIdeTests`
+
+function. Tests of the plugin itself, from `<name>.ide-test.ts`: `intellij-svelte test` runs them in a real IDE with the plugin installed (`--watch` reruns a file as you edit it). Assert with `node:assert`.
+
+```ts
+function defineIdeTests(
+  tests: IdeTests
+): Readonly<
+  Record<
+    string,
+    (context: import("../pipeline/kinds/execution/tests/ide-test-definition.js").IdeTestContext) => void | Promise<void>
+  >
+>;
+```
+
+Example:
+
+```ts
+export const ideTests = defineIdeTests({
+  "suggests TODO": async ({ openFile }) => {
+    const file = await openFile({ name: "a.todo", text: "TO<caret>" });
+    assert.ok((await file.complete()).includes("TODO"));
+  }
 });
 ```
 
@@ -3472,7 +3824,7 @@ export const projectTemplate = defineProjectTemplate({
 
 ### `defineRefactorings`
 
-function. Extract Variable, Extract Method, Introduce Constant and Inline, from `<name>.refactoring.ts`. An extraction is given the selection as `start` and `end` and the `name` the user typed; `inline` is given the caret. Each returns edits as a rename does, or `{ error }`. Safe Delete needs a `grammar` language.
+function. Extract Variable, Extract Method, Introduce Constant, Inline, Move (`move`, given the destination) and Change Signature (`changeSignature`, given the new signature), from `<name>.refactoring.ts`. An extraction is given the selection as `start` and `end` and the `name` the user typed; `inline` is given the caret. Each returns edits as a rename does, or `{ error }`. Safe Delete needs a `grammar` language.
 
 ```ts
 function defineRefactorings(options: RefactoringOptions): {
@@ -3561,6 +3913,60 @@ function defineRefactorings(options: RefactoringOptions): {
     | undefined;
   inline?:
     | ((position: import("./language.ts").DocumentPosition) =>
+        | Promise<
+            | readonly {
+                path?: string | undefined;
+                start: number;
+                end: number;
+                text: string;
+              }[]
+            | {
+                readonly error: string;
+              }
+            | null
+            | undefined
+          >
+        | readonly {
+            path?: string | undefined;
+            start: number;
+            end: number;
+            text: string;
+          }[]
+        | {
+            readonly error: string;
+          }
+        | null
+        | undefined)
+    | undefined;
+  move?:
+    | ((context: import("../pipeline/kinds/language/editing/refactoring.js").ExtractionContext) =>
+        | Promise<
+            | readonly {
+                path?: string | undefined;
+                start: number;
+                end: number;
+                text: string;
+              }[]
+            | {
+                readonly error: string;
+              }
+            | null
+            | undefined
+          >
+        | readonly {
+            path?: string | undefined;
+            start: number;
+            end: number;
+            text: string;
+          }[]
+        | {
+            readonly error: string;
+          }
+        | null
+        | undefined)
+    | undefined;
+  changeSignature?:
+    | ((context: import("../pipeline/kinds/language/editing/refactoring.js").ExtractionContext) =>
         | Promise<
             | readonly {
                 path?: string | undefined;
@@ -3814,6 +4220,38 @@ export const structure = defineStructure({
 });
 ```
 
+### `defineSurroundTemplates`
+
+function. Surround With (Ctrl+Alt+T) templates, from `<name>.surround.ts`: the selection becomes what the template's `run` returns, as text or as `{ text, caret }`.
+
+```ts
+function defineSurroundTemplates(options: SurroundOptions): {
+  filePatterns: string[];
+  languages: string[];
+  templates: Record<
+    string,
+    {
+      description: string;
+      run: (
+        context: import("../pipeline/kinds/language/editing/surround.js").SurroundContext
+      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+        string | import("./language.ts").PostfixResult | null | undefined
+      >;
+    }
+  >;
+};
+```
+
+Example:
+
+```ts
+export const surround = defineSurroundTemplates({
+  filePatterns: ["*.js"],
+  languages: ["JavaScript"],
+  templates: { block: { description: "{ }", run: ({ selection }) => `{\n${selection}\n}` } }
+});
+```
+
 ### `defineSymbols`
 
 function. Names for Go to Class, Symbol and File (and Search Everywhere), from `<name>.symbols.ts`. Return every name: the IDE does the matching, and asks again after files change.
@@ -3831,6 +4269,32 @@ Example:
 ```ts
 export const symbols = defineSymbols({
   run: () => [{ name: "Alpha", path: "/notes/a.md", start: 0, goTo: GoTo.CLASS }]
+});
+```
+
+### `defineTemplateFunctions`
+
+function. Functions for the variables of live templates, from `<name>.template-functions.ts`: a template writes `expression="shout(NAME)"`. The IDE waits for the answer as the user types, so answer at once.
+
+```ts
+function defineTemplateFunctions(options: TemplateFunctionsOptions): {
+  functions: Record<
+    string,
+    {
+      signature?: string | undefined;
+      run: (
+        context: import("../pipeline/kinds/language/editing/template-functions.js").TemplateFunctionContext
+      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<string | null | undefined>;
+    }
+  >;
+};
+```
+
+Example:
+
+```ts
+export const templateFunctions = defineTemplateFunctions({
+  functions: { shout: { run: ({ args: [text = ""] }) => text.toUpperCase() } }
 });
 ```
 
@@ -4184,6 +4648,7 @@ interface FacetOptions {
   name: string; // The name the IDE shows the facet under: `"Deno"`.
   detect?: string; // A file name that marks a module of this kind: the IDE then offers to add the facet to it.
   icon?: string; // An icon of the IDE (`"AllIcons.Nodes.Module"`) or an `.svg`/`.png` file of the project.
+  settings?: string; // The name of a `<name>.settings.svelte` entrypoint to show as the facet's tab.
 }
 ```
 
@@ -4313,6 +4778,7 @@ interface. A run icon beside the line of `offset`, and the configuration a click
 ```ts
 interface GutterRun<Input> extends ProducedConfiguration<Input> {
   offset: number;
+  test?: readonly string[]; // The suites and name of the test on this line: the icon then shows its last result.
 }
 ```
 
@@ -4337,6 +4803,34 @@ type. A colour as the IDE reads it: `#rrggbb`, or `#rrggbbaa` where the IDE allo
 
 ```ts
 type HexColor = `#${string}`;
+```
+
+### `HierarchyItem`
+
+type. One node of a hierarchy: a name and the place it opens.
+
+```ts
+type HierarchyItem = {
+  name: string;
+  path: string; // The file the item is in, by its full path.
+  offset: number; // Where in that file; opening the node puts the caret there.
+  detail?: string; // Shown beside the name, such as the module.
+  data?: string | number | boolean | z.core.util.JSONType[] | { [key: string]: z.core.util.JSONType }; // Anything the next step needs; it comes back with the item.
+};
+```
+
+### `HierarchyOptions`
+
+type. The options of a hierarchy entrypoint as it writes them.
+
+```ts
+type HierarchyOptions = {
+  filePatterns: string[];
+  languages: string[]; // The IDE's ids of the files' languages (`TEXT`, `Markdown`, a `grammar` language's id).
+  prepare: Prepare; // The item at the caret, which is the root of the hierarchy.
+  type?: { supertypes: Expand; subtypes: Expand }; // Type Hierarchy (Ctrl+H).
+  call?: { incoming: Expand; outgoing: Expand }; // Call Hierarchy (Ctrl+Alt+H).
+};
 ```
 
 ### `Hover`
@@ -4383,6 +4877,65 @@ type IconProviderOptions = {
   filePatterns: string[];
   run: IconRun;
 };
+```
+
+### `IdeGutterIcon`
+
+interface. One icon in the gutter.
+
+```ts
+interface IdeGutterIcon {
+  tooltip: string;
+  start: number;
+}
+```
+
+### `IdeHighlight`
+
+interface. One thing the IDE underlines or flags in a file.
+
+```ts
+interface IdeHighlight {
+  message: string;
+  severity: string; // The IDE's name of the severity: `ERROR`, `WARNING`, `WEAK_WARNING`, `INFORMATION`.
+  start: number;
+  end: number;
+}
+```
+
+### `IdeTestContext`
+
+interface. What each test is given.
+
+```ts
+interface IdeTestContext {
+  openFile: (file: { name: string; text?: string }) => Promise<IdeTestFile>; // Writes a file into the project and opens it; `<caret>` in the text places the caret.
+  waitFor: <Value>(assertion: () => Value | Promise<Value>) => Promise<Value>; // Runs the assertion again until it passes, or fails with its last error after 10 seconds.
+}
+```
+
+### `IdeTestFile`
+
+interface. A file of a test, open in a real editor.
+
+```ts
+interface IdeTestFile {
+  path: string;
+  text: () => Promise<string>; // The text as it is in the editor.
+  type: (text: string) => Promise<void>; // Presses the keys at the caret, so typing and Enter handlers run.
+  runAction: (id: string) => Promise<void>; // Runs an action by its id with this editor focused.
+  complete: () => Promise<readonly string[]>; // The suggestions of completion at the caret.
+  highlights: () => Promise<readonly IdeHighlight[]>; // What is underlined so far; highlighting takes a moment, so assert inside `waitFor`.
+  gutterIcons: () => Promise<readonly IdeGutterIcon[]>; // The gutter icons so far; assert inside `waitFor`.
+}
+```
+
+### `IdeTests`
+
+type. The tests of one file, by title.
+
+```ts
+type IdeTests = Readonly<Record<string, (context: IdeTestContext) => void | Promise<void>>>;
 ```
 
 ### `IndexOptions`
@@ -4636,6 +5189,14 @@ type MarkersOptions = {
 };
 ```
 
+### `MoveContext`
+
+type. What a move is given: the caret or selection, and the destination the user typed as `name`.
+
+```ts
+type MoveContext = ExtractionContext;
+```
+
 ### `PointImplementation`
 
 type. An implementation another plugin registered, as Node calls it: every method runs in the IDE and is awaited.
@@ -4769,6 +5330,8 @@ type RefactoringOptions = {
   extractMethod?: Extraction;
   introduceConstant?: Extraction;
   inline?: Inlining;
+  move?: Extraction;
+  changeSignature?: Extraction;
 };
 ```
 
@@ -4863,6 +5426,16 @@ type RenameTarget = {
 };
 ```
 
+### `RerunContext`
+
+interface. What `rerunFailed` is given: as `run`, and the suites and name of each failed test.
+
+```ts
+interface RerunContext<Options> extends RunContext<Options> {
+  failed: readonly (readonly string[])[];
+}
+```
+
 ### `RunCommand`
 
 type. What a run starts: the program, its arguments, its working directory (the project's) and extra environment.
@@ -4891,6 +5464,7 @@ interface RunConfigurationDefinition<Schema extends z.ZodObject = z.ZodObject> {
   run: (context: RunContext<z.output<Schema>>) => MaybePromise<RunCommand>; // What the Run button starts, with its output in the Run tool window.
   producer?: RunProducer<Partial<z.input<Schema>>>; // Offers configurations for files.
   gutter?: RunGutter<Partial<z.input<Schema>>>; // Run icons beside lines of files.
+  tests?: RunTests<z.output<Schema>>; // Makes a run of this type a test run, with a results tree.
   debug?: RunDebugger<z.output<Schema>>; // What the Debug button does; without it the type cannot be debugged.
 }
 ```
@@ -4946,6 +5520,17 @@ interface. Offers a configuration for a file: "Run 'x'" in its context menu and 
 interface RunProducer<Input> {
   filePatterns: readonly string[]; // Globs on the file's name (`package.json`, `*.todo`); the IDE asks only about files one of them matches.
   produce: (file: ProducerFile) => MaybePromise<ProducedConfiguration<Input> | null>; // What to offer for the file, or `null` for nothing.
+}
+```
+
+### `RunTests`
+
+interface. Shows a run as a test results tree. `{}` is enough for a runner that prints TeamCity service messages.
+
+```ts
+interface RunTests<Options> {
+  reporter?: (context: RunContext<Options>) => TestReporter; // Reads the runner's output, one reporter per run: `() => tapReporter()`, or your own `line => result`.
+  rerunFailed?: (context: RerunContext<Options>) => MaybePromise<RunCommand>; // What "Rerun Failed Tests" starts; without it the button is not offered.
 }
 ```
 
@@ -5024,6 +5609,14 @@ const SettingsParent = {
 } as const;
 ```
 
+### `SignatureContext`
+
+type. What a change of signature is given: the caret, and the new signature the user typed as `name`.
+
+```ts
+type SignatureContext = ExtractionContext;
+```
+
 ### `SignatureHelp`
 
 type. What `run` of a signature help provider returns: only the signatures' labels are required.
@@ -5100,6 +5693,29 @@ type StructureOptions = {
 };
 ```
 
+### `SurroundContext`
+
+type. What a template's `run` is given: the document, and the selection, which starts at `start` and ends at `offset`.
+
+```ts
+type SurroundContext = DocumentPosition & {
+  readonly selection: string;
+  readonly start: number;
+};
+```
+
+### `SurroundOptions`
+
+type. The options of a surround entrypoint as it writes them.
+
+```ts
+type SurroundOptions = {
+  filePatterns: string[];
+  languages: string[]; // Ids of the IDE's languages the files have, such as `TEXT`, `JavaScript` or a language of the config.
+  templates: Record<string, { description: string; run: SurroundRun }>;
+};
+```
+
 ### `SymbolsOptions`
 
 type. The options of a symbols provider as an entrypoint writes them.
@@ -5108,6 +5724,34 @@ type. The options of a symbols provider as an entrypoint writes them.
 type SymbolsOptions = {
   run: SymbolsRun; // Asked again after a file changes, and after `refreshProviders("symbols")`.
 };
+```
+
+### `tapReporter`
+
+function. Reads TAP, as `node --test --test-reporter=tap` and many runners print it, with its subtests and YAML details.
+
+```ts
+function tapReporter({ file }?: { file?: string | undefined }): (line: string) =>
+  | {
+      test: readonly string[];
+      status: TestStatus;
+      message?: string;
+      stack?: string;
+      expected?: string;
+      actual?: string;
+      durationMs?: number;
+      line?: number;
+      file?: string;
+    }
+  | undefined;
+```
+
+Example:
+
+```ts
+tests: {
+  reporter: ({ options }) => tapReporter({ file: options.file });
+}
 ```
 
 ### `TemplateContext`
@@ -5127,6 +5771,27 @@ type. The files a template creates: each key is a path relative to the folder, e
 
 ```ts
 type TemplateFiles = Readonly<Record<string, string>>;
+```
+
+### `TemplateFunctionContext`
+
+interface. What a function is given: what the arguments of the expression read, and the file when there is one.
+
+```ts
+interface TemplateFunctionContext {
+  args: readonly string[];
+  path?: string;
+}
+```
+
+### `TemplateFunctionsOptions`
+
+type. The options of a template functions entrypoint as it writes them.
+
+```ts
+type TemplateFunctionsOptions = {
+  functions: Record<string, { run: TemplateFunctionRun; signature?: string | undefined }>;
+};
 ```
 
 ### `TemplateOptions`
@@ -5163,6 +5828,45 @@ Example:
 ```ts
 export const fileTemplate = defineFileTemplate({ title: "Store", values: { name: "" }, generate: () => ({}) });
 let { values }: TemplateProps<typeof fileTemplate> = $props();
+```
+
+### `TestReporter`
+
+type. Reads the output of one run, a line at a time; the last line it is given is empty.
+
+```ts
+type TestReporter = (line: string) => TestResult | readonly TestResult[] | undefined;
+```
+
+### `TestResult`
+
+interface. One thing a test runner said about one test.
+
+```ts
+interface TestResult {
+  test: readonly string[]; // The names of the suites around the test, then its own.
+  status: TestStatus;
+  message?: string; // Why it failed or was skipped.
+  stack?: string;
+  expected?: string; // With `actual`, the results tree offers "click to see difference".
+  actual?: string;
+  durationMs?: number;
+  file?: string; // The file of the test: a double click opens it, and the gutter icon of the test shows its last result.
+  line?: number; // The line of the test, from zero.
+}
+```
+
+### `TestStatus`
+
+enum. The states a test is reported in. One of `TestStatus`.
+
+```ts
+const TestStatus = {
+  RUNNING: "running",
+  PASSED: "passed",
+  FAILED: "failed",
+  SKIPPED: "skipped"
+} as const;
 ```
 
 ### `TextEdit`
@@ -6100,7 +6804,7 @@ type. The payload of `ondragend`.
 
 ```ts
 type DragEndEvent = {
-  dropEffect: "none" | "copy" | "move";
+  dropEffect: "move" | "none" | "copy";
 };
 ```
 
@@ -7292,7 +7996,7 @@ type. The payload of a web view's `onunavailable`: the reason, and the sentence 
 
 ```ts
 type WebViewUnavailableEvent = {
-  reason: "noBrowser" | "browserDisabled" | "failed";
+  reason: "failed" | "noBrowser" | "browserDisabled";
   message: string;
 };
 ```
@@ -7461,12 +8165,67 @@ type ApplyEdits = {
 };
 ```
 
+### `changedFiles`
+
+function. The files that changed or were removed since `commit` was last called, for a build step that redoes only those, as JetBrains' external builders (JPS) do. Use it in the `run` of `defineBuildSystem`, which Build Project runs.
+
+```ts
+function changedFiles({ cwd, include, stateFile }: ChangedFilesOptions): Promise<{
+  changed: string[];
+  removed: string[];
+  commit(): Promise<void>;
+}>;
+```
+
+Example:
+
+```ts
+const { changed, removed, commit } = await changedFiles({ cwd: projectPath, include: "src/**\/*.proto" });
+await compile(changed);
+await commit(); // left out when the build fails, so the files stay changed
+```
+
+### `ChangedFilesOptions`
+
+interface. Which files an incremental build watches.
+
+```ts
+interface ChangedFilesOptions {
+  cwd: string; // The folder of the project.
+  include: string | readonly string[]; // Globs relative to `cwd`, like `"src/**\/*.proto"`.
+  stateFile?: string; // Where the last build is remembered; a file in the temporary folder, one per `cwd` and `include`, by default.
+}
+```
+
 ### `ClosedEditor`
 
 type. What `onEditorClosed` hears: the file whose editor closed.
 
 ```ts
 type ClosedEditor = DocumentPath;
+```
+
+### `CoveredFile`
+
+interface. The measured lines of one file.
+
+```ts
+interface CoveredFile {
+  path: string; // Absolute, or relative to the project's folder.
+  lines: readonly CoveredLine[];
+}
+```
+
+### `CoveredLine`
+
+interface. The runs of one line, counted from zero.
+
+```ts
+interface CoveredLine {
+  line: number;
+  hits: number;
+  isPartial?: boolean; // A line with a branch that never ran.
+}
 ```
 
 ### `DiffRequest`
@@ -7567,6 +8326,19 @@ const session = await findPadeSession();
 const result = await session?.send("Explain the selected function");
 ```
 
+### `FrameworkSupport`
+
+interface. A framework the plugin supports.
+
+```ts
+interface FrameworkSupport {
+  name: string; // The framework's name, as the offer says it.
+  files: string | readonly string[]; // Globs relative to the project's folder naming the files that can show the framework is used.
+  isUsed?: (text: string) => boolean; // Whether a file's text shows it; any file that matches does when left out.
+  configure: (found: { files: readonly string[] }) => void | Promise<void>; // Sets the project up, when the user presses the offer's button.
+}
+```
+
 ### `GutterClick`
 
 interface. A press on a gutter icon: the line (from zero) whose icon was pressed.
@@ -7575,6 +8347,20 @@ interface. A press on a gutter icon: the line (from zero) whose icon was pressed
 interface GutterClick {
   line: number;
 }
+```
+
+### `hideCoverage`
+
+function. Takes away the coverage `showCoverage` painted.
+
+```ts
+function hideCoverage(): Promise<void>;
+```
+
+Example:
+
+```ts
+await hideCoverage();
 ```
 
 ### `HighlighterLayer`
@@ -7864,6 +8650,25 @@ interface NodeText {
 }
 ```
 
+### `offerFrameworkSupport`
+
+function. Looks for a framework in the project and, when it is there, offers to set the plugin up for it, as the IDE's "framework detected" balloon does. "Don't ask again" is remembered for the project. Call it as the plugin starts.
+
+```ts
+function offerFrameworkSupport({ name, files, isUsed, configure }: FrameworkSupport): Promise<string[]>;
+```
+
+Example:
+
+```ts
+await offerFrameworkSupport({
+  name: "Tailwind CSS",
+  files: "package.json",
+  isUsed: text => text.includes('"tailwindcss"'),
+  configure: setUp
+});
+```
+
 ### `onDocumentChanged`
 
 function. Hears every change to a document's text, typed or made by a command.
@@ -7969,6 +8774,20 @@ interface PadeSessionOptions {
 }
 ```
 
+### `parseLcov`
+
+function. Reads an LCOV report (`lcov.info`), which most coverage tools can write.
+
+```ts
+function parseLcov(report: string): CoveredFile[];
+```
+
+Example:
+
+```ts
+const files = parseLcov(await readFile("coverage/lcov.info", "utf8"));
+```
+
 ### `Progress`
 
 interface. What the work is given to report with and to hear a cancel from.
@@ -8066,6 +8885,34 @@ Example:
 ```ts
 const uses = await queryIndex("headings", "Setup");
 for (const { path, start, end } of uses) console.error(path, start, end);
+```
+
+### `querySelector`
+
+function. The first node {@link querySelectorAll} finds.
+
+```ts
+function querySelector(query: { node: SyntaxNode; selector: string }): SyntaxNode | null;
+```
+
+Example:
+
+```ts
+const main = querySelector({ node: tree, selector: "function[name=main]" });
+```
+
+### `querySelectorAll`
+
+function. Every node of the tree that matches a CSS-like selector, in the order of the text: types (quoted when they hold a space), `*`, descendants, `>` children, `,` alternatives and `[name=…]`, `[error]`.
+
+```ts
+function querySelectorAll({ node, selector }: { node: SyntaxNode; selector: string }): SyntaxNode[];
+```
+
+Example:
+
+```ts
+const methods = querySelectorAll({ node: tree, selector: "class > method[name=main]" });
 ```
 
 ### `readDocument`
@@ -8204,7 +9051,7 @@ console.error(name, "lives in", basePath ?? "no folder");
 function. The syntax tree the IDE parsed a file into, with the text as it is typed: a `grammar` language's rules and tokens by name, and any other language's element types.
 
 ```ts
-function readSyntaxTree(path: string): Promise<import("../index.ts").SyntaxNode | null>;
+function readSyntaxTree(path: string): Promise<import("../../protocol/areas/editor/syntax-tree.js").SyntaxNode | null>;
 ```
 
 Example:
@@ -8243,6 +9090,21 @@ Example:
 ```ts
 const { background, accent } = await readThemeColors();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => void readThemeColors());
+```
+
+### `readUastTree`
+
+function. The IDE's language-independent tree of a Java, Kotlin or other JVM file (UAST), in the shape of {@link readSyntaxTree}: nodes such as `UClass`, `UMethod` and `UCallExpression`, with their `name`.
+
+```ts
+function readUastTree(path: string): Promise<import("../../protocol/areas/editor/syntax-tree.js").SyntaxNode | null>;
+```
+
+Example:
+
+```ts
+const tree = await readUastTree(file.path);
+const methods = tree ? querySelectorAll({ node: tree, selector: "UClass > UMethod" }) : [];
 ```
 
 ### `refreshProviders`
@@ -8377,6 +9239,33 @@ Example:
 await setStatusBarMessage("Synced 12 todos");
 ```
 
+### `showCoverage`
+
+function. Paints covered, partly covered and uncovered lines in the gutter, in place of what was painted before.
+
+```ts
+function showCoverage(report: readonly CoveredFile[]): Promise<{
+  covered: number;
+  total: number;
+  percent: number;
+  files: {
+    covered: number;
+    total: number;
+    percent: number;
+    path: string;
+  }[];
+  failed: string[];
+}>;
+```
+
+Example:
+
+```ts
+const report = parseLcov(await readFile("coverage/lcov.info", "utf8"));
+const { percent, files } = await showCoverage(report);
+await hideCoverage();
+```
+
 ### `showDiff`
 
 function. Opens the IDE's diff viewer on two texts or files.
@@ -8445,9 +9334,26 @@ type. A node or token of a file's syntax tree; `start..end` are offsets of the f
 ```ts
 type SyntaxNode = TextRange & {
   readonly type: string;
+  readonly name?: string;
   readonly error: string | null;
   readonly children: readonly SyntaxNode[];
 };
+```
+
+### `SyntaxVisitor`
+
+type. Called with each node of its type.
+
+```ts
+type SyntaxVisitor = (node: SyntaxNode, context: WalkContext) => WalkAction | void;
+```
+
+### `SyntaxVisitors`
+
+type. The visitors by node type; `"*"` hears every node, before the one of its type.
+
+```ts
+type SyntaxVisitors = Readonly<Record<string, SyntaxVisitor>>;
 ```
 
 ### `TextEdit`
@@ -8494,6 +9400,43 @@ type ThemeColors = {
   lineNumber: string;
   gutterBackground: string;
 };
+```
+
+### `WalkAction`
+
+enum. What a visitor returns to change the walk: leave a node's parts out, or end it. A value of {@link WalkAction}.
+
+```ts
+const WalkAction = {
+  SKIP: "skip",
+  STOP: "stop"
+} as const;
+```
+
+### `WalkContext`
+
+interface. Where a visited node is.
+
+```ts
+interface WalkContext {
+  parent: SyntaxNode | undefined; // Its parent; undefined for the node the walk started at.
+  ancestors: readonly SyntaxNode[]; // The nodes around it, the outermost first.
+}
+```
+
+### `walkSyntaxTree`
+
+function. Visits a node and everything inside it in the order of the text, as an ESTree walker does.
+
+```ts
+function walkSyntaxTree({ node, visitors }: { node: SyntaxNode; visitors: SyntaxVisitors }): void;
+```
+
+Example:
+
+```ts
+const names: string[] = [];
+walkSyntaxTree({ node: tree, visitors: { function: node => void names.push(node.name ?? "") } });
 ```
 
 ### `whenProjectTrusted`
@@ -14245,6 +15188,60 @@ Example:
 runPlugin({ features: [consoleLinksFeature({ tickets: { run: () => [] } })] });
 ```
 
+### `defineXmlSchema`
+
+function. Describes an XML dialect and returns what `defineCompletion`, `defineDiagnostics` and `defineHover` take as `run`.
+
+```ts
+function defineXmlSchema<Name extends string>(
+  schema: XmlSchema<Name>
+): {
+  diagnose({ text }: LanguageDocument): (
+    | {
+        start: number;
+        end: number;
+        message: string;
+        severity?: "error" | "information" | "warning" | "weakWarning" | undefined;
+        fixes?:
+          | {
+              title: string;
+              edits: {
+                start: number;
+                end: number;
+                text: string;
+              }[];
+              scope?: "file" | "range" | undefined;
+            }[]
+          | undefined;
+      }
+    | {
+        message: string;
+        start: number;
+        end: number;
+        severity: "error";
+      }
+  )[];
+  complete({ text, offset }: DocumentPosition): {
+    label: string;
+    replaceStart: number;
+    replaceEnd: number;
+  }[];
+  hover({ text, offset }: DocumentPosition): {
+    start: number;
+    end: number;
+    html: string;
+  } | null;
+};
+```
+
+Example:
+
+```ts
+const config = defineXmlSchema({ root: "server", elements: { server: { attributes: { port: {} } } } });
+export const diagnostics = defineDiagnostics({ filePatterns: ["server.xml"], run: config.diagnose });
+export const completion = defineCompletion({ filePatterns: ["server.xml"], run: config.complete });
+```
+
 ### `DocumentPosition`
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
@@ -14279,6 +15276,22 @@ Example:
 
 ```ts
 runPlugin({ features: [formatterFeature({ markdown: formatter })] });
+```
+
+### `hierarchyFeature`
+
+function. Answers the host's `hierarchy` with what a hierarchy entrypoint says about the item.
+
+```ts
+function hierarchyFeature(
+  providers: Readonly<Record<string, HierarchyProvider>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [hierarchyFeature({ classes: hierarchy })] });
 ```
 
 ### `LanguageDocument`
@@ -14353,6 +15366,24 @@ Example:
 
 ```ts
 offsetAt({ text: "one\ntwo", line: 1, column: 1 }); // 5
+```
+
+### `parseXml`
+
+function. Reads XML text into elements that know where they are, and says what is not well formed.
+
+```ts
+function parseXml(text: string): {
+  documentElement: XmlElement | null;
+  errors: XmlError[];
+};
+```
+
+Example:
+
+```ts
+const { documentElement, errors } = parseXml('<server port="80"/>');
+documentElement?.getAttribute("port"); // "80"
 ```
 
 ### `positionAt`
@@ -14468,6 +15499,22 @@ Example:
 runPlugin({ features: [structureFeature({ headings: { run: () => [] } })] });
 ```
 
+### `surroundFeature`
+
+function. Answers the host's `expandSurround` with what a Surround With template makes of the selection.
+
+```ts
+function surroundFeature(
+  providers: Readonly<Record<string, Pick<SurroundOptions, "templates">>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [surroundFeature({ blocks: surround })] });
+```
+
 ### `symbolsFeature`
 
 function. Answers the host's `workspaceSymbols` with every name a provider knows.
@@ -14482,6 +15529,22 @@ Example:
 
 ```ts
 runPlugin({ features: [symbolsFeature({ notes: { run: () => [] } })] });
+```
+
+### `templateFunctionsFeature`
+
+function. Answers the host's `templateFunction` with what a function of a live template returns.
+
+```ts
+function templateFunctionsFeature(
+  providers: Readonly<Record<string, TemplateFunctionsProvider>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [templateFunctionsFeature({ naming: templateFunctions })] });
 ```
 
 ### `treeFeature`
@@ -14533,6 +15596,87 @@ Example:
 
 ```ts
 wordAt({ text: "say hello", offset: 6 }); // { start: 4, end: 9, text: "hello" }
+```
+
+### `XmlAttribute`
+
+interface. An attribute and where its name and value are.
+
+```ts
+interface XmlAttribute {
+  name: string;
+  value: string;
+  nameStart: number;
+  nameEnd: number;
+  valueStart: number; // The range between the quotes.
+  valueEnd: number;
+}
+```
+
+### `XmlAttributeSchema`
+
+interface. What an attribute may hold.
+
+```ts
+interface XmlAttributeSchema {
+  isRequired?: boolean;
+  values?: readonly string[]; // The only values allowed, which completion offers.
+  documentation?: string; // HTML shown on hover and beside the suggestion.
+}
+```
+
+### `XmlElement`
+
+interface. An element and where it is: `start` is its `<`, `end` is past its closing tag.
+
+```ts
+interface XmlElement {
+  tagName: string;
+  attributes: readonly XmlAttribute[];
+  children: readonly XmlElement[];
+  parent: XmlElement | null;
+  textContent: string;
+  start: number;
+  end: number;
+  contentStart: number; // Where the start tag ends, past its `>`.
+  getAttribute: (name: string) => string | null;
+  getElementsByTagName: (name: string) => XmlElement[]; // Every element below this one with the name, in order; `*` is any name.
+}
+```
+
+### `XmlElementSchema`
+
+interface. What an element may hold.
+
+```ts
+interface XmlElementSchema<Name extends string = string> {
+  attributes?: Readonly<Record<string, XmlAttributeSchema>>;
+  children?: readonly Name[];
+  documentation?: string;
+}
+```
+
+### `XmlError`
+
+interface. What makes the text not well formed.
+
+```ts
+interface XmlError {
+  message: string;
+  start: number;
+  end: number;
+}
+```
+
+### `XmlSchema`
+
+interface. An XML dialect: the root element's name, and every element by name.
+
+```ts
+interface XmlSchema<Name extends string = string> {
+  root: NoInfer<Name>;
+  elements: Readonly<Record<Name, XmlElementSchema<NoInfer<Name>>>>;
+}
 ```
 
 ## Reference `intellij-svelte/i18n`
@@ -15588,6 +16732,8 @@ interface PagesOptions {
   watch?: readonly string[]; // Folders outside the root that hold sources of the pages.
   publicFolder?: string; // A folder of files served as they are.
   routes?: Readonly<Record<string, string>>; // URL path suffixes answered by one file each.
+  transform?: string; // A module that makes JavaScript or CSS of files that are no component, read again as it changes. Its default export takes `{ id, source }` and returns `{ code, inputs }`, `{ css, inputs }` or nothing to leave the file as is.
+  compile?: readonly string[]; // Suffixes of script files that go to `transform` instead of being only type stripped.
 }
 ```
 
@@ -15670,7 +16816,8 @@ function defineGrammar<TokenName extends string, RuleName extends string>({
   exports,
   format,
   quotes,
-  sample
+  sample,
+  template
 }: {
   tokens: Readonly<Record<TokenName, RegExp | TokenDefinition>>;
   rules: Readonly<Record<RuleName, (references: References<NoInfer<TokenName | RuleName>>) => RuleInput>>;
@@ -15681,11 +16828,17 @@ function defineGrammar<TokenName extends string, RuleName extends string>({
   references?: Readonly<Partial<Record<NoInfer<RuleName>, NoInfer<TokenName>>>>;
   scopes?: readonly NoInfer<RuleName>[];
   exports?: readonly NoInfer<RuleName>[];
-  format?: Omit<GrammarFormat, "indent"> & {
+  format?: Omit<GrammarFormat, "indent" | "wrap" | "align"> & {
     readonly indent?: NoInfer<RuleName>[];
+    readonly wrap?: Readonly<Partial<Record<NoInfer<RuleName>, WrapStyle>>>;
+    readonly align?: NoInfer<RuleName>[];
   };
   quotes?: readonly string[];
   sample?: string;
+  template?: {
+    readonly content: NoInfer<TokenName>;
+    readonly language: string;
+  };
 }): {
   tokens: {
     name: string;
@@ -15750,9 +16903,15 @@ function defineGrammar<TokenName extends string, RuleName extends string>({
     spaceAfter: string[];
     noSpaceBefore: string[];
     noSpaceAfter: string[];
+    wrap: Record<string, "always" | "chopDown" | "ifLong">;
+    align: string[];
   } | null;
   quotes: string[];
   sample: string | null;
+  template: {
+    content: string;
+    language: string;
+  } | null;
 };
 ```
 
@@ -15780,9 +16939,10 @@ type Grammar = {
   references: { rule: string; name: string; }[]; // (default: [])
   scopes: string[]; // (default: [])
   exports: string[]; // (default: [])
-  format: { indent: string[]; spaceAround: string[]; spaceBefore: string[]; spaceAfter: string[]; noSpaceBefore: string[]; noSpaceAfter: string[]; } | null; // (default: null)
+  format: { indent: string[]; spaceAround: string[]; spaceBefore: string[]; spaceAfter: string[]; noSpaceBefore: string[]; noSpaceAfter: string[]; wrap: Record<string, "ifLong" | "chopDown" | "always">; align: string[]; } | null; // (default: null)
   quotes: string[]; // (default: [])
   sample: string | null; // (default: null)
+  template: { content: string; language: string; } | null; // (default: null)
 };
 ```
 
@@ -15798,6 +16958,8 @@ type GrammarFormat = {
   spaceAfter?: string[];
   noSpaceBefore?: string[];
   noSpaceAfter?: string[];
+  wrap?: Record<string, "ifLong" | "chopDown" | "always">; // The rules whose items wrap, and when; the right margin is the code style's.
+  align?: string[]; // The rules whose items on lines of their own line up under the first. (default: [])
 };
 ```
 
@@ -15983,6 +17145,18 @@ interface TokenDefinition {
   color?: TokenColor; // The editor's color for it. A comment color also makes a skipped token a comment.
   isSkipped?: boolean; // The rules never see it: spacing and comments.
 }
+```
+
+### `WrapStyle`
+
+enum. When the formatter puts the items of a node on lines of their own. A value of {@link WrapStyle}.
+
+```ts
+const WrapStyle = {
+  IF_LONG: "ifLong",
+  CHOP_DOWN: "chopDown",
+  ALWAYS: "always"
+} as const;
 ```
 
 ## Internal `intellij-svelte/web-apis`
@@ -16342,6 +17516,22 @@ function fileTemplatesFeature(
 ): ({ link, host, actions }: PluginFeatureContext) => () => void;
 ```
 
+### `ideTestsFeature`
+
+function. Runs the tests once the plugin is connected. The build lists this in the generated entry of a test build; plugin code never calls it.
+
+```ts
+function ideTestsFeature(
+  files: Readonly<Record<string, unknown>>
+): ({ link, connected }: PluginFeatureContext) => (() => void) | undefined;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [ideTestsFeature({ greeting: ideTests })] });
+```
+
 ### `PluginDefinition`
 
 interface. What a plugin is made of, every part optional: a component per tool window and a handler per action, keyed by the ids in plugin.xml, and what runs once when the project opens.
@@ -16400,6 +17590,20 @@ class. The error for a host that speaks another version of the protocol.
 class ProtocolVersionError extends Error {
   readonly name: string;
 }
+```
+
+### `replaceIdeTestsInDevelopment`
+
+function. Runs an edited test file again in the running IDE. The build lists this in the generated entry of a development run; plugin code never calls it.
+
+```ts
+function replaceIdeTestsInDevelopment({ name, tests }: { name: string; tests: unknown }): void;
+```
+
+Example:
+
+```ts
+replaceIdeTestsInDevelopment({ name: "greeting", tests: module?.ideTests });
 ```
 
 ### `replaceRunConfigurationInDevelopment`
@@ -16690,7 +17894,7 @@ await loadStorage();
 
 ## Reference `intellij-svelte/bridge/types`
 
-Generated handles of the IDE's classes, 340 of them. Import by name from `intellij-svelte/bridge/types`, or one class from `intellij-svelte/bridge/types/<Java path>` (`intellij-svelte/bridge/types/com/intellij/openapi/project/Project`). "class and type" has static methods and constructors on the value; "type" only types a handle. Every method returns a promise; the members are the ones of the Java class, declared in `dist/bridge/generated/<Java path>.d.ts`
+Generated handles of the IDE's classes, 343 of them. Import by name from `intellij-svelte/bridge/types`, or one class from `intellij-svelte/bridge/types/<Java path>` (`intellij-svelte/bridge/types/com/intellij/openapi/project/Project`). "class and type" has static methods and constructors on the value; "type" only types a handle. Every method returns a promise; the members are the ones of the Java class, declared in `dist/bridge/generated/<Java path>.d.ts`
 
 ```ts
 import { currentProject } from "intellij-svelte/bridge";
@@ -16717,6 +17921,9 @@ const files = await manager.getOpenFiles();
 | `AnActionEvent`                                        | class and type | `com.intellij.openapi.actionSystem.AnActionEvent`                              |
 | `AnActionExtensionProvider`                            | type           | `com.intellij.openapi.actionSystem.AnActionExtensionProvider`                  |
 | `AnActionResult`                                       | type           | `com.intellij.openapi.actionSystem.AnActionResult`                             |
+| `AnActionResult_Failed`                                | type           | `com.intellij.openapi.actionSystem.AnActionResult$Failed`                      |
+| `AnActionResult_Ignored`                               | type           | `com.intellij.openapi.actionSystem.AnActionResult$Ignored`                     |
+| `AnActionResult_Performed`                             | type           | `com.intellij.openapi.actionSystem.AnActionResult$Performed`                   |
 | `Application`                                          | type           | `com.intellij.openapi.application.Application`                                 |
 | `ApplicationActivationListener`                        | class and type | `com.intellij.openapi.application.ApplicationActivationListener`               |
 | `ApplicationActivationListenerEvents`                  | type           | `com.intellij.openapi.application.ApplicationActivationListener`               |
