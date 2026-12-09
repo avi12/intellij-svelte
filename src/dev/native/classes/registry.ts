@@ -1,0 +1,301 @@
+import { z } from "zod";
+
+import { errorText } from "#src/lib/errors.js";
+
+import { register, type Registrations } from "./registrations.ts";
+
+// What the rewritten classes of a module (`transform.ts`) report to. A later version of a class hands its members to
+// every version before it, so instances that live on run the new methods, and then runs in each of them the parts of
+// the setup that are new: nothing that already ran, and nothing that would overwrite what an instance holds.
+
+/** A class: what every version of one is. */
+type Constructor = (abstract new (...parameters: never[]) => object) & { readonly prototype: object };
+
+/** What a class is made of: the parts of its setup and the text hashes of its static fields. */
+interface Shape {
+  units: readonly (readonly [hash: string, name: string | null])[];
+  statics: readonly (readonly [name: string, hash: string])[];
+}
+
+interface Ran extends Registrations {
+  name: string | null;
+}
+
+/** What one instance ran of one class's setup. */
+interface Setup {
+  parameters: ArrayLike<unknown>;
+  ran: Map<string, Ran>;
+}
+
+interface Known {
+  versions: Constructor[];
+  shape: Shape;
+  instances: Set<WeakRef<object>>;
+}
+
+const KEPT_STATICS: ReadonlySet<PropertyKey> = new Set(["length", "name", "prototype", Symbol.hasInstance]);
+
+/** A name as the rewrite spells it: `#` marks the symbol a private name became. */
+function propertyOf(name: string) {
+  const symbol = /^#Symbol\.for\((".*")\)$/u.exec(name)?.[1];
+  return symbol === undefined ? name : Symbol.for(z.string().parse(JSON.parse(symbol)));
+}
+
+function takeMembers({ target, source, kept }: { target: object; source: object; kept: ReadonlySet<PropertyKey> }) {
+  for (const key of Reflect.ownKeys(target)) {
+    const isGone = !kept.has(key) && !Object.hasOwn(source, key);
+    if (isGone) {
+      Reflect.deleteProperty(target, key);
+    }
+  }
+
+  for (const key of Reflect.ownKeys(source)) {
+    const descriptor = Reflect.getOwnPropertyDescriptor(source, key);
+    const isTaken = !kept.has(key) && descriptor !== undefined;
+    if (isTaken) {
+      Reflect.defineProperty(target, key, descriptor);
+    }
+  }
+}
+
+/** Static methods become the new ones; a static field keeps its value unless the text that gives it changed. */
+function takeStatics({
+  before,
+  after,
+  known,
+  shape
+}: {
+  before: Constructor;
+  after: Constructor;
+  known: Known;
+  shape: Shape;
+}) {
+  const earlier = new Map(known.shape.statics);
+  for (const [name, hash] of shape.statics) {
+    const isUnchanged = earlier.get(name) === hash && Reflect.has(before, name);
+    if (isUnchanged) {
+      Reflect.set(after, name, Reflect.get(before, name));
+    }
+  }
+
+  takeMembers({
+    target: before,
+    source: after,
+    kept: KEPT_STATICS
+  });
+}
+
+/** `instanceof` the newest version holds for an instance of any version. */
+function shareInstances({ versions, latest }: { versions: readonly Constructor[]; latest: Constructor }) {
+  Object.defineProperty(latest, Symbol.hasInstance, {
+    configurable: true,
+    value(this: Constructor, value: unknown) {
+      // A subclass inherits this, and holds only for its own
+      const candidates = this === latest ? versions : [this];
+      return candidates.some(each => Function.prototype[Symbol.hasInstance].call(each, value));
+    }
+  });
+}
+
+function undo(ran: Ran) {
+  for (const each of ran.undos.splice(0)) {
+    each();
+  }
+}
+
+/**
+ * The registry of a development run's classes.
+ *
+ * @param options - What hears of a part of a setup that threw in a living instance, and when the instances are
+ *   brought up to date: after the new module has run, since the setup may read what it declares below the class.
+ * @returns What the rewritten modules call.
+ * @example
+ *   Reflect.set(globalThis, Symbol.for(CLASSES_KEY), createClassRegistry());
+ */
+export function createClassRegistry({
+  report = console.error,
+  later = queueMicrotask
+}: {
+  report?: (line: string) => void;
+  later?: (task: () => void) => void;
+} = {}) {
+  const classes = new Map<string, Known>();
+  const setups = new WeakMap<object, Map<string, Setup>>();
+
+  function setupOf({ instance, key }: { instance: object; key: string }) {
+    const byClass = setups.get(instance) ?? new Map<string, Setup>();
+    setups.set(instance, byClass);
+    const setup = byClass.get(key) ?? {
+      parameters: [],
+      ran: new Map<string, Ran>()
+    };
+    byClass.set(key, setup);
+    return setup;
+  }
+
+  function runUnit({ setup, hash, name, task }: { setup: Setup; hash: string; name: string | null; task: () => void }) {
+    const ran: Ran = {
+      name,
+      undos: [],
+      hasTimer: false
+    };
+    setup.ran.set(hash, ran);
+    register({
+      into: ran,
+      task
+    });
+  }
+
+  function bringUp({
+    instance,
+    key,
+    shape,
+    latest
+  }: {
+    instance: object;
+    key: string;
+    shape: Shape;
+    latest: Constructor;
+  }) {
+    const setup = setupOf({
+      instance,
+      key
+    });
+    const hashes = new Set(shape.units.map(([hash]) => hash));
+    // What the old text registered goes first, so nothing is registered twice
+    const undone = new Set<string>();
+    for (const [hash, ran] of setup.ran) {
+      if (hashes.has(hash)) {
+        continue;
+      }
+
+      const isRegistered = ran.undos.length > 0;
+      if (isRegistered && ran.name !== null) {
+        undone.add(ran.name);
+      }
+
+      undo(ran);
+      setup.ran.delete(hash);
+    }
+
+    for (const [hash, name] of shape.units) {
+      const earlier = setup.ran.get(hash);
+      if (earlier && !earlier.hasTimer) {
+        continue;
+      }
+
+      if (earlier) {
+        undo(earlier);
+      }
+
+      // A value the instance holds stays, unless what made it was just taken away
+      const isHeld = !earlier && name !== null && !undone.has(name) && Reflect.has(instance, propertyOf(name));
+      if (isHeld) {
+        setup.ran.set(hash, {
+          name,
+          undos: [],
+          hasTimer: false
+        });
+        continue;
+      }
+
+      const again: unknown = Reflect.get(latest.prototype, Symbol.for(`${key}#${hash}`));
+      try {
+        if (typeof again === "function") {
+          runUnit({
+            setup,
+            hash,
+            name,
+            task: () => Reflect.apply(again, instance, Array.from(setup.parameters))
+          });
+        }
+      } catch (error) {
+        report(`[hot] a living instance of ${key} kept its old setup: ${errorText(error)}`);
+      }
+    }
+  }
+
+  return {
+    define(latest: Constructor, key: string, shape: Shape) {
+      const known = classes.get(key);
+      if (!known) {
+        classes.set(key, {
+          versions: [latest],
+          shape,
+          instances: new Set()
+        });
+        return;
+      }
+
+      for (const before of known.versions) {
+        takeStatics({
+          before,
+          after: latest,
+          known,
+          shape
+        });
+        takeMembers({
+          target: before.prototype,
+          source: latest.prototype,
+          kept: new Set(["constructor"])
+        });
+        Object.setPrototypeOf(before.prototype, Object.getPrototypeOf(latest.prototype));
+      }
+
+      known.versions.push(latest);
+      known.shape = shape;
+      shareInstances({
+        versions: known.versions,
+        latest
+      });
+      later(() => {
+        for (const reference of known.instances) {
+          const instance = reference.deref();
+          if (instance) {
+            bringUp({
+              instance,
+              key,
+              shape,
+              latest
+            });
+          } else {
+            known.instances.delete(reference);
+          }
+        }
+      });
+    },
+    made(instance: object, key: string, parameters: ArrayLike<unknown>) {
+      setupOf({
+        instance,
+        key
+      }).parameters = parameters;
+      classes.get(key)?.instances.add(new WeakRef(instance));
+    },
+    run(...[instance, key, hash, name, task]: [object, string, string, string | null, () => void]) {
+      runUnit({
+        setup: setupOf({
+          instance,
+          key
+        }),
+        hash,
+        name,
+        task
+      });
+    },
+    field(...[instance, key, hash, name, task]: [object, string, string, string | null, () => unknown]) {
+      let value: unknown;
+      runUnit({
+        setup: setupOf({
+          instance,
+          key
+        }),
+        hash,
+        name,
+        task() {
+          value = task();
+        }
+      });
+      return value;
+    }
+  };
+}

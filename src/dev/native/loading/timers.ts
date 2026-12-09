@@ -1,6 +1,22 @@
 // A replaced module's timers would keep running its old code beside the new one. Node has no hook that says which
 // module started a timer, so the two globals are wrapped and ask the call stack for the script that called them.
 
+let observer: ((timer: NodeJS.Timeout) => void) | undefined;
+
+/**
+ * Hands `heard` every timer started until the returned function is called, once timers are tracked.
+ *
+ * @example
+ *   const stop = observeTimers(timer => started.add(timer));
+ */
+export function observeTimers(heard: (timer: NodeJS.Timeout) => void) {
+  const previous = observer;
+  observer = heard;
+  return () => {
+    observer = previous;
+  };
+}
+
 /** The URL of the script that called `below`, as V8 knows it: no source map is applied. */
 function callerOf(below: (...parameters: never[]) => unknown) {
   const { prepareStackTrace, stackTraceLimit } = Error;
@@ -35,6 +51,10 @@ export function trackTimers(ownerOf: (url: string) => Set<NodeJS.Timeout> | unde
       const isOwnable = url !== undefined && isTimeout(timer);
       if (isOwnable) {
         ownerOf(url)?.add(timer);
+      }
+
+      if (isTimeout(timer)) {
+        observer?.(timer);
       }
 
       return timer;

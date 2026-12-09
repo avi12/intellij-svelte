@@ -3,6 +3,8 @@ import { registerHooks } from "node:module";
 import { errorMessage, errorText } from "#src/lib/errors.js";
 import type { Transport } from "#src/transport/transport.js";
 
+import { CLASSES_KEY } from "./classes/contract.ts";
+import { createClassRegistry } from "./classes/registry.ts";
 import type { createCompiler } from "./compiler/compiler.ts";
 import * as bundled from "./engine/engine.ts";
 import { dependencyHooks } from "./loading/dependency-hooks.ts";
@@ -68,6 +70,7 @@ export async function connectRuntime({
   }
 
   process.setSourceMapsEnabled(true);
+  Object.assign(globalThis, { [Symbol.for(CLASSES_KEY)]: createClassRegistry() });
   const graph = await createModuleGraph({
     fetchCode,
     send,
