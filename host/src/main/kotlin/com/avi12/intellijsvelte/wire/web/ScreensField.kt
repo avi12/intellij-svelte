@@ -1,10 +1,5 @@
 package com.avi12.intellijsvelte.wire.web
 
-/** The message of getScreenDetails: mirrors `src/protocol/areas/web/screens.ts`. */
-internal object ScreensMessage {
-  const val READ_SCREENS = "readScreens"
-}
-
 /** The member names of its answer that `Field` does not already have. */
 internal object ScreensField {
   const val SCREENS = "screens"

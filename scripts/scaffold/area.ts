@@ -129,34 +129,19 @@ import com.avi12.intellijsvelte.${wireImport}
 internal fun ${camel}Handlers(): Map<String, IdeHandler> = mapOf(${wire}.${snake} to { JsonNull })
 `
   });
-  const constant = `const val ${snake} = "${camel}"`;
+
+  // The Kotlin message name is generated from the TS area by bun run gen:wire
   if (isWeb) {
     create({
       root,
-      file: `${KOTLIN}/wire/web/${pascal}Wire.kt`,
+      file: `${KOTLIN}/wire/web/${pascal}Field.kt`,
       text: `package com.avi12.intellijsvelte.wire.web
 
-/** The messages of ${kebab}: mirrors \`src/protocol/areas/web/${kebab}.ts\`. */
-internal object ${wire} {
-  ${constant}
-}
-
-/** The member names of those messages that \`Field\` does not already have. */
+/** The member names of the messages of ${kebab} that \`Field\` does not already have. */
 internal object ${pascal}Field {
   // One constant per member name.
 }
 `
-    });
-  } else {
-    insert({
-      root,
-      file: `${KOTLIN}/wire/MessageType.kt`,
-      insertions: [
-        {
-          anchor: /\n\}\n/u,
-          replacement: `\n\n  ${constant}\n}\n`
-        }
-      ]
     });
   }
 
@@ -212,5 +197,5 @@ export function scaffoldArea(area: Area) {
   addHost(area);
   bumpVersion(area.root);
   return `Area "${area.names.kebab}" is wired. Left: rename its one message, export the function in src/ide/index.ts or a
-subpath (a new subpath goes in scripts/api-doc/sections.ts), then bun run build && bun run gen:api`;
+subpath (a new subpath goes in scripts/api-doc/sections.ts), then bun run gen:wire and bun run build && bun run gen:api`;
 }

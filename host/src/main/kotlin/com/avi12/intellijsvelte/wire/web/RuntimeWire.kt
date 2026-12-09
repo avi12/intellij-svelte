@@ -1,13 +1,5 @@
 package com.avi12.intellijsvelte.wire.web
 
-/** The messages of chrome.runtime, chrome.management, chrome.idle and chrome.proxy: mirrors `src/protocol/areas/web/runtime.ts`. */
-internal object RuntimeMessage {
-  const val OPEN_OPTIONS_PAGE = "openOptionsPage"
-  const val WATCH_IDLE = "watchIdle"
-  const val IDLE_STATE_CHANGED = "idleStateChanged"
-  const val READ_PROXY = "readProxy"
-}
-
 /** The member names of those messages that `Field` does not already have. */
 internal object RuntimeField {
   const val IS_DEVELOPMENT = "isDevelopment"

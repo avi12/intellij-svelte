@@ -1,15 +1,5 @@
 package com.avi12.intellijsvelte.wire.web
 
-/** The messages of chrome.downloads: mirrors `src/protocol/areas/web/downloads.ts`. */
-internal object DownloadsMessage {
-  const val START_TRANSFER = "startTransfer"
-  const val STOP_TRANSFER = "stopTransfer"
-  const val TRANSFER_EVENT = "transferEvent"
-  const val CHOOSE_DOWNLOAD_PATH = "chooseDownloadPath"
-  const val OPEN_DOWNLOAD = "openDownload"
-  const val SHOW_DOWNLOAD = "showDownload"
-}
-
 /** The member names of those messages that `Field` does not already have. */
 internal object DownloadsField {
   const val TRANSFER_ID = "transferId"
