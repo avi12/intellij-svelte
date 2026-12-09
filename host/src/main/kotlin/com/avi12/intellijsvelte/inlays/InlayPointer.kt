@@ -15,7 +15,7 @@ internal class InlayPointer(
   private val project: Project
 ) : EditorMouseListener,
   EditorMouseMotionListener {
-  private var hovered: ImageInlayRenderer? = null
+  private var hovered: AppInlayRenderer? = null
 
   override fun mouseMoved(event: EditorMouseEvent) {
     val renderer = rendererAt(event)
@@ -45,6 +45,6 @@ internal class InlayPointer(
     OpenFileDescriptor(project, file, target.line, 0).navigate(true)
   }
 
-  private fun rendererAt(event: EditorMouseEvent): ImageInlayRenderer? =
-    (event.inlay?.renderer as? ImageInlayRenderer)?.takeIf { event.editor.project == project }
+  private fun rendererAt(event: EditorMouseEvent): AppInlayRenderer? =
+    (event.inlay?.renderer as? AppInlayRenderer)?.takeIf { event.editor.project == project }
 }

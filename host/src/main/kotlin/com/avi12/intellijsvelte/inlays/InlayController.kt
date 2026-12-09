@@ -16,6 +16,7 @@ import com.intellij.openapi.components.Service
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.editor.EditorFactory
+import com.intellij.openapi.editor.InlayModel
 import com.intellij.openapi.editor.event.DocumentEvent
 import com.intellij.openapi.editor.event.DocumentListener
 import com.intellij.openapi.editor.event.EditorFactoryEvent
@@ -138,13 +139,32 @@ internal class InlayController(
       return
     }
     val model = editor.inlayModel
+    val length = editor.document.textLength
     model.execute(true) {
-      model
-        .getInlineElementsInRange(0, editor.document.textLength, ImageInlayRenderer::class.java)
-        .forEach(Disposer::dispose)
-      for (item in items) {
-        model.addInlineElement(item.offset, false, ImageInlayRenderer(item))
-      }
+      val drawn =
+        model.getInlineElementsInRange(0, length, AppInlayRenderer::class.java) +
+          model.getAfterLineEndElementsInRange(0, length, AppInlayRenderer::class.java) +
+          model.getBlockElementsInRange(0, length, AppInlayRenderer::class.java)
+      drawn.forEach(Disposer::dispose)
+      items.forEach { add(model, it) }
+    }
+  }
+
+  private fun add(
+    model: InlayModel,
+    item: InlayItem
+  ) {
+    val image = item.image
+    val hasImage = image != null
+    if (hasImage) {
+      model.addInlineElement(item.offset, false, ImageInlayRenderer(item, image))
+      return
+    }
+    val renderer = TextInlayRenderer(item, item.text ?: return)
+    when (item.placement) {
+      InlayPlacement.INLINE -> model.addInlineElement(item.offset, false, renderer)
+      InlayPlacement.LINE_END -> model.addAfterLineEndElement(item.offset, false, renderer)
+      InlayPlacement.ABOVE -> model.addBlockElement(item.offset, false, true, 0, renderer)
     }
   }
 
