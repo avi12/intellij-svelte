@@ -52,6 +52,13 @@ export interface TreeProps extends WidgetProps {
   selectedId?: string | null;
   /** Whether the user can select several. */
   multiple?: boolean;
+  /** One click activates a node that has no children, and opens or closes one that has, as in a menu. */
+  isSingleClickActivated?: boolean;
+  /**
+   * A node with no children begins where its parent's arrow does, which leaves it that column for a mark of its
+   * own, such as a menu's checkmark.
+   */
+  isLeafUnindented?: boolean;
   /** With `multiple`, the ids of the selected nodes. */
   selectedIds?: readonly string[];
   /** Called when the user selects a node. */

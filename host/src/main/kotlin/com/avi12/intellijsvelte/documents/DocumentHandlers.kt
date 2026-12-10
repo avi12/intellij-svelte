@@ -78,19 +78,29 @@ private suspend fun applyEdits(
   }
 }
 
+private const val NEAREST_BLOCK = "nearest"
+
 private suspend fun scrollTo(
   project: Project,
   data: JsonValue
 ): JsonValue {
   val file = requireFile(data.requireString(Field.PATH))
   val position = LogicalPosition(data.requireInt(Field.LINE), data.member(Field.COLUMN).intOrNull() ?: 0)
+  // MAKE_VISIBLE leaves the editor where it is when the line is already in view
+  val isNearest = data.member(Field.BLOCK).stringOrNull() == NEAREST_BLOCK
+  val scrollType =
+    if (isNearest) {
+      ScrollType.MAKE_VISIBLE
+    } else {
+      ScrollType.CENTER
+    }
   withContext(Dispatchers.EDT) {
     val shown = textEditorsOf(project, file)
     if (shown.isEmpty()) {
       OpenFileDescriptor(project, file).navigate(false)
     }
     for (editor in shown.ifEmpty { textEditorsOf(project, file) }) {
-      editor.scrollingModel.scrollTo(position, ScrollType.CENTER)
+      editor.scrollingModel.scrollTo(position, scrollType)
     }
   }
   return JsonNull

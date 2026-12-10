@@ -169,6 +169,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `colorsFeature`                        | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `ColorsOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `ComboBox`                             | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ComboBoxItem`                         | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ComboBoxProps`                        | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `Command`                              | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `commands`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -1999,7 +2000,7 @@ isJavaObject(value): value is JavaObject; javaClassName(handle): string | undefi
   `bridge: { allowInternal: true }` in `intellij-svelte.config.ts`; the host reads the annotations from the class files, since
   the JVM does not keep them. A constructor of an abstract class is refused. Errors carry the Java exception's class, its message and the member
 - **Typings.** `bun run gen:bridge --ide <IDE folder>` rewrites `src/bridge/generated` from the IDE's metadata model for the
-  packages in `src/bridge/generate/curated.ts` (members hidden when `@Internal` or `OverrideOnly`, marked when deprecated);
+  packages in `tooling/crates/toolchain/src/bridge/curated.rs` (members hidden when `@Internal` or `OverrideOnly`, marked when deprecated);
   `bridge: { classes: ["com.example.Foo"] }` in the plugin's config writes typings for exactly those classes into
   `<outDir>/bridge/` at build (import `./.intellij-svelte/bridge/index.ts`). A class the model lacks (it holds the classes the
   extension points reach, so services like `ProjectRootManager` and `ApplicationManager` are not in it) is called with
@@ -6680,10 +6681,13 @@ component. A drop-down that picks one item by index.
 ```ts
 // props: ComboBoxProps, plus every WidgetProps
 {
-  items: readonly string[]; // The text of each item.
+  items: readonly (string | ComboBoxItem)[]; // Each item: its text, or an object with an icon or a group's heading.
   selectedIndex?: number; // The index of the selected item, from zero. (default: 0) (bindable)
   isSearchable?: boolean; // Typing in the box jumps to the item that matches.
   onchange?: (event: SelectedIndexEvent) => void; // Called when the user selects another item.
+  isCutOffValueInTooltip?: boolean; // While the box is too narrow for the chosen item's text, its tooltip starts with that text.
+  hasOwnPopup?: boolean; // The box shows no list of its own: show yours from `onopen`, usually in a `Popup` anchored on the box.
+  onopen?: () => void; // With `hasOwnPopup`, called when the user opens the box.
 }
 ```
 
@@ -6693,16 +6697,32 @@ Example:
 <ComboBox items={["All", "Open"]} bind:selectedIndex />
 ```
 
+### `ComboBoxItem`
+
+interface. An item of a `ComboBox` that shows more than text.
+
+```ts
+interface ComboBoxItem {
+  text: string; // What it shows.
+  icon?: string; // An `AllIcons` name, shown before the text.
+  iconSrc?: string; // An image file by absolute path or `file:` URL, shown before the text.
+  heading?: string; // The title of a group that starts at this item: the list draws it above the item, with a separator.
+}
+```
+
 ### `ComboBoxProps`
 
 interface. The props of `ComboBox`: a drop-down the user picks one item from, by index.
 
 ```ts
 interface ComboBoxProps extends WidgetProps {
-  items: readonly string[]; // The text of each item.
+  items: readonly (string | ComboBoxItem)[]; // Each item: its text, or an object with an icon or a group's heading.
   selectedIndex?: number; // The index of the selected item, from zero.
   isSearchable?: boolean; // Typing in the box jumps to the item that matches.
   onchange?: (event: SelectedIndexEvent) => void; // Called when the user selects another item.
+  isCutOffValueInTooltip?: boolean; // While the box is too narrow for the chosen item's text, its tooltip starts with that text.
+  hasOwnPopup?: boolean; // The box shows no list of its own: show yours from `onopen`, usually in a `Popup` anchored on the box.
+  onopen?: () => void; // With `hasOwnPopup`, called when the user opens the box.
 }
 ```
 
@@ -7901,6 +7921,8 @@ component. The IDE's tree.
   node?: Snippet<[ TreeNode ]>; // Draws one node, with any component; the node's `label` is shown when left out.
   selectedId?: string | null; // The id of the selected node, or null for none. (default: null) (bindable)
   multiple?: boolean; // Whether the user can select several. (default: false)
+  isSingleClickActivated?: boolean; // One click activates a node that has no children, and opens or closes one that has, as in a menu.
+  isLeafUnindented?: boolean; // A node with no children begins where its parent's arrow does, which leaves it that column for a mark of its own, such as a menu's checkmark.
   selectedIds?: readonly string[]; // With `multiple`, the ids of the selected nodes. (default: []) (bindable)
   onselect?: (event: NodeSelectionEvent) => void; // Called when the user selects a node.
   onactivate?: (event: NodeSelectionEvent) => void; // A double click or Enter on a node.
@@ -7936,6 +7958,8 @@ interface TreeProps extends WidgetProps {
   node?: Snippet<[TreeNode]>; // Draws one node, with any component; the node's `label` is shown when left out.
   selectedId?: string | null; // The id of the selected node, or null for none.
   multiple?: boolean; // Whether the user can select several.
+  isSingleClickActivated?: boolean; // One click activates a node that has no children, and opens or closes one that has, as in a menu.
+  isLeafUnindented?: boolean; // A node with no children begins where its parent's arrow does, which leaves it that column for a mark of its own, such as a menu's checkmark.
   selectedIds?: readonly string[]; // With `multiple`, the ids of the selected nodes.
   onselect?: (event: NodeSelectionEvent) => void; // Called when the user selects a node.
   onactivate?: (event: NodeSelectionEvent) => void; // A double click or Enter on a node.
@@ -9197,6 +9221,7 @@ type ScrollTarget = {
   path: string;
   line: number;
   column?: number;
+  block?: "center" | "nearest";
 };
 ```
 

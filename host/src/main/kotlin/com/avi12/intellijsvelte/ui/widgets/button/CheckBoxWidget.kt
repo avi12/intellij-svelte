@@ -18,11 +18,12 @@ internal class CheckBoxWidget(
   context: WidgetContext
 ) : Widget() {
   override val component = JBCheckBox()
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.TEXT to { component.text = it.stringOrNull().orEmpty() },
-      Attribute.IS_SELECTED to { component.isSelected = it.booleanOrNull() ?: false }
-    )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.TEXT to { component.text = it.stringOrNull().orEmpty() },
+        Attribute.IS_SELECTED to { component.isSelected = it.booleanOrNull() ?: false }
+      )
 
   init {
     component.addItemListener {

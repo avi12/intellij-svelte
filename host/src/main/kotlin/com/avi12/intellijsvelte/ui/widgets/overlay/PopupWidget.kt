@@ -36,17 +36,18 @@ internal class PopupWidget(
     }
   }
 
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.IS_OPEN to {
-        isOpen = it.booleanOrNull() == true
-        syncLater()
-      },
-      Attribute.PLACEMENT to { value ->
-        val named = PopupPlacement.entries.firstOrNull { it.wireName == value.stringOrNull() }
-        popup.placement = named ?: PopupPlacement.BOTTOM
-      }
-    )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.IS_OPEN to {
+          isOpen = it.booleanOrNull() == true
+          syncLater()
+        },
+        Attribute.PLACEMENT to { value ->
+          val named = PopupPlacement.entries.firstOrNull { it.wireName == value.stringOrNull() }
+          popup.placement = named ?: PopupPlacement.BOTTOM
+        }
+      )
 
   override fun childrenChanged(
     edits: List<ChildEdit<UiNode>>,

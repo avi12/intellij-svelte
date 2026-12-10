@@ -15,6 +15,19 @@ internal class OpApplier(
 ) {
   private val common = CommonAttributes(nodes::hintsChanged)
   private val reportedAttributes = mutableSetOf<String>()
+  private val pending = PendingAttributes()
+
+  val hasPending: Boolean
+    get() = !pending.isEmpty
+
+  /** Offers the widgets the values none of them took, which a class swapped in since may read. */
+  fun retryPending() =
+    pending.retry { id, name, value ->
+      val node = nodes[id]
+      node == null || runCatching { take(node, name, value) }.getOrDefault(true)
+    }
+
+  fun forgetPending() = pending.clear()
 
   fun apply(ops: List<Op>) {
     for (op in ops) {
@@ -52,13 +65,23 @@ internal class OpApplier(
     name: String,
     value: JsonValue
   ) {
-    val isKnown = common.set(node, name, value) || node.widget.setAttribute(name, value)
-    if (isKnown) {
-      Accessibility.update(node, name, value)
-    }
+    val isKnown = take(node, name, value)
+    pending.note(node.id, name, value, isKnown)
     val isFirstReport = !isKnown && reportedAttributes.add("${node.tag}.$name")
     if (isFirstReport) {
       log("Ignored the unknown attribute '$name' of <${node.tag}>")
     }
+  }
+
+  private fun take(
+    node: UiNode,
+    name: String,
+    value: JsonValue
+  ): Boolean {
+    val isKnown = common.set(node, name, value) || node.widget.setAttribute(name, value)
+    if (isKnown) {
+      Accessibility.update(node, name, value)
+    }
+    return isKnown
   }
 }

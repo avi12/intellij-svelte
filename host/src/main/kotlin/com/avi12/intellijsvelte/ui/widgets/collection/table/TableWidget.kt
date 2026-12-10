@@ -54,31 +54,32 @@ internal class TableWidget(
   override val control: JComponent
     get() = table
 
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.COLUMNS to {
-        model.setColumns(TableSpec.columns(it))
-        sizeColumns()
-        select()
-      },
-      Attribute.ROW_COUNT to {
-        model.setRows(it.intOrNull() ?: 0)
-        select()
-      },
-      Attribute.VALUES to { model.setValues(TableSpec.values(it)) },
-      Attribute.SELECTED_INDEX to {
-        wantedIndex = it.intOrNull()
-        select()
-      },
-      Attribute.MULTIPLE to {
-        table.setSelectionMode(selectionModeOf(it.booleanOrNull() == true))
-        select()
-      },
-      Attribute.SELECTED_INDICES to {
-        wantedIndices = it.intsOrEmpty()
-        select()
-      }
-    )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.COLUMNS to {
+          model.setColumns(TableSpec.columns(it))
+          sizeColumns()
+          select()
+        },
+        Attribute.ROW_COUNT to {
+          model.setRows(it.intOrNull() ?: 0)
+          select()
+        },
+        Attribute.VALUES to { model.setValues(TableSpec.values(it)) },
+        Attribute.SELECTED_INDEX to {
+          wantedIndex = it.intOrNull()
+          select()
+        },
+        Attribute.MULTIPLE to {
+          table.setSelectionMode(selectionModeOf(it.booleanOrNull() == true))
+          select()
+        },
+        Attribute.SELECTED_INDICES to {
+          wantedIndices = it.intsOrEmpty()
+          select()
+        }
+      )
 
   init {
     table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION)

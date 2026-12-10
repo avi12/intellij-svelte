@@ -23,8 +23,9 @@ internal class HtmlPaneWidget(
   context: WidgetContext
 ) : Widget() {
   override val component = WrappingEditorPane()
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(Attribute.HTML to { component.text = it.stringOrNull().orEmpty() })
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(Attribute.HTML to { component.text = it.stringOrNull().orEmpty() })
 
   init {
     component.addHyperlinkListener {

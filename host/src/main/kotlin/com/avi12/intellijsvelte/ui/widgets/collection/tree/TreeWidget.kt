@@ -19,8 +19,11 @@ import com.avi12.intellijsvelte.ui.widgets.collection.CellFrame
 import com.avi12.intellijsvelte.ui.widgets.collection.CellStore
 import com.avi12.intellijsvelte.ui.widgets.collection.TreeItems
 import com.avi12.intellijsvelte.wire.Field
+import com.intellij.ui.ClickListener
+import com.intellij.ui.ClientProperty
 import com.intellij.ui.DoubleClickListener
 import com.intellij.ui.components.JBScrollPane
+import com.intellij.ui.tree.ui.Control
 import com.intellij.ui.treeStructure.Tree
 import java.awt.event.KeyEvent
 import java.awt.event.MouseEvent
@@ -47,6 +50,7 @@ internal class TreeWidget(
   private val byId = HashMap<String, DefaultMutableTreeNode>()
   private val seenIds = HashSet<String>()
   private var wantedId: String? = null
+  private var isSingleClickActivated = false
   private var wantedIds: List<String> = emptyList()
   private var reported = null as String? to emptyList<String>()
   private val defaultRowHeight = tree.rowHeight
@@ -56,28 +60,35 @@ internal class TreeWidget(
   override val control: JComponent
     get() = tree
 
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.NODES to { rebuild(TreeSpec.parse(it)) },
-      Attribute.SELECTED_ID to {
-        wantedId = it.stringOrNull()
-        select()
-      },
-      Attribute.MULTIPLE to {
-        val isMultiple = it.booleanOrNull() == true
-        tree.selectionModel.selectionMode =
-          if (isMultiple) {
-            TreeSelectionModel.DISCONTIGUOUS_TREE_SELECTION
-          } else {
-            TreeSelectionModel.SINGLE_TREE_SELECTION
-          }
-        select()
-      },
-      Attribute.SELECTED_IDS to {
-        wantedIds = it.stringsOrEmpty()
-        select()
-      }
-    )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.NODES to { rebuild(TreeSpec.parse(it)) },
+        Attribute.SELECTED_ID to {
+          wantedId = it.stringOrNull()
+          select()
+        },
+        Attribute.MULTIPLE to {
+          val isMultiple = it.booleanOrNull() == true
+          tree.selectionModel.selectionMode =
+            if (isMultiple) {
+              TreeSelectionModel.DISCONTIGUOUS_TREE_SELECTION
+            } else {
+              TreeSelectionModel.SINGLE_TREE_SELECTION
+            }
+          select()
+        },
+        Attribute.IS_SINGLE_CLICK_ACTIVATED to { isSingleClickActivated = it.booleanOrNull() == true },
+        Attribute.IS_LEAF_UNINDENTED to {
+          val painter = UnindentedLeaves.takeIf { _ -> it.booleanOrNull() == true }
+          ClientProperty.put(tree, Control.Painter.KEY, painter)
+          tree.updateUI()
+        },
+        Attribute.SELECTED_IDS to {
+          wantedIds = it.stringsOrEmpty()
+          select()
+        }
+      )
 
   init {
     tree.isRootVisible = false
@@ -88,9 +99,17 @@ internal class TreeWidget(
     tree.registerKeyboardAction({ activate() }, KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), JComponent.WHEN_FOCUSED)
     object : DoubleClickListener() {
       override fun onDoubleClick(event: MouseEvent): Boolean {
-        activate()
+        if (!isSingleClickActivated) {
+          activate()
+        }
         return true
       }
+    }.installOn(tree)
+    object : ClickListener() {
+      override fun onClick(
+        event: MouseEvent,
+        clickCount: Int
+      ) = isSingleClickActivated && clickCount == 1 && tree.pressRow(event, ::activate)
     }.installOn(tree)
   }
 

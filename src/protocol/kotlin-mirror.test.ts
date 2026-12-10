@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { MessageType } from "./names/message-type.ts";
@@ -9,13 +9,20 @@ import { HOST_STATES, Part } from "./names/parts.ts";
 const KOTLIN_ROOT = new URL("../../host/src/main/kotlin/com/avi12/intellijsvelte/", import.meta.url);
 const REPOSITORY_ROOT = new URL("../../", import.meta.url);
 
-test("the generated Kotlin names are what the TypeScript names give (bun run gen:wire)", () => {
-  const { status, stderr } = spawnSync(process.execPath, ["scripts/wire/gen-kotlin-names.ts", "--check"], {
-    cwd: REPOSITORY_ROOT,
-    encoding: "utf8"
-  });
-  assert.equal(status, 0, stderr);
-});
+// The scaffold test runs these in a copy of the sources, which holds no Rust workspace to run the generator from
+const HAS_GENERATOR = existsSync(new URL("Cargo.toml", REPOSITORY_ROOT));
+
+test(
+  "the generated Kotlin names are what the TypeScript names give (bun run gen:wire)",
+  { skip: !HAS_GENERATOR },
+  () => {
+    const { status, stderr } = spawnSync("cargo", ["run", "--quiet", "-p", "codegen", "--", "wire", "--check"], {
+      cwd: REPOSITORY_ROOT,
+      encoding: "utf8"
+    });
+    assert.equal(status, 0, stderr);
+  }
+);
 
 test("every message type is named by one area only", () => {
   const values = Object.values(MessageType);

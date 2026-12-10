@@ -59,7 +59,8 @@ internal open class SingleLineWidget<Field>(
 ) : Widget() where Field : JTextField, Field : ComponentWithEmptyText {
   private val paint = TextInputPaint(component)
 
-  override val attributes: Map<String, AttributeSetter> by lazy { lineAttributes() }
+  override val attributes: Map<String, AttributeSetter>
+    get() = lineAttributes()
 
   protected fun lineAttributes(): Map<String, AttributeSetter> =
     mapOf(
@@ -79,21 +80,12 @@ internal open class SingleLineWidget<Field>(
 }
 
 internal class TextFieldWidget(
-  context: WidgetContext
+  private val context: WidgetContext
 ) : SingleLineWidget<ExtendableTextField>(context, ExtendableTextField()) {
   private var completion: FieldSuggestions? = null
 
-  override val attributes: Map<String, AttributeSetter> by lazy {
-    val suggestions: AttributeSetter = {
-      val items = it.stringsOrEmpty()
-      val current =
-        completion ?: FieldSuggestions(component) { context.emit(EventName.SUBMIT, valuePayload(component)) }
-      current.items = items
-      completion = current
-      paintList(current)
-    }
-    lineAttributes() + (Attribute.SUGGESTIONS to suggestions)
-  }
+  override val attributes: Map<String, AttributeSetter>
+    get() = lineAttributes() + (Attribute.SUGGESTIONS to ::suggest)
 
   private var style: Style? = null
 
@@ -101,6 +93,13 @@ internal class TextFieldWidget(
     super.styleChanged(style)
     this.style = style
     completion?.let(::paintList)
+  }
+
+  private fun suggest(value: JsonValue) {
+    val current = completion ?: FieldSuggestions(component) { context.emit(EventName.SUBMIT, valuePayload(component)) }
+    current.items = value.stringsOrEmpty()
+    completion = current
+    paintList(current)
   }
 
   private fun paintList(list: FieldSuggestions) {

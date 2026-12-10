@@ -38,14 +38,15 @@ internal class ToolbarWidget(
 
   override val component = JPanel(BorderLayout()).apply { isOpaque = false }
 
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.ACTIONS to {
-        model = MenuModel.parse(it)
-        toolbar?.updateActionsAsync() ?: build(isHorizontal = true)
-      },
-      Attribute.IS_VERTICAL to { build(isHorizontal = it.booleanOrNull() != true) }
-    )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.ACTIONS to {
+          model = MenuModel.parse(it)
+          toolbar?.updateActionsAsync() ?: build(isHorizontal = true)
+        },
+        Attribute.IS_VERTICAL to { build(isHorizontal = it.booleanOrNull() != true) }
+      )
 
   private fun build(isHorizontal: Boolean) {
     val group = ToolbarGroup(drawing)

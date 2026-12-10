@@ -26,16 +26,17 @@ import javax.swing.JSeparator
 internal class LabelWidget : Widget() {
   override val component: JBLabel = OverflowTooltipLabel()
   private val icon = WidgetIcon { component.icon = it }
-  override val attributes: Map<String, AttributeSetter> =
-    icon.attributes +
-      mapOf(
-        Attribute.TEXT to { component.text = it.stringOrNull().orEmpty() },
-        Attribute.IS_BOLD to {
-          val isBold = it.booleanOrNull() == true
-          val style = Font.BOLD.takeIf { isBold } ?: Font.PLAIN
-          component.font = component.font.deriveFont(style)
-        }
-      )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      icon.attributes +
+        mapOf(
+          Attribute.TEXT to { component.text = it.stringOrNull().orEmpty() },
+          Attribute.IS_BOLD to {
+            val isBold = it.booleanOrNull() == true
+            val style = Font.BOLD.takeIf { isBold } ?: Font.PLAIN
+            component.font = component.font.deriveFont(style)
+          }
+        )
 }
 
 internal class LinkWidget(
@@ -43,8 +44,9 @@ internal class LinkWidget(
 ) : Widget() {
   override val component = ActionLink("") { context.emit(EventName.CLICK, JsonNull) }
   private val icon = WidgetIcon { component.icon = it }
-  override val attributes: Map<String, AttributeSetter> =
-    icon.attributes + mapOf(Attribute.TEXT to { component.text = it.stringOrNull().orEmpty() })
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      icon.attributes + mapOf(Attribute.TEXT to { component.text = it.stringOrNull().orEmpty() })
 }
 
 internal class SeparatorWidget : Widget() {
@@ -59,14 +61,15 @@ internal class SeparatorWidget : Widget() {
 
 internal class ProgressBarWidget : Widget() {
   override val component = JProgressBar(0, STEPS)
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.VALUE to {
-        val fraction = (it.doubleOrNull() ?: 0.0).coerceIn(0.0, 1.0)
-        component.value = (fraction * STEPS).toInt()
-      },
-      Attribute.IS_INDETERMINATE to { component.isIndeterminate = it.booleanOrNull() ?: false }
-    )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.VALUE to {
+          val fraction = (it.doubleOrNull() ?: 0.0).coerceIn(0.0, 1.0)
+          component.value = (fraction * STEPS).toInt()
+        },
+        Attribute.IS_INDETERMINATE to { component.isIndeterminate = it.booleanOrNull() ?: false }
+      )
 
   override fun styleChanged(style: Style) {
     ProgressPainter.apply(component, ProgressLook.from(style))

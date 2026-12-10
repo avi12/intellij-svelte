@@ -25,25 +25,26 @@ internal class SliderWidget(
   private var value = 0.0
   private var isUpdating = false
 
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.MIN to {
-        min = it.doubleOrNull() ?: 0.0
-        place()
-      },
-      Attribute.MAX to {
-        max = it.doubleOrNull() ?: DEFAULT_MAX
-        place()
-      },
-      Attribute.STEP to {
-        step = it.doubleOrNull()?.takeIf { size -> size > 0 } ?: 1.0
-        place()
-      },
-      Attribute.VALUE to {
-        value = it.doubleOrNull() ?: value
-        place()
-      }
-    )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.MIN to {
+          min = it.doubleOrNull() ?: 0.0
+          place()
+        },
+        Attribute.MAX to {
+          max = it.doubleOrNull() ?: DEFAULT_MAX
+          place()
+        },
+        Attribute.STEP to {
+          step = it.doubleOrNull()?.takeIf { size -> size > 0 } ?: 1.0
+          place()
+        },
+        Attribute.VALUE to {
+          value = it.doubleOrNull() ?: value
+          place()
+        }
+      )
 
   init {
     component.snapToTicks = true

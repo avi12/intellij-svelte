@@ -29,15 +29,16 @@ internal class ButtonWidget(
   override val component = StyledButton()
   private val flex = FlexChildren(component)
   private val icon = WidgetIcon { component.icon = it }
-  override val attributes: Map<String, AttributeSetter> =
-    icon.attributes +
-      mapOf(
-        Attribute.TEXT to { component.text = it.stringOrNull().orEmpty() },
-        Attribute.IS_DEFAULT to {
-          component.putClientProperty(DarculaButtonUI.DEFAULT_STYLE_KEY, it.booleanOrNull() ?: false)
-          component.repaint()
-        }
-      )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      icon.attributes +
+        mapOf(
+          Attribute.TEXT to { component.text = it.stringOrNull().orEmpty() },
+          Attribute.IS_DEFAULT to {
+            component.putClientProperty(DarculaButtonUI.DEFAULT_STYLE_KEY, it.booleanOrNull() ?: false)
+            component.repaint()
+          }
+        )
 
   init {
     component.addActionListener { context.emit(EventName.CLICK, JsonNull) }

@@ -53,25 +53,26 @@ internal class ListWidget(
   override val control: JComponent
     get() = list
 
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.ITEMS to {
-        model.items = it.stringsOrEmpty()
-        select()
-      },
-      Attribute.SELECTED_INDEX to {
-        wantedIndex = it.intOrNull()
-        select()
-      },
-      Attribute.MULTIPLE to {
-        list.selectionMode = selectionModeOf(it.booleanOrNull() == true)
-        select()
-      },
-      Attribute.SELECTED_INDICES to {
-        wantedIndices = it.intsOrEmpty()
-        select()
-      }
-    )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.ITEMS to {
+          model.items = it.stringsOrEmpty()
+          select()
+        },
+        Attribute.SELECTED_INDEX to {
+          wantedIndex = it.intOrNull()
+          select()
+        },
+        Attribute.MULTIPLE to {
+          list.selectionMode = selectionModeOf(it.booleanOrNull() == true)
+          select()
+        },
+        Attribute.SELECTED_INDICES to {
+          wantedIndices = it.intsOrEmpty()
+          select()
+        }
+      )
 
   init {
     list.selectionMode = ListSelectionModel.SINGLE_SELECTION

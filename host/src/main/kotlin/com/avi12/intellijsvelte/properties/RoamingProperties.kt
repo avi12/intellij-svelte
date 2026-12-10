@@ -9,7 +9,7 @@ import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
 
 // A component and its file are named across plugins: the build moves every host package name, this text included, into
-// the plugin's own package (`src/pipeline/host/namespace.ts`), so each plugin gets its own.
+// the plugin's own package (`host_project/namespace.rs`), so each plugin gets its own.
 private const val STORE = "com.avi12.intellijsvelte.sync"
 
 /** What `chrome.storage.sync` keeps: strings Settings Sync carries to the user's other machines. */

@@ -39,29 +39,30 @@ internal class DialogWidget(
   private var error: String? = null
   private var isDisposed = false
 
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.IS_OPEN to {
-        isOpen = it.booleanOrNull() == true
-        syncLater()
-      },
-      Attribute.TITLE to {
-        title = it.stringOrNull().orEmpty()
-        syncLater()
-      },
-      Attribute.OK_TEXT to {
-        okText = it.stringOrNull()
-        syncLater()
-      },
-      Attribute.CANCEL_TEXT to {
-        cancelText = it.stringOrNull()
-        syncLater()
-      },
-      Attribute.ERROR to {
-        error = it.stringOrNull()?.takeIf(String::isNotEmpty)
-        syncLater()
-      }
-    )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.IS_OPEN to {
+          isOpen = it.booleanOrNull() == true
+          syncLater()
+        },
+        Attribute.TITLE to {
+          title = it.stringOrNull().orEmpty()
+          syncLater()
+        },
+        Attribute.OK_TEXT to {
+          okText = it.stringOrNull()
+          syncLater()
+        },
+        Attribute.CANCEL_TEXT to {
+          cancelText = it.stringOrNull()
+          syncLater()
+        },
+        Attribute.ERROR to {
+          error = it.stringOrNull()?.takeIf(String::isNotEmpty)
+          syncLater()
+        }
+      )
 
   override fun childrenChanged(
     edits: List<ChildEdit<UiNode>>,

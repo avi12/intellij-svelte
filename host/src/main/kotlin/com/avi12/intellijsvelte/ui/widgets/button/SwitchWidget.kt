@@ -34,14 +34,15 @@ internal class SwitchWidget(
     }
   override val control
     get() = toggle
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.TEXT to {
-        label.text = it.stringOrNull().orEmpty()
-        toggle.accessibleContext.accessibleName = label.text
-      },
-      Attribute.IS_SELECTED to { toggle.isSelected = it.booleanOrNull() ?: false }
-    )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.TEXT to {
+          label.text = it.stringOrNull().orEmpty()
+          toggle.accessibleContext.accessibleName = label.text
+        },
+        Attribute.IS_SELECTED to { toggle.isSelected = it.booleanOrNull() ?: false }
+      )
 
   init {
     label.labelFor = toggle

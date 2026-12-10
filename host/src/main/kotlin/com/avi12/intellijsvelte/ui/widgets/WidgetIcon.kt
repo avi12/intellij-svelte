@@ -18,17 +18,18 @@ internal class WidgetIcon(
   var current: Icon? = null
     private set
 
-  val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.ICON to {
-        name = it.stringOrNull()
-        refresh()
-      },
-      Attribute.ICON_SRC to {
-        path = it.stringOrNull()
-        refresh()
-      }
-    )
+  val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.ICON to {
+          name = it.stringOrNull()
+          refresh()
+        },
+        Attribute.ICON_SRC to {
+          path = it.stringOrNull()
+          refresh()
+        }
+      )
 
   private fun refresh() {
     current = name?.let(IconSources::named) ?: path?.let(IconSources::file)

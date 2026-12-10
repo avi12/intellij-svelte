@@ -18,8 +18,9 @@ import kotlin.math.roundToInt
 /** One child that slides into view and out of it: the box grows to the child's height, clipping what is not in yet. */
 internal class RevealWidget : Widget() {
   override val component = RevealPanel()
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(Attribute.IS_OPEN to { component.reveal(it.booleanOrNull() ?: false) })
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(Attribute.IS_OPEN to { component.reveal(it.booleanOrNull() ?: false) })
 
   override fun styleChanged(style: Style) {
     component.transition = style.transitions.of(StyleKey.HEIGHT)

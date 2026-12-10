@@ -53,6 +53,7 @@ internal object Field {
   const val PATH = "path"
   const val LINE = "line"
   const val COLUMN = "column"
+  const val BLOCK = "block"
   const val TEXT = "text"
   const val SELECTED_TEXT = "selectedText"
   const val SELECTION_START = "selectionStart"

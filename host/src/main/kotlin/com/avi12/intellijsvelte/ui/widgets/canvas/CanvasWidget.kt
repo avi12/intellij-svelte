@@ -24,11 +24,12 @@ internal class CanvasWidget(
       onLost = { context.emit(EventName.CONTEXT_RESTORED, JsonNull) }
     )
 
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.WIDTH to { resize(width = it.intOrNull()) },
-      Attribute.HEIGHT to { resize(height = it.intOrNull()) }
-    )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.WIDTH to { resize(width = it.intOrNull()) },
+        Attribute.HEIGHT to { resize(height = it.intOrNull()) }
+      )
 
   init {
     val pointer = CanvasPointer({ JBUIScale.scale(1f).toDouble() }, context.emit)

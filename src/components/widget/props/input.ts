@@ -86,16 +86,34 @@ export interface SwitchProps extends TextProps {
   onchange?(event: SelectedEvent): void;
 }
 
+/** An item of a `ComboBox` that shows more than text. */
+export interface ComboBoxItem {
+  /** What it shows. */
+  text: string;
+  /** An `AllIcons` name, shown before the text. */
+  icon?: string;
+  /** An image file by absolute path or `file:` URL, shown before the text. */
+  iconSrc?: string;
+  /** The title of a group that starts at this item: the list draws it above the item, with a separator. */
+  heading?: string;
+}
+
 /** The props of `ComboBox`: a drop-down the user picks one item from, by index. */
 export interface ComboBoxProps extends WidgetProps {
-  /** The text of each item. */
-  items: readonly string[];
+  /** Each item: its text, or an object with an icon or a group's heading. */
+  items: readonly (string | ComboBoxItem)[];
   /** The index of the selected item, from zero. */
   selectedIndex?: number;
   /** Typing in the box jumps to the item that matches. */
   isSearchable?: boolean;
   /** Called when the user selects another item. */
   onchange?(event: SelectedIndexEvent): void;
+  /** While the box is too narrow for the chosen item's text, its tooltip starts with that text. */
+  isCutOffValueInTooltip?: boolean;
+  /** The box shows no list of its own: show yours from `onopen`, usually in a `Popup` anchored on the box. */
+  hasOwnPopup?: boolean;
+  /** With `hasOwnPopup`, called when the user opens the box. */
+  onopen?(): void;
 }
 
 /** The props of `SearchField`: the IDE's search field, with a magnifier, a clear button and a history list. */

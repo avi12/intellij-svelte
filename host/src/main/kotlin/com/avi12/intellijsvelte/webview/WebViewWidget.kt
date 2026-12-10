@@ -50,15 +50,16 @@ internal class WebViewWidget(
   override val component: JComponent
     get() = panel
 
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.SRC to { reloadWith { sourceAddress = it.stringOrNull() } },
-      Attribute.HTML to { reloadWith { html = it.stringOrNull() } },
-      Attribute.ASSETS_ROOT to { reloadWith { assetsRoot = it.stringOrNull() } },
-      Attribute.IS_AUTO_HEIGHT to { reloadWith { isAutoHeight = it.booleanOrNull() == true } },
-      Attribute.ALLOW to { reloadWith { allowedMedia = MediaDevice.maskOf(it) } },
-      Attribute.HEIGHT to { resize(it.intOrNull()) }
-    )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.SRC to { reloadWith { sourceAddress = it.stringOrNull() } },
+        Attribute.HTML to { reloadWith { html = it.stringOrNull() } },
+        Attribute.ASSETS_ROOT to { reloadWith { assetsRoot = it.stringOrNull() } },
+        Attribute.IS_AUTO_HEIGHT to { reloadWith { isAutoHeight = it.booleanOrNull() == true } },
+        Attribute.ALLOW to { reloadWith { allowedMedia = MediaDevice.maskOf(it) } },
+        Attribute.HEIGHT to { resize(it.intOrNull()) }
+      )
 
   override fun receive(message: JsonValue) {
     load()

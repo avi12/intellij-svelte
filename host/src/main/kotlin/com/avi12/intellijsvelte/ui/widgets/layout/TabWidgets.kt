@@ -45,13 +45,14 @@ internal class TabsWidget(
   private var wantedIndex: Int? = null
   private val titles = TabTitles(component) { context.emit(EventName.CLICK, selectedIndexPayload(it)) }
 
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.SELECTED_INDEX to {
-        wantedIndex = it.intOrNull()
-        select()
-      }
-    )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.SELECTED_INDEX to {
+          wantedIndex = it.intOrNull()
+          select()
+        }
+      )
 
   init {
     component.addChangeListener { selection.report(component.selectedIndex) }

@@ -24,12 +24,13 @@ internal class SearchFieldWidget(
   override val control: JComponent
     get() = search.textEditor
 
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.VALUE to { setValue(search.textEditor, it) },
-      Attribute.PLACEHOLDER to { paint.setPlaceholder(it.stringOrNull().orEmpty()) },
-      Attribute.HISTORY to { search.setHistory(it.stringsOrEmpty()) }
-    )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.VALUE to { setValue(search.textEditor, it) },
+        Attribute.PLACEHOLDER to { paint.setPlaceholder(it.stringOrNull().orEmpty()) },
+        Attribute.HISTORY to { search.setHistory(it.stringsOrEmpty()) }
+      )
 
   init {
     emitInput(search.textEditor, context)

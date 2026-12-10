@@ -24,13 +24,14 @@ internal class NumberFieldWidget(
 ) : Widget() {
   private val model = SpinnerNumberModel(0.0, -Double.MAX_VALUE, Double.MAX_VALUE, 1.0)
   override val component = JSpinner(model)
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.MIN to { model.minimum = it.doubleOrNull() ?: -Double.MAX_VALUE },
-      Attribute.MAX to { model.maximum = it.doubleOrNull() ?: Double.MAX_VALUE },
-      Attribute.STEP to { model.stepSize = it.doubleOrNull() ?: 1.0 },
-      Attribute.VALUE to ::setValue
-    )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.MIN to { model.minimum = it.doubleOrNull() ?: -Double.MAX_VALUE },
+        Attribute.MAX to { model.maximum = it.doubleOrNull() ?: Double.MAX_VALUE },
+        Attribute.STEP to { model.stepSize = it.doubleOrNull() ?: 1.0 },
+        Attribute.VALUE to ::setValue
+      )
 
   private val paint = (component.editor as? JSpinner.DefaultEditor)?.textField?.let(::TextInputPaint)
 

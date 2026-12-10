@@ -18,11 +18,12 @@ import kotlin.math.roundToInt
 /** A vector picture drawn by the IDE's own SVG renderer, scaled down to the width the layout gives it. */
 internal class SvgImageWidget : Widget() {
   override val component = ScaledPicture()
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.SVG to { component.source = it.stringOrNull()?.let(ImageSource::Svg) },
-      Attribute.IS_ANIMATING to { component.isAnimating = it.booleanOrNull() == true }
-    )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.SVG to { component.source = it.stringOrNull()?.let(ImageSource::Svg) },
+        Attribute.IS_ANIMATING to { component.isAnimating = it.booleanOrNull() == true }
+      )
 }
 
 /**

@@ -26,24 +26,25 @@ internal class ScrollPaneWidget : Widget() {
   private var content: JComponent? = null
   private var isWidthFitted = false
 
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.HORIZONTAL_SCROLL_BAR_POLICY to {
-        isWidthFitted = it.stringOrNull() == NEVER
-        component.horizontalScrollBarPolicy =
-          ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER.takeIf { isWidthFitted }
-            ?: ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED
-        show()
-      },
-      Attribute.IS_STICKING_TO_END to {
-        val isFollowing = it.booleanOrNull() == true
-        if (isFollowing) {
-          follower.start()
-        } else {
-          follower.stop()
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.HORIZONTAL_SCROLL_BAR_POLICY to {
+          isWidthFitted = it.stringOrNull() == NEVER
+          component.horizontalScrollBarPolicy =
+            ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER.takeIf { isWidthFitted }
+              ?: ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED
+          show()
+        },
+        Attribute.IS_STICKING_TO_END to {
+          val isFollowing = it.booleanOrNull() == true
+          if (isFollowing) {
+            follower.start()
+          } else {
+            follower.stop()
+          }
         }
-      }
-    )
+      )
 
   override fun styleChanged(style: Style) = ScrollbarPainter.apply(component, ScrollbarLook.from(style))
 
@@ -70,11 +71,12 @@ internal class ScrollPaneWidget : Widget() {
 
 internal class SplitterWidget : Widget() {
   override val component = JBSplitter(false, DEFAULT_PROPORTION)
-  override val attributes: Map<String, AttributeSetter> =
-    mapOf(
-      Attribute.IS_VERTICAL to { component.orientation = it.booleanOrNull() ?: false },
-      Attribute.PROPORTION to { component.proportion = it.doubleOrNull()?.toFloat() ?: DEFAULT_PROPORTION }
-    )
+  override val attributes: Map<String, AttributeSetter>
+    get() =
+      mapOf(
+        Attribute.IS_VERTICAL to { component.orientation = it.booleanOrNull() ?: false },
+        Attribute.PROPORTION to { component.proportion = it.doubleOrNull()?.toFloat() ?: DEFAULT_PROPORTION }
+      )
 
   override fun childrenChanged(
     edits: List<ChildEdit<UiNode>>,

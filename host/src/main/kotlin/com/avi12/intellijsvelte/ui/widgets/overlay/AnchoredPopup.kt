@@ -65,6 +65,9 @@ internal class AnchoredPopup(
         .createPopup()
     popups += this
     popup?.show(RelativePoint(locationFor(created.preferredSize)))
+    // Painted now: left to the next repaint, the popup shows as an empty box for a frame or two
+    created.paintImmediately(0, 0, created.width, created.height)
+    SwingUtilities.invokeLater { focusFirstControl(created) }
   }
 
   fun close() {

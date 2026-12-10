@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui
 
+import com.avi12.intellijsvelte.dev.isDevelopmentRun
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
@@ -12,6 +13,7 @@ import com.avi12.intellijsvelte.ui.ops.Op
 import com.avi12.intellijsvelte.ui.ops.OpApplier
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
+import javax.swing.Timer
 
 /**
  * The component tree of one project. Everything here runs on the UI thread. While a commit is being applied no
@@ -26,6 +28,8 @@ internal class UiHost(
   private val applier = OpApplier(nodes, log)
   private val sizes = SurfaceSizeReporter(::emit)
   private var isApplying = false
+  private var retriesLeft = 0
+  private val retrying = Timer(RETRY_MILLISECONDS) { retryPending() }
 
   /** Hands data the app addressed to one component (a message for a web view's page) to its widget. */
   fun deliver(
@@ -46,19 +50,48 @@ internal class UiHost(
   }
 
   /** The app that made the components is gone, and the next one numbers its own from the start. */
-  fun reset() = nodes.disposeAll()
+  fun reset() {
+    retrying.stop()
+    applier.forgetPending()
+    nodes.disposeAll()
+  }
 
   fun apply(commit: Commit) {
-    isApplying = true
-    try {
-      applier.apply(commit.ops)
-    } finally {
-      isApplying = false
-    }
+    quietly { applier.apply(commit.ops) }
     nodes.commitApplied()
+    awaitSwap()
     watchSized(commit.ops)
     val root = commit.root ?: return
     surfaces.mountSoon(root.surface, root.id?.let(nodes::get)?.component)
+  }
+
+  /** In a development run, tries what no widget took again for a while: its class may still be on the way. */
+  private fun awaitSwap() {
+    val shouldWait = applier.hasPending && isDevelopmentRun
+    if (!shouldWait) {
+      return
+    }
+    retriesLeft = RETRIES
+    retrying.start()
+  }
+
+  private fun retryPending() {
+    quietly { applier.retryPending() }
+    nodes.commitApplied()
+    retriesLeft--
+    val isDone = !applier.hasPending || retriesLeft <= 0
+    if (isDone) {
+      retrying.stop()
+    }
+  }
+
+  private fun quietly(change: () -> Unit) {
+    isApplying = true
+    try {
+      change()
+    } finally {
+      isApplying = false
+    }
   }
 
   // A surface's root and every container the app styles listen to `resize`: each gets its size reported.
@@ -80,5 +113,12 @@ internal class UiHost(
     }
     val event = jsonObject(Field.ID to node.id.toJson(), Field.NAME to name.toJson(), Field.PAYLOAD to payload)
     send(MessageType.EVENT, event)
+  }
+
+  private companion object {
+    const val RETRY_MILLISECONDS = 500
+
+    /** Five minutes: a slow build of the host takes less. */
+    const val RETRIES = 600
   }
 }

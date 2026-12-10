@@ -18579,9 +18579,9 @@
             {
               "name": "items",
               "value": {
-                "type": "readonly string[]"
+                "type": "readonly (string | ComboBoxItem)[]"
               },
-              "description": "The text of each item."
+              "description": "Each item: its text, or an object with an icon or a group's heading."
             },
             {
               "name": "selectedIndex",
@@ -18597,6 +18597,22 @@
                 "type": "boolean"
               },
               "description": "Typing in the box jumps to the item that matches."
+            },
+            {
+              "name": "isCutOffValueInTooltip",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "While the box is too narrow for the chosen item's text, its tooltip starts with that text."
+            },
+            {
+              "name": "hasOwnPopup",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "The box shows no list of its own: show yours from `onopen`, usually in a `Popup` anchored on the box."
             },
             {
               "name": "isEnabled",
@@ -19683,6 +19699,22 @@
                 "type": "boolean"
               },
               "description": "Whether the user can select several."
+            },
+            {
+              "name": "isSingleClickActivated",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "One click activates a node that has no children, and opens or closes one that has, as in a menu."
+            },
+            {
+              "name": "isLeafUnindented",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "A node with no children begins where its parent's arrow does, which leaves it that column for a mark of its\nown, such as a menu's checkmark."
             },
             {
               "name": "selectedIds",
@@ -25540,6 +25572,10 @@
         {
           "name": "change",
           "description": "Called when the user selects another item."
+        },
+        {
+          "name": "open",
+          "description": "With `hasOwnPopup`, called when the user opens the box."
         },
         {
           "name": "drop",
