@@ -4,6 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::jvm::classes::anonymous::align;
 use crate::jvm::classes::fields::{PlatformOverride, GENERATED_MARK};
 use crate::jvm::classes::hold::rename::{contributed, dotted, kept_by, versioned};
 use crate::jvm::classes::jar::{class_name, Entries};
@@ -32,6 +33,9 @@ pub(crate) struct Split {
     /// The methods classes gained that the platform calls: the runtime makes the platform ask for
     /// them.
     pub(crate) platform: Vec<PlatformOverride>,
+    /// The classes whose living objects the build gives something, by dotted name: the runtime
+    /// wakes them once the JVM has taken the classes.
+    pub(crate) wake: Vec<String>,
 }
 
 fn simple(name: &str) -> &str {
@@ -210,10 +214,12 @@ fn merge(running: &Entries, built: &Entries, held: &BTreeMap<&str, String>) -> E
 
 /// `running` is the jar the JVM's classes come from, and `built` the one just built.
 pub(crate) fn split(running: &Entries, built: &Entries, is_hot_fields: bool) -> Split {
+    let built = &align(running, built);
     let renewable = contributed(built);
     let (candidate, versions) = versioned(running, built, &renewable, is_hot_fields);
     let (rewritten, blocked) = (candidate.entries, candidate.blocked);
     let platform = candidate.platform;
+    let wake = candidate.wake;
     let changed: Vec<&str> = rewritten
         .iter()
         .filter(|(entry, bytes)| running.get(*entry) != Some(*bytes))
@@ -276,6 +282,11 @@ pub(crate) fn split(running: &Entries, built: &Entries, is_hot_fields: bool) -> 
         platform: platform
             .into_iter()
             .filter(|found| !plugin.held.contains_key(found.root.as_str()))
+            .collect(),
+        wake: wake
+            .into_iter()
+            .filter(|name| !plugin.held.contains_key(name.as_str()))
+            .map(|name| dotted(&name))
             .collect(),
         held: plugin
             .held

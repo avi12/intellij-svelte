@@ -155,6 +155,26 @@ impl Pool {
         self.add(pool::TEXT, body)
     }
 
+    /// A string or number constant of another pool.
+    pub(in crate::jvm::classes::fields) fn add_copy(
+        &mut self,
+        from: &Self,
+        index: u16,
+    ) -> Option<u16> {
+        let entry = from.entry(index)?;
+        let is_string = entry.tag == pool::STRING;
+        if is_string {
+            return self.add_string(from.text(Reader(&entry.body).short()?)?);
+        }
+        let length = self.0.len();
+        let added = self.add(entry.tag, entry.body.clone())?;
+        let is_new_wide = self.0.len() > length && matches!(entry.tag, pool::LONG | pool::DOUBLE);
+        if is_new_wide {
+            self.0.push(None);
+        }
+        Some(added)
+    }
+
     pub(in crate::jvm::classes::fields) fn add_class(&mut self, name: &str) -> Option<u16> {
         let text = self.add_text(name)?;
         self.add(pool::CLASS, text.to_be_bytes().to_vec())

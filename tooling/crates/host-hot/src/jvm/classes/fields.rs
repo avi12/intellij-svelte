@@ -7,6 +7,7 @@ mod bytecode;
 mod groups;
 mod initial;
 mod initializer;
+mod life;
 mod methods;
 mod names;
 mod plan;
@@ -58,6 +59,8 @@ pub(crate) struct Rewritten {
     pub(crate) notes: Vec<String>,
     /// The methods the platform calls that classes gained.
     pub(crate) platform: Vec<PlatformOverride>,
+    /// The classes, as `p/C`, whose living objects the build gives a statement or a field.
+    pub(crate) wake: Vec<String>,
 }
 
 /// What the running classes say of their fields: for each rewritten one the fields it declares,
@@ -141,6 +144,35 @@ fn read_classes(entries: &Entries) -> Classes {
         .collect()
 }
 
+/// Gives each class of a built jar the field order and the constants of its running one, for a
+/// run that rewrites nothing else.
+pub(super) fn keep_constants(entries: &mut Entries, running: &Entries) {
+    for (entry, bytes) in entries {
+        let Some(running) = running.get(entry).filter(|found| *found != bytes) else {
+            continue;
+        };
+        let pair = ClassFile::read(bytes).zip(ClassFile::read(running));
+        let Some((mut class, running)) = pair else {
+            continue;
+        };
+        let is_changed = bytecode::constants::keep_running(&mut class, &running);
+        if let Some(written) = is_changed.then(|| class.write()).flatten() {
+            *bytes = written;
+        }
+    }
+}
+
+/// The names of a class file's fields, in the order it lists them.
+#[cfg(test)]
+pub(super) fn field_names(bytes: &[u8]) -> Vec<String> {
+    let class = ClassFile::read(bytes);
+    let names = class.iter().flat_map(|class| {
+        let fields = class.fields.iter();
+        fields.filter_map(|field| Some(class.signature(field)?.0.to_owned()))
+    });
+    names.collect()
+}
+
 /// Rewrites a built jar for a JVM that runs `running`, which is empty when none does yet. The
 /// classes of `running` that are not rewritten stay as they are built.
 pub(crate) fn rewrite(built: &Entries, running_entries: &Entries) -> Rewritten {
@@ -151,29 +183,17 @@ pub(crate) fn rewrite(built: &Entries, running_entries: &Entries) -> Rewritten {
         &|name| running.plain.contains(name),
         &|owner, field| running.holds(owner, field),
     );
-    let mut read = BTreeSet::new();
     let mut changed = BTreeSet::new();
     for (name, class) in &mut classes {
-        let found = redirect::redirect(class, &plan);
-        if found.is_changed {
+        if redirect::redirect(class, &plan) {
             changed.insert(name.clone());
         }
-        read.extend(found.read);
     }
     let shortcuts = plan.calls.keys().cloned().collect();
     let contributed = crate::jvm::classes::hold::rename::contributed(built);
     let moves = methods::Moves::planned(&classes, built, running_entries, &shortcuts, &contributed);
     for (name, class) in &mut classes {
         if moves.redirect(class) {
-            changed.insert(name.clone());
-        }
-    }
-    for (name, class) in &mut classes {
-        let running = running_entries.get(&format!("{name}.class"));
-        let Some(running) = running.and_then(|bytes| ClassFile::read(bytes)) else {
-            continue;
-        };
-        if bytecode::constants::leave_out_added(class, &running) {
             changed.insert(name.clone());
         }
     }
@@ -184,21 +204,33 @@ pub(crate) fn rewrite(built: &Entries, running_entries: &Entries) -> Rewritten {
     let context = redirect::Context {
         plan: &plan,
         running: &running,
-        read: &read,
         entries: running_entries,
     };
+    let mut tracked = BTreeSet::new();
     for (name, class) in &mut classes {
-        if plan.classes.contains_key(name) {
-            context.finish(name, class, &mut result);
+        let is_reporting =
+            plan.classes.contains_key(name) && context.finish(name, class, &mut result);
+        if is_reporting {
+            tracked.insert(name.clone());
         }
     }
     changed.extend(moves.apply(&mut classes, &mut result));
     for (name, class) in &mut classes {
         let running = running_entries.get(&format!("{name}.class"));
-        let running = running.and_then(|bytes| ClassFile::read(bytes));
-        let is_matched = running.is_some_and(|running| initializer::match_running(class, &running));
+        let Some(running) = running.and_then(|bytes| ClassFile::read(bytes)) else {
+            continue;
+        };
+        let is_initializer_matched = initializer::match_running(class, &running);
+        let are_fields_matched = bytecode::constants::keep_running(class, &running);
+        let is_matched = is_initializer_matched || are_fields_matched;
         if is_matched {
             changed.insert(name.clone());
+        }
+    }
+    // Last: what reads a constructor above reads it as the sources have it
+    for (name, class) in &mut classes {
+        if tracked.contains(name) {
+            life::report_births(class, name);
         }
     }
     for (name, class) in &classes {

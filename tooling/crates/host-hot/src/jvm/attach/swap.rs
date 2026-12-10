@@ -19,6 +19,7 @@ const PENDING_FILE: &str = "next.jar.tmp";
 const ANSWER_FILE: &str = "result.txt";
 /// The methods classes gained that the platform calls, one line each.
 const OVERRIDES_FILE: &str = "platform-overrides.txt";
+const WAKE_FILE: &str = "wake.txt";
 /// What an agent that could not start leaves behind.
 const FAILED_FILE: &str = "failed.txt";
 const AGENT_LOAD: Duration = Duration::from_millis(1500);
@@ -158,6 +159,7 @@ pub(crate) fn swap(
     let held = split.held;
     let renewed = split.renewed;
     let platform = split.platform;
+    let wake = split.wake;
     let is_all_held = split.swapped == 0 && !held.is_empty();
     if is_all_held {
         return Ok(Swapped::Yes {
@@ -189,6 +191,8 @@ pub(crate) fn swap(
         for note in notes {
             println!("Note: {note}");
         }
+        // After the classes: the runtime runs the new code on the objects that live
+        write_wake(exchange, &wake)?;
     }
     Ok(outcome(said, held, renewed))
 }
@@ -206,6 +210,16 @@ fn write_platform_overrides(exchange: &Path, platform: &[PlatformOverride]) -> R
         );
     let file = exchange.join(OVERRIDES_FILE);
     std::fs::write(&file, text).map_err(|source| Error::file(&file, source))
+}
+
+/// Tells the running host which classes have objects to bring up to date
+/// (`host/src/hot/.../HotInstances.kt`). The host reads the file whenever it changes, so it
+/// arrives whole.
+fn write_wake(exchange: &Path, wake: &[String]) -> Result<()> {
+    let file = exchange.join(WAKE_FILE);
+    let pending = file.with_extension("tmp");
+    std::fs::write(&pending, wake.join("\n")).map_err(|source| Error::file(&pending, source))?;
+    std::fs::rename(&pending, &file).map_err(|source| Error::file(&file, source))
 }
 
 /// What the agent's answer, or its silence, means.

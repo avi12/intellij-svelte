@@ -329,3 +329,19 @@ fn a_revert_after_a_partial_swap_is_swapped_again() {
     assert_eq!(reverted.action, Action::Swap { is_applied: false });
     assert!(reverted.has_code());
 }
+
+#[test]
+fn a_new_dark_icon_applies_live_and_is_built_into_the_installed_plugin() {
+    let walk = walk("Walk");
+    let light = "src/main/resources/icons/toolwindow.svg";
+    let dark = "src/main/resources/icons/toolwindow_dark.svg";
+    let found = plan(
+        &host(&[light], 1, &walk),
+        &host(&[light, dark], 1, &walk),
+        &is_non_dynamic,
+        true,
+    );
+    assert_eq!(found.action, Action::Apply);
+    assert!(found.action.leaves_install_behind());
+    assert!(!Action::Swap { is_applied: false }.leaves_install_behind());
+}

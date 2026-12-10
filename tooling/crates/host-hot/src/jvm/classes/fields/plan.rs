@@ -31,8 +31,6 @@ pub(super) struct Target {
     pub(super) class: String,
     pub(super) method: &'static str,
     pub(super) descriptor: String,
-    /// The field whose value this reads, if it reads one.
-    pub(super) reads: Option<Key>,
 }
 
 /// A private getter of a delegated property, which gets a class of its own.
@@ -265,13 +263,11 @@ impl Plan {
                 class: class.clone(),
                 method: "get",
                 descriptor: format!("({receiver}){descriptor}"),
-                reads: Some(key.clone()),
             };
             let write = Target {
                 class,
                 method: "set",
                 descriptor: format!("({receiver}{descriptor})V"),
-                reads: None,
             };
             self.reads.insert(key.clone(), read);
             self.writes.insert(key, write);
@@ -319,7 +315,6 @@ impl Plan {
                     class,
                     method: "get",
                     descriptor: format!("(L{owner};){returned}"),
-                    reads: Some(field),
                 }
             }
             _ => return Some(()),

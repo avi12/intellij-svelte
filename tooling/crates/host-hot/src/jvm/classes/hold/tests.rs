@@ -1,6 +1,7 @@
-use crate::jvm::classes::fixture::{class_file, Source};
+use crate::jvm::classes::fields;
+use crate::jvm::classes::fixture::{class_file, Source, CONSTANT};
 use crate::jvm::classes::hold::*;
-use crate::jvm::classes::parse::ACC_PRIVATE;
+use crate::jvm::classes::parse::{ACC_FINAL, ACC_PRIVATE, ACC_STATIC};
 
 fn class(
     name: &'static str,
@@ -141,4 +142,113 @@ fn a_class_with_state_that_no_contribution_names_still_waits() {
     let running = with_contribution(jar(&[stateful(&["a"], 1)]), xml);
     let built = with_contribution(jar(&[stateful(&["a", "more"], 1)]), xml);
     assert!(split(&running, &built, false).held.contains_key("p.A"));
+}
+
+const INLINED: u16 = ACC_STATIC | ACC_FINAL | CONSTANT;
+
+/// Splits an edit of `p/A`'s body and fields, with and without the field rewrite.
+fn split_fields(
+    before: &'static [(&'static str, u16)],
+    after: &'static [(&'static str, u16)],
+) -> impl Iterator<Item = (Entries, Split)> {
+    [false, true].into_iter().map(move |is_hot_fields| {
+        let with = |fields, body| {
+            jar(&[Source {
+                fields,
+                ..class("p/A", &["a"], &[], body)
+            }])
+        };
+        let mut running = with(before, 1);
+        if is_hot_fields {
+            running = fields::rewrite(&running, &Entries::new()).entries;
+        }
+        let found = split(&running, &with(after, 2), is_hot_fields);
+        (running, found)
+    })
+}
+
+fn declared_fields(entries: &Entries) -> Vec<String> {
+    let class = parse(entries.get("p/A.class").unwrap()).unwrap();
+    class
+        .shape
+        .members
+        .into_keys()
+        .filter(|member| !member.descriptor.starts_with('('))
+        .map(|member| member.name)
+        .collect()
+}
+
+#[test]
+fn a_removed_constant_stays_in_the_swapped_class() {
+    let before = &[("cache", ACC_STATIC), ("GONE", INLINED)];
+    for (running, found) in split_fields(before, &[("cache", ACC_STATIC)]) {
+        assert!(found.held.is_empty(), "{:?}", found.held);
+        assert_eq!(found.swapped, 1);
+        assert_eq!(declared_fields(&found.merged), declared_fields(&running));
+    }
+}
+
+#[test]
+fn an_added_constant_is_left_out_of_the_swapped_class() {
+    let after = &[("cache", ACC_STATIC), ("ADDED", INLINED)];
+    for (running, found) in split_fields(&[("cache", ACC_STATIC)], after) {
+        assert!(found.held.is_empty(), "{:?}", found.held);
+        assert_eq!(found.swapped, 1);
+        assert_eq!(declared_fields(&found.merged), declared_fields(&running));
+    }
+}
+
+#[test]
+fn a_removed_static_field_that_is_no_constant_still_waits() {
+    let before = &[("cache", ACC_STATIC), ("gone", ACC_STATIC)];
+    for (_, found) in split_fields(before, &[("cache", ACC_STATIC)]) {
+        assert!(found.held.contains_key("p.A"), "{:?}", found.held);
+    }
+}
+
+#[test]
+fn reordered_fields_are_swapped_in_the_running_order() {
+    let before = &[
+        ("LIMIT", INLINED),
+        ("first", ACC_STATIC),
+        ("second", ACC_STATIC),
+    ];
+    let after = &[
+        ("second", ACC_STATIC),
+        ("first", ACC_STATIC),
+        ("LIMIT", INLINED),
+    ];
+    for (running, found) in split_fields(before, after) {
+        assert!(found.held.is_empty(), "{:?}", found.held);
+        let merged = found.merged.get("p/A.class").unwrap();
+        let expected = fields::field_names(running.get("p/A.class").unwrap());
+        assert_eq!(fields::field_names(merged), expected);
+    }
+}
+
+/// `p/A`, which makes the lambda `made`, and that lambda holding `fields`.
+fn lambda(made: &'static [(&str, &str)], fields: &'static [(&'static str, u16)]) -> Entries {
+    jar(&[
+        class("p/A", &["a"], made, 1),
+        Source {
+            fields,
+            ..class("p/A$1", &["run"], &[], 1)
+        },
+    ])
+}
+
+#[test]
+fn a_lambda_that_captures_more_comes_as_a_new_class_with_its_creator() {
+    let calls = &[("p/A$1", "run")];
+    let running = lambda(calls, &[("$file", ACC_FINAL)]);
+    let built = lambda(calls, &[("$file", ACC_FINAL), ("$scroll", ACC_FINAL)]);
+    for is_hot_fields in [false, true] {
+        let found = split(&running, &built, is_hot_fields);
+        assert!(found.held.is_empty(), "{:?}", found.held);
+        // What is suspended keeps its class
+        assert_eq!(found.merged.get("p/A$1.class"), running.get("p/A$1.class"));
+        assert!(found.merged.contains_key("p/A$2.class"));
+        let creator = parse(found.merged.get("p/A.class").unwrap()).unwrap();
+        assert!(creator.types.contains("p/A$2"), "{:?}", creator.types);
+    }
 }

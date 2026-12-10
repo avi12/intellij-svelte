@@ -35,9 +35,9 @@ private fun ownerOf(lookup: MethodHandles.Lookup): Class<*> {
 
 /**
  * The statements a constructor gained (`tooling/crates/host-hot/src/jvm/classes/fields/groups.rs`). The constructor runs
- * each where it stood, through `force`. An object made before the statement was there has not, so the first use of one of
- * its fields runs it, once: `begin` says whether the object has kept anything yet. One that has not is being made by a
- * constructor that has the statement, so its groups are only marked.
+ * each where it stood, through `force`. An object made before the statement was there has not, so the wake after the swap
+ * (`HotInstances`), or the first use of one of its fields, runs it, once: `begin` says whether the object has kept
+ * anything yet. One that has not is being made by a constructor that has the statement, so its groups are only marked.
  *
  * Each group is a cell of its own in the object's state, which is how an object, and a clone of it, knows it ran.
  */
@@ -78,7 +78,19 @@ object HotGroups {
     if (!running.add(target)) {
       return
     }
-    slot.setBits(target, 1L)
+    // The wake on the UI thread and a first use on another may both get here: one takes the statement
+    val isTaken =
+      synchronized(slot) {
+        val isFree = slot.getBits(target, null) == 0L
+        if (isFree) {
+          slot.setBits(target, 1L)
+        }
+        !isFree
+      }
+    if (isTaken) {
+      running.remove(target)
+      return
+    }
     val owner = ownerOf(lookup)
     runCatching { HotPayloads.run(lookup, owner, payload, target) }
       .onFailure {

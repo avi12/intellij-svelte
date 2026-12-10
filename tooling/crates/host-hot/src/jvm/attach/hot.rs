@@ -37,6 +37,9 @@ pub(crate) fn rewrite_command(running: &Path, built: &Path, out: &Path) -> Resul
         for (class, why) in &split.held {
             println!("held {class}: {why}");
         }
+        for class in &split.wake {
+            println!("wake {class}");
+        }
         for found in &split.platform {
             println!("platform {}", found.line());
         }

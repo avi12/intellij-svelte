@@ -7,9 +7,12 @@ pub(super) struct Source {
     pub(super) calls: &'static [(&'static str, &'static str)],
     /// Stands for the method bodies: other bytes, same shape.
     pub(super) body: u32,
-    /// The fields, each with its access flags.
+    /// The fields, each with its access flags, and [`CONSTANT`] for one with a constant value.
     pub(super) fields: &'static [(&'static str, u16)],
 }
+
+/// Marks a field of a [`Source`] as one the compiler inlines. No access flag of a field uses it.
+pub(super) const CONSTANT: u16 = 0x8000;
 
 /// Constant pool tags of the class file format.
 const TEXT: u8 = 1;
@@ -68,7 +71,8 @@ pub(super) fn class_file(source: &Source) -> Vec<u8> {
     }
     let mut body = vec![INTEGER];
     body.extend(source.body.to_be_bytes());
-    pool.add(body);
+    let value = pool.add(body);
+    let constant_value = pool.text("ConstantValue");
     let mut bytes = HEADER.to_vec();
     bytes.extend(u16::try_from(pool.0.len() + 1).unwrap().to_be_bytes());
     bytes.extend(pool.0.concat());
@@ -79,7 +83,13 @@ pub(super) fn class_file(source: &Source) -> Vec<u8> {
         bytes.extend(value.to_be_bytes());
     }
     for (name, access) in fields {
-        for value in [access, name, int, 0] {
+        let is_constant = access & CONSTANT != 0;
+        for item in [access & !CONSTANT, name, int, u16::from(is_constant)] {
+            bytes.extend(item.to_be_bytes());
+        }
+        if is_constant {
+            bytes.extend(constant_value.to_be_bytes());
+            bytes.extend([0, 0, 0, 2]);
             bytes.extend(value.to_be_bytes());
         }
     }

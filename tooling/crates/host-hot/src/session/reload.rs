@@ -19,16 +19,20 @@ const NOTICE_TIMING: Timing = Timing {
     ..TIMING
 };
 
+/// Whether a framework that did not build now does.
+fn forget_framework_failure(said: &mut Option<Failure>) -> bool {
+    said.take_if(|said| said.reason == Reason::FrameworkBuildFailed)
+        .is_some()
+}
+
 impl Session<'_> {
     pub(super) fn run_batch(&mut self, batch: &Batch) -> Result<()> {
         let script = self.report.framework.build_script.clone();
+        let mut is_framework_fixed = false;
         if let Some(script) = script.filter(|_| batch.is_framework_edited) {
             match prepare::framework(self.options, self.priority, &script) {
                 Some(failure) => self.say_pending(failure)?,
-                None => {
-                    self.said_pending
-                        .take_if(|said| said.reason == Reason::FrameworkBuildFailed);
-                }
+                None => is_framework_fixed = forget_framework_failure(&mut self.said_pending),
             }
         }
         // Taken even when the host is rebuilt anyway, so the next batch compares with this one
@@ -36,7 +40,9 @@ impl Session<'_> {
             batch.is_plugin_edited && self.edits.take(fingerprint(&self.report.sources));
         // Preparing is what rebuilds a stale addon: the toolchain one for itself, the runtime one for
         // the dev server, which swaps it in
-        let is_reload_needed = batch.is_generator_edited || is_plugin_changed;
+        // A host edit made while the framework did not build was refused with its old `dist`
+        // (preparing checks that both speak one protocol version), so a fix prepares it
+        let is_reload_needed = is_framework_fixed || batch.is_generator_edited || is_plugin_changed;
         if is_reload_needed {
             self.reload()?;
         }
@@ -173,17 +179,35 @@ impl Session<'_> {
                 let is_taken = self.is_host_running() && self.apply_live(&changes, started)?;
                 if is_taken {
                     self.took(after);
-                    return Ok(());
-                }
-                // An attached IDE that is closed takes the build at its next start
-                if self.report.plugins_folder.is_some() {
-                    self.deploy(&plan, after, started)?;
+                } else if self.report.plugins_folder.is_some() {
+                    // An attached IDE that is closed takes the build at its next start
+                    return self.deploy(&plan, after, started);
                 }
             }
             Action::Swap { .. } | Action::Pending | Action::Restart { .. } => {
                 self.deploy(&plan, after, started)?;
             }
         }
+        // After the IDE took the change, so building for its next start delays nothing on screen
+        if plan.action.leaves_install_behind() {
+            self.refresh_install()?;
+        }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::host::failure::{Failure, Reason};
+    use crate::session::reload::forget_framework_failure;
+
+    #[test]
+    fn a_framework_that_builds_again_has_the_refused_host_prepared() {
+        let mut said = Some(Failure::new(Reason::FrameworkBuildFailed, "error"));
+        assert!(forget_framework_failure(&mut said));
+        assert_eq!(said, None);
+        let mut other = Some(Failure::new(Reason::ClassesHeld, "p.A"));
+        assert!(!forget_framework_failure(&mut other));
+        assert!(other.is_some());
     }
 }

@@ -20,6 +20,7 @@ use crate::report::Report;
 use crate::watch::content::Contents;
 use crate::watch::debounce::Debouncer;
 
+mod assets;
 mod batch;
 mod console;
 mod deploy;
@@ -179,6 +180,7 @@ impl<'a> Session<'a> {
             for path in first.into_iter().chain(events.try_iter()) {
                 let entrypoints = &self.report.sources.entrypoints_directory;
                 for (file, change) in contents.changes(&trees.all, &path) {
+                    assets::sync(&self.report, &file);
                     notices.note(trees, &file);
                     if batch.note(trees, &mut self.edits, entrypoints, (&file, change)) {
                         debouncer.push(Instant::now());
@@ -244,6 +246,7 @@ pub(crate) fn run(options: &Options) -> Result<ExitCode> {
         }
         (false, true) => Sandbox::Absent,
     };
+    assets::sync_all(&session.report);
     let run = Run::new(sandbox, options.is_supervised);
     session.serve(&trees, &mut contents, &events, run)
 }

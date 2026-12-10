@@ -41,12 +41,12 @@ pub(crate) fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Opt
             forwarded.push(argument);
             continue;
         }
-        let is_supervision = argument == "--supervised";
+        let is_supervision = argument == handover::SUPERVISED_FLAG;
         if is_supervision {
             is_supervised = true;
             continue;
         }
-        let is_adoption = argument == "--adopt";
+        let is_adoption = argument == handover::ADOPT_FLAG;
         if is_adoption {
             is_adopting = true;
             continue;

@@ -1,7 +1,6 @@
-//! Handing a run over to a rebuilt loop. The CLI ends the input of a supervised loop to ask it to
-//! go; the sandbox IDE stays, and the loop that follows watches it.
+//! Handing a run over to a rebuilt loop. `intellij-dev` ends the input of a supervised loop to ask
+//! it to go; the sandbox IDE stays, and the loop that follows watches it.
 
-use std::io::Read as _;
 use std::process::{Child, ExitStatus};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -72,13 +71,7 @@ fn requested(is_supervised: bool) -> Arc<AtomicBool> {
     let requested = Arc::new(AtomicBool::new(false));
     if is_supervised {
         let ended = Arc::clone(&requested);
-        std::thread::spawn(move || {
-            let mut buffer = [0; 64];
-            // Nothing is ever written: only the end counts, and a failed read ends it too
-            while std::io::stdin()
-                .read(&mut buffer)
-                .is_ok_and(|count| count > 0)
-            {}
+        handover::on_input_end(std::io::stdin(), move || {
             ended.store(true, Ordering::Release);
         });
     }

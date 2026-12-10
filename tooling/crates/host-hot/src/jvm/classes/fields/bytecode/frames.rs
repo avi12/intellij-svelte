@@ -183,12 +183,14 @@ pub(in crate::jvm::classes::fields) fn write(frames: &[Frame]) -> Option<Vec<u8>
     Some(out)
 }
 
-/// Copies `count` verification types, and writes `Null` in the place of a type that is the object
-/// made by one of the `new` instructions at `news`.
-fn copy_nulled(
+/// Writes what stands where a frame names the object the `new` at an offset made.
+type Place<'a> = dyn Fn(u16, &mut Vec<u8>) + 'a;
+
+/// Copies `count` verification types, and has `place` write each that is an object a `new` made.
+fn copy_types(
     reader: &mut Reader<'_>,
     count: usize,
-    news: &[u16],
+    place: &Place<'_>,
     out: &mut Vec<u8>,
 ) -> Option<()> {
     for _ in 0..count {
@@ -198,56 +200,106 @@ fn copy_nulled(
                 out.push(tag);
                 out.extend(reader.short()?.to_be_bytes());
             }
-            UNINITIALIZED => {
-                let offset = reader.short()?;
-                if news.contains(&offset) {
-                    out.push(NULL);
-                } else {
-                    out.push(tag);
-                    out.extend(offset.to_be_bytes());
-                }
-            }
+            UNINITIALIZED => place(reader.short()?, out),
             _ => out.push(tag),
         }
     }
     Some(())
 }
 
-/// A `StackMapTable` as it is, but for the objects made by the `new` instructions at `news`:
-/// those become `null`, which an instruction that replaced the `new` leaves there. Each frame
-/// keeps its kind, so no offset moves.
-pub(in crate::jvm::classes::fields) fn nulled(body: &[u8], news: &[u16]) -> Option<Vec<u8>> {
+/// The kind of a stored frame and its distance from the one before, in the longer form when the
+/// kind has no room for it.
+fn write_head(kind: u8, delta: u16, out: &mut Vec<u8>) {
+    let short = u8::try_from(delta)
+        .ok()
+        .filter(|&found| found <= SAME_LIMIT);
+    match (kind, short) {
+        (0..=SAME_LIMIT, Some(short)) => out.push(short),
+        (SAME_ONE_FIRST..=SAME_ONE_LIMIT, Some(short)) => out.push(SAME_ONE_FIRST + short),
+        _ => {
+            out.push(match kind {
+                0..=SAME_LIMIT => SAME_EXTENDED,
+                SAME_ONE_FIRST..=SAME_ONE_LIMIT => SAME_ONE_EXTENDED,
+                _ => kind,
+            });
+            out.extend(delta.to_be_bytes());
+        }
+    }
+}
+
+/// A `StackMapTable` copied frame by frame. With `moved` as an offset and a length, the frames at
+/// that offset or after it are that much further on.
+fn copied(body: &[u8], moved: Option<(u16, u16)>, place: &Place<'_>) -> Option<Vec<u8>> {
     let mut reader = Reader(body);
     let count = reader.short()?;
     let mut out = count.to_be_bytes().to_vec();
+    let mut offset: Option<u16> = None;
+    let mut pending = moved;
     for _ in 0..count {
         let kind = reader.byte()?;
         let is_reserved = kind > SAME_ONE_LIMIT && kind < SAME_ONE_EXTENDED;
         if is_reserved {
             return None;
         }
-        out.push(kind);
-        let is_ranged = kind > SAME_LIMIT && !(SAME_ONE_FIRST..=SAME_ONE_LIMIT).contains(&kind);
-        if is_ranged {
-            out.extend(reader.short()?.to_be_bytes());
+        let mut delta = match kind {
+            0..=SAME_LIMIT => u16::from(kind),
+            SAME_ONE_FIRST..=SAME_ONE_LIMIT => u16::from(kind - SAME_ONE_FIRST),
+            _ => reader.short()?,
+        };
+        let here = match offset {
+            Some(last) => last.checked_add(delta)?.checked_add(1)?,
+            None => delta,
+        };
+        offset = Some(here);
+        // Only the first frame that moves gets further from the one before it
+        if let Some((_, length_added)) = pending.filter(|&(from, _)| here >= from) {
+            delta = delta.checked_add(length_added)?;
+            pending = None;
         }
+        write_head(kind, delta, &mut out);
         match kind {
             SAME_ONE_FIRST..=SAME_ONE_LIMIT | SAME_ONE_EXTENDED => {
-                copy_nulled(&mut reader, 1, news, &mut out)?;
+                copy_types(&mut reader, 1, place, &mut out)?;
             }
             APPEND_FIRST..=APPEND_LIMIT => {
                 let added = usize::from(kind - SAME_EXTENDED);
-                copy_nulled(&mut reader, added, news, &mut out)?;
+                copy_types(&mut reader, added, place, &mut out)?;
             }
             FULL => {
                 for _ in 0..2 {
                     let length = reader.short()?;
                     out.extend(length.to_be_bytes());
-                    copy_nulled(&mut reader, length.into(), news, &mut out)?;
+                    copy_types(&mut reader, length.into(), place, &mut out)?;
                 }
             }
             _ => {}
         }
     }
     Some(out)
+}
+
+/// A `StackMapTable` of code that gained `length_added` bytes at `split`.
+pub(in crate::jvm::classes::fields) fn moved(
+    body: &[u8],
+    split: u16,
+    length_added: u16,
+) -> Option<Vec<u8>> {
+    copied(body, Some((split, length_added)), &|offset, out| {
+        let is_after = offset >= split;
+        let shift = if is_after { length_added } else { 0 };
+        Type::Uninitialized(offset.saturating_add(shift)).write(out);
+    })
+}
+
+/// A `StackMapTable` as it is, but for the objects made by the `new` instructions at `news`:
+/// those become `null`, which an instruction that replaced the `new` leaves there. Each frame
+/// keeps its kind, so no offset moves.
+pub(in crate::jvm::classes::fields) fn nulled(body: &[u8], news: &[u16]) -> Option<Vec<u8>> {
+    copied(body, None, &|offset, out| {
+        if news.contains(&offset) {
+            out.push(NULL);
+        } else {
+            Type::Uninitialized(offset).write(out);
+        }
+    })
 }

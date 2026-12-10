@@ -71,10 +71,11 @@ fn candidate(
     renames: &Renames,
     is_hot_fields: bool,
 ) -> Rewritten {
-    let moved_on = rename_all(built, renames);
+    let mut moved_on = rename_all(built, renames);
     if is_hot_fields {
         return fields::rewrite(&moved_on, running);
     }
+    fields::keep_constants(&mut moved_on, running);
     Rewritten {
         entries: moved_on,
         ..Rewritten::default()

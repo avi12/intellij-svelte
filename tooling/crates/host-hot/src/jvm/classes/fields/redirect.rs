@@ -1,15 +1,16 @@
 //! Applies the plan: sends every use of a moved field to its accessor, then swaps each class's
 //! fields for the one that holds them and writes the accessors.
 
-use std::collections::BTreeSet;
-
 use crate::jvm::classes::fields::bytecode::class_file::{Attribute, ClassFile, Item, Reference};
 use crate::jvm::classes::fields::bytecode::instructions::{decode, opcodes};
 use crate::jvm::classes::fields::groups::{self, Needs, Planned};
 use crate::jvm::classes::fields::initial::{code_of, initial_value, Wanted, NEEDS_PARAMETER};
-use crate::jvm::classes::fields::names::{FIELDS_ATTRIBUTE, STATE_DESCRIPTOR, STATE_FIELD};
+use crate::jvm::classes::fields::life;
+use crate::jvm::classes::fields::names::{self, FIELDS_ATTRIBUTE, STATE_DESCRIPTOR, STATE_FIELD};
 use crate::jvm::classes::fields::plan::{Classes, Key, Plan, Target};
-use crate::jvm::classes::fields::synth::{accessor_class, delegate_class, Delegated, Field};
+use crate::jvm::classes::fields::synth::{
+    accessor_class, delegate_class, life_class, Delegated, Field, LateField, Life,
+};
 use crate::jvm::classes::fields::{Rewritten, Running};
 use crate::jvm::classes::jar::Entries;
 use crate::jvm::classes::parse::ACC_STATIC;
@@ -18,15 +19,6 @@ use crate::jvm::classes::parse::ACC_STATIC;
 const STATE_ACCESS: u16 = 0x10c1;
 /// The bytes of `getfield`, `putfield` and every call but two, which is why each replaces another.
 const CALL_LENGTH: usize = 3;
-/// What a call's name suggests when it hangs something on an event.
-const WIRING_CALLS: [&str; 3] = ["subscribe", "connect", "register"];
-
-#[derive(Debug, Default)]
-pub(super) struct Redirected {
-    pub(super) is_changed: bool,
-    pub(super) read: BTreeSet<Key>,
-}
-
 fn target_of<'a>(class: &ClassFile, opcode: u8, index: u16, plan: &'a Plan) -> Option<&'a Target> {
     let found = class.pool.reference(index)?;
     let key = (
@@ -52,9 +44,9 @@ fn call_index(class: &mut ClassFile, target: &Target) -> Option<u16> {
     })
 }
 
-fn redirect_method(class: &mut ClassFile, i_method: usize, plan: &Plan) -> Option<Redirected> {
+/// Whether the method had a use to send.
+fn redirect_method(class: &mut ClassFile, i_method: usize, plan: &Plan) -> Option<bool> {
     let method = class.methods.get(i_method)?;
-    let is_constructor = matches!(class.signature(method)?.0, "<init>" | "<clinit>");
     let mut code = code_of(class, method)?;
     let uses: Vec<(usize, Target)> = decode(&code.bytes)?
         .iter()
@@ -63,16 +55,14 @@ fn redirect_method(class: &mut ClassFile, i_method: usize, plan: &Plan) -> Optio
             Some((found.offset, target.clone()))
         })
         .collect();
-    let mut found = Redirected::default();
+    let is_changed = !uses.is_empty();
     for (offset, target) in uses {
         let index = call_index(class, &target)?;
         let [high, low] = index.to_be_bytes();
         let bytes = code.bytes.get_mut(offset..offset + CALL_LENGTH)?;
         bytes.copy_from_slice(&[opcodes::INVOKESTATIC, high, low]);
-        found.is_changed = true;
-        found.read.extend(target.reads.filter(|_| !is_constructor));
     }
-    if found.is_changed {
+    if is_changed {
         let body = code.write()?;
         let name = class.pool.add_text("Code")?;
         let method = class.methods.get_mut(i_method)?;
@@ -82,19 +72,17 @@ fn redirect_method(class: &mut ClassFile, i_method: usize, plan: &Plan) -> Optio
             .find(|found| found.name == name)?;
         attribute.body = body;
     }
-    Some(found)
+    Some(is_changed)
 }
 
-/// Sends every use in `class` of a moved field to the field's accessor.
-pub(super) fn redirect(class: &mut ClassFile, plan: &Plan) -> Redirected {
-    let mut all = Redirected::default();
+/// Sends every use in `class` of a moved field to the field's accessor, and says whether it had any.
+pub(super) fn redirect(class: &mut ClassFile, plan: &Plan) -> bool {
+    let mut is_changed = false;
     for i_method in 0..class.methods.len() {
         // A method without code has nothing to send
-        let found = redirect_method(class, i_method, plan).unwrap_or_default();
-        all.is_changed |= found.is_changed;
-        all.read.extend(found.read);
+        is_changed |= redirect_method(class, i_method, plan).unwrap_or_default();
     }
-    all
+    is_changed
 }
 
 /// The pool indices through which a class stores its own fields, and for each moved field that
@@ -107,8 +95,6 @@ struct Stores {
 pub(super) struct Context<'a> {
     pub(super) plan: &'a Plan,
     pub(super) running: &'a Running,
-    /// The fields something outside a constructor reads.
-    pub(super) read: &'a BTreeSet<Key>,
     /// The classes the JVM runs.
     pub(super) entries: &'a Entries,
 }
@@ -122,28 +108,16 @@ fn indexed(opcode: u8, index: u16) -> [u8; 3] {
     [opcode, high, low]
 }
 
-fn is_wiring(payload: &str) -> bool {
-    use base64::engine::general_purpose::STANDARD;
-    use base64::Engine as _;
-    let decoded = STANDARD.decode(payload).ok();
-    let Some(class) = decoded.as_deref().and_then(ClassFile::read) else {
-        return false;
-    };
-    let code = class.methods.first().and_then(|run| code_of(&class, run));
-    let Some(code) = code else {
-        return false;
-    };
-    decode(&code.bytes)
-        .unwrap_or_default()
-        .iter()
-        .filter_map(|found| class.pool.reference(found.index()?))
-        .any(|called| {
-            let is_listener = called.name.starts_with("add") && called.name.ends_with("Listener");
-            is_listener
-                || WIRING_CALLS
-                    .iter()
-                    .any(|name| called.name.starts_with(name))
-        })
+/// Writes the class the objects are born and woken through, and lists the class to wake when the
+/// build gives the objects that live something.
+fn write_life(life: &Life<'_>, version: u32, result: &mut Rewritten) -> Option<()> {
+    let name = names::life(life.owner);
+    let bytes = life_class(version, &name, life)?;
+    result.entries.insert(format!("{name}.class"), bytes);
+    if life.is_behind() {
+        result.wake.push(life.owner.to_owned());
+    }
+    Some(())
 }
 
 impl Context<'_> {
@@ -210,18 +184,7 @@ impl Context<'_> {
         };
         let dotted = owner.replace('/', ".");
         match initial_value(&wanted) {
-            Ok(Some(payload)) => {
-                if !self.read.contains(key) {
-                    result.notes.push(format!(
-                        "{dotted}.{name} is only given its value when read, and nothing reads it"
-                    ));
-                } else if is_wiring(&payload) {
-                    result.notes.push(format!(
-                        "{dotted}.{name} wires its listeners when first read, not at the swap"
-                    ));
-                }
-                Some(payload)
-            }
+            Ok(Some(payload)) => Some(payload),
             Ok(None) => None,
             // Objects made before the build never had the value: they get the type's default
             Err(why) if why.starts_with(NEEDS_PARAMETER) => {
@@ -263,14 +226,16 @@ impl Context<'_> {
         groups::plan(&needs, class, result)
     }
 
+    /// Writes the accessor of each field, and answers those that come with a first value.
     fn accessors(
         &self,
         owner: &str,
         class: &mut ClassFile,
         hook: Option<&str>,
         result: &mut Rewritten,
-    ) -> Option<()> {
+    ) -> Option<Vec<LateField>> {
         let stores = self.stores(owner, class)?;
+        let mut late = Vec::new();
         for field in self.plan.classes.get(owner)? {
             let key = key(owner, field);
             let is_late = self.running.is_late(&key);
@@ -288,8 +253,35 @@ impl Context<'_> {
             };
             let bytes = accessor_class(class.version, name, &wanted)?;
             result.entries.insert(format!("{name}.class"), bytes);
+            if initial.is_some() {
+                late.push(LateField {
+                    accessor: name.clone(),
+                    descriptor: field.1.clone(),
+                    is_static: wanted.is_static,
+                });
+            }
         }
-        Some(())
+        Some(late)
+    }
+
+    /// Moves the fields and the statements of a class, and says whether its constructors have to
+    /// report their objects.
+    fn moved(&self, owner: &str, class: &mut ClassFile, result: &mut Rewritten) -> Option<bool> {
+        // Asked before the class loses the methods that only reach a field
+        let is_tracked = life::is_tracked(class);
+        let planned = self.groups(owner, class, result)?;
+        let check = planned.check.as_deref();
+        let late = self.accessors(owner, class, check, result)?;
+        if is_tracked {
+            let wanted = Life {
+                owner,
+                check,
+                late: &late,
+            };
+            write_life(&wanted, class.version, result)?;
+        }
+        self.reshape(owner, class)?;
+        Some(is_tracked)
     }
 
     /// The field list, the one state field, and no moved field nor shortcut.
@@ -337,15 +329,19 @@ impl Context<'_> {
         Some(())
     }
 
-    pub(super) fn finish(&self, owner: &str, class: &mut ClassFile, result: &mut Rewritten) {
-        let done = self
-            .groups(owner, class, result)
-            .and_then(|planned| self.accessors(owner, class, planned.check.as_deref(), result))
-            .and_then(|()| self.reshape(owner, class));
+    /// Rewrites one class, and says whether its constructors have to report the objects they make.
+    pub(super) fn finish(
+        &self,
+        owner: &str,
+        class: &mut ClassFile,
+        result: &mut Rewritten,
+    ) -> bool {
+        let done = self.moved(owner, class, result);
         if done.is_none() {
             let reason = "cannot be rewritten for a development run".to_owned();
             result.blocked.insert(owner.to_owned(), reason);
         }
+        done.unwrap_or_default()
     }
 
     pub(super) fn write_delegates(&self, classes: &Classes, result: &mut Rewritten) {

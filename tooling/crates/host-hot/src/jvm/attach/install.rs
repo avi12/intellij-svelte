@@ -50,7 +50,7 @@ fn sandbox_versions(host_directory: &Path, plugin_name: &str) -> Vec<PathBuf> {
 }
 
 /// The plugin as the newest sandbox holds it.
-fn sandbox_plugin(host_directory: &Path, plugin_name: &str) -> Option<PathBuf> {
+pub(crate) fn sandbox_plugin(host_directory: &Path, plugin_name: &str) -> Option<PathBuf> {
     sandbox_versions(host_directory, plugin_name)
         .into_iter()
         .map(|version| version.join(SANDBOX_PLUGINS).join(plugin_name))
@@ -97,7 +97,7 @@ fn is_same_file(first: &Path, second: &Path) -> bool {
 }
 
 /// Copies a file over unless the target already holds the same bytes.
-fn copy_changed(from: &Path, to: &Path) -> Result<()> {
+pub(crate) fn copy_changed(from: &Path, to: &Path) -> Result<()> {
     if is_same_file(from, to) {
         return Ok(());
     }

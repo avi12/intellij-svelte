@@ -141,6 +141,17 @@ impl Session<'_> {
         Ok(arrived(&swapped))
     }
 
+    /// Builds the plugin again for the IDE's next start, after a change the running IDE took
+    /// without a build.
+    pub(super) fn refresh_install(&mut self) -> Result<()> {
+        let is_attached = self.report.plugins_folder.is_some();
+        let is_prepared = is_attached && self.prepare_sandbox()?;
+        if is_prepared {
+            self.install_once_closed();
+        }
+        Ok(())
+    }
+
     pub(super) fn is_host_running(&self) -> bool {
         let Some(plugins) = &self.report.plugins_folder else {
             return true;

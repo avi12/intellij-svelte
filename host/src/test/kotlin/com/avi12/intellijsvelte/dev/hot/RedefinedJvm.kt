@@ -20,6 +20,7 @@ import kotlin.io.path.writeText
 
 private const val CLASS_SUFFIX = ".class"
 private const val ATTACH_ATTEMPTS = 3
+private const val WAKE_LINE = "wake "
 
 private fun classesIn(jar: Path): Map<String, ByteArray> =
   JarInputStream(jar.inputStream()).use { stream ->
@@ -90,6 +91,7 @@ internal class RedefinedJvm(
   private var running: Path? = null
   private val loaded = mutableMapOf<String, Class<*>>()
   private var builds = 0
+  private var woken = emptyList<String>()
 
   override fun findClass(name: String): Class<*> {
     val bytes = classes[name] ?: throw ClassNotFoundException(name)
@@ -121,7 +123,10 @@ internal class RedefinedJvm(
     return jar
   }
 
-  /** Brings the JVM to `sources` and answers what the rewrite said. */
+  /** Brings the objects that live up to date with the last build, as the host does after a swap. */
+  fun wake() = HotInstances.wake(woken, this)
+
+  /** Brings the JVM to `sources` and answers what the rewrite said, but for the classes it lists to wake. */
   fun take(sources: Map<String, String>): String {
     val built = build(sources)
     val handed = built.resolveSibling("handed.jar")
@@ -146,7 +151,9 @@ internal class RedefinedJvm(
       val definitions = changed.map { (name, type) -> ClassDefinition(type, next.getValue(name)) }
       instrumentation(folder).redefineClasses(*definitions.toTypedArray())
     }
-    return Files.readString(said)
+    val (listed, other) = Files.readAllLines(said).partition { it.startsWith(WAKE_LINE) }
+    woken = listed.map { it.removePrefix(WAKE_LINE) }
+    return other.joinToString("\n")
   }
 
   /** Links, and so verifies, every class the JVM was handed. */

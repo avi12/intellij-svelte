@@ -63,6 +63,14 @@ pub(crate) struct Plan {
     pub(crate) stale_identity: Vec<&'static str>,
 }
 
+impl Action {
+    /// Whether the running IDE takes the change without a build, which leaves the plugin it
+    /// installed as it was: a new file, such as an icon's `_dark` partner, is not in its jar.
+    pub(crate) fn leaves_install_behind(&self) -> bool {
+        matches!(self, Self::Live | Self::UserCode | Self::Apply)
+    }
+}
+
 impl Plan {
     pub(crate) fn has_code(&self) -> bool {
         self.changed.iter().any(|file| is_code_file(file))

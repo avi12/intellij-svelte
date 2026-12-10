@@ -23,6 +23,9 @@ const CASE_JUMP: i32 = 24;
 const FIRST_FRAME: usize = 4;
 const SECOND_FRAME: usize = 9;
 
+/// `aload_0` and `invokestatic`.
+const BIRTH_CALL: usize = 4;
+
 fn method(class: &mut ClassFile, name: &str, descriptor: &str, bytes: Vec<u8>) {
     let code = Code {
         max_stack: 2,
@@ -109,7 +112,7 @@ fn has_initial_value(entries: &Entries, name: &str) -> bool {
 }
 
 #[test]
-fn a_rewritten_class_keeps_one_field_and_the_length_of_its_code() {
+fn a_rewritten_class_keeps_one_field_and_only_its_constructor_grows() {
     let plain = built(&["first"], false);
     let first = rewrite(&plain, &Entries::new());
     let class = parse(&first.entries[ENTRY]).unwrap();
@@ -132,7 +135,11 @@ fn a_rewritten_class_keeps_one_field_and_the_length_of_its_code() {
             .map(|found| initial::code_of(&class, found).unwrap().bytes.len())
             .collect()
     };
-    assert_eq!(lengths(&first.entries), lengths(&plain));
+    let [constructor, read] = lengths(&plain)[..] else {
+        panic!("a constructor and a method");
+    };
+    // The call that reports the object, which no jump of this constructor crosses
+    assert_eq!(lengths(&first.entries), [constructor + BIRTH_CALL, read]);
     assert!(!has_initial_value(&first.entries, "first"));
 }
 

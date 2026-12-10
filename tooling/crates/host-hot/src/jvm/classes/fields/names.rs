@@ -9,6 +9,8 @@ pub(super) const STATE_DESCRIPTOR: &str = "Lcom/avi12/intellijsvelte/dev/hot/Hot
 pub(super) const METHOD_CLASS: &str = "com/avi12/intellijsvelte/dev/hot/HotMethod";
 /// What gives the objects that live the statements a constructor gained.
 pub(super) const GROUPS_CLASS: &str = "com/avi12/intellijsvelte/dev/hot/HotGroups";
+/// What keeps track of the objects that live.
+pub(super) const INSTANCES_CLASS: &str = "com/avi12/intellijsvelte/dev/hot/HotInstances";
 /// What makes the object of a constructor the running class has no slot for.
 pub(super) const CONSTRUCTORS_CLASS: &str = "com/avi12/intellijsvelte/dev/hot/HotConstructors";
 /// The class attribute listing the statements that moved, which the JVM ignores.
@@ -37,6 +39,11 @@ pub(super) fn group(owner: &str, hash: u64) -> String {
 /// The class that brings the objects of `owner` up to date with its groups.
 pub(super) fn group_check(owner: &str) -> String {
     format!("{owner}{GENERATED_MARK}check")
+}
+
+/// The class the objects of `owner` are born and woken through.
+pub(super) fn life(owner: &str) -> String {
+    format!("{owner}{GENERATED_MARK}life")
 }
 
 /// The class that holds what the private getter of a delegated property did.

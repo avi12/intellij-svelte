@@ -217,11 +217,23 @@ the code could not take over.
 ## host-hot: the dev loop
 
 The generated host's classes are in a package of the plugin's own, `com.avi12.intellijsvelte.p_<name>_<hash of the id>`
-(`src/pipeline/host/namespace.ts`): the platform keys a service by its class name, so two plugins must not share one.
+(`tooling/crates/toolchain/src/host_project/namespace.rs`): the platform keys a service by its class name, so two plugins must not share one.
 Files stay at their paths, and `dev.hot` stays shared.
 
-`host-hot` (`crates/host-hot`) is the long-running part of `intellij-svelte dev`, which starts it and waits:
-`host-hot --cli <dist/cli/main.js> [--node <node>]` and the flags of `dev`. It runs `dev ... --report <file>` once and
+`host-hot` (`crates/host-hot`) is the long-running part of `intellij-svelte dev`. The CLI starts it under
+`intellij-dev` (`crates/intellij-dev`) and waits:
+`intellij-dev <dev|pages> --server <program> [--workspace <folder> [--rebuild-server] [--rebuild-self]] -- <arguments>`.
+
+- `intellij-dev` runs the server (`host-hot` for `dev`, `web-hot` for `pages`) from a copy in `target/dev-run`; the end
+  of its input ends the server, and it ends with the server's exit code
+- An edit under `tooling/crates` builds the server again after 500 ms of quiet; a new binary replaces the one that runs,
+  which is gone before the next starts. A replaced `host-hot` is started with `--adopt`, a supervised one with
+  `--supervised`: the end of its input asks it to hand over
+- An edit of `intellij-dev`'s own crates (`intellij-dev`, `handover`) builds it again (the running names are renamed
+  aside on Windows), stops the server and runs the new one with `--successor`, which the old one waits for
+- `dev`'s flags that exclude each other (`--sandbox` with `--attach`, `--open` without `--sandbox`) are refused here
+
+The loop's command line is `host-hot --cli <dist/cli/main.js> [--node <node>]` and the flags of `dev`. It runs `dev ... --report <file>` once and
 `prepare --dev ... --report <file>` after an edit; `crates/host-hot/tests/report.json` shows what those write.
 
 - A file counts only when its bytes differ from what was last seen; a batch is due after 400 ms of quiet, 4 s at most
@@ -234,7 +246,7 @@ Files stay at their paths, and `dev.hot` stays shared.
 ### The test IDE of several plugins
 
 `dev --sandbox` runs every plugin in one IDE per version, whose config, system and log folders are in the test IDE
-folder (`src/pipeline/environment/test-ide.ts`, the property `intellij.svelte.testIde`).
+folder (`tooling/crates/toolchain/src/environment/test_ide.rs`, the property `intellij.svelte.testIde`).
 
 - The plugin's exchange folder has a live agent: rejoin. The classes are swapped and the host applies every file; no
   jar the IDE loaded is written
@@ -279,13 +291,11 @@ rewritten, and `--no-hot-fields` turns the rewrite off.
   the platform's
 - The class lists its fields in an attribute the JVM ignores. A field the running classes do not list is late: its
   class carries the constructor statement that stores it, moved into a hidden nest mate of the owner, which runs on a
-  living object's first read of the field. A constructor parameter the statement reads is read back from the field
-  that kept it
+  living object at the swap (see "Objects that live" below), or on its first read of the field if that comes first. A
+  constructor parameter the statement reads is read back from the field that kept it
 - The statement cannot be moved, and the class waits as any reshaped one does, saying why, when it reads a parameter no
   field kept or a local of the constructor, shares a branch, loop or `try` with other statements, is assigned more
   than once, differs between constructors, or uses a member the class inherits
-- A listener or subscription in a late field's initial value is wired at that first read, not at the swap, and never
-  when nothing reads the field; `dev` prints a note naming such a field
 - Private static fields, which are those of an `object`, a companion and a file, move too: a `getstatic` or `putstatic`
   becomes a call of the field's accessor (`()T` and `(T)V`), and the slot keeps the value on the class (a
   `ClassValue`). A static field added later is given the statement `<clinit>` stores it with, on its first read. A
@@ -307,11 +317,19 @@ rewritten, and `--no-hot-fields` turns the rewrite off.
   abstract method (the class had to implement it already)
 - A statement a constructor gains (an `init` block, a call in a property's initializer) moves into a group, a class
   per statement (`C$hot$g<hash>`) that the constructor calls where the statement stood, and that an object that lived
-  before the build runs, once, on the first use of one of its fields (`HotGroups`, `fields/groups.rs`). A group
-  stays for the run, so the next build still sends its constructor there. Left alone, with a note: a statement under
-  4 bytes, one with a branch or a write to a local, one that stores a field (that field's own to move), and a
-  statement the build changes (a new group, which runs again on objects that live). An object that never used a
-  private field before the swap counts as new and skips the statement. Removing a statement undoes nothing
+  before the build runs, once, at the swap (`HotGroups`, `fields/groups.rs`). A group stays for the run, so the next
+  build still sends its constructor there. Left alone, with a note: a statement under 4 bytes, one with a branch or a
+  write to a local, one that stores a field (that field's own to move), and a statement the build changes (a new group,
+  which runs again on objects that live). Removing a statement undoes nothing
+- Objects that live (`fields/life.rs`, runtime `HotInstances`): each constructor that calls `super` reports its object,
+  right after it, to a class generated per class (`C$$hot$life`, whose `born` marks the statements as run and the late
+  fields as the constructor's to fill), and the runtime keeps a weak reference to it. Once the agent took a build,
+  `dev` writes `wake.txt` into the exchange folder, the classes that have a group or a late field, and the host runs on
+  the UI thread, outside any modal dialog, what each of their objects has not run yet. An object nothing holds that the
+  garbage collector has not taken yet is one of them. Left to their first use of a field instead: values (classes that declare `equals` and
+  `hashCode`, records, enums), what the compiler makes for a lambda or a coroutine, an object a constructor added during
+  the run made, and objects made before the IDE ran a build that reports them. An `object`'s new `init` statement is in
+  its class initializer, and never runs
 - An added `const val` is left out of the class, whose users hold the value; other added static fields still wait
 - A class that runs may gain a constructor, or change one's signature (`fields/methods/ctor.rs`, runtime
   `HotConstructors`). The JVM cannot add one, so the class loses the new `<init>` and its construction sites change in
@@ -328,6 +346,12 @@ rewritten, and `--no-hot-fields` turns the rewrite off.
 - A build is brought up to date for classes an older rewrite made: a field the running class still holds itself (a
   private static field, before statics moved) stays in its class, and is not moved
 
+### Anonymous classes
+
+The compiler numbers anonymous classes in source order, so before a build is compared with what runs, each is given the
+number of the running class it is most like, with the same supertypes; one with no counterpart gets an unused number
+(`jvm/classes/anonymous.rs`).
+
 ### Libraries
 
 A development jar lists the jars the plugin runs with in `intellij-svelte-libraries.txt`. Before the agent defines
@@ -337,7 +361,10 @@ classes it adds to the plugin's class loader the ones it was made without (`HotS
 
 A development run reads `public/` and `assets/` from the project. The runtime watches both and sends the image
 attributes naming a changed file again (`src/dev/native/watch/asset-watch.ts`), so a file written after the code that names it
-still shows. A linked framework that does not build is an IDE notification, and preparing refuses a `host/` whose
+still shows. `host-hot` also copies each added, changed or removed file of both into the `app` folder of the host
+project, the sandbox and the installed plugin (`session/assets.rs`), as the watcher reports it and ahead of any build.
+A change the running IDE takes without a build still builds the sandbox afterwards, so the installed plugin gets it at
+the IDE's next start. A linked framework that does not build is an IDE notification, and preparing refuses a `host/` whose
 protocol version differs from the built `dist`.
 
 ## runtime-addon: the Node addon every plugin ships

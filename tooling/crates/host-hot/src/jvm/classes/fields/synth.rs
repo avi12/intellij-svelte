@@ -6,8 +6,10 @@ use crate::jvm::classes::fields::bytecode::instructions::{opcodes, Code};
 use crate::jvm::classes::fields::names::{SLOT_CLASS, SLOT_DESCRIPTOR};
 
 mod groups;
+mod life;
 
 pub(super) use groups::{check_class, group_class};
+pub(super) use life::{life_class, LateField, Life};
 
 const PUBLIC_SYNTHETIC: u16 = 0x1001;
 const PUBLIC_STATIC_SYNTHETIC: u16 = 0x1009;
