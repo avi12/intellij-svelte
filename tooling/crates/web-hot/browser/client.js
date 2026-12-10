@@ -1,6 +1,8 @@
 // The browser side of `web-hot`: runs a page's entry module, and swaps modules in as the server says. The page is
 // never reloaded: what cannot be swapped runs again from the entry, in the page as it is.
 const records = new Map();
+/** While modules of a command run: what they register and style, which counts only if all of them run. */
+let staging;
 const listeners = new Map();
 const OPEN_POPOVERS = "[popover]:popover-open";
 const RECONNECT_MILLISECONDS = 500;
@@ -45,24 +47,39 @@ function idOf(url) {
   return `${decodeURIComponent(path)}${asked}`;
 }
 
+function emptyRecord(data) {
+  return {
+    self: [],
+    dependencies: new Map(),
+    disposers: [],
+    data
+  };
+}
+
 function recordOf(id) {
   let record = records.get(id);
   if (!record) {
-    record = {
-      self: [],
-      dependencies: new Map(),
-      disposers: [],
-      data: {}
-    };
+    record = emptyRecord({});
     records.set(id, record);
   }
 
   return record;
 }
 
+/** The record a module that runs now registers in. */
+function recordForRun(id) {
+  if (!staging) {
+    return recordOf(id);
+  }
+
+  const record = emptyRecord(recordOf(id).data);
+  staging.records.set(id, record);
+  return record;
+}
+
 /** `import.meta.hot` of the module `id`. */
 function createHot(id) {
-  const record = recordOf(id);
+  const record = recordForRun(id);
 
   function acceptDependencies({ urls, callback }) {
     const dependencies = [urls].flat();
@@ -116,6 +133,15 @@ function createHot(id) {
 }
 
 function updateStyle(id, css) {
+  if (staging) {
+    staging.styles.set(id, css);
+    return;
+  }
+
+  putStyle(id, css);
+}
+
+function putStyle(id, css) {
   let style = [...document.querySelectorAll("style[data-web-hot]")].find(found => found.dataset.webHot === id);
   if (!style) {
     style = document.createElement("style");
@@ -124,17 +150,6 @@ function updateStyle(id, css) {
   }
 
   style.textContent = css;
-}
-
-/** What the modules `ids` accept, and how to give it back when their new code fails. */
-function keepAccepted(ids) {
-  const accepted = ids.map(id => [recordOf(id), [...recordOf(id).self], new Map(recordOf(id).dependencies)]);
-  return () => {
-    for (const [record, self, dependencies] of accepted) {
-      record.self = self;
-      record.dependencies = dependencies;
-    }
-  };
 }
 
 /** Runs the dispose callbacks of the modules about to be replaced, and forgets what they accepted. */
@@ -171,6 +186,53 @@ function reopenPopovers(open) {
   });
 }
 
+/**
+ * Retires the modules `ids` and runs their new code with `load`, all or nothing: when any of it fails to run, what ran
+ * before keeps its callbacks, its styles and what it mounted, so it takes the next update as if this one never came.
+ */
+async function replace({ ids, load }) {
+  const before = ids.map(id => {
+    const record = recordOf(id);
+    return [
+      record,
+      {
+        self: [...record.self],
+        dependencies: new Map(record.dependencies),
+        disposers: [...record.disposers]
+      }
+    ];
+  });
+  const staged = {
+    records: new Map(),
+    styles: new Map()
+  };
+  let loaded;
+  try {
+    await retire(ids);
+    staging = staged;
+    loaded = await load();
+  } catch (error) {
+    for (const [record, kept] of before) {
+      Object.assign(record, kept);
+    }
+
+    globalThis.webHotKeepStale?.();
+    throw error;
+  } finally {
+    staging = undefined;
+  }
+
+  for (const [id, record] of staged.records) {
+    records.set(id, record);
+  }
+
+  for (const [id, css] of staged.styles) {
+    putStyle(id, css);
+  }
+
+  return loaded;
+}
+
 async function update({ boundaries, invalidated }) {
   // Taken before the old versions are retired: their callbacks answer for the new code
   const waiting = boundaries.map(boundary => {
@@ -184,32 +246,36 @@ async function update({ boundaries, invalidated }) {
   });
   // A module that only accepts a dependency keeps running, with what it accepted
   const keeping = new Set(boundaries.map(boundary => boundary.acceptedBy).filter(id => !invalidated.includes(id)));
-  const retired = invalidated.filter(id => !keeping.has(id));
-  const restore = keepAccepted(retired);
-  await retire(retired);
-  try {
-    for (const { url, callbacks } of waiting) {
-      const module = await import(`${origin}${url}`);
-      for (const callback of callbacks) {
-        await callback(module);
+  // Every boundary runs before any of them is told, so one that fails leaves all of them as they were
+  const modules = await replace({
+    ids: invalidated.filter(id => !keeping.has(id)),
+    async load() {
+      const loaded = [];
+      for (const { url } of waiting) {
+        loaded.push(await import(`${origin}${url}`));
       }
+
+      return loaded;
     }
-  } catch (error) {
-    // What ran before keeps running, so it still takes the next update
-    restore();
-    throw error;
+  });
+  for (const [index, { callbacks }] of waiting.entries()) {
+    for (const callback of callbacks) {
+      await callback(modules[index]);
+    }
   }
 }
 
-async function restart({ invalidated, entry }) {
-  const restore = keepAccepted(invalidated);
-  await retire(invalidated);
-  try {
-    await import(`${origin}${entry}`);
-  } catch (error) {
-    restore();
-    throw error;
-  }
+function restart({ invalidated, entry }) {
+  return replace({
+    ids: invalidated,
+    load: () => import(`${origin}${entry}`)
+  });
+}
+
+/** What a run that succeeded leaves to do. */
+function settle() {
+  globalThis.webHotApplyComponents?.();
+  globalThis.webHotDropStale?.();
 }
 
 function command(message) {
@@ -218,7 +284,7 @@ function command(message) {
     emit("web-hot:beforeUpdate");
     try {
       await (message.type === "update" ? update(message) : restart(message));
-      globalThis.webHotDropStale?.();
+      settle();
       reopenPopovers(open);
       emit("web-hot:afterUpdate");
       await report({
@@ -325,12 +391,11 @@ function greet(hello) {
   page = hello.page;
   work = work.then(async () => {
     try {
-      if (isAgain) {
-        await retire([...records.keys()]);
-      }
-
-      await import(`${origin}${hello.entry}`);
-      globalThis.webHotDropStale?.();
+      await restart({
+        invalidated: isAgain ? [...records.keys()] : [],
+        entry: hello.entry
+      });
+      settle();
     } catch (error) {
       console.error("web-hot: the page did not start; the next change starts it", error);
       await report({ type: "broken" });

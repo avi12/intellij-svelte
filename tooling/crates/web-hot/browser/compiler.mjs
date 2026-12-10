@@ -41,7 +41,7 @@ async function build({ id, source, kind, jsxImportSource }) {
   };
   const isComponent = id.endsWith(".svelte");
   if (isComponent) {
-    return settings.process({
+    const built = await settings.process({
       id,
       source,
       options: {
@@ -50,6 +50,10 @@ async function build({ id, source, kind, jsxImportSource }) {
         css: "injected"
       }
     });
+    return {
+      ...built,
+      code: keepingComponent(built.code)
+    };
   }
 
   const { compileModule } = await compiling;
@@ -62,6 +66,24 @@ async function build({ id, source, kind, jsxImportSource }) {
     code: `${js.code}\n//# sourceMappingURL=${js.map.toUrl()}`,
     warnings: warnings.map(({ message }) => message)
   };
+}
+
+/** Where Svelte's compiler makes the wrapper a component hot swaps through. */
+const WRAPPER = /\b([\w$]+) = \$\.hmr\(\1\);/;
+const KEEP = 'import { keepComponent as __webHotKeep } from "/@web-hot/components.js";';
+
+/** The compiled component, made to export the same one in every version (`components.js`). */
+function keepingComponent(code) {
+  if (!WRAPPER.test(code)) {
+    return code;
+  }
+
+  const kept = code.replace(
+    WRAPPER,
+    (_, name) => `${name} = __webHotKeep({ hot: import.meta.hot, wrapper: $.hmr(${name}), key: $.HMR });`
+  );
+  // On the first line, so source map lines still hold
+  return `${KEEP}${kept}`;
 }
 
 const requests = createInterface({ input: process.stdin });

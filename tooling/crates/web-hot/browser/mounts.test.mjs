@@ -51,3 +51,18 @@ test("a run that mounts nothing takes the old mount down once it succeeded", () 
   globalThis.webHotDropStale();
   assert.deepEqual(shown, []);
 });
+
+test("a run that failed leaves the old mount for the next run to replace", () => {
+  const { shown, run } = createPage();
+  const first = run();
+  first.mount("first");
+  first.unmountAll();
+  globalThis.webHotKeepStale();
+  // Another update that succeeds without mounting takes nothing down
+  globalThis.webHotDropStale();
+  assert.deepEqual(shown, ["first"]);
+
+  first.unmountAll();
+  run().mount("second");
+  assert.deepEqual(shown, ["second"]);
+});

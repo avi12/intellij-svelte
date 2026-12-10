@@ -69,6 +69,8 @@ struct State {
     browsers: Vec<Sender<String>>,
     /// A command no browser has answered yet.
     is_awaiting: bool,
+    /// A browser could not run the page, and none has run a command since.
+    is_behind: bool,
 }
 
 /// Compiles what the core cannot.
@@ -201,12 +203,10 @@ impl Page {
                     return;
                 }
                 self.bump(&invalidated);
-                if boundaries
-                    .iter()
-                    .any(|boundary| self.is_mounting(&boundary.id))
-                {
-                    self.renew_components();
-                }
+                let mut boundaries = boundaries;
+                // What mounts the page runs last: it shows itself as it runs, which must not
+                // happen when another boundary of the same update fails
+                boundaries.sort_by_key(|boundary| self.is_mounting(&boundary.id));
                 let boundaries = boundaries
                     .into_iter()
                     .map(|boundary| PageBoundary {
@@ -228,7 +228,6 @@ impl Page {
                     return;
                 }
                 self.bump(&invalidated);
-                self.renew_components();
                 let entry = self.url(&self.entry);
                 self.command(&ToPage::Restart { invalidated, entry });
             }
@@ -292,21 +291,6 @@ impl Page {
         self.state().mounting.contains(id)
     }
 
-    /// A page mounted again gets each component afresh: one already swapped keeps showing its
-    /// first source to whatever imports it anew, so later edits would not reach the new mount.
-    fn renew_components(&self) {
-        let mut state = self.state();
-        let components: Vec<String> = state
-            .known
-            .iter()
-            .filter(|id| id.ends_with(".svelte"))
-            .cloned()
-            .collect();
-        for id in components {
-            *state.versions.entry(id).or_default() += 1;
-        }
-    }
-
     /// The URL of a module as it is now, which the browser may from now on ask for.
     pub(crate) fn url(&self, id: &str) -> String {
         let mut state = self.state();
@@ -349,9 +333,20 @@ impl Page {
 
     /// Passes on the first answer to a command; the core waits for exactly one.
     fn applied(&self, is_ok: bool, message: Option<&str>) {
-        let was_awaiting = std::mem::replace(&mut self.state().is_awaiting, false);
-        if was_awaiting {
-            self.tell_core(&ToCore::Applied { is_ok, message });
+        let (was_awaiting, is_still_behind) = {
+            let mut state = self.state();
+            let was_awaiting = std::mem::replace(&mut state.is_awaiting, false);
+            state.is_behind &= !(was_awaiting && is_ok);
+            (was_awaiting, state.is_behind)
+        };
+        if !was_awaiting {
+            return;
+        }
+        self.tell_core(&ToCore::Applied { is_ok, message });
+        // A page that is behind is caught up only by running it whole, so the next change must
+        // do that too, not just swap what it touched
+        if is_still_behind {
+            self.tell_core(&ToCore::Broken);
         }
     }
 
@@ -379,7 +374,10 @@ impl Page {
             }),
             PageReport::Applied { is_ok, message } => self.applied(*is_ok, message.as_deref()),
             PageReport::Invalidate { id } => self.tell_core(&ToCore::Invalidate { id }),
-            PageReport::Broken => self.tell_core(&ToCore::Broken),
+            PageReport::Broken => {
+                self.state().is_behind = true;
+                self.tell_core(&ToCore::Broken);
+            }
         }
     }
 }

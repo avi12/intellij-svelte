@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use tiny_http::{Header, Method, Request, Response, Server};
 
-use crate::app::{App, MOUNTS_PATH};
+use crate::app::{App, COMPONENTS_PATH, MOUNTS_PATH};
 use crate::error::{Error, Result};
 use crate::serve::assets::css_module::CSS_MODULE_PATH;
 use crate::serve::auth::{Grant, Presented, HEADER};
@@ -23,6 +23,7 @@ use content::{bootstrap, content_type, JAVASCRIPT};
 const CLIENT: &str = include_str!("../../browser/client.js");
 const MOUNTS: &str = include_str!("../../browser/mounts.js");
 const CSS_MODULE: &str = include_str!("../../browser/css-module.js");
+const COMPONENTS: &str = include_str!("../../browser/components.js");
 const CLIENT_PATH: &str = "/@web-hot/client.js";
 const EVENTS_PATH: &str = "/@web-hot/events";
 const MESSAGE_PATH: &str = "/@web-hot/message";
@@ -291,6 +292,10 @@ fn get(app: &App, path: &str, query: &str) -> Reply {
     let is_mounts = path == MOUNTS_PATH;
     if is_mounts {
         return Reply::new(JAVASCRIPT, MOUNTS);
+    }
+    let is_components = path == COMPONENTS_PATH;
+    if is_components {
+        return Reply::new(JAVASCRIPT, COMPONENTS);
     }
     let is_css_module = path == CSS_MODULE_PATH;
     if is_css_module {
