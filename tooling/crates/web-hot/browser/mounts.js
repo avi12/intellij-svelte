@@ -52,6 +52,13 @@ function unmountStale() {
 /** For the client, once a run succeeded: one that mounted nothing leaves nothing of the old one. */
 globalThis.webHotDropStale = unmountStale;
 
+/** For the client, once a run failed: what it retired is mounted still, and the next run's to take down. */
+globalThis.webHotKeepStale = () => {
+  for (const { keep } of stale.splice(0)) {
+    keep();
+  }
+};
+
 /** A `mount` that remembers, and what retires all it mounted. */
 export function createMounts({ mount: mountComponent, tick, unmount }) {
   const mounted = [];
@@ -75,7 +82,8 @@ export function createMounts({ mount: mountComponent, tick, unmount }) {
       stale.push(
         ...mounted.splice(0).map(instance => ({
           instance,
-          unmount
+          unmount,
+          keep: () => mounted.push(instance)
         }))
       );
     }
