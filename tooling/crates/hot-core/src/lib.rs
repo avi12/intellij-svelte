@@ -20,7 +20,7 @@ mod server;
 mod session;
 
 pub use cli::outside_folders;
-pub use config::{canonical, define, Config, Define, Defines, Mapping, Profile};
+pub use config::{canonical, define, Config, Define, Defines, Finish, Mapping, Profile};
 pub use error::{Error, Result};
 pub use files::graph::Boundary;
 pub use files::package::{Package, Packages};
@@ -112,7 +112,7 @@ pub fn serve(
     input: impl BufRead + Send + 'static,
     output: impl Write,
 ) -> Result<()> {
-    server::serve(config, input, output)
+    server::serve(config, config::unfinished, input, output)
 }
 
 /// The fingerprint of what the exported values of the `--input` files are made from (see
@@ -136,6 +136,16 @@ pub fn run(
     profile: Profile,
     arguments: impl IntoIterator<Item = OsString>,
 ) -> ExitCode {
+    run_finishing(program, profile, config::unfinished, arguments)
+}
+
+/// [`run`], with every script passed through `finish` before it is served.
+pub fn run_finishing(
+    program: &str,
+    profile: Profile,
+    finish: Finish,
+    arguments: impl IntoIterator<Item = OsString>,
+) -> ExitCode {
     let mut arguments = arguments.into_iter().peekable();
     // `fingerprint` answers one question and ends, instead of serving
     let is_fingerprint = arguments
@@ -149,7 +159,7 @@ pub fn run(
     } else {
         cli::parse(arguments, profile).and_then(|(config, _)| {
             let input = io::BufReader::new(io::stdin());
-            serve(config, input, io::stdout().lock())
+            server::serve(config, finish, input, io::stdout().lock())
         })
     };
     let Err(error) = served else {

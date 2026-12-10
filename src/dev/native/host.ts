@@ -145,7 +145,7 @@ export async function startDevelopmentServer({
     devicesWatch.close();
     gpuWatch.close();
     assetsWatch.close();
-    void servers.stop();
+    servers.stop();
     process.exit(0);
   });
   // The compiler holds nothing, so a rebuild of the framework's own takes effect at the next compile. It is imported at

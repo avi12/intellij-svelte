@@ -13,10 +13,27 @@ interface Scope {
   isReleased: boolean;
 }
 
-let running: PluginFeatureContext | null = null;
-const releases = new Set<() => void>();
-/** The scope the code that runs now belongs to, followed through its awaits and callbacks. */
-const scopes = new AsyncLocalStorage<Scope>();
+interface Session {
+  running: PluginFeatureContext | null;
+  readonly releases: Set<() => void>;
+  /** The scope the code that runs now belongs to, followed through its awaits and callbacks. */
+  readonly scopes: AsyncLocalStorage<Scope>;
+}
+
+declare global {
+  /**
+   * The running plugin's session. On the global object for the reason the IDE link is (`connection.ts`): a dev swap
+   * loads further copies of this module, and each must find the plugin that runs and release what the others held.
+   */
+  var intellijSvelteIdeSession: Session | undefined;
+}
+
+const session = (globalThis.intellijSvelteIdeSession ??= {
+  running: null,
+  releases: new Set(),
+  scopes: new AsyncLocalStorage()
+});
+const { releases, scopes } = session;
 
 /**
  * Holds what undoes something the plugin made in the IDE until the plugin stops.
@@ -82,11 +99,11 @@ export function runForPluginLifetime<Result>(task: () => Result) {
 
 /** The running plugin's renderer and surfaces; throws `IdeNotConnectedError` outside `runPlugin`. */
 export function runningPlugin() {
-  if (!running) {
+  if (!session.running) {
     throw new IdeNotConnectedError();
   }
 
-  return running;
+  return session.running;
 }
 
 /**
@@ -98,13 +115,13 @@ export function runningPlugin() {
  * @returns What ends the session.
  */
 export function startSession(context: PluginFeatureContext) {
-  running = context;
+  session.running = context;
   return () => {
     for (const release of releases) {
       release();
     }
 
     releases.clear();
-    running = null;
+    session.running = null;
   };
 }

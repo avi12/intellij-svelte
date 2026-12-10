@@ -125,6 +125,14 @@ impl ModuleGraph {
         }
     }
 
+    /// A file that is off the disk imports nothing any more. Left in the graph, its imports would
+    /// lead a later change of one of them back to it, and have the host import it again.
+    pub(crate) fn release_imports_of_removed(&mut self, changed: &BTreeSet<ModuleId>) {
+        for removed in changed.iter().filter(|id| !id.as_path().exists()) {
+            self.set_imports(removed, &BTreeSet::new());
+        }
+    }
+
     /// Whether `id` is off the disk and no module of the developer's own imports it, so nothing of
     /// it is left to run or to report.
     pub(crate) fn is_gone(&self, id: &ModuleId) -> bool {

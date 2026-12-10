@@ -4,7 +4,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { init, parse } from "es-module-lexer";
 
-import { reachableClasses } from "#src/dev/native/classes/transform.js";
 import type { PushedModule, RuntimeMessage } from "#src/dev/native/protocol.js";
 
 import { type GraphState, type ModuleVersion, PREAMBLE, VERSION_QUERY } from "./graph-state.ts";
@@ -270,10 +269,7 @@ export function loadHook({
 
   return {
     format: "module" as const,
-    source: reachableClasses({
-      code: source,
-      id: url.slice(0, url.indexOf(VERSION_QUERY))
-    }),
+    source,
     shortCircuit: true
   };
 }

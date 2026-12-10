@@ -17,27 +17,18 @@ async function disposeAll({ graph, versions }: { graph: ModuleGraph; versions: M
   }
 }
 
-/**
- * Replaces the `invalidated` modules: takes the new code the server sent, fetches what else the `roots` need,
- * disposes the old versions, and imports the roots again. When any of it fails, the graph goes back to the old versions.
- *
- * @param options - The graph, the modules to import again, the ones to drop, and the code sent for them.
- * @returns The old versions, and each root's new module by id.
- * @throws {Error} When a module cannot be fetched or fails to run, or a dispose callback throws.
- * @example
- *   await swapModules({ graph, roots: [entry], invalidated, modules });
- */
-export async function swapModules({
-  graph,
-  roots,
-  invalidated,
-  modules
-}: {
+interface Swap {
   graph: ModuleGraph;
   roots: readonly string[];
   invalidated: readonly string[];
   modules: readonly PushedModule[];
-}) {
+}
+
+/**
+ * Takes the new code, fetches what else the `roots` need, disposes the old versions, and imports the roots again.
+ * When any of it fails, the graph goes back to the old versions.
+ */
+async function replaceVersions({ graph, roots, invalidated, modules }: Swap) {
   const { dropped, restore } = graph.drop(invalidated);
   try {
     graph.supply(modules);
@@ -66,6 +57,33 @@ export async function swapModules({
 }
 
 /**
+ * Replaces the `invalidated` modules and runs the `roots` again, which is how an edit that reaches the entry applies.
+ * What accepted its own updates, such as a component that is open, then takes its new version, as in an update:
+ * without that, it would keep running the old code until it is opened again.
+ *
+ * @param options - The graph, the modules to import again, the ones to drop, and the code sent for them.
+ * @throws {Error} When a module cannot be fetched or fails to run, or a dispose or accept callback throws.
+ * @example
+ *   await swapModules({ graph, roots: [entry], invalidated, modules });
+ */
+export async function swapModules(swap: Swap) {
+  const { graph, roots } = swap;
+  const { dropped } = await replaceVersions(swap);
+  for (const { id, accepts } of dropped) {
+    // A root has run already; a module that is gone has no new version to take
+    const isReplaced = accepts.length > 0 && !roots.includes(id) && graph.current(id) !== undefined;
+    if (!isReplaced) {
+      continue;
+    }
+
+    const next = await graph.load(id);
+    for (const accept of accepts) {
+      await accept(next);
+    }
+  }
+}
+
+/**
  * Swaps the boundaries of an update and hands each new module to whoever takes it: the old version's own
  * callbacks, or those of the module that accepted the dependency, as in Vite.
  *
@@ -85,7 +103,7 @@ export async function applyUpdate({
   invalidated: readonly string[];
   modules: readonly PushedModule[];
 }) {
-  const { dropped, loaded } = await swapModules({
+  const { dropped, loaded } = await replaceVersions({
     graph,
     roots: [...new Set(boundaries.map(({ id }) => id))],
     invalidated,

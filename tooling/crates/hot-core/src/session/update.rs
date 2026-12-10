@@ -35,6 +35,8 @@ impl<O: Outbox> Session<O> {
                 Ok(Load::Compile { input, pending }) => {
                     waiting.insert(self.submit(Waiter::Command, &input, pending)?);
                 }
+                // A removed file has no code to send, and that is no failure
+                Err(_) if !id.as_path().exists() => {}
                 Err(error) => eprintln!("hot-core: {error}"),
             }
         }

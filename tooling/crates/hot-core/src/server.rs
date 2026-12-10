@@ -5,7 +5,7 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use crate::config::Config;
+use crate::config::{Config, Finish};
 use crate::error::{Error, Result};
 use crate::files::store::ModuleStore;
 use crate::files::watch::{watch, Batch, Delivery, Watched, Watching};
@@ -37,6 +37,7 @@ impl<W: Write> Outbox for Pipe<W> {
 
 pub(crate) fn serve(
     config: Config,
+    finish: Finish,
     input: impl BufRead + Send + 'static,
     output: impl Write,
 ) -> Result<()> {
@@ -53,7 +54,7 @@ pub(crate) fn serve(
     let mut watching = watch(&watched, move |delivery| {
         changes.send(Event::Changed(delivery)).is_ok()
     })?;
-    let store = ModuleStore::new(&config);
+    let store = ModuleStore::new(&config).finishing(finish);
     thread::spawn(move || {
         for line in input.lines() {
             let Ok(line) = line else { break };

@@ -10,6 +10,8 @@ use crate::module_id::ModuleId;
 use crate::protocol::{AdoptedModule, FromHost, RequestId, ToHost};
 use crate::session::{Outbox, Session};
 
+mod removed;
+
 #[derive(Default)]
 struct Recorded(Vec<String>);
 

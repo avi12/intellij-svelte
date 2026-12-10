@@ -2,12 +2,27 @@
 
 import { actionIdOf } from "#src/protocol/areas/ui/actions.js";
 
-let runningPluginId: string | null = null;
-let customIds: Readonly<Record<string, string>> = {};
-let readActionIds: (() => readonly string[]) | undefined;
+interface OwnCommands {
+  runningPluginId: string | null;
+  customIds: Readonly<Record<string, string>>;
+  readActionIds?: (() => readonly string[]) | undefined;
+}
+
+declare global {
+  /**
+   * On the global object for the reason the IDE link is (`ide/connection.ts`): a dev swap loads further copies of this
+   * module, and code that still holds an earlier one must find the actions of the plugin that runs.
+   */
+  var intellijSvelteOwnCommands: OwnCommands | undefined;
+}
+
+const own = (globalThis.intellijSvelteOwnCommands ??= {
+  runningPluginId: null,
+  customIds: {}
+});
 
 function actionIds() {
-  return readActionIds?.() ?? [];
+  return own.readActionIds?.() ?? [];
 }
 
 /** What naming one of the plugin's own commands throws when it has no such action entrypoint. */
@@ -27,9 +42,9 @@ export class UnknownCommandError extends Error {
  */
 export function actionNamesFeature(pluginId: string) {
   return () => {
-    runningPluginId = pluginId;
+    own.runningPluginId = pluginId;
     return () => {
-      runningPluginId = null;
+      own.runningPluginId = null;
     };
   };
 }
@@ -42,9 +57,9 @@ export function actionNamesFeature(pluginId: string) {
  */
 export function actionIdsFeature(ids: Readonly<Record<string, string>>) {
   return () => {
-    customIds = ids;
+    own.customIds = ids;
     return () => {
-      customIds = {};
+      own.customIds = {};
     };
   };
 }
@@ -59,16 +74,16 @@ export function actionIdsFeature(ids: Readonly<Record<string, string>>) {
  * @returns What forgets them.
  */
 export function provideActionIds(read: () => readonly string[]) {
-  readActionIds = read;
+  own.readActionIds = read;
   return () => {
-    readActionIds = undefined;
+    own.readActionIds = undefined;
   };
 }
 
 /** The name a plugin calls the action by: its entrypoint's name. */
 export function commandNameOf(id: string) {
-  const custom = Object.entries(customIds).find(([, customId]) => customId === id)?.[0];
-  const prefix = `${runningPluginId}.`;
+  const custom = Object.entries(own.customIds).find(([, customId]) => customId === id)?.[0];
+  const prefix = `${own.runningPluginId}.`;
   return custom ?? (id.startsWith(prefix) ? id.slice(prefix.length) : id);
 }
 
@@ -84,17 +99,17 @@ export function findCommandId(name: string) {
 
 /** The id of one of the plugin's actions from its name; throws `UnknownCommandError` for any other. */
 export function commandIdOf(name: string) {
-  const custom = customIds[name];
+  const custom = own.customIds[name];
   if (custom !== undefined) {
     return custom;
   }
 
-  if (runningPluginId === null) {
+  if (own.runningPluginId === null) {
     throw new UnknownCommandError(name);
   }
 
   return actionIdOf({
-    pluginId: runningPluginId,
+    pluginId: own.runningPluginId,
     name
   });
 }

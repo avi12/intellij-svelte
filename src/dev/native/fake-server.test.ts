@@ -16,6 +16,7 @@ import {
   startRuntime,
   SVELTE_EXTERNALS
 } from "#src/dev/native/fixtures/fake-runtime.js";
+import { reachableClasses } from "#src/dev/native/fixtures/reachable-classes.js";
 
 import { NativeMessageType } from "./protocol.ts";
 
@@ -88,7 +89,10 @@ describe("the runtime", () => {
               type: NativeMessageType.MODULE,
               requestId,
               id,
-              code
+              code: reachableClasses({
+                code,
+                id
+              })
             }
       );
     }
@@ -264,6 +268,22 @@ describe("the runtime", () => {
     modules.set(ownerFile, 'export const owner = "first"; export const added = "added export";');
     assert.equal((await restart([MAIN, ownerFile])).isOk, true);
     await logged("added export");
+  });
+
+  it("hands a module that is open its new version when an edit reaches the entry", async () => {
+    function view(label: string) {
+      return [
+        `export const label = ${JSON.stringify(label)};`,
+        'import.meta.hot.accept(next => console.log("view now shows " + next.label));'
+      ].join(" ");
+    }
+
+    modules.set(watcherFile, view("one"));
+    modules.set(MAIN, `import ${JSON.stringify(watcherFile)};`);
+    assert.equal((await restart([MAIN, watcherFile])).isOk, true);
+    modules.set(watcherFile, view("two"));
+    assert.equal((await restart([watcherFile, MAIN])).isOk, true);
+    await logged("view now shows two");
   });
 
   it("builds a live object again when a class it constructs changes, running the new constructor", async () => {

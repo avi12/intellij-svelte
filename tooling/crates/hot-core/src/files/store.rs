@@ -6,7 +6,7 @@ use std::collections::{BTreeSet, HashMap};
 use crate::code::expand::Expander;
 use crate::code::transform::interop::is_commonjs;
 use crate::code::transform::{transform, Language};
-use crate::config::{Config, Defines, Profile};
+use crate::config::{unfinished, Config, Defines, Finish, Profile};
 use crate::error::{Error, Result};
 use crate::files::barrel::prune;
 use crate::files::package::Packages;
@@ -79,6 +79,7 @@ pub(crate) struct ModuleStore {
     packages: Packages,
     /// The barrels each module's imports were read through.
     barrels: Inputs,
+    finish: Finish,
 }
 
 impl ModuleStore {
@@ -101,7 +102,14 @@ impl ModuleStore {
             inputs: Inputs::default(),
             packages: Packages::default(),
             barrels: Inputs::default(),
+            finish: unfinished,
         }
+    }
+
+    /// The store with every script it builds passed through `finish`.
+    pub(crate) fn finishing(mut self, finish: Finish) -> Self {
+        self.finish = finish;
+        self
     }
 
     pub(crate) const fn is_serving_dependencies(&self) -> bool {
@@ -272,6 +280,7 @@ impl ModuleStore {
         if self.profile.is_serving_dependencies {
             code = self.pruned(id, code, &mut found.imports);
         }
+        let code = (self.finish)(id, code);
         let expansion = expanded.map(|output| Expansion {
             input: text.to_owned(),
             language,
