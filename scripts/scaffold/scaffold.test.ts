@@ -50,9 +50,9 @@ test("a scaffolded area and kind type-check and keep the aggregators and the wir
       })
     );
 
-    node({
-      cwd: copy,
-      args: ["scripts/wire/gen-kotlin-names.ts"]
+    execFileSync("cargo", ["run", "--quiet", "-p", "codegen", "--", "wire", "--root", copy], {
+      cwd: REPOSITORY,
+      stdio: "pipe"
     });
     node({
       cwd: copy,

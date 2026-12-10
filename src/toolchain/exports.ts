@@ -19,6 +19,11 @@ function exportedFunction<Exported>(name: string) {
 }
 
 const toolchainExportsSchema = z.looseObject({
+  resolveIdeHome: exportedFunction<Step>("resolveIdeHome"),
+  userPluginsFolder: exportedFunction<Step>("userPluginsFolder"),
+  testIdeFolder: exportedFunction<Step>("testIdeFolder"),
+  javaRelease: exportedFunction<Step>("javaRelease"),
+  gradleJavaHome: exportedFunction<Step>("gradleJavaHome"),
   buildThemes: exportedFunction<Step>("buildThemes"),
   readI18n: exportedFunction<Step>("readI18n"),
   applyI18n: exportedFunction<Step>("applyI18n"),
@@ -31,7 +36,27 @@ const toolchainExportsSchema = z.looseObject({
   planResources: exportedFunction<Step>("planResources"),
   planDeclared: exportedFunction<Step>("planDeclared"),
   compileGrammar: exportedFunction<Step>("compileGrammar"),
+  renderPluginXml: exportedFunction<Step>("renderPluginXml"),
+  splitMode: exportedFunction<Step>("splitMode"),
+  splitForDevelopment: exportedFunction<Step>("splitForDevelopment"),
+  descriptorNames: exportedFunction<Step>("descriptorNames"),
+  developmentDescriptor: exportedFunction<Step>("developmentDescriptor"),
+  planPointDescriptors: exportedFunction<Step>("planPointDescriptors"),
+  withPointDependencies: exportedFunction<Step>("withPointDependencies"),
+  withOptionalDependencies: exportedFunction<Step>("withOptionalDependencies"),
+  resourceDigests: exportedFunction<Step>("resourceDigests"),
+  descriptorRoot: exportedFunction<Step>("descriptorRoot"),
+  prepareKey: exportedFunction<Step>("prepareKey"),
+  writeHostProject: exportedFunction<Step>("writeHostProject"),
+  namespaceHost: exportedFunction<Step>("namespaceHost"),
+  copyHostTemplate: exportedFunction<Step>("copyHostTemplate"),
+  developmentProperties: exportedFunction<Step>("developmentProperties"),
   withPrelude: exportedFunction<(prelude: string | undefined, source: string) => string>("withPrelude"),
+  ideBuild: exportedFunction<Step>("ideBuild"),
+  cachedModelPath: exportedFunction<Step>("cachedModelPath"),
+  modelDump: exportedFunction<Step>("modelDump"),
+  modelCensus: exportedFunction<Step>("modelCensus"),
+  writeBridgeTypings: exportedFunction<Step>("writeBridgeTypings"),
   ExtensionModel: exportedFunction<new (modelJson: string) => NativeExtensionModel>("ExtensionModel")
 });
 

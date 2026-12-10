@@ -11,7 +11,14 @@ import type { PlannedFile } from "#src/manifest/files.js";
 import { planDeclared } from "#src/manifest/plan.js";
 import { copyAddons } from "#src/native-addon/building/build.js";
 import { Addon } from "#src/native-addon/platform.js";
-import { withEntrypointPoints } from "#src/pipeline/descriptor/own-points.js";
+import {
+  developmentDescriptor,
+  optionalDescriptorFile,
+  planPointDescriptors,
+  withPointDependencies
+} from "#src/toolchain/descriptor/descriptor.js";
+import { renderPluginXml, splitMode } from "#src/toolchain/descriptor/plugin-xml.js";
+import { developmentProperties, writeHostProject } from "#src/toolchain/host-project.js";
 import { applyI18n, readI18n, withPrelude } from "#src/toolchain/i18n/i18n.js";
 
 import { bundlerResolve, pluginAliases } from "./bundle/aliases.ts";
@@ -21,12 +28,7 @@ import { renderDevelopmentEntryModule, renderEntryModule } from "./bundle/entry-
 import { copyProjectFiles } from "./bundle/project-files.ts";
 import { renderProjectGate } from "./checks/project-gate.ts";
 import { isDevicesAddonNeeded, isGpuAddonNeeded, requiredPlugins } from "./checks/requirements.ts";
-import { developmentDescriptor, optionalDescriptorFile } from "./descriptor/dev/development.ts";
-import { planPointDescriptors, withPointDependencies } from "./descriptor/plugin-points.ts";
-import { renderPluginXml } from "./descriptor/plugin-xml.ts";
-import { splitMode } from "./descriptor/split-mode.ts";
 import { discoverEntrypoints } from "./discover.ts";
-import { developmentProperties } from "./host/dev-properties.ts";
 import {
   BUNDLE_DIRECTORY,
   DEV_ATTACH_FILE,
@@ -36,7 +38,6 @@ import {
   stickyNotificationGroupId
 } from "./host/host-contract.ts";
 import { CONFIG_FILE } from "./host/host-contract.ts";
-import { writeHostProject } from "./host/host-project.ts";
 import type { HostFile } from "./kinds/definition.ts";
 import { planBuild } from "./plan.ts";
 import { runPrebuild } from "./prebuild.ts";
@@ -199,11 +200,9 @@ export async function prepareProject({
   }
 
   const declared = planDeclared({
-    config: withEntrypointPoints({
-      config,
-      plan
-    }),
-    root
+    config,
+    root,
+    plan
   });
   const userElements = readDescriptorElements({
     root,

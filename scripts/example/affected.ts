@@ -5,7 +5,7 @@ const FRAMEWORK =
   /^(?:src|host|native|tooling\/crates|scripts\/pack|scripts\/example)\/|^(?:package\.json|bun\.lock|Cargo\.(?:toml|lock)|tsconfig[^/]*\.json)$/u;
 /** Among those, what never reaches a built plugin: tests, prose and the dev servers' crates. */
 const NOT_SHIPPED =
-  /\.test\.ts$|\.md$|\/(?:fixtures|tests|src\/test)\/|^tooling\/crates\/(?:host-hot|svelte-hot|web-hot|hot-core)\//u;
+  /\.test\.ts$|\.md$|\/(?:fixtures|tests|src\/test)\/|^tooling\/crates\/(?:host-hot|svelte-hot|web-hot|hot-core|intellij-dev|handover)\//u;
 const EXAMPLE = /^examples\/([^/]+)\//u;
 
 /**

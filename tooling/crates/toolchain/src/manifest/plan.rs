@@ -1,10 +1,12 @@
 //! `planDeclared`: the code-free part of a plugin planned, nothing written yet, so a mistake in the
 //! config stops the build before it touches the host project.
 
+use std::collections::HashSet;
+
 use serde::{Deserialize, Serialize};
 
-use crate::error::Result;
-use crate::manifest::declarative::{Declarative, Resource};
+use crate::error::{Error, Result};
+use crate::manifest::declarative::{Declarative, ExtensionPoint, Resource};
 use crate::manifest::files::PlannedFile;
 use crate::manifest::render::{render_declarative, RootAttributes};
 use crate::manifest::resources::plan_resources;
@@ -36,6 +38,32 @@ pub struct Declared {
     pub files: Vec<PlannedFile>,
     /// Ids of bundled plugins the generated classes need at compile time.
     pub bundled_plugins: Vec<String>,
+}
+
+/// `declarative` with the extension points the entrypoints declare beside its own, so one step
+/// checks and renders them all.
+pub(super) fn with_entrypoint_points(
+    mut declarative: Declarative,
+    added: Vec<ExtensionPoint>,
+) -> Result<Declarative> {
+    if added.is_empty() {
+        return Ok(declarative);
+    }
+
+    let written = declarative.extension_points.get_or_insert_default();
+    let names: HashSet<&str> = written.iter().map(|point| point.name.as_str()).collect();
+    if let Some(clash) = added
+        .iter()
+        .find(|point| names.contains(point.name.as_str()))
+    {
+        return Err(Error::Build(format!(
+            "the extension point \"{}\" is both a .point.ts entrypoint and in              declarative.extensionPoints: remove it from the config",
+            clash.name
+        )));
+    }
+
+    written.extend(added);
+    Ok(declarative)
 }
 
 /// What [`plan_declared`] plans from.

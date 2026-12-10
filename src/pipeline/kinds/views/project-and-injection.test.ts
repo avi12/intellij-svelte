@@ -5,7 +5,6 @@ import { setImmediate as nextTick } from "node:timers/promises";
 import { provideInDevelopment, providersInDevelopment } from "#src/dev/server/providers.js";
 import { configSchema } from "#src/entrypoints/options.js";
 import type { ExtensionPoint } from "#src/metadata/model.js";
-import { splitForDevelopment } from "#src/pipeline/descriptor/dev/dev-descriptor.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKind } from "#src/pipeline/kinds/definition.js";
 import { injectionKind, INJECTIONS_PROPERTY } from "#src/pipeline/kinds/language/injection.js";
@@ -13,6 +12,7 @@ import { PROVIDER_KINDS } from "#src/pipeline/kinds/provider-kinds.js";
 import { treeDecorationSchema, treeItemSchema } from "#src/protocol/areas/navigation/tree-decorations.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
+import { splitForDevelopment } from "#src/toolchain/descriptor/descriptor.js";
 
 import { TREE_PROPERTY, treeKind } from "./tree.ts";
 

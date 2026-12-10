@@ -83,6 +83,13 @@ impl Lines {
         self.lines.push(line);
     }
 
+    /// Lines already rendered, as children of the open element.
+    pub(crate) fn nest(&mut self, lines: &[String]) {
+        let indent = INDENT.repeat(self.depth);
+        let nested = lines.iter().map(|line| [&indent, line.as_str()].concat());
+        self.lines.extend(nested);
+    }
+
     /// The lines.
     pub(crate) fn into_lines(self) -> Vec<String> {
         self.lines

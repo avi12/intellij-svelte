@@ -4,9 +4,6 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 
-import { userContributions, withOptionalPlugins } from "#src/pipeline/descriptor/dev/dev-user-code.js";
-import { USER_CLASSPATH_FILE } from "#src/pipeline/host/host-contract.js";
-
 import { readDescriptorElements, resolveJava } from "./convention.ts";
 import { pluginDependencies } from "./plugin-dependencies.ts";
 
@@ -74,37 +71,7 @@ test("java/plugin.xml gives its elements and refuses the rest by name", () => {
   );
 });
 
-test("a development run registers the elements itself, and again when the code changes", () => {
-  const hostDirectory = path.join(root, "host");
-  const userCode = {
-    elements: [ACTION],
-    pluginId: "com.acme",
-    hostDirectory,
-    dependencies: []
-  };
-  const facts = {
-    pointOf: () => undefined,
-    topicOf: () => undefined
-  };
-  function register() {
-    return userContributions({
-      userCode,
-      facts
-    });
-  }
-
-  const [first] = register();
-  write({
-    file: path.join("host", USER_CLASSPATH_FILE),
-    text: "jars/new/user-code.jar\n"
-  });
-  const [second] = register();
-
-  assert.equal(first?.isStatic, false);
-  assert.notEqual(first?.userStamp, second?.userStamp);
-});
-
-test("plugins are compiled against, and optional in the development jar", () => {
+test("plugins are compiled against", () => {
   assert.deepEqual(
     pluginDependencies([
       { plugin: "com.intellij.modules.vcs" },
@@ -115,12 +82,5 @@ test("plugins are compiled against, and optional in the development jar", () => 
       }
     ]),
     ["Git4Idea", "Pythonid:1"]
-  );
-  assert.match(
-    withOptionalPlugins({
-      pluginXml: "<depends>Pythonid</depends>",
-      plugins: ["Pythonid"]
-    }),
-    /optional="true"/u
   );
 });

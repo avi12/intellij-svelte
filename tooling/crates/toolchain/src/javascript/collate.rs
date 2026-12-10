@@ -12,8 +12,8 @@ static ROOT: LazyLock<Option<CollatorBorrowed<'static>>> = LazyLock::new(|| {
     Collator::try_new(CollatorPreferences::default(), CollatorOptions::default()).ok()
 });
 
-/// `left.localeCompare(right)`.
-pub(crate) fn locale_compare(left: &str, right: &str) -> Ordering {
+/// `left.localeCompare(right)`, as JavaScript orders text.
+pub fn locale_compare(left: &str, right: &str) -> Ordering {
     ROOT.as_ref()
         .map_or_else(|| left.cmp(right), |collator| collator.compare(left, right))
 }

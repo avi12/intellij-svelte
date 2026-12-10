@@ -2,9 +2,10 @@
 //! answers by their shape.
 
 use crate::extensions::jvm::signature::JvmType;
-use crate::extensions::model::{IndexedModel, TypeKind};
+use crate::extensions::model::IndexedModel;
 use crate::extensions::shape::{Shape, ShapeKind};
 use crate::javascript::value as javascript;
+use crate::metadata::TypeKind;
 
 fn is_boxed_number(name: &str) -> bool {
     matches!(

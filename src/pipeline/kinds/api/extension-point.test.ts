@@ -5,9 +5,8 @@ import { configSchema } from "#src/entrypoints/options.js";
 import { PointType } from "#src/extensions/point/point-type.js";
 import { ExtensionPointArea } from "#src/manifest/declarative.js";
 import { planDeclared } from "#src/manifest/plan.js";
-import { splitForDevelopment } from "#src/pipeline/descriptor/dev/dev-descriptor.js";
-import { withEntrypointPoints } from "#src/pipeline/descriptor/own-points.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
+import { splitForDevelopment } from "#src/toolchain/descriptor/descriptor.js";
 
 import { extensionPointKind } from "./extension-point.ts";
 
@@ -53,11 +52,9 @@ function planPoints(points: Readonly<Record<string, unknown>>) {
 async function contributionsOf(points: Readonly<Record<string, unknown>>) {
   const plan = await planPoints(points);
   const declared = planDeclared({
-    config: withEntrypointPoints({
-      config: CONFIG,
-      plan: [plan]
-    }),
-    root: "."
+    config: CONFIG,
+    root: ".",
+    plan: [plan]
   });
   return splitForDevelopment({
     pluginXml: `<idea-plugin>\n  <id>${CONFIG.manifest.id}</id>\n${declared.lines.join("\n")}\n</idea-plugin>\n`,
@@ -153,8 +150,9 @@ test("mistakes name the file or the key and the fix", async () => {
   };
   assert.throws(
     () =>
-      withEntrypointPoints({
+      planDeclared({
         config,
+        root: ".",
         plan: [plan]
       }),
     /remove it from the config/u

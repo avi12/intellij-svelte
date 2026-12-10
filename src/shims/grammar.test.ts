@@ -4,9 +4,7 @@ import { test } from "node:test";
 import { defineGrammar } from "#src/grammar/define-grammar.js";
 import { repeat, seq } from "#src/grammar/rules.js";
 import type { Grammar } from "#src/grammar/schema.js";
-import { ContributionKind } from "#src/pipeline/descriptor/dev/dev-contributions.js";
-import { splitForDevelopment } from "#src/pipeline/descriptor/dev/dev-descriptor.js";
-import { resourceDigests } from "#src/pipeline/descriptor/dev/dev-resources.js";
+import { ContributionKind, resourceDigests, splitForDevelopment } from "#src/toolchain/descriptor/descriptor.js";
 
 import { languagesSchema } from "./language.ts";
 import { planLanguages } from "./plan.ts";

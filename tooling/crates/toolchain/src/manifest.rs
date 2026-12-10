@@ -19,9 +19,11 @@ pub use declarative::{
     Extensions, Listener, ProductDescriptor, Resource, WithClause,
 };
 pub use files::{HostPlace, PlannedFile};
+use plan::with_entrypoint_points;
 pub use plan::{plan_declared, Declared, LanguagesPlan, PlanOptions};
 pub use render::{render_declarative, Rendered, RootAttributes};
 pub use resources::plan_resources;
+pub(crate) use xml::{Lines, NONE};
 
 use crate::error::{from_json, to_json, Result};
 
@@ -51,7 +53,7 @@ pub fn plan_resources_json(input: &str) -> Result<String> {
 
 /// The input of [`plan_declared_json`].
 #[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct DeclaredInput {
     #[serde(default)]
     declarative: Declarative,
@@ -60,18 +62,22 @@ struct DeclaredInput {
     root: String,
     #[serde(default)]
     languages: LanguagesPlan,
+    /// The extension points the `.point.ts` entrypoints declare.
+    #[serde(default)]
+    entrypoint_points: Vec<ExtensionPoint>,
 }
 
-/// `planDeclared({ declarative, resources, root, languages })` → `{ rootAttributes, lines, files,
-/// bundledPlugins }`, `languages` being what `planLanguages` planned.
+/// `planDeclared({ declarative, resources, root, languages, entrypointPoints })` → `{ rootAttributes,
+/// lines, files, bundledPlugins }`, `languages` being what `planLanguages` planned.
 pub fn plan_declared_json(input: &str) -> Result<String> {
     let DeclaredInput {
         declarative,
         resources,
         root,
         languages,
+        entrypoint_points,
     } = from_json(input)?;
-    let declarative = check_declarative(declarative)?;
+    let declarative = check_declarative(with_entrypoint_points(declarative, entrypoint_points)?)?;
     let options = PlanOptions {
         declarative: &declarative,
         resources: &resources,

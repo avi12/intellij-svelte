@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 2,
+  "classes": {},
+  "build": "XX-1.2.3",
+  "depth": 1,
+  "extensionPoints": [
+    {
+      "name": "com.intellij.note",
+      "area": "application",
+      "isDynamic": true,
+      "declaringPlugin": "com.intellij",
+      "kind": "bean",
+      "beanClass": "demo.NoteBean",
+      "attributes": [
+        {
+          "name": "tone",
+          "via": "attribute",
+          "type": "enum",
+          "javaType": "demo.NoteBean$Tone",
+          "isRequired": false,
+          "enumValues": [
+            "LOUD",
+            "VeryQuiet"
+          ]
+        },
+        {
+          "name": "key",
+          "via": "attribute",
+          "type": "string",
+          "javaType": "java.lang.String",
+          "isRequired": true
+        },
+        {
+          "name": "body",
+          "via": "tag",
+          "type": "string",
+          "javaType": "java.lang.String",
+          "isRequired": false
+        },
+        {
+          "name": "feature-id",
+          "via": "attribute",
+          "type": "int",
+          "javaType": "int",
+          "isRequired": false
+        },
+        {
+          "name": "items",
+          "via": "other",
+          "type": "other",
+          "javaType": "java.util.List",
+          "isRequired": false
+        }
+      ],
+      "apiStatus": [],
+      "uses": 3
+    },
+    {
+      "name": "org.extra.flag",
+      "area": "application",
+      "isDynamic": false,
+      "declaringPlugin": "org.extra",
+      "kind": "bean",
+      "beanClass": "demo.FlagBean",
+      "attributes": [
+        {
+          "name": "isOn",
+          "via": "attribute",
+          "type": "boolean",
+          "javaType": "boolean",
+          "isRequired": false
+        }
+      ],
+      "apiStatus": [
+        "experimental"
+      ],
+      "uses": 0
+    },
+    {
+      "name": "com.intellij.hidden",
+      "area": "application",
+      "isDynamic": true,
+      "declaringPlugin": "com.intellij",
+      "kind": "bean",
+      "beanClass": "demo.NoteBean",
+      "attributes": [],
+      "apiStatus": [
+        "internal"
+      ],
+      "uses": 3
+    },
+    {
+      "name": "com.intellij.runner",
+      "area": "application",
+      "isDynamic": true,
+      "declaringPlugin": "com.intellij",
+      "kind": "bean",
+      "beanClass": "demo.RunnerBean",
+      "attributes": [
+        {
+          "name": "implementationClass",
+          "via": "attribute",
+          "type": "class",
+          "isRequired": true,
+          "implements": "demo.Greeter"
+        }
+      ],
+      "apiStatus": [],
+      "uses": 3
+    },
+    {
+      "name": "com.intellij.greeter",
+      "area": "project",
+      "isDynamic": true,
+      "declaringPlugin": "com.intellij",
+      "kind": "interface",
+      "baseType": "demo.Greeter",
+      "attributes": [],
+      "apiStatus": [],
+      "uses": 2
+    }
+  ],
+  "listenerTopics": [
+    {
+      "listenerInterface": "demo.Listener",
+      "topicClass": "demo.Topics",
+      "topicField": "TOPIC",
+      "area": "project",
+      "uses": 1
+    }
+  ],
+  "types": [
+    {
+      "name": "demo.Greeter",
+      "kind": "interface",
+      "superTypes": [],
+      "apiStatus": [],
+      "isKotlin": false,
+      "members": [
+        {
+          "name": "greet",
+          "jvmDescriptor": "()V",
+          "parameters": [],
+          "returnType": "void",
+          "isStatic": false,
+          "isAbstract": true,
+          "isSuspend": false,
+          "apiStatus": []
+        }
+      ]
+    }
+  ]
+}

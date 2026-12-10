@@ -8,7 +8,7 @@ import { z } from "zod";
 
 import { configSchema } from "#src/entrypoints/options.js";
 import type { Config } from "#src/entrypoints/options.js";
-import { renderPluginXml } from "#src/pipeline/descriptor/plugin-xml.js";
+import { renderPluginXml } from "#src/toolchain/descriptor/plugin-xml.js";
 import { planResources, renderDeclarative } from "#src/toolchain/manifest.js";
 
 import { declarativeSchema } from "./declarative.ts";
@@ -28,6 +28,17 @@ function errorOf(config: unknown) {
   const parsed = configSchema.safeParse(config);
   return parsed.success ? "" : z.prettifyError(parsed.error);
 }
+
+test("declarative accepts a point only IntelliJ IDEA has", () => {
+  assert.equal(
+    declarativeSchema.safeParse({
+      extensions: {
+        "com.intellij.repositoryLibrary": []
+      }
+    }).success,
+    true
+  );
+});
 
 test("extensions of bean points become elements under their qualified names, in the order of the schema, escaped", () => {
   const { lines } = renderDeclarative(

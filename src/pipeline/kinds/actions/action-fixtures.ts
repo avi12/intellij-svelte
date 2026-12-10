@@ -1,6 +1,6 @@
 import { configSchema } from "#src/entrypoints/options.js";
-import { renderPluginXml } from "#src/pipeline/descriptor/plugin-xml.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
+import { renderPluginXml } from "#src/toolchain/descriptor/plugin-xml.js";
 
 import { ActionGroup, GroupAnchor } from "./action-groups.ts";
 import { actionKind } from "./action.ts";

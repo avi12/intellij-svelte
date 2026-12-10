@@ -3,6 +3,7 @@ import path from "node:path";
 
 import type { ResolvedConfig } from "#src/entrypoints/options.js";
 import { PLUGIN_DEPENDENCIES_PROPERTY } from "#src/pipeline/host/host-contract.js";
+import type { KindPlan } from "#src/pipeline/kinds/definition.js";
 import { planLanguages, SHIM_FOLDERS } from "#src/shims/plan.js";
 import { planDeclaredFiles } from "#src/toolchain/manifest.js";
 
@@ -31,10 +32,18 @@ export interface Declared {
  * Plans the code-free part of a plugin; nothing is written yet, so a mistake
  * in the config stops the build before it touches the host project.
  *
- * @param options - The checked config and the project folder its paths are relative to.
+ * @param options - The checked config, the project folder its paths are relative to and what each kind adds.
  * @returns What to add to the descriptor and which files to write.
  */
-export function planDeclared({ config, root }: { config: ResolvedConfig; root: string }) {
+export function planDeclared({
+  config,
+  root,
+  plan = []
+}: {
+  config: ResolvedConfig;
+  root: string;
+  plan?: readonly KindPlan[];
+}) {
   const declared: Declared = planDeclaredFiles({
     declarative: config.declarative ?? {},
     resources: config.resources ?? [],
@@ -42,7 +51,8 @@ export function planDeclared({ config, root }: { config: ResolvedConfig; root: s
     languages: planLanguages({
       languages: config.languages ?? [],
       root
-    })
+    }),
+    entrypointPoints: plan.flatMap(kind => kind.pluginXml.extensionPoints ?? [])
   });
   return declared;
 }

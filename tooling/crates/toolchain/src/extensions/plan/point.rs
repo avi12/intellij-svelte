@@ -1,10 +1,9 @@
 //! Which extension point an extension is for, and what the model says it takes:
 //! every refusal names the point and the fix.
 
-use crate::extensions::model::{
-    ApiStatus, BeanAttribute, ExtensionPoint, IndexedModel, PointKind, TypeKind,
-};
+use crate::extensions::model::IndexedModel;
 use crate::extensions::policy::table::HOT_BASE_TYPES;
+use crate::metadata::{ApiStatus, BeanAttribute, ExtensionPoint, PointKind, TypeKind};
 
 /// The id of the platform core, and the namespace of the points named after it.
 pub(crate) const PLATFORM: &str = "com.intellij";

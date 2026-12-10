@@ -8,7 +8,8 @@ use crate::extensions::jvm::kotlin_types::{
     is_function_type, kotlin_type, KotlinContext, TypeEnvironment, Unsupported,
 };
 use crate::extensions::jvm::signature::{FormalParameter, JvmType};
-use crate::extensions::model::{IndexedModel, ModelMember};
+use crate::extensions::model::IndexedModel;
+use crate::metadata::ModelMember;
 
 const NULLABLE_ANY: &str = "Any?";
 

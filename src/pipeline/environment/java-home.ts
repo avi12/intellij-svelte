@@ -1,11 +1,6 @@
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
+import { z } from "zod";
 
-/** The oldest Java that the host's Gradle runs on. */
-const OLDEST_GRADLE_JAVA = 17;
-const JAVA_VERSION = /^JAVA_VERSION="(\d+)/mu;
-/** Where an IDE keeps the Java it ships (JetBrains Runtime): beside its `bin` on Windows and Linux, in the bundle on macOS. */
-const BUNDLED_JAVA_FOLDERS = ["jbr", path.join("Contents", "jbr", "Contents", "Home")] as const;
+import { runStep, toolchain } from "#src/toolchain/addon.js";
 
 /**
  * The major release of the Java installed in a folder, read from its `release` file.
@@ -17,13 +12,12 @@ const BUNDLED_JAVA_FOLDERS = ["jbr", path.join("Contents", "jbr", "Contents", "H
  *   javaRelease("C:/no-java-here"); // undefined
  */
 export function javaRelease(home: string) {
-  const release = path.join(home, "release");
-  if (!existsSync(release)) {
-    return undefined;
-  }
-
-  const version = Number(JAVA_VERSION.exec(readFileSync(release, "utf8"))?.[1]);
-  return Number.isInteger(version) ? version : undefined;
+  const release = runStep({
+    step: toolchain().javaRelease,
+    input: home,
+    schema: z.number().nullable()
+  });
+  return release ?? undefined;
 }
 
 /**
@@ -37,12 +31,13 @@ export function javaRelease(home: string) {
  *   gradleJavaHome({ javaHome: "C:/Java/jdk-21", ideHome: "C:/WebStorm" }); // undefined
  */
 export function gradleJavaHome({ javaHome, ideHome }: { javaHome: string | undefined; ideHome: string | undefined }) {
-  const isUsable = javaHome !== undefined && (javaRelease(javaHome) ?? 0) >= OLDEST_GRADLE_JAVA;
-  if (isUsable || ideHome === undefined) {
-    return undefined;
-  }
-
-  return BUNDLED_JAVA_FOLDERS.map(folder => path.join(ideHome, folder)).find(
-    folder => (javaRelease(folder) ?? 0) >= OLDEST_GRADLE_JAVA
-  );
+  const folder = runStep({
+    step: toolchain().gradleJavaHome,
+    input: {
+      javaHome,
+      ideHome
+    },
+    schema: z.string().nullable()
+  });
+  return folder ?? undefined;
 }

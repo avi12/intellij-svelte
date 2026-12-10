@@ -13,7 +13,8 @@ use std::collections::{HashMap, HashSet};
 use crate::extensions::jvm::kotlin_types::{
     kotlin_type, Arity, KotlinContext, TypeEnvironment, Unsupported,
 };
-use crate::extensions::model::{IndexedModel, TypeKind};
+use crate::extensions::model::IndexedModel;
+use crate::metadata::TypeKind;
 use hierarchy::{base_arguments, environment_of, visit_hierarchy, Visit};
 use member::{accessor_of, describe_member, SurfaceMember};
 

@@ -3,8 +3,8 @@ import { test } from "node:test";
 
 import { configSchema } from "#src/entrypoints/options.js";
 import type { ExtensionPoint } from "#src/metadata/model.js";
-import { splitForDevelopment } from "#src/pipeline/descriptor/dev/dev-descriptor.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
+import { splitForDevelopment } from "#src/toolchain/descriptor/descriptor.js";
 
 import { BUILD_SYSTEM_PROPERTY, buildSystemKind } from "./build-system.ts";
 import { buildToolKind } from "./build-tool.ts";

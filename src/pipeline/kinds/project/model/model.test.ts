@@ -3,9 +3,9 @@ import { test } from "node:test";
 
 import { configSchema } from "#src/entrypoints/options.js";
 import type { ExtensionPoint } from "#src/metadata/model.js";
-import { splitForDevelopment } from "#src/pipeline/descriptor/dev/dev-descriptor.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKind } from "#src/pipeline/kinds/definition.js";
+import { splitForDevelopment } from "#src/toolchain/descriptor/descriptor.js";
 
 import { checkFacetSettings, facetKind, FACETS_PROPERTY } from "./facet.ts";
 import { sdkKind, SDKS_PROPERTY } from "./sdk.ts";

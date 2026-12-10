@@ -4,7 +4,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { childrenOf } from "#src/pipeline/descriptor/descriptor-spans.js";
+import { descriptorRoot } from "#src/toolchain/descriptor/descriptor.js";
 
 import { type JavaConfig, javaSchema, SOURCE_FILE } from "./config.ts";
 
@@ -68,20 +68,12 @@ export function readDescriptorElements({ root, java }: { root: string; java: Jav
   }
 
   const text = readFileSync(file, "utf8").replaceAll(COMMENT, "").replaceAll(PROLOG, "");
-  const [rootElement] = childrenOf({
-    text,
-    from: 0,
-    to: text.length
-  });
+  const rootElement = descriptorRoot(text);
   if (rootElement?.name !== "idea-plugin") {
     throw new Error(`${file}: wrap the elements in <idea-plugin>...</idea-plugin>, as plugin.xml does`);
   }
 
-  return childrenOf({
-    text,
-    from: rootElement.bodyStart,
-    to: rootElement.bodyEnd
-  }).map(element => {
+  return rootElement.children.map(element => {
     if (!CONTAINERS.has(element.name)) {
       const home = element.name === "depends" ? "declarative.depends" : "manifest or declarative";
       throw new Error(
@@ -90,6 +82,6 @@ export function readDescriptorElements({ root, java }: { root: string; java: Jav
       );
     }
 
-    return text.slice(element.start, element.end);
+    return element.xml;
   });
 }

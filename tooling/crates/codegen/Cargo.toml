@@ -1,0 +1,24 @@
+[package]
+name = "codegen"
+description = "Writes the repository's generated files from their sources of truth: the host's Kotlin wire names, and the typings drawn from what an IDE ships"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+indexmap.workspace = true
+oxc.workspace = true
+rayon.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+toolchain.workspace = true
+zip.workspace = true
+
+# avi12-lint:begin rust-config (generated from lint-config rust-config; edit avi12-rust.local.toml)
+[lints]
+workspace = true
+# avi12-lint:end

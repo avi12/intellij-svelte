@@ -1,13 +1,11 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { IDE_HOME_VARIABLE, loadModel } from "#src/metadata/loader.js";
-import type { Model } from "#src/metadata/model.js";
+import { z } from "zod";
 
-import { CURATED_SELECTION } from "./curated.ts";
-import { PROJECT_STYLE } from "./render/import-style.ts";
-import { generateBridge } from "./render/render-project.ts";
-import { selectClasses } from "./select.ts";
+import { cachedModelFile, IDE_HOME_VARIABLE } from "#src/metadata/loader.js";
+import { runStep, toolchain } from "#src/toolchain/addon.js";
+
+// The typings are rendered by `tooling/crates/toolchain/src/bridge`, which `gen:bridge` runs too.
 
 /** Where in the build folder the typings of a project's own classes go. */
 const PROJECT_TYPES_FOLDER = "bridge";
@@ -17,52 +15,24 @@ const PROJECT_TYPES_FOLDER = "bridge";
  * for are imported from `intellij-svelte/bridge/types`.
  *
  * @example
- * writeTypings({ model, classes: ["com.example.Greeter"], folder: ".intellij-svelte/java" });
+ * writeTypings({ modelFile, classes: ["com.example.Greeter"], folder: ".intellij-svelte/java", isOverloadPinned: true });
  *
- * @param options - The model, the full class names, the folder, and whether each static names its overloads.
+ * @param request - The IDE's model file; the dump of the plugin's own code, whose types join it; the full class names
+ * (without them, every class of the plugin's own code); the folder; and whether each static names its overloads.
  * @returns How many modules were written.
  */
-export function writeTypings({
-  model,
-  classes,
-  folder,
-  isOverloadPinned = true
-}: {
-  model: Model;
-  classes: readonly string[];
+export function writeTypings(request: {
+  modelFile: string;
+  userModelFile?: string;
+  classes?: readonly string[];
   folder: string;
-  isOverloadPinned?: boolean;
+  isOverloadPinned: boolean;
 }) {
-  const own = selectClasses({
-    model,
-    selection: {
-      classes
-    }
+  return runStep({
+    step: toolchain().writeBridgeTypings,
+    input: request,
+    schema: z.number()
   });
-  const curated = selectClasses({
-    model,
-    selection: CURATED_SELECTION
-  });
-  const { files } = generateBridge({
-    model,
-    selection: {
-      classes
-    },
-    style: PROJECT_STYLE,
-    external: new Map([...curated].filter(([name]) => !own.has(name))),
-    isOverloadPinned
-  });
-  rmSync(folder, {
-    recursive: true,
-    force: true
-  });
-  for (const [relative, text] of files) {
-    const file = path.join(folder, relative);
-    mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, text);
-  }
-
-  return files.size;
 }
 
 /**
@@ -92,19 +62,10 @@ export async function writeProjectBridgeTypes({
     );
   }
 
-  const model = await loadModel({ ideHome });
-  const known = new Set(model.types.map(type => type.name));
-  const missing = classes.filter(name => !known.has(name));
-  if (missing.length > 0) {
-    throw new Error(
-      `bridge.classes names ${missing.join(", ")}, which the metadata model of ${model.build} does not have: it holds the ` +
-        "classes the IDE's extension points reach. Call the others with bridge.call and write the type of what they answer yourself"
-    );
-  }
-
   return writeTypings({
-    model,
+    modelFile: await cachedModelFile(ideHome),
     classes,
-    folder: path.resolve(root, outDir, PROJECT_TYPES_FOLDER)
+    folder: path.resolve(root, outDir, PROJECT_TYPES_FOLDER),
+    isOverloadPinned: true
   });
 }

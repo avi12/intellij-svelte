@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { Declarative, Resources } from "#src/manifest/declarative.js";
+import type { Declarative, ExtensionPointDeclaration, Resources } from "#src/manifest/declarative.js";
 import { type PlannedFile, plannedFileSchema } from "#src/manifest/files.js";
 
 import { runStep, toolchain } from "./addon.ts";
@@ -58,8 +58,10 @@ export function planResources(input: { resources: Resources; root: string }) {
 }
 
 /**
- * Joins `declarative`, `resources` and what `languages` planned into everything the build adds.
+ * Joins `declarative`, `resources`, the entrypoints' extension points and what `languages` planned into everything
+ * the build adds.
  *
+ * @throws {Error} When an extension point is both an entrypoint and in `declarative.extensionPoints`.
  * @example
  *   const declared = planDeclaredFiles({ declarative: {}, resources: [], root, languages });
  */
@@ -67,12 +69,15 @@ export function planDeclaredFiles({
   declarative,
   resources,
   root,
-  languages: { lines, files, bundledPlugins }
+  languages: { lines, files, bundledPlugins },
+  entrypointPoints = []
 }: {
   declarative: Declarative;
   resources: Resources;
   root: string;
   languages: LanguagesPlan;
+  /** The extension points the `.point.ts` entrypoints declare, rendered beside `declarative.extensionPoints`. */
+  entrypointPoints?: readonly ExtensionPointDeclaration[];
 }) {
   return runStep({
     step: toolchain().planDeclared,
@@ -84,7 +89,8 @@ export function planDeclaredFiles({
         lines,
         files,
         bundledPlugins
-      }
+      },
+      entrypointPoints
     },
     schema: declaredSchema
   });

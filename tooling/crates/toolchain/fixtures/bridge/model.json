@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 2,
+  "classes": {},
+  "build": "FIXTURE-1",
+  "depth": 1,
+  "extensionPoints": [],
+  "listenerTopics": [
+    {
+      "listenerInterface": "com.x.OpenListener",
+      "topicClass": "com.x.OpenListener",
+      "topicField": "TOPIC",
+      "area": "project",
+      "uses": 1
+    }
+  ],
+  "types": [
+    {
+      "name": "com.x.Project",
+      "kind": "interface",
+      "superTypes": [],
+      "apiStatus": [],
+      "isKotlin": false,
+      "members": [
+        {
+          "parameters": [],
+          "isStatic": false,
+          "isAbstract": false,
+          "isSuspend": false,
+          "apiStatus": [],
+          "name": "getName",
+          "jvmDescriptor": "()Ljava/lang/String;",
+          "returnType": "java.lang.String",
+          "isReturnNullable": false
+        },
+        {
+          "parameters": [
+            {
+              "name": "limit",
+              "type": "int"
+            }
+          ],
+          "isStatic": false,
+          "isAbstract": false,
+          "isSuspend": false,
+          "apiStatus": [],
+          "name": "getFiles",
+          "jvmDescriptor": "(I)Ljava/util/List;",
+          "signature": "(I)Ljava/util/List<Lcom/x/File;>;",
+          "returnType": "java.util.List",
+          "isReturnNullable": true
+        },
+        {
+          "parameters": [],
+          "isStatic": false,
+          "isAbstract": false,
+          "isSuspend": false,
+          "apiStatus": [
+            "internal"
+          ],
+          "name": "hidden",
+          "jvmDescriptor": "()V",
+          "returnType": "void"
+        },
+        {
+          "parameters": [],
+          "isStatic": false,
+          "isAbstract": false,
+          "isSuspend": true,
+          "apiStatus": [],
+          "name": "later",
+          "jvmDescriptor": "(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;",
+          "returnType": "java.lang.Object"
+        },
+        {
+          "parameters": [
+            {
+              "type": "com.x.Mode"
+            }
+          ],
+          "isStatic": false,
+          "isAbstract": false,
+          "isSuspend": false,
+          "apiStatus": [
+            "deprecated"
+          ],
+          "name": "old",
+          "jvmDescriptor": "(Lcom/x/Mode;)V",
+          "returnType": "void"
+        },
+        {
+          "parameters": [
+            {
+              "name": "default",
+              "type": "java.lang.String",
+              "isNullable": true
+            }
+          ],
+          "isStatic": true,
+          "isAbstract": false,
+          "isSuspend": false,
+          "apiStatus": [],
+          "name": "getInstance",
+          "jvmDescriptor": "(Ljava/lang/String;)Lcom/x/Project;",
+          "returnType": "com.x.Project"
+        }
+      ]
+    },
+    {
+      "name": "com.x.File",
+      "kind": "class",
+      "superTypes": [],
+      "apiStatus": [],
+      "isKotlin": false,
+      "members": [
+        {
+          "parameters": [
+            {
+              "name": "path",
+              "type": "java.lang.String"
+            }
+          ],
+          "isStatic": false,
+          "isAbstract": false,
+          "isSuspend": false,
+          "apiStatus": [],
+          "name": "<init>",
+          "jvmDescriptor": "(Ljava/lang/String;)V",
+          "returnType": "void"
+        }
+      ]
+    },
+    {
+      "name": "com.x.Mode",
+      "kind": "enum",
+      "superTypes": [],
+      "apiStatus": [],
+      "isKotlin": false,
+      "members": []
+    },
+    {
+      "name": "com.x.OpenListener",
+      "kind": "interface",
+      "superTypes": [],
+      "apiStatus": [],
+      "isKotlin": false,
+      "members": [
+        {
+          "parameters": [
+            {
+              "name": "project",
+              "type": "com.x.Project"
+            },
+            {
+              "name": "file",
+              "type": "com.x.File"
+            }
+          ],
+          "isStatic": false,
+          "isAbstract": false,
+          "isSuspend": false,
+          "apiStatus": [],
+          "name": "opened",
+          "jvmDescriptor": "(Lcom/x/Project;Lcom/x/File;)V",
+          "returnType": "void"
+        }
+      ]
+    },
+    {
+      "name": "com.x.Base",
+      "kind": "interface",
+      "superTypes": [],
+      "apiStatus": [],
+      "isKotlin": false,
+      "members": [
+        {
+          "parameters": [],
+          "isStatic": false,
+          "isAbstract": false,
+          "isSuspend": false,
+          "apiStatus": [],
+          "name": "target",
+          "jvmDescriptor": "()Lcom/x/Base;",
+          "returnType": "com.x.Base"
+        }
+      ]
+    },
+    {
+      "name": "com.x.Child",
+      "kind": "interface",
+      "superTypes": [
+        "com.x.Base"
+      ],
+      "apiStatus": [],
+      "isKotlin": false,
+      "members": [
+        {
+          "parameters": [],
+          "isStatic": false,
+          "isAbstract": false,
+          "isSuspend": false,
+          "apiStatus": [],
+          "name": "target",
+          "jvmDescriptor": "()Lcom/x/Child;",
+          "returnType": "com.x.Child"
+        }
+      ]
+    },
+    {
+      "name": "com.x.Hidden",
+      "kind": "class",
+      "superTypes": [],
+      "apiStatus": [
+        "internal"
+      ],
+      "isKotlin": false,
+      "members": []
+    },
+    {
+      "name": "com.y.Elsewhere",
+      "kind": "class",
+      "superTypes": [],
+      "apiStatus": [],
+      "isKotlin": false,
+      "members": []
+    }
+  ]
+}

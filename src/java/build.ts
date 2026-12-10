@@ -3,8 +3,7 @@ import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync 
 import path from "node:path";
 
 import { writeTypings } from "#src/bridge/generate/project-types.js";
-import { IDE_HOME_VARIABLE, loadModel } from "#src/metadata/loader.js";
-import { modelSchema } from "#src/metadata/model.js";
+import { cachedModelFile, IDE_HOME_VARIABLE } from "#src/metadata/loader.js";
 import {
   PLUGIN_DEPENDENCIES_PROPERTY,
   USER_CLASSPATH_FILE,
@@ -13,7 +12,8 @@ import {
   USER_OUTPUT_FOLDER,
   UserOutput
 } from "#src/pipeline/host/host-contract.js";
-import { copyHostTemplate, DUMPER_PROJECT, GradleTask, runGradle } from "#src/pipeline/host/host-project.js";
+import { DUMPER_PROJECT, GradleTask, runGradle } from "#src/pipeline/host/host-project.js";
+import { copyHostTemplate } from "#src/toolchain/host-project.js";
 
 import { hasUserCode, type JavaConfig, javaSchema } from "./config.ts";
 import { writeUserCode } from "./host-files.ts";
@@ -57,14 +57,9 @@ async function writeUserTypings({ typings, output, ideHome }: { typings: string;
       out: dump.replaceAll(path.sep, "/")
     }
   });
-  const user = modelSchema.parse(JSON.parse(readFileSync(dump, "utf8")));
-  const ide = await loadModel({ ideHome });
   writeTypings({
-    model: {
-      ...ide,
-      types: [...ide.types, ...user.types]
-    },
-    classes: user.types.map(type => type.name),
+    modelFile: await cachedModelFile(ideHome),
+    userModelFile: dump,
     folder: typings,
     // The classes change while `dev` runs, and the running modules must not hold their old signatures
     isOverloadPinned: false

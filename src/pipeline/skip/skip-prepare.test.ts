@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { computePrepareKey } from "./input-key.ts";
+import { computePrepareKey } from "#src/toolchain/prepare-key.js";
+
 import { prepareUnlessUnchanged } from "./skip-prepare.ts";
 
 const FLAGS = {
@@ -228,9 +229,9 @@ test("a folder the project reported is part of the key", () =>
         ide: undefined,
         watched: [outside]
       };
-      const before = await computePrepareKey(options);
+      const before = computePrepareKey(options);
       writeFileSync(path.join(outside, "lib.jar"), "two");
-      assert.notEqual(await computePrepareKey(options), before);
+      assert.notEqual(computePrepareKey(options), before);
       assert.equal(typeof before, "string");
     } finally {
       rmSync(outside, {

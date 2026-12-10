@@ -8,7 +8,7 @@ use rayon::prelude::*;
 
 use std::borrow::Cow;
 
-use crate::extensions::model::{AttributeType, BeanAttribute, ExtensionPoint, IndexedModel};
+use crate::extensions::model::IndexedModel;
 use crate::extensions::plan::point::{resolve_point, ResolvedPoint};
 use crate::extensions::shape::adapters::adapter_for;
 use crate::extensions::shape::ts_types::{answer_type, out_type, shape_type, ts_type};
@@ -18,6 +18,7 @@ use crate::extensions::surface::constructor::base_constructor_arguments;
 use crate::extensions::surface::exposed::expose_members;
 use crate::extensions::surface::member::SurfaceMember;
 use crate::javascript::value::quoted;
+use crate::metadata::{AttributeType, BeanAttribute, ExtensionPoint};
 
 const INDENT: &str = "  ";
 

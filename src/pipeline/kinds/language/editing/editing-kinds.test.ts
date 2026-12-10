@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ExtensionPoint } from "#src/metadata/model.js";
-import { splitForDevelopment } from "#src/pipeline/descriptor/dev/dev-descriptor.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import {
   FILES,
@@ -12,6 +11,7 @@ import {
   run,
   template
 } from "#src/pipeline/kinds/language/editing/fixtures/editing-plan.js";
+import { splitForDevelopment } from "#src/toolchain/descriptor/descriptor.js";
 
 import { CODE_STYLE_PROPERTY, codeStyleKind, INDENT_OPTIONS_CLASS, RIGHT_MARGIN_CLASS } from "./code-style.ts";
 import { FORMATTER_PROPERTY, formatterKind, FORMATTING_SERVICE_CLASS } from "./formatter.ts";

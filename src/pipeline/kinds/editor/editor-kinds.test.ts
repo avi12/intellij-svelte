@@ -3,9 +3,9 @@ import { test } from "node:test";
 
 import { configSchema } from "#src/entrypoints/options.js";
 import type { ExtensionPoint } from "#src/metadata/model.js";
-import { splitForDevelopment } from "#src/pipeline/descriptor/dev/dev-descriptor.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKind } from "#src/pipeline/kinds/definition.js";
+import { splitForDevelopment } from "#src/toolchain/descriptor/descriptor.js";
 
 import { BANNER_PROPERTY, BANNER_PROVIDER_CLASS, bannerKind } from "./banner.ts";
 import { FOLDING_BUILDER_CLASS, FOLDING_PROPERTY, foldingKind } from "./folding.ts";

@@ -5,9 +5,10 @@ use std::borrow::Cow;
 use crate::extensions::jvm::declared::{DeclarationKind, KotlinMember};
 use crate::extensions::jvm::kotlin_types::{KotlinContext, Unsupported};
 use crate::extensions::jvm::signature::{JvmType, MethodSignature};
-use crate::extensions::model::{ApiStatus, IndexedModel, ModelMember};
+use crate::extensions::model::IndexedModel;
 use crate::extensions::surface::erase::erase;
 use crate::extensions::surface::spelling::{spell, KotlinSpelling, Typed};
+use crate::metadata::{ApiStatus, ModelMember};
 
 const CONTINUATION: &str = "kotlin.coroutines.Continuation";
 const RESERVED_NAMES: [&str; 52] = [

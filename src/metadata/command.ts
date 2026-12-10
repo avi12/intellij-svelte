@@ -1,4 +1,7 @@
-import { renderCensus } from "./census.ts";
+import { z } from "zod";
+
+import { runStep, toolchain } from "#src/toolchain/addon.js";
+
 import { cachedModelPath, IDE_HOME_VARIABLE, loadModel } from "./loader.ts";
 
 /**
@@ -27,5 +30,11 @@ export async function runMetadataCommand({ ide }: { ide: string | undefined }) {
     ideHome: resolveIdeHome(ide),
     isFresh: true
   });
-  console.log([...renderCensus(model), `model: ${cachedModelPath(model.build)}`].join("\n"));
+  const file = cachedModelPath(model.build);
+  const census = runStep({
+    step: toolchain().modelCensus,
+    input: file,
+    schema: z.string()
+  });
+  console.log(`${census}\nmodel: ${file}`);
 }

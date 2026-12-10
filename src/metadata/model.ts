@@ -3,16 +3,17 @@ import { z } from "zod";
 import { classFactsSchema, kotlinMemberSchema } from "./kotlin.ts";
 
 // The shape of model.json, which tooling/metadata writes from an IDE's own
-// descriptors and class files. This schema is the one place it is typed.
+// descriptors and class files. This schema types it for TypeScript;
+// tooling/crates/toolchain/src/metadata/model.rs for the generators.
 
 /** The id of the plugin the platform itself is, which owns the extension points under `com.intellij`. */
 export const PLATFORM_PLUGIN = "com.intellij";
 
 /** The version of the model's shape; a cached model of another version is dumped again. */
-export const MODEL_SCHEMA_VERSION = 2 as const;
+const MODEL_SCHEMA_VERSION = 2 as const;
 
 /** Where an extension point or a listener lives. */
-export const Area = {
+const Area = {
   APPLICATION: "application",
   PROJECT: "project",
   MODULE: "module",
@@ -20,7 +21,7 @@ export const Area = {
 } as const;
 
 /** What an extension of a point must be: XML attributes of a bean, or a class of a base type. */
-export const PointKind = {
+const PointKind = {
   BEAN: "bean",
   INTERFACE: "interface",
   ABSTRACT_CLASS: "abstractClass",
@@ -37,14 +38,14 @@ const TypeKind = {
 } as const;
 
 /** How a bean reads one of its values from XML. */
-export const AttributeVia = {
+const AttributeVia = {
   ATTRIBUTE: "attribute",
   TAG: "tag",
   OTHER: "other"
 } as const;
 
 /** What a bean's value is; `class` names a class the plugin must provide, `other` is a collection or a nested bean. */
-export const AttributeType = {
+const AttributeType = {
   STRING: "string",
   BOOLEAN: "boolean",
   INT: "int",
@@ -54,11 +55,8 @@ export const AttributeType = {
   OTHER: "other"
 } as const;
 
-/** One of `AttributeType`'s values. */
-export type AttributeType = (typeof AttributeType)[keyof typeof AttributeType];
-
 /** `@ApiStatus` and deprecation, as the class files carry them. */
-export const ApiStatus = {
+const ApiStatus = {
   INTERNAL: "internal",
   EXPERIMENTAL: "experimental",
   OVERRIDE_ONLY: "overrideOnly",
@@ -159,5 +157,3 @@ export type Model = z.infer<typeof modelSchema>;
 export type ExtensionPoint = z.infer<typeof extensionPointSchema>;
 /** One message bus topic of the model, by the listener interface a descriptor's `<listener topic>` names. */
 export type ListenerTopic = z.infer<typeof listenerTopicSchema>;
-/** One attribute or child tag of a bean extension point. */
-export type BeanAttribute = z.infer<typeof beanAttributeSchema>;

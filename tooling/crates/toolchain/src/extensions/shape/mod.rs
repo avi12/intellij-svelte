@@ -12,7 +12,8 @@ use std::sync::Arc;
 use serde::Serialize;
 
 use crate::extensions::jvm::signature::{JvmType, Variance};
-use crate::extensions::model::{IndexedModel, TypeKind};
+use crate::extensions::model::IndexedModel;
+use crate::metadata::TypeKind;
 
 /// The closed set of answers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]

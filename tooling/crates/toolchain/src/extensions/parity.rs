@@ -11,11 +11,12 @@ use crate::extensions::jvm::kotlin_types::{
     kotlin_type, KotlinContext, TypeEnvironment, Unsupported,
 };
 use crate::extensions::jvm::signature::{parse_class_signature, parse_method_signature, Interner};
-use crate::extensions::model::{IndexedModel, Model};
+use crate::extensions::model::IndexedModel;
 use crate::extensions::shape::kotlin::{kotlin_literal, kotlin_zero, write_kotlin_reader};
 use crate::extensions::shape::ts_types::{shape_type, ts_type};
 use crate::extensions::shape::{shape_of, Shape};
 use crate::extensions::ExtensionModel;
+use crate::metadata::Model;
 
 const IDE_BUILD: &str = "WS-263.8311.213";
 

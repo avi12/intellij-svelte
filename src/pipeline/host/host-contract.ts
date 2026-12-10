@@ -2,7 +2,7 @@
 // host: its class names and where it looks for the bundle. Named once here;
 // a class only one entrypoint kind declares is named by that kind.
 
-/** The package the host's sources are written in; a built host has one of its own below it (`namespace.ts`). */
+/** The package the host's sources are written in; a built host has one of its own below it (`host_project/namespace.rs`). */
 export const HOST_PACKAGE = "com.avi12.intellijsvelte";
 
 /** The full name of a class of the host, from its name inside the host package (`surface.HostAction`). */
@@ -76,7 +76,7 @@ export const OPEN_SURFACE_PROPERTY = "intellij.svelte.open";
 export const RESOURCES_PROPERTY = "intellij.svelte.resources";
 /**
  * Beside the host's properties in a development run: the descriptor's contributions the host registers itself
- * (`src/pipeline/descriptor/dev/dev-contributions.ts`), read by `host/.../dev/contributions/DevContributions.kt`.
+ * (`tooling/crates/toolchain/src/descriptor/contribution.rs`), read by `host/.../dev/contributions/DevContributions.kt`.
  */
 export const DEV_CONTRIBUTIONS_FILE = "intellij-svelte-dev.json";
 /** The empty descriptor the optional dependencies the build adds name (the platform requires one), in META-INF. */

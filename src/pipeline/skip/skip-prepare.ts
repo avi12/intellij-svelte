@@ -3,8 +3,8 @@ import path from "node:path";
 
 import { HostPlace } from "#src/manifest/files.js";
 import { HOST_PROPERTIES_FILE, PLUGIN_XML_FILE } from "#src/pipeline/host/host-contract.js";
+import { computePrepareKey } from "#src/toolchain/prepare-key.js";
 
-import { computePrepareKey } from "./input-key.ts";
 import { forgetPrepared, readPrepared, writePrepared } from "./prepared-cache.ts";
 import type { PreparedProject } from "./prepared-cache.ts";
 
@@ -50,7 +50,7 @@ export async function prepareUnlessUnchanged({
   readNonDynamicPoints: () => string[];
 }) {
   const earlier = readPrepared(root);
-  const key = await computePrepareKey({
+  const key = computePrepareKey({
     root,
     flags,
     ide,

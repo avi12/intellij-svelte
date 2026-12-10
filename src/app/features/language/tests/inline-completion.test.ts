@@ -5,7 +5,6 @@ import { setImmediate as nextTick } from "node:timers/promises";
 import { inlineCompletionFeature } from "#src/app/features/language/completion/inline-completion.js";
 import { provideInDevelopment, providersInDevelopment } from "#src/dev/server/providers.js";
 import type { ExtensionPoint } from "#src/metadata/model.js";
-import { splitForDevelopment } from "#src/pipeline/descriptor/dev/dev-descriptor.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import {
   INLINE_COMPLETION_PROVIDER_CLASS,
@@ -13,6 +12,7 @@ import {
 } from "#src/pipeline/kinds/language/completion/inline-completion.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
+import { splitForDevelopment } from "#src/toolchain/descriptor/descriptor.js";
 
 import { DOCUMENT, PROVIDER, startFakeHost } from "./fixtures.ts";
 

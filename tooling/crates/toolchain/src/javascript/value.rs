@@ -115,7 +115,7 @@ pub(crate) fn string(value: &Value) -> String {
 }
 
 /// A string as `JSON.stringify` quotes it.
-pub(crate) fn quoted(text: &str) -> String {
+pub fn quoted(text: &str) -> String {
     serde_json::to_string(text).unwrap_or_default()
 }
 

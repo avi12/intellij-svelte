@@ -20,7 +20,10 @@ export const ExtensionOs = {
 /** One of `ExtensionOs`'s values. */
 export type ExtensionOs = (typeof ExtensionOs)[keyof typeof ExtensionOs];
 
-/** What every extension accepts beside the attributes of its point. */
+/**
+ * What every extension accepts beside the attributes of its point. `gen:manifest` reads these calls off this file into
+ * the data the Rust toolchain embeds.
+ */
 const COMMON_ATTRIBUTES = {
   /** A name other extensions of the point can order themselves against. */
   id: z.string().min(1).optional(),

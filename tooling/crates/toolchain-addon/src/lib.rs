@@ -11,10 +11,16 @@
 )]
 
 mod answer;
+pub mod bridge;
+pub mod descriptor;
+pub mod environment;
 pub mod extensions;
 pub mod grammar;
+pub mod host_project;
 pub mod i18n;
 pub mod manifest;
+pub mod metadata;
+pub mod prepare_key;
 pub mod theme;
 
 use napi_derive::napi;

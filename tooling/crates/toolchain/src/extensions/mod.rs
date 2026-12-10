@@ -5,7 +5,7 @@
 //! The model is read once into an [`ExtensionModel`]; each entry takes and gives
 //! JSON in the shapes the TypeScript build uses, so a napi addon can expose it.
 
-mod jvm;
+pub(crate) mod jvm;
 mod model;
 #[cfg(test)]
 mod parity;
@@ -18,7 +18,8 @@ mod typings;
 
 use serde::Deserialize;
 
-use model::{IndexedModel, Model};
+use crate::metadata::Model;
+use model::IndexedModel;
 use plan::{plan_extension, PointRules, RawExtension};
 use typings::render_extension_typings;
 use typings::sample::{dummy_attributes, plan_sample, CatalogEntry};
@@ -64,6 +65,11 @@ struct SampleRequest {
 pub struct ExtensionModel(IndexedModel);
 
 impl ExtensionModel {
+    /// Indexes a model already read.
+    pub fn new(model: Model) -> Self {
+        Self(IndexedModel::new(model))
+    }
+
     /// Reads `model.json`.
     ///
     /// ```
@@ -72,8 +78,7 @@ impl ExtensionModel {
     /// # Ok::<(), toolchain::extensions::ExtensionError>(())
     /// ```
     pub fn from_json(model_json: &str) -> Result<Self, ExtensionError> {
-        let model: Model = serde_json::from_str(model_json)?;
-        Ok(Self(IndexedModel::new(model)))
+        Ok(Self::new(serde_json::from_str(model_json)?))
     }
 
     /// Plans one extension: `{ extension, id, rules?, isStrict }` in, the planned extension (`id`, `point`,
