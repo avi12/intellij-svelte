@@ -7,11 +7,11 @@ import { after, describe, it } from "node:test";
 import { setTimeout } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 
+import { reachableClasses } from "#src/dev/native/fixtures/reachable-classes.js";
 import { trackTimers } from "#src/dev/native/loading/timers.js";
 
 import { CLASSES_KEY } from "./contract.ts";
 import { createClassRegistry } from "./registry.ts";
-import { reachableClasses } from "./transform.ts";
 
 const folder = mkdtempSync(path.join(tmpdir(), "hot-classes-"));
 const pending: (() => void)[] = [];

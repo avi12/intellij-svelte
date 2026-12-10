@@ -8,6 +8,11 @@ publish.workspace = true
 
 [dependencies]
 hot-core.workspace = true
+oxc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha1.workspace = true
+url.workspace = true
 
 # avi12-lint:begin rust-config (generated from lint-config rust-config; edit avi12-rust.local.toml)
 [lints]

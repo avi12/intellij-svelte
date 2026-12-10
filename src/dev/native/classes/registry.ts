@@ -4,9 +4,10 @@ import { errorText } from "#src/lib/errors.js";
 
 import { register, type Registrations } from "./registrations.ts";
 
-// What the rewritten classes of a module (`transform.ts`) report to. A later version of a class hands its members to
-// every version before it, so instances that live on run the new methods, and then runs in each of them the parts of
-// the setup that are new: nothing that already ran, and nothing that would overwrite what an instance holds.
+// What the rewritten classes of a module (`tooling/crates/svelte-hot/src/classes.rs`) report to. A later version of a
+// class hands its members to every version before it, so instances that live on run the new methods, and then runs in
+// each of them the parts of the setup that are new: nothing that already ran, and nothing that would overwrite what an
+// instance holds.
 
 /** A class: what every version of one is. */
 type Constructor = (abstract new (...parameters: never[]) => object) & { readonly prototype: object };
