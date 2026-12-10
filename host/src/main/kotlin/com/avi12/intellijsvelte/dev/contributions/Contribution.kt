@@ -1,6 +1,6 @@
 package com.avi12.intellijsvelte.dev.contributions
 
-/** What a contribution of the descriptor is, by the names `src/pipeline/dev-descriptor.ts` writes. */
+/** What a contribution of the descriptor is, by the names `tooling/crates/toolchain/src/descriptor/split.rs` writes. */
 internal enum class ContributionKind(
   val wireName: String
 ) {

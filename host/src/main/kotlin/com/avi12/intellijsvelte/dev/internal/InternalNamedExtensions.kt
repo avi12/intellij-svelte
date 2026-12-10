@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.dev.internal
 
+import com.avi12.intellijsvelte.dev.register.onWithdraw
 import com.avi12.intellijsvelte.dev.register.registrars.NamedExtension
 import com.avi12.intellijsvelte.dev.register.registrars.NamedExtensions
 import com.intellij.openapi.Disposable
@@ -9,7 +10,6 @@ import com.intellij.openapi.extensions.LoadingOrder
 import com.intellij.openapi.extensions.PluginDescriptor
 import com.intellij.openapi.extensions.impl.ExtensionPointDeferredListenersNotification
 import com.intellij.openapi.extensions.impl.ExtensionPointImpl
-import com.intellij.openapi.util.Disposer
 
 /** Compiled only into a development run: it calls what the platform calls as it loads a plugin. */
 internal class InternalNamedExtensions : NamedExtensions {
@@ -30,7 +30,7 @@ internal class InternalNamedExtensions : NamedExtensions {
       listener.notify.run()
     }
     // The predicate keeps what it answers true for
-    Disposer.register(parent) {
+    onWithdraw(parent) {
       impl.unregisterExtensions(
         { _, adapter -> !isOurs(adapter.orderId, adapter.pluginDescriptor, extension, plugin) },
         false

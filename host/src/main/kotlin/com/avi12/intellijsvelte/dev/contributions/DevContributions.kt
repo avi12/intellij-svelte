@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.dev.contributions
 
+import com.avi12.intellijsvelte.dev.HOTSWAP_PROPERTY
 import com.avi12.intellijsvelte.dev.PlatformOverrides
 import com.avi12.intellijsvelte.dev.UnloadGuard
 import com.avi12.intellijsvelte.dev.exchange.DevField
@@ -44,7 +45,7 @@ import java.nio.file.StandardCopyOption
 import kotlin.io.path.readText
 
 /**
- * In a development run, registers the descriptor's contributions the jar leaves out (`src/pipeline/dev-descriptor.ts`)
+ * In a development run, registers the descriptor's contributions the jar leaves out (`tooling/crates/toolchain/src/descriptor/split.rs`)
  * and applies each edit `intellij-svelte dev` hands over through the exchange folder (`src/dev/reload/live-apply.ts`): what
  * changed is disposed and registered again, the settings and icons are read anew, and the answer says what happened.
  */
@@ -187,8 +188,7 @@ internal class DevContributions(
   }
 
   private companion object {
-    /** The exchange folder `intellij-svelte dev` names (HOTSWAP_PROPERTY of `src/pipeline/host-contract.ts`). */
-    const val EXCHANGE_PROPERTY = "intellij.svelte.hotswap"
+    const val EXCHANGE_PROPERTY = HOTSWAP_PROPERTY
     const val REQUEST_FILE = "apply.json"
     const val ANSWER_FILE = "applied.json"
     const val RECEIPT_FILE = "received.json"

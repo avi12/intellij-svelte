@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.dev.internal
 
+import com.avi12.intellijsvelte.dev.register.onWithdraw
 import com.avi12.intellijsvelte.dev.register.registrars.Services
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.ComponentManager
@@ -17,7 +18,7 @@ internal class InternalServices : Services {
   ) {
     val container = manager as? ComponentManagerImpl ?: error("this IDE registers no services while it runs")
     container.registerService(serviceInterface, implementation, plugin, false, null)
-    Disposer.register(parent) {
+    onWithdraw(parent) {
       val made = manager.getServiceIfCreated(serviceInterface) as? Disposable
       container.unregisterService(serviceInterface)
       made?.let(Disposer::dispose)

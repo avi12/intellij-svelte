@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.dev.exchange
 
+import com.avi12.intellijsvelte.dev.HOTSWAP_PROPERTY
 import com.intellij.openapi.diagnostic.logger
 import java.io.IOException
 import java.nio.file.Files
@@ -15,7 +16,7 @@ internal object DevConsole {
   private const val FILE = "app.log"
   private val log = logger<DevConsole>()
 
-  private val file by lazy { DevProperties.valueOf("intellij.svelte.hotswap")?.let { Path.of(it).resolve(FILE) } }
+  private val file by lazy { DevProperties.valueOf(HOTSWAP_PROPERTY)?.let { Path.of(it).resolve(FILE) } }
 
   fun say(line: String) {
     val target = file ?: return

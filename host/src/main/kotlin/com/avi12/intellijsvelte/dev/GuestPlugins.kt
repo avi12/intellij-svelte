@@ -11,7 +11,7 @@ import kotlin.io.path.readLines
 
 /** The folder of the test IDE (TEST_IDE_PROPERTY of `src/pipeline/host/host-contract.ts`), a property of the IDE. */
 private const val TEST_IDE_PROPERTY = "intellij.svelte.testIde"
-private const val EXCHANGE_PROPERTY = "intellij.svelte.hotswap"
+private const val EXCHANGE_PROPERTY = HOTSWAP_PROPERTY
 private const val POLL_MILLISECONDS = 500L
 private const val ANSWER_FILE = "loaded.txt"
 

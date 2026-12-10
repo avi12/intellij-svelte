@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.dev.internal
 
 import com.avi12.intellijsvelte.dev.contributions.Contribution
 import com.avi12.intellijsvelte.dev.register.OwnPoints
+import com.avi12.intellijsvelte.dev.register.onWithdraw
 import com.avi12.intellijsvelte.dev.register.registrars.PROJECT_AREA
 import com.intellij.ide.plugins.IdeaPluginDescriptorImpl
 import com.intellij.ide.plugins.PluginDependencyImpl
@@ -12,7 +13,6 @@ import com.intellij.openapi.extensions.ExtensionPointDescriptor
 import com.intellij.openapi.extensions.PluginDescriptor
 import com.intellij.openapi.extensions.impl.ExtensionsAreaImpl
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.util.JDOMUtil
 
 /** Compiled only into a development run: it calls what the platform calls as it loads a plugin. */
@@ -46,7 +46,7 @@ internal class InternalOwnPoints : OwnPoints {
       }
     for (area in areas.filterIsInstance<ExtensionsAreaImpl>()) {
       area.registerExtensionPoints(listOf(descriptor), plugin)
-      Disposer.register(parent) { area.unregisterExtensionPoints(listOf(descriptor), plugin) }
+      onWithdraw(parent) { area.unregisterExtensionPoints(listOf(descriptor), plugin) }
       registerWaiting(area, descriptor.getQualifiedName(plugin))
     }
   }

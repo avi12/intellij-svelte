@@ -3,6 +3,7 @@ package com.avi12.intellijsvelte.dev.register.registrars
 import com.avi12.intellijsvelte.cosmetics.IconResolver
 import com.avi12.intellijsvelte.dev.contributions.Contribution
 import com.avi12.intellijsvelte.dev.register.loader
+import com.avi12.intellijsvelte.dev.register.onWithdraw
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.actionSystem.ActionManager
 import com.intellij.openapi.actionSystem.AnAction
@@ -13,7 +14,6 @@ import com.intellij.openapi.actionSystem.KeyboardShortcut
 import com.intellij.openapi.extensions.PluginDescriptor
 import com.intellij.openapi.keymap.KeymapManager
 import com.intellij.openapi.keymap.KeymapUtil
-import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.util.JDOMUtil
 import org.jdom.Element
 
@@ -72,7 +72,7 @@ private fun addToGroup(
   val constraints =
     Constraints(GroupAnchor.of(child.getAttributeValue("anchor")).anchor, child.getAttributeValue("relative-to-action"))
   group.add(action, constraints, manager)
-  Disposer.register(parent) { group.remove(action, manager) }
+  onWithdraw(parent) { group.remove(action, manager) }
 }
 
 private fun addShortcut(
@@ -88,7 +88,7 @@ private fun addShortcut(
   val second = child.getAttributeValue("second-keystroke")?.let(KeymapUtil::getKeyStroke)
   val shortcut = KeyboardShortcut(stroke, second)
   keymap.addShortcut(id, shortcut)
-  Disposer.register(parent) { keymap.removeShortcut(id, shortcut) }
+  onWithdraw(parent) { keymap.removeShortcut(id, shortcut) }
 }
 
 /** Registers an `<action>` or `<group>` of the descriptor, with its groups and shortcuts; the parent takes all back. */
@@ -107,7 +107,7 @@ internal fun registerAction(
     }
   val manager = ActionManager.getInstance()
   manager.registerAction(id, action, plugin.pluginId)
-  Disposer.register(parent) { manager.unregisterAction(id) }
+  onWithdraw(parent) { manager.unregisterAction(id) }
   for (child in element.children) {
     when (child.name) {
       "add-to-group" -> addToGroup(action, child, parent)
