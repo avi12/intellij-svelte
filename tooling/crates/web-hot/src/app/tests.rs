@@ -256,3 +256,31 @@ fn an_edit_of_a_partial_of_a_dependency_swaps_the_component() {
     let code = served.served();
     assert!(code.contains("first blue"), "{code}");
 }
+
+/// An update would only swap what changed into a page that runs none of the current code.
+#[test]
+fn a_page_that_is_behind_is_run_whole_until_it_runs() {
+    let served = Served::start("svelte.config.js");
+    let page = served.app.page(0).unwrap();
+    page.report(&PageReport::Accepts {
+        id: served.component(),
+        dependency: None,
+    });
+    page.report(&PageReport::Broken);
+    let edit = |content: &str, is_ok: bool| -> Value {
+        std::fs::write(served.folder.path().join("_partial.scss"), content).unwrap();
+        let event = served.events.recv_timeout(EVENT_WAIT).unwrap();
+        page.report(&PageReport::Applied {
+            is_ok,
+            message: None,
+        });
+        serde_json::from_str(&event).unwrap()
+    };
+    assert_eq!(edit("blue", false)["type"], "restart");
+    assert_eq!(edit("green", true)["type"], "restart");
+    page.report(&PageReport::Accepts {
+        id: served.component(),
+        dependency: None,
+    });
+    assert_eq!(edit("pink", true)["type"], "update");
+}

@@ -69,6 +69,8 @@ struct State {
     browsers: Vec<Sender<String>>,
     /// A command no browser has answered yet.
     is_awaiting: bool,
+    /// A browser could not run the page, and none has run a command since.
+    is_behind: bool,
 }
 
 /// Compiles what the core cannot.
@@ -331,9 +333,20 @@ impl Page {
 
     /// Passes on the first answer to a command; the core waits for exactly one.
     fn applied(&self, is_ok: bool, message: Option<&str>) {
-        let was_awaiting = std::mem::replace(&mut self.state().is_awaiting, false);
-        if was_awaiting {
-            self.tell_core(&ToCore::Applied { is_ok, message });
+        let (was_awaiting, is_still_behind) = {
+            let mut state = self.state();
+            let was_awaiting = std::mem::replace(&mut state.is_awaiting, false);
+            state.is_behind &= !(was_awaiting && is_ok);
+            (was_awaiting, state.is_behind)
+        };
+        if !was_awaiting {
+            return;
+        }
+        self.tell_core(&ToCore::Applied { is_ok, message });
+        // A page that is behind is caught up only by running it whole, so the next change must
+        // do that too, not just swap what it touched
+        if is_still_behind {
+            self.tell_core(&ToCore::Broken);
         }
     }
 
@@ -361,7 +374,10 @@ impl Page {
             }),
             PageReport::Applied { is_ok, message } => self.applied(*is_ok, message.as_deref()),
             PageReport::Invalidate { id } => self.tell_core(&ToCore::Invalidate { id }),
-            PageReport::Broken => self.tell_core(&ToCore::Broken),
+            PageReport::Broken => {
+                self.state().is_behind = true;
+                self.tell_core(&ToCore::Broken);
+            }
         }
     }
 }
