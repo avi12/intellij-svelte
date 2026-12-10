@@ -36,30 +36,8 @@ test("installs into the own IDE unless a sandbox is asked for", () => {
   assert.deepEqual(
     devTarget({
       isSandbox: true,
-      open: "app",
       findPluginsFolder: unsearched
     }),
     { kind: "sandbox" }
-  );
-});
-
-test("refuses flags it cannot honour", () => {
-  assert.throws(
-    () =>
-      devTarget({
-        attach: "named",
-        isSandbox: true,
-        findPluginsFolder: own
-      }),
-    /exclude each other/u
-  );
-  assert.throws(
-    () =>
-      devTarget({
-        isSandbox: false,
-        open: "app",
-        findPluginsFolder: own
-      }),
-    /add --sandbox/u
   );
 });

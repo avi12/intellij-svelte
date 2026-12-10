@@ -2,10 +2,11 @@
 // build over the binary, and an edit of its crates builds one and starts it in place of the one that runs.
 
 import { type ChildProcess, spawn } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, watch } from "node:fs";
+import { existsSync, readdirSync, rmSync, statSync, watch } from "node:fs";
 import path from "node:path";
 
 import { CargoLayout, WORKSPACE } from "./binary.ts";
+import { copiesFolder, runningCopy } from "./running-copy.ts";
 
 const QUIET_MILLISECONDS = 500;
 
@@ -36,9 +37,9 @@ async function cargoBuild({ workspace, name }: { workspace: string; name: string
 /**
  * Starts a native program and keeps it current with the crates.
  *
- * @param options - The package and its binary, how a copy of it is started and ended, whether the one that runs has
- *   to be gone before the next starts, what takes over from a replaced one, what runs when it ends on its own, and
- *   whether the crates are watched (a linked framework's; an installed one never changes).
+ * @param options - The package and its binary, how a copy of it is started and ended, what takes over from a replaced
+ *   one, what runs when it ends on its own, and whether the crates are watched (a linked framework's; an installed one
+ *   never changes).
  * @returns The first process, and `stop`, which ends the one that runs.
  * @example
  *   const programs = superviseBinary({ name, binary, start, retire, onExit, isWatched: true });
@@ -48,7 +49,6 @@ export function superviseBinary<Program extends ChildProcess>({
   binary,
   start,
   retire,
-  isExclusive = false,
   onReplaced = () => {},
   onExit,
   isWatched,
@@ -58,25 +58,20 @@ export function superviseBinary<Program extends ChildProcess>({
   name: string;
   binary: string;
   start: (run: { copy: string; isReplacement: boolean }) => Program;
-  /** Asks a program to end; its `exit` says when it has. */
+  /** Asks a program to end. */
   retire: (program: Program) => void;
-  isExclusive?: boolean;
   onReplaced?: (program: Program) => void;
   onExit: (code: number | null) => void;
   isWatched: boolean;
   workspace?: string;
   build?: (target: { workspace: string; name: string }) => Promise<boolean>;
 }) {
-  const copies = path.join(path.dirname(binary), "..", "dev-run");
-  let copyCount = 0;
+  const copies = copiesFolder(binary);
   let builtStamp = stampOf(binary);
   let isStopped = false;
 
   function run(isReplacement: boolean) {
-    copyCount += 1;
-    mkdirSync(copies, { recursive: true });
-    const copy = path.join(copies, `${process.pid}-${copyCount}-${path.basename(binary)}`);
-    copyFileSync(binary, copy);
+    const copy = runningCopy(binary);
     const program = start({
       copy,
       isReplacement
@@ -102,14 +97,9 @@ export function superviseBinary<Program extends ChildProcess>({
   let running = run(false);
   const first = running;
 
-  async function end(program: Program) {
+  function end(program: Program) {
     program.removeListener("exit", onExit);
-    const gone = new Promise(resolve => program.once("exit", resolve));
     retire(program);
-
-    if (isExclusive) {
-      await gone;
-    }
   }
 
   async function rebuild() {
@@ -129,7 +119,7 @@ export function superviseBinary<Program extends ChildProcess>({
     }
 
     builtStamp = stamp;
-    await end(running);
+    end(running);
     running = run(true);
     onReplaced(running);
     console.error(`[hot] ${name} replaced`);
@@ -148,19 +138,14 @@ export function superviseBinary<Program extends ChildProcess>({
       })
     : undefined;
 
-  /** Ends the watching of the crates. */
-  function close() {
-    isStopped = true;
-    watcher?.close();
-    clearTimeout(timer);
-  }
-
   return {
     first,
-    close,
+    /** Ends the watching of the crates, and the program that runs. */
     stop() {
-      close();
-      return end(running);
+      isStopped = true;
+      watcher?.close();
+      clearTimeout(timer);
+      end(running);
     }
   };
 }

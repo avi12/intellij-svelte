@@ -20,18 +20,20 @@ export const CargoLayout = {
   SERVER_CRATES: "tooling/crates"
 } as const;
 
-/** The package's binaries: the plugin's dev server, that of web view pages and the dev loop of the host. */
+/** The package's binaries: the plugin's dev server, that of web view pages, the host's dev loop and what runs both. */
 export const Binary = {
   PLUGIN: "svelte-hot",
   PAGES: "web-hot",
-  LOOP: "host-hot"
+  LOOP: "host-hot",
+  SUPERVISOR: "intellij-dev"
 } as const;
 
 /** The environment variable that names each binary when it is built elsewhere. */
 export const BINARY_VARIABLES = {
   [Binary.PLUGIN]: BINARY_ENV,
   [Binary.PAGES]: "INTELLIJ_SVELTE_WEB_HOT",
-  [Binary.LOOP]: "INTELLIJ_SVELTE_HOST_HOT"
+  [Binary.LOOP]: "INTELLIJ_SVELTE_HOST_HOT",
+  [Binary.SUPERVISOR]: "INTELLIJ_SVELTE_SUPERVISOR"
 } as const;
 
 /** Runs `cargo` in a folder, which tests replace. */

@@ -11,10 +11,10 @@ import { IDE_HOME_VARIABLE, ideBuild, loadCachedModel } from "#src/metadata/load
 import { resolveIdeHome, tryResolveIdeHome } from "#src/pipeline/environment/ide-home.js";
 import { userPluginsFolder } from "#src/pipeline/environment/ide-plugins.js";
 import { testIdeFolder } from "#src/pipeline/environment/test-ide.js";
-import { developmentProperties } from "#src/pipeline/host/dev-properties.js";
 import { OPEN_SURFACE_PROPERTY, TEST_IDE_PROPERTY } from "#src/pipeline/host/host-contract.js";
 import { GradleTask, runGradle } from "#src/pipeline/host/host-project.js";
 import { prepareUnlessUnchanged } from "#src/pipeline/skip/skip-prepare.js";
+import { developmentProperties } from "#src/toolchain/host-project.js";
 
 import { type Arguments, Command, USAGE } from "./arguments.ts";
 import { createProject } from "./create.ts";
@@ -114,13 +114,12 @@ export async function runCommand({ values, positionals }: Arguments) {
     console.log(`Using ${ide.name} ${ide.buildNumber} at ${ide.home}`);
   }
 
-  // Decided before anything is prepared, so flags that cannot be honoured fail at once.
+  // Decided before anything is prepared, so an IDE whose plugins folder is not found fails at once.
   const isDevRun = name === Command.DEV && ide !== undefined;
   const target = isDevRun
     ? devTarget({
         attach: values.attach,
         isSandbox: values.sandbox,
-        open: values.open,
         findPluginsFolder: () => userPluginsFolder({ ideHome: ide.home })
       })
     : undefined;

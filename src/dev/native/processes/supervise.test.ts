@@ -9,7 +9,7 @@ import { superviseBinary } from "./supervise.ts";
 
 const WAIT_FOR_INPUT_END = "process.stdin.resume()";
 
-test("an edit of a crate replaces the program once the one that runs is gone", async () => {
+test("an edit of a crate starts a new program and ends the one that runs", async () => {
   const workspace = mkdtempSync(path.join(tmpdir(), "supervise-"));
   const binary = path.join(workspace, "target", "release", "program");
   const crates = path.join(workspace, "tooling", "crates");
@@ -18,6 +18,7 @@ test("an edit of a crate replaces the program once the one that runs is gone", a
   writeFileSync(binary, "");
 
   const events: string[] = [];
+  const retired = Promise.withResolvers<undefined>();
   const replaced = Promise.withResolvers<undefined>();
   const programs = superviseBinary({
     name: "program",
@@ -25,11 +26,16 @@ test("an edit of a crate replaces the program once the one that runs is gone", a
     start({ isReplacement }) {
       events.push(isReplacement ? "start replacement" : "start");
       const program = spawn(process.execPath, ["-e", WAIT_FOR_INPUT_END], { stdio: ["pipe", "ignore", "ignore"] });
-      program.on("exit", () => events.push("exit"));
+      if (!isReplacement) {
+        program.on("exit", () => {
+          events.push("exit");
+          retired.resolve(undefined);
+        });
+      }
+
       return program;
     },
     retire: program => program.stdin?.end(),
-    isExclusive: true,
     onReplaced: () => replaced.resolve(undefined),
     onExit: () => events.push("ended on its own"),
     isWatched: true,
@@ -41,7 +47,7 @@ test("an edit of a crate replaces the program once the one that runs is gone", a
     }
   });
   writeFileSync(path.join(crates, "lib.rs"), "");
-  await replaced.promise;
-  assert.deepEqual(events, ["start", "exit", "start replacement"]);
+  await Promise.all([replaced.promise, retired.promise]);
+  assert.deepEqual(events, ["start", "start replacement", "exit"]);
   programs.stop();
 });

@@ -9,10 +9,10 @@ import { CargoLayout } from "#src/dev/native/processes/binary.js";
 import { pluginRestartInputs } from "#src/dev/reload/restart-inputs.js";
 import { discoverEntrypoints } from "#src/pipeline/discover.js";
 import { gradleJavaHome } from "#src/pipeline/environment/java-home.js";
-import { developmentProperties } from "#src/pipeline/host/dev-properties.js";
 import { HOTSWAP_PROPERTY } from "#src/pipeline/host/host-contract.js";
 import { HOST_TEMPLATE } from "#src/pipeline/host/host-project.js";
 import type { prepareProject } from "#src/pipeline/project.js";
+import { developmentProperties } from "#src/toolchain/host-project.js";
 
 /** The framework's own sources and build, which only a linked (not an installed) package has. */
 const FRAMEWORK_SOURCES = fileURLToPath(new URL("../../../src", import.meta.url));

@@ -1,12 +1,10 @@
-// `dev` is a native program (`tooling/crates/host-hot`): it watches, and runs this CLI again only to
-// prepare the host project. This starts it, building it first when no package holds one.
+// `dev` is a native program: `intellij-dev` supervises the loop (`tooling/crates/host-hot`), which watches, and runs
+// this CLI again only to prepare the host project. This starts it, and ends with it.
 
 import { spawn } from "node:child_process";
-import path from "node:path";
 
 import type { Arguments } from "#src/cli/arguments.js";
-import { Binary, BINARY_VARIABLES, ensureServerBinary, WORKSPACE } from "#src/dev/native/processes/binary.js";
-import { superviseBinary } from "#src/dev/native/processes/supervise.js";
+import { launchSupervised } from "#src/dev/native/processes/launch.js";
 
 /**
  * The arguments of the native loop for a `dev` command line.
@@ -33,27 +31,21 @@ export function loopArguments({ values, cli, node }: { values: Arguments["values
  *   runDevLoop({ values, cli: fileURLToPath(import.meta.url) });
  */
 export function runDevLoop({ values, cli }: { values: Arguments["values"]; cli: string }) {
-  const flags = loopArguments({
-    values,
-    cli,
-    node: process.execPath
+  const supervisor = launchSupervised({
+    mode: "dev",
+    args: loopArguments({
+      values,
+      cli,
+      node: process.execPath
+    }),
+    // The end of its input, which comes when this process ends, asks it to go
+    start: ({ file, args }) => spawn(file, args, { stdio: ["pipe", "inherit", "inherit"] })
   });
-  const loops = superviseBinary({
-    name: Binary.LOOP,
-    binary: ensureServerBinary({ name: Binary.LOOP }),
-    start({ copy, isReplacement }) {
-      // The end of its input asks a loop to hand over
-      return spawn(copy, [...flags, "--supervised", ...(isReplacement ? ["--adopt"] : [])], {
-        stdio: ["pipe", "inherit", "inherit"]
-      });
-    },
-    retire: loop => loop.stdin?.end(),
-    isExclusive: true,
-    onExit(code) {
-      loops.close();
-      process.exitCode = code ?? 1;
-    },
-    isWatched:
-      process.env[BINARY_VARIABLES[Binary.LOOP]] === undefined && !WORKSPACE.split(path.sep).includes("node_modules")
+  supervisor.on("error", error => {
+    console.error(`dev did not start: ${error.message}`);
+    process.exitCode = 1;
+  });
+  supervisor.on("exit", code => {
+    process.exitCode = code ?? 1;
   });
 }

@@ -8,36 +8,25 @@ export const DevTargetKind = {
 
 /**
  * Where `dev` runs the plugin: the plugins folder `--attach` names, else that of the developer's own IDE, and a sandbox
- * IDE only with `--sandbox`.
+ * IDE only with `--sandbox`. Flags that exclude each other never get here: `intellij-dev` refuses them.
  *
  * @param options - The flags, and what finds the own IDE's plugins folder.
- * @throws {Error} For flags that exclude each other, or `--open` without a sandbox to open the project in.
  * @example
  *   const target = devTarget({ isSandbox: false, findPluginsFolder: () => userPluginsFolder({ ideHome }) });
  */
 export function devTarget({
   attach,
   isSandbox,
-  open,
   findPluginsFolder
 }: {
   attach?: string | undefined;
   isSandbox: boolean;
-  open?: string | undefined;
   findPluginsFolder: () => string;
 }) {
-  if (isSandbox && attach !== undefined) {
-    throw new Error("--sandbox and --attach exclude each other: pass the one you mean");
-  }
-
   if (isSandbox) {
     return {
       kind: DevTargetKind.SANDBOX
     };
-  }
-
-  if (open !== undefined) {
-    throw new Error("--open picks the project of a sandbox IDE: add --sandbox, or open the project in your own IDE");
   }
 
   return {

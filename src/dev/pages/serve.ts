@@ -1,9 +1,7 @@
 import { spawn } from "node:child_process";
-import path from "node:path";
 import { createInterface } from "node:readline";
 
-import { Binary, ensureServerBinary, WORKSPACE } from "#src/dev/native/processes/binary.js";
-import { superviseBinary } from "#src/dev/native/processes/supervise.js";
+import { launchSupervised } from "#src/dev/native/processes/launch.js";
 
 export { noticeRestartInputs } from "#src/dev/reload/restart-inputs.js";
 export type { RestartInput } from "#src/dev/reload/restart-inputs.js";
@@ -82,31 +80,34 @@ function serverArguments({
  */
 export async function servePages(options: PagesOptions) {
   const exited = Promise.withResolvers<number | null>();
+  const gone = Promise.withResolvers<undefined>();
   const origin = Promise.withResolvers<string>();
+  let isClosing = false;
   // A replaced server takes the same port, and an open page greets it and runs on, never reloaded
-  const servers = superviseBinary({
-    name: Binary.PAGES,
-    binary: ensureServerBinary({ name: Binary.PAGES }),
-    start({ copy }) {
-      const child = spawn(copy, serverArguments(options), { stdio: ["pipe", "pipe", "inherit"] });
-      createInterface({ input: child.stdout }).once("line", origin.resolve);
-      child.once("error", origin.reject);
-      return child;
-    },
-    retire: child => child.stdin.end(),
-    isExclusive: true,
-    onExit(code) {
-      origin.reject(new Error(`web-hot did not start (exit ${code}); see its output above`));
-      exited.resolve(code);
-      servers.close();
-    },
-    isWatched: !WORKSPACE.split(path.sep).includes("node_modules")
+  const server = launchSupervised({
+    mode: "pages",
+    args: serverArguments(options),
+    start: ({ file, args }) => spawn(file, args, { stdio: ["pipe", "pipe", "inherit"] })
+  });
+  createInterface({ input: server.stdout }).once("line", origin.resolve);
+  server.once("error", origin.reject);
+  server.once("exit", code => {
+    gone.resolve(undefined);
+
+    if (isClosing) {
+      return;
+    }
+
+    origin.reject(new Error(`web-hot did not start (exit ${code}); see its output above`));
+    exited.resolve(code);
   });
   return {
     origin: await origin.promise,
     exited: exited.promise,
     async close() {
-      await servers.stop();
+      isClosing = true;
+      server.stdin.end();
+      await gone.promise;
     }
   };
 }
