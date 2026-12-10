@@ -877,10 +877,11 @@ never restarts your IDE: one that does not show the plugin yet loads it at its n
 - Of the config's `vite`, only `resolve.alias` exists: any other option is an error. Imports support `?raw` and `?url`
   (a file path); Vite's other import queries, and alias patterns, `base` or an object `query` in `import.meta.glob`,
   are not supported ([PROTOCOL.md](tooling/PROTOCOL.md#differences-from-vite))
-- The loop that watches and rebuilds is a native program too (`host-hot`, built the same way when missing, or named by
-  `INTELLIJ_SVELTE_HOST_HOT`); Node runs only briefly, to prepare the host project
-- In a linked framework, an edit of the dev crates builds and swaps in `host-hot`, `svelte-hot` and `web-hot` while
-  `dev` runs; a rebuilt compiler (`src/dev/native/compiler/`) applies at the next
+- The loop that watches and rebuilds is a native program too (`host-hot`, under its supervisor `intellij-dev`; each is
+  built the same way when missing, or named by `INTELLIJ_SVELTE_HOST_HOT` and `INTELLIJ_SVELTE_SUPERVISOR`); Node runs
+  only briefly, to prepare the host project
+- In a linked framework, an edit of the dev crates builds and swaps in `intellij-dev`, `host-hot`, `svelte-hot` and
+  `web-hot` while `dev` runs; a rebuilt compiler (`src/dev/native/compiler/`) applies at the next
   compile. The rest of `src/dev/native`, apart from the engine in `engine/`, holds the link to the IDE and applies when `dev` starts again
 - Vite is used only to build: `build`, `prepare`'s production bundle, and reading the entrypoints' options
 

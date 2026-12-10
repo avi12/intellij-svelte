@@ -199,15 +199,9 @@
       "rules": { "typescript/no-empty-object-type": "off" }
     },
     {
-      // Recursive functions (the signature parser, the type renderer, the wire values, the batch's result walk): TypeScript
+      // Recursive functions (the wire values, the batch's result walk): TypeScript
       // cannot infer the type of a function that returns itself, so they write their return types, which this rule forbids elsewhere.
-      "files": [
-        "src/bridge/generate/signature.ts",
-        "src/bridge/generate/render/ts-type.ts",
-        "src/bridge/calls/values.ts",
-        "src/web-apis/indexeddb/sqlite/keys.ts",
-        "src/bridge/calls/batch.ts"
-      ],
+      "files": ["src/bridge/calls/values.ts", "src/web-apis/indexeddb/sqlite/keys.ts", "src/bridge/calls/batch.ts"],
       "rules": { "house/google-syntax": "off" }
     },
     {

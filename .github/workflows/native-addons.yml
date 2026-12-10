@@ -1,6 +1,6 @@
 # Builds what a release ships prebuilt, so installing needs no cargo: for every target the Node addons
 # (native/crates/runtime-addon, devices-addon and gpu-addon, which plugins ship, and tooling/crates/toolchain-addon, which the build runs) and the dev
-# servers (svelte-hot, web-hot, host-hot), named as src/native-addon/platform.ts names them. The `native-release`
+# servers (svelte-hot, web-hot, host-hot, intellij-dev), named as src/native-addon/platform.ts names them. The `native-release`
 # artifact is the plugins' addons (native/prebuilt/ of the package) and the tarball of every platform package
 # (scripts/release/): `bun run release:prebuilt` fetches it before packing. Nothing here publishes.
 name: native-addons
@@ -81,7 +81,7 @@ jobs:
         run: >
           cargo build --release --locked --target ${{ matrix.rust }}
           --package runtime-addon --package devices-addon --package gpu-addon --package toolchain-addon
-          --package svelte-hot --package web-hot --package host-hot
+          --package svelte-hot --package web-hot --package host-hot --package intellij-dev
       - name: Name them as they ship
         run: |
           mkdir -p built/prebuilt built/platforms/${{ matrix.target }}
@@ -95,7 +95,7 @@ jobs:
             "built/platforms/${{ matrix.target }}/toolchain-addon.${{ matrix.target }}.node"
           extension=""
           if [[ "${{ matrix.target }}" == win32-* ]]; then extension=".exe"; fi
-          for program in svelte-hot web-hot host-hot; do
+          for program in svelte-hot web-hot host-hot intellij-dev; do
             cp "$release/$program$extension" "built/platforms/${{ matrix.target }}/"
           done
       - uses: actions/upload-artifact@v7.0.2

@@ -59,6 +59,8 @@
       "file": "src/theme/generated/theme-keys.ts",
       "exports": ["THEME_UI_KEYS", "THEME_WILDCARD_KEYS", "EDITOR_COLOR_KEYS", "TEXT_ATTRIBUTES_KEYS"]
     },
+    // Part of the generated tables beside the schemas; `gen:manifest` hands the Rust toolchain the same list as data
+    { "file": "src/manifest/generated/extension-points.ts", "exports": ["BEAN_POINT_TAGS"] },
     // Declaration files of the model's exports name it, so tsrs needs it exported (TS4023)
     { "file": "src/metadata/kotlin.ts", "exports": ["KotlinType"] },
     { "file": "src/css/stylesheet/registry.ts", "exports": ["registerStylesheet"] },
