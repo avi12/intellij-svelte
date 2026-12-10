@@ -21,9 +21,13 @@ fn a_mount_of_something_else_is_left_alone() {
 
 #[test]
 fn the_page_keeps_what_it_shows_until_new_code_mounts() {
-    let test = concat!(env!("CARGO_MANIFEST_DIR"), "/browser/mounts.test.mjs");
+    let tests = ["mounts", "components"].map(|name| {
+        let folder = env!("CARGO_MANIFEST_DIR");
+        format!("{folder}/browser/{name}.test.mjs")
+    });
     let output = Command::new("node")
-        .args(["--test", test])
+        .arg("--test")
+        .args(tests)
         .output()
         .unwrap();
     assert!(

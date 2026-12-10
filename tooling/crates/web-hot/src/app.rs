@@ -37,6 +37,8 @@ const MODE: &str = "development";
 const DEPENDENCY_FOLDER: &str = "/node_modules/";
 /// Where the server answers with [`browser/mounts.js`].
 pub(crate) const MOUNTS_PATH: &str = "/@web-hot/mounts.js";
+/// Where the server answers with [`browser/components.js`], which the compiled components import.
+pub(crate) const COMPONENTS_PATH: &str = "/@web-hot/components.js";
 fn profile(compiled: &[String]) -> Profile {
     let owned =
         |values: &[&str]| -> Vec<String> { values.iter().map(ToString::to_string).collect() };
@@ -46,7 +48,7 @@ fn profile(compiled: &[String]) -> Profile {
         conditions: owned(&CONDITIONS),
         main_fields: owned(&MAIN_FIELDS),
         alias_fields: owned(&ALIAS_FIELDS),
-        kept: owned(&[CSS_MODULE_PATH, DEPENDENCIES]),
+        kept: owned(&[CSS_MODULE_PATH, COMPONENTS_PATH, DEPENDENCIES]),
         compiled_suffixes,
         env_prefix: ENV_PREFIX.to_owned(),
         mode: MODE.to_owned(),
@@ -254,6 +256,7 @@ impl App {
 fn is_module(specifier: &str) -> bool {
     let is_the_servers = specifier == MOUNTS_PATH
         || specifier == CSS_MODULE_PATH
+        || specifier == COMPONENTS_PATH
         || specifier.starts_with(DEPENDENCIES);
     !is_the_servers && Path::new(split(specifier).0).is_absolute()
 }

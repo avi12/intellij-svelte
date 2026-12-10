@@ -1,6 +1,6 @@
 //! A module that mounts a page, made one that can run again in the page as it is.
 
-use crate::app::MOUNTS_PATH;
+use crate::app::{COMPONENTS_PATH, MOUNTS_PATH};
 
 const IMPORT_START: &str = "import {";
 const IMPORT_FROM: &str = "from \"";
@@ -63,7 +63,8 @@ fn mount_import(code: &str) -> Option<MountImport<'_>> {
 
 /// The mount import of a module that mounts a page, made one that remembers, and the module made
 /// its own boundary: what it imports that cannot swap by itself mounts again, in place of what is
-/// shown only once the new mount is up.
+/// shown only once the new mount is up. What it imports has run by now, so the components'
+/// new versions are shown first: the mount renders those.
 pub(crate) fn remounting(code: &str) -> Option<String> {
     let MountImport {
         before,
@@ -77,6 +78,8 @@ pub(crate) fn remounting(code: &str) -> Option<String> {
         "{before}import {{ {others}mount as __webHotMount, tick as __webHotTick, \
          unmount as __webHotUnmount }} from \"{target}\";\
          import {{ createMounts }} from \"{MOUNTS_PATH}\";\
+         import {{ applyComponents as __webHotApplyComponents }} from \"{COMPONENTS_PATH}\";\
+         __webHotApplyComponents();\
          const {{ mount: {local}, unmountAll: __webHotUnmountAll }} = createMounts({{ \
          mount: __webHotMount, tick: __webHotTick, unmount: __webHotUnmount }});\
          import.meta.hot.accept();import.meta.hot.dispose(__webHotUnmountAll);{after}"

@@ -201,12 +201,10 @@ impl Page {
                     return;
                 }
                 self.bump(&invalidated);
-                if boundaries
-                    .iter()
-                    .any(|boundary| self.is_mounting(&boundary.id))
-                {
-                    self.renew_components();
-                }
+                let mut boundaries = boundaries;
+                // What mounts the page runs last: it shows itself as it runs, which must not
+                // happen when another boundary of the same update fails
+                boundaries.sort_by_key(|boundary| self.is_mounting(&boundary.id));
                 let boundaries = boundaries
                     .into_iter()
                     .map(|boundary| PageBoundary {
@@ -228,7 +226,6 @@ impl Page {
                     return;
                 }
                 self.bump(&invalidated);
-                self.renew_components();
                 let entry = self.url(&self.entry);
                 self.command(&ToPage::Restart { invalidated, entry });
             }
@@ -290,21 +287,6 @@ impl Page {
 
     fn is_mounting(&self, id: &str) -> bool {
         self.state().mounting.contains(id)
-    }
-
-    /// A page mounted again gets each component afresh: one already swapped keeps showing its
-    /// first source to whatever imports it anew, so later edits would not reach the new mount.
-    fn renew_components(&self) {
-        let mut state = self.state();
-        let components: Vec<String> = state
-            .known
-            .iter()
-            .filter(|id| id.ends_with(".svelte"))
-            .cloned()
-            .collect();
-        for id in components {
-            *state.versions.entry(id).or_default() += 1;
-        }
     }
 
     /// The URL of a module as it is now, which the browser may from now on ask for.
