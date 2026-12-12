@@ -10,6 +10,7 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `<name>.toolwindow.svelte`      | A tool window: `export const toolWindow = defineToolWindow({ title, anchor, icon })` in its module script                                                            |
 | `<name>.action.ts`              | An action: `export const action = defineAction({ text, shortcut, run() {} })`                                                                                        |
+| `<name>.toolbar.svelte`         | A widget in the IDE's top bar: `export const toolbar = defineToolbarWidget({ placement, text })` in its module script; the component is the widget                   |
 | `<name>.settings.svelte`        | A page of the Settings dialog; `export const settingsPage = defineSettingsPage({ title, parent })` is optional                                                       |
 | `<name>.editor.svelte`          | An editor tab: `defineEditor({ title, filePatterns, placement })`; the component gets the `document` prop                                                            |
 | `background.ts`                 | Runs when a project opens: `export const background = defineBackground(() => {})`                                                                                    |
@@ -64,6 +65,54 @@ Each kind is detailed in [API.md](../../API.md); `examples/todo` uses the first 
 An option or a call that takes a closed set (a tool window's `anchor`, a page's `parent`, a highlighter's `layer`)
 takes a member of `intellij-svelte/enums`, named as the IntelliJ Platform names it: `anchor: ToolWindowAnchor.LEFT`, the
 same value as `"left"`. Every set is in [API.md](../../API.md#closed-sets-intellij-svelteenums)
+
+## Top bar
+
+An action goes into the top bar by its `group`: `ActionGroup.MAIN_TOOLBAR` (right), `MAIN_TOOLBAR_LEFT` or `MAIN_TOOLBAR_CENTER`
+A button is an action with an `icon`; `isToggle: true` makes it a toggle, and an action's own `actionGroups` entry is a dropdown that holds several (`isPopup`)
+An `icon` is an IDE icon name, an `.svg` or `.png` file, or a picture the host draws: `{ glyph: { fontFamily, codePoint } }`, `{ text, fontFamily }`, `{ svg }`, `{ png }`, `{ dataUri }`
+The icon changes while the plugin runs: `update` answers `{ icon }` as the bar is drawn, and `action.setIcon({ name, path | image })` changes it at once
+
+`<name>.toolbar.svelte` puts a whole component in the bar, for what a button cannot show (a timer, a counter)
+Its CSS sizes it; `defineToolbarWidget({ placement: ToolbarPlacement.CENTER })` says where, and nothing is required
+
+```svelte
+<script lang="ts" module>
+  import { defineToolbarWidget, ToolbarPlacement } from "intellij-svelte/entrypoints";
+
+  export const toolbar = defineToolbarWidget({ placement: ToolbarPlacement.CENTER, text: "Pomodoro" });
+</script>
+
+<script lang="ts">
+  let seconds = $state(1500);
+</script>
+
+<span>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</span>
+```
+
+`examples/todo` has a button (`refresh-bar.action.ts`), a toggle, a dropdown and a widget (`clock.toolbar.svelte`) in its top bar
+
+## Terminal
+
+`intellij-svelte/terminal` opens and types into tabs of the IDE's Terminal tool window
+`terminals.getOrCreate({ name, command })` finds the tab by name or starts it, and `sendText(text, { shouldExecute, isBracketedPaste })` types as the user would; `show`, `dispose`, `onExit` and `onClose` are on the handle
+`selectionReference()` (from `intellij-svelte/ide`) is the selected text as an `@src/a.ts#L4-9` reference, to hand to a tool that reads files, and `readSelection()` is the raw selection
+An action that runs only with text selected sets `enabledWhen: { hasSelection: true }`
+
+```ts
+export const action = defineAction({
+  text: "Send Selection to Claude",
+  shortcut: "control alt C",
+  enabledWhen: { hasSelection: true },
+  async run() {
+    const claude = await terminals.getOrCreate({ name: "Claude", command: "claude" });
+    await claude.sendText(`${await selectionReference()} `, { shouldExecute: false });
+  }
+});
+```
+
+The build adds the Terminal plugin only when the plugin imports `intellij-svelte/terminal`; a plugin built without it says so when a `terminals` call runs
+`examples/terminal-mini` is this action
 
 ## Components
 

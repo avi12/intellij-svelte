@@ -38,6 +38,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ActionGroupId`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `ActionGroupOptions`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `ActionHandler`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ActionIcon`                           | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `actionIdsFeature`                     | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `actionNamesFeature`                   | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `ActionOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -59,6 +60,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `allIndexKeys`                         | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `applyEdits`                           | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `ApplyEdits`                           | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `atReference`                          | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `AudioClip`                            | interface | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
 | `AudioData`                            | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `AudioOutput`                          | class     | [intellij-svelte/audio](#reference-intellij-svelteaudio)                                |
@@ -155,6 +157,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ChromeEvent`                          | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `clearAppBadge`                        | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ClickableProps`                       | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `clickGutter`                          | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
 | `clipboard`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ClipboardItem`                        | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ClipboardMimeType`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
@@ -200,6 +203,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `createFakeIde`                        | function  | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
 | `createImageBitmap`                    | function  | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `CreateProperties`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `createTerminal`                       | function  | [intellij-svelte/terminal](#reference-intellij-svelteterminal)                          |
+| `CreateTerminalOptions`                | type      | [intellij-svelte/terminal](#reference-intellij-svelteterminal)                          |
 | `CredentialRequestOptions`             | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `credentials`                          | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `CredentialType`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
@@ -265,6 +270,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineFolding`                        | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineFormatter`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineGrammar`                        | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
+| `defineGutterText`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineHierarchy`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineHover`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineI18n`                           | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
@@ -298,6 +304,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineSymbols`                        | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineTemplateFunctions`              | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineTheme`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineToolbarWidget`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineToolWindow`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineTreeDecorator`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineTypingRules`                    | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -356,6 +363,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `EditorPreviewsFind`                   | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `EditorPreviewsOptions`                | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `EditorProps`                          | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `EditorSelection`                      | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `EditorState`                          | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `EditorTabsOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `EmbedOptions`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -448,9 +456,20 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `GrammarFormat`                        | type      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `GroupAnchor`                          | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `GroupAnchor`                          | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
-| `GutterClick`                          | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `GutterAlignment`                      | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `GutterAlignment`                      | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `GutterAlignment`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `GutterClick`                          | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `GutterClick`                          | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `GutterFile`                           | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `GutterIcon`                           | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `GutterIcon`                           | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `GutterMenuEntry`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `GutterMenuEntry`                      | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `GutterRun`                            | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `gutterTextFeature`                    | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `GutterTextLine`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `GutterTextOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Handle`                               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Handle`                               | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
 | `HexColor`                             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -766,6 +785,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `readIcon`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `readImage`                            | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `readProjectInfo`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `readSelection`                        | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `readSyntaxTree`                       | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `readThemeColors`                      | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `readUastTree`                         | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -844,8 +864,11 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `SearchResult`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `SearchView`                           | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `SearchView`                           | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `selectionReference`                   | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `SelectionReferenceFormat`             | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `SendArguments`                        | type      | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `sendKeys`                             | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `SendTextOptions`                      | interface | [intellij-svelte/terminal](#reference-intellij-svelteterminal)                          |
 | `SentMessage`                          | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
 | `Separator`                            | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `seq`                                  | function  | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
@@ -971,6 +994,9 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `TemplateFunctionsOptions`             | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `TemplateOptions`                      | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `TemplateProps`                        | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `Terminal`                             | interface | [intellij-svelte/terminal](#reference-intellij-svelteterminal)                          |
+| `TerminalExit`                         | interface | [intellij-svelte/terminal](#reference-intellij-svelteterminal)                          |
+| `terminals`                            | const     | [intellij-svelte/terminal](#reference-intellij-svelteterminal)                          |
 | `TestDocument`                         | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
 | `TestReporter`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `TestResult`                           | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -998,7 +1024,10 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `TokenColor`                           | enum      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `TokenDefinition`                      | interface | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `Toolbar`                              | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ToolbarPlacement`                     | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `ToolbarProps`                         | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ToolbarWidgetOptions`                 | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `toolbarWidgetsFeature`                | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `Tooltip`                              | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `TooltipProps`                         | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ToolWindowAnchor`                     | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -2306,6 +2335,39 @@ type. What an action runs: it is given where the user was, and may be asynchrono
 type ActionHandler = (context: ActionContext) => void | Promise<void>;
 ```
 
+### `ActionIcon`
+
+type. An action's icon as a plugin writes it: `"AllIcons.Actions.Refresh"`, `"icons/sync.svg"`, `{ glyph: ... }`.
+
+```ts
+type ActionIcon =
+  | string
+  | { svg: string }
+  | { png: string }
+  | {
+      glyph: {
+        fontFamily: string;
+        codePoint: number;
+        fontFile?: string | undefined;
+        fontWeight?: number | "bold" | "normal" | undefined;
+        fontStyle?: "normal" | "italic" | "oblique" | undefined;
+        color?: string | undefined;
+        size?: number | undefined;
+      };
+    }
+  | {
+      fontFamily: string;
+      text: string;
+      fontFile?: string | undefined;
+      fontWeight?: number | "bold" | "normal" | undefined;
+      fontStyle?: "normal" | "italic" | "oblique" | undefined;
+      color?: string | undefined;
+      size?: number | undefined;
+      textDecoration?: "line-through" | "none" | "underline" | undefined;
+    }
+  | { dataUri: string };
+```
+
 ### `ActionOptions`
 
 type. The options of an action as an entrypoint writes them; only `text` and `run` are required.
@@ -2317,7 +2379,7 @@ type ActionOptions = {
   description?: string; // The `description` of the action, shown for it in the IDE.
   enabledWhen?: { hasEditor?: boolean | undefined; hasSelection?: boolean | undefined; hasSelectedFiles?: boolean | undefined; filePatterns?: string[] | undefined; }; // Where the action is available; decided by the host as the menu is drawn, and an unavailable action is hidden.
   shortcut?: string | readonly string[] | Partial<Record<"$default" | "Mac OS X 10.5+" | "Mac OS X" | "macOS System Shortcuts" | "Default for XWin" | "Default for GNOME" | "Default for KDE" | "Emacs" | "Sublime Text" | ... 7 more ... | "VSCode OSX", string | readonly string[]>>; // A keyboard shortcut, as the keymap writes it (`"control alt T"`, or `"control K, control C"` for two in a row), or several; they go in the default keymap unless each names the `Keymap` it goes in.
-  icon?: string; // The `icon` of the action: an icon of the IDE or an `.svg`/`.png` file of the project.
+  icon?: string | { dataUri: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; fontWeight?: number | "bold" | "normal" | undefined; fontStyle?: "normal" | ... 2 more ... | undefined; color?: string | undefined; size?: number | undefined; }; } | ...; // The `icon` of the action: an icon of the IDE, an `.svg`/`.png` file of the project, or a picture (`{ svg }`, `{ png }`, `{ dataUri }`, `{ glyph }`, `{ text }`) the host draws at the size of an action's icon.
   isToggle?: boolean; // Whether the action shows a check mark (a toggle action); `run` gets the state as `context.isSelected`. (default: false)
   run: ActionHandler; // What the action runs, given where the user was.
   update?: ActionUpdater; // The IDE's `AnAction.update`: asked as a menu or toolbar is about to draw the action, with where; answer `{ isEnabled, isVisible, isSelected, text, icon }`. It has a moment to answer.
@@ -2367,7 +2429,7 @@ type ActionUpdate = {
   isVisible?: boolean;
   isSelected?: boolean;
   text?: string;
-  icon?: string; // An `AllIcons` name or the absolute path of an image file.
+  icon?: string | { dataUri: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; fontWeight?: number | "bold" | "normal" | undefined; fontStyle?: "normal" | ... 2 more ... | undefined; color?: string | undefined; size?: number | undefined; }; } | ...; // An `AllIcons` name, the absolute path of an image file, or a picture (`{ svg }`, `{ png }`, `{ dataUri }`, `{ glyph }`, `{ text }`) drawn at the size of an action's icon.
 };
 ```
 
@@ -2719,7 +2781,7 @@ type. One suggestion: only `label` is required.
 type CompletionItem = {
   label: string;
   detail?: string; // Grey text at the right of the row.
-  image?: { readonly svg: string; readonly png?: never; } | { readonly svg?: never; readonly png: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; color?: string | undefined; size?: number | undefined; }; } | { ...; }; // The icon of the row, drawn 16 by 16; identical icons are sent once, whatever the number of rows.
+  image?: { readonly svg: string; readonly png?: never; } | { readonly svg?: never; readonly png: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; fontWeight?: number | undefined; fontStyle?: "normal" | ... 2 more ... | undefined; color?: string...; // The icon of the row, drawn 16 by 16; identical icons are sent once, whatever the number of rows.
   imageId?: string; // The icon of the row by its id in the answer's `images`: rows that share an icon name it instead of repeating it.
   fontFamily?: string; // A font to show a sample of as the icon, when there is no image.
   documentation?: string; // HTML for the quick documentation popup of the row.
@@ -2763,6 +2825,8 @@ type CompletionResult =
               fontFamily: string;
               codePoint: number;
               fontFile?: string | undefined;
+              fontWeight?: number | "bold" | "normal" | undefined;
+              fontStyle?: "normal" | "italic" | "oblique" | undefined;
               color?: string | undefined;
               size?: number | undefined;
             };
@@ -2771,8 +2835,11 @@ type CompletionResult =
             fontFamily: string;
             text: string;
             fontFile?: string | undefined;
+            fontWeight?: number | "bold" | "normal" | undefined;
+            fontStyle?: "normal" | "italic" | "oblique" | undefined;
             color?: string | undefined;
             size?: number | undefined;
+            textDecoration?: "line-through" | "none" | "underline" | undefined;
           }
         | undefined;
       imageId?: string | undefined;
@@ -2798,6 +2865,8 @@ type CompletionResult =
                 fontFamily: string;
                 codePoint: number;
                 fontFile?: string | undefined;
+                fontWeight?: number | "bold" | "normal" | undefined;
+                fontStyle?: "normal" | "italic" | "oblique" | undefined;
                 color?: string | undefined;
                 size?: number | undefined;
               };
@@ -2806,8 +2875,11 @@ type CompletionResult =
               fontFamily: string;
               text: string;
               fontFile?: string | undefined;
+              fontWeight?: number | "bold" | "normal" | undefined;
+              fontStyle?: "normal" | "italic" | "oblique" | undefined;
               color?: string | undefined;
               size?: number | undefined;
+              textDecoration?: "line-through" | "none" | "underline" | undefined;
             }
           | undefined;
         imageId?: string | undefined;
@@ -2831,6 +2903,8 @@ type CompletionResult =
                   fontFamily: string;
                   codePoint: number;
                   fontFile?: string | undefined;
+                  fontWeight?: number | "bold" | "normal" | undefined;
+                  fontStyle?: "normal" | "italic" | "oblique" | undefined;
                   color?: string | undefined;
                   size?: number | undefined;
                 };
@@ -2839,8 +2913,11 @@ type CompletionResult =
                 fontFamily: string;
                 text: string;
                 fontFile?: string | undefined;
+                fontWeight?: number | "bold" | "normal" | undefined;
+                fontStyle?: "normal" | "italic" | "oblique" | undefined;
                 color?: string | undefined;
                 size?: number | undefined;
+                textDecoration?: "line-through" | "none" | "underline" | undefined;
               }
           >
         | undefined;
@@ -3584,6 +3661,33 @@ export const formatter = defineFormatter({
 });
 ```
 
+### `defineGutterText`
+
+function. A column of text in the gutter beside the lines, from `<name>.gutter-text.ts`, as VCS blame draws one: each line may have a `tooltip`, `color`, `background`, `isBold`/`isItalic`, an `onClick({ path, line, offset })` and a right-click `menu`. It is asked again as the file changes, or when `refreshProviders("gutterText")` says so.
+
+```ts
+function defineGutterText(options: GutterTextOptions): {
+  filePatterns: string[];
+  run: (
+    document: import("../language.ts").LanguageDocument
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    readonly import("../language.ts").GutterTextLine[] | null | undefined
+  >;
+};
+```
+
+Example:
+
+```ts
+export const gutterText = defineGutterText({
+  filePatterns: ["*.md"],
+  run: ({ text }) =>
+    text
+      .split("\n")
+      .map((row, line) => ({ line, text: `${row.length}`, color: "#888888", onClick: ({ line }) => console.log(line) }))
+});
+```
+
 ### `defineHierarchy`
 
 function. Type Hierarchy and Call Hierarchy, from `<name>.hierarchy.ts`: `prepare` names the item at the caret, and `type` or `call` list the items one level from it.
@@ -3929,7 +4033,7 @@ export const column = defineLogColumn({
 
 ### `defineMarkers`
 
-function. Icons in the gutter beside lines, from `<name>.markers.ts`: a click opens the `target`, or lists them to choose from when there are several.
+function. Icons in the gutter beside lines, from `<name>.markers.ts`. A click does one thing: opens the `target` (or lists several to choose from), runs `onClick({ path, line, offset })`, or shows the `popup` HTML; a right click lists the `menu`. `label` is what a screen reader says, `alignment` places the icon left, center or right.
 
 ```ts
 function defineMarkers(options: MarkersOptions): {
@@ -3947,8 +4051,13 @@ Example:
 ```ts
 export const markers = defineMarkers({
   filePatterns: ["*.md"],
-  run: ({ text, path }) =>
-    matchRanges({ text, pattern: /^# /m }).map(({ start }) => ({ offset: start, tooltip: "A title", target: { path } }))
+  run: ({ text }) =>
+    matchRanges({ text, pattern: /^# /m }).map(({ start }) => ({
+      offset: start,
+      label: "Run section",
+      onClick: ({ line }) => run(line),
+      menu: [{ title: "Copy", onClick: copy }]
+    }))
 });
 ```
 
@@ -4590,6 +4699,26 @@ export const theme = defineTheme({
 });
 ```
 
+### `defineToolbarWidget`
+
+function. A widget of the IDE's top bar, from the module script of `<name>.toolbar.svelte`; every option is optional. The component is the widget, sized by its own CSS.
+
+```ts
+function defineToolbarWidget(options: ToolbarWidgetOptions): {
+  placement?: "center" | "left" | "right" | undefined;
+  text?: string | undefined;
+  description?: string | undefined;
+};
+```
+
+Example:
+
+```svelte
+<script lang="ts" module>
+  export const toolbar = defineToolbarWidget({ placement: ToolbarPlacement.CENTER, text: "Pomodoro" });
+</script>
+```
+
 ### `defineToolWindow`
 
 function. Options of a tool window, from the module script of `<name>.toolwindow.svelte`: `export const toolWindow = defineToolWindow({ title: "Todo", anchor: ToolWindowAnchor.RIGHT })`.
@@ -5091,6 +5220,26 @@ const GroupAnchor = {
 } as const;
 ```
 
+### `GutterAlignment`
+
+enum. Where in the gutter an icon stands, as `GutterIconRenderer.Alignment` of the IntelliJ Platform: on the left, in the middle beside the line numbers, or on the right next to the text. One of `GutterAlignment`'s values.
+
+```ts
+const GutterAlignment = {
+  LEFT: "left",
+  CENTER: "center",
+  RIGHT: "right"
+} as const;
+```
+
+### `GutterClick`
+
+type. A click in the gutter, as an `onClick` gets it: the file, and the line (from zero) and offset clicked.
+
+```ts
+type GutterClick = Omit<GutterClickMessage, "clickId">;
+```
+
 ### `GutterFile`
 
 interface. The file a gutter provider looks at.
@@ -5099,6 +5248,34 @@ interface. The file a gutter provider looks at.
 interface GutterFile extends ProducerFile {
   text: string;
 }
+```
+
+### `GutterIcon`
+
+type. A gutter icon as an author writes it.
+
+```ts
+type GutterIcon = {
+  icon: string | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; fontWeight?: number | "bold" | "normal" | undefined; fontStyle?: "normal" | ... 2 more ... | undefined; color?: string | undefined; size?: number | undefined; }; } | { ...; } | { ...; };
+  tooltip?: string;
+  label?: string;
+  alignment?: "left" | "center" | "right";
+  popup?: string; // HTML shown under the pointer on a click; an `<img>` may name `AllIcons.…`, a `data:` picture or a `public/` file.
+  onClick?: GutterClickFunction;
+  menu?: { title: string; onClick: GutterClickFunction; icon?: string | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; fontWeight?: number | ... 2 more ... | undefined; fontStyle?: "normal" | ... 2 more ... | undefined; color?: string | undefined; size?:...; // (default: [])
+};
+```
+
+### `GutterMenuEntry`
+
+type. An entry of a gutter icon's right-click menu.
+
+```ts
+type GutterMenuEntry = {
+  title: string;
+  onClick: GutterClickFunction;
+  icon?: string | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; fontWeight?: number | "bold" | "normal" | undefined; fontStyle?: "normal" | ... 2 more ... | undefined; color?: string | undefined; size?: number | undefined; }; } | { ...; } | { ...; };
+};
 ```
 
 ### `GutterRun`
@@ -5110,6 +5287,35 @@ interface GutterRun<Input> extends ProducedConfiguration<Input> {
   offset: number;
   test?: readonly string[]; // The suites and name of the test on this line: the icon then shows its last result.
 }
+```
+
+### `GutterTextLine`
+
+type. One line of a gutter text column, as a provider writes it.
+
+```ts
+type GutterTextLine = {
+  line: number;
+  text: string;
+  tooltip?: string;
+  color?: string;
+  background?: string;
+  isBold?: boolean;
+  isItalic?: boolean;
+  onClick?: GutterClickFunction;
+  menu?: { title: string; onClick: GutterClickFunction; icon?: string | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; fontWeight?: number | ... 2 more ... | undefined; fontStyle?: "normal" | ... 2 more ... | undefined; color?: string | undefined; size?:...; // (default: [])
+};
+```
+
+### `GutterTextOptions`
+
+type. The options of a gutter text provider as an entrypoint writes them.
+
+```ts
+type GutterTextOptions = {
+  filePatterns: string[];
+  run: GutterTextRun;
+};
 ```
 
 ### `Handle`
@@ -5309,6 +5515,8 @@ type Inlay =
               fontFamily: string;
               codePoint: number;
               fontFile?: string | undefined;
+              fontWeight?: number | "bold" | "normal" | undefined;
+              fontStyle?: "normal" | "italic" | "oblique" | undefined;
               color?: string | undefined;
               size?: number | undefined;
             };
@@ -5317,8 +5525,11 @@ type Inlay =
             fontFamily: string;
             text: string;
             fontFile?: string | undefined;
+            fontWeight?: number | "bold" | "normal" | undefined;
+            fontStyle?: "normal" | "italic" | "oblique" | undefined;
             color?: string | undefined;
             size?: number | undefined;
+            textDecoration?: "line-through" | "none" | "underline" | undefined;
           };
       tooltip?: string | undefined;
       onClickOpen?: { path: string; line?: number | undefined } | undefined;
@@ -5455,6 +5666,8 @@ type LanguageImage =
         fontFamily: string;
         codePoint: number;
         fontFile?: string | undefined;
+        fontWeight?: number | "bold" | "normal" | undefined;
+        fontStyle?: "normal" | "italic" | "oblique" | undefined;
         color?: string | undefined;
         size?: number | undefined;
       };
@@ -5463,8 +5676,11 @@ type LanguageImage =
       fontFamily: string;
       text: string;
       fontFile?: string | undefined;
+      fontWeight?: number | "bold" | "normal" | undefined;
+      fontStyle?: "normal" | "italic" | "oblique" | undefined;
       color?: string | undefined;
       size?: number | undefined;
+      textDecoration?: "line-through" | "none" | "underline" | undefined;
     }
   | { dataUri: string };
 ```
@@ -5487,14 +5703,19 @@ type LightDark = `light-dark(${string}, ${string})`;
 
 ### `LineMarker`
 
-type. An icon in the gutter beside a line, with where a click on it leads.
+type. An icon in the gutter beside a line, with what a click, a right click and the pointer over it do.
 
 ```ts
 type LineMarker = {
   offset: number; // Any place in the line the icon stands beside.
-  icon?: string | { dataUri: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; color?: string | undefined; size?: number | undefined; }; } | { ...; }; // (default: "AllIcons.Gutter.ImplementedMethod")
   tooltip?: string;
-  target?: { path: string; start?: number | undefined; end?: number | undefined; } | { path: string; start?: number | undefined; end?: number | undefined; }[]; // Where a click leads: one place, or several to choose from. Without one the icon only informs.
+  label?: string;
+  alignment?: "left" | "center" | "right";
+  popup?: string;
+  onClick?: import("./gutter-icon.ts").GutterClickFunction;
+  menu?: { title: string; onClick: GutterClickFunction; icon?: string | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; fontWeight?: number | ... 2 more ... | undefined; fontStyle?: "normal" | ... 2 more ... | undefined; color?: string | undefined; size?:...;
+  icon?: string | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; fontWeight?: number | "bold" | "normal" | undefined; fontStyle?: "normal" | ... 2 more ... | undefined; color?: string | undefined; size?: number | undefined; }; } | { ...; } | { ...; }; // (default: DEFAULT_MARKER_ICON)
+  target?: { path: string; start?: number | undefined; end?: number | undefined; } | { path: string; start?: number | undefined; end?: number | undefined; }[];
 };
 ```
 
@@ -5690,7 +5911,7 @@ type PreviewsChangeEvent = (listener: () => void) => () => void;
 type. How a type of preview styles its range, as `addHighlighters` does: `background`, `gutterColor`, `stripeColor` (the error stripe at the right edge), `gutterIcon`, `tooltip` and `layer`. Colours follow the theme as it switches.
 
 ```ts
-type PreviewStyle = HighlighterStyle;
+type PreviewStyle = Omit<HighlighterStyle, "gutter">;
 ```
 
 ### `ProducedConfiguration`
@@ -5984,6 +6205,8 @@ type SearchResult =
               fontFamily: string;
               codePoint: number;
               fontFile?: string | undefined;
+              fontWeight?: number | "bold" | "normal" | undefined;
+              fontStyle?: "normal" | "italic" | "oblique" | undefined;
               color?: string | undefined;
               size?: number | undefined;
             };
@@ -5992,8 +6215,11 @@ type SearchResult =
             fontFamily: string;
             text: string;
             fontFile?: string | undefined;
+            fontWeight?: number | "bold" | "normal" | undefined;
+            fontStyle?: "normal" | "italic" | "oblique" | undefined;
             color?: string | undefined;
             size?: number | undefined;
+            textDecoration?: "line-through" | "none" | "underline" | undefined;
           }
         | undefined;
       start?: number | undefined;
@@ -6012,6 +6238,8 @@ type SearchResult =
               fontFamily: string;
               codePoint: number;
               fontFile?: string | undefined;
+              fontWeight?: number | "bold" | "normal" | undefined;
+              fontStyle?: "normal" | "italic" | "oblique" | undefined;
               color?: string | undefined;
               size?: number | undefined;
             };
@@ -6020,8 +6248,11 @@ type SearchResult =
             fontFamily: string;
             text: string;
             fontFile?: string | undefined;
+            fontWeight?: number | "bold" | "normal" | undefined;
+            fontStyle?: "normal" | "italic" | "oblique" | undefined;
             color?: string | undefined;
             size?: number | undefined;
+            textDecoration?: "line-through" | "none" | "underline" | undefined;
           }
         | undefined;
     };
@@ -6464,6 +6695,30 @@ interface ThemeTextAttributes<Color extends string> {
 }
 ```
 
+### `ToolbarPlacement`
+
+enum. Where in the IDE's top bar (the main toolbar of the new UI) a toolbar widget sits. One of `ToolbarPlacement`'s values.
+
+```ts
+const ToolbarPlacement = {
+  LEFT: "left",
+  CENTER: "center",
+  RIGHT: "right"
+} as const;
+```
+
+### `ToolbarWidgetOptions`
+
+type. The options of a toolbar widget as `<name>.toolbar.svelte` writes them, before the defaults are filled in.
+
+```ts
+type ToolbarWidgetOptions = {
+  placement?: "left" | "center" | "right"; // Where in the top bar it sits (`right` when left out). (default: ToolbarPlacement.RIGHT)
+  text?: string; // Its name, as the toolbar's Customize dialog and screen readers say it (the file's name when left out).
+  description?: string; // What it is for, shown where the IDE describes actions.
+};
+```
+
 ### `ToolWindowAnchor`
 
 enum. The side of the screen a tool window is displayed on: the `anchor` attribute of the `toolWindow` extension. One of `ToolWindowAnchor`'s values.
@@ -6497,7 +6752,7 @@ type TreeDecoration = {
   badge?: string; // A short text after the name.
   color?: string; // The colour of the badge: `#rrggbb` or `#rrggbbaa`.
   tooltip?: string;
-  icon?: string | { readonly svg: string; readonly png?: never; } | { readonly svg?: never; readonly png: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; color?: string | undefined; size?: number | undefined; }; } | { ...; };
+  icon?: string | { readonly svg: string; readonly png?: never; } | { readonly svg?: never; readonly png: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; ... 4 more ...; size?: number | undefined; }; } | { ...; };
   isHidden?: boolean; // Leaves the file or folder out of the project view.
 };
 ```
@@ -6703,7 +6958,7 @@ type WorkspaceSymbol = {
   path: string;
   start?: number; // (default: 0)
   container?: string; // What it is part of (a module, a section), shown beside the name.
-  icon?: string | { dataUri: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; color?: string | undefined; size?: number | undefined; }; } | { ...; };
+  icon?: string | { dataUri: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; fontWeight?: number | "bold" | "normal" | undefined; fontStyle?: "normal" | ... 2 more ... | undefined; color?: string | undefined; size?: number | undefined; }; } | ...;
   goTo?: "symbol" | "file" | "class"; // (default: GoTo.SYMBOL)
 };
 ```
@@ -7302,7 +7557,7 @@ type. The payload of `ondragend`.
 
 ```ts
 type DragEndEvent = {
-  dropEffect: "move" | "none" | "copy";
+  dropEffect: "none" | "move" | "copy";
 };
 ```
 
@@ -8617,7 +8872,9 @@ const path = "C:/project/src/main.ts";
 const marks = await addHighlighters({
   path,
   ranges: [{ startLine: 4, endLine: 6 }],
-  style: { gutterIcon: "AllIcons.General.Warning", tooltip: "Check this", onClick: ({ line }) => console.log(line) }
+  style: {
+    gutter: { icon: "AllIcons.General.Warning", tooltip: "Check this", onClick: ({ line }) => console.log(line) }
+  }
 });
 await marks.remove();
 ```
@@ -8630,7 +8887,7 @@ type. What `addHighlighters` takes.
 type AddHighlighters = {
   path: string;
   ranges: ({ startLine: number; endLine: number; } | { start: number; end: number; })[];
-  style?: { background?: string | undefined; gutterColor?: string | undefined; stripeColor?: string | undefined; layer?: "last" | "warning" | "error" | "caretRow" | "syntax" | "additionalSyntax" | "selection" | undefined; gutterIcon?: string | ... 6 more ... | undefined; tooltip?: string | undefined; isClickable?: boolean | u...;
+  style?: { background?: string | undefined; gutterColor?: string | undefined; stripeColor?: string | undefined; layer?: "additionalSyntax" | "caretRow" | "error" | "last" | "selection" | "syntax" | "warning" | undefined; tooltip?: string | undefined; gutter?: { icon: string | { glyph: { fontFamily: string; fontFile?: string ...;
 };
 ```
 
@@ -8677,6 +8934,20 @@ type ApplyEdits = {
   commandName?: string;
   version?: number;
 };
+```
+
+### `atReference`
+
+function. The reference Claude Code and other agents read: `@src/app.ts#L4-9`, `@src/app.ts#L4` for one line, and the bare `@src/app.ts` when nothing is selected.
+
+```ts
+function atReference({ relativePath, startLine, endLine, text }: EditorSelection): string;
+```
+
+Example:
+
+```ts
+atReference({ path: "/w/src/a.ts", relativePath: "src/a.ts", startLine: 4, endLine: 9, text: "..." }); // "@src/a.ts#L4-9"
 ```
 
 ### `changedFiles`
@@ -8776,6 +9047,20 @@ type. The answer about a file: its text, the version that text has, and the IDE'
 type DocumentText = { text: string; version: number; languageId: string } | null;
 ```
 
+### `EditorSelection`
+
+interface. The active editor's selection, by lines: what a reference to it names.
+
+```ts
+interface EditorSelection {
+  path: string; // The file's absolute path, with forward slashes.
+  relativePath: string; // The path from the project's folder (the absolute path for a file outside it), with forward slashes.
+  startLine: number; // The first selected line, counted from 1.
+  endLine: number; // The last selected line, counted from 1: a selection that ends at the start of a line stops on the one before.
+  text: string; // The selected text; empty when nothing is selected (the lines are then the caret's).
+}
+```
+
 ### `EditorState`
 
 type. The answer about the active editor: its file, text and selection, or null with no editor open.
@@ -8856,15 +9141,21 @@ interface FrameworkSupport {
 }
 ```
 
+### `GutterAlignment`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
 ### `GutterClick`
 
-interface. A press on a gutter icon: the line (from zero) whose icon was pressed.
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
-```ts
-interface GutterClick {
-  line: number;
-}
-```
+### `GutterIcon`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `GutterMenuEntry`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
 ### `hideCoverage`
 
@@ -8908,19 +9199,20 @@ interface HighlightersOptions extends Omit<AddHighlighters, "style"> {
 
 ### `HighlightersStyle`
 
-interface. How highlighters look: `background`, a stripe in the gutter (`gutterColor`, or `lineStatus` for the colours of the editor's own change markers), a `gutterIcon` with its `tooltip`, and the `layer` they are painted on.
+interface. How highlighters look: `background`, a stripe in the gutter (`gutterColor`, or `lineStatus` for the colours of the editor's own change markers), a `gutter` icon, and the `layer` they are painted on.
 
 ```ts
-interface HighlightersStyle extends Omit<HighlighterStyle, "gutterIcon" | "isClickable"> {
+interface HighlightersStyle extends Omit<HighlighterStyle, "gutter" | "gutterIcon"> {
   lineStatus?: LineStatus; // The stripe of a kind of change, in the theme's colour for it; `gutterColor` wins when both are given.
+  gutter?: GutterIcon; // An icon in the gutter beside each range, with its click, right-click menu, popup, alignment and label.
   gutterIcon?: string; // An icon in the gutter beside each range: a field of the IDE's icons or an `.svg` or `.png` file of `public/`.
-  onClick?: (click: GutterClick) => void; // Called when the gutter icon is pressed, which also makes the pointer a hand over it.
+  onClick?: GutterClickFunction; // Called when the gutter icon is pressed, which also makes the pointer a hand over it.
 }
 ```
 
 ### `HighlighterStyle`
 
-type. The look of a set of highlighters: a background, a stripe in the gutter, and the layer they are painted on.
+type. The look of a set of highlighters as it is written: a background, a stripe and an icon in the gutter, and the layer.
 
 ```ts
 type HighlighterStyle = {
@@ -8928,9 +9220,9 @@ type HighlighterStyle = {
   gutterColor?: string;
   stripeColor?: string; // A mark in the editor's overview ruler (the error stripe at the right edge), in this colour.
   layer?: "last" | "warning" | "error" | "caretRow" | "syntax" | "additionalSyntax" | "selection";
-  gutterIcon?: string | { readonly svg: string; readonly png?: never; } | { readonly svg?: never; readonly png: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; color?: string | undefined; size?: number | undefined; }; } | { ...; };
   tooltip?: string;
-  isClickable?: boolean;
+  gutter?: { icon: string | { dataUri: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; fontWeight?: number | "bold" | "normal" | undefined; fontStyle?: "normal" | ... 2 more ... | undefined; color?: string | undefined; size?: number | undefined;...;
+  gutterIcon?: string | { dataUri: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; fontWeight?: number | "bold" | "normal" | undefined; fontStyle?: "normal" | ... 2 more ... | undefined; color?: string | undefined; size?: number | undefined; }; } | ...; // The gutter icon alone.
 };
 ```
 
@@ -9378,6 +9670,7 @@ const ProviderKind = {
   REFERENCES: "references",
   FOLDING: "folding",
   MARKERS: "markers",
+  GUTTER_TEXT: "gutterText",
   BANNER: "banner",
   STRUCTURE: "structure",
   COLORS: "colors",
@@ -9585,6 +9878,30 @@ const { name, basePath } = await readProjectInfo();
 console.error(name, "lives in", basePath ?? "no folder");
 ```
 
+### `readSelection`
+
+function. The active editor's selection by lines, with the file's path from the project's folder; `undefined` with no editor open.
+
+```ts
+function readSelection(): Promise<
+  | {
+      path: string;
+      relativePath: string;
+      startLine: number;
+      endLine: number;
+      text: string;
+    }
+  | undefined
+>;
+```
+
+Example:
+
+```ts
+const selection = await readSelection();
+console.error(selection?.relativePath, selection?.startLine, selection?.endLine);
+```
+
 ### `readSyntaxTree`
 
 function. The syntax tree the IDE parsed a file into, with the text as it is typed: a `grammar` language's rules and tokens by name, and any other language's element types.
@@ -9750,6 +10067,30 @@ Example:
 
 ```ts
 await scrollTo({ path: "C:/project/src/main.ts", line: 41 });
+```
+
+### `selectionReference`
+
+function. A reference to the active editor's selection, to hand to an agent in a terminal: `@src/app.ts#L4-9` by default, or whatever `format` writes; `undefined` with no editor open.
+
+```ts
+function selectionReference({ format }?: { format?: SelectionReferenceFormat }): Promise<string | undefined>;
+```
+
+Example:
+
+```ts
+const reference = await selectionReference();
+if (reference) await claude.sendText(`${reference} `, { shouldExecute: false });
+await selectionReference({ format: ({ relativePath, startLine }) => `${relativePath}:${startLine}` });
+```
+
+### `SelectionReferenceFormat`
+
+type. Writes a reference to a selection: `selectionReference` takes one to change how it is spelled.
+
+```ts
+type SelectionReferenceFormat = (selection: EditorSelection) => string;
 ```
 
 ### `sendKeys`
@@ -9933,8 +10274,8 @@ type ThemeColors = {
   warning: string;
   error: string;
   link: string;
-  caret: string;
   background: string;
+  caret: string;
   selection: string;
   foreground: string;
   accent: string;
@@ -10313,6 +10654,10 @@ const GamepadMappingType = {
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
 ### `GroupAnchor`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `GutterAlignment`
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
@@ -10922,6 +11267,115 @@ const WriteCommandType = {
 } as const;
 ```
 
+## Reference `intellij-svelte/terminal`
+
+### `createTerminal`
+
+function. Opens a tab in the IDE's Terminal tool window running the user's shell, and types `command` into it as it starts: aliases, `.cmd` launchers and the user's profile work as in a tab they opened. The tab stays open across edits of the plugin and when it stops: find it again with `terminals.find(name)`, or use `terminals.getOrCreate`.
+
+```ts
+function createTerminal(options: CreateTerminalOptions): Promise<{
+  id: string;
+  name: string;
+  sendText(text: string, { shouldExecute, isBracketedPaste }?: SendTextOptions | undefined): Promise<void>;
+  show({
+    isFocused
+  }?:
+    | {
+        readonly isFocused?: boolean;
+      }
+    | undefined): Promise<void>;
+  dispose(): Promise<void>;
+  onExit: ChromeEvent<[exit: TerminalExit]>;
+  onClose: ChromeEvent<[]>;
+}>;
+```
+
+Example:
+
+```ts
+const claude = await createTerminal({ name: "Claude", command: "claude" });
+await claude.sendText("@src/app.ts#L4-9 ", { shouldExecute: false });
+```
+
+### `CreateTerminalOptions`
+
+type. The options of `createTerminal`: `name`, and optionally the `command` (with `args`) the shell runs as it starts, `cwd`, `env`, `icon` and `isFocused`.
+
+```ts
+type CreateTerminalOptions = {
+  name: string; // The tab's title, and what `terminals.find` looks it up by.
+  cwd?: string; // The folder the shell starts in: the project's when left out.
+  env?: Record<string, string>; // Variables added to the shell's environment.
+  icon?: string | { dataUri: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; fontWeight?: number | "bold" | "normal" | undefined; fontStyle?: "normal" | ... 2 more ... | undefined; color?: string | undefined; size?: number | undefined; }; } | ...; // The tab's icon: an icon of the IDE (`"AllIcons.Debugger.Console"`), an `.svg`/`.png` file of `public/`, or a picture (`{ glyph }`, `{ text }`, `{ svg }`, `{ png }`, `{ dataUri }`).
+  isFocused?: boolean; // `false` opens the tab and leaves the keyboard where it is. (default: true)
+  command?: string;
+  args?: string[];
+};
+```
+
+### `SendTextOptions`
+
+interface. How `sendText` types its text.
+
+```ts
+interface SendTextOptions {
+  shouldExecute?: boolean; // Presses Enter after the text, so the shell runs it (`true` when left out).
+  isBracketedPaste?: boolean; // Sends the text as one bracketed paste, so a prompt such as `claude` takes several lines as one input instead of running each (`false` when left out).
+}
+```
+
+### `Terminal`
+
+interface. A tab of the IDE's Terminal tool window: one the plugin opened, or one the user did.
+
+```ts
+interface Terminal {
+  id: string; // The id the IDE gives the tab while it lives; a new run of the plugin finds the tab under the same id.
+  name: string; // The tab's title when it was found.
+  sendText: (text: string, options?: SendTextOptions) => Promise<void>; // Types text into the terminal, as the user would.
+  show: (options?: { readonly isFocused?: boolean }) => Promise<void>; // Brings the tab forward; `isFocused: false` leaves the keyboard where it is.
+  dispose: () => Promise<void>; // Closes the tab, which ends its process.
+  onExit: ChromeEvent<[exit: TerminalExit]>; // The terminal's process ended (the tab may stay open, showing its output).
+  onClose: ChromeEvent<[]>; // The tab was closed, by the user or by `dispose`.
+}
+```
+
+### `TerminalExit`
+
+interface. How a terminal's process ended: its exit code, or `null` when the IDE cannot tell it.
+
+```ts
+interface TerminalExit {
+  exitCode: number | null;
+}
+```
+
+### `terminals`
+
+const. The tabs of the IDE's Terminal tool window, the user's own included: what `vscode.window.terminals` lists.
+
+```ts
+const terminals: {
+    getAll: typeof getAll;
+    find: typeof find;
+    getOrCreate(options: CreateTerminalOptions): Promise<{
+        id: string;
+        name: string;
+        sendText(text: string, { shouldExecute, isBracketedPaste }?: import("./terminal.ts").SendTextOptions | undefined): Promise<void>;
+        show({ isFocused }?: {
+            readonly isFocused?: boolean;
+        } | undefined): Promise<void>;
+        dispose(): Promise<void>;
+        onExit: import("../web-apis/events.ts").ChromeEvent<[
+            exit: import("./terminal.ts").TerminalExit
+        ]>;
+        onClose: import("../web-apis/events.ts").ChromeEvent<[
+        ]>;
+    }>;
+};
+```
+
 ## Reference `intellij-svelte/settings`
 
 ### `defineSettings`
@@ -10995,9 +11449,12 @@ const action: {
         name: string;
         title: string;
     }): Promise<void>;
-    setIcon({ name, path }: {
+    setIcon(options: {
         name: string;
         path: string;
+    } | {
+        name: string;
+        image: LanguageImage;
     }): Promise<void>;
     enable(name: string): Promise<void>;
     disable(name: string): Promise<void>;
@@ -15862,6 +16319,22 @@ Example:
 runPlugin({ features: [formatterFeature({ markdown: formatter })] });
 ```
 
+### `gutterTextFeature`
+
+function. Answers the host's `gutterText` with a provider's column for a document; the functions of its lines stay here, and `gutterClicked` runs them.
+
+```ts
+function gutterTextFeature(
+  providers: Readonly<Record<string, Pick<GutterTextOptions, "run">>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [gutterTextFeature({ blame: { run: () => [{ line: 0, text: "Avi", onClick: () => {} }] } })] });
+```
+
 ### `hierarchyFeature`
 
 function. Answers the host's `hierarchy` with what a hierarchy entrypoint says about the item.
@@ -15914,7 +16387,7 @@ runPlugin({ features: [logColumnFeature({ ticket: column })] });
 
 ### `markersFeature`
 
-function. Answers the host's `lineMarkers` with a provider's gutter icons for a document.
+function. Answers the host's `lineMarkers` with a provider's gutter icons for a document; their functions stay here, and `gutterClicked` runs them.
 
 ```ts
 function markersFeature(
@@ -15925,7 +16398,7 @@ function markersFeature(
 Example:
 
 ```ts
-runPlugin({ features: [markersFeature({ links: { run: () => [{ offset: 0 }] } })] });
+runPlugin({ features: [markersFeature({ links: { run: () => [{ offset: 0, onClick: ({ line }) => {} }] } })] });
 ```
 
 ### `matchRanges`
@@ -17308,6 +17781,8 @@ function cssCustomValues({
         glyph: {
           fontFamily: string;
           fontFile?: string | undefined;
+          fontWeight?: number | undefined;
+          fontStyle?: "italic" | "normal" | "oblique" | undefined;
           color?: string | undefined;
           size?: number | undefined;
           codePoint: number;
@@ -17316,9 +17791,12 @@ function cssCustomValues({
     | {
         fontFamily: string;
         fontFile?: string | undefined;
+        fontWeight?: number | undefined;
+        fontStyle?: "italic" | "normal" | "oblique" | undefined;
         color?: string | undefined;
         size?: number | undefined;
         text: string;
+        textDecoration?: "line-through" | "none" | "underline" | undefined;
       }
     | {
         svg: string;
@@ -17450,6 +17928,8 @@ function cssValuePreviews({
             glyph: {
               fontFamily: string;
               fontFile?: string | undefined;
+              fontWeight?: number | undefined;
+              fontStyle?: "italic" | "normal" | "oblique" | undefined;
               color?: string | undefined;
               size?: number | undefined;
               codePoint: number;
@@ -17458,9 +17938,12 @@ function cssValuePreviews({
         | {
             fontFamily: string;
             fontFile?: string | undefined;
+            fontWeight?: number | undefined;
+            fontStyle?: "italic" | "normal" | "oblique" | undefined;
             color?: string | undefined;
             size?: number | undefined;
             text: string;
+            textDecoration?: "line-through" | "none" | "underline" | undefined;
           }
         | {
             svg: string;
@@ -17496,6 +17979,8 @@ function cssValuePreviews({
               glyph: {
                 fontFamily: string;
                 fontFile?: string | undefined;
+                fontWeight?: number | undefined;
+                fontStyle?: "italic" | "normal" | "oblique" | undefined;
                 color?: string | undefined;
                 size?: number | undefined;
                 codePoint: number;
@@ -17504,9 +17989,12 @@ function cssValuePreviews({
           | {
               fontFamily: string;
               fontFile?: string | undefined;
+              fontWeight?: number | undefined;
+              fontStyle?: "italic" | "normal" | "oblique" | undefined;
               color?: string | undefined;
               size?: number | undefined;
               text: string;
+              textDecoration?: "line-through" | "none" | "underline" | undefined;
             }
           | {
               svg: string;
@@ -17633,6 +18121,8 @@ function cursorUrlCompletion({ text, path, offset }: { text: string; path: strin
             glyph: {
               fontFamily: string;
               fontFile?: string | undefined;
+              fontWeight?: number | undefined;
+              fontStyle?: "italic" | "normal" | "oblique" | undefined;
               color?: string | undefined;
               size?: number | undefined;
               codePoint: number;
@@ -17641,9 +18131,12 @@ function cursorUrlCompletion({ text, path, offset }: { text: string; path: strin
         | {
             fontFamily: string;
             fontFile?: string | undefined;
+            fontWeight?: number | undefined;
+            fontStyle?: "italic" | "normal" | "oblique" | undefined;
             color?: string | undefined;
             size?: number | undefined;
             text: string;
+            textDecoration?: "line-through" | "none" | "underline" | undefined;
           }
         | {
             svg: string;
@@ -17744,6 +18237,32 @@ valuePicture({ property: "background", value: "linear-gradient(90deg, red, blue)
 ```
 
 ## Reference `intellij-svelte/testing`
+
+### `clickGutter`
+
+function. Clicks what a gutter provider drew, as the user would: a line marker, one of its menu entries or a line of a gutter text column, by the `clickId` `runProvider` answered with. Its `onClick` runs with the file, line and offset given; one that throws is reported, as in the IDE.
+
+```ts
+function clickGutter({
+  clickId,
+  line,
+  path,
+  offset
+}: {
+  clickId: string;
+  line: number;
+  path?: string;
+  offset?: number;
+}): Promise<void>;
+```
+
+Example:
+
+```ts
+const [marker] = await runProvider({ kind: "markers", provider: markers, document: { text: "# Title" } });
+await clickGutter({ clickId: marker?.clickId ?? "", line: 0 });
+await clickGutter({ clickId: marker?.menu[0]?.clickId ?? "", line: 0, offset: 2 });
+```
 
 ### `createFakeIde`
 
@@ -18104,6 +18623,9 @@ function runProvider(request: ProviderRequest<"inlays">): Promise<Answer<typeof 
 function runProvider(request: ProviderRequest<"completion">): Promise<Answer<typeof MessageType.COMPLETE>>;
 function runProvider(request: ProviderRequest<"hover">): Promise<Answer<typeof MessageType.HOVER>>;
 function runProvider(request: ProviderRequest<"references">): Promise<Answer<typeof MessageType.REFERENCES>>;
+function runProvider(request: ProviderRequest<"markers">): Promise<Answer<typeof MessageType.LINE_MARKERS>>;
+function runProvider(request: ProviderRequest<"gutter-text">): Promise<Answer<typeof MessageType.GUTTER_TEXT>>;
+function runProvider(request: ProviderRequest<"colors">): Promise<Answer<typeof MessageType.DOCUMENT_COLORS>>;
 ```
 
 Example:
@@ -18118,6 +18640,8 @@ await runProvider({
   document: { text: "" },
   answers: { readThemeColors: () => colors }
 });
+// a gutter provider: what a click on an icon runs is reached with clickGutter
+const [marker] = await runProvider({ kind: "markers", provider: markers, document: { text: "# Title" } });
 ```
 
 ### `SentMessage`
@@ -19187,6 +19711,22 @@ function. Connects the widgets of the `.statusbar` files: sends what each starts
 function statusBarWidgetsFeature(
   bindings: readonly WidgetBinding[]
 ): ({ link, connected, surfaces }: Pick<PluginFeatureContext, "link" | "connected" | "surfaces">) => () => void;
+```
+
+### `toolbarWidgetsFeature`
+
+function. Connects the widgets of the `.toolbar.svelte` files: each one's component fills the surface its action shows in the top bar. The build lists this in the generated entry; plugin code never calls it.
+
+```ts
+function toolbarWidgetsFeature(
+  bindings: readonly ToolbarWidgetBinding[]
+): ({ surfaces }: Pick<PluginFeatureContext, "surfaces">) => () => void;
+```
+
+Example:
+
+```ts
+toolbarWidgetsFeature([{ id: "com.example.todo.counter.toolbar", component: Counter }]);
 ```
 
 ## Internal `intellij-svelte/dev`
