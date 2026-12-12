@@ -56,15 +56,91 @@ pub(crate) struct Watching {
     /// The folders watched with all they hold, but for what is ignored in them.
     folders: Vec<PathBuf>,
     ignored: Vec<String>,
-    /// One watcher for each folder outside them that holds files a compiled module was made from.
-    /// A watcher has a thread of its own, and a dependency's folder holds many such files.
-    outside: HashMap<PathBuf, Covered>,
+    /// What is watched outside them: the files a compiled module was made from.
+    outside: Outside,
 }
 
-/// The watch of one folder, and the files of it whose edits count.
-struct Covered {
-    _watcher: RecommendedWatcher,
-    files: Arc<Mutex<HashSet<PathBuf>>>,
+/// The files outside the watched folders whose edits count, by their folder. One watcher serves
+/// them all, as each watcher has a thread of its own and a dependency's folder holds many files.
+#[derive(Default)]
+struct Outside {
+    watcher: Option<RecommendedWatcher>,
+    files: Arc<Mutex<HashMap<PathBuf, HashSet<PathBuf>>>>,
+}
+
+impl Outside {
+    /// The folders watched, each with the files of it that count.
+    #[cfg(test)]
+    fn folders(&self) -> usize {
+        self.files
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .len()
+    }
+
+    /// The watchers (and so the threads) that serve them: one, or none before the first file.
+    #[cfg(test)]
+    fn watchers(&self) -> usize {
+        usize::from(self.watcher.is_some())
+    }
+
+    fn add(&mut self, file: &Path, parent: &Path, marks: &Sender<Signal>) -> Result<()> {
+        let is_known = self
+            .files
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get_mut(parent)
+            .is_some_and(|files| files.insert(file.to_path_buf()));
+        if is_known {
+            return Ok(());
+        }
+        let watcher = match &mut self.watcher {
+            Some(watcher) => watcher,
+            none => {
+                let files = Arc::clone(&self.files);
+                let created = notify::recommended_watcher(handler(
+                    marks.clone(),
+                    QUIET,
+                    DependencyEdits::Ignored,
+                    move |path: &Path| {
+                        let files = files.lock().unwrap_or_else(PoisonError::into_inner);
+                        path.parent()
+                            .and_then(|parent| files.get(parent))
+                            .is_some_and(|wanted| wanted.contains(path))
+                    },
+                ))?;
+                none.insert(created)
+            }
+        };
+        watcher.watch(parent, RecursiveMode::NonRecursive)?;
+        self.files
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .entry(parent.to_path_buf())
+            .or_default()
+            .insert(file.to_path_buf());
+        Ok(())
+    }
+
+    /// Ends the watch of every folder that is gone.
+    fn drop_vanished(&mut self) {
+        let gone: Vec<PathBuf> = {
+            let mut files = self.files.lock().unwrap_or_else(PoisonError::into_inner);
+            let gone: Vec<PathBuf> = files.keys().filter(|dir| !dir.is_dir()).cloned().collect();
+            for folder in &gone {
+                files.remove(folder);
+            }
+            gone
+        };
+        // Unwatching waits for the watcher's thread, which may wait for the lock
+        let Some(watcher) = &mut self.watcher else {
+            return;
+        };
+        for folder in gone {
+            // A folder that is gone has nothing left to unwatch
+            let _ = watcher.unwatch(&folder);
+        }
+    }
 }
 
 impl Watching {
@@ -81,31 +157,8 @@ impl Watching {
         let Some(parent) = file.parent() else {
             return;
         };
-        if let Some(covered) = self.outside.get(parent) {
-            let mut files = covered.files.lock().unwrap_or_else(PoisonError::into_inner);
-            files.insert(file.to_path_buf());
-            return;
-        }
-        let files = Arc::new(Mutex::new(HashSet::from([file.to_path_buf()])));
-        let wanted = Arc::clone(&files);
-        let watching = observe(
-            (parent, RecursiveMode::NonRecursive),
-            self.marks.clone(),
-            QUIET,
-            DependencyEdits::Ignored,
-            move |path| {
-                let files = wanted.lock().unwrap_or_else(PoisonError::into_inner);
-                files.contains(path)
-            },
-        );
-        match watching {
-            Ok(watcher) => {
-                let covered = Covered {
-                    _watcher: watcher,
-                    files,
-                };
-                self.outside.insert(parent.to_path_buf(), covered);
-            }
+        match self.outside.add(file, parent, &self.marks) {
+            Ok(()) => {}
             // A moved or deleted file has nothing left to watch
             Err(_) if !parent.is_dir() => {}
             Err(error) => eprintln!("hot-core: cannot watch {}: {error}", file.display()),
@@ -115,7 +168,7 @@ impl Watching {
     /// Ends the watch of every folder that is gone, so that one made again under its name is
     /// watched anew.
     pub(crate) fn drop_vanished(&mut self) {
-        self.outside.retain(|folder, _| folder.is_dir());
+        self.outside.drop_vanished();
     }
 
     /// Has `mark` delivered once the changes seen so far have been.
@@ -181,7 +234,7 @@ pub(crate) fn watch(
             .map(Path::to_path_buf)
             .collect(),
         ignored,
-        outside: HashMap::new(),
+        outside: Outside::default(),
     };
     cover_lockfiles(&mut watching, watched.root);
     Ok(watching)
@@ -201,7 +254,20 @@ fn observe(
     dependency_edits: DependencyEdits,
     is_wanted: impl Fn(&Path) -> bool + Send + 'static,
 ) -> Result<RecommendedWatcher> {
-    let mut watcher = notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
+    let mut watcher =
+        notify::recommended_watcher(handler(sender, quiet, dependency_edits, is_wanted))?;
+    watcher.watch(folder, mode)?;
+    Ok(watcher)
+}
+
+/// What a watcher does with an event: the wanted paths go to the debounce thread.
+fn handler(
+    sender: Sender<Signal>,
+    quiet: Duration,
+    dependency_edits: DependencyEdits,
+    is_wanted: impl Fn(&Path) -> bool + Send + 'static,
+) -> impl FnMut(notify::Result<notify::Event>) + Send + 'static {
+    move |event| {
         let event = match event {
             Ok(event) => event,
             Err(error) => {
@@ -225,9 +291,7 @@ fn observe(
                 quiet,
             }));
         }
-    })?;
-    watcher.watch(folder, mode)?;
-    Ok(watcher)
+    }
 }
 
 /// Whether the path is a source file of a dependency, which an install or a tool does not write.
@@ -293,6 +357,7 @@ fn is_config(path: &Path) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeSet;
     use std::path::Path;
 
     use crate::files::watch::*;
@@ -352,7 +417,7 @@ mod tests {
     }
 
     #[test]
-    fn files_of_one_folder_share_a_watcher_which_goes_with_the_folder() {
+    fn files_of_one_folder_share_a_watch_which_goes_with_the_folder() {
         let project = tempfile::tempdir().unwrap();
         let outside = tempfile::tempdir().unwrap();
         let folder = outside.path().join("package");
@@ -365,13 +430,58 @@ mod tests {
             generated: None,
         };
         let mut watching = watch(&watched, |_| true).unwrap();
-        let before = watching.outside.len();
+        let before = watching.outside.folders();
         watching.cover(&folder.join("a.js"));
         watching.cover(&folder.join("b.js"));
-        assert_eq!(watching.outside.len(), before + 1);
+        assert_eq!(watching.outside.folders(), before + 1);
         std::fs::remove_dir(&folder).unwrap();
         watching.drop_vanished();
-        assert_eq!(watching.outside.len(), before);
+        assert_eq!(watching.outside.folders(), before);
+    }
+
+    #[test]
+    fn files_of_many_folders_outside_share_one_watcher_and_each_is_reported() {
+        const FOLDERS: usize = 12;
+        let project = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        let (delivered, deliveries) = mpsc::channel();
+        let watched = Watched {
+            root: project.path(),
+            framework: None,
+            others: &[],
+            ignored: &[],
+            generated: None,
+        };
+        let mut watching =
+            watch(&watched, move |delivery| delivered.send(delivery).is_ok()).unwrap();
+        let before = watching.outside.folders();
+        let mut inputs = Vec::new();
+        for i_folder in 0..FOLDERS {
+            let folder = outside.path().join(format!("package{i_folder}"));
+            std::fs::create_dir(&folder).unwrap();
+            let input = folder.join("data.txt");
+            std::fs::write(&input, "one").unwrap();
+            let sibling = folder.join("other.txt");
+            std::fs::write(&sibling, "one").unwrap();
+            watching.cover(&input);
+            inputs.push((input, sibling));
+        }
+        assert_eq!(watching.outside.folders(), before + FOLDERS);
+        assert_eq!(watching.outside.watchers(), 1);
+        for (input, sibling) in &inputs {
+            std::fs::write(input, "two").unwrap();
+            std::fs::write(sibling, "two").unwrap();
+        }
+        let mut seen = BTreeSet::new();
+        let is_missing = |seen: &BTreeSet<PathBuf>| seen.len() < FOLDERS;
+        while is_missing(&seen) {
+            let Delivery { batch, .. } = deliveries.recv_timeout(DELIVERY_WAIT).unwrap();
+            seen.extend(batch.unwrap().paths);
+        }
+        for (input, sibling) in &inputs {
+            assert!(seen.contains(input));
+            assert!(!seen.contains(sibling), "a file nobody covers was reported");
+        }
     }
 
     #[test]
