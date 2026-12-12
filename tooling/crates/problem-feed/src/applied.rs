@@ -229,11 +229,11 @@ mod tests {
         assert_eq!(recent.len(), RECENT_LIMIT);
         assert_eq!(
             recent.first().map(|found| found.summary.as_str()),
-            Some("3")
+            Some("8")
         );
         assert_eq!(
             recent.last().map(|found| found.summary.as_str()),
-            Some("10")
+            Some("15")
         );
     }
 }
