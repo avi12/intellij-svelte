@@ -116,6 +116,8 @@ kotlin {
 }
 
 intellijPlatform {
+  // A separate sandbox, so tests run while a development IDE holds the default one (`-Pintellij.svelte.sandbox=<folder>`)
+  providers.gradleProperty("intellij.svelte.sandbox").orNull?.let { sandboxContainer.set(file(it)) }
   pluginConfiguration {
     ideaVersion {
       sinceBuild = providers.gradleProperty("pluginSinceBuild")
