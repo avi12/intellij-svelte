@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.process
 
 import com.avi12.intellijsvelte.bridge.bridgeRoutes
+import com.avi12.intellijsvelte.dev.exchange.DevProblemSource
 import com.avi12.intellijsvelte.dev.isDevelopmentRun
 import com.avi12.intellijsvelte.ide.IdeContext
 import com.avi12.intellijsvelte.ide.IdeQueue
@@ -33,7 +34,7 @@ internal class HostRoutes(
   private val ui: UiHost,
   private val ideQueue: IdeQueue,
   private val onGreeted: () -> Unit,
-  private val onFailure: (String) -> Unit,
+  private val onFailure: (String, DevProblemSource) -> Unit,
   private val onShutdown: () -> Unit
 ) {
   fun table(): Map<String, RequestHandler> =
@@ -58,7 +59,7 @@ internal class HostRoutes(
     reply.succeed(jsonObject(Field.VERSION to MessageType.PROTOCOL_VERSION.toJson()))
     val isVersionMismatch = version != MessageType.PROTOCOL_VERSION
     if (isVersionMismatch) {
-      onFailure(versionMismatch(version, MessageType.PROTOCOL_VERSION, isDevelopmentRun))
+      onFailure(versionMismatch(version, MessageType.PROTOCOL_VERSION, isDevelopmentRun), DevProblemSource.PROTOCOL)
       return
     }
     onGreeted()

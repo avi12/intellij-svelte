@@ -1,6 +1,8 @@
 package com.avi12.intellijsvelte.process
 
 import com.avi12.intellijsvelte.dev.exchange.DevConsole
+import com.avi12.intellijsvelte.dev.exchange.DevProblemSource
+import com.avi12.intellijsvelte.dev.exchange.DevProblems
 import com.avi12.intellijsvelte.ide.IdeContext
 import com.avi12.intellijsvelte.ide.IdeQueue
 import com.avi12.intellijsvelte.ide.SessionResources
@@ -79,7 +81,7 @@ class HostService(
       ui = ui,
       ideQueue = ideQueue,
       onGreeted = ::greeted,
-      onFailure = { fail(it) },
+      onFailure = { reason, source -> fail(reason, source = source) },
       onShutdown = ::stop
     )
   internal val messenger =
@@ -209,13 +211,16 @@ class HostService(
 
   private fun fail(
     reason: String,
-    isKeepingContent: Boolean = false
+    isKeepingContent: Boolean = false,
+    source: DevProblemSource = DevProblemSource.APP
   ) {
     log.warn(reason)
+    DevProblems.raise(source, reason)
     onUiThread(project) { surfaces.fail(reason, isKeepingContent) }
   }
 
   private fun greeted() {
+    DevProblems.recover()
     // An edited app that started again may answer differently: what shows its answers asks anew
     val isStartedAgain = runs.incrementAndGet() > 1
     if (isStartedAgain) {

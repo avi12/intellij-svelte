@@ -16,10 +16,16 @@ internal object DevConsole {
   private const val FILE = "app.log"
   private val log = logger<DevConsole>()
 
-  private val file by lazy { DevProperties.valueOf(HOTSWAP_PROPERTY)?.let { Path.of(it).resolve(FILE) } }
+  private val exchange by lazy { DevProperties.valueOf(HOTSWAP_PROPERTY)?.let { Path.of(it) } }
 
-  fun say(line: String) {
-    val target = file ?: return
+  fun say(line: String) = appendTo(FILE, line)
+
+  /** Appends one line to a file of the exchange folder, outside a development run nothing. */
+  fun appendTo(
+    name: String,
+    line: String
+  ) {
+    val target = exchange?.resolve(name) ?: return
     try {
       Files.writeString(target, "$line\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND)
     } catch (unwritten: IOException) {
