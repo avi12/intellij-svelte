@@ -167,7 +167,8 @@ class HotConstructorsTest {
     val living = jvm.make(1, Int::class.java)
     assertEquals(2L, living.call("next"))
 
-    assertTrue("fixture.Counter.step is the default" in jvm.take(SECOND))
+    val notes = jvm.take(SECOND)
+    assertTrue("fixture.Counter start with null or zero in the new field step" in notes, notes)
 
     // The step an object that lived never had is the default of its type
     assertEquals(2L, living.call("next"))

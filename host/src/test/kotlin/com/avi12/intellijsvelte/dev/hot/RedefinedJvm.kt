@@ -156,6 +156,19 @@ internal class RedefinedJvm(
     return other.joinToString("\n")
   }
 
+  /**
+   * Redefines the loaded classes with `sources` as built, with no rewrite, in one call: what the JVM does with a batch
+   * it may refuse. Answers what it threw, if anything.
+   */
+  fun redefineAsBuilt(sources: Map<String, String>): Throwable? {
+    val next = classesIn(build(sources))
+    val definitions =
+      loaded
+        .filter { (name, _) -> next.containsKey(name) && !next.getValue(name).contentEquals(classes[name]) }
+        .map { (name, type) -> ClassDefinition(type, next.getValue(name)) }
+    return runCatching { instrumentation(folder).redefineClasses(*definitions.toTypedArray()) }.exceptionOrNull()
+  }
+
   /** Links, and so verifies, every class the JVM was handed. */
   fun verifyAll(): Int = classes.keys.onEach { loadClass(it).declaredMethods }.size
 }

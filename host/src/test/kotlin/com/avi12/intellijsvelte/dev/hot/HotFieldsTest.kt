@@ -158,14 +158,14 @@ class HotFieldsTest {
   }
 
   @Test
-  fun `a value set in a branch waits and says why`() {
+  fun `a value set in a branch starts empty on the objects that live and says why`() {
     val jvm = RedefinedJvm(folder)
     jvm.take(FIRST)
     val living = jvm.widget("old")
 
     val said = jvm.take(widget("private int size;", "if (name.isEmpty()) { size = 1; }", "name + size"))
 
-    assertTrue("adds field size, which is set in a branch" in said, said)
-    assertEquals("old:1", living.call("describe"))
+    assertTrue("new field size, which is set in a branch" in said, said)
+    assertEquals("old0", living.call("describe"))
   }
 }
