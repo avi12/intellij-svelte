@@ -30,6 +30,7 @@ internal enum class LanguageKind(
   FORMATTER("formatter", MessageType.FORMAT_DOCUMENT),
   FOLDING("folding", MessageType.FOLDING_RANGES),
   MARKERS("markers", MessageType.LINE_MARKERS),
+  GUTTER_TEXT("gutterText", MessageType.GUTTER_TEXT),
   BANNER("banner", MessageType.BANNER),
   STRUCTURE("structure", MessageType.DOCUMENT_SYMBOLS),
   COLORS("colors", MessageType.DOCUMENT_COLORS),
