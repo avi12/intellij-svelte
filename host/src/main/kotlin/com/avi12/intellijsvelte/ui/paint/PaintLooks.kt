@@ -1,8 +1,10 @@
 package com.avi12.intellijsvelte.ui.paint
 
+import com.avi12.intellijsvelte.ui.style.BOLD_FROM
 import com.avi12.intellijsvelte.ui.style.Edges
 import com.avi12.intellijsvelte.ui.style.Part
 import com.avi12.intellijsvelte.ui.style.ScrollbarWidth
+import com.avi12.intellijsvelte.ui.style.SideBorders
 import com.avi12.intellijsvelte.ui.style.Style
 
 // What each painter needs of a resolved style, in plain values: no Swing here, so the mapping is tested alone.
@@ -14,26 +16,36 @@ internal data class BoxLook(
   val borderWidth: Int,
   val borderColor: Int?,
   val radius: Int,
-  val padding: Edges
+  val padding: Edges,
+  val isBorderless: Boolean = false,
+  /** Set when the sides differ; each then has its own width. */
+  val sides: SideBorders? = null
 ) {
   val hasOutline: Boolean
-    get() = borderWidth > 0
+    get() = sides?.let { it.widest > 0 } ?: (borderWidth > 0)
+
+  /** Whether the style says what the outline is, so the native one goes. */
+  val isOutlineAsked: Boolean
+    get() = hasOutline || radius > 0 || isBorderless
 
   /** Whether the native look has to be replaced by one that paints this box. */
   val isPainted: Boolean
     get() = background != null || hasOutline || radius > 0
 
   val isDefault: Boolean
-    get() = !isPainted && padding == Edges()
+    get() = !isPainted && !isBorderless && padding == Edges()
 
   companion object {
     fun from(style: Style) =
       BoxLook(
-        background = style.backgroundColor,
+        // A background picture is painted by the parent, with the color under it
+        background = style.backgroundColor.takeIf { style.effects.backgrounds.isEmpty() },
         borderWidth = style.appearance.borderWidth ?: 0,
         borderColor = style.appearance.borderColor,
         radius = style.appearance.borderRadius ?: 0,
-        padding = style.padding
+        padding = style.padding,
+        isBorderless = style.appearance.borderWidth == 0 && style.appearance.borderSides == null,
+        sides = style.appearance.borderSides?.over(style.appearance.borderWidth, style.appearance.borderColor)
       )
   }
 }
@@ -87,16 +99,21 @@ internal data class TextLook(
   val caret: Int?,
   val selectionBackground: Int?,
   val selectionForeground: Int?,
-  val placeholder: Int?
+  val placeholder: Int?,
+  val isPlaceholderItalic: Boolean = false,
+  val isPlaceholderBold: Boolean = false
 ) {
   companion object {
     fun from(style: Style): TextLook {
       val selection = style.part(Part.SELECTION)
+      val placeholder = style.part(Part.PLACEHOLDER)
       return TextLook(
         caret = style.appearance.caretColor,
         selectionBackground = selection.backgroundColor,
         selectionForeground = selection.color,
-        placeholder = style.part(Part.PLACEHOLDER).color
+        placeholder = placeholder.color,
+        isPlaceholderItalic = placeholder.isItalic == true,
+        isPlaceholderBold = (placeholder.fontWeight ?: 0) >= BOLD_FROM
       )
     }
   }

@@ -6,6 +6,7 @@ import type { Commit, Operation } from "#src/protocol/names/ops.js";
 import { HOST_STATES } from "#src/protocol/names/parts.js";
 import { createEngineStyler } from "#src/renderer/engine-styler.js";
 import { createImageAttributes } from "#src/renderer/image-attributes.js";
+import { createTextBoxes, isTextBoxed } from "#src/renderer/text-boxes.js";
 import { elementIdsOf, jsonValueSchema, snapshotOf, surfaceOperation, textOf } from "#src/renderer/tree-reads.js";
 import { createTreeRenderer, NodeType } from "#src/renderer/tree.js";
 import type { ElementNode, FragmentNode, TreeNode } from "#src/renderer/tree.js";
@@ -80,7 +81,8 @@ export function createOpsHost({ send, schedule = queueMicrotask }: OpsHostOption
       [...surfaces].flatMap(([fragment, surface]) =>
         snapshotOf({
           fragment,
-          surface
+          surface,
+          textBoxes
         })
       ),
     onSizeWanted: id => watchSize(id),
@@ -106,6 +108,12 @@ export function createOpsHost({ send, schedule = queueMicrotask }: OpsHostOption
     onProblem: message => console.warn(`intellij-svelte: ${message}`)
   });
 
+  const textBoxes = createTextBoxes({
+    newId: () => nextId++,
+    send: operation => push(operation),
+    style: operation => styler.push(operation)
+  });
+
   // The host reports the size of a surface's root and of every container as its `resize` event; the styler
   // re-resolves what the size decides. A handler the app added to the same event stays.
   function watchSize(id: number) {
@@ -127,8 +135,9 @@ export function createOpsHost({ send, schedule = queueMicrotask }: OpsHostOption
   }
 
   function flush() {
-    styler.flush();
+    // First: should the styles throw, the next change still schedules a commit
     isScheduled = false;
+    styler.flush();
     const ops = pending;
     pending = [];
     const roots = [...dirtySurfaces];
@@ -176,7 +185,8 @@ export function createOpsHost({ send, schedule = queueMicrotask }: OpsHostOption
 
   function syncChildren(element: ElementNode<number>) {
     const id = element.native;
-    const text = textOf(element.children);
+    const children = textBoxes.sync(element);
+    const text = isTextBoxed(element) ? "" : textOf(element.children);
     const hasTextChanged = (sentText.get(id) ?? "") !== text;
     if (hasTextChanged) {
       sentText.set(id, text);
@@ -188,7 +198,6 @@ export function createOpsHost({ send, schedule = queueMicrotask }: OpsHostOption
       });
     }
 
-    const children = elementIdsOf(element.children);
     const hasChildrenChanged = !sameIds({
       left: sentChildren.get(id) ?? [],
       right: children
@@ -201,6 +210,8 @@ export function createOpsHost({ send, schedule = queueMicrotask }: OpsHostOption
         children
       });
     }
+
+    return children;
   }
 
   function forget(node: TreeNode<number>) {
@@ -213,6 +224,7 @@ export function createOpsHost({ send, schedule = queueMicrotask }: OpsHostOption
       forget(child);
     }
 
+    textBoxes.forget(node.native);
     sentChildren.delete(node.native);
     sentText.delete(node.native);
     images.forget(node.native);
@@ -273,11 +285,11 @@ export function createOpsHost({ send, schedule = queueMicrotask }: OpsHostOption
       }
     },
     childrenChanged(element) {
-      syncChildren(element);
+      const children = syncChildren(element);
       styler.push({
         op: OpKind.CHILDREN,
         id: element.native,
-        children: elementIdsOf(element.children)
+        children
       });
     },
     fragmentChanged(fragment) {

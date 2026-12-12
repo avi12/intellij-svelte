@@ -29,7 +29,19 @@ internal object StyleMotions {
     val previous = state.target
     val from = node.style
     state.target = target
+    // `@starting-style` is where an element comes from the first time it shows, and each time `display: none` ends
+    val isShownAgain = previous.isHidden && !target.isHidden
+    val isAppearing = state.isUnstyled || isShownAgain
+    state.isUnstyled = false
     val isMoving = !target.transitions.isEmpty || target.animation != null
+    val entry = target.startingStyle.takeIf { isAppearing && isMoving && !ScreenReader.isActive() }
+    state.entry = entry
+    val isWaiting = entry != null && !node.component.isShowing
+    if (isWaiting) {
+      node.style = Motion.sample(target, entry, 0.0, 0.0).style
+      restyle(node)
+      return
+    }
     val isAnimated = isMoving && node.component.isShowing && !ScreenReader.isActive()
     if (!isAnimated) {
       node.style = target
@@ -37,7 +49,8 @@ internal object StyleMotions {
       return
     }
     val now = System.nanoTime()
-    state.from = from
+    state.from = entry ?: from
+    state.entry = null
     state.transitionStarted = now
     val isNewAnimation = target.animation != previous.animation
     if (isNewAnimation) {
@@ -46,14 +59,26 @@ internal object StyleMotions {
     begin(node, state)
   }
 
-  // A node that comes on screen again starts the animation its style asks for, which stopped when it left.
+  // A node that comes on screen again starts the animation its style asks for, which stopped when it left,
+  // and one that waited to be shown starts from its starting style.
   private fun watch(
     node: UiNode,
     state: MotionState
   ) {
     node.component.addHierarchyListener { event ->
       val isShown = event.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong() != 0L && node.component.isShowing
-      val shouldAnimate = isShown && state.target.animation != null
+      if (!isShown) {
+        return@addHierarchyListener
+      }
+      val entry = state.entry
+      val isEntrySet = entry != null
+      if (isEntrySet) {
+        state.entry = null
+        state.from = entry
+        state.transitionStarted = System.nanoTime()
+        state.animationStarted = state.transitionStarted
+      }
+      val shouldAnimate = entry != null || state.target.animation != null
       if (shouldAnimate) {
         begin(node, state)
       }
@@ -91,6 +116,8 @@ private class MotionState(
   val restyle: (UiNode) -> Unit
 ) {
   var target = Style()
+  var isUnstyled = true
+  var entry: Style? = null
   var from: Style? = null
   var transitionStarted = 0L
   var animationStarted = 0L

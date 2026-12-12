@@ -1,11 +1,11 @@
 package com.avi12.intellijsvelte.ui.widgets.layout
 
+import com.avi12.intellijsvelte.ui.paint.effects.EffectsPanel
 import java.awt.BorderLayout
 import java.awt.Dimension
 import java.awt.Rectangle
 import javax.swing.BoundedRangeModel
 import javax.swing.JComponent
-import javax.swing.JPanel
 import javax.swing.Scrollable
 import javax.swing.event.ChangeListener
 
@@ -14,7 +14,7 @@ private const val UNIT_INCREMENT = 16
 /** Holds a scroll pane's child at the width of the viewport, so its text wraps instead of scrolling sideways. */
 internal class FittedWidthView(
   content: JComponent
-) : JPanel(BorderLayout()),
+) : EffectsPanel(BorderLayout()),
   Scrollable {
   init {
     isOpaque = false

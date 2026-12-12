@@ -11,6 +11,8 @@ import com.intellij.ui.scale.JBUIScale
 import java.awt.Dimension
 import java.awt.Graphics
 import java.awt.Graphics2D
+import javax.accessibility.AccessibleContext
+import javax.accessibility.AccessibleRole
 import javax.swing.Icon
 import javax.swing.JComponent
 import kotlin.math.roundToInt
@@ -29,7 +31,7 @@ internal class SvgImageWidget : Widget() {
 /**
  * Draws a picture at the width it is given, never larger than it is by itself, with its aspect ratio kept. It asks
  * for no width of its own, so the layout decides the width and a wide diagram never widens a tool window; the height
- * it asks for follows the width.
+ * it asks for follows the width. A picture CSS gives a size asks for that size and fills it, enlarged if need be.
  */
 internal class ScaledPicture : JComponent() {
   private var natural: Icon? = null
@@ -81,18 +83,34 @@ internal class ScaledPicture : JComponent() {
   /** The size the picture is drawn at inside a width, in pixels; empty when there is no picture. */
   fun fitted(width: Int): Dimension {
     val picture = natural ?: return Dimension(0, 0)
-    val drawnWidth = minOf(width, picture.iconWidth).coerceAtLeast(1)
-    val drawnHeight = (drawnWidth.toDouble() * picture.iconHeight / picture.iconWidth.coerceAtLeast(1)).roundToInt()
+    val isStyled = isPreferredSizeSet
+    var widest = width
+    if (!isStyled) {
+      widest = minOf(width, picture.iconWidth)
+    }
+    val ratio = picture.iconHeight.toDouble() / picture.iconWidth.coerceAtLeast(1)
+    var tallest = Int.MAX_VALUE
+    if (isStyled) {
+      tallest = super.getPreferredSize().height
+    }
+    val drawnWidth = minOf(widest, (tallest / ratio).roundToInt()).coerceAtLeast(1)
+    val drawnHeight = (drawnWidth * ratio).roundToInt()
     return Dimension(drawnWidth, drawnHeight.coerceAtLeast(1))
   }
 
-  override fun getPreferredSize(): Dimension =
-    Dimension(
-      1,
-      fitted(width.coerceAtLeast(1)).height.takeIf { natural != null } ?: 0
-    )
+  override fun getPreferredSize(): Dimension {
+    if (isPreferredSizeSet) {
+      return super.getPreferredSize()
+    }
+    return Dimension(1, fitted(width.coerceAtLeast(1)).height.takeIf { natural != null } ?: 0)
+  }
 
-  override fun getMinimumSize(): Dimension = preferredSize
+  override fun getMinimumSize(): Dimension {
+    if (isMinimumSizeSet) {
+      return super.getMinimumSize()
+    }
+    return preferredSize
+  }
 
   override fun setBounds(
     x: Int,
@@ -107,6 +125,12 @@ internal class ScaledPicture : JComponent() {
       revalidate()
     }
   }
+
+  // A bare JComponent has no accessible context, so naming the picture would fail
+  override fun getAccessibleContext(): AccessibleContext =
+    accessibleContext ?: object : AccessibleJComponent() {
+      override fun getAccessibleRole() = AccessibleRole.ICON
+    }.also { accessibleContext = it }
 
   override fun paintComponent(graphics: Graphics) {
     val picture = source ?: return

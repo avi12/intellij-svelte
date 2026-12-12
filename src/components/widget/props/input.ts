@@ -1,4 +1,10 @@
-import type { NumberEvent, SelectedEvent, SelectedIndexEvent, ValueEvent } from "#src/protocol/names/widget-events.js";
+import type {
+  NumberEvent,
+  SelectedEvent,
+  SelectedIndexEvent,
+  SelectionRangeEvent,
+  ValueEvent
+} from "#src/protocol/names/widget-events.js";
 
 import type { ClickableProps, TextProps, WidgetProps } from "./base.ts";
 
@@ -58,6 +64,8 @@ export interface TextAreaProps extends WidgetProps {
   oninput?(event: ValueEvent): void;
   /** Called when the user presses Enter without Shift. */
   onsubmit?(event: ValueEvent): void;
+  /** Called when the caret or the selection moves. */
+  onselectionchange?(event: SelectionRangeEvent): void;
 }
 
 /** The props of `CheckBox`; its child is the text beside the box. */

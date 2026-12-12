@@ -5,6 +5,7 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.surface.SurfaceRegistry
+import com.avi12.intellijsvelte.ui.interaction.ControlEvents
 import com.avi12.intellijsvelte.ui.nodes.NodeRegistry
 import com.avi12.intellijsvelte.ui.nodes.RESIZE_EVENT
 import com.avi12.intellijsvelte.ui.nodes.SurfaceSizeReporter
@@ -37,7 +38,7 @@ internal class UiHost(
     message: JsonValue
   ) {
     val node = nodes[id] ?: error("No component has the id $id: it was disposed, or never created")
-    node.widget.receive(message)
+    ControlEvents.receive(node.widget, message)
   }
 
   /** The Swing component of one element, for a message that only one kind of widget answers. */

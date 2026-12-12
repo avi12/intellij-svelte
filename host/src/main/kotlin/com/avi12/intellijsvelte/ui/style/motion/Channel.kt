@@ -9,7 +9,10 @@ private const val BYTES_IN_COLOR = 4
 private const val BITS_IN_BYTE = 8
 
 /** What kind of number a [Channel] moves, which decides how two values blend. */
-internal enum class ChannelKind { LENGTH, COLOR }
+internal enum class ChannelKind { LENGTH, COLOR, SHARE }
+
+/** A share of one (`opacity`) moves in thousandths. */
+internal const val SHARE_STEPS = 1000
 
 /**
  * One thing of a [Style] that a transition or an animation can move: its key on the wire, how to read it and how to
@@ -92,6 +95,12 @@ internal enum class Channel(
     ChannelKind.COLOR,
     { it.backgroundColor },
     { style, value -> style.copy(backgroundColor = value) }
+  ),
+  OPACITY(
+    StyleKey.OPACITY,
+    ChannelKind.SHARE,
+    { (it.effects.opacity * SHARE_STEPS).roundToInt() },
+    { style, value -> style.copy(effects = style.effects.copy(opacity = value.toDouble() / SHARE_STEPS)) }
   );
 
   /** [from] to [to], [share] of the way (0 to 1; a curve may overshoot). */
@@ -103,6 +112,8 @@ internal enum class Channel(
     when (kind) {
       // A curve may overshoot, and a length is never under zero
       ChannelKind.LENGTH -> (from + (to - from) * share).roundToInt().coerceAtLeast(0)
+
+      ChannelKind.SHARE -> (from + (to - from) * share).roundToInt().coerceIn(0, SHARE_STEPS)
 
       ChannelKind.COLOR -> blendColor(from, to, share)
     }

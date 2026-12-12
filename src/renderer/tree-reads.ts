@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { OpKind } from "#src/protocol/names/ops.js";
 import type { EngineOperation } from "#src/renderer/engine-styler.js";
+import type { TextBoxes } from "#src/renderer/text-boxes.js";
 import { NodeType } from "#src/renderer/tree.js";
 import type { FragmentNode, TreeNode } from "#src/renderer/tree.js";
 
@@ -66,9 +67,17 @@ export function surfaceOperation({ fragment, surface }: { fragment: FragmentNode
  * A surface's tree as the operations that build it: what a swapped addon learns it from.
  *
  * @example
- *   const operations = snapshotOf({ fragment, surface });
+ *   const operations = snapshotOf({ fragment, surface, textBoxes });
  */
-export function snapshotOf({ fragment, surface }: { fragment: FragmentNode<number>; surface: string }) {
+export function snapshotOf({
+  fragment,
+  surface,
+  textBoxes
+}: {
+  fragment: FragmentNode<number>;
+  surface: string;
+  textBoxes: TextBoxes;
+}) {
   const operations: EngineOperation[] = [];
   const queue: TreeNode<number>[] = [...fragment.children];
   for (const node of queue) {
@@ -94,6 +103,7 @@ export function snapshotOf({ fragment, surface }: { fragment: FragmentNode<numbe
       }
     }
 
+    operations.push(...textBoxes.snapshotOf(id));
     queue.push(...node.children);
   }
 
@@ -102,7 +112,7 @@ export function snapshotOf({ fragment, surface }: { fragment: FragmentNode<numbe
       operations.push({
         op: OpKind.CHILDREN,
         id: node.native,
-        children: elementIdsOf(node.children)
+        children: textBoxes.childIdsOf(node.native)
       });
     }
   }

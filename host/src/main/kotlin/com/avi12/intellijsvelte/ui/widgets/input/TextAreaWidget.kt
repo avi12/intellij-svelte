@@ -44,7 +44,7 @@ internal class TextAreaWidget(
       mapOf(
         Attribute.VALUE to { setValue(area, it) },
         Attribute.ROWS to { area.rows = it.intOrNull() ?: 0 },
-        Attribute.PLACEHOLDER to { area.emptyText.text = it.stringOrNull().orEmpty() },
+        Attribute.PLACEHOLDER to { paint.setPlaceholder(it.stringOrNull().orEmpty()) },
         Attribute.IS_SUBMITTED_ON_ENTER to { isSubmittedOnEnter = it.booleanOrNull() == true },
         Attribute.IS_READ_ONLY to { area.isEditable = it.booleanOrNull() != true }
       )

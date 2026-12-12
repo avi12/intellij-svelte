@@ -9,6 +9,7 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.ui.style.cursor.CursorKind
 import com.avi12.intellijsvelte.ui.style.cursor.Cursors
+import com.avi12.intellijsvelte.ui.style.effects.Effects
 import com.avi12.intellijsvelte.ui.style.motion.Animation
 import com.avi12.intellijsvelte.ui.style.motion.Transitions
 
@@ -53,6 +54,11 @@ internal data class Style(
   val rowGap: Int = 0,
   val columnGap: Int = 0,
   val columnWeights: List<Double> = listOf(1.0),
+  /** `grid-template-rows`: empty when the rows take what they need, the last one the spare height. */
+  val rowWeights: List<Double> = emptyList(),
+  val gridAreas: List<List<String>> = emptyList(),
+  val wrap: Wrap = Wrap.NOWRAP,
+  val placement: Placement = Placement(),
   val alignItems: Alignment = Alignment.STRETCH,
   val alignSelf: Alignment? = null,
   val justifyContent: Alignment = Alignment.START,
@@ -74,7 +80,14 @@ internal data class Style(
   val isItalic: Boolean? = null,
   val fontFamily: String? = null,
   val appearance: Appearance = Appearance(),
+  val effects: Effects = Effects(),
   val cursor: CursorKind? = null,
+  /** The font file of an `@font-face` that names the family. */
+  val fontFile: String? = null,
+  /** What the element moves from when it first shows (`@starting-style`). */
+  val startingStyle: Style? = null,
+  /** The text a `::before` or `::after` generates. */
+  val content: String? = null,
   val transitions: Transitions = Transitions(),
   val animation: Animation? = null,
   val parts: Map<Part, Style> = emptyMap()
@@ -86,7 +99,8 @@ internal data class Style(
     get() = display == Display.NONE
 
   val hasFont: Boolean
-    get() = listOf(fontWeight, fontSize, isItalic, fontFamily, appearance.isUnderlined).any { it != null }
+    get() =
+      listOf(fontWeight, fontSize, isItalic, fontFamily).any { it != null } || appearance.hasFontAttributes
 
   val hasSize: Boolean
     get() = listOf(width, height, minWidth, minHeight, maxWidth, maxHeight).any { it != null } || hasWidthShare
@@ -115,7 +129,8 @@ internal data class Style(
         default: T
       ): T = values.firstOrNull { name(it) == json.member(key).stringOrNull() } ?: default
 
-      val columns = json.member(StyleKey.GRID_COLUMNS).itemsOrEmpty().mapNotNull { trackWeight(it.stringOrNull()) }
+      fun tracks(key: String) = json.member(key).itemsOrEmpty().mapNotNull { trackWeight(it.stringOrNull()) }
+      val columns = tracks(StyleKey.GRID_COLUMNS)
       return Style(
         display = keyword(StyleKey.DISPLAY, Display.entries, Display::wireName, Display.BLOCK),
         direction = keyword(StyleKey.FLEX_DIRECTION, Direction.entries, Direction::wireName, Direction.ROW),
@@ -123,6 +138,10 @@ internal data class Style(
         rowGap = int(StyleKey.ROW_GAP) ?: 0,
         columnGap = int(StyleKey.COLUMN_GAP) ?: 0,
         columnWeights = columns.ifEmpty { listOf(1.0) },
+        rowWeights = tracks(StyleKey.GRID_ROWS),
+        gridAreas = Placement.areasOf(json),
+        wrap = Placement.wrapOf(json),
+        placement = Placement.parse(json),
         alignItems = keyword(StyleKey.ALIGN_ITEMS, Alignment.entries, Alignment::wireName, Alignment.STRETCH),
         alignSelf = Alignment.entries.firstOrNull { it.wireName == json.member(StyleKey.ALIGN_SELF).stringOrNull() },
         justifyContent = keyword(StyleKey.JUSTIFY_CONTENT, Alignment.entries, Alignment::wireName, Alignment.START),
@@ -144,7 +163,11 @@ internal data class Style(
         isItalic = json.member(StyleKey.FONT_STYLE).stringOrNull()?.let { it == "italic" },
         fontFamily = json.member(StyleKey.FONT_FAMILY).stringOrNull()?.takeIf { it.isNotBlank() },
         appearance = Appearance.parse(json),
+        effects = Effects.parse(json),
         cursor = Cursors.parse(json.member(StyleKey.CURSOR).stringOrNull()),
+        content = json.member(StyleKey.CONTENT).stringOrNull(),
+        fontFile = json.member(StyleKey.FONT_FILE).stringOrNull(),
+        startingStyle = (json.member(StyleKey.STARTING_STYLE) as? JsonObject)?.let(::parse),
         transitions = Transitions.parse(json),
         animation = Animation.parse(json),
         parts = Part.entries.mapNotNull { part -> partOf(json, part) }.toMap()

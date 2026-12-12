@@ -3,6 +3,7 @@ package com.avi12.intellijsvelte.ui.widgets.layout
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.layout.FlexLayout
 import com.avi12.intellijsvelte.ui.layout.LayoutPlanner
+import com.avi12.intellijsvelte.ui.layout.PaintOrder
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.style.Style
 import javax.swing.JComponent
@@ -17,15 +18,22 @@ internal class FlexChildren(
       refresh()
     }
   private var children = emptyList<UiNode>()
+  private var isReordered = false
+  private val generated = GeneratedContent(container)
 
   fun change(
     edits: List<ChildEdit<UiNode>>,
     next: List<UiNode>
   ) {
-    children = next
     val isOtherLayout = container.layout !is FlexLayout
     if (isOtherLayout) {
       container.layout = FlexLayout()
+    }
+    // Edits name markup positions, which generated content and a paint order may have moved
+    generated.detach()
+    if (isReordered) {
+      children.forEachIndexed { index, child -> container.setComponentZOrder(child.component, index) }
+      isReordered = false
     }
     for (edit in edits) {
       when (edit) {
@@ -33,14 +41,34 @@ internal class FlexChildren(
         is ChildEdit.Insert -> container.add(edit.item.component, null, edit.index)
       }
     }
+    children = next
     refresh()
   }
 
   fun refresh() {
     val layout = container.layout as? FlexLayout ?: return
-    val cells = LayoutPlanner.plan(style, children.map { it.style })
-    children.forEachIndexed { index, child -> layout.setCell(child.component, cells[index]) }
+    val shown = generated.attach(style, children)
+    val styles = shown.map { it.style }
+    val cells = LayoutPlanner.plan(style, styles)
+    layout.panel = style
+    shown.forEachIndexed { index, child -> layout.setCell(child.component, cells[index]) }
+    stack(shown, styles)
     container.revalidate()
     container.repaint()
+  }
+
+  // Swing paints the last child first, so the top one goes first
+  private fun stack(
+    shown: List<UiNode>,
+    styles: List<Style>
+  ) {
+    val isStacked = PaintOrder.isReordered(styles)
+    val isMetDifferent = !isStacked && !isReordered
+    if (isMetDifferent) {
+      return
+    }
+    val order = PaintOrder.bottomToTop(styles).reversed().takeIf { isStacked } ?: styles.indices.toList()
+    order.forEachIndexed { position, index -> container.setComponentZOrder(shown[index].component, position) }
+    isReordered = isStacked
   }
 }

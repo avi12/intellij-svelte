@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.ui.widgets.layout
 
+import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.ui.Attribute
@@ -48,6 +49,12 @@ internal class TabsWidget(
   override val attributes: Map<String, AttributeSetter>
     get() =
       mapOf(
+        Attribute.IS_UNDERLINED to {
+          val isWanted = it.booleanOrNull() == true
+          if (isWanted) {
+            underlineTabs(component)
+          }
+        },
         Attribute.SELECTED_INDEX to {
           wantedIndex = it.intOrNull()
           select()

@@ -15,6 +15,7 @@ import com.avi12.intellijsvelte.ui.paint.TextInputPaint
 import com.avi12.intellijsvelte.ui.paint.TextLook
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.wire.Field
+import javax.swing.JComponent
 import javax.swing.JSpinner
 import javax.swing.SpinnerNumberModel
 
@@ -32,6 +33,10 @@ internal class NumberFieldWidget(
         Attribute.STEP to { model.stepSize = it.doubleOrNull() ?: 1.0 },
         Attribute.VALUE to ::setValue
       )
+
+  // Colors and fonts belong to the box the number is typed in, not to the spinner around it
+  override val control: JComponent
+    get() = (component.editor as? JSpinner.DefaultEditor)?.textField ?: component
 
   private val paint = (component.editor as? JSpinner.DefaultEditor)?.textField?.let(::TextInputPaint)
 

@@ -16,9 +16,10 @@ internal fun gridSegments(
   items: List<GridItem>,
   isRow: Boolean
 ): List<Segment> {
-  val count = items.maxOf { it.index(isRow) } + 1
+  val count = items.maxOf { it.index(isRow) + it.span(isRow) }
   return List(count) { index ->
-    val members = items.filter { it.index(isRow) == index }
+    // A child across several tracks sizes none of them on its own
+    val members = items.filter { it.index(isRow) == index && it.span(isRow) == 1 }
     Segment(
       preferred = members.maxOfOrNull { it.preferred.along(isRow) } ?: 0,
       minimum = members.maxOfOrNull { it.minimum.along(isRow) } ?: 0,
@@ -36,6 +37,8 @@ internal fun segmentStarts(
 ): List<Int> = lengths.indices.map { index -> first + (0 until index).sumOf { lengths[it] + segments[it].margin } }
 
 private fun GridItem.index(isRow: Boolean) = cell.column.takeIf { isRow } ?: cell.row
+
+internal fun GridItem.span(isRow: Boolean) = cell.columnSpan.takeIf { isRow } ?: cell.rowSpan
 
 private fun GridItem.weight(isRow: Boolean) = cell.weightX.takeIf { isRow } ?: cell.weightY
 

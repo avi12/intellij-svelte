@@ -3,11 +3,13 @@ package com.avi12.intellijsvelte.ui.nodes
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.interaction.ControlEvents
 import com.avi12.intellijsvelte.ui.interaction.Interactions
 import com.avi12.intellijsvelte.ui.ops.ChildrenDiff
 import com.avi12.intellijsvelte.ui.paint.HostStateReporter
 import com.avi12.intellijsvelte.ui.style.StyleApplier
 import com.avi12.intellijsvelte.ui.style.cursor.DisabledCursor
+import com.avi12.intellijsvelte.ui.tooltips.Tooltips
 import com.avi12.intellijsvelte.ui.widgets.PressForwarding
 import com.avi12.intellijsvelte.ui.widgets.WidgetFactory
 
@@ -35,6 +37,7 @@ internal class NodeRegistry(
     (node.widget as? CellOwner)?.let { cellOwners[id] = it }
     StyleApplier.applyCursor(node)
     HostStateReporter.install(node.widget.control) { name, payload -> emit(node, name, payload) }
+    ControlEvents.install(node.widget) { name, payload -> emit(node, name, payload) }
     PressForwarding.install(node.widget.control)
     DisabledCursor.install(node.widget.control)
   }
@@ -69,6 +72,7 @@ internal class NodeRegistry(
     // Swing cursors are per component, and a part the widget just adopted has none of its own yet
     StyleApplier.applyCursor(node)
     next.forEach(StyleApplier::applyCursor)
+    next.forEach(Tooltips::inherit)
   }
 
   fun disposeAll() = nodes.keys.toList().forEach(::dispose)

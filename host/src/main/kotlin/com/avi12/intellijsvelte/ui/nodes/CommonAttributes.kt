@@ -7,6 +7,7 @@ import com.avi12.intellijsvelte.ui.Attribute
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.StyleApplier
+import com.avi12.intellijsvelte.ui.style.effects.TextBox
 import com.avi12.intellijsvelte.ui.style.motion.StyleMotions
 import com.avi12.intellijsvelte.ui.tooltips.Tooltips
 
@@ -38,6 +39,7 @@ internal class CommonAttributes(
           StyleApplier.apply(painted)
           Tooltips.apply(painted)
           painted.widget.styleChanged(painted.style)
+          TextBox.apply(painted)
           onHintsChanged(painted)
         }
       }

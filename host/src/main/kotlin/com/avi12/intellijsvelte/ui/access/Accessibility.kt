@@ -21,7 +21,8 @@ internal object Accessibility {
       return
     }
     node.accessible = after
-    val context = node.widget.control.accessibleContext
+    // A bare JComponent has none until its class gives it one
+    val context = node.widget.control.accessibleContext ?: return
     context.accessibleName = AccessibleNames.name(after)
     context.accessibleDescription = AccessibleNames.description(after)
     val canAnnounce = AccessibleNames.shouldAnnounce(before, after) && AccessibleAnnouncerUtil.isAnnouncingAvailable()

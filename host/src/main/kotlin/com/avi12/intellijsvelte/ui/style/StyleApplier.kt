@@ -4,22 +4,22 @@ import com.avi12.intellijsvelte.ui.Tag
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.style.cursor.CursorKind
 import com.avi12.intellijsvelte.ui.style.cursor.Cursors
+import com.avi12.intellijsvelte.ui.style.effects.TextBox
 import com.avi12.intellijsvelte.ui.widgets.button.StyledButton
 import com.intellij.util.ui.JBUI
 import java.awt.Color
 import java.awt.Font
-import java.awt.font.TextAttribute
 import javax.swing.JComponent
 import javax.swing.SwingUtilities
 
-private const val BOLD_FROM = 600
-private val UNDERLINED = mapOf(TextAttribute.UNDERLINE to TextAttribute.UNDERLINE_ON)
+internal const val BOLD_FROM = 600
 
 /** Paints a node with what the stylesheets resolved for it: color, font, size and whether it shows. */
 internal object StyleApplier {
   fun apply(node: UiNode) {
     val style = node.style
     updateVisibility(node)
+    TextBox.strip(node.component)
     val control = node.widget.control
     val look = node.look
     // A tab's colors paint its strip, not the panel that is its page: the `tabs` parent reads them
@@ -29,6 +29,7 @@ internal object StyleApplier {
     }
     font(control, look, style)
     sizes(node.component, look, style)
+    ElementStyle.apply(node)
     applyCursor(node)
   }
 
@@ -104,8 +105,9 @@ internal object StyleApplier {
     val flags = Font.BOLD.takeIf { isBold }.orPlain() or Font.ITALIC.takeIf { isItalic }.orPlain()
     val size = style.fontSize?.let { JBUI.scaleFontSize(it.toFloat()).toFloat() } ?: base.size2D
     val family = EditorFont.familyOf(style.fontFamily) ?: base.family
-    val font = Font(family, flags, base.size).deriveFont(size)
-    return font.takeIf { style.appearance.isUnderlined != true } ?: font.deriveFont(UNDERLINED)
+    val own = style.fontFile?.let(FontFiles::load)?.deriveFont(flags, size)
+    val font = own ?: Font(family, flags, base.size).deriveFont(size)
+    return FontAttributes.apply(font, style.appearance)
   }
 
   private fun sizes(

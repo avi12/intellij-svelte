@@ -7,12 +7,14 @@ import com.avi12.intellijsvelte.ui.layout.FlexLayout
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.paint.BoxLook
 import com.avi12.intellijsvelte.ui.paint.BoxPainter
+import com.avi12.intellijsvelte.ui.paint.effects.EffectsPainter
 import com.avi12.intellijsvelte.ui.style.SizedByStyle
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.bounded
 import com.avi12.intellijsvelte.ui.style.resized
 import com.intellij.ui.components.JBPanel
 import java.awt.Dimension
+import java.awt.Graphics
 import javax.swing.JComponent
 
 /** A panel lays its children out by its own style and theirs: see [FlexChildren]. */
@@ -46,6 +48,20 @@ internal class StyledPanel :
   }
 
   override fun getPreferredSize(): Dimension = bounded(super.getPreferredSize(), sizes)
+
+  // As [EffectsPanel] does, which this class cannot extend: a running IDE cannot change a class's superclass
+  override fun paintChildren(g: Graphics) {
+    if (EffectsPainter.hasEffects(this)) {
+      EffectsPainter.paintChildren(this, g)
+    } else {
+      super.paintChildren(g)
+    }
+  }
+
+  override fun isPaintingOrigin(): Boolean = EffectsPainter.hasEffects(this)
+
+  // Positioned children may overlap, so a repaint of one must repaint what lies over it
+  override fun isOptimizedDrawingEnabled(): Boolean = (layout as? FlexLayout)?.hasPositioned != true
 
   override fun getMinimumSize(): Dimension = styled(super.getMinimumSize(), sizes?.minWidth, sizes?.minHeight)
 

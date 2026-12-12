@@ -6,11 +6,13 @@ import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.Widget
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
+import com.avi12.intellijsvelte.ui.paint.effects.EffectsPainter
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.StyleKey
 import com.avi12.intellijsvelte.ui.style.motion.Transition
 import com.intellij.util.ui.accessibility.ScreenReader
 import java.awt.Dimension
+import java.awt.Graphics
 import javax.swing.JPanel
 import javax.swing.Timer
 import kotlin.math.roundToInt
@@ -78,6 +80,17 @@ internal class RevealPanel : JPanel(null) {
     revalidate()
     repaint()
   }
+
+  // As [EffectsPanel] does, which this class cannot extend: a running IDE cannot change a class's superclass
+  override fun paintChildren(g: Graphics) {
+    if (EffectsPainter.hasEffects(this)) {
+      EffectsPainter.paintChildren(this, g)
+    } else {
+      super.paintChildren(g)
+    }
+  }
+
+  override fun isPaintingOrigin(): Boolean = EffectsPainter.hasEffects(this)
 
   override fun getPreferredSize(): Dimension {
     val natural = components.firstOrNull()?.preferredSize ?: return Dimension()

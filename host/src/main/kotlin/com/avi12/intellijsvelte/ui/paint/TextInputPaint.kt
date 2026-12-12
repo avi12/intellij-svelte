@@ -16,7 +16,7 @@ internal class TextInputPaint(
   private val selectionBackground = input.selectionColor
   private val selectionForeground = input.selectedTextColor
   private var placeholder = ""
-  private var placeholderColor: Int? = null
+  private var look: TextLook? = null
 
   fun setPlaceholder(text: String) {
     placeholder = text
@@ -27,18 +27,21 @@ internal class TextInputPaint(
     input.caretColor = look.caret?.let { Color(it, true) } ?: caret
     input.selectionColor = look.selectionBackground?.let { Color(it, true) } ?: selectionBackground
     input.selectedTextColor = look.selectionForeground?.let { Color(it, true) } ?: selectionForeground
-    placeholderColor = look.placeholder
+    this.look = look
     showPlaceholder()
   }
 
   private fun showPlaceholder() {
     val emptyText = (input as? ComponentWithEmptyText)?.emptyText ?: return
-    val color = placeholderColor
-    val isDefaultColor = color == null
-    if (isDefaultColor) {
+    val color = look?.placeholder
+    val bold = SimpleTextAttributes.STYLE_BOLD.takeIf { look?.isPlaceholderBold == true } ?: 0
+    val italic = SimpleTextAttributes.STYLE_ITALIC.takeIf { look?.isPlaceholderItalic == true } ?: 0
+    val isDefaultLook = color == null && bold == 0 && italic == 0
+    if (isDefaultLook) {
       emptyText.setText(placeholder)
       return
     }
-    emptyText.setText(placeholder, SimpleTextAttributes(SimpleTextAttributes.STYLE_PLAIN, Color(color, true)))
+    val foreground = color?.let { Color(it, true) } ?: SimpleTextAttributes.GRAYED_ATTRIBUTES.fgColor
+    emptyText.setText(placeholder, SimpleTextAttributes(bold or italic, foreground))
   }
 }

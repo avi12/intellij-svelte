@@ -5,6 +5,7 @@ import com.avi12.intellijsvelte.ui.Attribute
 import com.avi12.intellijsvelte.ui.AttributeSetter
 import com.avi12.intellijsvelte.ui.UiNode
 import com.avi12.intellijsvelte.ui.WidgetContext
+import com.avi12.intellijsvelte.ui.paint.effects.EffectsPanel
 import com.avi12.intellijsvelte.ui.widgets.layout.PanelWidget
 import com.avi12.intellijsvelte.ui.widgets.layout.StyledPanel
 import com.intellij.util.ui.UIUtil
@@ -14,7 +15,6 @@ import java.awt.Component
 import java.awt.Container
 import java.awt.Dimension
 import javax.swing.JComponent
-import javax.swing.JPanel
 import javax.swing.plaf.UIResource
 
 /** What the app drew for one row of a list, tree or table: a panel the control paints in place of plain text. */
@@ -61,7 +61,7 @@ internal class CellStore {
 }
 
 /** The one panel a renderer returns: it holds the cell of the row being painted, over the row's own background. */
-internal class CellFrame : JPanel(BorderLayout()) {
+internal class CellFrame : EffectsPanel(BorderLayout()) {
   fun hold(
     content: JComponent,
     background: Color?

@@ -12,6 +12,7 @@ import com.avi12.intellijsvelte.ui.WidgetContext
 import com.avi12.intellijsvelte.ui.ops.ChildEdit
 import com.avi12.intellijsvelte.ui.paint.BoxLook
 import com.avi12.intellijsvelte.ui.paint.ButtonPainter
+import com.avi12.intellijsvelte.ui.paint.effects.EffectsPainter
 import com.avi12.intellijsvelte.ui.style.SizedByStyle
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.bounded
@@ -20,6 +21,7 @@ import com.avi12.intellijsvelte.ui.widgets.layout.FlexChildren
 import com.intellij.ide.ui.laf.darcula.ui.DarculaButtonUI
 import com.intellij.util.ui.JBUI
 import java.awt.Dimension
+import java.awt.Graphics
 import javax.swing.JButton
 
 /** The IDE's button, showing its text and icon, or the components the app puts inside it. */
@@ -72,6 +74,16 @@ internal class StyledButton :
     sizes = style
     revalidate()
   }
+
+  override fun paintChildren(g: Graphics) {
+    if (EffectsPainter.hasEffects(this)) {
+      EffectsPainter.paintChildren(this, g)
+    } else {
+      super.paintChildren(g)
+    }
+  }
+
+  override fun isPaintingOrigin(): Boolean = EffectsPainter.hasEffects(this)
 
   override fun getPreferredSize(): Dimension {
     val own = super.getPreferredSize()

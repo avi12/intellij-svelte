@@ -31,7 +31,8 @@ internal enum class FillMode(
 /** One step of a `@keyframes` rule: [offset] percent through a run, and the values it sets. */
 internal data class Keyframe(
   val offset: Double,
-  val values: Map<Channel, Int>
+  val values: Map<Channel, Int>,
+  val poses: Map<EffectTrack, Pose> = emptyMap()
 )
 
 /** What an animation shows, and whether it is over. */

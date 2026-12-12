@@ -27,9 +27,28 @@ internal object Motion {
       style = channel.write(style, movement)
       isPending = true
     }
+    for (track in EffectTrack.entries) {
+      val movement = movementOf(track, from, target, transitionElapsed) ?: continue
+      style = movement.applyTo(style)
+      isPending = true
+    }
     val animation = target.animation ?: return MotionSample(style, !isPending)
     val sample = animation.sample(animationElapsed, style)
     return MotionSample(sample.style, !isPending && sample.isFinished)
+  }
+
+  // The pose of [track] on its way from [from], or null when it is not moving.
+  private fun movementOf(
+    track: EffectTrack,
+    from: Style?,
+    target: Style,
+    elapsed: Double
+  ): Pose? {
+    val start = track.of(from ?: return null)
+    val end = track.of(target)
+    val transition = track.keys.firstNotNullOfOrNull(target.transitions::of) ?: return null
+    val isMoving = start != end && !transition.isDoneAt(elapsed)
+    return start.blend(end, transition.progressAt(elapsed)).takeIf { isMoving }
   }
 
   // Where [channel] is [elapsed] milliseconds into its transition from [from], or null when it is not moving.

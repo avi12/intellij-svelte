@@ -1,0 +1,31 @@
+package com.avi12.intellijsvelte.ui.style
+
+import com.intellij.util.ui.JBUI
+import java.awt.Font
+import java.awt.font.TextAttribute
+
+/** `text-decoration` and `letter-spacing`, which Swing keeps in the font itself. */
+internal object FontAttributes {
+  fun apply(
+    font: Font,
+    appearance: Appearance
+  ): Font {
+    val attributes = HashMap<TextAttribute, Any>()
+    val isUnderlined = appearance.isUnderlined == true
+    if (isUnderlined) {
+      attributes[TextAttribute.UNDERLINE] = TextAttribute.UNDERLINE_ON
+    }
+    val isStruckThrough = appearance.isStruckThrough == true
+    if (isStruckThrough) {
+      attributes[TextAttribute.STRIKETHROUGH] = TextAttribute.STRIKETHROUGH_ON
+    }
+    // Swing counts tracking in ems of the font, CSS in pixels
+    appearance.letterSpacing?.let {
+      attributes[TextAttribute.TRACKING] = (it * JBUI.pixScale(1f) / font.size2D).toFloat()
+    }
+    if (attributes.isEmpty()) {
+      return font
+    }
+    return font.deriveFont(attributes)
+  }
+}

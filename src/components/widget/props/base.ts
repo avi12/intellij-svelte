@@ -10,6 +10,10 @@ export type LiveMode = "assertive" | "polite";
 
 /** What every component takes. */
 export interface WidgetProps extends InteractionProps {
+  /** Called when it gets the keyboard. */
+  onfocus?(): void;
+  /** Called when the keyboard leaves it. */
+  onblur?(): void;
   /** Whether the user can use it; a disabled component is shown dimmed. */
   isEnabled?: boolean;
   /** Whether it is shown at all. */

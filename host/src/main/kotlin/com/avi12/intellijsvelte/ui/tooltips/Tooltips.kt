@@ -9,9 +9,27 @@ private const val TOOLTIP_MAX_WIDTH = 360
 
 /** The IDE's tooltip of a component, its text wrapped where it is wider than the `::-intellij-tooltip` part's `max-width`. */
 internal object Tooltips {
+  /** Shows the node's tooltip, or else its closest ancestor's, as HTML does, here and on what is inside. */
   fun apply(node: UiNode) {
+    show(node, textOf(node))
+    node.children.filter { it.tooltip == null }.forEach(::apply)
+  }
+
+  /** For a node that just got a parent: a tooltip above it now covers it too. */
+  fun inherit(node: UiNode) {
+    val isCovered = textOf(node) != null
+    if (isCovered) {
+      apply(node)
+    }
+  }
+
+  private fun textOf(node: UiNode) = generateSequence(node) { it.parent }.firstNotNullOfOrNull { it.tooltip }
+
+  private fun show(
+    node: UiNode,
+    text: String?
+  ) {
     val control = node.widget.control
-    val text = node.tooltip
     val maxWidth =
       JBUI.scale(
         node.style

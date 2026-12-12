@@ -3,11 +3,14 @@ package com.avi12.intellijsvelte.ui.layout
 import com.avi12.intellijsvelte.ui.style.Alignment
 import com.intellij.util.ui.JBUI
 import java.awt.GridBagConstraints
+import java.awt.Insets
 
 internal fun Cell.toConstraints(): GridBagConstraints {
   val constraints = GridBagConstraints()
   constraints.gridx = column
   constraints.gridy = row
+  constraints.gridwidth = columnSpan
+  constraints.gridheight = rowSpan
   constraints.weightx = weightX
   constraints.weighty = weightY
   constraints.fill =
@@ -19,8 +22,14 @@ internal fun Cell.toConstraints(): GridBagConstraints {
     }
   constraints.anchor = anchor.toGridBagAnchor()
   constraints.insets = JBUI.insets(insets.top, insets.left, insets.bottom, insets.right)
+  if (isOutOfFlow) {
+    // Insets that more than cancel its size: the grid makes no room for it
+    constraints.insets = Insets(-OUT_OF_FLOW_ROOM, -OUT_OF_FLOW_ROOM, -OUT_OF_FLOW_ROOM, -OUT_OF_FLOW_ROOM)
+  }
   return constraints
 }
+
+private const val OUT_OF_FLOW_ROOM = 1_000_000
 
 // A stretch has already filled the cell; where it would sit otherwise is the start.
 private fun CellAnchor.toGridBagAnchor(): Int =

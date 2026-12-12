@@ -3,11 +3,15 @@ package com.avi12.intellijsvelte.ui.style.motion
 import com.avi12.intellijsvelte.json.JsonReader
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.StyleKey
+import com.avi12.intellijsvelte.ui.style.effects.Filter
+import com.avi12.intellijsvelte.ui.style.effects.TransformStep
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+
+private const val CLOSE = 0.001
 
 class MotionTest {
   private fun parse(text: String) = Style.parse(JsonReader(text).readDocument())
@@ -134,5 +138,34 @@ class MotionTest {
         ?.values
         ?.keys
     )
+  }
+
+  @Test
+  fun `transforms and filters blend, the missing side doing nothing`() {
+    val moving = "\"transitions\":[\"all 100 0 0 1 1 0\"]"
+    val from = parse("""{$moving}""")
+    val to = parse("""{"rotate":["rotate 90"],"filter":["blur 8"],$moving}""")
+    val half = Motion.sample(to, from, 50.0, 0.0).style.effects
+    val turned = half.transform.steps.single() as TransformStep.Rotate
+    val blurred = half.filters.single() as Filter.Blurred
+    assertEquals(45.0, turned.degrees, CLOSE)
+    assertEquals(4.0, blurred.radius, CLOSE)
+  }
+
+  @Test
+  fun `keyframes move a transform from the style to the step`() {
+    val frames = """"keyframes":{"100":{"transform":["scale 3 3"]}}"""
+    val style = parse("""{"animationDuration":100,$linear,$frames}""")
+    val half = Motion.sample(style, null, 0.0, 50.0).style.effects
+    val scaled = half.transform.steps.single() as TransformStep.Scale
+    assertEquals(2.0, scaled.x, CLOSE)
+  }
+
+  @Test
+  fun `a starting style is what the entry moves from`() {
+    val style = parse("""{"opacity":1,"startingStyle":{"opacity":0},"transitions":["opacity 100 0 0 1 1 0"]}""")
+    val entry = requireNotNull(style.startingStyle)
+    val half = Motion.sample(style, entry, 50.0, 0.0).style
+    assertEquals(0.5, half.effects.opacity)
   }
 }

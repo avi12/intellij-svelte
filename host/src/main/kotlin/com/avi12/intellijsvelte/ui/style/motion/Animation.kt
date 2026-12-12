@@ -10,6 +10,7 @@ import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.StyleKey
 import kotlin.math.floor
+import kotlin.math.roundToInt
 
 private const val FULL = 100.0
 private const val INFINITE = "infinite"
@@ -80,13 +81,41 @@ internal data class Animation(
     base: Style
   ): Style {
     val percent = share * FULL
+    val moved =
+      frames
+        .flatMap { it.values.keys }
+        .distinct()
+        .fold(base) { style, channel ->
+          val value = valueAt(channel, percent, channel.read(base))
+          value?.let { channel.write(style, it) } ?: style
+        }
     return frames
-      .flatMap { it.values.keys }
+      .flatMap { it.poses.keys }
       .distinct()
-      .fold(base) { style, channel ->
-        val value = valueAt(channel, percent, channel.read(base))
-        value?.let { channel.write(style, it) } ?: style
-      }
+      .fold(moved) { style, track -> poseAt(track, percent, track.of(base)).applyTo(style) }
+  }
+
+  // The pose of [track] at [percent], the base pose standing for a missing first or last keyframe.
+  private fun poseAt(
+    track: EffectTrack,
+    percent: Double,
+    base: Pose
+  ): Pose {
+    val points = frames.mapNotNull { frame -> frame.poses[track]?.let { frame.offset to it } }.toMutableList()
+    if (points.none { it.first == 0.0 }) {
+      points.add(0, 0.0 to base)
+    }
+    if (points.none { it.first == FULL }) {
+      points.add(FULL to base)
+    }
+    val before = points.last { it.first <= percent }
+    val after = points.first { it.first >= percent }
+    val span = after.first - before.first
+    val isInstant = span <= 0.0
+    if (isInstant) {
+      return after.second
+    }
+    return before.second.blend(after.second, easing.progress((percent - before.first) / span))
   }
 
   // The value of [channel] at [percent]: between the keyframes that set it, the base value standing for a missing
@@ -149,7 +178,9 @@ internal data class Animation(
         .mapNotNull { (offset, step) ->
           val at = offset.toDoubleOrNull() ?: return@mapNotNull null
           val values = valuesOf(step)
-          Keyframe(at, values).takeIf { values.isNotEmpty() }
+          val poses = EffectTrack.posesOf(step)
+          val isEmpty = values.isEmpty() && poses.isEmpty()
+          Keyframe(at, values, poses).takeUnless { isEmpty }
         }.sortedBy { it.offset }
     }
 
@@ -162,6 +193,7 @@ internal data class Animation(
             when (channel.kind) {
               ChannelKind.LENGTH -> value.intOrNull()
               ChannelKind.COLOR -> Style.parseColor(value.stringOrNull())
+              ChannelKind.SHARE -> value.doubleOrNull()?.let { (it * SHARE_STEPS).roundToInt() }
             }
           number?.let { channel to it }
         }.toMap()

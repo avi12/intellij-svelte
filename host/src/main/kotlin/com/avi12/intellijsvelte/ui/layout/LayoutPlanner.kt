@@ -24,8 +24,14 @@ internal data class Cell(
   val anchor: CellAnchor,
   val insets: Edges,
   /** The child's own style: what the layout still resolves against the panel (a width in percent). */
-  val style: Style = Style()
-)
+  val style: Style = Style(),
+  val columnSpan: Int = 1,
+  val rowSpan: Int = 1
+) {
+  /** `position: absolute`: the layout leaves it out, and places it in the panel by its offsets afterwards. */
+  val isOutOfFlow: Boolean
+    get() = style.placement.isOutOfFlow
+}
 
 /** What a child asks along one axis of its cell. */
 private data class Slot(
@@ -36,20 +42,35 @@ private data class Slot(
 
 /**
  * Turns a panel's CSS and its children's into cells. `display: flex` lays children along `flex-direction`
- * (a row by default), `block` stacks them, `grid` fills `grid-template-columns` row by row. A child with
+ * (a row by default), `block` stacks them, `grid` is planned by [GridPlanner]. A child with
  * `flex-grow` shares the spare space; when none grows, `justify-content` packs the children at the start, the
  * middle or the end, by giving the spare space to the cell at the other side of them.
  */
 internal object LayoutPlanner {
+  /** One cell per child, in the children's order; `order` and `position: absolute` decide which take part. */
   fun plan(
     panel: Style,
     children: List<Style>
-  ): List<Cell> =
-    when (panel.display) {
-      Display.GRID -> gridCells(panel, children)
-      Display.FLEX -> flexCells(panel, children, panel.direction == Direction.ROW)
-      else -> flexCells(panel, children, false)
-    }
+  ): List<Cell> {
+    val flowing =
+      children.indices
+        .filterNot {
+          children[it].placement.isOutOfFlow
+        }.sortedBy { children[it].placement.order }
+    val styles = flowing.map { children[it] }
+    val planned =
+      when (panel.display) {
+        Display.GRID -> GridPlanner.cells(panel, styles)
+        Display.FLEX -> flexCells(panel, styles, panel.direction == Direction.ROW)
+        else -> flexCells(panel, styles, false)
+      }
+    val byChild = flowing.zip(planned).toMap()
+    return children.mapIndexed { index, child -> byChild[index] ?: outOfFlow(child) }
+  }
+
+  // Sits in the first cell and asks for no room there; the layout gives it its bounds itself
+  private fun outOfFlow(child: Style) =
+    Cell(0, 0, 0.0, 0.0, CellFill.NONE, CellAnchor(Alignment.START, Alignment.START), Edges(), child)
 
   private fun flexCells(
     panel: Style,
@@ -131,34 +152,6 @@ internal object LayoutPlanner {
       isVertical -> CellFill.VERTICAL
       else -> CellFill.NONE
     }
-
-  private fun gridCells(
-    panel: Style,
-    children: List<Style>
-  ): List<Cell> {
-    val columns = panel.columnWeights.size
-    val hasGrowing = children.any { it.grow > 0 }
-    val lastRow = children.lastIndex / columns
-    return children.mapIndexed { index, child ->
-      val column = index % columns
-      val row = index / columns
-      val isTall = child.grow > 0 || (!hasGrowing && row == lastRow)
-      Cell(
-        column = column,
-        row = row,
-        weightX = panel.columnWeights[column],
-        weightY = 1.0.takeIf { isTall } ?: 0.0,
-        fill = CellFill.BOTH.takeIf { child.grow > 0 } ?: CellFill.HORIZONTAL,
-        anchor = CellAnchor(Alignment.START, Alignment.START),
-        insets =
-          child.margin.copy(
-            top = child.margin.top + (panel.rowGap.takeIf { row > 0 } ?: 0),
-            left = child.margin.left + (panel.columnGap.takeIf { column > 0 } ?: 0)
-          ),
-        style = child
-      )
-    }
-  }
 
   private fun Edges.addBefore(
     isRow: Boolean,

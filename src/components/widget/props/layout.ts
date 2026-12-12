@@ -1,5 +1,5 @@
 import type { MenuEntry } from "#src/components/widget/menu/menu-entries.js";
-import type { SelectedIndexEvent } from "#src/protocol/names/widget-events.js";
+import type { ScrollEvent, SelectedIndexEvent } from "#src/protocol/names/widget-events.js";
 
 import type { ContainerProps, IconedProps, WidgetProps } from "./base.ts";
 
@@ -18,6 +18,8 @@ export interface ScrollPaneProps extends ContainerProps {
   horizontalScrollBarPolicy?: "asNeeded" | "never";
   /** Keeps the end in view while the content grows, until the user scrolls away from it. */
   isStickingToEnd?: boolean;
+  /** Called as the pane scrolls. */
+  onscroll?(event: ScrollEvent): void;
 }
 
 /** The props of `Splitter`: two children with a divider the user drags. */
@@ -32,6 +34,8 @@ export interface SplitterProps extends ContainerProps {
 export interface TabsProps extends ContainerProps {
   /** The index of the selected item, from zero. */
   selectedIndex?: number;
+  /** Underlines the selected tab, also under a theme that draws tabs as filled boxes. */
+  isUnderlined?: boolean;
   /** Called when the user selects another item. */
   onchange?(event: SelectedIndexEvent): void;
   /** Called when the user clicks a title, the selected one included, with its index. */
