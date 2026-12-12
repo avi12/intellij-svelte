@@ -122,4 +122,26 @@ mod tests {
         assert!(!must_hold(Some(&broken), &wire));
         assert!(!must_hold(None, &wire));
     }
+
+    #[test]
+    fn a_protocol_bump_with_a_held_host_holds_the_app_and_says_which_step() {
+        const BUMPED: u64 = 2;
+        let running = host(&[(MESSAGE_TYPE, 1)]);
+        let after = host(&[(MESSAGE_TYPE, BUMPED)]);
+        let held = Failure::new(
+            Reason::ClassesHeld,
+            "p.A: removes field x
+  p.B: changes its shape",
+        );
+        let wire = wire_changes(&running, &after);
+        // The app batch waits: no app starts speaking the new protocol to the host that runs
+        assert!(must_hold(Some(&held), &wire));
+        // The pending text names what is blocked, not only that something is
+        let said = held.summary();
+        assert!(
+            said.contains("cannot be swapped into a running IDE"),
+            "{said}"
+        );
+        assert!(said.contains("p.A: removes field x"), "{said}");
+    }
 }
