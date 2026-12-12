@@ -1,6 +1,6 @@
 # intellij-svelte
 
-![The intellij-svelte logo](assets/logo.svg)
+<img src="assets/logo.svg" alt="The intellij-svelte logo" width="96" height="96">
 
 [![npm version](https://img.shields.io/npm/v/intellij-svelte)](https://www.npmjs.com/package/intellij-svelte)
 
