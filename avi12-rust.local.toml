@@ -15,3 +15,7 @@ unsafe_code = "allow"
 [member.gpu-addon.rust]
 # napi-rs's #[napi] macros expand to the unsafe N-API registration and callback glue a Node addon needs; this crate writes no unsafe block of its own
 unsafe_code = "allow"
+
+[member.hotswap-agent.rust]
+# A JVM Tool Interface agent is a C ABI library: its entry point and every call into the JVM are FFI, each unsafe block with its SAFETY comment
+unsafe_code = "allow"
