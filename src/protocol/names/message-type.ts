@@ -61,6 +61,7 @@ import { IconsMessageType } from "#src/protocol/areas/ui/icons.js";
 import { NotificationsMessageType } from "#src/protocol/areas/ui/notifications.js";
 import { ProgressMessageType } from "#src/protocol/areas/ui/progress.js";
 import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
+import { SettingsMessageType } from "#src/protocol/areas/ui/settings.js";
 import { StatusBarMessageType } from "#src/protocol/areas/ui/status-bar.js";
 import { WebViewMessageType } from "#src/protocol/areas/ui/web-view.js";
 import { BookmarksMessageType } from "#src/protocol/areas/web/data/bookmarks.js";
@@ -88,6 +89,7 @@ export const MessageType = {
   ...RenderingMessageType,
   ...ActionsMessageType,
   ...NotificationsMessageType,
+  ...SettingsMessageType,
   ...CanvasMessageType,
   ...DialogsMessageType,
   ...EditorMessageType,
@@ -169,4 +171,4 @@ export const MessageType = {
 export type MessageType = (typeof MessageType)[keyof typeof MessageType];
 
 /** The version both ends must agree on in `hello`; bump it when a message changes shape. */
-export const PROTOCOL_VERSION = 38;
+export const PROTOCOL_VERSION = 39;

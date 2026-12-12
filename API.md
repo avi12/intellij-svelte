@@ -1034,6 +1034,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `USBRequestType`                       | enum      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `USBTransferStatus`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `USBTransferStatus`                    | enum      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `useApplyButton`                       | function  | [intellij-svelte/settings](#reference-intellij-sveltesettings)                          |
 | `userAgentData`                        | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `UserAgentPlatform`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `UserAgentPlatform`                    | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -4345,13 +4346,15 @@ export const search = defineSearch({
 
 ### `defineSettingsPage`
 
-function. Options of a settings page, from the module script of `<name>.settings.svelte`; all optional. The component saves as the user changes things (see `defineSettings` in `intellij-svelte/settings`), so there is no Apply step.
+function. Options of a settings page, from the module script of `<name>.settings.svelte`; all optional. The component saves as the user changes things (see `defineSettings` in `intellij-svelte/settings`), unless `hasApplyButton` is set: then it calls `useApplyButton` and saves when the user presses Apply or OK. `searchableKeywords` are words the Settings search finds the page by besides its title.
 
 ```ts
 function defineSettingsPage(options: SettingsPageOptions): {
   title?: string | undefined;
   parent?: "appearance" | "build" | "build.tools" | "editor" | "language" | "project" | "root" | "tools" | undefined;
   isProjectLevel?: boolean | undefined;
+  searchableKeywords?: string[] | undefined;
+  hasApplyButton?: boolean | undefined;
 };
 ```
 
@@ -4359,7 +4362,12 @@ Example:
 
 ```svelte
 <script lang="ts" module>
-  export const settingsPage = defineSettingsPage({ title: "Todo", parent: SettingsParent.TOOLS });
+  export const settingsPage = defineSettingsPage({
+    title: "Todo",
+    parent: SettingsParent.TOOLS,
+    searchableKeywords: ["tasks", "reminders"],
+    hasApplyButton: true
+  });
 </script>
 ```
 
@@ -6028,6 +6036,8 @@ type SettingsPageOptions = {
   title?: string; // The `displayName` of the page: its name in the Settings tree (the file's name when left out).
   parent?: "build" | "language" | "root" | "project" | "appearance" | "editor" | "build.tools" | "tools"; // The `parentId` of the page: the section it appears under (Tools when left out). (default: SettingsParent.TOOLS)
   isProjectLevel?: boolean; // Whether the page is a `projectConfigurable` (settings of the open project) instead of an `applicationConfigurable` (the IDE's). (default: false)
+  searchableKeywords?: string[]; // Words the Settings search finds the page by, besides its title, for example `["theme", "colors"]`. Hits on them open the page; they are not shown on it. (default: [])
+  hasApplyButton?: boolean; // Whether the page holds changes until the user presses Apply or OK, instead of saving as they are made. The page then calls `useApplyButton` of `intellij-svelte/settings`. (default: false)
 };
 ```
 
@@ -10955,6 +10965,23 @@ class SettingsDefaultsError extends Error {
 ### `StorageScope`
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
+### `useApplyButton`
+
+function. Gives a settings page an Apply button: call it while the component is set up, for a page whose options say `hasApplyButton: true`. Changes wait for Apply instead of saving as they are made. The handler is removed when the component is destroyed, and the button shows as clean again.
+
+```ts
+function useApplyButton({ onApply }: { onApply: () => unknown }): {
+  setModified(isModified: boolean): void;
+};
+```
+
+Example:
+
+```ts
+const { setModified } = useApplyButton({ onApply: () => settings.set(draft) });
+$effect(() => setModified(draft !== settings.get()));
+```
 
 ## Reference `intellij-svelte/web-apis`
 
@@ -19147,7 +19174,9 @@ function runPlugin({
 function. Makes each settings page a surface the host may open: the page mounts when the Settings dialog shows it and unmounts when the dialog closes, as a tool window does.
 
 ```ts
-function settingsPagesFeature(pages: Readonly<Record<string, Component>>): ({ surfaces }: PluginFeatureContext) => void;
+function settingsPagesFeature(
+  pages: Readonly<Record<string, Component>>
+): ({ surfaces, link }: PluginFeatureContext) => void;
 ```
 
 ### `statusBarWidgetsFeature`

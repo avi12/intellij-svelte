@@ -67,11 +67,18 @@ export function defineEditor(options: EditorOptions) {
 
 /**
  * Options of a settings page, from the module script of `<name>.settings.svelte`; all optional. The component
- * saves as the user changes things (see `defineSettings` in `intellij-svelte/settings`), so there is no Apply step.
+ * saves as the user changes things (see `defineSettings` in `intellij-svelte/settings`), unless `hasApplyButton` is
+ * set: then it calls `useApplyButton` and saves when the user presses Apply or OK. `searchableKeywords` are words the
+ * Settings search finds the page by besides its title.
  *
  * @example
  * <script lang="ts" module>
- *   export const settingsPage = defineSettingsPage({ title: "Todo", parent: SettingsParent.TOOLS });
+ *   export const settingsPage = defineSettingsPage({
+ *     title: "Todo",
+ *     parent: SettingsParent.TOOLS,
+ *     searchableKeywords: ["tasks", "reminders"],
+ *     hasApplyButton: true
+ *   });
  * </script>
  * @see https://plugins.jetbrains.com/docs/intellij/settings-guide.html
  */

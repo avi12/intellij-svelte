@@ -87,11 +87,13 @@ test("the host gets one class per page that names its surface and whether it tak
   const [general = "", project = ""] = Object.values(hostFiles).map(file => ("content" in file ? file.content : ""));
   assert.ok(general.startsWith("package com.avi12.intellijsvelte.settings.pages\n"));
   assert.ok(general.includes("import com.avi12.intellijsvelte.settings.HostConfigurable\n"));
-  assert.ok(general.includes('class SettingsPage0 : HostConfigurable("settings:general", null)'));
+  assert.ok(general.includes('class SettingsPage0 : HostConfigurable("settings:general", null, false)'));
   assert.ok(!general.includes("Todo"));
   assert.ok(!general.includes("openapi.project.Project"));
   assert.ok(project.includes("import com.intellij.openapi.project.Project\n"));
-  assert.ok(project.includes('class SettingsPage1(project: Project) : HostConfigurable("settings:project", project)'));
+  assert.ok(
+    project.includes('class SettingsPage1(project: Project) : HostConfigurable("settings:project", project, false)')
+  );
 });
 
 test("the entry registers every page as a surface through one feature", async () => {
@@ -108,5 +110,47 @@ test("the entry registers every page as a surface through one feature", async ()
     source.includes(
       'features: [settingsPagesFeature({ "settings:general": SettingsPage0, "settings:project": SettingsPage1 })]'
     )
+  );
+});
+
+test("searchableKeywords make one search contributor for the plugin, and hasApplyButton reaches the page's class", async () => {
+  const plan = await planPages({
+    general: {
+      title: "Todo",
+      searchableKeywords: ["tasks", "reminder"],
+      hasApplyButton: true
+    },
+    plain: {}
+  });
+  assert.ok(
+    plan.pluginXml.extensions?.includes(
+      '<search.optionContributor implementation="com.avi12.intellijsvelte.settings.pages.SettingsSearchOptions"/>'
+    )
+  );
+  const files = plan.hostFiles;
+  const search = files["src/main/kotlin/com/avi12/intellijsvelte/settings/pages/SettingsSearchOptions.kt"];
+  const source = search !== undefined && "content" in search ? search.content : "";
+  assert.ok(source.includes('SearchedPage("com.example.todo.settings.general", "Todo", listOf("tasks", "reminder"))'));
+  assert.ok(!source.includes("settings.plain"));
+  const page = files["src/main/kotlin/com/avi12/intellijsvelte/settings/pages/SettingsPage0.kt"];
+  assert.ok(
+    page !== undefined && "content" in page && page.content.includes('HostConfigurable("settings:general", null, true)')
+  );
+});
+
+test("a plugin whose pages name no keywords registers no search contributor", async () => {
+  const plan = await planPages({
+    general: {}
+  });
+  assert.ok(!plan.pluginXml.extensions?.some(entry => entry.includes("search.optionContributor")));
+});
+
+test("an empty searchable keyword fails the plan", async () => {
+  await assert.rejects(
+    planPages({
+      general: {
+        searchableKeywords: [""]
+      }
+    })
   );
 });

@@ -61,6 +61,7 @@ import type { IconsProtocolMap } from "./areas/ui/icons.ts";
 import type { NotificationsProtocolMap } from "./areas/ui/notifications.ts";
 import type { ProgressProtocolMap } from "./areas/ui/progress.ts";
 import type { RenderingProtocolMap } from "./areas/ui/rendering.ts";
+import type { SettingsProtocolMap } from "./areas/ui/settings.ts";
 import type { StatusBarProtocolMap } from "./areas/ui/status-bar.ts";
 import type { WebViewProtocolMap } from "./areas/ui/web-view.ts";
 import type { BookmarksProtocolMap } from "./areas/web/data/bookmarks.ts";
@@ -91,6 +92,7 @@ export interface IdeProtocolMap
     RenderingProtocolMap,
     ActionsProtocolMap,
     NotificationsProtocolMap,
+    SettingsProtocolMap,
     CanvasProtocolMap,
     DialogsProtocolMap,
     EditorProtocolMap,

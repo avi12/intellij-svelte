@@ -1,7 +1,10 @@
 <script lang="ts" module>
   import { defineSettingsPage } from "intellij-svelte/entrypoints";
 
-  export const settingsPage = defineSettingsPage({ title: "Svelte Todo" });
+  export const settingsPage = defineSettingsPage({
+    title: "Svelte Todo",
+    searchableKeywords: ["tasks", "reminders", "sync token"]
+  });
 </script>
 
 <script lang="ts">

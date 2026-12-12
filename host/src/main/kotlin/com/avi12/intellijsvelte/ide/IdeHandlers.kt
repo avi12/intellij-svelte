@@ -23,6 +23,7 @@ import com.avi12.intellijsvelte.progress.progressHandlers
 import com.avi12.intellijsvelte.properties.propertyHandlers
 import com.avi12.intellijsvelte.run.runHandlers
 import com.avi12.intellijsvelte.secrets.secretHandlers
+import com.avi12.intellijsvelte.settings.settingsHandlers
 import com.avi12.intellijsvelte.statusbar.statusBarHandlers
 import com.avi12.intellijsvelte.templates.templateHandlers
 import com.avi12.intellijsvelte.tree.syntaxTreeHandlers
@@ -48,6 +49,7 @@ import com.avi12.intellijsvelte.workspace.workspaceHandlers
 internal fun ideHandlers(context: IdeContext): Map<String, IdeHandler> =
   listOf(
     notificationHandlers(context),
+    settingsHandlers(context),
     dialogHandlers(context),
     editorHandlers(context),
     documentHandlers(context),

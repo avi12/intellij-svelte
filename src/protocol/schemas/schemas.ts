@@ -61,6 +61,7 @@ import { ICONS_SCHEMAS } from "#src/protocol/areas/ui/icons.js";
 import { NOTIFICATIONS_SCHEMAS } from "#src/protocol/areas/ui/notifications.js";
 import { PROGRESS_SCHEMAS } from "#src/protocol/areas/ui/progress.js";
 import { RENDERING_SCHEMAS } from "#src/protocol/areas/ui/rendering.js";
+import { SETTINGS_SCHEMAS } from "#src/protocol/areas/ui/settings.js";
 import { STATUS_BAR_SCHEMAS } from "#src/protocol/areas/ui/status-bar.js";
 import { WEB_VIEW_SCHEMAS } from "#src/protocol/areas/ui/web-view.js";
 import { BOOKMARKS_SCHEMAS } from "#src/protocol/areas/web/data/bookmarks.js";
@@ -92,6 +93,7 @@ export const MESSAGE_SCHEMAS = {
   ...RENDERING_SCHEMAS,
   ...ACTIONS_SCHEMAS,
   ...NOTIFICATIONS_SCHEMAS,
+  ...SETTINGS_SCHEMAS,
   ...CANVAS_SCHEMAS,
   ...DIALOGS_SCHEMAS,
   ...EDITOR_SCHEMAS,

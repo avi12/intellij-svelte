@@ -120,6 +120,7 @@ internal object Field {
   const val SHORT_NAME = "shortName"
   const val DESCRIPTION = "description"
   const val SORT_TEXT = "sortText"
+  const val IS_MODIFIED = "isModified"
   const val IMAGE = "image"
   const val IMAGE_ID = "imageId"
   const val IMAGES = "images"

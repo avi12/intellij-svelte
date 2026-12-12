@@ -52,7 +52,21 @@ const settingsPageOptionsSchema = z.object({
    *
    * @see https://plugins.jetbrains.com/docs/intellij/settings-guide.html
    */
-  isProjectLevel: z.boolean().default(false)
+  isProjectLevel: z.boolean().default(false),
+  /**
+   * Words the Settings search finds the page by, besides its title, for example `["theme", "colors"]`. Hits on them
+   * open the page; they are not shown on it.
+   *
+   * @see https://plugins.jetbrains.com/docs/intellij/settings-guide.html
+   */
+  searchableKeywords: z.array(z.string().min(1, "a searchable keyword is a word, not an empty text")).default([]),
+  /**
+   * Whether the page holds changes until the user presses Apply or OK, instead of saving as they are made. The page
+   * then calls `useApplyButton` of `intellij-svelte/settings`.
+   *
+   * @see https://plugins.jetbrains.com/docs/intellij/settings-guide.html
+   */
+  hasApplyButton: z.boolean().default(false)
 });
 
 // A component with no module script exports no options: every one has a default.
@@ -64,6 +78,8 @@ const settingsPageExportSchema = settingsPageOptionsSchema.prefault({});
  * - `title`: the name in the Settings tree (the file's name when left out)
  * - `parent`: the section it appears under, a `SettingsParent` (Tools when left out)
  * - `isProjectLevel`: marks the page as holding settings of the open project instead of the IDE's
+ * - `searchableKeywords`: words the Settings search finds the page by, besides its title
+ * - `hasApplyButton`: changes wait for Apply or OK (the page calls `useApplyButton`)
  */
 export type SettingsPageOptions = z.input<typeof settingsPageOptionsSchema>;
 
@@ -76,6 +92,8 @@ interface PlannedSettingsPage {
   readonly title: string;
   readonly parent: string;
   readonly isProjectLevel: boolean;
+  readonly searchableKeywords: readonly string[];
+  readonly hasApplyButton: boolean;
   readonly file: string;
 }
 
@@ -84,6 +102,7 @@ const CONFIGURABLE_CLASS = "HostConfigurable";
 const CONFIGURABLE_PACKAGE = hostClass("settings");
 const PAGES_PACKAGE = `${CONFIGURABLE_PACKAGE}.pages`;
 const PAGES_FOLDER = `src/main/kotlin/${PAGES_PACKAGE.replaceAll(".", "/")}`;
+const SEARCH_OPTIONS_CLASS = `${PAGES_PACKAGE}.SettingsSearchOptions`;
 const SURFACE_PREFIX = "settings:";
 const FEATURE = "settingsPagesFeature";
 
@@ -102,7 +121,13 @@ export function settingsPageClass(iPage: number) {
 }
 
 // A plugin.xml entry cannot tell a shared class which page it is, so each page gets a subclass that only says so.
-function pageSource({ page: { surface, isProjectLevel }, iPage }: { page: PlannedSettingsPage; iPage: number }) {
+function pageSource({
+  page: { surface, isProjectLevel, hasApplyButton },
+  iPage
+}: {
+  page: PlannedSettingsPage;
+  iPage: number;
+}) {
   const constructor = isProjectLevel ? "(project: Project)" : "";
   const project = isProjectLevel ? "project" : "null";
   return [
@@ -112,7 +137,29 @@ function pageSource({ page: { surface, isProjectLevel }, iPage }: { page: Planne
     ...(isProjectLevel ? ["import com.intellij.openapi.project.Project"] : []),
     "",
     `/** Written by the build for the settings page ${surface}: do not edit. */`,
-    `class ${pageClass(iPage)}${constructor} : ${CONFIGURABLE_CLASS}(${kotlinString(surface)}, ${project})`,
+    `class ${pageClass(iPage)}${constructor} : ${CONFIGURABLE_CLASS}(${kotlinString(surface)}, ${project}, ${hasApplyButton})`,
+    ""
+  ].join("\n");
+}
+
+// One contributor for the whole plugin: it tells the Settings search which words open which page.
+function searchOptionsSource(pages: readonly PlannedSettingsPage[]) {
+  const entries = pages.map(
+    ({ id, title, searchableKeywords }) =>
+      `    SearchedPage(${kotlinString(id)}, ${kotlinString(title)}, listOf(${searchableKeywords.map(kotlinString).join(", ")}))`
+  );
+  return [
+    `package ${PAGES_PACKAGE}`,
+    "",
+    `import ${CONFIGURABLE_PACKAGE}.SearchedPage`,
+    `import ${CONFIGURABLE_PACKAGE}.HostSearchableOptions`,
+    "",
+    "/** Written by the build for the `searchableKeywords` of the settings pages: do not edit. */",
+    "class SettingsSearchOptions : HostSearchableOptions(",
+    "  listOf(",
+    entries.join(",\n"),
+    "  )",
+    ")",
     ""
   ].join("\n");
 }
@@ -125,29 +172,41 @@ export const settingsKind = {
   exportName: "settingsPage",
   optionsSchema: settingsPageExportSchema,
   async plan({ entrypoint: { name, file }, config, readOptions }) {
-    const { title, parent, isProjectLevel } = await readOptions();
+    const { title, parent, isProjectLevel, searchableKeywords, hasApplyButton } = await readOptions();
     return {
       id: `${config.manifest.id}.settings.${name}`,
       surface: settingsSurface(name),
       title: title ?? name,
       parent,
       isProjectLevel,
+      searchableKeywords,
+      hasApplyButton,
       file
     };
   },
   pluginXml: planned => ({
-    extensions: planned.flatMap(({ id, title, parent, isProjectLevel }, iPage) =>
-      element({
-        name: isProjectLevel ? "projectConfigurable" : "applicationConfigurable",
-        attributes: {
-          id,
-          parentId: parent,
-          displayName: title,
-          instance: settingsPageClass(iPage),
-          nonDefaultProject: isProjectLevel ? "true" : undefined
-        }
-      })
-    )
+    extensions: [
+      ...planned.flatMap(({ id, title, parent, isProjectLevel }, iPage) =>
+        element({
+          name: isProjectLevel ? "projectConfigurable" : "applicationConfigurable",
+          attributes: {
+            id,
+            parentId: parent,
+            displayName: title,
+            instance: settingsPageClass(iPage),
+            nonDefaultProject: isProjectLevel ? "true" : undefined
+          }
+        })
+      ),
+      ...(planned.some(({ searchableKeywords }) => searchableKeywords.length > 0)
+        ? element({
+            name: "search.optionContributor",
+            attributes: {
+              implementation: SEARCH_OPTIONS_CLASS
+            }
+          })
+        : [])
+    ]
   }),
   entryModule: planned => ({
     imports: [
@@ -170,6 +229,11 @@ export const settingsKind = {
           iPage
         })
       };
+    }
+
+    const searched = planned.filter(({ searchableKeywords }) => searchableKeywords.length > 0);
+    if (searched.length > 0) {
+      files[`${PAGES_FOLDER}/SettingsSearchOptions.kt`] = { content: searchOptionsSource(searched) };
     }
 
     return files;

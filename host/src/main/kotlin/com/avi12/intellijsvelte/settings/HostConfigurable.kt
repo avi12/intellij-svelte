@@ -19,14 +19,16 @@ import javax.swing.SwingConstants
  *
  * The surface opens when the dialog shows the page and closes with the dialog, so the app mounts and unmounts its
  * component as it does for a tool window. The component saves each change as it is made, so there is never
- * anything to apply.
+ * anything to apply, unless the page asks for [hasApplyButton]: it then says through `settingsModified` that it holds
+ * changes and saves them when Apply or OK reaches it as `settingsApply`.
  *
  * @param project The project of a project-level page, or null for a page of the IDE, which is shown by the app of
  *   the project whose window has the focus.
  */
 open class HostConfigurable(
   private val surface: String,
-  private val project: Project?
+  private val project: Project?,
+  private val hasApplyButton: Boolean = false
 ) : Configurable,
   Configurable.NoScroll {
   private var shownBy: HostService? = null
@@ -48,11 +50,16 @@ open class HostConfigurable(
     return JBScrollPane(view.component).apply { border = JBUI.Borders.empty() }
   }
 
-  override fun isModified(): Boolean = false
+  override fun isModified(): Boolean = hasApplyButton && service<PendingSettings>().isModified
 
-  override fun apply() = Unit
+  override fun apply() {
+    if (hasApplyButton) {
+      service<PendingSettings>().apply()
+    }
+  }
 
   override fun disposeUIResources() {
+    service<PendingSettings>().clear()
     shownBy?.surfaces?.close(surface)
     shownBy = null
   }
