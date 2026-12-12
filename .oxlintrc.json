@@ -239,9 +239,16 @@
       // The test's runtime, and the child that counts retained versions, are processes of their own: they run when loaded.
       "files": [
         "src/dev/native/fixtures/runtime-child.ts",
+        "src/dev/native/fixtures/real-server-child.ts",
+        "src/dev/native/es-module-format.ts",
         "src/dev/native/engine/evaluate/fixtures/retention-child.ts"
       ],
       "rules": { "house/tree-shaking": "off" }
+    },
+    {
+      // The child reads the weak references the fixture's modules leave on `globalThis`, which no type declares
+      "files": ["src/dev/native/fixtures/real-server-child.ts"],
+      "rules": { "no-restricted-globals": "off", "house/house-syntax": "off" }
     },
     {
       // `IDBTransaction.db` is the web's own name for a transaction's database.

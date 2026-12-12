@@ -27,6 +27,7 @@
     // The entry a development run writes imports it by URL (src/pipeline/bundle/development-entry.ts)
     "src/dev/native/watch/revive.ts",
     "src/dev/native/fixtures/runtime-child.ts",
+    "src/dev/native/fixtures/real-server-child.ts",
     "tooling/fixture/main.ts",
     "**/*.test.ts",
     "scripts/**/*.ts",
