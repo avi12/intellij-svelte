@@ -26,6 +26,11 @@ const presentationSchema = z.object({
   /** Higher rows come first; rows without it count as 0, as the IDE's own do. */
   priority: z.number().optional(),
   /**
+   * Orders rows of the same `priority`: the smaller text comes first, compared by UTF-16 code units, as the
+   * Language Server Protocol's `sortText`. When any row has one, a row without it counts as its `label`.
+   */
+  sortText: z.string().optional(),
+  /**
    * Adds this row's `detail`, icon and `documentation` to the IDE's own row of the same `label` instead of adding a
    * row: no second row appears. When the IDE offers no such row, this one is shown as an ordinary row.
    */

@@ -24,6 +24,8 @@ internal class SurfaceView {
   fun showFailure(reason: String) {
     val text = JBTextArea(reason)
     text.isEditable = false
+    text.lineWrap = true
+    text.wrapStyleWord = true
     text.border = JBUI.Borders.empty(PADDING)
     show(JBScrollPane(text))
   }

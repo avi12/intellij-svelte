@@ -28,6 +28,14 @@ class CompletionItemTest {
   }
 
   @Test
+  fun `sortText is read as it is written`() {
+    assertEquals(
+      listOf("0042"),
+      parse("""{"items":[{"label":"a","sortText":"0042"}],"images":{}}""").map { it.sortText }
+    )
+  }
+
+  @Test
   fun `enrich marks a suggestion that decorates the IDE's own row`() {
     val items = parse("""{"items":[{"label":"a","enrich":true},{"label":"b"}],"images":{}}""")
     assertEquals(listOf(true, false), items.map { it.isEnrich })

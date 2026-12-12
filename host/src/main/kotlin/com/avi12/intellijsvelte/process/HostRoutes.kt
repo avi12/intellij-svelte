@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.process
 
 import com.avi12.intellijsvelte.bridge.bridgeRoutes
+import com.avi12.intellijsvelte.dev.isDevelopmentRun
 import com.avi12.intellijsvelte.ide.IdeContext
 import com.avi12.intellijsvelte.ide.IdeQueue
 import com.avi12.intellijsvelte.ide.ideHandlers
@@ -57,10 +58,7 @@ internal class HostRoutes(
     reply.succeed(jsonObject(Field.VERSION to MessageType.PROTOCOL_VERSION.toJson()))
     val isVersionMismatch = version != MessageType.PROTOCOL_VERSION
     if (isVersionMismatch) {
-      onFailure(
-        "The app speaks protocol version $version, this host speaks ${MessageType.PROTOCOL_VERSION}: " +
-          "rebuild the plugin with `intellij-svelte build` so both come from the same release"
-      )
+      onFailure(versionMismatch(version, MessageType.PROTOCOL_VERSION, isDevelopmentRun))
       return
     }
     onGreeted()

@@ -4,6 +4,7 @@ import { i18n } from "#src/i18n/global.js";
 import { connectIde } from "#src/ide/connection.js";
 import { holdUntilStop, releaseSafely, startSession } from "#src/ide/session.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { DEV_MANIFEST_ENV } from "#src/pipeline/host/host-contract.js";
 import type { ActionHandler } from "#src/pipeline/kinds/actions/action.js";
 import { createIdeLink } from "#src/protocol/link.js";
 import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
@@ -58,6 +59,16 @@ export interface RunOptions {
 
   /** The app serves the New Project wizard, with no project: `background` does not run. The host says so. */
   readonly isWizardRun?: boolean;
+}
+
+/** What to do about a host that speaks another protocol version: in `dev` the IDE holds an older host, otherwise the build is off. */
+function versionFix() {
+  const isDevelopment = process.env[DEV_MANIFEST_ENV] !== undefined;
+  if (isDevelopment) {
+    return "the IDE runs a host from before your latest edit and cannot swap the new one in live, so restart the IDE to run both from the same build";
+  }
+
+  return "rebuild the plugin with `intellij-svelte build` so the host and the package come from the same release";
 }
 
 /** The error for a host that speaks another version of the protocol. */
@@ -145,8 +156,7 @@ export async function runPlugin({
   const isSameVersion = version === PROTOCOL_VERSION;
   if (!isSameVersion) {
     throw new ProtocolVersionError(
-      `the host speaks protocol version ${version}, this package speaks version ${PROTOCOL_VERSION}; ` +
-        "rebuild the plugin with `intellij-svelte build` so the host and the package come from the same release"
+      `the host speaks protocol version ${version}, this package speaks version ${PROTOCOL_VERSION}; ${versionFix()}`
     );
   }
 

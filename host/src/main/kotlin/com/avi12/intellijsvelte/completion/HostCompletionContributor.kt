@@ -51,11 +51,12 @@ class HostCompletionContributor : CompletionContributor() {
       "completion ${file.name}@$offset: ${answers.sumOf { it.size }} items from ${specs.size} providers in " +
         "${System.currentTimeMillis() - started} ms (budgets ${specs.map(::timeoutOf)}), ${enriching.size} enrich"
     )
+    val priorities = CompletionRanking.priorities(adding + enriching)
     for (item in adding) {
-      result.withPrefixMatcher(item.prefix).addElement(prioritized(item))
+      result.withPrefixMatcher(item.prefix).addElement(prioritize(lookupElementOf(item), item, priorities))
     }
     if (enriching.isNotEmpty()) {
-      enrichPlatformRows(parameters, result, enriching)
+      enrichPlatformRows(parameters, result, enriching, priorities)
     }
   }
 
@@ -66,7 +67,8 @@ class HostCompletionContributor : CompletionContributor() {
   private fun enrichPlatformRows(
     parameters: CompletionParameters,
     result: CompletionResultSet,
-    enriching: List<CompletionItem>
+    enriching: List<CompletionItem>,
+    priorities: Map<CompletionItem, Double>
   ) {
     val byName = enriching.associateBy { it.label }
     val enriched = mutableSetOf<String>()
@@ -79,11 +81,11 @@ class HostCompletionContributor : CompletionContributor() {
         return@runRemainingContributors
       }
       enriched += item.label
-      result.passResult(platform.withLookupElement(prioritize(EnrichedLookupElement(row, item), item)))
+      result.passResult(platform.withLookupElement(prioritize(EnrichedLookupElement(row, item), item, priorities)))
     }
     LOG.warn("completion enriched ${enriched.size} of ${enriching.size} rows")
     for (item in enriching.filter { it.label !in enriched }) {
-      result.withPrefixMatcher(item.prefix).addElement(prioritized(item))
+      result.withPrefixMatcher(item.prefix).addElement(prioritize(lookupElementOf(item), item, priorities))
     }
   }
 
@@ -93,12 +95,11 @@ class HostCompletionContributor : CompletionContributor() {
       .intOrNull()
       ?.toLong() ?: DEFAULT_TIMEOUT_MS
 
-  private fun prioritized(item: CompletionItem): LookupElement = prioritize(lookupElementOf(item), item)
-
   private fun prioritize(
     element: LookupElement,
-    item: CompletionItem
-  ): LookupElement = item.priority?.let { PrioritizedLookupElement.withPriority(element, it) } ?: element
+    item: CompletionItem,
+    priorities: Map<CompletionItem, Double>
+  ): LookupElement = priorities[item]?.let { PrioritizedLookupElement.withPriority(element, it) } ?: element
 
   private fun lookupElementOf(item: CompletionItem): LookupElement =
     LookupElementBuilder

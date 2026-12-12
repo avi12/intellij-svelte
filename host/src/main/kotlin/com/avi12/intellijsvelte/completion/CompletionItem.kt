@@ -28,6 +28,7 @@ internal data class CompletionItem(
   val fontFamily: String?,
   val documentation: String?,
   val priority: Double? = null,
+  val sortText: String? = null,
   val isEnrich: Boolean = false
 ) {
   /** What makes two suggestions the same row: the label, what choosing it inserts and what it replaces. */
@@ -88,6 +89,7 @@ internal data class CompletionItem(
         value.member(Field.FONT_FAMILY).stringOrNull(),
         value.member(Field.DOCUMENTATION).stringOrNull(),
         value.member(Field.PRIORITY).doubleOrNull(),
+        value.member(Field.SORT_TEXT).stringOrNull(),
         value.member(Field.ENRICH).booleanOrNull() ?: false
       )
     }
