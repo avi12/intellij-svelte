@@ -6,6 +6,7 @@ import type { EditorOptions } from "#src/pipeline/kinds/views/editor.js";
 import type { SettingsPageOptions } from "#src/pipeline/kinds/views/settings.js";
 import type { StatusBarWidgetOptions } from "#src/pipeline/kinds/views/status-bar.js";
 import type { ToolWindowOptions } from "#src/pipeline/kinds/views/tool-window.js";
+import type { ToolbarWidgetOptions } from "#src/pipeline/kinds/views/toolbar.js";
 import type { ThemeOptions, ThemePalette } from "#src/theme/types.js";
 
 // Each helper returns what it is given: it exists for the types, so an
@@ -112,6 +113,22 @@ export function defineBackground(main: BackgroundMain) {
  */
 export function defineStatusBarWidget(options: StatusBarWidgetOptions) {
   return createStatusBarWidget(options);
+}
+
+/**
+ * A widget of the IDE's top bar, from the module script of `<name>.toolbar.svelte`; every option is optional. The
+ * component is the widget, sized by its own CSS.
+ *
+ * @example
+ * <script lang="ts" module>
+ *   export const toolbar = defineToolbarWidget({ placement: ToolbarPlacement.CENTER, text: "Pomodoro" });
+ * </script>
+ * @see https://plugins.jetbrains.com/docs/intellij/action-system.html
+ * @param options - Where in the top bar it sits, its name and what it is for.
+ * @returns The options the build reads.
+ */
+export function defineToolbarWidget(options: ToolbarWidgetOptions) {
+  return options;
 }
 
 /**

@@ -35,6 +35,7 @@ import { editorKind } from "./views/editor.ts";
 import { settingsKind } from "./views/settings.ts";
 import { statusBarKind, statusBarSurfaceKind } from "./views/status-bar.ts";
 import { toolWindowKind } from "./views/tool-window.ts";
+import { toolbarWidgetKind } from "./views/toolbar.ts";
 import { treeKind } from "./views/tree.ts";
 
 const CONFIG = configSchema.parse({
@@ -66,6 +67,7 @@ test("the registry lists every kind once, each naming its entrypoints by a `name
     projectBadgesKind.kind,
     statusBarKind.kind,
     statusBarSurfaceKind.kind,
+    toolbarWidgetKind.kind,
     ...EDITING_KINDS.map(kind => kind.kind),
     ...NAVIGATION_KINDS.map(kind => kind.kind),
     indexKind.kind,

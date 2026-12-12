@@ -30,6 +30,7 @@ import { editorKind } from "./views/editor.ts";
 import { settingsKind } from "./views/settings.ts";
 import { statusBarKind, statusBarSurfaceKind } from "./views/status-bar.ts";
 import { toolWindowKind } from "./views/tool-window.ts";
+import { toolbarWidgetKind } from "./views/toolbar.ts";
 import { treeKind } from "./views/tree.ts";
 
 /**
@@ -53,6 +54,7 @@ export const KINDS: readonly EntrypointKind[] = [
   bindKind(projectBadgesKind),
   bindKind(statusBarKind),
   bindKind(statusBarSurfaceKind),
+  bindKind(toolbarWidgetKind),
   ...EDITING_KINDS,
   ...NAVIGATION_KINDS,
   bindKind(indexKind),

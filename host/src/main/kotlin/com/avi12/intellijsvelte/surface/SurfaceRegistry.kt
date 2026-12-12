@@ -39,6 +39,17 @@ internal class SurfaceRegistry(
     send(MessageType.SURFACE_CLOSED, payload(surface))
   }
 
+  /** Closes the surface only if [view] is the one on it: a place the toolbar rebuilt has opened it again already. */
+  fun closeView(
+    surface: String,
+    view: SurfaceView
+  ) {
+    val isCurrent = views[surface] === view
+    if (isCurrent) {
+      close(surface)
+    }
+  }
+
   fun mount(
     surface: String,
     content: JComponent?

@@ -1,5 +1,5 @@
 export type { ActionHandler, ActionOptions, ActionUpdater } from "#src/pipeline/kinds/actions/action.js";
-export type { ActionUpdate } from "#src/protocol/areas/ui/actions.js";
+export type { ActionIcon, ActionUpdate } from "#src/protocol/areas/ui/actions.js";
 export { ActionGroup, GroupAnchor } from "#src/pipeline/kinds/actions/action-groups.js";
 export type { ActionGroupOptions } from "#src/pipeline/kinds/actions/action-groups.js";
 export { Keymap } from "#src/pipeline/kinds/actions/shortcuts.js";
@@ -10,6 +10,8 @@ export { SettingsParent } from "#src/pipeline/kinds/views/settings.js";
 export type { SettingsPageOptions } from "#src/pipeline/kinds/views/settings.js";
 export { StatusBarAnchor, StatusBarPosition } from "#src/pipeline/kinds/views/status-bar.js";
 export type { StatusBarWidgetOptions } from "#src/pipeline/kinds/views/status-bar.js";
+export { ToolbarPlacement } from "#src/pipeline/kinds/views/toolbar.js";
+export type { ToolbarWidgetOptions } from "#src/pipeline/kinds/views/toolbar.js";
 export { ToolWindowAnchor } from "#src/pipeline/kinds/views/tool-window.js";
 export type { ToolWindowOptions } from "#src/pipeline/kinds/views/tool-window.js";
 
@@ -31,6 +33,7 @@ export {
   defineSettingsPage,
   defineStatusBarWidget,
   defineTheme,
+  defineToolbarWidget,
   defineToolWindow
 } from "./define/define.ts";
 export type { Config, Manifest } from "./options.ts";
