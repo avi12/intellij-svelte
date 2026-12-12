@@ -8,6 +8,8 @@ use std::time::{Duration, Instant};
 
 use crate::build::process::{self, GradleTask, Priority};
 use crate::error::{Error, Result};
+use hot_core::FingerprintCache;
+
 use crate::host::changes::{fingerprint, Edits};
 use crate::host::failure::Failure;
 use crate::host::plan::Plan;
@@ -48,8 +50,6 @@ const CLOSE_POLL: Duration = Duration::from_secs(5);
 const RESTART_POLL: Duration = Duration::from_secs(5);
 /// How often a running sandbox's end and the app's output are looked at.
 const CHILD_POLL: Duration = Duration::from_millis(500);
-/// How often the app's output is looked at while no sandbox runs.
-const OUTPUT_POLL: Duration = Duration::from_secs(2);
 /// How long the loop sleeps with nothing due.
 const IDLE: Duration = Duration::from_secs(3600);
 
@@ -69,13 +69,17 @@ pub(crate) struct Session<'a> {
     /// Where every problem told goes too, for coding agents.
     problems: Feed,
     edits: Edits,
+    /// The parsed plugin sources, so an edit parses only the files it changed.
+    fingerprints: FingerprintCache,
     /// When to look next whether the IDE closed, while a build waits for that.
     install_check: Option<Instant>,
     /// When the developer's IDE started, as last looked: a later start is a restart, which loads the installed jar.
     ide_epoch: Option<std::time::SystemTime>,
     epoch_checked: Instant,
     /// When the status file was last written, which a heartbeat keeps fresh.
-    status_written: Instant,
+    status_written_at: Instant,
+    /// What it said, so that only a change is written.
+    status_written: Option<problem_feed::Status>,
     /// When the last applied edit that the console said happened.
     said_applied: Option<String>,
     /// Whether the record of an earlier run was looked at, which is no news.
@@ -84,6 +88,7 @@ pub(crate) struct Session<'a> {
 
 impl<'a> Session<'a> {
     fn new(options: &'a Options, report: Report, priority: Priority) -> Self {
+        let mut fingerprints = FingerprintCache::default();
         let mut session = Self {
             options,
             priority,
@@ -93,11 +98,13 @@ impl<'a> Session<'a> {
             build_error: None,
             standing: None,
             problems: Feed::new(&report.sources.root),
-            edits: Edits::new(fingerprint(&report.sources)),
+            edits: Edits::new(fingerprint(&mut fingerprints, &report.sources)),
+            fingerprints,
             install_check: None,
             ide_epoch: None,
             epoch_checked: Instant::now(),
-            status_written: Instant::now(),
+            status_written_at: Instant::now(),
+            status_written: None,
             said_applied: None,
             is_applied_seen: false,
             report,
@@ -235,13 +242,20 @@ impl<'a> Session<'a> {
 
     fn sleep_for(&self, debouncer: &Debouncer, has_child: bool) -> Duration {
         let now = Instant::now();
-        [debouncer.deadline(), self.install_check]
-            .into_iter()
-            .flatten()
-            .map(|due| due.saturating_duration_since(now))
-            // The app's output is printed as it comes, and a sandbox that ends is seen
-            .chain(Some(if has_child { CHILD_POLL } else { OUTPUT_POLL }))
-            .min()
+        // The app's output and the records of applied edits wake the loop as they are written
+        let restart_check = self.ide_epoch.map(|_| self.epoch_checked + RESTART_POLL);
+        [
+            debouncer.deadline(),
+            self.install_check,
+            restart_check,
+            Some(self.heartbeat_due()),
+        ]
+        .into_iter()
+        .flatten()
+        .map(|due| due.saturating_duration_since(now))
+        // A sandbox that ends is seen
+        .chain(has_child.then_some(CHILD_POLL))
+        .min()
             .unwrap_or(IDLE)
     }
 
@@ -256,10 +270,9 @@ impl<'a> Session<'a> {
         let mut debouncer = Debouncer::default();
         let mut batch = Batch::default();
         let mut notices = Notices::default();
-        let exchange = self.report.plugins_folder.as_deref().map(swap_folder);
-        let exchange = exchange.as_deref().unwrap_or(&self.report.exchange);
-        let mut console = Tail::new(exchange, APP_LOG);
-        let mut app_problems = AppProblems::new(exchange);
+        let exchange = watching::exchange_of(&self.report);
+        let mut console = Tail::new(&exchange, APP_LOG);
+        let mut app_problems = AppProblems::new(&exchange);
         loop {
             console.print();
             app_problems.relay(&self.problems);

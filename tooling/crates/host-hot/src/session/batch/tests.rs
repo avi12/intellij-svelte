@@ -1,5 +1,7 @@
 use std::path::Path;
 
+use hot_core::FingerprintCache;
+
 use crate::host::changes::{fingerprint, Edits};
 use crate::report;
 use crate::session::batch::*;
@@ -11,7 +13,10 @@ fn noted(file: &str) -> Batch {
     let mut batch = Batch::default();
     batch.note(
         &trees,
-        &mut Edits::new(fingerprint(&report.sources)),
+        &mut Edits::new(fingerprint(
+            &mut FingerprintCache::default(),
+            &report.sources,
+        )),
         &report.sources.entrypoints_directory,
         (Path::new(file), Change::Edited),
     );

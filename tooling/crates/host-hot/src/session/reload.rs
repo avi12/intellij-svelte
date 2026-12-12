@@ -38,8 +38,14 @@ impl Session<'_> {
             }
         }
         // Taken even when the host is rebuilt anyway, so the next batch compares with this one
-        let is_plugin_changed =
-            batch.is_plugin_edited && self.edits.take(fingerprint(&self.report.sources));
+        let is_layout_changed = batch.is_plugin_edited && self.edits.take_layout_change();
+        if is_layout_changed {
+            self.fingerprints.forget_resolutions();
+        }
+        let is_plugin_changed = batch.is_plugin_edited
+            && self
+                .edits
+                .take(fingerprint(&mut self.fingerprints, &self.report.sources));
         // Preparing is what rebuilds a stale addon: the toolchain one for itself, the runtime one for
         // the dev server, which swaps it in
         // A host edit made while the framework did not build was refused with its old `dist`

@@ -6,6 +6,8 @@
 use std::ffi::OsString;
 use std::path::Path;
 
+use hot_core::FingerprintCache;
+
 use crate::report::Sources;
 use crate::watch::content::Change;
 
@@ -13,7 +15,7 @@ const SOURCE_EXTENSIONS: [&str; 8] = ["ts", "js", "mts", "mjs", "cts", "cjs", "s
 
 /// The fingerprint of what the host project is generated from, or nothing while a source does not
 /// parse.
-pub(crate) fn fingerprint(sources: &Sources) -> Option<u64> {
+pub(crate) fn fingerprint(cache: &mut FingerprintCache, sources: &Sources) -> Option<u64> {
     let mut arguments: Vec<OsString> = vec![
         "--root".into(),
         sources.root.clone().into(),
@@ -29,7 +31,7 @@ pub(crate) fn fingerprint(sources: &Sources) -> Option<u64> {
         arguments.push("--input".into());
         arguments.push(input.into());
     }
-    hot_core::fingerprint(svelte_hot::profile(), arguments)
+    hot_core::fingerprint_cached(cache, svelte_hot::profile(), arguments)
         .map_err(|error| eprintln!("{error}"))
         .ok()
 }
@@ -39,6 +41,8 @@ pub(crate) fn fingerprint(sources: &Sources) -> Option<u64> {
 pub(crate) struct Edits {
     last: Option<u64>,
     is_forced: bool,
+    /// Whether a file appeared, went or is no source since imports were last followed.
+    is_layout_changed: bool,
 }
 
 impl Edits {
@@ -46,6 +50,7 @@ impl Edits {
         Self {
             last,
             is_forced: false,
+            is_layout_changed: false,
         }
     }
 
@@ -57,6 +62,13 @@ impl Edits {
         let is_entrypoint_moved =
             change == Change::Structural && file.starts_with(entrypoints_directory);
         self.is_forced |= !is_source || is_entrypoint_moved;
+        // A `package.json` or a moved file can change where an import leads; an edited source cannot
+        self.is_layout_changed |= !is_source || change == Change::Structural;
+    }
+
+    /// Whether an import may lead elsewhere than it did, once; asked at each fingerprint.
+    pub(crate) fn take_layout_change(&mut self) -> bool {
+        std::mem::take(&mut self.is_layout_changed)
     }
 
     /// The host project was not generated: the next edit tries again, whatever it changes, as the
@@ -106,6 +118,18 @@ mod tests {
             Change::Structural,
         );
         assert!(edits.take(Some(1)));
+    }
+
+    #[test]
+    fn only_a_file_that_moves_or_is_no_source_changes_where_imports_lead() {
+        let mut edits = Edits::new(Some(1));
+        note(&mut edits, "p/row.ts", Change::Edited);
+        assert!(!edits.take_layout_change());
+        note(&mut edits, "p/row.ts", Change::Structural);
+        assert!(edits.take_layout_change());
+        assert!(!edits.take_layout_change());
+        note(&mut edits, "p/package.json", Change::Edited);
+        assert!(edits.take_layout_change());
     }
 
     #[test]

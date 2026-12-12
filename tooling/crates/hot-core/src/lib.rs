@@ -21,6 +21,7 @@ mod server;
 mod session;
 
 pub use cli::outside_folders;
+pub use code::slice::FingerprintCache;
 pub use config::{
     canonical, define, Config, Define, Defines, Finish, Mapping, ModuleFormat, Profile,
 };
@@ -150,8 +151,22 @@ fn problem_source(program: &str) -> Option<ProblemSource> {
 ///
 /// When the arguments name no project, or a source does not parse.
 pub fn fingerprint(profile: Profile, arguments: impl IntoIterator<Item = OsString>) -> Result<u64> {
+    fingerprint_cached(&mut FingerprintCache::default(), profile, arguments)
+}
+
+/// [`fingerprint`] that keeps what it parsed in `cache`, so the next call parses only the files
+/// whose text changed. The result is the one [`fingerprint`] gives.
+///
+/// # Errors
+///
+/// When the arguments name no project, or a source does not parse.
+pub fn fingerprint_cached(
+    cache: &mut FingerprintCache,
+    profile: Profile,
+    arguments: impl IntoIterator<Item = OsString>,
+) -> Result<u64> {
     let (config, inputs) = cli::parse(arguments, profile)?;
-    code::slice::fingerprint(&config, &inputs)
+    code::slice::fingerprint(cache, &config, &inputs)
 }
 
 /// The first argument that asks for a project's fingerprint (see [`run`]).

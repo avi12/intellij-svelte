@@ -74,19 +74,24 @@ fn parse(id: &ModuleId, code: &str, read: impl FnOnce(&Program<'_>)) -> Result<(
 }
 
 impl Module {
-    /// Reads and parses a module.
-    pub(in crate::code::slice) fn read(id: &ModuleId) -> Result<Self> {
+    /// The text of a module's file.
+    pub(in crate::code::slice) fn source(id: &ModuleId) -> Result<String> {
         let path = id.as_path();
-        let source = std::fs::read_to_string(path).map_err(|source| Error::file(path, source))?;
+        std::fs::read_to_string(path).map_err(|source| Error::file(path, source))
+    }
+
+    /// Parses a module from its text.
+    pub(in crate::code::slice) fn parse(id: &ModuleId, source: &str) -> Result<Self> {
+        let path = id.as_path();
         let is_component = path
             .extension()
             .is_some_and(|extension| extension == COMPONENT_EXTENSION);
         let mut module = Self::default();
         if !is_component {
-            parse(id, &source, |program| module.read_program(program, &source))?;
+            parse(id, source, |program| module.read_program(program, source))?;
             return Ok(module);
         }
-        let scripts = scripts_of(&source);
+        let scripts = scripts_of(source);
         parse(id, scripts.module, |program| {
             module.read_program(program, scripts.module);
         })?;
