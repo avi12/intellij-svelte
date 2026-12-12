@@ -7,10 +7,10 @@ use std::path::{Path, PathBuf};
 use std::thread;
 
 use crate::exchange::{
-    installed_jar, modified, plugin_folder_of, FRONTEND, INSTALLED_FILE, INTERVAL, NEXT_FILE,
-    PENDING_FILE,
+    installed_jar, modified, plugin_folder_of, FRONTEND, INSTALLED_FILE, NEXT_FILE, PENDING_FILE,
 };
 use crate::report;
+use crate::wake::Wake;
 
 /// Gives the second process an exchange folder of its own inside the first's, kept up to date by
 /// a thread of its own that only writes in that folder.
@@ -20,11 +20,14 @@ pub(crate) fn follow(source: PathBuf, plugins: Option<PathBuf>) -> io::Result<Pa
     let mirrored = own.clone();
     thread::Builder::new()
         .name("intellij-svelte-hotswap-follow".to_owned())
-        .spawn(move || loop {
-            if let Err(error) = mirror(&source, &mirrored, plugins.as_deref()) {
-                report(&error.to_string());
+        .spawn(move || {
+            let wake = Wake::new(&source);
+            loop {
+                if let Err(error) = mirror(&source, &mirrored, plugins.as_deref()) {
+                    report(&error.to_string());
+                }
+                wake.sleep();
             }
-            thread::sleep(INTERVAL);
         })?;
     Ok(own)
 }

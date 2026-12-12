@@ -1425,6 +1425,7 @@ name = "hotswap-agent"
 version = "0.0.1"
 dependencies = [
  "jni-sys",
+ "notify",
  "rayon",
  "sha1",
  "tempfile",

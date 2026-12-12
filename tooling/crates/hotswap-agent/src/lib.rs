@@ -21,6 +21,7 @@ mod follower;
 mod jvm;
 mod locks;
 mod swap;
+mod wake;
 mod watch;
 
 use std::ffi::{c_char, c_void, CStr};

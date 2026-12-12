@@ -7,7 +7,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::thread;
-use std::time::SystemTime;
+use std::time::{Instant, SystemTime};
 
 use crate::classes::{self, Running};
 use crate::exchange::{
@@ -18,6 +18,7 @@ use crate::jvm::Jvm;
 use crate::locks::{lock, own};
 use crate::report;
 use crate::swap::running_after;
+use crate::wake::{Wake, HEARTBEAT};
 
 fn spawn(name: &str, work: impl FnOnce() + Send + 'static) -> io::Result<()> {
     thread::Builder::new()
@@ -70,12 +71,13 @@ fn host(test_ide: &Path, jvm: Arc<Jvm>) -> io::Result<()> {
 
 fn welcome(guests: &Path, jvm: &Arc<Jvm>) {
     let mut watched = HashSet::new();
+    let wake = Wake::new(guests);
     loop {
         if let Err(error) = welcome_new(guests, jvm, &mut watched) {
             report(&error.to_string());
             return;
         }
-        thread::sleep(INTERVAL);
+        wake.sleep();
     }
 }
 
@@ -133,24 +135,44 @@ pub(crate) fn install(folder: &Path) {
 struct Memory {
     running: Option<Running>,
     seen: Option<SystemTime>,
+    /// When the folder was last told an agent is here.
+    alive_at: Option<Instant>,
 }
 
 fn watch(folder: &Path, jvm: &Jvm) {
     let mut memory = Memory::default();
+    if let Err(error) = fs::create_dir_all(folder) {
+        report(&error.to_string());
+    }
+    let wake = Wake::new(folder);
     loop {
         if let Err(error) = look(folder, jvm, &mut memory) {
             report(&error.to_string());
         }
-        thread::sleep(INTERVAL);
+        wake.sleep();
     }
 }
 
-fn look(folder: &Path, jvm: &Jvm, memory: &mut Memory) -> io::Result<()> {
+/// Tells `dev` an agent is here, at most once per [`HEARTBEAT`]: a look caused by an edit writes
+/// nothing.
+fn touch_alive(folder: &Path, memory: &mut Memory) -> io::Result<()> {
+    let is_fresh = memory
+        .alive_at
+        .is_some_and(|written| written.elapsed() < HEARTBEAT.saturating_sub(INTERVAL));
+    if is_fresh {
+        return Ok(());
+    }
     fs::create_dir_all(folder)?;
     fs::write(
         folder.join(ALIVE_FILE),
         millis(SystemTime::now()).to_string(),
     )?;
+    memory.alive_at = Some(Instant::now());
+    Ok(())
+}
+
+fn look(folder: &Path, jvm: &Jvm, memory: &mut Memory) -> io::Result<()> {
+    touch_alive(folder, memory)?;
     let next = folder.join(NEXT_FILE);
     let Some(running) = memory.running.take() else {
         if let Some(installed) = installed_jar(folder) {
@@ -192,6 +214,23 @@ mod tests {
 
     use super::*;
     use crate::exchange::INSTALLED_FILE;
+
+    #[test]
+    fn a_look_that_finds_nothing_new_writes_nothing() -> io::Result<()> {
+        let folder = tempfile::tempdir()?;
+        let mut memory = Memory::default();
+        touch_alive(folder.path(), &mut memory)?;
+        let alive = folder.path().join(ALIVE_FILE);
+        let first = (modified(&alive), fs::read_to_string(&alive)?);
+        for _ in 0..LOOKS {
+            touch_alive(folder.path(), &mut memory)?;
+        }
+        assert_eq!((modified(&alive), fs::read_to_string(&alive)?), first);
+        Ok(())
+    }
+
+    /// How many looks follow the first one.
+    const LOOKS: usize = 50;
 
     /// How much newer the handed jar is.
     const AHEAD: Duration = Duration::from_secs(5);
