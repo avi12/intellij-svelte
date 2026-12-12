@@ -1,5 +1,6 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.intellij.openapi.extensions.PluginDescriptor;
@@ -11,6 +12,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
 import org.junit.jupiter.api.Test;
@@ -96,5 +98,14 @@ class HotSwapAgentTest {
 
     assertEquals(mine.toString(), Files.readString(own.resolve("installed.txt")));
     assertEquals("new", Files.readString(own.resolve("next.jar")));
+  }
+
+  @Test
+  void aBuildThatDidNotSwapIsNotWhatRuns() {
+    Map<String, byte[]> running = Map.of("A", new byte[] {1});
+    Map<String, byte[]> built = Map.of("A", new byte[] {2});
+
+    assertSame(running, HotSwapAgent.runningAfter(running, built, false));
+    assertSame(built, HotSwapAgent.runningAfter(running, built, true));
   }
 }

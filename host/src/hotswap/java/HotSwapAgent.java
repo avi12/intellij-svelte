@@ -170,6 +170,15 @@ public final class HotSwapAgent {
     }
   }
 
+  /**
+   * The classes the JVM runs once a build was tried. A build that did not swap is not what runs: the next one is
+   * compared with the classes that do, so a class this one left out (a supertype unchanged since the last build that
+   * did swap) is defined then.
+   */
+  static Map<String, byte[]> runningAfter(Map<String, byte[]> running, Map<String, byte[]> built, boolean isSwapped) {
+    return isSwapped ? built : running;
+  }
+
   private static void watch(Path folder, Instrumentation instrumentation) {
     Path next = folder.resolve("next.jar");
     Map<String, byte[]> running = null;
@@ -188,14 +197,16 @@ public final class HotSwapAgent {
           seen = Files.getLastModifiedTime(next);
           Map<String, byte[]> built = HotSwapSwap.classesOf(next);
           String answer;
+          boolean isSwapped = false;
           try {
             answer = "ok " + HotSwapSwap.swap(instrumentation, HotSwapSwap.pluginFolderOf(folder), running, built, next);
+            isSwapped = true;
           } catch (HotSwapSwap.Refusal refusal) {
             answer = "failed " + refusal.getMessage();
           } catch (Throwable error) {
             answer = "failed redefinitionFailed " + error;
           }
-          running = built;
+          running = runningAfter(running, built, isSwapped);
           Files.writeString(folder.resolve("result.txt"), seen.toMillis() + " " + answer);
         }
         Thread.sleep(HotSwapExchange.INTERVAL_MILLISECONDS);
