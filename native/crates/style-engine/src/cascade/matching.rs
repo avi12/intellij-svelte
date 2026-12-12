@@ -40,6 +40,8 @@ pub(crate) struct Match<'a> {
     layer: usize,
     pub(crate) part: Option<Part>,
     pub(crate) is_broad: bool,
+    /// From a `@starting-style` rule.
+    pub(crate) is_starting: bool,
 }
 
 fn is_container_matching(
@@ -153,6 +155,7 @@ fn matches_of<'a>(
             layer,
             part,
             is_broad,
+            is_starting: rule.is_starting,
         }));
     }
 }
@@ -171,19 +174,39 @@ fn by_precedence(left: &Match<'_>, right: &Match<'_>) -> Ordering {
         .then(left.order.cmp(&right.order))
 }
 
+/// A run of bare text: it inherits its parent's style, and as in CSS no selector matches it.
+const TEXT_TAG: &str = "#text";
+
+/// Whether the rules inside `@starting-style` apply.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Phase {
+    /// The element's style.
+    Shown,
+    /// What it moves from when it first shows.
+    Starting,
+}
+
 /// Every declaration that applies, the sheets' and the `style` attribute's, weakest first.
 pub(crate) fn collect<'a>(
     input: &Input<'a>,
+    phase: Phase,
     containers: &[ContainerRef],
     unanswered: &mut Vec<&'static str>,
 ) -> Vec<Match<'a>> {
     let mut matches = Vec::new();
-    let candidates = input.tree.node(input.id).into_iter().flat_map(|node| {
+    let styled = input
+        .tree
+        .node(input.id)
+        .filter(|node| &*node.tag != TEXT_TAG);
+    let candidates = styled.into_iter().flat_map(|node| {
         let id = node.attributes.get(ID_ATTRIBUTE).and_then(Value::as_str);
         input.rules.candidates(&node.tag, id, &node.classes)
     });
     for Candidate { order, file, rule } in candidates {
-        if !is_active(rule, containers, input, unanswered) {
+        let is_out_of_phase = rule.is_starting && phase == Phase::Shown;
+        let is_rule_containers_input =
+            is_out_of_phase || !is_active(rule, containers, input, unanswered);
+        if is_rule_containers_input {
             continue;
         }
 
@@ -209,6 +232,7 @@ pub(crate) fn collect<'a>(
             layer: UNLAYERED,
             part: None,
             is_broad: false,
+            is_starting: false,
         }));
     }
 

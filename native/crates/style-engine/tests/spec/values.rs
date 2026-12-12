@@ -1,6 +1,7 @@
 //! Values, their translation into style keys, and the reasons a declaration does nothing.
 
 use serde_json::json;
+use style_engine::stylesheet::stylesheet_problems;
 use style_engine::values::evaluate_value;
 use style_engine::values::explain_declaration;
 use style_engine::values::parse_color;
@@ -31,7 +32,8 @@ fn lengths_colors_and_spaces_outside_parentheses() {
         parse_color("rgba(255, 0, 0, 0.5)").as_deref(),
         Some("#ff000080")
     );
-    assert_eq!(parse_color("papayawhip"), None);
+    assert_eq!(parse_color("papayawhip").as_deref(), Some("#ffefd5"));
+    assert_eq!(parse_color("notacolor"), None);
     assert_eq!(
         split_value("1fr repeat(2, 10px) auto"),
         ["1fr", "repeat(2, 10px)", "auto"]
@@ -75,14 +77,14 @@ fn layout_sizes_grid_flex_shorthand_and_auto_resetting_a_size() {
 #[test]
 fn declarations_the_host_cannot_use_are_explained_by_property_and_value() {
     contains(
-        &explained("opacity", ".5"),
-        "\"opacity\" is not supported (the README lists",
+        &explained("float", "left"),
+        "\"float\" is not supported (the README lists",
     );
     contains(
         &explained("display", "inline"),
         "\"inline\" is not supported (supported: block, flex, grid, none)",
     );
-    contains(&explained("gap", "1rem"), "not one or two lengths in px");
+    contains(&explained("gap", "1fr"), "not one or two lengths in px");
     assert_eq!(explain_declaration("gap", "var(--g)"), None);
     assert_eq!(explain_declaration("--anything", "1rem"), None);
     assert_eq!(explain_declaration("padding", "4px"), None);
@@ -119,7 +121,7 @@ fn calc_min_max_clamp_light_dark_and_color_mix() {
     assert_eq!(light("color-mix(in srgb, #000000, #ffffff)"), "#808080");
     assert_eq!(light("color-mix(in srgb, #ff0000 75%, #0000ff)"), "#bf0040");
     assert_eq!(explain_declaration("padding", "calc(4px * 2)"), None);
-    contains(&explained("padding", "calc(4em)"), "not");
+    contains(&explained("padding", "calc(4fr)"), "not");
 }
 
 #[test]
@@ -148,16 +150,97 @@ fn logical_properties_map_to_the_physical_sides() {
 }
 
 #[test]
-fn inset_and_position_are_warned_with_the_reason_and_what_to_write() {
-    for property in [
-        "inset",
-        "inset-inline",
-        "inset-block-start",
-        "top",
-        "position",
-    ] {
-        let reason = explained(property, "0");
-        contains(&reason, "the layout has no positioned elements");
-        contains(&reason, "use margin, padding or a flex panel");
-    }
+fn position_offsets_order_and_z_index_reach_the_host() {
+    assert_eq!(
+        translated("position", "Absolute"),
+        json!({"position": "absolute"})
+    );
+    assert_eq!(
+        translated("inset", "1px -2px"),
+        json!({"top": 1, "right": -2, "bottom": 1, "left": -2})
+    );
+    assert_eq!(
+        translated("inset", "1px 2px 3px"),
+        json!({"top": 1, "right": 2, "bottom": 3, "left": 2})
+    );
+    assert_eq!(translated("left", "auto"), json!({"left": null}));
+    assert_eq!(translated("inset-block-end", "4px"), json!({"bottom": 4}));
+    assert_eq!(translated("z-index", "-3"), json!({"zIndex": -3}));
+    assert_eq!(translated("order", "2"), json!({"order": 2}));
+    contains(&explained("order", "1.5"), "not an integer");
+    assert_eq!(
+        translated("flex-flow", "column wrap"),
+        json!({"flexDirection": "column", "flexWrap": "wrap"})
+    );
+}
+
+#[test]
+fn grid_rows_and_named_areas_reach_the_host() {
+    assert_eq!(
+        translated("grid-template-rows", "auto repeat(2, 1fr)"),
+        json!({"gridRows": ["auto", "1fr", "1fr"]})
+    );
+    assert_eq!(
+        translated("grid-template-areas", "\"head head\" 'side main'"),
+        json!({"gridAreas": ["head head", "side main"]})
+    );
+    contains(
+        &explained("grid-template-areas", "\"a b\" \"c\""),
+        "the same number of columns",
+    );
+    assert_eq!(translated("grid-area", "main"), json!({"gridArea": "main"}));
+    contains(&explained("grid-area", "1 / 2"), "the name of an area");
+}
+
+#[test]
+fn values_that_cannot_work_in_a_panel_are_explained_and_tolerated() {
+    contains(
+        &explained("position", "fixed"),
+        "not a page with a viewport",
+    );
+    contains(&explained("position", "sticky"), "no child can hold still");
+    contains(
+        &explained("overflow", "hidden auto"),
+        "put the content in a scroll pane",
+    );
+    contains(
+        &explained("overflow-x", "visible"),
+        "Swing clips every element",
+    );
+    assert_eq!(explain_declaration("overflow", "clip"), None);
+    let problems = stylesheet_problems(".a { position: sticky; overflow: scroll }", "a.css", None);
+    assert_eq!(problems.errors.len(), 0);
+    assert_eq!(problems.warnings.len(), 2);
+}
+
+#[test]
+fn a_relative_color_reads_the_channels_of_its_origin() {
+    let color = |value: &str| parse_color(value);
+    assert_eq!(color("rgb(from #ff0000 b g r)").as_deref(), Some("#0000ff"));
+    assert_eq!(
+        color("rgb(from red r g b / 50%)").as_deref(),
+        Some("#ff000080")
+    );
+    assert_eq!(
+        color("hsl(from red h s calc(l - 25))").as_deref(),
+        Some("#800000")
+    );
+    assert_eq!(color("oklch(from red l c h)").as_deref(), Some("#ff0000"));
+    assert_eq!(
+        color("color(from red srgb g r b)").as_deref(),
+        Some("#00ff00")
+    );
+}
+
+#[test]
+fn one_side_of_a_border_wins_until_a_later_border_writes_over_it() {
+    let mut dom = Dom::default();
+    let panel = dom.add("panel", &json!({}), None);
+    let css = "panel { border: 1px solid #000; border-inline-start: 3px solid #f00 }";
+    let wire = styled(css, &dom, panel);
+    assert_eq!(wire["borderWidth"], 1);
+    assert_eq!(wire["borderLeftWidth"], 3);
+    assert_eq!(wire["borderLeftColor"], "#ff0000");
+    let css = "panel { border-top-width: 3px; border: 1px solid #000 }";
+    assert_eq!(styled(css, &dom, panel).get("borderTopWidth"), None);
 }

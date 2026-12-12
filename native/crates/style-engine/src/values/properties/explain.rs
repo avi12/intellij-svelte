@@ -2,49 +2,35 @@
 
 use crate::values::evaluate::evaluate_value;
 use crate::values::properties::property_of;
+use crate::values::translate::impossible_value;
+use crate::values::units::{resolve_units, Units};
 
-const UNSUPPORTED: [&str; 12] = [
-    "position",
-    "inset",
-    "inset-inline",
-    "inset-inline-start",
-    "inset-inline-end",
-    "inset-block",
-    "inset-block-start",
-    "inset-block-end",
-    "top",
-    "right",
-    "bottom",
-    "left",
+/// What web CSS has and a native IDE surface cannot do, with the reason.
+const IMPOSSIBLE: [(&str, &str); 5] = [
+    (
+        "backdrop-filter",
+        "Swing paints straight to the window, so what is behind an element cannot be read back and filtered",
+    ),
+    ("mix-blend-mode", "Swing only composites one picture over another, it has no blend modes"),
+    ("perspective", "an IDE paints in two dimensions"),
+    ("transform-style", "an IDE paints in two dimensions"),
+    ("backface-visibility", "an IDE paints in two dimensions"),
 ];
 
-/// What to write instead of a property web CSS has and the engine does not.
-const INSTEAD: [(&str, &str); 3] = [
-    (
-        "flex-wrap",
-        "a flex panel is one line: for rows that wrap, nest row panels in a column",
-    ),
-    (
-        "flex-flow",
-        "write flex-direction; a flex panel is one line, so there is nothing to wrap",
-    ),
-    ("order", "write the elements in that order in the markup"),
-];
+/// Whether no value could work, so a stylesheet that has it is warned about and still builds.
+pub(crate) fn cannot_work(property: &str, value: &str) -> bool {
+    impossible_value(property, value).is_some()
+        || IMPOSSIBLE.iter().any(|(name, _)| *name == property)
+}
 
-/// Why a property does nothing: an offset there is nothing to apply to, or one the engine does not know.
+/// Why a property does nothing: one that cannot work here, or one the engine does not know.
 pub fn unsupported_reason(property: &str) -> String {
-    if UNSUPPORTED.contains(&property) {
-        return format!(
-            "the property \"{property}\" does nothing here: the layout has no positioned elements, so there is nothing to offset (use margin, padding or a flex panel)"
-        );
+    if let Some((_, reason)) = IMPOSSIBLE.iter().find(|(name, _)| *name == property) {
+        return format!("the property \"{property}\" cannot work here: {reason}");
     }
 
-    let instead = INSTEAD
-        .iter()
-        .find(|(name, _)| *name == property)
-        .map_or_else(String::new, |(_, instead)| format!(": {instead}"));
     format!(
-        "the property \"{property}\" is not supported (the README lists the supported properties){instead}"
+        "the property \"{property}\" is not supported (the README lists the supported properties)"
     )
 }
 
@@ -61,5 +47,8 @@ pub fn explain_declaration(property: &str, value: &str) -> Option<String> {
         return None;
     }
 
+    // Relative units are read at the default sizes; the message names the value as written.
+    let fixed = resolve_units(value, &Units::default());
+    definition.translate(&evaluate_value(&fixed, false)).err()?;
     definition.translate(&evaluate_value(value, false)).err()
 }

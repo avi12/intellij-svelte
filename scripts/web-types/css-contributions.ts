@@ -1,4 +1,5 @@
 import { cssProperties as engineProperties, cssPseudoClasses as enginePseudoClasses } from "#src/css/catalog.js";
+import { withDocReferences } from "#src/language/links/css-data.js";
 
 // What the CSS engine understands, read from its registry so this stays true as the engine changes. Anything the
 // engine does not list is not offered.
@@ -36,16 +37,18 @@ export function cssWebTypes() {
 
 /** The same data in the format of `css.customData` of VS Code's CSS language service. */
 export function cssCustomData() {
-  return {
-    version: CUSTOM_DATA_VERSION,
-    properties: cssProperties().map(({ name, description, values }) => ({
-      name,
-      description,
-      values: values.map(value => ({ name: value }))
-    })),
-    pseudoClasses: cssPseudoClasses().map(({ name, description }) => ({
-      name: `:${name}`,
-      description
-    }))
-  };
+  return withDocReferences({
+    data: {
+      version: CUSTOM_DATA_VERSION,
+      properties: cssProperties().map(({ name, description, values }) => ({
+        name,
+        description,
+        values: values.map(value => ({ name: value }))
+      })),
+      pseudoClasses: cssPseudoClasses().map(({ name, description }) => ({
+        name: `:${name}`,
+        description
+      }))
+    }
+  });
 }

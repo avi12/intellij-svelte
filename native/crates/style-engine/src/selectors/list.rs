@@ -28,7 +28,7 @@ pub fn split_list(text: &str) -> Vec<&str> {
     parts
 }
 
-/// `.replaceAll(/\s+/gu, " ").replaceAll(/ ?> ?/gu, ">").trim()`.
+/// Collapses whitespace to one space and drops it beside a `>`, `+` or `~` combinator (not inside `[...]`).
 pub(crate) fn collapse(text: &str) -> String {
     let mut spaced = String::with_capacity(text.len());
     let mut is_in_space = false;
@@ -47,12 +47,26 @@ pub(crate) fn collapse(text: &str) -> String {
     }
 
     let bytes = spaced.as_bytes();
+    let is_combinator = |index: usize| {
+        bytes.get(index).is_some_and(|byte| {
+            let is_named = matches!(byte, b'>' | b'+' | b'~');
+            // `[a~=b]` is an attribute test, not a combinator.
+            is_named && bytes.get(index + 1) != Some(&b'=')
+        })
+    };
     let mut out = String::with_capacity(spaced.len());
+    let mut brackets = 0_i32;
     for (i_char, character) in spaced.char_indices() {
-        let is_beside_child = character == ' '
-            && (bytes.get(i_char + 1) == Some(&b'>')
-                || i_char.checked_sub(1).and_then(|before| bytes.get(before)) == Some(&b'>'));
-        if !is_beside_child {
+        match character {
+            '[' => brackets += 1,
+            ']' => brackets -= 1,
+            _ => {}
+        }
+
+        let is_beside_combinator = character == ' '
+            && brackets == 0
+            && (is_combinator(i_char + 1) || i_char.checked_sub(1).is_some_and(&is_combinator));
+        if !is_beside_combinator {
             out.push(character);
         }
     }

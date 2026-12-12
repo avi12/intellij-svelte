@@ -43,10 +43,33 @@ fn without_important(raw: &str) -> Option<&str> {
     before.strip_suffix('!')
 }
 
+// Splits at the semicolons outside quotes and parentheses: a `data:` URI holds one of its own.
+fn declaration_texts(body: &str) -> Vec<&str> {
+    let mut depth = 0_u32;
+    let mut quote = None;
+    body.split(|character| {
+        if let Some(open) = quote {
+            quote = (open != character).then_some(open);
+            return false;
+        }
+
+        match character {
+            '"' | '\'' => quote = Some(character),
+            '(' => depth += 1,
+            ')' => depth = depth.saturating_sub(1),
+            ';' => return depth == 0,
+            _ => {}
+        }
+
+        false
+    })
+    .collect()
+}
+
 /// Reads the declarations of a block's body, or of the `style` attribute's text, in order.
 pub fn parse_declarations(body: &str) -> Vec<Declaration> {
     let mut declarations = Vec::new();
-    for part in body.split(';') {
+    for part in declaration_texts(body) {
         let Some(colon) = part.find(':') else {
             continue;
         };

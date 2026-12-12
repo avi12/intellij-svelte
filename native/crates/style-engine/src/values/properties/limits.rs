@@ -1,0 +1,105 @@
+//! The elements a supported property cannot paint on, and why.
+
+const INPUTS: &[&str] = &[
+    "text-field",
+    "password-field",
+    "number-field",
+    "text-area",
+    "search-field",
+];
+const ITEM_VIEWS: &[&str] = &["list", "tree", "table", "combo-box", "tabs", "html-pane"];
+const NO_LAYER: &[&str] = &["tab", "popup", "tooltip", "dialog"];
+const NATIVE_SURFACES: &[&str] = &["web-view"];
+
+const OWN_FILL: &[&str] = &[
+    "text-field",
+    "password-field",
+    "number-field",
+    "text-area",
+    "search-field",
+    "list",
+    "tree",
+    "table",
+    "combo-box",
+    "tabs",
+    "tab",
+    "html-pane",
+    "web-view",
+    "popup",
+    "tooltip",
+    "dialog",
+    "progress-bar",
+];
+
+type Limit = (
+    &'static [&'static str],
+    &'static [&'static str],
+    &'static str,
+);
+
+/// The properties, the tags and the reason.
+const LIMITS: [Limit; 11] = [
+    (
+        &["transform", "translate", "rotate", "scale", "filter"],
+        NO_LAYER,
+        "it is not painted inside a panel that could draw the effect: style an element inside it",
+    ),
+    (
+        &["transform", "translate", "rotate", "scale", "filter"],
+        NATIVE_SURFACES,
+        "the browser draws in a native surface of its own: style it in the page's CSS",
+    ),
+    (
+        &["background", "background-image"],
+        OWN_FILL,
+        "it fills its own background: put the picture on a panel around it",
+    ),
+    (
+        &["opacity", "box-shadow", "outline", "outline-width", "outline-style", "outline-color", "outline-offset"],
+        NO_LAYER,
+        "it is not painted inside a panel that could draw the effect: style an element inside it",
+    ),
+    (
+        &["opacity"],
+        NATIVE_SURFACES,
+        "the browser draws in a native surface of its own: set opacity in the page's CSS",
+    ),
+    (
+        &["text-transform", "word-spacing"],
+        INPUTS,
+        "an input shows its value itself, so changing the shown text would change the value",
+    ),
+    (
+        &["text-transform", "word-spacing"],
+        ITEM_VIEWS,
+        "it draws its text itself: style the elements in its cells, or write the text as it should read",
+    ),
+    (
+        &["text-shadow"],
+        INPUTS,
+        "an input paints its text and its background in one pass, so nothing can go between them",
+    ),
+    (
+        &["text-shadow"],
+        &["button", "switch", "list", "tree", "table", "combo-box", "tabs", "html-pane"],
+        "its native painting covers a shadow drawn behind the text: use a label",
+    ),
+    (
+        &["text-indent"],
+        &["text-area", "list", "tree", "table", "combo-box", "tabs", "html-pane"],
+        "Swing cannot indent only the first line here: use padding",
+    ),
+    (
+        &["line-height"],
+        &["list", "tree", "table", "combo-box", "tabs", "html-pane"],
+        "it sizes its own rows: set the height of the elements in its cells",
+    ),
+];
+
+/// Why a property cannot paint on an element, `None` when it can.
+pub(crate) fn limit_of(property: &str, tag: &str) -> Option<&'static str> {
+    LIMITS
+        .iter()
+        .find(|(properties, tags, _)| properties.contains(&property) && tags.contains(&tag))
+        .map(|(_, _, reason)| *reason)
+}

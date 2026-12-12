@@ -132,7 +132,7 @@ impl Engine {
         match operation {
             Operation::Create { id, tag } => self.tree.create(id, &tag),
             Operation::Set { id, name, value } => {
-                let is_input = STYLE_INPUTS.contains(&&*name);
+                let is_input = self.is_style_input(&name);
                 self.tree.set_attribute(id, &name, value);
                 if is_input {
                     self.invalidate(id);
@@ -140,7 +140,7 @@ impl Engine {
             }
             Operation::Unset { id, name } => {
                 self.tree.remove_attribute(id, &name);
-                if STYLE_INPUTS.contains(&&*name) {
+                if self.is_style_input(&name) {
                     self.invalidate(id);
                 }
             }
@@ -155,6 +155,11 @@ impl Engine {
             Operation::Listen { .. } | Operation::Unlisten { .. } => {}
             Operation::Dispose { id } => self.forget(id),
         }
+    }
+
+    // Whether a change of the attribute can change a style.
+    fn is_style_input(&self, name: &str) -> bool {
+        STYLE_INPUTS.contains(&name) || self.sheets.rules.reads_attribute(name)
     }
 
     fn set_surface(&mut self, surface: &str, children: Vec<u32>) {

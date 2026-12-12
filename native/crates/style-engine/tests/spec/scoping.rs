@@ -35,6 +35,11 @@ fn a_selector_asks_for_the_scope_class_on_every_compound_and_global_escapes_it()
         (":global(.b)", ".b".to_owned()),
         (":global .b .c", ".b .c".to_owned()),
         (".a:not(.b)", format!(".a:not(.b).{SCOPE}")),
+        (".a + .b ~ c", format!(".a.{SCOPE}+.b.{SCOPE}~c.{SCOPE}")),
+        (
+            "[a~=b] li:nth-child(2n + 1)",
+            format!("[a~=b].{SCOPE} li:nth-child(2n+1).{SCOPE}"),
+        ),
     ];
     for (selector, expected) in cases {
         assert_eq!(scope_selector_list(selector, Some(SCOPE)), expected);

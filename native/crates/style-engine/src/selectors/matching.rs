@@ -6,7 +6,7 @@ use crate::javascript::{js_string, split_runs};
 use crate::model::tree::{Node, Tree};
 use crate::selectors::parts::HostState;
 use crate::selectors::selector::{
-    AttributeTest, Combinator, ComplexSelector, Compound, SimplePseudo,
+    AttributeTest, Combinator, ComplexSelector, Compound, Nth, SimplePseudo, TEXT_ATTRIBUTE,
 };
 
 const TABS: &str = "tabs";
@@ -38,6 +38,69 @@ impl<'a> Subject<'a> {
             .parent
             .and_then(|parent| Self::lookup(self.tree, parent))
     }
+
+    // The elements under the same parent, in order; none for an element without a parent.
+    fn siblings(self) -> impl Iterator<Item = Self> + Clone + 'a {
+        let tree = self.tree;
+        let children = self
+            .node
+            .parent
+            .map_or(&[][..], |parent| tree.children(parent));
+        children
+            .iter()
+            .filter_map(move |child| Self::lookup(tree, *child))
+    }
+
+    // The elements before it under the same parent, the nearest first.
+    fn previous_siblings(self) -> impl Iterator<Item = Self> + 'a {
+        let before: Vec<Self> = self
+            .siblings()
+            .take_while(|sibling| sibling.id != self.id)
+            .collect();
+        before.into_iter().rev()
+    }
+
+    fn has_focus_inside(self) -> bool {
+        let mut pending = vec![self.id];
+        while let Some(current) = pending.pop() {
+            let Some(node) = self.tree.node(current) else {
+                continue;
+            };
+
+            if node.states.has(HostState::Focus) {
+                return true;
+            }
+
+            pending.extend_from_slice(&node.children);
+        }
+
+        false
+    }
+}
+
+// The 1-based position among the siblings `nth` counts, from the start or the end.
+fn position_of(subject: Subject<'_>, is_of_type: bool, is_from_end: bool) -> Option<i64> {
+    let counted: Vec<u32> = subject
+        .siblings()
+        .filter(|sibling| !is_of_type || sibling.node.tag == subject.node.tag)
+        .map(|sibling| sibling.id)
+        .collect();
+    let index = counted.iter().position(|id| *id == subject.id)?;
+    let from = if is_from_end {
+        counted.len().checked_sub(index)?
+    } else {
+        index + 1
+    };
+    i64::try_from(from).ok()
+}
+
+fn matches_nth(nth: Nth, subject: Subject<'_>) -> bool {
+    position_of(subject, nth.is_of_type, nth.is_from_end)
+        .is_some_and(|position| nth.includes(position))
+}
+
+fn is_at(subject: Subject<'_>, is_of_type: bool, is_from_end: bool) -> bool {
+    subject.node.parent.is_some() && position_of(subject, is_of_type, is_from_end) == Some(1)
 }
 
 // A tab is selected when its tabs parent says its index is.
@@ -101,6 +164,16 @@ fn is_flag(node: &Node, name: &str, is_wanted: bool) -> bool {
     node.attributes.get(name) == Some(&Value::Bool(is_wanted))
 }
 
+fn is_empty(subject: Subject<'_>) -> bool {
+    let has_child = subject
+        .node
+        .children
+        .iter()
+        .any(|child| subject.tree.contains(*child));
+    let has_text = attribute_of(subject, TEXT_ATTRIBUTE).is_some_and(|text| !text.is_empty());
+    !has_child && !has_text
+}
+
 fn matches_pseudo(pseudo: SimplePseudo, subject: Subject<'_>) -> bool {
     let node = subject.node;
     let is_disabled = is_flag(node, "isEnabled", false);
@@ -110,9 +183,18 @@ fn matches_pseudo(pseudo: SimplePseudo, subject: Subject<'_>) -> bool {
         SimplePseudo::Enabled => !is_disabled,
         SimplePseudo::Hover => node.states.has(HostState::Hover),
         SimplePseudo::Active => node.states.has(HostState::Active),
-        SimplePseudo::Focus => node.states.has(HostState::Focus),
+        // An IDE shows the focus however it came, so `:focus-visible` is the focus.
+        SimplePseudo::Focus | SimplePseudo::FocusVisible => node.states.has(HostState::Focus),
         SimplePseudo::Checked => is_flag(node, "isSelected", true) || is_selected_tab(subject),
         SimplePseudo::Indeterminate => is_flag(node, "isIndeterminate", true),
+        SimplePseudo::FocusWithin => subject.has_focus_inside(),
+        SimplePseudo::FirstChild => is_at(subject, false, false),
+        SimplePseudo::LastChild => is_at(subject, false, true),
+        SimplePseudo::OnlyChild => is_at(subject, false, false) && is_at(subject, false, true),
+        SimplePseudo::FirstOfType => is_at(subject, true, false),
+        SimplePseudo::LastOfType => is_at(subject, true, true),
+        SimplePseudo::OnlyOfType => is_at(subject, true, false) && is_at(subject, true, true),
+        SimplePseudo::Empty => is_empty(subject),
     }
 }
 
@@ -138,11 +220,25 @@ fn matches_simple(compound: &Compound, subject: Subject<'_>) -> bool {
             .pseudos
             .iter()
             .all(|pseudo| matches_pseudo(*pseudo, subject))
+        && compound.nths.iter().all(|nth| matches_nth(*nth, subject))
 }
 
-// Whether a descendant of the element matches a `:has()` selector that hangs from it.
-fn has_descendant_matching(selector: &ComplexSelector, anchor: Anchor, tree: &Tree) -> bool {
-    let mut pending: Vec<u32> = tree.children(anchor.element).to_vec();
+// Whether an element a `:has()` selector can reach from the element matches it: one below it, or
+// for `+` and `~` one after it and those below that.
+fn has_relative_matching(selector: &ComplexSelector, anchor: Anchor, tree: &Tree) -> bool {
+    let mut pending: Vec<u32> = if anchor.relation.is_sibling() {
+        let Some(subject) = Subject::lookup(tree, anchor.element) else {
+            return false;
+        };
+        subject
+            .siblings()
+            .skip_while(|sibling| sibling.id != anchor.element)
+            .skip(1)
+            .map(|sibling| sibling.id)
+            .collect()
+    } else {
+        tree.children(anchor.element).to_vec()
+    };
     while let Some(current) = pending.pop() {
         let Some(subject) = Subject::lookup(tree, current) else {
             continue;
@@ -164,9 +260,20 @@ fn has_descendant_matching(selector: &ComplexSelector, anchor: Anchor, tree: &Tr
 }
 
 fn is_in_anchor(subject: Subject<'_>, anchor: Anchor) -> bool {
-    let is_child = anchor.relation == Combinator::Child;
-    if is_child {
-        return subject.node.parent == Some(anchor.element);
+    match anchor.relation {
+        Combinator::Child => return subject.node.parent == Some(anchor.element),
+        Combinator::NextSibling => {
+            return subject
+                .previous_siblings()
+                .next()
+                .is_some_and(|sibling| sibling.id == anchor.element);
+        }
+        Combinator::SubsequentSibling => {
+            return subject
+                .previous_siblings()
+                .any(|sibling| sibling.id == anchor.element);
+        }
+        Combinator::Descendant => {}
     }
 
     let mut ancestor = subject.parent();
@@ -210,7 +317,7 @@ fn matches_compound(compound: &Compound, subject: Subject<'_>) -> bool {
                     element: subject.id,
                     relation,
                 };
-                has_descendant_matching(selector, anchor, subject.tree)
+                has_relative_matching(selector, anchor, subject.tree)
             });
         is_matching != group.is_negated
     })
@@ -238,7 +345,23 @@ fn matches_from(
         return anchor.is_none_or(|anchor| is_in_anchor(subject, anchor));
     };
 
-    let is_child = selector.combinators.get(previous) == Some(&Combinator::Child);
+    let combinator = selector.combinators.get(previous).copied();
+    match combinator {
+        Some(Combinator::NextSibling) => {
+            return subject
+                .previous_siblings()
+                .next()
+                .is_some_and(|sibling| matches_from(selector, Some(previous), sibling, anchor));
+        }
+        Some(Combinator::SubsequentSibling) => {
+            return subject
+                .previous_siblings()
+                .any(|sibling| matches_from(selector, Some(previous), sibling, anchor));
+        }
+        _ => {}
+    }
+
+    let is_child = combinator == Some(Combinator::Child);
     let mut ancestor = subject.parent();
     while let Some(current) = ancestor {
         if matches_from(selector, Some(previous), current, anchor) {

@@ -118,6 +118,15 @@ fn repeat_of(part: &str) -> Option<(f64, &str)> {
 
 /// `grid-template-columns`: shares of the width, written out one per column.
 pub(crate) fn grid_columns(value: &str) -> Translation {
+    grid_tracks(wire::GRID_COLUMNS, "column", value)
+}
+
+/// `grid-template-rows`: shares of the height, written out one per row.
+pub(crate) fn grid_rows(value: &str) -> Translation {
+    grid_tracks(wire::GRID_ROWS, "row", value)
+}
+
+fn grid_tracks(key: &'static str, noun: &str, value: &str) -> Translation {
     let mut tracks = Vec::new();
     for part in split_value(value) {
         let (count, track) = repeat_of(&part).unwrap_or((1.0, part.as_str()));
@@ -141,10 +150,10 @@ pub(crate) fn grid_columns(value: &str) -> Translation {
     }
 
     if tracks.is_empty() {
-        return Err("no column was given".to_owned());
+        return Err(format!("no {noun} was given"));
     }
 
-    single(wire::GRID_COLUMNS, WireValue::List(tracks))
+    single(key, WireValue::List(tracks))
 }
 
 /// A size in px, `auto`, or a share of the width when the key has a percent key.

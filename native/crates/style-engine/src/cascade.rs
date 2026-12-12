@@ -11,15 +11,20 @@ use std::collections::HashMap;
 use crate::environment::Environment;
 use crate::javascript::object::{JsObject, WireValue};
 use crate::model::tree::Tree;
+use crate::stylesheet::{best_face, FontFace};
 use crate::values::keys::{engine, wire as keys};
 use crate::values::properties::{is_engine_key, is_inherited_key};
+use crate::values::units::{Extent, Units, DEFAULT_FONT_SIZE};
 use apply::Application;
+use matching::Phase;
 
 pub use index::RuleSet;
 
 const INLINE_SIZE: &str = "inline-size";
 const HALF: f64 = 0.5;
 const ANIMATION_PREFIX: &str = "animation";
+const ITALIC: &str = "italic";
+const NORMAL_WEIGHT: u16 = 400;
 
 /// An element that declares `container-type`: what `@container` below it asks.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -50,6 +55,8 @@ pub struct ComputedStyle {
     pub wire: JsObject,
     /// The containers above and including the element, nearest first.
     pub containers: Vec<ContainerRef>,
+    /// The root element's font size, what `rem` reads; `None` is the IDE's default.
+    pub root_font_size: Option<f64>,
 }
 
 /// What a style is computed from.
@@ -86,6 +93,7 @@ fn apply_animation(
     wire: &mut JsObject,
     input: &Input<'_>,
     custom: &HashMap<String, String>,
+    units: &Units,
     problems: &mut Vec<String>,
 ) {
     let Some(WireValue::Text(name)) = wire.get(engine::ANIMATION_NAME) else {
@@ -97,7 +105,7 @@ fn apply_animation(
     let steps = keyframes::resolve_keyframes(
         &name,
         input.rules.sheets(),
-        |value| variables::resolve_value(value, custom, is_dark),
+        |value| variables::resolve_value(value, custom, is_dark, units),
         problems,
     );
     match steps {
@@ -154,11 +162,117 @@ fn own_container(engine_keys: &JsObject, id: u32) -> Option<ContainerRef> {
     })
 }
 
+fn finite_or_zero(size: f64) -> f64 {
+    if size.is_finite() {
+        size
+    } else {
+        0.0
+    }
+}
+
+// What the element's relative units stand for before its own `font-size` is read.
+fn units_of(input: &Input<'_>, ancestors: &[ContainerRef], inherited: &JsObject) -> Units {
+    let font_size = match inherited.get(keys::FONT_SIZE) {
+        Some(WireValue::Number(size)) => *size,
+        _ => DEFAULT_FONT_SIZE,
+    };
+    let root_font_size = input
+        .parent
+        .and_then(|parent| parent.root_font_size)
+        .unwrap_or(DEFAULT_FONT_SIZE);
+    let size_of = |container: &ContainerRef| input.sizes.get(&container.id).copied();
+    let container_width = ancestors.iter().find_map(size_of).map(|size| size.width);
+    let container_height = ancestors
+        .iter()
+        .filter(|container| !container.is_inline_only)
+        .find_map(size_of)
+        .map(|size| size.height);
+    Units {
+        font_size,
+        root_font_size,
+        viewport: Extent {
+            width: finite_or_zero(input.environment.width),
+            height: finite_or_zero(input.environment.height),
+        },
+        container_width,
+        container_height,
+    }
+}
+
+// A family an `@font-face` names comes with the file the host loads it from.
+fn add_font_file(wire: &mut JsObject, faces: &[FontFace]) {
+    let Some(WireValue::Text(family)) = wire.get(keys::FONT_FAMILY) else {
+        return;
+    };
+
+    let weight = number_of(wire, keys::FONT_WEIGHT).map_or(NORMAL_WEIGHT, whole_weight);
+    let is_italic =
+        matches!(wire.get(keys::FONT_STYLE), Some(WireValue::Text(style)) if style == ITALIC);
+    if let Some(face) = best_face(faces, family, weight, is_italic) {
+        let source = face.source.clone();
+        wire.insert(keys::FONT_FILE, WireValue::Text(source));
+    }
+}
+
+fn with_font_files(parts: &JsObject, faces: &[FontFace]) -> JsObject {
+    let mut out = JsObject::new();
+    for (name, value) in parts.iter() {
+        let value = match value {
+            WireValue::Object(part) => {
+                let mut part = part.clone();
+                add_font_file(&mut part, faces);
+                WireValue::Object(part)
+            }
+            other => other.clone(),
+        };
+        out.insert(name.to_string(), value);
+    }
+
+    out
+}
+
+fn whole_weight(weight: f64) -> u16 {
+    format!("{:.0}", round(weight))
+        .parse()
+        .unwrap_or(NORMAL_WEIGHT)
+}
+
+// What the `@starting-style` rules make of the element, when any picks it. Its problems are
+// those of the shown style, so they are not named again.
+fn starting_style(input: &Input<'_>, inherited: &JsObject, units: Units) -> Option<JsObject> {
+    let ancestors = input.parent.map_or(&[][..], |parent| &parent.containers);
+    let matches = matching::collect(input, Phase::Starting, ancestors, &mut Vec::new());
+    if !matches.iter().any(|found| found.is_starting) {
+        return None;
+    }
+
+    let mut wire = inherited.clone();
+    application_of(input, units).apply(&matches, None, &mut wire);
+    wire.retain(|key, value| !is_engine_key(key) && *value != WireValue::Null);
+    Some(wire)
+}
+
+fn application_of<'a>(input: &Input<'a>, units: Units) -> Application<'a> {
+    Application {
+        tag: input.tree.tag(input.id).unwrap_or_default(),
+        attributes: input.tree.node(input.id).map(|node| &node.attributes),
+        is_dark: input.environment.is_dark,
+        units,
+        inherited_font_size: units.font_size,
+        custom: variables::inherited(
+            input.parent.map(|parent| &parent.custom),
+            input.rules.registered(),
+        ),
+        registered: input.rules.registered(),
+        problems: Vec::new(),
+    }
+}
+
 /// Resolves one element's style.
 pub fn compute_style(input: Input<'_>) -> Computation {
     let ancestors = input.parent.map_or(&[][..], |parent| &parent.containers);
     let mut unanswered = Vec::new();
-    let matches = matching::collect(&input, ancestors, &mut unanswered);
+    let matches = matching::collect(&input, Phase::Shown, ancestors, &mut unanswered);
     let mut wire = JsObject::new();
     if let Some(parent) = input.parent {
         for (key, value) in parent.wire.iter() {
@@ -169,26 +283,27 @@ pub fn compute_style(input: Input<'_>) -> Computation {
     }
 
     let tag = input.tree.tag(input.id).unwrap_or_default();
-    let mut application = Application {
-        tag,
-        is_dark: input.environment.is_dark,
-        custom: input
-            .parent
-            .map_or_else(HashMap::new, |parent| parent.custom.clone()),
-        problems: Vec::new(),
-    };
+    let units = units_of(&input, ancestors, &wire);
+    let starting = input
+        .rules
+        .has_starting_styles()
+        .then(|| starting_style(&input, &wire, units))
+        .flatten();
+    let mut application = application_of(&input, units);
     application.apply(&matches, None, &mut wire);
-    let parts = application.parts(&matches);
+    let parts = application.parts(&matches, &wire);
     let Application {
         custom,
         mut problems,
+        units,
         ..
     } = application;
+    let parts = with_font_files(&parts, input.rules.fonts());
     if !parts.is_empty() {
         wire.insert(keys::PARTS, WireValue::Object(parts));
     }
 
-    apply_animation(&mut wire, &input, &custom, &mut problems);
+    apply_animation(&mut wire, &input, &custom, &units, &mut problems);
     let mut engine_keys = JsObject::new();
     for (key, value) in wire.iter().filter(|(key, _)| is_engine_key(key)) {
         engine_keys.insert(key.to_string(), value.clone());
@@ -204,11 +319,22 @@ pub fn compute_style(input: Input<'_>) -> Computation {
         .collect();
     containers.extend_from_slice(ancestors);
     wire.retain(|_, value| *value != WireValue::Null);
+    add_font_file(&mut wire, input.rules.fonts());
+    if let Some(starting) = starting {
+        wire.insert(keys::STARTING_STYLE, WireValue::Object(starting));
+    }
+
     Computation {
         style: ComputedStyle {
             custom,
             wire,
             containers,
+            root_font_size: Some(
+                input
+                    .parent
+                    .and_then(|parent| parent.root_font_size)
+                    .unwrap_or(units.font_size),
+            ),
         },
         problems,
         unanswered,

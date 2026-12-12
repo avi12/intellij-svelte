@@ -1,13 +1,13 @@
 //! Parses selectors the tree can answer: tags, classes, ids, `*`, the state pseudo-classes,
 //! `[attribute]` tests, the parts' pseudo-elements, `:is()`, `:where()`, `:not()`, `:has()` and the
-//! descendant and child combinators. A selector it cannot answer is an error that names the reason,
+//! descendant, child and sibling combinators. A selector it cannot answer is an error that names the reason,
 //! word for word as the frozen fixtures record it.
 
 use crate::javascript::number::js_trim;
 use crate::selectors::list::{collapse, split_list, strip_globals};
 use crate::selectors::parts::PSEUDO_ELEMENTS;
 use crate::selectors::selector::{
-    AttributeTest, Combinator, ComplexSelector, Compound, Group, SIMPLE_PSEUDOS,
+    AttributeTest, Combinator, ComplexSelector, Compound, Group, Nth, NTH_PSEUDOS, SIMPLE_PSEUDOS,
 };
 
 type Read<T> = Result<T, String>;
@@ -60,7 +60,12 @@ fn group_end(text: &str, start: usize) -> Read<usize> {
 }
 
 fn read_pseudo_element(text: &str, position: usize, compound: &mut Compound) -> Read<usize> {
-    let name = read_name(text, position + PSEUDO_ELEMENT_PREFIX)?;
+    read_part(text, position + PSEUDO_ELEMENT_PREFIX, compound)
+}
+
+// The name of a pseudo-element that starts at `start`.
+fn read_part(text: &str, start: usize, compound: &mut Compound) -> Read<usize> {
+    let name = read_name(text, start)?;
     let lower = name.to_lowercase();
     let Some((_, part)) = PSEUDO_ELEMENTS
         .iter()
@@ -77,7 +82,7 @@ fn read_pseudo_element(text: &str, position: usize, compound: &mut Compound) -> 
     };
 
     compound.pseudo_element = Some(*part);
-    Ok(position + PSEUDO_ELEMENT_PREFIX + name.len())
+    Ok(start + name.len())
 }
 
 // The value of an attribute test after its operator: `"a"`, `'a'` or a bare word, and its end.
@@ -185,6 +190,12 @@ fn read_pseudo(text: &str, position: usize, compound: &mut Compound) -> Read<usi
     let name = read_name(text, position + 1)?;
     let end = position + 1 + name.len();
     let is_call = bytes.get(end) == Some(&b'(');
+    // CSS 2 wrote these two with one colon.
+    let is_legacy_element = matches!(name, "before" | "after") && !is_call;
+    if is_legacy_element {
+        return read_part(text, position + 1, compound);
+    }
+
     let is_has = name == "has" && is_call;
     if is_has {
         let close = group_end(text, end + 1)?;
@@ -211,13 +222,21 @@ fn read_pseudo(text: &str, position: usize, compound: &mut Compound) -> Read<usi
         return Ok(close + 1);
     }
 
+    let is_nth = NTH_PSEUDOS.contains(&name) && is_call;
+    if is_nth {
+        let close = group_end(text, end + 1)?;
+        let argument = text.get(end + 1..close).unwrap_or("");
+        compound.nths.push(read_nth(name, argument)?);
+        return Ok(close + 1);
+    }
+
     let Some((_, pseudo)) = SIMPLE_PSEUDOS.iter().find(|(written, _)| *written == name) else {
         let supported: Vec<String> = SIMPLE_PSEUDOS
             .iter()
             .map(|(written, _)| format!(":{written}"))
             .collect();
         return Err(format!(
-            ":{name} is not supported (supported: {}, :not(), :is(), :where(), :has())",
+            ":{name} is not supported (supported: {}, :nth-child(), :nth-last-child(), :nth-of-type(), :nth-last-of-type(), :not(), :is(), :where(), :has())",
             supported.join(", ")
         ));
     };
@@ -252,22 +271,63 @@ fn read_compound_part(text: &str, position: usize, compound: &mut Compound) -> R
     }
 }
 
+// A number of `An+B`, where an empty or lone sign means one.
+fn nth_number(text: &str, is_step: bool) -> Option<i64> {
+    let is_unit = is_step && matches!(text, "" | "+" | "-");
+    if is_unit {
+        let is_text = text == "-";
+        return Some(if is_text { -1 } else { 1 });
+    }
+
+    text.strip_prefix('+').unwrap_or(text).parse().ok()
+}
+
+// `odd`, `even`, `3`, `2n`, `-n+3`, `2n - 1`: the positions `A × n + B`.
+fn read_nth(name: &str, argument: &str) -> Read<Nth> {
+    let written: String = argument
+        .chars()
+        .filter(|character| !character.is_whitespace())
+        .collect::<String>()
+        .to_lowercase();
+    let parsed = match written.as_str() {
+        "odd" => Some((2, 1)),
+        "even" => Some((2, 0)),
+        _ => match written.split_once('n') {
+            Some((step, offset)) => nth_number(step, true).zip(if offset.is_empty() {
+                Some(0)
+            } else {
+                nth_number(offset, false)
+            }),
+            None => nth_number(&written, false).map(|offset| (0, offset)),
+        },
+    };
+    let Some((step, offset)) = parsed else {
+        return Err(format!(
+            ":{name}({argument}) is not supported: write odd, even, a number or An+B (\"2n+1\")"
+        ));
+    };
+
+    Ok(Nth {
+        step,
+        offset,
+        is_from_end: name.contains("last"),
+        is_of_type: name.ends_with("of-type"),
+    })
+}
+
 // `:has(> .a, .b .c)`: each selector of the list, with how it hangs from the element.
 fn read_relative_list(text: &str) -> Read<Vec<(Combinator, ComplexSelector)>> {
     split_list(text)
         .into_iter()
         .map(|item| {
             let trimmed = js_trim(item);
-            if trimmed.starts_with(['+', '~']) {
-                return Err(format!(
-                    ":has({item}) is not supported: write a descendant or child selector (\".a\", \"> .a\")"
-                ));
-            }
-
-            match trimmed.strip_prefix('>') {
-                Some(rest) => Ok((Combinator::Child, read_selector(rest)?)),
-                None => Ok((Combinator::Descendant, read_selector(item)?)),
-            }
+            let relation = match trimmed.as_bytes().first() {
+                Some(b'>') => Combinator::Child,
+                Some(b'+') => Combinator::NextSibling,
+                Some(b'~') => Combinator::SubsequentSibling,
+                _ => return Ok((Combinator::Descendant, read_selector(item)?)),
+            };
+            Ok((relation, read_selector(trimmed.get(1..).unwrap_or(""))?))
         })
         .collect()
 }
@@ -287,6 +347,8 @@ fn read_selector(text: &str) -> Read<ComplexSelector> {
         let combinator = match byte {
             b' ' => Some(Combinator::Descendant),
             b'>' => Some(Combinator::Child),
+            b'+' => Some(Combinator::NextSibling),
+            b'~' => Some(Combinator::SubsequentSibling),
             _ => None,
         };
         if let Some(combinator) = combinator {

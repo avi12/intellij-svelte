@@ -2,7 +2,7 @@
 
 use crate::environment::Environment;
 use crate::javascript::number::js_trim;
-use crate::values::parse_length;
+use crate::values::units::absolute_length;
 
 const DPI: f64 = 96.0;
 const DPCM: f64 = 37.795_275_59;
@@ -43,7 +43,7 @@ impl Kind {
     pub(crate) fn number_of(self, text: &str) -> Option<f64> {
         let value = js_trim(text).to_lowercase();
         match self {
-            Self::Length => parse_length(&value),
+            Self::Length => absolute_length(&value),
             Self::Ratio => ratio_of(&value),
             Self::Resolution => resolution_of(&value),
             Self::Number | Self::Keyword => number(&value).filter(|_| !value.is_empty()),

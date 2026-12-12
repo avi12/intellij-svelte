@@ -54,7 +54,7 @@ fn scheme_size_reduced_motion_lists_and_what_is_not_supported() {
     assert!(!asked(range, &sized(900.0, 600.0)));
     assert!(asked(range, &sized(900.0, 701.0)));
     contains(
-        &refusal("(width <= 600em)"),
+        &refusal("(width <= 60vw)"),
         "compares a length such as 600px",
     );
     contains(

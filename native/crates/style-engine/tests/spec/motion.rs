@@ -7,6 +7,7 @@ use style_engine::values::explain_declaration;
 
 use crate::support::contains;
 use crate::support::refused;
+use crate::support::styled;
 use crate::support::translated;
 use crate::support::wire_of;
 use crate::support::Dom;
@@ -88,7 +89,7 @@ fn transition_lists_a_property_a_time_an_easing_and_a_delay_and_expands_shorthan
         translated("transition", "none"),
         json!({"transitions": null})
     );
-    contains(&refused("transition", "opacity 1s"), "cannot move");
+    contains(&refused("transition", "outline 1s"), "cannot move");
     contains(&refused("transition", "height"), "a property and a time");
 }
 
@@ -179,4 +180,32 @@ fn the_parser_keeps_the_last_keyframes_of_a_name_and_names_a_bad_step() {
         &sheet.problems.join(","),
         "\"oops\" in @keyframes a is not from, to or a percentage",
     );
+}
+
+#[test]
+fn starting_style_rules_apply_only_to_the_starting_style() {
+    let css = ".a { opacity: 1; transition: opacity 200ms; @starting-style { opacity: 0 } }
+        @starting-style { .b { opacity: 0.5 } }";
+    let mut dom = Dom::default();
+    let first = dom.classed("panel", "a", None);
+    let second = dom.classed("panel", "b", None);
+    let nested = styled(css, &dom, first);
+    assert_eq!(nested["opacity"], 1);
+    assert_eq!(nested["startingStyle"]["opacity"], 0);
+    let wrapped = styled(css, &dom, second);
+    assert_eq!(wrapped.get("opacity"), None);
+    assert_eq!(wrapped["startingStyle"]["opacity"], 0.5);
+}
+
+#[test]
+fn transforms_filters_and_backgrounds_move() {
+    let css = "@keyframes spin { from { transform: none; filter: blur(2px) } to { transform: rotate(360deg); filter: none; background-position: 100% 0 } }
+        .a { animation: spin 1s; transition: transform 1s, filter 1s, background-position 1s, rotate 1s }";
+    let mut dom = Dom::default();
+    let first = dom.classed("panel", "a", None);
+    let result = Styling::from_css(css).compute(&dom, first);
+    assert!(result.problems.is_empty(), "{:?}", result.problems);
+    let wire = wire_of(&result);
+    assert_eq!(wire["keyframes"]["0"]["transform"], json!([]));
+    assert_eq!(wire["keyframes"]["100"]["filter"], json!([]));
 }

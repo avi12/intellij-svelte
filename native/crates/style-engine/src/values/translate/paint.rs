@@ -6,6 +6,7 @@ use crate::javascript::object::JsObject;
 use crate::javascript::object::WireValue;
 use crate::values::keys::wire;
 use crate::values::translate::keyword;
+use crate::values::translate::line_height;
 use crate::values::translate::single;
 use crate::values::translate::AUTO;
 use crate::values::translate::BORDER_PARTS;
@@ -27,7 +28,7 @@ const BOLD_WEIGHT: f64 = 700.0;
 /// A color, as `#rrggbb` or `#rrggbbaa`.
 pub(crate) fn color(key: &'static str, value: &str) -> Translation {
     parse_color(value).map_or_else(
-        || Err(format!("\"{value}\" is not a color (supported: #rgb, #rrggbb, #rrggbbaa, rgb(), rgba(), and a few names)")),
+        || Err(format!("\"{value}\" is not a color (supported: hex, a color name, rgb(), hsl(), hwb(), lab(), lch(), oklab(), oklch(), color() and color-mix())")),
         |color| single(key, WireValue::Text(color)),
     )
 }
@@ -59,6 +60,79 @@ pub(crate) fn font_family(value: &str) -> Translation {
         .find(|(name, _)| *name == lower)
         .map_or(unquoted, |(_, family)| *family);
     single(wire::FONT_FAMILY, WireValue::Text(family.to_owned()))
+}
+
+/// `letter-spacing`: `normal`, or a length in px, which may be negative.
+pub(crate) fn letter_spacing(value: &str) -> Translation {
+    let lower = js_trim(value).to_lowercase();
+    let is_normal = lower == "normal";
+    let length = if is_normal {
+        Some(0.0)
+    } else {
+        parse_length(&lower)
+    };
+    length.map_or_else(
+        || Err(format!("\"{value}\" is not \"normal\" or a length in px")),
+        |length| single(wire::LETTER_SPACING, WireValue::Number(length)),
+    )
+}
+
+/// The size of a `font` part, and the line height written after a slash.
+fn size_of(part: &str) -> (String, Option<String>) {
+    let lower = part.to_lowercase();
+    match lower.split_once('/') {
+        Some((size, height)) => (size.to_owned(), Some(height.to_owned())),
+        None => (lower, None),
+    }
+}
+
+/// `font`: an optional style and weight, a size in px, then the family.
+pub(crate) fn font(value: &str) -> Translation {
+    let unreadable = || {
+        format!("\"{value}\" is not \"[italic] [<weight>] <size>px <family>\" (a line height goes after the size, as 14px/1.5)")
+    };
+    let parts = split_value(value);
+    let size_at = parts
+        .iter()
+        .position(|part| parse_length(&size_of(part).0).is_some_and(|size| size > 0.0))
+        .ok_or_else(unreadable)?;
+    let (before, rest) = parts.split_at(size_at);
+    let [size, family @ ..] = rest else {
+        return Err(unreadable());
+    };
+    if family.is_empty() {
+        return Err(unreadable());
+    }
+
+    let mut style = "normal";
+    let mut weight = NORMAL_WEIGHT;
+    for part in before {
+        let lower = part.to_lowercase();
+        match lower.as_str() {
+            "normal" => {}
+            "italic" => style = "italic",
+            "bold" => weight = BOLD_WEIGHT,
+            number => {
+                weight = js_number(number);
+                let is_weight_weight = weight.is_nan() || weight < 1.0;
+                if is_weight_weight {
+                    return Err(unreadable());
+                }
+            }
+        }
+    }
+
+    let mut object = font_family(&family.join(" "))?;
+    let (size, height) = size_of(size);
+    let size = parse_length(&size).ok_or_else(unreadable)?;
+    if let Some(height) = height {
+        object.assign(&line_height(&height)?);
+    }
+
+    object.insert(wire::FONT_SIZE, WireValue::Number(size));
+    object.insert(wire::FONT_WEIGHT, WireValue::Number(weight));
+    object.insert(wire::FONT_STYLE, WireValue::Text(style.to_owned()));
+    Ok(object)
 }
 
 /// `border`: a width, `solid` or `none`, and a color.
@@ -131,7 +205,7 @@ pub(crate) fn scrollbar_color(value: &str) -> Translation {
     Ok(object)
 }
 
-/// `text-decoration`: its line, `none` or `underline`.
+/// `text-decoration`: its line, `none`, `underline` or `line-through`.
 pub(crate) fn text_decoration(value: &str) -> Translation {
     let parts = split_value(value);
     keyword(

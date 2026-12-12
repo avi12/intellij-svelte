@@ -2,6 +2,7 @@
 //! cannot use.
 
 use crate::stylesheet::parse_stylesheet;
+use crate::values::cannot_work;
 use crate::values::explain_declaration;
 
 /// The warning for a declaration the host does not understand: the file, the selector and the
@@ -20,8 +21,8 @@ pub fn declaration_warning(
 
 /// What is wrong with a stylesheet, each message naming the file.
 pub struct StylesheetProblems {
-    /// What the parser skips (a selector, an `@`-rule) and a vendor's own property, a fallback by
-    /// nature.
+    /// What the parser skips (a selector, an `@`-rule), a vendor's own property, a fallback by
+    /// nature, and what no value could make work here.
     pub warnings: Vec<String>,
     /// A declaration that would be dropped, naming the selector and the property: the build fails.
     pub errors: Vec<String>,
@@ -40,7 +41,8 @@ pub fn stylesheet_problems(css: &str, file: &str, scope: Option<&str>) -> Styles
                 continue;
             };
             let is_vendor = found.property.starts_with('-');
-            if is_vendor {
+            let is_tolerated = is_vendor || cannot_work(&found.property, &found.value);
+            if is_tolerated {
                 warnings.push(problem);
             } else {
                 errors.push(problem);

@@ -3,25 +3,13 @@
 use crate::javascript::number::{
     byte_of, is_decimal, is_js_space, js_number, js_round, js_trim, parse_float,
 };
+use crate::values::color::{function_color, named_color, relative_color};
 
 const BYTE: f64 = 255.0;
 const FULL_PERCENT: f64 = 100.0;
 const HEX_RADIX: u32 = 16;
 const ALPHA_PART: usize = 3;
 const SHORT_HEX_DIGITS: usize = 4;
-
-const NAMED_COLORS: [(&str, &str); 10] = [
-    ("black", "#000000"),
-    ("white", "#ffffff"),
-    ("red", "#ff0000"),
-    ("green", "#008000"),
-    ("blue", "#0000ff"),
-    ("yellow", "#ffff00"),
-    ("orange", "#ffa500"),
-    ("gray", "#808080"),
-    ("grey", "#808080"),
-    ("transparent", "#00000000"),
-];
 
 /// Splits a value at the spaces outside parentheses and quotes: `1fr repeat(2, 10px)` is two parts.
 pub fn split_value(value: &str) -> Vec<String> {
@@ -126,29 +114,36 @@ fn parse_function_color(body: &str) -> Option<String> {
     let green = channel_of(parts.get(1)?)?;
     let blue = channel_of(parts.get(2)?)?;
     let alpha = alpha_of(parts.get(ALPHA_PART).copied())?;
+    Some(hex_color([red, green, blue], alpha))
+}
+
+// Channels and alpha from 0 to 255; an opaque color leaves the alpha out.
+fn hex_color(rgb: [f64; 3], alpha: f64) -> String {
+    let [red, green, blue] = rgb.map(|channel| hex_of(clamp_byte(channel)));
+    let alpha = clamp_byte(alpha);
     let is_opaque = (alpha - BYTE).abs() < f64::EPSILON;
     let suffix = if is_opaque {
         String::new()
     } else {
         hex_of(alpha)
     };
-    Some(format!(
-        "#{}{}{}{suffix}",
-        hex_of(red),
-        hex_of(green),
-        hex_of(blue)
-    ))
+    format!("#{red}{green}{blue}{suffix}")
 }
 
 fn is_hex_color(digits: &str) -> bool {
     matches!(digits.len(), 3 | 4 | 6 | 8) && digits.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
-/// Reads a color: `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()` or a few names.
+/// Reads a color: hex, a name, or a color function, as `#rrggbb` or `#rrggbbaa`.
 pub fn parse_color(text: &str) -> Option<String> {
     let value = js_trim(text).to_lowercase();
-    if let Some((_, hex)) = NAMED_COLORS.iter().find(|(name, _)| *name == value) {
-        return Some((*hex).to_owned());
+    if let Some(hex) = named_color(&value) {
+        return Some(hex);
+    }
+
+    if value.contains("(from ") {
+        let (rgb, alpha) = relative_color(&value)?;
+        return Some(hex_color(rgb.map(|channel| channel * BYTE), alpha * BYTE));
     }
 
     if let Some(digits) = value.strip_prefix('#') {
@@ -170,10 +165,14 @@ pub fn parse_color(text: &str) -> Option<String> {
         return Some(value);
     }
 
-    let body = value
+    let Some(body) = value
         .strip_prefix("rgba(")
-        .or_else(|| value.strip_prefix("rgb("))?
-        .strip_suffix(')')?;
+        .or_else(|| value.strip_prefix("rgb("))
+    else {
+        let (rgb, alpha) = function_color(&value)?;
+        return Some(hex_color(rgb.map(|channel| channel * BYTE), alpha * BYTE));
+    };
+    let body = body.strip_suffix(')')?;
     let is_unreadable = body.is_empty() || body.contains('\n');
     if is_unreadable {
         return None;
@@ -209,7 +208,18 @@ mod tests {
             Some("#ff000080")
         );
         assert_eq!(parse_color("rgb(10% 0 0)").as_deref(), Some("#1a0000"));
-        assert_eq!(parse_color("teal"), None);
+        assert_eq!(parse_color("teal").as_deref(), Some("#008080"));
+        assert_eq!(parse_color("hsl(120 100% 25%)").as_deref(), Some("#008000"));
+        assert_eq!(
+            parse_color("oklch(62.8% 0.2577 29.23)").as_deref(),
+            Some("#ff0000")
+        );
+        assert_eq!(
+            parse_color("lab(100 0 0 / 50%)").as_deref(),
+            Some("#ffffff80")
+        );
+        assert_eq!(parse_color("hwb(0 0% 0%)").as_deref(), Some("#ff0000"));
+        assert_eq!(parse_color("nope"), None);
         assert_eq!(parse_length("12px"), Some(12.0));
         assert_eq!(parse_length("-1.5px"), Some(-1.5));
         assert_eq!(parse_length("12"), None);

@@ -24,7 +24,8 @@ const DIRECTIONS: [&str; 4] = ["normal", "reverse", "alternate", "alternate-reve
 const FILLS: [&str; 4] = ["none", "forwards", "backwards", "both"];
 
 /// The properties a transition or a keyframe can move, and the style keys each writes.
-pub(crate) const ANIMATABLE: [(&str, &[&str]); 19] = [
+pub(crate) const ANIMATABLE: [(&str, &[&str]); 30] = [
+    ("opacity", &[wire::OPACITY]),
     ("width", &[wire::WIDTH]),
     ("height", &[wire::HEIGHT]),
     ("min-width", &[wire::MIN_WIDTH]),
@@ -60,6 +61,34 @@ pub(crate) const ANIMATABLE: [(&str, &[&str]); 19] = [
     ("color", &[wire::COLOR]),
     ("background-color", &[wire::BACKGROUND_COLOR]),
     ("font-size", &[wire::FONT_SIZE]),
+    ("transform", &[wire::TRANSFORM]),
+    ("translate", &[wire::TRANSLATE]),
+    ("rotate", &[wire::ROTATE]),
+    ("scale", &[wire::SCALE]),
+    ("transform-origin", &[wire::TRANSFORM_ORIGIN]),
+    ("filter", &[wire::FILTER]),
+    (
+        "background",
+        &[
+            wire::BACKGROUND_COLOR,
+            wire::BACKGROUND_IMAGE,
+            wire::BACKGROUND_POSITION,
+            wire::BACKGROUND_SIZE,
+            wire::BACKGROUND_REPEAT,
+        ],
+    ),
+    ("background-image", &[wire::BACKGROUND_IMAGE]),
+    ("background-position", &[wire::BACKGROUND_POSITION]),
+    ("background-size", &[wire::BACKGROUND_SIZE]),
+];
+
+/// The keys whose `none` is a value to move from or to.
+pub(crate) const EMPTIABLE: [&str; 5] = [
+    wire::TRANSFORM,
+    wire::TRANSLATE,
+    wire::ROTATE,
+    wire::SCALE,
+    wire::FILTER,
 ];
 
 /// Whether a style key is one the host can move.

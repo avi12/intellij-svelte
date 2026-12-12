@@ -21,15 +21,22 @@ test("scope: the build adds the class to instances, to a class prop of any shape
 });
 
 test("a declaration that would be dropped fails the build, naming it and the fix", () => {
-  const css = ".row { flex-wrap: wrap; gap: wide }";
+  const css = ".row { visibility: hidden; gap: wide }";
   assert.throws(
     () =>
       stylesheetModule({
         file: "/p/a.css",
         css
       }),
-    /a\.css: \.row \{ flex-wrap: wrap \}.*nest row panels in a column\n.*\.row \{ gap: wide \}/u
+    /a\.css: \.row \{ visibility: hidden \}.*\n.*\.row \{ gap: wide \}/u
   );
+  // A development run applies the rest and reports it, so one declaration does not hold back an update
+  const development = stylesheetModule({
+    file: "/p/a.css",
+    css,
+    isDevelopment: true
+  });
+  assert.match(development.warnings.join(" "), /visibility.*would do nothing/u);
   // A dependency's file is not the author's to fix, and a vendor's property is a fallback
   const dependency = stylesheetModule({
     file: "/p/node_modules/lib/a.css",

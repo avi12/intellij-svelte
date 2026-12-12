@@ -25,8 +25,6 @@ const BYTE: f64 = 255.0;
 
 const CLAMP_ARGUMENTS: usize = 3;
 
-const COLOR_CHANNELS: usize = 3;
-
 const PIXEL_UNIT: &str = "px";
 
 /// The index of the `)` that closes the `(` at `open`, or the text's length.
@@ -155,8 +153,7 @@ fn last_call(text: &str) -> Option<(usize, &'static str)> {
 }
 
 /// Evaluates the functions of a value the engine can: `calc()`, `min()`, `max()` and `clamp()` over
-/// px and numbers, `light-dark()` for the theme, and `color-mix(in srgb, ...)`; anything else is left
-/// as written.
+/// px and numbers, `light-dark()` for the theme, and `color-mix()`; anything else is left as written.
 pub fn evaluate_value(value: &str, is_dark: bool) -> String {
     let mut text = value.to_owned();
     while let Some((start, name)) = last_call(&text) {

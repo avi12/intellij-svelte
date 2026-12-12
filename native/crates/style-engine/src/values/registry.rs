@@ -85,6 +85,19 @@ fn description_of(pseudo: SimplePseudo) -> &'static str {
         SimplePseudo::Indeterminate => {
             "A progress bar that shows motion alone, for work of unknown length"
         }
+        SimplePseudo::FocusVisible => {
+            "The component has the keyboard focus, which an IDE always shows (the IDE reports it only when a rule asks)"
+        }
+        SimplePseudo::FocusWithin => {
+            "The component or one inside it has the keyboard focus (the IDE reports it only when a rule asks)"
+        }
+        SimplePseudo::FirstChild => "The first element of its parent",
+        SimplePseudo::LastChild => "The last element of its parent",
+        SimplePseudo::OnlyChild => "The only element of its parent",
+        SimplePseudo::FirstOfType => "The first element of its tag in its parent",
+        SimplePseudo::LastOfType => "The last element of its tag in its parent",
+        SimplePseudo::OnlyOfType => "The only element of its tag in its parent",
+        SimplePseudo::Empty => "An element with no child and no text",
     }
 }
 

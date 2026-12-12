@@ -11,4 +11,6 @@ pub(crate) use list::{collapse, remove_bare_globals};
 pub use matching::matches_selector;
 pub use read::{parse_selector, parse_selector_list};
 pub(crate) use selector::SIMPLE_PSEUDOS;
-pub use selector::{AttributeTest, Combinator, ComplexSelector, Compound, Group, SimplePseudo};
+pub use selector::{
+    AttributeTest, Combinator, ComplexSelector, Compound, Group, Nth, SimplePseudo,
+};

@@ -1,15 +1,21 @@
-//! `color-mix()` in the sRGB space.
+//! `color-mix()`, in any of the color spaces.
 
 use crate::javascript::number::is_decimal;
 use crate::javascript::number::is_js_space;
 use crate::javascript::number::js_number;
 use crate::javascript::number::js_round;
+use crate::values::color::space::from_srgb;
+use crate::values::color::space::space_of;
+use crate::values::color::space::to_srgb;
+use crate::values::color::space::Space;
 use crate::values::evaluate::BYTE;
-use crate::values::evaluate::COLOR_CHANNELS;
 use crate::values::evaluate::FULL_PERCENT;
 use crate::values::evaluate::HALF;
 use crate::values::value::channels_of;
 use crate::values::value::hex_of;
+
+const TURN: f64 = 360.0;
+const HALF_TURN: f64 = 180.0;
 
 // `red 30%`: the color and its share; the share is the number after the last space.
 fn mix_operand(part: &str) -> Option<([f64; 4], Option<f64>)> {
@@ -29,21 +35,25 @@ fn mix_operand(part: &str) -> Option<([f64; 4], Option<f64>)> {
     }
 }
 
-fn is_srgb_space(space: &str) -> bool {
-    let lower = space.to_ascii_lowercase();
-    lower.strip_prefix("in").is_some_and(|rest| {
-        let words = rest.trim_start_matches(is_js_space);
-        words.len() < rest.len() && words == "srgb"
-    })
+// `in oklch`; the way round the hue circle is always the shorter one.
+fn mix_space(text: &str) -> Option<Space> {
+    let lower = text.to_ascii_lowercase();
+    let mut words = lower.split(is_js_space).filter(|word| !word.is_empty());
+    let is_in = words.next() == Some("in");
+    let space = space_of(words.next()?)?;
+    let is_plain = words.next().is_none() && space != Space::DisplayP3;
+    (is_in && is_plain).then_some(space)
+}
+
+fn in_space(space: Space, [red, green, blue, _]: [f64; 4]) -> [f64; 3] {
+    from_srgb(space, [red / BYTE, green / BYTE, blue / BYTE])
 }
 
 pub(crate) fn color_mix(parts: &[&str]) -> Option<String> {
     let [space, first, second] = parts else {
         return None;
     };
-    if !is_srgb_space(space) {
-        return None;
-    }
+    let space = mix_space(space)?;
 
     let (first, first_share) = mix_operand(first)?;
     let (second, second_share) = mix_operand(second)?;
@@ -55,16 +65,33 @@ pub(crate) fn color_mix(parts: &[&str]) -> Option<String> {
     let [_, _, _, alpha_a] = first;
     let [_, _, _, alpha_b] = second;
     let alpha = alpha_a * first_weight + alpha_b * second_weight;
+    let is_transparent = alpha == 0.0;
+    let mut mixed = [0.0; 3];
+    let pairs = in_space(space, first)
+        .into_iter()
+        .zip(in_space(space, second));
+    for (i_channel, (slot, (left, mut right))) in mixed.iter_mut().zip(pairs).enumerate() {
+        let is_space_hue_channel_i_channel = space.hue_channel() == Some(i_channel);
+        if is_space_hue_channel_i_channel {
+            // A hue is not premultiplied, and goes the shorter way.
+            let turn = right - left;
+            let is_turn_half_turn = turn > HALF_TURN;
+            let is_turn_below_half = turn < -HALF_TURN;
+            if is_turn_half_turn {
+                right -= TURN;
+            } else if is_turn_below_half {
+                right += TURN;
+            }
+
+            *slot = left * first_weight + right * second_weight;
+        } else if !is_transparent {
+            *slot = (left * alpha_a * first_weight + right * alpha_b * second_weight) / alpha;
+        }
+    }
+
     let mut out = String::from("#");
-    for (left, right) in first.iter().zip(second.iter()).take(COLOR_CHANNELS) {
-        let premultiplied = left * alpha_a * first_weight + right * alpha_b * second_weight;
-        let is_transparent = alpha == 0.0;
-        let channel = if is_transparent {
-            0.0
-        } else {
-            js_round(premultiplied / alpha).clamp(0.0, BYTE)
-        };
-        out.push_str(&hex_of(channel));
+    for channel in to_srgb(space, mixed) {
+        out.push_str(&hex_of(js_round(channel * BYTE).clamp(0.0, BYTE)));
     }
 
     let is_translucent = js_round(alpha) != BYTE;

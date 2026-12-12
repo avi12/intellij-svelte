@@ -2,6 +2,7 @@
 //! inherited, and the translator that turns its value into style keys.
 
 mod explain;
+mod limits;
 pub(crate) mod table;
 
 use crate::values::keys::engine;
@@ -17,11 +18,46 @@ use crate::values::translate::size;
 use crate::values::Translation;
 use std::sync::LazyLock;
 
+pub(crate) use explain::cannot_work;
 pub use explain::explain_declaration;
 pub use explain::unsupported_reason;
+pub(crate) use limits::limit_of;
 
-const TEXT_INPUTS: &[&str] = &["text-field", "password-field", "number-field", "text-area"];
+const TEXT_INPUTS: &[&str] = &[
+    "text-field",
+    "password-field",
+    "number-field",
+    "text-area",
+    "search-field",
+];
 
+/// One line of text, which can sit at a side of its box; a text area cannot.
+const ALIGNABLE: &[&str] = &[
+    "label",
+    "link",
+    "button",
+    "check-box",
+    "radio",
+    "text-field",
+    "password-field",
+    "number-field",
+    "search-field",
+];
+
+const DECORATED: &[&str] = &[
+    "link",
+    "label",
+    "button",
+    "check-box",
+    "radio",
+    "text-field",
+    "password-field",
+    "number-field",
+    "text-area",
+    "search-field",
+];
+
+/// The components with a box of their own to outline and pad.
 const BORDERED: &[&str] = &[
     "panel",
     "button",
@@ -30,8 +66,24 @@ const BORDERED: &[&str] = &[
     "password-field",
     "number-field",
     "text-area",
+    "search-field",
+    "label",
+    "link",
+    "check-box",
+    "switch",
+    "radio",
+    "combo-box",
+    "list",
+    "tree",
+    "table",
+    "scroll-pane",
+    "tabs",
+    "slider",
+    "html-pane",
+    "svg-image",
 ];
 
+/// [`BORDERED`], and a separator, whose line takes the color.
 const BORDER_COLORED: &[&str] = &[
     "panel",
     "button",
@@ -40,6 +92,21 @@ const BORDER_COLORED: &[&str] = &[
     "password-field",
     "number-field",
     "text-area",
+    "search-field",
+    "label",
+    "link",
+    "check-box",
+    "switch",
+    "radio",
+    "combo-box",
+    "list",
+    "tree",
+    "table",
+    "scroll-pane",
+    "tabs",
+    "slider",
+    "html-pane",
+    "svg-image",
     "separator",
 ];
 

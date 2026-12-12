@@ -104,6 +104,294 @@
       ]
     },
     {
+      "name": "grid-template-rows",
+      "description": "the rows of a grid, by their share of the height",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "repeat()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "grid-template-areas",
+      "description": "names the cells of a grid; a name over several cells makes one area",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "grid-area",
+      "description": "puts this child on the area of that name, across all its cells",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "flex-wrap",
+      "description": "lets a flex panel break its children onto more lines (reverse stacks them from the far side)",
+      "values": [
+        {
+          "name": "nowrap"
+        },
+        {
+          "name": "wrap"
+        },
+        {
+          "name": "wrap-reverse"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "flex-flow",
+      "description": "flex-direction and flex-wrap in one",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "order",
+      "description": "lays children out by it, lowest first, then in markup order",
+      "values": [
+        {
+          "name": "integer"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "position",
+      "description": "relative moves the element by its offsets; absolute takes it out of the flow and places it in its panel",
+      "values": [
+        {
+          "name": "static"
+        },
+        {
+          "name": "relative"
+        },
+        {
+          "name": "absolute"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "top",
+      "description": "the offset from that side, for a positioned element",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "right",
+      "description": "the offset from that side, for a positioned element",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "bottom",
+      "description": "the offset from that side, for a positioned element",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "left",
+      "description": "the offset from that side, for a positioned element",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "inset-inline-start",
+      "description": "the offset from that side, for a positioned element",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "inset-inline-end",
+      "description": "the offset from that side, for a positioned element",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "inset-block-start",
+      "description": "the offset from that side, for a positioned element",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "inset-block-end",
+      "description": "the offset from that side, for a positioned element",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "inset",
+      "description": "several offsets at once",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "inset-inline",
+      "description": "several offsets at once",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "inset-block",
+      "description": "several offsets at once",
+      "values": [
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "z-index",
+      "description": "which elements paint on top; positioned elements paint over the rest",
+      "values": [
+        {
+          "name": "integer"
+        },
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "overflow",
+      "description": "content past the edge is cut, which Swing always does",
+      "values": [
+        {
+          "name": "hidden"
+        },
+        {
+          "name": "clip"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "overflow-x",
+      "description": "content past the edge is cut, which Swing always does",
+      "values": [
+        {
+          "name": "hidden"
+        },
+        {
+          "name": "clip"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "overflow-y",
+      "description": "content past the edge is cut, which Swing always does",
+      "values": [
+        {
+          "name": "hidden"
+        },
+        {
+          "name": "clip"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
       "name": "align-items",
       "description": "where children sit across a flex panel",
       "values": [
@@ -533,6 +821,243 @@
       ]
     },
     {
+      "name": "background",
+      "description": "the color and the picture layers in one",
+      "values": [
+        {
+          "name": "image"
+        },
+        {
+          "name": "repeat"
+        },
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "background-image",
+      "description": "gradients and pictures behind the element, the first on top",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "linear-gradient()"
+        },
+        {
+          "name": "radial-gradient()"
+        },
+        {
+          "name": "conic-gradient()"
+        },
+        {
+          "name": "url()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "background-size",
+      "description": "the size of each picture",
+      "values": [
+        {
+          "name": "cover"
+        },
+        {
+          "name": "contain"
+        },
+        {
+          "name": "auto"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "background-position",
+      "description": "where each picture sits",
+      "values": [
+        {
+          "name": "left"
+        },
+        {
+          "name": "center"
+        },
+        {
+          "name": "right"
+        },
+        {
+          "name": "top"
+        },
+        {
+          "name": "bottom"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "background-repeat",
+      "description": "how each picture tiles",
+      "values": [
+        {
+          "name": "repeat"
+        },
+        {
+          "name": "repeat-x"
+        },
+        {
+          "name": "repeat-y"
+        },
+        {
+          "name": "no-repeat"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "transform",
+      "description": "moves, sizes and turns what is painted; the layout and clicks stay where the element is",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "translate()"
+        },
+        {
+          "name": "scale()"
+        },
+        {
+          "name": "rotate()"
+        },
+        {
+          "name": "skew()"
+        },
+        {
+          "name": "matrix()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "translate",
+      "description": "moves what is painted",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "rotate",
+      "description": "turns what is painted",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "angle"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "scale",
+      "description": "grows or shrinks what is painted",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "transform-origin",
+      "description": "the point a transform holds still; the center when unset",
+      "values": [
+        {
+          "name": "left"
+        },
+        {
+          "name": "center"
+        },
+        {
+          "name": "right"
+        },
+        {
+          "name": "top"
+        },
+        {
+          "name": "bottom"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "filter",
+      "description": "changes the picture of the element and everything in it",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "blur()"
+        },
+        {
+          "name": "brightness()"
+        },
+        {
+          "name": "contrast()"
+        },
+        {
+          "name": "drop-shadow()"
+        },
+        {
+          "name": "grayscale()"
+        },
+        {
+          "name": "hue-rotate()"
+        },
+        {
+          "name": "invert()"
+        },
+        {
+          "name": "opacity()"
+        },
+        {
+          "name": "saturate()"
+        },
+        {
+          "name": "sepia()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
       "name": "font-weight",
       "description": "bold from 600",
       "values": [
@@ -581,6 +1106,252 @@
       ]
     },
     {
+      "name": "font",
+      "description": "the style, weight, size and family in one",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "letter-spacing",
+      "description": "the space between letters",
+      "values": [
+        {
+          "name": "normal"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "line-height",
+      "description": "the height of a line of text, on labels, links, buttons, check boxes and the text inputs",
+      "values": [
+        {
+          "name": "normal"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "opacity",
+      "description": "fades the element and everything in it",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "text-transform",
+      "description": "the case the text of a label, a link, a button, a check box or a radio is shown in; the value stays as written",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "uppercase"
+        },
+        {
+          "name": "lowercase"
+        },
+        {
+          "name": "capitalize"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "content",
+      "description": "the generated text of a `::before` or `::after`",
+      "values": [
+        {
+          "name": "strings"
+        },
+        {
+          "name": "open-quote"
+        },
+        {
+          "name": "close-quote"
+        },
+        {
+          "name": "none"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "word-spacing",
+      "description": "extra space between words, on the same components as `text-transform`",
+      "values": [
+        {
+          "name": "normal"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "text-indent",
+      "description": "the space before the text of a one-line component",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "text-shadow",
+      "description": "shadows behind the text of a label, a link, a check box or a radio",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "box-shadow",
+      "description": "shadows around or inside the box",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "outline",
+      "description": "a line around the box that takes no room",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "outline-width",
+      "description": "the width of the outline",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "outline-style",
+      "description": "how the outline is drawn",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "solid"
+        },
+        {
+          "name": "dashed"
+        },
+        {
+          "name": "dotted"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "outline-color",
+      "description": "the color of the outline; the text color when unset",
+      "values": [
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "outline-offset",
+      "description": "the space between the box and its outline",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "text-align",
+      "description": "where one line of text sits in a label, a link, a button, a check box or a one-line input",
+      "values": [
+        {
+          "name": "start"
+        },
+        {
+          "name": "center"
+        },
+        {
+          "name": "end"
+        },
+        {
+          "name": "left"
+        },
+        {
+          "name": "right"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "white-space",
+      "description": "pre and nowrap stop a text area wrapping its lines",
+      "values": [
+        {
+          "name": "normal"
+        },
+        {
+          "name": "pre-wrap"
+        },
+        {
+          "name": "pre"
+        },
+        {
+          "name": "nowrap"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
       "name": "border",
       "description": "the width and color of the outline, as `1px solid #888`",
       "values": [
@@ -620,6 +1391,324 @@
       ]
     },
     {
+      "name": "border-top",
+      "description": "the border of one side or one axis, drawn straight (no radius)",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-block-start",
+      "description": "the border of one side or one axis, drawn straight (no radius)",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-right",
+      "description": "the border of one side or one axis, drawn straight (no radius)",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-inline-end",
+      "description": "the border of one side or one axis, drawn straight (no radius)",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-bottom",
+      "description": "the border of one side or one axis, drawn straight (no radius)",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-block-end",
+      "description": "the border of one side or one axis, drawn straight (no radius)",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-left",
+      "description": "the border of one side or one axis, drawn straight (no radius)",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-inline-start",
+      "description": "the border of one side or one axis, drawn straight (no radius)",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-block",
+      "description": "the border of one side or one axis, drawn straight (no radius)",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-inline",
+      "description": "the border of one side or one axis, drawn straight (no radius)",
+      "values": [
+        {
+          "name": "none"
+        },
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-top-width",
+      "description": "the width of one side of the border",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-block-start-width",
+      "description": "the width of one side of the border",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-right-width",
+      "description": "the width of one side of the border",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-inline-end-width",
+      "description": "the width of one side of the border",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-bottom-width",
+      "description": "the width of one side of the border",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-block-end-width",
+      "description": "the width of one side of the border",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-left-width",
+      "description": "the width of one side of the border",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-inline-start-width",
+      "description": "the width of one side of the border",
+      "values": [
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-top-color",
+      "description": "the color of one side of the border",
+      "values": [
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-block-start-color",
+      "description": "the color of one side of the border",
+      "values": [
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-right-color",
+      "description": "the color of one side of the border",
+      "values": [
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-inline-end-color",
+      "description": "the color of one side of the border",
+      "values": [
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-bottom-color",
+      "description": "the color of one side of the border",
+      "values": [
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-block-end-color",
+      "description": "the color of one side of the border",
+      "values": [
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-left-color",
+      "description": "the color of one side of the border",
+      "values": [
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
+      "name": "border-inline-start-color",
+      "description": "the color of one side of the border",
+      "values": [
+        {
+          "name": "light-dark()"
+        },
+        {
+          "name": "var()"
+        }
+      ]
+    },
+    {
       "name": "border-radius",
       "description": "the corner radius of the outline and the background",
       "values": [
@@ -642,7 +1731,7 @@
     },
     {
       "name": "caret-color",
-      "description": "the text cursor of a text field",
+      "description": "the text cursor of a text input",
       "values": [
         {
           "name": "light-dark()"
@@ -687,7 +1776,7 @@
     },
     {
       "name": "transition",
-      "description": "moves a change of a size, margin, padding, color or font size over the time, run by the host; a reveal opens and closes by its height",
+      "description": "moves a change of a size, margin, padding, color, font size, opacity, transform, filter or background over the time, run by the host; a reveal opens and closes by its height",
       "values": [
         {
           "name": "none"
@@ -867,13 +1956,16 @@
     },
     {
       "name": "text-decoration",
-      "description": "an underline under a link or a label",
+      "description": "a line under or through the text of a link, a label, a button, a check box or a text input",
       "values": [
         {
           "name": "none"
         },
         {
           "name": "underline"
+        },
+        {
+          "name": "line-through"
         },
         {
           "name": "var()"
@@ -958,6 +2050,42 @@
     {
       "name": ":indeterminate",
       "description": "The :indeterminate selector, as the engine's selector parser admits it."
+    },
+    {
+      "name": ":focus-visible",
+      "description": "The :focus-visible selector, as the engine's selector parser admits it."
+    },
+    {
+      "name": ":focus-within",
+      "description": "The :focus-within selector, as the engine's selector parser admits it."
+    },
+    {
+      "name": ":first-child",
+      "description": "The :first-child selector, as the engine's selector parser admits it."
+    },
+    {
+      "name": ":last-child",
+      "description": "The :last-child selector, as the engine's selector parser admits it."
+    },
+    {
+      "name": ":only-child",
+      "description": "The :only-child selector, as the engine's selector parser admits it."
+    },
+    {
+      "name": ":first-of-type",
+      "description": "The :first-of-type selector, as the engine's selector parser admits it."
+    },
+    {
+      "name": ":last-of-type",
+      "description": "The :last-of-type selector, as the engine's selector parser admits it."
+    },
+    {
+      "name": ":only-of-type",
+      "description": "The :only-of-type selector, as the engine's selector parser admits it."
+    },
+    {
+      "name": ":empty",
+      "description": "The :empty selector, as the engine's selector parser admits it."
     }
   ]
 }

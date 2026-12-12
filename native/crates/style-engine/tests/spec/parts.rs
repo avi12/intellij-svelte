@@ -74,8 +74,8 @@ fn a_part_keeps_what_the_host_reads_and_warns_about_the_rest() {
         "<label> has no ::placeholder",
     );
     assert_eq!(wire_of(&placeholder).get("parts"), None);
-    let refusal = parse_selector("button::after").err().unwrap_or_default();
-    contains(&refusal, "::after is not supported");
+    let refusal = parse_selector("button::marker").err().unwrap_or_default();
+    contains(&refusal, "::marker is not supported");
 }
 
 #[test]
@@ -118,4 +118,78 @@ fn the_border_shorthand_scrollbar_and_text_decoration_translate() {
         styled("button { border: none }", &dom, button)["borderWidth"],
         0
     );
+}
+
+#[test]
+fn before_and_after_generate_content_only_when_asked() {
+    let css = ".row { color: #ff0000 }
+        .row::before { content: \"> \" attr(title); font-weight: bold }
+        .row:after { background-color: #000 }
+        label::after { content: \" *\" }";
+    let mut dom = Dom::default();
+    let row = dom.add("panel", &json!({"class": "row", "title": "Name"}), None);
+    let result = Styling::from_css(css).compute(&dom, row);
+    assert!(result.problems.is_empty(), "{:?}", result.problems);
+    assert_eq!(
+        wire_of(&result)["parts"],
+        json!({"before": {"color": "#ff0000", "content": "> Name", "fontWeight": 700}})
+    );
+
+    let label = dom.add("label", &json!({}), None);
+    assert_eq!(
+        styled(css, &dom, label)["parts"],
+        json!({"after": {"content": " *"}})
+    );
+}
+
+#[test]
+fn a_text_component_reads_only_the_content_of_generated_content() {
+    let css = "label::before { content: \"a\"; color: red } .x { content: \"b\" }";
+    let mut dom = Dom::default();
+    let label = dom.add("label", &json!({"class": "x"}), None);
+    let problems = Styling::from_css(css)
+        .compute(&dom, label)
+        .problems
+        .join("\n");
+    contains(&problems, "this part reads only content");
+    contains(&problems, "content applies only to ::before and ::after");
+}
+
+#[test]
+fn empty_is_an_element_with_no_child_and_no_text() {
+    let mut dom = Dom::default();
+    let root = dom.add("panel", &json!({}), None);
+    let bare = dom.add("label", &json!({"text": ""}), Some(root));
+    let written = dom.add("label", &json!({"text": "a"}), Some(root));
+    assert!(dom.matches(":empty", bare));
+    assert!(!dom.matches(":empty", written));
+    assert!(!dom.matches(":empty", root));
+}
+
+#[test]
+fn a_change_of_an_attribute_a_rule_reads_restyles_the_element() {
+    let mut engine = Engine::new();
+    engine.set_stylesheets(&[Source {
+        file: "a.css",
+        css: "label:empty { color: red } label::after { content: attr(title) }",
+        scope: None,
+    }]);
+    let apply = |engine: &mut Engine, operations: Value| {
+        engine.apply(serde_json::from_value(operations).unwrap());
+        engine.flush().styles
+    };
+    apply(
+        &mut engine,
+        json!([
+            {"op": "create", "id": 1, "tag": "label"},
+            {"op": "surface", "surface": "tool", "children": [1]}
+        ]),
+    );
+    for (name, value) in [("text", "a"), ("title", "t")] {
+        let styles = apply(
+            &mut engine,
+            json!([{"op": "set", "id": 1, "name": name, "value": value}]),
+        );
+        assert_eq!(styles.len(), 1, "{name}");
+    }
 }

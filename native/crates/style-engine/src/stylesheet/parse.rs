@@ -9,10 +9,14 @@ use crate::selectors::{parse_selector_list, split_list, ComplexSelector};
 use crate::stylesheet::declarations::{
     cut, find_from, parse_declarations, without_comments, Declaration,
 };
+use crate::stylesheet::font_face::{read_font_face, FontFace};
 use crate::stylesheet::places::{declare_layers, place_of, Place, LAYER_RULE};
+use crate::stylesheet::registered::{read_property_rule, Registered};
 use crate::stylesheet::scope::scope_selector_list;
 
 const KEYFRAMES_RULE: &str = "@keyframes";
+const PROPERTY_RULE: &str = "@property";
+const FONT_FACE_RULE: &str = "@font-face";
 const FULL_PERCENT: f64 = 100.0;
 const SCOPE_PSEUDO: &str = ":scope";
 const NESTING: char = '&';
@@ -43,6 +47,8 @@ pub struct Rule {
     pub scope: Option<ScopeBounds>,
     /// The `@layer` it sits in.
     pub layer: Option<String>,
+    /// Inside `@starting-style`: what the element moves from when it first shows.
+    pub is_starting: bool,
 }
 
 /// One step of a `@keyframes` rule.
@@ -67,7 +73,11 @@ pub struct Stylesheet {
     pub layers: Vec<String>,
     /// `@keyframes` by name.
     pub keyframes: IndexMap<String, Vec<Keyframe>>,
-    /// Whether a rule uses `:has()`.
+    /// `@font-face`, in order.
+    pub fonts: Vec<FontFace>,
+    /// `@property` by name.
+    pub registered: IndexMap<String, Registered>,
+    /// Whether a rule's match depends on other elements (`:has()`, siblings, positions).
     pub has_relational: bool,
 }
 
@@ -79,6 +89,8 @@ pub(crate) struct Reader<'a> {
     problems: Vec<String>,
     pub(crate) layers: Vec<String>,
     keyframes: IndexMap<String, Vec<Keyframe>>,
+    registered: IndexMap<String, Registered>,
+    fonts: Vec<FontFace>,
 }
 
 impl Reader<'_> {
@@ -201,6 +213,7 @@ fn push_rule(
                 .as_ref()
                 .and_then(|scoping| scoping.bounds.clone()),
             layer: place.layer.clone(),
+            is_starting: place.is_starting,
         }),
     }
 }
@@ -302,6 +315,19 @@ fn parse_block(reader: &mut Reader<'_>, text: &str, place: &Place) {
         let body = cut(text, open + 1, close);
         if prelude.to_lowercase().starts_with(KEYFRAMES_RULE) {
             add_keyframes(reader, prelude, body);
+        } else if prelude.eq_ignore_ascii_case(FONT_FACE_RULE) {
+            match read_font_face(body) {
+                Ok(face) => reader.fonts.push(face),
+                Err(reason) => reader.problem(&format!("{prelude} is skipped: {reason}")),
+            }
+        } else if prelude.to_lowercase().starts_with(PROPERTY_RULE) {
+            let name = js_trim(prelude.get(PROPERTY_RULE.len()..).unwrap_or_default());
+            match read_property_rule(name, body) {
+                Ok((name, registered)) => {
+                    reader.registered.insert(name, registered);
+                }
+                Err(reason) => reader.problem(&format!("{prelude} is skipped: {reason}")),
+            }
         } else if prelude.starts_with('@') {
             if let Some(inside) = place_of(reader, prelude, place, false) {
                 parse_block(reader, body, &inside);
@@ -326,18 +352,22 @@ pub fn parse_stylesheet(css: &str, file: &str, scope: Option<&str>) -> Styleshee
         problems: Vec::new(),
         layers: Vec::new(),
         keyframes: IndexMap::new(),
+        registered: IndexMap::new(),
+        fonts: Vec::new(),
     };
     parse_block(&mut reader, &text, &Place::default());
     let has_relational = reader
         .rules
         .iter()
-        .any(|rule| rule.selector_text.contains(":has("));
+        .any(|rule| rule.selectors.iter().any(|selector| selector.is_relational));
     Stylesheet {
         file: file.to_owned(),
         rules: reader.rules,
         problems: reader.problems,
         layers: reader.layers,
         keyframes: reader.keyframes,
+        registered: reader.registered,
+        fonts: reader.fonts,
         has_relational,
     }
 }

@@ -3,7 +3,9 @@
 use std::collections::HashMap;
 
 use crate::javascript::number::{is_js_space, js_trim};
+use crate::stylesheet::Registered;
 use crate::values::evaluate_value;
+use crate::values::units::{resolve_units, Units};
 
 const VAR_START: &str = "var(";
 const MAX_VAR_DEPTH: usize = 8;
@@ -91,12 +93,35 @@ fn replace_calls(text: &str, custom: &HashMap<String, String>) -> Option<String>
     Some(out)
 }
 
+/// The custom properties an element starts with: its parent's, but for one `@property` says does
+/// not inherit, and the initial value of each registered one that has none.
+pub(crate) fn inherited(
+    parent: Option<&HashMap<String, String>>,
+    registered: &HashMap<String, Registered>,
+) -> HashMap<String, String> {
+    let mut custom = parent.cloned().unwrap_or_default();
+    for (name, property) in registered {
+        if !property.is_inherited {
+            custom.remove(name);
+        }
+
+        if let Some(initial) = &property.initial {
+            custom
+                .entry(name.clone())
+                .or_insert_with(|| initial.clone());
+        }
+    }
+
+    custom
+}
+
 /// The value with its variables written in and its functions worked out, `None` when a custom
 /// property it asks for is not set.
 pub(crate) fn resolve_value(
     value: &str,
     custom: &HashMap<String, String>,
     is_dark: bool,
+    units: &Units,
 ) -> Option<String> {
     let mut current = value.to_owned();
     for _ in 0..MAX_VAR_DEPTH {
@@ -108,5 +133,5 @@ pub(crate) fn resolve_value(
     }
 
     let is_unresolved = current.contains(VAR_START);
-    (!is_unresolved).then(|| evaluate_value(&current, is_dark))
+    (!is_unresolved).then(|| evaluate_value(&resolve_units(&current, units), is_dark))
 }

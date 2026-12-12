@@ -38,7 +38,10 @@ fn the_parser_reads_rules_and_media_blocks_and_names_what_it_skips() {
     assert_eq!(sheet.rules[2].selector_text, ".c .d");
     assert_eq!(sheet.problems.len(), 3);
     let problems = sheet.problems.join("\n");
-    contains(&problems, "@font-face is not supported");
+    contains(
+        &problems,
+        "@font-face is skipped: it needs a font-family and a src url()",
+    );
     contains(
         &problems,
         ".e:visited { ... } is skipped: :visited is not supported",
@@ -116,12 +119,12 @@ fn custom_properties_inherit_and_var_takes_a_fallback() {
 #[test]
 fn an_inline_declaration_that_does_nothing_is_reported() {
     let mut dom = Dom::default();
-    let target = dom.add("panel", &json!({"style": "opacity: .5; gap: 4px"}), None);
+    let target = dom.add("panel", &json!({"style": "float: left; gap: 4px"}), None);
     let result = Styling::from_css("").compute(&dom, target);
     assert_eq!(wire_of(&result), gap(4));
     contains(
         &result.problems.join(","),
-        "style=\"opacity: .5; gap: 4px\" { opacity: .5 } the property \"opacity\" is not supported",
+        "style=\"float: left; gap: 4px\" { float: left } the property \"float\" is not supported",
     );
 }
 
@@ -154,13 +157,25 @@ fn a_later_layer_beats_an_earlier_one_and_unlayered_rules_beat_every_layer() {
 
 #[test]
 fn unsupported_at_rules_still_name_the_file() {
-    let sheet = parse_stylesheet(
-        "@supports (display: grid) { .a { gap: 1px } }",
-        "c.css",
-        None,
-    );
+    let sheet = parse_stylesheet("@font-face { font-family: x }", "c.css", None);
     contains(
         &sheet.problems.join(","),
-        "c.css: @supports is not supported",
+        "c.css: @font-face is skipped: it needs a font-family and a src url()",
     );
+}
+
+#[test]
+fn a_registered_property_has_an_initial_value_a_type_and_may_not_inherit() {
+    let css = "@property --size { syntax: \"<length>\"; inherits: false; initial-value: 4px }
+        .outer { --size: 20px }
+        .wrong { --size: red }
+        * { gap: var(--size) }";
+    let mut dom = Dom::default();
+    let outer = dom.classed("panel", "outer", None);
+    let inner = dom.classed("panel", "wrong", Some(outer));
+    let styling = Styling::from_css(css);
+    let parent = styling.compute(&dom, outer);
+    assert_eq!(wire_of(&parent)["rowGap"], 20);
+    let child = styled(css, &dom, inner);
+    assert_eq!(child["rowGap"], 4);
 }

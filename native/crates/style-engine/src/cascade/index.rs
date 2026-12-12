@@ -1,11 +1,14 @@
 //! The sheets with their rules filed by what their rightmost compound names, as a browser files
 //! them, so an element is only matched against rules that could pick it.
 
-use std::collections::HashMap;
+use std::cell::RefCell;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use crate::selectors::ComplexSelector;
-use crate::stylesheet::{Rule, Stylesheet};
+use crate::stylesheet::{FontFace, Registered, Rule, Stylesheet};
+use crate::values::expand_attribute;
+use crate::values::keys::wire::CONTENT;
 
 #[derive(Debug, Clone, Copy)]
 struct Place {
@@ -33,6 +36,12 @@ pub struct RuleSet {
     layers: HashMap<String, usize>,
     has_host_states: bool,
     has_relational: bool,
+    has_starting: bool,
+    fonts: Vec<FontFace>,
+    // `@property`; a later one of a name replaces the earlier.
+    registered: HashMap<String, Registered>,
+    // The attributes a selector or an `attr()` reads, so a change of one restyles the element.
+    read_attributes: HashSet<String>,
 }
 
 fn file_under(bucket: &mut Vec<usize>, order: usize) {
@@ -53,12 +62,31 @@ impl RuleSet {
                     sheet: i_sheet,
                     rule: i_rule,
                 });
+                set.has_starting |= rule.is_starting;
                 for selector in &rule.selectors {
                     set.file(selector, order);
+                    selector.add_read_attributes(&mut set.read_attributes);
+                }
+
+                let contents = rule
+                    .declarations
+                    .iter()
+                    .filter(|declaration| declaration.property == CONTENT);
+                for declaration in contents {
+                    // Looking nothing up leaves the value as it was, noting every name asked.
+                    let asked = RefCell::new(&mut set.read_attributes);
+                    expand_attribute(&declaration.value, |name| {
+                        asked.borrow_mut().insert(name.to_owned());
+                        None
+                    });
                 }
             }
 
             set.has_relational |= sheet.has_relational;
+            set.fonts.extend_from_slice(&sheet.fonts);
+            let registered = sheet.registered.iter();
+            set.registered
+                .extend(registered.map(|(name, found)| (name.clone(), found.clone())));
         }
 
         set.layers = sheets
@@ -125,6 +153,22 @@ impl RuleSet {
 
     pub(crate) fn uses_host_states(&self) -> bool {
         self.has_host_states
+    }
+
+    pub(crate) fn reads_attribute(&self, name: &str) -> bool {
+        self.read_attributes.contains(name)
+    }
+
+    pub(crate) fn fonts(&self) -> &[FontFace] {
+        &self.fonts
+    }
+
+    pub(crate) fn registered(&self) -> &HashMap<String, Registered> {
+        &self.registered
+    }
+
+    pub(crate) fn has_starting_styles(&self) -> bool {
+        self.has_starting
     }
 
     pub(crate) fn uses_relational_selectors(&self) -> bool {

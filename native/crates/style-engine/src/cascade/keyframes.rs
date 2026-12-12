@@ -5,7 +5,7 @@ use std::sync::Arc;
 use crate::javascript::number::format_number;
 use crate::javascript::object::{JsObject, WireValue};
 use crate::stylesheet::Stylesheet;
-use crate::values::motion::is_animatable_key;
+use crate::values::motion::{is_animatable_key, EMPTIABLE};
 use crate::values::property_of;
 
 // The keys a step's declaration writes, when every one of them can move.
@@ -13,8 +13,16 @@ fn movable(property: &str, resolved: &str) -> Option<Vec<(String, WireValue)>> {
     let translation = property_of(property)?.translate(resolved).ok()?;
     let entries: Vec<(String, WireValue)> = translation
         .iter()
-        .filter(|(_, value)| **value != WireValue::Null)
-        .map(|(key, value)| (key.to_string(), value.clone()))
+        .filter_map(|(key, value)| {
+            let key = key.to_string();
+            let is_value_wirevalue_null_unmatched = *value != WireValue::Null;
+            if is_value_wirevalue_null_unmatched {
+                return Some((key, value.clone()));
+            }
+
+            let is_none = EMPTIABLE.contains(&key.as_str());
+            is_none.then(|| (key, WireValue::List(Vec::new())))
+        })
         .collect();
     let is_movable = !entries.is_empty() && entries.iter().all(|(key, _)| is_animatable_key(key));
     is_movable.then_some(entries)
@@ -48,7 +56,7 @@ pub(crate) fn resolve_keyframes(
             let entries = resolve_value(value).and_then(|resolved| movable(property, &resolved));
             let Some(entries) = entries else {
                 problems.push(format!(
-                    "@keyframes {name} {{ {property}: {value} }} cannot move, or is not a value in px or a color"
+                    "@keyframes {name} {{ {property}: {value} }} cannot move, or is not a value the engine reads"
                 ));
                 continue;
             };

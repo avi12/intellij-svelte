@@ -63,14 +63,18 @@ fn parts_of(selector: &str) -> Vec<String> {
     let mut parts: Vec<String> = Vec::new();
     let mut current = String::new();
     let mut depth = 0_i32;
-    for character in js_trim(selector).chars() {
+    let trimmed = js_trim(selector);
+    let mut characters = trimmed.chars().peekable();
+    while let Some(character) = characters.next() {
         match character {
-            '(' => depth += 1,
-            ')' => depth -= 1,
+            '(' | '[' => depth += 1,
+            ')' | ']' => depth -= 1,
             _ => {}
         }
 
-        let is_break = depth == 0 && matches!(character, ' ' | '>');
+        let is_attribute_operator = character == '~' && characters.peek() == Some(&'=');
+        let is_break =
+            depth == 0 && !is_attribute_operator && matches!(character, ' ' | '>' | '+' | '~');
         if !is_break {
             current.push(character);
             continue;
@@ -122,7 +126,7 @@ fn scope_selector(selector: &str, scope: &str) -> String {
     let mut is_global = false;
     let mut written = String::new();
     for part in parts_of(selector) {
-        let is_combinator = part == " " || part == ">";
+        let is_combinator = matches!(part.as_str(), " " | ">" | "+" | "~");
         let is_kept = is_combinator || is_global;
         if is_kept {
             written.push_str(&part);

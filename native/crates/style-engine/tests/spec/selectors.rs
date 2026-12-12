@@ -104,7 +104,81 @@ fn has_reads_child_and_descendant_relations_and_nests() {
         assert_eq!(dom.matches(selector, target), is_expected, "{selector}");
     }
 
-    contains(&refusal(".a:has(+ .b)"), ":has(+ .b) is not supported");
+    contains(&refusal(".a:has(.b"), "never closed");
     let parsed = parse_selector(".a:has(.b)").unwrap();
     assert_eq!(parsed.specificity, HAS_SPECIFICITY);
+}
+
+#[test]
+fn positions_count_the_elements_of_the_parent() {
+    let mut dom = Dom::default();
+    let root = dom.classed("panel", "list", None);
+    let first = dom.add("label", &json!({}), Some(root));
+    let second = dom.add("button", &json!({}), Some(root));
+    let third = dom.add("label", &json!({}), Some(root));
+    let fourth = dom.add("label", &json!({}), Some(root));
+    let cases = [
+        (":first-child", first, true),
+        (":first-child", second, false),
+        (":last-child", fourth, true),
+        (":only-child", first, false),
+        ("button:only-of-type", second, true),
+        ("label:first-of-type", third, false),
+        ("label:last-of-type", fourth, true),
+        (":nth-child(odd)", third, true),
+        (":nth-child(even)", second, true),
+        (":nth-child(2n + 1)", second, false),
+        (":nth-child(3)", third, true),
+        (":nth-child(-n+2)", third, false),
+        (":nth-child(-n+2)", second, true),
+        (":nth-last-child(1)", fourth, true),
+        ("label:nth-of-type(2)", third, true),
+        ("label:nth-last-of-type(3)", first, true),
+        (":first-child", root, false),
+    ];
+    for (selector, target, is_expected) in cases {
+        assert_eq!(dom.matches(selector, target), is_expected, "{selector}");
+    }
+
+    assert!(refusal(":nth-child(x)").contains("An+B"));
+}
+
+#[test]
+fn sibling_combinators_and_has_after_the_element() {
+    let mut dom = Dom::default();
+    let root = dom.classed("panel", "form", None);
+    let title = dom.classed("label", "title", Some(root));
+    let field = dom.classed("text-field", "name", Some(root));
+    let button = dom.classed("button", "go", Some(root));
+    let cases = [
+        (".title + .name", field, true),
+        (".title + .go", button, false),
+        (".title ~ .go", button, true),
+        (".title~.go", button, true),
+        (".form > .title + text-field", field, true),
+        (".go ~ .title", title, false),
+        (".title:has(+ .name)", title, true),
+        (".title:has(~ .go)", title, true),
+        (".name:has(~ .title)", field, false),
+        ("[class~=go]", button, true),
+    ];
+    for (selector, target, is_expected) in cases {
+        assert_eq!(dom.matches(selector, target), is_expected, "{selector}");
+    }
+}
+
+#[test]
+fn focus_within_asks_the_element_and_those_inside_it() {
+    let mut dom = Dom::default();
+    let root = dom.classed("panel", "card", None);
+    let field = dom.add("text-field", &json!({}), Some(root));
+    assert!(!dom.matches(".card:focus-within", root));
+    dom.tree
+        .set_states(field, HostStates::from_states(&[HostState::Focus]));
+    assert!(dom.matches(".card:focus-within", root));
+    assert!(dom.matches("text-field:focus-visible", field));
+    assert!(parse_selector(".card:focus-within").unwrap().is_stateful);
+    assert!(parse_selector(".a + .b").unwrap().is_relational);
+    assert!(parse_selector("li:nth-child(2)").unwrap().is_relational);
+    assert!(!parse_selector(".a > .b").unwrap().is_relational);
 }

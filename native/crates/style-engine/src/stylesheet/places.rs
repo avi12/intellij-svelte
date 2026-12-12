@@ -5,11 +5,14 @@ use crate::media::{parse_container_query, parse_media_query, ContainerQuery, Med
 use crate::selectors::{parse_selector_list, split_list};
 use crate::stylesheet::parse::{Reader, ScopeBounds};
 use crate::stylesheet::scope::scope_selector_list;
+use crate::stylesheet::supports::supports;
 
 const MEDIA_RULE: &str = "@media";
 pub(crate) const LAYER_RULE: &str = "@layer";
 const CONTAINER_RULE: &str = "@container";
+const STARTING_STYLE_RULE: &str = "@starting-style";
 const SCOPE_RULE: &str = "@scope";
+const SUPPORTS_RULE: &str = "@supports";
 const LIMIT_WORD_LENGTH: usize = 2;
 
 #[derive(Debug, Clone)]
@@ -26,6 +29,8 @@ pub(crate) struct Place {
     pub(crate) containers: Vec<ContainerQuery>,
     pub(crate) layer: Option<String>,
     pub(crate) scope: Option<Scoping>,
+    /// Inside `@starting-style`.
+    pub(crate) is_starting: bool,
 }
 
 // The text between the parentheses that open the text, and where they close.
@@ -131,6 +136,7 @@ pub(crate) fn place_of(
     is_nested: bool,
 ) -> Option<Place> {
     let lower = prelude.to_lowercase();
+    let is_starting_style = lower == STARTING_STYLE_RULE;
     let after = |rule: &str| prelude.get(rule.len()..).unwrap_or_default();
     let mut inside = place.clone();
     let failure = if lower.starts_with(CONTAINER_RULE) {
@@ -152,6 +158,12 @@ pub(crate) fn place_of(
             .err()
     } else if lower.starts_with(LAYER_RULE) {
         return Some(layer_of(reader, prelude, place));
+    } else if is_starting_style {
+        inside.is_starting = true;
+        return Some(inside);
+    } else if lower.starts_with(SUPPORTS_RULE) {
+        // Asked once, when the sheet is read: what the engine supports never changes while it runs.
+        return supports(after(SUPPORTS_RULE)).then_some(inside);
     } else {
         let name = prelude
             .split(char::is_whitespace)
