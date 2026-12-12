@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use hotswap_agent::exchange::{ANSWER_FILE, FAILED_FILE, INSTALLED_FILE, NEXT_FILE, PENDING_FILE};
 
@@ -61,12 +61,17 @@ fn is_named_installed(exchange: &Path, installed: &Path) -> bool {
 /// The jar the running JVM's classes come from, by the agent's own rule: at its start it installs
 /// a newer handed jar over the one the IDE loads, and every later one it swaps in. Another plugin
 /// of the IDE may have been handed a jar since, so what this one ran is kept apart.
-fn running_jar(exchange: &Path, installed: &Path) -> PathBuf {
+fn running_jar(exchange: &Path, installed: &Path, ide_started: Option<SystemTime>) -> PathBuf {
     let time = |file: &Path| std::fs::metadata(file).and_then(|found| found.modified());
     let loaded = time(installed);
-    let newer = |file: PathBuf| match (time(&file), &loaded) {
-        (Ok(handed), Ok(loaded)) if handed > *loaded => Some(file),
-        _ => None,
+    // What was swapped before the IDE started is gone: the IDE loaded the installed jar again
+    let newer = |file: PathBuf| {
+        let (Ok(handed), Ok(loaded)) = (time(&file), &loaded) else {
+            return None;
+        };
+        let is_after_load = handed > *loaded;
+        let is_since_start = ide_started.is_none_or(|start| handed >= start);
+        (is_after_load && is_since_start).then_some(file)
     };
     let next = is_named_installed(exchange, installed).then(|| exchange.join(NEXT_FILE));
     memory(exchange, installed)
@@ -181,6 +186,7 @@ pub(crate) fn swap(
     installed: &Path,
     built: &Path,
     is_hot_fields: bool,
+    ide_started: Option<SystemTime>,
 ) -> Result<Swapped> {
     if !is_agent_alive(exchange) {
         return Ok(missing_agent(exchange));
@@ -189,7 +195,7 @@ pub(crate) fn swap(
         std::path::absolute(installed).map_err(|source| Error::file(installed, source))?;
     let _exclusive = exclusive(exchange)?;
     target(exchange, &installed)?;
-    let baseline = running_jar(exchange, &installed);
+    let baseline = running_jar(exchange, &installed, ide_started);
     let previous = std::fs::read(&baseline).map_err(|source| Error::file(&baseline, source))?;
     let built_entries = jar::read(built)?;
     let running = jar::read(&baseline)?;
@@ -365,13 +371,13 @@ mod tests {
         let next = folder.path().join(NEXT_FILE);
         fs::write(&installed, "installed")?;
         name_installed(folder.path(), &installed).unwrap();
-        assert_eq!(running_jar(folder.path(), &installed), installed);
+        assert_eq!(running_jar(folder.path(), &installed, None), installed);
         thread::sleep(TICK);
         fs::write(&next, "handed")?;
-        assert_eq!(running_jar(folder.path(), &installed), next);
+        assert_eq!(running_jar(folder.path(), &installed, None), next);
         thread::sleep(TICK);
         fs::write(&installed, "installed after the IDE closed")?;
-        assert_eq!(running_jar(folder.path(), &installed), installed);
+        assert_eq!(running_jar(folder.path(), &installed, None), installed);
         Ok(())
     }
 
@@ -427,16 +433,16 @@ mod tests {
         assert!(exchange.join(NEXT_FILE).exists());
         name_installed(exchange, &second).unwrap();
         forget_handed(exchange);
-        assert_eq!(running_jar(exchange, &second), second);
+        assert_eq!(running_jar(exchange, &second, None), second);
         assert_eq!(
-            running_jar(exchange, &first),
+            running_jar(exchange, &first, None),
             memory(exchange, &first).unwrap()
         );
         // Its own install makes the jar it was handed older code
         thread::sleep(TICK);
         fs::write(&first, "installed anew")?;
         forget_handed_of(exchange, &first);
-        assert_eq!(running_jar(exchange, &first), first);
+        assert_eq!(running_jar(exchange, &first, None), first);
         Ok(())
     }
 
@@ -458,8 +464,40 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         let jar = folder.path().join("plugin.jar");
         assert!(matches!(
-            swap(folder.path(), &jar, &jar, true),
+            swap(folder.path(), &jar, &jar, true, None),
             Ok(Swapped::Refused)
         ));
+    }
+}
+
+#[cfg(test)]
+mod restart_tests {
+    use std::fs;
+    use std::thread;
+    use std::time::{Duration, SystemTime};
+
+    use super::*;
+
+    const TICK: Duration = Duration::from_millis(30);
+
+    #[test]
+    fn what_was_swapped_before_the_ide_started_is_not_what_it_runs() -> std::io::Result<()> {
+        let folder = tempfile::tempdir()?;
+        let installed = folder.path().join("plugin.jar");
+        fs::write(&installed, "installed")?;
+        name_installed(folder.path(), &installed).unwrap();
+        thread::sleep(TICK);
+        let memory = memory(folder.path(), &installed).unwrap();
+        fs::create_dir_all(memory.parent().unwrap())?;
+        fs::write(&memory, "swapped")?;
+        assert_eq!(running_jar(folder.path(), &installed, None), memory);
+        // The IDE started after that swap, and loaded the installed jar again
+        thread::sleep(TICK);
+        let restarted = SystemTime::now();
+        assert_eq!(
+            running_jar(folder.path(), &installed, Some(restarted)),
+            installed
+        );
+        Ok(())
     }
 }

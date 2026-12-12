@@ -2,7 +2,7 @@
 
 use std::fs::{File, TryLockError};
 use std::path::Path;
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use hotswap_agent::exchange::{ALIVE_FILE, OWNER_LOCK};
 use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
@@ -46,6 +46,27 @@ fn has_process(ide_home: &Path) -> bool {
             .exe()
             .is_some_and(|exe| exe.to_string_lossy().to_lowercase().starts_with(&bin))
     })
+}
+
+/// When the IDE that runs from `ide_home` started: its oldest process, read from this process.
+/// A restart is a new one, which loads the plugin's installed jar again whatever swapped before.
+pub(crate) fn ide_started(ide_home: &Path) -> Option<SystemTime> {
+    let bin = ide_home.join("bin").to_string_lossy().to_lowercase();
+    let mut system = System::new().ok()?;
+    let wanted = ProcessRefreshKind::nothing()
+        .with_exe(UpdateKind::Always)
+        .without_tasks();
+    system.refresh_processes_specifics(ProcessesToUpdate::All, true, wanted);
+    system
+        .processes()
+        .values()
+        .filter(|process| {
+            process
+                .exe()
+                .is_some_and(|exe| exe.to_string_lossy().to_lowercase().starts_with(&bin))
+        })
+        .map(|process| UNIX_EPOCH + Duration::from_secs(process.start_time()))
+        .min()
 }
 
 pub(crate) fn is_ide_running(exchange: &Path, ide_home: &Path) -> bool {

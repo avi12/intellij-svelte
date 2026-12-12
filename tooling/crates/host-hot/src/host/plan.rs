@@ -63,6 +63,17 @@ impl Action {
 }
 
 impl Plan {
+    /// The plan for an IDE that restarted: the host as built is swapped in, whatever it was before.
+    pub(crate) fn resync() -> Self {
+        Self {
+            action: Action::Swap { is_applied: false },
+            changed: vec!["build.gradle.kts".to_owned()],
+            forced_by: Vec::new(),
+            stale_identity: Vec::new(),
+            code_folders: Vec::new(),
+        }
+    }
+
     pub(crate) fn has_code(&self) -> bool {
         self.changed
             .iter()

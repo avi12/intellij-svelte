@@ -96,7 +96,13 @@ impl Session<'_> {
         let swapped = match installed.zip(built) {
             Some((installed, built)) => {
                 let exchange = swap_folder(plugins);
-                swap(&exchange, &installed, &built, self.options.is_hot_fields)?
+                swap(
+                    &exchange,
+                    &installed,
+                    &built,
+                    self.options.is_hot_fields,
+                    self.ide_started(),
+                )?
             }
             None => Swapped::Refused,
         };
@@ -123,7 +129,13 @@ impl Session<'_> {
             Some((installed, built)) => {
                 let is_hot_fields = self.options.is_hot_fields;
                 let started = Instant::now();
-                let swapped = swap(&self.report.exchange, &installed, &built, is_hot_fields)?;
+                let swapped = swap(
+                    &self.report.exchange,
+                    &installed,
+                    &built,
+                    is_hot_fields,
+                    None,
+                )?;
                 let phases = Phases {
                     prepare,
                     gradle: (GradleTask::ComposedJar.name(), gradle),

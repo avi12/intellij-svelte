@@ -10,9 +10,10 @@ use crate::build::process::{self, GradleTask, Priority};
 use crate::error::{Error, Result};
 use crate::host::changes::{fingerprint, Edits};
 use crate::host::failure::Failure;
+use crate::host::plan::Plan;
 use crate::host::snapshot::{self, Host};
 use crate::jvm::attach::hot::rewrite_installed;
-use crate::jvm::attach::ide::is_ide_running;
+use crate::jvm::attach::ide::{ide_started, is_ide_running};
 use crate::jvm::attach::install::{attach_plugin, installed_jar, swap_folder};
 use crate::jvm::attach::swap::forget_handed_of;
 use crate::options::Options;
@@ -42,6 +43,8 @@ use handover::{Ended, Run, Sandbox};
 use watching::Watching;
 
 const CLOSE_POLL: Duration = Duration::from_secs(5);
+/// How often the IDE's start is looked at, which lists the machine's processes.
+const RESTART_POLL: Duration = Duration::from_secs(5);
 const CHILD_POLL: Duration = Duration::from_millis(500);
 /// How long the loop sleeps with nothing due.
 const IDLE: Duration = Duration::from_secs(3600);
@@ -64,11 +67,14 @@ pub(crate) struct Session<'a> {
     edits: Edits,
     /// When to look next whether the IDE closed, while a build waits for that.
     install_check: Option<Instant>,
+    /// When the developer's IDE started, as last looked: a later start is a restart, which loads the installed jar.
+    ide_epoch: Option<std::time::SystemTime>,
+    epoch_checked: Instant,
 }
 
 impl<'a> Session<'a> {
     fn new(options: &'a Options, report: Report, priority: Priority) -> Self {
-        let session = Self {
+        let mut session = Self {
             options,
             priority,
             running: snapshot::read(&report.host_directory),
@@ -79,13 +85,44 @@ impl<'a> Session<'a> {
             problems: Feed::new(&report.sources.root),
             edits: Edits::new(fingerprint(&report.sources)),
             install_check: None,
+            ide_epoch: None,
+            epoch_checked: Instant::now(),
             report,
         };
         // A file left by a run that ended would hold the app of this one
         session.release_hold();
+        session.ide_epoch = session.ide_started();
         // What an earlier run left standing is no longer known to be so
         session.problems.recover_sources(&notices::SOURCES);
         session
+    }
+
+    /// When the developer's IDE started, for an attached run.
+    pub(super) fn ide_started(&self) -> Option<std::time::SystemTime> {
+        self.report.plugins_folder.as_ref()?;
+        ide_started(self.report.ide_home.as_deref()?)
+    }
+
+    /// An IDE that restarted loaded the plugin's installed jar again, which may be older than what
+    /// this run last swapped in: the newest build is swapped into it, as an edit would.
+    fn check_ide_restart(&mut self) -> Result<()> {
+        let is_recent = self.epoch_checked.elapsed() < RESTART_POLL;
+        if is_recent {
+            return Ok(());
+        }
+        self.epoch_checked = Instant::now();
+        let started = self.ide_started();
+        let is_restarted = self
+            .ide_epoch
+            .zip(started)
+            .is_some_and(|(before, now)| now > before);
+        self.ide_epoch = started.or(self.ide_epoch);
+        if !is_restarted {
+            return Ok(());
+        }
+        println!("The IDE restarted: its plugin runs the jar it installed, so the newest host is swapped in");
+        let after = snapshot::read(&self.report.host_directory);
+        self.deploy(&Plan::resync(), after, Instant::now())
     }
 
     /// Installs the built plugin once the IDE that holds the old one has closed.
@@ -232,6 +269,9 @@ impl<'a> Session<'a> {
             }
             if let Err(error) = self.show_lasting_build_error() {
                 eprintln!("The build error could not be shown in the IDE: {error}");
+            }
+            if let Err(error) = self.check_ide_restart() {
+                eprintln!("The restarted IDE could not be brought up to date: {error}");
             }
             if let Err(error) = self.check_install() {
                 eprintln!("The new host could not be installed: {error}");
