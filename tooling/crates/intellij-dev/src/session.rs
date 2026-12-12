@@ -24,7 +24,7 @@ const QUIET: Duration = Duration::from_millis(500);
 /// The code of a program that ended without one.
 const FAILED: u8 = 1;
 /// How often a program that ended on its own is looked for.
-const POLL: Duration = Duration::from_millis(200);
+const POLL: Duration = Duration::from_secs(1);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Event {
