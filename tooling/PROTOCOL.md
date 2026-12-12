@@ -34,6 +34,9 @@ vscode-svelte): its profile also names the `package.json` alias fields and the s
 
 `svelte-hot --root <project> --entry <file>`, and:
 
+- `--hold <file>`: while the file exists every change waits, and `sync` does not wait for it; the batch goes out once
+  the file is gone. The host that runs the modules writes it when it cannot take a change yet (`host-hot` holds the app
+  while the IDE runs a host that does not speak the new wire)
 - `--framework <folder>`: the built framework when it is linked, not installed. Watched; a batch holding its changes
   waits for 500 ms of quiet
 - `--watch <folder>` (repeatable): a folder outside the root whose edits are the project's too, such as a sibling

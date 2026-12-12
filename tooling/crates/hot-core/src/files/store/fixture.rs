@@ -64,6 +64,7 @@ impl Project {
             root: self.root.clone(),
             entry: self.id("main.ts"),
             framework: None,
+            hold: None,
             ignored: Vec::new(),
             aliases: Vec::new(),
             defines: Defines::default(),

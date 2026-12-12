@@ -10,6 +10,7 @@ use crate::host::live_apply::{apply_live, summary, Changes, TIMING};
 use crate::host::plan::{plan_for_ide, Action};
 use crate::host::snapshot::{self, Host};
 use crate::session::batch::Batch;
+use crate::session::hold;
 use crate::session::prepare::{self, Prepared};
 use crate::session::Session;
 
@@ -156,6 +157,7 @@ impl Session<'_> {
             .then_some(self.attempted.as_ref())
             .flatten();
         let plan = plan_for_ide(&self.running, partial, &after, &is_non_dynamic, true);
+        let wire = hold::wire_changes(&self.running, &after);
         if !plan.stale_identity.is_empty() {
             println!(
                 "The plugin's {} changed: the running IDE keeps the old one, because it reads them from the descriptor as it loads the plugin and has no way to change them afterwards. The new one shows at the IDE's next start",
@@ -201,6 +203,7 @@ impl Session<'_> {
                 self.deploy(&plan, after, started)?;
             }
         }
+        self.sync_hold(&wire);
         // After the IDE took the change, so building for its next start delays nothing on screen
         if plan.action.leaves_install_behind() {
             self.refresh_install()?;

@@ -13,7 +13,13 @@ import { watchAddonBuild } from "#src/native-addon/building/dev-watch.js";
 import { installAddon } from "#src/native-addon/current.js";
 import { RUNTIME_ADDON } from "#src/native-addon/load.js";
 import { bundlerResolve } from "#src/pipeline/bundle/aliases.js";
-import { DEV_MANIFEST_ENV, DEV_MANIFEST_FILE, PUBLIC_DIRECTORY, PUBLIC_ENV } from "#src/pipeline/host/host-contract.js";
+import {
+  DEV_HELD_FILE,
+  DEV_MANIFEST_ENV,
+  DEV_MANIFEST_FILE,
+  PUBLIC_DIRECTORY,
+  PUBLIC_ENV
+} from "#src/pipeline/host/host-contract.js";
 import { redrawImages } from "#src/renderer/image-attributes.js";
 import { createStdioTransport, reserveStdout } from "#src/transport/stdio.js";
 
@@ -55,6 +61,7 @@ function serverArguments({
   return [
     ["--root", root],
     ["--entry", entryFile],
+    ["--hold", path.join(path.dirname(entryFile), DEV_HELD_FILE)],
     ["--module", `${STYLESHEETS_SPECIFIER}=${STYLESHEETS_FILE}`],
     ...(isInstalled ? [] : [["--framework", FRAMEWORK_DIST]]),
     ...ignoredFolders.map(folder => ["--ignore", folder]),

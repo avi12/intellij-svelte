@@ -8,7 +8,7 @@ use crate::error::{Error, Result};
 use crate::module_id::ModuleId;
 
 /// The arguments, as the usage line writes them after the program's name.
-pub(crate) const ARGUMENTS: &str = "--root <project> --entry <file> [--framework <folder>] \
+pub(crate) const ARGUMENTS: &str = "--root <project> --entry <file> [--framework <folder>] [--hold <file>] \
     [--watch <folder>] [--ignore <name>] [--alias <prefix>=<path>] [--define <name>=<expression>] [--module <specifier>=<file>] \
     [--input <file>] [--adopt]";
 /// The one argument that takes no value.
@@ -19,6 +19,7 @@ enum Flag {
     Root,
     Entry,
     Framework,
+    Hold,
     Watch,
     Ignore,
     Alias,
@@ -28,10 +29,11 @@ enum Flag {
 }
 
 impl Flag {
-    const ALL: [Self; 9] = [
+    const ALL: [Self; 10] = [
         Self::Root,
         Self::Entry,
         Self::Framework,
+        Self::Hold,
         Self::Watch,
         Self::Ignore,
         Self::Alias,
@@ -45,6 +47,7 @@ impl Flag {
             Self::Root => "--root",
             Self::Entry => "--entry",
             Self::Framework => "--framework",
+            Self::Hold => "--hold",
             Self::Watch => "--watch",
             Self::Ignore => "--ignore",
             Self::Alias => "--alias",
@@ -60,6 +63,7 @@ struct Given {
     root: Option<PathBuf>,
     entry: Option<PathBuf>,
     framework: Option<PathBuf>,
+    hold: Option<PathBuf>,
     watched: Vec<PathBuf>,
     ignored: Vec<String>,
     aliases: Vec<Mapping>,
@@ -75,6 +79,7 @@ impl Given {
             Flag::Root => self.root = Some(value.into()),
             Flag::Entry => self.entry = Some(value.into()),
             Flag::Framework => self.framework = Some(value.into()),
+            Flag::Hold => self.hold = Some(value.into()),
             Flag::Watch => self.watched.push(value.into()),
             Flag::Ignore => self.ignored.push(text(flag, value)?),
             Flag::Alias => self.aliases.push(mapping(flag, value)?),
@@ -150,6 +155,7 @@ pub(crate) fn parse(
         entry: ModuleId::from_path(&entry)?,
         root,
         framework,
+        hold: given.hold,
         watched,
         ignored: given.ignored,
         aliases: given.aliases,

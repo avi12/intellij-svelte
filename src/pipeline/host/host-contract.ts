@@ -28,6 +28,12 @@ export const DEV_REVIVE_FILE = "revive.mjs";
  */
 export const DEV_MANIFEST_FILE = "manifest.json";
 
+/**
+ * Beside the development entry, present while the IDE runs a host that cannot take the latest build's wire: the
+ * development server keeps the app on its last build until the file goes (`host-hot`'s `session/hold.rs`).
+ */
+export const DEV_HELD_FILE = "held-app.txt";
+
 /** Set by the host on an app that takes over what the one before it showed: that process's id. */
 export const UI_KEPT_ENV = "INTELLIJ_SVELTE_UI_KEPT";
 /** Set by the development server to that file. */

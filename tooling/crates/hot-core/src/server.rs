@@ -9,6 +9,7 @@ use crate::config::{Config, Finish};
 use crate::error::{Error, Result};
 use crate::files::store::ModuleStore;
 use crate::files::watch::{watch, Batch, Delivery, Watched, Watching};
+use crate::hold::Hold;
 use crate::protocol::{FromHost, RequestId, ToHost};
 use crate::session::{Outbox, Session};
 
@@ -70,7 +71,12 @@ pub(crate) fn serve(
     if !config.is_adopting {
         session.start()?;
     }
-    run_loop(&events, &mut watching, &mut session)
+    run_loop(
+        &events,
+        &mut watching,
+        &mut session,
+        &Hold::new(config.hold),
+    )
 }
 
 /// Changes wait while a command is being applied: its modules have not yet said what they accept.
@@ -79,6 +85,7 @@ fn run_loop<O: Outbox>(
     events: &Receiver<Event>,
     watching: &mut Watching,
     session: &mut Session<O>,
+    hold: &Hold,
 ) -> Result<()> {
     let mut waiting: Option<Batch> = None;
     // Syncs whose changes are taken in, answered once their commands are sent
@@ -101,21 +108,29 @@ fn run_loop<O: Outbox>(
         if is_giving_up {
             session.give_up_waiting();
         }
-        if !session.is_busy() {
+        let is_held = hold.is_held();
+        let can_apply = !session.is_busy() && !is_held;
+        if can_apply {
             if let Some(batch) = waiting.take() {
                 session.change(&batch)?;
                 last_progress = now;
                 continue;
             }
         }
-        let is_all_sent = waiting.is_none() && !session.is_preparing();
+        // A held change is not sent, and a sync does not wait for it: the host answers its callers
+        let is_all_sent = (waiting.is_none() || is_held) && !session.is_preparing();
         if is_all_sent {
             for request in marked.drain(..) {
                 session.synced(request)?;
             }
         }
         let apply_deadline = session.is_busy().then(|| last_progress + APPLY_TIMEOUT);
-        let event = match compile_deadline.or(apply_deadline) {
+        let held_check = (is_held && waiting.is_some()).then(|| now + Hold::POLL);
+        let wake = [compile_deadline, apply_deadline, held_check]
+            .into_iter()
+            .flatten()
+            .min();
+        let event = match wake {
             Some(deadline) => events.recv_timeout(deadline.saturating_duration_since(now)),
             None => events.recv().map_err(|_| RecvTimeoutError::Disconnected),
         };

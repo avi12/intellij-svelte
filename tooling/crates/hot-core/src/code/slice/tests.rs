@@ -28,6 +28,7 @@ fn project() -> Result<(tempfile::TempDir, Config), Box<dyn std::error::Error>> 
         entry: ModuleId::from_path(&root.join(ENTRY))?,
         root,
         framework: None,
+        hold: None,
         watched: Vec::new(),
         ignored: Vec::new(),
         aliases: Vec::new(),

@@ -26,6 +26,7 @@ mod console;
 mod deploy;
 mod first_prepare;
 mod handover;
+mod hold;
 mod notices;
 mod prepare;
 mod reload;
@@ -62,7 +63,7 @@ pub(crate) struct Session<'a> {
 
 impl<'a> Session<'a> {
     fn new(options: &'a Options, report: Report, priority: Priority) -> Self {
-        Self {
+        let session = Self {
             options,
             priority,
             running: snapshot::read(&report.host_directory),
@@ -73,7 +74,10 @@ impl<'a> Session<'a> {
             edits: Edits::new(fingerprint(&report.sources)),
             install_check: None,
             report,
-        }
+        };
+        // A file left by a run that ended would hold the app of this one
+        session.release_hold();
+        session
     }
 
     /// Installs the built plugin once the IDE that holds the old one has closed.
@@ -121,6 +125,7 @@ impl<'a> Session<'a> {
         self.attach(plugins)?;
         self.forget_handed(plugins, &exchange);
         println!("The IDE is closed: the new host is installed for its next start");
+        self.release_hold();
         Ok(())
     }
 

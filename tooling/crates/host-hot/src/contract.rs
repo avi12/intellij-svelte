@@ -12,5 +12,7 @@ pub(crate) const TEXTMATE_FOLDER: &str = "app/textmate";
 pub(crate) const LSP_FOLDER: &str = "app/lsp";
 /// `USER_CODE_FAILURE`.
 pub(crate) const USER_CODE_FAILURE: &str = "Your Java or Kotlin code did not build";
+/// `DEV_HELD_FILE`.
+pub(crate) const HELD_APP_FILE: &str = "held-app.txt";
 /// `USER_CODE_FOLDER`.
 pub(crate) const USER_CODE_FOLDER: &str = "src/user";

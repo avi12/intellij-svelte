@@ -118,6 +118,7 @@ impl App {
             root: self.args.root.clone(),
             entry,
             framework: None,
+            hold: None,
             watched: self.args.watched.clone(),
             ignored: Vec::new(),
             aliases: self.args.aliases.clone(),

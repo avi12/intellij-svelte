@@ -129,6 +129,9 @@ pub struct Config {
     pub entry: ModuleId,
     /// A built framework folder that may be rebuilt during the run.
     pub framework: Option<PathBuf>,
+    /// A file whose presence holds back every update: the host that runs the modules cannot take
+    /// them yet, so they wait, and apply once the file is gone.
+    pub hold: Option<PathBuf>,
     /// Folders outside the root whose files are the project's too, such as a workspace's sibling
     /// packages.
     pub watched: Vec<PathBuf>,

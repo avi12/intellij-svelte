@@ -14,6 +14,7 @@ mod code;
 mod config;
 mod error;
 mod files;
+mod hold;
 mod module_id;
 pub mod protocol;
 mod server;
