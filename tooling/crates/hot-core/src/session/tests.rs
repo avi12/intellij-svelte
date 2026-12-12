@@ -2,6 +2,7 @@ use std::collections::BTreeSet;
 
 use serde_json::Value;
 
+use crate::config::ModuleFormat;
 use crate::error::Result;
 use crate::files::store::fixture::Project;
 use crate::files::store::ModuleStore;
@@ -27,7 +28,13 @@ impl Outbox for Recorded {
 type Served = Session<Recorded>;
 
 fn started(project: &Project) -> Served {
-    let config = project.config();
+    started_in(project, ModuleFormat::default())
+}
+
+/// A session that serves modules in `format`.
+fn started_in(project: &Project, format: ModuleFormat) -> Served {
+    let mut config = project.config();
+    config.module_format = format;
     let store = ModuleStore::new(&config);
     let mut session = Session::new(config.entry, store, Recorded::default());
     session.start().unwrap();

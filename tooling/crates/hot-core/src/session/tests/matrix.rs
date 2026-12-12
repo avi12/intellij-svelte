@@ -6,15 +6,25 @@ use std::collections::BTreeSet;
 
 use serde_json::Value;
 
+use crate::config::ModuleFormat;
 use crate::files::store::fixture::Project;
 use crate::files::watch::Batch;
 use crate::protocol::FromHost;
-use crate::session::tests::{applied, change, compiled, fetch, last, started, Served};
+use crate::session::tests::{applied, change, compiled, fetch, last, started_in, Served};
 
 /// The file types whose edits are compiled or read the same way: a script, a component and a rune module.
 /// More compile requests than a fixture of a few files can make.
 const MAX_COMPILES: u32 = 20;
 const EXTENSIONS: [&str; 3] = ["ts", "svelte", "svelte.ts"];
+
+/// Every edit is proven in both shapes the server can serve: ES modules, and the function format.
+fn formats() -> impl Iterator<Item = (ModuleFormat, &'static str)> {
+    ModuleFormat::ALL.into_iter().flat_map(|format| {
+        EXTENSIONS
+            .into_iter()
+            .map(move |extension| (format, extension))
+    })
+}
 
 fn change_all(session: &mut Served, project: &Project, files: &[&str]) {
     let paths = files
@@ -50,7 +60,7 @@ fn is_live(sent: &Value) -> bool {
 }
 
 /// A running plugin: `main` imports `mod` and `kept`; `mod` accepts its own updates when `is_accepting`.
-fn running(extension: &str, is_accepting: bool) -> (Project, Served, String) {
+fn running(format: ModuleFormat, extension: &str, is_accepting: bool) -> (Project, Served, String) {
     let module = format!("mod.{extension}");
     let source = format!("import \"./{module}\"; import \"./kept.ts\";");
     let is_component = extension == "svelte";
@@ -64,7 +74,7 @@ fn running(extension: &str, is_accepting: bool) -> (Project, Served, String) {
         (module.as_str(), body),
         ("kept.ts", "export const k = 1;"),
     ]);
-    let mut session = started(&project);
+    let mut session = started_in(&project, format);
     for file in ["main.ts", module.as_str(), "kept.ts"] {
         fetch(&mut session, project.id(file));
     }
@@ -91,8 +101,8 @@ fn body_of(extension: &str, version: u32) -> String {
 
 #[test]
 fn a_body_edit_of_a_module_that_accepts_updates_swaps_only_it() {
-    for extension in EXTENSIONS {
-        let (project, mut session, module) = running(extension, true);
+    for (format, extension) in formats() {
+        let (project, mut session, module) = running(format, extension, true);
         project.write(&module, &body_of(extension, 2));
         change(&mut session, &project, &module);
         let sent = settle(&mut session);
@@ -108,8 +118,8 @@ fn a_body_edit_of_a_module_that_accepts_updates_swaps_only_it() {
 
 #[test]
 fn a_body_edit_that_reaches_the_entry_runs_the_chain_again_in_the_process() {
-    for extension in EXTENSIONS {
-        let (project, mut session, module) = running(extension, false);
+    for (format, extension) in formats() {
+        let (project, mut session, module) = running(format, extension, false);
         project.write(&module, &body_of(extension, 2));
         change(&mut session, &project, &module);
         let sent = settle(&mut session);
@@ -122,8 +132,8 @@ fn a_body_edit_that_reaches_the_entry_runs_the_chain_again_in_the_process() {
 
 #[test]
 fn a_file_added_and_imported_is_taken_live() {
-    for extension in EXTENSIONS {
-        let (project, mut session, module) = running(extension, false);
+    for (format, extension) in formats() {
+        let (project, mut session, module) = running(format, extension, false);
         let added = format!("added.{extension}");
         project.write(&added, &body_of(extension, 1));
         let source = format!("import \"./{module}\"; import \"./kept.ts\"; import \"./{added}\";");
@@ -136,8 +146,8 @@ fn a_file_added_and_imported_is_taken_live() {
 
 #[test]
 fn a_file_removed_with_its_import_is_taken_live() {
-    for extension in EXTENSIONS {
-        let (project, mut session, module) = running(extension, false);
+    for (format, extension) in formats() {
+        let (project, mut session, module) = running(format, extension, false);
         project.write("main.ts", "import \"./kept.ts\";");
         std::fs::remove_file(project.root().join(&module)).unwrap();
         change_all(&mut session, &project, &["main.ts", module.as_str()]);
@@ -148,8 +158,8 @@ fn a_file_removed_with_its_import_is_taken_live() {
 
 #[test]
 fn a_file_renamed_with_its_import_is_taken_live() {
-    for extension in EXTENSIONS {
-        let (project, mut session, module) = running(extension, false);
+    for (format, extension) in formats() {
+        let (project, mut session, module) = running(format, extension, false);
         let renamed = format!("renamed.{extension}");
         project.write(&renamed, &body_of(extension, 1));
         std::fs::remove_file(project.root().join(&module)).unwrap();
