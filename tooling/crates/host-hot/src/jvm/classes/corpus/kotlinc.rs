@@ -12,12 +12,17 @@ use crate::jvm::classes::jar::{class_name, Entries};
 /// The compiler's entry point.
 const COMPILER_MAIN: &str = "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler";
 /// What the host's own build passes, so lambdas are classes that a rebuild can swap.
-const COMPILER_FLAGS: [&str; 4] = [
+const COMPILER_FLAGS: [&str; 5] = [
+    "-jvm-target=21",
     "-Xlambdas=class",
     "-Xsam-conversions=class",
     "-jvm-default=no-compatibility",
     "-no-reflect",
 ];
+/// The class file version the host is built for, which says its nest hosts and members.
+const JAVA_RELEASE: &str = "21";
+/// The Java compiler, beside the Java that runs the Kotlin one.
+const JAVAC: &str = if cfg!(windows) { "javac.exe" } else { "javac" };
 /// The jars the compiler itself needs, by group and artifact.
 const COMPILER_JARS: [(&str, &str); 6] = [
     ("org.jetbrains.kotlin", "kotlin-compiler-embeddable"),
@@ -156,14 +161,26 @@ impl Kotlinc {
     /// what was compiled, so a second run compiles nothing.
     pub(super) fn compile(&self, sources: &[Source], against: &Entries) -> Result<Entries, String> {
         let mut hasher = DefaultHasher::new();
-        (&self.version, sources, against.keys().collect::<Vec<_>>()).hash(&mut hasher);
-        let folder = self.cache.join(format!("{:016x}", hasher.finish()));
-        let out = folder.join("classes");
+        (
+            &self.version,
+            COMPILER_FLAGS,
+            JAVA_RELEASE,
+            sources,
+            against.keys().collect::<Vec<_>>(),
+        )
+            .hash(&mut hasher);
+        let name = format!("{:016x}", hasher.finish());
+        let finished = self.cache.join(&name).join("classes");
         let mut entries = Entries::new();
-        if out.exists() {
-            read_classes(&out, &out, &mut entries).map_err(|why| why.to_string())?;
+        if finished.exists() {
+            read_classes(&finished, &finished, &mut entries).map_err(|why| why.to_string())?;
             return Ok(entries);
         }
+        // Built beside, and moved in whole, so that a case of the same sources never reads half a build
+        let thread = format!("{:?}", std::thread::current().id());
+        let thread: String = thread.chars().filter(char::is_ascii_alphanumeric).collect();
+        let folder = self.cache.join(format!("{name}-{thread}"));
+        let out = folder.join("classes");
         let (src, libraries) = (folder.join("src"), folder.join("libraries"));
         for (name, text) in sources {
             std::fs::create_dir_all(&src).map_err(|why| why.to_string())?;
@@ -178,25 +195,64 @@ impl Kotlinc {
         }
         let classpath = std::env::join_paths([self.stdlib.as_path(), libraries.as_path()])
             .map_err(|why| why.to_string())?;
-        let ran = Command::new(&self.java)
-            .arg("-cp")
-            .arg(&self.compiler)
-            .arg(COMPILER_MAIN)
-            .args(COMPILER_FLAGS)
-            .arg("-no-stdlib")
-            .arg("-cp")
-            .arg(classpath)
-            .arg("-d")
-            .arg(&out)
-            .arg(&src)
-            .output()
-            .map_err(|why| format!("{:?}: {why}", self.java))?;
-        if !ran.status.success() {
-            let _ = std::fs::remove_dir_all(&folder);
-            let said = String::from_utf8_lossy(&ran.stderr);
-            return Err(format!("the sources do not compile:\n{said}"));
+        let is_java = |name: &str| Path::new(name).extension().is_some_and(|ext| ext == "java");
+        let has_kotlin = sources.iter().any(|(name, _)| !is_java(name));
+        let kotlin = has_kotlin.then(|| {
+            let mut command = Command::new(&self.java);
+            command
+                .arg("-cp")
+                .arg(&self.compiler)
+                .arg(COMPILER_MAIN)
+                .args(COMPILER_FLAGS)
+                .arg("-no-stdlib")
+                .arg("-cp")
+                .arg(&classpath)
+                .arg("-d")
+                .arg(&out)
+                .arg(&src);
+            command
+        });
+        std::fs::create_dir_all(&out).map_err(|why| why.to_string())?;
+        // Kotlin reads the Java sources to resolve them; javac then compiles them against Kotlin's classes
+        let with_output =
+            std::env::join_paths([self.stdlib.as_path(), libraries.as_path(), out.as_path()])
+                .map_err(|why| why.to_string())?;
+        let javac = sources.iter().any(|(name, _)| is_java(name)).then(|| {
+            let mut command = Command::new(self.java.with_file_name(JAVAC));
+            command
+                .args(["--release", JAVA_RELEASE])
+                .arg("-cp")
+                .arg(&with_output)
+                .arg("-d")
+                .arg(&out);
+            command.args(
+                sources
+                    .iter()
+                    .filter(|(name, _)| is_java(name))
+                    .map(|(name, _)| src.join(name)),
+            );
+            command
+        });
+        for mut command in kotlin.into_iter().chain(javac) {
+            let ran = command
+                .output()
+                .map_err(|why| format!("{command:?}: {why}"))?;
+            if !ran.status.success() {
+                let _ = std::fs::remove_dir_all(&folder);
+                let said = String::from_utf8_lossy(&ran.stderr);
+                return Err(format!(
+                    "the sources do not compile:
+{said}{}",
+                    String::from_utf8_lossy(&ran.stdout)
+                ));
+            }
         }
         read_classes(&out, &out, &mut entries).map_err(|why| why.to_string())?;
+        let target = self.cache.join(&name);
+        // A thread that finished first has the build; this one's is the same
+        if std::fs::rename(&folder, &target).is_err() {
+            let _ = std::fs::remove_dir_all(&folder);
+        }
         Ok(entries)
     }
 }

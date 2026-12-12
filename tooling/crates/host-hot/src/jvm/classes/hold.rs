@@ -92,6 +92,16 @@ fn reshaped(running: &Class, built: &Class) -> Option<String> {
     if has_other_hierarchy {
         return Some("changes what it extends or implements".to_owned());
     }
+    let changed_attribute = old
+        .fixed
+        .keys()
+        .chain(new.fixed.keys())
+        .find(|name| old.fixed.get(*name) != new.fixed.get(*name));
+    if let Some(name) = changed_attribute {
+        return Some(format!(
+            "changes its {name}, which the JVM fixes for a class that runs: a Java class gains or loses a nested class, or a record or sealed type changes"
+        ));
+    }
     Some("changes its modifiers or nested classes".to_owned())
 }
 

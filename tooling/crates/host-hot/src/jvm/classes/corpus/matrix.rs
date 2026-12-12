@@ -54,7 +54,14 @@ pub(super) const MATRIX: &[Case] = &[
     pair!("constructors: a default argument is added to a method", "class C { fun f(a: Int) = a }\nfun g() = C().f(1)", "class C { fun f(a: Int, b: String = \"\") = a + b.length }\nfun g() = C().f(1)"),
     pair!("constructors: an init block is added", "class C { val a = 1 }", "class C { val a = 1\n init { println(a) } }"),
     pair!("constructors: a secondary constructor is removed", "class C(val a: Int) { constructor() : this(0) }", "class C(val a: Int)"),
-    pair!("constructors: a constructor goes private", "class C(val a: Int)", "class C private constructor(val a: Int) { companion object { fun of(a: Int) = C(a) } }"),
+    Case {
+        name: "constructors: a class gains its first companion",
+        platform: &[],
+        before: &[("a.kt", "class C(val a: Int)")],
+        after: &[("a.kt", "class C(val a: Int) { companion object { fun of(a: Int) = C(a) } }")],
+        outcome: Outcome::Pending("adds field Companion"),
+    },
+    pair!("constructors: a constructor goes private", "class C(val a: Int)", "class C private constructor(val a: Int) { fun twin() = C(a) }"),
     // Data classes
     pair!("data: a property is removed", "data class D(val a: Int, val b: Int)", "data class D(val a: Int)"),
     pair!("data: a property is reordered", "data class D(val a: Int, val b: Int)", "data class D(val b: Int, val a: Int)"),
