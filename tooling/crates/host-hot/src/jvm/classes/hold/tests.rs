@@ -314,3 +314,24 @@ fn a_delegate_that_keeps_a_value_of_its_own_still_holds_the_class() {
         Some("level$delegate")
     );
 }
+
+#[test]
+fn a_rebuild_that_only_moved_line_numbers_swaps_nothing() {
+    use crate::jvm::classes::fixture::*;
+    let running: Entries = [("p/A.class".to_owned(), lined_class(RETURNS, LINES_AT_TOP))].into();
+    let moved: Entries = [(
+        "p/A.class".to_owned(),
+        lined_class(RETURNS, LINES_MOVED_DOWN),
+    )]
+    .into();
+    let found = split(&running, &moved, true);
+    assert_eq!(found.swapped, 0);
+    assert!(found.held.is_empty());
+    assert_eq!(found.merged, running);
+    let edited: Entries = [(
+        "p/A.class".to_owned(),
+        lined_class(IDLES_THEN_RETURNS, LINES_AT_TOP),
+    )]
+    .into();
+    assert_eq!(split(&running, &edited, true).swapped, 1);
+}

@@ -4,6 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::jvm::classes::fields::FIELDS_ATTRIBUTE;
 
+pub(super) mod behaviour;
 pub(super) mod pool;
 
 use pool::{described, Constant, Pool, Reader};

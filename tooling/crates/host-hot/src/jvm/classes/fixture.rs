@@ -113,3 +113,70 @@ pub(super) fn class_file_as(source: &Source, access: u16, interfaces: &[&str]) -
     bytes.extend([0, 0]);
     bytes
 }
+
+const LINED_TEXTS: [&str; 6] = [
+    "p/A",
+    "java/lang/Object",
+    "m",
+    "()V",
+    "Code",
+    "LineNumberTable",
+];
+/// The constants of [`lined_class`] by their place in the pool.
+const LINED_COUNT: u16 = 9;
+const LINED_THIS: u16 = 7;
+const LINED_SUPER: u16 = 8;
+const LINED_NAME: u16 = 3;
+const LINED_DESCRIPTOR: u16 = 4;
+const LINED_CODE: u16 = 5;
+const LINED_LINES: u16 = 6;
+
+/// The bytecode of a method that returns, and of one that does nothing first.
+pub(super) const RETURNS: &[u8] = &[0xB1];
+pub(super) const IDLES_THEN_RETURNS: &[u8] = &[0x00, 0xB1];
+/// Where the lines of a method start: at the top of the file, and after a comment moved them.
+pub(super) const LINES_AT_TOP: &[(u16, u16)] = &[(0, 3)];
+pub(super) const LINES_MOVED_DOWN: &[(u16, u16)] = &[(0, 9), (1, 10)];
+
+/// `p/A` with a method `m` whose code is `code` and whose lines are `lines`, each a start and a
+/// line.
+pub(super) fn lined_class(code: &[u8], lines: &[(u16, u16)]) -> Vec<u8> {
+    let mut bytes = HEADER.to_vec();
+    // Eight constants: six texts, then two classes over the first two
+    bytes.extend(LINED_COUNT.to_be_bytes());
+    for text in LINED_TEXTS {
+        bytes.push(TEXT);
+        bytes.extend(u16::try_from(text.len()).unwrap().to_be_bytes());
+        bytes.extend(text.as_bytes());
+    }
+    for text in [1_u16, 2] {
+        bytes.push(CLASS);
+        bytes.extend(text.to_be_bytes());
+    }
+    // Access, this, super, no interfaces, no fields, one method
+    for value in [1_u16, LINED_THIS, LINED_SUPER, 0, 0, 1] {
+        bytes.extend(value.to_be_bytes());
+    }
+    let mut table = u16::try_from(lines.len()).unwrap().to_be_bytes().to_vec();
+    for (start, line) in lines {
+        table.extend(start.to_be_bytes());
+        table.extend(line.to_be_bytes());
+    }
+    // One stack slot, one local
+    let mut body = vec![0, 1, 0, 1];
+    body.extend(u32::try_from(code.len()).unwrap().to_be_bytes());
+    body.extend(code);
+    // No handlers, one attribute: the lines
+    body.extend([0, 0, 0, 1]);
+    body.extend(LINED_LINES.to_be_bytes());
+    body.extend(u32::try_from(table.len()).unwrap().to_be_bytes());
+    body.extend(table);
+    // Access, name, descriptor, one attribute: the code
+    for value in [1_u16, LINED_NAME, LINED_DESCRIPTOR, 1, LINED_CODE] {
+        bytes.extend(value.to_be_bytes());
+    }
+    bytes.extend(u32::try_from(body.len()).unwrap().to_be_bytes());
+    bytes.extend(body);
+    bytes.extend([0, 0]);
+    bytes
+}

@@ -8,6 +8,7 @@ use crate::jvm::classes::anonymous::align;
 use crate::jvm::classes::fields::{PlatformOverride, GENERATED_MARK};
 use crate::jvm::classes::hold::rename::{contributed, dotted, kept_by, versioned};
 use crate::jvm::classes::jar::{class_name, Entries};
+use crate::jvm::classes::parse::behaviour::behaviour;
 use crate::jvm::classes::parse::{
     parse, Class, Member, ACC_ABSTRACT, ACC_INTERFACE, ACC_PRIVATE, ACC_PROTECTED, ACC_PUBLIC,
     ACC_STATIC,
@@ -227,12 +228,27 @@ fn merge(running: &Entries, built: &Entries, held: &BTreeMap<&str, String>) -> E
     merged
 }
 
+/// A rebuilt class whose code is the running one's but for the line numbers is the running class:
+/// a comment above it moved them, and the JVM has nothing to take.
+fn keep_running_where_only_lines_moved(running: &Entries, rewritten: &mut Entries) {
+    for (entry, bytes) in rewritten.iter_mut() {
+        let Some(before) = running.get(entry).filter(|before| *before != bytes) else {
+            continue;
+        };
+        let is_same = behaviour(before).is_some_and(|digest| behaviour(bytes) == Some(digest));
+        if is_same {
+            bytes.clone_from(before);
+        }
+    }
+}
+
 /// `running` is the jar the JVM's classes come from, and `built` the one just built.
 pub(crate) fn split(running: &Entries, built: &Entries, is_hot_fields: bool) -> Split {
     let built = &align(running, built);
     let renewable = contributed(built);
     let (candidate, versions) = versioned(running, built, &renewable, is_hot_fields);
-    let (rewritten, blocked) = (candidate.entries, candidate.blocked);
+    let (mut rewritten, blocked) = (candidate.entries, candidate.blocked);
+    keep_running_where_only_lines_moved(running, &mut rewritten);
     let platform = candidate.platform;
     let wake = candidate.wake;
     let changed: Vec<&str> = rewritten
