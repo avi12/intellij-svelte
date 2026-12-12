@@ -1104,25 +1104,25 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 `examples/` holds working ones, and `intellij-svelte create <name>` writes a new one
 
 **Entrypoints**: the file name in `entrypoints/` picks the kind, and each kind has one export, listed in
-[Entrypoints](README.md#entrypoints). A folder named the same way holds an `index` file. A name that matches no kind is
+[Entrypoints](docs/guide/entrypoints.md#entrypoints). A folder named the same way holds an `index` file. A name that matches no kind is
 ignored without an error, which is how `entrypoints/shared/` works, and why a misspelt suffix adds nothing
 
 **Imports**
 
-| From                                 | For                                                                     |
-| ------------------------------------ | ----------------------------------------------------------------------- |
-| `intellij-svelte/entrypoints`        | `defineConfig` and the other `define*` helpers                          |
-| `intellij-svelte/components`         | [Components](README.md#components)                                      |
-| `intellij-svelte/ide`, `/web-apis`   | [IDE APIs](README.md#ide-apis), [Web APIs](README.md#web-apis)          |
-| `intellij-svelte/settings`, `/enums` | [Settings](#settings), [closed sets](#closed-sets-intellij-svelteenums) |
-| `intellij-svelte/bridge`             | [Any IDE class](#the-reflective-bridge)                                 |
-| `intellij-svelte/audio`              | [Speakers and microphones](#audio)                                      |
-| `intellij-svelte/testing`            | [Testing](#testing)                                                     |
+| From                                 | For                                                                                      |
+| ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `intellij-svelte/entrypoints`        | `defineConfig` and the other `define*` helpers                                           |
+| `intellij-svelte/components`         | [Components](docs/guide/entrypoints.md#components)                                       |
+| `intellij-svelte/ide`, `/web-apis`   | [IDE APIs](docs/guide/web-apis.md#ide-apis), [Web APIs](docs/guide/web-apis.md#web-apis) |
+| `intellij-svelte/settings`, `/enums` | [Settings](#settings), [closed sets](#closed-sets-intellij-svelteenums)                  |
+| `intellij-svelte/bridge`             | [Any IDE class](#the-reflective-bridge)                                                  |
+| `intellij-svelte/audio`              | [Speakers and microphones](#audio)                                                       |
+| `intellij-svelte/testing`            | [Testing](#testing)                                                                      |
 
 Every export, with its signature and an example, is in the [Index](#index) and the `Reference` sections at the end;
 `Internal` sections are what the generated code calls, never a plugin
 
-**Web view pages** under development: [`intellij-svelte/pages`](README.md#web-view-pages)
+**Web view pages** under development: [`intellij-svelte/pages`](docs/guide/web-apis.md#web-view-pages)
 
 **Building needs Rust**: `prepare`, `build` and `dev` use a Node addon that cargo compiles the first time (nothing is
 prebuilt for it), so install [Rust](https://rustup.rs). It is built only when missing: after editing a crate under
@@ -1141,14 +1141,14 @@ prebuilt for it), so install [Rust](https://rustup.rs). It is built only when mi
 instead; agents never run them without it or `--attach <scratch folder>`); to verify a change without an IDE, write a test with
 [`intellij-svelte/testing`](#testing), or pass `--dry-run` to `bun run example`
 
-**Rules for the framework itself** are in `CLAUDE.md`; adding a capability is [Extending](README.md#extending), and the
+**Rules for the framework itself** are in `CLAUDE.md`; adding a capability is [Extending](docs/guide/contributing.md#extending), and the
 dev server's contract is `tooling/PROTOCOL.md`
 
 **Pitfalls**
 
 - Plugin code runs in Node with no DOM: use the components; an HTML element (`<div>`) shows as a red `Unknown tag <div>`
 - Stdout carries the protocol to the IDE: log with `console`, never `process.stdout.write`
-- Style with CSS, not props, using what [Styling](README.md#styling-with-css) supports
+- Style with CSS, not props, using what [Styling](docs/guide/styling.md#styling-with-css) supports
 - Dialog calls (`alert`, `confirm`, `prompt`) return promises: `await` them
 - Release what the IDE does not own (timers, sockets) in a `pagehide` listener (`addEventListener` of `intellij-svelte/web-apis`), since `dev` runs the plugin again after edits
 - In this repository, examples import the built package: after changing `src/`, build before running them by hand
