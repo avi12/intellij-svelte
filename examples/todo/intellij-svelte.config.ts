@@ -1,4 +1,4 @@
-import { defineConfig } from "intellij-svelte/entrypoints";
+import { ActionGroup, defineConfig } from "intellij-svelte/entrypoints";
 
 export const config = defineConfig({
   manifest: {
@@ -20,6 +20,12 @@ export const config = defineConfig({
     {
       id: "todo",
       text: "__MSG_menuTodo__"
+    },
+    // A dropdown of the top bar
+    {
+      id: "todo-bar-more",
+      text: "More",
+      parent: ActionGroup.MAIN_TOOLBAR
     }
   ]
 });

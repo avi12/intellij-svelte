@@ -13,7 +13,7 @@ The small ones each teach one thing
 | Example                              | Teaches                                                                                                               |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | [hello](hello)                       | the smallest plugin: one tool window                                                                                  |
-| [todo](todo)                         | tool window, settings, actions, i18n, templates, styling                                                              |
+| [todo](todo)                         | tool window, settings, actions, top bar, i18n, templates, styling                                                     |
 | [csv-table](csv-table)               | a custom editor                                                                                                       |
 | [language-mini](language-mini)       | the editor features, one file each, incl. surround with components, symbol docs, editor previews, enriched completion |
 | [language-grammar](language-grammar) | a language with its own parser                                                                                        |
@@ -33,6 +33,7 @@ The small ones each teach one thing
 | [java-mini](java-mini)               | Java and Kotlin libraries                                                                                             |
 | [extensions-mini](extensions-mini)   | any extension point                                                                                                   |
 | [greetings](greetings)               | an extension point of your own                                                                                        |
+| [terminal-mini](terminal-mini)       | typing into a tab of the Terminal tool window                                                                         |
 
 ## Run an example from a clone
 
