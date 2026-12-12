@@ -12,6 +12,7 @@ import com.avi12.intellijsvelte.dev.exchange.showNotice
 import com.avi12.intellijsvelte.dev.exchange.showStartFailure
 import com.avi12.intellijsvelte.dev.register.ApplyOutcome
 import com.avi12.intellijsvelte.dev.register.ContributionRegistry
+import com.avi12.intellijsvelte.dev.register.updateSource
 import com.avi12.intellijsvelte.dev.resources.DevResources
 import com.avi12.intellijsvelte.dev.welcomeGuests
 import com.avi12.intellijsvelte.json.JsonArray
@@ -87,6 +88,7 @@ internal class DevContributions(
     val plugin =
       ownPluginDescriptor(scope)
         ?: return log.warn("The dev opener is not registered, so no contributions apply live")
+    pinUpdateSource(plugin)
     val bundled = DevContributions::class.java.getResource("/${LiveApplier.CONTRIBUTIONS_FILE}")?.readText()
     val jarHeld =
       bundled
@@ -107,6 +109,12 @@ internal class DevContributions(
     val exchange = DevProperties.valueOf(EXCHANGE_PROPERTY)?.let { Path.of(it) } ?: return
     welcomeGuests(this, exchange)
     pollEvery(this, POLL_MILLISECONDS) { checkRequest(exchange, folder) }
+  }
+
+  /** An IDE without the platform API this reads lacks the class: the warning it avoids stays, nothing breaks. */
+  private fun pinUpdateSource(plugin: PluginDescriptor) {
+    runCatching { updateSource.pin(plugin.pluginId) }
+      .onFailure { log.info("The update source of ${plugin.pluginId} was not recorded: $it") }
   }
 
   /**

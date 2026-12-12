@@ -417,6 +417,10 @@ no test named has none of its own yet.
 | The built framework (`dist`) rewritten by `bun run build`                                                                | One batch once the files have been quiet for 500 ms (`FRAMEWORK_QUIET`); a half-written build never reaches the plugin                                | `hot-core` `files/watch.rs` `a_framework_rebuild_with_pauses_is_one_batch_after_it_has_been_quiet`                                                                                                                                                   |
 | The framework's own `package.json` scripts and crates' `Cargo.toml`                                                      | Not applied: `dev` says so once, with the step (`src/dev/reload/restart-inputs.ts`)                                                                   | `restart-inputs.test.ts`                                                                                                                                                                                                                             |
 
+### Update source of a plugin run by `dev`
+
+The IDE's updater (`PluginsMissingUpdateSourceNotifier`, internal API) warns about every loaded, non-bundled plugin that has no entry in `options/pluginUpdateSources.xml`; plugin.xml has no attribute to opt out. The dev host (`dev/internal/InternalUpdateSource.kt`, compiled into development runs only) writes the Marketplace entry when it starts, if none exists; it persists, so the warning ends from the next IDE start and the running one is not touched.
+
 ### Which path an edit of each kind takes
 
 `src/pipeline/kinds/live-path.test.ts` names every entrypoint kind as a provider kind (swapped into its table in the
