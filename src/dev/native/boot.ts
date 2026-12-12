@@ -6,17 +6,24 @@
 import { registerHooks } from "node:module";
 
 import { svelteHooks } from "#src/vite/loader.js";
+import { SVELTE_ROOT_ENV } from "#src/vite/svelte/svelte-resolve.js";
 
 import type { startDevelopmentServer as start } from "./host.ts";
 
 /**
  * Registers the hooks that read Svelte as a development run needs it. Call it before the host is loaded.
  *
+ * @param root - The plugin's folder, whose Svelte the framework runs on too: a linked framework has a copy of its own,
+ *   and two runtimes fail on the first `$effect`.
  * @example
- *   readSvelteForDevelopment();
+ *   readSvelteForDevelopment("C:/my-plugin");
  *   await import("./host.js");
  */
-export function readSvelteForDevelopment() {
+export function readSvelteForDevelopment(root?: string) {
+  if (root !== undefined) {
+    process.env[SVELTE_ROOT_ENV] ??= root;
+  }
+
   registerHooks(svelteHooks());
 }
 
@@ -28,7 +35,7 @@ export function readSvelteForDevelopment() {
  *   await startDevelopmentServer(options);
  */
 export async function startDevelopmentServer(options: Parameters<typeof start>[0]) {
-  readSvelteForDevelopment();
+  readSvelteForDevelopment(options.root);
   const host = await import("./host.js");
   return host.startDevelopmentServer(options);
 }

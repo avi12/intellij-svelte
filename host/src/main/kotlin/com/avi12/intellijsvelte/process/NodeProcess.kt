@@ -19,6 +19,8 @@ internal class NodeProcess private constructor(
   private val onLog: (String) -> Unit
 ) {
   val stderr = StderrBuffer()
+  val id: Long
+    get() = process.pid()
   val input: InputStream
     get() = process.inputStream
   val output: OutputStream
@@ -53,6 +55,10 @@ internal class NodeProcess private constructor(
   companion object {
     const val ENTRY_PROPERTY = "intellij.svelte.entry"
     const val WIZARD_ENVIRONMENT = "INTELLIJ_SVELTE_WIZARD"
+
+    /** Names the process whose UI is still on show to the app that takes it over (UI_KEPT_ENV of the toolchain). */
+    const val UI_KEPT_ENVIRONMENT = "INTELLIJ_SVELTE_UI_KEPT"
+
     private const val BUNDLED_ENTRY = "app/main.mjs"
 
     /** What a development run writes beside the entry: it ends at the next edit (DEV_REVIVE_FILE of the toolchain). */

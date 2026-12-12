@@ -132,10 +132,12 @@ function apply(frame: Frame) {
 }
 
 export const adopting = createAdoptingTransport({
-  send: apply,
-  listen(next) {
-    listener = next;
-    return () => {};
+  link: {
+    send: apply,
+    listen(next) {
+      listener = next;
+      return () => {};
+    }
   }
 });
 

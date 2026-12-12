@@ -14,10 +14,12 @@ function harness() {
   const heard: unknown[] = [];
   let listener: TransportListener | null = null;
   const adopting = createAdoptingTransport({
-    send: frame => sent.push(frame),
-    listen(next) {
-      listener = next;
-      return () => {};
+    link: {
+      send: frame => sent.push(frame),
+      listen(next) {
+        listener = next;
+        return () => {};
+      }
     }
   });
   adopting.transport.listen({
@@ -170,4 +172,40 @@ test("a kept widget loses what its new element no longer has, and answers to the
       }
     }
   );
+});
+
+test("a parent emptied and filled again with what it had is not told, so its children keep their selection", () => {
+  const { commit } = harness();
+  commit([
+    {
+      op: OpKind.CREATE,
+      id: 1,
+      tag: "panel"
+    },
+    {
+      op: OpKind.CREATE,
+      id: 2,
+      tag: "textarea"
+    },
+    {
+      op: OpKind.CHILDREN,
+      id: 1,
+      children: [2]
+    }
+  ]);
+
+  const sent = commit([
+    {
+      op: OpKind.CHILDREN,
+      id: 1,
+      children: []
+    },
+    {
+      op: OpKind.CHILDREN,
+      id: 1,
+      children: [2]
+    }
+  ]);
+
+  assert.deepEqual(sent, { ops: [] });
 });

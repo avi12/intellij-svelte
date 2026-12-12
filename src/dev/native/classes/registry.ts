@@ -2,12 +2,13 @@ import { z } from "zod";
 
 import { errorText } from "#src/lib/errors.js";
 
+import { createDisposals } from "./disposal.ts";
 import { register, type Registrations } from "./registrations.ts";
 
 // What the rewritten classes of a module (`tooling/crates/svelte-hot/src/classes.rs`) report to. A later version of a
 // class hands its members to every version before it, so instances that live on run the new methods, and then runs in
 // each of them the parts of the setup that are new: nothing that already ran, and nothing that would overwrite what an
-// instance holds.
+// instance holds. A disposed instance stays as it was made: new methods would read fields it was never given.
 
 /** A class: what every version of one is. */
 type Constructor = (abstract new (...parameters: never[]) => object) & { readonly prototype: object };
@@ -86,6 +87,20 @@ function takeStatics({
   });
 }
 
+/** Gives an instance a copy of the members it has now, before its class takes new ones. */
+function keepAsMade({ instance, versions }: { instance: object; versions: readonly Constructor[] }) {
+  const prototype: object | null = Reflect.getPrototypeOf(instance);
+  // A subclass's instance has the subclass's members, which this version does not replace
+  if (!prototype || !versions.some(each => each.prototype === prototype)) {
+    return;
+  }
+
+  Reflect.setPrototypeOf(
+    instance,
+    Object.create(Reflect.getPrototypeOf(prototype), Object.getOwnPropertyDescriptors(prototype))
+  );
+}
+
 /** `instanceof` the newest version holds for an instance of any version. */
 function shareInstances({ versions, latest }: { versions: readonly Constructor[]; latest: Constructor }) {
   Object.defineProperty(latest, Symbol.hasInstance, {
@@ -122,6 +137,7 @@ export function createClassRegistry({
 } = {}) {
   const classes = new Map<string, Known>();
   const setups = new WeakMap<object, Map<string, Setup>>();
+  const disposals = createDisposals();
 
   function setupOf({ instance, key }: { instance: object; key: string }) {
     const byClass = setups.get(instance) ?? new Map<string, Setup>();
@@ -228,6 +244,22 @@ export function createClassRegistry({
         return;
       }
 
+      for (const reference of known.instances) {
+        const instance = reference.deref();
+        if (instance && !disposals.has(instance)) {
+          continue;
+        }
+
+        if (instance) {
+          keepAsMade({
+            instance,
+            versions: known.versions
+          });
+        }
+
+        known.instances.delete(reference);
+      }
+
       for (const before of known.versions) {
         takeStatics({
           before,
@@ -252,16 +284,19 @@ export function createClassRegistry({
       later(() => {
         for (const reference of known.instances) {
           const instance = reference.deref();
-          if (instance) {
-            bringUp({
-              instance,
-              key,
-              shape,
-              latest
-            });
-          } else {
+          if (!instance || disposals.has(instance)) {
             known.instances.delete(reference);
+            continue;
           }
+
+          bringUp({
+            instance,
+            key,
+            shape,
+            latest
+          });
+          // A method this version added, or a new setup assigned
+          disposals.watch(instance);
         }
       });
     },
@@ -271,6 +306,7 @@ export function createClassRegistry({
         key
       }).parameters = parameters;
       classes.get(key)?.instances.add(new WeakRef(instance));
+      disposals.watch(instance);
     },
     run(...[instance, key, hash, name, task]: [object, string, string, string | null, () => void]) {
       runUnit({

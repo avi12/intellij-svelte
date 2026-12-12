@@ -5,11 +5,11 @@ import { pathToFileURL } from "node:url";
 const BROWSER_CONDITION = "browser";
 const SVELTE_SPECIFIER = "svelte";
 /**
- * The environment variable that points the loader at another installation of
- * Svelte (a folder with `node_modules/svelte` in it), for the compatibility
- * matrix.
+ * The environment variable that names the folder Svelte is resolved from, whoever imports it: the plugin's own in a
+ * development run, so the framework and the plugin share one runtime as in a build, and another installation in the
+ * compatibility matrix.
  */
-const SVELTE_ROOT_ENV = "INTELLIJ_SVELTE_SVELTE_ROOT";
+export const SVELTE_ROOT_ENV = "INTELLIJ_SVELTE_SVELTE_ROOT";
 const svelteFolder = /[\\/]node_modules[\\/](?:svelte|esm-env)[\\/]/u;
 
 function isSvelteImport({ specifier, parentUrl }: { specifier: string; parentUrl: string | undefined }) {

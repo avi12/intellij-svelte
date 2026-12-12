@@ -148,3 +148,40 @@ export function isCompatible({ kept, initial }: { kept: unknown; initial: unknow
   const kinds = [kindOf(kept), kindOf(initial)];
   return kinds[0] === kinds[1] || kinds.includes("empty");
 }
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && Object.getPrototypeOf(value) === Object.prototype;
+}
+
+/**
+ * The kept value with the keys an edit added to the initial one, which the new code reads. A key the user's own
+ * actions removed stays removed.
+ *
+ * @param options - The value kept, and the initial values of the code before the edit and after it.
+ * @returns The value to restore.
+ * @example
+ *   withAddedKeys({ kept: { a: 2 }, before: { a: 1 }, after: { a: 1, b: [] } });
+ */
+export function withAddedKeys({ kept, before, after }: { kept: unknown; before: unknown; after: unknown }) {
+  const isAllRecords = isPlainRecord(kept) && isPlainRecord(before) && isPlainRecord(after);
+  if (!isAllRecords) {
+    return kept;
+  }
+
+  const merged = { ...kept };
+  for (const [key, value] of Object.entries(after)) {
+    const isAdded = !(key in before) && !(key in kept);
+    if (isAdded) {
+      merged[key] = value;
+    } else if (key in kept) {
+      const nested: unknown = withAddedKeys({
+        kept: kept[key],
+        before: before[key],
+        after: value
+      });
+      merged[key] = nested;
+    }
+  }
+
+  return merged;
+}

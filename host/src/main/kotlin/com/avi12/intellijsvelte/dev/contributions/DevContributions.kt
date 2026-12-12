@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.dev.contributions
 
 import com.avi12.intellijsvelte.dev.HOTSWAP_PROPERTY
 import com.avi12.intellijsvelte.dev.PlatformOverrides
+import com.avi12.intellijsvelte.dev.SwapRedraw
 import com.avi12.intellijsvelte.dev.UnloadGuard
 import com.avi12.intellijsvelte.dev.exchange.DevField
 import com.avi12.intellijsvelte.dev.exchange.DevProperties
@@ -124,6 +125,7 @@ internal class DevContributions(
     folder: Path
   ) {
     platformOverrides?.invoke(exchange)
+    SwapRedraw.check(exchange)
     val request = exchange.resolve(REQUEST_FILE)
     if (!Files.isRegularFile(request)) {
       return

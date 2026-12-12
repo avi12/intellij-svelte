@@ -166,7 +166,15 @@ export async function connectRuntime({
 
     // A compile is answered at once, ahead of the queue: the command that runs may be waiting for it.
     if (message.type === NativeMessageType.COMPILE) {
-      void Promise.resolve(compile(message)).then(send);
+      // A compiler that fails to load still answers, or the server waits out its limit for nothing
+      void Promise.resolve(compile(message))
+        .catch((error: unknown) => ({
+          type: NativeMessageType.COMPILE_FAILED,
+          requestId: message.requestId,
+          message: errorMessage(error),
+          inputs: []
+        }))
+        .then(send);
       return;
     }
 

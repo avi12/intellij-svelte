@@ -4,9 +4,9 @@ import com.avi12.intellijsvelte.dev.compat.SwapFailure
 import com.avi12.intellijsvelte.ide.HostSettings
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.member
-import com.avi12.intellijsvelte.json.stringOrNull
 import com.intellij.notification.Notification
 import com.intellij.notification.NotificationType
+import com.intellij.notification.NotificationsManager
 import com.intellij.openapi.application.ApplicationInfo
 
 /**
@@ -14,13 +14,7 @@ import com.intellij.openapi.application.ApplicationInfo
  *
  * @return Whether the request was such a notice, which then asks for nothing to be applied.
  */
-internal fun showNotice(request: JsonValue): Boolean {
-  val notice = request.member(DevField.NOTICE)
-  val title = notice.member(DevField.TITLE).stringOrNull() ?: return false
-  val text = notice.member(DevField.TEXT).stringOrNull() ?: return false
-  warn(title, text)
-  return true
-}
+internal fun showNotice(request: JsonValue): Boolean = DevNotices.apply(request.member(DevField.NOTICE))
 
 /** A failure as the IDE starts, when no `dev` request is there to answer. */
 internal fun showStartFailure(failure: SwapFailure) {
@@ -32,7 +26,15 @@ internal fun showStartFailure(failure: SwapFailure) {
   )
 }
 
+/** A failure replaces the one still on screen: one balloon for a failure, not one for each edit that meets it. */
 private fun warn(
   title: String,
   text: String
-) = Notification(HostSettings.notificationGroup, title, text, NotificationType.WARNING).notify(null)
+) {
+  NotificationsManager
+    .getNotificationsManager()
+    .getNotificationsOfType(Notification::class.java, null)
+    .filter { it.groupId == HostSettings.notificationGroup && it.title == title }
+    .forEach { it.expire() }
+  Notification(HostSettings.notificationGroup, title, text, NotificationType.WARNING).notify(null)
+}

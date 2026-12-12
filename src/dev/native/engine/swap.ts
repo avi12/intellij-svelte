@@ -1,18 +1,82 @@
 import type { createModuleGraph, ModuleVersion } from "#src/dev/native/loading/module-graph.js";
 import type { Boundary, PushedModule } from "#src/dev/native/protocol.js";
+import { countHotTeardown } from "#src/ide/editor/embeds/left-behind.js";
+import { SETTLE_KEY } from "#src/vite/settle-key.js";
 
 type ModuleGraph = Awaited<ReturnType<typeof createModuleGraph>>;
 
-async function disposeAll({ graph, versions }: { graph: ModuleGraph; versions: ModuleVersion[] }) {
-  for (const { id, disposes, timers } of versions) {
-    for (const timer of timers) {
-      clearTimeout(timer);
-    }
+const DISPOSE_LIMIT_MS = 5000;
 
-    timers.clear();
+// The new code is already here: an old version that fails to let go, or never finishes doing so, must not keep it
+// out, on this edit and every later one
+async function disposeSafely(dispose: () => unknown) {
+  const limit = Promise.withResolvers<never>();
+  const timer = setTimeout(() => {
+    limit.reject(new Error(`svelte-hot: a dispose callback did not finish in ${DISPOSE_LIMIT_MS} ms, so it is left`));
+  }, DISPOSE_LIMIT_MS);
+  try {
+    await Promise.race([dispose(), limit.promise]);
+  } catch (error) {
+    console.error(error);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** A new module, and the callbacks that take it. */
+interface Delivery {
+  callbacks: ModuleVersion["accepts"];
+  module: unknown;
+}
+
+/**
+ * Gives each new module to the callbacks that take it, then draws what they asked for. One that fails does not keep
+ * the others from their new versions.
+ *
+ * @throws {unknown} The first failure of a callback or of a draw.
+ */
+async function deliver(deliveries: readonly Delivery[]) {
+  const failures: unknown[] = [];
+  for (const { callbacks, module } of deliveries) {
+    for (const accept of callbacks) {
+      try {
+        await accept(module);
+      } catch (error) {
+        failures.push(error);
+      }
+    }
+  }
+
+  // Svelte draws later by itself, after the server heard that all is well
+  const settle: unknown = Object.getOwnPropertyDescriptor(globalThis, Symbol.for(SETTLE_KEY))?.value;
+  const failedDraw: unknown = typeof settle === "function" ? settle() : undefined;
+  if (failedDraw !== undefined) {
+    failures.push(failedDraw);
+  }
+
+  if (failures.length > 0) {
+    throw failures[0];
+  }
+}
+
+function clearTimers({ timers }: ModuleVersion) {
+  for (const timer of timers) {
+    clearTimeout(timer);
+  }
+
+  timers.clear();
+}
+
+async function disposeAll({ graph, versions }: { graph: ModuleGraph; versions: ModuleVersion[] }) {
+  const isTearingDown = versions.some(({ disposes }) => disposes.length > 0);
+  if (isTearingDown) {
+    countHotTeardown();
+  }
+
+  for (const { id, disposes } of versions) {
     const data = graph.dataOf(id);
     for (const dispose of disposes) {
-      await dispose(data);
+      await disposeSafely(() => dispose(data));
     }
   }
 }
@@ -26,7 +90,7 @@ interface Swap {
 
 /**
  * Takes the new code, fetches what else the `roots` need, disposes the old versions, and imports the roots again.
- * When any of it fails, the graph goes back to the old versions.
+ * When a fetch or an import fails, the graph goes back to the old versions.
  */
 async function replaceVersions({ graph, roots, invalidated, modules }: Swap) {
   const { dropped, restore } = graph.drop(invalidated);
@@ -46,6 +110,11 @@ async function replaceVersions({ graph, roots, invalidated, modules }: Swap) {
       loaded.set(id, await graph.load(id));
     }
 
+    // Only now: what failed to load leaves the old versions running, their timers included
+    for (const version of dropped) {
+      clearTimers(version);
+    }
+
     return {
       dropped,
       loaded
@@ -62,25 +131,26 @@ async function replaceVersions({ graph, roots, invalidated, modules }: Swap) {
  * without that, it would keep running the old code until it is opened again.
  *
  * @param options - The graph, the modules to import again, the ones to drop, and the code sent for them.
- * @throws {Error} When a module cannot be fetched or fails to run, or a dispose or accept callback throws.
+ * @throws {Error} When a module cannot be fetched or fails to run, or an accept callback throws.
  * @example
  *   await swapModules({ graph, roots: [entry], invalidated, modules });
  */
 export async function swapModules(swap: Swap) {
   const { graph, roots } = swap;
   const { dropped } = await replaceVersions(swap);
+  const deliveries = [];
   for (const { id, accepts } of dropped) {
     // A root has run already; a module that is gone has no new version to take
     const isReplaced = accepts.length > 0 && !roots.includes(id) && graph.current(id) !== undefined;
-    if (!isReplaced) {
-      continue;
-    }
-
-    const next = await graph.load(id);
-    for (const accept of accepts) {
-      await accept(next);
+    if (isReplaced) {
+      deliveries.push({
+        callbacks: accepts,
+        module: await graph.load(id)
+      });
     }
   }
+
+  await deliver(deliveries);
 }
 
 /**
@@ -109,13 +179,16 @@ export async function applyUpdate({
     invalidated,
     modules
   });
-  for (const { id, acceptedBy } of boundaries) {
-    const callbacks =
-      id === acceptedBy
-        ? dropped.find(version => version.id === id)?.accepts
-        : graph.current(acceptedBy)?.dependencyAccepts.get(id);
-    for (const accept of callbacks ?? []) {
-      await accept(loaded.get(id));
-    }
-  }
+  await deliver(
+    boundaries.map(({ id, acceptedBy }) => {
+      const callbacks =
+        id === acceptedBy
+          ? dropped.find(version => version.id === id)?.accepts
+          : graph.current(acceptedBy)?.dependencyAccepts.get(id);
+      return {
+        callbacks: callbacks ?? [],
+        module: loaded.get(id)
+      };
+    })
+  );
 }

@@ -1,0 +1,37 @@
+package com.avi12.intellijsvelte.dev
+
+import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.application.ModalityState
+import java.awt.Window
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.attribute.FileTime
+
+/** What the hot-swap agent writes each time it has answered a swap. */
+private const val RESULT_FILE = "result.txt"
+
+/**
+ * Lays out and paints what is open again once classes were swapped in: Swing keeps the sizes the old code gave until
+ * something asks anew, so an open dialog or tool window would look as before until it was opened again.
+ */
+internal object SwapRedraw {
+  private var answered: FileTime? = null
+
+  fun check(exchange: Path) {
+    val result = exchange.resolve(RESULT_FILE)
+    if (!Files.isRegularFile(result)) {
+      return
+    }
+    val written = Files.getLastModifiedTime(result)
+    val isSeen = written == answered
+    if (isSeen) {
+      return
+    }
+    answered = written
+    // Any modality, as Settings is a modal dialog; this only lays out and paints
+    ApplicationManager.getApplication().invokeLater(
+      { redrawViews(Window.getWindows().asList()) { it.javaClass.classLoader === pluginLoader } },
+      ModalityState.any()
+    )
+  }
+}

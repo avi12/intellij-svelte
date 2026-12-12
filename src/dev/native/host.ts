@@ -7,6 +7,7 @@ import { keepAliveThroughErrors } from "#src/dev/server/keep-alive.js";
 import { createCurrentTransport } from "#src/dev/server/live/current-transport.js";
 import { createReplayTransport } from "#src/dev/server/replay-transport.js";
 import { openDevelopmentSession } from "#src/dev/server/session.js";
+import { mirrorAcrossProcesses } from "#src/dev/state/wire/across-processes.js";
 import type { Frame } from "#src/messaging/frame.js";
 import { watchAddonBuild } from "#src/native-addon/building/dev-watch.js";
 import { installAddon } from "#src/native-addon/current.js";
@@ -113,7 +114,8 @@ export async function startDevelopmentServer({
       onClosed: () => closing.resolve(undefined)
     }),
     // The server decides what runs again.
-    reload() {}
+    reload() {},
+    mirror: mirrorAcrossProcesses()
   });
   const args = serverArguments({
     root,

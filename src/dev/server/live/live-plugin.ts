@@ -1,6 +1,6 @@
 import type { PluginFeature, PluginFeatureContext } from "#src/app/feature.js";
 import { descriptorText, type PluginDefinition } from "#src/app/run-plugin.js";
-import { createReleaseScope } from "#src/ide/session.js";
+import { createReleaseScope, releaseSafely } from "#src/ide/session.js";
 import type { MessageHandler } from "#src/messaging/protocol-map.js";
 import type { IdeProtocolMap } from "#src/protocol/protocol-map.js";
 
@@ -64,10 +64,10 @@ function attach({ context, live }: { context: PluginFeatureContext; live: LiveFe
   let removals: (() => void)[] = [];
   let cleanup: void | (() => void);
   function detach() {
-    cleanup?.();
+    releaseSafely(() => cleanup?.());
     scope.release();
     for (const remove of [...listeners, ...removals]) {
-      remove();
+      releaseSafely(remove);
     }
   }
 
@@ -125,6 +125,32 @@ export function createLivePlugin(actions: Record<string, NonNullable<PluginDefin
     }
   }
 
+  /** Puts back the version that ran, so a new one that throws does not take the feature away. */
+  function restore({
+    running,
+    previous,
+    failures
+  }: {
+    running: PluginFeatureContext;
+    previous: LiveFeature | undefined;
+    failures: unknown[];
+  }) {
+    if (!previous) {
+      return;
+    }
+
+    try {
+      attachments.push(
+        attach({
+          context: running,
+          live: previous
+        })
+      );
+    } catch (error) {
+      failures.push(error);
+    }
+  }
+
   function applyFeatures(running: PluginFeatureContext) {
     const wanted = definition.liveFeatures ?? [];
     const kept = attachments.filter(({ live }) =>
@@ -136,10 +162,9 @@ export function createLivePlugin(actions: Record<string, NonNullable<PluginDefin
       )
     );
     // Everything replaced goes before anything comes: a message takes one listener at a time
-    for (const attachment of attachments) {
-      if (!kept.includes(attachment)) {
-        attachment.detach();
-      }
+    const replaced = attachments.filter(attachment => !kept.includes(attachment));
+    for (const attachment of replaced) {
+      attachment.detach();
     }
 
     attachments = kept;
@@ -165,6 +190,11 @@ export function createLivePlugin(actions: Record<string, NonNullable<PluginDefin
         );
       } catch (error) {
         failures.push(error);
+        restore({
+          running,
+          previous: replaced.find(attachment => attachment.live.key === live.key)?.live,
+          failures
+        });
       }
     }
 
@@ -173,9 +203,19 @@ export function createLivePlugin(actions: Record<string, NonNullable<PluginDefin
     }
   }
 
-  async function background() {
+  async function runBackground() {
     backgroundScope = createReleaseScope();
-    await backgroundScope.run(async () => definition.background?.());
+    // Reported, not thrown: a start that fails here would leave the surfaces blank, with the plugin before it gone
+    try {
+      await backgroundScope.run(async () => definition.background?.());
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  // Not awaited: a background may run for as long as the plugin does, and a run that waits holds back every later one
+  function background() {
+    void runBackground();
   }
 
   function replaceActions() {
@@ -191,7 +231,13 @@ export function createLivePlugin(actions: Record<string, NonNullable<PluginDefin
     feature(running: PluginFeatureContext) {
       context = running;
       applySurfaces(running);
-      applyFeatures(running);
+      // The plugin starts with the features that attach: the one before it is gone, so failing here shows nothing
+      try {
+        applyFeatures(running);
+      } catch (error) {
+        console.error(error);
+      }
+
       return () => {
         context = null;
         backgroundScope?.release();
@@ -217,8 +263,7 @@ export function createLivePlugin(actions: Record<string, NonNullable<PluginDefin
       const isBackgroundReplaced = previous.background !== next.background;
       if (backgroundScope && isBackgroundReplaced) {
         backgroundScope.release();
-        // Not awaited: a background may run for as long as the plugin does
-        background().catch(console.error);
+        background();
       }
 
       applyFeatures(context);

@@ -73,7 +73,7 @@ export function writeDevelopmentEntry({
   );
   const watched = JSON.stringify({
     folders: [path.resolve(root)],
-    ignored: ["node_modules", ".git", ...ignoredFolders]
+    ignored: ["node_modules", ".git", "target", ...ignoredFolders]
   });
   writeFileSync(
     path.join(outDir, DEV_REVIVE_FILE),

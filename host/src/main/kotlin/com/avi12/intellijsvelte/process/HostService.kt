@@ -32,6 +32,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.function.Consumer
@@ -57,6 +58,10 @@ class HostService(
   @Volatile
   private var reviving: NodeProcess? = null
 
+  /** The id of an ended process whose UI is still on show, for the next one to take over. */
+  @Volatile
+  private var shownBy: Long? = null
+
   /** In remote development, which side of a split plugin this is. */
   private val side = splitSide()
   internal val relay = SplitRelay(isBackend = side == SplitSide.BACKEND)
@@ -74,13 +79,13 @@ class HostService(
       ui = ui,
       ideQueue = ideQueue,
       onGreeted = ::greeted,
-      onFailure = ::fail,
+      onFailure = { fail(it) },
       onShutdown = ::stop
     )
   internal val messenger =
     Messenger(
       { toApp?.accept(it) },
-      RequestRouter(routes.table() + (SplitRouting.APP_RESTARTED to RequestHandler { _, _ -> reopenSurfaces({}) })),
+      RequestRouter(routes.table() + (SplitRouting.APP_RESTARTED to RequestHandler { _, _ -> reopenSurfaces() })),
       log::warn,
       SplitRouting.firstId(side)
     )
@@ -125,8 +130,10 @@ class HostService(
     }
     // The default project runs the app only for the New Project wizard, so the app skips what runs on a project
     val isWizardRun = project.isDefault
+    val kept = shownBy?.let { mapOf(NodeProcess.UI_KEPT_ENVIRONMENT to it.toString()) }.orEmpty()
     val environment =
-      mapOf(NodeProcess.WIZARD_ENVIRONMENT to isWizardRun.toString()) + RuntimeEnvironment.variables(coroutineScope)
+      mapOf(NodeProcess.WIZARD_ENVIRONMENT to isWizardRun.toString()) +
+        RuntimeEnvironment.variables(coroutineScope) + kept
     val started =
       NodeProcess.start(pluginPath(), environment) {
         log.info("[app] $it")
@@ -136,9 +143,16 @@ class HostService(
     started.onExit { exitCode ->
       // A stop comes with the service's disposal, which takes what the app made along; the service is gone by now
       if (!isStopping.get()) {
-        project.service<SessionResources>().end()
-        fail("The app's Node process ended with exit code $exitCode.\n\n${started.stderr.text()}")
-        reviveAtNextEdit()
+        // A development run starts another at the next edit, and what is on show stays for it to take over
+        val reviver = NodeProcess.reviver(pluginPath())
+        val isAppReturning = reviver != null
+        project.service<SessionResources>().end(isAppReturning)
+        val reason = "The app's Node process ended with exit code $exitCode.\n\n${started.stderr.text()}"
+        fail(reason, isKeepingContent = isAppReturning)
+        if (isAppReturning) {
+          shownBy = started.id
+          reviveAtNextEdit(reviver)
+        }
       }
     }
     val wire =
@@ -156,8 +170,7 @@ class HostService(
     }
   }
 
-  private fun reviveAtNextEdit() {
-    val script = NodeProcess.reviver(pluginPath()) ?: return
+  private fun reviveAtNextEdit(script: Path) {
     val waiting = NodeProcess.start(pluginPath(), script = script) { log.info("[revive] $it") }
     reviving = waiting
     waiting.onExit { exitCode ->
@@ -172,17 +185,18 @@ class HostService(
     transport?.close()
     messenger.close()
     relay.appStopped()
-    reopenSurfaces {
+    onUiThread(project) {
+      surfaces.reannounce()
       isStarted.set(false)
       ensureStarted()
     }
   }
 
-  private fun reopenSurfaces(then: () -> Unit) {
+  /** The app on the other side of a split plugin started again, with nothing of what the one before it drew. */
+  private fun reopenSurfaces() {
     onUiThread(project) {
       ui.reset()
       surfaces.recover()
-      then()
     }
   }
 
@@ -193,9 +207,12 @@ class HostService(
     process?.stop()
   }
 
-  private fun fail(reason: String) {
+  private fun fail(
+    reason: String,
+    isKeepingContent: Boolean = false
+  ) {
     log.warn(reason)
-    onUiThread(project) { surfaces.fail(reason) }
+    onUiThread(project) { surfaces.fail(reason, isKeepingContent) }
   }
 
   private fun greeted() {

@@ -4,7 +4,8 @@ import type { RunOptions } from "#src/app/run-plugin.js";
 import { RELEASE_SCOPE_KEY } from "#src/dev/native/classes/contract.js";
 import { installStateKeeping } from "#src/dev/state/instances.js";
 import { createAdoptingTransport } from "#src/dev/state/wire-ids.js";
-import { createReleaseScope, holdUntilStop } from "#src/ide/session.js";
+import type { HostMirror } from "#src/dev/state/wire/mirror.js";
+import { createReleaseScope, holdUntilStop, releaseSafely } from "#src/ide/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import type { ActionHandler, ActionUpdater } from "#src/pipeline/kinds/actions/action.js";
 import type { Transport } from "#src/transport/transport.js";
@@ -35,8 +36,11 @@ interface DevelopmentSession {
   /** The action handlers of the run, by id: the running plugin reads each one from here as it is invoked. */
   actions: Record<string, ActionHandler>;
 
-  /** Keeps what the user changed in the open surfaces, for the run that mounts them next. */
+  /** Keeps what the user changed in the open surfaces, and what they show on screen, for the run that comes next. */
   keepState(): void;
+
+  /** Called once a run has started: what it did not take over from the one before is removed after a while. */
+  settle?(): void;
 
   /** Runs the entry again; the server sets it, and the entry calls it when Vite reloads the whole program. */
   reload(): void;
@@ -47,11 +51,27 @@ declare global {
 }
 
 /** Opens the session the plugin will find; the development server calls it once, before the first run. */
-export function openDevelopmentSession({ transport, reload }: { transport: Transport<Frame>; reload(): void }) {
-  const adopting = createAdoptingTransport(transport);
+export function openDevelopmentSession({
+  transport,
+  reload,
+  mirror
+}: {
+  transport: Transport<Frame>;
+  reload(): void;
+  /** What the IDE shows already, when an earlier process drew it. */
+  mirror?: HostMirror;
+}) {
+  const adopting = createAdoptingTransport({
+    link: transport,
+    mirror
+  });
   const { keepSurfaces } = installStateKeeping(adopting.adopt);
   const session: DevelopmentSession = {
-    keepState: keepSurfaces,
+    keepState() {
+      releaseSafely(keepSurfaces);
+      adopting.handOver();
+    },
+    settle: adopting.settle,
     transport: adopting.transport,
     running: null,
     queue: Promise.resolve(),
@@ -104,8 +124,9 @@ function runInOwnScope(task: () => void) {
 /**
  * `runPlugin` for the development server: the plugin talks over the link the server keeps, and a run of the entry that
  * follows an edit updates the plugin that runs, replacing only what changed. What is open stays open. Only a change of
- * the framework's own modules unmounts the plugin and starts it again, over the same link; what the user changed in an
- * open surface is there again.
+ * the framework's own modules unmounts the plugin and starts it again, over the same link. The IDE keeps showing what
+ * it showed, embeds included, until the new run has drawn it, and then gets only the difference; what the user changed
+ * in an open surface is there again.
  *
  * @param definition - The components, action handlers, features and options of the entry.
  * @example
@@ -132,16 +153,19 @@ export async function runPluginInDevelopment(definition: LiveDefinition & RunOpt
       return;
     }
 
+    session.running = null;
+
     if (running) {
-      session.keepState();
-      running.stop();
+      // The old code's stop, which may be the very thing the edit fixes: it must not keep the new one from starting
+      releaseSafely(() => session.keepState());
+      releaseSafely(() => running.stop());
     }
 
-    session.running = null;
     await startPlugin({
       session,
       definition
     });
+    session.settle?.();
   });
   // A run that failed must not keep the next one from starting.
   session.queue = run.catch(() => {});

@@ -4,7 +4,7 @@ import { NodeType } from "#src/renderer/tree.js";
 import type { TreeNode } from "#src/renderer/tree.js";
 import { STATE_KEY } from "#src/vite/runtime-patch.js";
 
-import { copyOf, isCompatible, isSameData } from "./values.ts";
+import { copyOf, isCompatible, isSameData, withAddedKeys } from "./values.ts";
 
 // Svelte replaces a component by destroying it and drawing the new one. This keeps, through that, what the user
 // changed: every instance under the redrawn one registers its state by declaration name, and the instance drawn in
@@ -38,10 +38,16 @@ interface Instance {
   readonly surface: string | undefined;
 }
 
+/** A value the user changed, and the one the script had left. */
+interface Change {
+  current: unknown;
+  initial: unknown;
+}
+
 /** What an instance leaves for the one drawn in its place. */
 interface Kept {
   readonly file: string;
-  readonly values: ReadonlyMap<string, unknown>;
+  readonly values: ReadonlyMap<string, Change>;
   readonly children: readonly Kept[];
 }
 
@@ -79,7 +85,7 @@ function comparePositions({ left, right }: { left: Instance; right: Instance }) 
 }
 
 function keptOf({ instance, runtime }: { instance: Instance; runtime: Runtime }) {
-  const values = new Map<string, unknown>();
+  const values = new Map<string, Change>();
   for (const [name, { initial, read }] of instance.cells) {
     const current = runtime.untrack(read);
     const copy = copyOf(current);
@@ -88,7 +94,10 @@ function keptOf({ instance, runtime }: { instance: Instance; runtime: Runtime })
       right: initial
     });
     if (copy && isChanged) {
-      values.set(name, copy.value);
+      values.set(name, {
+        current: copy.value,
+        initial
+      });
     }
   }
 
@@ -177,15 +186,21 @@ function stateOf({ instance, kept, runtime }: { instance: Instance; kept: Kept |
           }
 
           state.initial = copy.value;
-          const value = kept?.values.get(name);
+          const left = kept?.values.get(name);
           const isRestored =
-            kept?.values.has(name) &&
+            left &&
             isCompatible({
-              kept: value,
+              kept: left.current,
               initial
             });
           if (isRestored) {
-            state.write(value);
+            state.write(
+              withAddedKeys({
+                kept: left.current,
+                before: left.initial,
+                after: copy.value
+              })
+            );
           }
         }
       });

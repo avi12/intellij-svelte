@@ -325,6 +325,68 @@ describe("the runtime", () => {
     modules.set(MAIN, rewrittenMain);
   });
 
+  const brokenFile = `${FIXTURE}/broken.ts`;
+
+  it("keeps the old modules whole when one import fails while another is still being fetched", async () => {
+    const late = `${FIXTURE}/late.ts`;
+    modules.set(late, 'export const late = "old";');
+    modules.set(MAIN, `import { late } from ${JSON.stringify(late)}; console.log("main has " + late);`);
+    assert.equal((await restart([MAIN, late])).isOk, true);
+    await logged("main has old");
+    // The first import cannot be fetched, as a file with a syntax error; the second still is
+    modules.set(MAIN, `import ${JSON.stringify(brokenFile)}; import ${JSON.stringify(late)};`);
+    modules.set(late, 'export const late = "new";');
+    assert.equal((await restart([MAIN, late])).isOk, false);
+    modules.set(brokenFile, "");
+    modules.set(MAIN, `import { late } from ${JSON.stringify(late)}; console.log("main now has " + late);`);
+    assert.equal((await restart([MAIN, late])).isOk, true);
+    await logged("main now has new");
+  });
+
+  it("applies exports added, renamed and removed along with their importer", async () => {
+    const names = `${FIXTURE}/names.ts`;
+    async function edit({ declared, imported }: { declared: string; imported: string }) {
+      modules.set(names, `export const ${declared} = ${JSON.stringify(declared)};`);
+      modules.set(MAIN, `import { ${imported} } from ${JSON.stringify(names)}; console.log("name is " + ${imported});`);
+      return (await restart([MAIN, names])).isOk;
+    }
+
+    assert.equal(
+      await edit({
+        declared: "first",
+        imported: "first"
+      }),
+      true
+    );
+    assert.equal(
+      await edit({
+        declared: "second",
+        imported: "first"
+      }),
+      false
+    );
+    assert.equal(
+      await edit({
+        declared: "second",
+        imported: "second"
+      }),
+      true
+    );
+    await logged("name is second");
+    modules.set(MAIN, rewrittenMain);
+  });
+
+  it("leaves the old version's timers running when the new one fails to run", async () => {
+    const ticking = `${FIXTURE}/ticking.ts`;
+    modules.set(ticking, 'setTimeout(() => console.log("old timer fired"), 200); import.meta.hot.accept();');
+    modules.set(MAIN, `import ${JSON.stringify(ticking)};`);
+    assert.equal((await restart([MAIN, ticking])).isOk, true);
+    modules.set(ticking, 'throw new Error("does not run");');
+    assert.equal((await update(ticking)).applied.isOk, false);
+    await logged("old timer fired");
+    modules.set(MAIN, rewrittenMain);
+  });
+
   it("runs the code sent with an update without asking for it", async () => {
     runtime.send({
       type: NativeMessageType.UPDATE,

@@ -44,7 +44,7 @@ describe("what the compiler answers", () => {
     });
     assert.match(code, /Row = \$\$data\.component \?\?= \$\$made;/u);
     // Drawn again only when the code or an import changed, so an edit of the style keeps the state
-    assert.match(code, /Row !== \$\$made && !\$\$isSame/u);
+    assert.match(code, /Row !== \$\$made && \(!\$\$isSame/u);
     assert.doesNotMatch(code, /update\(module\.default\)/u);
   });
 

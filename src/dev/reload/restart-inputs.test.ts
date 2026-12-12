@@ -38,19 +38,9 @@ test("a changed input is named once, and its neighbours are not", async () => {
   assert.deepEqual(said, [`${file} changed: restart`]);
 });
 
-test("a plugin's lockfile is found above its folder", () => {
-  const folder = mkdtempSync(path.join(tmpdir(), "restart-inputs-"));
-  writeFileSync(path.join(folder, "bun.lock"), "");
-  const [first] = pluginRestartInputs(path.join(folder, "plugin"));
-  rmSync(folder, {
-    recursive: true,
-    force: true
-  });
-  assert.equal(first?.path, path.join(folder, "bun.lock"));
-});
-
-test("an edit of a crate, which dev builds and swaps in, asks for no restart", () => {
-  const watched = pluginRestartInputs(process.cwd()).map(({ path: input }) => input.replaceAll("\\", "/"));
+test("neither a dependency of the plugin nor an edit of a crate, which dev applies, asks for a restart", () => {
+  const watched = pluginRestartInputs().map(({ path: input }) => input.replaceAll("\\", "/"));
+  assert.ok(!watched.some(input => input.endsWith("bun.lock")));
   assert.ok(!watched.some(input => input.endsWith("tooling/crates")));
   assert.ok(!watched.some(input => input.endsWith("native/crates")));
 });

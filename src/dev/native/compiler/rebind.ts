@@ -15,6 +15,8 @@ const SVELTE_SPECIFIER = /\.svelte$/u;
 const NAMESPACE = "*";
 const DEFAULT = "default";
 const INCOMING = "$$incoming_";
+/** The function of the component's `import.meta.hot` block that runs it again, its state kept. */
+export const REDRAW = "$$redraw";
 /** A top-level `$state` of a compiled rune module: Svelte tags it with the name it declares. */
 const STATE_DECLARATION = /^((?:export )?(?:let|const) ([\w$]+) = )(\$\.tag(?:_proxy)?\([\s\S]*?, '\2'\));$/gmu;
 
@@ -86,13 +88,14 @@ function importOf({ bindings, specifier }: { bindings: readonly Binding[]; speci
  * Makes the imported bindings of a compiled component variables, and writes the statements that assign them the
  * values of a new version of their module.
  *
- * @param code - The compiled component.
+ * @param options - The compiled component, and the imports its script reads as it starts: an update of their module
+ *   runs the component again.
  * @returns The code, the names now rebound, and the statements for the component's `import.meta.hot` block, which
  *   expect `$$data` to be `import.meta.hot.data`. The code keeps its number of lines.
  * @example
- *   const { code, names, statements } = rebindImports(compiled);
+ *   const { code, names, statements } = rebindImports({ code: compiled, held });
  */
-export function rebindImports(code: string) {
+export function rebindImports({ code, held }: { code: string; held: ReadonlySet<string> }) {
   const dependencies: {
     specifier: string;
     bindings: Binding[];
@@ -147,10 +150,11 @@ export function rebindImports(code: string) {
     `  const $$assign = ($$index, $$module) => { for (const $$set of $$setters) $$set($$index, $$module); };`,
     `  const $$isStale = $$setters.size > 0; $$current.forEach(($$module, $$index) => $$assign($$index, $$module));`,
     `  $$setters.add(($$index, $$module) => { ${assignments.join(" ")} }); if ($$isStale) ${refresh};`,
-    ...dependencies.map(
-      ({ specifier }, index) =>
-        `  import.meta.hot.accept(${JSON.stringify(specifier)}, $$module => { $$assign(${index}, $$module); ${refresh}; });`
-    )
+    ...dependencies.map(({ specifier, bindings }, index) => {
+      const isHeld = bindings.some(({ local }) => held.has(local));
+      const redraw = isHeld ? `${REDRAW}(); ` : "";
+      return `  import.meta.hot.accept(${JSON.stringify(specifier)}, $$module => { $$assign(${index}, $$module); ${redraw}${refresh}; });`;
+    })
   ];
   return {
     code: rebound,

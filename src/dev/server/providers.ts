@@ -23,6 +23,7 @@ import { iconProviderFeature } from "#src/app/features/language/markers/file-ico
 import { foldingFeature } from "#src/app/features/language/markers/folding.js";
 import { inlaysFeature } from "#src/app/features/language/markers/inlays.js";
 import { markersFeature } from "#src/app/features/language/markers/line-markers.js";
+import { previewsFeature } from "#src/app/features/language/markers/previews.js";
 import { referencesFeature } from "#src/app/features/language/references.js";
 import { signatureHelpFeature } from "#src/app/features/language/signature-help.js";
 import { searchFeature } from "#src/app/features/navigation/search.js";
@@ -51,6 +52,7 @@ const templatesSchema = z.looseObject({ templates: z.record(z.string(), provider
 
 const treeSchema = z.union([providerSchema, z.looseObject({ children: providerSchema.shape.run })]);
 const columnSchema = z.looseObject({ values: providerSchema.shape.run });
+const previewsShape = z.looseObject({ find: providerSchema.shape.run });
 const buildSystemSchema = z.looseObject({
   resolve: providerSchema.shape.run,
   run: providerSchema.shape.run.optional()
@@ -96,6 +98,10 @@ function table<Options>({
 const TABLES = {
   diagnostics: table({ feature: diagnosticsFeature }),
   inlays: table({ feature: inlaysFeature }),
+  previews: table({
+    feature: previewsFeature,
+    shape: previewsShape
+  }),
   completion: table({ feature: completionFeature }),
   "inline-completion": table({
     feature: inlineCompletionFeature,
@@ -129,7 +135,10 @@ const TABLES = {
   }),
   surround: table({
     feature: surroundFeature,
-    shape: templatesSchema
+    shape: z.looseObject({
+      templates: templatesSchema.shape.templates.optional(),
+      components: providerSchema.shape.run.optional()
+    })
   }),
   "template-functions": table({
     feature: templateFunctionsFeature,

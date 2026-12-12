@@ -9,8 +9,9 @@ import { isTemplateModule } from "#src/pipeline/kinds/project/template.js";
 import { assetModule } from "#src/vite/asset-imports.js";
 import { compileSvelte, isStylesheetFile, isSvelteFile, type SvelteCompiler } from "#src/vite/compile.js";
 
+import { heldImports } from "./held-imports.ts";
 import { jsonModule } from "./json-module.ts";
-import { keepModuleState, rebindImports } from "./rebind.ts";
+import { keepModuleState, rebindImports, REDRAW } from "./rebind.ts";
 
 const JSON_EXTENSION = ".json";
 const RUNE_MODULE = /\.svelte\.[jt]s$/u;
@@ -42,23 +43,29 @@ function importedNames(code: string) {
  * stay no more than before, which keeps the source map true.
  *
  * @param code - The compiled component.
+ * @param held - The imports its script reads as it starts, which draw it again when their module changes.
  * @returns The component, every version of which exports the first wrapper and hands it a changed function.
  */
-function keepOneWrapper(compiled: string) {
-  const { code, names, statements } = rebindImports(compiled);
+function keepOneWrapper({ compiled, held }: { compiled: string; held: ReadonlySet<string> }) {
+  const { code, names, statements } = rebindImports({
+    code: compiled,
+    held
+  });
   return code.replace(SVELTE_HOT_BLOCK, (block, name: string, offset: number) => {
     // The compiled text, not the rebound one: what is rebound never draws the component again
     const script = compiled.slice(0, compiled.indexOf("if (import.meta.hot) {"));
     const shape = createHash("sha1").update(script).digest("hex");
     const kept = importedNames(code.slice(0, offset)).filter(local => !names.has(local) && !local.startsWith("$$"));
-    const used = `["${shape}", ${kept.join(", ")}]`;
+    const used = `["${shape}", ${[...kept, ...[...names].filter(local => held.has(local))].join(", ")}]`;
     const lines = [
       "if (import.meta.hot) {",
       `  const $$made = $.hmr(${name}), $$data = import.meta.hot.data, $$used = ${used}, $$previous = $$data.used ?? [];`,
       `  const $$isSame = $$used.length === $$previous.length && $$used.every(($$value, $$i) => $$value === $$previous[$$i]);`,
       `  $$data.used = $$used; ${name} = $$data.component ??= $$made;`,
-      `  if (${name} !== $$made && !$$isSame) ${name}[$.HMR].update($$made);`,
+      `  if (${name} !== $$made && (!$$isSame || ${name}[$.HMR].isBroken)) ${name}[$.HMR].update($$made);`,
       "  import.meta.hot.accept();",
+      // A function the wrapper has not drawn, around the newest version's, so that it draws again
+      `  $$data.made = $$made; const ${REDRAW} = () => { const $$latest = $$data.made; ${name}[$.HMR].update({ [$.HMR]: { fn: (...$$parameters) => $$latest[$.HMR].fn(...$$parameters) } }); };`,
       ...statements,
       "}"
     ];
@@ -119,8 +126,15 @@ export function moduleSource({
     }
 
     // The `<script module>` state is kept as a rune module's is, an instance's through its redraw
+    const wrapped = keepOneWrapper({
+      compiled,
+      held: heldImports({
+        source,
+        compiler
+      })
+    });
     return keepComponentState({
-      code: keepModuleState(keepOneWrapper(compiled)),
+      code: keepModuleState(wrapped),
       file: id
     });
   }
@@ -128,7 +142,8 @@ export function moduleSource({
   if (isStylesheetFile(id)) {
     const { code, warnings } = stylesheetModule({
       file: id,
-      css: source
+      css: source,
+      isDevelopment: true
     });
     for (const warning of warnings) {
       console.warn(warning);

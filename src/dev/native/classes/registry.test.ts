@@ -149,6 +149,44 @@ describe("an edited class", () => {
     assert.equal(instance.ticks, 0);
   });
 
+  it("leaves a disposed instance able to run, and a living one with the new fields", async () => {
+    interface Host {
+      read: () => string;
+      dispose: () => void;
+    }
+
+    interface Module {
+      make: () => Host;
+    }
+
+    const first = await version<Module>({
+      id: "host",
+      code: `export class Host {
+        constructor() { this.voice = "old"; }
+        read() { return this.voice; }
+        dispose() {}
+      }
+      export const make = () => new Host();`
+    });
+    const spent = first.make();
+    const living = first.make();
+    spent.dispose();
+
+    await version<Module>({
+      id: "host",
+      code: `export class Host {
+        #parts;
+        constructor() { this.#parts = { voice: "new" }; }
+        read() { return this.#parts.voice; }
+        dispose() {}
+      }
+      export const make = () => new Host();`
+    });
+
+    assert.equal(living.read(), "new");
+    assert.equal(spent.read(), "old");
+  });
+
   it("starts a setup's timer again, once", async () => {
     const restore = trackTimers(() => undefined);
     function code(step: number) {
@@ -202,5 +240,39 @@ describe("an edited class", () => {
       code: code('this.log.push("second");')
     });
     assert.deepEqual(instance.log, ["first", "second"]);
+  });
+
+  it("keeps a closure over what the constructor declares later, in every version", async () => {
+    function code(word: string) {
+      return `export const create = () => new Host()
+class Host {
+  constructor() {
+    this.read = () => [conversation, hoisted(), late, new Kind().word].join()
+    this.early = hoisted()
+    const { conversation } = { conversation: "${word}" }
+    function hoisted() { return "up" }
+    if (this.early) { var late = "var" }
+    class Kind { word = "kind" }
+  }
+}`;
+    }
+
+    interface Exports {
+      create: () => { read: () => string };
+    }
+
+    const first = await version<Exports>({
+      id: "closure",
+      code: code("one")
+    });
+    const instance = first.create();
+    assert.equal(instance.read(), "one,up,var,kind");
+
+    const next = await version<Exports>({
+      id: "closure",
+      code: code("two")
+    });
+    assert.equal(instance.read(), "two,up,var,kind");
+    assert.equal(next.create().read(), "two,up,var,kind");
   });
 });

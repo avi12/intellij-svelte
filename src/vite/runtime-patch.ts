@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
 
+import { SETTLE_KEY } from "./settle-key.ts";
+
 // Svelte's client runtime assumes a browser's events: one argument per
 // handler, and a root listener that routes the delegated ones (here every
 // event is listened to on its control). The host raises an event on the
@@ -38,6 +40,11 @@ export const STATE_KEY = "intellij-svelte.state";
 // component, and the deriveds they read, is marked dirty; branches are left alone, since running one draws anew.
 const REFRESH = `
 const refreshable = new Set();
+const failedDraws = [];
+globalThis[Symbol.for(${JSON.stringify(SETTLE_KEY)})] = () => {
+  flushSync();
+  return failedDraws.splice(0)[0];
+};
 function invalidate(signals) {
   for (const signal of signals ?? []) {
     if ((signal.f & DERIVED) === 0) continue;
@@ -66,7 +73,57 @@ globalThis[Symbol.for(${JSON.stringify(REFRESH_KEY)})] = () => flushSync(() => {
 // Only a development run has the function above, so a build keeps Svelte's pruning.
 const KEEP_REFRESHABLE = `globalThis[Symbol.for(${JSON.stringify(REFRESH_KEY)})] !== undefined && (type & (RENDER_EFFECT | BLOCK_EFFECT | MANAGED_EFFECT)) !== 0 && (type & BRANCH_EFFECT) === 0`;
 
+// A new version that throws as it is first drawn (a name not imported yet, a prop its parent does not pass yet) must
+// not blank what is on screen: the version this instance showed before is drawn in its place, with the same state,
+// until a later one draws.
+const GUARDED_BRANCH = `
+let shown;
+const guarded = run => {
+  const wanted = component;
+  try {
+    const made = branch(run);
+    shown = good = wanted;
+    wrapper[HMR].isBroken = false;
+    return made;
+  } catch (error) {
+    const last = shown ?? good;
+    if (last === wanted) throw error;
+    console.error(error);
+    failedDraws.push(error);
+    wrapper[HMR].isBroken = true;
+    component = last;
+    try {
+      return branch(run);
+    } finally {
+      component = wanted;
+    }
+  }
+};`;
+
 const patches: readonly FilePatch[] = [
+  // A part that throws as it is drawn must cost only itself. Svelte gives up the whole flush, and what the flush had
+  // yet to reach stays marked as waiting for it: those trees (another surface, say) are never updated again.
+  {
+    file: "internal/client/reactivity/batch.js",
+    edits: [
+      {
+        from: "if (!this.#is_deferred()) this.discard(); throw e;",
+        to: "console.error(e);",
+        isOptional: true
+      },
+      // Older releases catch nothing there: the tree that threw is marked clean, as newer ones do
+      {
+        from: "this.#traverse_effect_tree(root, effects, render_effects);",
+        to: "try { this.#traverse_effect_tree(root, effects, render_effects); } catch (error) { console.error(error); const left = [root]; while (left.length > 0) { const effect = left.pop(); effect.f = (effect.f & ~(DIRTY | MAYBE_DIRTY)) | CLEAN; for (let child = effect.first; child !== null; child = child.next) left.push(child); } }",
+        isOptional: true
+      },
+      {
+        from: "eager_block_effects = new Set(); update_effect(effect);",
+        to: "eager_block_effects = new Set(); try { update_effect(effect); } catch (error) { console.error(error); }",
+        isOptional: true
+      }
+    ]
+  },
   {
     file: "internal/client/reactivity/effects.js",
     edits: [
@@ -93,18 +150,27 @@ const patches: readonly FilePatch[] = [
           "export function hmr(fn) {"
         ].join("\n")
       },
+      {
+        from: "const current = source(fn);",
+        to: "const current = source(fn);\n\tlet good = fn;"
+      },
       // Inside the wrapper only, so a build that draws no component hot drops all of it
       {
         from: "let component = {};",
         to: [
           "let component = {};",
           "const held = {};",
-          `const hooks = globalThis[Symbol.for(${JSON.stringify(STATE_KEY)})]?.attach({ context: () => component_context, above: context => context.p, teardown, untrack });`
+          `const hooks = globalThis[Symbol.for(${JSON.stringify(STATE_KEY)})]?.attach({ context: () => component_context, above: context => context.p, teardown, untrack });`,
+          GUARDED_BRANCH
         ].join("\n\t\t")
       },
       {
         from: "if (effect) {",
         to: "if (effect) {\n\t\t\t\thooks?.leaving(held, anchor);"
+      },
+      {
+        from: "effect = branch(() => {",
+        to: "effect = guarded(() => {"
       },
       {
         // No semicolon: the oldest releases write the call as an argument

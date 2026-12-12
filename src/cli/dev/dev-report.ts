@@ -90,7 +90,7 @@ function devReport({
       buildScript: isLinked ? FRAMEWORK_BUILD : null,
       nativeSources: isLinked ? NATIVE_SOURCES : []
     },
-    restartInputs: pluginRestartInputs(root).filter(input => existsSync(input.path))
+    restartInputs: pluginRestartInputs().filter(input => existsSync(input.path))
   };
 }
 

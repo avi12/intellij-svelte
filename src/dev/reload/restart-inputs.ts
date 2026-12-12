@@ -62,41 +62,17 @@ export function noticeRestartInputs({
   };
 }
 
-const LOCKFILE = "bun.lock";
-
-/** The nearest lockfile at or above a folder: the workspace's, when the folder is a member of one. */
-function lockfileOf(start: string) {
-  let folder = start;
-  let parent = path.dirname(folder);
-  while (!existsSync(path.join(folder, LOCKFILE)) && parent !== folder) {
-    folder = parent;
-    parent = path.dirname(folder);
-  }
-
-  const file = path.join(folder, LOCKFILE);
-  return existsSync(file) ? file : undefined;
-}
-
 function frameworkPath(relative: string) {
   return fileURLToPath(new URL(`../../../${relative}`, import.meta.url));
 }
 
-/** What `dev` cannot apply for a plugin: its dependencies, and the framework's Rust servers and build scripts. */
-export function pluginRestartInputs(root: string) {
-  const lockfile = lockfileOf(path.resolve(root));
-  const dependencies = "dependencies apply when you stop `dev` and start it again";
+/** What `dev` cannot apply: the framework's own build script, and its crates' manifest until a source changes. */
+export function pluginRestartInputs() {
   // The crates are not listed: the dev servers and what supervises them are each rebuilt and swapped by what runs them
   // Not the addons' crates (`native/crates`): preparing rebuilds those, and the dev server swaps them in
+  // Nor the plugin's dependencies: the dev server resolves them again, and what runs imports a new installation
   const nativeInputs = [CargoLayout.MANIFEST, CargoLayout.LOCK];
   return [
-    ...(lockfile === undefined
-      ? []
-      : [
-          {
-            path: lockfile,
-            advice: dependencies
-          }
-        ]),
     ...nativeInputs.map(relative => ({
       path: frameworkPath(relative),
       advice: "dependencies of the crates apply with the next edit of a crate's source"

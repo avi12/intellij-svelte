@@ -94,3 +94,46 @@ test("a run of the entry that follows an edit replaces only what changed", async
   assert.equal(hellos, 1);
   globalThis.intellijSvelteDevelopmentSession?.running?.stop();
 });
+
+test("a feature whose new version throws as it attaches keeps the version that ran", async () => {
+  const [hostEnd, pluginEnd] = MemoryEnd.pair<Frame>();
+  const host = createIdeLink({ transport: hostEnd });
+  host.onMessage(MessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
+  host.onMessage(MessageType.COMMIT, () => {});
+  openDevelopmentSession({
+    transport: pluginEnd,
+    reload() {}
+  });
+  const working = {
+    lint: {
+      beforeCheckin: () => "old"
+    }
+  };
+  await runPluginInDevelopment({
+    liveFeatures: [
+      {
+        key: "checkin",
+        inputs: [working],
+        feature: checkinFeature(working)
+      }
+    ]
+  });
+
+  await assert.rejects(
+    runPluginInDevelopment({
+      liveFeatures: [
+        {
+          key: "checkin",
+          inputs: [],
+          feature() {
+            throw new Error("a broken feature");
+          }
+        }
+      ]
+    }),
+    /a broken feature/u
+  );
+
+  assert.deepEqual(await host.sendMessage(MessageType.BEFORE_CHECKIN, COMMIT), { problem: "old" });
+  globalThis.intellijSvelteDevelopmentSession?.running?.stop();
+});

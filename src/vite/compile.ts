@@ -103,7 +103,8 @@ export function compileSvelte({
     const registration = stylesheetModule({
       file: filename,
       css: stylesheet,
-      isScoped: true
+      isScoped: true,
+      isDevelopment
     });
     for (const warning of registration.warnings) {
       onWarning(warning);

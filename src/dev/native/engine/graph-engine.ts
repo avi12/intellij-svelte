@@ -143,7 +143,8 @@ async function fetchTree({ context, id, visited }: { context: GraphContext; id: 
     context,
     id
   });
-  await Promise.all(
+  // All of them end before a failure is reported: one still under way would add its module to a graph already put back
+  const fetched = await Promise.allSettled(
     imports.map(imported =>
       fetchTree({
         context,
@@ -152,6 +153,10 @@ async function fetchTree({ context, id, visited }: { context: GraphContext; id: 
       })
     )
   );
+  const failed = fetched.find(result => result.status === "rejected");
+  if (failed) {
+    throw failed.reason;
+  }
 }
 
 /**
@@ -330,6 +335,11 @@ export function drop({ context, ids }: { context: GraphContext; ids: readonly st
       for (const [id, version] of state.versions) {
         const isReplacement = before.get(id) !== version;
         if (isReplacement) {
+          // What it started before another module failed must not run beside the old version's own
+          for (const timer of version.timers) {
+            clearTimeout(timer);
+          }
+
           state.unevaluated.delete(version.url);
           state.unloaded.delete(version.url);
         }

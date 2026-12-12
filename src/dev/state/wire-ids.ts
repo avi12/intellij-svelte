@@ -1,284 +1,305 @@
-import { requestFrameSchema } from "#src/messaging/frame.js";
+import { requestFrameSchema, responseFrameSchema } from "#src/messaging/frame.js";
 import type { Frame, RequestFrame } from "#src/messaging/frame.js";
 import { jsonSchema } from "#src/messaging/json.js";
+import { surfaceSchema } from "#src/protocol/areas/ui/rendering.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
-import { commitSchema, NO_ROOT, OpKind } from "#src/protocol/names/ops.js";
-import type { Commit, Operation } from "#src/protocol/names/ops.js";
-import type { Adoption } from "#src/renderer/adopt.js";
-import type { Transport } from "#src/transport/transport.js";
+import { commitSchema, NO_ROOT } from "#src/protocol/names/ops.js";
+import type { Commit } from "#src/protocol/names/ops.js";
+import type { Transport, TransportListener } from "#src/transport/transport.js";
 
-// A redrawn component has new elements, while the host should keep the widgets of the old ones. The plugin goes on
-// with its own ids; this translates them at the link, and sends a kept widget only what differs from what it has.
+import { createEmbedTraffic } from "./wire/embed-traffic.ts";
+import { createKeptEmbeds } from "./wire/embeds.ts";
+import { createHandover } from "./wire/handover.ts";
+import { createMirror, type HostMirror } from "./wire/mirror.ts";
+import { createOwnFrames, isOwnId } from "./wire/own-frames.ts";
+import { createTranslation } from "./wire/translation.ts";
+
+// The development link to the IDE. The plugin goes on with its own element ids and surface names; this translates
+// them, so that a redrawn component, or a plugin that starts again, takes over what the host already shows.
 
 /** The messages besides commits and events that name an element. */
 const NAMES_AN_ELEMENT: ReadonlySet<string> = new Set([MessageType.FOCUS_ELEMENT, MessageType.POST_WEB_VIEW_MESSAGE]);
-const NO_CHILDREN = "[]";
+/** What the host says of a widget once, and a run that takes the widget over needs to hear again. */
+const REPORTS: ReadonlySet<string> = new Set(["resize", "state", "scroll", "selectionchange"]);
+/** How long a new run has to mount an embed of the run before, which is removed after that. */
+const EMBED_CLAIM_LIMIT_MS = 15_000;
 
-/** What the host holds for one widget, as far as it was told. */
-interface Widget {
-  readonly attributes: Map<string, string>;
-  readonly events: Set<string>;
-  children: string;
-}
-
-/** What a redrawn element said about itself in the commit that adopts its widget. */
-interface Said {
-  readonly attributes: Set<string>;
-  readonly events: Set<string>;
-  hasChildren: boolean;
+function elementId(data: RequestFrame["data"]) {
+  const isObject = typeof data === "object" && data !== null && !Array.isArray(data);
+  return isObject && typeof data["id"] === "number"
+    ? {
+        data,
+        id: data["id"]
+      }
+    : undefined;
 }
 
 function renamed({ frame, nameOf }: { frame: RequestFrame; nameOf(id: number): number }) {
-  const { data } = frame;
-  const isObject = typeof data === "object" && data !== null && !Array.isArray(data);
-  if (!isObject || typeof data["id"] !== "number") {
+  const element = elementId(frame.data);
+  if (!element) {
     return frame;
   }
 
-  return {
-    ...frame,
-    data: {
-      ...data,
-      id: nameOf(data["id"])
-    }
-  };
-}
-
-function createTranslation() {
-  const hostIds = new Map<number, number>();
-  const appIds = new Map<number, number>();
-  const retired = new Set<number>();
-  const widgets = new Map<number, Widget>();
-  const adopting = new Map<number, Said>();
-
-  function hostOf(id: number) {
-    return hostIds.get(id) ?? id;
-  }
-
-  function adopt(adoptions: readonly Adoption[]) {
-    for (const { fresh, old } of adoptions) {
-      const host = hostOf(old);
-      if (!widgets.has(host)) {
-        continue;
-      }
-
-      retired.add(old);
-      hostIds.delete(old);
-      hostIds.set(fresh, host);
-      appIds.set(host, fresh);
-      adopting.set(host, {
-        attributes: new Set(),
-        events: new Set(),
-        hasChildren: false
-      });
-    }
-  }
-
-  // The operation as the host must hear it, or nothing when its widget already is that way.
-  function translate(operation: Operation) {
-    if (retired.has(operation.id)) {
-      return null;
-    }
-
-    const id = hostOf(operation.id);
-    const said = adopting.get(id);
-    const widget = widgets.get(id);
-    const forwarded = {
-      ...operation,
-      id
-    };
-    switch (operation.op) {
-      case OpKind.CREATE: {
-        if (said) {
-          return null;
+  const id = nameOf(element.id);
+  return id === element.id
+    ? frame
+    : {
+        ...frame,
+        data: {
+          ...element.data,
+          id
         }
-
-        widgets.set(id, {
-          attributes: new Map(),
-          events: new Set(),
-          children: NO_CHILDREN
-        });
-        return forwarded;
-      }
-
-      case OpKind.SET: {
-        const value = JSON.stringify(operation.value);
-        const isKnown = widget?.attributes.get(operation.name) === value;
-        said?.attributes.add(operation.name);
-        widget?.attributes.set(operation.name, value);
-        return said && isKnown ? null : forwarded;
-      }
-
-      case OpKind.UNSET: {
-        widget?.attributes.delete(operation.name);
-        return forwarded;
-      }
-
-      case OpKind.LISTEN: {
-        const isKnown = widget?.events.has(operation.event);
-        said?.events.add(operation.event);
-        widget?.events.add(operation.event);
-        return said && isKnown ? null : forwarded;
-      }
-
-      case OpKind.UNLISTEN: {
-        widget?.events.delete(operation.event);
-        return forwarded;
-      }
-
-      case OpKind.CHILDREN: {
-        const children = operation.children.map(hostOf);
-        const value = JSON.stringify(children);
-        const isKnown = widget?.children === value;
-        if (said) {
-          said.hasChildren = true;
-        }
-
-        if (widget) {
-          widget.children = value;
-        }
-
-        return said && isKnown
-          ? null
-          : {
-              ...operation,
-              id,
-              children
-            };
-      }
-
-      case OpKind.DISPOSE: {
-        widgets.delete(id);
-        appIds.delete(id);
-        hostIds.delete(operation.id);
-        return forwarded;
-      }
-    }
-  }
-
-  // What a kept widget had that its new element never mentioned.
-  function leftovers() {
-    const operations: Operation[] = [];
-    for (const [id, said] of adopting) {
-      const widget = widgets.get(id);
-      if (!widget) {
-        continue;
-      }
-
-      for (const name of [...widget.attributes.keys()].filter(name => !said.attributes.has(name))) {
-        widget.attributes.delete(name);
-        operations.push({
-          op: OpKind.UNSET,
-          id,
-          name
-        });
-      }
-
-      for (const event of [...widget.events].filter(event => !said.events.has(event))) {
-        widget.events.delete(event);
-        operations.push({
-          op: OpKind.UNLISTEN,
-          id,
-          event
-        });
-      }
-
-      const hasLostChildren = !said.hasChildren && widget.children !== NO_CHILDREN;
-      if (hasLostChildren) {
-        widget.children = NO_CHILDREN;
-        operations.push({
-          op: OpKind.CHILDREN,
-          id,
-          children: []
-        });
-      }
-    }
-
-    return operations;
-  }
-
-  function commit({ ops, root }: Commit) {
-    const translated = ops.flatMap(operation => translate(operation) ?? []);
-    const rest = leftovers();
-    adopting.clear();
-    return {
-      ops: [...translated, ...rest],
-      ...(root && {
-        root: {
-          surface: root.surface,
-          id: root.id === NO_ROOT ? root.id : hostOf(root.id)
-        }
-      })
-    };
-  }
-
-  return {
-    adopt,
-    outgoing(frame: RequestFrame) {
-      if (frame.type === MessageType.COMMIT) {
-        return {
-          ...frame,
-          data: jsonSchema.parse(commit(commitSchema.parse(frame.data)))
-        };
-      }
-
-      return NAMES_AN_ELEMENT.has(frame.type)
-        ? renamed({
-            frame,
-            nameOf: hostOf
-          })
-        : frame;
-    },
-    incoming: (frame: RequestFrame) =>
-      frame.type === MessageType.EVENT
-        ? renamed({
-            frame,
-            nameOf: id => appIds.get(id) ?? id
-          })
-        : frame,
-    reset() {
-      hostIds.clear();
-      appIds.clear();
-      retired.clear();
-      widgets.clear();
-      adopting.clear();
-    }
-  };
+      };
 }
 
 /**
- * Wraps the development link so a redrawn component's elements can take over the widgets of the ones before.
+ * Wraps the development link so that what the host shows outlives what drew it: a redrawn component's elements take
+ * over the widgets of the ones before, and so does a whole new run of the plugin, embeds included.
  *
- * @param link - The link to the IDE.
- * @returns The link to run the plugin on, and `adopt`, which takes the pairs of a redraw before its commit is sent.
+ * @param options - The link to the IDE, and what the host holds already, when an earlier process drew it.
+ * @returns The link to run the plugin on; `adopt`, which takes the pairs of a redraw before its commit is sent;
+ *   `handOver`, to call before a run stops, which keeps its teardown from the host; and `settle`, to call once the next
+ *   one runs.
  * @example
- *   const { transport, adopt } = createAdoptingTransport(link);
+ *   const { transport, adopt, handOver, settle } = createAdoptingTransport({ link });
  */
-export function createAdoptingTransport(link: Transport<Frame>) {
-  const translation = createTranslation();
+export function createAdoptingTransport({
+  link,
+  mirror = createMirror()
+}: {
+  link: Transport<Frame>;
+  mirror?: HostMirror | undefined;
+}) {
+  const translation = createTranslation(mirror);
+  const embeds = createKeptEmbeds(mirror);
+  /** What names an element the host has not been given yet. */
+  let deferred: RequestFrame[] = [];
+  let listener: TransportListener | null = null;
+  let isLeaving = false;
+  const frames = createOwnFrames(() => listener);
+  const { ownFrame, tell } = frames;
+
+  function sendElementMessage(frame: RequestFrame) {
+    link.send(
+      renamed({
+        frame,
+        nameOf: translation.hostOf
+      })
+    );
+  }
+
+  const handover = createHandover({
+    mirror,
+    translation,
+    onDrawn({ commits, kept }) {
+      for (const commit of commits) {
+        link.send(
+          ownFrame({
+            type: MessageType.COMMIT,
+            data: commit
+          })
+        );
+      }
+
+      for (const frame of deferred) {
+        sendElementMessage(frame);
+      }
+
+      deferred = [];
+      for (const host of kept) {
+        for (const [name, payload] of mirror.reports.get(host) ?? []) {
+          tell(
+            ownFrame({
+              type: MessageType.EVENT,
+              data: {
+                id: translation.appOf(host),
+                name,
+                payload
+              }
+            })
+          );
+        }
+      }
+    }
+  });
+
+  function commit(frame: RequestFrame) {
+    const { ops, root } = commitSchema.parse(frame.data);
+    const named: Commit = {
+      ops,
+      ...(root && {
+        root: {
+          surface: embeds.hostName(root.surface),
+          id: root.id
+        }
+      })
+    };
+    if (handover.isHolding) {
+      handover.hold(named);
+      return;
+    }
+
+    const translated = translation.operations(named.ops);
+    const hostRoot = named.root && {
+      surface: named.root.surface,
+      id: named.root.id === NO_ROOT ? NO_ROOT : translation.hostOf(named.root.id)
+    };
+    if (hostRoot) {
+      mirror.roots.set(hostRoot.surface, hostRoot.id);
+    }
+
+    link.send({
+      ...frame,
+      data: jsonSchema.parse({
+        ops: translated,
+        ...(hostRoot && {
+          root: hostRoot
+        })
+      })
+    });
+  }
+
+  const traffic = createEmbedTraffic({
+    link,
+    mirror,
+    embeds,
+    handover,
+    frames
+  });
+
+  function outgoing(frame: RequestFrame) {
+    // A run that is leaving takes nothing off the screen: the next one reconciles into it
+    const isTeardown = frame.type === MessageType.COMMIT || frame.type === MessageType.DISPOSE_EMBED;
+    if (isLeaving && isTeardown) {
+      return;
+    }
+
+    if (frame.type === MessageType.COMMIT) {
+      commit(frame);
+    } else if (frame.type === MessageType.EMBED_SURFACE) {
+      traffic.place(frame);
+    } else if (frame.type === MessageType.MOVE_EMBED) {
+      traffic.move(frame);
+    } else if (frame.type === MessageType.DISPOSE_EMBED) {
+      traffic.dispose(frame);
+    } else if (!NAMES_AN_ELEMENT.has(frame.type)) {
+      link.send(frame);
+    } else if (handover.isHolding) {
+      deferred.push(frame);
+    } else {
+      sendElementMessage(frame);
+    }
+  }
+
+  function noteReport(frame: RequestFrame) {
+    const element = elementId(frame.data);
+    const name = element?.data["name"];
+    const payload = element?.data["payload"];
+    const isReport = typeof name === "string" && REPORTS.has(name) && payload !== undefined;
+    if (!element || !isReport) {
+      return;
+    }
+
+    const byName = mirror.reports.get(element.id) ?? new Map();
+    mirror.reports.set(element.id, byName.set(name, payload));
+  }
+
+  /** The frame as the running plugin must hear it, or nothing when it is not for it. */
+  function incoming(frame: RequestFrame) {
+    if (frame.type === MessageType.EVENT) {
+      noteReport(frame);
+      return renamed({
+        frame,
+        nameOf: translation.appOf
+      });
+    }
+
+    const isOpened = frame.type === MessageType.SURFACE_OPENED;
+    const isClosed = frame.type === MessageType.SURFACE_CLOSED;
+    const surface = surfaceSchema.safeParse(frame.data).data?.surface;
+    const isAboutSurface = surface !== undefined && (isOpened || isClosed);
+    if (!isAboutSurface) {
+      return frame;
+    }
+
+    const isOrphan = embeds.isOrphan(surface);
+    if (isClosed) {
+      embeds.closed(surface);
+      handover.forget(surface);
+    }
+
+    if (isOrphan) {
+      return null;
+    }
+
+    const name = embeds.appName(surface);
+    return name === surface
+      ? frame
+      : {
+          ...frame,
+          data: {
+            surface: name
+          }
+        };
+  }
+
   const transport: Transport<Frame> = {
     send(frame) {
       const request = requestFrameSchema.safeParse(frame);
-      link.send(request.success ? translation.outgoing(request.data) : frame);
+      if (request.success) {
+        outgoing(request.data);
+        return;
+      }
+
+      if (!isOwnId(frame.id)) {
+        link.send(frame);
+      }
     },
-    listen(listener) {
-      // A new run numbers its elements from the start
-      translation.reset();
+    listen(next) {
+      listener = next;
+      isLeaving = false;
+      deferred = [];
+      translation.restart();
+      traffic.restart();
+      handover.begin();
       return link.listen({
         message(value) {
           const request = requestFrameSchema.safeParse(value);
-          const translated = request.success ? translation.incoming(request.data) : undefined;
-          // The frame as it came, unless an id in it was translated
-          const isRenamed = translated !== request.data;
-          listener.message(isRenamed ? jsonSchema.parse(translated) : value);
+          if (!request.success) {
+            const response = responseFrameSchema.safeParse(value);
+            const isAnswerToOwn = response.success && isOwnId(response.data.id);
+            if (response.success) {
+              traffic.answered(response.data);
+            }
+
+            if (!isAnswerToOwn) {
+              next.message(value);
+            }
+
+            return;
+          }
+
+          const translated = incoming(request.data);
+          if (translated) {
+            // The frame as it came, unless something in it was translated
+            next.message(translated === request.data ? value : jsonSchema.parse(translated));
+          }
         },
-        malformed: reason => listener.malformed(reason),
-        closed: () => listener.closed()
+        malformed: reason => next.malformed(reason),
+        closed: () => next.closed()
       });
     }
   };
+
   return {
     transport,
-    adopt: translation.adopt
+    adopt: translation.adopt,
+    handOver() {
+      isLeaving = true;
+      handover.clear();
+    },
+    settle() {
+      setTimeout(traffic.removeUnclaimed, EMBED_CLAIM_LIMIT_MS).unref();
+    }
   };
 }
