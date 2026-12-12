@@ -17,8 +17,10 @@ use crate::urls::{decode, module_of, DEPENDENCIES, FILES, MODULES};
 use crate::wire::PageMessage;
 
 mod content;
+mod pool;
 
 use content::{bootstrap, content_type, JAVASCRIPT};
+use pool::{Pool, Streams};
 
 const CLIENT: &str = include_str!("../../browser/client.js");
 const MOUNTS: &str = include_str!("../../browser/mounts.js");
@@ -28,7 +30,8 @@ const CLIENT_PATH: &str = "/@web-hot/client.js";
 const EVENTS_PATH: &str = "/@web-hot/events";
 const MESSAGE_PATH: &str = "/@web-hot/message";
 /// Writing is what finds a browser that left.
-const KEEP_ALIVE: Duration = Duration::from_secs(1);
+const KEEP_ALIVE: Duration = Duration::from_secs(5);
+const UNAVAILABLE: u16 = 503;
 const MESSAGE_LIMIT: u64 = 64 * 1024;
 /// The web views of VS Code, besides pages this server or another local one serves.
 const ORIGINS: [&str; 3] = [
@@ -78,22 +81,49 @@ fn addresses(app: &App) -> Vec<String> {
 }
 
 /// Listens on the loopback addresses, or with `--remote` on the one it names; requests are
-/// answered on threads of their own.
+/// answered on a fixed set of threads, and each event stream (a browser holds it open) on one of
+/// its own, as many as `MAX_STREAMS` at once.
 pub(crate) fn listen(app: &Arc<App>) -> Result<()> {
+    let pool = {
+        let app = Arc::clone(app);
+        Arc::new(Pool::new(pool::workers(), move |request| {
+            answer(&app, request);
+        }))
+    };
+    let streams = Streams::default();
     for address in addresses(app) {
         let server = Server::http(&address).map_err(|reason| Error::Listen {
             address,
             reason: reason.to_string(),
         })?;
         let app = Arc::clone(app);
+        let pool = Arc::clone(&pool);
+        let streams = streams.clone();
         thread::spawn(move || {
             for request in server.incoming_requests() {
-                let app = Arc::clone(&app);
-                thread::spawn(move || answer(&app, request));
+                dispatch(&app, &pool, &streams, request);
             }
         });
     }
     Ok(())
+}
+
+/// Hands a request to the pool, or an event stream to a thread of its own while there is room.
+fn dispatch(app: &Arc<App>, pool: &Pool<Request>, streams: &Streams, request: Request) {
+    let is_events = request.url().split('?').next() == Some(EVENTS_PATH);
+    if !is_events {
+        pool.submit(request);
+        return;
+    }
+    let Some(place) = streams.take() else {
+        let _ = request.respond(Response::empty(UNAVAILABLE));
+        return;
+    };
+    let app = Arc::clone(app);
+    thread::spawn(move || {
+        answer(&app, request);
+        drop(place);
+    });
 }
 
 fn header_of<'a>(request: &'a Request, name: &'static str) -> Option<&'a str> {
