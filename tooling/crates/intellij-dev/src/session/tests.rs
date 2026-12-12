@@ -297,17 +297,16 @@ fn a_run_handed_over_again_and_again_leaves_exactly_one_live_program() {
         thread::sleep(LOG_POLL);
     }
     // The ones that handed over must have gone, leaving the latest
-    let mut live = 0;
-    loop {
-        live = live_programs(workspace.folder.path());
+    let live = loop {
+        let live = live_programs(workspace.folder.path());
         let is_settled = live == 1;
         let is_late = started.elapsed() > PATIENCE;
         let is_over = is_settled || is_late;
         if is_over {
-            break;
+            break live;
         }
         thread::sleep(LOG_POLL);
-    }
+    };
     assert_eq!(live, 1, "log: {:?}", workspace.log());
     events.send(Event::InputEnded).unwrap();
     assert_code(handle, ExitCode::from(LEAF_CODE));
