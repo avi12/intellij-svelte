@@ -10,7 +10,7 @@ export const ModuleFormat = {
 } as const;
 
 /** What a run uses when neither the environment nor the config says. */
-export const DEFAULT_MODULE_FORMAT = ModuleFormat.FUNCTION;
+export const DEFAULT_MODULE_FORMAT = ModuleFormat.ESM;
 
 /**
  * The format this run uses, for the server's `--module-format` and the runtime's loader alike.
