@@ -12,6 +12,7 @@ import {
   OPTIONAL_DESCRIPTOR,
   PLATFORM_MODULE,
   stickyNotificationGroupId,
+  TERMINAL_PLUGIN,
   TEST_RUNNER_MODULE
 } from "#src/pipeline/host/host-contract.js";
 import type { BuildPlan } from "#src/pipeline/plan.js";
@@ -71,7 +72,7 @@ export function renderPluginXml({
       lines: declared?.lines ?? [],
       contract: {
         platformModule: PLATFORM_MODULE,
-        optionalModules: [JCEF_MODULE, TEST_RUNNER_MODULE],
+        optionalModules: [JCEF_MODULE, TEST_RUNNER_MODULE, TERMINAL_PLUGIN],
         optionalDescriptor: OPTIONAL_DESCRIPTOR,
         surfaceOpenerClass: DEV_SURFACE_OPENER_CLASS
       }

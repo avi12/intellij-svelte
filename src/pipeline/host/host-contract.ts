@@ -79,6 +79,12 @@ export const TEST_RUNNER_MODULE = "com.intellij.platform.testRunner";
  */
 export const JCEF_MODULE = "com.intellij.modules.jcef";
 
+/**
+ * The IDE's terminal. A plugin that imports `intellij-svelte/terminal` depends on it optionally, and its host compiles
+ * against it (`host/build.gradle.kts` picks `src/terminal` then): a plugin that never imports it never needs it.
+ */
+export const TERMINAL_PLUGIN = "org.jetbrains.plugins.terminal";
+
 /** The Gradle property that marks a development run: the host then opens the first tool window of the loaded descriptor. */
 export const OPEN_SURFACE_PROPERTY = "intellij.svelte.open";
 /** The host project's resources folder, from which a development run applies an edited theme live. */

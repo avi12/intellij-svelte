@@ -1,4 +1,4 @@
-import { JCEF_MODULE } from "#src/pipeline/host/host-contract.js";
+import { JCEF_MODULE, TERMINAL_PLUGIN } from "#src/pipeline/host/host-contract.js";
 
 /**
  * The IDE plugins and modules a component of the library needs, by where the
@@ -9,7 +9,14 @@ import { JCEF_MODULE } from "#src/pipeline/host/host-contract.js";
 const COMPONENT_REQUIREMENTS: readonly {
   module: string;
   plugin: string;
+  /** The host compiles against the plugin's classes (a bundled plugin of `gradle.properties`). */
+  isCompiledAgainst?: boolean;
 }[] = [
+  {
+    module: "/terminal/terminal.js",
+    plugin: TERMINAL_PLUGIN,
+    isCompiledAgainst: true
+  },
   {
     module: "/components/display/WebView.svelte",
     plugin: JCEF_MODULE
@@ -32,9 +39,28 @@ const COMPONENT_REQUIREMENTS: readonly {
  */
 export function requiredPlugins(moduleIds: readonly string[]) {
   const normalised = moduleIds.map(id => id.replaceAll("\\", "/"));
-  return COMPONENT_REQUIREMENTS.filter(({ module }) => normalised.some(id => id.endsWith(module))).map(
-    ({ plugin }) => plugin
-  );
+  return [
+    ...new Set(
+      COMPONENT_REQUIREMENTS.filter(({ module }) => normalised.some(id => id.endsWith(module))).map(
+        ({ plugin }) => plugin
+      )
+    )
+  ];
+}
+
+/**
+ * Names the IDE plugins the host must compile against for what the bundle reaches.
+ *
+ * @param moduleIds - The modules the plugin's bundle holds.
+ * @returns The ids of those plugins, once each.
+ * @example
+ *   const bundled = compiledPlugins(moduleIds); // ["org.jetbrains.plugins.terminal"] once the terminal is imported
+ */
+export function compiledPlugins(moduleIds: readonly string[]) {
+  const required = new Set(requiredPlugins(moduleIds));
+  return COMPONENT_REQUIREMENTS.filter(
+    ({ plugin, isCompiledAgainst }) => isCompiledAgainst === true && required.has(plugin)
+  ).map(({ plugin }) => plugin);
 }
 
 /** The module that loads the devices addon, which a bundle holds only when the plugin imports the devices. */

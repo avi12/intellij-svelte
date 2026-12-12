@@ -27,7 +27,7 @@ import { writeDevelopmentEntry } from "./bundle/development-entry.ts";
 import { renderDevelopmentEntryModule, renderEntryModule } from "./bundle/entry-module.ts";
 import { copyProjectFiles } from "./bundle/project-files.ts";
 import { renderProjectGate } from "./checks/project-gate.ts";
-import { isDevicesAddonNeeded, isGpuAddonNeeded, requiredPlugins } from "./checks/requirements.ts";
+import { compiledPlugins, isDevicesAddonNeeded, isGpuAddonNeeded, requiredPlugins } from "./checks/requirements.ts";
 import { discoverEntrypoints } from "./discover.ts";
 import {
   BUNDLE_DIRECTORY,
@@ -279,7 +279,13 @@ export async function prepareProject({
     declared: {
       ...declared,
       files: descriptor.declaredFiles,
-      bundledPlugins: [...new Set([...declared.bundledPlugins, ...plan.flatMap(kind => kind.bundledPlugins)])],
+      bundledPlugins: [
+        ...new Set([
+          ...declared.bundledPlugins,
+          ...plan.flatMap(kind => kind.bundledPlugins),
+          ...compiledPlugins(moduleIds)
+        ])
+      ],
       pluginDependencies: plugins
     },
     pluginXml: split?.pluginXml ?? descriptor.pluginXml,

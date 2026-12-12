@@ -7,6 +7,7 @@ export const PUBLIC_ENTRIES = [
   "./components",
   "./ide",
   "./enums",
+  "./terminal",
   "./settings",
   "./web-apis",
   "./web-apis/devices",

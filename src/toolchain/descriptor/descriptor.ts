@@ -13,6 +13,7 @@ import {
   DEV_SURFACE_OPENER_CLASS,
   JCEF_MODULE,
   OPTIONAL_DESCRIPTOR,
+  TERMINAL_PLUGIN,
   TEST_RUNNER_MODULE,
   USER_CLASSPATH_FILE,
   VCS_MODULE
@@ -35,7 +36,7 @@ export const ContributionKind = {
 const CONTRACT = {
   optionalDescriptor: OPTIONAL_DESCRIPTOR,
   // What a development run always depends on optionally, as an entrypoint may need it from one edit to the next
-  optionalModules: [VCS_MODULE, JCEF_MODULE, TEST_RUNNER_MODULE],
+  optionalModules: [VCS_MODULE, JCEF_MODULE, TEST_RUNNER_MODULE, TERMINAL_PLUGIN],
   platformPlugin: PLATFORM_PLUGIN,
   surfaceOpenerClass: DEV_SURFACE_OPENER_CLASS,
   userClassPathFile: USER_CLASSPATH_FILE

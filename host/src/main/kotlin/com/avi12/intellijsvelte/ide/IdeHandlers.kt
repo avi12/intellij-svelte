@@ -26,6 +26,7 @@ import com.avi12.intellijsvelte.secrets.secretHandlers
 import com.avi12.intellijsvelte.settings.settingsHandlers
 import com.avi12.intellijsvelte.statusbar.statusBarHandlers
 import com.avi12.intellijsvelte.templates.templateHandlers
+import com.avi12.intellijsvelte.terminal.terminalHandlers
 import com.avi12.intellijsvelte.tree.syntaxTreeHandlers
 import com.avi12.intellijsvelte.ui.widgets.canvas.canvasHandlers
 import com.avi12.intellijsvelte.web.badge.badgeHandlers
@@ -91,5 +92,6 @@ internal fun ideHandlers(context: IdeContext): Map<String, IdeHandler> =
     context.offscreenHandlers(),
     context.pictureInPictureHandlers(),
     context.printingHandlers(),
-    context.panelsHandlers()
+    context.panelsHandlers(),
+    context.terminalHandlers()
   ).fold(emptyMap()) { handlers, area -> handlers + area }

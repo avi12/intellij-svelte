@@ -251,4 +251,12 @@ internal object MessageType {
   const val DEBUG_ENDED = "debugEnded"
 
   const val PREVIEWS = "previews"
+
+  const val CREATE_TERMINAL = "createTerminal"
+  const val LIST_TERMINALS = "listTerminals"
+  const val SHOW_TERMINAL = "showTerminal"
+  const val SEND_TERMINAL_TEXT = "sendTerminalText"
+  const val CLOSE_TERMINAL = "closeTerminal"
+  const val TERMINAL_EXITED = "terminalExited"
+  const val TERMINAL_CLOSED = "terminalClosed"
 }

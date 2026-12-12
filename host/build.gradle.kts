@@ -101,6 +101,17 @@ kotlin {
   if ("com.intellij.css" in bundled) {
     sourceSets.main { kotlin.srcDir("src/css/kotlin") }
   }
+  // `src/terminal` is the Terminal tool window of a plugin that imports `intellij-svelte/terminal` (the build then
+  // compiles against the terminal plugin); `src/noterminal` says how to get it
+  val terminalSources =
+    if ("org.jetbrains.plugins.terminal" in
+      bundled
+    ) {
+      "src/terminal/kotlin"
+    } else {
+      "src/noterminal/kotlin"
+    }
+  sourceSets.main { kotlin.srcDir(terminalSources) }
   // `scripts/extensions/compile-sample.ts` points this at classes it generated, to prove the generator compiles
   providers.gradleProperty("extensionSample").orNull?.let { sample -> sourceSets.main { kotlin.srcDir(sample) } }
   jvmToolchain(24)
@@ -227,6 +238,8 @@ detekt {
     "src/css/kotlin",
     "src/jcef/kotlin",
     "src/nojcef/kotlin",
+    "src/terminal/kotlin",
+    "src/noterminal/kotlin",
     "src/split"
   )
 }
