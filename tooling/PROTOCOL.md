@@ -306,11 +306,15 @@ rewritten, and `--no-hot-fields` turns the rewrite off.
   class carries the constructor statement that stores it, moved into a hidden nest mate of the owner, which runs on a
   living object at the swap (see "Objects that live" below), or on its first read of the field if that comes first. A
   constructor parameter the statement reads is read back from the field that kept it; a field only a parameter gives (a
-  constructor property added or retyped) has no value for living objects, so its class waits rather than read null
-- The statement cannot be moved, and the class waits as any reshaped one does, saying why, when it reads a parameter no
-  field kept or a local of the constructor, shares a branch, loop or `try` with other statements, is assigned more
-  than once, differs between constructors, or uses a member the class inherits
-- Private static fields, which are those of an `object`, a companion and a file, move too: a `getstatic` or `putstatic`
+  constructor property added or retyped) has no value for living objects
+- A statement that cannot be moved (it reads a parameter no field kept or a local of the constructor, shares a branch,
+  loop or `try` with other statements, is assigned more than once, differs between constructors, or uses a member the
+  class inherits) does not hold the class. Living objects start with the default of the type (null, zero, false) and
+  `dev` says so in a note, naming the class, the field and why; a type that allows no null (a Kotlin reference without
+  `?`) is said to fail where it is read until the object is made again. An object made after the swap has the value
+- Private static fields, which are those of an `object`, a companion and a file (including a `by` property's
+  `x$delegate` and the array Kotlin keeps of delegated properties, whose name carries a hash of the class so that a
+  build that changes the class has it made again), and the public `Companion` and `INSTANCE` fields, move too: a `getstatic` or `putstatic`
   becomes a call of the field's accessor (`()T` and `(T)V`), and the slot keeps the value on the class (a
   `ClassValue`). A static field added later is given the statement `<clinit>` stores it with, on its first read. A
   class keeps the class initializer it runs with: one the build adds is left out, and one it drops stays empty
@@ -349,7 +353,7 @@ rewritten, and `--no-hot-fields` turns the rewrite off.
   late static field is. `values`, `valueOf`, `entries` and every read of it first append it to the enum's values, with the
   next ordinal whatever the sources' order is, so the constants that live keep theirs. Each `$WhenMappings` table over
   that enum comes as a new class. An `EnumMap` or `EnumSet` made before the swap has no room for an added constant.
-  A removed constant still waits
+  A removed constant waits (see "What waits")
 - A class that runs may gain a constructor, or change one's signature (`fields/methods/ctor.rs`, runtime
   `HotConstructors`). The JVM cannot add one, so the class loses the new `<init>` and its construction sites change in
   place: `new C; dup; args; invokespecial C.<init>(d)` becomes a null, the `dup` and a call of a generated factory
@@ -362,8 +366,28 @@ rewritten, and `--no-hot-fields` turns the rewrite off.
   on them, and `dev` says so. Stays as before (the class is renamed when it holds no state, else it waits): a constructor
   the platform calls (a class a contribution names), a `super(..)` or `this(..)` call of a constructor the class keeps or
   that a subclass makes, a branch, handler or stack map frame before the super call, an enum, an abstract class
+- A member whose visibility changed keeps the running one in the class the JVM gets (it checks visibility only when a
+  use is linked, and every use is swapped with it)
+- A `$WhenMappings` table that gained or lost a mapping comes as a new class, as a table over a grown enum does
 - A build is brought up to date for classes an older rewrite made: a field the running class still holds itself (a
   private static field, before statics moved) stays in its class, and is not moved
+
+### What applies live, and what waits
+
+`cargo test -p host-hot corpus -- --ignored` (`bun run verify:hotswap`) compiles each pair below with the host's
+Kotlin version and asks the planner for no held class; it is the list of record, in `jvm/classes/corpus/`. Every kind
+is live except:
+
+| Kind of edit                                                                                                                                                                                          | Outcome                                                                                                                                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Body, method, field, property, delegate, constructor, data class, sealed, interface, abstract, nested, lambda, inline, object, file, annotation, generic, rename, move, delete, suspend, synchronized | live                                                                                                                                                                                                                       |
+| A field whose first value cannot be replayed                                                                                                                                                          | live; living objects start null or zero, with a note                                                                                                                                                                       |
+| A constructor, `init` block or default argument added                                                                                                                                                 | live (factory, group)                                                                                                                                                                                                      |
+| Removing an enum constant, or changing an enum's constructor                                                                                                                                          | waits. The class initializer makes the constants once and the JVM cannot remove a static field or add a constructor. `dev` says "is an enum, whose constants the class initializer makes once", and the step is to restart |
+| A class that is `Serializable` or reads `xmlb` annotations gains a field                                                                                                                              | waits: the platform reads its fields by name                                                                                                                                                                               |
+
+A swap is one JVMTI `RedefineClasses` call over every changed class, which HotSpot verifies as a whole before it
+applies any, so a refused batch leaves the running classes as they were; the classes it defines first stay unused.
 
 ### Anonymous classes
 
