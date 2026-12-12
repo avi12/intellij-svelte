@@ -2937,6 +2937,7 @@ type Config = {
   prebuild?: string; // A command run in the project folder before `prepare`, `build` and `dev` generate anything (web pages, shared bundles); `dev` runs it once, at start.
   watch?: readonly string[]; // Folders beside the project (relative to it) whose sources the plugin imports, such as a `shared/` folder: `dev` generates the host again when a file in one changes. (default: [])
   splitMode?: boolean; // Remote development in split mode: the screen runs on the user's machine while the app and the project stay on the host, so typing and clicking in the plugin's UI do not wait for the network. `false` by default.
+  moduleFormat?: "function" | "esm"; // How `dev` holds the plugin's modules: `function` (the default) calls each as a function, so one that was replaced is freed; `esm` imports each by URL, which Node never unloads, so a long session grows with every edit. The environment variable `INTELLIJ_SVELTE_MODULE_FORMAT` wins over this.
   outDir?: string; // The folder the build writes to. (default: ".intellij-svelte")
   bridge?: { allowInternal?: boolean | undefined; classes?: readonly string[] | undefined; }; // The reflective bridge: whether `@ApiStatus.Internal` members may be called, and classes to write typings for.
   java?: { dependencies?: readonly string[] | undefined; jars?: readonly string[] | undefined; sources?: string | undefined; repositories?: readonly string[] | undefined; }; // Java and Kotlin code the plugin calls through the bridge: Maven dependencies, jars, its own sources.

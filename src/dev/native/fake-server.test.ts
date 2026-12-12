@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { after, describe, it } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
+import "#src/dev/native/es-module-format.js";
 import {
   COUNTER,
   FIXTURE,
@@ -18,12 +19,9 @@ import {
 } from "#src/dev/native/fixtures/fake-runtime.js";
 import { reachableClasses } from "#src/dev/native/fixtures/reachable-classes.js";
 
-import { ModuleFormat, moduleFormat } from "./module-format.ts";
 import { NativeMessageType } from "./protocol.ts";
 
-const FUNCTION_FORMAT_SKIP = "this fake server sends ES modules, which the function format does not run";
-
-describe("the runtime", { skip: moduleFormat() === ModuleFormat.FUNCTION ? FUNCTION_FORMAT_SKIP : false }, () => {
+describe("the runtime", () => {
   const runtime = startRuntime();
   after(() => runtime.stop());
 

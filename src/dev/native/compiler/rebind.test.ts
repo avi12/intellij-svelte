@@ -8,7 +8,7 @@ import * as compiler from "svelte/compiler";
 import { z } from "zod";
 
 import { applyUpdate } from "#src/dev/native/engine/swap.js";
-import { SKIP_UNDER_FUNCTION_FORMAT } from "#src/dev/native/function-format-skip.js";
+import "#src/dev/native/es-module-format.js";
 import { createModuleGraph } from "#src/dev/native/loading/module-graph.js";
 import { mountOnTree } from "#src/dom/document.js";
 import { createOpsHost } from "#src/renderer/ops-host.js";
@@ -79,93 +79,89 @@ function served({ id, source }: { id: string; source: string }) {
 const componentSchema = z.object({ default: z.custom<Parameters<typeof mountOnTree>[0]["component"]>() });
 const exportsSchema = z.object({ bump: z.custom<() => void>() });
 
-test(
-  "an edit of an imported module keeps the component and the rune state it shows",
-  { skip: SKIP_UNDER_FUNCTION_FORMAT },
-  async () => {
-    const sources = new Map([
-      [PANEL, PANEL_SOURCE],
-      [FORMAT, formatSource("first")],
-      [STORE, storeSource(1)],
-      [BOX, BOX_SOURCE]
-    ]);
-    const graph = await createModuleGraph({
-      fetchCode: async id =>
-        served({
-          id,
-          source: sources.get(id) ?? ""
-        }),
-      send() {}
-    });
-    registerHooks(graph.hooks);
-    const component = componentSchema.parse(await graph.load(PANEL)).default;
+test("an edit of an imported module keeps the component and the rune state it shows", async () => {
+  const sources = new Map([
+    [PANEL, PANEL_SOURCE],
+    [FORMAT, formatSource("first")],
+    [STORE, storeSource(1)],
+    [BOX, BOX_SOURCE]
+  ]);
+  const graph = await createModuleGraph({
+    fetchCode: async id =>
+      served({
+        id,
+        source: sources.get(id) ?? ""
+      }),
+    send() {}
+  });
+  registerHooks(graph.hooks);
+  const component = componentSchema.parse(await graph.load(PANEL)).default;
 
-    const sent: string[] = [];
-    const host = createOpsHost({
-      send: commit => sent.push(JSON.stringify(commit)),
-      schedule: flush => flush()
-    });
-    const target = host.renderer.createFragment();
-    const instance = exportsSchema.parse(
-      mountOnTree({
-        component,
-        props: {},
-        renderer: host.renderer,
-        target
-      })
+  const sent: string[] = [];
+  const host = createOpsHost({
+    send: commit => sent.push(JSON.stringify(commit)),
+    schedule: flush => flush()
+  });
+  const target = host.renderer.createFragment();
+  const instance = exportsSchema.parse(
+    mountOnTree({
+      component,
+      props: {},
+      renderer: host.renderer,
+      target
+    })
+  );
+  function shown() {
+    flushSync();
+    // Svelte hangs its dev metadata, which refers back to itself, on every node
+    return JSON.stringify(target, (key, value: unknown) =>
+      key === "parent" || key === "__svelte_meta" ? undefined : value
     );
-    function shown() {
-      flushSync();
-      // Svelte hangs its dev metadata, which refers back to itself, on every node
-      return JSON.stringify(target, (key, value: unknown) =>
-        key === "parent" || key === "__svelte_meta" ? undefined : value
-      );
-    }
-
-    instance.bump();
-    assert.match(shown(), /first title.*first 1/u);
-
-    async function edit({ id, source }: { id: string; source: string }) {
-      sources.set(id, source);
-      await applyUpdate({
-        graph,
-        boundaries: [
-          {
-            id,
-            acceptedBy: PANEL
-          }
-        ],
-        invalidated: [id],
-        modules: [
-          {
-            id,
-            code: served({
-              id,
-              source
-            })
-          }
-        ]
-      });
-    }
-
-    await edit({
-      id: FORMAT,
-      source: formatSource("second")
-    });
-    assert.match(shown(), /second title.*second 1/u);
-    // Each of these reads the constant in an effect of its own, with no state beside it
-    assert.match(shown(), /heading .*second title.*child second title/u);
-    assert.match(shown(), /branch drawn/u);
-    assert.match(shown(), /SECOND TITLE/u);
-    assert.match(shown(), /second current,second data,second index,second isStale,second made,second module/u);
-    // A spread is applied by a managed effect, not a render effect
-    assert.match(sent.join(), /second spread/u);
-
-    await edit({
-      id: STORE,
-      source: storeSource(10)
-    });
-    instance.bump();
-    assert.match(shown(), /second 2.*"11"/u);
   }
-);
+
+  instance.bump();
+  assert.match(shown(), /first title.*first 1/u);
+
+  async function edit({ id, source }: { id: string; source: string }) {
+    sources.set(id, source);
+    await applyUpdate({
+      graph,
+      boundaries: [
+        {
+          id,
+          acceptedBy: PANEL
+        }
+      ],
+      invalidated: [id],
+      modules: [
+        {
+          id,
+          code: served({
+            id,
+            source
+          })
+        }
+      ]
+    });
+  }
+
+  await edit({
+    id: FORMAT,
+    source: formatSource("second")
+  });
+  assert.match(shown(), /second title.*second 1/u);
+  // Each of these reads the constant in an effect of its own, with no state beside it
+  assert.match(shown(), /heading .*second title.*child second title/u);
+  assert.match(shown(), /branch drawn/u);
+  assert.match(shown(), /SECOND TITLE/u);
+  assert.match(shown(), /second current,second data,second index,second isStale,second made,second module/u);
+  // A spread is applied by a managed effect, not a render effect
+  assert.match(sent.join(), /second spread/u);
+
+  await edit({
+    id: STORE,
+    source: storeSource(10)
+  });
+  instance.bump();
+  assert.match(shown(), /second 2.*"11"/u);
+});

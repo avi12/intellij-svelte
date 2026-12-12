@@ -63,8 +63,8 @@ export const configSchema = z.object({
    */
   splitMode: z.boolean().optional(),
   /**
-   * How `dev` holds the plugin's modules: `function` calls each as a function, so one that was replaced
-   * is freed; `esm` (the default) imports each by URL, which Node never unloads, so a long session grows with every edit. The
+   * How `dev` holds the plugin's modules: `function` (the default) calls each as a function, so one that was replaced
+   * is freed; `esm` imports each by URL, which Node never unloads, so a long session grows with every edit. The
    * environment variable `INTELLIJ_SVELTE_MODULE_FORMAT` wins over this.
    */
   moduleFormat: z.enum(["esm", "function"]).optional(),

@@ -9,7 +9,7 @@ import * as compiler from "svelte/compiler";
 import { z } from "zod";
 
 import { applyUpdate } from "#src/dev/native/engine/swap.js";
-import { SKIP_UNDER_FUNCTION_FORMAT } from "#src/dev/native/function-format-skip.js";
+import "#src/dev/native/es-module-format.js";
 import { createModuleGraph } from "#src/dev/native/loading/module-graph.js";
 import { installStateKeeping } from "#src/dev/state/instances.js";
 import { mountOnTree } from "#src/dom/document.js";
@@ -79,68 +79,64 @@ test("the imports a script reads as it starts are the ones its effects and calls
   );
 });
 
-test(
-  "an edit of a module a component read as it started runs it again, keeping what was typed",
-  { skip: SKIP_UNDER_FUNCTION_FORMAT },
-  async () => {
-    installStateKeeping(() => {});
-    const sources = new Map([
-      [PANEL, PANEL_SOURCE],
-      [PLUGIN, pluginSource("first")]
-    ]);
-    const graph = await createModuleGraph({
-      fetchCode: async id =>
-        served({
-          id,
-          source: sources.get(id) ?? ""
-        }),
-      send() {}
-    });
-    registerHooks(graph.hooks);
-    const component = z.object({ default: z.custom<Parameters<typeof mountOnTree>[0]["component"]>() });
-    const host = createOpsHost({
-      send() {},
-      schedule: flush => flush()
-    });
-    const target = host.renderer.createFragment();
-    const instance = z.object({ type: z.custom<(text: string) => void>() }).parse(
-      mountOnTree({
-        component: component.parse(await graph.load(PANEL)).default,
-        props: {},
-        renderer: host.renderer,
-        target
-      })
+test("an edit of a module a component read as it started runs it again, keeping what was typed", async () => {
+  installStateKeeping(() => {});
+  const sources = new Map([
+    [PANEL, PANEL_SOURCE],
+    [PLUGIN, pluginSource("first")]
+  ]);
+  const graph = await createModuleGraph({
+    fetchCode: async id =>
+      served({
+        id,
+        source: sources.get(id) ?? ""
+      }),
+    send() {}
+  });
+  registerHooks(graph.hooks);
+  const component = z.object({ default: z.custom<Parameters<typeof mountOnTree>[0]["component"]>() });
+  const host = createOpsHost({
+    send() {},
+    schedule: flush => flush()
+  });
+  const target = host.renderer.createFragment();
+  const instance = z.object({ type: z.custom<(text: string) => void>() }).parse(
+    mountOnTree({
+      component: component.parse(await graph.load(PANEL)).default,
+      props: {},
+      renderer: host.renderer,
+      target
+    })
+  );
+  async function shown() {
+    await setImmediate();
+    flushSync();
+    return JSON.stringify(target, (key, value: unknown) =>
+      key === "parent" || key === "__svelte_meta" ? undefined : value
     );
-    async function shown() {
-      await setImmediate();
-      flushSync();
-      return JSON.stringify(target, (key, value: unknown) =>
-        key === "parent" || key === "__svelte_meta" ? undefined : value
-      );
-    }
-
-    instance.type("my draft");
-    assert.match(await shown(), /first name.*first status.*my draft/u);
-
-    for (const version of ["second", "third"]) {
-      await applyUpdate({
-        graph,
-        boundaries: [
-          {
-            id: PLUGIN,
-            acceptedBy: PANEL
-          }
-        ],
-        invalidated: [PLUGIN],
-        modules: [
-          {
-            id: PLUGIN,
-            code: pluginSource(version)
-          }
-        ]
-      });
-
-      assert.match(await shown(), new RegExp(`${version} name.*${version} status.*my draft`, "u"));
-    }
   }
-);
+
+  instance.type("my draft");
+  assert.match(await shown(), /first name.*first status.*my draft/u);
+
+  for (const version of ["second", "third"]) {
+    await applyUpdate({
+      graph,
+      boundaries: [
+        {
+          id: PLUGIN,
+          acceptedBy: PANEL
+        }
+      ],
+      invalidated: [PLUGIN],
+      modules: [
+        {
+          id: PLUGIN,
+          code: pluginSource(version)
+        }
+      ]
+    });
+
+    assert.match(await shown(), new RegExp(`${version} name.*${version} status.*my draft`, "u"));
+  }
+});

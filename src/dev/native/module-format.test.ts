@@ -18,10 +18,10 @@ afterEach(() => {
   }
 });
 
-test("nothing chosen means the default, which is the loader Node ships", () => {
+test("nothing chosen means the default, which frees a replaced version", () => {
   delete process.env[MODULE_FORMAT_ENV];
   assert.equal(moduleFormat(), DEFAULT_MODULE_FORMAT);
-  assert.equal(DEFAULT_MODULE_FORMAT, ModuleFormat.ESM);
+  assert.equal(DEFAULT_MODULE_FORMAT, ModuleFormat.FUNCTION);
 });
 
 test("the config chooses when the environment does not", () => {
