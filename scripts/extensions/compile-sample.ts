@@ -5,6 +5,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 
 import { IDE_HOME_VARIABLE, loadModel } from "#src/metadata/loader.js";
+import { gradleJavaHome } from "#src/pipeline/environment/java-home.js";
 import { GRADLE_WRAPPER } from "#src/pipeline/host/host-project.js";
 import { planSample } from "#src/toolchain/extensions.js";
 
@@ -93,6 +94,11 @@ const gradle = spawnSync(
   ],
   {
     cwd: hostDirectory,
+    // The IDE's own Java, as every other build of it, so this shares their Gradle daemon
+    env: {
+      ...process.env,
+      JAVA_HOME: gradleJavaHome({ ideHome }) ?? process.env["JAVA_HOME"]
+    },
     stdio: "inherit",
     shell: true
   }
