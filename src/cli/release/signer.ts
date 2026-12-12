@@ -40,14 +40,10 @@ async function downloadSigner() {
   return CACHED_SIGNER;
 }
 
-/** `JAVA_HOME` when it is new enough, else the IDE's own Java, else the `java` on the PATH. */
+/** The IDE's own Java, else `JAVA_HOME`, else the `java` on the PATH. */
 function javaCommand(ide: string | undefined) {
   const current = process.env["JAVA_HOME"];
-  const home =
-    gradleJavaHome({
-      javaHome: current,
-      ideHome: tryResolveIdeHome(ide)?.home
-    }) ?? current;
+  const home = gradleJavaHome({ ideHome: tryResolveIdeHome(ide)?.home }) ?? current;
   return home === undefined ? "java" : path.join(home, "bin", "java");
 }
 

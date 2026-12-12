@@ -41,14 +41,10 @@ fn runs_gradle(home: &str) -> Result<bool> {
     Ok(java_release(home)?.is_some_and(|release| release >= OLDEST_GRADLE_JAVA))
 }
 
-/// `JAVA_HOME` when Gradle runs on it, else the Java the IDE ships; `None` leaves the environment
-/// as it is.
-pub fn gradle_java_home(java_home: Option<&str>, ide_home: Option<&str>) -> Result<Option<String>> {
-    if let Some(current) = java_home {
-        if runs_gradle(current)? {
-            return Ok(None);
-        }
-    }
+/// The Java the IDE ships when Gradle runs on it, else `None`, which leaves the environment as it
+/// is. One Java for every build of an IDE means one Gradle daemon (a
+/// daemon serves one Java), however the shell that started the build sets `JAVA_HOME`.
+pub fn gradle_java_home(ide_home: Option<&str>) -> Result<Option<String>> {
     let Some(ide) = ide_home else {
         return Ok(None);
     };
@@ -70,20 +66,13 @@ pub fn java_release_json(input: &str) -> Result<String> {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Request {
-    java_home: Option<String>,
     ide_home: Option<String>,
 }
 
-/// `{ javaHome?, ideHome? }` to the folder to set as `JAVA_HOME`, or `null`.
+/// `{ ideHome? }` to the folder to set as `JAVA_HOME`, or `null`.
 pub fn gradle_java_home_json(input: &str) -> Result<String> {
-    let Request {
-        java_home,
-        ide_home,
-    } = from_json(input)?;
-    to_json(&gradle_java_home(
-        java_home.as_deref(),
-        ide_home.as_deref(),
-    )?)
+    let Request { ide_home } = from_json(input)?;
+    to_json(&gradle_java_home(ide_home.as_deref())?)
 }
 
 #[cfg(test)]
@@ -110,22 +99,17 @@ mod tests {
     }
 
     #[test]
-    fn gradle_runs_on_java_home_when_new_enough_else_on_the_ides_java() {
+    fn gradle_runs_on_the_ides_java_whatever_java_home_is() {
         let folder = tempfile::tempdir().unwrap();
         let root = folder.path().to_str().unwrap();
         let ide = join(&[root, "WebStorm"]);
         let bundled = join(&[&ide, "jbr"]);
-        let modern = join(&[root, "jdk-21"]);
-        let old = join(&[root, "jdk-11"]);
         install_java(&bundled, "25.0.4");
-        install_java(&modern, "21.0.9");
-        install_java(&old, "11.0.33");
-        let chosen = |java: Option<&str>, home: Option<&str>| gradle_java_home(java, home).unwrap();
 
-        assert_eq!(chosen(Some(&modern), Some(&ide)), None);
-        assert_eq!(chosen(Some(&old), Some(&ide)), Some(bundled.clone()));
-        assert_eq!(chosen(None, Some(&ide)), Some(bundled));
-        assert_eq!(chosen(Some(&old), None), None);
+        assert_eq!(gradle_java_home(Some(&ide)).unwrap(), Some(bundled));
+        assert_eq!(gradle_java_home(None).unwrap(), None);
+        let without_java = join(&[root, "NoJava"]);
+        assert_eq!(gradle_java_home(Some(&without_java)).unwrap(), None);
     }
 
     #[test]
@@ -134,6 +118,6 @@ mod tests {
         let ide = join(&[folder.path().to_str().unwrap(), "WebStorm.app"]);
         let bundled = join(&[&ide, "Contents", "jbr", "Contents", "Home"]);
         install_java(&bundled, "21.0.9");
-        assert_eq!(gradle_java_home(None, Some(&ide)).unwrap(), Some(bundled));
+        assert_eq!(gradle_java_home(Some(&ide)).unwrap(), Some(bundled));
     }
 }

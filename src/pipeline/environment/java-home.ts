@@ -21,20 +21,19 @@ export function javaRelease(home: string) {
 }
 
 /**
- * The Java to run Gradle on: `JAVA_HOME` when Gradle runs on it, else the Java the IDE ships, so a machine with no
- * JDK, or an old one, still builds the plugin.
+ * The Java to run Gradle on: the one the IDE ships, whatever `JAVA_HOME` is, so every build of an IDE shares one Gradle
+ * daemon (a daemon serves one Java) and a machine with no JDK, or an old one, still builds the plugin.
  *
- * @param options - `javaHome` is the current `JAVA_HOME`; `ideHome` the IDE being built against.
+ * @param options - `ideHome` is the IDE being built against.
  * @returns The folder to set as `JAVA_HOME`, or `undefined` to leave the environment as it is.
  * @example
- *   gradleJavaHome({ javaHome: "C:/Java/jdk-11", ideHome: "C:/WebStorm" }); // "C:/WebStorm/jbr"
- *   gradleJavaHome({ javaHome: "C:/Java/jdk-21", ideHome: "C:/WebStorm" }); // undefined
+ *   gradleJavaHome({ ideHome: "C:/WebStorm" }); // "C:/WebStorm/jbr"
+ *   gradleJavaHome({ ideHome: undefined }); // undefined
  */
-export function gradleJavaHome({ javaHome, ideHome }: { javaHome: string | undefined; ideHome: string | undefined }) {
+export function gradleJavaHome({ ideHome }: { ideHome: string | undefined }) {
   const folder = runStep({
     step: toolchain().gradleJavaHome,
     input: {
-      javaHome,
       ideHome
     },
     schema: z.string().nullable()

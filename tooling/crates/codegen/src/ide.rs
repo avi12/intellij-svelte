@@ -35,10 +35,7 @@ fn dump(root: &Path, cache: &ModelCache, ide_home: &Path, should_dump_icons: boo
     let properties = cache.dump(ide_home, should_dump_icons)?;
     let project = std::path::absolute(root.join(DUMPER_PROJECT))
         .map_err(|source| Error::Dumper(source.to_string()))?;
-    let java_home = toolchain::gradle_java_home(
-        std::env::var(JAVA_HOME).ok().as_deref(),
-        Some(&properties.ide),
-    )?;
+    let java_home = toolchain::gradle_java_home(Some(&properties.ide))?;
     let mut gradle = Command::new(project.join(GRADLE_WRAPPER));
     gradle
         .current_dir(&project)

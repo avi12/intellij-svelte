@@ -57,14 +57,11 @@ export function runGradle({
   /** Options of the task itself, each quoted for the shell. */
   taskArguments?: readonly string[];
   properties: Readonly<Record<string, string>>;
-  /** The IDE built against, whose own Java runs Gradle when `JAVA_HOME` is missing or too old. */
+  /** The IDE built against, whose own Java runs Gradle, so every build of it shares one Gradle daemon. */
   ideHome: string | undefined;
 }) {
   const flags = Object.entries(properties).map(([name, value]) => `"-P${name}=${value}"`);
-  const javaHome = gradleJavaHome({
-    javaHome: process.env["JAVA_HOME"],
-    ideHome
-  });
+  const javaHome = gradleJavaHome({ ideHome });
   const { promise, resolve, reject } = Promise.withResolvers<undefined>();
   // The wrapper is a batch file on Windows, which only a shell can start; the quotes keep a path with spaces whole.
   const gradle = spawn(

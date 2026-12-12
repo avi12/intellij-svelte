@@ -74,11 +74,7 @@ function devReport({
     properties,
     pluginName: project.properties.pluginName,
     exchange: developmentProperties(hostDirectory)[HOTSWAP_PROPERTY],
-    javaHome:
-      gradleJavaHome({
-        javaHome: process.env["JAVA_HOME"],
-        ideHome
-      }) ?? null,
+    javaHome: gradleJavaHome({ ideHome }) ?? null,
     ideHome: ideHome ?? null,
     pluginsFolder: pluginsFolder ?? null,
     testIde: testIde ?? null,
