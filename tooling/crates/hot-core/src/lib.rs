@@ -26,6 +26,7 @@ pub use error::{Error, Result};
 pub use files::graph::Boundary;
 pub use files::package::{Package, Packages};
 pub use module_id::ModuleId;
+pub use problem_feed::Source as ProblemSource;
 
 /// Returns the `JavaScript` of a served module with each import specifier, each literal dynamic one
 /// and each dependency of `import.meta.hot.accept` replaced by what `rewrite` gives: for a host
@@ -113,7 +114,31 @@ pub fn serve(
     input: impl BufRead + Send + 'static,
     output: impl Write,
 ) -> Result<()> {
-    server::serve(config, config::unfinished, input, output)
+    server::serve(config, config::unfinished, None, input, output)
+}
+
+/// [`serve`], telling the problem feed of the project (`problem-feed`) of the updates that fail
+/// under `source`'s name.
+///
+/// # Errors
+///
+/// As [`serve`].
+pub fn serve_telling(
+    config: Config,
+    source: ProblemSource,
+    input: impl BufRead + Send + 'static,
+    output: impl Write,
+) -> Result<()> {
+    server::serve(config, config::unfinished, Some(source), input, output)
+}
+
+/// The problem feed's name of a server program, for those it knows.
+fn problem_source(program: &str) -> Option<ProblemSource> {
+    match program {
+        "svelte-hot" => Some(ProblemSource::SvelteHot),
+        "web-hot" => Some(ProblemSource::WebHot),
+        _ => None,
+    }
 }
 
 /// The fingerprint of what the exported values of the `--input` files are made from (see
@@ -160,7 +185,13 @@ pub fn run_finishing(
     } else {
         cli::parse(arguments, profile).and_then(|(config, _)| {
             let input = io::BufReader::new(io::stdin());
-            server::serve(config, finish, input, io::stdout().lock())
+            server::serve(
+                config,
+                finish,
+                problem_source(program),
+                input,
+                io::stdout().lock(),
+            )
         })
     };
     let Err(error) = served else {

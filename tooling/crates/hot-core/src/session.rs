@@ -12,10 +12,12 @@ use crate::protocol::{FromHost, RequestId, ToHost};
 
 mod adopt;
 mod compile;
+mod problems;
 mod update;
 
 use adopt::Adopting;
 use compile::Compiling;
+pub(crate) use problems::Problems;
 use update::Preparing;
 
 /// Where messages to the host go: the seam between the session and whatever carries them.
@@ -46,6 +48,8 @@ pub(crate) struct Session<O> {
     has_started: bool,
     /// Commands the host has not yet reported as applied.
     unapplied: u32,
+    /// Where a failed update is told too, for coding agents; none in tests.
+    problems: Option<Problems>,
 }
 
 impl<O: Outbox> Session<O> {
@@ -65,6 +69,15 @@ impl<O: Outbox> Session<O> {
             is_restart_needed: false,
             has_started: false,
             unapplied: 0,
+            problems: None,
+        }
+    }
+
+    /// Tells `problems` of the updates that fail, and of the next one that applies.
+    pub(crate) fn telling(self, problems: Problems) -> Self {
+        Self {
+            problems: Some(problems),
+            ..self
         }
     }
 
@@ -169,10 +182,17 @@ impl<O: Outbox> Session<O> {
                 self.graph.restore_acceptance(&id, acceptance);
             }
             self.is_restart_needed |= !self.has_started;
-            eprintln!("hot-core: update failed: {}", message.unwrap_or_default());
+            let message = message.unwrap_or_default();
+            eprintln!("hot-core: update failed: {message}");
+            if let Some(problems) = self.problems.as_mut() {
+                problems.failed(&message);
+            }
             return;
         }
         self.has_started = true;
+        if let Some(problems) = self.problems.as_mut() {
+            problems.applied();
+        }
         let is_all_applied = self.unapplied == 0;
         if is_all_applied {
             self.replaced.clear();

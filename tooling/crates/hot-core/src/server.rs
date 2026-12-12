@@ -5,13 +5,15 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use problem_feed::Source;
+
 use crate::config::{Config, Finish};
 use crate::error::{Error, Result};
 use crate::files::store::ModuleStore;
 use crate::files::watch::{watch, Batch, Delivery, Watched, Watching};
 use crate::hold::Hold;
 use crate::protocol::{FromHost, RequestId, ToHost};
-use crate::session::{Outbox, Session};
+use crate::session::{Outbox, Problems, Session};
 
 /// How long an update during which nothing happens holds back the next one.
 const APPLY_TIMEOUT: Duration = Duration::from_secs(10);
@@ -39,6 +41,7 @@ impl<W: Write> Outbox for Pipe<W> {
 pub(crate) fn serve(
     config: Config,
     finish: Finish,
+    source: Option<Source>,
     input: impl BufRead + Send + 'static,
     output: impl Write,
 ) -> Result<()> {
@@ -67,6 +70,9 @@ pub(crate) fn serve(
         let _ = sender.send(Event::Host(None));
     });
     let mut session = Session::new(config.entry, store, Pipe(output));
+    if let Some(source) = source {
+        session = session.telling(Problems::start(&config.root, source));
+    }
     // A host that is taken over says what it runs instead
     if !config.is_adopting {
         session.start()?;

@@ -115,7 +115,9 @@ impl Page {
                 lines: core_output,
                 line: Vec::new(),
             };
-            if let Err(error) = hot_core::serve(config, input, output) {
+            if let Err(error) =
+                hot_core::serve_telling(config, hot_core::ProblemSource::WebHot, input, output)
+            {
                 eprintln!("web-hot: {error}");
             }
         });
