@@ -1,0 +1,7 @@
+export const first = 1, second = 2;
+export let { destructured, nested: [inner] } = source();
+export function declared() { return first; }
+export async function asynchronous() {}
+export class Declared {}
+export { first as renamed };
+export var legacy;

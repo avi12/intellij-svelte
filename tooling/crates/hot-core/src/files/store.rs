@@ -4,9 +4,10 @@
 use std::collections::{BTreeSet, HashMap};
 
 use crate::code::expand::Expander;
+use crate::code::transform::function_format::to_function_format;
 use crate::code::transform::interop::is_commonjs;
 use crate::code::transform::{transform, Language};
-use crate::config::{unfinished, Config, Defines, Finish, Profile};
+use crate::config::{unfinished, Config, Defines, Finish, ModuleFormat, Profile};
 use crate::error::{Error, Result};
 use crate::files::barrel::prune;
 use crate::files::package::Packages;
@@ -73,6 +74,7 @@ pub(crate) struct ModuleStore {
     expander: Expander,
     defines: Defines,
     profile: Profile,
+    module_format: ModuleFormat,
     entries: HashMap<ModuleId, Entry>,
     failed: BTreeSet<ModuleId>,
     inputs: Inputs,
@@ -97,6 +99,7 @@ impl ModuleStore {
             ),
             defines,
             profile: config.profile.clone(),
+            module_format: config.module_format,
             entries: HashMap::new(),
             failed: BTreeSet::new(),
             inputs: Inputs::default(),
@@ -280,7 +283,11 @@ impl ModuleStore {
         if self.profile.is_serving_dependencies {
             code = self.pruned(id, code, &mut found.imports);
         }
-        let code = (self.finish)(id, code);
+        let mut code = (self.finish)(id, code);
+        let is_function_format = self.module_format == ModuleFormat::Function;
+        if is_function_format {
+            code = to_function_format(id, &code)?;
+        }
         let expansion = expanded.map(|output| Expansion {
             input: text.to_owned(),
             language,

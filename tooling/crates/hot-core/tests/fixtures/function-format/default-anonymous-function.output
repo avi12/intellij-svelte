@@ -1,0 +1,1 @@
+__vite_ssr_exportName__("default", () => __vite_ssr_default__);const __vite_ssr_default__ = function () { return 1; };

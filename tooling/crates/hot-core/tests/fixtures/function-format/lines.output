@@ -1,0 +1,6 @@
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/project/a.js", {"importedNames":["a"]});const __vite_ssr_import_1__ = await __vite_ssr_import__("/project/b.js", {"importedNames":["b","c"]});
+
+
+
+
+throw new Error("line 6");

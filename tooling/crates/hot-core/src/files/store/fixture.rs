@@ -70,6 +70,7 @@ impl Project {
             defines: Defines::default(),
             modules: Vec::new(),
             is_adopting: false,
+            module_format: crate::config::ModuleFormat::Esm,
             profile: profile(),
         }
     }

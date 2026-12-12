@@ -1,0 +1,6 @@
+import { a } from "/project/a.js";
+import {
+  b,
+  c,
+} from "/project/b.js";
+throw new Error("line 6");

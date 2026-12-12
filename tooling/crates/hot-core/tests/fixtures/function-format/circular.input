@@ -1,0 +1,3 @@
+import { other } from "/project/b.js";
+export function early() { return other(); }
+export const late = early;

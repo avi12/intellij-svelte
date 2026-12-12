@@ -1,0 +1,3 @@
+export * from "/project/a.js";
+export * as namespace from "/project/b.js";
+export { x, y as z, default as other } from "/project/c.js";

@@ -125,6 +125,7 @@ impl App {
             defines: self.args.defines.clone(),
             modules: Vec::new(),
             is_adopting: false,
+            module_format: hot_core::ModuleFormat::Esm,
             profile: profile(&self.args.compiled),
         };
         let index = pages.len();

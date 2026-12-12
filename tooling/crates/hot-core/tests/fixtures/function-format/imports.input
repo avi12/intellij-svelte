@@ -1,0 +1,13 @@
+import fallback, { a, b as renamed, "string name" as quoted } from "/project/dep.js";
+import * as everything from "/project/all.js";
+import "/project/side-effect.js";
+import { fs } from "node:fs";
+import data from "/project/data.json" with { type: "json" };
+console.log(fallback, a, renamed, quoted, everything.x, fs, data);
+a();
+a`tag`;
+new renamed();
+const object = { a, renamed };
+function shadow(a) { return a + 1; }
+{ const renamed = 2; console.log(renamed); }
+export { a as exposed };

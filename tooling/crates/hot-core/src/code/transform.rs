@@ -14,6 +14,7 @@ use crate::config::Defines;
 use crate::error::{Error, Result};
 use crate::module_id::ModuleId;
 
+pub(crate) mod function_format;
 pub(crate) mod interop;
 pub(crate) mod live;
 mod rewrite;

@@ -1,0 +1,7 @@
+__vite_ssr_exportName__("first", () => first);__vite_ssr_exportName__("second", () => second);__vite_ssr_exportName__("destructured", () => destructured);__vite_ssr_exportName__("inner", () => inner);__vite_ssr_exportName__("declared", () => declared);__vite_ssr_exportName__("asynchronous", () => asynchronous);__vite_ssr_exportName__("Declared", () => Declared);__vite_ssr_exportName__("renamed", () => first);__vite_ssr_exportName__("legacy", () => legacy);const first = 1, second = 2;
+let { destructured, nested: [inner] } = source();
+function declared() { return first; }
+async function asynchronous() {}
+class Declared {}
+
+var legacy;

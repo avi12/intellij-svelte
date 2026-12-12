@@ -1,0 +1,5 @@
+const url = import.meta.url;
+import.meta.hot?.accept();
+const later = await import("/project/later.js");
+const computed = import(name);
+export { url, later, computed };

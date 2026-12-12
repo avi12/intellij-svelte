@@ -1,0 +1,13 @@
+__vite_ssr_exportName__("exposed", () => __vite_ssr_import_0__.a);const __vite_ssr_import_0__ = await __vite_ssr_import__("/project/dep.js", {"importedNames":["default","a","b","string name"]});const __vite_ssr_import_1__ = await __vite_ssr_import__("/project/all.js");const __vite_ssr_import_2__ = await __vite_ssr_import__("/project/side-effect.js");const __vite_ssr_import_3__ = await __vite_ssr_import__("node:fs", {"importedNames":["fs"]});const __vite_ssr_import_4__ = await __vite_ssr_import__("/project/data.json", {"importedNames":["default"],"attributes":{"type":"json"}});
+
+
+
+
+console.log(__vite_ssr_import_0__.default, __vite_ssr_import_0__.a, __vite_ssr_import_0__.b, __vite_ssr_import_0__["string name"], __vite_ssr_import_1__.x, __vite_ssr_import_3__.fs, __vite_ssr_import_4__.default);
+(0,__vite_ssr_import_0__.a)();
+(0,__vite_ssr_import_0__.a)`tag`;
+new __vite_ssr_import_0__.b();
+const object = { a: __vite_ssr_import_0__.a, renamed: __vite_ssr_import_0__.b };
+function shadow(a) { return a + 1; }
+{ const renamed = 2; console.log(renamed); }
+

@@ -35,6 +35,7 @@ fn project() -> Result<(tempfile::TempDir, Config), Box<dyn std::error::Error>> 
         defines: Defines::default(),
         modules: Vec::new(),
         is_adopting: false,
+        module_format: crate::config::ModuleFormat::Esm,
         profile: Profile {
             conditions: vec!["import".to_owned()],
             main_fields: vec!["main".to_owned()],

@@ -1,0 +1,3 @@
+__vite_ssr_exportName__("namespace", () => __vite_ssr_import_1__);__vite_ssr_exportName__("x", () => __vite_ssr_import_2__.x);__vite_ssr_exportName__("z", () => __vite_ssr_import_2__.y);__vite_ssr_exportName__("other", () => __vite_ssr_import_2__.default);const __vite_ssr_import_0__ = await __vite_ssr_import__("/project/a.js");__vite_ssr_exportAll__(__vite_ssr_import_0__);const __vite_ssr_import_1__ = await __vite_ssr_import__("/project/b.js");const __vite_ssr_import_2__ = await __vite_ssr_import__("/project/c.js", {"importedNames":["x","y","default"]});
+
+

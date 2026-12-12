@@ -21,7 +21,9 @@ mod server;
 mod session;
 
 pub use cli::outside_folders;
-pub use config::{canonical, define, Config, Define, Defines, Finish, Mapping, Profile};
+pub use config::{
+    canonical, define, Config, Define, Defines, Finish, Mapping, ModuleFormat, Profile,
+};
 pub use error::{Error, Result};
 pub use files::graph::Boundary;
 pub use files::package::{Package, Packages};

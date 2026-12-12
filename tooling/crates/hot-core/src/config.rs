@@ -86,6 +86,29 @@ impl Defines {
     }
 }
 
+/// The shape the served scripts take.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum ModuleFormat {
+    /// ES modules, as the code is written: the host imports them by URL, which it never unloads.
+    #[default]
+    Esm,
+    /// The body of an async function that takes the helpers of Vite's module runner, so the host
+    /// can free a module it replaced (see `code::transform::function_format`).
+    Function,
+}
+
+impl ModuleFormat {
+    /// The value of `--module-format` that asks for this format.
+    pub(crate) const fn name(self) -> &'static str {
+        match self {
+            Self::Esm => "esm",
+            Self::Function => "function",
+        }
+    }
+
+    pub(crate) const ALL: [Self; 2] = [Self::Esm, Self::Function];
+}
+
 /// What differs between the frameworks served.
 #[derive(Debug, Clone)]
 pub struct Profile {
@@ -147,6 +170,8 @@ pub struct Config {
     pub is_adopting: bool,
     /// What the framework needs.
     pub profile: Profile,
+    /// The shape scripts are served in (`--module-format`).
+    pub module_format: ModuleFormat,
 }
 
 /// The canonical form of an existing path, without the Windows verbatim prefix that JavaScript

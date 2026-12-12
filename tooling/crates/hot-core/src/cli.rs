@@ -3,14 +3,16 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
-use crate::config::{canonical, define, Config, Define, Defines, Mapping, Profile, ASSIGNMENT};
+use crate::config::{
+    canonical, define, Config, Define, Defines, Mapping, ModuleFormat, Profile, ASSIGNMENT,
+};
 use crate::error::{Error, Result};
 use crate::module_id::ModuleId;
 
 /// The arguments, as the usage line writes them after the program's name.
 pub(crate) const ARGUMENTS: &str = "--root <project> --entry <file> [--framework <folder>] [--hold <file>] \
     [--watch <folder>] [--ignore <name>] [--alias <prefix>=<path>] [--define <name>=<expression>] [--module <specifier>=<file>] \
-    [--input <file>] [--adopt]";
+    [--input <file>] [--module-format <esm|function>] [--adopt]";
 /// The one argument that takes no value.
 const ADOPT: &str = "--adopt";
 
@@ -26,10 +28,11 @@ enum Flag {
     Define,
     Module,
     Input,
+    ModuleFormat,
 }
 
 impl Flag {
-    const ALL: [Self; 10] = [
+    const ALL: [Self; 11] = [
         Self::Root,
         Self::Entry,
         Self::Framework,
@@ -40,6 +43,7 @@ impl Flag {
         Self::Define,
         Self::Module,
         Self::Input,
+        Self::ModuleFormat,
     ];
 
     const fn name(self) -> &'static str {
@@ -54,6 +58,7 @@ impl Flag {
             Self::Define => "--define",
             Self::Module => "--module",
             Self::Input => "--input",
+            Self::ModuleFormat => "--module-format",
         }
     }
 }
@@ -70,6 +75,7 @@ struct Given {
     defines: Vec<Define>,
     modules: Vec<Mapping>,
     inputs: Vec<PathBuf>,
+    module_format: Option<ModuleFormat>,
     is_adopting: bool,
 }
 
@@ -86,9 +92,18 @@ impl Given {
             Flag::Define => self.defines.push(define(&text(flag, value)?)?),
             Flag::Module => self.modules.push(mapping(flag, value)?),
             Flag::Input => self.inputs.push(value.into()),
+            Flag::ModuleFormat => self.module_format = Some(module_format(flag, value)?),
         }
         Ok(())
     }
+}
+
+fn module_format(flag: Flag, value: OsString) -> Result<ModuleFormat> {
+    let value = text(flag, value)?;
+    ModuleFormat::ALL
+        .into_iter()
+        .find(|format| format.name() == value)
+        .ok_or_else(|| Error::Usage(format!("{} is esm or function", flag.name())))
 }
 
 fn text(flag: Flag, value: OsString) -> Result<String> {
@@ -163,6 +178,7 @@ pub(crate) fn parse(
         modules: given.modules,
         is_adopting: given.is_adopting,
         profile,
+        module_format: given.module_format.unwrap_or_default(),
     };
     Ok((config, given.inputs))
 }
