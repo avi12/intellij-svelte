@@ -46,7 +46,10 @@ use watching::Watching;
 const CLOSE_POLL: Duration = Duration::from_secs(5);
 /// How often the IDE's start is looked at, which lists the machine's processes.
 const RESTART_POLL: Duration = Duration::from_secs(5);
+/// How often a running sandbox's end and the app's output are looked at.
 const CHILD_POLL: Duration = Duration::from_millis(500);
+/// How often the app's output is looked at while no sandbox runs.
+const OUTPUT_POLL: Duration = Duration::from_secs(2);
 /// How long the loop sleeps with nothing due.
 const IDLE: Duration = Duration::from_secs(3600);
 
@@ -231,8 +234,7 @@ impl<'a> Session<'a> {
             .flatten()
             .map(|due| due.saturating_duration_since(now))
             // The app's output is printed as it comes, and a sandbox that ends is seen
-            .chain(has_child.then_some(CHILD_POLL))
-            .chain(Some(CHILD_POLL))
+            .chain(Some(if has_child { CHILD_POLL } else { OUTPUT_POLL }))
             .min()
             .unwrap_or(IDLE)
     }
