@@ -30,12 +30,19 @@ fn main() {
     let has = |name: &str| arguments.iter().any(|found| found == name);
     let leaf = if has("--leaf") { " leaf" } else { "" };
     say(format!("start {}{leaf}", said.join(" ")).trim_end());
-    if has("--successor") && has("--relay") && !has("--leaf") {
+    if has("--successor") && (has("--relay") || value("--relay=").is_some()) && !has("--leaf") {
         // A successor that is replaced in turn: starts the next with its own input, names it, leaves
         let exe = std::env::current_exe().unwrap();
-        let next = std::process::Command::new(&exe)
-            .args(&arguments).arg("--leaf")
-            .stdin(std::process::Stdio::inherit()).spawn().unwrap();
+        // `--relay=N` hands over N times before the latest program; plain `--relay` once
+        let hops: u32 = value("--relay=").map_or(1, |hops| hops.parse().unwrap());
+        let mut kept: Vec<String> = arguments.iter()
+            .filter(|found| !found.starts_with("--relay")).cloned().collect();
+        if hops > 1 { kept.push(format!("--relay={}", hops - 1)); } else { kept.push("--relay".into()); }
+        let mut command = std::process::Command::new(&exe);
+        command.args(&kept).stdin(std::process::Stdio::inherit());
+        if hops <= 1 { command.arg("--leaf"); }
+        let next = command.spawn().unwrap();
+        say("handover");
         let at = arguments.iter().position(|found| found == "--anchor").unwrap();
         let anchor = &arguments[at + 1];
         let folder = exe.parent().unwrap().join("chain");
@@ -253,6 +260,68 @@ fn an_edit_of_its_own_sources_hands_the_run_to_the_new_build() {
         workspace.log(),
         ["start --supervised", "exit", "start --successor", "exit"]
     );
+}
+
+/// How many times the run is handed on before the latest program.
+const HANDOVERS: usize = 5;
+
+#[test]
+fn a_run_handed_over_again_and_again_leaves_exactly_one_live_program() {
+    let workspace = Workspace::new();
+    let own = workspace
+        .path("target/release")
+        .join(executable("intellij-dev"));
+    fs::copy(fake(), &own).unwrap();
+    let relay = format!("--relay={HANDOVERS}");
+    let options = workspace.options(Mode::Dev, &[&relay]);
+    let copy = own.clone();
+    let (events, handle) = running(options, move |package| {
+        package != "intellij-dev" || fs::copy(fake(), &copy).is_ok()
+    });
+    workspace.wait_for_lines(1);
+    fs::write(workspace.path("tooling/crates/intellij-dev/lib.rs"), "new").unwrap();
+    events.send(Event::Edited).unwrap();
+    let started = Instant::now();
+    loop {
+        let handed = workspace
+            .log()
+            .iter()
+            .filter(|line| *line == "handover")
+            .count();
+        let is_done = handed >= HANDOVERS;
+        if is_done {
+            break;
+        }
+        let is_late = started.elapsed() > PATIENCE;
+        assert!(!is_late, "log: {:?}", workspace.log());
+        thread::sleep(LOG_POLL);
+    }
+    // The ones that handed over must have gone, leaving the latest
+    let mut live = 0;
+    loop {
+        live = live_programs(workspace.folder.path());
+        let is_settled = live == 1;
+        let is_late = started.elapsed() > PATIENCE;
+        let is_over = is_settled || is_late;
+        if is_over {
+            break;
+        }
+        thread::sleep(LOG_POLL);
+    }
+    assert_eq!(live, 1, "log: {:?}", workspace.log());
+    events.send(Event::InputEnded).unwrap();
+    assert_code(handle, ExitCode::from(LEAF_CODE));
+}
+
+/// How many running processes were started from a file under `folder`.
+fn live_programs(folder: &Path) -> usize {
+    let mut system = sysinfo::System::new().unwrap();
+    system.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+    system
+        .processes()
+        .values()
+        .filter(|process| process.exe().is_some_and(|exe| exe.starts_with(folder)))
+        .count()
 }
 
 #[test]
