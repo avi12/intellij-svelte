@@ -84,6 +84,7 @@ After each change run `bun run lint` and `bun run test`; after anything that rem
   changes, on the state `graph-state.ts` keeps. A change of that state's shape (`GRAPH_STATE_SHAPE`) is refused with
   the reason and waits for the next run, as does the wiring that holds the process's pipes, hooks and timers
   (`host.ts`, `runtime.ts`, `server-process.ts`, `supervise.ts`, `loading/module-graph.ts`'s facade, `timers.ts`)
+- Every problem `dev` surfaces also goes to the problem feed (`tooling/crates/problem-feed`, `<plugin>/.intellij-svelte/dev/problems.jsonl` and `~/.intellij-svelte/dev-problems.jsonl`); a new failure path raises there too, and agents read it with `intellij-svelte problems [--follow]` (`docs/guide/workflow.md`, "For coding agents")
 - A change of the framework's `dist` (a rebuild) is served once it has been quiet for 500 ms, and a failed import keeps the previous plugin (`svelte-hot --framework`); `bun run build` writes `dist` beside itself and swaps it in
 
 # i18n (`src/i18n/`)
