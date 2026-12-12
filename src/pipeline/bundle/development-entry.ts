@@ -30,6 +30,7 @@ export function writeDevelopmentEntry({
   outDir,
   ignoredFolders,
   alias = {},
+  moduleFormat,
   manifest
 }: {
   root: string;
@@ -38,6 +39,7 @@ export function writeDevelopmentEntry({
   outDir: string;
   ignoredFolders: readonly string[];
   alias?: Readonly<Record<string, string>>;
+  moduleFormat?: string | undefined;
   manifest: DevelopmentManifest;
 }) {
   // Built, or failed, here in the terminal rather than in the IDE
@@ -61,6 +63,7 @@ export function writeDevelopmentEntry({
     entryFile,
     ignoredFolders,
     alias,
+    moduleFormat,
     addonArtifact
   });
   writeFileSync(

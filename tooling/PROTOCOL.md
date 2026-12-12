@@ -6,7 +6,7 @@ graph. JavaScript owns the Svelte compiler, the other file kinds, and running th
 
 ## Module format
 
-`svelte-hot --module-format function` (default `esm`) serves each module as the body of an async function in Vite's module-runner shape: `__vite_ssr_import__(specifier, meta)`, `__vite_ssr_dynamic_import__`, `__vite_ssr_exportName__`, `__vite_ssr_exportAll__`, `__vite_ssr_import_meta__`, `__vite_ssr_exports__`; no line moves. The runtime reads the project specifiers from the string literals of the two import helpers (`importsOfFunctionModule`), since the served code has no `import` statements. `?raw` and `?url` answers are converted too. Fixtures: `tooling/crates/hot-core/tests/fixtures/function-format/`.
+`svelte-hot --module-format function` (the server's own default is `esm`; the runtime passes `function` unless the config's `moduleFormat` or `INTELLIJ_SVELTE_MODULE_FORMAT` says `esm`) serves each module as the body of an async function in Vite's module-runner shape: `__vite_ssr_import__(specifier, meta)`, `__vite_ssr_dynamic_import__`, `__vite_ssr_exportName__`, `__vite_ssr_exportAll__`, `__vite_ssr_import_meta__`, `__vite_ssr_exports__`; no line moves. The runtime reads the project specifiers from the string literals of the two import helpers (`importsOfFunctionModule`), since the served code has no `import` statements. `?raw` and `?url` answers are converted too. Fixtures: `tooling/crates/hot-core/tests/fixtures/function-format/`.
 
 ## Parts
 

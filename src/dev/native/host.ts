@@ -26,7 +26,7 @@ import { createStdioTransport, reserveStdout } from "#src/transport/stdio.js";
 import type { createCompiler } from "./compiler/compiler.ts";
 import { parseEngine } from "./loading/engine-module.ts";
 import { reloadable, reloadableOnUse } from "./loading/reload-modules.ts";
-import { ModuleFormat, moduleFormat } from "./module-format.ts";
+import { adoptConfiguredModuleFormat, ModuleFormat, moduleFormat } from "./module-format.ts";
 import { type Server, superviseServer } from "./processes/server-process.ts";
 import type { RuntimeMessage } from "./protocol.ts";
 import { connectRuntime } from "./runtime.ts";
@@ -86,14 +86,17 @@ export async function startDevelopmentServer({
   entryFile,
   ignoredFolders,
   alias = {},
+  moduleFormat: configuredModuleFormat,
   addonArtifact
 }: {
   root: string;
   entryFile: string;
   ignoredFolders: readonly string[];
   alias?: Readonly<Record<string, string>>;
+  moduleFormat?: string;
   addonArtifact?: string;
 }) {
+  adoptConfiguredModuleFormat(configuredModuleFormat);
   process.env[PUBLIC_ENV] = path.join(root, PUBLIC_DIRECTORY);
   process.env[DEV_MANIFEST_ENV] = path.join(path.dirname(entryFile), DEV_MANIFEST_FILE);
   reserveStdout();

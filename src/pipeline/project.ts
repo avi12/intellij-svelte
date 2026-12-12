@@ -323,6 +323,7 @@ export async function prepareProject({
       outDir,
       ignoredFolders: [path.basename(path.resolve(root, config.outDir))],
       alias: pluginAliases(config),
+      moduleFormat: config.moduleFormat,
       manifest: {
         id: manifest.id,
         name: manifest.name,

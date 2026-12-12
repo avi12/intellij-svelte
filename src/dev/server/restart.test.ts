@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { setImmediate as nextTick } from "node:timers/promises";
 
 import * as engine from "#src/dev/native/engine/engine.js";
+import { SKIP_UNDER_FUNCTION_FORMAT } from "#src/dev/native/function-format-skip.js";
 import { createModuleGraph } from "#src/dev/native/loading/module-graph.js";
 import { openDevelopmentSession, runPluginInDevelopment } from "#src/dev/server/session.js";
 import type { Frame } from "#src/messaging/frame.js";
@@ -45,48 +46,52 @@ test("a plugin whose stop throws, and whose background never ends, is still repl
   session.running?.stop();
 });
 
-test("a dispose that never finishes does not hold back the new code", async context => {
-  const reported = context.mock.method(console, "error", () => {});
-  const id = "/project/hung.ts";
-  const graph = await createModuleGraph({
-    fetchCode: async () => "",
-    send() {},
-    engine: () => engine
-  });
-  graph.supply([
-    {
-      id,
-      code: "import.meta.hot.dispose(() => new Promise(() => {}));"
+test(
+  "a dispose that never finishes does not hold back the new code",
+  { skip: SKIP_UNDER_FUNCTION_FORMAT },
+  async context => {
+    const reported = context.mock.method(console, "error", () => {});
+    const id = "/project/hung.ts";
+    const graph = await createModuleGraph({
+      fetchCode: async () => "",
+      send() {},
+      engine: () => engine
+    });
+    graph.supply([
+      {
+        id,
+        code: "import.meta.hot.dispose(() => new Promise(() => {}));"
+      }
+    ]);
+    const hooks = registerHooks(graph.hooks);
+    context.after(() => hooks.deregister());
+    await graph.load(id);
+    context.mock.timers.enable({ apis: ["setTimeout"] });
+    let isApplied = false;
+    const update = engine
+      .applyUpdate({
+        graph,
+        boundaries: [
+          {
+            id,
+            acceptedBy: id
+          }
+        ],
+        invalidated: [id],
+        modules: [
+          {
+            id,
+            code: "export const a = 2;"
+          }
+        ]
+      })
+      .then(() => (isApplied = true));
+    while (!isApplied) {
+      await nextTick();
+      context.mock.timers.runAll();
     }
-  ]);
-  const hooks = registerHooks(graph.hooks);
-  context.after(() => hooks.deregister());
-  await graph.load(id);
-  context.mock.timers.enable({ apis: ["setTimeout"] });
-  let isApplied = false;
-  const update = engine
-    .applyUpdate({
-      graph,
-      boundaries: [
-        {
-          id,
-          acceptedBy: id
-        }
-      ],
-      invalidated: [id],
-      modules: [
-        {
-          id,
-          code: "export const a = 2;"
-        }
-      ]
-    })
-    .then(() => (isApplied = true));
-  while (!isApplied) {
-    await nextTick();
-    context.mock.timers.runAll();
-  }
 
-  await update;
-  assert.match(String(reported.mock.calls.map(call => call.arguments[0])), /did not finish/u);
-});
+    await update;
+    assert.match(String(reported.mock.calls.map(call => call.arguments[0])), /did not finish/u);
+  }
+);

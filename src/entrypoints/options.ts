@@ -62,6 +62,12 @@ export const configSchema = z.object({
    * @see https://plugins.jetbrains.com/docs/intellij/split-mode-and-remote-development.html
    */
   splitMode: z.boolean().optional(),
+  /**
+   * How `dev` holds the plugin's modules: `function` (the default) calls each as a function, so one that was replaced
+   * is freed; `esm` imports each by URL, which Node never unloads, so a long session grows with every edit. The
+   * environment variable `INTELLIJ_SVELTE_MODULE_FORMAT` wins over this.
+   */
+  moduleFormat: z.enum(["esm", "function"]).optional(),
   /** The folder the build writes to. */
   outDir: z.string().min(1).default(".intellij-svelte"),
   /** The reflective bridge: whether `@ApiStatus.Internal` members may be called, and classes to write typings for. */
