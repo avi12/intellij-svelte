@@ -6,6 +6,7 @@ import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.process.onUiThread
 import com.intellij.codeInsight.daemon.DaemonCodeAnalyzer
 import com.intellij.codeInsight.folding.CodeFoldingManager
+import com.intellij.codeInsight.hint.HintManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.EditorFactory
 import com.intellij.openapi.project.Project
@@ -27,6 +28,16 @@ internal fun askProvidersAgain(
   EditorNotifications.getInstance(project).updateAllNotifications()
   foldAgain(project)
   forgetCodeVision(project)
+  if (LanguageKind.HOVER in kinds) {
+    closeDocumentationPopups(project)
+  }
+}
+
+/** A popup that is open shows what the old provider said, so it closes and the next pointer move asks anew. */
+private fun closeDocumentationPopups(project: Project) {
+  onUiThread(project) {
+    HintManager.getInstance().hideAllHints()
+  }
 }
 
 /** The folding pass keeps its result until the document changes, so each editor is told to run it anew. */
