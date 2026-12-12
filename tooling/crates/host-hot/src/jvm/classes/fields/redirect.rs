@@ -4,7 +4,7 @@
 use crate::jvm::classes::fields::bytecode::class_file::{Attribute, ClassFile, Item, Reference};
 use crate::jvm::classes::fields::bytecode::instructions::{decode, opcodes};
 use crate::jvm::classes::fields::groups::{self, Needs, Planned};
-use crate::jvm::classes::fields::initial::{code_of, initial_value, is_missing_parameter, Wanted};
+use crate::jvm::classes::fields::initial::{code_of, initial_value, Wanted};
 use crate::jvm::classes::fields::life;
 use crate::jvm::classes::fields::names::{self, FIELDS_ATTRIBUTE, STATE_DESCRIPTOR, STATE_FIELD};
 use crate::jvm::classes::fields::plan::{Classes, Key, Plan, Target};
@@ -185,18 +185,18 @@ impl Context<'_> {
         match initial_value(&wanted) {
             Ok(Some(payload)) => Some(payload),
             Ok(None) => None,
-            // A living object never had the constructor parameter: where null or zero is a value
-            // of the field's type it starts so, and where it is not, the class waits
-            Err(why) if is_missing_parameter(&why) && accepts_default(class, key) => {
+            // What cannot be replayed is not run: a living object starts with the default of the type,
+            // and the note says what it lacks. A restart is never the way
+            Err(why) => {
+                let start = if accepts_default(class, key) {
+                    "null or zero"
+                } else {
+                    "null, which its type does not allow, so what reads it fails"
+                };
                 result.notes.push(format!(
-                    "living objects of {} get no value for the new field {name}, which is read from a constructor parameter: it is null or zero there until the object is made again",
+                    "living objects of {} start with {start} in the new field {name}, which {why}: they have the value once they are made again",
                     owner.replace('/', "."),
                 ));
-                None
-            }
-            Err(why) => {
-                let reason = format!("adds field {name}, which {why}");
-                result.blocked.entry(owner.clone()).or_insert(reason);
                 None
             }
         }

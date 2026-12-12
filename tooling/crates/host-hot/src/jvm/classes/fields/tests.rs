@@ -167,15 +167,18 @@ fn an_added_field_is_swapped_in_and_not_held() {
 }
 
 #[test]
-fn a_value_that_cannot_be_moved_holds_the_class_and_says_why() {
+fn a_value_that_cannot_be_moved_starts_empty_and_says_why() {
     let first = rewrite(&built(&["first"], false), &Entries::new());
     let found = split(&first.entries, &built(&["first", "second"], true), true);
-    let why = &found.held["p.C"];
-    assert!(
-        why.starts_with("adds field second, which is set in a branch"),
-        "{why}"
+    assert!(found.held.is_empty(), "{:?}", found.held);
+    let note = found.notes.join(
+        "
+",
     );
-    assert!(!found.merged.contains_key(&accessor("second")));
+    assert!(
+        note.contains("new field second, which is set in a branch"),
+        "{note}"
+    );
 }
 
 /// `class C { private <descriptor> value; C(<descriptor> value) { this.value = value; } }`, or with
@@ -230,15 +233,19 @@ const OBJECT: &str = "Ljava/lang/Object;";
 const TEXT: &str = "Ljava/lang/String;";
 
 #[test]
-fn a_retyped_field_that_a_constructor_parameter_gives_holds_the_class() {
+fn a_retyped_field_that_a_constructor_parameter_gives_starts_empty_and_says_so() {
     let first = rewrite(&valued(OBJECT, true), &Entries::new());
     let found = split(&first.entries, &valued(TEXT, true), true);
-    let why = &found.held["p.C"];
-    assert!(
-        why.starts_with("adds field value, which needs the constructor parameter"),
-        "{why}"
+    assert!(found.held.is_empty(), "{:?}", found.held);
+    let note = found.notes.join(
+        "
+",
     );
-    assert!(found.notes.is_empty(), "{:?}", found.notes);
+    assert!(
+        note.contains("which needs the constructor parameter"),
+        "{note}"
+    );
+    assert!(note.contains("which its type does not allow"), "{note}");
 }
 
 #[test]
@@ -472,7 +479,6 @@ fn annotated(entries: &Entries, annotation: &str) -> Entries {
 }
 
 const NULLABLE_TYPE: &str = "Lorg/jetbrains/annotations/Nullable;";
-const NOT_NULL_TYPE: &str = "Lorg/jetbrains/annotations/NotNull;";
 
 #[test]
 fn a_nullable_field_a_constructor_parameter_gives_starts_null_on_living_objects() {
@@ -485,6 +491,7 @@ fn a_nullable_field_a_constructor_parameter_gives_starts_null_on_living_objects(
         "{:?}",
         found.notes
     );
+    assert!(!found.notes.join("").contains("does not allow"));
 }
 
 #[test]
@@ -492,12 +499,4 @@ fn a_primitive_field_a_constructor_parameter_gives_starts_zero_on_living_objects
     let first = rewrite(&valued(OBJECT, true), &Entries::new());
     let found = split(&first.entries, &valued("I", true), true);
     assert!(found.held.is_empty(), "{:?}", found.held);
-}
-
-#[test]
-fn a_not_null_field_a_constructor_parameter_gives_still_holds_the_class() {
-    let first = rewrite(&valued(OBJECT, true), &Entries::new());
-    let next = annotated(&valued(TEXT, true), NOT_NULL_TYPE);
-    let found = split(&first.entries, &next, true);
-    assert!(found.held["p.C"].starts_with("adds field value, which needs"));
 }

@@ -14,7 +14,7 @@ use crate::jvm::classes::fields::initial::{is_store, Wanted};
 /// The shorts of one `LocalVariableTable` entry.
 const LOCAL_ENTRY: usize = 5;
 /// What says that a statement reads a constructor parameter no field kept.
-pub(super) const NEEDS_PARAMETER: &str = "needs the constructor parameter";
+const NEEDS_PARAMETER: &str = "needs the constructor parameter";
 
 /// The instructions that keep a parameter in a field.
 const KEPT_PATTERN: usize = 3;
