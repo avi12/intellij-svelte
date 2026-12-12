@@ -125,6 +125,8 @@ Gradle runs on `JAVA_HOME` when it is Java 17 or newer, else on the Java the IDE
 `--root <folder>` picks the plugin folder (the current one by default) and `--ide <IDE folder>` the IDE
 `dev --sandbox --open <project folder>` opens that project in a sandbox, for a plugin that works on other projects' files
 
+`dev` installs the plugin from disk, which the IDE cannot trace to a repository, so WebStorm would warn "Cannot update plugins: Unable to identify where ... were installed from". The dev host records the Marketplace as the plugin's update source in the IDE's `pluginUpdateSources.xml` (no update comes: the Marketplace has no such plugin); an IDE that already showed the warning keeps it until its next start
+
 ### For coding agents
 
 Every problem `dev` surfaces (a build error, a swap that did not happen, held classes, a crash of the app, a failed hot update, a dev server that did not build) is also appended as one JSON line to `<plugin>/.intellij-svelte/dev/problems.jsonl`, and to `~/.intellij-svelte/dev-problems.jsonl` for every running `dev` of the machine. Read it instead of a screenshot of the IDE's balloon
@@ -137,6 +139,8 @@ intellij-svelte problems --all --since 2026-01-31T10:00:00Z
 ```
 
 A line holds `time`, `plugin`, `source` (`framework-build`, `user-build`, `host-swap`, `app`, `protocol`, `svelte-hot`, `web-hot` or `dev-server`), `severity`, `cause` (`transient` is an error in your sources, `held` waits for an IDE restart, `internal` is the tooling), `title`, `detail`, the first `file`, `line`, `column` and `code` the detail names, and `state`. A problem is the same by plugin, source and cause: a later `recovered` line says it went away, so the last line of a key says whether it stands
+
+Good news is not in the feed. Each edit `dev` applies prints one line (`applied src/hover/resource-chain.ts: update (3 modules, 12 ms)`, `applied 37 files: restart (entry re-run, 80 ms)`, `applied host: swapped classes (45 ms)`), and the last one is kept as `lastApplied` (`time`, `kind` of `update`, `restart`, `swap` or `descriptor`, `summary`) in `.intellij-svelte/dev/status.json` and `~/.intellij-svelte/status/<plugin>.json`. `intellij-svelte status` shows it, so a coding agent verifies a live edit without a screenshot
 
 ### Memory
 
