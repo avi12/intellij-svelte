@@ -1396,6 +1396,7 @@ dependencies = [
  "sysinfo",
  "tempfile",
  "thiserror",
+ "tool-folders",
  "zip",
 ]
 
@@ -1412,6 +1413,7 @@ dependencies = [
  "serde_json",
  "tempfile",
  "thiserror",
+ "tool-folders",
  "url",
 ]
 
@@ -4990,6 +4992,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "tool-folders"
+version = "0.0.1"
+
+[[package]]
 name = "toolchain"
 version = "0.0.1"
 dependencies = [
@@ -5005,6 +5011,7 @@ dependencies = [
  "sha2",
  "tempfile",
  "thiserror",
+ "tool-folders",
 ]
 
 [[package]]

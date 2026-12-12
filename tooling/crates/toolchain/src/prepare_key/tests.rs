@@ -3,9 +3,12 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
+use crate::prepare_key::hash::contents;
 use crate::prepare_key::packages::package_files;
 use crate::prepare_key::prepare_key;
 use crate::prepare_key::walk::walk_files;
+
+const WALK_DEPTH: usize = 10;
 
 fn write(root: &Path, name: &str, text: &str) {
     let file = root.join(name);
@@ -96,18 +99,40 @@ fn what_prepare_writes_is_not_part_of_the_key() {
     let before = key(&request);
     write(root.path(), ".intellij-svelte/host/plugin.xml", "<x/>");
     write(root.path(), "node_modules/a/index.js", "");
+    write(root.path(), "shared/window/target/release/a.d", "");
     assert_eq!(key(&request), before);
+}
+
+#[test]
+fn a_file_removed_after_it_was_found_is_left_out() {
+    let root = plugin();
+    let files = walk_files(root.path(), &[], WALK_DEPTH).unwrap();
+    fs::remove_file(&files[0].absolute).unwrap();
+    assert!(contents(&files).is_some());
+}
+
+#[cfg(windows)]
+#[test]
+fn a_locked_file_leaves_the_key_unknown_without_failing() {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    let root = plugin();
+    let _lock = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0)
+        .open(root.path().join("bun.lock"))
+        .unwrap();
+    assert!(key(&request(root.path())).is_none());
 }
 
 #[test]
 fn files_come_sorted_and_too_many_are_none() {
     let root = plugin();
-    let files = walk_files(root.path(), &[], 2).unwrap().unwrap();
+    let files = walk_files(root.path(), &[], 2).unwrap();
     let names: Vec<&str> = files.iter().map(|file| file.relative.as_str()).collect();
     assert_eq!(names, ["bun.lock", "entrypoints/greet.action.ts"]);
-    assert!(walk_files(root.path(), &[], 1).unwrap().is_none());
+    assert!(walk_files(root.path(), &[], 1).is_none());
     assert!(walk_files(&root.path().join("gone"), &[], 1)
-        .unwrap()
         .unwrap()
         .is_empty());
 }

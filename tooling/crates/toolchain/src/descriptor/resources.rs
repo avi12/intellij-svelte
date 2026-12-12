@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use indexmap::IndexMap;
 use rayon::prelude::*;
 use sha1::{Digest, Sha1};
+use tool_folders::TOOL_FOLDERS;
 
 use crate::error::{Error, Result};
 use crate::javascript::collate::locale_compare;
@@ -16,6 +17,7 @@ use crate::manifest::{HostPlace, PlannedFile};
 
 const DESCRIPTORS_PREFIX: &str = "META-INF/";
 const BUNDLE_SUFFIX: &str = ".properties";
+const LOCKED: &str = "locked";
 
 /// A digest of each resource's content, by its path inside the resources.
 type Digests = IndexMap<String, String>;
@@ -56,35 +58,46 @@ fn find_file(found: &mut Found<'_>, to: &str, from: PathBuf) {
 
 /// Adds every file under `folder`, which lands at `to`.
 fn find_in_folder(found: &mut Found<'_>, to: &str, folder: &Path) -> Result<()> {
-    let entries = fs::read_dir(folder).map_err(|error| read_error(folder, &error))?;
-    for entry in entries {
-        let entry = entry.map_err(|error| read_error(folder, &error))?;
-        let path = entry.path();
-        let kind = entry
-            .file_type()
-            .map_err(|error| read_error(&path, &error))?;
-        let inside = format!("{to}/{}", entry.file_name().to_string_lossy());
+    let entries = match fs::read_dir(folder) {
+        Ok(entries) => entries,
+        // Removed since it was found
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(read_error(folder, &error)),
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let Ok(kind) = entry.file_type() else {
+            continue;
+        };
+        let is_tool_folder = kind.is_dir() && TOOL_FOLDERS.iter().any(|skipped| name == *skipped);
+        if is_tool_folder {
+            continue;
+        }
+        let inside = format!("{to}/{}", name.to_string_lossy());
         if kind.is_dir() {
-            find_in_folder(found, &inside, &path)?;
+            find_in_folder(found, &inside, &entry.path())?;
         } else if kind.is_file() {
-            find_file(found, &inside, path);
+            find_file(found, &inside, entry.path());
         }
     }
     Ok(())
 }
 
-fn digest_of(content: &Content<'_>) -> Result<String> {
+/// The digest of a resource, or nothing for a file removed since it was found. A locked file gets a
+/// digest no content has, so the next preparation sees it change.
+fn digest_of(content: &Content<'_>) -> Option<String> {
     match content {
-        Content::Text(text) => Ok(hex(&Sha1::digest(text))),
-        Content::File(path) => {
-            let bytes = fs::read(path).map_err(|error| read_error(path, &error))?;
-            Ok(hex(&Sha1::digest(bytes)))
-        }
+        Content::Text(text) => Some(hex(&Sha1::digest(text))),
+        Content::File(path) => match fs::read(path) {
+            Ok(bytes) => Some(hex(&Sha1::digest(bytes))),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => None,
+            Err(_) => Some(LOCKED.to_owned()),
+        },
     }
 }
 
 /// The plugin's resources among the planned files, but for its descriptors. The files are read and
-/// digested in parallel; the answer, or the first failure, is in the order they were planned.
+/// digested in parallel; the answer is in the order they were planned.
 pub(super) fn resource_digests<'a>(
     files: impl IntoIterator<Item = &'a PlannedFile>,
 ) -> Result<Digests> {
@@ -107,11 +120,11 @@ pub(super) fn resource_digests<'a>(
             }
         }
     }
-    let digests: Vec<Result<(String, String)>> = found
+    let digests: Vec<(String, String)> = found
         .into_par_iter()
-        .map(|(resource, content)| Ok((resource, digest_of(&content)?)))
+        .filter_map(|(resource, content)| Some((resource, digest_of(&content)?)))
         .collect();
-    digests.into_iter().collect()
+    Ok(digests.into_iter().collect())
 }
 
 /// The extension of a `/` path with its dot, as `path.posix.extname` gives it.

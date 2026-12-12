@@ -18,6 +18,8 @@ use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 
+use tool_folders::TOOL_FOLDERS;
+
 use crate::error::{from_json, to_json, Result};
 
 /// Bumped when what the key covers changes, so no earlier key is taken for a current one.
@@ -25,9 +27,6 @@ const KEY_VERSION: u8 = 1;
 const MAX_PROJECT_FILES: usize = 5000;
 /// The file that describes a package.
 const MANIFEST: &str = "package.json";
-/// What `prepare` never reads from the project, whatever the depth: installed packages, history and
-/// its own output.
-const PROJECT_IGNORED: [&str; 3] = ["node_modules", ".git", ".intellij-svelte"];
 /// The environment the toolchain reads, which a build can differ by.
 const ENVIRONMENT: [&str; 3] = ["JAVA_HOME", "INTELLIJ_SVELTE_IDE_HOME", "NODE_ENV"];
 
@@ -52,7 +51,8 @@ struct Request {
 /// What a declared folder was found to be.
 enum Watched {
     Missing,
-    TooBig,
+    /// Too big to read cheaply, or holding a locked file.
+    Unvouched,
     Hashed(String),
 }
 
@@ -72,11 +72,11 @@ struct Parts<'request> {
 }
 
 /// `{ root, flags, ide?, watched, runtime, frameworkRoot }` to the key, or `null` when an input is
-/// too big to read cheaply, which means the project cannot be vouched for.
+/// too big to read cheaply or locked, which means the project cannot be vouched for.
 ///
 /// # Errors
 ///
-/// A file or folder that is there but cannot be read.
+/// An input that is not such a request.
 pub fn prepare_key(input: &str) -> Result<String> {
     let request: Request = from_json(input)?;
     to_json(&key_of(&request)?)
@@ -102,16 +102,16 @@ fn key_of(request: &Request) -> Result<Option<String>> {
             )
         },
     );
-    let Some(project) = project? else {
+    let (Some(project), Some(packages)) = (project, packages) else {
         return Ok(None);
     };
 
     let mut watched = IndexMap::new();
     for (folder, found) in request.watched.iter().zip(found) {
-        let contents = match found? {
+        let contents = match found {
             Watched::Missing => None,
             Watched::Hashed(contents) => Some(contents),
-            Watched::TooBig => return Ok(None),
+            Watched::Unvouched => return Ok(None),
         };
         watched.insert(folder.as_str(), contents);
     }
@@ -124,25 +124,24 @@ fn key_of(request: &Request) -> Result<Option<String>> {
         environment: ENVIRONMENT.map(|name| std::env::var(name).ok()),
         runtime: &request.runtime,
         project,
-        packages: packages?,
+        packages,
         watched,
-        framework: framework?,
+        framework,
     };
     Ok(Some(hash::text(&to_json(&parts)?)))
 }
 
-/// The hash of a folder's files by content, or nothing for a folder with too many.
-fn hash_folder(folder: &Path) -> Result<Option<String>> {
-    walk::walk_files(folder, &PROJECT_IGNORED, MAX_PROJECT_FILES)?
-        .map(|files| hash::contents(&files))
-        .transpose()
+/// The hash of a folder's files by content, or nothing for a folder that cannot be vouched for.
+fn hash_folder(folder: &Path) -> Option<String> {
+    walk::walk_files(folder, &TOOL_FOLDERS, MAX_PROJECT_FILES)
+        .and_then(|files| hash::contents(&files))
 }
 
-fn watch(folder: &str) -> Result<Watched> {
+fn watch(folder: &str) -> Watched {
     let path = Path::new(folder);
     if !path.exists() {
-        return Ok(Watched::Missing);
+        return Watched::Missing;
     }
 
-    Ok(hash_folder(path)?.map_or(Watched::TooBig, Watched::Hashed))
+    hash_folder(path).map_or(Watched::Unvouched, Watched::Hashed)
 }

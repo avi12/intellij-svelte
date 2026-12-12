@@ -202,8 +202,20 @@ fn is_reading_plugin_bundle(item: &Span<'_>) -> bool {
     has("key", "Key") && !has("bundle", "Bundle")
 }
 
+/// The extensions whose open UI the IDE closes when their registration goes. What they read from
+/// the resources (an icon, the bundle's texts) the running host reads from disk again by itself.
+const OPEN_SURFACES: [&str; 3] = [
+    "applicationConfigurable",
+    "projectConfigurable",
+    "toolWindow",
+];
+
 /// Records what an extension's attributes name among the resources, and a stamp of their content.
+/// A surface is never stamped: registering it anew would close it.
 fn stamp_resources(contribution: &mut Contribution, item: &Span<'_>, facts: &Facts) {
+    if OPEN_SURFACES.contains(&item.name) {
+        return;
+    }
     let bundle = facts
         .plugin_bundle
         .as_deref()

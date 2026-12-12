@@ -137,3 +137,28 @@ fn an_extension_that_gives_a_key_and_no_bundle_is_stamped_with_the_plugins_own()
         json!(["toy-fr toy", "other", null, "toy-fr toy", "other"])
     );
 }
+
+#[test]
+fn an_edit_of_what_an_open_surface_reads_does_not_register_it_again() {
+    let split = split_with(
+        r#"<idea-plugin>
+  <extensions defaultExtensionNs="com.intellij">
+    <toolWindow id="Toy" icon="/icons/toy.svg"/>
+    <applicationConfigurable id="toy" key="toy.title"/>
+    <projectConfigurable id="toy.project" key="toy.title"/>
+    <fileType name="Toy" icon="/icons/toy.svg"/>
+  </extensions>
+</idea-plugin>"#,
+        &json!({
+            "points": points(),
+            "topics": {},
+            "resources": { "icons/toy.svg": "digest", "messages/Toy.properties": "toy" },
+            "pluginBundle": "messages.Toy"
+        }),
+        false,
+    );
+    assert_eq!(
+        each(&split, "resourceStamp"),
+        [Value::Null, Value::Null, Value::Null, json!("digest")]
+    );
+}

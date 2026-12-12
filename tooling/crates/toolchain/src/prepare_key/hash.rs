@@ -2,14 +2,14 @@
 //! files are read on every core and fed to the hash in their order.
 
 use std::fs;
+use std::io::ErrorKind;
 use std::time::UNIX_EPOCH;
 
 use rayon::prelude::*;
 use sha2::{Digest, Sha256};
 
-use crate::error::Result;
 use crate::hex::hex;
-use crate::prepare_key::walk::{unreadable, WalkedFile};
+use crate::prepare_key::walk::WalkedFile;
 
 /// Between the parts of what is hashed, so two neighbours never run into one name.
 const SEPARATOR: &str = "\u{241f}";
@@ -23,17 +23,21 @@ pub(super) fn text(value: &str) -> String {
     hex(&Sha256::digest(value))
 }
 
-/// The hash of the files' names and contents.
-pub(super) fn contents(files: &[WalkedFile]) -> Result<String> {
+/// The hash of the files' names and contents, without those removed since they were found, or
+/// nothing when one is locked.
+pub(super) fn contents(files: &[WalkedFile]) -> Option<String> {
     let mut hash = Sha256::new();
     for batch in files.chunks(READ_BATCH) {
-        let read = batch
+        let read: Vec<_> = batch
             .par_iter()
-            .map(|file| {
-                fs::read(&file.absolute).map_err(|error| unreadable(&file.absolute, &error))
-            })
-            .collect::<Result<Vec<_>>>()?;
+            .map(|file| fs::read(&file.absolute))
+            .collect();
         for (file, bytes) in batch.iter().zip(read) {
+            let bytes = match bytes {
+                Ok(bytes) => bytes,
+                Err(error) if error.kind() == ErrorKind::NotFound => continue,
+                Err(_) => return None,
+            };
             hash.update(&file.relative);
             hash.update([0]);
             hash.update(bytes);
@@ -41,7 +45,7 @@ pub(super) fn contents(files: &[WalkedFile]) -> Result<String> {
         }
     }
 
-    Ok(hex(&hash.finalize()))
+    Some(hex(&hash.finalize()))
 }
 
 /// `size:time` of a file, the time in milliseconds as Node's `mtimeMs` counts it; `missing` for a
