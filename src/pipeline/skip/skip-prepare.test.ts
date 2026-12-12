@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { test } from "node:test";
+import { after, test } from "node:test";
 
 import { computePrepareKey } from "#src/toolchain/prepare-key.js";
 
@@ -12,6 +12,16 @@ const FLAGS = {
   command: "prepare",
   dev: true
 };
+
+/** A stand-in framework, so an edit of the real one while the suite runs never changes a key. */
+const FRAMEWORK = mkdtempSync(path.join(tmpdir(), "skip-prepare-framework-"));
+writeFileSync(path.join(FRAMEWORK, "package.json"), "{}");
+after(() =>
+  rmSync(FRAMEWORK, {
+    recursive: true,
+    force: true
+  })
+);
 
 function readNonDynamicPoints() {
   return ["com.intellij.toolWindow"];
@@ -80,14 +90,16 @@ test("an unchanged project is prepared once, and its answer comes back the same"
       flags: FLAGS,
       ide: undefined,
       prepare,
-      readNonDynamicPoints
+      readNonDynamicPoints,
+      frameworkRoot: FRAMEWORK
     });
     const { project: second, nonDynamicPoints } = await prepareUnlessUnchanged({
       root,
       flags: FLAGS,
       ide: undefined,
       prepare,
-      readNonDynamicPoints
+      readNonDynamicPoints,
+      frameworkRoot: FRAMEWORK
     });
     assert.equal(counter.runs, 1);
     assert.deepEqual(second, first);
@@ -102,7 +114,8 @@ test("an edit of an entrypoint, of the config, or of a flag prepares again", () 
       flags: FLAGS,
       ide: undefined,
       prepare,
-      readNonDynamicPoints
+      readNonDynamicPoints,
+      frameworkRoot: FRAMEWORK
     });
     writeFileSync(path.join(root, "entrypoints", "greet.action.ts"), "export const a = 2;\n");
     await prepareUnlessUnchanged({
@@ -110,7 +123,8 @@ test("an edit of an entrypoint, of the config, or of a flag prepares again", () 
       flags: FLAGS,
       ide: undefined,
       prepare,
-      readNonDynamicPoints
+      readNonDynamicPoints,
+      frameworkRoot: FRAMEWORK
     });
     writeFileSync(path.join(root, "intellij-svelte.config.ts"), "export const config = { a: 1 };\n");
     await prepareUnlessUnchanged({
@@ -118,7 +132,8 @@ test("an edit of an entrypoint, of the config, or of a flag prepares again", () 
       flags: FLAGS,
       ide: undefined,
       prepare,
-      readNonDynamicPoints
+      readNonDynamicPoints,
+      frameworkRoot: FRAMEWORK
     });
     await prepareUnlessUnchanged({
       root,
@@ -128,7 +143,8 @@ test("an edit of an entrypoint, of the config, or of a flag prepares again", () 
       },
       ide: undefined,
       prepare,
-      readNonDynamicPoints
+      readNonDynamicPoints,
+      frameworkRoot: FRAMEWORK
     });
     assert.equal(counter.runs, 4);
   }));
@@ -145,7 +161,8 @@ test("a different IDE prepares again", () =>
       flags: FLAGS,
       ide,
       prepare,
-      readNonDynamicPoints
+      readNonDynamicPoints,
+      frameworkRoot: FRAMEWORK
     });
     await prepareUnlessUnchanged({
       root,
@@ -155,7 +172,8 @@ test("a different IDE prepares again", () =>
         build: "WS-2"
       },
       prepare,
-      readNonDynamicPoints
+      readNonDynamicPoints,
+      frameworkRoot: FRAMEWORK
     });
     assert.equal(counter.runs, 2);
   }));
@@ -168,7 +186,8 @@ test("a missing host project prepares again even when nothing else changed", () 
       flags: FLAGS,
       ide: undefined,
       prepare,
-      readNonDynamicPoints
+      readNonDynamicPoints,
+      frameworkRoot: FRAMEWORK
     });
     rmSync(path.join(root, ".intellij-svelte", "host"), { recursive: true });
     await prepareUnlessUnchanged({
@@ -176,7 +195,8 @@ test("a missing host project prepares again even when nothing else changed", () 
       flags: FLAGS,
       ide: undefined,
       prepare,
-      readNonDynamicPoints
+      readNonDynamicPoints,
+      frameworkRoot: FRAMEWORK
     });
     assert.equal(counter.runs, 2);
   }));
@@ -189,7 +209,8 @@ test("a failed prepare records nothing, and going back to the earlier inputs doe
       flags: FLAGS,
       ide: undefined,
       prepare: ok.prepare,
-      readNonDynamicPoints
+      readNonDynamicPoints,
+      frameworkRoot: FRAMEWORK
     });
     const entry = path.join(root, "entrypoints", "greet.action.ts");
     writeFileSync(entry, "export const a = 2;\n");
@@ -203,7 +224,8 @@ test("a failed prepare records nothing, and going back to the earlier inputs doe
         flags: FLAGS,
         ide: undefined,
         prepare: failing.prepare,
-        readNonDynamicPoints
+        readNonDynamicPoints,
+        frameworkRoot: FRAMEWORK
       })
     );
     // The edit is undone: the inputs equal those of the prepare that went through, but the host is half written
@@ -213,7 +235,8 @@ test("a failed prepare records nothing, and going back to the earlier inputs doe
       flags: FLAGS,
       ide: undefined,
       prepare: ok.prepare,
-      readNonDynamicPoints
+      readNonDynamicPoints,
+      frameworkRoot: FRAMEWORK
     });
     assert.equal(ok.counter.runs, 2);
   }));

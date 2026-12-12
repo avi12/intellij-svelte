@@ -23,7 +23,8 @@ export function computePrepareKey({
   root,
   flags,
   ide,
-  watched
+  watched,
+  frameworkRoot = FRAMEWORK_ROOT
 }: {
   root: string;
   flags: Readonly<Record<string, unknown>>;
@@ -34,6 +35,8 @@ export function computePrepareKey({
       }
     | undefined;
   watched: readonly string[];
+  /** The framework folder to fingerprint; a test names a fixture, so edits of the real one never change its key. */
+  frameworkRoot?: string | undefined;
 }) {
   const key = runStep({
     step: toolchain().prepareKey,
@@ -43,7 +46,7 @@ export function computePrepareKey({
       ide,
       watched,
       runtime: `${process.version} ${process.platform} ${process.arch}`,
-      frameworkRoot: FRAMEWORK_ROOT
+      frameworkRoot
     },
     schema: z.string().nullable()
   });

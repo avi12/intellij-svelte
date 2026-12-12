@@ -35,7 +35,8 @@ export async function prepareUnlessUnchanged({
   flags,
   ide,
   prepare,
-  readNonDynamicPoints
+  readNonDynamicPoints,
+  frameworkRoot
 }: {
   root: string;
   flags: Readonly<Record<string, unknown>>;
@@ -48,13 +49,16 @@ export async function prepareUnlessUnchanged({
   prepare: () => Promise<PreparedProject>;
   /** Read when the prepare runs, and kept for the runs it lets pass. */
   readNonDynamicPoints: () => string[];
+  /** The framework folder the key fingerprints; only a test names one. */
+  frameworkRoot?: string | undefined;
 }) {
   const earlier = readPrepared(root);
   const key = computePrepareKey({
     root,
     flags,
     ide,
-    watched: earlier?.watched ?? []
+    watched: earlier?.watched ?? [],
+    frameworkRoot
   });
   const isUnchanged = key !== undefined && earlier?.key === key && isHostGenerated(earlier.project.hostDirectory);
   if (isUnchanged) {
