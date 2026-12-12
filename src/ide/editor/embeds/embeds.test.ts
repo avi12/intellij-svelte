@@ -10,6 +10,7 @@ import { NO_ROOT, OpKind } from "#src/protocol/names/ops.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { mountEmbed } from "./embeds.ts";
+import { countHotTeardown } from "./left-behind.ts";
 
 const PATH = "C:/project/notes.txt";
 const FIRST_EMBED_ID = 40;
@@ -129,7 +130,7 @@ test("embeds still shown when the plugin stops are removed", async () => {
   await mountNote("Step two");
   stop();
   await delay(0);
-  assert.deepEqual(disposed, [FIRST_EMBED_ID + 1, FIRST_EMBED_ID + 2]);
+  assert.deepEqual(disposed, [FIRST_EMBED_ID + 2, FIRST_EMBED_ID + 1]);
 });
 
 test("a file the host cannot embed in rejects, and nothing is left registered", async () => {
@@ -207,5 +208,41 @@ test("moving a disposed embed rejects with the fix", async () => {
     afterLine: 1
   });
   await assert.rejects(moving, /mountEmbed/u);
+  stop();
+});
+
+function mountCard(afterLine: number) {
+  return mountEmbed({
+    component: Note,
+    props: {
+      text: "Step"
+    },
+    path: PATH,
+    afterLine,
+    isSticky: true
+  });
+}
+
+test("a sticky card mounted again after a hot update removes the one the old code left behind", async () => {
+  const { disposed, placed, stop } = await startEmbeddingHost();
+  const old = await mountCard(7);
+  countHotTeardown();
+  const next = await mountCard(12);
+  assert.deepEqual(disposed, [FIRST_EMBED_ID + 1]);
+  // Old code that is still running neither fails, which would have it mount another, nor moves anything
+  await old.moveTo({ afterLine: 3 });
+  await old.dispose();
+  assert.deepEqual(disposed, [FIRST_EMBED_ID + 1]);
+  assert.equal(placed.length, 2);
+  await next.dispose();
+  stop();
+});
+
+test("two sticky cards of one run of the code both stay", async () => {
+  const { disposed, stop } = await startEmbeddingHost();
+  countHotTeardown();
+  await mountCard(7);
+  await mountCard(12);
+  assert.deepEqual(disposed, []);
   stop();
 });

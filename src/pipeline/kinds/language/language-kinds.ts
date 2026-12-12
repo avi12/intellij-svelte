@@ -11,6 +11,7 @@ import { codeVisionKind } from "./insight/code-vision.ts";
 import { diagnosticsKind } from "./insight/diagnostics.ts";
 import { hoverKind } from "./insight/hover.ts";
 import { inlaysKind } from "./insight/inlays.ts";
+import { previewsKind } from "./insight/previews.ts";
 import { referencesKind } from "./insight/references.ts";
 import { signatureHelpKind } from "./insight/signature-help.ts";
 
@@ -18,6 +19,7 @@ import { signatureHelpKind } from "./insight/signature-help.ts";
 export const LANGUAGE_KINDS: readonly EntrypointKind[] = [
   bindKind(diagnosticsKind),
   bindKind(inlaysKind),
+  bindKind(previewsKind),
   bindKind(completionKind),
   bindKind(inlineCompletionKind),
   bindKind(hoverKind),

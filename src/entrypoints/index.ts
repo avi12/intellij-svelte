@@ -114,6 +114,7 @@ export {
   defineBeforeRunTask,
   defineCodeVision,
   defineConsoleLinks,
+  defineEditorPreviews,
   defineSignatureHelp
 } from "./define/define-insight.ts";
 export type { BeforeRunContext, BeforeRunOptions } from "#src/pipeline/kinds/execution/before-run.js";
@@ -122,6 +123,15 @@ export type { CodeVisionEntry, CodeVisionOptions } from "#src/pipeline/kinds/lan
 export type { SignatureHelpOptions } from "#src/pipeline/kinds/language/insight/signature-help.js";
 export type { SignatureHelp } from "#src/protocol/areas/language/completion/signature-help.js";
 export { InlayPlacement } from "#src/protocol/areas/language/insight/inlays.js";
+export { PreviewPlacement } from "#src/protocol/areas/language/insight/previews.js";
+export type {
+  EditorPreview,
+  EditorPreviewsController,
+  EditorPreviewsFind,
+  EditorPreviewsOptions,
+  PreviewsChangeEvent,
+  PreviewStyle
+} from "#src/pipeline/kinds/language/insight/previews.js";
 export type { VcsAnnotatedLine, VcsCommit, VcsCommitFile, VcsRef } from "#src/pipeline/kinds/project/vcs.js";
 export { VcsRefKind } from "#src/protocol/areas/project/vcs.js";
 export { DebugRequest } from "#src/pipeline/kinds/execution/debug-definition.js";

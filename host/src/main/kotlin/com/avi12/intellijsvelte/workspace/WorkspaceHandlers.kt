@@ -15,12 +15,7 @@ import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
 import com.intellij.ide.BrowserUtil
-import com.intellij.openapi.application.EDT
-import com.intellij.openapi.application.ModalityState
-import com.intellij.openapi.application.asContextElement
 import com.intellij.openapi.util.SystemInfo
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.awt.GraphicsEnvironment
 import java.awt.Robot
 
@@ -44,9 +39,12 @@ private suspend fun listFonts(): JsonValue =
     )
   }
 
-/** Read on the UI thread whatever dialog is open, so a settings page can ask too. */
+/**
+ * Read off the UI thread: completion holds the UI thread while its providers run, and a provider that asks for the
+ * colours (the previews' drawings) would wait for it until its budget ran out.
+ */
 private suspend fun readThemeColors(): JsonValue =
-  withContext(Dispatchers.EDT + ModalityState.any().asContextElement()) {
+  blocking {
     val scheme = IdeAppearance.scheme
     themeColorsPayload(scheme.defaultForeground) { currentColor(it, scheme) }
   }

@@ -59,7 +59,12 @@ export type {
   RefactoringOptions,
   SignatureContext
 } from "#src/pipeline/kinds/language/editing/refactoring/refactoring.js";
-export type { SurroundContext, SurroundOptions } from "#src/pipeline/kinds/language/editing/templates/surround.js";
+export type {
+  SurroundComponent,
+  SurroundComponentsInput,
+  SurroundContext,
+  SurroundOptions
+} from "#src/pipeline/kinds/language/editing/templates/surround.js";
 export type {
   TemplateFunctionContext,
   TemplateFunctionsOptions
@@ -80,6 +85,7 @@ export {
   definePostfixTemplates,
   defineRefactorings,
   defineRename,
+  defineSurround,
   defineSurroundTemplates,
   defineTemplateFunctions,
   defineTypingRules

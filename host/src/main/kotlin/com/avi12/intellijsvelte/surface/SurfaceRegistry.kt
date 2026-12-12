@@ -80,19 +80,33 @@ internal class SurfaceRegistry(
     timer.start()
   }
 
-  fun fail(reason: String) {
+  /** Says why the app stopped, in every place; with [isKeepingContent], only in those that show nothing of it. */
+  fun fail(
+    reason: String,
+    isKeepingContent: Boolean = false
+  ) {
     failure = reason
-    views.values.forEach { it.showFailure(reason) }
+    for ((surface, view) in views) {
+      val isKept = isKeepingContent && surface in roots
+      if (!isKept) {
+        view.showFailure(reason)
+      }
+    }
   }
 
   /** The app starts afresh: what is on show is empty again, and the app is told which places are open. */
   fun recover() {
+    roots.clear()
+    reannounce()
+  }
+
+  /** A new run of the app takes over what is on show, and is told which places are open. */
+  fun reannounce() {
     failure = null
     clearing.values.forEach(Timer::stop)
     clearing.clear()
-    roots.clear()
     for ((surface, view) in views) {
-      view.showContent(null)
+      view.showContent(roots[surface])
       send(MessageType.SURFACE_OPENED, payload(surface))
     }
   }

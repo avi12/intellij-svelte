@@ -1,10 +1,12 @@
 package com.avi12.intellijsvelte.gate
 
 import com.avi12.intellijsvelte.ide.HostSettings
+import com.avi12.intellijsvelte.language.providers.ProviderChanges
 import com.intellij.ide.trustedProjects.TrustedProjects
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.runReadActionBlocking
 import com.intellij.openapi.components.Service
+import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.roots.ProjectRootManager
@@ -27,6 +29,9 @@ class ProjectGateService(
   @Volatile
   private var isKnownActive: Boolean? = null
 
+  @Volatile
+  private var isLastAnswerActive: Boolean? = null
+
   init {
     project.messageBus.connect(this).subscribe(
       VirtualFileManager.VFS_CHANGES,
@@ -44,8 +49,19 @@ class ProjectGateService(
   val isActive: Boolean
     get() {
       val current = gate ?: return true
-      return isKnownActive ?: runReadActionBlocking { current.isActive(facts()) }.also { isKnownActive = it }
+      return isKnownActive ?: runReadActionBlocking { current.isActive(facts()) }.also(::remember)
     }
+
+  /** An answer that differs from the last one means editors drew (or skipped) the app's answers on a wrong guess. */
+  private fun remember(isActive: Boolean) {
+    isKnownActive = isActive
+    val isPreviousAnswerActive = isLastAnswerActive
+    isLastAnswerActive = isActive
+    val isMetSet = isPreviousAnswerActive != null && isPreviousAnswerActive != isActive
+    if (isMetSet) {
+      project.service<ProviderChanges>().changed()
+    }
+  }
 
   /** Whether trusting the project could still make the plugin active. */
   val isAwaitingTrust: Boolean
@@ -82,6 +98,7 @@ class ProjectGateService(
       override val isTrusted: Boolean get() = TrustedProjects.isProjectTrusted(project)
       override val dependencies: Set<String> by lazy {
         roots
+          .flatMap(WorkspacePackages::of)
           .mapNotNull { it.findChild(ProjectGate.PACKAGE_JSON) }
           .flatMap { ProjectGate.dependencyNames(String(it.contentsToByteArray(), Charsets.UTF_8)) }
           .toSet()

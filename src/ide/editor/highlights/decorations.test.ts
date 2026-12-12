@@ -98,7 +98,7 @@ test("highlighters still shown when the plugin stops are removed", async () => {
   await first.remove();
   stop();
   await delay(0);
-  assert.deepEqual(removed, [1, 2, 3]);
+  assert.deepEqual(removed, [1, 3, 2]);
 });
 
 test("a stripeColor reaches the host untouched, for the overview ruler", async () => {

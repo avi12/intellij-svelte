@@ -8,7 +8,8 @@ import { actionClicked } from "./events.ts";
 import { commandIdOf } from "./own-commands.ts";
 
 // Each change is read by the IDE every time it draws the action; a part never changed keeps what it had
-function setState({ name, ...state }: Omit<ActionState, "actionId"> & { name: string }) {
+// Async, so a name that no action has rejects like any other failure instead of throwing into the caller
+async function setState({ name, ...state }: Omit<ActionState, "actionId"> & { name: string }) {
   return ideLink().sendMessage(MessageType.SET_ACTION_STATE, {
     actionId: commandIdOf(name),
     ...state

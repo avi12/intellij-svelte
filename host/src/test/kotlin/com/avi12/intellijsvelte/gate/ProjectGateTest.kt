@@ -56,4 +56,12 @@ class ProjectGateTest {
   fun `the files that can change the answer are the ones named and the package json`() {
     assertEquals(listOf("x.json", "package.json"), gate("""{"dependsOn":[],"fileExists":["x.json"]}""").watchedPaths)
   }
+
+  @Test
+  fun `workspace members are read from either workspaces shape`() {
+    val listed = WorkspacePackages.patterns("""{"workspaces":["app/panel","libs/*"]}""")
+    assertEquals(listOf("app/panel", "libs/*"), listed)
+    assertEquals(listOf("a"), WorkspacePackages.patterns("""{"workspaces":{"packages":["a"]}}"""))
+    assertEquals(emptyList<String>(), WorkspacePackages.patterns("{}"))
+  }
 }

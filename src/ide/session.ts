@@ -36,6 +36,36 @@ const session = (globalThis.intellijSvelteIdeSession ??= {
 const { releases, scopes } = session;
 
 /**
+ * Runs one thing that undoes another. A failure is reported, not thrown: a teardown that stops halfway leaves a plugin
+ * that is neither running nor stopped, which under `dev` is a blank panel until the process restarts.
+ *
+ * @example
+ *   releaseSafely(() => child.kill());
+ *
+ * @param release - What undoes it.
+ */
+export function releaseSafely(release: () => void) {
+  try {
+    release();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// The newest first, as a stack unwinds: what the plugin's own code holds (a `pagehide` listener, say) runs while the
+// features it was made on are still attached
+function releaseAll(held: Set<() => void>) {
+  while (held.size > 0) {
+    for (const release of [...held].reverse()) {
+      // One that an earlier release let go of is not run
+      if (held.delete(release)) {
+        releaseSafely(release);
+      }
+    }
+  }
+}
+
+/**
  * Holds what undoes something the plugin made in the IDE until the plugin stops.
  *
  * @param release - What runs when the plugin stops, unless it was let go of first.
@@ -73,11 +103,7 @@ export function createReleaseScope() {
     },
     release() {
       scope.isReleased = true;
-      for (const release of scope.held) {
-        release();
-      }
-
-      scope.held.clear();
+      releaseAll(scope.held);
     }
   };
 }
@@ -117,11 +143,7 @@ export function runningPlugin() {
 export function startSession(context: PluginFeatureContext) {
   session.running = context;
   return () => {
-    for (const release of releases) {
-      release();
-    }
-
-    releases.clear();
+    releaseAll(releases);
     session.running = null;
   };
 }

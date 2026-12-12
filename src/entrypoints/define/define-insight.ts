@@ -1,6 +1,7 @@
 import type { BeforeRunOptions } from "#src/pipeline/kinds/execution/before-run.js";
 import type { ConsoleLinksOptions } from "#src/pipeline/kinds/execution/console-links.js";
 import type { CodeVisionOptions } from "#src/pipeline/kinds/language/insight/code-vision.js";
+import type { EditorPreviewsOptions } from "#src/pipeline/kinds/language/insight/previews.js";
 import type { SignatureHelpOptions } from "#src/pipeline/kinds/language/insight/signature-help.js";
 
 /**
@@ -66,5 +67,23 @@ export function defineConsoleLinks(options: ConsoleLinksOptions) {
  * @see https://plugins.jetbrains.com/docs/intellij/run-configurations.html
  */
 export function defineBeforeRunTask(options: BeforeRunOptions) {
+  return options;
+}
+
+/**
+ * Draws inside the editor, from `<name>.previews.ts`: a picture, a colour square or characters beside the text they
+ * belong to, a styled range (background, gutter icon, error stripe), and a hover. `find` answers for a document;
+ * drawing, keeping it current as the user types and replacing it on a hot swap are done for you.
+ *
+ * @example
+ * export const previews = defineEditorPreviews({
+ *   filePatterns: ["*.css"],
+ *   find: ({ text }) => matchRanges({ text, pattern: /#[0-9a-f]{6}/i }).map(({ start, end, text: color }) => ({ range: { start, end }, color, hover: color }))
+ * });
+ * @param options - The files, the styles by type name, and the previews of a document.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/inlay-hints.html
+ */
+export function defineEditorPreviews<const TypeName extends string = never>(options: EditorPreviewsOptions<TypeName>) {
   return options;
 }

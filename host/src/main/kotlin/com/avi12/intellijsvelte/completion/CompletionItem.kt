@@ -2,13 +2,16 @@ package com.avi12.intellijsvelte.completion
 
 import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.doubleOrNull
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.language.images.ImageIcons
 import com.avi12.intellijsvelte.language.images.ImageSource
 import com.avi12.intellijsvelte.wire.Field
+import javax.swing.Icon
 
 /**
  * One suggestion of the app, with what choosing it does worked out against the text it was asked about: [prefix]
@@ -24,12 +27,18 @@ internal data class CompletionItem(
   val image: ImageSource?,
   val fontFamily: String?,
   val documentation: String?,
-  val priority: Double? = null
+  val priority: Double? = null,
+  val isEnrich: Boolean = false
 ) {
   /** What makes two suggestions the same row: the label, what choosing it inserts and what it replaces. */
   private val identity: List<String> get() = listOf(label, insertText, prefix, tail)
 
+  /** The icon of the row: its picture, else a sample of its font. */
+  val icon: Icon? get() = image?.let { ImageIcons.icon(it, ICON_SIZE, ICON_SIZE) } ?: fontFamily?.let(::FontSampleIcon)
+
   companion object {
+    private const val ICON_SIZE = 16f
+
     /** The suggestions of several providers as one list: a row two providers both offer is shown once, from the first. */
     fun merge(perProvider: List<List<CompletionItem>>): List<CompletionItem> =
       perProvider.flatten().distinctBy { it.identity }
@@ -78,7 +87,8 @@ internal data class CompletionItem(
         ImageSource.of(value.member(Field.IMAGE)) ?: value.member(Field.IMAGE_ID).stringOrNull()?.let(images::get),
         value.member(Field.FONT_FAMILY).stringOrNull(),
         value.member(Field.DOCUMENTATION).stringOrNull(),
-        value.member(Field.PRIORITY).doubleOrNull()
+        value.member(Field.PRIORITY).doubleOrNull(),
+        value.member(Field.ENRICH).booleanOrNull() ?: false
       )
     }
   }

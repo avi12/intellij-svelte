@@ -28,6 +28,12 @@ class CompletionItemTest {
   }
 
   @Test
+  fun `enrich marks a suggestion that decorates the IDE's own row`() {
+    val items = parse("""{"items":[{"label":"a","enrich":true},{"label":"b"}],"images":{}}""")
+    assertEquals(listOf(true, false), items.map { it.isEnrich })
+  }
+
+  @Test
   fun `a range that does not hold the caret or leaves the text is dropped`() {
     val json =
       """{"items":[{"label":"a","replaceStart":8,"replaceEnd":9},{"label":"b","replaceStart":0,"replaceEnd":6},

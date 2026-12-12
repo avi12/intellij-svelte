@@ -135,6 +135,24 @@ export function defineSurroundTemplates(options: SurroundOptions) {
 }
 
 /**
+ * Surround With (Ctrl+Alt+T) for components, from `<name>.surround.ts`: `components` names the ones valid around the
+ * selection (the set completion offers after `<`), and each becomes "Surround with <Name>", wrapping the selection
+ * in `<Name attributes>…</Name>`. A component is a name or `{ name, attributes?, label? }`.
+ *
+ * @example
+ * export const surround = defineSurround({
+ *   filePatterns: ["*.svelte"], languages: ["SvelteHTML"],
+ *   components: () => ["Card", { name: "Button", attributes: 'variant="accent"' }]
+ * });
+ * @param options - The files, their languages and `components(document, { context, range })`; `templates` may sit beside it.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/surround-with.html
+ */
+export function defineSurround(options: SurroundOptions) {
+  return options;
+}
+
+/**
  * Functions for the variables of live templates, from `<name>.template-functions.ts`: a template writes
  * `expression="shout(NAME)"`. The IDE waits for the answer as the user types, so answer at once.
  *

@@ -11,7 +11,7 @@ import com.intellij.lang.surroundWith.Surrounder
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 
-/** The templates of every surround entrypoint; registered once per language the entrypoints name. */
+/** The templates and components of every surround entrypoint; registered once per language the entrypoints name. */
 class HostSurroundDescriptor : SurroundDescriptor {
   // Read again after `dev` changes the settings, so an edited key or description applies at once
   private val declared: Array<Surrounder> by HostSettings.derived {
@@ -25,6 +25,10 @@ class HostSurroundDescriptor : SurroundDescriptor {
       }.toTypedArray()
   }
 
+  // Set by getElementsToSurround, which the platform calls just before getSurrounders, on the same thread
+  @Volatile
+  private var offered: List<Surrounder> = emptyList()
+
   /** The selection is what gets surrounded, so the file stands for the elements. */
   override fun getElementsToSurround(
     file: PsiFile,
@@ -34,12 +38,14 @@ class HostSurroundDescriptor : SurroundDescriptor {
     val isCovered = LanguageKind.SURROUND.covering(file.project, file.name).isNotEmpty()
     val isSurroundable = isCovered && startOffset < endOffset
     if (!isSurroundable) {
+      offered = emptyList()
       return PsiElement.EMPTY_ARRAY
     }
+    offered = SurroundComponents.offered(file, startOffset, endOffset)
     return arrayOf(file)
   }
 
-  override fun getSurrounders(): Array<Surrounder> = declared
+  override fun getSurrounders(): Array<Surrounder> = (declared.toList() + offered).toTypedArray()
 
   override fun isExclusive(): Boolean = false
 }

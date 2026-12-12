@@ -7,6 +7,8 @@ import com.avi12.intellijsvelte.ide.IdeHandler
 import com.avi12.intellijsvelte.ide.SessionResources
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.booleanOrNull
+import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireInt
@@ -45,6 +47,12 @@ private fun blockProperties(
   )
 }
 
+/** The lines of the code an embed is about, from the first one the app names to the one the embed sits under. */
+private fun linesInView(
+  data: JsonValue,
+  afterLine: Int
+): IntRange? = data.member(Field.KEEP_IN_VIEW_FROM_LINE).intOrNull()?.let { it..afterLine }
+
 private suspend fun embedSurface(
   project: Project,
   store: EmbedStore,
@@ -59,12 +67,28 @@ private suspend fun embedSurface(
       textEditorsOf(project, file).filterIsInstance<EditorEx>().firstOrNull()
         ?: error("$path is not open in an editor: open it (openFile) before mounting an embed in it")
     val surfaces = project.service<HostService>().surfaces
-    val panel = EmbedPanel(surfaces.open(surface).component)
+    val content = EditorShield(surfaces.open(surface).component)
+    val isSticky = data.member(Field.IS_STICKY).booleanOrNull() == true
+    val sticky =
+      if (isSticky) {
+        val isSelfScrolling = data.member(Field.IS_SELF_SCROLLING).booleanOrNull() == true
+        val body =
+          if (isSelfScrolling) {
+            content
+          } else {
+            StickyScrollPane(content)
+          }
+        StickyEmbed(body)
+      } else {
+        null
+      }
+    val panel = EmbedPanel(sticky?.slot ?: content)
     val document = editor.document
     val properties = blockProperties(document, afterLine)
     val block = EditorEmbeddedComponentManager.getInstance().addComponent(editor, panel, properties)
     // Closing tells the app to unmount; forgetting the root keeps a later surface of this name from showing it.
     val release = {
+      sticky?.detach()
       surfaces.close(surface)
       surfaces.mount(surface, null)
     }
@@ -74,7 +98,10 @@ private suspend fun embedSurface(
       error("The editor of $path cannot show an embed")
     }
     panel.follow(block)
-    jsonObject(Field.EMBED_ID to store.add(block, panel, release).toJson())
+    sticky?.attach(editor, linesInView(data, afterLine))
+    val id = store.add(block, panel, release)
+    sticky?.let { store.stickies[id] = it }
+    jsonObject(Field.EMBED_ID to id.toJson())
   }
 }
 
@@ -103,18 +130,20 @@ private suspend fun moveEmbed(
     moved ?: error("The editor cannot show embed $id")
     panel.follow(moved)
     store.replace(id, moved)
+    store.stickies[id]?.attach(editor, linesInView(data, afterLine))
   }
 }
 
 /**
  * Surfaces shown as blocks between the lines of an editor, as wide as the editor and as tall as their content
- * (lines count from 0). An embed goes when the app disposes it, with its editor, and when the app's process ends.
+ * (lines count from 0). An embed goes when the app disposes it, with its editor, and when the app's process ends,
+ * except in a development run, whose next process takes it over.
  */
 internal fun embedHandlers(context: IdeContext): Map<String, IdeHandler> {
   val project = context.project
   val store = EmbedStore()
   Disposer.register(context.parent, store::clear)
-  project.service<SessionResources>().onEnd {
+  project.service<SessionResources>().onFinalEnd {
     ApplicationManager.getApplication().invokeLater(store::clear, ModalityState.any())
   }
   return mapOf(

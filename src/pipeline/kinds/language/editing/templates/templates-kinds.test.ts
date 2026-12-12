@@ -126,3 +126,26 @@ test("move and change signature are refactorings of their own", async () => {
   assert.equal(planned.pluginXml.extensions?.join("").includes(MOVE_HANDLER_CLASS), true);
   assert.match(planned.hostProperties[REFACTORING_PROPERTY] ?? "", /"move","changeSignature"/u);
 });
+
+test("surround takes components alone, and refuses neither them nor templates", async () => {
+  const planned = await plan({
+    kind: bindKind(surroundKind),
+    options: {
+      filePatterns: ["*.svelte"],
+      languages: ["SvelteHTML"],
+      components: () => ["Card"]
+    }
+  });
+  assert.match(planned.pluginXml.extensions?.join("") ?? "", /lang\.surroundDescriptor language="SvelteHTML"/u);
+  assert.equal(planned.hostProperties[SURROUND_PROPERTY]?.includes('"components":true'), true);
+  await assert.rejects(
+    plan({
+      kind: bindKind(surroundKind),
+      options: {
+        filePatterns: ["*.svelte"],
+        languages: ["SvelteHTML"]
+      }
+    }),
+    /templates, components, or both/u
+  );
+});

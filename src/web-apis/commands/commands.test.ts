@@ -8,6 +8,7 @@ import type { MenuItem } from "#src/protocol/areas/web/windows/commands.js";
 import { createIdeLink } from "#src/protocol/link.js";
 import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
+import { addEventListener } from "#src/web-apis/runtime/environment/page-hide.js";
 
 import { action } from "./action.ts";
 import { commands } from "./commands.ts";
@@ -90,6 +91,25 @@ test("commands name the plugin's actions by entrypoint, run any action and repor
   });
   assert.deepEqual(names, ["greet"]);
   stop();
+});
+
+test("what the plugin does as it stops still names its actions, and a failure there does not stop the stop", async context => {
+  const reported = context.mock.method(console, "error", () => {});
+  const { states, stop } = await startFakeHost();
+  const sent: Promise<unknown>[] = [];
+  addEventListener("pagehide", () => {
+    throw new Error("a listener that fails");
+  });
+  addEventListener("pagehide", () => sent.push(action.disable("next")));
+  stop();
+  await Promise.allSettled(sent);
+  assert.equal(sent.length, 1);
+  assert.equal(reported.mock.callCount(), 1);
+  assert.equal(states.length, 1);
+});
+
+test("an action that does not exist rejects rather than throws", async () => {
+  await assert.rejects(action.enable("next"));
 });
 
 test("action sends only the part it changes", async () => {

@@ -5,7 +5,6 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.language.documents.DocumentSnapshot
 import com.avi12.intellijsvelte.language.documents.NodeQuery
-import com.avi12.intellijsvelte.language.images.ImageIcons
 import com.avi12.intellijsvelte.language.providers.ProviderSpec
 import com.avi12.intellijsvelte.wire.Field
 import com.intellij.codeInsight.completion.CompletionContributor
@@ -15,7 +14,6 @@ import com.intellij.codeInsight.completion.InsertionContext
 import com.intellij.codeInsight.completion.PrioritizedLookupElement
 import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.codeInsight.lookup.LookupElementBuilder
-import javax.swing.Icon
 
 /**
  * The app's suggestions. Completion already runs off the UI thread and is cancelled by the next keystroke, so this
@@ -27,14 +25,19 @@ class HostCompletionContributor : CompletionContributor() {
     parameters: CompletionParameters,
     result: CompletionResultSet
   ) {
-    val file = parameters.originalFile.virtualFile ?: return
+    val position = CompletionHostPosition.of(parameters)
+    LOG.warn(
+      "completion runs (temporary): file=${parameters.originalFile.name} lang=${parameters.originalFile.language} host=${position?.file?.name} offset=${position?.offset}"
+    )
+    position ?: return
+    val file = position.file
     val project = parameters.originalFile.project
     val specs = LanguageKind.COMPLETION.covering(project, file.name)
     if (specs.isEmpty()) {
       return
     }
-    val snapshot = DocumentSnapshot.of(file, parameters.editor.document)
-    val offset = parameters.offset.coerceIn(0, snapshot.text.length)
+    val snapshot = DocumentSnapshot.of(file, position.document)
+    val offset = position.offset.coerceIn(0, snapshot.text.length)
     val started = System.currentTimeMillis()
     val asked = specs.map { it to NodeQuery.ask(project, LanguageKind.COMPLETION, it, snapshot, offset) }
     val answers =
@@ -43,7 +46,43 @@ class HostCompletionContributor : CompletionContributor() {
         val items = NodeQuery.await(answer, remaining.coerceAtLeast(0))
         items?.let { CompletionItem.parseAll(it, snapshot.text, offset) }.orEmpty()
       }
-    for (item in CompletionItem.merge(answers)) {
+    val (enriching, adding) = CompletionItem.merge(answers).partition { it.isEnrich }
+    LOG.warn(
+      "completion ${file.name}@$offset: ${answers.sumOf { it.size }} items from ${specs.size} providers in " +
+        "${System.currentTimeMillis() - started} ms (budgets ${specs.map(::timeoutOf)}), ${enriching.size} enrich"
+    )
+    for (item in adding) {
+      result.withPrefixMatcher(item.prefix).addElement(prioritized(item))
+    }
+    if (enriching.isNotEmpty()) {
+      enrichPlatformRows(parameters, result, enriching)
+    }
+  }
+
+  /**
+   * Passes the IDE's own rows on with what the app adds to the one of the same name, so no name shows twice. An
+   * item the IDE has no row for is shown as a row of its own. Needs this contributor to run first (plugin.xml).
+   */
+  private fun enrichPlatformRows(
+    parameters: CompletionParameters,
+    result: CompletionResultSet,
+    enriching: List<CompletionItem>
+  ) {
+    val byName = enriching.associateBy { it.label }
+    val enriched = mutableSetOf<String>()
+    result.runRemainingContributors(parameters) { platform ->
+      val row = platform.lookupElement
+      val item = byName[row.lookupString]
+      val isItemMissing = item == null
+      if (isItemMissing) {
+        result.passResult(platform)
+        return@runRemainingContributors
+      }
+      enriched += item.label
+      result.passResult(platform.withLookupElement(prioritize(EnrichedLookupElement(row, item), item)))
+    }
+    LOG.warn("completion enriched ${enriched.size} of ${enriching.size} rows")
+    for (item in enriching.filter { it.label !in enriched }) {
       result.withPrefixMatcher(item.prefix).addElement(prioritized(item))
     }
   }
@@ -54,10 +93,12 @@ class HostCompletionContributor : CompletionContributor() {
       .intOrNull()
       ?.toLong() ?: DEFAULT_TIMEOUT_MS
 
-  private fun prioritized(item: CompletionItem): LookupElement {
-    val element = lookupElementOf(item)
-    return item.priority?.let { PrioritizedLookupElement.withPriority(element, it) } ?: element
-  }
+  private fun prioritized(item: CompletionItem): LookupElement = prioritize(lookupElementOf(item), item)
+
+  private fun prioritize(
+    element: LookupElement,
+    item: CompletionItem
+  ): LookupElement = item.priority?.let { PrioritizedLookupElement.withPriority(element, it) } ?: element
 
   private fun lookupElementOf(item: CompletionItem): LookupElement =
     LookupElementBuilder
@@ -65,11 +106,8 @@ class HostCompletionContributor : CompletionContributor() {
       .withPresentableText(item.label)
       .withLookupString(item.label)
       .withTypeText(item.detail)
-      .withIcon(iconOf(item))
+      .withIcon(item.icon)
       .withInsertHandler { context, _ -> insert(context, item) }
-
-  private fun iconOf(item: CompletionItem): Icon? =
-    item.image?.let { ImageIcons.icon(it, ICON_SIZE, ICON_SIZE) } ?: item.fontFamily?.let(::FontSampleIcon)
 
   /**
    * By now the platform has put the lookup string where the typed prefix was. That stretch becomes the insert
@@ -90,6 +128,8 @@ class HostCompletionContributor : CompletionContributor() {
 
   private companion object {
     const val DEFAULT_TIMEOUT_MS = 150L
-    const val ICON_SIZE = 16f
+    val LOG =
+      com.intellij.openapi.diagnostic.Logger
+        .getInstance(HostCompletionContributor::class.java)
   }
 }

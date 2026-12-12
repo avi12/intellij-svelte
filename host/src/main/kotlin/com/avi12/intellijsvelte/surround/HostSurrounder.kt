@@ -56,13 +56,15 @@ internal class HostSurrounder(
       .orTimeout(ANSWER_TIMEOUT_SECONDS, TimeUnit.SECONDS)
       .whenComplete { answer, _ ->
         val expansion = answer?.let(PostfixExpansion::parse) ?: return@whenComplete
+        val insertions = SurroundInsertion.parseAll(answer)
         ApplicationManager.getApplication().invokeLater({
           val isStale = editor.isDisposed || document.text != snapshot.text
           if (!isStale) {
             WriteCommandAction.runWriteCommandAction(project, description, null, {
               document.replaceString(range.startOffset, range.endOffset, expansion.text)
+              val shift = SurroundInsertion.apply(document, insertions, range.startOffset)
               editor.selectionModel.removeSelection()
-              editor.caretModel.moveToOffset(range.startOffset + expansion.caret)
+              editor.caretModel.moveToOffset(range.startOffset + shift + expansion.caret)
             })
           }
         }, project.disposed)

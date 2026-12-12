@@ -21,6 +21,7 @@ import com.intellij.openapi.application.EDT
 import com.intellij.openapi.application.readAction
 import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.components.service
+import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.editor.LogicalPosition
 import com.intellij.openapi.editor.ScrollType
 import com.intellij.openapi.fileEditor.FileDocumentManager
@@ -79,6 +80,33 @@ private suspend fun applyEdits(
 }
 
 private const val NEAREST_BLOCK = "nearest"
+private const val START_BLOCK = "start"
+
+/** Room kept above a line scrolled to the top, which the editor's sticky lines would otherwise cover. */
+internal const val LINES_ABOVE_START = 3
+
+private fun bringIntoView(
+  editor: Editor,
+  position: LogicalPosition,
+  block: String?
+) {
+  val scrolling = editor.scrollingModel
+  when (block) {
+    START_BLOCK -> {
+      val top = editor.logicalPositionToXY(position).y - LINES_ABOVE_START * editor.lineHeight
+      scrolling.scrollVertically(top)
+    }
+
+    // MAKE_VISIBLE leaves the editor where it is when the line is already in view
+    NEAREST_BLOCK -> {
+      scrolling.scrollTo(position, ScrollType.MAKE_VISIBLE)
+    }
+
+    else -> {
+      scrolling.scrollTo(position, ScrollType.CENTER)
+    }
+  }
+}
 
 private suspend fun scrollTo(
   project: Project,
@@ -86,21 +114,14 @@ private suspend fun scrollTo(
 ): JsonValue {
   val file = requireFile(data.requireString(Field.PATH))
   val position = LogicalPosition(data.requireInt(Field.LINE), data.member(Field.COLUMN).intOrNull() ?: 0)
-  // MAKE_VISIBLE leaves the editor where it is when the line is already in view
-  val isNearest = data.member(Field.BLOCK).stringOrNull() == NEAREST_BLOCK
-  val scrollType =
-    if (isNearest) {
-      ScrollType.MAKE_VISIBLE
-    } else {
-      ScrollType.CENTER
-    }
+  val block = data.member(Field.BLOCK).stringOrNull()
   withContext(Dispatchers.EDT) {
     val shown = textEditorsOf(project, file)
     if (shown.isEmpty()) {
       OpenFileDescriptor(project, file).navigate(false)
     }
     for (editor in shown.ifEmpty { textEditorsOf(project, file) }) {
-      editor.scrollingModel.scrollTo(position, scrollType)
+      bringIntoView(editor, position, block)
     }
   }
   return JsonNull

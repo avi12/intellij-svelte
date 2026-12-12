@@ -57,12 +57,13 @@ export function defineInlays(options: InlaysOptions) {
 /**
  * Suggestions at the caret, from `<name>.completion.ts`. An item needs only a
  * `label`: choosing it replaces the word that ends at the caret, unless it
- * names `insertText`, `replaceStart` and `replaceEnd`.
+ * names `insertText`, `replaceStart` and `replaceEnd`. An item with `enrich: true` adds its `detail`, icon and
+ * `documentation` to the IDE's own row of the same `label` instead of a second row.
  *
  * @example
  * export const completion = defineCompletion({
  *   filePatterns: ["*.md"],
- *   run: () => ["alpha", "beta"].map(label => ({ label }))
+ *   run: () => ["alpha", "beta"].map(label => ({ label, enrich: true, documentation: "<b>" + label + "</b>" }))
  * });
  * @param options - The files and the suggestions for a place in one.
  * @returns The options.

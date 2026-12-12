@@ -103,3 +103,33 @@ test("complete sends each picture once: equal inline images share an id, and ids
   assert.ok(items.every(item => !("image" in item)));
   stop();
 });
+
+test("a suggestion that enriches the IDE's own row keeps its flag on the wire", async () => {
+  const { host, stop } = await startFakeHost([
+    completionFeature({
+      [PROVIDER]: {
+        run: () => [
+          {
+            label: "a",
+            enrich: true,
+            documentation: "<b>a</b>"
+          },
+          { label: "b" }
+        ]
+      }
+    })
+  ]);
+  const { items } = await host.sendMessage(MessageType.COMPLETE, {
+    provider: PROVIDER,
+    ...DOCUMENT,
+    offset: 7
+  });
+  assert.deepEqual(
+    items.map(({ label, enrich }) => [label, enrich]),
+    [
+      ["a", true],
+      ["b", undefined]
+    ]
+  );
+  stop();
+});

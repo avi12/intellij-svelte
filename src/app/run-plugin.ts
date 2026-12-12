@@ -2,7 +2,7 @@ import type { Component } from "svelte";
 
 import { i18n } from "#src/i18n/global.js";
 import { connectIde } from "#src/ide/connection.js";
-import { holdUntilStop, startSession } from "#src/ide/session.js";
+import { holdUntilStop, releaseSafely, startSession } from "#src/ide/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import type { ActionHandler } from "#src/pipeline/kinds/actions/action.js";
 import { createIdeLink } from "#src/protocol/link.js";
@@ -159,9 +159,9 @@ export async function runPlugin({
   }
 
   return () => {
-    endSession();
-    host.flush();
-    connectIde(null);
-    link.close();
+    // Each on its own: whatever fails, the link is closed and a next run can start
+    for (const step of [endSession, () => host.flush(), () => connectIde(null), () => link.close()]) {
+      releaseSafely(step);
+    }
   };
 }

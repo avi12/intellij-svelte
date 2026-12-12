@@ -6,6 +6,7 @@ import com.avi12.intellijsvelte.ide.IdeHandler
 import com.avi12.intellijsvelte.json.JsonBoolean
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.member
@@ -54,7 +55,8 @@ private suspend fun openFile(
   val line = data.member(Field.LINE).intOrNull()
   val column = data.member(Field.COLUMN).intOrNull() ?: 0
   val descriptor = line?.let { OpenFileDescriptor(project, file, it, column) } ?: OpenFileDescriptor(project, file)
-  withContext(Dispatchers.EDT) { descriptor.navigate(true) }
+  val isFocused = data.member(Field.IS_FOCUSED).booleanOrNull() != false
+  withContext(Dispatchers.EDT) { descriptor.navigate(isFocused) }
   return JsonNull
 }
 

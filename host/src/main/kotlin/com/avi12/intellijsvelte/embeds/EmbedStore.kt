@@ -13,6 +13,9 @@ internal class EmbedStore {
   )
 
   private val embeds = HashMap<Int, Entry>()
+
+  /** The embeds that stay in view, by id. */
+  val stickies = HashMap<Int, StickyEmbed>()
   private var nextId = 0
 
   /** Keeps an embed until it is removed here or goes with its editor, whichever is first. */
@@ -63,6 +66,7 @@ internal class EmbedStore {
         val isCurrentBlock = entry.block === block
         if (isCurrentBlock) {
           embeds.remove(id)
+          stickies.remove(id)
           entry.onGone()
         }
       }

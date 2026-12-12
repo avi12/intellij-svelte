@@ -76,13 +76,15 @@ export const completionKind = {
               name: "completion.contributor",
               attributes: {
                 language: "any",
-                implementationClass: COMPLETION_CONTRIBUTOR_CLASS
+                implementationClass: COMPLETION_CONTRIBUTOR_CLASS,
+                order: "first"
               }
             }),
             ...element({
               name: "platform.backend.documentation.lookupElementTargetProvider",
               attributes: {
-                implementation: COMPLETION_DOCUMENTATION_CLASS
+                implementation: COMPLETION_DOCUMENTATION_CLASS,
+                order: "first"
               }
             }),
             ...(planned.some(({ triggerCharacters }) => triggerCharacters.length > 0)

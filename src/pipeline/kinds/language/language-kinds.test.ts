@@ -80,6 +80,7 @@ test("the language kinds are the providers, each named by its file", () => {
     [
       diagnosticsKind.kind,
       inlaysKind.kind,
+      "previews",
       completionKind.kind,
       "inline-completion",
       hoverKind.kind,
@@ -105,7 +106,8 @@ test("a provider needs only filePatterns and run: the entry imports it and hands
       name: "todo-lines",
       options: {
         filePatterns: ["*.md", "*.{ts,js}"],
-        run
+        run,
+        find: run
       }
     });
     assert.deepEqual(
@@ -159,7 +161,7 @@ test("options that do not fit fail the plan, naming the file and the fix", async
       options: {
         filePatterns: ["*.md"]
       },
-      fix: /run\(document\)/u
+      fix: /(?:run|find)\(document\)/u
     }
   ];
   for (const kind of LANGUAGE_KINDS) {
@@ -251,8 +253,8 @@ test("inlays, completion, hover and references each declare their host classes",
     `<postStartupActivity implementation="${INLAY_ACTIVITY_CLASS}"/>`
   ]);
   assert.deepEqual(await extensionsOf(bindKind(completionKind)), [
-    `<completion.contributor language="any" implementationClass="${COMPLETION_CONTRIBUTOR_CLASS}"/>`,
-    `<platform.backend.documentation.lookupElementTargetProvider implementation="${COMPLETION_DOCUMENTATION_CLASS}"/>`
+    `<completion.contributor language="any" implementationClass="${COMPLETION_CONTRIBUTOR_CLASS}" order="first"/>`,
+    `<platform.backend.documentation.lookupElementTargetProvider implementation="${COMPLETION_DOCUMENTATION_CLASS}" order="first"/>`
   ]);
   assert.deepEqual(await extensionsOf(bindKind(hoverKind)), [
     `<platform.backend.documentation.targetProvider implementation="${HOVER_TARGET_PROVIDER_CLASS}"/>`
