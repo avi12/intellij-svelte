@@ -32,6 +32,7 @@ import { DiagnosticsMessageType } from "#src/protocol/areas/language/insight/dia
 import { HierarchyMessageType } from "#src/protocol/areas/language/insight/hierarchy.js";
 import { HoverMessageType } from "#src/protocol/areas/language/insight/hover.js";
 import { InlaysMessageType } from "#src/protocol/areas/language/insight/inlays.js";
+import { PreviewsMessageType } from "#src/protocol/areas/language/insight/previews.js";
 import { ReferencesMessageType } from "#src/protocol/areas/language/insight/references.js";
 import { DocumentSymbolsMessageType } from "#src/protocol/areas/navigation/document-symbols.js";
 import { IndexesMessageType } from "#src/protocol/areas/navigation/indexes.js";
@@ -160,11 +161,12 @@ export const MessageType = {
   ...OffscreenMessageType,
   ...PictureInPictureMessageType,
   ...PrintingMessageType,
-  ...PanelsMessageType
+  ...PanelsMessageType,
+  ...PreviewsMessageType
 } as const;
 
 /** One member of `MessageType`. */
 export type MessageType = (typeof MessageType)[keyof typeof MessageType];
 
 /** The version both ends must agree on in `hello`; bump it when a message changes shape. */
-export const PROTOCOL_VERSION = 33;
+export const PROTOCOL_VERSION = 35;

@@ -54,13 +54,14 @@ const editedSchema = z.object({ version: nonNegativeSchema });
 
 /**
  * A place in a file to bring into view; line and column count from zero. `block` is as in `scrollIntoView`: the line
- * in the middle of the editor (the default), or `"nearest"`, which scrolls only as far as it takes to show it.
+ * in the middle of the editor (the default), `"start"` near its top, or `"nearest"`, which scrolls only as far as it
+ * takes to show it.
  */
 const scrollToSchema = z.object({
   path: pathSchema,
   line: nonNegativeSchema,
   column: nonNegativeSchema.optional(),
-  block: z.enum(["center", "nearest"]).optional()
+  block: z.enum(["start", "center", "nearest"]).optional()
 });
 
 /** Whether the host reports document changes and closed editors. */

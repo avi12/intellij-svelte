@@ -71,10 +71,10 @@ const offsetRangeSchema = z
   .refine(({ start, end }) => start <= end, "a range ends at or after its start");
 
 /** `#rrggbb`, `#rrggbbaa`, the name of a theme colour, `light-dark(a, b)` or `color-mix(in srgb, a 12%, b)`; the host resolves it at every paint. */
-const colorSchema = z.string().min(1);
+export const colorSchema = z.string().min(1);
 
 /** How the ranges look; a part left out is not painted, and with no style at all they look like search results. */
-const highlighterStyleSchema = z.object({
+export const highlighterStyleSchema = z.object({
   background: colorSchema.optional(),
   gutterColor: colorSchema.optional(),
   /** A mark in the editor's overview ruler (the error stripe at the right edge), in this colour. */

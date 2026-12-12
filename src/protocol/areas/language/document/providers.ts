@@ -13,6 +13,7 @@ export const ProvidersMessageType = {
 export const ProviderKind = {
   DIAGNOSTICS: "diagnostics",
   INLAYS: "inlays",
+  PREVIEWS: "previews",
   COMPLETION: "completion",
   HOVER: "hover",
   REFERENCES: "references",

@@ -7,7 +7,7 @@ package com.avi12.intellijsvelte.wire
  * `<Area>Message` objects in `wire/web/WebMessages.kt`.
  */
 internal object MessageType {
-  const val PROTOCOL_VERSION = 33
+  const val PROTOCOL_VERSION = 35
 
   const val HELLO = "hello"
   const val THEME_CHANGED = "themeChanged"
@@ -156,6 +156,7 @@ internal object MessageType {
 
   const val EXPAND_POSTFIX = "expandPostfix"
   const val EXPAND_SURROUND = "expandSurround"
+  const val SURROUND_COMPONENTS = "surroundComponents"
 
   const val PREPARE_RENAME = "prepareRename"
   const val RENAME_EDITS = "renameEdits"
@@ -242,4 +243,6 @@ internal object MessageType {
   const val DEBUG_STOPPED = "debugStopped"
   const val DEBUG_CONTINUED = "debugContinued"
   const val DEBUG_ENDED = "debugEnded"
+
+  const val PREVIEWS = "previews"
 }

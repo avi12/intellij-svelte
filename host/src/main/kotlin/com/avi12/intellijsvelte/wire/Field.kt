@@ -42,6 +42,7 @@ internal object Field {
   const val PLACEMENT = "placement"
   const val CONTENT = "content"
   const val IS_STICKY = "isSticky"
+  const val IS_SELF_SCROLLING = "isSelfScrolling"
   const val KIND = "kind"
   const val ACTION_INDEX = "actionIndex"
 
@@ -57,6 +58,8 @@ internal object Field {
   const val TEXT = "text"
   const val SELECTED_TEXT = "selectedText"
   const val SELECTION_START = "selectionStart"
+  const val SCROLL_TOP = "scrollTop"
+  const val IS_FOCUSED = "isFocused"
   const val SELECTION_END = "selectionEnd"
   const val BASE_PATH = "basePath"
 
@@ -77,6 +80,7 @@ internal object Field {
   const val HIGHLIGHTER_ID = "highlighterId"
 
   const val AFTER_LINE = "afterLine"
+  const val KEEP_IN_VIEW_FROM_LINE = "keepInViewFromLine"
   const val EMBED_ID = "embedId"
 
   const val KEY = "key"
@@ -214,6 +218,7 @@ internal object Field {
 
   const val EXPRESSION = "expression"
   const val CARET = "caret"
+  const val INSERTIONS = "insertions"
   const val NEW_NAME = "newName"
   const val TAB_WIDTH = "tabWidth"
   const val USE_TABS = "useTabs"
@@ -234,6 +239,7 @@ internal object Field {
   const val CONTINUATION_WIDTH = "continuationWidth"
   const val LANGUAGES = "languages"
   const val TEMPLATES = "templates"
+  const val COMPONENTS = "components"
   const val EXAMPLE = "example"
   const val PLACEHOLDER = "placeholder"
   const val IS_COLLAPSED = "isCollapsed"
@@ -323,6 +329,7 @@ internal object Field {
   const val APPEND_TEXT = "appendText"
   const val HAS_ON_TYPED = "hasOnTyped"
   const val PRIORITY = "priority"
+  const val ENRICH = "enrich"
 
   const val SIGNATURES = "signatures"
   const val PARAMETERS = "parameters"

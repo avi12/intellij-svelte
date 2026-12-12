@@ -32,6 +32,7 @@ import type { DiagnosticsProtocolMap } from "./areas/language/insight/diagnostic
 import type { HierarchyProtocolMap } from "./areas/language/insight/hierarchy.ts";
 import type { HoverProtocolMap } from "./areas/language/insight/hover.ts";
 import type { InlaysProtocolMap } from "./areas/language/insight/inlays.ts";
+import type { PreviewsProtocolMap } from "./areas/language/insight/previews.ts";
 import type { ReferencesProtocolMap } from "./areas/language/insight/references.ts";
 import type { DocumentSymbolsProtocolMap } from "./areas/navigation/document-symbols.ts";
 import type { IndexesProtocolMap } from "./areas/navigation/indexes.ts";
@@ -106,6 +107,7 @@ export interface IdeProtocolMap
     WorkspaceProtocolMap,
     DiagnosticsProtocolMap,
     InlaysProtocolMap,
+    PreviewsProtocolMap,
     CompletionProtocolMap,
     InlineCompletionProtocolMap,
     HoverProtocolMap,

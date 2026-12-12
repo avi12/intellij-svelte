@@ -15,6 +15,21 @@ export const selectedIndexEventSchema = z.object({ selectedIndex: z.int().min(-1
 /** What an `HtmlPane` reports when a link is clicked. */
 export const linkEventSchema = z.object({ href: z.string() });
 
+/** What a text area reports when its caret or selection moves. */
+export const selectionRangeEventSchema = z.object({
+  selectionStart: z.int().min(0),
+  selectionEnd: z.int().min(0)
+});
+
+/** The payload of `onselectionchange`: where the selection starts and ends; equal ends are the caret. */
+export type SelectionRangeEvent = z.infer<typeof selectionRangeEventSchema>;
+
+/** What a scroll pane reports when it scrolls. */
+export const scrollEventSchema = z.object({ scrollTop: z.int() });
+
+/** The payload of `onscroll`: how far down the pane is scrolled, in pixels. */
+export type ScrollEvent = z.infer<typeof scrollEventSchema>;
+
 /** The payload of `onlinkclick`: the link's `href` as written. */
 export type LinkEvent = z.infer<typeof linkEventSchema>;
 /** The payload of `oninput` and `onsubmit`: the whole text, not the change. */

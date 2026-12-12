@@ -27,6 +27,9 @@ export const DEV_REVIVE_FILE = "revive.mjs";
  * as it loads it, so `runtime` and `management` read an edit from here (`src/web-apis/runtime/plugin-info.ts`).
  */
 export const DEV_MANIFEST_FILE = "manifest.json";
+
+/** Set by the host on an app that takes over what the one before it showed: that process's id. */
+export const UI_KEPT_ENV = "INTELLIJ_SVELTE_UI_KEPT";
 /** Set by the development server to that file. */
 export const DEV_MANIFEST_ENV = "INTELLIJ_SVELTE_MANIFEST";
 

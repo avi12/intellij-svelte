@@ -27,7 +27,10 @@ export function isEmbedSurface(surface: string) {
 const embedSurfaceSchema = z.object({
   path: z.string().min(1),
   afterLine: nonNegativeSchema,
-  surface: z.string().min(1)
+  surface: z.string().min(1),
+  isSticky: z.boolean().optional(),
+  isSelfScrolling: z.boolean().optional(),
+  keepInViewFromLine: nonNegativeSchema.optional()
 });
 
 /** The name the host gave an embed. */
@@ -37,7 +40,8 @@ const embedSchema = z.object({ embedId: nonNegativeSchema });
 const moveEmbedSchema = z.object({
   embedId: nonNegativeSchema,
   path: z.string().min(1).optional(),
-  afterLine: nonNegativeSchema
+  afterLine: nonNegativeSchema,
+  keepInViewFromLine: nonNegativeSchema.optional()
 });
 
 /** The payload placing a surface in an editor. */

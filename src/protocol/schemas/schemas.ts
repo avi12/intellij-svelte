@@ -32,6 +32,7 @@ import { DIAGNOSTICS_SCHEMAS } from "#src/protocol/areas/language/insight/diagno
 import { HIERARCHY_SCHEMAS } from "#src/protocol/areas/language/insight/hierarchy.js";
 import { HOVER_SCHEMAS } from "#src/protocol/areas/language/insight/hover.js";
 import { INLAYS_SCHEMAS } from "#src/protocol/areas/language/insight/inlays.js";
+import { PREVIEWS_SCHEMAS } from "#src/protocol/areas/language/insight/previews.js";
 import { REFERENCES_SCHEMAS } from "#src/protocol/areas/language/insight/references.js";
 import { DOCUMENT_SYMBOLS_SCHEMAS } from "#src/protocol/areas/navigation/document-symbols.js";
 import { INDEXES_SCHEMAS } from "#src/protocol/areas/navigation/indexes.js";
@@ -107,6 +108,7 @@ export const MESSAGE_SCHEMAS = {
   ...WORKSPACE_SCHEMAS,
   ...DIAGNOSTICS_SCHEMAS,
   ...INLAYS_SCHEMAS,
+  ...PREVIEWS_SCHEMAS,
   ...COMPLETION_SCHEMAS,
   ...INLINE_COMPLETION_SCHEMAS,
   ...HOVER_SCHEMAS,

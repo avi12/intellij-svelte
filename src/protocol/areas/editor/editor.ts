@@ -17,7 +17,9 @@ export const EditorMessageType = {
 const openFileSchema = z.object({
   path: z.string().min(1),
   line: nonNegativeSchema.optional(),
-  column: nonNegativeSchema.optional()
+  column: nonNegativeSchema.optional(),
+  /** `false` shows the file and leaves the keyboard where it is. */
+  isFocused: z.boolean().optional()
 });
 
 /** The active text editor, or nothing when none is open. */

@@ -24,7 +24,12 @@ const presentationSchema = z.object({
   /** HTML for the quick documentation popup of the row. */
   documentation: z.string().min(1).optional(),
   /** Higher rows come first; rows without it count as 0, as the IDE's own do. */
-  priority: z.number().optional()
+  priority: z.number().optional(),
+  /**
+   * Adds this row's `detail`, icon and `documentation` to the IDE's own row of the same `label` instead of adding a
+   * row: no second row appears. When the IDE offers no such row, this one is shown as an ordinary row.
+   */
+  enrich: z.boolean().optional()
 });
 
 /**
