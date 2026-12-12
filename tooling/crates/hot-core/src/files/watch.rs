@@ -299,6 +299,8 @@ mod tests {
 
     /// How long a test waits for the watcher to deliver a batch.
     const DELIVERY_WAIT: Duration = Duration::from_secs(10);
+    /// How many writes of a rebuild fit in the quiet period.
+    const PAUSES_PER_QUIET: u32 = 3;
 
     #[test]
     fn dependencies_are_ignored_but_not_the_root_location() {
@@ -392,5 +394,39 @@ mod tests {
         std::fs::write(&input, "two").unwrap();
         let Delivery { batch, .. } = deliveries.recv_timeout(DELIVERY_WAIT).unwrap();
         assert!(batch.unwrap().paths.contains(&input));
+    }
+    #[test]
+    fn a_framework_rebuild_with_pauses_is_one_batch_after_it_has_been_quiet() {
+        let project = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        let built = outside.path().join("dist");
+        std::fs::create_dir(&built).unwrap();
+        let (delivered, deliveries) = mpsc::channel();
+        let watched = Watched {
+            root: project.path(),
+            framework: Some(&built),
+            others: &[],
+            ignored: &[],
+            generated: None,
+        };
+        let _watching = watch(&watched, move |delivery| delivered.send(delivery).is_ok()).unwrap();
+        // A pause shorter than the quiet period, as the build's writes have between them
+        let pause = FRAMEWORK_QUIET / PAUSES_PER_QUIET;
+        for name in ["a.js", "b.js", "c.js"] {
+            std::fs::write(built.join(name), name).unwrap();
+            thread::sleep(pause);
+            let is_early = deliveries
+                .try_recv()
+                .is_ok_and(|found| found.batch.is_some());
+            assert!(
+                !is_early,
+                "delivered in the middle of the rebuild, after {name}"
+            );
+        }
+        let Delivery { batch, .. } = deliveries.recv_timeout(DELIVERY_WAIT).unwrap();
+        let paths = batch.unwrap().paths;
+        for name in ["a.js", "b.js", "c.js"] {
+            assert!(paths.contains(&built.join(name)), "{name}");
+        }
     }
 }
