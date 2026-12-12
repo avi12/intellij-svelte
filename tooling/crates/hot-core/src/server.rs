@@ -69,7 +69,8 @@ pub(crate) fn serve(
         // The loop has already ended when nothing receives this
         let _ = sender.send(Event::Host(None));
     });
-    let mut session = Session::new(config.entry, store, Pipe(output));
+    let mut session =
+        Session::new(config.entry, store, Pipe(output)).reporting(config.root.clone());
     if let Some(source) = source {
         session = session.telling(Problems::start(&config.root, source));
     }

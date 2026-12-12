@@ -1,6 +1,7 @@
 //! The state of one served project and the answer to each thing that happens to it.
 
 use std::collections::{BTreeSet, HashMap, VecDeque};
+use std::path::PathBuf;
 use std::time::Instant;
 
 use crate::error::{Error, Result};
@@ -11,11 +12,13 @@ use crate::module_id::ModuleId;
 use crate::protocol::{FromHost, RequestId, ToHost};
 
 mod adopt;
+mod applied;
 mod compile;
 mod problems;
 mod update;
 
 use adopt::Adopting;
+use applied::Sent;
 use compile::Compiling;
 pub(crate) use problems::Problems;
 use update::Preparing;
@@ -48,6 +51,10 @@ pub(crate) struct Session<O> {
     has_started: bool,
     /// Commands the host has not yet reported as applied.
     unapplied: u32,
+    /// What was sent and not yet reported applied, oldest first; `None` for the start.
+    sent: VecDeque<Option<Sent>>,
+    /// The project folder an applied edit is recorded in; none in tests.
+    root: Option<PathBuf>,
     /// Where a failed update is told too, for coding agents; none in tests.
     problems: Option<Problems>,
 }
@@ -69,6 +76,8 @@ impl<O: Outbox> Session<O> {
             is_restart_needed: false,
             has_started: false,
             unapplied: 0,
+            sent: VecDeque::new(),
+            root: None,
             problems: None,
         }
     }
@@ -81,9 +90,18 @@ impl<O: Outbox> Session<O> {
         }
     }
 
+    /// Says each applied command on the console and records it in the project at `root`.
+    pub(crate) fn reporting(self, root: PathBuf) -> Self {
+        Self {
+            root: Some(root),
+            ..self
+        }
+    }
+
     pub(crate) fn start(&mut self) -> Result<()> {
         let entry = self.graph.entry().clone();
         self.unapplied += 1;
+        self.sent.push_back(None);
         self.host.deliver(&ToHost::Start { entry: &entry })
     }
 
@@ -105,6 +123,7 @@ impl<O: Outbox> Session<O> {
     /// Stops waiting for a host that never answered.
     pub(crate) fn give_up_waiting(&mut self) {
         self.unapplied = 0;
+        self.sent.clear();
         self.replaced.clear();
     }
 
@@ -177,6 +196,7 @@ impl<O: Outbox> Session<O> {
 
     fn applied(&mut self, is_ok: bool, message: Option<String>) {
         self.unapplied = self.unapplied.saturating_sub(1);
+        let sent = self.sent.pop_front().flatten();
         if !is_ok {
             for (id, acceptance) in self.replaced.drain(..) {
                 self.graph.restore_acceptance(&id, acceptance);
@@ -190,6 +210,9 @@ impl<O: Outbox> Session<O> {
             return;
         }
         self.has_started = true;
+        if let Some((sent, root)) = sent.zip(self.root.as_deref()) {
+            sent.applied(root);
+        }
         if let Some(problems) = self.problems.as_mut() {
             problems.applied();
         }

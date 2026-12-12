@@ -8,8 +8,10 @@ use crate::files::graph::Propagation;
 use crate::files::store::Load;
 use crate::module_id::ModuleId;
 use crate::protocol::{PushedModule, RequestId, ToHost};
+use crate::session::applied::Sent;
 use crate::session::compile::Waiter;
 use crate::session::{Outbox, Session};
+use problem_feed::Kind;
 
 /// A command whose modules are being built.
 pub(super) struct Preparing {
@@ -82,13 +84,24 @@ impl<O: Outbox> Session<O> {
             propagation, built, ..
         }) = self.next_ready()
         {
-            let modules = built
+            let modules: Vec<PushedModule<'_>> = built
                 .iter()
                 .filter_map(|id| {
                     let code = self.store.module(id)?.code;
                     Some(PushedModule { id, code })
                 })
                 .collect();
+            let files = propagation
+                .invalidated()
+                .iter()
+                .map(|id| id.as_str().to_owned())
+                .collect();
+            let kind = match propagation {
+                Propagation::Update { .. } => Kind::Update,
+                Propagation::Restart { .. } => Kind::Restart,
+            };
+            self.sent
+                .push_back(Some(Sent::new(kind, files, modules.len())));
             let message = match propagation {
                 Propagation::Update {
                     boundaries,

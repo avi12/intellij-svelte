@@ -1,6 +1,7 @@
 //! Builds the host with Gradle and gets what it can into the running IDE. Nothing here reloads
 //! the plugin or restarts the IDE: what cannot arrive waits, and the developer is told.
 
+use problem_feed::{Applied, Kind};
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
@@ -172,6 +173,19 @@ impl Session<'_> {
             .is_some_and(|ide_home| is_ide_running(&exchange, ide_home))
     }
 
+    /// Says and records that the IDE took the edit: classes swapped in, or files registered.
+    fn record_applied(&self, plan: &Plan, started: Instant) {
+        let (kind, what) = if plan.has_code() {
+            (Kind::Swap, "swapped classes")
+        } else {
+            (Kind::Descriptor, "applied descriptor")
+        };
+        let millis = started.elapsed().as_millis();
+        let applied = Applied::new(kind, format!("host: {what} ({millis} ms)"));
+        println!("{}", applied.line());
+        applied.record(&self.report.sources.root);
+    }
+
     pub(super) fn deploy(&mut self, plan: &Plan, after: Host, started: Instant) -> Result<()> {
         let is_attached = self.report.plugins_folder.is_some();
         if is_attached {
@@ -220,7 +234,10 @@ impl Session<'_> {
                 self.say_pending(failure)?;
                 self.attempted = Some(after);
             }
-            None if is_applied => self.took(after),
+            None if is_applied => {
+                self.record_applied(plan, started);
+                self.took(after);
+            }
             None => {}
         }
         Ok(())

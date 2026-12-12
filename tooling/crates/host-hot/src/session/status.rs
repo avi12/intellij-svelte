@@ -3,7 +3,7 @@
 
 use std::time::{Duration, Instant};
 
-use problem_feed::{Activity, Status};
+use problem_feed::{read_applied, Activity, Status};
 
 use crate::jvm::attach::ide::is_agent_alive;
 use crate::jvm::attach::install::swap_folder;
@@ -42,6 +42,7 @@ impl Session<'_> {
         status.last_swap = std::fs::read_to_string(exchange.join(ANSWER_FILE))
             .ok()
             .map(|said| said.trim().to_owned());
+        status.last_applied = read_applied(&self.report.sources.root);
         status.pending = self
             .said_pending
             .as_ref()
