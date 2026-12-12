@@ -24,7 +24,7 @@ export function isInStyle({ before, path }: { before: string; path: string }) {
 }
 
 /** The property whose value the caret is in, the word typed so far, and the range a chosen value replaces. */
-export interface CssValueSite {
+interface CssValueSite {
   property: string;
   replaceStart: number;
   replaceEnd: number;

@@ -2,12 +2,6 @@ import { parse } from "svelte/compiler";
 
 const INDENT = "  ";
 
-/** An import of a component the surround adds, as a text to insert at an offset. */
-export interface ImportInsertion {
-  readonly offset: number;
-  readonly text: string;
-}
-
 function parsedScript(text: string) {
   try {
     return (

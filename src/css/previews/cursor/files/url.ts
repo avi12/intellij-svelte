@@ -15,7 +15,7 @@ const ESCAPED_CHARACTERS: Record<string, string> = {
 };
 
 /** One `url(...)` of a `cursor` value. */
-export interface CursorUrl {
+interface CursorUrl {
   /** The `url(` to the `)`, with the hotspot numbers after it when there are some. */
   start: number;
   end: number;

@@ -3,7 +3,7 @@ const VIEW = 16;
 const STROKE = 1.4;
 
 /** The line every drawing is made of: a 16 by 16 grid, round ends, the editor's text color. */
-export const STROKE_STYLE = `fill="none" stroke="currentColor" stroke-width="${STROKE}" stroke-linecap="round" stroke-linejoin="round"`;
+const STROKE_STYLE = `fill="none" stroke="currentColor" stroke-width="${STROKE}" stroke-linecap="round" stroke-linejoin="round"`;
 
 /** One value's picture: the markup inside the `<svg>`, drawn on a 16 by 16 grid with `currentColor`. */
 export type Drawing = string;

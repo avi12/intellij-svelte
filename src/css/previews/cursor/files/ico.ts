@@ -26,16 +26,6 @@ const CHUNK_HEAD = 8;
 const FOURCC = 4;
 const SUPPORTED_DEPTHS = [1, 4, 8, 24, 32];
 
-/** A cursor or icon picture and, for a cursor, the point of it that is the pointer. */
-export interface IconPicture extends Raster {
-  hotspot:
-    | {
-        x: number;
-        y: number;
-      }
-    | undefined;
-}
-
 function paletteOf({ dib, headerSize, bits }: { dib: Buffer; headerSize: number; bits: number }) {
   if (bits > BYTE_BITS) {
     return [];
