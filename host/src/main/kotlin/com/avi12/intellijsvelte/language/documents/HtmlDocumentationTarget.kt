@@ -1,19 +1,10 @@
 package com.avi12.intellijsvelte.language.documents
 
-import com.avi12.intellijsvelte.language.images.DataImage
 import com.avi12.intellijsvelte.language.images.DocumentationImages
-import com.avi12.intellijsvelte.language.images.ImageIcons
-import com.avi12.intellijsvelte.language.images.ImageSource
 import com.intellij.model.Pointer
 import com.intellij.platform.backend.documentation.DocumentationResult
 import com.intellij.platform.backend.documentation.DocumentationTarget
 import com.intellij.platform.backend.presentation.TargetPresentation
-import com.intellij.util.ui.ImageUtil
-import java.awt.Image
-import java.awt.image.BufferedImage
-import java.net.URLDecoder
-import java.util.Base64
-import javax.imageio.ImageIO
 
 /** Documentation the app wrote as HTML, for the popup of a hover or of a completion row. */
 internal class HtmlDocumentationTarget(
@@ -26,35 +17,4 @@ internal class HtmlDocumentationTarget(
 
   override fun computeDocumentation(): DocumentationResult =
     DocumentationResult.documentation(DocumentationImages.inline(html))
-
-  private fun decode(image: DataImage): Image? =
-    runCatching {
-      val bytes =
-        if (image.isBase64) {
-          Base64.getMimeDecoder().decode(image.payload)
-        } else {
-          URLDecoder.decode(image.payload, Charsets.UTF_8).toByteArray()
-        }
-      when (image.mediaType) {
-        SVG_MEDIA_TYPE -> rasterize(bytes)
-        else -> ImageIO.read(bytes.inputStream())
-      }
-    }.getOrNull()
-
-  /** The popup takes bitmaps only, so an SVG is drawn once onto an image that has the display's scale. */
-  private fun rasterize(svg: ByteArray): Image? {
-    val icon = ImageIcons.natural(ImageSource.Svg(svg.toString(Charsets.UTF_8))) ?: return null
-    val image = ImageUtil.createImage(icon.iconWidth, icon.iconHeight, BufferedImage.TYPE_INT_ARGB)
-    val canvas = image.createGraphics()
-    try {
-      icon.paintIcon(null, canvas, 0, 0)
-    } finally {
-      canvas.dispose()
-    }
-    return image
-  }
-
-  private companion object {
-    const val SVG_MEDIA_TYPE = "image/svg+xml"
-  }
 }
