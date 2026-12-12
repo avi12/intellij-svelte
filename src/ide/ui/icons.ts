@@ -1,6 +1,7 @@
 import type { IconName } from "#src/icons/generated/icon-names.js";
 import { warnIfUnknownIcon } from "#src/icons/unknown-icon.js";
 import { ideLink } from "#src/ide/connection.js";
+import type { LanguageImage } from "#src/protocol/areas/language/document/language-document.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 /** What `readImage` fits a picture into, in logical pixels: a box, its proportions kept and never enlarged. */
@@ -36,14 +37,18 @@ export function readIcon(options: ({ name: IconName } | { path: string }) & { si
  * as PNG. `null` when the host cannot read it (a WebP, say).
  *
  * @example
- * const source = { data: Buffer.from(bytes).toString("base64") }; // or { svg: "<svg ...>" }
+ * const source = { data: Buffer.from(bytes).toString("base64") }; // or { svg }, or { glyph: { fontFamily, codePoint } }
  * const picture = await readImage({ source, height: 16 });
  * if (picture) return [{ offset, image: picture.image, width: picture.width, height: picture.height }];
  *
- * @param options - The `source`, `{ svg }` text or `{ data }` the bytes in base64, and the `width` and `height` of
+ * @param options - The `source`, `{ svg }` text, `{ data }` the bytes in base64, or a `{ glyph }` / `{ text, fontFamily }` (rasterised, to put a glyph into a hover's HTML), and the `width` and `height` of
  *   the box to fit into, 16 each when left out.
  * @returns The picture and its logical size, or `null`.
  */
-export function readImage(options: ImageBox & { source: { svg: string } | { data: string } }) {
+export function readImage(
+  options: ImageBox & {
+    source: { svg: string } | { data: string } | Extract<LanguageImage, { glyph: unknown } | { text: string }>;
+  }
+) {
   return ideLink().sendMessage(MessageType.READ_IMAGE, options);
 }

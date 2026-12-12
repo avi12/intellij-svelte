@@ -1,9 +1,9 @@
-import type { LanguageImage } from "#src/protocol/areas/language/document/language-document.js";
+import type { WireImage } from "#src/protocol/areas/language/document/language-document.js";
 
 /** A cursor a plugin adds, or a built-in one it draws its own way. */
 export interface CustomCursor {
   /** The picture, `{ svg }` or `{ png }` (base64), as completion rows and hovers show it. */
-  image: LanguageImage;
+  image: Extract<WireImage, { svg: string } | { png: string }>;
   /** The pixel of the picture that is the pointer. */
   hotspot?:
     | {

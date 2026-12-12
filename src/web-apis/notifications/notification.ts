@@ -1,6 +1,5 @@
 import { ideLink } from "#src/ide/connection.js";
 import { readIconSource } from "#src/ide/ui/icon-source.js";
-import type { IconSource } from "#src/protocol/areas/language/document/language-document.js";
 import { NotificationType } from "#src/protocol/areas/ui/notifications.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
@@ -88,7 +87,7 @@ export class Notification extends EventTarget {
   onshow: ((event: Event) => void) | null = null;
   onerror: ((event: Event) => void) | null = null;
   private readonly notificationId: number;
-  private readonly wireIcon: IconSource | undefined;
+  private readonly wireIcon: ReturnType<typeof readIconSource> | undefined;
 
   // Positional, as the web's constructor is, so code written for a browser runs unchanged.
   constructor(title: string, options: NotificationOptions = {}) {

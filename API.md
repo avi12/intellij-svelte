@@ -2718,11 +2718,12 @@ type. One suggestion: only `label` is required.
 type CompletionItem = {
   label: string;
   detail?: string; // Grey text at the right of the row.
-  image?: { svg: string } | { png: string }; // The icon of the row, drawn 16 by 16; identical icons are sent once, whatever the number of rows.
+  image?: { readonly svg: string; readonly png?: never; } | { readonly svg?: never; readonly png: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; color?: string | undefined; size?: number | undefined; }; } | { ...; }; // The icon of the row, drawn 16 by 16; identical icons are sent once, whatever the number of rows.
   imageId?: string; // The icon of the row by its id in the answer's `images`: rows that share an icon name it instead of repeating it.
   fontFamily?: string; // A font to show a sample of as the icon, when there is no image.
   documentation?: string; // HTML for the quick documentation popup of the row.
   priority?: number; // Higher rows come first; rows without it count as 0, as the IDE's own do.
+  sortText?: string; // Orders rows of the same `priority`: the smaller text comes first, compared by UTF-16 code units, as the Language Server Protocol's `sortText`. When any row has one, a row without it counts as its `label`.
   enrich?: boolean; // Adds this row's `detail`, icon and `documentation` to the IDE's own row of the same `label` instead of adding a row: no second row appears. When the IDE offers no such row, this one is shown as an ordinary row.
   insertText?: string;
   replaceStart?: number;
@@ -2752,11 +2753,32 @@ type CompletionResult =
   | {
       label: string;
       detail?: string | undefined;
-      image?: { svg: string } | { png: string } | undefined;
+      image?:
+        | { dataUri: string }
+        | { svg: string }
+        | { png: string }
+        | {
+            glyph: {
+              fontFamily: string;
+              codePoint: number;
+              fontFile?: string | undefined;
+              color?: string | undefined;
+              size?: number | undefined;
+            };
+          }
+        | {
+            fontFamily: string;
+            text: string;
+            fontFile?: string | undefined;
+            color?: string | undefined;
+            size?: number | undefined;
+          }
+        | undefined;
       imageId?: string | undefined;
       fontFamily?: string | undefined;
       documentation?: string | undefined;
       priority?: number | undefined;
+      sortText?: string | undefined;
       enrich?: boolean | undefined;
       insertText?: string | undefined;
       replaceStart?: number | undefined;
@@ -2766,17 +2788,61 @@ type CompletionResult =
       items: {
         label: string;
         detail?: string | undefined;
-        image?: { svg: string } | { png: string } | undefined;
+        image?:
+          | { dataUri: string }
+          | { svg: string }
+          | { png: string }
+          | {
+              glyph: {
+                fontFamily: string;
+                codePoint: number;
+                fontFile?: string | undefined;
+                color?: string | undefined;
+                size?: number | undefined;
+              };
+            }
+          | {
+              fontFamily: string;
+              text: string;
+              fontFile?: string | undefined;
+              color?: string | undefined;
+              size?: number | undefined;
+            }
+          | undefined;
         imageId?: string | undefined;
         fontFamily?: string | undefined;
         documentation?: string | undefined;
         priority?: number | undefined;
+        sortText?: string | undefined;
         enrich?: boolean | undefined;
         insertText?: string | undefined;
         replaceStart?: number | undefined;
         replaceEnd?: number | undefined;
       }[];
-      images?: Record<string, { svg: string } | { png: string }> | undefined;
+      images?:
+        | Record<
+            string,
+            | { dataUri: string }
+            | { svg: string }
+            | { png: string }
+            | {
+                glyph: {
+                  fontFamily: string;
+                  codePoint: number;
+                  fontFile?: string | undefined;
+                  color?: string | undefined;
+                  size?: number | undefined;
+                };
+              }
+            | {
+                fontFamily: string;
+                text: string;
+                fontFile?: string | undefined;
+                color?: string | undefined;
+                size?: number | undefined;
+              }
+          >
+        | undefined;
     };
 ```
 
@@ -4779,7 +4845,7 @@ interface EditorPreview<TypeName extends string = string> {
   range: TextRange; // The text the preview belongs to, as offsets of the document's text; the hover covers it.
   type?: TypeName | typeof DEFAULT_PREVIEW_TYPE | undefined; // Which of the provider's `types` styles the range; `"default"` when not given.
   placement?: PreviewPlacement | undefined; // Where the attachment goes; `"before"` when not given.
-  image?: LanguageImage | undefined; // A picture: `{ svg: "<svg ...>" }` or `{ png: "<base64>" }`.
+  image?: LanguageImage | undefined; // A picture: `{ svg }`, `{ png }`, `{ dataUri }`, `{ glyph }` or `{ text, fontFamily }` (see `LanguageImage`).
   color?: string | undefined; // A colour, drawn as a square of it: `#rrggbb`, `#rrggbbaa`, a theme colour's name or `light-dark(a, b)`.
   text?: string | undefined; // Characters, such as an emoji or a glyph of an icon font.
   fontFamily?: string | undefined; // The font of `text`, which must be installed on the machine; the editor's font when not given.
@@ -5226,7 +5292,26 @@ type. A picture or a hint, as a provider writes it: `offset` and either `image` 
 type Inlay =
   | {
       offset: number;
-      image: { svg: string } | { png: string };
+      image:
+        | { dataUri: string }
+        | { svg: string }
+        | { png: string }
+        | {
+            glyph: {
+              fontFamily: string;
+              codePoint: number;
+              fontFile?: string | undefined;
+              color?: string | undefined;
+              size?: number | undefined;
+            };
+          }
+        | {
+            fontFamily: string;
+            text: string;
+            fontFile?: string | undefined;
+            color?: string | undefined;
+            size?: number | undefined;
+          };
       tooltip?: string | undefined;
       onClickOpen?: { path: string; line?: number | undefined } | undefined;
       width?: number | undefined;
@@ -5351,10 +5436,37 @@ type LanguageDocument = {
 
 ### `LanguageImage`
 
-type. A picture a provider draws: `{ svg: "<svg ...>" }` or `{ png: "<base64>" }`.
+type. A picture as a provider writes it: `{ svg }`, `{ png }` (any raster format, base64), `{ dataUri }`, `{ glyph: { fontFamily, codePoint, color? } }` or `{ text, fontFamily, color? }`.
 
 ```ts
-type LanguageImage = { svg: string } | { png: string };
+type LanguageImage =
+  | { svg: string }
+  | { png: string }
+  | {
+      glyph: {
+        fontFamily: string;
+        codePoint: number;
+        fontFile?: string | undefined;
+        color?: string | undefined;
+        size?: number | undefined;
+      };
+    }
+  | {
+      fontFamily: string;
+      text: string;
+      fontFile?: string | undefined;
+      color?: string | undefined;
+      size?: number | undefined;
+    }
+  | { dataUri: string };
+```
+
+Example:
+
+```ts
+const icon: LanguageImage = { glyph: { fontFamily: "Segoe Fluent Icons", codePoint: 0xe700 } };
+const label: LanguageImage = { text: "4.5:1", fontFamily: "Inter", color: "#2e7d32" };
+const photo: LanguageImage = { dataUri: "data:image/webp;base64,UklGR..." };
 ```
 
 ### `LightDark`
@@ -5372,11 +5484,9 @@ type. An icon in the gutter beside a line, with where a click on it leads.
 ```ts
 type LineMarker = {
   offset: number; // Any place in the line the icon stands beside.
-  icon?: string | { svg: string } | { png: string }; // (default: "AllIcons.Gutter.ImplementedMethod")
+  icon?: string | { dataUri: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; color?: string | undefined; size?: number | undefined; }; } | { ...; }; // (default: "AllIcons.Gutter.ImplementedMethod")
   tooltip?: string;
-  target?:
-    | { path: string; start?: number | undefined; end?: number | undefined }
-    | { path: string; start?: number | undefined; end?: number | undefined }[]; // Where a click leads: one place, or several to choose from. Without one the icon only informs.
+  target?: { path: string; start?: number | undefined; end?: number | undefined; } | { path: string; start?: number | undefined; end?: number | undefined; }[]; // Where a click leads: one place, or several to choose from. Without one the icon only informs.
 };
 ```
 
@@ -5856,14 +5966,56 @@ type SearchResult =
       label: string;
       path: string;
       detail?: string | undefined;
-      icon?: string | { svg: string } | { png: string } | undefined;
+      icon?:
+        | string
+        | { dataUri: string }
+        | { svg: string }
+        | { png: string }
+        | {
+            glyph: {
+              fontFamily: string;
+              codePoint: number;
+              fontFile?: string | undefined;
+              color?: string | undefined;
+              size?: number | undefined;
+            };
+          }
+        | {
+            fontFamily: string;
+            text: string;
+            fontFile?: string | undefined;
+            color?: string | undefined;
+            size?: number | undefined;
+          }
+        | undefined;
       start?: number | undefined;
     }
   | {
       label: string;
       url: string;
       detail?: string | undefined;
-      icon?: string | { svg: string } | { png: string } | undefined;
+      icon?:
+        | string
+        | { dataUri: string }
+        | { svg: string }
+        | { png: string }
+        | {
+            glyph: {
+              fontFamily: string;
+              codePoint: number;
+              fontFile?: string | undefined;
+              color?: string | undefined;
+              size?: number | undefined;
+            };
+          }
+        | {
+            fontFamily: string;
+            text: string;
+            fontFile?: string | undefined;
+            color?: string | undefined;
+            size?: number | undefined;
+          }
+        | undefined;
     };
 ```
 
@@ -6335,7 +6487,7 @@ type TreeDecoration = {
   badge?: string; // A short text after the name.
   color?: string; // The colour of the badge: `#rrggbb` or `#rrggbbaa`.
   tooltip?: string;
-  icon?: string | { svg: string } | { png: string };
+  icon?: string | { readonly svg: string; readonly png?: never; } | { readonly svg?: never; readonly png: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; color?: string | undefined; size?: number | undefined; }; } | { ...; };
   isHidden?: boolean; // Leaves the file or folder out of the project view.
 };
 ```
@@ -6541,7 +6693,7 @@ type WorkspaceSymbol = {
   path: string;
   start?: number; // (default: 0)
   container?: string; // What it is part of (a module, a section), shown beside the name.
-  icon?: string | { svg: string } | { png: string };
+  icon?: string | { dataUri: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; color?: string | undefined; size?: number | undefined; }; } | { ...; };
   goTo?: "symbol" | "file" | "class"; // (default: GoTo.SYMBOL)
 };
 ```
@@ -8468,7 +8620,7 @@ type. What `addHighlighters` takes.
 type AddHighlighters = {
   path: string;
   ranges: ({ startLine: number; endLine: number; } | { start: number; end: number; })[];
-  style?: { background?: string | undefined; gutterColor?: string | undefined; stripeColor?: string | undefined; layer?: "last" | "warning" | "error" | "caretRow" | "syntax" | "additionalSyntax" | "selection" | undefined; gutterIcon?: string | ... 2 more ... | undefined; tooltip?: string | undefined; isClickable?: boolean | u...;
+  style?: { background?: string | undefined; gutterColor?: string | undefined; stripeColor?: string | undefined; layer?: "last" | "warning" | "error" | "caretRow" | "syntax" | "additionalSyntax" | "selection" | undefined; gutterIcon?: string | ... 6 more ... | undefined; tooltip?: string | undefined; isClickable?: boolean | u...;
 };
 ```
 
@@ -8766,7 +8918,7 @@ type HighlighterStyle = {
   gutterColor?: string;
   stripeColor?: string; // A mark in the editor's overview ruler (the error stripe at the right edge), in this colour.
   layer?: "last" | "warning" | "error" | "caretRow" | "syntax" | "additionalSyntax" | "selection";
-  gutterIcon?: string | { svg: string } | { png: string };
+  gutterIcon?: string | { readonly svg: string; readonly png?: never; } | { readonly svg?: never; readonly png: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; color?: string | undefined; size?: number | undefined; }; } | { ...; };
   tooltip?: string;
   isClickable?: boolean;
 };
@@ -9373,7 +9525,16 @@ function readImage(
         }
       | {
           data: string;
-        };
+        }
+      | Extract<
+          LanguageImage,
+          | {
+              glyph: unknown;
+            }
+          | {
+              text: string;
+            }
+        >;
   }
 ): Promise<{
   image:
@@ -9391,7 +9552,7 @@ function readImage(
 Example:
 
 ```ts
-const source = { data: Buffer.from(bytes).toString("base64") }; // or { svg: "<svg ...>" }
+const source = { data: Buffer.from(bytes).toString("base64") }; // or { svg }, or { glyph: { fontFamily, codePoint } }
 const picture = await readImage({ source, height: 16 });
 if (picture) return [{ offset, image: picture.image, width: picture.width, height: picture.height }];
 ```
@@ -17117,10 +17278,34 @@ function cssCustomValues({
   detail?: string | undefined;
   image?:
     | {
+        glyph: {
+          fontFamily: string;
+          fontFile?: string | undefined;
+          color?: string | undefined;
+          size?: number | undefined;
+          codePoint: number;
+        };
+      }
+    | {
+        fontFamily: string;
+        fontFile?: string | undefined;
+        color?: string | undefined;
+        size?: number | undefined;
+        text: string;
+      }
+    | {
         svg: string;
       }
     | {
         png: string;
+      }
+    | {
+        readonly svg: string;
+        readonly png?: never;
+      }
+    | {
+        readonly svg?: never;
+        readonly png: string;
       }
     | undefined;
   imageId?: string | undefined;
@@ -17235,16 +17420,41 @@ function cssValuePreviews({
       detail?: string | undefined;
       image?:
         | {
+            glyph: {
+              fontFamily: string;
+              fontFile?: string | undefined;
+              color?: string | undefined;
+              size?: number | undefined;
+              codePoint: number;
+            };
+          }
+        | {
+            fontFamily: string;
+            fontFile?: string | undefined;
+            color?: string | undefined;
+            size?: number | undefined;
+            text: string;
+          }
+        | {
             svg: string;
           }
         | {
             png: string;
+          }
+        | {
+            readonly svg: string;
+            readonly png?: never;
+          }
+        | {
+            readonly svg?: never;
+            readonly png: string;
           }
         | undefined;
       imageId?: string | undefined;
       fontFamily?: string | undefined;
       documentation?: string | undefined;
       priority?: number | undefined;
+      sortText?: string | undefined;
       enrich?: boolean | undefined;
       insertText?: string | undefined;
       replaceStart?: number | undefined;
@@ -17256,16 +17466,41 @@ function cssValuePreviews({
         detail?: string | undefined;
         image?:
           | {
+              glyph: {
+                fontFamily: string;
+                fontFile?: string | undefined;
+                color?: string | undefined;
+                size?: number | undefined;
+                codePoint: number;
+              };
+            }
+          | {
+              fontFamily: string;
+              fontFile?: string | undefined;
+              color?: string | undefined;
+              size?: number | undefined;
+              text: string;
+            }
+          | {
               svg: string;
             }
           | {
               png: string;
+            }
+          | {
+              readonly svg: string;
+              readonly png?: never;
+            }
+          | {
+              readonly svg?: never;
+              readonly png: string;
             }
           | undefined;
         imageId?: string | undefined;
         fontFamily?: string | undefined;
         documentation?: string | undefined;
         priority?: number | undefined;
+        sortText?: string | undefined;
         enrich?: boolean | undefined;
         insertText?: string | undefined;
         replaceStart?: number | undefined;
@@ -17368,16 +17603,41 @@ function cursorUrlCompletion({ text, path, offset }: { text: string; path: strin
       detail?: string | undefined;
       image?:
         | {
+            glyph: {
+              fontFamily: string;
+              fontFile?: string | undefined;
+              color?: string | undefined;
+              size?: number | undefined;
+              codePoint: number;
+            };
+          }
+        | {
+            fontFamily: string;
+            fontFile?: string | undefined;
+            color?: string | undefined;
+            size?: number | undefined;
+            text: string;
+          }
+        | {
             svg: string;
           }
         | {
             png: string;
+          }
+        | {
+            readonly svg: string;
+            readonly png?: never;
+          }
+        | {
+            readonly svg?: never;
+            readonly png: string;
           }
         | undefined;
       imageId?: string | undefined;
       fontFamily?: string | undefined;
       documentation?: string | undefined;
       priority?: number | undefined;
+      sortText?: string | undefined;
       enrich?: boolean | undefined;
       insertText?: string | undefined;
       replaceStart?: number | undefined;
@@ -17399,7 +17659,7 @@ interface. A cursor a plugin adds, or a built-in one it draws its own way.
 
 ```ts
 interface CustomCursor {
-  image: LanguageImage; // The picture, `{ svg }` or `{ png }` (base64), as completion rows and hovers show it.
+  image: Extract<WireImage, { svg: string } | { png: string }>; // The picture, `{ svg }` or `{ png }` (base64), as completion rows and hovers show it.
   hotspot?: { x: number; y: number } | undefined; // The pixel of the picture that is the pointer.
   description?: string | undefined; // One line for the hover.
 }

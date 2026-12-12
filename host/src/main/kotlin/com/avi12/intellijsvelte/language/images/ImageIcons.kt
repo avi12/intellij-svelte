@@ -22,7 +22,11 @@ import javax.swing.Icon
  */
 internal object ImageIcons {
   private const val REMEMBERED = 256
+
+  // A list of icon-font rows holds one small drawing per row, far more than documents or pictures
+  private const val REMEMBERED_TEXTS = 4096
   private val decoded = Collections.synchronizedMap(RecentMap<ImageSource, Drawing>(REMEMBERED))
+  private val texts = Collections.synchronizedMap(RecentMap<ImageSource, Drawing>(REMEMBERED_TEXTS))
 
   fun icon(
     source: ImageSource,
@@ -37,13 +41,20 @@ internal object ImageIcons {
     return SizedIcon(drawing, drawing.width, drawing.height).takeIf { hasSize }
   }
 
-  private fun drawingOf(source: ImageSource): Drawing = decoded.getOrPut(source) { decode(source) }
+  private fun drawingOf(source: ImageSource): Drawing = cacheOf(source).getOrPut(source) { decode(source) }
+
+  private fun cacheOf(source: ImageSource) =
+    when (source) {
+      is ImageSource.Text -> texts
+      else -> decoded
+    }
 
   private fun decode(source: ImageSource): Drawing =
     runCatching {
       when (source) {
         is ImageSource.Svg -> vector(source.source)
         is ImageSource.Png -> bitmap(source.base64)
+        is ImageSource.Text -> TextDrawing(source)
       }
     }.getOrNull() ?: NoDrawing
 
@@ -61,7 +72,7 @@ private class RecentMap<Key, Value>(
 }
 
 /** Something that fills a rectangle whose corner is the graphics' origin, and the size it has by itself. */
-private interface Drawing {
+internal interface Drawing {
   val width: Float
   val height: Float
 
@@ -73,7 +84,7 @@ private interface Drawing {
   )
 }
 
-private object NoDrawing : Drawing {
+internal object NoDrawing : Drawing {
   override val width = 0f
   override val height = 0f
 

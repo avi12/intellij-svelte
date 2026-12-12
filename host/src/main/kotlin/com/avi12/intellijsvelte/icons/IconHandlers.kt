@@ -46,4 +46,5 @@ private fun ImageSource.toJson(): JsonValue =
   when (this) {
     is ImageSource.Svg -> jsonObject(Field.SVG to source.toJson())
     is ImageSource.Png -> jsonObject(Field.PNG to base64.toJson())
+    is ImageSource.Text -> jsonObject(Field.TEXT to text.toJson(), Field.FONT_FAMILY to typeset.fontFamily.toJson())
   }

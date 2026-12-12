@@ -31,7 +31,7 @@ export interface EditorPreview<TypeName extends string = string> {
   readonly type?: TypeName | typeof DEFAULT_PREVIEW_TYPE | undefined;
   /** Where the attachment goes; `"before"` when not given. */
   readonly placement?: PreviewPlacement | undefined;
-  /** A picture: `{ svg: "<svg ...>" }` or `{ png: "<base64>" }`. */
+  /** A picture: `{ svg }`, `{ png }`, `{ dataUri }`, `{ glyph }` or `{ text, fontFamily }` (see `LanguageImage`). */
   readonly image?: LanguageImage | undefined;
   /** A colour, drawn as a square of it: `#rrggbb`, `#rrggbbaa`, a theme colour's name or `light-dark(a, b)`. */
   readonly color?: string | undefined;

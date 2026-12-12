@@ -1,5 +1,6 @@
 import { DEFAULT_PREVIEW_TYPE } from "#src/pipeline/kinds/language/insight/previews.js";
 import type { EditorPreview, PreviewStyle } from "#src/pipeline/kinds/language/insight/previews.js";
+import { imageSchema } from "#src/protocol/areas/language/document/image.js";
 import { PreviewPlacement } from "#src/protocol/areas/language/insight/previews.js";
 import type { PreviewItem } from "#src/protocol/areas/language/insight/previews.js";
 
@@ -41,7 +42,7 @@ export function toPreviewItems({
       start,
       end,
       placement: preview.placement ?? PreviewPlacement.BEFORE,
-      ...(preview.image === undefined ? {} : { image: preview.image }),
+      ...(preview.image === undefined ? {} : { image: imageSchema.parse(preview.image) }),
       ...(preview.color === undefined ? {} : { color: preview.color }),
       ...(preview.text === undefined || preview.text === "" ? {} : { text: preview.text }),
       ...(preview.fontFamily === undefined ? {} : { fontFamily: preview.fontFamily }),

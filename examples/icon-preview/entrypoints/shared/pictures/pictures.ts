@@ -30,7 +30,9 @@ export interface PictureRequest {
 }
 
 export interface PictureLoaderOptions {
-  readImage: typeof readImage;
+  readImage: (
+    options: Pick<Parameters<typeof readImage>[0], "width" | "height"> & { source: { svg: string } | { data: string } }
+  ) => ReturnType<typeof readImage>;
   fetchImpl?: typeof fetch;
   now?: () => number;
 }

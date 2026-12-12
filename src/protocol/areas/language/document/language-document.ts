@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { imageSchema } from "#src/protocol/areas/language/document/image.js";
 import { nonNegativeSchema } from "#src/protocol/schemas/message-schemas.js";
 
 // What the five language-feature areas (diagnostics, inlays, completion,
@@ -39,17 +40,24 @@ export const textRangeSchema = z.object({
 /** A stretch of a document, from `start` up to but not including `end`. */
 export type TextRange = z.infer<typeof textRangeSchema>;
 
-/** A picture a provider draws: SVG source, or the bytes of a PNG in base64. */
-export const imageSchema = z.union([
-  z.object({ svg: z.string().min(1) }).strict(),
-  z.object({ png: z.base64().min(1) }).strict()
-]);
-
 /** An icon: the name of a field of the IDE's icons (`AllIcons.General.Warning`), or a picture. */
 export const iconSchema = z.union([z.string().startsWith("AllIcons."), imageSchema]);
 
 /** An icon as the protocol carries it: the name of an icon of the IDE, or `{ svg }` / `{ png }`. */
-export type IconSource = z.infer<typeof iconSchema>;
+export type IconSource = z.input<typeof iconSchema>;
 
-/** A picture a provider draws: `{ svg: "<svg ...>" }` or `{ png: "<base64>" }`. */
-export type LanguageImage = z.infer<typeof imageSchema>;
+export { imageSchema };
+
+/**
+ * A picture as a provider writes it: `{ svg }`, `{ png }` (any raster format, base64), `{ dataUri }`,
+ * `{ glyph: { fontFamily, codePoint, color? } }` or `{ text, fontFamily, color? }`.
+ *
+ * @example
+ * const icon: LanguageImage = { glyph: { fontFamily: "Segoe Fluent Icons", codePoint: 0xe700 } };
+ * const label: LanguageImage = { text: "4.5:1", fontFamily: "Inter", color: "#2e7d32" };
+ * const photo: LanguageImage = { dataUri: "data:image/webp;base64,UklGR..." };
+ */
+export type LanguageImage = z.input<typeof imageSchema>;
+
+/** A picture as the host gets it: `{ dataUri }` is already turned into `{ svg }` or `{ png }`. */
+export type WireImage = z.infer<typeof imageSchema>;
