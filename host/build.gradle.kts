@@ -268,4 +268,4 @@ extra["pluginDependencies"] = pluginDependencies
 extra["isDevelopmentRun"] = isDevelopmentRun
 extra["isSplitMode"] = isSplitMode
 
-listOf("hot-listing", "tests", "dev-run", "user-code").forEach { apply(from = "gradle/$it.gradle.kts") }
+listOf("hot-listing", "tests", "dev-run", "user-code", "source-sets").forEach { apply(from = "gradle/$it.gradle.kts") }

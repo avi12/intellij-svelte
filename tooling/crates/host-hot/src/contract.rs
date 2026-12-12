@@ -14,5 +14,7 @@ pub(crate) const LSP_FOLDER: &str = "app/lsp";
 pub(crate) const USER_CODE_FAILURE: &str = "Your Java or Kotlin code did not build";
 /// `DEV_HELD_FILE`.
 pub(crate) const HELD_APP_FILE: &str = "held-app.txt";
+/// Where the host build writes the folders it compiles, one a line, relative to the host project.
+pub(crate) const SOURCE_SETS_FILE: &str = "build/hot/source-sets.txt";
 /// `USER_CODE_FOLDER`.
 pub(crate) const USER_CODE_FOLDER: &str = "src/user";

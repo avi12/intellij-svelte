@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf};
 
-use crate::contract::{LSP_FOLDER, PLUGIN_XML_FILE, RESOURCES, TEXTMATE_FOLDER};
+use crate::contract::{LSP_FOLDER, PLUGIN_XML_FILE, RESOURCES, SOURCE_SETS_FILE, TEXTMATE_FOLDER};
 
 const SOURCES: &str = "src";
 const ROOT_FILES: [&str; 3] = [
@@ -32,6 +32,8 @@ pub(crate) struct Host {
     pub(crate) snapshot: Snapshot,
     /// The text of plugin.xml, empty when there is none yet.
     pub(crate) descriptor: String,
+    /// The folders the build says it compiles, where they are not under `src/<set>/kotlin` or `java`.
+    pub(crate) code_folders: Vec<String>,
 }
 
 /// Every file under a folder, at any depth; none when there is no such folder.
@@ -59,11 +61,23 @@ fn digest(bytes: &[u8]) -> u64 {
     hasher.finish()
 }
 
+/// The folders the last build compiled, which Gradle's own source sets say: a `srcDir` anywhere.
+fn compiled_folders(host_directory: &Path) -> Vec<String> {
+    let text = std::fs::read_to_string(host_directory.join(SOURCE_SETS_FILE)).unwrap_or_default();
+    text.lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty() && !line.starts_with("src/"))
+        .map(str::to_owned)
+        .collect()
+}
+
 pub(crate) fn read(host_directory: &Path) -> Host {
     // Languages ship these beside the jars, and a development run reads them from the host project
-    let folders = [SOURCES, TEXTMATE_FOLDER, LSP_FOLDER];
+    let code_folders = compiled_folders(host_directory);
+    let folders = [SOURCES, TEXTMATE_FOLDER, LSP_FOLDER]
+        .into_iter()
+        .chain(code_folders.iter().map(String::as_str));
     let files = folders
-        .iter()
         .flat_map(|folder| files_under(&host_directory.join(folder)))
         .chain(ROOT_FILES.iter().map(|file| host_directory.join(file)))
         .chain(files_under(&host_directory.join(SCRIPTS_FOLDER)));
@@ -82,6 +96,7 @@ pub(crate) fn read(host_directory: &Path) -> Host {
     Host {
         snapshot,
         descriptor: std::fs::read_to_string(descriptor).unwrap_or_default(),
+        code_folders,
     }
 }
 

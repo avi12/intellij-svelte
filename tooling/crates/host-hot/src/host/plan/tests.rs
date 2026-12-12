@@ -29,6 +29,7 @@ fn host(files: &[&str], digest: u64, descriptor: &str) -> Host {
             .map(|&file| (file.to_owned(), digest))
             .collect::<Snapshot>(),
         descriptor: descriptor.to_owned(),
+        ..Host::default()
     }
 }
 
@@ -385,4 +386,15 @@ fn a_new_dark_icon_applies_live_and_is_built_into_the_installed_plugin() {
     assert_eq!(found.action, Action::Apply);
     assert!(found.action.leaves_install_behind());
     assert!(!Action::Swap { is_applied: false }.leaves_install_behind());
+}
+
+#[test]
+fn a_file_of_a_folder_the_build_compiles_is_swapped_wherever_it_is() {
+    let with_folder = |digest| Host {
+        code_folders: vec!["generated/kotlin".to_owned()],
+        ..host(&["generated/kotlin/A.kt"], digest, "")
+    };
+    let found = plan(&with_folder(1), &with_folder(2), &is_non_dynamic, true);
+    assert_eq!(found.action, Action::Swap { is_applied: false });
+    assert!(found.has_code());
 }

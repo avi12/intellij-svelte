@@ -8,6 +8,7 @@ fn plan(action: Action) -> Plan {
         changed: vec!["build.gradle.kts".to_owned()],
         forced_by: vec!["build.gradle.kts".to_owned()],
         stale_identity: Vec::new(),
+        code_folders: Vec::new(),
     }
 }
 

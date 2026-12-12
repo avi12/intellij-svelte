@@ -50,6 +50,8 @@ pub(crate) struct Plan {
     pub(crate) forced_by: Vec<String>,
     /// The parts of the plugin's identity the IDE keeps showing as they were.
     pub(crate) stale_identity: Vec<&'static str>,
+    /// The folders outside `src/<set>/kotlin` and `java` that the build compiles.
+    pub(crate) code_folders: Vec<String>,
 }
 
 impl Action {
@@ -62,7 +64,9 @@ impl Action {
 
 impl Plan {
     pub(crate) fn has_code(&self) -> bool {
-        self.changed.iter().any(|file| is_code_file(file))
+        self.changed
+            .iter()
+            .any(|file| is_code_file(file, &self.code_folders))
     }
 
     /// The changed files a running host applies when told to.
@@ -75,8 +79,15 @@ impl Plan {
     }
 }
 
-fn is_code_file(file: &str) -> bool {
-    COMPILE_SETTINGS.contains(&file) || is_applied_script(file) || is_source_set_file(file)
+fn is_code_file(file: &str, code_folders: &[String]) -> bool {
+    let is_built_folder = code_folders.iter().any(|folder| {
+        file.strip_prefix(folder.as_str())
+            .is_some_and(|rest| rest.starts_with('/'))
+    });
+    COMPILE_SETTINGS.contains(&file)
+        || is_applied_script(file)
+        || is_source_set_file(file)
+        || is_built_folder
 }
 
 /// A file of a source set of the host: `src/<set>/kotlin/` or `src/<set>/java/`, whatever the set
@@ -198,7 +209,14 @@ pub(crate) fn plan(
     can_apply: bool,
 ) -> Plan {
     let changed = changed_files(before, after);
+    let code_folders: Vec<String> = before
+        .code_folders
+        .iter()
+        .chain(&after.code_folders)
+        .cloned()
+        .collect();
     let made = |action, forced_by| Plan {
+        code_folders: code_folders.clone(),
         action,
         changed: changed.clone(),
         forced_by,
@@ -227,14 +245,17 @@ pub(crate) fn plan(
     if unapplied.is_empty() {
         return made(Action::Apply, Vec::new());
     }
-    if unapplied.iter().all(|file| is_code_file(file)) {
+    if unapplied
+        .iter()
+        .all(|file| is_code_file(file, &code_folders))
+    {
         let is_applied = !applied.is_empty();
         return made(Action::Swap { is_applied }, Vec::new());
     }
     // What neither applies live nor swaps: the host reads it only as the plugin loads
     let forced_by: Vec<String> = unapplied
         .into_iter()
-        .filter(|file| !is_code_file(file))
+        .filter(|file| !is_code_file(file, &code_folders))
         .cloned()
         .collect();
     let forced = Forced {
