@@ -411,4 +411,97 @@ describe("the runtime", () => {
     );
     await logged("pushed");
   });
+  const componentEdits = [
+    {
+      name: "template",
+      source: `<script lang="ts">
+  const { title }: { title: string } = $props();
+</script>
+
+<h2>{title}</h2>
+`,
+      marker: /h2/u
+    },
+    {
+      name: "script",
+      source: `<script lang="ts">
+  const { title }: { title: string } = $props();
+  const shout = title.toUpperCase();
+</script>
+
+<label>{shout}</label>
+`,
+      marker: /toUpperCase/u
+    },
+    {
+      name: "style",
+      source: `<script lang="ts">
+  const { title }: { title: string } = $props();
+</script>
+
+<label>{title}</label>
+
+<style>
+  label { color: rebeccapurple; }
+</style>
+`,
+      marker: /rebeccapurple/u
+    }
+  ];
+
+  for (const { name, source, marker } of componentEdits) {
+    it(`a ${name} edit of a component compiles and swaps through its accept callback`, async () => {
+      const reply = await compile({
+        id: PANEL,
+        source
+      });
+      assert.equal(reply.type, NativeMessageType.COMPILED);
+      assert.match(reply.code, marker);
+      assert.match(reply.code, /import\.meta\.hot\.accept/u);
+      // The stylesheet of a component is a module of the server's, which no fixture holds
+      const sheet = "data:text/javascript,export const registerStylesheet = () => {}";
+      const styles = [...reply.code.matchAll(/["'](intellij-svelte:[^"']+)["']/gu)].map(([, found]) => found ?? "");
+      const specifiers = {
+        ...SVELTE_EXTERNALS,
+        ...Object.fromEntries(styles.map(found => [found, sheet]))
+      };
+      modules.set(
+        PANEL,
+        rewrite({
+          code: reply.code,
+          specifiers
+        })
+      );
+      const { applied } = await update(PANEL);
+      assert.deepEqual(applied, {
+        type: NativeMessageType.APPLIED,
+        isOk: true
+      });
+    });
+  }
+
+  it("makes a rune module's state again when an edit of it runs the entry again", async () => {
+    const edited = readFileSync(COUNTER, "utf8").replace("$state(0)", "$state(10)");
+    const reply = await compile({
+      id: COUNTER,
+      source: edited
+    });
+    assert.equal(reply.type, NativeMessageType.COMPILED);
+    modules.set(
+      COUNTER,
+      rewrite({
+        code: reply.code,
+        specifiers: SVELTE_EXTERNALS
+      })
+    );
+    // An earlier test left a module in its place that exports no `format`
+    modules.set(FORMAT, javascriptOf(FORMAT));
+    runtime.logs.length = 0;
+    const applied = await restart([COUNTER, FORMAT, MAIN]);
+    assert.deepEqual(applied, {
+      type: NativeMessageType.APPLIED,
+      isOk: true
+    });
+    await logged("count: 11");
+  });
 });

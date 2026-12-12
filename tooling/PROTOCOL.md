@@ -410,6 +410,19 @@ no test named has none of its own yet.
 | The built framework (`dist`) rewritten by `bun run build`                                                                | One batch once the files have been quiet for 500 ms (`FRAMEWORK_QUIET`); a half-written build never reaches the plugin                                | `hot-core` `files/watch.rs` `a_framework_rebuild_with_pauses_is_one_batch_after_it_has_been_quiet`                                                                                                                                                   |
 | The framework's own `package.json` scripts and crates' `Cargo.toml`                                                      | Not applied: `dev` says so once, with the step (`src/dev/reload/restart-inputs.ts`)                                                                   | `restart-inputs.test.ts`                                                                                                                                                                                                                             |
 
+### Which path an edit of each kind takes
+
+`src/pipeline/kinds/live-path.test.ts` names every entrypoint kind as a provider kind (swapped into its table in the
+running process), a hot-update kind (the entry's `hotUpdates` statement) or an entry kind (the generated entry imports
+it, so an edit runs the changed chain again in the same process); a kind in none of them fails the test. Adding,
+removing and renaming a file of any kind rewrites the entry or the provider glob and the descriptor, which the planner
+applies (`host/plan/tests.rs`, `every_resource_a_plugin_edit_writes_applies_live_in_a_sandbox`).
+
+State policy of a run: an edit of a component keeps what the user typed, clicked and scrolled (`src/dev/state`). A
+`.svelte.ts` module is run again when an edit reaches it, so its `$state` starts from the new initial value
+(`fake-server.test.ts`, "makes a rune module's state again"); what a component holds in its own `$state` is kept, as
+the component's instance is. Component template, script and style edits are each compiled and swapped in the same file.
+
 ### Anonymous classes
 
 The compiler numbers anonymous classes in source order, so before a build is compared with what runs, each is given the

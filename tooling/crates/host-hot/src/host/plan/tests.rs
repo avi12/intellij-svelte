@@ -398,3 +398,20 @@ fn a_file_of_a_folder_the_build_compiles_is_swapped_wherever_it_is() {
     assert_eq!(found.action, Action::Swap { is_applied: false });
     assert!(found.has_code());
 }
+
+#[test]
+fn every_resource_a_plugin_edit_writes_applies_live_in_a_sandbox() {
+    for file in [
+        // i18n catalogs, as the bundle the host reads
+        "src/main/resources/messages/Bundle.properties",
+        "src/main/resources/messages/Bundle_he.properties",
+        // file templates, icons and the settings the host reads from disk
+        "src/main/resources/fileTemplates/Todo.ft",
+        "src/main/resources/icons/walkthrough_dark.svg",
+        "src/main/resources/intellij-svelte.properties",
+    ] {
+        let found = changed(&[file], ("", ""), true);
+        assert_eq!(found.action, Action::Apply, "{file}");
+        assert!(found.forced_by.is_empty(), "{file}");
+    }
+}
