@@ -13,6 +13,18 @@ use crate::jvm::classes::parse::rewrite_texts;
 /// What Kotlin calls the array.
 pub(super) const ARRAY: &str = "$$delegatedProperties";
 
+/// What Kotlin calls a field that holds a `by lazy` delegate, after the property's name.
+const LAZY_SUFFIX: &str = "$delegate";
+/// The type of a `by lazy` delegate field.
+const LAZY_TYPE: &str = "Lkotlin/Lazy;";
+
+/// Whether a field holds only what the next class derives again: the array of delegated
+/// properties (named after the class once versioned), or a `by lazy` delegate, which computes its
+/// value on the first read. A delegate of another type may keep a value of its own.
+pub(in crate::jvm::classes) fn is_derived(name: &str, descriptor: &str) -> bool {
+    name.starts_with(ARRAY) || (name.ends_with(LAZY_SUFFIX) && descriptor == LAZY_TYPE)
+}
+
 /// Every text of a class's constant pool, in order.
 fn texts_of(bytes: &[u8]) -> Vec<String> {
     let seen = RefCell::new(Vec::new());

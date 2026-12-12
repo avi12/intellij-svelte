@@ -2,7 +2,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::jvm::classes::fields::{self, Families, Rewritten, GENERATED_MARK, STATE_FIELD};
+use crate::jvm::classes::fields::{
+    self, is_derived, Families, Rewritten, GENERATED_MARK, STATE_FIELD,
+};
 use crate::jvm::classes::hold::classes_of;
 use crate::jvm::classes::jar::{class_name, Entries};
 use crate::jvm::classes::parse::{Class, Member, ACC_FINAL, ACC_STATIC};
@@ -28,7 +30,9 @@ fn state<'a>(name: &str, class: &'a Class, is_static_only: bool) -> Option<&'a s
         }
         let is_method = member.descriptor.starts_with('(');
         let is_static = access & ACC_STATIC != 0;
-        let is_skipped = is_method || (is_static_only && !is_static);
+        let is_skipped = is_method
+            || is_derived(&member.name, &member.descriptor)
+            || (is_static_only && !is_static);
         let is_constant_type =
             !member.descriptor.starts_with(['L', '[']) || member.descriptor == "Ljava/lang/String;";
         let is_same_in_both = is_static

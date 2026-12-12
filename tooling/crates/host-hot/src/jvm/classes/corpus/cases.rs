@@ -150,6 +150,28 @@ fun use(d: D) = d.a + d.b")],
         )],
     ),
     live(
+        "a companion loses its lazy property",
+        &[(
+            "a.kt",
+            "class R { companion object { val all by lazy { listOf(1) }
+ fun f() = all.size } }",
+        )],
+        &[("a.kt", "class R { companion object { fun f() = 1 } }")],
+    ),
+    live(
+        "a lazy property of a companion becomes a plain one",
+        &[(
+            "a.kt",
+            "class R { companion object { val all by lazy { listOf(1) }
+ fun f() = all.size } }",
+        )],
+        &[(
+            "a.kt",
+            "class R { companion object { val all = listOf(1)
+ fun f() = all.size } }",
+        )],
+    ),
+    live(
         "a when over an enum drops its second use",
         &[(
             "a.kt",

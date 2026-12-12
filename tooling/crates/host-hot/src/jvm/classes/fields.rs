@@ -24,6 +24,7 @@ use crate::jvm::classes::fields::plan::{Classes, Key, Plan};
 use crate::jvm::classes::jar::{class_name, Entries};
 use crate::jvm::classes::parse::parse;
 
+pub(super) use delegated::is_derived;
 pub(super) use family::Families;
 pub(super) use names::{GENERATED_MARK, STATE_FIELD};
 

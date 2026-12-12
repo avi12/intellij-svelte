@@ -281,3 +281,36 @@ fn the_one_instance_of_a_nested_class_is_no_state_of_its_owner_and_another_class
         Some("shared")
     );
 }
+
+#[test]
+fn a_lazy_delegate_and_the_array_of_delegated_properties_hold_nothing_a_new_class_cannot_derive() {
+    let own = ACC_STATIC | ACC_FINAL | ACC_PRIVATE;
+    let lazy = "Lkotlin/Lazy;";
+    let array = "[Lkotlin/reflect/KProperty;";
+    for (name, descriptor, access) in [
+        ("all$delegate", lazy, own),
+        ("cache$delegate", lazy, ACC_PRIVATE | ACC_FINAL),
+        ("$$delegatedProperties", array, own),
+        ("$$delegatedProperties0123456789abcdef", array, own),
+    ] {
+        let running = BTreeMap::from([("p/A", with_member(name, descriptor, access))]);
+        assert_eq!(kept_by("p/A", &running, &BTreeSet::new()), None, "{name}");
+    }
+}
+
+#[test]
+fn a_delegate_that_keeps_a_value_of_its_own_still_holds_the_class() {
+    let own = ACC_STATIC | ACC_FINAL | ACC_PRIVATE;
+    let running = BTreeMap::from([(
+        "p/A",
+        with_member(
+            "level$delegate",
+            "Lkotlin/properties/ReadWriteProperty;",
+            own,
+        ),
+    )]);
+    assert_eq!(
+        kept_by("p/A", &running, &BTreeSet::new()),
+        Some("level$delegate")
+    );
+}

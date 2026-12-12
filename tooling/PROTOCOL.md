@@ -322,6 +322,9 @@ rewritten, and `--no-hot-fields` turns the rewrite off.
   becomes a call of the field's accessor (`()T` and `(T)V`), and the slot keeps the value on the class (a
   `ClassValue`). A static field added later is given the statement `<clinit>` stores it with, on its first read. A
   class keeps the class initializer it runs with: one the build adds is left out, and one it drops stays empty
+- A `by lazy` delegate (`x$delegate` of type `kotlin.Lazy`) and the array of delegated properties are state a new class
+  derives again, so a class whose only state they are comes under a new name and swaps; a delegate of another type
+  (`Delegates.observable`) may keep a value and still waits
 - Stay as the sources have them, so a change to one waits or renames as before: constants and the compiler's own
   static fields (`$VALUES`, `INSTANCE`); non-private and annotated fields; fields a constructor stores before
   `super()`; interfaces; and classes that are `Serializable` or use `com.intellij.util.xmlb` annotations
