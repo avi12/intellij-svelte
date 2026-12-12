@@ -72,6 +72,12 @@ pub(crate) struct Options {
 }
 
 impl Options {
+    /// The plugin's folder, when the server's arguments name one.
+    pub(crate) fn plugin_root(&self) -> Option<&Path> {
+        let mut arguments = self.server_arguments.iter();
+        arguments.find(|argument| *argument == "--root")?;
+        arguments.next().map(Path::new)
+    }
     /// The workspace to watch, when anything is built from it.
     pub(crate) fn watched_workspace(&self) -> Option<&Path> {
         let is_rebuilding = [self.server_upkeep, self.own_upkeep].contains(&Upkeep::Rebuilt);

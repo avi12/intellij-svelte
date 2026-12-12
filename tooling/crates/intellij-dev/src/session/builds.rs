@@ -3,6 +3,8 @@
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
+use problem_feed::{Cause, Feed, Report, Source};
+
 use crate::command::{Options, Upkeep};
 use crate::sources::{built_program, own_inputs};
 
@@ -12,8 +14,26 @@ fn modified(file: &Path) -> Option<SystemTime> {
     std::fs::metadata(file).ok()?.modified().ok()
 }
 
-fn say_kept(package: &str) {
-    eprintln!("{package} did not build: the one that runs is kept");
+/// Tells the console and the plugin's problem feed that a dev server program did not build.
+fn say_kept(options: &Options, package: &str) {
+    let detail = format!("{package} did not build: the one that runs is kept");
+    eprintln!("{detail}");
+    let Some(root) = options.plugin_root() else {
+        return;
+    };
+    Feed::new(root).raise(&Report {
+        source: Source::DevServer,
+        cause: Cause::Internal,
+        title: "Dev server did not build",
+        detail: &detail,
+    });
+}
+
+/// Says the dev server programs build again, which ends the problem `say_kept` raised.
+fn say_built(options: &Options) {
+    if let Some(root) = options.plugin_root() {
+        Feed::new(root).recover(Source::DevServer, Cause::Internal);
+    }
 }
 
 /// What a build made anew.
@@ -52,9 +72,10 @@ impl<'a, C: FnMut(&str) -> bool> Builds<'a, C> {
         }
         let package = self.options.mode.server_package();
         if !(self.cargo)(package) {
-            say_kept(package);
+            say_kept(self.options, package);
             return false;
         }
+        say_built(self.options);
         let time = modified(&self.options.server);
         let is_new = time != self.server_time;
         self.server_time = time;
@@ -73,9 +94,12 @@ impl<'a, C: FnMut(&str) -> bool> Builds<'a, C> {
         self.own_inputs = Some(inputs);
         let program = built_program(workspace, OWN);
         match handover::rebuild(&program, || (self.cargo)(OWN)) {
-            Ok(true) => Some(program),
+            Ok(true) => {
+                say_built(self.options);
+                Some(program)
+            }
             Ok(false) => {
-                say_kept(OWN);
+                say_kept(self.options, OWN);
                 None
             }
             Err(error) => {

@@ -57,3 +57,11 @@ fn the_successor_is_told_it_takes_over_once() {
     );
     assert_eq!(parse(next.clone()).unwrap().successor_arguments(), next);
 }
+
+#[test]
+fn names_the_plugin_the_server_arguments_name() {
+    let options = parsed("dev --server host-hot -- --node node --root plugin").unwrap();
+    assert_eq!(options.plugin_root(), Some(std::path::Path::new("plugin")));
+    let pages = parsed("pages --server web-hot -- --port 1").unwrap();
+    assert_eq!(pages.plugin_root(), None);
+}
