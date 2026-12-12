@@ -1,9 +1,8 @@
 //! The files a compiled module was made from besides its own, as its compiler named them.
 
 use std::collections::hash_map::DefaultHasher;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::hash::{Hash, Hasher};
-use std::time::SystemTime;
 
 use crate::module_id::ModuleId;
 
@@ -11,12 +10,9 @@ use crate::module_id::ModuleId;
 #[derive(Default)]
 pub(super) struct Inputs {
     files: HashMap<ModuleId, Input>,
-    /// What each file was last read as, so one that many modules are made from is read once.
-    read: HashMap<ModuleId, (Stamp, u64)>,
+    /// The files each module is made from, so replacing them reads no other module's.
+    made_from: HashMap<ModuleId, Vec<ModuleId>>,
 }
-
-/// What tells whether a file was written since it was read.
-type Stamp = (u64, SystemTime);
 
 /// The hash of an input's contents when last read: Windows reports a change for a file a tool only
 /// read, so the contents decide.
@@ -33,34 +29,33 @@ fn digest(file: &ModuleId) -> Option<u64> {
     Some(hasher.finish())
 }
 
-fn stamp(file: &ModuleId) -> Option<Stamp> {
-    let found = file.as_path().metadata().ok()?;
-    Some((found.len(), found.modified().ok()?))
-}
-
 impl Inputs {
-    fn digest_of(&mut self, file: &ModuleId) -> Option<u64> {
-        let now = stamp(file)?;
-        let known = self.read.get(file).filter(|(then, _)| *then == now);
-        if let Some((_, seen)) = known {
-            return Some(*seen);
-        }
-        let seen = digest(file)?;
-        self.read.insert(file.clone(), (now, seen));
-        Some(seen)
-    }
-
-    /// Replaces the inputs of `module`.
+    /// Replaces the inputs of `module`. A file already known is not read again: an edit of it
+    /// arrives as an event and is compared with what was seen then, so no edit is taken for what
+    /// the modules were made from.
     pub(super) fn set(&mut self, module: &ModuleId, files: Vec<ModuleId>) {
-        self.files.retain(|_, input| {
+        let kept: HashSet<&ModuleId> = files.iter().collect();
+        let before = self.made_from.remove(module).unwrap_or_default();
+        for gone in before.iter().filter(|file| !kept.contains(file)) {
+            let Some(input) = self.files.get_mut(gone) else {
+                continue;
+            };
             input.modules.retain(|found| found != module);
-            !input.modules.is_empty()
-        });
-        for file in files {
-            let seen = self.digest_of(&file);
-            let input = self.files.entry(file).or_default();
-            input.seen = seen;
-            input.modules.push(module.clone());
+            if input.modules.is_empty() {
+                self.files.remove(gone);
+            }
+        }
+        for file in &files {
+            let input = self.files.entry(file.clone()).or_default();
+            if !input.modules.contains(module) {
+                input.modules.push(module.clone());
+            }
+            if input.seen.is_none() {
+                input.seen = digest(file);
+            }
+        }
+        if !files.is_empty() {
+            self.made_from.insert(module.clone(), files);
         }
     }
 
