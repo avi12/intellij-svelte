@@ -60,12 +60,19 @@ pub(crate) struct Watching {
     outside: Outside,
 }
 
+/// How many folders outside the watched ones get a watch of their own. A watch costs a 64 KB
+/// buffer and two handles on Windows, so past this the watches of sibling folders merge into one of
+/// their nearest common parent.
+const OUTSIDE_WATCH_LIMIT: usize = 8;
+
 /// The files outside the watched folders whose edits count, by their folder. One watcher serves
 /// them all, as each watcher has a thread of its own and a dependency's folder holds many files.
 #[derive(Default)]
 struct Outside {
     watcher: Option<RecommendedWatcher>,
     files: Arc<Mutex<HashMap<PathBuf, HashSet<PathBuf>>>>,
+    /// The folders the watcher watches, each with whether the folders under it are watched too.
+    roots: HashMap<PathBuf, RecursiveMode>,
 }
 
 impl Outside {
@@ -84,14 +91,36 @@ impl Outside {
         usize::from(self.watcher.is_some())
     }
 
+    /// The watches the watcher holds, which is what costs memory and handles.
+    #[cfg(test)]
+    fn watches(&self) -> usize {
+        self.roots.len()
+    }
+
+    /// Whether a watch reports what happens in the folder.
+    fn is_covered(&self, folder: &Path) -> bool {
+        self.roots.iter().any(|(root, mode)| {
+            folder == root || (*mode == RecursiveMode::Recursive && folder.starts_with(root))
+        })
+    }
+
+    /// Notes a file that counts, and whether it was not noted before.
+    fn note(&self, file: &Path, parent: &Path) -> bool {
+        let mut files = self.files.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(known) = files.get_mut(parent) {
+            return !known.contains(file) && known.insert(file.to_path_buf());
+        }
+        files
+            .entry(parent.to_path_buf())
+            .or_default()
+            .insert(file.to_path_buf())
+    }
+
     fn add(&mut self, file: &Path, parent: &Path, marks: &Sender<Signal>) -> Result<()> {
-        let is_known = self
-            .files
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .get_mut(parent)
-            .is_some_and(|files| files.insert(file.to_path_buf()));
-        if is_known {
+        if !self.note(file, parent) {
+            return Ok(());
+        }
+        if self.is_covered(parent) {
             return Ok(());
         }
         let watcher = match &mut self.watcher {
@@ -113,25 +142,81 @@ impl Outside {
             }
         };
         watcher.watch(parent, RecursiveMode::NonRecursive)?;
-        self.files
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .entry(parent.to_path_buf())
-            .or_default()
-            .insert(file.to_path_buf());
+        self.roots
+            .insert(parent.to_path_buf(), RecursiveMode::NonRecursive);
+        self.merge();
         Ok(())
+    }
+
+    /// While more folders are watched than the limit, watches the deepest folder that holds
+    /// several of them, with what is under it, in place of them.
+    fn merge(&mut self) {
+        loop {
+            let is_over_limit = self.roots.len() > OUTSIDE_WATCH_LIMIT;
+            if !is_over_limit {
+                return;
+            }
+            let Some(parent) = self.deepest_shared_parent() else {
+                return;
+            };
+            let Some(watcher) = &mut self.watcher else {
+                return;
+            };
+            let was_watched = self.roots.contains_key(&parent);
+            if was_watched {
+                // A folder is watched in one way at a time
+                let _ = watcher.unwatch(&parent);
+            }
+            if let Err(error) = watcher.watch(&parent, RecursiveMode::Recursive) {
+                eprintln!("hot-core: cannot watch {}: {error}", parent.display());
+                return;
+            }
+            let inside: Vec<PathBuf> = self
+                .roots
+                .keys()
+                .filter(|root| root.starts_with(&parent) && **root != parent)
+                .cloned()
+                .collect();
+            for root in inside {
+                // Its watch is the parent's now
+                let _ = watcher.unwatch(&root);
+                self.roots.remove(&root);
+            }
+            self.roots.insert(parent, RecursiveMode::Recursive);
+        }
+    }
+
+    /// The deepest folder that is the parent, at any depth, of at least two watched ones, never a
+    /// drive's root.
+    fn deepest_shared_parent(&self) -> Option<PathBuf> {
+        let mut shared: HashMap<&Path, usize> = HashMap::new();
+        for root in self.roots.keys() {
+            let parents = root.ancestors().skip(1);
+            for parent in parents.take_while(|parent| parent.parent().is_some()) {
+                *shared.entry(parent).or_default() += 1;
+            }
+        }
+        shared
+            .into_iter()
+            .filter(|(_, count)| *count >= 2)
+            .max_by_key(|(parent, count)| (parent.components().count(), *count))
+            .map(|(parent, _)| parent.to_path_buf())
     }
 
     /// Ends the watch of every folder that is gone.
     fn drop_vanished(&mut self) {
-        let gone: Vec<PathBuf> = {
+        let gone: Vec<PathBuf> = self
+            .roots
+            .keys()
+            .filter(|dir| !dir.is_dir())
+            .cloned()
+            .collect();
+        {
             let mut files = self.files.lock().unwrap_or_else(PoisonError::into_inner);
-            let gone: Vec<PathBuf> = files.keys().filter(|dir| !dir.is_dir()).cloned().collect();
             for folder in &gone {
-                files.remove(folder);
+                files.retain(|dir, _| !dir.starts_with(folder));
             }
-            gone
-        };
+        }
         // Unwatching waits for the watcher's thread, which may wait for the lock
         let Some(watcher) = &mut self.watcher else {
             return;
@@ -139,6 +224,7 @@ impl Outside {
         for folder in gone {
             // A folder that is gone has nothing left to unwatch
             let _ = watcher.unwatch(&folder);
+            self.roots.remove(&folder);
         }
     }
 }
@@ -468,6 +554,59 @@ mod tests {
         }
         assert_eq!(watching.outside.folders(), before + FOLDERS);
         assert_eq!(watching.outside.watchers(), 1);
+        for (input, sibling) in &inputs {
+            std::fs::write(input, "two").unwrap();
+            std::fs::write(sibling, "two").unwrap();
+        }
+        let mut seen = BTreeSet::new();
+        let is_missing = |seen: &BTreeSet<PathBuf>| seen.len() < FOLDERS;
+        while is_missing(&seen) {
+            let Delivery { batch, .. } = deliveries.recv_timeout(DELIVERY_WAIT).unwrap();
+            seen.extend(batch.unwrap().paths);
+        }
+        for (input, sibling) in &inputs {
+            assert!(seen.contains(input));
+            assert!(!seen.contains(sibling), "a file nobody covers was reported");
+        }
+    }
+
+    #[test]
+    fn many_folders_outside_are_served_by_few_watches_and_each_is_reported() {
+        const FOLDERS: usize = 40;
+        let project = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        let (delivered, deliveries) = mpsc::channel();
+        let watched = Watched {
+            root: project.path(),
+            framework: None,
+            others: &[],
+            ignored: &[],
+            generated: None,
+        };
+        let mut watching =
+            watch(&watched, move |delivery| delivered.send(delivery).is_ok()).unwrap();
+        let before = watching.outside.folders();
+        let mut inputs = Vec::new();
+        for i_folder in 0..FOLDERS {
+            let folder = outside
+                .path()
+                .join(format!("group{}", i_folder % 4))
+                .join(format!("package{i_folder}"));
+            std::fs::create_dir_all(&folder).unwrap();
+            let input = folder.join("data.txt");
+            std::fs::write(&input, "one").unwrap();
+            let sibling = folder.join("other.txt");
+            std::fs::write(&sibling, "one").unwrap();
+            watching.cover(&input);
+            inputs.push((input, sibling));
+        }
+        assert!(watching.outside.watches() <= OUTSIDE_WATCH_LIMIT);
+        assert_eq!(watching.outside.folders(), before + FOLDERS);
+        // Asked again, nothing is noted or watched anew
+        for (input, _) in &inputs {
+            watching.cover(input);
+        }
+        assert!(watching.outside.watches() <= OUTSIDE_WATCH_LIMIT);
         for (input, sibling) in &inputs {
             std::fs::write(input, "two").unwrap();
             std::fs::write(sibling, "two").unwrap();
