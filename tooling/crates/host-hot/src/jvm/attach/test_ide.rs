@@ -1,6 +1,6 @@
 //! The one test IDE of `dev --sandbox`, which several plugins share: the first run starts it as a
 //! process of its own, and a later one asks it to load its plugin. The IDE's agent holds
-//! `ide.lock` of its folder while it runs (`host/src/hotswap`).
+//! `ide.lock` of its folder while it runs (`tooling/crates/hotswap-agent`).
 
 use std::fs::{self, File};
 use std::path::Path;
@@ -8,12 +8,12 @@ use std::process::{Child, Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use hotswap_agent::exchange::{GUESTS, IDE_LOCK};
+
 use crate::error::{Error, Result};
 use crate::host::live_apply::rename_when_free;
 use crate::jvm::attach::ide::is_held;
 
-const IDE_LOCK: &str = "ide.lock";
-const GUESTS: &str = "guests";
 const ANSWER_FILE: &str = "loaded.txt";
 const LOADED: &str = "ok";
 const ANSWER_POLL: Duration = Duration::from_millis(250);

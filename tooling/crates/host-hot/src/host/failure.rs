@@ -15,7 +15,7 @@ pub(crate) use cause::Cause;
 pub(crate) const NOTICE_TITLE: &str = "Hot swap did not happen";
 
 /// The reasons, by the names the host (`dev/compat/SwapFailure.kt`) and the agent
-/// (`host/src/hotswap`) write.
+/// (`tooling/crates/hotswap-agent`) write.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) enum Reason {
@@ -24,7 +24,6 @@ pub(crate) enum Reason {
     AgentUnavailable,
     AgentSilent,
     RedefinitionUnsupported,
-    ReflectionDenied,
     RedefinitionFailed,
     HostSilent,
     ClassesHeld,
@@ -43,7 +42,6 @@ impl Reason {
             Self::AgentUnavailable => "the hot-swap agent did not start in the IDE",
             Self::AgentSilent => "the hot-swap agent did not answer",
             Self::RedefinitionUnsupported => "the IDE's Java runtime cannot redefine the classes",
-            Self::ReflectionDenied => "the IDE's Java runtime refused to define new classes",
             Self::RedefinitionFailed => "redefining the classes failed",
             Self::HostSilent => "the running host did not answer",
             Self::ClassesHeld => "some classes cannot be swapped into a running IDE",

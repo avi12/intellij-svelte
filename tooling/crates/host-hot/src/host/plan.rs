@@ -16,8 +16,8 @@ const CODE_FOLDERS: [&str; 6] = [
     "src/jcef/kotlin/",
     "src/nojcef/kotlin/",
 ];
-/// What no running plugin holds: the tests, and the agent the next sandbox starts with.
-const INERT_FOLDERS: [&str; 3] = ["src/test/", "src/testFixtures/", "src/hotswap/"];
+/// What no running plugin holds: the tests.
+const INERT_FOLDERS: [&str; 2] = ["src/test/", "src/testFixtures/"];
 /// The build's settings and script, and the scripts it applies (`gradle/*.gradle.kts`): what they change for a development run is how its classes
 /// compile, so the rebuilt ones are swapped in.
 const COMPILE_SETTINGS: [&str; 2] = ["gradle.properties", "build.gradle.kts"];

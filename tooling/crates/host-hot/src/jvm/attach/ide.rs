@@ -4,12 +4,10 @@ use std::fs::{File, TryLockError};
 use std::path::Path;
 use std::time::Duration;
 
+use hotswap_agent::exchange::{ALIVE_FILE, OWNER_LOCK};
 use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
 
 const ALIVE_WITHIN: Duration = Duration::from_secs(5);
-const ALIVE_FILE: &str = "alive";
-/// Held by the hot-swap agent's JVM until it exits (`host/src/hotswap`).
-const OWNER_LOCK: &str = "owner.lock";
 
 /// Whether an agent watches the folder right now, which one file's time tells.
 pub(crate) fn is_agent_alive(exchange: &Path) -> bool {

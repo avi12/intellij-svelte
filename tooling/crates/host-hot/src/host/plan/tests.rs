@@ -289,7 +289,6 @@ fn what_no_running_plugin_holds_asks_for_nothing() {
             "src/test/kotlin/com/example/OverflowTooltipLabelTest.kt",
             "src/test/resources/sample.txt",
             "src/testFixtures/kotlin/Fixture.kt",
-            "src/hotswap/java/HotSwapAgent.java",
         ],
         (&walk, &walk),
         true,

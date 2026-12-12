@@ -48,7 +48,6 @@ impl Reason {
             Self::ApplyFailed
             | Self::AgentUnavailable
             | Self::AgentSilent
-            | Self::ReflectionDenied
             | Self::RedefinitionFailed
             | Self::HostSilent => Cause::Internal,
         }

@@ -1,10 +1,12 @@
-//! Hands rebuilt classes to a running hot-swap agent (`host/src/hotswap`), which replaces them in
+//! Hands rebuilt classes to a running hot-swap agent (`tooling/crates/hotswap-agent`), which replaces them in
 //! the loaded plugin: nothing unloads, so settings pages, tool windows and their state stay.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::{Duration, Instant};
+
+use hotswap_agent::exchange::{ANSWER_FILE, FAILED_FILE, INSTALLED_FILE, NEXT_FILE, PENDING_FILE};
 
 use crate::error::{Error, Result};
 use crate::host::failure::{Failure, Reason};
@@ -13,10 +15,6 @@ use crate::jvm::attach::ide::{is_agent_alive, is_lock_held};
 use crate::jvm::classes::fields::PlatformOverride;
 use crate::jvm::classes::{hold, jar};
 
-const INSTALLED_FILE: &str = "installed.txt";
-const NEXT_FILE: &str = "next.jar";
-const PENDING_FILE: &str = "next.jar.tmp";
-const ANSWER_FILE: &str = "result.txt";
 /// The methods classes gained that the platform calls, one line each.
 const OVERRIDES_FILE: &str = "platform-overrides.txt";
 const WAKE_FILE: &str = "wake.txt";
@@ -26,8 +24,6 @@ const LOCK_FILE: &str = "swap.lock";
 /// agent keeps one such memory for the plugin it was told of last, and `next.jar` is the last
 /// plugin's.
 const RUNNING_FOLDER: &str = "running";
-/// What an agent that could not start leaves behind.
-const FAILED_FILE: &str = "failed.txt";
 const AGENT_LOAD: Duration = Duration::from_millis(1500);
 const ANSWER_TIMEOUT: Duration = Duration::from_secs(15);
 const ANSWER_POLL: Duration = Duration::from_millis(250);

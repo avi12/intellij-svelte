@@ -3,8 +3,7 @@ use crate::host::failure::*;
 const KOTLIN: &str = include_str!(
     "../../../../../../host/src/main/kotlin/com/avi12/intellijsvelte/dev/compat/SwapFailure.kt"
 );
-const AGENT: &str = include_str!("../../../../../../host/src/hotswap/java/HotSwapAgent.java");
-const SWAP: &str = include_str!("../../../../../../host/src/hotswap/java/HotSwapSwap.java");
+const AGENT: &str = include_str!("../../../../hotswap-agent/src/swap.rs");
 
 fn read(name: &str) -> serde_json::Result<Failure> {
     serde_json::from_value(serde_json::json!({ "reason": name, "detail": "x" }))
@@ -22,11 +21,10 @@ fn every_name_the_host_writes_is_read() {
 fn every_answer_of_the_agent_has_its_reason() {
     let cases = [
         ("redefinitionUnsupported", Reason::RedefinitionUnsupported),
-        ("reflectionDenied", Reason::ReflectionDenied),
         ("redefinitionFailed", Reason::RedefinitionFailed),
     ];
     for (name, reason) in cases {
-        assert!(AGENT.contains(name) || SWAP.contains(name));
+        assert!(AGENT.contains(&format!("\"{name}\"")));
         let said = format!("{name} some detail");
         assert_eq!(
             Failure::of_agent(&said),
