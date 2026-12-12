@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::applied::Applied;
 use crate::time::now;
 
 /// The plugin's copy, under its own folder that no watcher reads.
@@ -47,6 +48,9 @@ pub struct Status {
     pub last_swap: Option<String>,
     /// What waits, such as the held classes or a version skew, with the step that is blocked.
     pub pending: Option<String>,
+    /// The last edit that was applied live, for proof that an edit arrived.
+    #[serde(default)]
+    pub last_applied: Option<Applied>,
 }
 
 impl Status {
@@ -61,6 +65,7 @@ impl Status {
             is_agent_alive: false,
             last_swap: None,
             pending: None,
+            last_applied: None,
         }
     }
 
@@ -110,7 +115,7 @@ pub fn read_status(root: &Path) -> Option<Status> {
 }
 
 /// Writes whole, so a reader never sees half of it.
-fn replace(file: &Path, text: &str) -> io::Result<()> {
+pub(crate) fn replace(file: &Path, text: &str) -> io::Result<()> {
     if let Some(folder) = file.parent() {
         fs::create_dir_all(folder)?;
     }
@@ -152,6 +157,10 @@ mod tests {
         let mut status = Status::new(root.path(), Activity::Watching);
         status.host_protocol = Some("44".to_owned());
         status.is_agent_alive = true;
+        status.last_applied = Some(Applied::new(
+            crate::Kind::Update,
+            "src/a.ts: update (1 module, 2 ms)".to_owned(),
+        ));
         status.pending = Some("the host speaks 40, the app 44\nrestart".to_owned());
         replace(
             &plugin_status(root.path()),
@@ -159,12 +168,28 @@ mod tests {
         )
         .unwrap();
         let text = fs::read_to_string(plugin_status(root.path())).unwrap();
-        assert!(text.contains("\"hostProtocol\"") && text.contains("\"isAgentAlive\""));
+        assert!(
+            text.contains("\"hostProtocol\"")
+                && text.contains("\"isAgentAlive\"")
+                && text.contains("\"lastApplied\"")
+        );
         let read = read_status(root.path()).unwrap();
         assert_eq!(read, status);
         assert_eq!(
             read.line(),
             "dev: watching, host 44, agent ok, last swap none yet, waiting: the host speaks 40, the app 44"
         );
+    }
+}
+
+#[cfg(test)]
+mod older_status {
+    use super::*;
+
+    #[test]
+    fn a_status_without_last_applied_still_reads() {
+        let text = r#"{"plugin":"p","pid":1,"time":"t","activity":"watching","hostProtocol":null,"isAgentAlive":false,"lastSwap":null,"pending":null}"#;
+        let read: Status = serde_json::from_str(text).unwrap();
+        assert_eq!(read.last_applied, None);
     }
 }

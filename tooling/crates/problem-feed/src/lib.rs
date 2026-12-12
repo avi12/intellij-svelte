@@ -8,6 +8,7 @@
 //! (plugin, source, cause), so the last line of a key says whether it stands. Writers are the one
 //! place each problem is raised: this crate is a sink beside the console and the balloon.
 
+mod applied;
 mod feed;
 mod location;
 mod query;
@@ -17,6 +18,7 @@ mod status;
 mod store;
 mod time;
 
+pub use applied::{read_applied, summarize_restart, summarize_update, Applied, Kind};
 pub use feed::{Feed, Report};
 pub use location::{error_code, locate, Location};
 pub use query::{read, Answer, Query};
