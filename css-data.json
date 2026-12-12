@@ -6,19 +6,55 @@
       "description": "block stacks children, flex lays them in a row or column, grid in columns, none hides",
       "values": [
         {
-          "name": "block"
+          "name": "block",
+          "references": [
+            {
+              "name": "MDN: display block",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/display#block"
+            }
+          ]
         },
         {
-          "name": "flex"
+          "name": "flex",
+          "references": [
+            {
+              "name": "MDN: display flex",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/display#flex"
+            }
+          ]
         },
         {
-          "name": "grid"
+          "name": "grid",
+          "references": [
+            {
+              "name": "MDN: display grid",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/display#grid"
+            }
+          ]
         },
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: display none",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/display#none"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: display",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/display"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: display",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/display"
         }
       ]
     },
@@ -27,13 +63,37 @@
       "description": "the direction of a flex panel",
       "values": [
         {
-          "name": "row"
+          "name": "row",
+          "references": [
+            {
+              "name": "MDN: flex-direction",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/flex-direction"
+            }
+          ]
         },
         {
-          "name": "column"
+          "name": "column",
+          "references": [
+            {
+              "name": "MDN: flex-direction",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/flex-direction"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: flex-direction",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/flex-direction"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: flex-direction",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/flex-direction"
         }
       ]
     },
@@ -42,7 +102,19 @@
       "description": "the share of the spare space the child takes",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: flex-grow",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/flex-grow"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: flex-grow",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/flex-grow"
         }
       ]
     },
@@ -51,13 +123,37 @@
       "description": "the grow of the shorthand",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: flex",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/flex"
+            }
+          ]
         },
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: flex",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/flex"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: flex",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/flex"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: flex",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/flex"
         }
       ]
     },
@@ -66,7 +162,19 @@
       "description": "the space between children",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: gap",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/gap"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: gap",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/gap"
         }
       ]
     },
@@ -75,7 +183,19 @@
       "description": "the space between rows",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: row-gap",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/row-gap"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: row-gap",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/row-gap"
         }
       ]
     },
@@ -84,7 +204,19 @@
       "description": "the space between columns",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: column-gap",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/column-gap"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: column-gap",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/column-gap"
         }
       ]
     },
@@ -93,13 +225,37 @@
       "description": "the columns of a grid, by their share of the width",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: grid-template-columns",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/grid-template-columns"
+            }
+          ]
         },
         {
-          "name": "repeat()"
+          "name": "repeat()",
+          "references": [
+            {
+              "name": "MDN: grid-template-columns",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/grid-template-columns"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: grid-template-columns",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/grid-template-columns"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: grid-template-columns",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/grid-template-columns"
         }
       ]
     },
@@ -108,13 +264,37 @@
       "description": "the rows of a grid, by their share of the height",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: grid-template-rows",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/grid-template-rows"
+            }
+          ]
         },
         {
-          "name": "repeat()"
+          "name": "repeat()",
+          "references": [
+            {
+              "name": "MDN: grid-template-rows",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/grid-template-rows"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: grid-template-rows",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/grid-template-rows"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: grid-template-rows",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/grid-template-rows"
         }
       ]
     },
@@ -123,10 +303,28 @@
       "description": "names the cells of a grid; a name over several cells makes one area",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: grid-template-areas",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/grid-template-areas"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: grid-template-areas",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/grid-template-areas"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: grid-template-areas",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/grid-template-areas"
         }
       ]
     },
@@ -135,10 +333,28 @@
       "description": "puts this child on the area of that name, across all its cells",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: grid-area",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/grid-area"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: grid-area",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/grid-area"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: grid-area",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/grid-area"
         }
       ]
     },
@@ -147,16 +363,46 @@
       "description": "lets a flex panel break its children onto more lines (reverse stacks them from the far side)",
       "values": [
         {
-          "name": "nowrap"
+          "name": "nowrap",
+          "references": [
+            {
+              "name": "MDN: flex-wrap",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/flex-wrap"
+            }
+          ]
         },
         {
-          "name": "wrap"
+          "name": "wrap",
+          "references": [
+            {
+              "name": "MDN: flex-wrap",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/flex-wrap"
+            }
+          ]
         },
         {
-          "name": "wrap-reverse"
+          "name": "wrap-reverse",
+          "references": [
+            {
+              "name": "MDN: flex-wrap",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/flex-wrap"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: flex-wrap",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/flex-wrap"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: flex-wrap",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/flex-wrap"
         }
       ]
     },
@@ -165,7 +411,19 @@
       "description": "flex-direction and flex-wrap in one",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: flex-flow",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/flex-flow"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: flex-flow",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/flex-flow"
         }
       ]
     },
@@ -174,10 +432,28 @@
       "description": "lays children out by it, lowest first, then in markup order",
       "values": [
         {
-          "name": "integer"
+          "name": "integer",
+          "references": [
+            {
+              "name": "MDN: order",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/order"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: order",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/order"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: order",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/order"
         }
       ]
     },
@@ -186,16 +462,46 @@
       "description": "relative moves the element by its offsets; absolute takes it out of the flow and places it in its panel",
       "values": [
         {
-          "name": "static"
+          "name": "static",
+          "references": [
+            {
+              "name": "MDN: position static",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/position#static"
+            }
+          ]
         },
         {
-          "name": "relative"
+          "name": "relative",
+          "references": [
+            {
+              "name": "MDN: position relative",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/position#relative"
+            }
+          ]
         },
         {
-          "name": "absolute"
+          "name": "absolute",
+          "references": [
+            {
+              "name": "MDN: position absolute",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/position#absolute"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: position",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/position"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: position",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/position"
         }
       ]
     },
@@ -204,10 +510,28 @@
       "description": "the offset from that side, for a positioned element",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: top",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/top"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: top",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/top"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: top",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/top"
         }
       ]
     },
@@ -216,10 +540,28 @@
       "description": "the offset from that side, for a positioned element",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: right",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/right"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: right",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/right"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: right",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/right"
         }
       ]
     },
@@ -228,10 +570,28 @@
       "description": "the offset from that side, for a positioned element",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: bottom",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/bottom"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: bottom",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/bottom"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: bottom",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/bottom"
         }
       ]
     },
@@ -240,10 +600,28 @@
       "description": "the offset from that side, for a positioned element",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: left",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/left"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: left",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/left"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: left",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/left"
         }
       ]
     },
@@ -252,10 +630,28 @@
       "description": "the offset from that side, for a positioned element",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: inset-inline-start",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/inset-inline-start"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: inset-inline-start",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/inset-inline-start"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: inset-inline-start",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/inset-inline-start"
         }
       ]
     },
@@ -264,10 +660,28 @@
       "description": "the offset from that side, for a positioned element",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: inset-inline-end",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/inset-inline-end"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: inset-inline-end",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/inset-inline-end"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: inset-inline-end",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/inset-inline-end"
         }
       ]
     },
@@ -276,10 +690,28 @@
       "description": "the offset from that side, for a positioned element",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: inset-block-start",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/inset-block-start"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: inset-block-start",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/inset-block-start"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: inset-block-start",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/inset-block-start"
         }
       ]
     },
@@ -288,10 +720,28 @@
       "description": "the offset from that side, for a positioned element",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: inset-block-end",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/inset-block-end"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: inset-block-end",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/inset-block-end"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: inset-block-end",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/inset-block-end"
         }
       ]
     },
@@ -300,10 +750,28 @@
       "description": "several offsets at once",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: inset",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/inset"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: inset",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/inset"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: inset",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/inset"
         }
       ]
     },
@@ -312,10 +780,28 @@
       "description": "several offsets at once",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: inset-inline",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/inset-inline"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: inset-inline",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/inset-inline"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: inset-inline",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/inset-inline"
         }
       ]
     },
@@ -324,10 +810,28 @@
       "description": "several offsets at once",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: inset-block",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/inset-block"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: inset-block",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/inset-block"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: inset-block",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/inset-block"
         }
       ]
     },
@@ -336,13 +840,37 @@
       "description": "which elements paint on top; positioned elements paint over the rest",
       "values": [
         {
-          "name": "integer"
+          "name": "integer",
+          "references": [
+            {
+              "name": "MDN: z-index",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/z-index"
+            }
+          ]
         },
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: z-index",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/z-index"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: z-index",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/z-index"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: z-index",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/z-index"
         }
       ]
     },
@@ -351,13 +879,37 @@
       "description": "content past the edge is cut, which Swing always does",
       "values": [
         {
-          "name": "hidden"
+          "name": "hidden",
+          "references": [
+            {
+              "name": "MDN: overflow hidden",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/overflow#hidden"
+            }
+          ]
         },
         {
-          "name": "clip"
+          "name": "clip",
+          "references": [
+            {
+              "name": "MDN: overflow clip",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/overflow#clip"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: overflow",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/overflow"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: overflow",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/overflow"
         }
       ]
     },
@@ -366,13 +918,37 @@
       "description": "content past the edge is cut, which Swing always does",
       "values": [
         {
-          "name": "hidden"
+          "name": "hidden",
+          "references": [
+            {
+              "name": "MDN: overflow-x",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/overflow-x"
+            }
+          ]
         },
         {
-          "name": "clip"
+          "name": "clip",
+          "references": [
+            {
+              "name": "MDN: overflow-x",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/overflow-x"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: overflow-x",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/overflow-x"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: overflow-x",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/overflow-x"
         }
       ]
     },
@@ -381,13 +957,37 @@
       "description": "content past the edge is cut, which Swing always does",
       "values": [
         {
-          "name": "hidden"
+          "name": "hidden",
+          "references": [
+            {
+              "name": "MDN: overflow-y",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/overflow-y"
+            }
+          ]
         },
         {
-          "name": "clip"
+          "name": "clip",
+          "references": [
+            {
+              "name": "MDN: overflow-y",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/overflow-y"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: overflow-y",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/overflow-y"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: overflow-y",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/overflow-y"
         }
       ]
     },
@@ -396,19 +996,55 @@
       "description": "where children sit across a flex panel",
       "values": [
         {
-          "name": "start"
+          "name": "start",
+          "references": [
+            {
+              "name": "MDN: align-items",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/align-items"
+            }
+          ]
         },
         {
-          "name": "center"
+          "name": "center",
+          "references": [
+            {
+              "name": "MDN: align-items",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/align-items"
+            }
+          ]
         },
         {
-          "name": "end"
+          "name": "end",
+          "references": [
+            {
+              "name": "MDN: align-items",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/align-items"
+            }
+          ]
         },
         {
-          "name": "stretch"
+          "name": "stretch",
+          "references": [
+            {
+              "name": "MDN: align-items",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/align-items"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: align-items",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/align-items"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: align-items",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/align-items"
         }
       ]
     },
@@ -417,22 +1053,64 @@
       "description": "where this child sits across its parent's flex direction, instead of the parent's `align-items`",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: align-self",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/align-self"
+            }
+          ]
         },
         {
-          "name": "start"
+          "name": "start",
+          "references": [
+            {
+              "name": "MDN: align-self",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/align-self"
+            }
+          ]
         },
         {
-          "name": "center"
+          "name": "center",
+          "references": [
+            {
+              "name": "MDN: align-self",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/align-self"
+            }
+          ]
         },
         {
-          "name": "end"
+          "name": "end",
+          "references": [
+            {
+              "name": "MDN: align-self",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/align-self"
+            }
+          ]
         },
         {
-          "name": "stretch"
+          "name": "stretch",
+          "references": [
+            {
+              "name": "MDN: align-self",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/align-self"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: align-self",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/align-self"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: align-self",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/align-self"
         }
       ]
     },
@@ -441,16 +1119,46 @@
       "description": "where children pack along a flex panel with no growing child",
       "values": [
         {
-          "name": "start"
+          "name": "start",
+          "references": [
+            {
+              "name": "MDN: justify-content",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/justify-content"
+            }
+          ]
         },
         {
-          "name": "center"
+          "name": "center",
+          "references": [
+            {
+              "name": "MDN: justify-content",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/justify-content"
+            }
+          ]
         },
         {
-          "name": "end"
+          "name": "end",
+          "references": [
+            {
+              "name": "MDN: justify-content",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/justify-content"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: justify-content",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/justify-content"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: justify-content",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/justify-content"
         }
       ]
     },
@@ -459,7 +1167,19 @@
       "description": "the empty border inside a panel",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: padding",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/padding"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: padding",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/padding"
         }
       ]
     },
@@ -468,7 +1188,19 @@
       "description": "padding on one side",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: padding-top",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/padding-top"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: padding-top",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/padding-top"
         }
       ]
     },
@@ -477,7 +1209,19 @@
       "description": "padding on one side",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: padding-right",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/padding-right"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: padding-right",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/padding-right"
         }
       ]
     },
@@ -486,7 +1230,19 @@
       "description": "padding on one side",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: padding-bottom",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/padding-bottom"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: padding-bottom",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/padding-bottom"
         }
       ]
     },
@@ -495,7 +1251,19 @@
       "description": "padding on one side",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: padding-left",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/padding-left"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: padding-left",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/padding-left"
         }
       ]
     },
@@ -504,7 +1272,19 @@
       "description": "padding on one side",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: padding-inline-start",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/padding-inline-start"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: padding-inline-start",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/padding-inline-start"
         }
       ]
     },
@@ -513,7 +1293,19 @@
       "description": "padding on one side",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: padding-inline-end",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/padding-inline-end"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: padding-inline-end",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/padding-inline-end"
         }
       ]
     },
@@ -522,7 +1314,19 @@
       "description": "padding on one side",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: padding-block-start",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/padding-block-start"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: padding-block-start",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/padding-block-start"
         }
       ]
     },
@@ -531,7 +1335,19 @@
       "description": "padding on one side",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: padding-block-end",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/padding-block-end"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: padding-block-end",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/padding-block-end"
         }
       ]
     },
@@ -540,7 +1356,19 @@
       "description": "the space around a child inside its panel",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: margin",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/margin"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: margin",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/margin"
         }
       ]
     },
@@ -549,7 +1377,19 @@
       "description": "margin on one side",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: margin-top",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/margin-top"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: margin-top",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/margin-top"
         }
       ]
     },
@@ -558,7 +1398,19 @@
       "description": "margin on one side",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: margin-right",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/margin-right"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: margin-right",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/margin-right"
         }
       ]
     },
@@ -567,7 +1419,19 @@
       "description": "margin on one side",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: margin-bottom",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/margin-bottom"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: margin-bottom",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/margin-bottom"
         }
       ]
     },
@@ -576,7 +1440,19 @@
       "description": "margin on one side",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: margin-left",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/margin-left"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: margin-left",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/margin-left"
         }
       ]
     },
@@ -585,7 +1461,19 @@
       "description": "margin on one side",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: margin-inline-start",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/margin-inline-start"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: margin-inline-start",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/margin-inline-start"
         }
       ]
     },
@@ -594,7 +1482,19 @@
       "description": "margin on one side",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: margin-inline-end",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/margin-inline-end"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: margin-inline-end",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/margin-inline-end"
         }
       ]
     },
@@ -603,7 +1503,19 @@
       "description": "margin on one side",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: margin-block-start",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/margin-block-start"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: margin-block-start",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/margin-block-start"
         }
       ]
     },
@@ -612,7 +1524,19 @@
       "description": "margin on one side",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: margin-block-end",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/margin-block-end"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: margin-block-end",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/margin-block-end"
         }
       ]
     },
@@ -621,7 +1545,19 @@
       "description": "padding on both sides of an axis",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: padding-inline",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/padding-inline"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: padding-inline",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/padding-inline"
         }
       ]
     },
@@ -630,7 +1566,19 @@
       "description": "padding on both sides of an axis",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: padding-block",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/padding-block"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: padding-block",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/padding-block"
         }
       ]
     },
@@ -639,7 +1587,19 @@
       "description": "margin on both sides of an axis",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: margin-inline",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/margin-inline"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: margin-inline",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/margin-inline"
         }
       ]
     },
@@ -648,7 +1608,19 @@
       "description": "margin on both sides of an axis",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: margin-block",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/margin-block"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: margin-block",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/margin-block"
         }
       ]
     },
@@ -657,10 +1629,28 @@
       "description": "the preferred, minimum or maximum size",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: inline-size",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/inline-size"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: inline-size",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/inline-size"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: inline-size",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/inline-size"
         }
       ]
     },
@@ -669,10 +1659,28 @@
       "description": "the preferred, minimum or maximum size",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: min-inline-size",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/min-inline-size"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: min-inline-size",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/min-inline-size"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: min-inline-size",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/min-inline-size"
         }
       ]
     },
@@ -681,10 +1689,28 @@
       "description": "the preferred, minimum or maximum size",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: max-inline-size",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/max-inline-size"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: max-inline-size",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/max-inline-size"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: max-inline-size",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/max-inline-size"
         }
       ]
     },
@@ -693,10 +1719,28 @@
       "description": "the preferred, minimum or maximum size",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/width"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/width"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: width",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/width"
         }
       ]
     },
@@ -705,10 +1749,28 @@
       "description": "the preferred, minimum or maximum size",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: min-width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/min-width"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: min-width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/min-width"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: min-width",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/min-width"
         }
       ]
     },
@@ -717,10 +1779,28 @@
       "description": "the preferred, minimum or maximum size",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: max-width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/max-width"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: max-width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/max-width"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: max-width",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/max-width"
         }
       ]
     },
@@ -729,10 +1809,28 @@
       "description": "the preferred, minimum or maximum size",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: block-size",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/block-size"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: block-size",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/block-size"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: block-size",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/block-size"
         }
       ]
     },
@@ -741,10 +1839,28 @@
       "description": "the preferred, minimum or maximum size",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: min-block-size",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/min-block-size"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: min-block-size",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/min-block-size"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: min-block-size",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/min-block-size"
         }
       ]
     },
@@ -753,10 +1869,28 @@
       "description": "the preferred, minimum or maximum size",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: max-block-size",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/max-block-size"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: max-block-size",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/max-block-size"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: max-block-size",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/max-block-size"
         }
       ]
     },
@@ -765,10 +1899,28 @@
       "description": "the preferred, minimum or maximum size",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: height",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/height"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: height",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/height"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: height",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/height"
         }
       ]
     },
@@ -777,10 +1929,28 @@
       "description": "the preferred, minimum or maximum size",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: min-height",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/min-height"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: min-height",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/min-height"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: min-height",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/min-height"
         }
       ]
     },
@@ -789,10 +1959,28 @@
       "description": "the preferred, minimum or maximum size",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: max-height",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/max-height"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: max-height",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/max-height"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: max-height",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/max-height"
         }
       ]
     },
@@ -801,10 +1989,28 @@
       "description": "the text color",
       "values": [
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/color"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/color"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: color",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/color"
         }
       ]
     },
@@ -813,10 +2019,28 @@
       "description": "the background, painted opaque",
       "values": [
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: background-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-color"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: background-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-color"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: background-color",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/background-color"
         }
       ]
     },
@@ -825,16 +2049,46 @@
       "description": "the color and the picture layers in one",
       "values": [
         {
-          "name": "image"
+          "name": "image",
+          "references": [
+            {
+              "name": "MDN: background",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background"
+            }
+          ]
         },
         {
-          "name": "repeat"
+          "name": "repeat",
+          "references": [
+            {
+              "name": "MDN: background",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background"
+            }
+          ]
         },
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: background",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: background",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: background",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/background"
         }
       ]
     },
@@ -843,22 +2097,64 @@
       "description": "gradients and pictures behind the element, the first on top",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: background-image",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-image"
+            }
+          ]
         },
         {
-          "name": "linear-gradient()"
+          "name": "linear-gradient()",
+          "references": [
+            {
+              "name": "MDN: background-image",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-image"
+            }
+          ]
         },
         {
-          "name": "radial-gradient()"
+          "name": "radial-gradient()",
+          "references": [
+            {
+              "name": "MDN: background-image",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-image"
+            }
+          ]
         },
         {
-          "name": "conic-gradient()"
+          "name": "conic-gradient()",
+          "references": [
+            {
+              "name": "MDN: background-image",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-image"
+            }
+          ]
         },
         {
-          "name": "url()"
+          "name": "url()",
+          "references": [
+            {
+              "name": "MDN: background-image",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-image"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: background-image",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-image"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: background-image",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/background-image"
         }
       ]
     },
@@ -867,16 +2163,46 @@
       "description": "the size of each picture",
       "values": [
         {
-          "name": "cover"
+          "name": "cover",
+          "references": [
+            {
+              "name": "MDN: background-size",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-size"
+            }
+          ]
         },
         {
-          "name": "contain"
+          "name": "contain",
+          "references": [
+            {
+              "name": "MDN: background-size",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-size"
+            }
+          ]
         },
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: background-size",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-size"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: background-size",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-size"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: background-size",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/background-size"
         }
       ]
     },
@@ -885,22 +2211,64 @@
       "description": "where each picture sits",
       "values": [
         {
-          "name": "left"
+          "name": "left",
+          "references": [
+            {
+              "name": "MDN: background-position",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-position"
+            }
+          ]
         },
         {
-          "name": "center"
+          "name": "center",
+          "references": [
+            {
+              "name": "MDN: background-position",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-position"
+            }
+          ]
         },
         {
-          "name": "right"
+          "name": "right",
+          "references": [
+            {
+              "name": "MDN: background-position",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-position"
+            }
+          ]
         },
         {
-          "name": "top"
+          "name": "top",
+          "references": [
+            {
+              "name": "MDN: background-position",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-position"
+            }
+          ]
         },
         {
-          "name": "bottom"
+          "name": "bottom",
+          "references": [
+            {
+              "name": "MDN: background-position",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-position"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: background-position",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-position"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: background-position",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/background-position"
         }
       ]
     },
@@ -909,19 +2277,55 @@
       "description": "how each picture tiles",
       "values": [
         {
-          "name": "repeat"
+          "name": "repeat",
+          "references": [
+            {
+              "name": "MDN: background-repeat",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-repeat"
+            }
+          ]
         },
         {
-          "name": "repeat-x"
+          "name": "repeat-x",
+          "references": [
+            {
+              "name": "MDN: background-repeat",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-repeat"
+            }
+          ]
         },
         {
-          "name": "repeat-y"
+          "name": "repeat-y",
+          "references": [
+            {
+              "name": "MDN: background-repeat",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-repeat"
+            }
+          ]
         },
         {
-          "name": "no-repeat"
+          "name": "no-repeat",
+          "references": [
+            {
+              "name": "MDN: background-repeat",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-repeat"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: background-repeat",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/background-repeat"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: background-repeat",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/background-repeat"
         }
       ]
     },
@@ -930,25 +2334,73 @@
       "description": "moves, sizes and turns what is painted; the layout and clicks stay where the element is",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: transform",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/transform"
+            }
+          ]
         },
         {
-          "name": "translate()"
+          "name": "translate()",
+          "references": [
+            {
+              "name": "MDN: transform",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/transform"
+            }
+          ]
         },
         {
-          "name": "scale()"
+          "name": "scale()",
+          "references": [
+            {
+              "name": "MDN: transform",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/transform"
+            }
+          ]
         },
         {
-          "name": "rotate()"
+          "name": "rotate()",
+          "references": [
+            {
+              "name": "MDN: transform",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/transform"
+            }
+          ]
         },
         {
-          "name": "skew()"
+          "name": "skew()",
+          "references": [
+            {
+              "name": "MDN: transform",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/transform"
+            }
+          ]
         },
         {
-          "name": "matrix()"
+          "name": "matrix()",
+          "references": [
+            {
+              "name": "MDN: transform",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/transform"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: transform",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/transform"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: transform",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/transform"
         }
       ]
     },
@@ -957,10 +2409,28 @@
       "description": "moves what is painted",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: translate",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/translate"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: translate",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/translate"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: translate",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/translate"
         }
       ]
     },
@@ -969,13 +2439,37 @@
       "description": "turns what is painted",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: rotate",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/rotate"
+            }
+          ]
         },
         {
-          "name": "angle"
+          "name": "angle",
+          "references": [
+            {
+              "name": "MDN: rotate",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/rotate"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: rotate",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/rotate"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: rotate",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/rotate"
         }
       ]
     },
@@ -984,10 +2478,28 @@
       "description": "grows or shrinks what is painted",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: scale",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/scale"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: scale",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/scale"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: scale",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/scale"
         }
       ]
     },
@@ -996,22 +2508,64 @@
       "description": "the point a transform holds still; the center when unset",
       "values": [
         {
-          "name": "left"
+          "name": "left",
+          "references": [
+            {
+              "name": "MDN: transform-origin",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/transform-origin"
+            }
+          ]
         },
         {
-          "name": "center"
+          "name": "center",
+          "references": [
+            {
+              "name": "MDN: transform-origin",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/transform-origin"
+            }
+          ]
         },
         {
-          "name": "right"
+          "name": "right",
+          "references": [
+            {
+              "name": "MDN: transform-origin",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/transform-origin"
+            }
+          ]
         },
         {
-          "name": "top"
+          "name": "top",
+          "references": [
+            {
+              "name": "MDN: transform-origin",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/transform-origin"
+            }
+          ]
         },
         {
-          "name": "bottom"
+          "name": "bottom",
+          "references": [
+            {
+              "name": "MDN: transform-origin",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/transform-origin"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: transform-origin",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/transform-origin"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: transform-origin",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/transform-origin"
         }
       ]
     },
@@ -1020,40 +2574,118 @@
       "description": "changes the picture of the element and everything in it",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: filter",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/filter"
+            }
+          ]
         },
         {
-          "name": "blur()"
+          "name": "blur()",
+          "references": [
+            {
+              "name": "MDN: filter",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/filter"
+            }
+          ]
         },
         {
-          "name": "brightness()"
+          "name": "brightness()",
+          "references": [
+            {
+              "name": "MDN: filter",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/filter"
+            }
+          ]
         },
         {
-          "name": "contrast()"
+          "name": "contrast()",
+          "references": [
+            {
+              "name": "MDN: filter",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/filter"
+            }
+          ]
         },
         {
-          "name": "drop-shadow()"
+          "name": "drop-shadow()",
+          "references": [
+            {
+              "name": "MDN: filter",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/filter"
+            }
+          ]
         },
         {
-          "name": "grayscale()"
+          "name": "grayscale()",
+          "references": [
+            {
+              "name": "MDN: filter",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/filter"
+            }
+          ]
         },
         {
-          "name": "hue-rotate()"
+          "name": "hue-rotate()",
+          "references": [
+            {
+              "name": "MDN: filter",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/filter"
+            }
+          ]
         },
         {
-          "name": "invert()"
+          "name": "invert()",
+          "references": [
+            {
+              "name": "MDN: filter",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/filter"
+            }
+          ]
         },
         {
-          "name": "opacity()"
+          "name": "opacity()",
+          "references": [
+            {
+              "name": "MDN: filter",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/filter"
+            }
+          ]
         },
         {
-          "name": "saturate()"
+          "name": "saturate()",
+          "references": [
+            {
+              "name": "MDN: filter",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/filter"
+            }
+          ]
         },
         {
-          "name": "sepia()"
+          "name": "sepia()",
+          "references": [
+            {
+              "name": "MDN: filter",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/filter"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: filter",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/filter"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: filter",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/filter"
         }
       ]
     },
@@ -1062,13 +2694,37 @@
       "description": "bold from 600",
       "values": [
         {
-          "name": "normal"
+          "name": "normal",
+          "references": [
+            {
+              "name": "MDN: font-weight normal",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/font-weight#normal"
+            }
+          ]
         },
         {
-          "name": "bold"
+          "name": "bold",
+          "references": [
+            {
+              "name": "MDN: font-weight bold",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/font-weight#bold"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: font-weight",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/font-weight"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: font-weight",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/font-weight"
         }
       ]
     },
@@ -1077,7 +2733,19 @@
       "description": "the text size",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: font-size",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/font-size"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: font-size",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/font-size"
         }
       ]
     },
@@ -1086,13 +2754,37 @@
       "description": "italic text",
       "values": [
         {
-          "name": "normal"
+          "name": "normal",
+          "references": [
+            {
+              "name": "MDN: font-style",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/font-style"
+            }
+          ]
         },
         {
-          "name": "italic"
+          "name": "italic",
+          "references": [
+            {
+              "name": "MDN: font-style",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/font-style"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: font-style",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/font-style"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: font-style",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/font-style"
         }
       ]
     },
@@ -1101,7 +2793,19 @@
       "description": "the first family listed",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: font-family",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/font-family"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: font-family",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/font-family"
         }
       ]
     },
@@ -1110,7 +2814,19 @@
       "description": "the style, weight, size and family in one",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: font",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/font"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: font",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/font"
         }
       ]
     },
@@ -1119,10 +2835,28 @@
       "description": "the space between letters",
       "values": [
         {
-          "name": "normal"
+          "name": "normal",
+          "references": [
+            {
+              "name": "MDN: letter-spacing",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/letter-spacing"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: letter-spacing",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/letter-spacing"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: letter-spacing",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/letter-spacing"
         }
       ]
     },
@@ -1131,10 +2865,28 @@
       "description": "the height of a line of text, on labels, links, buttons, check boxes and the text inputs",
       "values": [
         {
-          "name": "normal"
+          "name": "normal",
+          "references": [
+            {
+              "name": "MDN: line-height",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/line-height"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: line-height",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/line-height"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: line-height",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/line-height"
         }
       ]
     },
@@ -1143,7 +2895,19 @@
       "description": "fades the element and everything in it",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: opacity",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/opacity"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: opacity",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/opacity"
         }
       ]
     },
@@ -1152,19 +2916,55 @@
       "description": "the case the text of a label, a link, a button, a check box or a radio is shown in; the value stays as written",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: text-transform",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-transform"
+            }
+          ]
         },
         {
-          "name": "uppercase"
+          "name": "uppercase",
+          "references": [
+            {
+              "name": "MDN: text-transform",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-transform"
+            }
+          ]
         },
         {
-          "name": "lowercase"
+          "name": "lowercase",
+          "references": [
+            {
+              "name": "MDN: text-transform",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-transform"
+            }
+          ]
         },
         {
-          "name": "capitalize"
+          "name": "capitalize",
+          "references": [
+            {
+              "name": "MDN: text-transform",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-transform"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: text-transform",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-transform"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: text-transform",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/text-transform"
         }
       ]
     },
@@ -1173,19 +2973,55 @@
       "description": "the generated text of a `::before` or `::after`",
       "values": [
         {
-          "name": "strings"
+          "name": "strings",
+          "references": [
+            {
+              "name": "MDN: content",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/content"
+            }
+          ]
         },
         {
-          "name": "open-quote"
+          "name": "open-quote",
+          "references": [
+            {
+              "name": "MDN: content",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/content"
+            }
+          ]
         },
         {
-          "name": "close-quote"
+          "name": "close-quote",
+          "references": [
+            {
+              "name": "MDN: content",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/content"
+            }
+          ]
         },
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: content",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/content"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: content",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/content"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: content",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/content"
         }
       ]
     },
@@ -1194,10 +3030,28 @@
       "description": "extra space between words, on the same components as `text-transform`",
       "values": [
         {
-          "name": "normal"
+          "name": "normal",
+          "references": [
+            {
+              "name": "MDN: word-spacing",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/word-spacing"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: word-spacing",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/word-spacing"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: word-spacing",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/word-spacing"
         }
       ]
     },
@@ -1206,7 +3060,19 @@
       "description": "the space before the text of a one-line component",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: text-indent",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-indent"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: text-indent",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/text-indent"
         }
       ]
     },
@@ -1215,13 +3081,37 @@
       "description": "shadows behind the text of a label, a link, a check box or a radio",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: text-shadow",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-shadow"
+            }
+          ]
         },
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: text-shadow",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-shadow"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: text-shadow",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-shadow"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: text-shadow",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/text-shadow"
         }
       ]
     },
@@ -1230,13 +3120,37 @@
       "description": "shadows around or inside the box",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: box-shadow",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/box-shadow"
+            }
+          ]
         },
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: box-shadow",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/box-shadow"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: box-shadow",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/box-shadow"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: box-shadow",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/box-shadow"
         }
       ]
     },
@@ -1245,13 +3159,37 @@
       "description": "a line around the box that takes no room",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: outline",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/outline"
+            }
+          ]
         },
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: outline",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/outline"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: outline",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/outline"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: outline",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/outline"
         }
       ]
     },
@@ -1260,7 +3198,19 @@
       "description": "the width of the outline",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: outline-width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/outline-width"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: outline-width",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/outline-width"
         }
       ]
     },
@@ -1269,19 +3219,55 @@
       "description": "how the outline is drawn",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: outline-style",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/outline-style"
+            }
+          ]
         },
         {
-          "name": "solid"
+          "name": "solid",
+          "references": [
+            {
+              "name": "MDN: outline-style",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/outline-style"
+            }
+          ]
         },
         {
-          "name": "dashed"
+          "name": "dashed",
+          "references": [
+            {
+              "name": "MDN: outline-style",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/outline-style"
+            }
+          ]
         },
         {
-          "name": "dotted"
+          "name": "dotted",
+          "references": [
+            {
+              "name": "MDN: outline-style",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/outline-style"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: outline-style",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/outline-style"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: outline-style",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/outline-style"
         }
       ]
     },
@@ -1290,10 +3276,28 @@
       "description": "the color of the outline; the text color when unset",
       "values": [
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: outline-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/outline-color"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: outline-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/outline-color"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: outline-color",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/outline-color"
         }
       ]
     },
@@ -1302,7 +3306,19 @@
       "description": "the space between the box and its outline",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: outline-offset",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/outline-offset"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: outline-offset",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/outline-offset"
         }
       ]
     },
@@ -1311,22 +3327,64 @@
       "description": "where one line of text sits in a label, a link, a button, a check box or a one-line input",
       "values": [
         {
-          "name": "start"
+          "name": "start",
+          "references": [
+            {
+              "name": "MDN: text-align start",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-align#start"
+            }
+          ]
         },
         {
-          "name": "center"
+          "name": "center",
+          "references": [
+            {
+              "name": "MDN: text-align center",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-align#center"
+            }
+          ]
         },
         {
-          "name": "end"
+          "name": "end",
+          "references": [
+            {
+              "name": "MDN: text-align end",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-align#end"
+            }
+          ]
         },
         {
-          "name": "left"
+          "name": "left",
+          "references": [
+            {
+              "name": "MDN: text-align left",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-align#left"
+            }
+          ]
         },
         {
-          "name": "right"
+          "name": "right",
+          "references": [
+            {
+              "name": "MDN: text-align right",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-align#right"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: text-align",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-align"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: text-align",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/text-align"
         }
       ]
     },
@@ -1335,19 +3393,55 @@
       "description": "pre and nowrap stop a text area wrapping its lines",
       "values": [
         {
-          "name": "normal"
+          "name": "normal",
+          "references": [
+            {
+              "name": "MDN: white-space",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/white-space"
+            }
+          ]
         },
         {
-          "name": "pre-wrap"
+          "name": "pre-wrap",
+          "references": [
+            {
+              "name": "MDN: white-space",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/white-space"
+            }
+          ]
         },
         {
-          "name": "pre"
+          "name": "pre",
+          "references": [
+            {
+              "name": "MDN: white-space",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/white-space"
+            }
+          ]
         },
         {
-          "name": "nowrap"
+          "name": "nowrap",
+          "references": [
+            {
+              "name": "MDN: white-space",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/white-space"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: white-space",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/white-space"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: white-space",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/white-space"
         }
       ]
     },
@@ -1356,16 +3450,46 @@
       "description": "the width and color of the outline, as `1px solid #888`",
       "values": [
         {
-          "name": "solid"
+          "name": "solid",
+          "references": [
+            {
+              "name": "MDN: border",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border"
+            }
+          ]
         },
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: border",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border"
+            }
+          ]
         },
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border"
         }
       ]
     },
@@ -1374,7 +3498,19 @@
       "description": "the outline's width",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-width"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-width",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-width"
         }
       ]
     },
@@ -1383,10 +3519,28 @@
       "description": "the outline's color, the line of a separator",
       "values": [
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-color"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-color"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-color",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-color"
         }
       ]
     },
@@ -1395,13 +3549,37 @@
       "description": "the border of one side or one axis, drawn straight (no radius)",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: border-top",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-top"
+            }
+          ]
         },
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-top",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-top"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-top",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-top"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-top",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-top"
         }
       ]
     },
@@ -1410,13 +3588,37 @@
       "description": "the border of one side or one axis, drawn straight (no radius)",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: border-block-start",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-block-start"
+            }
+          ]
         },
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-block-start",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-block-start"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-block-start",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-block-start"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-block-start",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-block-start"
         }
       ]
     },
@@ -1425,13 +3627,37 @@
       "description": "the border of one side or one axis, drawn straight (no radius)",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: border-right",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-right"
+            }
+          ]
         },
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-right",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-right"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-right",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-right"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-right",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-right"
         }
       ]
     },
@@ -1440,13 +3666,37 @@
       "description": "the border of one side or one axis, drawn straight (no radius)",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: border-inline-end",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline-end"
+            }
+          ]
         },
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-inline-end",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline-end"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-inline-end",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline-end"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-inline-end",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline-end"
         }
       ]
     },
@@ -1455,13 +3705,37 @@
       "description": "the border of one side or one axis, drawn straight (no radius)",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: border-bottom",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-bottom"
+            }
+          ]
         },
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-bottom",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-bottom"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-bottom",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-bottom"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-bottom",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-bottom"
         }
       ]
     },
@@ -1470,13 +3744,37 @@
       "description": "the border of one side or one axis, drawn straight (no radius)",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: border-block-end",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-block-end"
+            }
+          ]
         },
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-block-end",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-block-end"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-block-end",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-block-end"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-block-end",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-block-end"
         }
       ]
     },
@@ -1485,13 +3783,37 @@
       "description": "the border of one side or one axis, drawn straight (no radius)",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: border-left",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-left"
+            }
+          ]
         },
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-left",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-left"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-left",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-left"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-left",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-left"
         }
       ]
     },
@@ -1500,13 +3822,37 @@
       "description": "the border of one side or one axis, drawn straight (no radius)",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: border-inline-start",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline-start"
+            }
+          ]
         },
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-inline-start",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline-start"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-inline-start",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline-start"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-inline-start",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline-start"
         }
       ]
     },
@@ -1515,13 +3861,37 @@
       "description": "the border of one side or one axis, drawn straight (no radius)",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: border-block",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-block"
+            }
+          ]
         },
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-block",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-block"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-block",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-block"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-block",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-block"
         }
       ]
     },
@@ -1530,13 +3900,37 @@
       "description": "the border of one side or one axis, drawn straight (no radius)",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: border-inline",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline"
+            }
+          ]
         },
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-inline",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-inline",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-inline",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline"
         }
       ]
     },
@@ -1545,7 +3939,19 @@
       "description": "the width of one side of the border",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-top-width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-top-width"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-top-width",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-top-width"
         }
       ]
     },
@@ -1554,7 +3960,19 @@
       "description": "the width of one side of the border",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-block-start-width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-block-start-width"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-block-start-width",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-block-start-width"
         }
       ]
     },
@@ -1563,7 +3981,19 @@
       "description": "the width of one side of the border",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-right-width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-right-width"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-right-width",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-right-width"
         }
       ]
     },
@@ -1572,7 +4002,19 @@
       "description": "the width of one side of the border",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-inline-end-width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline-end-width"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-inline-end-width",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline-end-width"
         }
       ]
     },
@@ -1581,7 +4023,19 @@
       "description": "the width of one side of the border",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-bottom-width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-bottom-width"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-bottom-width",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-bottom-width"
         }
       ]
     },
@@ -1590,7 +4044,19 @@
       "description": "the width of one side of the border",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-block-end-width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-block-end-width"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-block-end-width",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-block-end-width"
         }
       ]
     },
@@ -1599,7 +4065,19 @@
       "description": "the width of one side of the border",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-left-width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-left-width"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-left-width",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-left-width"
         }
       ]
     },
@@ -1608,7 +4086,19 @@
       "description": "the width of one side of the border",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-inline-start-width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline-start-width"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-inline-start-width",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline-start-width"
         }
       ]
     },
@@ -1617,10 +4107,28 @@
       "description": "the color of one side of the border",
       "values": [
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-top-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-top-color"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-top-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-top-color"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-top-color",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-top-color"
         }
       ]
     },
@@ -1629,10 +4137,28 @@
       "description": "the color of one side of the border",
       "values": [
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-block-start-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-block-start-color"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-block-start-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-block-start-color"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-block-start-color",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-block-start-color"
         }
       ]
     },
@@ -1641,10 +4167,28 @@
       "description": "the color of one side of the border",
       "values": [
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-right-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-right-color"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-right-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-right-color"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-right-color",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-right-color"
         }
       ]
     },
@@ -1653,10 +4197,28 @@
       "description": "the color of one side of the border",
       "values": [
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-inline-end-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline-end-color"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-inline-end-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline-end-color"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-inline-end-color",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline-end-color"
         }
       ]
     },
@@ -1665,10 +4227,28 @@
       "description": "the color of one side of the border",
       "values": [
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-bottom-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-bottom-color"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-bottom-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-bottom-color"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-bottom-color",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-bottom-color"
         }
       ]
     },
@@ -1677,10 +4257,28 @@
       "description": "the color of one side of the border",
       "values": [
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-block-end-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-block-end-color"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-block-end-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-block-end-color"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-block-end-color",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-block-end-color"
         }
       ]
     },
@@ -1689,10 +4287,28 @@
       "description": "the color of one side of the border",
       "values": [
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-left-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-left-color"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-left-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-left-color"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-left-color",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-left-color"
         }
       ]
     },
@@ -1701,10 +4317,28 @@
       "description": "the color of one side of the border",
       "values": [
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: border-inline-start-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline-start-color"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-inline-start-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline-start-color"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-inline-start-color",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-inline-start-color"
         }
       ]
     },
@@ -1713,7 +4347,19 @@
       "description": "the corner radius of the outline and the background",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: border-radius",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/border-radius"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: border-radius",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/border-radius"
         }
       ]
     },
@@ -1722,10 +4368,28 @@
       "description": "the fill of a progress bar, the mark of a check box, the selected row of a combo box",
       "values": [
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: accent-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/accent-color"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: accent-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/accent-color"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: accent-color",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/accent-color"
         }
       ]
     },
@@ -1734,10 +4398,28 @@
       "description": "the text cursor of a text input",
       "values": [
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: caret-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/caret-color"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: caret-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/caret-color"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: caret-color",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/caret-color"
         }
       ]
     },
@@ -1746,13 +4428,37 @@
       "description": "the thumb and the track of the scroll bars, as `<thumb> <track>`",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: scrollbar-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/scrollbar-color"
+            }
+          ]
         },
         {
-          "name": "light-dark()"
+          "name": "light-dark()",
+          "references": [
+            {
+              "name": "MDN: scrollbar-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/scrollbar-color"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: scrollbar-color",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/scrollbar-color"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: scrollbar-color",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/scrollbar-color"
         }
       ]
     },
@@ -1761,16 +4467,46 @@
       "description": "thin makes the scroll bars narrow, none hides them",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: scrollbar-width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/scrollbar-width"
+            }
+          ]
         },
         {
-          "name": "thin"
+          "name": "thin",
+          "references": [
+            {
+              "name": "MDN: scrollbar-width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/scrollbar-width"
+            }
+          ]
         },
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: scrollbar-width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/scrollbar-width"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: scrollbar-width",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/scrollbar-width"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: scrollbar-width",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/scrollbar-width"
         }
       ]
     },
@@ -1779,10 +4515,28 @@
       "description": "moves a change of a size, margin, padding, color, font size, opacity, transform, filter or background over the time, run by the host; a reveal opens and closes by its height",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: transition",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/transition"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: transition",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/transition"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: transition",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/transition"
         }
       ]
     },
@@ -1791,7 +4545,19 @@
       "description": "runs the `@keyframes` rule of that name, run by the host",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: animation",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: animation",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/animation"
         }
       ]
     },
@@ -1800,10 +4566,28 @@
       "description": "the name of the animation",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: animation-name",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-name"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: animation-name",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-name"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: animation-name",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/animation-name"
         }
       ]
     },
@@ -1812,10 +4596,28 @@
       "description": "the duration of the animation",
       "values": [
         {
-          "name": "time"
+          "name": "time",
+          "references": [
+            {
+              "name": "MDN: animation-duration",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-duration"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: animation-duration",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-duration"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: animation-duration",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/animation-duration"
         }
       ]
     },
@@ -1824,10 +4626,28 @@
       "description": "the delay of the animation",
       "values": [
         {
-          "name": "time"
+          "name": "time",
+          "references": [
+            {
+              "name": "MDN: animation-delay",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-delay"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: animation-delay",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-delay"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: animation-delay",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/animation-delay"
         }
       ]
     },
@@ -1836,10 +4656,28 @@
       "description": "the easing of the animation",
       "values": [
         {
-          "name": "easing"
+          "name": "easing",
+          "references": [
+            {
+              "name": "MDN: animation-timing-function",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-timing-function"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: animation-timing-function",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-timing-function"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: animation-timing-function",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/animation-timing-function"
         }
       ]
     },
@@ -1848,10 +4686,28 @@
       "description": "the count of the animation",
       "values": [
         {
-          "name": "infinite"
+          "name": "infinite",
+          "references": [
+            {
+              "name": "MDN: animation-iteration-count",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-iteration-count"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: animation-iteration-count",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-iteration-count"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: animation-iteration-count",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/animation-iteration-count"
         }
       ]
     },
@@ -1860,19 +4716,55 @@
       "description": "the direction of the animation",
       "values": [
         {
-          "name": "normal"
+          "name": "normal",
+          "references": [
+            {
+              "name": "MDN: animation-direction",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-direction"
+            }
+          ]
         },
         {
-          "name": "reverse"
+          "name": "reverse",
+          "references": [
+            {
+              "name": "MDN: animation-direction",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-direction"
+            }
+          ]
         },
         {
-          "name": "alternate"
+          "name": "alternate",
+          "references": [
+            {
+              "name": "MDN: animation-direction",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-direction"
+            }
+          ]
         },
         {
-          "name": "alternate-reverse"
+          "name": "alternate-reverse",
+          "references": [
+            {
+              "name": "MDN: animation-direction",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-direction"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: animation-direction",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-direction"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: animation-direction",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/animation-direction"
         }
       ]
     },
@@ -1881,19 +4773,55 @@
       "description": "the fill of the animation",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: animation-fill-mode",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-fill-mode"
+            }
+          ]
         },
         {
-          "name": "forwards"
+          "name": "forwards",
+          "references": [
+            {
+              "name": "MDN: animation-fill-mode",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-fill-mode"
+            }
+          ]
         },
         {
-          "name": "backwards"
+          "name": "backwards",
+          "references": [
+            {
+              "name": "MDN: animation-fill-mode",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-fill-mode"
+            }
+          ]
         },
         {
-          "name": "both"
+          "name": "both",
+          "references": [
+            {
+              "name": "MDN: animation-fill-mode",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-fill-mode"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: animation-fill-mode",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/animation-fill-mode"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: animation-fill-mode",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/animation-fill-mode"
         }
       ]
     },
@@ -1902,16 +4830,46 @@
       "description": "makes the element a container that its descendants' `@container` rules measure",
       "values": [
         {
-          "name": "normal"
+          "name": "normal",
+          "references": [
+            {
+              "name": "MDN: container-type",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/container-type"
+            }
+          ]
         },
         {
-          "name": "size"
+          "name": "size",
+          "references": [
+            {
+              "name": "MDN: container-type",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/container-type"
+            }
+          ]
         },
         {
-          "name": "inline-size"
+          "name": "inline-size",
+          "references": [
+            {
+              "name": "MDN: container-type",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/container-type"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: container-type",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/container-type"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: container-type",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/container-type"
         }
       ]
     },
@@ -1920,13 +4878,37 @@
       "description": "names the container, for `@container name (...)`",
       "values": [
         {
-          "name": "names"
+          "name": "names",
+          "references": [
+            {
+              "name": "MDN: container-name",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/container-name"
+            }
+          ]
         },
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: container-name",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/container-name"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: container-name",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/container-name"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: container-name",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/container-name"
         }
       ]
     },
@@ -1935,7 +4917,19 @@
       "description": "the name and the type of a container in one",
       "values": [
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: container",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/container"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: container",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/container"
         }
       ]
     },
@@ -1944,13 +4938,37 @@
       "description": "sizes the other side from a width or a height in px (a box with neither is warned)",
       "values": [
         {
-          "name": "ratio"
+          "name": "ratio",
+          "references": [
+            {
+              "name": "MDN: aspect-ratio",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/aspect-ratio"
+            }
+          ]
         },
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: aspect-ratio",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/aspect-ratio"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: aspect-ratio",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/aspect-ratio"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: aspect-ratio",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/aspect-ratio"
         }
       ]
     },
@@ -1959,16 +4977,46 @@
       "description": "a line under or through the text of a link, a label, a button, a check box or a text input",
       "values": [
         {
-          "name": "none"
+          "name": "none",
+          "references": [
+            {
+              "name": "MDN: text-decoration",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-decoration"
+            }
+          ]
         },
         {
-          "name": "underline"
+          "name": "underline",
+          "references": [
+            {
+              "name": "MDN: text-decoration",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-decoration"
+            }
+          ]
         },
         {
-          "name": "line-through"
+          "name": "line-through",
+          "references": [
+            {
+              "name": "MDN: text-decoration",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-decoration"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: text-decoration",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/text-decoration"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: text-decoration",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/text-decoration"
         }
       ]
     },
@@ -1977,43 +5025,127 @@
       "description": "the mouse cursor over the component (auto is the cursor of its kind: an arrow, a hand over a link)",
       "values": [
         {
-          "name": "auto"
+          "name": "auto",
+          "references": [
+            {
+              "name": "MDN: cursor",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/cursor"
+            }
+          ]
         },
         {
-          "name": "default"
+          "name": "default",
+          "references": [
+            {
+              "name": "MDN: cursor",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/cursor"
+            }
+          ]
         },
         {
-          "name": "pointer"
+          "name": "pointer",
+          "references": [
+            {
+              "name": "MDN: cursor",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/cursor"
+            }
+          ]
         },
         {
-          "name": "text"
+          "name": "text",
+          "references": [
+            {
+              "name": "MDN: cursor",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/cursor"
+            }
+          ]
         },
         {
-          "name": "wait"
+          "name": "wait",
+          "references": [
+            {
+              "name": "MDN: cursor",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/cursor"
+            }
+          ]
         },
         {
-          "name": "progress"
+          "name": "progress",
+          "references": [
+            {
+              "name": "MDN: cursor",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/cursor"
+            }
+          ]
         },
         {
-          "name": "not-allowed"
+          "name": "not-allowed",
+          "references": [
+            {
+              "name": "MDN: cursor",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/cursor"
+            }
+          ]
         },
         {
-          "name": "crosshair"
+          "name": "crosshair",
+          "references": [
+            {
+              "name": "MDN: cursor",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/cursor"
+            }
+          ]
         },
         {
-          "name": "move"
+          "name": "move",
+          "references": [
+            {
+              "name": "MDN: cursor",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/cursor"
+            }
+          ]
         },
         {
-          "name": "grab"
+          "name": "grab",
+          "references": [
+            {
+              "name": "MDN: cursor",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/cursor"
+            }
+          ]
         },
         {
-          "name": "grabbing"
+          "name": "grabbing",
+          "references": [
+            {
+              "name": "MDN: cursor",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/cursor"
+            }
+          ]
         },
         {
-          "name": "inherit"
+          "name": "inherit",
+          "references": [
+            {
+              "name": "MDN: cursor",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/cursor"
+            }
+          ]
         },
         {
-          "name": "var()"
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: cursor",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/cursor"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: cursor",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/cursor"
         }
       ]
     }

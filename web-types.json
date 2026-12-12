@@ -24792,6 +24792,14 @@
               "description": "The index of the selected item, from zero."
             },
             {
+              "name": "isUnderlined",
+              "value": {
+                "kind": "expression",
+                "type": "boolean"
+              },
+              "description": "Underlines the selected tab, also under a theme that draws tabs as filled boxes."
+            },
+            {
               "name": "isEnabled",
               "value": {
                 "kind": "expression",
@@ -25410,6 +25418,14 @@
           "description": "Called when the user clicks a link."
         },
         {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
           "name": "drop",
           "description": "Something of an accepted type was dropped on it."
         },
@@ -25418,12 +25434,28 @@
           "description": "A drag that started on it ended."
         },
         {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
           "name": "drop",
           "description": "Something of an accepted type was dropped on it."
         },
         {
           "name": "dragend",
           "description": "A drag that started on it ended."
+        },
+        {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
         },
         {
           "name": "drop",
@@ -25438,20 +25470,12 @@
           "description": "Called when the user presses it."
         },
         {
-          "name": "drop",
-          "description": "Something of an accepted type was dropped on it."
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
         },
         {
-          "name": "dragend",
-          "description": "A drag that started on it ended."
-        },
-        {
-          "name": "drop",
-          "description": "Something of an accepted type was dropped on it."
-        },
-        {
-          "name": "dragend",
-          "description": "A drag that started on it ended."
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
         },
         {
           "name": "drop",
@@ -25460,6 +25484,46 @@
         {
           "name": "dragend",
           "description": "A drag that started on it ended."
+        },
+        {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
         },
         {
           "name": "drop",
@@ -25498,6 +25562,14 @@
           "description": "The picture was lost (the window moved to a screen of another density): paint it again."
         },
         {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
           "name": "drop",
           "description": "Something of an accepted type was dropped on it."
         },
@@ -25514,6 +25586,14 @@
           "description": "Called once when the view cannot show a page, for a fallback of your own. Android Studio has no built-in browser."
         },
         {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
           "name": "drop",
           "description": "Something of an accepted type was dropped on it."
         },
@@ -25524,6 +25604,14 @@
         {
           "name": "click",
           "description": "Called when the user presses it."
+        },
+        {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
         },
         {
           "name": "drop",
@@ -25538,6 +25626,14 @@
           "description": "Called when the user checks or unchecks the box."
         },
         {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
           "name": "drop",
           "description": "Something of an accepted type was dropped on it."
         },
@@ -25550,6 +25646,14 @@
           "description": "Called when the user flips the switch."
         },
         {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
           "name": "drop",
           "description": "Something of an accepted type was dropped on it."
         },
@@ -25560,6 +25664,14 @@
         {
           "name": "change",
           "description": "Called when the user chooses this button."
+        },
+        {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
         },
         {
           "name": "drop",
@@ -25578,6 +25690,14 @@
           "description": "With `hasOwnPopup`, called when the user opens the box."
         },
         {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
           "name": "drop",
           "description": "Something of an accepted type was dropped on it."
         },
@@ -25594,16 +25714,12 @@
           "description": "A double click or Enter on an item."
         },
         {
-          "name": "drop",
-          "description": "Something of an accepted type was dropped on it."
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
         },
         {
-          "name": "dragend",
-          "description": "A drag that started on it ended."
-        },
-        {
-          "name": "input",
-          "description": "Called as the user changes the number."
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
         },
         {
           "name": "drop",
@@ -25616,6 +25732,34 @@
         {
           "name": "input",
           "description": "Called as the user changes the number."
+        },
+        {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "input",
+          "description": "Called as the user changes the number."
+        },
+        {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
         },
         {
           "name": "drop",
@@ -25632,6 +25776,14 @@
         {
           "name": "submit",
           "description": "Called when the user presses Enter."
+        },
+        {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
         },
         {
           "name": "drop",
@@ -25650,6 +25802,14 @@
           "description": "A double click or Enter on a row."
         },
         {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
           "name": "drop",
           "description": "Something of an accepted type was dropped on it."
         },
@@ -25664,6 +25824,18 @@
         {
           "name": "submit",
           "description": "Called when the user presses Enter without Shift."
+        },
+        {
+          "name": "selectionchange",
+          "description": "Called when the caret or the selection moves."
+        },
+        {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
         },
         {
           "name": "drop",
@@ -25682,6 +25854,14 @@
           "description": "Called when the user presses Enter."
         },
         {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
           "name": "drop",
           "description": "Something of an accepted type was dropped on it."
         },
@@ -25698,20 +25878,12 @@
           "description": "A double click or Enter on a node."
         },
         {
-          "name": "drop",
-          "description": "Something of an accepted type was dropped on it."
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
         },
         {
-          "name": "dragend",
-          "description": "A drag that started on it ended."
-        },
-        {
-          "name": "drop",
-          "description": "Something of an accepted type was dropped on it."
-        },
-        {
-          "name": "dragend",
-          "description": "A drag that started on it ended."
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
         },
         {
           "name": "drop",
@@ -25722,20 +25894,12 @@
           "description": "A drag that started on it ended."
         },
         {
-          "name": "drop",
-          "description": "Something of an accepted type was dropped on it."
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
         },
         {
-          "name": "dragend",
-          "description": "A drag that started on it ended."
-        },
-        {
-          "name": "drop",
-          "description": "Something of an accepted type was dropped on it."
-        },
-        {
-          "name": "dragend",
-          "description": "A drag that started on it ended."
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
         },
         {
           "name": "drop",
@@ -25744,6 +25908,82 @@
         {
           "name": "dragend",
           "description": "A drag that started on it ended."
+        },
+        {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "scroll",
+          "description": "Called as the pane scrolls."
+        },
+        {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
+          "name": "drop",
+          "description": "Something of an accepted type was dropped on it."
+        },
+        {
+          "name": "dragend",
+          "description": "A drag that started on it ended."
+        },
+        {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
         },
         {
           "name": "drop",
@@ -25762,12 +26002,28 @@
           "description": "Called when the user clicks a title, the selected one included, with its index."
         },
         {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
           "name": "drop",
           "description": "Something of an accepted type was dropped on it."
         },
         {
           "name": "dragend",
           "description": "A drag that started on it ended."
+        },
+        {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
         },
         {
           "name": "drop",
@@ -25786,6 +26042,14 @@
           "description": "Called when the user cancels, with Cancel, Escape or the window's close button."
         },
         {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
           "name": "drop",
           "description": "Something of an accepted type was dropped on it."
         },
@@ -25798,12 +26062,28 @@
           "description": "Called when the user closes it, with Escape or a press outside."
         },
         {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
+        },
+        {
           "name": "drop",
           "description": "Something of an accepted type was dropped on it."
         },
         {
           "name": "dragend",
           "description": "A drag that started on it ended."
+        },
+        {
+          "name": "focus",
+          "description": "Called when it gets the keyboard."
+        },
+        {
+          "name": "blur",
+          "description": "Called when the keyboard leaves it."
         },
         {
           "name": "drop",
@@ -25880,6 +26160,190 @@
           "values": [
             "auto",
             "repeat()",
+            "var()"
+          ]
+        },
+        {
+          "name": "grid-template-rows",
+          "description": "the rows of a grid, by their share of the height",
+          "values": [
+            "auto",
+            "repeat()",
+            "var()"
+          ]
+        },
+        {
+          "name": "grid-template-areas",
+          "description": "names the cells of a grid; a name over several cells makes one area",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "grid-area",
+          "description": "puts this child on the area of that name, across all its cells",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "flex-wrap",
+          "description": "lets a flex panel break its children onto more lines (reverse stacks them from the far side)",
+          "values": [
+            "nowrap",
+            "wrap",
+            "wrap-reverse",
+            "var()"
+          ]
+        },
+        {
+          "name": "flex-flow",
+          "description": "flex-direction and flex-wrap in one",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "order",
+          "description": "lays children out by it, lowest first, then in markup order",
+          "values": [
+            "integer",
+            "var()"
+          ]
+        },
+        {
+          "name": "position",
+          "description": "relative moves the element by its offsets; absolute takes it out of the flow and places it in its panel",
+          "values": [
+            "static",
+            "relative",
+            "absolute",
+            "var()"
+          ]
+        },
+        {
+          "name": "top",
+          "description": "the offset from that side, for a positioned element",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "right",
+          "description": "the offset from that side, for a positioned element",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "bottom",
+          "description": "the offset from that side, for a positioned element",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "left",
+          "description": "the offset from that side, for a positioned element",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "inset-inline-start",
+          "description": "the offset from that side, for a positioned element",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "inset-inline-end",
+          "description": "the offset from that side, for a positioned element",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "inset-block-start",
+          "description": "the offset from that side, for a positioned element",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "inset-block-end",
+          "description": "the offset from that side, for a positioned element",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "inset",
+          "description": "several offsets at once",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "inset-inline",
+          "description": "several offsets at once",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "inset-block",
+          "description": "several offsets at once",
+          "values": [
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "z-index",
+          "description": "which elements paint on top; positioned elements paint over the rest",
+          "values": [
+            "integer",
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "overflow",
+          "description": "content past the edge is cut, which Swing always does",
+          "values": [
+            "hidden",
+            "clip",
+            "var()"
+          ]
+        },
+        {
+          "name": "overflow-x",
+          "description": "content past the edge is cut, which Swing always does",
+          "values": [
+            "hidden",
+            "clip",
+            "var()"
+          ]
+        },
+        {
+          "name": "overflow-y",
+          "description": "content past the edge is cut, which Swing always does",
+          "values": [
+            "hidden",
+            "clip",
             "var()"
           ]
         },
@@ -26183,6 +26647,129 @@
           ]
         },
         {
+          "name": "background",
+          "description": "the color and the picture layers in one",
+          "values": [
+            "image",
+            "repeat",
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "background-image",
+          "description": "gradients and pictures behind the element, the first on top",
+          "values": [
+            "none",
+            "linear-gradient()",
+            "radial-gradient()",
+            "conic-gradient()",
+            "url()",
+            "var()"
+          ]
+        },
+        {
+          "name": "background-size",
+          "description": "the size of each picture",
+          "values": [
+            "cover",
+            "contain",
+            "auto",
+            "var()"
+          ]
+        },
+        {
+          "name": "background-position",
+          "description": "where each picture sits",
+          "values": [
+            "left",
+            "center",
+            "right",
+            "top",
+            "bottom",
+            "var()"
+          ]
+        },
+        {
+          "name": "background-repeat",
+          "description": "how each picture tiles",
+          "values": [
+            "repeat",
+            "repeat-x",
+            "repeat-y",
+            "no-repeat",
+            "var()"
+          ]
+        },
+        {
+          "name": "transform",
+          "description": "moves, sizes and turns what is painted; the layout and clicks stay where the element is",
+          "values": [
+            "none",
+            "translate()",
+            "scale()",
+            "rotate()",
+            "skew()",
+            "matrix()",
+            "var()"
+          ]
+        },
+        {
+          "name": "translate",
+          "description": "moves what is painted",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "rotate",
+          "description": "turns what is painted",
+          "values": [
+            "none",
+            "angle",
+            "var()"
+          ]
+        },
+        {
+          "name": "scale",
+          "description": "grows or shrinks what is painted",
+          "values": [
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "transform-origin",
+          "description": "the point a transform holds still; the center when unset",
+          "values": [
+            "left",
+            "center",
+            "right",
+            "top",
+            "bottom",
+            "var()"
+          ]
+        },
+        {
+          "name": "filter",
+          "description": "changes the picture of the element and everything in it",
+          "values": [
+            "none",
+            "blur()",
+            "brightness()",
+            "contrast()",
+            "drop-shadow()",
+            "grayscale()",
+            "hue-rotate()",
+            "invert()",
+            "opacity()",
+            "saturate()",
+            "sepia()",
+            "var()"
+          ]
+        },
+        {
           "name": "font-weight",
           "description": "bold from 600",
           "values": [
@@ -26215,6 +26802,156 @@
           ]
         },
         {
+          "name": "font",
+          "description": "the style, weight, size and family in one",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "letter-spacing",
+          "description": "the space between letters",
+          "values": [
+            "normal",
+            "var()"
+          ]
+        },
+        {
+          "name": "line-height",
+          "description": "the height of a line of text, on labels, links, buttons, check boxes and the text inputs",
+          "values": [
+            "normal",
+            "var()"
+          ]
+        },
+        {
+          "name": "opacity",
+          "description": "fades the element and everything in it",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "text-transform",
+          "description": "the case the text of a label, a link, a button, a check box or a radio is shown in; the value stays as written",
+          "values": [
+            "none",
+            "uppercase",
+            "lowercase",
+            "capitalize",
+            "var()"
+          ]
+        },
+        {
+          "name": "content",
+          "description": "the generated text of a `::before` or `::after`",
+          "values": [
+            "strings",
+            "open-quote",
+            "close-quote",
+            "none",
+            "var()"
+          ]
+        },
+        {
+          "name": "word-spacing",
+          "description": "extra space between words, on the same components as `text-transform`",
+          "values": [
+            "normal",
+            "var()"
+          ]
+        },
+        {
+          "name": "text-indent",
+          "description": "the space before the text of a one-line component",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "text-shadow",
+          "description": "shadows behind the text of a label, a link, a check box or a radio",
+          "values": [
+            "none",
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "box-shadow",
+          "description": "shadows around or inside the box",
+          "values": [
+            "none",
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "outline",
+          "description": "a line around the box that takes no room",
+          "values": [
+            "none",
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "outline-width",
+          "description": "the width of the outline",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "outline-style",
+          "description": "how the outline is drawn",
+          "values": [
+            "none",
+            "solid",
+            "dashed",
+            "dotted",
+            "var()"
+          ]
+        },
+        {
+          "name": "outline-color",
+          "description": "the color of the outline; the text color when unset",
+          "values": [
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "outline-offset",
+          "description": "the space between the box and its outline",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "text-align",
+          "description": "where one line of text sits in a label, a link, a button, a check box or a one-line input",
+          "values": [
+            "start",
+            "center",
+            "end",
+            "left",
+            "right",
+            "var()"
+          ]
+        },
+        {
+          "name": "white-space",
+          "description": "pre and nowrap stop a text area wrapping its lines",
+          "values": [
+            "normal",
+            "pre-wrap",
+            "pre",
+            "nowrap",
+            "var()"
+          ]
+        },
+        {
           "name": "border",
           "description": "the width and color of the outline, as `1px solid #888`",
           "values": [
@@ -26240,6 +26977,216 @@
           ]
         },
         {
+          "name": "border-top",
+          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "values": [
+            "none",
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block-start",
+          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "values": [
+            "none",
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-right",
+          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "values": [
+            "none",
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline-end",
+          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "values": [
+            "none",
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-bottom",
+          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "values": [
+            "none",
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block-end",
+          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "values": [
+            "none",
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-left",
+          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "values": [
+            "none",
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline-start",
+          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "values": [
+            "none",
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block",
+          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "values": [
+            "none",
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline",
+          "description": "the border of one side or one axis, drawn straight (no radius)",
+          "values": [
+            "none",
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-top-width",
+          "description": "the width of one side of the border",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block-start-width",
+          "description": "the width of one side of the border",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-right-width",
+          "description": "the width of one side of the border",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline-end-width",
+          "description": "the width of one side of the border",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-bottom-width",
+          "description": "the width of one side of the border",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block-end-width",
+          "description": "the width of one side of the border",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-left-width",
+          "description": "the width of one side of the border",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline-start-width",
+          "description": "the width of one side of the border",
+          "values": [
+            "var()"
+          ]
+        },
+        {
+          "name": "border-top-color",
+          "description": "the color of one side of the border",
+          "values": [
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block-start-color",
+          "description": "the color of one side of the border",
+          "values": [
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-right-color",
+          "description": "the color of one side of the border",
+          "values": [
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline-end-color",
+          "description": "the color of one side of the border",
+          "values": [
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-bottom-color",
+          "description": "the color of one side of the border",
+          "values": [
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-block-end-color",
+          "description": "the color of one side of the border",
+          "values": [
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-left-color",
+          "description": "the color of one side of the border",
+          "values": [
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
+          "name": "border-inline-start-color",
+          "description": "the color of one side of the border",
+          "values": [
+            "light-dark()",
+            "var()"
+          ]
+        },
+        {
           "name": "border-radius",
           "description": "the corner radius of the outline and the background",
           "values": [
@@ -26256,7 +27203,7 @@
         },
         {
           "name": "caret-color",
-          "description": "the text cursor of a text field",
+          "description": "the text cursor of a text input",
           "values": [
             "light-dark()",
             "var()"
@@ -26283,7 +27230,7 @@
         },
         {
           "name": "transition",
-          "description": "moves a change of a size, margin, padding, color or font size over the time, run by the host; a reveal opens and closes by its height",
+          "description": "moves a change of a size, margin, padding, color, font size, opacity, transform, filter or background over the time, run by the host; a reveal opens and closes by its height",
           "values": [
             "none",
             "var()"
@@ -26395,10 +27342,11 @@
         },
         {
           "name": "text-decoration",
-          "description": "an underline under a link or a label",
+          "description": "a line under or through the text of a link, a label, a button, a check box or a text input",
           "values": [
             "none",
             "underline",
+            "line-through",
             "var()"
           ]
         },
@@ -26454,6 +27402,42 @@
         {
           "name": "indeterminate",
           "description": "The :indeterminate selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "focus-visible",
+          "description": "The :focus-visible selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "focus-within",
+          "description": "The :focus-within selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "first-child",
+          "description": "The :first-child selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "last-child",
+          "description": "The :last-child selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "only-child",
+          "description": "The :only-child selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "first-of-type",
+          "description": "The :first-of-type selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "last-of-type",
+          "description": "The :last-of-type selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "only-of-type",
+          "description": "The :only-of-type selector, as the engine's selector parser admits it."
+        },
+        {
+          "name": "empty",
+          "description": "The :empty selector, as the engine's selector parser admits it."
         }
       ]
     }
