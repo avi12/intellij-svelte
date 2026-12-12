@@ -305,7 +305,8 @@ rewritten, and `--no-hot-fields` turns the rewrite off.
 - The class lists its fields in an attribute the JVM ignores. A field the running classes do not list is late: its
   class carries the constructor statement that stores it, moved into a hidden nest mate of the owner, which runs on a
   living object at the swap (see "Objects that live" below), or on its first read of the field if that comes first. A
-  constructor parameter the statement reads is read back from the field that kept it
+  constructor parameter the statement reads is read back from the field that kept it; a field only a parameter gives (a
+  constructor property added or retyped) has no value for living objects, so its class waits rather than read null
 - The statement cannot be moved, and the class waits as any reshaped one does, saying why, when it reads a parameter no
   field kept or a local of the constructor, shares a branch, loop or `try` with other statements, is assigned more
   than once, differs between constructors, or uses a member the class inherits

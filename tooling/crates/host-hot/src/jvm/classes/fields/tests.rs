@@ -178,6 +178,76 @@ fn a_value_that_cannot_be_moved_holds_the_class_and_says_why() {
     assert!(!found.merged.contains_key(&accessor("second")));
 }
 
+/// `class C { private <descriptor> value; C(<descriptor> value) { this.value = value; } }`, or with
+/// `from_parameter` false, `C() { this.value = null; }`.
+fn valued(descriptor: &str, is_from_parameter: bool) -> Entries {
+    let mut class = ClassFile::new(JAVA_21, OWNER, "java/lang/Object").unwrap();
+    class.access = PUBLIC_FINAL_SUPER;
+    let parent = class
+        .pool
+        .add_method(Reference {
+            owner: "java/lang/Object",
+            name: "<init>",
+            descriptor: "()V",
+        })
+        .unwrap();
+    let item = Item {
+        access: PRIVATE,
+        name: class.pool.add_text("value").unwrap(),
+        descriptor: class.pool.add_text(descriptor).unwrap(),
+        attributes: Vec::new(),
+    };
+    class.fields.push(item);
+    let field = class
+        .pool
+        .add_field(Reference {
+            owner: OWNER,
+            name: "value",
+            descriptor,
+        })
+        .unwrap();
+    let mut constructor = vec![opcodes::ALOAD_0];
+    constructor.extend(indexed(opcodes::INVOKESPECIAL, parent));
+    let loaded = if is_from_parameter {
+        opcodes::ALOAD_1
+    } else {
+        opcodes::ACONST_NULL
+    };
+    constructor.extend([opcodes::ALOAD_0, loaded]);
+    constructor.extend(indexed(opcodes::PUTFIELD, field));
+    constructor.push(opcodes::RETURN);
+    let signature = if is_from_parameter {
+        format!("({descriptor})V")
+    } else {
+        "()V".to_owned()
+    };
+    method(&mut class, "<init>", &signature, constructor);
+    class.methods.last_mut().unwrap().access = 1;
+    Entries::from([(ENTRY.to_owned(), class.write().unwrap())])
+}
+
+const OBJECT: &str = "Ljava/lang/Object;";
+const TEXT: &str = "Ljava/lang/String;";
+
+#[test]
+fn a_retyped_field_that_a_constructor_parameter_gives_holds_the_class() {
+    let first = rewrite(&valued(OBJECT, true), &Entries::new());
+    let found = split(&first.entries, &valued(TEXT, true), true);
+    let why = &found.held["p.C"];
+    assert!(
+        why.starts_with("adds field value, which needs the constructor parameter"),
+        "{why}"
+    );
+    assert!(found.notes.is_empty(), "{:?}", found.notes);
+}
+
+#[test]
+fn a_retyped_field_with_a_replayable_initializer_still_applies() {
+    let first = rewrite(&valued(OBJECT, false), &Entries::new());
+    let found = split(&first.entries, &valued(TEXT, false), true);
+    assert!(found.held.is_empty(), "{:?}", found.held);
+}
+
 #[test]
 fn a_class_running_as_built_stays_as_built() {
     let plain = built(&["first"], false);

@@ -12,7 +12,6 @@ use base64::Engine as _;
 pub(super) use effects::{effects, Effect, STUB_LENGTH};
 pub(super) use slice::after_super;
 pub(in crate::jvm::classes::fields) use slice::Statement;
-pub(super) use slice::NEEDS_PARAMETER;
 
 use crate::jvm::classes::fields::bytecode::class_file::{ClassFile, Item};
 use crate::jvm::classes::fields::bytecode::instructions::{decode, opcodes, Code, Instruction};
