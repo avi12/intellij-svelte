@@ -67,3 +67,32 @@ test("no status is nothing", () => {
     []
   );
 });
+
+test("the last applied edit is read and shown", () => {
+  const root = plugin(new Date().toISOString());
+  const file = path.join(root, ".intellij-svelte", "dev", "status.json");
+  const status = {
+    plugin: root,
+    pid: 1,
+    time: new Date().toISOString(),
+    activity: "watching",
+    hostProtocol: null,
+    isAgentAlive: false,
+    lastSwap: null,
+    pending: null,
+    lastApplied: {
+      time: "2026-12-12T10:00:00.000Z",
+      kind: "update",
+      summary: "src/a.ts: update (3 modules, 12 ms)"
+    }
+  };
+  writeFileSync(file, JSON.stringify(status));
+  const read = only(
+    readStatuses({
+      root,
+      isAll: false
+    })
+  );
+  assert.equal(read.lastApplied?.kind, "update");
+  assert.ok(formatStatus(read).includes("last applied src/a.ts: update (3 modules, 12 ms)"));
+});

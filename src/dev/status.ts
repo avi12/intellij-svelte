@@ -13,6 +13,20 @@ const DevActivity = {
   BUILDING: "building"
 } as const;
 
+/** How an edit reached the app or IDE; `tooling/crates/problem-feed/src/applied.rs` writes the same names. */
+const AppliedKind = {
+  UPDATE: "update",
+  RESTART: "restart",
+  SWAP: "swap",
+  DESCRIPTOR: "descriptor"
+} as const;
+
+const appliedSchema = z.object({
+  time: z.string(),
+  kind: z.enum([AppliedKind.UPDATE, AppliedKind.RESTART, AppliedKind.SWAP, AppliedKind.DESCRIPTOR]),
+  summary: z.string()
+});
+
 const statusSchema = z.object({
   plugin: z.string(),
   pid: z.number(),
@@ -21,7 +35,8 @@ const statusSchema = z.object({
   hostProtocol: z.string().nullable(),
   isAgentAlive: z.boolean(),
   lastSwap: z.string().nullable(),
-  pending: z.string().nullable()
+  pending: z.string().nullable(),
+  lastApplied: appliedSchema.nullish()
 });
 
 /** The state of one `dev` run, as `dev` wrote it, and whether it still writes. */
@@ -77,7 +92,10 @@ export function readStatuses({ root, isAll }: { root: string; isAll: boolean }) 
 /** The line a person reads: whether `dev` is alive, then what it is doing. */
 export function formatStatus(status: DevStatus) {
   const swap = status.lastSwap ?? "none yet";
+  const applied = status.lastApplied
+    ? `, last applied ${status.lastApplied.summary} at ${status.lastApplied.time}`
+    : "";
   const waiting = status.pending === null ? "" : `, waiting: ${status.pending.split("\n")[0]}`;
   const alive = status.isAlive ? "alive" : `STOPPED (last seen ${status.time})`;
-  return `${status.plugin}: ${alive}, ${status.activity}, host ${status.hostProtocol ?? "?"}, agent ${status.isAgentAlive ? "ok" : "absent"}, last swap ${swap}${waiting}`;
+  return `${status.plugin}: ${alive}, ${status.activity}, host ${status.hostProtocol ?? "?"}, agent ${status.isAgentAlive ? "ok" : "absent"}, last swap ${swap}${applied}${waiting}`;
 }
