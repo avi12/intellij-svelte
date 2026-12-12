@@ -1,15 +1,17 @@
-//! A gradient as the host reads it: its kind, its geometry, whether it repeats, then each stop as
-//! `color@position`, the position `-` when it is left to the host to space.
+//! A gradient as the host reads it: an object with its kind, its geometry, whether it repeats and
+//! its stops, each color finished as a number and each position a length or a share.
 
-use crate::javascript::number::{format_number, is_decimal, js_trim};
-use crate::values::color::degrees;
+use crate::javascript::number::{is_decimal, js_trim};
+use crate::javascript::object::{JsObject, WireValue};
+use crate::values::color::{argb, degrees};
 use crate::values::evaluate::top_level_arguments;
 use crate::values::translate::background::{length_percent, position};
 use crate::values::value::{parse_color, split_value};
 
 const TURN: f64 = 360.0;
 const PERCENT: f64 = 100.0;
-const AUTO_POSITION: &str = "-";
+const DEFAULT_ANGLE: f64 = 180.0;
+const FARTHEST_CORNER: &str = "farthest-corner";
 const EXTENTS: [&str; 4] = [
     "closest-side",
     "closest-corner",
@@ -17,8 +19,36 @@ const EXTENTS: [&str; 4] = [
     "farthest-corner",
 ];
 
-// `to top right` is `to:1,-1`, the box's shape deciding the angle.
-fn side(words: &[&str]) -> Option<String> {
+type Entries = Vec<(&'static str, WireValue)>;
+
+fn object(entries: Entries) -> WireValue {
+    let mut found = JsObject::new();
+    for (key, value) in entries {
+        found.insert(key, value);
+    }
+
+    WireValue::Object(found)
+}
+
+/// A length in px or a share, from the text `length_percent` wrote: `{amount, isShare}`, a share
+/// as a fraction of one.
+pub(crate) fn measure(text: &str) -> Option<WireValue> {
+    let (amount, is_share) = match text.strip_suffix('%') {
+        Some(share) => (share.parse::<f64>().ok()? / PERCENT, true),
+        None => (text.parse::<f64>().ok()?, false),
+    };
+    Some(object(vec![
+        ("amount", WireValue::Number(amount)),
+        ("isShare", WireValue::Bool(is_share)),
+    ]))
+}
+
+fn point([x, y]: &[String; 2]) -> Option<WireValue> {
+    Some(object(vec![("x", measure(x)?), ("y", measure(y)?)]))
+}
+
+// `to top right` is the corner (1, -1), the box's shape deciding the angle.
+fn side(words: &[&str]) -> Option<[i8; 2]> {
     let (mut x, mut y) = (0_i8, 0_i8);
     for word in words {
         match *word {
@@ -31,14 +61,25 @@ fn side(words: &[&str]) -> Option<String> {
     }
 
     let is_empty = x == 0 && y == 0;
-    (!is_empty).then(|| format!("to:{x},{y}"))
+    (!is_empty).then_some([x, y])
 }
 
-fn linear_head(first: &str) -> Option<String> {
+fn linear_entries(angle: f64, corner: Option<[i8; 2]>) -> Entries {
+    let corner = corner.map_or(WireValue::Null, |sides| {
+        WireValue::Array(
+            sides
+                .map(|toward| WireValue::Number(f64::from(toward)))
+                .to_vec(),
+        )
+    });
+    vec![("angle", WireValue::Number(angle)), ("corner", corner)]
+}
+
+fn linear_head(first: &str) -> Option<Entries> {
     let words: Vec<&str> = first.split_ascii_whitespace().collect();
     match words.as_slice() {
-        ["to", sides @ ..] => side(sides),
-        [angle] if !is_decimal(angle, true) => degrees(angle).map(format_number),
+        ["to", sides @ ..] => Some(linear_entries(0.0, Some(side(sides)?))),
+        [angle] if !is_decimal(angle, true) => Some(linear_entries(degrees(angle)?, None)),
         _ => None,
     }
 }
@@ -52,10 +93,19 @@ fn at_position(words: &[String]) -> Option<(&[String], [String; 2])> {
     Some((words.get(..i_at)?, place))
 }
 
+fn radial_entries(shape: &str, extent: &str, radii: Vec<WireValue>, center: WireValue) -> Entries {
+    vec![
+        ("isCircle", WireValue::Bool(shape == "circle")),
+        ("extent", WireValue::Text(extent.to_owned())),
+        ("radii", WireValue::Array(radii)),
+        ("center", center),
+    ]
+}
+
 // `circle closest-side at 10px 20%`
-fn radial_head(first: &str) -> Option<String> {
+fn radial_head(first: &str) -> Option<Entries> {
     let words = split_value(first);
-    let (shape_words, [x, y]) = at_position(&words)?;
+    let (shape_words, place) = at_position(&words)?;
     let mut shape = None;
     let mut extent = None;
     let mut radii = Vec::new();
@@ -63,8 +113,8 @@ fn radial_head(first: &str) -> Option<String> {
         match word.as_str() {
             "circle" => shape = Some("circle"),
             "ellipse" => shape = Some("ellipse"),
-            keyword if EXTENTS.contains(&keyword) => extent = Some(keyword.to_owned()),
-            length => radii.push(length_percent(length)?),
+            keyword if EXTENTS.contains(&keyword) => extent = Some(keyword),
+            length => radii.push(measure(&length_percent(length)?)?),
         }
     }
 
@@ -73,25 +123,34 @@ fn radial_head(first: &str) -> Option<String> {
         return None;
     }
 
-    let is_radii_len = radii.len() == 1;
-    let shape = shape.unwrap_or(if is_radii_len { "circle" } else { "ellipse" });
-    let extent = match radii.as_slice() {
-        [] => extent.unwrap_or_else(|| "farthest-corner".to_owned()),
-        written => format!("r:{}", written.join(",")),
+    let is_single_radius = radii.len() == 1;
+    let shape = shape.unwrap_or(if is_single_radius {
+        "circle"
+    } else {
+        "ellipse"
+    });
+    // Written radii win over the extent, which is then left at its default.
+    let extent = if radii.is_empty() {
+        extent.unwrap_or(FARTHEST_CORNER)
+    } else {
+        FARTHEST_CORNER
     };
-    Some(format!("{shape} {extent} {x} {y}"))
+    Some(radial_entries(shape, extent, radii, point(&place)?))
 }
 
 // `from 45deg at center`
-fn conic_head(first: &str) -> Option<String> {
+fn conic_head(first: &str) -> Option<Entries> {
     let words = split_value(first);
-    let (rest, [x, y]) = at_position(&words)?;
+    let (rest, place) = at_position(&words)?;
     let from = match rest {
         [] if !words.is_empty() => 0.0,
         [keyword, angle] if keyword == "from" => degrees(angle)?,
         _ => return None,
     };
-    Some(format!("{} {x} {y}", format_number(from)))
+    Some(vec![
+        ("from", WireValue::Number(from)),
+        ("center", point(&place)?),
+    ])
 }
 
 // A stop's position: a length or a percentage; around a cone, an angle or a percentage.
@@ -103,53 +162,84 @@ fn stop_position(text: &str, is_conic: bool) -> Option<String> {
     }
 
     let angle = degrees(text)?;
-    Some(format!("{}%", format_number(angle / TURN * PERCENT)))
+    Some(format!("{}%", angle / TURN * PERCENT))
 }
 
-fn stops(items: &[&str], is_conic: bool) -> Option<Vec<String>> {
+fn stop(color: i32, position: Option<WireValue>) -> WireValue {
+    object(vec![
+        ("color", WireValue::Number(f64::from(color))),
+        ("position", position.unwrap_or(WireValue::Null)),
+    ])
+}
+
+fn stops(items: &[&str], is_conic: bool) -> Option<WireValue> {
     let mut found = Vec::new();
     for item in items {
         let words = split_value(item);
         let [color, positions @ ..] = words.as_slice() else {
             return None;
         };
-        let color = parse_color(color)?;
+        let color = argb(&parse_color(color)?)?;
         let is_positions_len = positions.len() > 2;
         if is_positions_len {
             return None;
         }
 
         if positions.is_empty() {
-            found.push(format!("{color}@{AUTO_POSITION}"));
+            found.push(stop(color, None));
         }
 
         for written in positions {
-            found.push(format!("{color}@{}", stop_position(written, is_conic)?));
+            found.push(stop(
+                color,
+                Some(measure(&stop_position(written, is_conic)?)?),
+            ));
         }
     }
 
-    (found.len() >= 2).then_some(found)
+    (found.len() >= 2).then_some(WireValue::Array(found))
+}
+
+fn default_head(kind: &str) -> Option<Entries> {
+    let center = || point(&["50%".to_owned(), "50%".to_owned()]);
+    match kind {
+        "linear" => Some(linear_entries(DEFAULT_ANGLE, None)),
+        "radial" => Some(radial_entries(
+            "ellipse",
+            FARTHEST_CORNER,
+            Vec::new(),
+            center()?,
+        )),
+        "conic" => Some(vec![
+            ("from", WireValue::Number(0.0)),
+            ("center", center()?),
+        ]),
+        _ => None,
+    }
 }
 
 /// The wire form of a `*-gradient()` written in lower case, `None` when it is not one the host
 /// paints.
-pub(crate) fn gradient(value: &str) -> Option<String> {
+pub(crate) fn gradient(value: &str) -> Option<WireValue> {
     let (name, rest) = js_trim(value).split_once('(')?;
     let body = rest.strip_suffix(')')?;
-    let (name, repeats) = name
+    let (name, is_repeating) = name
         .strip_prefix("repeating-")
-        .map_or((name, 0), |plain| (plain, 1));
+        .map_or((name, false), |plain| (plain, true));
     let kind = name.strip_suffix("-gradient")?;
     let items = top_level_arguments(body);
     let first = items.first()?;
-    let (head, default) = match kind {
-        "linear" => (linear_head(first), "180"),
-        "radial" => (radial_head(first), "ellipse farthest-corner 50% 50%"),
-        "conic" => (conic_head(first), "0 50% 50%"),
+    let head = match kind {
+        "linear" => linear_head(first),
+        "radial" => radial_head(first),
+        "conic" => conic_head(first),
         _ => return None,
     };
     let skipped = usize::from(head.is_some());
     let stops = stops(items.get(skipped..)?, kind == "conic")?;
-    let head = head.unwrap_or_else(|| default.to_owned());
-    Some(format!("{kind} {head} {repeats} {}", stops.join(" ")))
+    let mut entries: Entries = vec![("kind", WireValue::Text(kind.to_owned()))];
+    entries.extend(head.or_else(|| default_head(kind))?);
+    entries.push(("isRepeating", WireValue::Bool(is_repeating)));
+    entries.push(("stops", stops));
+    Some(object(entries))
 }

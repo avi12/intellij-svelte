@@ -67,12 +67,12 @@ pub(crate) fn position(words: &[String]) -> Option<[String; 2]> {
 }
 
 // An image: a gradient, or a picture written into the stylesheet.
-fn image(written: &str) -> Result<String, String> {
+fn image(written: &str) -> Result<WireValue, String> {
     let trimmed = js_trim(written);
     let lower = trimmed.to_lowercase();
     let is_lower_2 = lower == NONE;
     if is_lower_2 {
-        return Ok(NONE.to_owned());
+        return Ok(WireValue::Null);
     }
 
     if lower.starts_with("url(") {
@@ -82,7 +82,10 @@ fn image(written: &str) -> Result<String, String> {
             .trim_matches(['"', '\'']);
         let is_picture = PICTURE_TYPES.iter().any(|prefix| inner.starts_with(prefix));
         if is_picture {
-            return Ok(format!("url {inner}"));
+            let mut picture = JsObject::new();
+            picture.insert("kind", WireValue::Text("url".to_owned()));
+            picture.insert("uri", WireValue::Text(inner.to_owned()));
+            return Ok(WireValue::Object(picture));
         }
 
         return Err(format!(
@@ -111,7 +114,11 @@ fn list(
 
 /// `background-image`: the layers, the first on top.
 pub(crate) fn background_image(value: &str) -> Translation {
-    list(wire::BACKGROUND_IMAGE, value, image)
+    let layers = top_level_arguments(js_trim(value))
+        .into_iter()
+        .map(image)
+        .collect::<Result<Vec<WireValue>, String>>()?;
+    single(wire::BACKGROUND_IMAGE, WireValue::Array(layers))
 }
 
 fn is_size_word(word: &str) -> bool {
@@ -183,7 +190,7 @@ pub(crate) fn background_repeat(value: &str) -> Translation {
 
 #[derive(Default)]
 struct Layer {
-    image: Option<String>,
+    image: Option<WireValue>,
     color: Option<String>,
     position: Vec<String>,
     size: Vec<String>,
@@ -226,7 +233,7 @@ fn layer(item: &str) -> Result<Layer, String> {
 
 #[derive(Default)]
 struct Lists {
-    images: Vec<String>,
+    images: Vec<WireValue>,
     positions: Vec<String>,
     sizes: Vec<String>,
     repeats: Vec<String>,
@@ -275,7 +282,7 @@ pub(crate) fn background(value: &str) -> Translation {
         wire::BACKGROUND_COLOR,
         color.map_or(WireValue::Null, WireValue::Text),
     );
-    object.insert(wire::BACKGROUND_IMAGE, WireValue::List(lists.images));
+    object.insert(wire::BACKGROUND_IMAGE, WireValue::Array(lists.images));
     object.insert(wire::BACKGROUND_POSITION, WireValue::List(lists.positions));
     object.insert(wire::BACKGROUND_SIZE, WireValue::List(lists.sizes));
     object.insert(wire::BACKGROUND_REPEAT, WireValue::List(lists.repeats));

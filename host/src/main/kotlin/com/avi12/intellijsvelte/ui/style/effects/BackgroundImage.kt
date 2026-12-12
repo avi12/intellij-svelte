@@ -1,6 +1,12 @@
 package com.avi12.intellijsvelte.ui.style.effects
 
-import com.avi12.intellijsvelte.ui.style.Style
+import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.booleanOrNull
+import com.avi12.intellijsvelte.json.doubleOrNull
+import com.avi12.intellijsvelte.json.intOrNull
+import com.avi12.intellijsvelte.json.itemsOrEmpty
+import com.avi12.intellijsvelte.json.member
+import com.avi12.intellijsvelte.json.stringOrNull
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import java.util.Base64
@@ -8,8 +14,7 @@ import javax.imageio.ImageIO
 
 private const val PERCENT = 100.0
 private const val SVG_PREFIX = "data:image/svg+xml"
-private const val RADIAL_WORDS = 5
-private const val CONIC_WORDS = 4
+private const val CORNER_SIDES = 2
 
 /** A length in CSS pixels, or a share (0 to 1) of what it is measured against. */
 internal data class Measure(
@@ -32,6 +37,12 @@ internal data class Measure(
       val number = text?.removeSuffix("%")?.toDoubleOrNull() ?: return null
       return Measure(number / PERCENT, true).takeIf { isShare } ?: Measure(number, false)
     }
+
+    /** `{amount, isShare}`, as the style engine writes it. */
+    fun of(json: JsonValue): Measure? {
+      val amount = json.member("amount").doubleOrNull() ?: return null
+      return Measure(amount, json.member("isShare").booleanOrNull() ?: false)
+    }
   }
 }
 
@@ -43,6 +54,10 @@ internal data class Point(
   companion object {
     val TOP_LEFT = Point(Measure.ZERO, Measure.ZERO)
     val CENTER = Point(Measure.HALF, Measure.HALF)
+
+    /** `{x, y}`, the center when it is not written. */
+    fun of(json: JsonValue): Point =
+      Point(Measure.of(json.member("x")) ?: Measure.HALF, Measure.of(json.member("y")) ?: Measure.HALF)
 
     fun parse(
       text: String?,
@@ -60,10 +75,10 @@ internal data class ColorStop(
   val position: Measure?
 ) {
   companion object {
-    /** `#rrggbb@50%`, `#rrggbb@-`. */
-    fun parse(text: String): ColorStop? {
-      val color = Style.parseColor(text.substringBefore('@')) ?: return null
-      return ColorStop(color, Measure.parse(text.substringAfter('@')))
+    /** `{color, position}`, the color as ARGB and the position null when it is spaced between its neighbors. */
+    fun of(json: JsonValue): ColorStop? {
+      val color = json.member("color").intOrNull() ?: return null
+      return ColorStop(color, Measure.of(json.member("position")))
     }
   }
 }
@@ -131,58 +146,43 @@ internal sealed interface BackgroundImage {
   }
 
   companion object {
-    /** One layer as the style engine writes it; `none` and anything unknown is null. */
-    fun parse(text: String?): BackgroundImage? {
-      val words = text?.split(' ') ?: return null
-      val rest = words.drop(1)
-      return when (words.first()) {
-        "linear" -> linear(rest)
-        "radial" -> radial(rest)
-        "conic" -> conic(rest)
-        "url" -> Picture(text.substringAfter(' '))
+    /** One layer as the style engine writes it, by its `kind`; `null` (`none`) and anything unknown is null. */
+    fun of(json: JsonValue): BackgroundImage? {
+      val stops = json.member("stops").itemsOrEmpty().mapNotNull(ColorStop::of)
+      val isRepeating = json.member("isRepeating").booleanOrNull() ?: false
+      return when (json.member("kind").stringOrNull()) {
+        "linear" -> linear(json, stops, isRepeating)
+        "radial" -> radial(json, stops, isRepeating)
+        "conic" -> Conic(json.member("from").doubleOrNull() ?: 0.0, Point.of(json.member("center")), stops, isRepeating)
+        "url" -> json.member("uri").stringOrNull()?.let(::Picture)
         else -> null
       }
     }
 
-    // `<direction> <repeats> <stop>...`
-    private fun linear(words: List<String>): Linear? {
-      val direction = words.getOrNull(0) ?: return null
-      val sides = direction.removePrefix("to:").split(',').mapNotNull(String::toIntOrNull)
-      val corner = sides.takeIf { direction.startsWith("to:") && it.size == 2 }?.let { it[0] to it[1] }
-      val angle = direction.toDoubleOrNull() ?: 0.0
-      return Linear(angle, corner, stops(words.drop(2)) ?: return null, words.getOrNull(1) == "1")
+    private fun linear(
+      json: JsonValue,
+      stops: List<ColorStop>,
+      isRepeating: Boolean
+    ): Linear {
+      val sides = json.member("corner").itemsOrEmpty().mapNotNull { it.intOrNull() }
+      val corner = sides.takeIf { it.size == CORNER_SIDES }?.let { it[0] to it[1] }
+      return Linear(json.member("angle").doubleOrNull() ?: 0.0, corner, stops, isRepeating)
     }
 
-    // `<shape> <extent> <x> <y> <repeats> <stop>...`
-    private fun radial(words: List<String>): Radial? {
-      val head = words.takeIf { it.size > RADIAL_WORDS } ?: return null
-      val (shape, extent) = head
-      val (x, y, repeats) = head.drop(2)
-      val radii = extent.removePrefix("r:").split(',').mapNotNull(Measure::parse)
+    private fun radial(
+      json: JsonValue,
+      stops: List<ColorStop>,
+      isRepeating: Boolean
+    ): Radial {
+      val extent = json.member("extent").stringOrNull()
       return Radial(
-        isCircle = shape == "circle",
+        isCircle = json.member("isCircle").booleanOrNull() ?: false,
         extent = RadialExtent.entries.firstOrNull { it.wireName == extent } ?: RadialExtent.FARTHEST_CORNER,
-        radii = radii.takeIf { extent.startsWith("r:") }.orEmpty(),
-        center = Point.parse("$x $y", Point.CENTER),
-        stops = stops(words.drop(RADIAL_WORDS)) ?: return null,
-        isRepeating = repeats == "1"
+        radii = json.member("radii").itemsOrEmpty().mapNotNull(Measure::of),
+        center = Point.of(json.member("center")),
+        stops = stops,
+        isRepeating = isRepeating
       )
     }
-
-    // `<from> <x> <y> <repeats> <stop>...`
-    private fun conic(words: List<String>): Conic? {
-      val head = words.takeIf { it.size > CONIC_WORDS } ?: return null
-      val from = head.first()
-      val (x, y, repeats) = head.drop(1)
-      return Conic(
-        from = from.toDoubleOrNull() ?: 0.0,
-        center = Point.parse("$x $y", Point.CENTER),
-        stops = stops(words.drop(CONIC_WORDS)) ?: return null,
-        isRepeating = repeats == "1"
-      )
-    }
-
-    private fun stops(words: List<String>): List<ColorStop>? =
-      words.mapNotNull(ColorStop::parse).takeIf { it.size >= 2 }
   }
 }

@@ -11,29 +11,50 @@ fn wire(declarations: &str) -> Value {
     wire_of(&Styling::from_css("").compute(&dom, target))
 }
 
+const RED: i32 = -65_536;
+const BLUE: i32 = -16_776_961;
+
 #[test]
 fn reads_each_kind_of_gradient() {
     let image =
         |value: &str| wire(&format!("background-image: {value}"))["backgroundImage"][0].clone();
     assert_eq!(
         image("linear-gradient(red, blue 80%)"),
-        json!("linear 180 0 #ff0000@- #0000ff@80%")
+        json!({"kind": "linear", "angle": 180, "corner": null, "isRepeating": false, "stops": [
+            {"color": RED, "position": null},
+            {"color": BLUE, "position": {"amount": 0.8, "isShare": true}}
+        ]})
     );
     assert_eq!(
         image("repeating-linear-gradient(to top right, red 0 4px, blue 4px 8px)"),
-        json!("linear to:1,-1 1 #ff0000@0 #ff0000@4 #0000ff@4 #0000ff@8")
+        json!({"kind": "linear", "angle": 0, "corner": [1, -1], "isRepeating": true, "stops": [
+            {"color": RED, "position": {"amount": 0, "isShare": false}},
+            {"color": RED, "position": {"amount": 4, "isShare": false}},
+            {"color": BLUE, "position": {"amount": 4, "isShare": false}},
+            {"color": BLUE, "position": {"amount": 8, "isShare": false}}
+        ]})
     );
     assert_eq!(
         image("radial-gradient(circle at left, red, blue)"),
-        json!("radial circle farthest-corner 0% 50% 0 #ff0000@- #0000ff@-")
+        json!({"kind": "radial", "isCircle": true, "extent": "farthest-corner", "radii": [],
+        "center": {"x": {"amount": 0, "isShare": true}, "y": {"amount": 0.5, "isShare": true}},
+        "isRepeating": false, "stops": [
+            {"color": RED, "position": null},
+            {"color": BLUE, "position": null}
+        ]})
     );
     assert_eq!(
         image("conic-gradient(from 90deg, red, blue 180deg)"),
-        json!("conic 90 50% 50% 0 #ff0000@- #0000ff@50%")
+        json!({"kind": "conic", "from": 90,
+        "center": {"x": {"amount": 0.5, "isShare": true}, "y": {"amount": 0.5, "isShare": true}},
+        "isRepeating": false, "stops": [
+            {"color": RED, "position": null},
+            {"color": BLUE, "position": {"amount": 0.5, "isShare": true}}
+        ]})
     );
     assert_eq!(
         image("url(\"data:image/png;base64,AAAA\")"),
-        json!("url data:image/png;base64,AAAA")
+        json!({"kind": "url", "uri": "data:image/png;base64,AAAA"})
     );
 }
 
@@ -43,7 +64,10 @@ fn the_background_shorthand_fills_every_layer_list() {
         wire("background: linear-gradient(red, blue) center / cover no-repeat, white"),
         json!({
             "backgroundColor": "#ffffff",
-            "backgroundImage": ["linear 180 0 #ff0000@- #0000ff@-"],
+            "backgroundImage": [{"kind": "linear", "angle": 180, "corner": null, "isRepeating": false, "stops": [
+                {"color": RED, "position": null},
+                {"color": BLUE, "position": null}
+            ]}],
             "backgroundPosition": ["50% 50%"],
             "backgroundSize": ["cover"],
             "backgroundRepeat": ["no-repeat"],
@@ -103,6 +127,6 @@ fn an_svg_picture_is_a_background() {
     );
     assert_eq!(
         written["backgroundImage"][0],
-        "url data:image/svg+xml;base64,PHN2Zy8+"
+        json!({"kind": "url", "uri": "data:image/svg+xml;base64,PHN2Zy8+"})
     );
 }

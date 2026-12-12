@@ -65,8 +65,8 @@ internal data class BackgroundLayer(
         index: Int
       ): T? = values.getOrNull(index % maxOf(1, values.size))
 
-      return list(StyleKey.BACKGROUND_IMAGE).mapIndexedNotNull { index, written ->
-        val image = BackgroundImage.parse(written) ?: return@mapIndexedNotNull null
+      return json.member(StyleKey.BACKGROUND_IMAGE).itemsOrEmpty().mapIndexedNotNull { index, written ->
+        val image = BackgroundImage.of(written) ?: return@mapIndexedNotNull null
         val repeat = at(repeats, index)
         BackgroundLayer(
           image = image,

@@ -24,6 +24,10 @@ pub enum WireValue {
     List(Vec<String>),
     /// A nested object: the parts, the keyframes.
     Object(JsObject),
+    /// A true or a false.
+    Bool(bool),
+    /// A list of any values: the layers of a background, the stops of a gradient.
+    Array(Vec<WireValue>),
 }
 
 /// An object with JavaScript's key order.
@@ -143,6 +147,20 @@ impl WireValue {
                 out.push(']');
             }
             Self::Object(object) => object.write_json(out),
+            Self::Bool(is_true) => out.push_str(if *is_true { "true" } else { "false" }),
+            Self::Array(items) => {
+                out.push('[');
+                for (i_item, item) in items.iter().enumerate() {
+                    let is_later = i_item > 0;
+                    if is_later {
+                        out.push(',');
+                    }
+
+                    item.write_json(out);
+                }
+
+                out.push(']');
+            }
         }
     }
 }
