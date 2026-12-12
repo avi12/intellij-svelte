@@ -60,6 +60,47 @@ are unique among the nodes beside each other. A folder is asked again as files a
 An injection (`<name>.injection.ts`) gives the text of its pattern's `code` group another language, where that text
 stands inside a string or comment of the file. The pattern runs in the IDE, rewritten for Java as an index's is.
 
+## Gutter
+
+Every gutter icon, from a line marker, a highlighter or a preview, is one shape: `icon`, `tooltip`, `label` (what a
+screen reader says; the tooltip when left out), `alignment` (`GutterAlignment.LEFT`, `CENTER` or `RIGHT`), one of
+`onClick`, `popup` or `target` (naming more than one fails with the fix), and a right-click `menu`. A click arrives as
+`onClick({ path, line, offset })`; a menu entry is `{ title, icon?, onClick }`.
+
+```ts
+export const markers = defineMarkers({
+  filePatterns: ["*.md"],
+  run: ({ text }) =>
+    matchRanges({ text, pattern: /^# /mu }).map(({ start }) => ({
+      offset: start,
+      label: "Run section",
+      alignment: GutterAlignment.RIGHT,
+      onClick: ({ line }) => run(line),
+      menu: [{ title: "Copy", onClick: copy }]
+    }))
+});
+```
+
+A column of text beside the lines, as VCS blame draws one, is `<name>.gutter-text.ts` (`defineGutterText(...)`): each
+line has `text`, `color`, `background`, `isBold`, `isItalic`, `tooltip`, `onClick` and `menu`. `refreshProviders("gutterText")`
+asks it again. In tests, `runProvider` covers markers, gutter text and colors, and `clickGutter` runs a click.
+
+| IntelliJ feature                                                      | Ours                                                                                  | Gap                     |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------- |
+| Line marker icon, tooltip, navigation                                 | `markers`                                                                             | none                    |
+| Click action                                                          | `onClick({ path, line, offset })`                                                     | none                    |
+| Right-click menu                                                      | `menu: [{ title, icon?, onClick }]`                                                   | none                    |
+| Alignment                                                             | `GutterAlignment` enum                                                                | none                    |
+| Accessible name                                                       | `label`, falls back to the tooltip                                                    | none                    |
+| Popup on click                                                        | `popup` HTML; an `<img>` may be `AllIcons.*`, a `data:` picture or a `public/` file   | unchecked live          |
+| Blame-style column                                                    | `<name>.gutter-text.ts` (text, colour, background, bold/italic, tooltip, click, menu) | new, unchecked live     |
+| Stripes and line status                                               | `gutterColor`, `lineStatus`                                                           | none                    |
+| Run gutters                                                           | their own model                                                                       | not unified             |
+| Folding                                                               | `<name>.folding.ts`                                                                   | none                    |
+| Colours                                                               | `<name>.colors.ts`                                                                    | none                    |
+| Previews' gutter icon                                                 | `gutterIcon` only                                                                     | no click, menu or popup |
+| Toggle icons (breakpoint-like), drag and drop, `ActiveGutterRenderer` |                                                                                       | not done                |
+
 ## Languages without code
 
 A language is data in the config; `{ id, fileExtensions }` alone is a whole one, and a TextMate grammar or a language
