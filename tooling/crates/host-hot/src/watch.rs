@@ -11,6 +11,7 @@ use crate::error::Result;
 
 pub(crate) mod content;
 pub(crate) mod debounce;
+pub(crate) mod kotlin;
 
 /// One watched folder, or one file watched through its folder.
 #[derive(Debug, Clone)]

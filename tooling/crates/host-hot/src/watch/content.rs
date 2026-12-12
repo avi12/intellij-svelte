@@ -7,7 +7,10 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use crate::watch::Tree;
+use crate::watch::{kotlin, Tree};
+
+/// A Kotlin file counts as edited only when its code is, not its comments or layout.
+const KOTLIN_EXTENSION: &str = "kt";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Change {
@@ -64,6 +67,17 @@ impl Write for HashWriter {
 }
 
 fn digest(file: &Path) -> Option<u64> {
+    if file
+        .extension()
+        .is_some_and(|extension| extension == KOTLIN_EXTENSION)
+    {
+        // Text that is not UTF-8 is hashed as it is
+        if let Ok(text) = std::fs::read_to_string(file) {
+            let mut hasher = DefaultHasher::new();
+            hasher.write(kotlin::normalise(&text).as_bytes());
+            return Some(hasher.finish());
+        }
+    }
     let mut hasher = HashWriter(DefaultHasher::new());
     io::copy(&mut File::open(file).ok()?, &mut hasher).ok()?;
     Some(hasher.0.finish())
@@ -261,5 +275,34 @@ mod tests {
             ..seen
         };
         assert!(!fresh.is_unchanged(LEN, fresh.modified));
+    }
+}
+
+#[cfg(test)]
+mod kotlin_tests {
+    use std::fs;
+    use std::io;
+
+    use crate::watch::content::*;
+
+    #[test]
+    fn a_comment_only_edit_of_a_kotlin_file_is_no_change_but_a_code_edit_is() -> io::Result<()> {
+        let folder = tempfile::tempdir()?;
+        let file = folder.path().join("A.kt");
+        fs::write(&file, "class A {\n  val x = 1\n}\n")?;
+        let trees = [Tree {
+            path: folder.path().to_path_buf(),
+            ignored: Vec::new(),
+        }];
+        let mut contents = Contents::default();
+        contents.scan(&trees);
+        fs::write(
+            &file,
+            "// a note\nclass A {\n  /** x */ val x = 1 // one\n}\n",
+        )?;
+        assert_eq!(contents.changes(&trees, &file), []);
+        fs::write(&file, "class A {\n  val x = 2\n}\n")?;
+        assert_eq!(contents.changes(&trees, &file), [(file, Change::Edited)]);
+        Ok(())
     }
 }
