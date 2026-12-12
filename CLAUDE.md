@@ -86,6 +86,13 @@ After each change run `bun run lint` and `bun run test`; after anything that rem
 - Every problem `dev` surfaces also goes to the problem feed (`tooling/crates/problem-feed`, `<plugin>/.intellij-svelte/dev/problems.jsonl` and `~/.intellij-svelte/dev-problems.jsonl`); a new failure path raises there too, and agents read it with `intellij-svelte problems [--follow]` (`docs/guide/workflow.md`, "For coding agents")
 - A change of the framework's `dist` (a rebuild) is served once it has been quiet for 500 ms, and a failed import keeps the previous plugin (`svelte-hot --framework`); `bun run build` writes `dist` beside itself and swaps it in
 
+# Resource policy (memory)
+
+- One Gradle daemon per Java, and one Java per IDE: Gradle runs on the IDE's own `jbr` whatever `JAVA_HOME` is (`gradle_java_home`), because a daemon serves one Java. Kotlin compiles in the Gradle daemon (`kotlin.compiler.execution.strategy=in-process`), so there is no second JVM; `host/gradle.properties` caps it (`-Xmx3g`, G1 returning idle heap every 30 s, `org.gradle.daemon.idletimeout` 20 minutes). Never add a `kotlin.daemon.jvmargs` or a second JDK to a build
+- A dev process that is replaced is awaited and exits; `prepare --dev` is a short child (about 470 MB at peak), never a resident one
+- The runtime's graph holds the code of the current versions alone: a swap retires what it replaced (`drop().retire`). Node never unloads a module imported by a versioned URL (measured: 300 edited versions all stay alive, about 0.45 MB each for a small module), so a long session grows with edits; only a new `dev` run reclaims it
+- Measure with `~/.claude/scratch-library/dev-mem-sample` (working set, private bytes, handles per process, by command line)
+
 # i18n (`src/i18n/`)
 
 - `chrome.i18n` shape on purpose: `_locales/<locale>/messages.json`, `getMessage`, `__MSG_name__`; the same module shape as `vscode-svelte`

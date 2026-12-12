@@ -138,6 +138,10 @@ intellij-svelte problems --all --since 2026-01-31T10:00:00Z
 
 A line holds `time`, `plugin`, `source` (`framework-build`, `user-build`, `host-swap`, `app`, `protocol`, `svelte-hot`, `web-hot` or `dev-server`), `severity`, `cause` (`transient` is an error in your sources, `held` waits for an IDE restart, `internal` is the tooling), `title`, `detail`, the first `file`, `line`, `column` and `code` the detail names, and `state`. A problem is the same by plugin, source and cause: a later `recovered` line says it went away, so the last line of a key says whether it stands
 
+### Memory
+
+`dev` keeps one Gradle daemon per IDE (on the IDE's own Java, with Kotlin compiling inside it, capped at 3 GB, giving idle heap back and exiting after 20 minutes idle), the `host-hot` and `svelte-hot` servers (tens of MB), and your plugin's Node process. Node cannot unload a module version once imported, so that process grows a little with every edit of a long session; restart `dev` when it has grown large.
+
 ## Publishing
 
 ```sh
