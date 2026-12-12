@@ -102,3 +102,9 @@ pub(super) fn payload(wanted: &Wanted<'_>, code: &Code, statement: &Statement) -
     let text = STANDARD.encode(build::class_of(wanted, code, statement)?);
     (text.len() <= PAYLOAD_LIMIT).then_some(text)
 }
+
+/// Whether `why`, as `initial_value` gives it, is that a constructor parameter no field kept is
+/// read: a living object never had it, so the value cannot be made, only left at the default.
+pub(super) fn is_missing_parameter(why: &str) -> bool {
+    why.starts_with(slice::NEEDS_PARAMETER)
+}

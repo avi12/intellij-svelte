@@ -458,3 +458,46 @@ fn a_constructor_that_runs_before_an_object_has_no_use_for_the_first_local() {
     let found = frames::read(&frames::unstarted(&table).unwrap(), &start).unwrap();
     assert_eq!(found[0].locals, [Type::Top, Type::Simple(1)]);
 }
+
+/// `entries` with its one field `value` carrying an invisible annotation of that type.
+fn annotated(entries: &Entries, annotation: &str) -> Entries {
+    let mut class = ClassFile::read(&entries[ENTRY]).unwrap();
+    let name = class.pool.add_text("RuntimeInvisibleAnnotations").unwrap();
+    let kind = class.pool.add_text(annotation).unwrap();
+    let mut body = 1_u16.to_be_bytes().to_vec();
+    body.extend(kind.to_be_bytes());
+    body.extend(0_u16.to_be_bytes());
+    class.fields[0].attributes.push(Attribute { name, body });
+    Entries::from([(ENTRY.to_owned(), class.write().unwrap())])
+}
+
+const NULLABLE_TYPE: &str = "Lorg/jetbrains/annotations/Nullable;";
+const NOT_NULL_TYPE: &str = "Lorg/jetbrains/annotations/NotNull;";
+
+#[test]
+fn a_nullable_field_a_constructor_parameter_gives_starts_null_on_living_objects() {
+    let first = rewrite(&valued(OBJECT, true), &Entries::new());
+    let next = annotated(&valued(TEXT, true), NULLABLE_TYPE);
+    let found = split(&first.entries, &next, true);
+    assert!(found.held.is_empty(), "{:?}", found.held);
+    assert!(
+        found.notes.iter().any(|note| note.contains("null or zero")),
+        "{:?}",
+        found.notes
+    );
+}
+
+#[test]
+fn a_primitive_field_a_constructor_parameter_gives_starts_zero_on_living_objects() {
+    let first = rewrite(&valued(OBJECT, true), &Entries::new());
+    let found = split(&first.entries, &valued("I", true), true);
+    assert!(found.held.is_empty(), "{:?}", found.held);
+}
+
+#[test]
+fn a_not_null_field_a_constructor_parameter_gives_still_holds_the_class() {
+    let first = rewrite(&valued(OBJECT, true), &Entries::new());
+    let next = annotated(&valued(TEXT, true), NOT_NULL_TYPE);
+    let found = split(&first.entries, &next, true);
+    assert!(found.held["p.C"].starts_with("adds field value, which needs"));
+}

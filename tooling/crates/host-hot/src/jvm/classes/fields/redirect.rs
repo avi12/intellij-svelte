@@ -4,7 +4,7 @@
 use crate::jvm::classes::fields::bytecode::class_file::{Attribute, ClassFile, Item, Reference};
 use crate::jvm::classes::fields::bytecode::instructions::{decode, opcodes};
 use crate::jvm::classes::fields::groups::{self, Needs, Planned};
-use crate::jvm::classes::fields::initial::{code_of, initial_value, Wanted};
+use crate::jvm::classes::fields::initial::{code_of, initial_value, is_missing_parameter, Wanted};
 use crate::jvm::classes::fields::life;
 use crate::jvm::classes::fields::names::{self, FIELDS_ATTRIBUTE, STATE_DESCRIPTOR, STATE_FIELD};
 use crate::jvm::classes::fields::plan::{Classes, Key, Plan, Target};
@@ -185,8 +185,15 @@ impl Context<'_> {
         match initial_value(&wanted) {
             Ok(Some(payload)) => Some(payload),
             Ok(None) => None,
-            // A living object never had a constructor parameter, so the value would read as null or
-            // zero where the field's type allows neither: the class waits
+            // A living object never had the constructor parameter: where null or zero is a value
+            // of the field's type it starts so, and where it is not, the class waits
+            Err(why) if is_missing_parameter(&why) && accepts_default(class, key) => {
+                result.notes.push(format!(
+                    "living objects of {} get no value for the new field {name}, which is read from a constructor parameter: it is null or zero there until the object is made again",
+                    owner.replace('/', "."),
+                ));
+                None
+            }
             Err(why) => {
                 let reason = format!("adds field {name}, which {why}");
                 result.blocked.entry(owner.clone()).or_insert(reason);
@@ -354,4 +361,28 @@ impl Context<'_> {
             }
         }
     }
+}
+
+/// What marks a field of Kotlin type `T?`, for which null is a value.
+const NULLABLE: &str = "Lorg/jetbrains/annotations/Nullable;";
+
+/// Whether an object made without the field reads it right: a primitive is zero, which is a value
+/// of its type, and a reference that is annotated nullable is null.
+fn accepts_default(class: &ClassFile, (_, name, descriptor): &Key) -> bool {
+    let is_primitive = !descriptor.starts_with(['L', '[']);
+    if is_primitive {
+        return true;
+    }
+    let field = class
+        .fields
+        .iter()
+        .find(|item| class.signature(item) == Some((name.as_str(), descriptor.as_str())));
+    let annotations =
+        field.and_then(|item| class.attribute(&item.attributes, "RuntimeInvisibleAnnotations"));
+    annotations.is_some_and(|attribute| {
+        let (pairs, _) = attribute.body.as_chunks::<2>();
+        pairs
+            .iter()
+            .any(|pair| class.pool.text(u16::from_be_bytes(*pair)) == Some(NULLABLE))
+    })
 }
