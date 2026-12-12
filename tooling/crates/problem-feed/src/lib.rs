@@ -18,7 +18,10 @@ mod status;
 mod store;
 mod time;
 
-pub use applied::{read_applied, summarize_restart, summarize_update, Applied, Kind};
+pub use applied::{
+    read_applied, read_recent, records_folder, summarize_restart, summarize_update, Applied, Kind,
+    RECORD_FILES,
+};
 pub use feed::{Feed, Report};
 pub use location::{error_code, locate, Location};
 pub use query::{read, Answer, Query};

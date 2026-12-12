@@ -51,6 +51,9 @@ pub struct Status {
     /// The last edit that was applied live, for proof that an edit arrived.
     #[serde(default)]
     pub last_applied: Option<Applied>,
+    /// The last few applied edits, oldest first: a burst of edits applies in several batches.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub recent: Vec<Applied>,
 }
 
 impl Status {
@@ -66,6 +69,7 @@ impl Status {
             last_swap: None,
             pending: None,
             last_applied: None,
+            recent: Vec::new(),
         }
     }
 

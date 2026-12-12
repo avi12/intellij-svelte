@@ -36,7 +36,8 @@ const statusSchema = z.object({
   isAgentAlive: z.boolean(),
   lastSwap: z.string().nullable(),
   pending: z.string().nullable(),
-  lastApplied: appliedSchema.nullish()
+  lastApplied: appliedSchema.nullish(),
+  recent: z.array(appliedSchema).optional()
 });
 
 /** The state of one `dev` run, as `dev` wrote it, and whether it still writes. */

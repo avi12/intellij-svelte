@@ -11,6 +11,12 @@ use crate::time::now;
 
 /// The record, under the plugin's own folder that no watcher reads.
 const APPLIED_FILE: [&str; 2] = ["dev", "last-applied.json"];
+/// The last few records, oldest first: a burst of edits applies in several batches.
+const RECENT_FILE: [&str; 2] = ["dev", "recent-applied.json"];
+/// The file names of the records, which a watcher of their folder wakes on.
+pub const RECORD_FILES: [&str; 2] = [APPLIED_FILE[1], RECENT_FILE[1]];
+/// How many records the recent file keeps.
+const RECENT_LIMIT: usize = 8;
 
 /// How an edit reached the running app or IDE.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -65,7 +71,51 @@ impl Applied {
                 file.display()
             );
         }
+        self.keep_recent(root);
     }
+
+    /// Appends the record to the recent ones, which keep the last [`RECENT_LIMIT`].
+    fn keep_recent(&self, root: &Path) {
+        let mut recent = read_recent(root);
+        recent.push(self.clone());
+        let excess = recent.len().saturating_sub(RECENT_LIMIT);
+        recent.drain(..excess);
+        let Ok(json) = serde_json::to_string_pretty(&recent) else {
+            return;
+        };
+        let file = recent_file(root);
+        if let Err(error) = replace(&file, &json) {
+            eprintln!(
+                "The record {} could not be written: {error}",
+                file.display()
+            );
+        }
+    }
+}
+
+/// The last few edits the plugin in `root` applied, oldest first.
+pub fn read_recent(root: &Path) -> Vec<Applied> {
+    let Ok(text) = fs::read_to_string(recent_file(root)) else {
+        return Vec::new();
+    };
+    serde_json::from_str(&text).unwrap_or_default()
+}
+
+/// The folder of the records.
+pub fn records_folder(root: &Path) -> PathBuf {
+    own_file(root, &[APPLIED_FILE[0]])
+}
+
+fn recent_file(root: &Path) -> PathBuf {
+    own_file(root, &RECENT_FILE)
+}
+
+fn own_file(root: &Path, parts: &[&str]) -> PathBuf {
+    parts
+        .iter()
+        .fold(root.join(tool_folders::OWN_FOLDER), |path, part| {
+            path.join(part)
+        })
 }
 
 /// What the plugin in `root` applied last, if anything.
@@ -130,11 +180,7 @@ fn relative(root: &Path, file: &str) -> String {
 }
 
 fn applied_file(root: &Path) -> PathBuf {
-    APPLIED_FILE
-        .iter()
-        .fold(root.join(tool_folders::OWN_FOLDER), |path, part| {
-            path.join(part)
-        })
+    own_file(root, &APPLIED_FILE)
 }
 
 #[cfg(test)]
@@ -171,5 +217,23 @@ mod tests {
         applied.record(root.path());
         assert_eq!(read_applied(root.path()), Some(applied.clone()));
         assert!(applied.line().starts_with("applied host:"));
+    }
+
+    #[test]
+    fn the_last_few_records_are_kept_oldest_first() {
+        let root = tempfile::tempdir().unwrap();
+        for i_record in 0..RECENT_LIMIT * 2 {
+            Applied::new(Kind::Update, format!("{i_record}")).record(root.path());
+        }
+        let recent = read_recent(root.path());
+        assert_eq!(recent.len(), RECENT_LIMIT);
+        assert_eq!(
+            recent.first().map(|found| found.summary.as_str()),
+            Some("3")
+        );
+        assert_eq!(
+            recent.last().map(|found| found.summary.as_str()),
+            Some("10")
+        );
     }
 }

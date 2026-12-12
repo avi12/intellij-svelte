@@ -175,3 +175,76 @@ fn a_file_renamed_with_its_import_is_taken_live() {
         assert!(!sent.to_string().contains("failed"), "{extension}: {sent}");
     }
 }
+
+/// A file written, or removed when it has no text.
+type Edit = (String, Option<String>);
+
+/// How many edits the project's record of applied edits holds.
+fn recorded(project: &Project) -> usize {
+    problem_feed::read_recent(project.root()).len()
+}
+
+/// Every edit that is taken live is told to the host, and once the host has applied it, it is
+/// recorded: what the person or agent reads in `status` names it.
+#[test]
+fn every_kind_of_edit_is_recorded_once_it_is_applied() {
+    for (format, extension) in formats() {
+        let (project, session, module) = running(format, extension, false);
+        let mut session = session.reporting(project.root().to_path_buf());
+        let added = format!("added.{extension}");
+        let renamed = format!("renamed.{extension}");
+        let edits: [(&str, Vec<Edit>); 4] = [
+            ("body", vec![(module.clone(), Some(body_of(extension, 2)))]),
+            (
+                "added",
+                vec![
+                    (added.clone(), Some(body_of(extension, 1))),
+                    (
+                        "main.ts".to_owned(),
+                        Some(format!(
+                            "import \"./{module}\"; import \"./kept.ts\"; import \"./{added}\";"
+                        )),
+                    ),
+                ],
+            ),
+            (
+                "renamed",
+                vec![
+                    (added.clone(), None),
+                    (renamed.clone(), Some(body_of(extension, 1))),
+                    (
+                        "main.ts".to_owned(),
+                        Some(format!(
+                            "import \"./{module}\"; import \"./kept.ts\"; import \"./{renamed}\";"
+                        )),
+                    ),
+                ],
+            ),
+            (
+                "removed",
+                vec![
+                    (renamed.clone(), None),
+                    (
+                        "main.ts".to_owned(),
+                        Some(format!("import \"./{module}\"; import \"./kept.ts\";")),
+                    ),
+                ],
+            ),
+        ];
+        for (name, files) in edits {
+            let before = recorded(&project);
+            for (file, content) in &files {
+                match content {
+                    Some(text) => project.write(file, text),
+                    None => std::fs::remove_file(project.root().join(file)).unwrap(),
+                }
+            }
+            let names: Vec<&str> = files.iter().map(|(file, _)| file.as_str()).collect();
+            change_all(&mut session, &project, &names);
+            let sent = settle(&mut session);
+            assert!(is_live(&sent), "{extension} {name}: {sent}");
+            applied(&mut session, true);
+            assert_eq!(recorded(&project), before + 1, "{extension} {name}");
+        }
+    }
+}
