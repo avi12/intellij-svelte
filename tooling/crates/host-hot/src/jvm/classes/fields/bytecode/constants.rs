@@ -69,3 +69,53 @@ pub(in crate::jvm::classes::fields) fn keep_running(
     class.fields.extend(built);
     listed(class) != before
 }
+
+/// Who may see a member: public, private and protected.
+const VISIBILITY: u16 = 0x0001 | 0x0002 | 0x0004;
+
+/// The visibility the running class gives each member of `items`, for those that differ.
+fn visibilities(
+    class: &ClassFile,
+    items: &[Item],
+    running: &ClassFile,
+    before: &[Item],
+) -> Vec<(usize, u16)> {
+    items
+        .iter()
+        .enumerate()
+        .filter_map(|(index, item)| {
+            let signature = class.signature(item)?;
+            let old = before
+                .iter()
+                .find(|found| running.signature(found) == Some(signature))?;
+            let is_other = (old.access ^ item.access) & VISIBILITY != 0;
+            is_other.then_some((
+                index,
+                (item.access & !VISIBILITY) | (old.access & VISIBILITY),
+            ))
+        })
+        .collect()
+}
+
+/// Gives each member of `class` the visibility `running` has it with, which redefinition
+/// compares. The JVM checks it only when a call or a read is linked, and every use of the build is
+/// swapped in with the member. Answers whether a member changed.
+pub(in crate::jvm::classes::fields) fn keep_visibility(
+    class: &mut ClassFile,
+    running: &ClassFile,
+) -> bool {
+    let methods = visibilities(class, &class.methods, running, &running.methods);
+    let fields = visibilities(class, &class.fields, running, &running.fields);
+    let is_changed = !methods.is_empty() || !fields.is_empty();
+    for (index, access) in methods {
+        if let Some(item) = class.methods.get_mut(index) {
+            item.access = access;
+        }
+    }
+    for (index, access) in fields {
+        if let Some(item) = class.fields.get_mut(index) {
+            item.access = access;
+        }
+    }
+    is_changed
+}

@@ -7,9 +7,10 @@ use crate::jvm::classes::fields::bytecode::class_file::{ClassFile, Item};
 use crate::jvm::classes::fields::bytecode::instructions::{
     decode, opcodes, parameters, Instruction,
 };
+use crate::jvm::classes::fields::delegated;
 use crate::jvm::classes::fields::initial::{after_super, code_of};
 use crate::jvm::classes::fields::names::{self, GENERATED_MARK, RUNTIME_PACKAGE};
-use crate::jvm::classes::parse::{ACC_FINAL, ACC_INTERFACE, ACC_PRIVATE, ACC_STATIC};
+use crate::jvm::classes::parse::{ACC_FINAL, ACC_INTERFACE, ACC_PRIVATE, ACC_PUBLIC, ACC_STATIC};
 
 const ACC_SYNTHETIC: u16 = 0x1000;
 /// What marks a class the platform writes to disk by reading it reflectively.
@@ -116,6 +117,20 @@ fn movable_fields(class: &ClassFile) -> Vec<(String, String)> {
         .collect()
 }
 
+/// The public constant field that holds the one instance of an `object` or of a companion, which
+/// only the plugin's own Kotlin reaches, so a class may gain one.
+fn is_singleton(class: &ClassFile, field: &Item) -> bool {
+    let is_public_constant =
+        field.access & (ACC_PUBLIC | ACC_STATIC | ACC_FINAL) == ACC_PUBLIC | ACC_STATIC | ACC_FINAL;
+    let owner = class.name().unwrap_or_default();
+    let is_own = class.signature(field).is_some_and(|(name, descriptor)| {
+        let is_nested = descriptor.starts_with(&format!("L{owner}$"));
+        (name == "Companion" && is_nested)
+            || (name == "INSTANCE" && descriptor == format!("L{owner};"))
+    });
+    is_public_constant && is_own
+}
+
 /// The private static fields nothing reaches by name or constant: the properties of an `object`, a
 /// companion or a file, each of which a class that runs may gain.
 fn movable_statics(class: &ClassFile) -> Vec<(String, String)> {
@@ -131,11 +146,22 @@ fn movable_statics(class: &ClassFile) -> Vec<(String, String)> {
             let is_constant = class
                 .attribute(&field.attributes, "ConstantValue")
                 .is_some();
-            let is_synthetic = field.access & ACC_SYNTHETIC != 0;
-            is_private && !is_annotated && !is_constant && !is_synthetic
+            let is_array = class
+                .signature(field)
+                .is_some_and(|(name, _)| name.starts_with(delegated::ARRAY));
+            let is_synthetic = field.access & ACC_SYNTHETIC != 0 && !is_array;
+            let is_singleton = is_singleton(class, field);
+            (is_private || is_singleton || is_array)
+                && !is_annotated
+                && !is_constant
+                && !is_synthetic
         })
         .filter_map(|field| class.signature(field))
-        .filter(|(name, _)| !name.contains('$') || name.ends_with(DELEGATE_SUFFIX))
+        .filter(|(name, _)| {
+            let is_compilers = name.contains('$') && !name.starts_with(delegated::ARRAY);
+            let is_instance = *name == "INSTANCE" || *name == "Companion";
+            !is_compilers || name.ends_with(DELEGATE_SUFFIX) || is_instance
+        })
         .map(|(name, descriptor)| (name.to_owned(), descriptor.to_owned()))
         .collect()
 }

@@ -14,6 +14,11 @@ use crate::jvm::classes::parse::{
 };
 use crate::jvm::classes::version::current_renames;
 
+/// Set on an enum and on its constants.
+const ACC_ENUM: u16 = 0x4000;
+/// Why the JVM takes no reshaped enum: the class initializer makes the constants once.
+const ENUM_REASON: &str = "is an enum, whose constants the class initializer makes once: removing one or changing a constructor takes a restart";
+
 /// The flags a caller's instruction depends on.
 const LINKAGE: u16 = ACC_PUBLIC | ACC_PRIVATE | ACC_PROTECTED | ACC_STATIC | ACC_ABSTRACT;
 
@@ -241,6 +246,15 @@ pub(crate) fn split(running: &Entries, built: &Entries, is_hot_fields: bool) -> 
         }
         let pair = plugin.running.get(name).zip(plugin.built.get(name));
         let why = pair.and_then(|(old, new)| reshaped(old, new));
+        let is_enum = plugin
+            .built
+            .get(name)
+            .is_some_and(|class| class.shape.access & ACC_ENUM != 0);
+        let is_held_enum = is_enum && why.is_some();
+        if is_held_enum {
+            plugin.held.insert(name, ENUM_REASON.to_owned());
+            continue;
+        }
         if let Some(reason) = why.or_else(|| blocked.get(name).cloned()) {
             let kept = kept_by(name, &plugin.running, &renewable)
                 .map_or_else(String::new, |field| {

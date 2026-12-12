@@ -4,6 +4,7 @@
 //! map moves. To the JVM the class keeps its shape whatever the sources declare.
 
 mod bytecode;
+mod delegated;
 mod enums;
 mod family;
 mod groups;
@@ -179,6 +180,7 @@ pub(super) fn field_names(bytes: &[u8]) -> Vec<String> {
 /// Rewrites a built jar for a JVM that runs `running`, which is empty when none does yet. The
 /// classes of `running` that are not rewritten stay as they are built.
 pub(crate) fn rewrite(built: &Entries, running_entries: &Entries) -> Rewritten {
+    let built = &delegated::versioned(built);
     let running = Running::read_from(running_entries);
     let mut classes = read_classes(built);
     let plan = Plan::drawn(
@@ -229,7 +231,8 @@ pub(crate) fn rewrite(built: &Entries, running_entries: &Entries) -> Rewritten {
         };
         let is_initializer_matched = initializer::match_running(class, &running);
         let are_fields_matched = bytecode::constants::keep_running(class, &running);
-        let is_matched = is_initializer_matched || are_fields_matched;
+        let is_visibility_kept = bytecode::constants::keep_visibility(class, &running);
+        let is_matched = is_initializer_matched || are_fields_matched || is_visibility_kept;
         if is_matched {
             changed.insert(name.clone());
         }
