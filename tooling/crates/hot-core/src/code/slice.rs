@@ -10,7 +10,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
-use crate::code::slice::module::{Depth, Export, Module, Use};
+use crate::code::slice::module::{Depth, Export, Module, Sliced, Use};
 use crate::config::{canonical, Config};
 use crate::error::{Error, Result};
 use crate::files::resolve::{ProjectResolver, Target};
@@ -22,10 +22,11 @@ mod references;
 /// What is still to be read: a module's export, and how much of it.
 type Wanted = (ModuleId, Export, Depth);
 
-/// What a project's fingerprint keeps for the next one: each module parsed with the hash of the
-/// text it was parsed from, so only the files whose text differs are parsed again, and where each
-/// of its imports led, so the disk is not searched again while no file appeared or went. A
-/// fingerprint keeps just the modules it reached, so the cache never holds more than those.
+/// What a project's fingerprint keeps for the next one, per module: the hash of the text it was
+/// read from, so only the files whose text differs are parsed again, the digest of its imports,
+/// where each of its imports led, so the disk is not searched again while no file appeared or went,
+/// and what each export it was asked for is made from, as hashes. Never the text or the syntax of
+/// the module: a fingerprint keeps just the modules it reached, and a few words each.
 #[derive(Debug, Default)]
 pub struct FingerprintCache {
     parsed: HashMap<ModuleId, Parsed>,
@@ -34,8 +35,21 @@ pub struct FingerprintCache {
 /// A file's time of writing and size.
 type Stamp = (SystemTime, u64);
 
+/// How many modules a fingerprint keeps parsed while it runs. An edit parses a handful, and the one
+/// export asked of each reads them again at once; the first fingerprint parses every module, and
+/// keeping them all held more than the cache does afterwards.
+const KEPT_PARSED: usize = 16;
+
 /// How long a file must have stood for its stamp to be trusted as its content.
 const SETTLED: Duration = Duration::from_secs(2);
+
+/// What an export of one module is made from, as the fingerprint takes it.
+#[derive(Debug)]
+struct Condensed {
+    /// The hash of each declaration's text, by its position in the module.
+    slices: Box<[(u32, u64)]>,
+    uses: Box<[Use]>,
+}
 
 #[derive(Debug)]
 struct Parsed {
@@ -43,9 +57,27 @@ struct Parsed {
     /// long enough before for a later write to differ in time (a coarse clock may not tell).
     stamp: Option<Stamp>,
     hash: u64,
-    module: Arc<Module>,
+    /// The hash of the import statements as written.
+    imports: u64,
+    specifiers: Arc<[String]>,
     /// Where each import specifier of the module led.
     followed: HashMap<String, Option<ModuleId>>,
+    /// What each export asked for so far is made from; a pure function of the text, so it lives as
+    /// long as the hash does.
+    asked: HashMap<(Export, Depth), Arc<Condensed>>,
+}
+
+impl Parsed {
+    fn new(stamp: Option<Stamp>, hash: u64, module: &Module) -> Self {
+        Self {
+            stamp,
+            hash,
+            imports: hash_of(&module.imports),
+            specifiers: module.specifiers.as_slice().into(),
+            followed: HashMap::new(),
+            asked: HashMap::new(),
+        }
+    }
 }
 
 impl FingerprintCache {
@@ -59,6 +91,12 @@ impl FingerprintCache {
     #[must_use]
     pub fn is_empty(&self) -> bool {
         self.parsed.is_empty()
+    }
+
+    /// How many exports are remembered over all modules.
+    #[cfg(test)]
+    fn asked(&self) -> usize {
+        self.parsed.values().map(|parsed| parsed.asked.len()).sum()
     }
 
     /// Drops where imports led. Called when a file appeared, went or moved, or a file that
@@ -78,7 +116,7 @@ fn settled_stamp(id: &ModuleId) -> Option<Stamp> {
     is_settled.then_some((written, meta.len()))
 }
 
-fn hash_of(text: &str) -> u64 {
+fn hash_of(text: &(impl Hash + ?Sized)) -> u64 {
     let mut hasher = DefaultHasher::new();
     text.hash(&mut hasher);
     hasher.finish()
@@ -86,32 +124,36 @@ fn hash_of(text: &str) -> u64 {
 
 struct Slicer<'cache> {
     resolver: ProjectResolver,
-    modules: BTreeMap<ModuleId, Arc<Module>>,
+    /// The modules this fingerprint reached, which stay in the cache when it ends.
+    reached: BTreeSet<ModuleId>,
+    /// The modules read for this fingerprint alone: dropped with it, as nothing needs their text
+    /// again until an export of one is asked for that no earlier fingerprint asked for.
+    read: HashMap<ModuleId, Module>,
     cache: &'cache mut FingerprintCache,
 }
 
 impl Slicer<'_> {
-    /// The module, parsed the first time it is asked for, and not again while its text is as it was.
-    fn module(&mut self, id: &ModuleId) -> Result<&Module> {
-        if !self.modules.contains_key(id) {
+    /// Brings the module's entry up to date, once per fingerprint: the one kept when the file is as
+    /// it was, else read and parsed.
+    fn touch(&mut self, id: &ModuleId) -> Result<&Parsed> {
+        if self.reached.insert(id.clone()) {
             let stamp = settled_stamp(id);
-            let module = self.parsed(id, stamp)?;
-            self.modules.insert(id.clone(), module);
+            self.refresh(id, stamp)?;
         }
-        self.modules
-            .get(id)
-            .map(AsRef::as_ref)
-            .ok_or_else(|| Error::ModulePath(id.as_path().to_path_buf()))
+        self.entry(id)
     }
 
-    /// The parsed module: the one kept when the file is as it was, else read and parsed.
-    fn parsed(&mut self, id: &ModuleId, stamp: Option<Stamp>) -> Result<Arc<Module>> {
+    fn entry(&self, id: &ModuleId) -> Result<&Parsed> {
+        (self.cache.parsed.get(id)).ok_or_else(|| Error::ModulePath(id.as_path().to_path_buf()))
+    }
+
+    fn refresh(&mut self, id: &ModuleId, stamp: Option<Stamp>) -> Result<()> {
         let held = self.cache.parsed.get_mut(id);
-        if let Some(held) = held.filter(|held| stamp.is_some() && held.stamp == stamp) {
-            return Ok(Arc::clone(&held.module));
+        if held.is_some_and(|held| stamp.is_some() && held.stamp == stamp) {
+            return Ok(());
         }
         let source = Module::source(id)?;
-        let hash = hash_of(&source);
+        let hash = hash_of(source.as_str());
         if let Some(held) = self
             .cache
             .parsed
@@ -119,18 +161,53 @@ impl Slicer<'_> {
             .filter(|held| held.hash == hash)
         {
             held.stamp = stamp;
-            return Ok(Arc::clone(&held.module));
+            return Ok(());
         }
-        let module = Arc::new(Module::parse(id, &source)?);
-        let followed = HashMap::new();
-        let kept = Parsed {
-            stamp,
-            hash,
-            module: Arc::clone(&module),
-            followed,
+        let module = Module::parse(id, &source)?;
+        self.cache
+            .parsed
+            .insert(id.clone(), Parsed::new(stamp, hash, &module));
+        let is_room = self.read.len() < KEPT_PARSED;
+        if is_room {
+            self.read.insert(id.clone(), module);
+        }
+        Ok(())
+    }
+
+    /// What `export` of the module is made from: asked of the module once, until its text differs.
+    fn slice(&mut self, id: &ModuleId, export: &Export, depth: Depth) -> Result<Arc<Condensed>> {
+        let key = (export.clone(), depth);
+        if let Some(known) = self.touch(id)?.asked.get(&key) {
+            return Ok(Arc::clone(known));
+        }
+        let sliced = match self.read.get(id) {
+            Some(module) => module.slice(export, depth),
+            None => self.slice_unread(id, export, depth)?,
         };
-        self.cache.parsed.insert(id.clone(), kept);
-        Ok(module)
+        let condensed = Arc::new(Condensed {
+            slices: (sliced.slices.iter())
+                .map(|(position, text)| (*position, hash_of(text.as_str())))
+                .collect(),
+            uses: sliced.uses.into(),
+        });
+        if let Some(parsed) = self.cache.parsed.get_mut(id) {
+            parsed.asked.insert(key, Arc::clone(&condensed));
+        }
+        Ok(condensed)
+    }
+
+    /// Slices a module that was not kept parsed, reading it again.
+    fn slice_unread(&mut self, id: &ModuleId, export: &Export, depth: Depth) -> Result<Sliced> {
+        let source = Module::source(id)?;
+        let module = Module::parse(id, &source)?;
+        let hash = hash_of(source.as_str());
+        let is_changed = self.entry(id)?.hash != hash;
+        if is_changed {
+            let stamp = settled_stamp(id);
+            let renewed = Parsed::new(stamp, hash, &module);
+            self.cache.parsed.insert(id.clone(), renewed);
+        }
+        Ok(module.slice(export, depth))
     }
 
     /// The project module an import leads to; a dependency or a host module is not read.
@@ -156,23 +233,23 @@ impl Slicer<'_> {
     }
 
     /// Reads every module the inputs reach and notes what each imports.
-    fn reach(&mut self, inputs: &[ModuleId]) -> Result<BTreeSet<ModuleId>> {
-        let mut reached = BTreeSet::new();
+    fn reach(&mut self, inputs: &[ModuleId]) -> Result<()> {
+        let mut seen = BTreeSet::new();
         let mut queue: VecDeque<ModuleId> = inputs.iter().cloned().collect();
         while let Some(id) = queue.pop_front() {
-            if !reached.insert(id.clone()) {
+            if !seen.insert(id.clone()) {
                 continue;
             }
-            let specifiers = self.module(&id)?.specifiers.clone();
-            for specifier in specifiers {
-                queue.extend(self.follow(&id, &specifier));
+            let specifiers = Arc::clone(&self.touch(&id)?.specifiers);
+            for specifier in specifiers.iter() {
+                queue.extend(self.follow(&id, specifier));
             }
         }
-        Ok(reached)
+        Ok(())
     }
 
-    /// The text of every declaration the inputs' exports are made from, by module and position.
-    fn values(&mut self, inputs: &[ModuleId]) -> Result<BTreeMap<(ModuleId, u32), String>> {
+    /// The hash of every declaration the inputs' exports are made from, by module and position.
+    fn values(&mut self, inputs: &[ModuleId]) -> Result<BTreeMap<(ModuleId, u32), u64>> {
         let mut slices = BTreeMap::new();
         let mut seen = BTreeSet::new();
         let mut queue: VecDeque<Wanted> = inputs
@@ -184,18 +261,18 @@ impl Slicer<'_> {
                 continue;
             }
             let (id, export, depth) = wanted;
-            let found = self.module(&id)?.slice(&export, depth);
+            let found = self.slice(&id, &export, depth)?;
             slices.extend(
                 found
                     .slices
-                    .into_iter()
-                    .map(|(position, text)| ((id.clone(), position), text)),
+                    .iter()
+                    .map(|(position, hash)| ((id.clone(), *position), *hash)),
             );
             for Use {
                 specifier,
                 export,
                 depth,
-            } in found.uses
+            } in found.uses.iter().cloned()
             {
                 let target = self.follow(&id, &specifier);
                 queue.extend(target.map(|target| (target, export, depth)));
@@ -217,25 +294,27 @@ pub(crate) fn fingerprint(
         .collect::<Result<Vec<_>>>()?;
     let mut slicer = Slicer {
         resolver: ProjectResolver::new(config),
-        modules: BTreeMap::new(),
+        reached: BTreeSet::new(),
+        read: HashMap::new(),
         cache,
     };
-    let reached = slicer.reach(&inputs)?;
+    slicer.reach(&inputs)?;
     let values = slicer.values(&inputs)?;
     let mut hasher = DefaultHasher::new();
-    for id in &reached {
-        let module = slicer.module(id)?;
-        (id, &module.imports).hash(&mut hasher);
+    for id in &slicer.reached {
+        (id, slicer.entry(id)?.imports).hash(&mut hasher);
     }
     // Positions order the slices but are not hashed, so a line added above a value changes nothing
     for ((id, _), text) in &values {
         (id, text).hash(&mut hasher);
     }
     // Only what this fingerprint reached stays, so removed and unreachable files leave the cache
-    let Slicer { modules, cache, .. } = slicer;
-    cache.parsed.retain(|id, _| modules.contains_key(id));
+    let Slicer { reached, cache, .. } = slicer;
+    cache.parsed.retain(|id, _| reached.contains(id));
     Ok(hasher.finish())
 }
 
+#[cfg(test)]
+mod bounded_tests;
 #[cfg(test)]
 mod tests;

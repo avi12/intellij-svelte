@@ -12,14 +12,14 @@ mod statement;
 const SCRIPT_EXTENSIONS: [&str; 6] = ["ts", "js", "mts", "mjs", "cts", "svelte"];
 
 /// Which export of a module is asked for.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(super) enum Export {
     All,
     Named(String),
 }
 
 /// How much of a declaration matters.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(super) enum Depth {
     /// What is evaluated while the module loads; function bodies are not.
     Loaded,
@@ -28,7 +28,7 @@ pub(super) enum Depth {
 }
 
 /// An export of another module that a declaration needs.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub(super) struct Use {
     pub(super) specifier: String,
     pub(super) export: Export,
