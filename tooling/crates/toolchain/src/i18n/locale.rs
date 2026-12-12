@@ -42,7 +42,7 @@ pub fn locale_chain(locale: &str, default_locale: &str) -> Vec<String> {
     let full = normalize_locale(locale);
     let language = full.split('_').next().unwrap_or_default().to_owned();
     let mut chain: Vec<String> = Vec::with_capacity(CHAIN_LENGTH);
-    for item in [full.clone(), language, normalize_locale(default_locale)] {
+    for item in [full, language, normalize_locale(default_locale)] {
         let is_new = !item.is_empty() && !chain.contains(&item);
         if is_new {
             chain.push(item);
