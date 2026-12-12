@@ -18,6 +18,24 @@ async function main() {
     return;
   }
 
+  if (positionals[0] === Command.STATUS) {
+    const { formatStatus, readStatuses } = await import("#src/dev/status.js");
+    const statuses = readStatuses({
+      root: values.root,
+      isAll: values.all
+    });
+    if (statuses.length === 0) {
+      console.log(
+        "No dev run has written a status here: `intellij-svelte dev` is not running, or is older than this command"
+      );
+    }
+
+    for (const status of statuses) {
+      console.log(values.json ? JSON.stringify(status) : formatStatus(status));
+    }
+    return;
+  }
+
   if (positionals[0] === Command.PROBLEMS) {
     const { runProblemsCommand } = await import("./problems.ts");
     await runProblemsCommand({

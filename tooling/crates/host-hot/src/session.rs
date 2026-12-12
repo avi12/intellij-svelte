@@ -20,7 +20,7 @@ use crate::options::Options;
 use crate::report::Report;
 use crate::watch::debounce::Debouncer;
 use first_prepare::Saves;
-use problem_feed::Feed;
+use problem_feed::{Feed, Report as Problem, Source};
 
 mod app_problems;
 mod assets;
@@ -34,6 +34,7 @@ mod notices;
 mod prepare;
 mod reload;
 mod sandbox;
+mod status;
 mod watching;
 
 use app_problems::AppProblems;
@@ -70,6 +71,8 @@ pub(crate) struct Session<'a> {
     /// When the developer's IDE started, as last looked: a later start is a restart, which loads the installed jar.
     ide_epoch: Option<std::time::SystemTime>,
     epoch_checked: Instant,
+    /// When the status file was last written, which a heartbeat keeps fresh.
+    status_written: Instant,
 }
 
 impl<'a> Session<'a> {
@@ -87,6 +90,7 @@ impl<'a> Session<'a> {
             install_check: None,
             ide_epoch: None,
             epoch_checked: Instant::now(),
+            status_written: Instant::now(),
             report,
         };
         // A file left by a run that ended would hold the app of this one
@@ -121,8 +125,20 @@ impl<'a> Session<'a> {
             return Ok(());
         }
         println!("The IDE restarted: its plugin runs the jar it installed, so the newest host is swapped in");
+        self.problems.raise(&Problem {
+            source: Source::Protocol,
+            cause: problem_feed::Cause::Held,
+            title: "The restarted IDE runs an older host than the build",
+            detail: &skew_detail(),
+        });
         let after = snapshot::read(&self.report.host_directory);
-        self.deploy(&Plan::resync(), after, Instant::now())
+        self.deploy(&Plan::resync(), after, Instant::now())?;
+        // Taken whole: the host the IDE runs is the build, so the app's protocol matches again
+        if self.said_pending.is_none() {
+            self.problems
+                .recover(Source::Protocol, problem_feed::Cause::Held);
+        }
+        Ok(())
     }
 
     /// Installs the built plugin once the IDE that holds the old one has closed.
@@ -228,6 +244,7 @@ impl<'a> Session<'a> {
         events: &Receiver<PathBuf>,
         mut run: Run,
     ) -> Result<ExitCode> {
+        self.publish_status(problem_feed::Activity::Watching, true);
         let mut debouncer = Debouncer::default();
         let mut batch = Batch::default();
         let mut notices = Notices::default();
@@ -259,10 +276,12 @@ impl<'a> Session<'a> {
                 }
             }
             if debouncer.take(Instant::now()) {
+                self.publish_status(problem_feed::Activity::Building, false);
                 if let Err(error) = self.run_batch(&std::mem::take(&mut batch)) {
                     // One failed run must not end `dev`: the next edit runs again
                     eprintln!("A reload failed: {error}");
                 }
+                self.publish_status(problem_feed::Activity::Watching, true);
                 if let Err(error) = watching.follow(&self.report.watch_folders) {
                     eprintln!("A folder the config names is not watched: {error}");
                 }
@@ -270,6 +289,7 @@ impl<'a> Session<'a> {
             if let Err(error) = self.show_lasting_build_error() {
                 eprintln!("The build error could not be shown in the IDE: {error}");
             }
+            self.heartbeat();
             if let Err(error) = self.check_ide_restart() {
                 eprintln!("The restarted IDE could not be brought up to date: {error}");
             }
@@ -290,6 +310,13 @@ impl<'a> Session<'a> {
             }
         }
     }
+}
+
+/// What the feed says when an IDE restarted: the blocked step and what is done about it.
+fn skew_detail() -> String {
+    "The IDE started again and loaded the plugin's installed host, which can be older than the build the app was made for: the app and the host then speak different protocol versions, and the app's hot update is refused.
+Blocked step: the swap of the newest host into the running JVM, which nothing asked for until the IDE's start was noticed.
+Done now: the newest host is swapped in; if classes are held, the held entry names them and a restart runs the whole build".to_owned()
 }
 
 fn gradle_exit(task: GradleTask, code: Option<i32>) -> Error {
@@ -326,4 +353,16 @@ pub(crate) fn run(options: &Options) -> Result<ExitCode> {
     assets::sync_all(&session.report);
     let run = Run::new(sandbox, options.is_supervised);
     session.serve(&mut watching, &events, run)
+}
+
+#[cfg(test)]
+mod skew_tests {
+    use crate::session::skew_detail;
+
+    #[test]
+    fn the_skew_entry_names_the_blocked_step_and_what_is_done() {
+        let text = skew_detail();
+        assert!(text.contains("Blocked step: the swap of the newest host"));
+        assert!(text.contains("Done now"));
+    }
 }

@@ -68,6 +68,12 @@ pub(crate) enum Ide {
 }
 
 impl Failure {
+    /// What waits and why, in one line, for the status file: the reason, then the first of the detail.
+    pub(crate) fn summary(&self) -> String {
+        let first = self.detail.lines().next().unwrap_or_default();
+        format!("{}: {first}", self.reason.what())
+    }
+
     pub(crate) fn new(reason: Reason, detail: impl Into<String>) -> Self {
         Self {
             reason,

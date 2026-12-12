@@ -13,6 +13,7 @@ mod location;
 mod query;
 mod schema;
 mod state;
+mod status;
 mod store;
 mod time;
 
@@ -21,3 +22,4 @@ pub use location::{error_code, locate, Location};
 pub use query::{read, Answer, Query};
 pub use schema::{Cause, Problem, Severity, Source, State};
 pub use state::unresolved;
+pub use status::{read_status, Activity, Status};

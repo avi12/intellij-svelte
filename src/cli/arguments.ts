@@ -11,6 +11,7 @@ export const Command = {
   TEST: "test",
   METADATA: "metadata",
   PROBLEMS: "problems",
+  STATUS: "status",
   SIGN: "sign",
   PUBLISH: "publish"
 } as const;
@@ -39,6 +40,7 @@ export const USAGE = [
   "  problems print what `dev` could not apply (build errors, held swaps, crashes) and still stands, for a coding agent to read",
   "           --follow: keep printing new problems; --json: one JSON line each; --all: every plugin on this machine;",
   "           --since <time>: only those raised at or after an ISO time such as 2026-01-31T10:00:00Z",
+  "  status   print whether `dev` is alive, what the host and agent are, the last swap and what waits (--json, --all)",
   "  metadata read the IDE's extension points and types into its model, and print the census",
   "The IDE to build against and run is found for you (WebStorm or IntelliJ IDEA, newest); pin one with --ide or INTELLIJ_SVELTE_IDE_HOME"
 ].join("\n");

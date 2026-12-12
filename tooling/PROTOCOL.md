@@ -464,3 +464,22 @@ it derived from it in `onAddonSwap(listener)`: state the addon holds is a cache,
   sidesteps both, so cargo always writes freely and the old build stays loaded, unused. A build that does not load is
   reported and the previous one keeps running. Nothing reloads: not the plugin, the IDE or Node. Run
   `cargo build --release -p runtime-addon` (or `cargo watch` doing that) in the framework's folder beside `intellij-svelte dev`
+
+## Is `dev` alive: the status file
+
+- `host-hot` writes `<plugin>/.intellij-svelte/dev/status.json` at start, around each batch and every 10 s, and a copy
+  to `~/.intellij-svelte/status/<plugin folder name>.json`: activity (`watching`/`building`), the protocol version the
+  built host speaks, whether the IDE's agent answers, the agent's last answer (`result.txt`) and what waits
+  (reason and first line). The console prints the same as `dev: watching, host 44, agent ok, last swap ...` at start and
+  after each batch
+- `intellij-svelte status [--all] [--json]` reads it; a status older than 40 s prints `STOPPED`, so a dev run that
+  is gone is told from one that is quiet
+- When the IDE restarts, `host-hot` notices its new start time, swaps the newest host in and raises a `protocol`
+  entry in the problem feed naming the blocked step; it recovers once the swap is taken whole
+
+### The chain of `intellij-dev` processes
+
+Each handover (`intellij-dev` rebuilds itself) starts the new program as a child and the old one stays to follow it, because
+the old process is the one the parent (Node) holds pipes to and waits on. So a long run keeps one idle waiter per
+handover until `dev` ends. Collapsing the chain needs the new program to inherit the parent's pipes and the waiter to
+leave without Node seeing an exit; that is not done, and the waiters cost no CPU.

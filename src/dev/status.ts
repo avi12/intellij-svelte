@@ -1,0 +1,83 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import path from "node:path";
+
+import { z } from "zod";
+
+/** A status older than this means the `dev` run that wrote it is gone: it writes every ten seconds. */
+const STALE_AFTER_MS = 40_000;
+
+/** What `dev` is doing; `tooling/crates/problem-feed/src/status.rs` writes the same names. */
+const DevActivity = {
+  WATCHING: "watching",
+  BUILDING: "building"
+} as const;
+
+const statusSchema = z.object({
+  plugin: z.string(),
+  pid: z.number(),
+  time: z.string(),
+  activity: z.enum([DevActivity.WATCHING, DevActivity.BUILDING]),
+  hostProtocol: z.string().nullable(),
+  isAgentAlive: z.boolean(),
+  lastSwap: z.string().nullable(),
+  pending: z.string().nullable()
+});
+
+/** The state of one `dev` run, as `dev` wrote it, and whether it still writes. */
+export type DevStatus = z.infer<typeof statusSchema> & { isAlive: boolean };
+
+function parseStatus({ file, now }: { file: string; now: number }) {
+  let text: string;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch {
+    return undefined;
+  }
+  const parsed = statusSchema.safeParse(JSON.parse(text));
+  if (!parsed.success) {
+    return undefined;
+  }
+
+  const age = now - Date.parse(parsed.data.time);
+  return {
+    ...parsed.data,
+    isAlive: age < STALE_AFTER_MS
+  };
+}
+
+/**
+ * The status of the `dev` run of a plugin, or of every plugin on this machine.
+ *
+ * @param query - The plugin folder, or `isAll` for the machine's folder of statuses.
+ * @returns The statuses found, empty when no `dev` ever ran.
+ * @example
+ *   const [status] = readStatuses({ root: process.cwd(), isAll: false });
+ */
+export function readStatuses({ root, isAll }: { root: string; isAll: boolean }) {
+  const now = Date.now();
+  const folder = isAll
+    ? path.join(homedir(), ".intellij-svelte", "status")
+    : path.join(root, ".intellij-svelte", "dev");
+  const files = isAll
+    ? readdirSync(folder, { withFileTypes: true })
+        .filter(entry => entry.isFile() && entry.name.endsWith(".json"))
+        .map(entry => path.join(folder, entry.name))
+    : [path.join(folder, "status.json")];
+  return files
+    .map(file =>
+      parseStatus({
+        file,
+        now
+      })
+    )
+    .filter(status => status !== undefined);
+}
+
+/** The line a person reads: whether `dev` is alive, then what it is doing. */
+export function formatStatus(status: DevStatus) {
+  const swap = status.lastSwap ?? "none yet";
+  const waiting = status.pending === null ? "" : `, waiting: ${status.pending.split("\n")[0]}`;
+  const alive = status.isAlive ? "alive" : `STOPPED (last seen ${status.time})`;
+  return `${status.plugin}: ${alive}, ${status.activity}, host ${status.hostProtocol ?? "?"}, agent ${status.isAgentAlive ? "ok" : "absent"}, last swap ${swap}${waiting}`;
+}
