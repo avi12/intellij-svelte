@@ -20,6 +20,8 @@ pub(super) struct Preparing {
     waiting: HashSet<RequestId>,
     /// The modules built, which go with the command.
     built: Vec<ModuleId>,
+    /// The files whose edit called for the command.
+    edited: Vec<String>,
 }
 
 impl<O: Outbox> Session<O> {
@@ -42,10 +44,12 @@ impl<O: Outbox> Session<O> {
                 Err(error) => eprintln!("hot-core: {error}"),
             }
         }
+        let edited = std::mem::take(&mut self.edited);
         self.preparing.push_back(Preparing {
             propagation,
             waiting,
             built,
+            edited,
         });
         self.send_prepared()
     }
@@ -81,7 +85,10 @@ impl<O: Outbox> Session<O> {
     /// Sends the commands that are ready, in the order they were announced.
     pub(super) fn send_prepared(&mut self) -> Result<()> {
         while let Some(Preparing {
-            propagation, built, ..
+            propagation,
+            built,
+            edited,
+            ..
         }) = self.next_ready()
         {
             let modules: Vec<PushedModule<'_>> = built
@@ -91,17 +98,25 @@ impl<O: Outbox> Session<O> {
                     Some(PushedModule { id, code })
                 })
                 .collect();
-            let files = propagation
-                .invalidated()
-                .iter()
-                .map(|id| id.as_str().to_owned())
-                .collect();
+            let invalidated = propagation.invalidated();
+            let (files, dependents) = if edited.is_empty() {
+                (
+                    invalidated
+                        .iter()
+                        .map(|id| id.as_str().to_owned())
+                        .collect(),
+                    0,
+                )
+            } else {
+                let dependents = invalidated.len().saturating_sub(edited.len());
+                (edited, dependents)
+            };
             let kind = match propagation {
                 Propagation::Update { .. } => Kind::Update,
                 Propagation::Restart { .. } => Kind::Restart,
             };
             self.sent
-                .push_back(Some(Sent::new(kind, files, modules.len())));
+                .push_back(Some(Sent::new(kind, files, dependents, modules.len())));
             let message = match propagation {
                 Propagation::Update {
                     boundaries,

@@ -53,6 +53,8 @@ pub(crate) struct Session<O> {
     unapplied: u32,
     /// What was sent and not yet reported applied, oldest first; `None` for the start.
     sent: VecDeque<Option<Sent>>,
+    /// The files of the change being announced, for the line said when it is applied.
+    edited: Vec<String>,
     /// The project folder an applied edit is recorded in; none in tests.
     root: Option<PathBuf>,
     /// Where a failed update is told too, for coding agents; none in tests.
@@ -77,6 +79,7 @@ impl<O: Outbox> Session<O> {
             has_started: false,
             unapplied: 0,
             sent: VecDeque::new(),
+            edited: Vec::new(),
             root: None,
             problems: None,
         }
@@ -269,6 +272,7 @@ impl<O: Outbox> Session<O> {
             let invalidated = self.graph.ids().cloned().collect();
             Propagation::Restart { invalidated }
         };
+        self.edited = changed.iter().map(|id| id.as_str().to_owned()).collect();
         self.announce(propagation)
     }
 

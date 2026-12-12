@@ -76,6 +76,10 @@ pub(crate) struct Session<'a> {
     epoch_checked: Instant,
     /// When the status file was last written, which a heartbeat keeps fresh.
     status_written: Instant,
+    /// When the last applied edit that the console said happened.
+    said_applied: Option<String>,
+    /// Whether the record of an earlier run was looked at, which is no news.
+    is_applied_seen: bool,
 }
 
 impl<'a> Session<'a> {
@@ -94,6 +98,8 @@ impl<'a> Session<'a> {
             ide_epoch: None,
             epoch_checked: Instant::now(),
             status_written: Instant::now(),
+            said_applied: None,
+            is_applied_seen: false,
             report,
         };
         // A file left by a run that ended would hold the app of this one

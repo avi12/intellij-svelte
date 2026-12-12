@@ -79,14 +79,26 @@ pub fn read_applied(root: &Path) -> Option<Applied> {
 ///
 /// ```
 /// let files = ["C:/p/src/a.ts".to_owned()];
-/// let said = problem_feed::summarize_update(std::path::Path::new("C:/p"), &files, 3, 12);
+/// let said = problem_feed::summarize_update(std::path::Path::new("C:/p"), &files, 0, 3, 12);
 /// assert_eq!(said, "src/a.ts: update (3 modules, 12 ms)");
 /// ```
-pub fn summarize_update(root: &Path, files: &[String], modules: usize, millis: u128) -> String {
+pub fn summarize_update(
+    root: &Path,
+    files: &[String],
+    dependents: usize,
+    modules: usize,
+    millis: u128,
+) -> String {
     let is_single = modules == 1;
     let plural = if is_single { "module" } else { "modules" };
+    let has_dependents = dependents > 0;
+    let more = if has_dependents {
+        format!(", +{dependents} dependents")
+    } else {
+        String::new()
+    };
     format!(
-        "{}: update ({modules} {plural}, {millis} ms)",
+        "{}: update ({modules} {plural}{more}, {millis} ms)",
         named(root, files)
     )
 }
@@ -136,7 +148,7 @@ mod tests {
         let root = Path::new("C:/p");
         let one = [r"C:\p\src\a.ts".to_owned()];
         assert_eq!(
-            summarize_update(root, &one, 3, 12),
+            summarize_update(root, &one, 0, 3, 12),
             "src/a.ts: update (3 modules, 12 ms)"
         );
         let many: Vec<String> = (0..BATCH)
@@ -147,8 +159,8 @@ mod tests {
             "37 files: restart (entry re-run, 80 ms)"
         );
         assert_eq!(
-            summarize_update(root, &one, 1, 1),
-            "src/a.ts: update (1 module, 1 ms)"
+            summarize_update(root, &one, 2, 3, 1),
+            "src/a.ts: update (3 modules, +2 dependents, 1 ms)"
         );
     }
 

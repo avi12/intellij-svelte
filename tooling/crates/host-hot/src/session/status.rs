@@ -3,7 +3,7 @@
 
 use std::time::{Duration, Instant};
 
-use problem_feed::{read_applied, Activity, Status};
+use problem_feed::{read_applied, Activity, Applied, Status};
 
 use crate::jvm::attach::ide::is_agent_alive;
 use crate::jvm::attach::install::swap_folder;
@@ -43,6 +43,7 @@ impl Session<'_> {
             .ok()
             .map(|said| said.trim().to_owned());
         status.last_applied = read_applied(&self.report.sources.root);
+        self.say_applied(status.last_applied.as_ref());
         status.pending = self
             .said_pending
             .as_ref()
@@ -50,6 +51,18 @@ impl Session<'_> {
         status.write(&self.report.sources.root);
         if is_said {
             println!("{}", status.line());
+        }
+    }
+
+    /// Prints the line of the last applied edit once, whichever process applied it; what an
+    /// earlier run left is not news.
+    fn say_applied(&mut self, applied: Option<&Applied>) {
+        let time = applied.map(|found| found.time.clone());
+        let is_news = self.is_applied_seen && time != self.said_applied;
+        self.is_applied_seen = true;
+        self.said_applied = time;
+        if let Some(applied) = applied.filter(|_| is_news) {
+            println!("{}", applied.line());
         }
     }
 

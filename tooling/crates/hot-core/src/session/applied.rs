@@ -9,15 +9,18 @@ use problem_feed::{summarize_restart, summarize_update, Applied, Kind};
 pub(super) struct Sent {
     kind: Kind,
     files: Vec<String>,
+    dependents: usize,
     modules: usize,
     started: Instant,
 }
 
 impl Sent {
-    pub(super) fn new(kind: Kind, files: Vec<String>, modules: usize) -> Self {
+    /// `files` are the ones edited, `dependents` the modules invalidated beyond them.
+    pub(super) fn new(kind: Kind, files: Vec<String>, dependents: usize, modules: usize) -> Self {
         Self {
             kind,
             files,
+            dependents,
             modules,
             started: Instant::now(),
         }
@@ -30,10 +33,9 @@ impl Sent {
         let summary = if is_restart {
             summarize_restart(root, &self.files, millis)
         } else {
-            summarize_update(root, &self.files, self.modules, millis)
+            summarize_update(root, &self.files, self.dependents, self.modules, millis)
         };
         let applied = Applied::new(self.kind, summary);
-        eprintln!("{}", applied.line());
         applied.record(root);
     }
 }

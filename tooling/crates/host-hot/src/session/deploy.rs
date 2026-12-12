@@ -173,7 +173,7 @@ impl Session<'_> {
             .is_some_and(|ide_home| is_ide_running(&exchange, ide_home))
     }
 
-    /// Says and records that the IDE took the edit: classes swapped in, or files registered.
+    /// Records that the IDE took the edit: classes swapped in, or files registered.
     fn record_applied(&self, plan: &Plan, started: Instant) {
         let (kind, what) = if plan.has_code() {
             (Kind::Swap, "swapped classes")
@@ -182,7 +182,6 @@ impl Session<'_> {
         };
         let millis = started.elapsed().as_millis();
         let applied = Applied::new(kind, format!("host: {what} ({millis} ms)"));
-        println!("{}", applied.line());
         applied.record(&self.report.sources.root);
     }
 
