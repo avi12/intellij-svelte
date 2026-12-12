@@ -75,7 +75,7 @@ private fun currentContext() = ColorContext(IdeAppearance.isDark, ::themeColor)
  * The colour [value] spells, as one that is worked out again each time it is painted, so a highlighter follows the
  * theme when the user switches it. A colour that cannot be worked out now is an error here, not a missing paint later.
  */
-private fun colorOf(value: JsonValue): Color? {
+internal fun colorOf(value: JsonValue): Color? {
   val text = value.stringOrNull() ?: return null
   val expression =
     try {
@@ -107,7 +107,8 @@ private fun colorOf(value: JsonValue): Color? {
 
 /** How a set of highlighters looks, read from the app's `style`; with none, like the editor's search results. */
 internal class HighlighterStyle(
-  style: JsonValue
+  style: JsonValue,
+  private val isSearchLookWhenUnstyled: Boolean = true
 ) {
   private val background = colorOf(style.member(Field.BACKGROUND))
   private val gutter = colorOf(style.member(Field.GUTTER_COLOR))
@@ -122,6 +123,10 @@ internal class HighlighterStyle(
   val attributes: TextAttributes?
     get() {
       val isUnstyled = background == null && gutter == null && stripe == null && gutterIcon == null
+      val isMet = isUnstyled && !isSearchLookWhenUnstyled
+      if (isMet) {
+        return null
+      }
       if (isUnstyled) {
         return IdeAppearance.scheme.getAttributes(EditorColors.TEXT_SEARCH_RESULT_ATTRIBUTES)
       }

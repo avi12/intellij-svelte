@@ -8,6 +8,7 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.language.images.ImageSource
 import com.avi12.intellijsvelte.wire.Field
+import java.awt.Color
 
 /** A file a click opens, at a line counted from zero. */
 internal data class OpenTarget(
@@ -26,7 +27,7 @@ internal enum class InlayPlacement(
 
 /**
  * One picture or text hint of the app: where, what, how large a picture is in logical pixels, and what the pointer
- * does on it. Exactly one of [image] and [text] is set.
+ * does on it. One of [image], [color] and [text] is set, drawn in that order of preference.
  */
 internal data class InlayItem(
   val offset: Int,
@@ -36,10 +37,12 @@ internal data class InlayItem(
   val tooltip: String?,
   val onClickOpen: OpenTarget?,
   val text: String? = null,
-  val placement: InlayPlacement = InlayPlacement.INLINE
+  val placement: InlayPlacement = InlayPlacement.INLINE,
+  val color: Color? = null,
+  val fontFamily: String? = null
 ) {
   companion object {
-    private const val DEFAULT_SIZE = 16.0
+    const val DEFAULT_SIZE = 16.0
     private const val MAX_SIZE = 512.0
 
     /** Reads the answer to `inlays`; one with neither image nor text, or an offset outside the text, is dropped. */

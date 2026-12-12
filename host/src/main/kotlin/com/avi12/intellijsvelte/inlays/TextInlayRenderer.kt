@@ -25,7 +25,8 @@ internal class TextInlayRenderer(
 ) : AppInlayRenderer {
   private fun font(editor: Editor): Font {
     val plain = editor.colorsScheme.getFont(EditorFontType.PLAIN)
-    return plain.deriveFont(plain.size2D - 1f)
+    val family = item.fontFamily?.let { Font(it, Font.PLAIN, plain.size) } ?: plain
+    return family.deriveFont(plain.size2D - 1f)
   }
 
   override fun calcWidthInPixels(inlay: Inlay<*>): Int =

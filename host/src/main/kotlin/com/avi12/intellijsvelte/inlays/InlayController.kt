@@ -15,6 +15,7 @@ import com.intellij.openapi.application.readAction
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
+import com.intellij.openapi.editor.EditorCustomElementRenderer
 import com.intellij.openapi.editor.EditorFactory
 import com.intellij.openapi.editor.InlayModel
 import com.intellij.openapi.editor.event.DocumentEvent
@@ -52,6 +53,7 @@ internal class InlayController(
 ) : Disposable {
   private val isStarted = AtomicBoolean()
   private val cache = VersionCache<ProviderKey, Stamp, List<InlayItem>>(REMEMBERED)
+  private val previewCache = VersionCache<ProviderKey, Stamp, PreviewDrawing>(REMEMBERED)
   private val refreshes = ConcurrentHashMap<Document, Job>()
 
   fun start() {
@@ -91,14 +93,15 @@ internal class InlayController(
   private fun refreshSoon(document: Document) {
     val file = FileDocumentManager.getInstance().getFile(document) ?: return
     val specs = LanguageKind.INLAYS.covering(project, file.name)
-    val isIdle = specs.isEmpty() || editorsOf(document).isEmpty()
+    val previewSpecs = LanguageKind.PREVIEWS.covering(project, file.name)
+    val isIdle = (specs.isEmpty() && previewSpecs.isEmpty()) || editorsOf(document).isEmpty()
     if (isIdle) {
       return
     }
     val refresh =
       scope.launch {
         delay(QUIET_MS)
-        refresh(file, document, specs)
+        refresh(file, document, specs, previewSpecs)
       }
     refreshes.put(document, refresh)?.cancel(null)
     refresh.invokeOnCompletion { refreshes.remove(document, refresh) }
@@ -107,7 +110,8 @@ internal class InlayController(
   private suspend fun refresh(
     file: VirtualFile,
     document: Document,
-    specs: List<ProviderSpec>
+    specs: List<ProviderSpec>,
+    previewSpecs: List<ProviderSpec>
   ) {
     val snapshot = readAction { DocumentSnapshot.of(file, document) }
     val stamp = Stamp.of(project, LanguageKind.INLAYS, snapshot.version)
@@ -123,12 +127,36 @@ internal class InlayController(
       asked.flatMap { answer ->
         withTimeoutOrNull(TIMEOUT_MS) { runCatching { answer.await() }.getOrNull() }.orEmpty()
       }
+    val previews = askPreviews(snapshot, previewSpecs)
     withContext(Dispatchers.EDT + ModalityState.any().asContextElement()) {
       val isCurrent = document.modificationStamp == snapshot.version
       if (isCurrent) {
-        editorsOf(document).forEach { show(it, items) }
+        editorsOf(document).forEach {
+          show(it, items + previews.inlays)
+          PreviewHighlighters.show(it, previews.ranges)
+        }
       }
     }
+  }
+
+  private suspend fun askPreviews(
+    snapshot: DocumentSnapshot,
+    specs: List<ProviderSpec>
+  ): PreviewDrawing {
+    val stamp = Stamp.of(project, LanguageKind.PREVIEWS, snapshot.version)
+    val asked =
+      specs.map { spec ->
+        previewCache.get(ProviderKey(snapshot.path, spec.provider), stamp) {
+          NodeQuery
+            .ask(project, LanguageKind.PREVIEWS, spec, snapshot)
+            .thenApply { PreviewDrawing.parse(it, snapshot.text.length) }
+        }
+      }
+    val drawings =
+      asked.map { answer ->
+        withTimeoutOrNull(TIMEOUT_MS) { runCatching { answer.await() }.getOrNull() } ?: PreviewDrawing.EMPTY
+      }
+    return PreviewDrawing(drawings.flatMap { it.inlays }, drawings.flatMap { it.ranges })
   }
 
   private fun show(
@@ -142,9 +170,11 @@ internal class InlayController(
     val length = editor.document.textLength
     model.execute(true) {
       val drawn =
-        model.getInlineElementsInRange(0, length, AppInlayRenderer::class.java) +
-          model.getAfterLineEndElementsInRange(0, length, AppInlayRenderer::class.java) +
-          model.getBlockElementsInRange(0, length, AppInlayRenderer::class.java)
+        (
+          model.getInlineElementsInRange(0, length) +
+            model.getAfterLineEndElementsInRange(0, length) +
+            model.getBlockElementsInRange(0, length)
+        ).filter { AppInlays.isOwn(it.renderer) }
       drawn.forEach(Disposer::dispose)
       items.forEach { add(model, it) }
     }
@@ -155,12 +185,15 @@ internal class InlayController(
     item: InlayItem
   ) {
     val image = item.image
-    val hasImage = image != null
-    if (hasImage) {
-      model.addInlineElement(item.offset, false, ImageInlayRenderer(item, image))
-      return
-    }
-    val renderer = TextInlayRenderer(item, item.text ?: return)
+    val color = item.color
+    // Typed as the platform's interface: the common supertype would be `AppInlayRenderer`, whose cast a swapped
+    // class that still implements an older version of it fails, after the old inlays were removed
+    val renderer: EditorCustomElementRenderer =
+      when {
+        image != null -> ImageInlayRenderer(item, image)
+        color != null -> ColorInlayRenderer(item, color)
+        else -> TextInlayRenderer(item, item.text ?: return)
+      }
     when (item.placement) {
       InlayPlacement.INLINE -> model.addInlineElement(item.offset, false, renderer)
       InlayPlacement.LINE_END -> model.addAfterLineEndElement(item.offset, false, renderer)

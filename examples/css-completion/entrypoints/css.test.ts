@@ -93,7 +93,7 @@ test("a css file is one stylesheet", async () => {
 });
 
 test("hover explains a property, a value and a selector part", async () => {
-  const text = svelte("progress-bar::-webkit-progress-value { background-color: red; position: absolute }");
+  const text = svelte("progress-bar::-webkit-progress-value { background-color: red; float: left }");
   function offsetIn({ needle, shift = 1 }: { needle: string; shift?: number }) {
     return text.indexOf(needle) + shift;
   }
@@ -114,10 +114,10 @@ test("hover explains a property, a value and a selector part", async () => {
     document: {
       text,
       path: PATH,
-      offset: offsetIn({ needle: "position" })
+      offset: offsetIn({ needle: "float" })
     }
   });
-  assert.match(unsupported?.html ?? "", /does nothing here/u);
+  assert.match(unsupported?.html ?? "", /is not supported/u);
   const part = await runProvider({
     kind: "hover",
     provider: hover,
@@ -134,7 +134,7 @@ test("hover explains a property, a value and a selector part", async () => {
 });
 
 test("an unsupported property is flagged with the build's message, and the fix removes its line", async () => {
-  const style = "progress-bar {\n  display: flex;\n  position: absolute;\n  color: wibble;\n}";
+  const style = "progress-bar {\n  display: flex;\n  float: left;\n  color: wibble;\n}";
   const text = svelte(style);
   const problems = await runProvider({
     kind: "diagnostics",
@@ -151,14 +151,14 @@ test("an unsupported property is flagged with the build's message, and the fix r
     declarationWarning({
       file: "src/Bar.svelte",
       selector: "progress-bar",
-      property: "position",
-      value: "absolute"
+      property: "float",
+      value: "left"
     })
   );
   const [edit] = problems[0]?.fixes?.[0]?.edits ?? [];
   assert.ok(edit);
   const fixed = text.slice(0, edit.start) + edit.text + text.slice(edit.end);
-  assert.ok(!fixed.includes("position"));
+  assert.ok(!fixed.includes("float"));
   assert.ok(fixed.includes("display: flex;\n  color: wibble;"));
 });
 
