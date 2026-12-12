@@ -17,7 +17,7 @@ const LANGUAGE_MODULE = `${PACKAGE_NAME}/language`;
 export const filePatternSchema = z
   .string()
   .regex(
-    /^[^/\\]+$/u,
+    /^!?[^/\\]+$/u,
     "a file pattern matches the name of a file, not its folder: write *.md or *.{ts,js}, not src/**/*.md"
   )
   .refine(
@@ -25,10 +25,17 @@ export const filePatternSchema = z
     "a file pattern closes every brace it opens, as in *.{ts,js}"
   );
 
-/** Globs on the file name (`*.svelte`, `*.{ts,js}`, `README.*`); the host asks only about files one of them matches. */
+/**
+ * Globs on the file name (`*.svelte`, `*.{ts,js}`, `README.*`); the host asks only about files one of them matches.
+ * A pattern that starts with `!` leaves out the files it matches: `["*.{svelte,ts,js}", "!*.d.ts", "!*.svelte.ts"]`.
+ */
 export const filePatternsSchema = z
   .array(filePatternSchema)
-  .min(1, 'filePatterns names the files the provider covers, for example ["*.md"]');
+  .min(1, 'filePatterns names the files the provider covers, for example ["*.md"]')
+  .refine(
+    patterns => patterns.some(pattern => !pattern.startsWith("!")),
+    'filePatterns needs a pattern that is not an exclusion: add one such as "*.ts" besides "!*.d.ts"'
+  );
 
 /**
  * The schema of a provider's `run`: the build can only check that it is a

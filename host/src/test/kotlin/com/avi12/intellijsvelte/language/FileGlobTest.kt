@@ -33,3 +33,12 @@ class FileGlobTest {
     assertEquals(listOf(true), matches("a}.txt", "a}.txt"))
   }
 }
+
+class FileGlobsTest {
+  @Test
+  fun `a pattern with a leading bang leaves out the files it matches`() {
+    val globs = FileGlobs.of(listOf("*.{svelte,ts,js}", "!*.d.ts", "!*.svelte.ts"))
+    val names = listOf("a.ts", "a.svelte", "a.d.ts", "a.svelte.ts", "a.md")
+    assertEquals(listOf(true, true, false, false, false), names.map(globs::matches))
+  }
+}

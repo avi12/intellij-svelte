@@ -37,3 +37,24 @@ internal class FileGlob private constructor(
     }
   }
 }
+
+/**
+ * The `filePatterns` of a provider: a file is covered when one pattern matches its name and no pattern that starts
+ * with `!` does, so `["*.{svelte,ts,js}", "!*.d.ts", "!*.svelte.ts"]` leaves out those two kinds of file.
+ */
+internal class FileGlobs private constructor(
+  private val included: List<FileGlob>,
+  private val excluded: List<FileGlob>
+) {
+  fun matches(fileName: String): Boolean =
+    included.any { it.matches(fileName) } && excluded.none { it.matches(fileName) }
+
+  companion object {
+    private const val EXCLUDE = "!"
+
+    fun of(patterns: List<String>): FileGlobs {
+      val (excluded, included) = patterns.partition { it.startsWith(EXCLUDE) }
+      return FileGlobs(included.map(FileGlob::of), excluded.map { FileGlob.of(it.removePrefix(EXCLUDE)) })
+    }
+  }
+}

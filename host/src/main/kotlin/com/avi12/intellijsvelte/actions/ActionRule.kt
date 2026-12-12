@@ -7,7 +7,7 @@ import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.stringsOrEmpty
-import com.avi12.intellijsvelte.language.FileGlob
+import com.avi12.intellijsvelte.language.FileGlobs
 import com.avi12.intellijsvelte.wire.Field
 
 /** What the host knows of the place an action is drawn in, without asking the app or the IDE for more. */
@@ -26,13 +26,13 @@ internal class ActionRule(
   private val hasEditor: Boolean?,
   private val hasSelection: Boolean?,
   private val hasSelectedFiles: Boolean?,
-  private val fileGlobs: List<FileGlob>?
+  private val fileGlobs: FileGlobs?
 ) {
   fun allows(facts: ActionFacts): Boolean {
     val isEditorRight = hasEditor == null || hasEditor == facts.hasEditor
     val isSelectionRight = hasSelection == null || hasSelection == facts.hasSelection
     val isFileSelectionRight = hasSelectedFiles == null || hasSelectedFiles == (facts.selectedFileCount > 0)
-    val isNameRight = fileGlobs == null || (facts.fileName != null && fileGlobs.any { it.matches(facts.fileName) })
+    val isNameRight = fileGlobs == null || (facts.fileName != null && fileGlobs.matches(facts.fileName))
     return isEditorRight && isSelectionRight && isFileSelectionRight && isNameRight
   }
 
@@ -50,7 +50,7 @@ internal class ActionRule(
               hasEditor = entry.member(Field.HAS_EDITOR).booleanOrNull(),
               hasSelection = entry.member(Field.HAS_SELECTION).booleanOrNull(),
               hasSelectedFiles = entry.member(Field.HAS_SELECTED_FILES).booleanOrNull(),
-              fileGlobs = patterns.takeIf { it.isNotEmpty() }?.map(FileGlob::of)
+              fileGlobs = patterns.takeIf { it.isNotEmpty() }?.let(FileGlobs::of)
             )
         }.toMap()
     }

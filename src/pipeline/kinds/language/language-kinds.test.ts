@@ -29,6 +29,7 @@ import {
   REFERENCES_SEARCH_CLASS,
   referencesKind
 } from "./insight/references.ts";
+import { filePatternsSchema } from "./language-kind.ts";
 import { LANGUAGE_KINDS } from "./language-kinds.ts";
 
 const CONFIG = configSchema.parse({
@@ -371,4 +372,9 @@ test("intentions register the host's intention action and list their providers",
     "</intentionAction>"
   ]);
   assert.equal(INTENTIONS_PROPERTY, "intentions");
+});
+
+test("filePatterns may exclude files with a leading bang, but needs one pattern that includes", () => {
+  assert.equal(filePatternsSchema.safeParse(["*.{svelte,ts,js}", "!*.d.ts", "!*.svelte.ts"]).success, true);
+  assert.equal(filePatternsSchema.safeParse(["!*.d.ts"]).success, false);
 });

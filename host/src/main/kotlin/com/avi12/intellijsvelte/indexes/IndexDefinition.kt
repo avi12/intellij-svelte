@@ -6,7 +6,7 @@ import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireString
 import com.avi12.intellijsvelte.json.stringsOrEmpty
-import com.avi12.intellijsvelte.language.FileGlob
+import com.avi12.intellijsvelte.language.FileGlobs
 import com.avi12.intellijsvelte.wire.Field
 import java.util.regex.Pattern
 
@@ -24,10 +24,10 @@ internal class IndexDefinition(
   filePatterns: List<String>,
   patterns: List<String>
 ) {
-  private val globs = filePatterns.map(FileGlob::of)
+  private val globs = FileGlobs.of(filePatterns)
   private val patterns = patterns.map(Pattern::compile)
 
-  fun covers(fileName: String): Boolean = globs.any { it.matches(fileName) }
+  fun covers(fileName: String): Boolean = globs.matches(fileName)
 
   /**
    * Every match of every pattern, by the text of its key group: the start and end offset of each occurrence, one after
