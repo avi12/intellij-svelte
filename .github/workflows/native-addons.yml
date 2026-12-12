@@ -81,7 +81,7 @@ jobs:
         run: >
           cargo build --release --locked --target ${{ matrix.rust }}
           --package runtime-addon --package devices-addon --package gpu-addon --package toolchain-addon
-          --package svelte-hot --package web-hot --package host-hot --package intellij-dev
+          --package svelte-hot --package web-hot --package host-hot --package intellij-dev --package hotswap-agent
       - name: Name them as they ship
         run: |
           mkdir -p built/prebuilt built/platforms/${{ matrix.target }}
@@ -93,6 +93,7 @@ jobs:
           cp "$release/${{ matrix.prefix }}gpu_addon${{ matrix.suffix }}" \n            "built/prebuilt/gpu-addon.${{ matrix.target }}.node"
           cp "$release/${{ matrix.prefix }}toolchain_addon${{ matrix.suffix }}" \
             "built/platforms/${{ matrix.target }}/toolchain-addon.${{ matrix.target }}.node"
+          cp "$release/${{ matrix.prefix }}hotswap_agent${{ matrix.suffix }}" "built/platforms/${{ matrix.target }}/"
           extension=""
           if [[ "${{ matrix.target }}" == win32-* ]]; then extension=".exe"; fi
           for program in svelte-hot web-hot host-hot intellij-dev; do

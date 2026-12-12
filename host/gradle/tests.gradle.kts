@@ -47,19 +47,3 @@ val rewrittenClasses =
 tasks.named<Test>("test") {
   finalizedBy("testRewritten")
 }
-
-// The agent a development run starts the sandbox IDE with (`src/hotswap`): an edit of the host's classes is swapped into
-// the running plugin, which is never reloaded for it
-val hotswap = sourceSets.create("hotswap")
-dependencies.add("testImplementation", hotswap.output)
-tasks.register<Jar>("hotswapJar") {
-  archiveFileName.set("hotswap-agent.jar")
-  from(hotswap.output)
-  manifest {
-    attributes(
-      "Premain-Class" to "HotSwapAgent",
-      "Can-Redefine-Classes" to "true",
-      "Can-Retransform-Classes" to "true"
-    )
-  }
-}

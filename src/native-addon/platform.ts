@@ -102,7 +102,9 @@ export function addonTargetFileName({ addon = Addon.RUNTIME, target }: { addon?:
 export function cargoArtifactName({
   platform = process.platform,
   addon = Addon.RUNTIME
-}: AddonPlatform & { addon?: AddonDescription } = {}) {
+}: AddonPlatform & {
+  addon?: { name: string };
+} = {}) {
   const stem = addon.name.replaceAll("-", "_");
   if (platform === NodePlatform.WINDOWS) {
     return `${stem}.dll`;

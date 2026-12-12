@@ -1,8 +1,13 @@
 // What starts the sandbox IDE for a development run: the command `dev` launches the test IDE with, the arguments the IDE
 // is given, and the agent of a split run's frontend. Applied by `build.gradle.kts`
 val isSplitMode: Boolean by extra
-val hotswapJar = tasks.named<Jar>("hotswapJar")
 val runIde = tasks.named<JavaExec>("runIde")
+
+// The hot-swap agent `dev` built and the exchange folder it watches, in a development run
+val hotswapAgent =
+  providers.gradleProperty("intellij.svelte.hotswapAgent").orNull?.let { agent ->
+    providers.gradleProperty("intellij.svelte.hotswap").orNull?.let { exchange -> agent to exchange }
+  }
 
 /** A line as a Java argument file reads it: quoted, with backslashes and quotes escaped. */
 fun quoted(argument: String): String = "\"" + argument.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
@@ -43,11 +48,8 @@ tasks.register("testIdeLaunch") {
 }
 
 runIde {
-  providers.gradleProperty("intellij.svelte.hotswap").orNull?.let { exchange ->
-    dependsOn(hotswapJar)
-    val agent = hotswapJar.flatMap { it.archiveFile }.get().asFile
-    jvmArgs("-javaagent:$agent=$exchange")
-  }
+  // The native agent (`tooling/crates/hotswap-agent`), never with enhanced class redefinition
+  hotswapAgent?.let { (agent, exchange) -> jvmArgs("-agentpath:$agent=$exchange") }
   val forwarded =
     listOf(
       "intellij.svelte.entry",
@@ -76,10 +78,8 @@ runIde {
 }
 
 // The frontend of a split development run swaps classes too: its agent follows the exchange folder of the backend's
-providers.gradleProperty("intellij.svelte.hotswap").orNull?.takeIf { isSplitMode }?.let { exchange ->
+hotswapAgent?.takeIf { isSplitMode }?.let { (agent, exchange) ->
   tasks.withType<JavaExec>().matching { it.name == "runIdeFrontend" }.configureEach {
-    dependsOn(hotswapJar)
-    val agent = hotswapJar.flatMap { it.archiveFile }.get().asFile
-    jvmArgs("-javaagent:$agent=follow:$exchange", "-Dintellij.svelte.hotswap=$exchange")
+    jvmArgs("-agentpath:$agent=follow:$exchange", "-Dintellij.svelte.hotswap=$exchange")
   }
 }
