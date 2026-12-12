@@ -16,10 +16,10 @@ internal data class ExtractedHtml(
 
 /**
  * The documentation popup draws pictures it is handed by name, not `data:` URLs, so each `src="data:..."` is
- * replaced by a key and the picture is returned beside the HTML.
+ * replaced by a key shaped as a URL (the popup parses `src` as one) and the picture is returned beside the HTML.
  */
 internal object DataImages {
-  private const val KEY_PREFIX = "intellij-svelte-image-"
+  private const val KEY_PREFIX = "https://intellij-svelte.invalid/image-"
   private const val BASE64_MARK = ";base64"
   private const val PAYLOAD_GROUP = 4
   private val dataSource = Regex("""(\ssrc\s*=\s*)(["'])data:([^,"']*),(.*?)\2""", RegexOption.IGNORE_CASE)

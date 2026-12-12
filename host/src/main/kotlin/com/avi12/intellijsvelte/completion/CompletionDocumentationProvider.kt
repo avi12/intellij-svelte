@@ -6,14 +6,15 @@ import com.intellij.platform.backend.documentation.DocumentationTarget
 import com.intellij.platform.backend.documentation.LookupElementDocumentationTargetProvider
 import com.intellij.psi.PsiFile
 
-/** The quick documentation of one of the app's suggestions: the HTML it came with. */
+/** The quick documentation of one of the app's suggestions, or of an IDE row it enriches: the HTML it came with. */
 class CompletionDocumentationProvider : LookupElementDocumentationTargetProvider {
   override fun documentationTarget(
     psiFile: PsiFile,
     element: LookupElement,
     offset: Int
   ): DocumentationTarget? {
-    val item = element.`object` as? CompletionItem ?: return null
+    val item =
+      element.`as`(EnrichedLookupElement::class.java)?.item ?: element.`object` as? CompletionItem ?: return null
     return item.documentation?.let { HtmlDocumentationTarget(item.label, it) }
   }
 }

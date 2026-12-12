@@ -1,7 +1,7 @@
 package com.avi12.intellijsvelte.language.documents
 
 import com.avi12.intellijsvelte.language.images.DataImage
-import com.avi12.intellijsvelte.language.images.DataImages
+import com.avi12.intellijsvelte.language.images.DocumentationImages
 import com.avi12.intellijsvelte.language.images.ImageIcons
 import com.avi12.intellijsvelte.language.images.ImageSource
 import com.intellij.model.Pointer
@@ -24,11 +24,8 @@ internal class HtmlDocumentationTarget(
 
   override fun computePresentation(): TargetPresentation = TargetPresentation.builder(title).presentation()
 
-  override fun computeDocumentation(): DocumentationResult {
-    val extracted = DataImages.extract(html)
-    val images = extracted.images.mapNotNull { image -> decode(image)?.let { image.key to it } }.toMap()
-    return DocumentationResult.documentation(extracted.html).images(images)
-  }
+  override fun computeDocumentation(): DocumentationResult =
+    DocumentationResult.documentation(DocumentationImages.inline(html))
 
   private fun decode(image: DataImage): Image? =
     runCatching {

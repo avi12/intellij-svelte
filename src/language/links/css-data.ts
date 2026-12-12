@@ -1,0 +1,74 @@
+import { resolveDocLinks } from "./resolve.ts";
+import type { DocLink, DocSubject } from "./resolve.ts";
+
+interface DataValue {
+  name: string;
+  description?: string | undefined;
+  references?:
+    | readonly {
+        name: string;
+        url: string;
+      }[]
+    | undefined;
+}
+
+interface DataProperty extends DataValue {
+  values?: readonly DataValue[] | undefined;
+}
+
+function referencesOf({ subject, links }: { subject: DocSubject; links: (subject: DocSubject) => readonly DocLink[] }) {
+  const found = links(subject).map(({ label, url }) => ({
+    name: label,
+    url
+  }));
+  return found.length === 0 ? {} : { references: found };
+}
+
+/**
+ * Adds `references` (the links the IDE's documentation popup shows as "MDN Reference"-style rows) to every property
+ * and value of CSS custom data, from the same resolver the hovers use, so the popup, the hover and the completion
+ * rows never disagree. A value that is quoted in the data (`"Segoe UI"`) is looked up unquoted.
+ *
+ * @example
+ *   const data = { version: 1.1, properties: [{ name: "cursor", values: [{ name: "move" }] }] };
+ *   withDocReferences({ data }); // cursor and cursor: move now carry their MDN link
+ * @param options.data - Custom data with a `properties` list.
+ * @param options.links - What links a symbol; the web's page, with the plugin's own added, by default the web's alone.
+ * @returns A copy of the data with `references` on each property and value that has a link.
+ */
+export function withDocReferences<Property extends DataProperty, Data extends { properties: readonly Property[] }>({
+  data,
+  links = subject => resolveDocLinks({ subject })
+}: {
+  data: Data;
+  links?: (subject: DocSubject) => readonly DocLink[];
+}) {
+  return {
+    ...data,
+    properties: data.properties.map(property => ({
+      ...property,
+      ...referencesOf({
+        subject: {
+          domain: "css",
+          name: property.name
+        },
+        links
+      }),
+      ...(property.values === undefined
+        ? {}
+        : {
+            values: property.values.map(value => ({
+              ...value,
+              ...referencesOf({
+                subject: {
+                  domain: "css",
+                  name: value.name.replace(/^"(.*)"$/u, "$1"),
+                  parent: property.name
+                },
+                links
+              })
+            }))
+          })
+    }))
+  };
+}

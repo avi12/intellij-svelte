@@ -13,6 +13,7 @@ export { consoleLinksFeature } from "#src/app/features/execution/console-links.j
 export { beforeRunFeature } from "#src/app/features/execution/before-run.js";
 export { hoverFeature } from "#src/app/features/language/hover.js";
 export { inlaysFeature } from "#src/app/features/language/markers/inlays.js";
+export { previewsFeature } from "#src/app/features/language/markers/previews.js";
 export { referencesFeature } from "#src/app/features/language/references.js";
 export { postfixFeature } from "#src/app/features/language/editing/postfix.js";
 export { surroundFeature } from "#src/app/features/language/editing/surround.js";
@@ -39,3 +40,16 @@ export { parseXml } from "./xml/parse.ts";
 export type { XmlAttribute, XmlElement, XmlError } from "./xml/parse.ts";
 export { defineXmlSchema } from "./xml/schema.ts";
 export type { XmlAttributeSchema, XmlElementSchema, XmlSchema } from "./xml/schema.ts";
+export { symbolAt, SymbolKind } from "./documentation/locate.ts";
+export type { SymbolContext } from "./documentation/locate.ts";
+export { propTypeNames } from "./documentation/prop-type.ts";
+export { defineSymbolDocs, symbolDocHtml } from "./documentation/symbol-docs.ts";
+export type {
+  SymbolDoc,
+  SymbolDocResolver,
+  SymbolDocsOptions,
+  SymbolLink,
+  SymbolQuery,
+  SymbolValueDoc
+} from "./documentation/symbol-docs.ts";
+export { imageSizeAttributes, sizedImages } from "./documentation/image-size.ts";

@@ -1,0 +1,293 @@
+import { symbolAt, SymbolKind } from "./locate.ts";
+import type { SymbolContext } from "./locate.ts";
+import { propTypeNames } from "./prop-type.ts";
+
+/** One value a symbol takes, with what it means and, for a name that stands for something larger, what it expands to. */
+export interface SymbolValueDoc {
+  name: string;
+  description?: string;
+  /** What the value stands for, such as the setters of a style key. */
+  expands?: string;
+  /** A link to the value's own reference, shown in the value's popup. */
+  url?: string;
+  /** The text of that link; "Documentation" when absent. */
+  label?: string;
+  /** More links of the value, shown with `url` in one row. */
+  links?: readonly SymbolLink[];
+}
+
+// The text of a documentation link that names none
+const DEFAULT_DOC_LINK_LABEL = "Documentation";
+
+/** The documentation of one symbol: written once, and shown by hover, Ctrl+Q and the completion row alike. */
+export interface SymbolDoc {
+  kind: SymbolKind;
+  name: string;
+  /** The symbol it belongs to: the property of a value, the attribute of a value, the object of a member, the tag of an attribute. */
+  parent?: string;
+  /** The attribute's tag, for a value of an attribute. */
+  owner?: string;
+  title?: string;
+  /** The grammar of what it accepts, such as `theme | composition`. */
+  syntax?: string;
+  description: string;
+  values?: readonly SymbolValueDoc[];
+  expands?: string;
+  example?: string;
+  /** A link to the full reference, drawn as the last row of the popup the way the IDE does for its own docs. */
+  url?: string;
+  /** The text of that link, such as "MDN Reference"; "Documentation" when absent. */
+  label?: string;
+  /** More links, such as a web page and a platform page for one value: shown with `url` in one footer row. */
+  links?: readonly SymbolLink[];
+}
+
+/** One documentation link: where it goes and what it says. */
+export interface SymbolLink {
+  url: string;
+  label?: string;
+}
+
+/** Documentation for a symbol too many to list, such as every resource key: asked for the one under the pointer. */
+export type SymbolDocResolver = (context: SymbolContext) => SymbolDoc | undefined;
+
+/** The options of {@link defineSymbolDocs}. */
+export interface SymbolDocsOptions {
+  /** The symbols that are listed, by kind and name. */
+  symbols?: readonly SymbolDoc[];
+  /** Resolvers for the symbols that are computed from a table, tried when no listed symbol matches. */
+  resolvers?: readonly SymbolDocResolver[];
+  /**
+   * Documentation by the name of a TypeScript type. A hover on an attribute of a component the file imports, which
+   * has no documentation of its own, shows the doc of the type that component declares for the prop in its `Props`.
+   */
+  types?: Readonly<Record<string, SymbolDoc>>;
+}
+
+const ESCAPES: Readonly<Record<string, string>> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;"
+};
+const ESCAPABLE = /[&<>"]/gu;
+
+function escapeHtml(text: string) {
+  return text.replaceAll(ESCAPABLE, character => ESCAPES[character] ?? character);
+}
+
+/** What is asked of the documentation: a kind and a name, with what the symbol belongs to when known. */
+export interface SymbolQuery {
+  kind: SymbolKind;
+  name: string;
+  parent?: string | undefined;
+  owner?: string | undefined;
+}
+
+function keyOf({ kind, parent, name }: SymbolQuery) {
+  return `${kind}\u0000${parent ?? ""}\u0000${name}`;
+}
+
+/**
+ * The documentation popup of a symbol as HTML: the signature, the description, the values it takes, what it expands
+ * to and an example.
+ *
+ * @example
+ * symbolDocHtml({ doc: { kind: "css-property", name: "-x-y", syntax: "<length>", description: "The depth." } });
+ * @param options - The documentation of the symbol and whether it ends with its links.
+ * @returns The HTML the IDE renders.
+ */
+export function symbolDocHtml({ doc, isLinked = true }: { doc: SymbolDoc; isLinked?: boolean }) {
+  const signature = doc.syntax === undefined ? doc.name : `${doc.name}: ${doc.syntax}`;
+  const parts = [`<b>${escapeHtml(doc.title ?? signature)}</b>`, `<p>${escapeHtml(doc.description)}</p>`];
+  if (doc.expands !== undefined) {
+    parts.push(`<p>Expands to: <code>${escapeHtml(doc.expands)}</code></p>`);
+  }
+
+  if (doc.values !== undefined && doc.values.length > 0) {
+    const rows = doc.values.map(({ name, description, expands }) => {
+      const meaning = [description, expands === undefined ? undefined : `expands to ${expands}`]
+        .filter(part => part !== undefined)
+        .join(" - ");
+      return `<li><code>${escapeHtml(name)}</code>${meaning === "" ? "" : ` - ${escapeHtml(meaning)}`}</li>`;
+    });
+    parts.push(`<p>Values:</p><ul>${rows.join("")}</ul>`);
+  }
+
+  if (doc.example !== undefined) {
+    parts.push(`<p>Example:</p><pre>${escapeHtml(doc.example)}</pre>`);
+  }
+
+  const footer = isLinked ? linksFooter([doc]) : "";
+  if (footer !== "") {
+    parts.push(footer);
+  }
+
+  return parts.join("");
+}
+
+function docLinkHtml(link: SymbolLink) {
+  return `<a href="${escapeHtml(link.url)}">${escapeHtml(link.label ?? DEFAULT_DOC_LINK_LABEL)}</a>`;
+}
+
+function linksOf(doc: SymbolDoc) {
+  const own =
+    doc.url === undefined
+      ? []
+      : [
+          {
+            url: doc.url,
+            ...(doc.label === undefined ? {} : { label: doc.label })
+          }
+        ];
+  return [...own, ...(doc.links ?? [])];
+}
+
+/**
+ * One source of documentation for every symbol a plugin adds, in every language of a file: CSS properties, values
+ * and custom properties, component tags, attributes and their values, directives, snippets, script identifiers,
+ * members, option keys and strings. `hover` answers a hover provider, `htmlFor` gives the same text to a completion
+ * row, so the popups of a symbol never differ.
+ *
+ * @example
+ * const docs = defineSymbolDocs({ symbols: [{ kind: SymbolKind.CSS_PROPERTY, name: "-x-y", description: "Does y." }] });
+ * export const hover = defineHover({ filePatterns: ["*.svelte"], run: docs.hover });
+ * @param options - The listed symbols and the resolvers of tables too large to list.
+ * @returns `hover`, `htmlFor`, `find` and `list`.
+ */
+export function defineSymbolDocs({ symbols = [], resolvers = [], types = {} }: SymbolDocsOptions) {
+  const listed = new Map(symbols.map(doc => [keyOf(doc), doc]));
+
+  function find({ kind, name, parent, owner }: SymbolQuery) {
+    const context = {
+      kind,
+      name,
+      start: 0,
+      end: 0,
+      ...(parent === undefined ? {} : { parent }),
+      ...(owner === undefined ? {} : { owner })
+    } satisfies SymbolContext;
+    const scoped = {
+      kind,
+      name,
+      parent: parent ?? owner
+    };
+    return (
+      listed.get(keyOf(scoped)) ??
+      listed.get(
+        keyOf({
+          kind,
+          name
+        })
+      ) ??
+      resolvers.map(resolve => resolve(context)).find(Boolean)
+    );
+  }
+
+  function chain(context: SymbolContext) {
+    const own = find(context);
+    const isValue = context.kind === SymbolKind.CSS_VALUE || context.kind === SymbolKind.MARKUP_ATTRIBUTE_VALUE;
+    if (!isValue || context.parent === undefined) {
+      return own === undefined ? [] : [own];
+    }
+
+    const parentKind = context.kind === SymbolKind.CSS_VALUE ? SymbolKind.CSS_PROPERTY : SymbolKind.MARKUP_ATTRIBUTE;
+    const parent = find({
+      kind: parentKind,
+      name: context.parent,
+      parent: context.owner
+    });
+    const named = parent?.values?.find(({ name }) => name === context.name);
+    const asValue =
+      own ??
+      (parent === undefined || named === undefined
+        ? undefined
+        : valueDoc({
+            context,
+            named,
+            parent
+          }));
+    return [asValue, parent].filter(doc => doc !== undefined);
+  }
+
+  return {
+    /** The documentation of the stretch of text under the pointer, or null where there is none. */
+    hover({ text, path, offset }: { text: string; path?: string | undefined; offset: number }) {
+      const context = symbolAt({
+        text,
+        path,
+        offset
+      });
+      if (context === null) {
+        return null;
+      }
+
+      const docs = chain(context);
+      const isBareAttribute =
+        docs.length === 0 && context.kind === SymbolKind.MARKUP_ATTRIBUTE && context.owner !== undefined;
+      if (isBareAttribute && path !== undefined) {
+        const typeDoc = propTypeNames({
+          text,
+          path,
+          tag: context.owner ?? "",
+          attribute: context.name
+        })
+          .map(name => types[name])
+          .find(doc => doc !== undefined);
+        if (typeDoc !== undefined) {
+          docs.push(typeDoc);
+        }
+      }
+
+      if (docs.length === 0) {
+        return null;
+      }
+
+      return {
+        start: context.start,
+        end: context.end,
+        html:
+          docs
+            .map(doc =>
+              symbolDocHtml({
+                doc,
+                isLinked: false
+              })
+            )
+            .join("<hr>") + linksFooter(docs)
+      };
+    },
+    /** The popup HTML of a symbol by kind and name, for a completion row; undefined when none is written. */
+    htmlFor(query: SymbolQuery) {
+      const doc = find(query);
+      return doc === undefined ? undefined : symbolDocHtml({ doc });
+    },
+    find,
+    /** Every listed symbol of a kind, optionally of one parent, in the order written. */
+    list({ kind, parent }: { kind: SymbolKind; parent?: string }) {
+      return symbols.filter(doc => doc.kind === kind && (parent === undefined || doc.parent === parent));
+    }
+  };
+}
+
+// The links of a value and of the property it belongs to close the popup in one row, the value's first; a page both
+// name is linked once
+function linksFooter(docs: readonly SymbolDoc[]) {
+  const seen = new Set<string>();
+  const links = docs.flatMap(linksOf).filter(link => !seen.has(link.url) && seen.add(link.url));
+  return links.length === 0 ? "" : `<p>${links.map(docLinkHtml).join(" | ")}</p>`;
+}
+
+function valueDoc({ context, named, parent }: { context: SymbolContext; named: SymbolValueDoc; parent: SymbolDoc }) {
+  return {
+    kind: context.kind,
+    name: context.name,
+    parent: parent.name,
+    title: `${parent.name}: ${named.name}`,
+    description: named.description ?? `A value of ${parent.name}.`,
+    ...(named.expands === undefined ? {} : { expands: named.expands }),
+    ...(named.url === undefined ? {} : { url: named.url }),
+    ...(named.label === undefined ? {} : { label: named.label }),
+    ...(named.links === undefined ? {} : { links: named.links })
+  } satisfies SymbolDoc;
+}
