@@ -9,9 +9,10 @@ use std::time::Duration;
 
 use handover::{ADOPT_FLAG, SUPERVISED_FLAG};
 
+use crate::chain::{is_alive, Chain, HANDED_OVER};
 use crate::command::{Mode, Options, Origin};
 use crate::error::Result;
-use crate::program::{remove_leftovers, Running};
+use crate::program::{copies_folder, remove_leftovers, Input, Running};
 use crate::session::builds::{Builds, Rebuilt, OWN};
 
 mod builds;
@@ -50,7 +51,7 @@ fn start_server(options: &Options, start: Start) -> Result<Running> {
             arguments.push(OsStr::new(ADOPT_FLAG));
         }
     }
-    Running::start(&options.server, &arguments)
+    Running::start(&options.server, &arguments, Input::Piped)
 }
 
 fn exit_code(status: ExitStatus) -> ExitCode {
@@ -70,7 +71,11 @@ fn settle(events: &Receiver<Event>) -> bool {
 }
 
 /// Waits for a program that took the run over, and ends the way it does.
-fn follow(mut successor: Running, events: &Receiver<Event>) -> Result<ExitCode> {
+fn follow(
+    mut successor: Running,
+    events: &Receiver<Event>,
+    chain: Option<&Chain>,
+) -> Result<ExitCode> {
     loop {
         match events.recv_timeout(POLL) {
             Ok(Event::InputEnded) => successor.release_input(),
@@ -78,7 +83,32 @@ fn follow(mut successor: Running, events: &Receiver<Event>) -> Result<ExitCode> 
             Err(RecvTimeoutError::Disconnected) => return successor.stop().map(exit_code),
         }
         if let Some(status) = successor.ended()? {
-            return Ok(exit_code(status));
+            let is_handed_over = status.code() == Some(i32::from(HANDED_OVER));
+            let latest = chain.filter(|_| is_handed_over).and_then(Chain::current);
+            let Some(latest) = latest else {
+                return Ok(exit_code(status));
+            };
+            return wait_for(latest, events, successor, chain);
+        }
+    }
+}
+
+/// Waits for the program the run was handed to, which is no child of this process: the input
+/// the run was started with is what ends it.
+fn wait_for(
+    latest: u32,
+    events: &Receiver<Event>,
+    mut first: Running,
+    chain: Option<&Chain>,
+) -> Result<ExitCode> {
+    loop {
+        match events.recv_timeout(POLL) {
+            Ok(Event::InputEnded) | Err(RecvTimeoutError::Disconnected) => first.release_input(),
+            Ok(Event::Edited) | Err(RecvTimeoutError::Timeout) => {}
+        }
+        if !is_alive(latest) {
+            chain.inspect(|chain| chain.clear());
+            return Ok(ExitCode::SUCCESS);
         }
     }
 }
@@ -120,10 +150,33 @@ pub(crate) fn run(
             }
             Rebuilt::Own(program) => {
                 server.stop()?;
-                match Running::start(&program, &options.successor_arguments()) {
+                let arguments = options.successor_arguments();
+                let arguments: Vec<&OsStr> = arguments.iter().map(OsString::as_os_str).collect();
+                let chain = options
+                    .anchor_pid()
+                    .map(|anchor| Chain::new(&copies_folder(&options.server), anchor));
+                // Only the first process stays to follow; any other leaves once the next runs
+                let is_anchor = options.origin == Origin::Launched;
+                let is_followed_here = is_anchor || chain.is_none();
+                let input = if is_followed_here {
+                    Input::Piped
+                } else {
+                    Input::Inherited
+                };
+                if is_anchor {
+                    chain.iter().for_each(Chain::clear);
+                }
+                match Running::start(&program, &arguments, input) {
                     Ok(successor) => {
                         eprintln!("[hot] {OWN} replaced");
-                        return follow(successor, events);
+                        // The first one's own child is the run's latest until a successor names another
+                        if let Some(chain) = chain.as_ref().filter(|_| !is_anchor) {
+                            chain.set_current(successor.id())?;
+                        }
+                        if is_followed_here {
+                            return follow(successor, events, chain.as_ref());
+                        }
+                        return Ok(ExitCode::from(HANDED_OVER));
                     }
                     Err(error) => {
                         eprintln!("The new {OWN} did not start: {error}");

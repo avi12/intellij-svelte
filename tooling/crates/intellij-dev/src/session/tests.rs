@@ -27,14 +27,34 @@ fn main() {
     let flags = ["--supervised", "--adopt", "--successor"];
     let said: Vec<&str> = arguments.iter().map(String::as_str)
         .filter(|found| flags.contains(found)).collect();
-    say(format!("start {}", said.join(" ")).trim_end());
+    let has = |name: &str| arguments.iter().any(|found| found == name);
+    let leaf = if has("--leaf") { " leaf" } else { "" };
+    say(format!("start {}{leaf}", said.join(" ")).trim_end());
+    if has("--successor") && has("--relay") && !has("--leaf") {
+        // A successor that is replaced in turn: starts the next with its own input, names it, leaves
+        let exe = std::env::current_exe().unwrap();
+        let next = std::process::Command::new(&exe)
+            .args(&arguments).arg("--leaf")
+            .stdin(std::process::Stdio::inherit()).spawn().unwrap();
+        let at = arguments.iter().position(|found| found == "--anchor").unwrap();
+        let anchor = &arguments[at + 1];
+        let folder = exe.parent().unwrap().join("chain");
+        std::fs::create_dir_all(&folder).unwrap();
+        let file = folder.join(format!("{anchor}.current"));
+        std::fs::write(folder.join("pending"), next.id().to_string()).unwrap();
+        std::fs::rename(folder.join("pending"), file).unwrap();
+        std::process::exit(75);
+    }
     if let Some(code) = value("--exit=") {
         std::process::exit(code.parse().unwrap());
     }
-    let _ = std::io::stdin().read_to_end(&mut Vec::new());
-    say("exit");
+    let read = std::io::stdin().read_to_end(&mut Vec::new());
+    if let Err(error) = &read { say(&format!("input error {error}")); }
+    say(&format!("exit{leaf}"));
 }
 "#;
+/// How long the first process is given to end before it is taken to have ended too early.
+const SETTLE: Duration = Duration::from_millis(500);
 const PATIENCE: Duration = Duration::from_secs(60);
 const LOG_POLL: Duration = Duration::from_millis(20);
 /// How far ahead a rebuilt binary is dated, so that its time differs.
@@ -222,5 +242,43 @@ fn an_edit_of_its_own_sources_hands_the_run_to_the_new_build() {
     assert_eq!(
         workspace.log(),
         ["start --supervised", "exit", "start --successor", "exit"]
+    );
+}
+
+#[test]
+fn a_program_replaced_again_leaves_and_the_first_waits_for_the_latest() {
+    let workspace = Workspace::new();
+    let own = workspace
+        .path("target/release")
+        .join(executable("intellij-dev"));
+    fs::copy(fake(), &own).unwrap();
+    let options = workspace.options(Mode::Dev, &["--relay"]);
+    let (events, handle) = running(options, move |package| {
+        package != "intellij-dev" || fs::copy(fake(), &own).is_ok()
+    });
+    workspace.wait_for_lines(1);
+    fs::write(workspace.path("tooling/crates/intellij-dev/lib.rs"), "new").unwrap();
+    events.send(Event::Edited).unwrap();
+    // The server leaves, the successor starts and hands over to the latest, and leaves itself
+    workspace.wait_for_lines(REPLACED_LINES + 1);
+    thread::sleep(SETTLE);
+    assert!(
+        !handle.is_finished(),
+        "the first process waits for the latest: {:?}",
+        workspace.log()
+    );
+    // Ending the first one's input reaches the latest through the pipe it inherited
+    events.send(Event::InputEnded).unwrap();
+    assert_succeeded(handle);
+    let log = workspace.log();
+    assert_eq!(log.first().map(String::as_str), Some("start --supervised"));
+    assert!(log.contains(&"start --successor".to_owned()), "{log:?}");
+    assert!(
+        log.contains(&"start --successor leaf".to_owned()),
+        "{log:?}"
+    );
+    assert!(log.contains(&"exit leaf".to_owned()), "{log:?}");
+    assert!(
+        !log.contains(&"exit".to_owned()) || log.iter().filter(|line| *line == "exit").count() == 1
     );
 }

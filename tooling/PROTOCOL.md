@@ -479,7 +479,10 @@ it derived from it in `onAddonSwap(listener)`: state the addon holds is a cache,
 
 ### The chain of `intellij-dev` processes
 
-Each handover (`intellij-dev` rebuilds itself) starts the new program as a child and the old one stays to follow it, because
-the old process is the one the parent (Node) holds pipes to and waits on. So a long run keeps one idle waiter per
-handover until `dev` ends. Collapsing the chain needs the new program to inherit the parent's pipes and the waiter to
-leave without Node seeing an exit; that is not done, and the waiters cost no CPU.
+Only the first `intellij-dev` (the anchor) stays: it owns the pipes of whoever started the run. A rebuilt `intellij-dev`
+that is replaced in turn starts the next one with its own input pipe (`Input::Inherited`), writes the next one's pid to
+`target/dev-run/chain/<anchor pid>.current` (`crates/intellij-dev/src/chain.rs`) and exits with 75. The anchor sees that
+code, waits for the pid named there, and ends once it is gone; the anchor's input ending reaches the latest through the
+pipe it inherited, and the anchor dying closes that pipe, so the latest ends too. However often it rebuilds, the run is
+two processes. The exit code of the latest is not carried: the anchor ends with success. Runs started before this change
+keep their old chain until `dev` next restarts.

@@ -72,3 +72,39 @@ test("an engine built for another shape of the graph's state is refused", () => 
   );
   assert.throws(() => parseEngine({}), /Invalid input/u);
 });
+
+test("a replaced version lets go of its code once its replacement runs, so a long session does not pile it up", async () => {
+  const graph = await newGraph(() => bundled);
+  function loadSource(url: string) {
+    return graph.hooks.load(
+      url,
+      {
+        conditions: [],
+        format: undefined,
+        importAttributes: {}
+      },
+      () => {
+        throw new Error("the graph answers its own URLs");
+      }
+    );
+  }
+
+  const urls: string[] = [];
+  for (let edit = 0; edit < 5; edit += 1) {
+    graph.supply([MODULE]);
+    const url = graph.current(MODULE.id)?.url ?? "";
+    urls.push(url);
+    const { dropped, retire } = graph.drop([MODULE.id]);
+    assert.equal(dropped[0]?.url, url);
+    retire();
+  }
+
+  assert.equal(new Set(urls).size, urls.length);
+  for (const url of urls) {
+    assert.throws(() => loadSource(url), /no code for/u);
+  }
+
+  graph.supply([MODULE]);
+  const live = graph.current(MODULE.id)?.url ?? "";
+  assert.match(String(loadSource(live).source), /export const a = 1/u);
+});

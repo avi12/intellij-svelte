@@ -93,7 +93,7 @@ interface Swap {
  * When a fetch or an import fails, the graph goes back to the old versions.
  */
 async function replaceVersions({ graph, roots, invalidated, modules }: Swap) {
-  const { dropped, restore } = graph.drop(invalidated);
+  const { dropped, restore, retire } = graph.drop(invalidated);
   try {
     graph.supply(modules);
     // Everything is fetched before anything is disposed, so a fetch that fails leaves the old modules untouched.
@@ -115,6 +115,7 @@ async function replaceVersions({ graph, roots, invalidated, modules }: Swap) {
       clearTimers(version);
     }
 
+    retire();
     return {
       dropped,
       loaded

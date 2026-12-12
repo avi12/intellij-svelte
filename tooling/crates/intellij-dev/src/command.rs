@@ -1,7 +1,7 @@
 //! The command line: what to run, what is rebuilt, and the arguments handed to the server. The
 //! flags of `dev` that exclude each other are refused here, before anything is prepared.
 
-use std::ffi::{OsStr, OsString};
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use crate::error::{Error, Result};
@@ -17,6 +17,8 @@ const OPEN_WITHOUT_SANDBOX: &str =
 const SEPARATOR: &str = "--";
 /// Marks a run that takes over from the one it replaces.
 const SUCCESSOR: &str = "--successor";
+/// Names the pid of the first process of the run, which every successor reports to.
+const ANCHOR: &str = "--anchor";
 const SANDBOX: &str = "--sandbox";
 const ATTACH: &str = "--attach";
 const OPEN: &str = "--open";
@@ -67,6 +69,8 @@ pub(crate) struct Options {
     pub(crate) server_upkeep: Upkeep,
     pub(crate) own_upkeep: Upkeep,
     pub(crate) origin: Origin,
+    /// The first process of the run, named once it has a successor.
+    pub(crate) anchor: Option<u32>,
     pub(crate) server_arguments: Vec<OsString>,
     arguments: Vec<OsString>,
 }
@@ -85,13 +89,26 @@ impl Options {
     }
 
     /// The command line of the build that replaces this run.
-    pub(crate) fn successor_arguments(&self) -> Vec<&OsStr> {
-        let mut arguments: Vec<&OsStr> = self.arguments.iter().map(OsString::as_os_str).collect();
+    pub(crate) fn successor_arguments(&self) -> Vec<OsString> {
+        let mut arguments = self.arguments.clone();
         let is_first = self.origin == Origin::Launched;
         if is_first {
-            arguments.insert(1.min(arguments.len()), OsStr::new(SUCCESSOR));
+            let named = [
+                OsString::from(SUCCESSOR),
+                OsString::from(ANCHOR),
+                std::process::id().to_string().into(),
+            ];
+            arguments.splice(1.min(arguments.len())..1.min(arguments.len()), named);
         }
         arguments
+    }
+
+    /// The run's first process: this one when it was launched, else the one the arguments name.
+    pub(crate) fn anchor_pid(&self) -> Option<u32> {
+        match self.origin {
+            Origin::Launched => Some(std::process::id()),
+            Origin::Successor => self.anchor,
+        }
     }
 }
 
@@ -133,6 +150,7 @@ pub(crate) fn parse(arguments: Vec<OsString>) -> Result<Options> {
     let mut server_upkeep = Upkeep::default();
     let mut own_upkeep = Upkeep::default();
     let mut origin = Origin::default();
+    let mut anchor = None;
     while let Some(argument) = remaining.next() {
         let mut path = || {
             let found = remaining.next().map(PathBuf::from);
@@ -141,6 +159,7 @@ pub(crate) fn parse(arguments: Vec<OsString>) -> Result<Options> {
         match argument.to_str() {
             Some(SEPARATOR) => break,
             Some(SUCCESSOR) => origin = Origin::Successor,
+            Some(ANCHOR) => anchor = path()?.to_str().and_then(|pid| pid.parse().ok()),
             Some("--rebuild-server") => server_upkeep = Upkeep::Rebuilt,
             Some("--rebuild-self") => own_upkeep = Upkeep::Rebuilt,
             Some("--server") => server = Some(path()?),
@@ -160,6 +179,7 @@ pub(crate) fn parse(arguments: Vec<OsString>) -> Result<Options> {
         server_upkeep,
         own_upkeep,
         origin,
+        anchor,
         server_arguments,
         arguments,
     })

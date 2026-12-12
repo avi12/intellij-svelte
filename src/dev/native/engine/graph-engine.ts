@@ -316,9 +316,10 @@ export function supply({ context, modules }: { context: GraphContext; modules: r
 /**
  * Forgets the current versions of `ids`.
  *
- * @returns The versions forgotten, and `restore`, which puts the graph back as it was.
+ * @returns The versions forgotten, `restore`, which puts the graph back as it was, and `retire`, which lets go of what
+ *   they held once their replacements run, so a long session keeps the code of the current versions alone.
  * @example
- *   const { dropped, restore } = drop({ context, ids });
+ *   const { dropped, restore, retire } = drop({ context, ids });
  */
 export function drop({ context, ids }: { context: GraphContext; ids: readonly string[] }) {
   const { state } = context;
@@ -330,6 +331,14 @@ export function drop({ context, ids }: { context: GraphContext; ids: readonly st
 
   return {
     dropped,
+    /** Forgets what a version replaced for good held: its code, its timers' owner and its place to run. */
+    retire() {
+      for (const { url } of dropped) {
+        state.unevaluated.delete(url);
+        state.unloaded.delete(url);
+        state.timersByUrl.delete(url);
+      }
+    },
     restore() {
       // What was never run is not coming back.
       for (const [id, version] of state.versions) {

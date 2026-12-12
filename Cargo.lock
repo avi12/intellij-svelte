@@ -1687,6 +1687,7 @@ dependencies = [
  "handover",
  "notify",
  "problem-feed",
+ "sysinfo",
  "tempfile",
  "thiserror",
 ]

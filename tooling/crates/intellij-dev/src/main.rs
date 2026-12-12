@@ -8,6 +8,7 @@ use std::process::ExitCode;
 use crate::error::Result;
 use crate::session::Event;
 
+mod chain;
 mod command;
 mod error;
 mod program;

@@ -38,16 +38,15 @@ fn refuses_flags_of_dev_it_cannot_honour() {
 #[test]
 fn the_successor_is_told_it_takes_over_once() {
     let options = parsed("pages --server web-hot -- --port 1").unwrap();
-    let next: Vec<OsString> = options
-        .successor_arguments()
-        .into_iter()
-        .map(OsString::from)
-        .collect();
+    let next = options.successor_arguments();
+    let anchor = std::process::id().to_string();
     assert_eq!(
         next,
         [
             "pages",
             "--successor",
+            "--anchor",
+            anchor.as_str(),
             "--server",
             "web-hot",
             "--",
@@ -55,7 +54,9 @@ fn the_successor_is_told_it_takes_over_once() {
             "1"
         ]
     );
-    assert_eq!(parse(next.clone()).unwrap().successor_arguments(), next);
+    let second = parse(next.clone()).unwrap();
+    assert_eq!(second.successor_arguments(), next);
+    assert_eq!(second.anchor_pid(), Some(std::process::id()));
 }
 
 #[test]

@@ -14,7 +14,7 @@ const COPIES_FOLDER: &str = "dev-run";
 
 static COPY_COUNT: AtomicU32 = AtomicU32::new(0);
 
-fn copies_folder(binary: &Path) -> PathBuf {
+pub(crate) fn copies_folder(binary: &Path) -> PathBuf {
     binary.with_file_name("..").join(COPIES_FOLDER)
 }
 
@@ -39,6 +39,16 @@ pub(crate) fn remove_leftovers(binary: &Path) {
     }
 }
 
+/// Where a program's input comes from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Input {
+    /// A pipe this process holds the other end of: closing it asks the program to end.
+    Piped,
+    /// This process's own input, which the program then reads in its place: a successor of a
+    /// successor is ended by whoever ended the first.
+    Inherited,
+}
+
 #[derive(Debug)]
 pub(crate) struct Running {
     child: Child,
@@ -47,12 +57,15 @@ pub(crate) struct Running {
 
 impl Running {
     /// Starts a copy of `binary`, its output on this process's own.
-    pub(crate) fn start(binary: &Path, arguments: &[&OsStr]) -> Result<Self> {
+    pub(crate) fn start(binary: &Path, arguments: &[&OsStr], input: Input) -> Result<Self> {
         let spawn = || -> Result<Self> {
             let copy = copy_of(binary)?;
             let child = Command::new(&copy)
                 .args(arguments)
-                .stdin(Stdio::piped())
+                .stdin(match input {
+                    Input::Piped => Stdio::piped(),
+                    Input::Inherited => Stdio::inherit(),
+                })
                 .spawn()
                 .map_err(|source| Error::file(&copy, source))?;
             Ok(Self { child, copy })
@@ -65,6 +78,11 @@ impl Running {
                 Err(error)
             }
         })
+    }
+
+    /// The program's process id.
+    pub(crate) fn id(&self) -> u32 {
+        self.child.id()
     }
 
     /// Asks the program to end.
