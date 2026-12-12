@@ -313,6 +313,49 @@ fn every_folder_of_the_main_source_set_is_code() {
 }
 
 #[test]
+fn a_changed_file_of_any_extra_source_set_is_swapped() {
+    let walk = walk("Walk");
+    let plan = changed(
+        &["src/terminal/kotlin/com/a/terminal/TerminalIds.kt"],
+        (&walk, &walk),
+        true,
+    );
+    assert_eq!(plan.action, Action::Swap { is_applied: false });
+    assert_eq!(plan.forced_by, Vec::<String>::new());
+}
+
+#[test]
+fn a_new_file_of_an_extra_source_set_is_swapped() {
+    let walk = walk("Walk");
+    let before = host(&[], 1, &walk);
+    let after = host(&["src/noterminal/kotlin/com/a/Terminal.kt"], 1, &walk);
+    let plan = plan(&before, &after, &is_non_dynamic, true);
+    assert_eq!(plan.action, Action::Swap { is_applied: false });
+}
+
+#[test]
+fn the_test_source_sets_are_no_code() {
+    assert!(!is_source_set_file("src/test/kotlin/A.kt"));
+    assert!(!is_source_set_file("src/testFixtures/kotlin/A.kt"));
+    assert!(!is_source_set_file("src/terminal/resources/A.kt"));
+}
+
+#[test]
+fn a_new_optional_dependency_beside_a_properties_change_is_swapped() {
+    let before = descriptor(PLATFORM, "Walk", "toolWindow");
+    let after = format!(
+        "{before}
+<!-- optional --><depends optional=\"true\"          config-file=\"terminal.xml\">org.jetbrains.plugins.terminal</depends>"
+    );
+    let plan = changed(
+        &["gradle.properties", "src/terminal/kotlin/com/a/T.kt"],
+        (&before, &after),
+        true,
+    );
+    assert_eq!(plan.action, Action::Swap { is_applied: false });
+}
+
+#[test]
 fn a_revert_after_a_partial_swap_is_swapped_again() {
     let running = host(&["src/main/kotlin/A.kt"], 1, "");
     let attempted = host(&["src/main/kotlin/A.kt"], 2, "");
