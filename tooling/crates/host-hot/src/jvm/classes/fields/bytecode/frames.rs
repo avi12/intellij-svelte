@@ -183,8 +183,13 @@ pub(in crate::jvm::classes::fields) fn write(frames: &[Frame]) -> Option<Vec<u8>
     Some(out)
 }
 
-/// Writes what stands where a frame names the object the `new` at an offset made.
-type Place<'a> = dyn Fn(u16, &mut Vec<u8>) + 'a;
+/// What stands where a frame names an object that is not made yet.
+struct Place<'a> {
+    /// Writes it for the object of the `new` at an offset.
+    made: &'a dyn Fn(u16, &mut Vec<u8>),
+    /// The tag for the object of the constructor itself.
+    receiver: u8,
+}
 
 /// Copies `count` verification types, and has `place` write each that is an object a `new` made.
 fn copy_types(
@@ -200,7 +205,8 @@ fn copy_types(
                 out.push(tag);
                 out.extend(reader.short()?.to_be_bytes());
             }
-            UNINITIALIZED => place(reader.short()?, out),
+            UNINITIALIZED => (place.made)(reader.short()?, out),
+            UNINITIALIZED_THIS => out.push(place.receiver),
             _ => out.push(tag),
         }
     }
@@ -284,22 +290,43 @@ pub(in crate::jvm::classes::fields) fn moved(
     split: u16,
     length_added: u16,
 ) -> Option<Vec<u8>> {
-    copied(body, Some((split, length_added)), &|offset, out| {
+    let made = |offset: u16, out: &mut Vec<u8>| {
         let is_after = offset >= split;
         let shift = if is_after { length_added } else { 0 };
         Type::Uninitialized(offset.saturating_add(shift)).write(out);
-    })
+    };
+    let place = Place {
+        made: &made,
+        receiver: UNINITIALIZED_THIS,
+    };
+    copied(body, Some((split, length_added)), &place)
 }
 
 /// A `StackMapTable` as it is, but for the objects made by the `new` instructions at `news`:
 /// those become `null`, which an instruction that replaced the `new` leaves there. Each frame
 /// keeps its kind, so no offset moves.
 pub(in crate::jvm::classes::fields) fn nulled(body: &[u8], news: &[u16]) -> Option<Vec<u8>> {
-    copied(body, None, &|offset, out| {
+    let made = |offset: u16, out: &mut Vec<u8>| {
         if news.contains(&offset) {
             out.push(NULL);
         } else {
             Type::Uninitialized(offset).write(out);
         }
-    })
+    };
+    let place = Place {
+        made: &made,
+        receiver: UNINITIALIZED_THIS,
+    };
+    copied(body, None, &place)
+}
+
+/// A `StackMapTable` of the part of a constructor that runs as a static method before there is an
+/// object: nothing reads its first local, so the frames say nothing of it.
+pub(in crate::jvm::classes::fields) fn unstarted(body: &[u8]) -> Option<Vec<u8>> {
+    let made = |offset: u16, out: &mut Vec<u8>| Type::Uninitialized(offset).write(out);
+    let place = Place {
+        made: &made,
+        receiver: TOP,
+    };
+    copied(body, None, &place)
 }

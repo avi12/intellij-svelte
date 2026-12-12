@@ -28,6 +28,7 @@ mod fields;
 mod literal;
 mod privates;
 mod rewrite;
+mod scope;
 mod search;
 #[cfg(test)]
 mod tests;

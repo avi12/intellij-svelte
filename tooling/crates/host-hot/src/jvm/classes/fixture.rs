@@ -52,9 +52,15 @@ impl Pool {
 }
 
 pub(super) fn class_file(source: &Source) -> Vec<u8> {
+    class_file_as(source, 1, &[])
+}
+
+/// `source` with these access flags, implementing these interfaces.
+pub(super) fn class_file_as(source: &Source, access: u16, interfaces: &[&str]) -> Vec<u8> {
     let mut pool = Pool(Vec::new());
     let this = pool.class(source.name);
     let parent = pool.class("java/lang/Object");
+    let interface_classes: Vec<u16> = interfaces.iter().map(|name| pool.class(name)).collect();
     let descriptor = pool.text("()V");
     let methods: Vec<u16> = source.methods.iter().map(|name| pool.text(name)).collect();
     let int = pool.text("I");
@@ -78,8 +84,13 @@ pub(super) fn class_file(source: &Source) -> Vec<u8> {
     bytes.extend(pool.0.concat());
     let count = u16::try_from(methods.len()).unwrap();
     let field_count = u16::try_from(fields.len()).unwrap();
-    // Access, this, super, no interfaces, the fields, the methods
-    for value in [1, this, parent, 0, field_count] {
+    // Access, this, super, the interfaces, the fields, the methods
+    let interface_count = u16::try_from(interface_classes.len()).unwrap();
+    for value in [access, this, parent, interface_count]
+        .into_iter()
+        .chain(interface_classes)
+        .chain([field_count])
+    {
         bytes.extend(value.to_be_bytes());
     }
     for (name, access) in fields {

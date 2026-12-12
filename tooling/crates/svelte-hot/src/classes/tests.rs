@@ -31,6 +31,7 @@ fn private_names_become_symbols_in_declarations_and_uses() {
         &[
             r#"const $$private$A$a = Symbol.for("file:///C:/todo/watcher.ts#A#a");"#,
             ";[$$private$A$a] = $$classes.field(this, ",
+            r##""#Symbol.for(\"file:///C:/todo/watcher.ts#A#a\")""##,
             ";[$$private$A$m]()",
             "$$private$A$a in this",
             "this?.[$$private$A$a] + this[$$private$A$a]",
@@ -74,10 +75,48 @@ fn each_statement_after_super_is_a_unit_that_can_run_again() {
 }
 
 #[test]
+fn what_mentions_a_name_declared_later_runs_with_its_declaration() {
+    for (body, together) in [
+        (
+            "this.a = 1; this.f = () => c; const { c } = make()",
+            "this.f = () => c; const { c } = make()",
+        ),
+        (
+            "this.a = 1; go(); function go() {}",
+            "go(); function go() {}",
+        ),
+        (
+            "this.a = 1; this.f = () => v; if (x) { var v = 2 }",
+            "this.f = () => v; if (x) { var v = 2 }",
+        ),
+        (
+            "this.a = 1; this.f = function () { return new K() }; class K {}",
+            "this.f = function () { return new K() }; class K {}",
+        ),
+        (
+            "this.a = 1; for (var i = 0; i < 1; i++) {} use(i)",
+            "for (var i = 0; i < 1; i++) {} use(i)",
+        ),
+    ] {
+        let code = rewritten(&format!("class A {{ constructor() {{ {body} }} }}"));
+        assert_has(
+            &code,
+            &[
+                "] = function () {\nthis.a = 1;\n};",
+                &format!("] = function () {{\n{together}\n}};"),
+            ],
+        );
+    }
+}
+
+#[test]
 fn what_only_works_inside_the_constructor_is_not_marked() {
     for source in [
         "class A { constructor() { if (x) return; this.a = 1 } }",
         "class A extends B { constructor() { super(); super.go() } }",
+        "class A extends B { constructor() { const f = () => c; super(f); const c = 1 } }",
+        "class A extends B { constructor() { const a = 1; super(); this.a = a } }",
+        "class A { constructor(a) { this.b = a; var a = 2 } }",
     ] {
         assert!(!rewritten(source).contains("$$classes.run("), "{source}");
     }

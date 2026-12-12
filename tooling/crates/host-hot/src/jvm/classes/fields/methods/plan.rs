@@ -6,7 +6,7 @@ use crate::jvm::classes::fields::bytecode::class_file::{ClassFile, Reference};
 use crate::jvm::classes::fields::bytecode::instructions::opcodes;
 use crate::jvm::classes::fields::methods::ctor::{self, Ctors};
 use crate::jvm::classes::fields::methods::index::{Declared, Index, Signature};
-use crate::jvm::classes::fields::names::{self, GENERATED_MARK, RUNTIME_PACKAGE};
+use crate::jvm::classes::fields::names::{self, GENERATED_MARK};
 use crate::jvm::classes::fields::plan::{Classes, Key};
 use crate::jvm::classes::fields::PlatformOverride;
 use crate::jvm::classes::jar::{class_name, Entries};
@@ -77,8 +77,8 @@ pub(super) fn family_side(root: &str, signature: &Signature) -> Side {
     }
 }
 
-fn is_plugin_class(name: &str) -> bool {
-    !name.starts_with(RUNTIME_PACKAGE) && !name.contains(GENERATED_MARK) && !name.ends_with("-info")
+fn is_movable(name: &str) -> bool {
+    !names::is_bootstrap(name) && !name.contains(GENERATED_MARK) && !name.ends_with("-info")
 }
 
 impl Moves {
@@ -173,7 +173,7 @@ impl Moves {
                 .iter()
                 .filter_map(|(entry, bytes)| {
                     let name = class_name(entry)?;
-                    let is_wanted = is_plugin_class(name) && classes.contains_key(name);
+                    let is_wanted = is_movable(name) && classes.contains_key(name);
                     let class = is_wanted.then(|| ClassFile::read(bytes)).flatten()?;
                     Some((name.to_owned(), Declared::read(&class)))
                 })

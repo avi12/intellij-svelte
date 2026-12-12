@@ -85,10 +85,6 @@ pub(super) fn without_dependencies(descriptor: &str) -> String {
     kept.split_whitespace().collect()
 }
 
-pub(super) fn has_same_dependencies(before: &str, after: &str) -> bool {
-    facts(before, DEPENDS) == facts(after, DEPENDS)
-}
-
 /// Why a change to the descriptor cannot be applied to the running IDE: the platform reads a
 /// plugin's identity, dependencies and extension points once, and only an extension of a dynamic
 /// point can come or go while it runs. `is_dependency_linked` says that the jar already depends on

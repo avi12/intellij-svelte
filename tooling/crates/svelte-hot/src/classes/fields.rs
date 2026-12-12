@@ -19,7 +19,7 @@ fn target_of(rewrite: &Rewrite<'_, '_, '_>, property: &PropertyDefinition<'_>) -
             let constant = rewrite.privates.get(private.name.as_str())?;
             Some(Target {
                 access: format!("this[{constant}]"),
-                name: format!("#{constant}"),
+                name: rewrite.privates.unit_name(private.name.as_str())?,
             })
         }
         PropertyKey::StaticIdentifier(identifier) => {

@@ -375,3 +375,16 @@ fn a_private_static_field_leaves_its_class_and_a_later_one_gets_a_first_value() 
     let shape = |entries: &Entries| parse(&entries[ENTRY]).unwrap().shape;
     assert_eq!(shape(&second.entries), shape(&first.entries));
 }
+
+#[test]
+fn a_constructor_that_runs_before_an_object_has_no_use_for_the_first_local() {
+    let wanted = [Frame {
+        offset: FIRST_FRAME,
+        locals: vec![Type::Simple(6), Type::Simple(1)],
+        stack: Vec::new(),
+    }];
+    let table = frames::write(&wanted).unwrap();
+    let start = frames::initial("(I)V", &|_| None).unwrap();
+    let found = frames::read(&frames::unstarted(&table).unwrap(), &start).unwrap();
+    assert_eq!(found[0].locals, [Type::Top, Type::Simple(1)]);
+}

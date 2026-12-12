@@ -54,11 +54,17 @@ pub(crate) fn watch(trees: &[Tree]) -> Result<(RecommendedWatcher, Receiver<Path
         }
     })?;
     for tree in trees {
-        if tree.path.is_dir() {
-            watcher.watch(&tree.path, RecursiveMode::Recursive)?;
-        } else if let Some(folder) = tree.path.parent().filter(|_| tree.path.is_file()) {
-            watcher.watch(folder, RecursiveMode::NonRecursive)?;
-        }
+        add(&mut watcher, tree)?;
     }
     Ok((watcher, events))
+}
+
+/// Watches one more tree, if it exists.
+pub(crate) fn add(watcher: &mut RecommendedWatcher, tree: &Tree) -> Result<()> {
+    if tree.path.is_dir() {
+        watcher.watch(&tree.path, RecursiveMode::Recursive)?;
+    } else if let Some(folder) = tree.path.parent().filter(|_| tree.path.is_file()) {
+        watcher.watch(folder, RecursiveMode::NonRecursive)?;
+    }
+    Ok(())
 }

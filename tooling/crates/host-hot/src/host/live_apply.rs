@@ -54,7 +54,13 @@ struct Request<'a> {
 
 /// An IDE notification the host shows instead of applying anything.
 #[derive(Debug, Clone, Copy, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct Notice<'a> {
+    /// What the balloon is of: a later one with the same key replaces it, and a clear removes it.
+    pub(crate) key: &'a str,
+    /// The balloon with this key is only to go away; no title or text.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) is_clear: bool,
     pub(crate) title: &'a str,
     pub(crate) text: &'a str,
 }

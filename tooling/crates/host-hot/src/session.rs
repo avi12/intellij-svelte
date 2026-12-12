@@ -14,24 +14,28 @@ use crate::host::snapshot::{self, Host};
 use crate::jvm::attach::hot::rewrite_installed;
 use crate::jvm::attach::ide::is_ide_running;
 use crate::jvm::attach::install::{attach_plugin, installed_jar, swap_folder};
-use crate::jvm::attach::swap::forget_handed;
+use crate::jvm::attach::swap::forget_handed_of;
 use crate::options::Options;
 use crate::report::Report;
-use crate::watch::content::Contents;
 use crate::watch::debounce::Debouncer;
+use first_prepare::Saves;
 
 mod assets;
 mod batch;
 mod console;
 mod deploy;
+mod first_prepare;
 mod handover;
+mod notices;
 mod prepare;
 mod reload;
 mod sandbox;
+mod watching;
 
-use batch::{Batch, Notices, Trees};
+use batch::{Batch, Notices};
 use console::Console;
 use handover::{Ended, Run, Sandbox};
+use watching::Watching;
 
 const CLOSE_POLL: Duration = Duration::from_secs(5);
 const CHILD_POLL: Duration = Duration::from_millis(500);
@@ -47,6 +51,10 @@ pub(crate) struct Session<'a> {
     /// The last host project an attached IDE took what it could of, while a restart is needed.
     attempted: Option<Host>,
     said_pending: Option<Failure>,
+    /// The build error that stands, which the IDE hears of once it lasts.
+    build_error: Option<notices::BuildError>,
+    /// The kind of the held or internal balloon on screen, which a later swap clears.
+    standing: Option<crate::host::failure::Cause>,
     edits: Edits,
     /// When to look next whether the IDE closed, while a build waits for that.
     install_check: Option<Instant>,
@@ -60,6 +68,8 @@ impl<'a> Session<'a> {
             running: snapshot::read(&report.host_directory),
             attempted: None,
             said_pending: None,
+            build_error: None,
+            standing: None,
             edits: Edits::new(fingerprint(&report.sources)),
             install_check: None,
             report,
@@ -85,6 +95,14 @@ impl<'a> Session<'a> {
         Ok(target)
     }
 
+    /// Forgets what the agent was handed for the plugin just installed.
+    fn forget_handed(&self, plugins: &Path, exchange: &Path) {
+        let installed = installed_jar(plugins, &self.report.plugin_name);
+        if let Some(installed) = installed {
+            forget_handed_of(exchange, &installed);
+        }
+    }
+
     fn check_install(&mut self) -> Result<()> {
         let is_due = self.install_check.is_some_and(|due| Instant::now() >= due);
         let target = self.report.plugins_folder.as_ref();
@@ -101,7 +119,7 @@ impl<'a> Session<'a> {
         }
         self.install_check = None;
         self.attach(plugins)?;
-        forget_handed(&exchange);
+        self.forget_handed(plugins, &exchange);
         println!("The IDE is closed: the new host is installed for its next start");
         Ok(())
     }
@@ -130,7 +148,7 @@ impl<'a> Session<'a> {
             println!("Your IDE is running: this build installs itself once it is closed");
         } else {
             let target = self.attach(&plugins)?;
-            forget_handed(&exchange);
+            self.forget_handed(&plugins, &exchange);
             println!("Installed into {}", target.display());
         }
         println!("Watching for changes (--sandbox runs a sandbox IDE instead)");
@@ -156,8 +174,7 @@ impl<'a> Session<'a> {
     /// Waits for edits until the sandbox IDE, if any, exits, or the run is handed over.
     fn serve(
         &mut self,
-        trees: &Trees,
-        contents: &mut Contents,
+        watching: &mut Watching,
         events: &Receiver<PathBuf>,
         mut run: Run,
     ) -> Result<ExitCode> {
@@ -179,10 +196,11 @@ impl<'a> Session<'a> {
             };
             for path in first.into_iter().chain(events.try_iter()) {
                 let entrypoints = &self.report.sources.entrypoints_directory;
-                for (file, change) in contents.changes(&trees.all, &path) {
+                for (file, change) in watching.contents.changes(&watching.trees.all, &path) {
                     assets::sync(&self.report, &file);
-                    notices.note(trees, &file);
-                    if batch.note(trees, &mut self.edits, entrypoints, (&file, change)) {
+                    notices.note(&watching.trees, &file);
+                    let found = (file.as_path(), change);
+                    if batch.note(&watching.trees, &mut self.edits, entrypoints, found) {
                         debouncer.push(Instant::now());
                     }
                 }
@@ -192,6 +210,12 @@ impl<'a> Session<'a> {
                     // One failed run must not end `dev`: the next edit runs again
                     eprintln!("A reload failed: {error}");
                 }
+                if let Err(error) = watching.follow(&self.report.watch_folders) {
+                    eprintln!("A folder the config names is not watched: {error}");
+                }
+            }
+            if let Err(error) = self.show_lasting_build_error() {
+                eprintln!("The build error could not be shown in the IDE: {error}");
             }
             if let Err(error) = self.check_install() {
                 eprintln!("The new host could not be installed: {error}");
@@ -225,14 +249,11 @@ pub(crate) fn run(options: &Options) -> Result<ExitCode> {
     } else {
         Priority::Background
     };
-    let Some(report) = prepare::initial(options, priority)? else {
-        return Ok(ExitCode::FAILURE);
-    };
+    let saves = Saves::watch(&first_prepare::project_root(&options.forwarded)?)?;
+    let report = first_prepare::until_ready(&saves, || prepare::initial(options, priority))?;
+    drop(saves);
     // Watching starts before the first build, so an edit made during it is not lost
-    let trees = Trees::from_report(&report);
-    let (_watcher, events) = crate::watch::watch(&trees.all)?;
-    let mut contents = Contents::default();
-    contents.scan(&trees.all);
+    let (mut watching, events) = Watching::start(&report)?;
     let mut session = Session::new(options, report, priority);
     let sandbox = match (is_sandbox, options.is_adopting) {
         (true, false) => session.enter_sandbox()?,
@@ -248,5 +269,5 @@ pub(crate) fn run(options: &Options) -> Result<ExitCode> {
     };
     assets::sync_all(&session.report);
     let run = Run::new(sandbox, options.is_supervised);
-    session.serve(&trees, &mut contents, &events, run)
+    session.serve(&mut watching, &events, run)
 }

@@ -1,13 +1,15 @@
 //! File watching: which changes count, delivered in debounced batches.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Sender};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
 use std::time::Duration;
 
 use notify::event::{EventKind, ModifyKind};
 use notify::{RecommendedWatcher, RecursiveMode, Watcher};
+use tool_folders::TOOL_FOLDERS;
 
 use crate::error::Result;
 use crate::protocol::RequestId;
@@ -21,7 +23,6 @@ pub(crate) use batch::{Batch, Delivery};
 const QUIET: Duration = Duration::from_millis(1);
 /// A rebuild of the framework rewrites many files in a row, with pauses between them.
 const FRAMEWORK_QUIET: Duration = Duration::from_millis(500);
-const IGNORED_DIRECTORIES: [&str; 3] = ["node_modules", ".git", "target"];
 /// The files of a dependency whose edit in place counts: a change of one reloads what imports it.
 const DEPENDENCY_SOURCES: [&str; 12] = [
     "js", "mjs", "cjs", "json", "ts", "mts", "cts", "tsx", "svelte", "css", "scss", "sass",
@@ -30,6 +31,8 @@ const DEPENDENCY_SOURCES: [&str; 12] = [
 const DEPENDENCY_TOOL_FOLDERS: [&str; 3] = [".bin", ".cache", ".vite"];
 /// Prefixes of the JSON files that change how imports resolve.
 const CONFIG_FILES: [&str; 2] = ["package", "tsconfig"];
+/// What an install writes last, besides `package-lock.json`, which `CONFIG_FILES` covers.
+const LOCKFILES: [&str; 4] = ["bun.lock", "bun.lockb", "pnpm-lock.yaml", "yarn.lock"];
 /// The prefix of the files `import.meta.env` is read from.
 const ENV_FILE: &str = ".env";
 
@@ -53,8 +56,15 @@ pub(crate) struct Watching {
     /// The folders watched with all they hold, but for what is ignored in them.
     folders: Vec<PathBuf>,
     ignored: Vec<String>,
-    /// One watcher for each file outside them that a compiled module was made from.
-    files: HashMap<PathBuf, RecommendedWatcher>,
+    /// One watcher for each folder outside them that holds files a compiled module was made from.
+    /// A watcher has a thread of its own, and a dependency's folder holds many such files.
+    outside: HashMap<PathBuf, Covered>,
+}
+
+/// The watch of one folder, and the files of it whose edits count.
+struct Covered {
+    _watcher: RecommendedWatcher,
+    files: Arc<Mutex<HashSet<PathBuf>>>,
 }
 
 impl Watching {
@@ -65,27 +75,47 @@ impl Watching {
             let is_dropped = is_ignored(folder, file, &self.ignored);
             file.starts_with(folder) && (!is_dropped || is_edited_dependency(file))
         });
-        let is_covered = is_reported || self.files.contains_key(file);
-        if is_covered {
+        if is_reported {
             return;
         }
         let Some(parent) = file.parent() else {
             return;
         };
-        let wanted = file.to_path_buf();
+        if let Some(covered) = self.outside.get(parent) {
+            let mut files = covered.files.lock().unwrap_or_else(PoisonError::into_inner);
+            files.insert(file.to_path_buf());
+            return;
+        }
+        let files = Arc::new(Mutex::new(HashSet::from([file.to_path_buf()])));
+        let wanted = Arc::clone(&files);
         let watching = observe(
             (parent, RecursiveMode::NonRecursive),
             self.marks.clone(),
             QUIET,
             DependencyEdits::Ignored,
-            move |path| path == wanted,
+            move |path| {
+                let files = wanted.lock().unwrap_or_else(PoisonError::into_inner);
+                files.contains(path)
+            },
         );
         match watching {
             Ok(watcher) => {
-                self.files.insert(file.to_path_buf(), watcher);
+                let covered = Covered {
+                    _watcher: watcher,
+                    files,
+                };
+                self.outside.insert(parent.to_path_buf(), covered);
             }
+            // A moved or deleted file has nothing left to watch
+            Err(_) if !parent.is_dir() => {}
             Err(error) => eprintln!("hot-core: cannot watch {}: {error}", file.display()),
         }
+    }
+
+    /// Ends the watch of every folder that is gone, so that one made again under its name is
+    /// watched anew.
+    pub(crate) fn drop_vanished(&mut self) {
+        self.outside.retain(|folder, _| folder.is_dir());
     }
 
     /// Has `mark` delivered once the changes seen so far have been.
@@ -103,7 +133,7 @@ pub(crate) fn watch(
 ) -> Result<Watching> {
     let (sender, changes) = mpsc::channel();
     let marks = sender.clone();
-    let ignored: Vec<String> = IGNORED_DIRECTORIES
+    let ignored: Vec<String> = TOOL_FOLDERS
         .iter()
         .map(ToString::to_string)
         .chain(watched.ignored.iter().cloned())
@@ -143,7 +173,7 @@ pub(crate) fn watch(
             }
         }
     });
-    Ok(Watching {
+    let mut watching = Watching {
         _watchers: watchers,
         marks,
         folders: std::iter::once(watched.root)
@@ -151,8 +181,10 @@ pub(crate) fn watch(
             .map(Path::to_path_buf)
             .collect(),
         ignored,
-        files: HashMap::new(),
-    })
+        outside: HashMap::new(),
+    };
+    cover_lockfiles(&mut watching, watched.root);
+    Ok(watching)
 }
 
 /// Whether a file of a dependency, edited in place, counts as a change.
@@ -239,6 +271,16 @@ fn is_generated(folder: Option<&Path>, path: &Path) -> bool {
     path.parent() == folder && path.extension().is_some_and(|found| found == "js")
 }
 
+/// A workspace keeps its lockfile above its members, where nothing else is watched: without it, a
+/// dependency a member gains would not resolve until another file changed the layout.
+fn cover_lockfiles(watching: &mut Watching, root: &Path) {
+    let above = root.ancestors().skip(1);
+    let lockfiles = above.flat_map(|folder| LOCKFILES.map(|name| folder.join(name)));
+    for lockfile in lockfiles.filter(|file| file.is_file()) {
+        watching.cover(&lockfile);
+    }
+}
+
 /// Whether a change of the file's content alone changes what other modules become.
 fn is_config(path: &Path) -> bool {
     let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
@@ -246,7 +288,7 @@ fn is_config(path: &Path) -> bool {
     };
     let is_json = path.extension().is_some_and(|found| found == "json");
     let is_resolution = is_json && CONFIG_FILES.iter().any(|prefix| name.starts_with(prefix));
-    is_resolution || name.starts_with(ENV_FILE)
+    is_resolution || LOCKFILES.contains(&name) || name.starts_with(ENV_FILE)
 }
 
 #[cfg(test)]
@@ -295,10 +337,39 @@ mod tests {
 
     #[test]
     fn settings_files_are_structural() {
-        for name in ["package.json", "tsconfig.app.json", ".env", ".env.local"] {
+        for name in [
+            "package.json",
+            "tsconfig.app.json",
+            "bun.lock",
+            ".env",
+            ".env.local",
+        ] {
             assert!(is_config(Path::new(name)), "{name}");
         }
         assert!(!is_config(Path::new("data.json")));
+    }
+
+    #[test]
+    fn files_of_one_folder_share_a_watcher_which_goes_with_the_folder() {
+        let project = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        let folder = outside.path().join("package");
+        std::fs::create_dir(&folder).unwrap();
+        let watched = Watched {
+            root: project.path(),
+            framework: None,
+            others: &[],
+            ignored: &[],
+            generated: None,
+        };
+        let mut watching = watch(&watched, |_| true).unwrap();
+        let before = watching.outside.len();
+        watching.cover(&folder.join("a.js"));
+        watching.cover(&folder.join("b.js"));
+        assert_eq!(watching.outside.len(), before + 1);
+        std::fs::remove_dir(&folder).unwrap();
+        watching.drop_vanished();
+        assert_eq!(watching.outside.len(), before);
     }
 
     #[test]

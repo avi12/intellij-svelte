@@ -146,7 +146,6 @@ fn a_pending_change_names_the_files_that_forced_it() {
         found.forced_by,
         ["gradle/wrapper/gradle-wrapper.properties"]
     );
-    assert!(found.has_new_dependencies);
 }
 
 #[test]

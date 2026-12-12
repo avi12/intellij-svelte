@@ -20,6 +20,12 @@ const ANSWER_FILE: &str = "result.txt";
 /// The methods classes gained that the platform calls, one line each.
 const OVERRIDES_FILE: &str = "platform-overrides.txt";
 const WAKE_FILE: &str = "wake.txt";
+/// One plugin at a time may hand the agent a jar: the folder serves every plugin of the IDE.
+const LOCK_FILE: &str = "swap.lock";
+/// What each plugin of the IDE runs after its last swap, by the name of its installed jar. The
+/// agent keeps one such memory for the plugin it was told of last, and `next.jar` is the last
+/// plugin's.
+const RUNNING_FOLDER: &str = "running";
 /// What an agent that could not start leaves behind.
 const FAILED_FILE: &str = "failed.txt";
 const AGENT_LOAD: Duration = Duration::from_millis(1500);
@@ -45,15 +51,57 @@ pub(crate) enum Swapped {
     },
 }
 
+/// The memory of what the plugin whose jar is `installed` runs.
+fn memory(exchange: &Path, installed: &Path) -> Option<PathBuf> {
+    Some(exchange.join(RUNNING_FOLDER).join(installed.file_name()?))
+}
+
+/// Whether `installed` is the jar the agent was told of last.
+fn is_named_installed(exchange: &Path, installed: &Path) -> bool {
+    let named = std::fs::read_to_string(exchange.join(INSTALLED_FILE));
+    named.is_ok_and(|found| found.trim() == installed.to_string_lossy())
+}
+
 /// The jar the running JVM's classes come from, by the agent's own rule: at its start it installs
-/// a newer handed jar over the one the IDE loads, and every later one it swaps in.
+/// a newer handed jar over the one the IDE loads, and every later one it swaps in. Another plugin
+/// of the IDE may have been handed a jar since, so what this one ran is kept apart.
 fn running_jar(exchange: &Path, installed: &Path) -> PathBuf {
-    let next = exchange.join(NEXT_FILE);
     let time = |file: &Path| std::fs::metadata(file).and_then(|found| found.modified());
-    match (time(&next), time(installed)) {
-        (Ok(handed), Ok(loaded)) if handed > loaded => next,
-        _ => installed.to_path_buf(),
+    let loaded = time(installed);
+    let newer = |file: PathBuf| match (time(&file), &loaded) {
+        (Ok(handed), Ok(loaded)) if handed > *loaded => Some(file),
+        _ => None,
+    };
+    let next = is_named_installed(exchange, installed).then(|| exchange.join(NEXT_FILE));
+    memory(exchange, installed)
+        .and_then(newer)
+        .or_else(|| next.and_then(newer))
+        .unwrap_or_else(|| installed.to_path_buf())
+}
+
+/// Keeps what `installed`'s plugin runs now.
+fn remember(exchange: &Path, installed: &Path, bytes: &[u8]) -> Result<()> {
+    let Some(file) = memory(exchange, installed) else {
+        return Ok(());
+    };
+    if let Some(folder) = file.parent() {
+        std::fs::create_dir_all(folder).map_err(|source| Error::file(folder, source))?;
     }
+    std::fs::write(&file, bytes).map_err(|source| Error::file(&file, source))
+}
+
+/// Takes the folder for one swap; the next plugin waits for it.
+fn exclusive(exchange: &Path) -> Result<std::fs::File> {
+    std::fs::create_dir_all(exchange).map_err(|source| Error::file(exchange, source))?;
+    let path = exchange.join(LOCK_FILE);
+    let file = std::fs::File::options()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(&path)
+        .map_err(|source| Error::file(&path, source))?;
+    file.lock().map_err(|source| Error::file(&path, source))?;
+    Ok(file)
 }
 
 /// Whether none of the `running` host's packages is the `built` one's: an older framework's host in
@@ -143,6 +191,7 @@ pub(crate) fn swap(
     }
     let installed =
         std::path::absolute(installed).map_err(|source| Error::file(installed, source))?;
+    let _exclusive = exclusive(exchange)?;
     target(exchange, &installed)?;
     let baseline = running_jar(exchange, &installed);
     let previous = std::fs::read(&baseline).map_err(|source| Error::file(&baseline, source))?;
@@ -188,6 +237,7 @@ pub(crate) fn swap(
     }
     let is_taken = matches!(said, Some(Ok(_)));
     if is_taken {
+        remember(exchange, &installed, &handed)?;
         for note in notes {
             println!("Note: {note}");
         }
@@ -263,6 +313,21 @@ pub(crate) fn forget_handed(exchange: &Path) {
     let _ = std::fs::remove_file(exchange.join(NEXT_FILE));
 }
 
+/// As `forget_handed`, for a plugin installed while its IDE may run others: what the agent was
+/// handed for another plugin stays, and this plugin's memory goes with its old jar.
+pub(crate) fn forget_handed_of(exchange: &Path, installed: &Path) {
+    let installed = std::path::absolute(installed).unwrap_or_else(|_| installed.to_path_buf());
+    if let Some(file) = memory(exchange, &installed) {
+        // There may be none
+        let _ = std::fs::remove_file(file);
+    }
+    let is_other = std::fs::read_to_string(exchange.join(INSTALLED_FILE))
+        .is_ok_and(|named| !named.trim().is_empty() && named.trim() != installed.to_string_lossy());
+    if !is_other {
+        forget_handed(exchange);
+    }
+}
+
 /// The lines that say which classes wait and why.
 pub(crate) fn held_lines(held: &BTreeMap<String, String>) -> String {
     held.iter()
@@ -292,7 +357,7 @@ mod tests {
         assert!(!is_moved(&jar(&[]), &own));
     }
 
-    use std::fs;
+    use std::fs::{self, TryLockError};
 
     use crate::jvm::attach::swap::*;
 
@@ -303,6 +368,7 @@ mod tests {
         let installed = folder.path().join("plugin.jar");
         let next = folder.path().join(NEXT_FILE);
         fs::write(&installed, "installed")?;
+        name_installed(folder.path(), &installed).unwrap();
         assert_eq!(running_jar(folder.path(), &installed), installed);
         thread::sleep(TICK);
         fs::write(&next, "handed")?;
@@ -345,6 +411,50 @@ mod tests {
             found.map(|failure| failure.reason),
             Some(Reason::AgentUnavailable)
         );
+    }
+
+    #[test]
+    fn what_one_plugin_runs_survives_another_plugins_install_and_swaps() -> std::io::Result<()> {
+        const TICK: Duration = Duration::from_millis(30);
+        let folder = tempfile::tempdir()?;
+        let exchange = folder.path();
+        let first = exchange.join("first-0.1.jar");
+        let second = exchange.join("second-0.1.jar");
+        fs::write(&first, "installed")?;
+        fs::write(&second, "installed")?;
+        name_installed(exchange, &first).unwrap();
+        thread::sleep(TICK);
+        remember(exchange, &first, b"swapped").unwrap();
+        hand(exchange, b"swapped").unwrap();
+        // The other plugin is installed while the IDE runs, and swapped
+        forget_handed_of(exchange, &second);
+        assert!(exchange.join(NEXT_FILE).exists());
+        name_installed(exchange, &second).unwrap();
+        forget_handed(exchange);
+        assert_eq!(running_jar(exchange, &second), second);
+        assert_eq!(
+            running_jar(exchange, &first),
+            memory(exchange, &first).unwrap()
+        );
+        // Its own install makes the jar it was handed older code
+        thread::sleep(TICK);
+        fs::write(&first, "installed anew")?;
+        forget_handed_of(exchange, &first);
+        assert_eq!(running_jar(exchange, &first), first);
+        Ok(())
+    }
+
+    #[test]
+    fn two_swaps_into_one_folder_take_turns() -> std::io::Result<()> {
+        let folder = tempfile::tempdir()?;
+        let held = exclusive(folder.path()).unwrap();
+        let second = fs::File::options()
+            .write(true)
+            .open(folder.path().join(LOCK_FILE))?;
+        assert!(matches!(second.try_lock(), Err(TryLockError::WouldBlock)));
+        drop(held);
+        assert!(second.try_lock().is_ok());
+        Ok(())
     }
 
     #[test]

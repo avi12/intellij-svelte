@@ -2,10 +2,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::jvm::classes::fields::{self, Rewritten, GENERATED_MARK, STATE_FIELD};
+use crate::jvm::classes::fields::{self, Families, Rewritten, GENERATED_MARK, STATE_FIELD};
 use crate::jvm::classes::hold::classes_of;
 use crate::jvm::classes::jar::{class_name, Entries};
-use crate::jvm::classes::parse::{Class, ACC_FINAL, ACC_STATIC};
+use crate::jvm::classes::parse::{Class, Member, ACC_FINAL, ACC_STATIC};
 use crate::jvm::classes::version::{current_renames, rename_all, source_name, Renames};
 
 const CONTRIBUTIONS_FILE: &str = "intellij-svelte-dev.json";
@@ -31,11 +31,23 @@ fn state<'a>(name: &str, class: &'a Class, is_static_only: bool) -> Option<&'a s
         let is_skipped = is_method || (is_static_only && !is_static);
         let is_constant_type =
             !member.descriptor.starts_with(['L', '[']) || member.descriptor == "Ljava/lang/String;";
-        let is_same_in_both =
-            is_static && access & ACC_FINAL != 0 && (is_constant_type || member.descriptor == own);
+        let is_same_in_both = is_static
+            && access & ACC_FINAL != 0
+            && (is_constant_type || member.descriptor == own || is_nested_singleton(name, member));
         (!is_skipped && !is_same_in_both).then_some(member.name.as_str())
     });
     kept.or(moved)
+}
+
+/// Whether a field holds the one instance of a class nested with its own, as a Kotlin companion
+/// does: only the class reaches it, so a new class makes it again and what it holds starts over,
+/// as it does when a contribution registers again.
+fn is_nested_singleton(name: &str, member: &Member) -> bool {
+    let held = member
+        .descriptor
+        .strip_prefix('L')
+        .and_then(|rest| rest.strip_suffix(';'));
+    held.is_some_and(|held| held != name && outermost(held) == outermost(name))
 }
 
 fn outermost(name: &str) -> &str {
@@ -71,7 +83,9 @@ fn candidate(
     renames: &Renames,
     is_hot_fields: bool,
 ) -> Rewritten {
-    let mut moved_on = rename_all(built, renames);
+    let families = Families::read(running, built, renames);
+    let mut moved_on = rename_all(built, renames, &families.sources());
+    families.apply(&mut moved_on, running);
     if is_hot_fields {
         return fields::rewrite(&moved_on, running);
     }

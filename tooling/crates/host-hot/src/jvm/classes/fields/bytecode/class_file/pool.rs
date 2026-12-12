@@ -244,6 +244,26 @@ impl Pool {
         self.add_pair(pool::INVOKE_DYNAMIC, bootstrap, member)
     }
 
+    /// Names another class as the owner of every field or method constant `target` answers for.
+    pub(in crate::jvm::classes::fields) fn retarget_owners(
+        &mut self,
+        target: &dyn Fn(Reference<'_>) -> Option<String>,
+    ) -> Option<bool> {
+        let found: Vec<(usize, String)> = (0..self.0.len())
+            .filter_map(|place| {
+                let used = self.reference(u16::try_from(place).ok()?)?;
+                Some((place, target(used)?))
+            })
+            .collect();
+        let is_changed = !found.is_empty();
+        for (place, owner) in found {
+            let class = self.add_class(&owner)?;
+            let entry = self.0.get_mut(place)?.as_mut()?;
+            entry.body.splice(..size_of::<u16>(), class.to_be_bytes());
+        }
+        Some(is_changed)
+    }
+
     /// Points every method handle `target` answers for at the static method it names instead.
     pub(in crate::jvm::classes::fields) fn redirect_handles(
         &mut self,

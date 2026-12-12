@@ -3,7 +3,7 @@
 use oxc::ast::ast::{
     ArrowFunctionExpression, Expression, Function, ReturnStatement, Statement, Super,
 };
-use oxc::ast_visit::{walk, Visit};
+use oxc::ast_visit::Visit;
 use oxc::syntax::scope::ScopeFlags;
 
 #[derive(Default)]
@@ -47,15 +47,10 @@ impl<'a> Visit<'a> for Returns {
     fn visit_arrow_function_expression(&mut self, _: &ArrowFunctionExpression<'a>) {}
 }
 
-/// Whether a statement of a constructor returns from it. A function it declares is searched too:
-/// its `return` leaves the statements unmarked, which is only the careful choice.
+/// Whether a statement of a constructor returns from it. The `return` of a function within it does
+/// not.
 pub(super) fn returns(statement: &Statement<'_>) -> bool {
     let mut found = Returns::default();
-    match statement {
-        Statement::FunctionDeclaration(function) => {
-            walk::walk_function(&mut found, function, ScopeFlags::Function);
-        }
-        other => found.visit_statement(other),
-    }
+    found.visit_statement(statement);
     found.is_found
 }

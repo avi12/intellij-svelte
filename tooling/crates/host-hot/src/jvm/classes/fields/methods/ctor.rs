@@ -174,29 +174,51 @@ pub(super) fn plan(
             if is_skipped {
                 continue;
             }
-            let ctor =
-                code_of(class, method).and_then(|code| ctor_of(class, &code, owner, descriptor));
-            if let Some(ctor) = ctor {
+            if let Some(ctor) = movable(class, owner, descriptor) {
                 found.insert((owner.clone(), key.1), ctor);
             }
         }
     }
-    settle_delegations(&mut found, &calls.delegations);
+    settle_delegations(&mut found, &calls.delegations, &|owner, descriptor| {
+        let key = (owner.to_owned(), descriptor.to_owned());
+        if calls.external.contains(&key) {
+            return None;
+        }
+        movable(classes.get(owner)?, owner, descriptor)
+    });
     found
 }
 
-/// A constructor that is called by one the class keeps as it is stays a real one: that caller
-/// cannot be sent anywhere. Those that remain are given the factory of the constructor they call.
-fn settle_delegations(found: &mut Ctors, delegations: &[(String, String, String)]) {
+/// The constructor of `class` with `descriptor`, if its code can move.
+fn movable(class: &ClassFile, owner: &str, descriptor: &str) -> Option<Ctor> {
+    let method = class
+        .methods
+        .iter()
+        .find(|found| class.signature(found) == Some((INITIALIZER, descriptor)))?;
+    ctor_of(class, &code_of(class, method)?, owner, descriptor)
+}
+
+/// A constructor the class keeps that calls one that moves (Kotlin's `()` of a class whose
+/// arguments all have defaults) moves with it: it cannot call a constructor the class lacks.
+/// Where it cannot move, the one it calls stays a real one. Those that remain are given the
+/// factory of the constructor they call.
+fn settle_delegations(
+    found: &mut Ctors,
+    delegations: &[(String, String, String)],
+    kept: &dyn Fn(&str, &str) -> Option<Ctor>,
+) {
     loop {
         let stuck = delegations.iter().find(|(owner, from, to)| {
             let is_called = found.contains_key(&(owner.clone(), to.clone()));
             is_called && !found.contains_key(&(owner.clone(), from.clone()))
         });
-        let Some((owner, _, to)) = stuck else {
+        let Some((owner, from, to)) = stuck else {
             break;
         };
-        found.remove(&(owner.clone(), to.clone()));
+        match kept(owner, from) {
+            Some(ctor) => found.insert((owner.clone(), from.clone()), ctor),
+            None => found.remove(&(owner.clone(), to.clone())),
+        };
     }
     let factories: BTreeMap<(String, String), String> = found
         .iter()
@@ -278,3 +300,6 @@ pub(super) fn redirect(class: &mut ClassFile, i_method: usize, ctors: &Ctors) ->
         .body = body;
     Some(true)
 }
+
+#[cfg(test)]
+mod tests;

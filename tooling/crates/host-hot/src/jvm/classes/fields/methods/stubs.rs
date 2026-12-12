@@ -94,12 +94,20 @@ pub(super) fn restore(moves: &Moves, owner: &str, class: &mut ClassFile) -> Opti
         let is_same_link = old.is_some_and(|old| {
             old & (ACC_PRIVATE | ACC_STATIC) == method.access & (ACC_PRIVATE | ACC_STATIC)
         });
+        let is_moved_ctor = key.1 .0 == CONSTRUCTOR
+            && moves
+                .ctors
+                .contains_key(&(owner.to_owned(), key.1 .1.clone()));
         let is_moved = !is_same_link
-            && (moves.direct.contains(&key)
-                || moves.members.contains_key(&key)
-                || moves
-                    .ctors
-                    .contains_key(&(owner.to_owned(), key.1 .1.clone())));
+            && (moves.direct.contains(&key) || moves.members.contains_key(&key) || is_moved_ctor);
+        // A constructor the running class has, whose code moved all the same: nothing calls it
+        let is_emptied = is_same_link && is_moved_ctor;
+        if is_emptied {
+            is_changed = true;
+            let stub = removed(class, &key.1, method.access)?;
+            class.methods.push(stub);
+            continue;
+        }
         if is_moved {
             is_changed = true;
             continue;

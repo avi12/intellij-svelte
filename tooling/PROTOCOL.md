@@ -272,6 +272,16 @@ enhanced class redefinition has crashed the IDE, so no run starts with it.
   request's `redefined` map makes the host register again every contribution that names it, which makes its objects
   anew: that is how a class with fields, and a new field on an object, apply live. What its old objects held is lost,
   as when the contribution is disposed and registered again; the old objects keep their old code until then
+- A reshaped interface is the exception: `p.I` stays the name of the type, and the new version `p.I$$v1` extends it
+  (and the version before it), because the JVM cannot change what a class implements and an object made before the swap
+  implements only `p.I` (`fields/family.rs`). Descriptors, class headers, `instanceof`, `checkcast` and class literals keep
+  `p.I`, so the implementers redefine in place with their fields and living objects, and a check by `p.I` still sees
+  every object. A static member, and an instance method only the new version declares, is reached through the version
+  that has it (`getstatic p.I$$v1.Companion`); an instance method `p.I` declares stays on `p.I`. A class made after the
+  swap implements the newest version. What waits: a class that gains an interface or a method of `p.I` it must
+  implement is reshaped as before, and the old objects lack the methods only the new version declares. A class
+  (not an interface) that is renamed still hides its old objects from a check by its name. A static final field that
+  holds the one instance of a nested class with no state of its own (a Kotlin companion) is no state that blocks a rename
 - That holds when a contribution of `intellij-svelte-dev.json` names the class (or the outermost class it is nested in).
   A class with state that none names is held, with the reason and the field: nothing could make its objects again.
   So is a class that uses what only a held class would bring. The jar handed to the agent is the built one with the
@@ -331,6 +341,11 @@ rewritten, and `--no-hot-fields` turns the rewrite off.
   the run made, and objects made before the IDE ran a build that reports them. An `object`'s new `init` statement is in
   its class initializer, and never runs
 - An added `const val` is left out of the class, whose users hold the value; other added static fields still wait
+- An enum that runs may gain constants (`fields/enums.rs`, runtime `HotEnum`). Each added one is kept in a slot, as a
+  late static field is. `values`, `valueOf`, `entries` and every read of it first append it to the enum's values, with the
+  next ordinal whatever the sources' order is, so the constants that live keep theirs. Each `$WhenMappings` table over
+  that enum comes as a new class. An `EnumMap` or `EnumSet` made before the swap has no room for an added constant.
+  A removed constant still waits
 - A class that runs may gain a constructor, or change one's signature (`fields/methods/ctor.rs`, runtime
   `HotConstructors`). The JVM cannot add one, so the class loses the new `<init>` and its construction sites change in
   place: `new C; dup; args; invokespecial C.<init>(d)` becomes a null, the `dup` and a call of a generated factory
@@ -364,8 +379,16 @@ attributes naming a changed file again (`src/dev/native/watch/asset-watch.ts`), 
 still shows. `host-hot` also copies each added, changed or removed file of both into the `app` folder of the host
 project, the sandbox and the installed plugin (`session/assets.rs`), as the watcher reports it and ahead of any build.
 A change the running IDE takes without a build still builds the sandbox afterwards, so the installed plugin gets it at
-the IDE's next start. A linked framework that does not build is an IDE notification, and preparing refuses a `host/` whose
-protocol version differs from the built `dist`.
+the IDE's next start. Preparing refuses a `host/` whose protocol version differs from the built `dist`.
+
+IDE notices are classified by `Reason::cause` (`host/failure/cause.rs`); a request's `notice` carries `key` (the cause), and
+`title` and `text`, or `isClear`. A notice replaces the balloon with its key, a clear removes it (`dev/exchange/DevNotices.kt`):
+
+| Cause               | Reasons                                                                                                          | Balloon                                                                                                                                                                                                                          |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `build` (transient) | `UserCodeFailed`, `FrameworkBuildFailed`                                                                         | Only after the error lasts 10 s (`BUILD_ERROR_DELAY`): "Build error in <file>" with the first error line, updated in place, cleared when a build succeeds (console: "Build recovered"). The console prints every failure at once |
+| `held`              | `ClassesHeld`, `HostMoved`, `ApiMissing`, `RedefinitionUnsupported`, `BuildSettingsChanged`, `DescriptorChanged` | At once: "Hot swap held: restart needed", the structural reason and the one step; cleared when a later swap takes the host                                                                                                       |
+| `internal`          | `ApplyFailed`, `AgentUnavailable`, `AgentSilent`, `ReflectionDenied`, `RedefinitionFailed`, `HostSilent`         | At once: "Dev server problem", cleared like `held`                                                                                                                                                                               |
 
 ## runtime-addon: the Node addon every plugin ships
 

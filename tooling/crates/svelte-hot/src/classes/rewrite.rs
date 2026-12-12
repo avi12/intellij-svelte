@@ -117,8 +117,8 @@ pub(super) fn rewrite_class(
     class: &Class<'_>,
 ) -> serde_json::Result<Rewritten> {
     let key = format!("{id}#{name}");
-    let privates = open_privates(edits, name, &class.body);
-    let constants = privates.declarations(&key)?;
+    let privates = open_privates(edits, (name, &key), &class.body)?;
+    let constants = privates.declarations();
     let mut rewrite = Rewrite {
         edits,
         key,

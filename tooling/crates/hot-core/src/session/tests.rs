@@ -10,6 +10,7 @@ use crate::module_id::ModuleId;
 use crate::protocol::{AdoptedModule, FromHost, RequestId, ToHost};
 use crate::session::{Outbox, Session};
 
+mod dependencies;
 mod removed;
 
 #[derive(Default)]
@@ -160,6 +161,29 @@ fn a_start_that_failed_or_a_broken_run_restarts_on_the_next_change() {
 }
 
 #[test]
+fn a_broken_run_keeps_the_modules_the_change_does_not_touch() {
+    let project = Project::new(&[
+        ("main.ts", "import './a.ts'; import './kept.ts';"),
+        ("a.ts", "export const a = 1;"),
+        ("kept.ts", "export const b = 1;"),
+    ]);
+    let mut session = started(&project);
+    for file in ["main.ts", "a.ts", "kept.ts"] {
+        fetch(&mut session, project.id(file));
+    }
+    applied(&mut session, true);
+    session.receive(FromHost::Broken).unwrap();
+    project.write("a.ts", "export const a = 2;");
+    change(&mut session, &project, "a.ts");
+    let sent = last(&session);
+    assert_eq!(sent["type"], "restart");
+    let invalidated = sent["invalidated"].to_string();
+    assert!(invalidated.contains("a.ts"), "{sent}");
+    assert!(invalidated.contains("main.ts"), "{sent}");
+    assert!(!invalidated.contains("kept.ts"), "{sent}");
+}
+
+#[test]
 fn a_fetch_is_answered_when_the_compiler_is_and_fails_when_it_never_does() {
     let project = Project::new(&[("main.ts", ""), ("a.svelte", ""), ("b.svelte", "")]);
     let mut session = started(&project);
@@ -202,6 +226,26 @@ fn an_update_waits_for_the_compiler_and_carries_what_it_made() {
     let sent = last(&session);
     assert_eq!(sent["type"], "update");
     assert_eq!(sent["modules"][0]["code"], "export default 2;");
+}
+
+#[test]
+fn a_component_the_compiler_never_answered_for_is_built_again_at_the_next_change() {
+    let project = Project::new(&[("main.ts", "import \"./a.svelte\";"), ("a.svelte", "1")]);
+    let mut session = started(&project);
+    fetch(&mut session, project.id("main.ts"));
+    fetch(&mut session, project.id("a.svelte"));
+    compiled(&mut session, 1);
+    applied(&mut session, true);
+    project.write("a.svelte", "2");
+    change(&mut session, &project, "a.svelte");
+    let deadline = session.compile_deadline().unwrap();
+    session.expire_compiles(deadline).unwrap();
+    applied(&mut session, true);
+    // A touch: the file reads the same, but its code was never made
+    change(&mut session, &project, "a.svelte");
+    let asked = last(&session);
+    assert_eq!(asked["type"], "compile", "{asked}");
+    assert_eq!(asked["id"], project.id("a.svelte").as_str());
 }
 
 #[test]

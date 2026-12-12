@@ -129,7 +129,9 @@ fn callable(class: &ClassFile, code: &Code) -> Option<Vec<u8>> {
         let called = found.index().and_then(|index| class.pool.reference(index));
         let is_private_call = found.opcode == opcodes::INVOKESPECIAL
             && called.is_some_and(|called| {
-                called.owner == owner && own_private.contains(&(called.name, called.descriptor))
+                // A constructor is only ever called with `invokespecial`
+                let is_own = called.owner == owner && called.name != "<init>";
+                is_own && own_private.contains(&(called.name, called.descriptor))
             });
         if is_private_call {
             *bytes.get_mut(found.offset)? = opcodes::INVOKEVIRTUAL;

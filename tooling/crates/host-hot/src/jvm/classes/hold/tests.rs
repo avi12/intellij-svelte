@@ -1,7 +1,8 @@
 use crate::jvm::classes::fields;
 use crate::jvm::classes::fixture::{class_file, Source, CONSTANT};
+use crate::jvm::classes::hold::rename::kept_by;
 use crate::jvm::classes::hold::*;
-use crate::jvm::classes::parse::{ACC_FINAL, ACC_PRIVATE, ACC_STATIC};
+use crate::jvm::classes::parse::{Class, Member, ACC_FINAL, ACC_PRIVATE, ACC_STATIC};
 
 fn class(
     name: &'static str,
@@ -251,4 +252,32 @@ fn a_lambda_that_captures_more_comes_as_a_new_class_with_its_creator() {
         let creator = parse(found.merged.get("p/A.class").unwrap()).unwrap();
         assert!(creator.types.contains("p/A$2"), "{:?}", creator.types);
     }
+}
+
+fn with_member(name: &str, descriptor: &str, access: u16) -> Class {
+    let mut class = Class::default();
+    let member = Member {
+        name: name.to_owned(),
+        descriptor: descriptor.to_owned(),
+    };
+    class.shape.members.insert(member, access);
+    class
+}
+
+#[test]
+fn the_one_instance_of_a_nested_class_is_no_state_of_its_owner_and_another_class_is() {
+    let own = ACC_STATIC | ACC_FINAL;
+    let mut running = BTreeMap::from([
+        (
+            "p/I$$v1",
+            with_member("Companion", "Lp/I$$v1$Companion;", own),
+        ),
+        ("p/I$$v1$Companion", with_member("count", "I", ACC_PRIVATE)),
+    ]);
+    assert_eq!(kept_by("p/I$$v1", &running, &BTreeSet::new()), None);
+    running.insert("p/I$$v1", with_member("shared", "Lp/Other;", own));
+    assert_eq!(
+        kept_by("p/I$$v1", &running, &BTreeSet::new()),
+        Some("shared")
+    );
 }

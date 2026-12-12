@@ -4,6 +4,8 @@
 //! map moves. To the JVM the class keeps its shape whatever the sources declare.
 
 mod bytecode;
+mod enums;
+mod family;
 mod groups;
 mod initial;
 mod initializer;
@@ -21,6 +23,7 @@ use crate::jvm::classes::fields::plan::{Classes, Key, Plan};
 use crate::jvm::classes::jar::{class_name, Entries};
 use crate::jvm::classes::parse::parse;
 
+pub(super) use family::Families;
 pub(super) use names::{GENERATED_MARK, STATE_FIELD};
 
 /// The field list the rewrite leaves on a class, as `parse` reads it.
@@ -183,9 +186,12 @@ pub(crate) fn rewrite(built: &Entries, running_entries: &Entries) -> Rewritten {
         &|name| running.plain.contains(name),
         &|owner, field| running.holds(owner, field),
     );
+    let grown = enums::grown(&classes, running_entries);
     let mut changed = BTreeSet::new();
     for (name, class) in &mut classes {
-        if redirect::redirect(class, &plan) {
+        let is_reading_added = redirect::redirect(class, &grown.uses);
+        let is_redirect_redirect_class = redirect::redirect(class, &plan) || is_reading_added;
+        if is_redirect_redirect_class {
             changed.insert(name.clone());
         }
     }
@@ -215,6 +221,7 @@ pub(crate) fn rewrite(built: &Entries, running_entries: &Entries) -> Rewritten {
         }
     }
     changed.extend(moves.apply(&mut classes, &mut result));
+    changed.extend(grown.apply(&mut classes, &mut result));
     for (name, class) in &mut classes {
         let running = running_entries.get(&format!("{name}.class"));
         let Some(running) = running.and_then(|bytes| ClassFile::read(bytes)) else {
@@ -240,6 +247,7 @@ pub(crate) fn rewrite(built: &Entries, running_entries: &Entries) -> Rewritten {
         }
     }
     context.write_delegates(&classes, &mut result);
+    grown.renew_tables(built, running_entries, &mut result.entries);
     result
 }
 

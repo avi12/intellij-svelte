@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 use crate::jvm::classes::fields::bytecode::class_file::{
     Attribute, ClassFile, Item, Pool, Reference,
 };
+use crate::jvm::classes::fields::bytecode::frames;
 use crate::jvm::classes::fields::bytecode::instructions::{opcodes, parameters, width, Code};
 use crate::jvm::classes::fields::initial::code_of;
 use crate::jvm::classes::fields::methods::body;
@@ -213,10 +214,10 @@ fn factory(version: u32, ctor: &Ctor, taken: &[&str]) -> Option<Vec<u8>> {
 
 /// The code of the constructor as its two bodies: the first up to the call of the superclass's
 /// constructor, whose arguments it packs, and the second with all of that left out.
-fn bodies(code: &Code, laid: &Layout) -> Option<(Code, Code)> {
+fn bodies(class: &ClassFile, code: &Code, laid: &Layout) -> Option<(Code, Code)> {
     let mut before = code.bytes.get(..laid.call)?.to_vec();
     *before.get_mut(laid.receiver)? = opcodes::NOP;
-    let arguments = Code {
+    let mut arguments = Code {
         max_stack: code.max_stack,
         max_locals: code.max_locals,
         bytes: before,
@@ -224,6 +225,15 @@ fn bodies(code: &Code, laid: &Layout) -> Option<(Code, Code)> {
         attributes: Vec::new(),
     };
     let mut after = code.clone();
+    if laid.is_branching_before {
+        let is_table = |found: &Attribute| class.pool.text(found.name) == Some("StackMapTable");
+        let table = code.attributes.iter().find(|found| is_table(found))?;
+        arguments.attributes.push(Attribute {
+            name: table.name,
+            body: frames::unstarted(&table.body)?,
+        });
+        after.attributes.retain(|found| !is_table(found));
+    }
     after.bytes.get_mut(..laid.call_end)?.fill(opcodes::NOP);
     Some((arguments, after))
 }
@@ -238,7 +248,7 @@ fn made(moves: &Moves, classes: &Classes, ctor: &Ctor, result: &mut Rewritten) -
     let laid = layout(class, &code, &ctor.descriptor)?;
     let (taken, _) = parameters(&ctor.descriptor)?;
     let (started, _) = parameters(ctor.started.descriptor())?;
-    let (before, after) = bodies(&code, &laid)?;
+    let (before, after) = bodies(class, &code, &laid)?;
     let own = format!("L{};", ctor.owner);
     let described = taken.concat();
     let arguments_descriptor = format!("({own}{described}){OBJECT_ARRAY}");

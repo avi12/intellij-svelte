@@ -1,6 +1,6 @@
 //! The names the rewrite and the host's runtime (`host/src/hot`) agree on.
 
-/// Never rewritten: what holds the state cannot keep its own in itself.
+/// Its fields are never rewritten: what holds the state cannot keep its own in itself.
 pub(super) const RUNTIME_PACKAGE: &str = "com/avi12/intellijsvelte/dev/hot/";
 pub(super) const SLOT_CLASS: &str = "com/avi12/intellijsvelte/dev/hot/HotSlot";
 pub(super) const SLOT_DESCRIPTOR: &str = "Lcom/avi12/intellijsvelte/dev/hot/HotSlot;";
@@ -13,6 +13,20 @@ pub(super) const GROUPS_CLASS: &str = "com/avi12/intellijsvelte/dev/hot/HotGroup
 pub(super) const INSTANCES_CLASS: &str = "com/avi12/intellijsvelte/dev/hot/HotInstances";
 /// What makes the object of a constructor the running class has no slot for.
 pub(super) const CONSTRUCTORS_CLASS: &str = "com/avi12/intellijsvelte/dev/hot/HotConstructors";
+/// What appends the constants a build added to an enum.
+pub(super) const ENUM_CLASS: &str = "com/avi12/intellijsvelte/dev/hot/HotEnum";
+/// The source names, in the runtime's package, of what defines a moved body or makes its object.
+const BOOTSTRAP_NAMES: [&str; 3] = ["HotMethod", "Dispatch", "HotConstructors"];
+
+/// Whether `class` is part of reaching a moved method, so that one moved out of it would need
+/// itself to be reached. The rest of the runtime moves its methods as the plugin's classes do.
+pub(super) fn is_bootstrap(class: &str) -> bool {
+    class.strip_prefix(RUNTIME_PACKAGE).is_some_and(|simple| {
+        let outer = simple.split_once('$').map_or(simple, |(outer, _)| outer);
+        BOOTSTRAP_NAMES.contains(&outer.strip_suffix("Kt").unwrap_or(outer))
+    })
+}
+
 /// The class attribute listing the statements that moved, which the JVM ignores.
 pub(super) const GROUPS_ATTRIBUTE: &str = "IntellijSvelteHotGroups";
 /// The one field a rewritten class holds its state in.
@@ -29,6 +43,21 @@ const FNV_PRIME: u32 = 0x0100_0193;
 /// new one, and no generated class ever changes shape.
 pub(super) fn accessor(owner: &str, field: &str, descriptor: &str) -> String {
     format!("{owner}{GENERATED_MARK}{field}${:08x}", hash(descriptor))
+}
+
+/// The class that appends the added constants of `owner` to its values.
+pub(super) fn join(owner: &str) -> String {
+    format!("{owner}{GENERATED_MARK}constants")
+}
+
+/// The class that reads one added constant of an enum.
+pub(super) fn constant(owner: &str, name: &str) -> String {
+    format!("{owner}{GENERATED_MARK}c${name}")
+}
+
+/// The `when` tables of a class as they are over enums that grew, by what they hold.
+pub(super) fn tables(owner: &str, hash: u64) -> String {
+    format!("{owner}{GENERATED_MARK}w${hash:016x}")
 }
 
 /// The class that runs one statement a constructor gained, by what the statement says.

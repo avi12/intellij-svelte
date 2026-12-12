@@ -7,6 +7,7 @@ use crate::jvm::classes::fields::bytecode::class_file::{Attribute, ClassFile, It
 use crate::jvm::classes::fields::bytecode::instructions::{decode, opcodes, Code};
 use crate::jvm::classes::fields::names::GENERATED_MARK;
 use crate::jvm::classes::fields::{rewrite, Rewritten};
+use crate::jvm::classes::hold::split;
 use crate::jvm::classes::jar::Entries;
 
 const OWNER: &str = "p/C";
@@ -25,14 +26,18 @@ struct Declared {
 }
 
 fn built(declared: &[Declared]) -> Entries {
-    let mut class = ClassFile::new(JAVA_21, OWNER, "java/lang/Object").unwrap();
+    built_as(OWNER, declared)
+}
+
+fn built_as(owner: &str, declared: &[Declared]) -> Entries {
+    let mut class = ClassFile::new(JAVA_21, owner, "java/lang/Object").unwrap();
     for method in declared {
         let mut bytes = Vec::new();
         for called in method.calls {
             let index = class
                 .pool
                 .add_method(Reference {
-                    owner: OWNER,
+                    owner,
                     name: called,
                     descriptor: "()V",
                 })
@@ -60,7 +65,7 @@ fn built(declared: &[Declared]) -> Entries {
         };
         class.methods.push(item);
     }
-    Entries::from([(ENTRY.to_owned(), class.write().unwrap())])
+    Entries::from([(format!("{owner}.class"), class.write().unwrap())])
 }
 
 fn methods(result: &Rewritten) -> BTreeSet<String> {
@@ -181,4 +186,39 @@ fn a_first_build_keeps_every_method_in_its_class() {
     let expected = BTreeSet::from(["extra".to_owned(), "run".to_owned()]);
     assert_eq!(methods(&result), expected);
     assert_eq!(called(&result, "run"), Vec::<String>::new());
+}
+
+const ACCESSOR: &str = "access$getCollected$p";
+
+/// A class of the runtime's package, as it runs and as rebuilt with a method it gained: the
+/// accessor the compiler writes when a lambda reads a private property.
+fn gaining_accessor(name: &str) -> (Entries, Entries) {
+    let owner = format!("com/avi12/intellijsvelte/dev/hot/{name}");
+    let plain = built_as(&owner, &[run("run", &[])]);
+    let edited = built_as(&owner, &[run("run", &[ACCESSOR]), helper(ACCESSOR)]);
+    (rewrite(&plain, &Entries::new()).entries, edited)
+}
+
+fn is_moved_out(name: &str) -> bool {
+    let (running, edited) = gaining_accessor(name);
+    let entries = rewrite(&edited, &running).entries;
+    entries.keys().any(|entry| entry.contains(GENERATED_MARK))
+}
+
+#[test]
+fn a_runtime_class_takes_an_added_synthetic_accessor() {
+    let (running, edited) = gaining_accessor("Living");
+
+    let found = split(&running, &edited, true);
+
+    assert!(found.held.is_empty(), "{:?}", found.held);
+    assert!(found.renewed.is_empty(), "{:?}", found.renewed);
+    assert!(is_moved_out("Living"));
+}
+
+#[test]
+fn what_reaches_a_moved_method_keeps_its_own() {
+    for name in ["HotMethod", "HotMethodKt", "Dispatch$picked$1"] {
+        assert!(!is_moved_out(name), "{name}");
+    }
 }

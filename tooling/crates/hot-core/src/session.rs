@@ -37,6 +37,8 @@ pub(crate) struct Session<O> {
     replaced: Vec<(ModuleId, Acceptance)>,
     /// Changed modules the host has not run successfully: the next change sends them again.
     unsettled: BTreeSet<ModuleId>,
+    /// Modules the compiler never answered for: the next change of any file builds them again.
+    unanswered: BTreeSet<ModuleId>,
     /// Inputs compilers named, and imports, that the server has not seen to watching.
     uncovered: Vec<ModuleId>,
     /// The entry never ran, or what runs is broken: only starting over mends it.
@@ -58,6 +60,7 @@ impl<O: Outbox> Session<O> {
             preparing: VecDeque::new(),
             replaced: Vec::new(),
             unsettled: BTreeSet::new(),
+            unanswered: BTreeSet::new(),
             uncovered: Vec::new(),
             is_restart_needed: false,
             has_started: false,
@@ -151,7 +154,11 @@ impl<O: Outbox> Session<O> {
         for id in ids {
             self.store.mark_stale(id);
         }
-        let propagation = self.graph.propagate(ids);
+        // An install may also have moved a package, which changes what other imports resolve to
+        let mut changed = self.store.refresh(true);
+        changed.extend(ids.iter().cloned());
+        let changed: Vec<ModuleId> = changed.into_iter().collect();
+        let propagation = self.graph.propagate(&changed);
         self.announce(propagation)
     }
 
@@ -186,6 +193,7 @@ impl<O: Outbox> Session<O> {
         // once the entry is written again, and until then what changed waits for that
         let removed = self.graph.removed_from_under_the_entry();
         self.graph.release_imports_of_removed(&changed);
+        changed.extend(std::mem::take(&mut self.unanswered));
         changed.retain(|id| !self.graph.is_gone(id));
         let entry = self.graph.entry();
         // A globbing entry reads the same: only its expansion says it has dropped the removed file
@@ -194,21 +202,30 @@ impl<O: Outbox> Session<O> {
             || self.unsettled.contains(entry);
         let is_entry_behind = !removed.is_empty() && !is_entry_new;
         if is_entry_behind {
+            let waiting: Vec<&str> = removed.iter().map(ModuleId::as_str).collect();
+            eprintln!(
+                "hot-core: changes wait until the entry no longer imports {}",
+                waiting.join(", ")
+            );
             self.unsettled.extend(changed);
             return Ok(());
         }
         if changed.is_empty() {
             return Ok(());
         }
-        if std::mem::take(&mut self.is_restart_needed) {
-            let invalidated = self.graph.ids().cloned().collect();
-            return self.announce(Propagation::Restart { invalidated });
-        }
         changed.extend(self.unsettled.iter().cloned());
         self.graph.answer_for_removed(&mut changed);
         self.unsettled.clone_from(&changed);
         let changed: Vec<ModuleId> = changed.into_iter().collect();
-        let propagation = self.graph.propagate(&changed);
+        let propagation = if !std::mem::take(&mut self.is_restart_needed) {
+            self.graph.propagate(&changed)
+        } else if self.has_started {
+            self.graph.restart(&changed)
+        } else {
+            // Nothing ran, so there is nothing to keep
+            let invalidated = self.graph.ids().cloned().collect();
+            Propagation::Restart { invalidated }
+        };
         self.announce(propagation)
     }
 

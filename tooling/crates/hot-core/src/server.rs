@@ -86,11 +86,14 @@ fn run_loop<O: Outbox>(
     let mut last_progress = Instant::now();
     loop {
         // Whatever the last turn built may name files no watched folder holds
-        for file in session.take_uncovered() {
+        let uncovered = session.take_uncovered();
+        if !uncovered.is_empty() {
+            watching.drop_vanished();
+        }
+        for file in uncovered {
             watching.cover(file.as_path());
         }
         let now = Instant::now();
-        session.expire_compiles(now)?;
         // A compile under way has its own, longer limit, which holds back the apply's
         let compile_deadline = session.compile_deadline();
         let is_stuck = compile_deadline.is_none() && now >= last_progress + APPLY_TIMEOUT;
@@ -117,7 +120,8 @@ fn run_loop<O: Outbox>(
             None => events.recv().map_err(|_| RecvTimeoutError::Disconnected),
         };
         match event {
-            Err(RecvTimeoutError::Timeout) => {}
+            // Only once nothing waits to be read: an answer that arrived while this was busy counts
+            Err(RecvTimeoutError::Timeout) => session.expire_compiles(Instant::now())?,
             Err(RecvTimeoutError::Disconnected) | Ok(Event::Host(None)) => return Ok(()),
             Ok(Event::Changed(Delivery { batch, marks })) => {
                 if let Some(batch) = batch {

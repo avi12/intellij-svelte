@@ -1,0 +1,155 @@
+//! What the developer is told in the IDE, and when: a build error only once it lasts, one balloon
+//! that is replaced and clears itself, and a held or internal failure until a later swap makes it moot.
+
+use std::time::{Duration, Instant};
+
+use crate::error::Result;
+use crate::host::failure::{ide_build, Cause, Failure, Ide, NOTICE_TITLE};
+use crate::host::live_apply::{notify, Notice, Timing, TIMING};
+use crate::session::Session;
+
+/// A host that does not read a notice soon is not running, and the console already said it.
+const NOTICE_TIMING: Timing = Timing {
+    receipt: Duration::from_secs(2),
+    ..TIMING
+};
+
+/// How long a build error stays only in the console: a file mid-edit fails for a few seconds and
+/// the next save builds again.
+pub(super) const BUILD_ERROR_DELAY: Duration = Duration::from_secs(10);
+
+/// The build error that stands, and what of it the IDE shows.
+pub(super) struct BuildError {
+    failure: Failure,
+    since: Instant,
+    shown: Option<Failure>,
+}
+
+impl BuildError {
+    /// Whether the balloon is to be raised or updated at `now`.
+    fn is_due(&self, now: Instant) -> bool {
+        let is_lasting = now.saturating_duration_since(self.since) >= BUILD_ERROR_DELAY;
+        is_lasting && self.shown.as_ref() != Some(&self.failure)
+    }
+}
+
+impl Session<'_> {
+    /// Says a failure: the console now, the IDE by what kind it is.
+    pub(super) fn say_failure(&mut self, failure: &Failure) -> Result<()> {
+        let is_failure_cause_cause = failure.cause() == Cause::Transient;
+        if is_failure_cause_cause {
+            eprintln!("{}: {}", failure.title(), failure.build_text());
+            let since = self
+                .build_error
+                .as_ref()
+                .map_or_else(Instant::now, |held| held.since);
+            let shown = self.build_error.take().and_then(|held| held.shown);
+            self.build_error = Some(BuildError {
+                failure: failure.clone(),
+                since,
+                shown,
+            });
+            return Ok(());
+        }
+        let ide = if self.report.plugins_folder.is_some() {
+            Ide::Attached
+        } else {
+            Ide::Sandbox
+        };
+        let text = failure.message(&ide_build(self.report.ide_home.as_deref()), ide);
+        eprintln!("{NOTICE_TITLE}: {text}");
+        let notice = Notice {
+            key: failure.cause().key(),
+            is_clear: false,
+            title: &failure.title(),
+            text: &text,
+        };
+        notify(&self.report.exchange, notice, NOTICE_TIMING)?;
+        self.standing = Some(failure.cause());
+        Ok(())
+    }
+
+    /// Raises the balloon of a build error that has lasted, and updates it when the error changed.
+    pub(super) fn show_lasting_build_error(&mut self) -> Result<()> {
+        let Some(error) = self
+            .build_error
+            .as_ref()
+            .filter(|error| error.is_due(Instant::now()))
+        else {
+            return Ok(());
+        };
+        let failure = error.failure.clone();
+        let notice = Notice {
+            key: Cause::Transient.key(),
+            is_clear: false,
+            title: &failure.title(),
+            text: &failure.build_text(),
+        };
+        notify(&self.report.exchange, notice, NOTICE_TIMING)?;
+        if let Some(error) = self.build_error.as_mut() {
+            error.shown = Some(failure);
+        }
+        Ok(())
+    }
+
+    /// A build that succeeds supersedes its error: the console says so, the balloon goes away.
+    pub(super) fn build_recovered(&mut self) -> Result<()> {
+        let Some(error) = self.build_error.take() else {
+            return Ok(());
+        };
+        println!("Build recovered");
+        if error.shown.is_some() {
+            self.clear_notice(Cause::Transient)?;
+        }
+        Ok(())
+    }
+
+    /// A swap that took the host makes the held or internal failure moot.
+    pub(super) fn clear_standing(&mut self) -> Result<()> {
+        match self.standing.take() {
+            Some(cause) => self.clear_notice(cause),
+            None => Ok(()),
+        }
+    }
+
+    fn clear_notice(&self, cause: Cause) -> Result<()> {
+        let notice = Notice {
+            key: cause.key(),
+            is_clear: true,
+            title: "",
+            text: "",
+        };
+        notify(&self.report.exchange, notice, NOTICE_TIMING)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::host::failure::Reason;
+
+    fn error(shown: Option<Failure>, age: Duration) -> BuildError {
+        BuildError {
+            failure: Failure::new(Reason::FrameworkBuildFailed, "a.ts:1:1 - error"),
+            since: Instant::now().checked_sub(age).unwrap(),
+            shown,
+        }
+    }
+
+    #[test]
+    fn a_build_error_waits_for_the_delay_before_a_balloon() {
+        let young = error(None, Duration::from_secs(1));
+        assert!(!young.is_due(Instant::now()));
+        let lasting = error(None, BUILD_ERROR_DELAY + Duration::from_secs(1));
+        assert!(lasting.is_due(Instant::now()));
+    }
+
+    #[test]
+    fn a_shown_error_is_updated_only_when_it_changed() {
+        let old = BUILD_ERROR_DELAY + Duration::from_secs(1);
+        let same = Failure::new(Reason::FrameworkBuildFailed, "a.ts:1:1 - error");
+        assert!(!error(Some(same), old).is_due(Instant::now()));
+        let other = Failure::new(Reason::FrameworkBuildFailed, "b.ts:2:2 - error");
+        assert!(error(Some(other), old).is_due(Instant::now()));
+    }
+}

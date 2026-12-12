@@ -9,6 +9,9 @@ use serde::Deserialize;
 const BUILD_FILE: &str = "build.txt";
 /// The one refusal of the agent that is no failure.
 const PLUGIN_NOT_LOADED: &str = "pluginNotLoaded";
+mod cause;
+pub(crate) use cause::Cause;
+
 pub(crate) const NOTICE_TITLE: &str = "Hot swap did not happen";
 
 /// The reasons, by the names the host (`dev/compat/SwapFailure.kt`) and the agent
@@ -25,7 +28,6 @@ pub(crate) enum Reason {
     RedefinitionFailed,
     HostSilent,
     ClassesHeld,
-    NewDependencies,
     BuildSettingsChanged,
     DescriptorChanged,
     UserCodeFailed,
@@ -45,7 +47,6 @@ impl Reason {
             Self::RedefinitionFailed => "redefining the classes failed",
             Self::HostSilent => "the running host did not answer",
             Self::ClassesHeld => "some classes cannot be swapped into a running IDE",
-            Self::NewDependencies => "plugin.xml's dependencies changed, which a class could need",
             Self::BuildSettingsChanged => "files read only as the plugin loads changed",
             Self::DescriptorChanged => "the descriptor the IDE read at start is out of date",
             Self::UserCodeFailed => "your Java or Kotlin code did not compile or resolve",
@@ -122,8 +123,14 @@ impl Failure {
         } else {
             "The IDE keeps running the old code."
         };
+        let is_cause_cause_internal = self.cause() == Cause::Internal;
+        let who = if is_cause_cause_internal {
+            "Dev server problem: "
+        } else {
+            ""
+        };
         format!(
-            "{} ({}). IDE build {build}. {kept} To run the updated code: {step}.",
+            "{who}{} ({}). IDE build {build}. {kept} To run the updated code: {step}.",
             self.reason.what(),
             without_colors(&self.detail)
         )

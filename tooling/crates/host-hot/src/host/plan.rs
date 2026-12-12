@@ -4,9 +4,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use crate::contract::{LSP_FOLDER, PLUGIN_XML_FILE, RESOURCES, TEXTMATE_FOLDER, USER_CODE_FOLDER};
-use crate::host::descriptor::{
-    changed_identity, has_same_dependencies, restart_reason, without_dependencies,
-};
+use crate::host::descriptor::{changed_identity, restart_reason, without_dependencies};
 use crate::host::snapshot::{is_applied_script, Host};
 
 /// The folders of the main source set, as `host/build.gradle.kts` puts it together.
@@ -57,8 +55,6 @@ pub(crate) struct Plan {
     pub(crate) changed: Vec<String>,
     /// The files that neither apply live nor swap.
     pub(crate) forced_by: Vec<String>,
-    /// Whether the dependencies plugin.xml declares changed.
-    pub(crate) has_new_dependencies: bool,
     /// The parts of the plugin's identity the IDE keeps showing as they were.
     pub(crate) stale_identity: Vec<&'static str>,
 }
@@ -198,12 +194,10 @@ pub(crate) fn plan(
     can_apply: bool,
 ) -> Plan {
     let changed = changed_files(before, after);
-    let has_new_dependencies = !has_same_dependencies(&before.descriptor, &after.descriptor);
     let made = |action, forced_by| Plan {
         action,
         changed: changed.clone(),
         forced_by,
-        has_new_dependencies,
         stale_identity: changed_identity(&before.descriptor, &after.descriptor),
     };
     if changed.is_empty() {

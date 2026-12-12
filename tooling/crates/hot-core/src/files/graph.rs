@@ -192,6 +192,17 @@ impl ModuleGraph {
         self.settle(None, &changed.iter().collect())
     }
 
+    /// Runs the entry again along with what changed and everything that imports it. Modules the
+    /// change does not touch keep running, and keep what they hold.
+    pub(crate) fn restart(&self, changed: &[ModuleId]) -> Propagation {
+        let walk = self.walk(None, changed.iter().collect(), Climb::ToEntry);
+        let mut invalidated = walk.invalidated;
+        if !invalidated.contains(&self.entry) {
+            invalidated.push(self.entry.clone());
+        }
+        Propagation::Restart { invalidated }
+    }
+
     /// Continues past a module that gave up on its own update.
     pub(crate) fn invalidate(&self, id: &ModuleId) -> Propagation {
         let importers: VecDeque<&ModuleId> = self

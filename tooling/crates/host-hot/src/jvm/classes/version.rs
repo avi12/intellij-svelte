@@ -12,7 +12,7 @@ const MARK: &str = "$$v";
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Renames(BTreeMap<String, u32>);
 
-fn versioned_name(source: &str, version: u32) -> String {
+pub(crate) fn versioned_name(source: &str, version: u32) -> String {
     format!("{source}{MARK}{version}")
 }
 
@@ -43,6 +43,13 @@ impl Renames {
         }
     }
 
+    /// Each renamed class as `p/C`, with the number of the version it now has.
+    pub(crate) fn versions(&self) -> impl Iterator<Item = (&str, u32)> {
+        self.0
+            .iter()
+            .map(|(source, version)| (source.as_str(), *version))
+    }
+
     /// The classes renamed since `before`, with the names they now have.
     pub(crate) fn changed_since<'a>(
         &'a self,
@@ -55,8 +62,9 @@ impl Renames {
     }
 
     /// The text with each source name that stands as a class name, alone or in a descriptor,
-    /// replaced; nothing when none does.
-    fn apply(&self, text: &str) -> Option<String> {
+    /// replaced; nothing when none does. A name in `families` stays wherever an object is told by
+    /// it, and only the classes nested in it are renamed.
+    fn apply(&self, text: &str, families: &BTreeSet<String>) -> Option<String> {
         let mut renamed = text.to_owned();
         for (source, version) in &self.0 {
             let target = versioned_name(source, *version);
@@ -67,7 +75,9 @@ impl Renames {
                 let is_start = written.is_empty() || written.ends_with('L');
                 let is_nested = after.starts_with('$') && !after.starts_with(MARK);
                 let is_end = after.is_empty() || after.starts_with([';', '<']) || is_nested;
-                let is_class_name = is_start && is_end;
+                let is_family = families.contains(source);
+                let is_renamed = !is_family || is_nested;
+                let is_class_name = is_start && is_end && is_renamed;
                 written.push_str(if is_class_name { &target } else { source });
                 rest = after;
             }
@@ -92,7 +102,11 @@ pub(crate) fn current_renames(entries: &Entries) -> Renames {
 }
 
 /// The jar with every renamed class, and every name of one, rewritten.
-pub(crate) fn rename_all(entries: &Entries, renames: &Renames) -> Entries {
+pub(crate) fn rename_all(
+    entries: &Entries,
+    renames: &Renames,
+    families: &BTreeSet<String>,
+) -> Entries {
     entries
         .iter()
         .map(|(entry, bytes)| {
@@ -100,9 +114,9 @@ pub(crate) fn rename_all(entries: &Entries, renames: &Renames) -> Entries {
                 return (entry.clone(), bytes.clone());
             };
             let entry = renames
-                .apply(name)
+                .apply(name, families)
                 .map_or_else(|| entry.clone(), |found| format!("{found}.class"));
-            let rewritten = rewrite_texts(bytes, &|text| renames.apply(text));
+            let rewritten = rewrite_texts(bytes, &|text| renames.apply(text, families));
             (entry, rewritten.unwrap_or_else(|| bytes.clone()))
         })
         .collect()
@@ -116,15 +130,23 @@ mod tests {
     fn a_class_name_is_renamed_alone_nested_and_in_descriptors() {
         let mut renames = Renames::default();
         renames.advance(&BTreeSet::from(["p/C".to_owned()]));
-        assert_eq!(renames.apply("p/C").as_deref(), Some("p/C$$v1"));
-        assert_eq!(renames.apply("p/C$In").as_deref(), Some("p/C$$v1$In"));
         assert_eq!(
-            renames.apply("(Lp/C;I)Lp/C<TT;>;").as_deref(),
+            renames.apply("p/C", &BTreeSet::new()).as_deref(),
+            Some("p/C$$v1")
+        );
+        assert_eq!(
+            renames.apply("p/C$In", &BTreeSet::new()).as_deref(),
+            Some("p/C$$v1$In")
+        );
+        assert_eq!(
+            renames
+                .apply("(Lp/C;I)Lp/C<TT;>;", &BTreeSet::new())
+                .as_deref(),
             Some("(Lp/C$$v1;I)Lp/C$$v1<TT;>;")
         );
-        assert_eq!(renames.apply("p/Cat"), None);
-        assert_eq!(renames.apply("xp/C"), None);
-        assert_eq!(renames.apply("p/C$$v1"), None);
+        assert_eq!(renames.apply("p/Cat", &BTreeSet::new()), None);
+        assert_eq!(renames.apply("xp/C", &BTreeSet::new()), None);
+        assert_eq!(renames.apply("p/C$$v1", &BTreeSet::new()), None);
     }
 
     #[test]

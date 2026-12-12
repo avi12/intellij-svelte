@@ -3,7 +3,7 @@
 
 use std::collections::HashSet;
 
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::files::graph::Propagation;
 use crate::files::store::Load;
 use crate::module_id::ModuleId;
@@ -57,6 +57,10 @@ impl<O: Outbox> Session<O> {
             }
             Err(error) => {
                 eprintln!("hot-core: {error}");
+                if matches!(error, Error::CompileTimeout(_)) {
+                    self.store.mark_stale(id);
+                    self.unanswered.insert(id.clone());
+                }
                 false
             }
         };

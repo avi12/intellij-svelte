@@ -17,23 +17,30 @@ pub(super) struct Layout {
     /// Whether the call is of another constructor of the class.
     pub(super) is_delegating: bool,
     pub(super) parent_descriptor: String,
+    /// Whether the code before the call branches, as Kotlin's constructor of default arguments
+    /// does: its stack map frames then go with that part.
+    pub(super) is_branching_before: bool,
 }
 
 /// Reads where `code` of a constructor of `class` calls the superclass's constructor; nothing
-/// when that cannot be moved: it calls another constructor of the class, or has a branch, a
-/// handler or a stack map frame before the call.
+/// when that cannot be moved: it has a handler before the call, or a branch that does not stay
+/// before the load of the object.
 pub(super) fn layout(class: &ClassFile, code: &Code, descriptor: &str) -> Option<Layout> {
     let instructions = decode(&code.bytes)?;
     let mut depths = Vec::with_capacity(instructions.len());
     let (mut depth, mut open) = (0, 0_usize);
     let mut position = None;
+    let mut furthest = None;
     for (i, instruction) in instructions.iter().enumerate() {
-        let is_branching = instruction
-            .targets()
-            .is_none_or(|targets| !targets.is_empty());
-        let is_stuck = is_branching || instruction.is_terminal();
-        if is_stuck {
+        if instruction.is_terminal() {
             return None;
+        }
+        for target in instruction.targets()? {
+            let is_backward = target <= instruction.offset;
+            if is_backward {
+                return None;
+            }
+            furthest = furthest.max(Some(target));
         }
         depths.push(depth);
         match instruction.opcode {
@@ -76,31 +83,46 @@ pub(super) fn layout(class: &ClassFile, code: &Code, descriptor: &str) -> Option
         .rfind(|(found, place)| found.opcode == opcodes::ALOAD_0 && **place == 0)
         .map(|(found, _)| found.offset)
         .filter(|_| is_empty_below)?;
+    let is_past_receiver = furthest.is_some_and(|target| target > receiver);
+    if is_past_receiver {
+        return None;
+    }
+    let is_branching_before = furthest.is_some();
     let layout = Layout {
+        is_branching_before,
         receiver,
         call: call.offset,
         call_end: call.end(),
         is_delegating,
         parent_descriptor: called.descriptor.to_owned(),
     };
-    is_frameless_until(class, code, descriptor, layout.call_end).then_some(layout)
+    are_frames_movable(class, code, descriptor, &layout).then_some(layout)
 }
 
-/// Whether no stack map frame or handler starts before `end`.
-fn is_frameless_until(class: &ClassFile, code: &Code, descriptor: &str, end: usize) -> bool {
+/// Whether no handler starts before the call, and the stack map frames are all after it, or all
+/// belong to the branches before the load of the object.
+fn are_frames_movable(class: &ClassFile, code: &Code, descriptor: &str, laid: &Layout) -> bool {
     let has_handler = code
         .handlers
         .iter()
-        .any(|handler| usize::from(handler.start) < end);
+        .any(|handler| usize::from(handler.start) < laid.call_end);
     if has_handler {
         return false;
     }
     let Some(table) = class.attribute(&code.attributes, "StackMapTable") else {
-        return true;
+        return !laid.is_branching_before;
     };
     let read = frames::initial(descriptor, &|_| Some(class.this))
         .and_then(|start| frames::read(&table.body, &start));
-    read.is_some_and(|found| found.iter().all(|frame| frame.offset >= end))
+    read.is_some_and(|found| {
+        found.iter().all(|frame| {
+            if laid.is_branching_before {
+                frame.offset <= laid.receiver
+            } else {
+                frame.offset >= laid.call_end
+            }
+        })
+    })
 }
 
 /// One `new C; dup; ..; invokespecial C.<init>` of a method.

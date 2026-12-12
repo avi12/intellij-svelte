@@ -40,6 +40,8 @@ pub(super) struct Constructor<'a> {
     pub(super) depths: Vec<usize>,
     pub(super) code: &'a Code,
     pub(super) frames: Vec<Frame>,
+    /// Whether it is the class initializer, whose first local is not `this`.
+    is_static: bool,
     /// The parameter in each local, with its type and the name it has in the sources.
     parameters: BTreeMap<u16, (String, String)>,
     /// The parameters a field keeps, with what reads each back.
@@ -190,6 +192,17 @@ fn uses_inherited(class: &ClassFile, instructions: &[Instruction<'_>]) -> bool {
         })
 }
 
+/// Whether a local stored before the instruction at `from` is read from there on, which makes both
+/// sides one statement: the array of a `vararg` call is filled one element at a time, with an
+/// empty stack between them.
+fn carries_local(instructions: &[Instruction<'_>], from: usize) -> bool {
+    let (done, rest) = instructions.split_at_checked(from).unwrap_or_default();
+    let written: BTreeSet<u16> = done.iter().filter_map(|found| found.locals().1).collect();
+    rest.iter()
+        .filter_map(|found| found.locals().0)
+        .any(|local| written.contains(&local))
+}
+
 impl Constructor<'_> {
     /// Whether anything jumps into the middle of the statement, or out of it.
     fn check_jumps(&self, start: usize, end: usize) -> Result<(), String> {
@@ -231,7 +244,10 @@ impl Constructor<'_> {
         let mut needed = BTreeMap::new();
         for instruction in instructions {
             let (read, write) = instruction.locals();
-            let missing = read.filter(|local| *local != 0 && !written.contains(local));
+            let missing = read.filter(|local| {
+                let is_this = *local == 0 && !self.is_static;
+                !is_this && !written.contains(local)
+            });
             written.extend(write);
             let Some(local) = missing else {
                 continue;
@@ -259,10 +275,12 @@ impl Constructor<'_> {
             .iter()
             .zip(instructions.iter().skip(1))
             .zip(self.depths.iter().skip(first + 1))
-            .any(|((before, after), depth)| {
+            .enumerate()
+            .any(|(i_before, ((before, after), depth))| {
                 let is_jumped_to = self.frames.iter().any(|frame| frame.offset == after.offset);
                 let is_setup = before.locals().1.is_some() || before.is_terminal();
-                *depth == 0 && !is_setup && !is_jumped_to
+                let is_inside = || carries_local(instructions, i_before + 1);
+                *depth == 0 && !is_setup && !is_jumped_to && !is_inside()
             })
     }
 
@@ -319,6 +337,7 @@ pub(super) fn constructor_of<'a>(
         depths: depths(wanted, &instructions, &frames).ok_or_else(unreadable)?,
         kept: kept_parameters(wanted, &instructions),
         parameters: parameter_locals(descriptor, &names).ok_or_else(unreadable)?,
+        is_static: wanted.is_static,
         instructions,
         code,
         frames,

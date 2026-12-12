@@ -72,7 +72,7 @@ impl Session<'_> {
             is_code_old: waiting.is_some(),
             renewed: &renewed,
         };
-        self.apply_live(&changes, Instant::now())?;
+        self.apply_live(&changes, Instant::now(), waiting.as_ref())?;
         waiting.map_or(Ok(()), |failure| self.say_pending(failure))
     }
 

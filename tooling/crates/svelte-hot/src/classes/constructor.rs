@@ -1,5 +1,7 @@
 //! Each constructor statement runs under a mark, and the class says when an instance is made.
 
+use std::collections::HashSet;
+
 use oxc::ast::ast::{
     AssignmentTarget, Class, ClassElement, Expression, FormalParameters, Function, FunctionBody,
     MethodDefinitionKind, Statement,
@@ -9,6 +11,7 @@ use oxc::syntax::operator::AssignmentOperator;
 
 use crate::classes::literal::literal;
 use crate::classes::rewrite::Rewrite;
+use crate::classes::scope::{declared_by, mentions, vars_of};
 use crate::classes::search::{returns, statement_uses_super};
 use crate::classes::HELPER;
 
@@ -29,17 +32,6 @@ impl Line<'_, '_> {
             return false;
         };
         matches!(call.callee, Expression::Super(_))
-    }
-
-    fn is_declaration(self) -> bool {
-        matches!(
-            self.statement,
-            Some(
-                Statement::VariableDeclaration(_)
-                    | Statement::FunctionDeclaration(_)
-                    | Statement::ClassDeclaration(_)
-            )
-        )
     }
 
     /// Whether it only works inside the constructor, so nothing can run again.
@@ -76,8 +68,8 @@ fn assigned_name(rewrite: &Rewrite<'_, '_, '_>, line: Line<'_, '_>) -> Option<St
     match &assignment.left {
         AssignmentTarget::PrivateFieldExpression(member) => {
             let is_own = matches!(member.object, Expression::ThisExpression(_));
-            let constant = rewrite.privates.get(member.field.name.as_str())?;
-            is_own.then(|| format!("#{constant}"))
+            let name = rewrite.privates.unit_name(member.field.name.as_str())?;
+            is_own.then_some(name)
         }
         AssignmentTarget::StaticMemberExpression(member) => {
             let is_own = matches!(member.object, Expression::ThisExpression(_));
@@ -87,10 +79,52 @@ fn assigned_name(rewrite: &Rewrite<'_, '_, '_>, line: Line<'_, '_>) -> Option<St
     }
 }
 
+fn declared_in<'a>(lines: &[Line<'_, 'a>]) -> HashSet<&'a str> {
+    let statements = lines.iter().filter_map(|line| line.statement);
+    statements.flat_map(declared_by).collect()
+}
+
+fn any_mentions(lines: &[Line<'_, '_>], names: &HashSet<&str>) -> bool {
+    let mut statements = lines.iter().filter_map(|line| line.statement);
+    statements.any(|statement| mentions(statement, names))
+}
+
+/// Whether moving `rest` into functions of their own would cut a name off from what mentions it:
+/// `head` (up to `super(...)`) stays in the constructor, and a `var` that repeats a parameter would
+/// become a second variable.
+fn is_split_by_scope(
+    parameters: &FormalParameters<'_>,
+    head: &[Line<'_, '_>],
+    rest: &[Line<'_, '_>],
+) -> bool {
+    let is_shared =
+        any_mentions(head, &declared_in(rest)) || any_mentions(rest, &declared_in(head));
+    if is_shared {
+        return true;
+    }
+    let rest_rest = parameters.rest.iter().map(|rest| &rest.rest.argument);
+    let patterns = parameters.items.iter().map(|item| &item.pattern);
+    let taken: HashSet<&str> = patterns
+        .chain(rest_rest)
+        .flat_map(|pattern| pattern.get_binding_identifiers())
+        .map(|id| id.name.as_str())
+        .collect();
+    rest.iter()
+        .filter_map(|line| line.statement)
+        .flat_map(vars_of)
+        .any(|name| taken.contains(name))
+}
+
 /// The statements after `super(...)`, in the runs that can run again on their own.
 fn runs_of<'l, 'b, 'a>(lines: &'l [Line<'b, 'a>]) -> Vec<&'l [Line<'b, 'a>]> {
-    let first = lines.iter().position(|line| line.is_declaration());
-    // What declares a name stays with everything that may read it
+    let declared = declared_in(lines);
+    // What declares a name stays with everything that mentions it: a closure written before the
+    // declaration, or a call of a hoisted function, as much as what comes after
+    let first = lines.iter().position(|line| {
+        line.statement.is_some_and(|statement| {
+            !declared_by(statement).is_empty() || mentions(statement, &declared)
+        })
+    });
     let (alone, together) = lines.split_at(first.unwrap_or(lines.len()));
     let mut runs: Vec<_> = alone.chunks(1).collect();
     if !together.is_empty() {
@@ -145,8 +179,9 @@ pub(super) fn wrap_constructor(
     let lines = lines_of(body);
     let super_call = lines.iter().position(|line| line.is_super_call());
     let after_super = super_call.map_or(0, |found| found + 1);
-    let rest = lines.get(after_super..).unwrap_or_default();
-    let is_marked = !rest.iter().any(|line| line.is_bound_to_constructor());
+    let (head, rest) = lines.split_at_checked(after_super).unwrap_or_default();
+    let is_marked = !rest.iter().any(|line| line.is_bound_to_constructor())
+        && !is_split_by_scope(&constructor.params, head, rest);
     let runs = if is_marked { runs_of(rest) } else { Vec::new() };
     let mut marks = Vec::new();
     for run in runs {

@@ -41,17 +41,14 @@ impl Classes {
 }
 
 /// Why no class of this change may be swapped at all, before anything is tried.
-fn blocked_by(plan: &Plan, is_attached: bool) -> Option<Failure> {
+fn blocked_by(plan: &Plan) -> Option<Failure> {
     match &plan.action {
         Action::Restart { reason } => Some(Failure::new(Reason::DescriptorChanged, reason.clone())),
         Action::Pending => Some(Failure::new(
             Reason::BuildSettingsChanged,
             plan.forced_by.join(", "),
         )),
-        // A sandbox's jar depends optionally on every plugin with points, so it is linked already
-        _ if is_attached && plan.has_new_dependencies => {
-            Some(Failure::new(Reason::NewDependencies, "plugin.xml"))
-        }
+        // A new dependency blocks nothing: the host links it into its class loader as it applies
         _ => None,
     }
 }
@@ -179,7 +176,7 @@ impl Session<'_> {
         {
             return Ok(());
         }
-        let blocked = blocked_by(plan, is_attached);
+        let blocked = blocked_by(plan);
         let classes = match &blocked {
             Some(failure) => Classes::Waiting(failure.clone(), BTreeMap::new()),
             None if !plan.has_code() => Classes::Arrived(BTreeMap::new()),
@@ -204,7 +201,8 @@ impl Session<'_> {
             renewed: &renewed,
         };
         let is_moved = waiting.as_ref().is_some_and(Failure::is_host_moved);
-        let is_applied = !is_to_apply || is_moved || self.apply_live(&changes, started)?;
+        let is_applied =
+            !is_to_apply || is_moved || self.apply_live(&changes, started, waiting.as_ref())?;
         match waiting {
             Some(failure) => {
                 self.say_pending(failure)?;

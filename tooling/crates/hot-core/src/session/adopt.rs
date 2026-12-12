@@ -29,6 +29,8 @@ impl<O: Outbox> Session<O> {
                 Ok(Load::Compile { input, pending }) => {
                     waiting.insert(self.submit(Waiter::Adoption, &input, pending)?);
                 }
+                // A file moved or deleted while the host ran its module: nothing to build
+                Err(_) if !module.id.as_path().exists() => {}
                 // The next change sends it again
                 Err(error) => {
                     eprintln!("hot-core: {error}");

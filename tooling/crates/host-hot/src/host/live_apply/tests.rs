@@ -93,3 +93,15 @@ fn the_console_line_counts_what_was_registered_and_removed() {
         "Applied live in 4.5 s: 2 registered, 1 removed"
     );
 }
+
+#[test]
+fn a_clear_notice_is_written_with_the_field_names_the_host_reads() {
+    let notice = Notice {
+        key: "transient",
+        is_clear: true,
+        title: "",
+        text: "",
+    };
+    let json = serde_json::to_string(&notice).unwrap();
+    assert!(json.contains("\"isClear\":true"), "{json}");
+}

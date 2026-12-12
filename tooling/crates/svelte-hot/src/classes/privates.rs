@@ -15,6 +15,8 @@ struct Private<'a> {
     name: &'a str,
     /// The constant that holds its symbol.
     constant: String,
+    /// The expression that makes the symbol.
+    symbol: String,
 }
 
 /// The private names of a class, in the order declared.
@@ -28,12 +30,17 @@ impl Privates<'_> {
         found.map(|private| private.constant.as_str())
     }
 
+    /// What a unit says it sets: `#`, then the symbol's expression, which the registry reads at
+    /// run time, where the constant is out of its reach.
+    pub(super) fn unit_name(&self, name: &str) -> Option<String> {
+        let found = self.0.iter().find(|private| private.name == name);
+        found.map(|private| format!("#{}", private.symbol))
+    }
+
     /// The declarations of the constants, on one line.
-    pub(super) fn declarations(&self, key: &str) -> serde_json::Result<String> {
-        let declare = |private: &Private<'_>| {
-            let symbol = symbol_of(&format!("{key}#{}", private.name))?;
-            Ok(format!("const {} = {symbol};", private.constant))
-        };
+    pub(super) fn declarations(&self) -> String {
+        let declare =
+            |private: &Private<'_>| format!("const {} = {};", private.constant, private.symbol);
         self.0.iter().map(declare).collect()
     }
 }
@@ -50,9 +57,9 @@ fn key_of<'b, 'a>(member: &'b ClassElement<'a>) -> Option<&'b PropertyKey<'a>> {
 /// Rewrites every private name of the class, in its declarations and uses, to its symbol.
 pub(super) fn open_privates<'a>(
     edits: &mut Edits<'_>,
-    class: &str,
+    (class, key): (&str, &str),
     body: &ClassBody<'a>,
-) -> Privates<'a> {
+) -> serde_json::Result<Privates<'a>> {
     let mut privates = Privates::default();
     for member in &body.body {
         let Some(PropertyKey::PrivateIdentifier(private)) = key_of(member) else {
@@ -62,7 +69,12 @@ pub(super) fn open_privates<'a>(
         // A getter and a setter share one
         if privates.get(name).is_none() {
             let constant = format!("$$private${class}${name}");
-            privates.0.push(Private { name, constant });
+            let symbol = symbol_of(&format!("{key}#{name}"))?;
+            privates.0.push(Private {
+                name,
+                constant,
+                symbol,
+            });
         }
     }
     let mut opener = Opener {
@@ -70,7 +82,7 @@ pub(super) fn open_privates<'a>(
         privates: &privates,
     };
     opener.visit_class_body(body);
-    privates
+    Ok(privates)
 }
 
 struct Opener<'o, 's, 'a> {

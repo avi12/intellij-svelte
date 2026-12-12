@@ -5,19 +5,18 @@ use std::time::Instant;
 
 use crate::error::Result;
 use crate::host::changes::fingerprint;
-use crate::host::failure::{ide_build, Failure, Ide, Reason, NOTICE_TITLE};
-use crate::host::live_apply::{apply_live, notify, summary, Changes, Notice, Timing, TIMING};
+use crate::host::failure::{Failure, Reason, NOTICE_TITLE};
+use crate::host::live_apply::{apply_live, summary, Changes, TIMING};
 use crate::host::plan::{plan_for_ide, Action};
 use crate::host::snapshot::{self, Host};
 use crate::session::batch::Batch;
 use crate::session::prepare::{self, Prepared};
 use crate::session::Session;
 
-/// A host that does not read a notice soon is not running, and the console already said it.
-const NOTICE_TIMING: Timing = Timing {
-    receipt: std::time::Duration::from_secs(2),
-    ..TIMING
-};
+/// Whether applying an edit may show a balloon: not when the edit has a failure that is shown.
+const fn is_balloon_due(waiting: Option<&Failure>) -> bool {
+    waiting.is_none()
+}
 
 /// Whether a framework that did not build now does.
 fn forget_framework_failure(said: &mut Option<Failure>) -> bool {
@@ -30,9 +29,11 @@ impl Session<'_> {
         let script = self.report.framework.build_script.clone();
         let mut is_framework_fixed = false;
         if let Some(script) = script.filter(|_| batch.is_framework_edited) {
-            match prepare::framework(self.options, self.priority, &script) {
-                Some(failure) => self.say_pending(failure)?,
-                None => is_framework_fixed = forget_framework_failure(&mut self.said_pending),
+            if let Some(failure) = prepare::framework(self.options, self.priority, &script) {
+                self.say_pending(failure)?;
+            } else {
+                is_framework_fixed = forget_framework_failure(&mut self.said_pending);
+                self.build_recovered()?;
             }
         }
         // Taken even when the host is rebuilt anyway, so the next batch compares with this one
@@ -50,21 +51,28 @@ impl Session<'_> {
     }
 
     /// Has the running host apply the changed files, and prints what it did; false when the IDE
-    /// keeps what it had, which the developer was told.
-    pub(super) fn apply_live(&self, changes: &Changes<'_>, started: Instant) -> Result<bool> {
+    /// keeps what it had, which the developer was told, unless `waiting` is the failure of the same
+    /// edit that they are told of anyway: one balloon for an edit, not one for each thing that
+    /// failed.
+    pub(super) fn apply_live(
+        &mut self,
+        changes: &Changes<'_>,
+        started: Instant,
+        waiting: Option<&Failure>,
+    ) -> Result<bool> {
         let mut on_waiting = || println!("The IDE applies the edit once its open dialog closes");
         let exchange = &self.report.exchange;
         let answered = apply_live(exchange, changes, &mut on_waiting, TIMING)?;
         let Some(applied) = answered else {
             let detail = "if the IDE is still starting, it reads the edit as it loads";
-            self.say_failure(&Failure::new(Reason::HostSilent, detail))?;
+            self.tell(&Failure::new(Reason::HostSilent, detail), waiting)?;
             return Ok(false);
         };
         for error in &applied.errors {
             eprintln!("  {error}");
         }
         if let Some(failure) = &applied.failure {
-            self.say_failure(failure)?;
+            self.tell(failure, waiting)?;
             return Ok(false);
         }
         println!("{}", summary(&applied, started.elapsed()));
@@ -74,20 +82,13 @@ impl Session<'_> {
         Ok(true)
     }
 
-    /// Says in the console and in the IDE why the old code still runs, and what to do.
-    pub(super) fn say_failure(&self, failure: &Failure) -> Result<()> {
-        let ide = if self.report.plugins_folder.is_some() {
-            Ide::Attached
-        } else {
-            Ide::Sandbox
-        };
-        let text = failure.message(&ide_build(self.report.ide_home.as_deref()), ide);
-        eprintln!("{NOTICE_TITLE}: {text}");
-        let notice = Notice {
-            title: NOTICE_TITLE,
-            text: &text,
-        };
-        notify(&self.report.exchange, notice, NOTICE_TIMING)
+    /// Says a failure of applying: in the IDE too, unless `waiting` is told there already.
+    fn tell(&mut self, failure: &Failure, waiting: Option<&Failure>) -> Result<()> {
+        if is_balloon_due(waiting) {
+            return self.say_failure(failure);
+        }
+        eprintln!("{NOTICE_TITLE}: {}", failure.detail);
+        Ok(())
     }
 
     /// The IDE now runs `host`.
@@ -95,6 +96,9 @@ impl Session<'_> {
         self.running = host;
         self.attempted = None;
         self.said_pending = None;
+        if let Err(error) = self.clear_standing() {
+            eprintln!("A notification could not be cleared: {error}");
+        }
     }
 
     /// Says what waits, once for as long as it stays the same.
@@ -116,6 +120,7 @@ impl Session<'_> {
                 // The code builds again: the same error later is news
                 self.said_pending
                     .take_if(|said| said.reason == Reason::UserCodeFailed);
+                self.build_recovered()?;
                 report
             }
             Prepared::UserCode(failure) => {
@@ -130,6 +135,10 @@ impl Session<'_> {
         println!("  Prepare: {:.1} s", prepared.elapsed().as_secs_f64());
         self.report.sources = report.sources;
         self.report.non_dynamic_points = report.non_dynamic_points;
+        self.report.watch_folders = report.watch_folders;
+        // Over the old ones: a regeneration does not know what only the run's start does, such as
+        // the test IDE
+        self.report.properties.extend(report.properties);
         let after = snapshot::read(&self.report.host_directory);
         let is_tried = self
             .attempted
@@ -154,7 +163,10 @@ impl Session<'_> {
             );
         }
         match &plan.action {
-            Action::None => self.said_pending = None,
+            Action::None => {
+                self.said_pending = None;
+                self.clear_standing()?;
+            }
             Action::Live => {
                 self.took(after);
                 println!(
@@ -176,7 +188,8 @@ impl Session<'_> {
                     is_code_old: false,
                     renewed: &unchanged,
                 };
-                let is_taken = self.is_host_running() && self.apply_live(&changes, started)?;
+                let is_taken =
+                    self.is_host_running() && self.apply_live(&changes, started, None)?;
                 if is_taken {
                     self.took(after);
                 } else if self.report.plugins_folder.is_some() {
@@ -200,6 +213,14 @@ impl Session<'_> {
 mod tests {
     use crate::host::failure::{Failure, Reason};
     use crate::session::reload::forget_framework_failure;
+    use crate::session::reload::is_balloon_due;
+
+    #[test]
+    fn an_edit_with_a_failure_to_show_gets_one_balloon() {
+        let held = Failure::new(Reason::ClassesHeld, "p.A");
+        assert!(is_balloon_due(None));
+        assert!(!is_balloon_due(Some(&held)));
+    }
 
     #[test]
     fn a_framework_that_builds_again_has_the_refused_host_prepared() {

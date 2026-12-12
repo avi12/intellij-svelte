@@ -3,33 +3,30 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
+use tool_folders::TOOL_FOLDERS;
+
 use crate::host::changes::Edits;
 use crate::report::{Report, RestartInput};
 use crate::watch::content::Change;
 use crate::watch::Tree;
 
-/// Folders of a project that hold no source of the plugin.
-const NOT_WATCHED: [&str; 7] = [
-    "node_modules",
-    ".git",
-    ".idea",
-    "dist",
-    "build",
-    ".gradle",
-    ".kotlin",
-];
+/// Folders of a project that hold no source of the plugin, besides the tools' own.
+const NOT_WATCHED: [&str; 3] = [".idea", "dist", "build"];
 /// The host's tests are not part of the plugin, so editing one builds nothing.
 const HOST_NOT_WATCHED: [&str; 1] = ["test"];
-/// What cargo writes is no source of an addon.
-const NATIVE_NOT_WATCHED: [&str; 1] = ["target"];
 /// What the framework's build does not take.
-const FRAMEWORK_NOT_WATCHED: [&str; 2] = ["fixtures", "node_modules"];
+const FRAMEWORK_NOT_WATCHED: [&str; 1] = ["fixtures"];
 const TEST_SUFFIX: &str = ".test.ts";
 
+/// A watched tree, which never counts the tools' folders, nor those in `ignored`.
 fn tree(path: &Path, ignored: &[&str]) -> Tree {
     Tree {
         path: path.to_path_buf(),
-        ignored: ignored.iter().map(ToString::to_string).collect(),
+        ignored: TOOL_FOLDERS
+            .iter()
+            .chain(ignored)
+            .map(ToString::to_string)
+            .collect(),
     }
 }
 
@@ -68,12 +65,12 @@ impl Trees {
             .framework
             .native_sources
             .iter()
-            .map(|source| tree(source, &NATIVE_NOT_WATCHED))
+            .map(|source| tree(source, &[]))
             .collect();
         let restart: Vec<(Tree, RestartInput)> = report
             .restart_inputs
             .iter()
-            .map(|input| (tree(&input.path, &["target"]), input.clone()))
+            .map(|input| (tree(&input.path, &[]), input.clone()))
             .collect();
         let all = plugin
             .iter()
@@ -91,6 +88,19 @@ impl Trees {
             native,
             restart,
         }
+    }
+
+    /// Counts the folders the plugin came to import from since the trees were made, and returns
+    /// those.
+    pub(super) fn add_plugin_folders(&mut self, folders: &[PathBuf]) -> Vec<Tree> {
+        let added: Vec<Tree> = folders
+            .iter()
+            .filter(|folder| !self.plugin.iter().any(|known| known.path == **folder))
+            .map(|folder| tree(folder, &NOT_WATCHED))
+            .collect();
+        self.plugin.extend_from_slice(&added);
+        self.all.extend_from_slice(&added);
+        added
     }
 }
 

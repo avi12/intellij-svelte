@@ -31,9 +31,12 @@ impl Style<'_> {
         if let Some(public) = target.strip_prefix('/') {
             return Some(format!("{}/{public}", self.origin));
         }
-        let file = self.folder.join(target.trim_start_matches("./"));
+        // A query or fragment, as a font's `?hash` or `#iefix`, is no part of the file's name
+        let end = target.find(['?', '#']).unwrap_or(target.len());
+        let (path, suffix) = target.split_at(end);
+        let file = self.folder.join(path.trim_start_matches("./"));
         let file = encode(&slashed(&file));
-        Some(format!("{}{FILES}{file}", self.origin))
+        Some(format!("{}{FILES}{file}{suffix}", self.origin))
     }
 
     /// The CSS with every `url()` made absolute.
@@ -159,6 +162,19 @@ mod tests {
             style.rewrite_urls(css),
             "a{b:url(\"http://localhost:1/@file//p/styles/x.png\")} \
              c{d:url(\"http://localhost:1/y.png\")} e{f:url(data:,z)}"
+        );
+    }
+
+    #[test]
+    fn a_query_or_fragment_stays_outside_the_file_name() {
+        let style = Style {
+            origin: "http://localhost:1",
+            folder: Path::new("/p"),
+        };
+        assert_eq!(
+            style.rewrite_urls("a{b:url(x.ttf?9a)} c{d:url(y.svg#z)}"),
+            "a{b:url(\"http://localhost:1/@file//p/x.ttf?9a\")} \
+             c{d:url(\"http://localhost:1/@file//p/y.svg#z\")}"
         );
     }
 

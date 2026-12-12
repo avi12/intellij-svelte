@@ -5,9 +5,11 @@ use crate::jvm::classes::fields::bytecode::class_file::{Attribute, ClassFile, It
 use crate::jvm::classes::fields::bytecode::instructions::{opcodes, Code};
 use crate::jvm::classes::fields::names::{SLOT_CLASS, SLOT_DESCRIPTOR};
 
+mod enums;
 mod groups;
 mod life;
 
+pub(super) use enums::{constant_class, join_class};
 pub(super) use groups::{check_class, group_class};
 pub(super) use life::{life_class, LateField, Life};
 
