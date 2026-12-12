@@ -268,8 +268,9 @@ impl Grown {
     }
 
     /// A `when` table as the sources have it, reading the added constants where they now are, with
-    /// the name that says what it holds; nothing for a class that is no table over a grown enum.
-    fn table(&self, entry: &str, bytes: &[u8]) -> Option<(String, Vec<u8>)> {
+    /// the name that says what it holds; nothing for a class that is no table, or is one the
+    /// running class already is: a table over a grown enum, or one that lost or gained a mapping.
+    fn table(&self, entry: &str, bytes: &[u8], running: &Entries) -> Option<(String, Vec<u8>)> {
         let name = class_name(entry)?;
         if !name.ends_with(TABLES_SUFFIX) {
             return None;
@@ -280,7 +281,11 @@ impl Grown {
             .iter()
             .filter(|(owner, _)| types.contains(*owner))
             .collect();
-        if over.is_empty() {
+        let is_reshaped = running
+            .get(entry)
+            .is_some_and(|before| physical_fields(before) != physical_fields(bytes));
+        let is_unchanged = over.is_empty() && !is_reshaped;
+        if is_unchanged {
             return None;
         }
         let mut class = ClassFile::read(bytes)?;
@@ -300,7 +305,9 @@ impl Grown {
     pub(super) fn renew_tables(&self, built: &Entries, running: &Entries, entries: &mut Entries) {
         let tables: BTreeMap<&str, (String, Vec<u8>)> = built
             .iter()
-            .filter_map(|(entry, bytes)| Some((class_name(entry)?, self.table(entry, bytes)?)))
+            .filter_map(|(entry, bytes)| {
+                Some((class_name(entry)?, self.table(entry, bytes, running)?))
+            })
             .collect();
         let renewed: BTreeMap<String, String> = tables
             .iter()
