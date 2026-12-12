@@ -16,8 +16,8 @@ function propertyTable() {
   return ["| Property | Value | Effect |", "| --- | --- | --- |", ...lines].join("\n");
 }
 
-test("the README lists exactly the properties the registry supports", () => {
-  const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+test("the styling guide lists exactly the properties the registry supports", () => {
+  const readme = readFileSync(new URL("../../docs/guide/styling.md", import.meta.url), "utf8").replaceAll("\r\n", "\n");
   const table = /<!-- css-properties:start -->\n([\s\S]*?)\n<!-- css-properties:end -->/u.exec(readme)?.[1];
   assert.equal(table, propertyTable());
 });

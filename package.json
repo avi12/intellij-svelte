@@ -46,6 +46,7 @@
     "!tooling/crates/*/tests",
     "native/prebuilt",
     "README.md",
+    "docs/guide",
     "web-types.json",
     "css-data.json",
     "LICENSE",

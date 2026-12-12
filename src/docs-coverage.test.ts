@@ -5,6 +5,8 @@ import test from "node:test";
 
 import typescript from "typescript";
 
+import { guideFiles } from "#scripts/api-doc/guides.ts";
+
 // Quick Documentation (Ctrl+Q) is what a plugin author reads: every public function and prop carries a JSDoc, and
 // every concept the IntelliJ Platform names links to its page of the Plugin SDK docs.
 
@@ -144,8 +146,8 @@ test("every public option of an entrypoint, the config and a notification has a 
   assert.deepEqual([...missing, ...notificationMissing], []);
 });
 
-test("the README names every define function", () => {
-  const readme = readFileSync("README.md", "utf8");
+test("the guides name every define function", () => {
+  const readme = ["README.md", ...guideFiles()].map(file => readFileSync(file, "utf8")).join("\n");
   const missing = DEFINE_FILES.flatMap(file => sdkLinksIn(file)).filter(name => !readme.includes(`${name}(`));
   assert.deepEqual(missing, []);
 });

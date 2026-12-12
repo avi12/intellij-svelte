@@ -1,0 +1,184 @@
+# Editor features and languages
+
+Language features, languages with and without code, and run configurations
+
+## Language features
+
+The language and editor kinds are **providers** (diagnostics, inlays, completion, hover, references, intentions,
+folding, line markers and editor banners): each names the files it covers with `filePatterns` and answers for one file at a
+time, from its text alone
+
+```ts
+// entrypoints/todo.diagnostics.ts
+import { defineDiagnostics } from "intellij-svelte/entrypoints";
+import { matchRanges } from "intellij-svelte/language";
+
+export const diagnostics = defineDiagnostics({
+  filePatterns: ["*.md"],
+  run: ({ text }) =>
+    matchRanges({ text, pattern: /TODO/ }).map(({ start, end }) => ({ start, end, message: "A todo is left" }))
+});
+```
+
+`<name>.typing.ts` (`defineTypingRules(...)`): `autoClosingPairs`, `replacements` and `onEnterRules` run inside the IDE,
+so a keystroke never waits for Node. `onTyped(event, signal)` runs afterwards and returns text edits; they are dropped
+when the document changed meanwhile, and `signal` aborts at the next keystroke.
+
+An icon provider (`defineIconProvider(...)`) is never waited for: the IDE paints its own icon until `run` answers, then
+keeps the answer until the file is saved or `refreshProviders("icons")` is called. A completion item may say its
+`priority`: higher rows come first.
+
+`<name>.inline-completion.ts` (`defineInlineCompletion(...)`) shows ghost text: `run(request, signal)` returns the text,
+nothing, or an async iterable of its pieces. It is asked once typing pauses for `debounceMs` (150 unless it says), and
+`signal` aborts when the user types on or dismisses the suggestion, so hand it to `fetch`
+
+`<name>.previews.ts` (`defineEditorPreviews(...)`) draws inside the editor: a picture, a colour square or characters
+beside a range, a styled range (background, gutter icon, error stripe mark) and a hover. `find` answers for a document;
+redrawing as the user types, after `onDidChange`, and on a hot swap is done for you, and `onPreviews` hands over a
+controller to turn them off, clear or refresh them ([API.md](../../API.md#previews-inside-the-editor))
+
+`<name>.folding.ts` (`defineFolding(...)`) gives ranges to fold, `<name>.markers.ts` (`defineMarkers(...)`) gutter
+icons with where a click leads, and `<name>.banner.ts` (`defineBanner(...)`) a message with actions above the editor
+
+The IDE never waits for a provider on the UI thread, and a provider that fails is reported once in the log
+Under `dev`, a provider added, edited or removed applies at once, in the same Node process
+The options of each kind, what `run` gets and returns, and what references can and cannot do are in [API.md](../../API.md#language-features)
+
+An index (`<name>.index.ts`) keeps every match of its patterns under the text of the `key` group, so
+`queryIndex("<name>", key)` answers with `{ key, path, start, end }` without opening a file. The patterns run in the
+IDE as it indexes, so the build rewrites them for Java and refuses what Java reads differently (backreferences, a
+lookbehind with no longest length, escaped letters).
+
+A tree decorator (`<name>.tree.ts`) answers `{ badge, color, tooltip, icon, isHidden }` for a file or folder of the
+project view. The IDE draws without waiting and redraws as answers arrive; a file is asked about again once its
+content changes, and `refreshProviders("tree")` asks about all of them.
+
+`children(node)` puts nodes under a file or folder: `{ label, children }` groups, `{ path }` is that file or folder
+(moved into the group when it stood beside it), `{ label, path }` is a node of your own that opens the file. Labels
+are unique among the nodes beside each other. A folder is asked again as files are added, removed or renamed in it.
+
+An injection (`<name>.injection.ts`) gives the text of its pattern's `code` group another language, where that text
+stands inside a string or comment of the file. The pattern runs in the IDE, rewritten for Java as an index's is.
+
+## Languages without code
+
+A language is data in the config; `{ id, fileExtensions }` alone is a whole one, and a TextMate grammar or a language
+server adds highlighting and intelligence
+
+```ts
+languages: [{ id: "Toy", fileExtensions: ["toy"], lineComment: "#", textMateGrammar: "syntaxes/toy.tmLanguage.json" }];
+```
+
+All keys are in [API.md](../../API.md#languages-without-code); `examples/language-data` is a language, a theme, a live
+template and a keymap with no code
+
+### A language with its own parser
+
+`grammar` gives a language a lexer, a parser and a PSI syntax tree, in place of `textMateGrammar`: highlighting,
+syntax errors, folding, the structure view and brace matching, all run by the IDE itself, so typing never waits for
+Node. The words are tree-sitter's; `examples/language-grammar` is a whole small language
+
+```ts
+import { choice, cut, defineGrammar, repeat, seq, TokenColor } from "intellij-svelte/grammar";
+
+export const toy = defineGrammar({
+  tokens: {
+    space: { pattern: /\s+/, isSkipped: true },
+    comment: { pattern: /#.*/, isSkipped: true, color: TokenColor.LINE_COMMENT },
+    number: { pattern: /\d+/, color: TokenColor.NUMBER },
+    name: /[a-z]+/
+  },
+  rules: {
+    file: ref => repeat(ref.statement),
+    statement: ref => seq("let", cut, ref.name, "=", ref.value, ";"),
+    value: ref => choice(ref.number, ref.name)
+  },
+  hidden: ["value"]
+});
+// intellij-svelte.config.ts: languages: [{ id: "Toy", fileExtensions: ["toy"], grammar: toy }]
+```
+
+- Tokens are regular expressions: the longest match wins, then a literal of the rules, then the order written. A lazy
+  quantifier ends the token at its first end; anchors, `\b`, lookarounds and back references are refused
+- Rules: a string is a literal, `seq`, `choice` (the first that matches wins), `repeat`, `repeat1`, `optional`,
+  `operators` for binary operators by precedence. Left recursion is refused at build time
+- `cut` commits: after it a missing part is an error on this node rather than a reason to try something else, and a
+  `repeat` of rules inside skips what starts none of them. The first rule recovers this way without it
+- Every rule but the first makes a node, unless `hidden` lists it; `folds` and `structure` name rules
+- The providers (`<name>.completion.ts` and the rest) receive text; `readSyntaxTree(path)` of `intellij-svelte/ide`
+  gives them the IDE's tree of it
+- `dev` applies every edit live and parses open files again
+
+#### Names, formatting, quotes and colors
+
+More of the same data, each optional; `dev` applies an edit of any of it live
+
+```ts
+defineGrammar({
+  // tokens, rules ...
+  declarations: { function: "name", let: "name" },
+  references: { call: "name", variable: "name" },
+  scopes: ["function", "block"],
+  exports: ["function"],
+  format: { indent: ["block"], spaceAround: ["=", "+"], noSpaceBefore: [",", ";"] },
+  quotes: ['"'],
+  sample: `let area = 2;`
+});
+```
+
+- Every declaration has Safe Delete and renaming in place
+- Every `grammar` language has a page under Editor | Code Style: tabs, indents and the right margin
+- `declarations` and `references` name a rule and the token of its node that is the name: Go to Declaration, Rename,
+  Find Usages and completion of names. A rule that declares or uses a name needs a node of its own, so write
+  `variable: ref => seq(ref.name)` rather than using `ref.name` bare
+- A name is seen in the innermost rule of `scopes` around it, or the whole file; declarations of `exports` at the
+  top of a file are seen from every file of the language (found through the IDE's word index; there are no stubs)
+- `format` is Reformat Code and the indent of Enter: `indent` rules, and `spaceAround`, `spaceBefore`, `spaceAfter`,
+  `noSpaceBefore`, `noSpaceAfter` tokens (literals or token names). What it does not list stays as written
+- `quotes` are typed in pairs; every `grammar` language has a color settings page, showing `sample`
+
+## Run configurations
+
+`<name>.run.ts` adds a type to Run/Debug Configurations. Only `run` is required: it names the program, and its
+output shows in the Run tool window
+
+```ts
+export const runConfiguration = defineRunConfiguration({
+  options: z.object({ script: z.string().default("dev") }),
+  editor: ScriptEditor,
+  run: ({ options }) => ({ command: "npm", args: ["run", options.script] }),
+  producer: { filePatterns: ["package.json"], produce: () => ({ name: "dev" }) }
+});
+```
+
+- `options` are saved with each configuration; every one needs a default
+- `editor` is a Svelte component with `let { options }: RunEditorProps<Options> = $props()`; bind fields to
+  `$options.script`
+- `validate(options)` returns why a configuration cannot run
+- Under `dev`, adding, editing and removing a `.run.ts` file applies live
+
+### Debugging
+
+Add `debug` and the Debug button, breakpoints, stepping, frames, variables and "Evaluate Expression" work. The
+framework speaks the [Debug Adapter Protocol](https://microsoft.github.io/debug-adapter-protocol/), so name your
+language's adapter instead of writing a debugger
+
+```ts
+debug: {
+  filePatterns: ["*.py"],
+  start: ({ options }) => ({
+    adapter: { command: "python", args: ["-m", "debugpy.adapter"] },
+    arguments: { program: options.program }
+  })
+}
+```
+
+- `filePatterns` are the files that take breakpoints
+- `adapter` is `{ command, args }` for a process on stdin and stdout, or `{ port }` for one already listening
+- `request: "attach"` joins a running program; `launch` is the default
+- Conditions go to the adapter; a breakpoint that only logs is a log point
+- Not supported: adapters that ask the client to open child sessions or a terminal (`startDebugging`,
+  `runInTerminal`), data and function breakpoints, setting a variable's value
+- Under `dev`, adding, editing and removing `debug` applies live; a session already running keeps its adapter
+
+See `examples/runner-mini`, whose `public/steps-adapter.mjs` debugs a toy language

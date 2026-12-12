@@ -5,6 +5,7 @@ import test from "node:test";
 
 import { describe, Kind } from "#scripts/api-doc/describe.ts";
 import { documentedNames } from "#scripts/api-doc/documented.ts";
+import { guideFiles } from "#scripts/api-doc/guides.ts";
 import { readPublicApi } from "#scripts/api-doc/model.ts";
 import { sectionsOf, specifierOf } from "#scripts/api-doc/render.ts";
 import { BRIDGE_TYPES_ENTRY } from "#scripts/api-doc/sections.ts";
@@ -77,7 +78,7 @@ test("every name the documents take from a subpath is one it exports", () => {
       return `${specifier}: ${name}`;
     })
   );
-  const missing = ["API.md", "README.md"].flatMap(file =>
+  const missing = ["API.md", "README.md", ...guideFiles()].flatMap(file =>
     documentedNames(readFileSync(file, "utf8"))
       .map(({ specifier, name }) => `${specifier}: ${name}`)
       .filter(documented => !exported.has(documented))
