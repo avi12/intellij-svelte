@@ -1,6 +1,5 @@
 package com.avi12.intellijsvelte.actions
 
-import com.avi12.intellijsvelte.icons.IconSources
 import com.avi12.intellijsvelte.ide.IdeContext
 import com.avi12.intellijsvelte.ide.IdeHandler
 import com.avi12.intellijsvelte.json.JsonNull
@@ -26,7 +25,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import javax.swing.Icon
 import kotlin.coroutines.resume
 
 internal fun stateIn(data: JsonValue): ActionState =
@@ -35,11 +33,8 @@ internal fun stateIn(data: JsonValue): ActionState =
     isVisible = data.member(Field.IS_VISIBLE).booleanOrNull(),
     isSelected = data.member(Field.IS_SELECTED).booleanOrNull(),
     text = data.member(Field.TEXT).stringOrNull(),
-    icon = data.member(Field.ICON).stringOrNull()?.let(::requireIcon)
+    icon = ActionIcons.of(data.member(Field.ICON))
   )
-
-private fun requireIcon(name: String): Icon =
-  IconSources.named(name) ?: IconSources.file(name) ?: error("No such icon: $name")
 
 private fun setState(
   project: Project,

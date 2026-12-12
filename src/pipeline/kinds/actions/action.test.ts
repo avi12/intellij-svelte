@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { fileOf, planActions, PLUGIN_ID, xmlOf } from "./action-fixtures.ts";
-import { ACTION_CLASS, TOGGLE_ACTION_CLASS } from "./action.ts";
+import { ACTION_CLASS, ACTION_ICONS_PROPERTY, TOGGLE_ACTION_CLASS } from "./action.ts";
 import { Keymap } from "./shortcuts.ts";
 
 test("an action with only text and run goes to the Tools menu under the plugin's id and its name", async () => {
@@ -112,4 +112,29 @@ test("an icon file is copied into the plugin's resources and named from there", 
     }),
     (error: Error) => error.message.startsWith(`${fileOf("add")}: the icon "assets/add.txt"`)
   );
+});
+
+test("a picture icon names no file: the host draws it from the properties, by action id", async () => {
+  const glyph = {
+    glyph: {
+      fontFamily: "Segoe Fluent Icons",
+      codePoint: 0xe700
+    }
+  };
+  const plan = await planActions({
+    actions: {
+      menu: {
+        icon: glyph
+      }
+    }
+  });
+  assert.ok(!plan.pluginXml.actions?.[0]?.includes("icon="));
+  assert.deepEqual(plan.hostFiles, {});
+  const pictures: unknown = JSON.parse(plan.hostProperties[ACTION_ICONS_PROPERTY] ?? "[]");
+  assert.deepEqual(pictures, [
+    {
+      id: `${PLUGIN_ID}.menu`,
+      icon: glyph
+    }
+  ]);
 });

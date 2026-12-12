@@ -1,6 +1,7 @@
 import { ideLink } from "#src/ide/connection.js";
 import { publicPath } from "#src/ide/public-files.js";
 import { IDE_ICON_PREFIX } from "#src/ide/ui/icon-source.js";
+import type { LanguageImage } from "#src/protocol/areas/language/document/language-document.js";
 import type { ActionState } from "#src/protocol/areas/ui/actions.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
@@ -40,15 +41,27 @@ export const action = {
     });
   },
   /**
-   * Changes an action's icon: an icon of the IDE, or an `.svg` or `.png` file (relative to `public/`).
+   * Changes an action's icon: an icon of the IDE or an `.svg`/`.png` file (relative to `public/`) as `path`, or a
+   * picture the host draws as `image` (`{ glyph }`, `{ text }`, `{ svg }`, `{ png }`, `{ dataUri }`).
    *
    * @example
    * await action.setIcon({ name: "sync", path: "AllIcons.Actions.Refresh" });
+   * await action.setIcon({ name: "sync", image: { text: "3", fontFamily: "Inter" } });
    */
-  setIcon({ name, path }: { name: string; path: string }) {
+  setIcon(
+    options:
+      | {
+          name: string;
+          path: string;
+        }
+      | {
+          name: string;
+          image: LanguageImage;
+        }
+  ) {
     return setState({
-      name,
-      icon: iconNameOf(path)
+      name: options.name,
+      icon: "path" in options ? iconNameOf(options.path) : options.image
     });
   },
   /**

@@ -7,8 +7,9 @@ import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js";
 import { iconHostFiles, planIcon } from "#src/pipeline/kinds/icon-resource.js";
 import { filePatternsSchema } from "#src/pipeline/kinds/language/language-kind.js";
+import type { imageSchema } from "#src/protocol/areas/language/document/image.js";
 import type { ActionContext, ActionUpdate } from "#src/protocol/areas/ui/actions.js";
-import { actionIdOf } from "#src/protocol/areas/ui/actions.js";
+import { actionIconSchema, actionIdOf } from "#src/protocol/areas/ui/actions.js";
 
 import { ActionGroup, resolveActionGroup } from "./action-groups.ts";
 import type { PlannedGroup } from "./action-groups.ts";
@@ -78,11 +79,12 @@ const actionOptionsSchema = z.object({
    */
   shortcut: shortcutSchema.optional(),
   /**
-   * The `icon` of the action: an icon of the IDE or an `.svg`/`.png` file of the project.
+   * The `icon` of the action: an icon of the IDE, an `.svg`/`.png` file of the project, or a picture (`{ svg }`,
+   * `{ png }`, `{ dataUri }`, `{ glyph }`, `{ text }`) the host draws at the size of an action's icon.
    *
    * @see https://plugins.jetbrains.com/docs/intellij/action-system.html
    */
-  icon: z.string().min(1).optional(),
+  icon: actionIconSchema.optional(),
   /** Whether the action shows a check mark (a toggle action); `run` gets the state as `context.isSelected`. */
   isToggle: z.boolean().default(false),
   /** What the action runs, given where the user was. */
@@ -107,8 +109,9 @@ const actionOptionsSchema = z.object({
  *   drawn; an action that does not fit the place is hidden
  * - `shortcut`: one or several (`"control alt T"`, `["control alt T", "control K, control C"]`), or per keymap
  *   (`{ [Keymap.DEFAULT]: "control alt T", [Keymap.MAC_OS]: "meta alt T" }`); a keymap also keeps what it inherits
- * - `icon`: an icon of the IDE (`"AllIcons.Actions.Execute"`) or an `.svg`/`.png` file, relative to the project
- * - `update`: `context => ({ isVisible, isEnabled, text })`, asked as the action is about to be drawn
+ * - `icon`: an icon of the IDE (`"AllIcons.Actions.Execute"`), an `.svg`/`.png` file relative to the project, or a
+ *   picture: `{ glyph: { fontFamily, codePoint } }`, `{ text, fontFamily }`, `{ svg }`, `{ png }`, `{ dataUri }`
+ * - `update`: `context => ({ isVisible, isEnabled, text, icon })`, asked as the action is about to be drawn
  * - `isToggle`: shows a check mark; `run` gets the state the click asked for as `context.isSelected`
  */
 export type ActionOptions = Omit<z.input<typeof actionOptionsSchema>, "group"> & {
@@ -137,6 +140,9 @@ interface PlannedAction {
 
   /** The icon file to copy, relative to the project, when the icon is a file. */
   readonly iconFile: string | undefined;
+
+  /** The picture the host draws, when the icon is one rather than a name or a file. */
+  readonly picture?: z.output<typeof imageSchema>;
   readonly isToggle: boolean;
   readonly enabledWhen?: z.infer<typeof enabledWhenSchema>;
   readonly file: string;
@@ -148,6 +154,9 @@ export const TOGGLE_ACTION_CLASS = hostClass("actions.HostToggleAction");
 
 /** The key of `intellij-svelte.properties` the host reads each action's `enabledWhen` from. */
 export const ACTION_RULES_PROPERTY = "actionRules";
+
+/** The key of `intellij-svelte.properties` the host reads the actions' picture icons from. */
+export const ACTION_ICONS_PROPERTY = "actionIcons";
 
 /** The key of `intellij-svelte.properties` listing the IDE's groups the plugin adds to, which the host checks exist. */
 export const ACTION_GROUPS_PROPERTY = "actionGroups";
@@ -269,11 +278,17 @@ export const actionKind = {
       groups: resolved.flatMap(({ chain }) => chain),
       ...(enabledWhen === undefined ? {} : { enabledWhen }),
       shortcuts: planShortcuts(shortcut),
-      ...planIcon({
-        icon,
-        name,
-        file
-      }),
+      ...(typeof icon === "object"
+        ? {
+            icon: undefined,
+            iconFile: undefined,
+            picture: icon
+          }
+        : planIcon({
+            icon,
+            name,
+            file
+          })),
       isToggle,
       file
     };
@@ -319,9 +334,18 @@ export const actionKind = {
             ...enabledWhen
           }
     );
+    const pictures = planned.flatMap(({ id, picture }) =>
+      picture === undefined
+        ? []
+        : {
+            id,
+            icon: picture
+          }
+    );
     const properties: Record<string, string> = {
       ...(ideGroups.length === 0 ? {} : { [ACTION_GROUPS_PROPERTY]: ideGroups.join(",") }),
-      ...(rules.length === 0 ? {} : { [ACTION_RULES_PROPERTY]: JSON.stringify(rules) })
+      ...(rules.length === 0 ? {} : { [ACTION_RULES_PROPERTY]: JSON.stringify(rules) }),
+      ...(pictures.length === 0 ? {} : { [ACTION_ICONS_PROPERTY]: JSON.stringify(pictures) })
     };
     return properties;
   },

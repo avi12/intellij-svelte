@@ -51,14 +51,22 @@ internal fun contextOf(
   )
 }
 
-/** What the app last said about the action the event is for, or null outside a project. */
+/**
+ * What the app last said about the action the event is for, over the picture icon the build gave it; outside a project
+ * only that icon, and null for an action with neither.
+ */
 internal fun stateFor(
   event: AnActionEvent,
   action: AnAction
 ): ActionState? {
-  val project = event.project ?: return null
   val actionId = event.actionManager.getId(action) ?: return null
-  return project.service<ActionStates>().cache.stateOf(actionId)
+  val declared = ActionIcons.declared[actionId]?.let { ActionState(icon = it) }
+  val said =
+    event.project
+      ?.service<ActionStates>()
+      ?.cache
+      ?.stateOf(actionId) ?: return declared
+  return declared?.mergedWith(said) ?: said
 }
 
 /** Tells the app the user ran an action, starting the app when this is the first thing the plugin is asked to do. */
