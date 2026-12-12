@@ -204,13 +204,24 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `credentials`                          | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `CredentialType`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `CredentialType`                       | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `CssCustomData`                        | interface | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
+| `cssCustomValues`                      | function  | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
 | `cssProperties`                        | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
 | `cssPseudoClasses`                     | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
 | `cssPseudoElements`                    | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
 | `cssRegistrySchema`                    | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
 | `cssTags`                              | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
+| `cssValueFunctionRows`                 | function  | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
+| `cssValueHover`                        | function  | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
+| `cssValueInlays`                       | function  | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
+| `cssValuePreviews`                     | function  | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
 | `currentApplication`                   | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `currentProject`                       | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `CursorFile`                           | interface | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
+| `cursorHover`                          | function  | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
+| `cursorInlays`                         | function  | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
+| `cursorUrlCompletion`                  | function  | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
+| `CustomCursor`                         | interface | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
 | `customEditorsFeature`                 | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `cut`                                  | const     | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `DebugAdapter`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -239,9 +250,11 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineCompletion`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineConfig`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineConsoleLinks`                   | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineCursors`                        | function  | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
 | `defineDebugger`                       | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineDiagnostics`                    | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineEditor`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineEditorPreviews`                 | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineEditorTabs`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineExtension`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineExtension`                      | function  | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
@@ -279,7 +292,9 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineSignatureHelp`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineStatusBarWidget`                | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineStructure`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineSurround`                       | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineSurroundTemplates`              | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineSymbolDocs`                     | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `defineSymbols`                        | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineTemplateFunctions`              | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineTheme`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -306,6 +321,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `DisplayCaptureSurfaceType`            | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `DisplayCaptureSurfaceType`            | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `DisplayMediaStreamOptions`            | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `DocLink`                              | interface | [intellij-svelte/doc-links](#reference-intellij-sveltedoc-links)                        |
+| `DocSubject`                           | interface | [intellij-svelte/doc-links](#reference-intellij-sveltedoc-links)                        |
 | `document`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `DocumentChange`                       | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `documentPictureInPicture`             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -334,6 +351,10 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `EditorOptions`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `EditorPlacement`                      | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `EditorPlacement`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `EditorPreview`                        | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `EditorPreviewsController`             | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `EditorPreviewsFind`                   | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `EditorPreviewsOptions`                | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `EditorProps`                          | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `EditorState`                          | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `EditorTabsOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -497,6 +518,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ImageCapture`                         | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ImageData`                            | class     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ImageData`                            | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `imageSizeAttributes`                  | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `ImageSmoothingQuality`                | const     | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `Implementation`                       | type      | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `indexedDB`                            | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -556,6 +578,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ListProps`                            | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ListRowInfo`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `LiveMode`                             | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `loadCursorFile`                       | function  | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
 | `loadStorage`                          | function  | [intellij-svelte/web-apis/storage (internal)](#internal-intellij-svelteweb-apisstorage) |
 | `localeChain`                          | function  | [intellij-svelte/i18n (internal)](#internal-intellij-sveltei18n)                        |
 | `localStorage`                         | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -571,6 +594,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `Matrix`                               | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `MatrixInit`                           | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `MaybePromise`                         | type      | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
+| `mdnLabel`                             | function  | [intellij-svelte/doc-links](#reference-intellij-sveltedoc-links)                        |
+| `mdnValueUrl`                          | function  | [intellij-svelte/doc-links](#reference-intellij-sveltedoc-links)                        |
 | `mediaAnswerSchema`                    | const     | [intellij-svelte/native-addon (internal)](#internal-intellij-sveltenative-addon)        |
 | `MediaDeviceInfo`                      | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `MediaDeviceKind`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
@@ -692,6 +717,10 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `PostfixResult`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Precedence`                           | type      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `PredefinedMessage`                    | enum      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
+| `PreviewPlacement`                     | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `PreviewsChangeEvent`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `previewsFeature`                      | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `PreviewStyle`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `PrintColorType`                       | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `PrintDuplexType`                      | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Printer`                              | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -713,6 +742,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `projectStorage`                       | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `projectTemplatesFeature`              | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `prompt`                               | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `propTypeNames`                        | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `ProtocolVersionError`                 | class     | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `ProtocolWithReturn`                   | interface | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
 | `provideInDevelopment`                 | function  | [intellij-svelte/dev (internal)](#internal-intellij-sveltedev)                          |
@@ -774,6 +804,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `requestFrameSchema`                   | const     | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
 | `requestMIDIAccess`                    | function  | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `RerunContext`                         | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `resolveDocLink`                       | function  | [intellij-svelte/doc-links](#reference-intellij-sveltedoc-links)                        |
+| `resolveDocLinks`                      | function  | [intellij-svelte/doc-links](#reference-intellij-sveltedoc-links)                        |
 | `resolveReferences`                    | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `ResponseFrame`                        | type      | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
 | `responseFrameSchema`                  | const     | [intellij-svelte/messaging (internal)](#internal-intellij-sveltemessaging)              |
@@ -847,6 +879,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `SignatureHelp`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `signatureHelpFeature`                 | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `SignatureHelpOptions`                 | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `sizedImages`                          | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `Slider`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `SliderProps`                          | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `speechSynthesis`                      | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -889,6 +922,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `SubmitJobRequest`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `Substitutions`                        | type      | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `SuggestResult`                        | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `SurroundComponent`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `SurroundComponentsInput`              | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `SurroundContext`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `surroundFeature`                      | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `SurroundOptions`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -896,8 +931,18 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `SvgImageProps`                        | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `Switch`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `SwitchProps`                          | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `symbolAt`                             | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `SymbolContext`                        | interface | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `SymbolDoc`                            | interface | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `symbolDocHtml`                        | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `SymbolDocResolver`                    | type      | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `SymbolDocsOptions`                    | interface | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `SymbolKind`                           | enum      | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `SymbolLink`                           | interface | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
+| `SymbolQuery`                          | interface | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `symbolsFeature`                       | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `SymbolsOptions`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `SymbolValueDoc`                       | interface | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `syncStorage`                          | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `SyntaxNode`                           | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `SyntaxVisitor`                        | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -994,6 +1039,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `UserAgentPlatform`                    | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `UserIdleState`                        | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `UserIdleState`                        | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `ValueDecoration`                      | type      | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
+| `valuePicture`                         | function  | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
 | `VcsAnnotatedLine`                     | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `VcsChange`                            | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `VcsCommit`                            | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -1033,6 +1080,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `WindowType`                           | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `WindowType`                           | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `WindowUpdateInfo`                     | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `withDocReferences`                    | function  | [intellij-svelte/doc-links](#reference-intellij-sveltedoc-links)                        |
 | `withProgress`                         | function  | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `wordAt`                               | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `Worker`                               | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -1656,6 +1704,8 @@ What each kind adds:
 - **Completion**: `triggerCharacters` (`["\"", ":"]`) opens the list as those are typed; a list with many rows can share
   pictures: `run` returns `{ items, images: { id: { svg } } }` and a row names `imageId`, and equal inline `image`s are
   sent once whatever the number of rows
+- **Completion**: `enrich: true` on an item adds its `detail`, icon and `documentation` to the IDE's own row of the same
+  `label` (an enum member after `Glyph.`) so the name shows once; with no such IDE row, the item is an ordinary row
 - **Hover**: the HTML may hold `<img>` with a `data:` or a `file:` source
 - **References**: a `target` is `{ path }` for a file or `{ path, start, end }` for a place in one
 
@@ -1674,6 +1724,68 @@ References are text ranges, not the IDE's own symbols, so compared with a real l
 - Highlighting of unresolved links is the provider's to do, with a diagnostics provider
 
 `examples/language-mini` has one provider of each kind over `*.md` files
+
+### Previews inside the editor
+
+`defineEditorPreviews` (`<name>.previews.ts`, exported as `previews`) draws in the editors of the files `filePatterns`
+matches: a picture, a colour square or characters beside the text they belong to, a styled range, and a hover. `find`
+is asked again after an edit and when `onDidChange` fires; colours given as `light-dark(a, b)` or a theme colour's name
+follow the theme as it switches without asking again. A hot swap detaches the old provider (its `onDidChange` is
+unsubscribed) and redraws with the new one
+
+| Registration field | Type                                                                   | Default           |
+| ------------------ | ---------------------------------------------------------------------- | ----------------- |
+| `filePatterns`     | `string[]`: globs on the file name, such as `["*.css"]`                | required          |
+| `types`            | `Record<string, PreviewStyle>`                                         | `{ default: {} }` |
+| `find`             | `(document, { hasHover }) => EditorPreview[] \| Promise<...>`          | required          |
+| `onDidChange`      | `(listener) => unsubscribe`: a redraw for a reason of the plugin's own | none              |
+| `hasHover`         | `boolean`                                                              | `true`            |
+| `isEnabled`        | `boolean`: whether it starts drawing                                   | `true`            |
+| `onPreviews`       | `(controller) => void`                                                 | none              |
+
+| `EditorPreview` field | Type                                                                         | Meaning                                     |
+| --------------------- | ---------------------------------------------------------------------------- | ------------------------------------------- |
+| `range`               | `{ start, end }`: offsets of the text                                        | The text it belongs to; the hover covers it |
+| `type`                | a key of `types`                                                             | Its range's style; `"default"` if not given |
+| `placement`           | `PreviewPlacement`: `"before"`, `"after"`, `"range"`, `"lineEnd"`, `"above"` | Where it is drawn; `"before"` if not given  |
+| `image`               | `{ svg }` or `{ png }`                                                       | A picture, fitted to the line               |
+| `color`               | `#rrggbb`, `#rrggbbaa`, a theme colour, `light-dark(a, b)`                   | A square of it                              |
+| `text`, `fontFamily`  | `string`                                                                     | Characters, in an installed font            |
+| `hover`               | `string`: text, or HTML starting with `<html>`                               | Shown when the pointer rests on `range`     |
+| `renderOptions`       | `PreviewStyle`                                                               | Merged over its type's style                |
+
+A `PreviewStyle` is `addHighlighters`' style: `background`, `gutterColor`, `stripeColor` (a mark in the error stripe),
+`gutterIcon` (`"AllIcons.…"` or a picture), `tooltip` and `layer`
+
+`EditorPreviewsController`: `enabled` (off clears every editor and stops drawing), `refresh(document?)`,
+`clear(document?)` (until the next refresh), `previewsOf(document)` (a promise of what `find` answers now) and `types`
+(the styles by name)
+
+```ts
+// entrypoints/todos.previews.ts
+import { defineEditorPreviews } from "intellij-svelte/entrypoints";
+import { matchRanges } from "intellij-svelte/language";
+
+import { keepTodoPreviews } from "./toggle-todos.action.ts";
+
+export const previews = defineEditorPreviews({
+  filePatterns: ["*.md"],
+  types: { todo: { background: "light-dark(#ffaa0022, #ffaa0033)", stripeColor: "#ffaa00" } },
+  find: ({ text }) =>
+    matchRanges({ text, pattern: /TODO.*$/mu }).map(({ start, end }) => ({
+      range: { start, end },
+      type: "todo" as const,
+      placement: "range" as const,
+      hover: "Still to do"
+    })),
+  onPreviews: keepTodoPreviews // toggle-todos.action.ts keeps it, and its action flips `enabled`
+});
+```
+
+Compared with VS Code's `defineEditorPreviews`: files are named by `filePatterns` like every other provider here, a
+range is offsets rather than a `Range`, a type is a highlighter style rather than `DecorationRenderOptions`, and
+`find` gets no editors or visible ranges, as the host asks per document. The IDE adds `lineEnd` and `above`
+placements, gutter icons and error stripe marks, and colours that follow the theme by themselves
 
 ## Cosmetics
 
@@ -2611,6 +2723,7 @@ type CompletionItem = {
   fontFamily?: string; // A font to show a sample of as the icon, when there is no image.
   documentation?: string; // HTML for the quick documentation popup of the row.
   priority?: number; // Higher rows come first; rows without it count as 0, as the IDE's own do.
+  enrich?: boolean; // Adds this row's `detail`, icon and `documentation` to the IDE's own row of the same `label` instead of adding a row: no second row appears. When the IDE offers no such row, this one is shown as an ordinary row.
   insertText?: string;
   replaceStart?: number;
   replaceEnd?: number;
@@ -2644,6 +2757,7 @@ type CompletionResult =
       fontFamily?: string | undefined;
       documentation?: string | undefined;
       priority?: number | undefined;
+      enrich?: boolean | undefined;
       insertText?: string | undefined;
       replaceStart?: number | undefined;
       replaceEnd?: number | undefined;
@@ -2657,6 +2771,7 @@ type CompletionResult =
         fontFamily?: string | undefined;
         documentation?: string | undefined;
         priority?: number | undefined;
+        enrich?: boolean | undefined;
         insertText?: string | undefined;
         replaceStart?: number | undefined;
         replaceEnd?: number | undefined;
@@ -3086,7 +3201,7 @@ export const colors = defineColors({
 
 ### `defineCompletion`
 
-function. Suggestions at the caret, from `<name>.completion.ts`. An item needs only a `label`: choosing it replaces the word that ends at the caret, unless it names `insertText`, `replaceStart` and `replaceEnd`.
+function. Suggestions at the caret, from `<name>.completion.ts`. An item needs only a `label`: choosing it replaces the word that ends at the caret, unless it names `insertText`, `replaceStart` and `replaceEnd`. An item with `enrich: true` adds its `detail`, icon and `documentation` to the IDE's own row of the same `label` instead of a second row.
 
 ```ts
 function defineCompletion(options: CompletionOptions): {
@@ -3104,7 +3219,7 @@ Example:
 ```ts
 export const completion = defineCompletion({
   filePatterns: ["*.md"],
-  run: () => ["alpha", "beta"].map(label => ({ label }))
+  run: () => ["alpha", "beta"].map(label => ({ label, enrich: true, documentation: "<b>" + label + "</b>" }))
 });
 ```
 
@@ -3200,6 +3315,30 @@ Example:
 <script lang="ts" module>
   export const editor = defineEditor({ title: "Table", filePatterns: ["*.csv"] });
 </script>
+```
+
+### `defineEditorPreviews`
+
+function. Draws inside the editor, from `<name>.previews.ts`: a picture, a colour square or characters beside the text they belong to, a styled range (background, gutter icon, error stripe), and a hover. `find` answers for a document; drawing, keeping it current as the user types and replacing it on a hot swap are done for you.
+
+```ts
+function defineEditorPreviews<const TypeName extends string = never>(
+  options: EditorPreviewsOptions<TypeName>
+): EditorPreviewsOptions<TypeName>;
+```
+
+Example:
+
+```ts
+export const previews = defineEditorPreviews({
+  filePatterns: ["*.css"],
+  find: ({ text }) =>
+    matchRanges({ text, pattern: /#[0-9a-f]{6}/i }).map(({ start, end, text: color }) => ({
+      range: { start, end },
+      color,
+      hover: color
+    }))
+});
 ```
 
 ### `defineEditorTabs`
@@ -4223,6 +4362,50 @@ export const structure = defineStructure({
 });
 ```
 
+### `defineSurround`
+
+function. Surround With (Ctrl+Alt+T) for components, from `<name>.surround.ts`: `components` names the ones valid around the selection (the set completion offers after `<`), and each becomes "Surround with <Name>", wrapping the selection in `<Name attributes>…</Name>`. A component is a name or `{ name, attributes?, label? }`.
+
+```ts
+function defineSurround(options: SurroundOptions): {
+  filePatterns: string[];
+  languages: string[];
+  templates?:
+    | Record<
+        string,
+        {
+          description: string;
+          run: (
+            context: import("../../pipeline/kinds/language/editing/templates/surround.js").SurroundContext
+          ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+            string | import("../language.ts").PostfixResult | null | undefined
+          >;
+        }
+      >
+    | undefined;
+  components?:
+    | ((
+        document: import("../language.ts").DocumentPosition,
+        input: import("../../pipeline/kinds/language/editing/templates/surround.js").SurroundComponentsInput
+      ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+        | readonly import("../../pipeline/kinds/language/editing/templates/surround.js").SurroundComponent[]
+        | null
+        | undefined
+      >)
+    | undefined;
+};
+```
+
+Example:
+
+```ts
+export const surround = defineSurround({
+  filePatterns: ["*.svelte"],
+  languages: ["SvelteHTML"],
+  components: () => ["Card", { name: "Button", attributes: 'variant="accent"' }]
+});
+```
+
 ### `defineSurroundTemplates`
 
 function. Surround With (Ctrl+Alt+T) templates, from `<name>.surround.ts`: the selection becomes what the template's `run` returns, as text or as `{ text, caret }`.
@@ -4231,17 +4414,29 @@ function. Surround With (Ctrl+Alt+T) templates, from `<name>.surround.ts`: the s
 function defineSurroundTemplates(options: SurroundOptions): {
   filePatterns: string[];
   languages: string[];
-  templates: Record<
-    string,
-    {
-      description: string;
-      run: (
-        context: import("../../pipeline/kinds/language/editing/templates/surround.js").SurroundContext
+  templates?:
+    | Record<
+        string,
+        {
+          description: string;
+          run: (
+            context: import("../../pipeline/kinds/language/editing/templates/surround.js").SurroundContext
+          ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+            string | import("../language.ts").PostfixResult | null | undefined
+          >;
+        }
+      >
+    | undefined;
+  components?:
+    | ((
+        document: import("../language.ts").DocumentPosition,
+        input: import("../../pipeline/kinds/language/editing/templates/surround.js").SurroundComponentsInput
       ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
-        string | import("../language.ts").PostfixResult | null | undefined
-      >;
-    }
-  >;
+        | readonly import("../../pipeline/kinds/language/editing/templates/surround.js").SurroundComponent[]
+        | null
+        | undefined
+      >)
+    | undefined;
 };
 ```
 
@@ -4573,6 +4768,64 @@ const EditorPlacement = {
   REPLACE: "replace",
   BESIDE: "beside"
 } as const;
+```
+
+### `EditorPreview`
+
+interface. One thing drawn inside the editor: give `image`, `color` or `text` for an attachment beside `range`; with none of them, only the type's styling and the hover show.
+
+```ts
+interface EditorPreview<TypeName extends string = string> {
+  range: TextRange; // The text the preview belongs to, as offsets of the document's text; the hover covers it.
+  type?: TypeName | typeof DEFAULT_PREVIEW_TYPE | undefined; // Which of the provider's `types` styles the range; `"default"` when not given.
+  placement?: PreviewPlacement | undefined; // Where the attachment goes; `"before"` when not given.
+  image?: LanguageImage | undefined; // A picture: `{ svg: "<svg ...>" }` or `{ png: "<base64>" }`.
+  color?: string | undefined; // A colour, drawn as a square of it: `#rrggbb`, `#rrggbbaa`, a theme colour's name or `light-dark(a, b)`.
+  text?: string | undefined; // Characters, such as an emoji or a glyph of an icon font.
+  fontFamily?: string | undefined; // The font of `text`, which must be installed on the machine; the editor's font when not given.
+  hover?: string | undefined; // Text, or HTML starting with `<html>`, shown while the pointer rests on the range or the attachment.
+  renderOptions?: PreviewStyle | undefined; // This preview's own style, merged over its type's.
+}
+```
+
+### `EditorPreviewsController`
+
+interface. Drives the previews of one provider from the plugin's own code.
+
+```ts
+interface EditorPreviewsController<TypeName extends string = string> {
+  types: ReadonlyMap<TypeName | typeof DEFAULT_PREVIEW_TYPE, PreviewStyle>; // The styles, by the names in `types` (and `"default"`).
+  enabled: boolean; // Off clears every editor and stops drawing until it is on again.
+  refresh: (document?: Pick<LanguageDocument, "path">) => void; // Asks `find` again: for the document at this path, or every open one.
+  clear: (document?: Pick<LanguageDocument, "path">) => void; // Clears the previews of the document at this path, or of every one, until the next `refresh`.
+  previewsOf: (document: LanguageDocument) => Promise<readonly EditorPreview<TypeName>[]>; // What `find` answers for the document now, through the same filters as a drawing.
+}
+```
+
+### `EditorPreviewsFind`
+
+interface. What `find` is given besides the document.
+
+```ts
+interface EditorPreviewsFind {
+  hasHover: boolean; // Whether hovers are answered at all (`hasHover`); `find` may skip working them out when not.
+}
+```
+
+### `EditorPreviewsOptions`
+
+interface. What to draw inside the editors of some files, from `<name>.previews.ts`.
+
+```ts
+interface EditorPreviewsOptions<TypeName extends string = string> {
+  filePatterns: readonly string[]; // Globs on the file name (`*.css`, `*.{ts,js}`): the files to draw in.
+  types?: Readonly<Record<TypeName, PreviewStyle>> | undefined; // The styles of the ranges, by name; `"default"` is unstyled unless given.
+  find: (document: LanguageDocument, found: EditorPreviewsFind) => MaybePromise<readonly EditorPreview<TypeName>[]>; // The previews of a document. Asked again after an edit, and when `onDidChange` fires.
+  onDidChange?: PreviewsChangeEvent | undefined; // Fires when `find` would answer differently for a reason of the plugin's own, such as `settings.subscribe`.
+  hasHover?: boolean | undefined; // Whether the previews' hovers are shown; on when not given.
+  isEnabled?: boolean | undefined; // Whether it starts drawing; on when not given.
+  onPreviews?: (controller: EditorPreviewsController<TypeName>) => void; // Gets the controller, to refresh, clear or turn off the previews from actions and settings.
+}
 ```
 
 ### `EditorProps`
@@ -5288,7 +5541,38 @@ type. What takes the expression's place: the text, and where in it the caret goe
 type PostfixResult = {
   text: string;
   caret?: number; // Where the caret goes, counted from the start of `text`; left out, at its end.
+  insertions?: { offset: number; text: string }[]; // Text inserted elsewhere in the same undoable command, at offsets of the file as it was (such as an import).
 };
+```
+
+### `PreviewPlacement`
+
+enum. Where a preview's attachment (`image`, `color` or `text`) is drawn relative to its range. One of `PreviewPlacement`'s values.
+
+```ts
+const PreviewPlacement = {
+  BEFORE: "before",
+  AFTER: "after",
+  RANGE: "range",
+  LINE_END: "lineEnd",
+  ABOVE: "above"
+} as const;
+```
+
+### `PreviewsChangeEvent`
+
+type. Calls the listener whenever something changes, and returns what stops it: a Svelte store's `subscribe` is one.
+
+```ts
+type PreviewsChangeEvent = (listener: () => void) => () => void;
+```
+
+### `PreviewStyle`
+
+type. How a type of preview styles its range, as `addHighlighters` does: `background`, `gutterColor`, `stripeColor` (the error stripe at the right edge), `gutterIcon`, `tooltip` and `layer`. Colours follow the theme as it switches.
+
+```ts
+type PreviewStyle = HighlighterStyle;
 ```
 
 ### `ProducedConfiguration`
@@ -5696,6 +5980,35 @@ type StructureOptions = {
 };
 ```
 
+### `SurroundComponent`
+
+type. A component the Surround With list offers: its name, or the name with the `attributes` written after it (such as `variant="accent"`) and the `label` the list shows instead of `Surround with <name>`.
+
+```ts
+type SurroundComponent =
+  | string
+  | {
+      readonly name: string;
+      readonly attributes?: string;
+      readonly label?: string;
+      readonly import?: {
+        readonly from: string;
+        readonly isDefault?: boolean;
+      };
+    };
+```
+
+### `SurroundComponentsInput`
+
+interface. What `components` is told about the selection: its text as `context.selection`, and where it is as `range`.
+
+```ts
+interface SurroundComponentsInput {
+  context: { readonly selection: string };
+  range: { readonly start: number; readonly end: number };
+}
+```
+
 ### `SurroundContext`
 
 type. What a template's `run` is given: the document, and the selection, which starts at `start` and ends at `offset`.
@@ -5715,7 +6028,8 @@ type. The options of a surround entrypoint as it writes them.
 type SurroundOptions = {
   filePatterns: string[];
   languages: string[]; // Ids of the IDE's languages the files have, such as `TEXT`, `JavaScript` or a language of the config.
-  templates: Record<string, { description: string; run: SurroundRun }>;
+  templates?: Record<string, { description: string; run: SurroundRun }>;
+  components?: SurroundComponents; // Asked for every non-empty selection; each component it names becomes a "Surround with <Name>" entry.
 };
 ```
 
@@ -7424,8 +7738,11 @@ component. Scrolls its child.
 {
   horizontalScrollBarPolicy?: "asNeeded" | "never"; // `"never"` holds the child at the pane's width, so its text wraps; `"asNeeded"` when left out.
   isStickingToEnd?: boolean; // Keeps the end in view while the content grows, until the user scrolls away from it.
+  onscroll?: (event: ScrollEvent) => void; // Called as the pane scrolls.
   children?: Snippet; // What is inside it.
 }
+// bind:this gives: scrollTo({ top }: { top: number })
+// bind:this gives: getScrollTop()
 ```
 
 Example:
@@ -7442,6 +7759,7 @@ interface. The props of `ScrollPane`, named as `JScrollPane` names them.
 interface ScrollPaneProps extends ContainerProps {
   horizontalScrollBarPolicy?: "asNeeded" | "never"; // `"never"` holds the child at the pane's width, so its text wraps; `"asNeeded"` when left out.
   isStickingToEnd?: boolean; // Keeps the end in view while the content grows, until the user scrolls away from it.
+  onscroll?: (event: ScrollEvent) => void; // Called as the pane scrolls.
 }
 ```
 
@@ -7740,6 +8058,7 @@ component. Tabs of which the selected one shows.
 // props: TabsProps, plus every WidgetProps
 {
   selectedIndex?: number; // The index of the selected item, from zero. (default: 0) (bindable)
+  isUnderlined?: boolean; // Underlines the selected tab, also under a theme that draws tabs as filled boxes.
   onchange?: (event: SelectedIndexEvent) => void; // Called when the user selects another item.
   onclick?: (event: SelectedIndexEvent) => void; // Called when the user clicks a title, the selected one included, with its index.
   children?: Snippet; // What is inside it.
@@ -7759,6 +8078,7 @@ interface. The props of `Tabs`: `Tab` children, of which the selected one shows.
 ```ts
 interface TabsProps extends ContainerProps {
   selectedIndex?: number; // The index of the selected item, from zero.
+  isUnderlined?: boolean; // Underlines the selected tab, also under a theme that draws tabs as filled boxes.
   onchange?: (event: SelectedIndexEvent) => void; // Called when the user selects another item.
   onclick?: (event: SelectedIndexEvent) => void; // Called when the user clicks a title, the selected one included, with its index.
 }
@@ -7777,8 +8097,11 @@ component. Text over several lines.
   isReadOnly?: boolean; // Shows the text without letting it be changed; the user can still select and copy it.
   oninput?: (event: ValueEvent) => void; // Called as the user types.
   onsubmit?: (event: ValueEvent) => void; // Called when the user presses Enter without Shift.
+  onselectionchange?: (event: SelectionRangeEvent) => void; // Called when the caret or the selection moves.
 }
 // bind:this gives: focus()
+// bind:this gives: setSelectionRange(range: { selectionStart: number; selectionEnd: number })
+// bind:this gives: getSelectionRange()
 ```
 
 Example:
@@ -7799,6 +8122,7 @@ interface TextAreaProps extends WidgetProps {
   isReadOnly?: boolean; // Shows the text without letting it be changed; the user can still select and copy it.
   oninput?: (event: ValueEvent) => void; // Called as the user types.
   onsubmit?: (event: ValueEvent) => void; // Called when the user presses Enter without Shift.
+  onselectionchange?: (event: SelectionRangeEvent) => void; // Called when the caret or the selection moves.
 }
 ```
 
@@ -8045,6 +8369,8 @@ interface. What every component takes.
 
 ```ts
 interface WidgetProps extends InteractionProps {
+  onfocus?: () => void; // Called when it gets the keyboard.
+  onblur?: () => void; // Called when the keyboard leaves it.
   isEnabled?: boolean; // Whether the user can use it; a disabled component is shown dimmed.
   isVisible?: boolean; // Whether it is shown at all.
   tooltip?: string; // The text shown when the pointer rests on it.
@@ -8313,6 +8639,9 @@ type EmbedOptions<Props extends object> = {
   component: Component<Props>;
   path: string;
   afterLine: number;
+  isSticky?: boolean;
+  isSelfScrolling?: boolean;
+  keepInViewFromLine?: number;
   onDispose?: () => void;
 } & (Record<never, never> extends Props
   ? {
@@ -8640,7 +8969,7 @@ type MergeRequest = {
 
 ### `mountEmbed`
 
-function. Shows a component inside the editor of a file, as a block under one of its lines: as wide as the editor, as tall as its content. The file must be open in an editor; the embed goes when that editor closes or the plugin stops.
+function. Shows a component inside the editor of a file, as a block under one of its lines: as wide as the editor, as tall as its content. The file must be open in an editor; the embed goes when that editor closes or the plugin stops. In development, mounting a sticky component again in the same file after a hot update disposed modules removes the copy the old code left behind.
 
 ```ts
 function mountEmbed<Props extends object>({
@@ -8648,11 +8977,22 @@ function mountEmbed<Props extends object>({
   props,
   path,
   afterLine,
+  isSticky,
+  isSelfScrolling,
+  keepInViewFromLine,
   onDispose
 }: EmbedOptions<Props>): Promise<{
   update(changes: Partial<Props>): void;
-  moveTo({ path: toPath, afterLine: toLine }: { path?: string; afterLine: number }): Promise<void>;
-  dispose(): Promise<void>;
+  moveTo({
+    path: toPath,
+    afterLine: toLine,
+    keepInViewFromLine: toKeptLine
+  }: {
+    path?: string;
+    afterLine: number;
+    keepInViewFromLine?: number;
+  }): Promise<void>;
+  dispose: () => Promise<void>;
 }>;
 ```
 
@@ -8748,6 +9088,7 @@ type OpenFile = {
   path: string;
   line?: number;
   column?: number;
+  isFocused?: boolean; // `false` shows the file and leaves the keyboard where it is.
 };
 ```
 
@@ -8869,6 +9210,7 @@ enum. The language-feature kinds a refresh may name: the ones the host asks abou
 const ProviderKind = {
   DIAGNOSTICS: "diagnostics",
   INLAYS: "inlays",
+  PREVIEWS: "previews",
   COMPLETION: "completion",
   HOVER: "hover",
   REFERENCES: "references",
@@ -9221,7 +9563,7 @@ type ScrollTarget = {
   path: string;
   line: number;
   column?: number;
-  block?: "center" | "nearest";
+  block?: "start" | "center" | "nearest";
 };
 ```
 
@@ -15218,6 +15560,30 @@ Example:
 runPlugin({ features: [consoleLinksFeature({ tickets: { run: () => [] } })] });
 ```
 
+### `defineSymbolDocs`
+
+function. One source of documentation for every symbol a plugin adds, in every language of a file: CSS properties, values and custom properties, component tags, attributes and their values, directives, snippets, script identifiers, members, option keys and strings. `hover` answers a hover provider, `htmlFor` gives the same text to a completion row, so the popups of a symbol never differ.
+
+```ts
+function defineSymbolDocs({ symbols, resolvers, types }: SymbolDocsOptions): {
+  hover({ text, path, offset }: { text: string; path?: string | undefined; offset: number }): {
+    start: number;
+    end: number;
+    html: string;
+  } | null;
+  htmlFor(query: SymbolQuery): string | undefined;
+  find: ({ kind, name, parent, owner }: SymbolQuery) => SymbolDoc | undefined;
+  list({ kind, parent }: { kind: SymbolKind; parent?: string }): SymbolDoc[];
+};
+```
+
+Example:
+
+```ts
+const docs = defineSymbolDocs({ symbols: [{ kind: SymbolKind.CSS_PROPERTY, name: "-x-y", description: "Does y." }] });
+export const hover = defineHover({ filePatterns: ["*.svelte"], run: docs.hover });
+```
+
 ### `defineXmlSchema`
 
 function. Describes an XML dialect and returns what `defineCompletion`, `defineDiagnostics` and `defineHover` take as `run`.
@@ -15322,6 +15688,20 @@ Example:
 
 ```ts
 runPlugin({ features: [hierarchyFeature({ classes: hierarchy })] });
+```
+
+### `imageSizeAttributes`
+
+function. The `width` and `height` attributes of an `<img>` of an SVG, PNG or GIF data URI, as the image says of itself (the header of a raster) and narrowed (keeping its shape) to fit a popup: a popup is laid out before an image has loaded, so an image of unknown size leaves it too short and clips the text below. Empty for any other image.
+
+```ts
+function imageSizeAttributes(uri: string): string;
+```
+
+Example:
+
+```ts
+imageSizeAttributes(`data:image/svg+xml;base64,${btoa('<svg width="64" height="64"/>')}`); // ' width="64" height="64"'
 ```
 
 ### `LanguageDocument`
@@ -15449,6 +15829,52 @@ Example:
 runPlugin({ features: [postfixFeature({ snippets: postfix })] });
 ```
 
+### `previewsFeature`
+
+function. Answers the host's `previews` with what a provider draws in a document, and keeps each provider's controller: a provider replaced by a hot swap is detached (its `onDidChange` unsubscribed) and the new one attached.
+
+```ts
+function previewsFeature(
+  providers: Readonly<Record<string, EditorPreviewsOptions>>
+): ({ link, connected }: PluginFeatureContext) => () => void;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [previewsFeature({ colors: { filePatterns: ["*.css"], find: () => [] } })] });
+```
+
+### `propTypeNames`
+
+function. The type names a component declares for one of its props, read (with the Svelte compiler's AST) from the `Props` interface or type alias of the `.svelte` file the tag is imported from: what a hover on the attribute can document when the component itself wrote no JSDoc. Built-in types (`string`, `undefined` ...) are left out. Empty when the component is not a relative import, has no `Props`, or does not declare the prop.
+
+```ts
+function propTypeNames({
+  text,
+  path: file,
+  tag,
+  attribute
+}: {
+  text: string;
+  path: string;
+  tag: string;
+  attribute: string;
+}): string[];
+```
+
+Example:
+
+```ts
+propTypeNames({
+  text: '<script>import Card from "./Card.svelte";</script>',
+  path: "/a/b.svelte",
+  tag: "Card",
+  attribute: "glyph"
+});
+// ["GlyphInput"] when Card.svelte declares `interface Props { glyph: GlyphInput }`
+```
+
 ### `refactoringFeature`
 
 function. Answers the host's `refactor` with a refactoring entrypoint's edits.
@@ -15513,6 +15939,20 @@ Example:
 runPlugin({ features: [signatureHelpFeature({ calls: { run: () => null } })] });
 ```
 
+### `sizedImages`
+
+function. The markdown with each data-URI image written as an `<img>` that carries its width and height; the markdown must then be rendered with HTML supported.
+
+```ts
+function sizedImages(markdown: string): string;
+```
+
+Example:
+
+```ts
+const html = markdownToHtml(sizedImages("![cursor](data:image/png;base64,...)"));
+```
+
 ### `structureFeature`
 
 function. Answers the host's `documentSymbols` with the outline a provider makes of a document.
@@ -15531,18 +15971,199 @@ runPlugin({ features: [structureFeature({ headings: { run: () => [] } })] });
 
 ### `surroundFeature`
 
-function. Answers the host's `expandSurround` with what a Surround With template makes of the selection.
+function. Answers the host's `expandSurround` with what a Surround With template (or a component) makes of the selection, and `surroundComponents` with the components the list offers for it.
 
 ```ts
 function surroundFeature(
-  providers: Readonly<Record<string, Pick<SurroundOptions, "templates">>>
-): ({ link, connected }: PluginFeatureContext) => import("../../../../messaging/protocol-map.ts").RemoveListener;
+  providers: Readonly<Record<string, Pick<SurroundOptions, "components" | "templates">>>
+): ({ link, connected }: PluginFeatureContext) => () => void;
 ```
 
 Example:
 
 ```ts
 runPlugin({ features: [surroundFeature({ blocks: surround })] });
+```
+
+### `symbolAt`
+
+function. What the text at an offset is, in a Svelte component, a stylesheet or a script: a CSS property or one of its values, a custom property, a tag, an attribute and its value, a directive, a snippet, or a script identifier, member, option key or string. It reads the file's own language blocks, so one call serves every language of a component.
+
+```ts
+function symbolAt({ text, path, offset }: { text: string; path?: string | undefined; offset: number }):
+  | {
+      kind: "css-custom-property" | "css-property";
+      name: string;
+      start: number;
+      end: number;
+      parent?: never;
+    }
+  | {
+      kind: "css-custom-property" | "css-value";
+      name: string;
+      parent: string;
+      start: number;
+      end: number;
+    }
+  | {
+      kind: "script-string";
+      name: string;
+      start: number;
+      end: number;
+      parent?: never;
+    }
+  | {
+      kind: "script-member";
+      name: string;
+      parent: string;
+      start: number;
+      end: number;
+    }
+  | {
+      kind: "script-property";
+      name: string;
+      parent?: string;
+      start: number;
+      end: number;
+    }
+  | {
+      parent?: never;
+      kind: "script-identifier";
+      name: string;
+      start: number;
+      end: number;
+    }
+  | {
+      kind: SymbolKind;
+      name: string;
+      parent?: string;
+      owner?: string;
+      start: number;
+      end: number;
+    }
+  | null;
+```
+
+Example:
+
+```ts
+symbolAt({ text: "<style>a { -x-y: 1px }</style>", path: "a.svelte", offset: 12 }); // { kind: "css-property", name: "-x-y", ... }
+```
+
+### `SymbolContext`
+
+interface. The symbol under an offset: what it is, its name, what it belongs to, and its range.
+
+```ts
+interface SymbolContext {
+  kind: SymbolKind;
+  name: string;
+  parent?: string; // The symbol this one belongs to: a property for its value, an attribute for its value, the object of a member.
+  owner?: string; // The symbol the parent belongs to: the tag of an attribute whose value this is.
+  start: number;
+  end: number;
+}
+```
+
+### `SymbolDoc`
+
+interface. The documentation of one symbol: written once, and shown by hover, Ctrl+Q and the completion row alike.
+
+```ts
+interface SymbolDoc {
+  kind: SymbolKind;
+  name: string;
+  parent?: string; // The symbol it belongs to: the property of a value, the attribute of a value, the object of a member, the tag of an attribute.
+  owner?: string; // The attribute's tag, for a value of an attribute.
+  title?: string;
+  syntax?: string; // The grammar of what it accepts, such as `theme | composition`.
+  description: string;
+  values?: readonly SymbolValueDoc[];
+  expands?: string;
+  example?: string;
+  url?: string; // A link to the full reference, drawn as the last row of the popup the way the IDE does for its own docs.
+  label?: string; // The text of that link, such as "MDN Reference"; "Documentation" when absent.
+  links?: readonly SymbolLink[]; // More links, such as a web page and a platform page for one value: shown with `url` in one footer row.
+}
+```
+
+### `symbolDocHtml`
+
+function. The documentation popup of a symbol as HTML: the signature, the description, the values it takes, what it expands to and an example.
+
+```ts
+function symbolDocHtml({ doc, isLinked }: { doc: SymbolDoc; isLinked?: boolean }): string;
+```
+
+Example:
+
+```ts
+symbolDocHtml({ doc: { kind: "css-property", name: "-x-y", syntax: "<length>", description: "The depth." } });
+```
+
+### `SymbolDocResolver`
+
+type. Documentation for a symbol too many to list, such as every resource key: asked for the one under the pointer.
+
+```ts
+type SymbolDocResolver = (context: SymbolContext) => SymbolDoc | undefined;
+```
+
+### `SymbolDocsOptions`
+
+interface. The options of {@link defineSymbolDocs}.
+
+```ts
+interface SymbolDocsOptions {
+  symbols?: readonly SymbolDoc[]; // The symbols that are listed, by kind and name.
+  resolvers?: readonly SymbolDocResolver[]; // Resolvers for the symbols that are computed from a table, tried when no listed symbol matches.
+  types?: Readonly<Record<string, SymbolDoc>>; // Documentation by the name of a TypeScript type. A hover on an attribute of a component the file imports, which has no documentation of its own, shows the doc of the type that component declares for the prop in its `Props`.
+}
+```
+
+### `SymbolKind`
+
+enum. What a stretch of text in a document is, for the documentation of it: the language it is written in and the kind of symbol. One of the kinds of symbol a place in a document can be.
+
+```ts
+const SymbolKind = {
+  CSS_PROPERTY: "css-property",
+  CSS_VALUE: "css-value",
+  CSS_CUSTOM_PROPERTY: "css-custom-property",
+  MARKUP_TAG: "markup-tag",
+  MARKUP_ATTRIBUTE: "markup-attribute",
+  MARKUP_ATTRIBUTE_VALUE: "markup-attribute-value",
+  MARKUP_DIRECTIVE: "markup-directive",
+  MARKUP_SNIPPET: "markup-snippet",
+  SCRIPT_IDENTIFIER: "script-identifier",
+  SCRIPT_MEMBER: "script-member",
+  SCRIPT_PROPERTY: "script-property",
+  SCRIPT_STRING: "script-string"
+} as const;
+```
+
+### `SymbolLink`
+
+interface. One documentation link: where it goes and what it says.
+
+```ts
+interface SymbolLink {
+  url: string;
+  label?: string;
+}
+```
+
+### `SymbolQuery`
+
+interface. What is asked of the documentation: a kind and a name, with what the symbol belongs to when known.
+
+```ts
+interface SymbolQuery {
+  kind: SymbolKind;
+  name: string;
+  parent?: string | undefined;
+  owner?: string | undefined;
+}
 ```
 
 ### `symbolsFeature`
@@ -15559,6 +16180,21 @@ Example:
 
 ```ts
 runPlugin({ features: [symbolsFeature({ notes: { run: () => [] } })] });
+```
+
+### `SymbolValueDoc`
+
+interface. One value a symbol takes, with what it means and, for a name that stands for something larger, what it expands to.
+
+```ts
+interface SymbolValueDoc {
+  name: string;
+  description?: string;
+  expands?: string; // What the value stands for, such as the setters of a style key.
+  url?: string; // A link to the value's own reference, shown in the value's popup.
+  label?: string; // The text of that link; "Documentation" when absent.
+  links?: readonly SymbolLink[]; // More links of the value, shown with `url` in one row.
+}
 ```
 
 ### `templateFunctionsFeature`
@@ -15707,6 +16343,176 @@ interface XmlSchema<Name extends string = string> {
   root: NoInfer<Name>;
   elements: Readonly<Record<Name, XmlElementSchema<NoInfer<Name>>>>;
 }
+```
+
+## Reference `intellij-svelte/doc-links`
+
+### `DocLink`
+
+interface. A documentation link: where it goes and what it says.
+
+```ts
+interface DocLink {
+  url: string;
+  label: string;
+}
+```
+
+### `DocSubject`
+
+interface. What a symbol is: a CSS property or value, an HTML element or attribute, or a JS/DOM API member, and what encloses it.
+
+```ts
+interface DocSubject {
+  domain: "css" | "html" | "js";
+  name: string;
+  parent?: string | undefined; // The property of a value, the element of an attribute, the interface of a member.
+}
+```
+
+### `mdnLabel`
+
+function. The text of the link to an MDN page, derived from its URL.
+
+```ts
+function mdnLabel(url: string): string;
+```
+
+Example:
+
+```ts
+mdnLabel("https://developer.mozilla.org/docs/Web/CSS/display#flex"); // "MDN: display flex"
+```
+
+### `mdnValueUrl`
+
+function. The MDN page of a standard CSS property, at the anchor of a value when MDN has one for it.
+
+```ts
+function mdnValueUrl({ property, value }: { property: string; value?: string | undefined }): string | undefined;
+```
+
+Example:
+
+```ts
+mdnValueUrl({ property: "display", value: "flex" }); // ".../Web/CSS/display#flex"
+```
+
+### `resolveDocLink`
+
+function. The one link a symbol's documentation ends with: (1) the verified MDN page or anchor of that exact value or member; (2) else `vendor`, the page a plugin supplies for a symbol of its own platform (a Microsoft Learn page, say), already labelled; (3) else the MDN page of the enclosing property, element or API, for standard web symbols only; (4) else none. Pure and cached.
+
+```ts
+function resolveDocLink({
+  subject,
+  vendor
+}: {
+  subject: DocSubject;
+  vendor?: DocLink | undefined;
+}): DocLink | undefined;
+```
+
+Example:
+
+```ts
+resolveDocLink({ subject: { domain: "css", name: "flex", parent: "display" } }); // MDN display#flex
+resolveDocLink({
+  subject: { domain: "css", name: "move", parent: "cursor" },
+  vendor: { url, label: "InputSystemCursorShape" }
+});
+```
+
+### `resolveDocLinks`
+
+function. Every link a symbol's documentation ends with, in one row: the web page first (the verified MDN anchor, else the enclosing MDN page for a standard symbol), then each `vendors` page a plugin supplies for what the symbol is called on its own platform. A symbol with no MDN page (a plugin-only one) gets only the vendor pages.
+
+```ts
+function resolveDocLinks({ subject, vendors }: { subject: DocSubject; vendors?: readonly DocLink[] }): DocLink[];
+```
+
+Example:
+
+```ts
+resolveDocLinks({ subject: { domain: "css", name: "move", parent: "cursor" }, vendors: [shapePage] });
+// [MDN cursor, shapePage]
+```
+
+### `withDocReferences`
+
+function. Adds `references` (the links the IDE's documentation popup shows as "MDN Reference"-style rows) to every property and value of CSS custom data, from the same resolver the hovers use, so the popup, the hover and the completion rows never disagree. A value that is quoted in the data (`"Segoe UI"`) is looked up unquoted.
+
+```ts
+function withDocReferences<
+  Property extends DataProperty,
+  Data extends {
+    properties: readonly Property[];
+  }
+>({
+  data,
+  links
+}: {
+  data: Data;
+  links?: (subject: DocSubject) => readonly DocLink[];
+}): Data & {
+  properties: (
+    | (Property & {
+        references?: never;
+        values?: (
+          | {
+              name: string;
+              description?: string | undefined;
+              references?:
+                | readonly {
+                    name: string;
+                    url: string;
+                  }[]
+                | undefined;
+            }
+          | {
+              name: string;
+              description?: string | undefined;
+              references: {
+                name: string;
+                url: string;
+              }[];
+            }
+        )[];
+      })
+    | (Property & {
+        references: {
+          name: string;
+          url: string;
+        }[];
+        values?: (
+          | {
+              name: string;
+              description?: string | undefined;
+              references?:
+                | readonly {
+                    name: string;
+                    url: string;
+                  }[]
+                | undefined;
+            }
+          | {
+              name: string;
+              description?: string | undefined;
+              references: {
+                name: string;
+                url: string;
+              }[];
+            }
+        )[];
+      })
+  )[];
+};
+```
+
+Example:
+
+```ts
+const data = { version: 1.1, properties: [{ name: "cursor", values: [{ name: "move" }] }] };
+withDocReferences({ data }); // cursor and cursor: move now carry their MDN link
 ```
 
 ## Reference `intellij-svelte/i18n`
@@ -16270,6 +17076,384 @@ Example:
 
 ```ts
 declarationWarning({ file: "a.css", selector: ".a", property: "position", value: "absolute" });
+```
+
+## Reference `intellij-svelte/css/previews`
+
+### `CssCustomData`
+
+interface. The CSS custom data a plugin already ships to the IDE (`css.customData` of VS Code, version 1.1): the properties it adds, and for each the values it allows. The same object feeds the IDE's own documentation and the rows here.
+
+```ts
+interface CssCustomData {
+  properties: readonly {
+    name: string;
+    description?: string | undefined;
+    values?: readonly { name: string; description?: string | undefined }[] | undefined;
+  }[];
+}
+```
+
+### `cssCustomValues`
+
+function. The discrete values a plugin declares for its own CSS properties, offered after `property:` in a stylesheet, a `<style>` block or a `style=` attribute. The values come from the plugin's CSS data (the `values` of a property), so the IDE's documentation and this completion read one source. Each row carries the value's description and its documentation links (the MDN page of a standard symbol, plus whatever `links` adds), and `decorate` may give it a picture.
+
+```ts
+function cssCustomValues({
+  text,
+  path,
+  offset,
+  data,
+  links,
+  decorate
+}: {
+  text: string;
+  path: string;
+  offset: number;
+  data: CssCustomData;
+  links?: ((subject: DocSubject) => readonly DocLink[]) | undefined;
+  decorate?: ((value: { property: string; value: string }) => ValueDecoration | undefined) | undefined;
+}): {
+  detail?: string | undefined;
+  image?:
+    | {
+        svg: string;
+      }
+    | {
+        png: string;
+      }
+    | undefined;
+  imageId?: string | undefined;
+  fontFamily?: string | undefined;
+  label: string;
+  insertText: string;
+  replaceStart: number;
+  replaceEnd: number;
+  documentation?: string | undefined;
+}[];
+```
+
+Example:
+
+```ts
+export const completion = defineCompletion({
+  filePatterns: ["*.svelte", "*.css"],
+  triggerCharacters: [":", " "],
+  run: ({ text, path, offset }) => cssCustomValues({ text, path, offset, data: cssData })
+});
+```
+
+### `cssValueFunctionRows`
+
+function. Rows that insert a function value, each with its picture, for the property the caret is in: gradients for the background and mask properties, shadows, `transform`, `filter` and `backdrop-filter`, `clip-path`, and the `cubic-bezier()` and `steps()` of the timing properties. They are rows of their own (not `enrich`), since the IDE offers no row for a function with its arguments.
+
+```ts
+function cssValueFunctionRows({ text, path, offset }: { text: string; path: string; offset: number }): {
+  label: string;
+  insertText: string;
+  image: {
+    svg: string;
+  };
+  replaceStart: number;
+  replaceEnd: number;
+}[];
+```
+
+Example:
+
+```ts
+export const completion = defineCompletion({
+  filePatterns: ["*.svelte", "*.css"],
+  run: ({ text, path, offset }) => cssValueFunctionRows({ text, path, offset })
+});
+```
+
+### `cssValueHover`
+
+function. The picture of the value under the pointer, for a hover: the declaration's gradient, shadow, transform, filter, clip path or easing drawn as an image, over the range of the function it is on (the whole value when the pointer is on the property or between functions).
+
+```ts
+function cssValueHover({ text, path, offset }: { text: string; path: string; offset: number }): {
+  start: number;
+  end: number;
+  html: string;
+} | null;
+```
+
+Example:
+
+```ts
+export const hover = defineHover({
+  filePatterns: ["*.svelte", "*.css"],
+  run: ({ text, path, offset }) => cssValueHover({ text, path, offset })
+});
+```
+
+### `cssValueInlays`
+
+function. A small picture before each value of style that has one: gradients, shadows, transforms, filters, clip paths and easings in a stylesheet, a `<style>` block or a `style=`.
+
+```ts
+function cssValueInlays({ text, path }: { text: string; path: string }): {
+  offset: number;
+  image: {
+    svg: string;
+  };
+  width: number;
+  height: number;
+  tooltip: string;
+}[];
+```
+
+Example:
+
+```ts
+export const inlays = defineInlays({
+  filePatterns: ["*.svelte", "*.css"],
+  run: ({ text, path }) => cssValueInlays({ text, path })
+});
+```
+
+### `cssValuePreviews`
+
+function. Pictures for the values the IDE's own CSS completion offers after `property:`, in a stylesheet, a `<style>` block or a `style=` attribute. Each row enriches the IDE's row of the same name, so no value shows twice and nothing the IDE already draws (colors, for one) is touched. Cursors, border and outline styles, text decorations, list markers, easing curves, `display`, `position`, `overflow`, the flex alignments, `visibility`, the font keywords and the generic font families have a picture. Drawn once per theme color and kept, so typing costs a lookup.
+
+```ts
+function cssValuePreviews({
+  text,
+  path,
+  offset,
+  foreground
+}: {
+  text: string;
+  path: string;
+  offset: number;
+  foreground?: string | undefined;
+}): Promise<
+  | {
+      label: string;
+      detail?: string | undefined;
+      image?:
+        | {
+            svg: string;
+          }
+        | {
+            png: string;
+          }
+        | undefined;
+      imageId?: string | undefined;
+      fontFamily?: string | undefined;
+      documentation?: string | undefined;
+      priority?: number | undefined;
+      enrich?: boolean | undefined;
+      insertText?: string | undefined;
+      replaceStart?: number | undefined;
+      replaceEnd?: number | undefined;
+    }[]
+  | {
+      items: {
+        label: string;
+        detail?: string | undefined;
+        image?:
+          | {
+              svg: string;
+            }
+          | {
+              png: string;
+            }
+          | undefined;
+        imageId?: string | undefined;
+        fontFamily?: string | undefined;
+        documentation?: string | undefined;
+        priority?: number | undefined;
+        enrich?: boolean | undefined;
+        insertText?: string | undefined;
+        replaceStart?: number | undefined;
+        replaceEnd?: number | undefined;
+      }[];
+      images: Record<
+        string,
+        {
+          svg: string;
+        }
+      >;
+    }
+>;
+```
+
+Example:
+
+```ts
+export const completion = defineCompletion({
+  filePatterns: ["*.svelte", "*.css"],
+  triggerCharacters: [":", " "],
+  run: ({ text, path, offset }) => cssValuePreviews({ text, path, offset })
+});
+```
+
+### `CursorFile`
+
+interface. What a cursor file shows: a picture (`png` base64, or `svg` source) and its facts.
+
+```ts
+interface CursorFile {
+  image: { png: string } | { svg: string };
+  size: { width: number; height: number } | undefined; // In pixels; undefined for an SVG without a size.
+  hotspot: { x: number; y: number } | undefined; // The file's own hotspot (a `.cur`); the one in the CSS wins.
+  bytes: number;
+  raster: Raster | undefined; // The raster, to mark the hotspot on; undefined for an SVG.
+}
+```
+
+### `cursorHover`
+
+function. The hover of a cursor in a stylesheet, a `<style>` block or a `style=`: on a `url()` the picture at its real size with the pointer's pixel marked, the file's size and the fallback keyword; on a name registered with `defineCursors` its picture. Null anywhere else.
+
+```ts
+function cursorHover(options: { text: string; path: string; offset: number }): Promise<{
+  start: number;
+  end: number;
+  html: string;
+} | null>;
+```
+
+Example:
+
+```ts
+export const hover = defineHover({
+  filePatterns: ["*.svelte", "*.css"],
+  run: ({ text, path, offset }) => cursorHover({ text, path, offset })
+});
+```
+
+### `cursorInlays`
+
+function. A small picture before each `url()` of a `cursor` in a stylesheet, a `<style>` block or a `style=`: the cursor the file holds. A url whose file is missing or unreadable gets none.
+
+```ts
+function cursorInlays({ text, path }: { text: string; path: string }): Promise<
+  {
+    offset: number;
+    image:
+      | {
+          png: string;
+        }
+      | {
+          svg: string;
+        };
+    width: number;
+    height: number;
+    tooltip: string;
+  }[]
+>;
+```
+
+Example:
+
+```ts
+export const inlays = defineInlays({
+  filePatterns: ["*.svelte", "*.css"],
+  run: ({ text, path }) => cursorInlays({ text, path })
+});
+```
+
+### `cursorUrlCompletion`
+
+function. The files to offer inside `url()` of a `cursor`: the cursor pictures and folders next to the typed path, each file with its picture as the row's icon and its size and hotspot as the grey text. Undefined when the caret is not in one.
+
+```ts
+function cursorUrlCompletion({ text, path, offset }: { text: string; path: string; offset: number }): Promise<
+  | {
+      label: string;
+      detail?: string | undefined;
+      image?:
+        | {
+            svg: string;
+          }
+        | {
+            png: string;
+          }
+        | undefined;
+      imageId?: string | undefined;
+      fontFamily?: string | undefined;
+      documentation?: string | undefined;
+      priority?: number | undefined;
+      enrich?: boolean | undefined;
+      insertText?: string | undefined;
+      replaceStart?: number | undefined;
+      replaceEnd?: number | undefined;
+    }[]
+  | undefined
+>;
+```
+
+Example:
+
+```ts
+const rows = await cursorUrlCompletion({ text: ".a { cursor: url(./|", path: "C:/p/a.css", offset: 20 });
+```
+
+### `CustomCursor`
+
+interface. A cursor a plugin adds, or a built-in one it draws its own way.
+
+```ts
+interface CustomCursor {
+  image: LanguageImage; // The picture, `{ svg }` or `{ png }` (base64), as completion rows and hovers show it.
+  hotspot?: { x: number; y: number } | undefined; // The pixel of the picture that is the pointer.
+  description?: string | undefined; // One line for the hover.
+}
+```
+
+### `defineCursors`
+
+function. Registers the cursors a plugin defines, by the name a stylesheet writes after `cursor:` (`-winui-hand`, `grab`...). Once, at the module's top level: every completion and hover of `intellij-svelte/css/previews` then knows them. A name that is also a CSS keyword is drawn with this picture instead of the built-in one; calling again replaces a name.
+
+```ts
+function defineCursors(table: Readonly<Record<string, CustomCursor>>): void;
+```
+
+Example:
+
+```ts
+defineCursors({ "-app-eyedropper": { image: { svg: "<svg .../>" }, hotspot: { x: 2, y: 14 } } });
+```
+
+### `loadCursorFile`
+
+function. Reads a cursor file (`.cur`, `.ani` first frame, `.ico`, `.png`, `.svg`) as a picture, once per change of the file: the answer is kept until its modified time changes. Undefined when the file is missing or is not one of those.
+
+```ts
+function loadCursorFile(path: string): Promise<CursorFile | undefined>;
+```
+
+Example:
+
+```ts
+const file = await loadCursorFile("C:/project/assets/hand.cur");
+const hotspot = file?.hotspot;
+```
+
+### `ValueDecoration`
+
+type. What a plugin adds to one value's row beyond the name and description the data gives.
+
+```ts
+type ValueDecoration = Pick<CompletionItem, "image" | "imageId" | "fontFamily" | "detail" | "documentation">;
+```
+
+### `valuePicture`
+
+function. The picture of a declaration's value, as an SVG document: gradients (`background`, `background-image`, `mask-image` ...), `box-shadow` and `text-shadow`, `transform`, `filter` and `backdrop-filter`, `clip-path`, the `cubic-bezier()` and `steps()` of `transition` and `animation`, and the `font` shorthand and `font-family` list set in their font.
+
+```ts
+function valuePicture({ property, value }: { property: string; value: string }): string | undefined;
+```
+
+Example:
+
+```ts
+valuePicture({ property: "background", value: "linear-gradient(90deg, red, blue)" }); // "<svg ...>"
 ```
 
 ## Reference `intellij-svelte/testing`
@@ -17766,7 +18950,7 @@ function replaceActionInDevelopment({
 
 ### `runPluginInDevelopment`
 
-function. `runPlugin` for the development server: the plugin talks over the link the server keeps, and a run of the entry that follows an edit updates the plugin that runs, replacing only what changed. What is open stays open. Only a change of the framework's own modules unmounts the plugin and starts it again, over the same link; what the user changed in an open surface is there again.
+function. `runPlugin` for the development server: the plugin talks over the link the server keeps, and a run of the entry that follows an edit updates the plugin that runs, replacing only what changed. What is open stays open. Only a change of the framework's own modules unmounts the plugin and starts it again, over the same link. The IDE keeps showing what it showed, embeds included, until the new run has drawn it, and then gets only the difference; what the user changed in an open surface is there again.
 
 ```ts
 function runPluginInDevelopment(definition: LiveDefinition & RunOptions): Promise<void>;

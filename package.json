@@ -153,6 +153,10 @@
       "types": "./dist/language/index.d.ts",
       "default": "./dist/language/index.js"
     },
+    "./doc-links": {
+      "types": "./dist/language/links/index.d.ts",
+      "default": "./dist/language/links/index.js"
+    },
     "./i18n": {
       "types": "./dist/i18n/index.d.ts",
       "default": "./dist/i18n/index.js"
@@ -160,6 +164,10 @@
     "./css": {
       "types": "./dist/css/catalog.d.ts",
       "default": "./dist/css/catalog.js"
+    },
+    "./css/previews": {
+      "types": "./dist/css/previews/index.d.ts",
+      "default": "./dist/css/previews/index.js"
     },
     "./dev": {
       "types": "./dist/dev/server/entry.d.ts",
