@@ -13,14 +13,19 @@ export { runForPluginLifetime } from "./session.ts";
 export { showDiff, showMerge } from "./editor/documents/diff.ts";
 export type { DiffRequest, MergeRequest } from "#src/protocol/areas/editor/diff.js";
 export { addHighlighters } from "./editor/highlights/decorations.ts";
-export type { GutterClick, HighlightersOptions, HighlightersStyle } from "./editor/highlights/decorations.ts";
+export type { HighlightersOptions, HighlightersStyle } from "./editor/highlights/decorations.ts";
+export type { GutterClick, GutterIcon, GutterMenuEntry } from "./editor/gutter/gutter-icon.ts";
+export { GutterAlignment } from "#src/protocol/areas/editor/markers/gutter.js";
 export { HighlighterLayer, LineStatus } from "#src/protocol/areas/editor/markers/decorations.js";
 export type {
   AddHighlighters,
   HighlighterStyle,
   HighlightRange
 } from "#src/protocol/areas/editor/markers/decorations.js";
+export { readEditor } from "./editor/documents/active-editor.ts";
 export { applyEdits, onDocumentChanged, onEditorClosed, readDocument, scrollTo } from "./editor/documents/documents.ts";
+export { atReference, readSelection, selectionReference } from "./editor/documents/selection.ts";
+export type { EditorSelection, SelectionReferenceFormat } from "./editor/documents/selection.ts";
 export {
   insertAfterNode,
   insertBeforeNode,
@@ -78,17 +83,6 @@ export type { PadeSendResult, PadeSession } from "pade-ide-bridge";
  */
 export function openFile(file: OpenFile) {
   return ideLink().sendMessage(MessageType.OPEN_FILE, file);
-}
-
-/**
- * The active text editor: file, text, selection and caret, or `null` when no editor is open.
- *
- * @example
- *   const editor = await readEditor();
- *   console.log(editor?.path, editor?.selectedText);
- */
-export function readEditor() {
-  return ideLink().sendMessage(MessageType.READ_EDITOR);
 }
 
 /**

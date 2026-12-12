@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { bannerFeature } from "#src/app/features/language/markers/banner.js";
 import { foldingFeature } from "#src/app/features/language/markers/folding.js";
 import { markersFeature } from "#src/app/features/language/markers/line-markers.js";
+import { routeGutterClick } from "#src/ide/editor/gutter/gutter-clicks.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { DOCUMENT, PROVIDER, startFakeHost } from "./fixtures.ts";
@@ -12,6 +13,78 @@ const REQUEST = {
   provider: PROVIDER,
   ...DOCUMENT
 };
+
+test("a line marker's onClick and menu stay in the app, and a click runs the one it names", async () => {
+  const clicked: string[] = [];
+  const { host, stop } = await startFakeHost([
+    markersFeature({
+      [PROVIDER]: {
+        run: () => [
+          {
+            offset: 0,
+            label: "Run the note",
+            alignment: "right",
+            onClick: ({ line }) => clicked.push(`run ${line}`),
+            menu: [
+              {
+                title: "Copy",
+                onClick: ({ offset }) => clicked.push(`copy ${offset}`)
+              }
+            ]
+          },
+          {
+            offset: 4,
+            popup: "<b>Hi</b>"
+          }
+        ]
+      }
+    })
+  ]);
+  const [run, popup] = await host.sendMessage(MessageType.LINE_MARKERS, REQUEST);
+  assert.equal(run?.alignment, "right");
+  assert.equal(run?.label, "Run the note");
+  assert.deepEqual(
+    run?.menu.map(({ title }) => title),
+    ["Copy"]
+  );
+  assert.equal(popup?.clickId, undefined);
+  assert.deepEqual(popup?.popup, {
+    html: "<b>Hi</b>",
+    images: []
+  });
+  await routeGutterClick({
+    clickId: run?.clickId ?? "",
+    path: DOCUMENT.path,
+    line: 2,
+    offset: 0
+  });
+  await routeGutterClick({
+    clickId: run?.menu[0]?.clickId ?? "",
+    path: DOCUMENT.path,
+    line: 2,
+    offset: 7
+  });
+  assert.deepEqual(clicked, ["run 2", "copy 7"]);
+  stop();
+});
+
+test("a line marker given two things to do on a click is refused, naming the fix", async () => {
+  const { host, stop } = await startFakeHost([
+    markersFeature({
+      [PROVIDER]: {
+        run: () => [
+          {
+            offset: 0,
+            popup: "<b>Hi</b>",
+            onClick: () => undefined
+          }
+        ]
+      }
+    })
+  ]);
+  assert.deepEqual(await host.sendMessage(MessageType.LINE_MARKERS, REQUEST), []);
+  stop();
+});
 
 test("folding ranges get a placeholder and start open unless they say otherwise", async () => {
   const { host, stop } = await startFakeHost([

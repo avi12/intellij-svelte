@@ -2,7 +2,7 @@ import { DEFAULT_PREVIEW_TYPE } from "#src/pipeline/kinds/language/insight/previ
 import type { EditorPreview, PreviewStyle } from "#src/pipeline/kinds/language/insight/previews.js";
 import { imageSchema } from "#src/protocol/areas/language/document/image.js";
 import { PreviewPlacement } from "#src/protocol/areas/language/insight/previews.js";
-import type { PreviewItem } from "#src/protocol/areas/language/insight/previews.js";
+import type { WrittenPreviewItem } from "#src/protocol/areas/language/insight/previews.js";
 
 /**
  * Turns a provider's previews into what the host draws: each type's style merged under the preview's own
@@ -38,7 +38,7 @@ export function toPreviewItems({
       ...types.get(preview.type ?? DEFAULT_PREVIEW_TYPE),
       ...preview.renderOptions
     };
-    const item: PreviewItem = {
+    const item: WrittenPreviewItem = {
       start,
       end,
       placement: preview.placement ?? PreviewPlacement.BEFORE,

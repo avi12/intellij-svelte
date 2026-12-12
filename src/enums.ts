@@ -18,6 +18,7 @@ export { PointType } from "./extensions/point/point-type.ts";
 export * from "./manifest/generated/enums.ts";
 export { FontStyle, ThemeParent } from "./theme/types.ts";
 export { HighlighterLayer, LineStatus } from "./protocol/areas/editor/markers/decorations.ts";
+export { GutterAlignment } from "./protocol/areas/editor/markers/gutter.ts";
 export { MessageIcon } from "./protocol/areas/ui/dialogs.ts";
 export { NotificationType } from "./protocol/areas/ui/notifications.ts";
 export { ProgressLocation } from "./protocol/areas/ui/progress.ts";

@@ -2,6 +2,7 @@ import { bindKind } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKind } from "#src/pipeline/kinds/definition.js";
 import { bannerKind } from "#src/pipeline/kinds/editor/banner.js";
 import { foldingKind } from "#src/pipeline/kinds/editor/folding.js";
+import { gutterTextKind } from "#src/pipeline/kinds/editor/gutter-text.js";
 import { markersKind } from "#src/pipeline/kinds/editor/line-markers.js";
 
 import { completionKind } from "./completion/completion.ts";
@@ -29,5 +30,6 @@ export const LANGUAGE_KINDS: readonly EntrypointKind[] = [
   bindKind(codeVisionKind),
   bindKind(foldingKind),
   bindKind(markersKind),
+  bindKind(gutterTextKind),
   bindKind(bannerKind)
 ];

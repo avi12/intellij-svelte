@@ -1,8 +1,11 @@
 package com.avi12.intellijsvelte.markers
 
 import com.avi12.intellijsvelte.cosmetics.IconResolver
+import com.avi12.intellijsvelte.gutter.GutterNavigation
+import com.avi12.intellijsvelte.gutter.GutterPlace
+import com.avi12.intellijsvelte.gutter.GutterSpot
+import com.avi12.intellijsvelte.gutter.HostGutterIcon
 import com.avi12.intellijsvelte.language.documents.coveredFileOf
-import com.intellij.codeInsight.daemon.GutterIconNavigationHandler
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.codeInsight.daemon.LineMarkerProvider
 import com.intellij.icons.AllIcons
@@ -12,6 +15,7 @@ import com.intellij.openapi.editor.markup.GutterIconRenderer
 import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
+import javax.swing.Icon
 
 /**
  * The gutter icons of the app's providers, for files of any language. They are given in the slow pass, which the
@@ -55,22 +59,42 @@ class HostLineMarkerProvider :
     offset: Int,
     marker: LineMarker
   ): LineMarkerInfo<PsiElement> {
-    val tooltip = marker.tooltip
+    val mark = marker.mark
+    val icon = IconResolver.fromWire(mark.icon) ?: AllIcons.Gutter.ImplementedMethod
+    val project = element.project
+    val targets = marker.targets
     val navigation =
-      marker.targets
+      targets
         .takeIf { it.isNotEmpty() }
-        ?.let { targets ->
-          GutterIconNavigationHandler<PsiElement> { event, at ->
-            navigate(at.project, event, targets)
-          }
-        }
-    return LineMarkerInfo(
-      element,
-      TextRange(offset, offset + 1),
-      IconResolver.fromWire(marker.icon) ?: AllIcons.Gutter.ImplementedMethod,
-      tooltip?.let { text -> { _: PsiElement -> text } },
-      navigation,
-      GutterIconRenderer.Alignment.LEFT
-    ) { tooltip ?: marker.targets.joinToString { it.path.substringAfterLast('/') } }
+        ?.let { GutterNavigation(it) { event -> navigate(project, event, it) } }
+    val path = element.containingFile.virtualFile?.path
+    val document = element.containingFile.viewProvider.document
+    val place =
+      GutterPlace(project) {
+        val line = document?.getLineNumber(offset.coerceAtMost(document.textLength)) ?: return@GutterPlace null
+        path?.let { GutterSpot(it, line, offset) }
+      }
+    val renderer = HostGutterIcon(mark, icon, place, navigation)
+    val name = mark.accessibleName ?: targets.joinToString { it.path.substringAfterLast('/') }
+    return HostLineMarkerInfo(element, TextRange(offset, offset + 1), icon, renderer, name)
   }
+}
+
+/** A line marker drawn by the app's one gutter renderer, so its click, menu, popup and alignment are the app's. */
+private class HostLineMarkerInfo(
+  element: PsiElement,
+  range: TextRange,
+  icon: Icon,
+  private val renderer: HostGutterIcon,
+  name: String
+) : LineMarkerInfo<PsiElement>(
+    element,
+    range,
+    icon,
+    renderer.tooltipText?.let { text -> { _: PsiElement -> text } },
+    null,
+    renderer.alignment,
+    { name }
+  ) {
+  override fun createGutterRenderer(): GutterIconRenderer = renderer
 }

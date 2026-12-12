@@ -2,10 +2,16 @@ import type { PluginFeature } from "#src/app/feature.js";
 import { completionFeature } from "#src/app/features/language/completion/completion.js";
 import { diagnosticsFeature } from "#src/app/features/language/diagnostics.js";
 import { hoverFeature } from "#src/app/features/language/hover.js";
+import { colorsFeature } from "#src/app/features/language/markers/colors.js";
+import { gutterTextFeature } from "#src/app/features/language/markers/gutter-text.js";
 import { inlaysFeature } from "#src/app/features/language/markers/inlays.js";
+import { markersFeature } from "#src/app/features/language/markers/line-markers.js";
 import { referencesFeature } from "#src/app/features/language/references.js";
 import type { GetReturnType } from "#src/messaging/protocol-map.js";
+import type { GutterTextOptions } from "#src/pipeline/kinds/editor/gutter-text.js";
+import type { MarkersOptions } from "#src/pipeline/kinds/editor/line-markers.js";
 import type { CompletionOptions } from "#src/pipeline/kinds/language/completion/completion.js";
+import type { ColorsOptions } from "#src/pipeline/kinds/language/insight/colors.js";
 import type { DiagnosticsOptions } from "#src/pipeline/kinds/language/insight/diagnostics.js";
 import type { HoverOptions } from "#src/pipeline/kinds/language/insight/hover.js";
 import type { InlaysOptions } from "#src/pipeline/kinds/language/insight/inlays.js";
@@ -40,6 +46,9 @@ interface ProviderOptionsByKind {
   completion: CompletionOptions;
   hover: HoverOptions;
   references: ReferencesOptions;
+  markers: MarkersOptions;
+  "gutter-text": GutterTextOptions;
+  colors: ColorsOptions;
 }
 
 type ProviderKind = keyof ProviderOptionsByKind;
@@ -139,6 +148,8 @@ async function ask<Result>({
  * assert.equal(found[0]?.message, "A todo is left");
  * // a provider that reads the theme: answer the host call
  * await runProvider({ kind: "inlays", provider: inlays, document: { text: "" }, answers: { readThemeColors: () => colors } });
+ * // a gutter provider: what a click on an icon runs is reached with clickGutter
+ * const [marker] = await runProvider({ kind: "markers", provider: markers, document: { text: "# Title" } });
  *
  * @param request - The kind of provider, the provider (what its `define*` returned) and the document.
  * @returns What the host gets back for that kind.
@@ -148,6 +159,9 @@ export function runProvider(request: ProviderRequest<"inlays">): Promise<Answer<
 export function runProvider(request: ProviderRequest<"completion">): Promise<Answer<typeof MessageType.COMPLETE>>;
 export function runProvider(request: ProviderRequest<"hover">): Promise<Answer<typeof MessageType.HOVER>>;
 export function runProvider(request: ProviderRequest<"references">): Promise<Answer<typeof MessageType.REFERENCES>>;
+export function runProvider(request: ProviderRequest<"markers">): Promise<Answer<typeof MessageType.LINE_MARKERS>>;
+export function runProvider(request: ProviderRequest<"gutter-text">): Promise<Answer<typeof MessageType.GUTTER_TEXT>>;
+export function runProvider(request: ProviderRequest<"colors">): Promise<Answer<typeof MessageType.DOCUMENT_COLORS>>;
 export function runProvider(request: ProviderRequest<ProviderKind>) {
   const { document } = request;
   switch (request.kind) {
@@ -185,6 +199,27 @@ export function runProvider(request: ProviderRequest<ProviderKind>) {
         document,
         answers: request.answers,
         question: ({ host, document: asked }) => host.sendMessage(MessageType.REFERENCES, asked)
+      });
+    case "markers":
+      return ask({
+        feature: markersFeature({ [PROVIDER_NAME]: request.provider }),
+        document,
+        answers: request.answers,
+        question: ({ host, document: asked }) => host.sendMessage(MessageType.LINE_MARKERS, asked)
+      });
+    case "gutter-text":
+      return ask({
+        feature: gutterTextFeature({ [PROVIDER_NAME]: request.provider }),
+        document,
+        answers: request.answers,
+        question: ({ host, document: asked }) => host.sendMessage(MessageType.GUTTER_TEXT, asked)
+      });
+    case "colors":
+      return ask({
+        feature: colorsFeature({ [PROVIDER_NAME]: request.provider }),
+        document,
+        answers: request.answers,
+        question: ({ host, document: asked }) => host.sendMessage(MessageType.DOCUMENT_COLORS, asked)
       });
   }
 }

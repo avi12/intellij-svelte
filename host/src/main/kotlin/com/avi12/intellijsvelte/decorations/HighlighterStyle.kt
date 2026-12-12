@@ -1,9 +1,12 @@
 package com.avi12.intellijsvelte.decorations
 
 import com.avi12.intellijsvelte.cosmetics.IconResolver
+import com.avi12.intellijsvelte.gutter.GutterMark
+import com.avi12.intellijsvelte.gutter.GutterPlace
+import com.avi12.intellijsvelte.gutter.GutterSpot
+import com.avi12.intellijsvelte.gutter.HostGutterIcon
 import com.avi12.intellijsvelte.ide.appearance.IdeAppearance
 import com.avi12.intellijsvelte.json.JsonValue
-import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.wire.Field
@@ -17,6 +20,8 @@ import com.intellij.openapi.editor.markup.HighlighterLayer
 import com.intellij.openapi.editor.markup.LineMarkerRenderer
 import com.intellij.openapi.editor.markup.RangeHighlighter
 import com.intellij.openapi.editor.markup.TextAttributes
+import com.intellij.openapi.fileEditor.FileDocumentManager
+import com.intellij.openapi.project.Project
 import com.intellij.ui.JBColor
 import com.intellij.util.ui.JBUI
 import java.awt.Color
@@ -111,18 +116,20 @@ internal class HighlighterStyle(
   private val isSearchLookWhenUnstyled: Boolean = true
 ) {
   private val background = colorOf(style.member(Field.BACKGROUND))
-  private val gutter = colorOf(style.member(Field.GUTTER_COLOR))
+  private val gutterColor = colorOf(style.member(Field.GUTTER_COLOR))
   private val stripe = colorOf(style.member(Field.STRIPE_COLOR))
 
-  val gutterIcon: Icon? = IconResolver.fromWire(style.member(Field.GUTTER_ICON))
   val tooltip: String? = style.member(Field.TOOLTIP).stringOrNull()
-  val isClickable: Boolean = style.member(Field.IS_CLICKABLE).booleanOrNull() ?: false
+
+  /** The gutter icon, with the icon drawn once here rather than at every paint. */
+  private val gutter: Pair<GutterMark, Icon>? =
+    GutterMark.parse(style.member(Field.GUTTER))?.let { mark -> IconResolver.fromWire(mark.icon)?.let { mark to it } }
 
   val layer: Int = LAYERS[style.member(Field.LAYER).stringOrNull()] ?: HighlighterLayer.ADDITIONAL_SYNTAX
 
   val attributes: TextAttributes?
     get() {
-      val isUnstyled = background == null && gutter == null && stripe == null && gutterIcon == null
+      val isUnstyled = background == null && gutterColor == null && stripe == null && gutter == null
       val isMet = isUnstyled && !isSearchLookWhenUnstyled
       if (isMet) {
         return null
@@ -140,5 +147,29 @@ internal class HighlighterStyle(
       }
     }
 
-  fun gutterRenderer(highlighter: RangeHighlighter): LineMarkerRenderer? = gutter?.let { GutterStripe(it, highlighter) }
+  fun gutterRenderer(highlighter: RangeHighlighter): LineMarkerRenderer? =
+    gutterColor?.let { GutterStripe(it, highlighter) }
+
+  /** The gutter icon beside [highlighter], with [tooltip] in place of its own when given; none without an icon. */
+  fun gutterIcon(
+    highlighter: RangeHighlighter,
+    project: Project?,
+    tooltip: String? = null
+  ): HostGutterIcon? {
+    val (mark, icon) = gutter ?: return null
+    val place = GutterPlace(project) { spotOf(highlighter) }
+    return HostGutterIcon(tooltip?.let { mark.copy(tooltip = it) } ?: mark, icon, place)
+  }
+}
+
+/** The file, line and offset a highlighter starts at, for a click on its gutter icon; none once it is gone. */
+private fun spotOf(highlighter: RangeHighlighter): GutterSpot? {
+  val isGone = !highlighter.isValid
+  if (isGone) {
+    return null
+  }
+  val document = highlighter.document
+  val file = FileDocumentManager.getInstance().getFile(document) ?: return null
+  val offset = highlighter.startOffset
+  return GutterSpot(file.path, document.getLineNumber(offset), offset)
 }

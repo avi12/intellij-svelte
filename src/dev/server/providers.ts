@@ -21,6 +21,7 @@ import { bannerFeature } from "#src/app/features/language/markers/banner.js";
 import { colorsFeature } from "#src/app/features/language/markers/colors.js";
 import { iconProviderFeature } from "#src/app/features/language/markers/file-icons.js";
 import { foldingFeature } from "#src/app/features/language/markers/folding.js";
+import { gutterTextFeature } from "#src/app/features/language/markers/gutter-text.js";
 import { inlaysFeature } from "#src/app/features/language/markers/inlays.js";
 import { markersFeature } from "#src/app/features/language/markers/line-markers.js";
 import { previewsFeature } from "#src/app/features/language/markers/previews.js";
@@ -128,6 +129,10 @@ const TABLES = {
   }),
   folding: table({ feature: foldingFeature }),
   markers: table({ feature: markersFeature }),
+  "gutter-text": table({
+    feature: gutterTextFeature,
+    exportName: "gutterText"
+  }),
   banner: table({ feature: bannerFeature }),
   postfix: table({
     feature: postfixFeature,

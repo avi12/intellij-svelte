@@ -381,4 +381,10 @@ internal object Field {
   const val STEP = "step"
   const val ITEM = "item"
   const val KINDS = "kinds"
+  const val GUTTER = "gutter"
+  const val ALIGNMENT = "alignment"
+  const val POPUP = "popup"
+  const val MENU = "menu"
+  const val IS_BOLD = "isBold"
+  const val IS_ITALIC = "isItalic"
 }

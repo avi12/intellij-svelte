@@ -3,9 +3,13 @@
 export type { Banner, BannerAction, BannerOptions } from "#src/pipeline/kinds/editor/banner.js";
 export type { FoldingOptions } from "#src/pipeline/kinds/editor/folding.js";
 export type { MarkersOptions } from "#src/pipeline/kinds/editor/line-markers.js";
+export type { GutterTextOptions } from "#src/pipeline/kinds/editor/gutter-text.js";
+export type { GutterTextLine } from "#src/ide/editor/gutter/gutter-text-line.js";
 export { BannerStatus } from "#src/protocol/areas/editor/markers/banner.js";
 export type { FoldingRange } from "#src/protocol/areas/editor/markers/folding.js";
-export type { LineMarker } from "#src/protocol/areas/editor/markers/line-markers.js";
+export type { LineMarker } from "#src/ide/editor/gutter/line-marker.js";
+export type { GutterClick, GutterIcon, GutterMenuEntry } from "#src/ide/editor/gutter/gutter-icon.js";
+export { GutterAlignment } from "#src/protocol/areas/editor/markers/gutter.js";
 export type { LinkTarget } from "#src/protocol/areas/language/insight/references.js";
 export type { CompletionOptions } from "#src/pipeline/kinds/language/completion/completion.js";
 export type { DiagnosedDocument, DiagnosticsOptions } from "#src/pipeline/kinds/language/insight/diagnostics.js";
@@ -39,6 +43,7 @@ export {
   defineCompletion,
   defineDiagnostics,
   defineFolding,
+  defineGutterText,
   defineHover,
   defineInlays,
   defineInlineCompletion,

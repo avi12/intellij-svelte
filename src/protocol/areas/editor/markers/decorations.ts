@@ -1,15 +1,18 @@
 import { z } from "zod";
 
 import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
+import { gutterMarkSchema } from "#src/protocol/areas/editor/markers/gutter.js";
 import { iconSchema } from "#src/protocol/areas/language/document/language-document.js";
 import { nonNegativeSchema, nothingSchema } from "#src/protocol/schemas/message-schemas.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
-/** Marks on a file's text: the app sends `addHighlighters` and `removeHighlighters`, the host sends `highlighterClicked`. */
+/**
+ * Marks on a file's text: the app sends `addHighlighters` and `removeHighlighters`; a click on their gutter icon
+ * comes back as the gutter's `gutterClicked`.
+ */
 export const DecorationsMessageType = {
   ADD_HIGHLIGHTERS: "addHighlighters",
-  REMOVE_HIGHLIGHTERS: "removeHighlighters",
-  HIGHLIGHTER_CLICKED: "highlighterClicked"
+  REMOVE_HIGHLIGHTERS: "removeHighlighters"
 } as const;
 
 /**
@@ -73,17 +76,41 @@ const offsetRangeSchema = z
 /** `#rrggbb`, `#rrggbbaa`, the name of a theme colour, `light-dark(a, b)` or `color-mix(in srgb, a 12%, b)`; the host resolves it at every paint. */
 export const colorSchema = z.string().min(1);
 
-/** How the ranges look; a part left out is not painted, and with no style at all they look like search results. */
-export const highlighterStyleSchema = z.object({
-  background: colorSchema.optional(),
-  gutterColor: colorSchema.optional(),
-  /** A mark in the editor's overview ruler (the error stripe at the right edge), in this colour. */
-  stripeColor: colorSchema.optional(),
-  layer: z.enum(HighlighterLayer).optional(),
-  gutterIcon: iconSchema.optional(),
-  tooltip: z.string().min(1).optional(),
-  isClickable: z.boolean().optional()
-});
+/**
+ * How the ranges look; a part left out is not painted, and with no style at all they look like search results. The
+ * gutter icon is `gutter`, the one shape every gutter icon has; `gutterIcon` is its shorthand for an icon that only
+ * informs, with `tooltip` as its tooltip.
+ */
+export const highlighterStyleSchema = z
+  .object({
+    background: colorSchema.optional(),
+    gutterColor: colorSchema.optional(),
+    /** A mark in the editor's overview ruler (the error stripe at the right edge), in this colour. */
+    stripeColor: colorSchema.optional(),
+    layer: z.enum(HighlighterLayer).optional(),
+    tooltip: z.string().min(1).optional(),
+    gutter: gutterMarkSchema.optional(),
+    /**
+     * The gutter icon alone.
+     *
+     * @deprecated Use `gutter: { icon }`, which also takes a click, a menu, a popup and an alignment.
+     */
+    gutterIcon: iconSchema.optional()
+  })
+  .transform(({ gutterIcon, gutter, ...style }) => {
+    const mark =
+      gutter ??
+      (gutterIcon === undefined
+        ? undefined
+        : gutterMarkSchema.parse({
+            icon: gutterIcon,
+            tooltip: style.tooltip
+          }));
+    return {
+      ...style,
+      ...(mark === undefined ? {} : { gutter: mark })
+    };
+  });
 
 /** Ranges of one file to mark, all in one style. */
 const addHighlightersSchema = z.object({
@@ -97,24 +124,19 @@ const highlightersSchema = z.object({ highlighterId: nonNegativeSchema });
 
 /** One range to mark: whole lines (`startLine`, `endLine`) or offsets (`start`, `end`). */
 export type HighlightRange = z.infer<typeof addHighlightersSchema>["ranges"][number];
-/** The look of a set of highlighters: a background, a stripe in the gutter, and the layer they are painted on. */
-export type HighlighterStyle = z.infer<typeof highlighterStyleSchema>;
+/** The look of a set of highlighters as it is written: a background, a stripe and an icon in the gutter, and the layer. */
+export type HighlighterStyle = z.input<typeof highlighterStyleSchema>;
+/** The look of a set of highlighters as the host gets it: the gutter icon is always `gutter`. */
+export type WireHighlighterStyle = z.output<typeof highlighterStyleSchema>;
 /** What `addHighlighters` takes. */
 export type AddHighlighters = z.infer<typeof addHighlightersSchema>;
 /** The payload and the answer naming one set of highlighters. */
 type Highlighters = z.infer<typeof highlightersSchema>;
 
-/** A press on the gutter icon of one set of highlighters, on the line the icon is at. */
-const highlighterClickSchema = highlightersSchema.extend({ line: nonNegativeSchema });
-
-/** The payload of a press on a gutter icon: which set, and the line. */
-export type HighlighterClick = z.infer<typeof highlighterClickSchema>;
-
 /** What each message of this area carries and what answering it returns. */
 export interface DecorationsProtocolMap {
   [DecorationsMessageType.ADD_HIGHLIGHTERS]: ProtocolWithReturn<AddHighlighters, Highlighters>;
   [DecorationsMessageType.REMOVE_HIGHLIGHTERS]: ProtocolWithReturn<Highlighters, void>;
-  [DecorationsMessageType.HIGHLIGHTER_CLICKED]: ProtocolWithReturn<HighlighterClick, void>;
 }
 
 export const DECORATIONS_SCHEMAS = {
@@ -124,10 +146,6 @@ export const DECORATIONS_SCHEMAS = {
   },
   [DecorationsMessageType.REMOVE_HIGHLIGHTERS]: {
     data: highlightersSchema,
-    returns: nothingSchema
-  },
-  [DecorationsMessageType.HIGHLIGHTER_CLICKED]: {
-    data: highlighterClickSchema,
     returns: nothingSchema
   }
 } as const satisfies Record<keyof DecorationsProtocolMap, MessageSchemas>;

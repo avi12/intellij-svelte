@@ -1,6 +1,5 @@
 package com.avi12.intellijsvelte.inlays
 
-import com.avi12.intellijsvelte.decorations.HostGutterIcon
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.editor.ex.MarkupModelEx
 import com.intellij.openapi.editor.markup.HighlighterLayer
@@ -32,7 +31,7 @@ internal object PreviewHighlighters {
           putUserData(RANGE, range)
           errorStripeTooltip = range.hover ?: style?.tooltip
           lineMarkerRenderer = style?.gutterRenderer(this)
-          gutterIconRenderer = style?.gutterIcon?.let { HostGutterIcon(it, range.hover ?: style.tooltip, null) }
+          gutterIconRenderer = style?.gutterIcon(this, editor.project, range.hover)
         }
     }
   }

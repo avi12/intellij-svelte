@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
+import { routeGutterClick } from "#src/ide/editor/gutter/gutter-clicks.js";
 import { HighlighterLayer } from "#src/protocol/areas/editor/markers/decorations.js";
 import type { AddHighlighters } from "#src/protocol/areas/editor/markers/decorations.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
@@ -9,7 +10,6 @@ import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { addHighlighters } from "./decorations.ts";
 import type { HighlightersOptions } from "./decorations.ts";
-import { routeHighlighterClick } from "./highlighter-clicks.ts";
 
 const PATH = "C:/project/notes.txt";
 
@@ -141,7 +141,7 @@ test("a line status is the theme's colour for it, and an explicit gutter colour 
   stop();
 });
 
-test("a gutter icon travels as a name or a picture, and a pressed icon reaches only its own handler", async () => {
+test("the deprecated gutterIcon and onClick travel as a gutter icon, and a press reaches only its own function", async () => {
   const { added, stop } = await startHighlightingHost();
   const pressed: number[] = [];
   await addHighlighters({
@@ -165,19 +165,32 @@ test("a gutter icon travels as a name or a picture, and a pressed icon reaches o
       gutterIcon: "AllIcons.General.Error"
     }
   });
-  assert.deepEqual(added[0]?.style, {
-    gutterIcon: "AllIcons.General.Warning",
-    tooltip: "Check",
-    isClickable: true
+  const [warning, error] = added.map(({ style }) => style?.gutter);
+  assert.deepEqual(
+    {
+      ...warning,
+      clickId: undefined
+    },
+    {
+      icon: "AllIcons.General.Warning",
+      tooltip: "Check",
+      alignment: "left",
+      clickId: undefined,
+      menu: []
+    }
+  );
+  assert.equal(error?.clickId, undefined);
+  await routeGutterClick({
+    clickId: warning?.clickId ?? "",
+    path: PATH,
+    line: 3,
+    offset: 0
   });
-  assert.deepEqual(added[1]?.style, { gutterIcon: "AllIcons.General.Error" });
-  routeHighlighterClick({
-    highlighterId: 1,
-    line: 3
-  });
-  routeHighlighterClick({
-    highlighterId: 2,
-    line: 9
+  await routeGutterClick({
+    clickId: "gone",
+    path: PATH,
+    line: 9,
+    offset: 0
   });
   assert.deepEqual(pressed, [3]);
   stop();

@@ -6,6 +6,8 @@ import type { EmbedsProtocolMap } from "./areas/editor/embeds.ts";
 import type { BannerProtocolMap } from "./areas/editor/markers/banner.ts";
 import type { DecorationsProtocolMap } from "./areas/editor/markers/decorations.ts";
 import type { FoldingProtocolMap } from "./areas/editor/markers/folding.ts";
+import type { GutterTextProtocolMap } from "./areas/editor/markers/gutter-text.ts";
+import type { GutterProtocolMap } from "./areas/editor/markers/gutter.ts";
 import type { LineMarkersProtocolMap } from "./areas/editor/markers/line-markers.ts";
 import type { SyntaxTreeProtocolMap } from "./areas/editor/syntax-tree.ts";
 import type { WorkspaceProtocolMap } from "./areas/editor/workspace.ts";
@@ -63,6 +65,7 @@ import type { ProgressProtocolMap } from "./areas/ui/progress.ts";
 import type { RenderingProtocolMap } from "./areas/ui/rendering.ts";
 import type { SettingsProtocolMap } from "./areas/ui/settings.ts";
 import type { StatusBarProtocolMap } from "./areas/ui/status-bar.ts";
+import type { TerminalProtocolMap } from "./areas/ui/terminal.ts";
 import type { WebViewProtocolMap } from "./areas/ui/web-view.ts";
 import type { BookmarksProtocolMap } from "./areas/web/data/bookmarks.ts";
 import type { DownloadsProtocolMap } from "./areas/web/data/downloads.ts";
@@ -88,6 +91,7 @@ import type { TabsProtocolMap } from "./areas/web/windows/tabs.ts";
  */
 export interface IdeProtocolMap
   extends
+    TerminalProtocolMap,
     SessionProtocolMap,
     RenderingProtocolMap,
     ActionsProtocolMap,
@@ -138,6 +142,8 @@ export interface IdeProtocolMap
     FormatterProtocolMap,
     FoldingProtocolMap,
     LineMarkersProtocolMap,
+    GutterProtocolMap,
+    GutterTextProtocolMap,
     BannerProtocolMap,
     ColorsProtocolMap,
     DocumentSymbolsProtocolMap,

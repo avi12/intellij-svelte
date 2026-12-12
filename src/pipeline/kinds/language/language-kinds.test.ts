@@ -91,6 +91,7 @@ test("the language kinds are the providers, each named by its file", () => {
       "code-vision",
       "folding",
       "markers",
+      "gutter-text",
       "banner"
     ]
   );

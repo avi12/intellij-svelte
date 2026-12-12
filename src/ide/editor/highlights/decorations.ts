@@ -1,30 +1,41 @@
 import { ideLink } from "#src/ide/connection.js";
+import { forgetGutterClicks, trackGutterClicks } from "#src/ide/editor/gutter/gutter-clicks.js";
+import { gutterIconSchema, toGutterMark } from "#src/ide/editor/gutter/gutter-icon.js";
+import type { GutterClickFunction, GutterIcon } from "#src/ide/editor/gutter/gutter-icon.js";
 import { holdUntilStop } from "#src/ide/session.js";
-import { readIconSource } from "#src/ide/ui/icon-source.js";
 import { LINE_STATUS_COLORS } from "#src/protocol/areas/editor/markers/decorations.js";
-import type { AddHighlighters, HighlighterStyle, LineStatus } from "#src/protocol/areas/editor/markers/decorations.js";
+import type {
+  AddHighlighters,
+  HighlighterStyle,
+  LineStatus,
+  WireHighlighterStyle
+} from "#src/protocol/areas/editor/markers/decorations.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
-
-import { trackHighlighterClicks, untrackHighlighterClicks } from "./highlighter-clicks.ts";
-
-/** A press on a gutter icon: the line (from zero) whose icon was pressed. */
-export interface GutterClick {
-  readonly line: number;
-}
 
 /**
  * How highlighters look: `background`, a stripe in the gutter (`gutterColor`, or `lineStatus` for the colours of
- * the editor's own change markers), a `gutterIcon` with its `tooltip`, and the `layer` they are painted on.
+ * the editor's own change markers), a `gutter` icon, and the `layer` they are painted on.
  */
-export interface HighlightersStyle extends Omit<HighlighterStyle, "gutterIcon" | "isClickable"> {
+export interface HighlightersStyle extends Omit<HighlighterStyle, "gutter" | "gutterIcon"> {
   /** The stripe of a kind of change, in the theme's colour for it; `gutterColor` wins when both are given. */
   readonly lineStatus?: LineStatus;
 
-  /** An icon in the gutter beside each range: a field of the IDE's icons or an `.svg` or `.png` file of `public/`. */
+  /** An icon in the gutter beside each range, with its click, right-click menu, popup, alignment and label. */
+  readonly gutter?: GutterIcon;
+
+  /**
+   * An icon in the gutter beside each range: a field of the IDE's icons or an `.svg` or `.png` file of `public/`.
+   *
+   * @deprecated Use `gutter: { icon }`.
+   */
   readonly gutterIcon?: string;
 
-  /** Called when the gutter icon is pressed, which also makes the pointer a hand over it. */
-  readonly onClick?: (click: GutterClick) => void;
+  /**
+   * Called when the gutter icon is pressed, which also makes the pointer a hand over it.
+   *
+   * @deprecated Use `gutter: { icon, onClick }`.
+   */
+  readonly onClick?: GutterClickFunction;
 }
 
 /** What `addHighlighters` takes: the file, the ranges, and optionally how they look. */
@@ -32,19 +43,37 @@ export interface HighlightersOptions extends Omit<AddHighlighters, "style"> {
   readonly style?: HighlightersStyle;
 }
 
-function wireStyle(style: HighlightersStyle | undefined) {
+let lastClicksKey = 0;
+
+function wireStyle({ style, clicksKey }: { style: HighlightersStyle | undefined; clicksKey: string }) {
   if (!style) {
     return undefined;
   }
 
-  const { lineStatus, gutterIcon, onClick, gutterColor, ...rest } = style;
+  const { lineStatus, gutterIcon, onClick, gutter: written, gutterColor, ...rest } = style;
   const color = gutterColor ?? (lineStatus === undefined ? undefined : LINE_STATUS_COLORS[lineStatus]);
-  return {
+  const gutter: GutterIcon | undefined =
+    written ??
+    (gutterIcon === undefined
+      ? undefined
+      : {
+          icon: gutterIcon,
+          tooltip: rest.tooltip,
+          onClick
+        });
+  const wired: WireHighlighterStyle = {
     ...rest,
     ...(color === undefined ? {} : { gutterColor: color }),
-    ...(gutterIcon === undefined ? {} : { gutterIcon: readIconSource(gutterIcon) }),
-    ...(onClick === undefined ? {} : { isClickable: true })
+    ...(gutter === undefined
+      ? {}
+      : {
+          gutter: toGutterMark({
+            icon: gutterIconSchema.parse(gutter),
+            keep: trackGutterClicks(clicksKey)
+          })
+        })
   };
+  return wired;
 }
 
 /**
@@ -61,28 +90,26 @@ function wireStyle(style: HighlightersStyle | undefined) {
  * const marks = await addHighlighters({
  *   path,
  *   ranges: [{ startLine: 4, endLine: 6 }],
- *   style: { gutterIcon: "AllIcons.General.Warning", tooltip: "Check this", onClick: ({ line }) => console.log(line) }
+ *   style: { gutter: { icon: "AllIcons.General.Warning", tooltip: "Check this", onClick: ({ line }) => console.log(line) } }
  * });
  * await marks.remove();
  * @see https://plugins.jetbrains.com/docs/intellij/editor-components.html
  */
 export async function addHighlighters(highlighters: HighlightersOptions) {
   const link = ideLink();
-  const onClick = highlighters.style?.onClick;
+  lastClicksKey += 1;
+  const clicksKey = `highlighters:${lastClicksKey}`;
   const { highlighterId } = await link.sendMessage(MessageType.ADD_HIGHLIGHTERS, {
     ...highlighters,
-    style: wireStyle(highlighters.style)
+    style: wireStyle({
+      style: highlighters.style,
+      clicksKey
+    })
   });
-  if (onClick) {
-    trackHighlighterClicks({
-      highlighterId,
-      onClick
-    });
-  }
 
   let isRemoved = false;
   const letGo = holdUntilStop(() => {
-    untrackHighlighterClicks(highlighterId);
+    forgetGutterClicks(clicksKey);
     link.notify(MessageType.REMOVE_HIGHLIGHTERS, { highlighterId });
   });
   return {
@@ -93,7 +120,7 @@ export async function addHighlighters(highlighters: HighlightersOptions) {
 
       isRemoved = true;
       letGo();
-      untrackHighlighterClicks(highlighterId);
+      forgetGutterClicks(clicksKey);
       await link.sendMessage(MessageType.REMOVE_HIGHLIGHTERS, { highlighterId });
     }
   };

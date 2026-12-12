@@ -49,7 +49,7 @@ export interface EditorPreview<TypeName extends string = string> {
  * How a type of preview styles its range, as `addHighlighters` does: `background`, `gutterColor`, `stripeColor` (the
  * error stripe at the right edge), `gutterIcon`, `tooltip` and `layer`. Colours follow the theme as it switches.
  */
-export type PreviewStyle = HighlighterStyle;
+export type PreviewStyle = Omit<HighlighterStyle, "gutter">;
 
 /** What `find` is given besides the document. */
 export interface EditorPreviewsFind {

@@ -1,8 +1,8 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
+import { createClickRegistry } from "#src/lib/click-registry.js";
 import type { CodeVisionOptions } from "#src/pipeline/kinds/language/insight/code-vision.js";
 import { CodeVisionMessageType, codeVisionSchema } from "#src/protocol/areas/language/insight/code-vision.js";
 
-import { createClickRegistry } from "./click-registry.ts";
 import { createProviderRunner } from "./provider-runner.ts";
 
 /**
@@ -35,7 +35,10 @@ export function codeVisionFeature(providers: Readonly<Record<string, Pick<CodeVi
         });
       }),
       link.onMessage(CodeVisionMessageType.CODE_VISION_CLICK, async ({ data: { clickId } }) => {
-        await clicks.click(clickId);
+        await clicks.click({
+          clickId,
+          input: undefined
+        });
       })
     ];
     return () => {

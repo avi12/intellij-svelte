@@ -1,5 +1,6 @@
 import type { BannerOptions } from "#src/pipeline/kinds/editor/banner.js";
 import type { FoldingOptions } from "#src/pipeline/kinds/editor/folding.js";
+import type { GutterTextOptions } from "#src/pipeline/kinds/editor/gutter-text.js";
 import type { MarkersOptions } from "#src/pipeline/kinds/editor/line-markers.js";
 import type { CompletionOptions } from "#src/pipeline/kinds/language/completion/completion.js";
 import type { InlineCompletionOptions } from "#src/pipeline/kinds/language/completion/inline-completion.js";
@@ -160,19 +161,38 @@ export function defineFolding(options: FoldingOptions) {
 }
 
 /**
- * Icons in the gutter beside lines, from `<name>.markers.ts`: a click opens the `target`, or lists them to choose
- * from when there are several.
+ * Icons in the gutter beside lines, from `<name>.markers.ts`. A click does one thing: opens the `target` (or lists
+ * several to choose from), runs `onClick({ path, line, offset })`, or shows the `popup` HTML; a right click lists the
+ * `menu`. `label` is what a screen reader says, `alignment` places the icon left, center or right.
  *
  * @example
  * export const markers = defineMarkers({
  *   filePatterns: ["*.md"],
- *   run: ({ text, path }) => matchRanges({ text, pattern: /^# /m }).map(({ start }) => ({ offset: start, tooltip: "A title", target: { path } }))
+ *   run: ({ text }) => matchRanges({ text, pattern: /^# /m }).map(({ start }) => ({ offset: start, label: "Run section", onClick: ({ line }) => run(line), menu: [{ title: "Copy", onClick: copy }] }))
  * });
  * @param options - The files and the markers of one.
  * @returns The options.
  * @see https://plugins.jetbrains.com/docs/intellij/line-marker-provider.html
  */
 export function defineMarkers(options: MarkersOptions) {
+  return options;
+}
+
+/**
+ * A column of text in the gutter beside the lines, from `<name>.gutter-text.ts`, as VCS blame draws one: each line
+ * may have a `tooltip`, `color`, `background`, `isBold`/`isItalic`, an `onClick({ path, line, offset })` and a
+ * right-click `menu`. It is asked again as the file changes, or when `refreshProviders("gutterText")` says so.
+ *
+ * @example
+ * export const gutterText = defineGutterText({
+ *   filePatterns: ["*.md"],
+ *   run: ({ text }) => text.split("\n").map((row, line) => ({ line, text: `${row.length}`, color: "#888888", onClick: ({ line }) => console.log(line) }))
+ * });
+ * @param options - The files and the column of one.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/editor-components.html
+ */
+export function defineGutterText(options: GutterTextOptions) {
   return options;
 }
 

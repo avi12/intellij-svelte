@@ -49,7 +49,8 @@ const SDK_MAPPED = [
   ["src/theme/types.ts", "FontStyle"],
   ["src/manifest/point-schema.ts", "ExtensionOs"],
   ["src/manifest/declarative.ts", "ExtensionPointArea"],
-  ["src/protocol/areas/editor/markers/banner.ts", "BannerStatus"]
+  ["src/protocol/areas/editor/markers/banner.ts", "BannerStatus"],
+  ["src/protocol/areas/editor/markers/gutter.ts", "GutterAlignment"]
 ] as const;
 
 function sourceOf(file: string) {

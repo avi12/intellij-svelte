@@ -2,7 +2,6 @@ package com.avi12.intellijsvelte.decorations
 
 import com.avi12.intellijsvelte.documents.requireDocument
 import com.avi12.intellijsvelte.documents.requireFile
-import com.avi12.intellijsvelte.ide.HostSender
 import com.avi12.intellijsvelte.ide.IdeContext
 import com.avi12.intellijsvelte.ide.IdeHandler
 import com.avi12.intellijsvelte.ide.SessionResources
@@ -30,16 +29,9 @@ import kotlinx.coroutines.withContext
 private fun areaOf(span: TextSpan): HighlighterTargetArea =
   HighlighterTargetArea.LINES_IN_RANGE.takeIf { span.isWholeLines } ?: HighlighterTargetArea.EXACT_RANGE
 
-private fun reportClick(
-  send: HostSender,
-  id: Int,
-  line: Int
-) = send(MessageType.HIGHLIGHTER_CLICKED, jsonObject(Field.HIGHLIGHTER_ID to id.toJson(), Field.LINE to line.toJson()))
-
 private suspend fun addHighlighters(
   project: Project,
   store: HighlighterStore,
-  send: HostSender,
   data: JsonValue
 ): JsonValue {
   val file = requireFile(data.requireString(Field.PATH))
@@ -55,11 +47,7 @@ private suspend fun addHighlighters(
       ranges.mapNotNull { HighlightRanges.resolve(it, shape) }.map { span ->
         markup.addRangeHighlighter(span.start, span.end, style.layer, style.attributes, areaOf(span)).also {
           it.lineMarkerRenderer = style.gutterRenderer(it)
-          it.gutterIconRenderer =
-            style.gutterIcon?.let { icon ->
-              val onClick = { reportClick(send, id, document.getLineNumber(it.startOffset)) }
-              HostGutterIcon(icon, style.tooltip, onClick.takeIf { style.isClickable })
-            }
+          it.gutterIconRenderer = style.gutterIcon(it, project)
         }
       }
     store.add(id, highlighters)
@@ -79,7 +67,7 @@ internal fun decorationHandlers(context: IdeContext): Map<String, IdeHandler> {
     ApplicationManager.getApplication().invokeLater(store::clear, ModalityState.any())
   }
   return mapOf(
-    MessageType.ADD_HIGHLIGHTERS to { data -> addHighlighters(project, store, context.send, data) },
+    MessageType.ADD_HIGHLIGHTERS to { data -> addHighlighters(project, store, data) },
     MessageType.REMOVE_HIGHLIGHTERS to { data ->
       val id = data.requireInt(Field.HIGHLIGHTER_ID)
       withContext(Dispatchers.EDT) { store.remove(id) }

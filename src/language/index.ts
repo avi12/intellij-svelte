@@ -28,6 +28,7 @@ export { formatterFeature } from "#src/app/features/language/editing/formatter.j
 export { foldingFeature } from "#src/app/features/language/markers/folding.js";
 export { markersFeature } from "#src/app/features/language/markers/line-markers.js";
 export { bannerFeature } from "#src/app/features/language/markers/banner.js";
+export { gutterTextFeature } from "#src/app/features/language/markers/gutter-text.js";
 export { treeFeature } from "#src/app/features/navigation/tree.js";
 export { colorsFeature } from "#src/app/features/language/markers/colors.js";
 export { searchFeature } from "#src/app/features/navigation/search.js";

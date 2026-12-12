@@ -19,6 +19,7 @@ export const ProviderKind = {
   REFERENCES: "references",
   FOLDING: "folding",
   MARKERS: "markers",
+  GUTTER_TEXT: "gutterText",
   BANNER: "banner",
   STRUCTURE: "structure",
   COLORS: "colors",

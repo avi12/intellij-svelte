@@ -11,23 +11,27 @@ import com.intellij.ui.awt.RelativePoint
 import java.awt.event.MouseEvent
 import javax.swing.JList
 
-/** A click on a gutter icon: the one place opens, or the several are listed under the pointer to choose from. */
+/**
+ * A click on a gutter icon: the one place opens, or the several are listed to choose from, under the pointer, or in
+ * the middle of the focused window when the keyboard pressed the icon.
+ */
 internal fun navigate(
   project: Project,
-  event: MouseEvent,
+  event: MouseEvent?,
   targets: List<LinkTarget>
 ) {
   targets.singleOrNull()?.let {
     open(project, it)
     return
   }
-  JBPopupFactory
-    .getInstance()
-    .createPopupChooserBuilder(targets)
-    .setRenderer(TargetRenderer())
-    .setItemChosenCallback { open(project, it) }
-    .createPopup()
-    .show(RelativePoint(event))
+  val chooser =
+    JBPopupFactory
+      .getInstance()
+      .createPopupChooserBuilder(targets)
+      .setRenderer(TargetRenderer())
+      .setItemChosenCallback { open(project, it) }
+      .createPopup()
+  event?.let { chooser.show(RelativePoint(it)) } ?: chooser.showInFocusCenter()
 }
 
 private class TargetRenderer : ColoredListCellRenderer<LinkTarget>() {

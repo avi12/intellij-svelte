@@ -6,6 +6,8 @@ import { EMBEDS_SCHEMAS } from "#src/protocol/areas/editor/embeds.js";
 import { BANNER_SCHEMAS } from "#src/protocol/areas/editor/markers/banner.js";
 import { DECORATIONS_SCHEMAS } from "#src/protocol/areas/editor/markers/decorations.js";
 import { FOLDING_SCHEMAS } from "#src/protocol/areas/editor/markers/folding.js";
+import { GUTTER_TEXT_SCHEMAS } from "#src/protocol/areas/editor/markers/gutter-text.js";
+import { GUTTER_SCHEMAS } from "#src/protocol/areas/editor/markers/gutter.js";
 import { LINE_MARKERS_SCHEMAS } from "#src/protocol/areas/editor/markers/line-markers.js";
 import { SYNTAX_TREE_SCHEMAS } from "#src/protocol/areas/editor/syntax-tree.js";
 import { WORKSPACE_SCHEMAS } from "#src/protocol/areas/editor/workspace.js";
@@ -63,6 +65,7 @@ import { PROGRESS_SCHEMAS } from "#src/protocol/areas/ui/progress.js";
 import { RENDERING_SCHEMAS } from "#src/protocol/areas/ui/rendering.js";
 import { SETTINGS_SCHEMAS } from "#src/protocol/areas/ui/settings.js";
 import { STATUS_BAR_SCHEMAS } from "#src/protocol/areas/ui/status-bar.js";
+import { TERMINAL_SCHEMAS } from "#src/protocol/areas/ui/terminal.js";
 import { WEB_VIEW_SCHEMAS } from "#src/protocol/areas/ui/web-view.js";
 import { BOOKMARKS_SCHEMAS } from "#src/protocol/areas/web/data/bookmarks.js";
 import { DOWNLOADS_SCHEMAS } from "#src/protocol/areas/web/data/downloads.js";
@@ -140,6 +143,8 @@ export const MESSAGE_SCHEMAS = {
   ...FORMATTER_SCHEMAS,
   ...FOLDING_SCHEMAS,
   ...LINE_MARKERS_SCHEMAS,
+  ...GUTTER_SCHEMAS,
+  ...GUTTER_TEXT_SCHEMAS,
   ...BANNER_SCHEMAS,
   ...COLORS_SCHEMAS,
   ...DOCUMENT_SYMBOLS_SCHEMAS,
@@ -168,5 +173,6 @@ export const MESSAGE_SCHEMAS = {
   ...OFFSCREEN_SCHEMAS,
   ...PICTURE_IN_PICTURE_SCHEMAS,
   ...PRINTING_SCHEMAS,
-  ...PANELS_SCHEMAS
+  ...PANELS_SCHEMAS,
+  ...TERMINAL_SCHEMAS
 } as const satisfies Record<keyof IdeProtocolMap, MessageSchemas>;

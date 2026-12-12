@@ -14,7 +14,7 @@ import type { Transport } from "#src/transport/transport.js";
 
 import type { PluginFeature, PluginFeatureContext } from "./feature.ts";
 import { actionsFeature } from "./features/actions.ts";
-import { highlighterClicksFeature } from "./features/decorations.ts";
+import { gutterClicksFeature } from "./features/gutter-clicks.ts";
 import { surfacesFeature } from "./features/surfaces.ts";
 import { notificationEventsFeature, themeFeature } from "./features/web-apis.ts";
 import { bookmarksFeature } from "./features/web/data/bookmarks.ts";
@@ -129,7 +129,7 @@ export async function runPlugin({
     actionsFeature(actions),
     themeFeature,
     notificationEventsFeature,
-    highlighterClicksFeature,
+    gutterClicksFeature,
     downloadsFeature,
     tabsFeature,
     commandsFeature,

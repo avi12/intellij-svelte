@@ -47,8 +47,8 @@ const previewItemSchema = z
 /** Every preview of one provider in a document. */
 export const previewItemsSchema = z.array(previewItemSchema);
 
-/** One preview as the wire carries it. */
-export type PreviewItem = z.infer<typeof previewItemSchema>;
+/** One preview as the app writes it, before its style's shorthands are read. */
+export type WrittenPreviewItem = z.input<typeof previewItemSchema>;
 
 /** What each message of this area carries and what answering it returns. */
 export interface PreviewsProtocolMap {

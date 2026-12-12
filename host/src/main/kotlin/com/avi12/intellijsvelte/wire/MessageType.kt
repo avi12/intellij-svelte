@@ -7,7 +7,7 @@ package com.avi12.intellijsvelte.wire
  * `<Area>Message` objects in `wire/web/WebMessages.kt`.
  */
 internal object MessageType {
-  const val PROTOCOL_VERSION = 39
+  const val PROTOCOL_VERSION = 43
 
   const val HELLO = "hello"
   const val THEME_CHANGED = "themeChanged"
@@ -61,7 +61,6 @@ internal object MessageType {
 
   const val ADD_HIGHLIGHTERS = "addHighlighters"
   const val REMOVE_HIGHLIGHTERS = "removeHighlighters"
-  const val HIGHLIGHTER_CLICKED = "highlighterClicked"
 
   const val POST_WEB_VIEW_MESSAGE = "postWebViewMessage"
 
@@ -190,6 +189,10 @@ internal object MessageType {
   const val FOLDING_RANGES = "foldingRanges"
 
   const val LINE_MARKERS = "lineMarkers"
+
+  const val GUTTER_CLICKED = "gutterClicked"
+
+  const val GUTTER_TEXT = "gutterText"
 
   const val BANNER = "banner"
   const val BANNER_ACTION_CLICKED = "bannerActionClicked"
