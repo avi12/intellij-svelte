@@ -3,8 +3,10 @@
 
 use std::time::{Duration, Instant};
 
+use problem_feed::{Report, Source};
+
 use crate::error::Result;
-use crate::host::failure::{ide_build, Cause, Failure, Ide, NOTICE_TITLE};
+use crate::host::failure::{ide_build, without_colors, Cause, Failure, Ide, NOTICE_TITLE};
 use crate::host::live_apply::{notify, Notice, Timing, TIMING};
 use crate::session::Session;
 
@@ -17,6 +19,17 @@ const NOTICE_TIMING: Timing = Timing {
 /// How long a build error stays only in the console: a file mid-edit fails for a few seconds and
 /// the next save builds again.
 pub(super) const BUILD_ERROR_DELAY: Duration = Duration::from_secs(10);
+
+/// What this program tells of in the problem feed; the app's news comes through it too.
+pub(super) const SOURCES: [Source; 5] = [
+    Source::FrameworkBuild,
+    Source::UserBuild,
+    Source::HostSwap,
+    Source::App,
+    Source::Protocol,
+];
+/// The sources whose errors a successful build supersedes.
+const BUILD_SOURCES: [Source; 2] = [Source::FrameworkBuild, Source::UserBuild];
 
 /// The build error that stands, and what of it the IDE shows.
 pub(super) struct BuildError {
@@ -36,6 +49,12 @@ impl BuildError {
 impl Session<'_> {
     /// Says a failure: the console now, the IDE by what kind it is.
     pub(super) fn say_failure(&mut self, failure: &Failure) -> Result<()> {
+        self.problems.raise(&Report {
+            source: failure.reason.source(),
+            cause: failure.cause(),
+            title: &failure.title(),
+            detail: &without_colors(&failure.detail),
+        });
         let is_failure_cause_cause = failure.cause() == Cause::Transient;
         if is_failure_cause_cause {
             eprintln!("{}: {}", failure.title(), failure.build_text());
@@ -98,6 +117,7 @@ impl Session<'_> {
             return Ok(());
         };
         println!("Build recovered");
+        self.problems.recover_sources(&BUILD_SOURCES);
         if error.shown.is_some() {
             self.clear_notice(Cause::Transient)?;
         }
@@ -107,7 +127,10 @@ impl Session<'_> {
     /// A swap that took the host makes the held or internal failure moot.
     pub(super) fn clear_standing(&mut self) -> Result<()> {
         match self.standing.take() {
-            Some(cause) => self.clear_notice(cause),
+            Some(cause) => {
+                self.problems.recover(Source::HostSwap, cause);
+                self.clear_notice(cause)
+            }
             None => Ok(()),
         }
     }

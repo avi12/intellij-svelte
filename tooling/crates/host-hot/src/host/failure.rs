@@ -137,7 +137,7 @@ impl Failure {
 
 /// The text of a build tool without its terminal colour codes, which a notification prints as they
 /// are.
-fn without_colors(text: &str) -> String {
+pub(crate) fn without_colors(text: &str) -> String {
     let mut pieces = text.split('\u{1b}');
     let mut plain = pieces.next().unwrap_or_default().to_owned();
     for piece in pieces {

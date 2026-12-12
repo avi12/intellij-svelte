@@ -1,39 +1,10 @@
-//! How a failure is told to the developer: which of three kinds it is decides the balloon.
+//! How a failure is told to the developer: which of three kinds it is decides the balloon, and
+//! what raised it its line in the problem feed.
 
 use crate::host::failure::{without_colors, Failure, Reason};
 
-const LOCATION_PARTS: usize = 3;
-
-/// Who the failure is the news of.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Cause {
-    /// A build error in the developer's own sources, which the next successful build supersedes.
-    Transient,
-    /// The JVM cannot take the edit into a running IDE; only a restart runs it.
-    Held,
-    /// The dev server, the host or the agent itself broke.
-    Internal,
-}
-
-impl Cause {
-    /// The name that ties a balloon to its replacement and its clearing, on the wire.
-    pub(crate) const fn key(self) -> &'static str {
-        match self {
-            Self::Transient => "build",
-            Self::Held => "held",
-            Self::Internal => "internal",
-        }
-    }
-
-    /// The balloon's title for a failure of this kind that names nothing more.
-    const fn title(self) -> &'static str {
-        match self {
-            Self::Transient => "Build error",
-            Self::Held => "Hot swap held: restart needed",
-            Self::Internal => "Dev server problem",
-        }
-    }
-}
+pub(crate) use problem_feed::Cause;
+use problem_feed::{locate, Source};
 
 impl Reason {
     pub(crate) const fn cause(self) -> Cause {
@@ -52,6 +23,15 @@ impl Reason {
             | Self::HostSilent => Cause::Internal,
         }
     }
+
+    /// What raised it, in the problem feed.
+    pub(crate) const fn source(self) -> Source {
+        match self {
+            Self::UserCodeFailed => Source::UserBuild,
+            Self::FrameworkBuildFailed => Source::FrameworkBuild,
+            _ => Source::HostSwap,
+        }
+    }
 }
 
 impl Failure {
@@ -67,12 +47,12 @@ impl Failure {
             return cause.title().to_owned();
         }
         let detail = without_colors(&self.detail);
-        let owner = source_file(&detail).map_or_else(
+        let owner = locate(&detail).map_or_else(
             || match self.reason {
                 Reason::UserCodeFailed => "your Java or Kotlin code".to_owned(),
                 _ => "the linked intellij-svelte".to_owned(),
             },
-            str::to_owned,
+            |place| place.file,
         );
         format!("{} in {owner}", cause.title())
     }
@@ -84,25 +64,6 @@ impl Failure {
             without_colors(&self.detail).trim()
         )
     }
-}
-
-/// The file a compiler line starts with: `path:6:10 - error ...` or `path(6,10): error ...`.
-fn source_file(line: &str) -> Option<&str> {
-    let token = line.split_whitespace().next()?;
-    let is_number = |text: &str| !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit());
-    if let Some((file, place)) = token.split_once('(') {
-        let is_place = place
-            .trim_end_matches(['.', ':'])
-            .trim_end_matches(')')
-            .split(',')
-            .all(is_number);
-        return (is_place && !file.is_empty()).then_some(file);
-    }
-    let mut parts = token.trim_end_matches(':').rsplitn(LOCATION_PARTS, ':');
-    let column = parts.next()?;
-    let row = parts.next()?;
-    let file = parts.next()?;
-    (is_number(column) && is_number(row) && !file.is_empty()).then_some(file)
 }
 
 #[cfg(test)]
@@ -127,11 +88,6 @@ mod tests {
         assert_eq!(paren.title(), "Build error in a/b.ts");
         let none = Failure::new(Reason::UserCodeFailed, "Could not resolve x");
         assert_eq!(none.title(), "Build error in your Java or Kotlin code");
-    }
-
-    #[test]
-    fn a_windows_path_keeps_its_drive() {
-        assert_eq!(source_file(r"C:\a\b.kt:12:3: error"), Some(r"C:\a\b.kt"));
     }
 
     #[test]

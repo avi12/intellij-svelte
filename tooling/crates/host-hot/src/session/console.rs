@@ -1,21 +1,23 @@
-//! Prints what the app running in the IDE writes: the host appends it to a file of the exchange
-//! folder (`host/.../dev/exchange/DevConsole.kt`), where a component that does not compile says so.
+//! Reads what the host in the IDE appends to a file of the exchange folder: what the app running in
+//! it writes (`host/.../dev/exchange/DevConsole.kt`), where a component that does not compile says
+//! so, and the problems of the app (`DevProblems.kt`).
 
 use std::fs::File;
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 
-const FILE: &str = "app.log";
+/// What the app writes, which `dev` prints.
+pub(super) const APP_LOG: &str = "app.log";
 
-pub(super) struct Console {
+pub(super) struct Tail {
     file: PathBuf,
     printed: u64,
 }
 
-impl Console {
+impl Tail {
     /// What an earlier run left is forgotten.
-    pub(super) fn new(exchange: &Path) -> Self {
-        let file = exchange.join(FILE);
+    pub(super) fn new(exchange: &Path, name: &str) -> Self {
+        let file = exchange.join(name);
         // There may be none
         let _ = std::fs::remove_file(&file);
         Self { file, printed: 0 }
@@ -52,12 +54,12 @@ mod tests {
     #[test]
     fn whole_lines_are_read_once() -> std::io::Result<()> {
         let folder = tempfile::tempdir()?;
-        let mut console = Console::new(folder.path());
+        let mut console = Tail::new(folder.path(), APP_LOG);
         assert_eq!(console.read(), None);
-        std::fs::write(folder.path().join(FILE), "one\ntw")?;
+        std::fs::write(folder.path().join(APP_LOG), "one\ntw")?;
         assert_eq!(console.read().as_deref(), Some("one"));
         assert_eq!(console.read(), None);
-        std::fs::write(folder.path().join(FILE), "one\ntwo\n")?;
+        std::fs::write(folder.path().join(APP_LOG), "one\ntwo\n")?;
         assert_eq!(console.read().as_deref(), Some("two"));
         Ok(())
     }

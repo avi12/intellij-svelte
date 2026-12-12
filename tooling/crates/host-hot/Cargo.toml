@@ -17,6 +17,7 @@ serde_json.workspace = true
 svelte-hot.workspace = true
 sysinfo.workspace = true
 thiserror.workspace = true
+problem-feed.workspace = true
 tool-folders.workspace = true
 zip.workspace = true
 

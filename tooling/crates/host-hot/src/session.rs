@@ -19,7 +19,9 @@ use crate::options::Options;
 use crate::report::Report;
 use crate::watch::debounce::Debouncer;
 use first_prepare::Saves;
+use problem_feed::Feed;
 
+mod app_problems;
 mod assets;
 mod batch;
 mod console;
@@ -33,8 +35,9 @@ mod reload;
 mod sandbox;
 mod watching;
 
+use app_problems::AppProblems;
 use batch::{Batch, Notices};
-use console::Console;
+use console::{Tail, APP_LOG};
 use handover::{Ended, Run, Sandbox};
 use watching::Watching;
 
@@ -56,6 +59,8 @@ pub(crate) struct Session<'a> {
     build_error: Option<notices::BuildError>,
     /// The kind of the held or internal balloon on screen, which a later swap clears.
     standing: Option<crate::host::failure::Cause>,
+    /// Where every problem told goes too, for coding agents.
+    problems: Feed,
     edits: Edits,
     /// When to look next whether the IDE closed, while a build waits for that.
     install_check: Option<Instant>,
@@ -71,12 +76,15 @@ impl<'a> Session<'a> {
             said_pending: None,
             build_error: None,
             standing: None,
+            problems: Feed::new(&report.sources.root),
             edits: Edits::new(fingerprint(&report.sources)),
             install_check: None,
             report,
         };
         // A file left by a run that ended would hold the app of this one
         session.release_hold();
+        // What an earlier run left standing is no longer known to be so
+        session.problems.recover_sources(&notices::SOURCES);
         session
     }
 
@@ -187,9 +195,12 @@ impl<'a> Session<'a> {
         let mut batch = Batch::default();
         let mut notices = Notices::default();
         let exchange = self.report.plugins_folder.as_deref().map(swap_folder);
-        let mut console = Console::new(exchange.as_deref().unwrap_or(&self.report.exchange));
+        let exchange = exchange.as_deref().unwrap_or(&self.report.exchange);
+        let mut console = Tail::new(exchange, APP_LOG);
+        let mut app_problems = AppProblems::new(exchange);
         loop {
             console.print();
+            app_problems.relay(&self.problems);
             let first = match events
                 .recv_timeout(self.sleep_for(&debouncer, !matches!(run.sandbox, Sandbox::Absent)))
             {
