@@ -6,9 +6,39 @@ use std::sync::mpsc::Receiver;
 use notify::RecommendedWatcher;
 
 use crate::error::Result;
+use crate::jvm::attach::install::swap_folder;
 use crate::report::Report;
 use crate::session::batch::Trees;
+use crate::session::{app_problems, console};
 use crate::watch::content::Contents;
+use crate::watch::Wake;
+use hotswap_agent::exchange::ANSWER_FILE;
+
+/// The folder the host and the app write into, which the IDE's agent answers in.
+pub(super) fn exchange_of(report: &Report) -> PathBuf {
+    report
+        .plugins_folder
+        .as_deref()
+        .map_or_else(|| report.exchange.clone(), swap_folder)
+}
+
+/// What wakes the loop: the files the app, the agent and the other processes of the run write, which
+/// the loop reads when they change instead of on a timer.
+fn wake_for(report: &Report) -> Wake {
+    let records = problem_feed::records_folder(&report.sources.root);
+    // The folders may not exist yet: a watcher cannot watch what is not there
+    for folder in [&records, &exchange_of(report)] {
+        let _ = std::fs::create_dir_all(folder);
+    }
+    let names = [console::APP_LOG, app_problems::FILE, ANSWER_FILE]
+        .into_iter()
+        .chain(problem_feed::RECORD_FILES)
+        .collect();
+    Wake {
+        folders: vec![records, exchange_of(report)],
+        names,
+    }
+}
 
 pub(super) struct Watching {
     pub(super) trees: Trees,
@@ -20,7 +50,7 @@ impl Watching {
     /// Watches what the report names, and says where the events arrive.
     pub(super) fn start(report: &Report) -> Result<(Self, Receiver<PathBuf>)> {
         let trees = Trees::from_report(report);
-        let (watcher, events) = crate::watch::watch(&trees.all)?;
+        let (watcher, events) = crate::watch::watch(&trees.all, wake_for(report))?;
         let mut contents = Contents::default();
         contents.scan(&trees.all);
         let watching = Self {

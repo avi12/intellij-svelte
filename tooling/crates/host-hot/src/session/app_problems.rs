@@ -10,7 +10,7 @@ use serde::Deserialize;
 use crate::session::console::Tail;
 
 /// In the exchange folder, beside the app's console.
-const FILE: &str = "problems.jsonl";
+pub(super) const FILE: &str = "problems.jsonl";
 
 /// One line the host writes.
 #[derive(Debug, Deserialize)]

@@ -3,14 +3,15 @@
 
 use std::time::{Duration, Instant};
 
-use problem_feed::{read_applied, Activity, Applied, Status};
+use problem_feed::{read_applied, read_recent, Activity, Applied, Status};
 
 use crate::jvm::attach::ide::is_agent_alive;
-use crate::jvm::attach::install::swap_folder;
+use crate::session::watching::exchange_of;
 use crate::session::Session;
 
-/// How often the status is written while nothing happens.
-const HEARTBEAT: Duration = Duration::from_secs(10);
+/// How often the status is written while nothing changes: well within the 40 seconds after which
+/// `intellij-svelte status` takes a run to be gone.
+const HEARTBEAT: Duration = Duration::from_secs(20);
 /// The protocol version the host declares.
 const HOST_PROTOCOL_FILE: &str = "src/main/kotlin/com/avi12/intellijsvelte/wire/MessageType.kt";
 const PROTOCOL_DECLARATION: &str = "const val PROTOCOL_VERSION = ";
@@ -25,14 +26,11 @@ fn declared_protocol(text: &str) -> Option<String> {
 }
 
 impl Session<'_> {
-    /// Writes the status; with `is_said`, the console gets its line too.
+    /// Writes the status when what it says changed or the heartbeat is due; with `is_said`, the
+    /// console gets its line too. The time of the file is no change: a run that is idle writes only
+    /// its heartbeat.
     pub(super) fn publish_status(&mut self, activity: Activity, is_said: bool) {
-        self.status_written = Instant::now();
-        let exchange = self
-            .report
-            .plugins_folder
-            .as_deref()
-            .map_or_else(|| self.report.exchange.clone(), swap_folder);
+        let exchange = exchange_of(&self.report);
         let mut status = Status::new(&self.report.sources.root, activity);
         let wire = self.report.host_directory.join(HOST_PROTOCOL_FILE);
         status.host_protocol = std::fs::read_to_string(wire)
@@ -43,41 +41,68 @@ impl Session<'_> {
             .ok()
             .map(|said| said.trim().to_owned());
         status.last_applied = read_applied(&self.report.sources.root);
-        self.say_applied(status.last_applied.as_ref());
+        status.recent = read_recent(&self.report.sources.root);
+        self.say_applied(&status.recent);
         status.pending = self
             .said_pending
             .as_ref()
             .map(crate::host::failure::Failure::summary);
-        status.write(&self.report.sources.root);
+        let is_changed = self
+            .status_written
+            .as_ref()
+            .is_none_or(|written| !says_the_same(written, &status));
+        let is_due = self.status_written_at.elapsed() >= HEARTBEAT;
+        let is_write_needed = is_changed || is_due;
+        if is_write_needed {
+            status.write(&self.report.sources.root);
+            self.status_written_at = Instant::now();
+            self.status_written = Some(status.clone());
+        }
         if is_said {
             println!("{}", status.line());
         }
     }
 
-    /// Prints the line of the last applied edit once, whichever process applied it; what an
-    /// earlier run left is not news.
-    fn say_applied(&mut self, applied: Option<&Applied>) {
-        let time = applied.map(|found| found.time.clone());
-        let is_news = self.is_applied_seen && time != self.said_applied;
-        self.is_applied_seen = true;
-        self.said_applied = time;
-        if let Some(applied) = applied.filter(|_| is_news) {
+    /// Prints the line of each applied edit once, whichever process applied it; what an earlier
+    /// run left is not news.
+    fn say_applied(&mut self, recent: &[Applied]) {
+        let newest = recent.last().map(|found| found.time.clone());
+        let was_seen = std::mem::replace(&mut self.is_applied_seen, true);
+        let said = self.said_applied.clone();
+        self.said_applied = newest.or(said.clone());
+        if !was_seen {
+            return;
+        }
+        for applied in recent
+            .iter()
+            .filter(|found| said.as_ref().is_none_or(|time| found.time > *time))
+        {
             println!("{}", applied.line());
         }
     }
 
-    /// Keeps the status fresh while nothing happens.
+    /// Looks again at what the status says, which a change of the files it reads is cause for.
     pub(super) fn heartbeat(&mut self) {
-        let is_due = self.status_written.elapsed() >= HEARTBEAT;
-        if is_due {
-            self.publish_status(Activity::Watching, false);
-        }
+        self.publish_status(Activity::Watching, false);
     }
+
+    /// When the next heartbeat is due.
+    pub(super) fn heartbeat_due(&self) -> Instant {
+        self.status_written_at + HEARTBEAT
+    }
+}
+
+/// Whether two statuses say the same, but for when they were written.
+fn says_the_same(written: &Status, status: &Status) -> bool {
+    let mut stamped = status.clone();
+    stamped.time.clone_from(&written.time);
+    *written == stamped
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::session::status::declared_protocol;
+    use crate::session::status::{declared_protocol, says_the_same};
+    use problem_feed::{Activity, Status};
 
     #[test]
     fn the_declared_protocol_is_read_from_the_wire_file() {
@@ -86,5 +111,16 @@ mod tests {
 }";
         assert_eq!(declared_protocol(text).as_deref(), Some("44"));
         assert_eq!(declared_protocol("nothing"), None);
+    }
+
+    #[test]
+    fn the_time_of_a_status_is_no_change_but_anything_else_is() {
+        let root = std::path::Path::new("p");
+        let written = Status::new(root, Activity::Watching);
+        let mut later = written.clone();
+        later.time = "another time".to_owned();
+        assert!(says_the_same(&written, &later));
+        later.is_agent_alive = true;
+        assert!(!says_the_same(&written, &later));
     }
 }

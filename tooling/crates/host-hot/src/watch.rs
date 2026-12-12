@@ -34,10 +34,31 @@ impl Tree {
     }
 }
 
+/// Folders watched only to wake the loop when one of the named files changes in them, such as what
+/// the app and the IDE write, so that nothing needs to look at them on a timer.
+pub(crate) struct Wake {
+    pub(crate) folders: Vec<PathBuf>,
+    pub(crate) names: Vec<&'static str>,
+}
+
+impl Wake {
+    fn wants(&self, path: &Path) -> bool {
+        let is_in_folder = path
+            .parent()
+            .is_some_and(|parent| self.folders.iter().any(|folder| folder == parent));
+        is_in_folder
+            && path
+                .file_name()
+                .is_some_and(|name| self.names.iter().any(|wanted| name == *wanted))
+    }
+}
+
 /// Watches the trees that exist; the paths of every event that is not an access arrive on the
-/// receiver, which [`content::Contents`] then filters.
-pub(crate) fn watch(trees: &[Tree]) -> Result<(RecommendedWatcher, Receiver<PathBuf>)> {
+/// receiver, which [`content::Contents`] then filters. A path the wake names arrives too, and no
+/// tree holds it.
+pub(crate) fn watch(trees: &[Tree], wake: Wake) -> Result<(RecommendedWatcher, Receiver<PathBuf>)> {
     let (sender, events) = mpsc::channel();
+    let folders = wake.folders.clone();
     let mut watcher = notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
         let event = match event {
             Ok(event) => event,
@@ -50,12 +71,20 @@ pub(crate) fn watch(trees: &[Tree]) -> Result<(RecommendedWatcher, Receiver<Path
             return;
         }
         for path in event.paths {
+            let is_tree_event =
+                !wake.folders.iter().any(|folder| path.starts_with(folder)) || wake.wants(&path);
+            if !is_tree_event {
+                continue;
+            }
             // The receiver is gone only while the loop ends
             let _ = sender.send(path);
         }
     })?;
     for tree in trees {
         add(&mut watcher, tree)?;
+    }
+    for folder in folders.iter().filter(|folder| folder.is_dir()) {
+        watcher.watch(folder, RecursiveMode::NonRecursive)?;
     }
     Ok((watcher, events))
 }
