@@ -21,6 +21,7 @@ pub mod i18n;
 pub mod manifest;
 pub mod metadata;
 pub mod prepare_key;
+pub mod problems;
 pub mod theme;
 
 use napi_derive::napi;

@@ -1686,6 +1686,7 @@ version = "0.0.1"
 dependencies = [
  "handover",
  "notify",
+ "problem-feed",
  "tempfile",
  "thiserror",
 ]
@@ -5045,6 +5046,8 @@ dependencies = [
  "napi",
  "napi-build",
  "napi-derive",
+ "problem-feed",
+ "serde_json",
  "theme-engine",
  "toolchain",
 ]
