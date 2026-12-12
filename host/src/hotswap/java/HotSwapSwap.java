@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -157,6 +158,7 @@ final class HotSwapSwap {
     int libraries = HotSwapLibraries.add(pluginLoader, jar);
     int added = 0;
     boolean isProgressing = true;
+    Map<String, String> missing = new LinkedHashMap<>();
     while (!pending.isEmpty() && isProgressing) {
       List<String> retry = new ArrayList<>();
       for (String name : pending) {
@@ -168,6 +170,7 @@ final class HotSwapSwap {
           boolean isMissingSupertype = failure.getCause() instanceof NoClassDefFoundError;
           if (isMissingSupertype) {
             retry.add(name);
+            missing.put(name, String.valueOf(failure.getCause().getMessage()));
           } else {
             // Read by the loader while a subclass was defined: it is loaded now, so it is redefined below
             loaded.put(name, List.of(Class.forName(name, false, pluginLoader)));
@@ -178,7 +181,7 @@ final class HotSwapSwap {
       pending = retry;
     }
     if (!pending.isEmpty()) {
-      throw new IllegalStateException("could not define " + pending);
+      throw new IllegalStateException("could not define " + pending + ", each missing a class: " + missing);
     }
     List<ClassDefinition> changed = new ArrayList<>();
     for (var entry : loaded.entrySet()) {
