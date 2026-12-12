@@ -1,0 +1,65 @@
+//! Replays edits of a host through the planner on class files a real Kotlin compiler wrote, and
+//! asks that each applies live. It is slow (it starts the compiler), so it runs on request:
+//! `bun run verify:hotswap`, which is `cargo test -p host-hot corpus -- --ignored`.
+
+mod cases;
+mod kotlinc;
+
+use crate::jvm::classes::corpus::cases::{Case, Outcome, CASES};
+use crate::jvm::classes::corpus::kotlinc::Kotlinc;
+use crate::jvm::classes::fields::rewrite;
+use crate::jvm::classes::hold::split;
+use crate::jvm::classes::jar::Entries;
+
+/// What the planner says of one case, as a failure when it is not what the case wants.
+fn replay(kotlinc: &Kotlinc, case: &Case) -> Result<(), String> {
+    let platform = match case.platform {
+        [] => Entries::new(),
+        sources => kotlinc.compile(sources, &Entries::new())?,
+    };
+    let before = kotlinc.compile(case.before, &platform)?;
+    let after = kotlinc.compile(case.after, &platform)?;
+    // The jar the JVM runs is the first build as the development rewrite hands it over
+    let running = rewrite(&before, &Entries::new()).entries;
+    let found = split(&running, &after, true);
+    match case.outcome {
+        Outcome::Live if found.held.is_empty() => Ok(()),
+        Outcome::Noted(text) if found.held.is_empty() => {
+            let is_said = found.notes.iter().any(|note| note.contains(text));
+            is_said.then_some(()).ok_or(format!(
+                "expected a note saying {text:?}, got {:#?}",
+                found.notes
+            ))
+        }
+        Outcome::Live | Outcome::Noted(_) => Err(format!("held for a restart: {:#?}", found.held)),
+        Outcome::Pending(text) => {
+            let is_said = found.held.values().any(|why| why.contains(text));
+            let said = format!("{:#?}", found.held);
+            is_said
+                .then_some(())
+                .ok_or(format!("expected a hold saying {text:?}, got {said}"))
+        }
+    }
+}
+
+#[test]
+#[ignore = "starts the Kotlin compiler for every case: bun run verify:hotswap"]
+fn every_edit_of_the_corpus_applies_live_or_says_why_not() {
+    let kotlinc = Kotlinc::find().unwrap();
+    let width = std::thread::available_parallelism().map_or(2, usize::from);
+    let mut failures = Vec::new();
+    for chunk in CASES.chunks(width) {
+        std::thread::scope(|scope| {
+            let runs: Vec<_> = chunk
+                .iter()
+                .map(|case| scope.spawn(|| (case.name, replay(&kotlinc, case))))
+                .collect();
+            for run in runs {
+                if let (name, Err(why)) = run.join().unwrap() {
+                    failures.push(format!("{name}: {why}"));
+                }
+            }
+        });
+    }
+    assert!(failures.is_empty(), "\n{}", failures.join("\n\n"));
+}

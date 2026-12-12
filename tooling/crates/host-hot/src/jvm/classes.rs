@@ -3,6 +3,8 @@
 //! only a held class would bring; the rest are swapped in.
 
 mod anonymous;
+#[cfg(test)]
+mod corpus;
 pub(crate) mod fields;
 #[cfg(test)]
 mod fixture;

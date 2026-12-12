@@ -1,0 +1,266 @@
+//! The edits of a host the dev server must apply live, each as the Kotlin before and after, with
+//! what the planner may say. Every case is a shape that held a class for a restart once, or that
+//! a host edit makes often. A case that cannot apply says why, in the words the developer reads.
+
+use crate::jvm::classes::corpus::kotlinc::Source;
+
+/// What the planner answers for a case.
+pub(super) enum Outcome {
+    /// Every class swaps, with none held for a restart.
+    Live,
+    /// Every class swaps, and the planner tells the developer what living objects lack.
+    Noted(&'static str),
+    /// The JVM cannot take it: a class is held, and its reason holds this text.
+    Pending(&'static str),
+}
+
+pub(super) struct Case {
+    pub(super) name: &'static str,
+    /// Classes of the platform, which the plugin's classes name but its jar does not hold.
+    pub(super) platform: &'static [Source],
+    pub(super) before: &'static [Source],
+    pub(super) after: &'static [Source],
+    pub(super) outcome: Outcome,
+}
+
+const fn live(name: &'static str, before: &'static [Source], after: &'static [Source]) -> Case {
+    Case {
+        name,
+        platform: &[],
+        before,
+        after,
+        outcome: Outcome::Live,
+    }
+}
+
+pub(super) const CASES: &[Case] = &[
+    live(
+        "a body changes",
+        &[("a.kt", "class C { fun f() = 1 }")],
+        &[("a.kt", "class C { fun f() = 2 }")],
+    ),
+    live(
+        "a method is added",
+        &[("a.kt", "class C { fun f() = 1 }")],
+        &[("a.kt", "class C { fun f() = 1\n fun g() = 2 }")],
+    ),
+    live(
+        "a method is removed",
+        &[("a.kt", "class C { fun f() = 1\n fun g() = 2 }")],
+        &[("a.kt", "class C { fun f() = 1 }")],
+    ),
+    live(
+        "a field is added",
+        &[("a.kt", "class C { private val a = 1\n fun f() = a }")],
+        &[("a.kt", "class C { private val a = 1\n private val b = \"x\"\n fun f() = a + b.length }")],
+    ),
+    live(
+        "a field is removed",
+        &[("a.kt", "class C { private val a = 1\n private val b = 2\n fun f() = a + b }")],
+        &[("a.kt", "class C { private val a = 1\n fun f() = a }")],
+    ),
+    live(
+        "a field is retyped",
+        &[("a.kt", "class C { private val a: Int = 1\n fun f() = a }")],
+        &[("a.kt", "class C { private val a: String = \"1\"\n fun f() = a }")],
+    ),
+    live(
+        "a public property is added",
+        &[("a.kt", "class C { val a = 1 }")],
+        &[("a.kt", "class C { val a = 1\n val b = 2 }")],
+    ),
+    live(
+        "a nullable field read from a constructor parameter is added",
+        &[("a.kt", "class C(style: String?) { private val a = style?.length\n fun f() = a }")],
+        &[(
+            "a.kt",
+            "class C(style: String?) { private val a = style?.length\n private val g = style?.trim()\n fun f() = a to g }",
+        )],
+    ),
+    live(
+        "a primitive field read from a constructor parameter is added",
+        &[("a.kt", "class C(style: String) { private val a = style.length\n fun f() = a }")],
+        &[(
+            "a.kt",
+            "class C(style: String) { private val a = style.length\n private val b = style.isEmpty()\n fun f() = a to b }",
+        )],
+    ),
+    Case {
+        name: "a not-null field read from a constructor parameter is added",
+        platform: &[],
+        before: &[("a.kt", "class C(style: String) { private val a = style.length
+ fun f() = a }")],
+        after: &[(
+            "a.kt",
+            "class C(style: String) { private val a = style.length
+ private val b = style.trim()
+ fun f() = a to b }",
+        )],
+        outcome: Outcome::Noted("which its type does not allow"),
+    },
+    Case {
+        name: "a data class gains a not-null property",
+        platform: &[],
+        before: &[("a.kt", "data class D(val a: Int)
+fun use(d: D) = d.a")],
+        after: &[("a.kt", "data class D(val a: Int, val b: String)
+fun use(d: D) = d.a + d.b.length")],
+        outcome: Outcome::Noted("needs the constructor parameter b"),
+    },
+    Case {
+        name: "a service gains a constructor dependency",
+        platform: &[],
+        before: &[("a.kt", "class Routes(private val ide: String) { fun f() = ide }")],
+        after: &[(
+            "a.kt",
+            "class Routes(private val ide: String, private val onFailure: (String) -> Unit) { fun f() = ide.also(onFailure) }",
+        )],
+        outcome: Outcome::Noted("needs the constructor parameter onFailure"),
+    },
+    live(
+        "a constructor property with a default is added",
+        &[("a.kt", "class C(val a: Int) { fun f() = a }")],
+        &[("a.kt", "class C(val a: Int, val b: Int = 0) { fun f() = a + b }")],
+    ),
+    live(
+        "a data class gains a property with a default",
+        &[("a.kt", "data class D(val a: Int)
+fun use(d: D) = d.a")],
+        &[("a.kt", "data class D(val a: Int, val b: Int = 0)
+fun use(d: D) = d.a + d.b")],
+    ),
+    live(
+        "a lazy property is added to an instance",
+        &[("a.kt", "class C { private val a by lazy { 1 }\n fun f() = a }")],
+        &[("a.kt", "class C { private val a by lazy { 1 }\n private val b by lazy { 2 }\n fun f() = a + b }")],
+    ),
+    live(
+        "a lazy property of an object is renamed and another is added",
+        &[(
+            "a.kt",
+            "object Console { private val file by lazy { System.getProperty(\"x\") }\n fun say(line: String) = file + line }",
+        )],
+        &[(
+            "a.kt",
+            "object Console { private val exchange by lazy { System.getProperty(\"x\") }\n fun say(line: String) = appendTo(\"f\", line)\n fun appendTo(name: String, line: String) = exchange + name + line }",
+        )],
+    ),
+    live(
+        "a when over an enum drops its second use",
+        &[(
+            "a.kt",
+            "enum class E { A, B }\nobject T {\n fun f(e: E) = when (e) { E.A -> 1; E.B -> 2 }\n fun g(e: E) = when (e) { E.A -> \"a\"; E.B -> \"b\" }\n}",
+        )],
+        &[(
+            "a.kt",
+            "enum class E { A, B }\nobject T {\n fun f(e: E) = when (e) { E.A -> 1; E.B -> 2 }\n}",
+        )],
+    ),
+    live(
+        "a when of a private companion drops its first use",
+        &[(
+            "a.kt",
+            "enum class E { A, B }
+enum class F { X, Y }
+class T(private val e: E, private val f: F) {
+ val a = when (e) { E.A -> 1; E.B -> 2 }
+ val b = when (f) { F.X -> 1; F.Y -> 2 }
+ private companion object { fun g(f: F) = when (f) { F.X -> 3; F.Y -> 4 }
+ fun h(e: E) = when (e) { E.A -> 3; E.B -> 4 } }
+}",
+        )],
+        &[(
+            "a.kt",
+            "enum class E { A, B }
+enum class F { X, Y }
+class T(private val e: E, private val f: F) {
+ val b = when (f) { F.X -> 1; F.Y -> 2 }
+ private companion object { fun h(e: E) = when (e) { E.A -> 3; E.B -> 4 } }
+}",
+        )],
+    ),
+    live(
+        "a when over an enum is added",
+        &[("a.kt", "enum class E { A, B }\nobject T {\n fun f(e: E) = e.ordinal\n}")],
+        &[(
+            "a.kt",
+            "enum class E { A, B }\nobject T {\n fun f(e: E) = when (e) { E.A -> 1; E.B -> 2 }\n}",
+        )],
+    ),
+    live(
+        "an enum gains an entry",
+        &[("a.kt", "enum class E { A, B }\nfun f(e: E) = e.name")],
+        &[("a.kt", "enum class E { A, B, C }\nfun f(e: E) = e.name")],
+    ),
+    live(
+        "a lambda is added",
+        &[("a.kt", "fun f(xs: List<Int>) = xs.map { it + 1 }")],
+        &[("a.kt", "fun f(xs: List<Int>) = xs.map { it + 1 }.filter { it > 2 }\nfun g(xs: List<Int>) = xs.map { x -> x * 2 }")],
+    ),
+    live(
+        "a lambda that captures a value is added to a method",
+        &[("a.kt", "class C(private val k: Int) { fun f(xs: List<Int>) = xs.map { it + k } }")],
+        &[(
+            "a.kt",
+            "class C(private val k: Int) { fun f(xs: List<Int>) = xs.map { it + k }.filter { it > k } }",
+        )],
+    ),
+    live(
+        "a class is added",
+        &[("a.kt", "class C { fun f() = 1 }")],
+        &[("a.kt", "class C { fun f() = N().g() }\nclass N { fun g() = 2 }")],
+    ),
+    live(
+        "a source file is added",
+        &[("a.kt", "class C { fun f() = 1 }")],
+        &[
+            ("a.kt", "class C { fun f() = helper() }"),
+            ("b.kt", "fun helper() = 2"),
+        ],
+    ),
+    live(
+        "a top-level function is added to a file",
+        &[("a.kt", "fun first() = 1")],
+        &[("a.kt", "fun first() = 1\nfun second() = first() + 1")],
+    ),
+    live(
+        "a companion member is added",
+        &[("a.kt", "class C { companion object { fun make() = C() } }")],
+        &[("a.kt", "class C { companion object { fun make() = C()\n fun other() = C() } }")],
+    ),
+    live(
+        "a private constant is added to an object",
+        &[("a.kt", "object O { private const val A = \"a\"\n fun f() = A }")],
+        &[("a.kt", "object O { private const val A = \"a\"\n private const val B = \"b\"\n fun f() = A + B }")],
+    ),
+    live(
+        "a class gains an interface",
+        &[("a.kt", "class C : Runnable { override fun run() {} }")],
+        &[("a.kt", "class C : Runnable, Comparable<C> { override fun run() {}\n override fun compareTo(other: C) = 0 }")],
+    ),
+    live(
+        "a class changes its parent",
+        &[("a.kt", "open class P\nopen class Q\nclass C : P()")],
+        &[("a.kt", "open class P\nopen class Q\nclass C : Q()")],
+    ),
+    live(
+        "a constructor is added",
+        &[("a.kt", "class C(val a: Int) { fun f() = a }")],
+        &[("a.kt", "class C(val a: Int) { constructor() : this(0)\n fun f() = a }")],
+    ),
+    Case {
+        name: "a method the platform calls is added to a class",
+        platform: &[("p.kt", "interface Platform { fun a()\n fun b() {} }")],
+        before: &[("a.kt", "class C : Platform { override fun a() {} }")],
+        after: &[("a.kt", "class C : Platform { override fun a() {}\n override fun b() {} }")],
+        outcome: Outcome::Live,
+    },
+    Case {
+        name: "a serialized class gains a field",
+        platform: &[],
+        before: &[("a.kt", "class S : java.io.Serializable { var a = 1 }")],
+        after: &[("a.kt", "class S : java.io.Serializable { var a = 1
+ var b = 2 }")],
+        outcome: Outcome::Pending("adds field b"),
+    },
+];
