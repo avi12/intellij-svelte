@@ -12,13 +12,13 @@ const PLUGINS: &str = "plugins";
 
 /// The settings folder and the plugins folder of one IDE.
 #[derive(Debug)]
-struct UserFolders {
-    settings: String,
-    plugins: String,
+pub(crate) struct UserFolders {
+    pub(crate) settings: String,
+    pub(crate) plugins: String,
 }
 
 /// The folders an IDE of this data directory name uses on this OS.
-fn user_folders(name: &str, machine: &Machine) -> UserFolders {
+pub(crate) fn user_folders(name: &str, machine: &Machine) -> UserFolders {
     let settings = match machine.platform {
         Platform::Windows => {
             let roaming = machine.folder_or_home("APPDATA", &["AppData", "Roaming"]);

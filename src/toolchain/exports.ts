@@ -21,6 +21,8 @@ function exportedFunction<Exported>(name: string) {
 const toolchainExportsSchema = z.looseObject({
   resolveIdeHome: exportedFunction<Step>("resolveIdeHome"),
   userPluginsFolder: exportedFunction<Step>("userPluginsFolder"),
+  readProblems: exportedFunction<Step>("readProblems"),
+  hotswapVmOptions: exportedFunction<Step>("hotswapVmOptions"),
   testIdeFolder: exportedFunction<Step>("testIdeFolder"),
   javaRelease: exportedFunction<Step>("javaRelease"),
   gradleJavaHome: exportedFunction<Step>("gradleJavaHome"),

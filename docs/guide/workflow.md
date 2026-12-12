@@ -33,6 +33,10 @@ never restarts your IDE: one that does not show the plugin yet loads it at its n
 - `--sandbox` runs the plugin in the [test IDE](#the-test-ide) instead; `--open <project folder>`, which needs it, picks
   the project it opens
 - `--attach <plugins folder>` installs into that folder instead of the one found from the IDE's `product-info.json`
+- Your own IDE swaps rebuilt host classes through the hot-swap agent: `dev` keeps one `-agentpath` line for it in the
+  IDE's VM options file (the one `<envVarBaseName>_VM_OPTIONS` names, else `<product>64.exe.vmoptions`, `<product>.vmoptions`
+  or `<product>64.vmoptions` in its settings folder), replaces an older agent line of its own, leaves every other line,
+  and keeps the first version as `.intellij-svelte.bak` beside it. A change takes effect at the IDE's next start
 - `--no-hot-fields` leaves the host's classes as built
 - The binary comes with the platform package, else is built with `cargo build --release`; `INTELLIJ_SVELTE_HOT` names one
   built elsewhere

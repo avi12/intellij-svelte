@@ -22,3 +22,42 @@ export function userPluginsFolder({ ideHome }: { ideHome: string }) {
     schema: z.string()
   });
 }
+
+const hotswapVmOptionsSchema = z.object({
+  file: z.string(),
+  line: z.string(),
+  before: z.array(z.string()),
+  isChanged: z.boolean()
+});
+
+/**
+ * Makes the developer's own IDE start with the hot-swap agent: its VM options file, found as the IDE's launcher finds
+ * it, keeps exactly one `-agentpath` line of ours, naming a copy of `agent` beside `pluginsFolder`. Other lines stay;
+ * the file is written whole, and its first change keeps a `.intellij-svelte.bak` of it.
+ *
+ * @param options - The IDE's folder, the plugins folder `dev` installs into, and the agent's library.
+ * @returns The file, the line it holds, the lines of ours it held, and whether it changed (from the next IDE start).
+ * @example
+ *   const { isChanged, file } = startWithHotswapAgent({ ideHome, pluginsFolder, agent });
+ *   if (isChanged) console.log(`${file} loads the hot-swap agent from your IDE's next start`);
+ */
+export function startWithHotswapAgent({
+  ideHome,
+  pluginsFolder,
+  agent
+}: {
+  ideHome: string;
+  pluginsFolder: string;
+  agent: string;
+}) {
+  return runStep({
+    step: toolchain().hotswapVmOptions,
+    input: {
+      ideHome,
+      machine: thisMachine(),
+      pluginsFolder,
+      agent
+    },
+    schema: hotswapVmOptionsSchema
+  });
+}

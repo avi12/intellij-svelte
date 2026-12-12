@@ -9,8 +9,6 @@ use crate::jvm::attach::sandbox::{millis, sandbox_folder};
 
 /// Where replaced jars go: beside the plugins folder, so the IDE takes them for no plugin.
 const TRASH_FOLDER: &str = "intellij-svelte-reload-trash";
-/// The folder beside the plugins folder through which the hot-swap agent is handed new classes.
-const SWAP_FOLDER: &str = "intellij-svelte-hotswap";
 const SANDBOX_PLUGINS: &str = "plugins_runIde";
 
 /// The jars directly in a folder, in name order.
@@ -70,7 +68,7 @@ pub(crate) fn installed_jar(plugins_folder: &Path, plugin_name: &str) -> Option<
 
 /// The hot-swap folder of the IDE whose plugins folder this is.
 pub(crate) fn swap_folder(plugins_folder: &Path) -> PathBuf {
-    plugins_folder.with_file_name(SWAP_FOLDER)
+    plugins_folder.with_file_name(tool_folders::HOTSWAP_FOLDER)
 }
 
 /// Moves a library's jars away: the IDE maps them, which Windows lets rename but not overwrite.

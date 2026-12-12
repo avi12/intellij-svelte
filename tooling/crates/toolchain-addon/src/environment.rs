@@ -18,6 +18,12 @@ pub fn user_plugins_folder(input: String) -> Result<String> {
     answer(environment::user_plugins_folder_json(&input))
 }
 
+/// `{ ideHome, machine, pluginsFolder, agent }` to the IDE's VM options with the hot-swap agent.
+#[napi]
+pub fn hotswap_vm_options(input: String) -> Result<String> {
+    answer(environment::hotswap_vm_options_json(&input))
+}
+
 /// `{ ideHome, machine }` to the test IDE's folder.
 #[napi]
 pub fn test_ide_folder(input: String) -> Result<String> {

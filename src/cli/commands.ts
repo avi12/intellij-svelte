@@ -10,7 +10,7 @@ import { withBuildLock } from "#src/dev/reload/build-lock.js";
 import { runMetadataCommand } from "#src/metadata/command.js";
 import { IDE_HOME_VARIABLE, ideBuild, loadCachedModel } from "#src/metadata/loader.js";
 import { resolveIdeHome, tryResolveIdeHome } from "#src/pipeline/environment/ide-home.js";
-import { userPluginsFolder } from "#src/pipeline/environment/ide-plugins.js";
+import { startWithHotswapAgent, userPluginsFolder } from "#src/pipeline/environment/ide-plugins.js";
 import { testIdeFolder } from "#src/pipeline/environment/test-ide.js";
 import {
   HOTSWAP_AGENT_PROPERTY,
@@ -181,6 +181,25 @@ export async function runCommand({ values, positionals }: Arguments) {
   const isSandboxRun = target?.kind === DevTargetKind.SANDBOX && ide !== undefined;
   const testIde = isSandboxRun ? testIdeFolder({ ideHome: ide.home }) : undefined;
   const development = isDevelopment ? developmentProperties(hostDirectory) : undefined;
+  const agent =
+    development === undefined
+      ? undefined
+      : hotswapAgent({
+          exchange: development[HOTSWAP_PROPERTY]
+        });
+  // The own IDE, not a folder --attach names, is started with the agent by its VM options
+  const isOwnIde = ownFolder !== undefined && values.attach === undefined;
+  if (isOwnIde && agent !== undefined && ide !== undefined) {
+    const vmOptions = startWithHotswapAgent({
+      ideHome: ide.home,
+      pluginsFolder: ownFolder,
+      agent
+    });
+    if (vmOptions.isChanged) {
+      console.log(`${vmOptions.file} now loads the hot-swap agent: it takes effect at your IDE's next start`);
+    }
+  }
+
   const gradleProperties = {
     ...properties,
     ...(ide !== undefined && {
@@ -190,10 +209,8 @@ export async function runCommand({ values, positionals }: Arguments) {
       // Only marks a development run: the tool window to show is read from the loaded descriptor, so an edit applies.
       [OPEN_SURFACE_PROPERTY]: devOpenHint ?? "",
       ...development,
-      ...(development !== undefined && {
-        [HOTSWAP_AGENT_PROPERTY]: hotswapAgent({
-          exchange: development[HOTSWAP_PROPERTY]
-        })
+      ...(agent !== undefined && {
+        [HOTSWAP_AGENT_PROPERTY]: agent
       }),
       ...(testIde !== undefined && {
         [TEST_IDE_PROPERTY]: testIde

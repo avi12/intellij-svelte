@@ -32,6 +32,26 @@ pub(crate) struct ProductInfo {
     build_number: String,
     #[serde(default, deserialize_with = "present_string")]
     pub(crate) data_directory_name: Option<String>,
+    /// The prefix of the IDE's environment variables, such as `WEBIDE` for `WEBIDE_VM_OPTIONS`.
+    #[serde(default, deserialize_with = "present_string")]
+    pub(crate) env_var_base_name: Option<String>,
+    /// How the IDE starts on each OS.
+    #[serde(default)]
+    pub(crate) launch: Vec<Launch>,
+    /// The folder of the `product-info.json` read, which the paths of [`Launch`] are relative to.
+    #[serde(skip)]
+    pub(crate) folder: String,
+}
+
+/// How the IDE starts on one OS and architecture.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct Launch {
+    /// `Windows`, `macOS` or `Linux`.
+    #[serde(rename = "os")]
+    pub(crate) system: String,
+    /// The IDE's own VM options, whose file name the user's copy in the settings folder takes.
+    pub(crate) vm_options_file_path: String,
 }
 
 /// An optional key that, when present, must be a string: `null` is refused.
@@ -60,13 +80,12 @@ struct InstallRoots {
 
 /// What the `product-info.json` of the IDE at `home` says, when it is an IDE folder.
 pub(crate) fn product_info(home: &str) -> Option<ProductInfo> {
-    let macos = join(&[home, "Contents", "Resources", PRODUCT_INFO]);
-    [join(&[home, PRODUCT_INFO]), macos]
-        .iter()
-        .find_map(|file| {
-            let bytes = fs::read(file).ok()?;
-            serde_json::from_str(&String::from_utf8_lossy(&bytes)).ok()
-        })
+    let macos = join(&[home, "Contents", "Resources"]);
+    [home.to_owned(), macos].into_iter().find_map(|folder| {
+        let bytes = fs::read(join(&[&folder, PRODUCT_INFO])).ok()?;
+        let info: ProductInfo = serde_json::from_str(&String::from_utf8_lossy(&bytes)).ok()?;
+        Some(ProductInfo { folder, ..info })
+    })
 }
 
 fn read_ide(home: String) -> Option<FoundIde> {
