@@ -10,6 +10,7 @@ export const Command = {
   DEV: "dev",
   TEST: "test",
   METADATA: "metadata",
+  PROBLEMS: "problems",
   SIGN: "sign",
   PUBLISH: "publish"
 } as const;
@@ -35,6 +36,9 @@ export const USAGE = [
   "           --hidden: keep the update hidden after approval",
   "           --host <url>: another Marketplace address",
   "           --signer <jar>: a marketplace-zip-signer-cli.jar of your own, instead of the downloaded one",
+  "  problems print what `dev` could not apply (build errors, held swaps, crashes) and still stands, for a coding agent to read",
+  "           --follow: keep printing new problems; --json: one JSON line each; --all: every plugin on this machine;",
+  "           --since <time>: only those raised at or after an ISO time such as 2026-01-31T10:00:00Z",
   "  metadata read the IDE's extension points and types into its model, and print the census",
   "The IDE to build against and run is found for you (WebStorm or IntelliJ IDEA, newest); pin one with --ide or INTELLIJ_SVELTE_IDE_HOME"
 ].join("\n");
@@ -104,6 +108,22 @@ export function readArguments() {
           type: "string"
         },
         signer: {
+          type: "string"
+        },
+        // `problems`: keep printing, print JSON lines, read the machine's feed, and from when.
+        follow: {
+          type: "boolean",
+          default: false
+        },
+        json: {
+          type: "boolean",
+          default: false
+        },
+        all: {
+          type: "boolean",
+          default: false
+        },
+        since: {
           type: "string"
         },
         // The dev loop's own: the file to write what was prepared into (`dev-report.ts`).

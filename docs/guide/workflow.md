@@ -118,11 +118,25 @@ Gradle runs on `JAVA_HOME` when it is Java 17 or newer, else on the Java the IDE
 | `intellij-svelte build`         | The plugin zip                                    |
 | `intellij-svelte prepare`       | Only the generated host project and the bundle    |
 | `intellij-svelte metadata`      | The IDE's extension points and types, as a census |
+| `intellij-svelte problems`      | What `dev` could not apply, still standing        |
 | `intellij-svelte sign`          | The built zip, signed                             |
 | `intellij-svelte publish`       | The zip on JetBrains Marketplace                  |
 
 `--root <folder>` picks the plugin folder (the current one by default) and `--ide <IDE folder>` the IDE
 `dev --sandbox --open <project folder>` opens that project in a sandbox, for a plugin that works on other projects' files
+
+### For coding agents
+
+Every problem `dev` surfaces (a build error, a swap that did not happen, held classes, a crash of the app, a failed hot update, a dev server that did not build) is also appended as one JSON line to `<plugin>/.intellij-svelte/dev/problems.jsonl`, and to `~/.intellij-svelte/dev-problems.jsonl` for every running `dev` of the machine. Read it instead of a screenshot of the IDE's balloon
+
+```sh
+intellij-svelte problems            # the problems that stand now, for the plugin in the current folder
+intellij-svelte problems --follow   # keep printing new ones
+intellij-svelte problems --json     # one JSON line each, for a script
+intellij-svelte problems --all --since 2026-01-31T10:00:00Z
+```
+
+A line holds `time`, `plugin`, `source` (`framework-build`, `user-build`, `host-swap`, `app`, `protocol`, `svelte-hot`, `web-hot` or `dev-server`), `severity`, `cause` (`transient` is an error in your sources, `held` waits for an IDE restart, `internal` is the tooling), `title`, `detail`, the first `file`, `line`, `column` and `code` the detail names, and `state`. A problem is the same by plugin, source and cause: a later `recovered` line says it went away, so the last line of a key says whether it stands
 
 ## Publishing
 

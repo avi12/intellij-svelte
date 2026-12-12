@@ -57,6 +57,9 @@ test("the loop is started with the flags of `dev`", () => {
     "dry-run": false,
     dev: false,
     "no-hot-fields": false,
+    follow: false,
+    json: false,
+    all: false,
     open: "app"
   };
   assert.deepEqual(
