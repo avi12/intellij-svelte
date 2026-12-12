@@ -4,7 +4,6 @@ import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
-import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.StyleKey
 import com.avi12.intellijsvelte.ui.style.effects.BackgroundImage
@@ -36,7 +35,7 @@ internal enum class EffectTrack(
   FILTER(
     listOf(StyleKey.FILTER),
     { FilterPose(it.effects.filters) },
-    { step -> FilterPose(step.member(StyleKey.FILTER).itemsOrEmpty().mapNotNull { Filter.parse(it.stringOrNull()) }) }
+    { step -> FilterPose(step.member(StyleKey.FILTER).itemsOrEmpty().mapNotNull(Filter::of)) }
   ),
   BACKGROUND_IMAGE(
     listOf(StyleKey.BACKGROUND_IMAGE),
@@ -47,13 +46,13 @@ internal enum class EffectTrack(
     listOf(StyleKey.BACKGROUND_POSITION),
     { style -> PositionPose(style.effects.backgrounds.map { it.position }) },
     { step ->
-      PositionPose(texts(step, StyleKey.BACKGROUND_POSITION).map { Point.parse(it, Point.TOP_LEFT) })
+      PositionPose(step.member(StyleKey.BACKGROUND_POSITION).itemsOrEmpty().map { Point.of(it, Point.TOP_LEFT) })
     }
   ),
   BACKGROUND_SIZE(
     listOf(StyleKey.BACKGROUND_SIZE),
     { style -> SizePose(style.effects.backgrounds.map { it.size }) },
-    { step -> SizePose(texts(step, StyleKey.BACKGROUND_SIZE).map(BackgroundSize::parse)) }
+    { step -> SizePose(step.member(StyleKey.BACKGROUND_SIZE).itemsOrEmpty().map(BackgroundSize::of)) }
   );
 
   companion object {
@@ -64,11 +63,6 @@ internal enum class EffectTrack(
         .filter { track -> track.keys.any(members::containsKey) }
         .associateWith { it.parse(step) }
     }
-
-    private fun texts(
-      step: JsonValue,
-      key: String
-    ): List<String?> = step.member(key).itemsOrEmpty().map { it.stringOrNull() }
   }
 }
 

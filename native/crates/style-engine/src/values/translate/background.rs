@@ -5,6 +5,7 @@ use crate::javascript::object::{JsObject, WireValue};
 use crate::values::evaluate::top_level_arguments;
 use crate::values::keys::wire;
 use crate::values::translate::gradient::gradient;
+use crate::values::translate::shapes::{measure, point, tagged};
 use crate::values::translate::single;
 use crate::values::value::{parse_color, parse_length, split_value};
 use crate::values::Translation;
@@ -103,13 +104,13 @@ fn image(written: &str) -> Result<WireValue, String> {
 fn list(
     key: &'static str,
     value: &str,
-    read: impl Fn(&str) -> Result<String, String>,
+    read: impl Fn(&str) -> Result<WireValue, String>,
 ) -> Translation {
     let items = top_level_arguments(js_trim(value))
         .into_iter()
         .map(read)
-        .collect::<Result<Vec<String>, String>>()?;
-    single(key, WireValue::List(items))
+        .collect::<Result<Vec<WireValue>, String>>()?;
+    single(key, WireValue::Array(items))
 }
 
 /// `background-image`: the layers, the first on top.
@@ -125,24 +126,30 @@ fn is_size_word(word: &str) -> bool {
     word == AUTO || word == "cover" || word == "contain" || length_percent(word).is_some()
 }
 
-fn size_of(words: &[String]) -> Option<String> {
-    let side = |word: &str| {
-        let is_word_auto = word == AUTO;
-        if is_word_auto {
-            Some(AUTO.to_owned())
-        } else {
-            length_percent(word)
-        }
-    };
+// One side of a size: `auto` is null.
+fn size_side(word: &str) -> Option<WireValue> {
+    let is_word_auto = word == AUTO;
+    if is_word_auto {
+        Some(WireValue::Null)
+    } else {
+        measure(&length_percent(word)?)
+    }
+}
+
+fn size_of(words: &[String]) -> Option<WireValue> {
     match words {
-        [one] if one == "cover" || one == "contain" => Some(one.clone()),
-        [width] => Some(format!("{} {AUTO}", side(width)?)),
-        [width, height] => Some(format!("{} {}", side(width)?, side(height)?)),
+        [one] if one == "cover" || one == "contain" => Some(tagged(one, Vec::new())),
+        [width] => Some(sides(size_side(width)?, WireValue::Null)),
+        [width, height] => Some(sides(size_side(width)?, size_side(height)?)),
         _ => None,
     }
 }
 
-fn written_size(item: &str) -> Result<String, String> {
+fn sides(width: WireValue, height: WireValue) -> WireValue {
+    tagged("sides", vec![("width", width), ("height", height)])
+}
+
+fn written_size(item: &str) -> Result<WireValue, String> {
     size_of(&split_value(&item.to_lowercase())).ok_or_else(|| {
         format!("\"{item}\" is not \"cover\", \"contain\" or one or two of px, % and auto")
     })
@@ -153,9 +160,9 @@ pub(crate) fn background_size(value: &str) -> Translation {
     list(wire::BACKGROUND_SIZE, value, written_size)
 }
 
-fn written_position(item: &str) -> Result<String, String> {
+fn written_position(item: &str) -> Result<WireValue, String> {
     position(&split_value(&item.to_lowercase()))
-        .map(|[x, y]| format!("{x} {y}"))
+        .and_then(|place| point(&place))
         .ok_or_else(|| {
             format!("\"{item}\" is not one or two of px, %, left, center, right, top and bottom")
         })
@@ -177,9 +184,9 @@ fn repeat_of(words: &[String]) -> Option<&'static str> {
     REPEATS.into_iter().find(|name| *name == written)
 }
 
-fn written_repeat(item: &str) -> Result<String, String> {
+fn written_repeat(item: &str) -> Result<WireValue, String> {
     repeat_of(&split_value(&item.to_lowercase()))
-        .map(str::to_owned)
+        .map(|name| WireValue::Text(name.to_owned()))
         .ok_or_else(|| format!("\"{item}\" is not {}", REPEATS.join(", ")))
 }
 
@@ -234,9 +241,9 @@ fn layer(item: &str) -> Result<Layer, String> {
 #[derive(Default)]
 struct Lists {
     images: Vec<WireValue>,
-    positions: Vec<String>,
-    sizes: Vec<String>,
-    repeats: Vec<String>,
+    positions: Vec<WireValue>,
+    sizes: Vec<WireValue>,
+    repeats: Vec<WireValue>,
 }
 
 impl Lists {
@@ -246,21 +253,23 @@ impl Lists {
             return Some(());
         };
         self.images.push(image.clone());
-        self.positions.push(if found.position.is_empty() {
-            "0% 0%".to_owned()
+        let place = if found.position.is_empty() {
+            ["0%".to_owned(), "0%".to_owned()]
         } else {
-            position(&found.position).map(|[x, y]| format!("{x} {y}"))?
-        });
+            position(&found.position)?
+        };
+        self.positions.push(point(&place)?);
         self.sizes.push(if found.size.is_empty() {
-            "auto auto".to_owned()
+            sides(WireValue::Null, WireValue::Null)
         } else {
             size_of(&found.size)?
         });
-        self.repeats.push(if found.repeat.is_empty() {
-            "repeat".to_owned()
+        let repeat = if found.repeat.is_empty() {
+            "repeat"
         } else {
-            repeat_of(&found.repeat)?.to_owned()
-        });
+            repeat_of(&found.repeat)?
+        };
+        self.repeats.push(WireValue::Text(repeat.to_owned()));
         Some(())
     }
 }
@@ -283,8 +292,8 @@ pub(crate) fn background(value: &str) -> Translation {
         color.map_or(WireValue::Null, WireValue::Text),
     );
     object.insert(wire::BACKGROUND_IMAGE, WireValue::Array(lists.images));
-    object.insert(wire::BACKGROUND_POSITION, WireValue::List(lists.positions));
-    object.insert(wire::BACKGROUND_SIZE, WireValue::List(lists.sizes));
-    object.insert(wire::BACKGROUND_REPEAT, WireValue::List(lists.repeats));
+    object.insert(wire::BACKGROUND_POSITION, WireValue::Array(lists.positions));
+    object.insert(wire::BACKGROUND_SIZE, WireValue::Array(lists.sizes));
+    object.insert(wire::BACKGROUND_REPEAT, WireValue::Array(lists.repeats));
     Ok(object)
 }

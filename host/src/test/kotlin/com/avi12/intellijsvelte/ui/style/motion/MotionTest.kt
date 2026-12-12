@@ -144,7 +144,7 @@ class MotionTest {
   fun `transforms and filters blend, the missing side doing nothing`() {
     val moving = "\"transitions\":[\"all 100 0 0 1 1 0\"]"
     val from = parse("""{$moving}""")
-    val to = parse("""{"rotate":["rotate 90"],"filter":["blur 8"],$moving}""")
+    val to = parse("""{"rotate":[{"kind":"rotate","degrees":90}],"filter":[{"kind":"blur","radius":8}],$moving}""")
     val half = Motion.sample(to, from, 50.0, 0.0).style.effects
     val turned = half.transform.steps.single() as TransformStep.Rotate
     val blurred = half.filters.single() as Filter.Blurred
@@ -154,7 +154,7 @@ class MotionTest {
 
   @Test
   fun `keyframes move a transform from the style to the step`() {
-    val frames = """"keyframes":{"100":{"transform":["scale 3 3"]}}"""
+    val frames = """"keyframes":{"100":{"transform":[{"kind":"scale","x":3,"y":3}]}}"""
     val style = parse("""{"animationDuration":100,$linear,$frames}""")
     val half = Motion.sample(style, null, 0.0, 50.0).style.effects
     val scaled = half.transform.steps.single() as TransformStep.Scale

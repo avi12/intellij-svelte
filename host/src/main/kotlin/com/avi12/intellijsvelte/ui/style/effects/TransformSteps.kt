@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.ui.style.effects
 
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.doubleOrNull
 import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
@@ -34,31 +35,38 @@ internal sealed interface TransformStep {
   ) : TransformStep
 
   companion object {
-    fun parse(text: String?): TransformStep? {
-      val words = text?.split(' ') ?: return null
-      val rest = words.drop(1)
-      val numbers = rest.mapNotNull(String::toDoubleOrNull)
-      val (first, second) = numbers + listOf(0.0, 0.0)
-      return when (words.first()) {
+    /** One step as the style engine writes it, by its `kind`. */
+    fun of(json: JsonValue): TransformStep? {
+      fun number(key: String) = json.member(key).doubleOrNull() ?: 0.0
+      return when (json.member("kind").stringOrNull()) {
         "translate" -> {
-          val across = Measure.parse(rest.getOrNull(0)) ?: return null
-          Translate(across, Measure.parse(rest.getOrNull(1)) ?: return null)
+          Translate(
+            Measure.of(json.member("x")) ?: return null,
+            Measure.of(json.member("y")) ?: return null
+          )
         }
 
         "scale" -> {
-          Scale(first, second)
+          Scale(number("x"), number("y"))
         }
 
         "rotate" -> {
-          Rotate(first)
+          Rotate(number("degrees"))
         }
 
         "skew" -> {
-          Skew(first, second)
+          Skew(number("x"), number("y"))
         }
 
         "matrix" -> {
-          numbers.takeIf { it.size == MATRIX_NUMBERS }?.let(::Matrix)
+          json
+            .member("values")
+            .itemsOrEmpty()
+            .mapNotNull { it.doubleOrNull() }
+            .takeIf {
+              it.size ==
+                MATRIX_NUMBERS
+            }?.let(::Matrix)
         }
 
         else -> {
@@ -83,10 +91,10 @@ internal data class Transform(
       val keys = listOf(StyleKey.TRANSLATE, StyleKey.ROTATE, StyleKey.SCALE, StyleKey.TRANSFORM)
       val steps =
         keys.flatMap { key ->
-          json.member(key).itemsOrEmpty().mapNotNull { TransformStep.parse(it.stringOrNull()) }
+          json.member(key).itemsOrEmpty().mapNotNull(TransformStep::of)
         }
-      val origin = json.member(StyleKey.TRANSFORM_ORIGIN).stringOrNull()
-      return Transform(steps, Point.parse(origin, Point.CENTER))
+      val origin = json.member(StyleKey.TRANSFORM_ORIGIN)
+      return Transform(steps, Point.of(origin))
     }
   }
 }

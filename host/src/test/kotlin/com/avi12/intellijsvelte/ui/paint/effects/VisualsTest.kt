@@ -15,6 +15,19 @@ import javax.swing.JPanel
 private const val SIDE = 40
 private const val RED = 0xFFFF0000.toInt()
 private const val BLUE = 0xFF0000FF.toInt()
+private const val LINEAR_RED =
+  """{"kind":"linear","angle":180,"corner":null,"isRepeating":false,"stops":[""" +
+    """{"color":-65536,"position":null},{"color":-65536,"position":null}]}"""
+private const val HARD_STOP =
+  """{"kind":"linear","angle":90,"corner":null,"isRepeating":false,"stops":[""" +
+    """{"color":-65536,"position":{"amount":0,"isShare":true}},""" +
+    """{"color":-65536,"position":{"amount":0.5,"isShare":true}},""" +
+    """{"color":-16776961,"position":{"amount":0.5,"isShare":true}},""" +
+    """{"color":-16776961,"position":{"amount":1,"isShare":true}}]}"""
+private const val TEN =
+  """{"amount":10,"isShare":false}"""
+private const val ZERO =
+  """{"amount":0,"isShare":false}"""
 private const val WHITE = 0xFFFFFFFF.toInt()
 
 class VisualsTest {
@@ -37,7 +50,7 @@ class VisualsTest {
     return image
   }
 
-  private val solidRed = """"backgroundImage":["linear 180 0 #ff0000@- #ff0000@-"]"""
+  private val solidRed = """"backgroundImage":[$LINEAR_RED]"""
 
   @Test
   fun `unplaced stops are spaced evenly and never go back`() {
@@ -53,7 +66,7 @@ class VisualsTest {
 
   @Test
   fun `a hard stop splits the box in two colors`() {
-    val image = painted("""{"backgroundImage":["linear 90 0 #ff0000@0% #ff0000@50% #0000ff@50% #0000ff@100%"]}""")
+    val image = painted("""{"backgroundImage":[$HARD_STOP]}""")
     assertEquals(RED, image.getRGB(13, 20))
     assertEquals(BLUE, image.getRGB(27, 20))
     assertEquals(WHITE, image.getRGB(5, 20))
@@ -61,7 +74,8 @@ class VisualsTest {
 
   @Test
   fun `a picture is not tiled when it does not repeat`() {
-    val json = """{$solidRed,"backgroundSize":["10 10"],"backgroundRepeat":["no-repeat"]}"""
+    val size = """{"kind":"sides","width":$TEN,"height":$TEN}"""
+    val json = """{$solidRed,"backgroundSize":[$size],"backgroundRepeat":["no-repeat"]}"""
     val image = painted(json)
     assertEquals(RED, image.getRGB(14, 14))
     assertEquals(WHITE, image.getRGB(25, 25))
@@ -69,13 +83,14 @@ class VisualsTest {
 
   @Test
   fun `a translation moves what is painted`() {
-    val image = painted("""{$solidRed,"transform":["translate 10 0"]}""")
+    val image = painted("""{$solidRed,"transform":[{"kind":"translate","x":$TEN,"y":$ZERO}]}""")
     assertEquals(WHITE, image.getRGB(13, 20))
     assertEquals(RED, image.getRGB(35, 20))
   }
 
   @Test
   fun `a filter changes the colors of the element`() {
-    assertEquals(0xFF00FFFF.toInt(), painted("""{$solidRed,"filter":["invert 1"]}""").getRGB(20, 20))
+    val image = painted("""{$solidRed,"filter":[{"kind":"invert","amount":1}]}""")
+    assertEquals(0xFF00FFFF.toInt(), image.getRGB(20, 20))
   }
 }

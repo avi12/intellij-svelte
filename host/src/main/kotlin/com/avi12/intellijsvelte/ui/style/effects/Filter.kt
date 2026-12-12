@@ -1,8 +1,10 @@
 package com.avi12.intellijsvelte.ui.style.effects
 
-import com.avi12.intellijsvelte.ui.style.Style
-
-private const val SHADOW_WORDS = 5
+import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.doubleOrNull
+import com.avi12.intellijsvelte.json.intOrNull
+import com.avi12.intellijsvelte.json.member
+import com.avi12.intellijsvelte.json.stringOrNull
 
 /** The `filter` functions that change each pixel's color by itself. */
 internal enum class ColorFilterKind(
@@ -34,31 +36,28 @@ internal sealed interface Filter {
   ) : Filter
 
   companion object {
-    fun parse(text: String?): Filter? {
-      val words = text?.split(' ') ?: return null
-      val name = words.first()
-      val isNameDropShadow = name == "drop-shadow"
-      if (isNameDropShadow) {
-        return dropShadow(words)
+    /** One function as the style engine writes it, by its `kind`. */
+    fun of(json: JsonValue): Filter? {
+      val name = json.member("kind").stringOrNull()
+      val isDropShadow = name == "drop-shadow"
+      if (isDropShadow) {
+        return dropShadow(json)
       }
-      val amount = words.getOrNull(1)?.toDoubleOrNull() ?: return null
-      val isNameBlur = name == "blur"
-      if (isNameBlur) {
-        return Blurred(amount)
+      val isBlur = name == "blur"
+      if (isBlur) {
+        return Blurred(json.member("radius").doubleOrNull() ?: return null)
       }
       val kind = ColorFilterKind.entries.firstOrNull { it.wireName == name } ?: return null
-      return Colored(kind, amount)
+      return Colored(kind, json.member("amount").doubleOrNull() ?: return null)
     }
 
-    // `drop-shadow x y blur color`
-    private fun dropShadow(words: List<String>): DropShadow? {
-      val isWordsSHADOWWORDSDifferent = words.size != SHADOW_WORDS
-      if (isWordsSHADOWWORDSDifferent) {
-        return null
-      }
-      val (x, y, blur) = words.subList(1, SHADOW_WORDS - 1).map { it.toDoubleOrNull() ?: return null }
-      val color = Style.parseColor(words.last())
-      return DropShadow(Shadow(x, y, blur, spread = 0.0, color = color, isInset = false))
+    private fun dropShadow(json: JsonValue): DropShadow? {
+      fun length(key: String): Double? = json.member(key).doubleOrNull()
+      val across = length("x") ?: return null
+      val down = length("y") ?: return null
+      val blur = length("blur") ?: return null
+      val shadow = Shadow(across, down, blur, spread = 0.0, color = json.member("color").intOrNull(), isInset = false)
+      return DropShadow(shadow)
     }
   }
 }

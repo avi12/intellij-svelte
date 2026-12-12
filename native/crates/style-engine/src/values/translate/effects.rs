@@ -1,9 +1,11 @@
 //! Line height, opacity, text transforms and spacing, shadows and outlines.
 
-use crate::javascript::number::{format_number, is_decimal, js_number, js_trim};
+use crate::javascript::number::{is_decimal, js_number, js_trim};
 use crate::javascript::object::{JsObject, WireValue};
+use crate::values::color::argb;
 use crate::values::evaluate::top_level_arguments;
 use crate::values::keys::wire;
+use crate::values::translate::shapes::object;
 use crate::values::translate::{keyword, single};
 use crate::values::value::{parse_color, parse_length, split_value};
 use crate::values::Translation;
@@ -16,8 +18,6 @@ const MEDIUM_OUTLINE: f64 = 3.0;
 const MOST_BOX_LENGTHS: usize = 4;
 const MOST_TEXT_LENGTHS: usize = 3;
 const MOST_OUTLINE_PARTS: usize = 3;
-/// A color the host reads as the element's own text color.
-const CURRENT_COLOR: &str = "-";
 
 fn line_height_keys(pixels: Option<f64>, ratio: Option<f64>) -> JsObject {
     let number = |value: Option<f64>| value.map_or(WireValue::Null, WireValue::Number);
@@ -99,10 +99,11 @@ pub(crate) fn text_indent(value: &str) -> Translation {
     )
 }
 
-/// One shadow as the host reads it: `x y blur spread color inset`.
-fn shadow(item: &str, is_box: bool) -> Option<String> {
+/// One shadow as the host reads it: its lengths, its color (`null` is the element's own text
+/// color) and whether it is inset.
+fn shadow(item: &str, is_box: bool) -> Option<WireValue> {
     let mut lengths = Vec::new();
-    let mut color = None;
+    let mut color: Option<WireValue> = None;
     let mut is_inset = false;
     for part in split_value(item) {
         let lower = part.to_lowercase();
@@ -113,9 +114,9 @@ fn shadow(item: &str, is_box: bool) -> Option<String> {
         } else if is_inset_word {
             is_inset = true;
         } else if is_current_color {
-            color = Some(CURRENT_COLOR.to_owned());
+            color = Some(WireValue::Null);
         } else if color.is_none() {
-            color = Some(parse_color(&lower)?);
+            color = Some(WireValue::Number(f64::from(argb(&parse_color(&lower)?)?)));
         } else {
             return None;
         }
@@ -136,9 +137,14 @@ fn shadow(item: &str, is_box: bool) -> Option<String> {
         return None;
     }
 
-    let numbers = [*x, *y, blur, spread].map(format_number).join(" ");
-    let color = color.unwrap_or_else(|| CURRENT_COLOR.to_owned());
-    Some(format!("{numbers} {color} {}", u8::from(is_inset)))
+    Some(object(vec![
+        ("x", WireValue::Number(*x)),
+        ("y", WireValue::Number(*y)),
+        ("blur", WireValue::Number(blur)),
+        ("spread", WireValue::Number(spread)),
+        ("color", color.unwrap_or(WireValue::Null)),
+        ("isInset", WireValue::Bool(is_inset)),
+    ]))
 }
 
 fn shadows(key: &'static str, value: &str, is_box: bool) -> Translation {
@@ -155,9 +161,9 @@ fn shadows(key: &'static str, value: &str, is_box: bool) -> Translation {
     let list = top_level_arguments(trimmed)
         .into_iter()
         .map(|item| shadow(item, is_box))
-        .collect::<Option<Vec<String>>>()
+        .collect::<Option<Vec<WireValue>>>()
         .ok_or_else(|| format!("\"{value}\" is not \"none\" or \"{form}\", comma separated"))?;
-    single(key, WireValue::List(list))
+    single(key, WireValue::Array(list))
 }
 
 /// `box-shadow`: shadows around or inside the box.

@@ -68,8 +68,8 @@ fn the_background_shorthand_fills_every_layer_list() {
                 {"color": RED, "position": null},
                 {"color": BLUE, "position": null}
             ]}],
-            "backgroundPosition": ["50% 50%"],
-            "backgroundSize": ["cover"],
+            "backgroundPosition": [{"x": {"amount": 0.5, "isShare": true}, "y": {"amount": 0.5, "isShare": true}}],
+            "backgroundSize": [{"kind": "cover"}],
             "backgroundRepeat": ["no-repeat"],
         })
     );
@@ -87,11 +87,22 @@ fn reads_transforms_and_filters() {
         wire(
             "transform: translate(4px, 50%) rotate(0.25turn) scale(2); transform-origin: top left"
         ),
-        json!({"transform": ["translate 4 50%", "rotate 90", "scale 2 2"], "transformOrigin": "0% 0%"})
+        json!({
+            "transform": [
+                {"kind": "translate", "x": {"amount": 4, "isShare": false}, "y": {"amount": 0.5, "isShare": true}},
+                {"kind": "rotate", "degrees": 90},
+                {"kind": "scale", "x": 2, "y": 2}
+            ],
+            "transformOrigin": {"x": {"amount": 0, "isShare": true}, "y": {"amount": 0, "isShare": true}}
+        })
     );
     assert_eq!(
         wire("filter: blur(2px) grayscale(50%) drop-shadow(1px 2px 3px red)"),
-        json!({"filter": ["blur 2", "grayscale 0.5", "drop-shadow 1 2 3 #ff0000"]})
+        json!({"filter": [
+            {"kind": "blur", "radius": 2},
+            {"kind": "grayscale", "amount": 0.5},
+            {"kind": "drop-shadow", "x": 1, "y": 2, "blur": 3, "color": RED}
+        ]})
     );
     assert!(explain_declaration("transform", "rotateX(10deg)")
         .unwrap()

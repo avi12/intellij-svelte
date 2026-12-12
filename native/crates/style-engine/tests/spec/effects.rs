@@ -39,15 +39,23 @@ fn reads_the_text_effects() {
     );
 }
 
+/// `#00000080` as ARGB.
+const HALF_BLACK: i32 = i32::MIN;
+
 #[test]
 fn a_shadow_keeps_its_lengths_color_and_side() {
     assert_eq!(
         wire("box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5), inset 1px 1px 0 2px"),
-        json!({"boxShadow": ["0 2 4 0 #00000080 0", "1 1 0 2 - 1"]})
+        json!({"boxShadow": [
+            {"x": 0, "y": 2, "blur": 4, "spread": 0, "color": HALF_BLACK, "isInset": false},
+            {"x": 1, "y": 1, "blur": 0, "spread": 2, "color": null, "isInset": true}
+        ]})
     );
     assert_eq!(
         wire("text-shadow: 1px 1px red"),
-        json!({"textShadow": ["1 1 0 0 #ff0000 0"]})
+        json!({"textShadow": [
+            {"x": 1, "y": 1, "blur": 0, "spread": 0, "color": -65_536, "isInset": false}
+        ]})
     );
     assert_eq!(wire("box-shadow: none"), json!({"boxShadow": []}));
 }

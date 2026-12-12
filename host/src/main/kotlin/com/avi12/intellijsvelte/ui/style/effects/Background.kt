@@ -6,8 +6,6 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.ui.style.StyleKey
 
-private const val AUTO = "auto"
-
 internal enum class Tiling(
   val wireName: String,
   val isAcross: Boolean,
@@ -31,16 +29,12 @@ internal sealed interface BackgroundSize {
   ) : BackgroundSize
 
   companion object {
-    fun parse(text: String?): BackgroundSize {
-      val words = text?.split(' ').orEmpty()
-      return when (words.firstOrNull()) {
+    fun of(json: JsonValue): BackgroundSize =
+      when (json.member("kind").stringOrNull()) {
         "cover" -> Cover
         "contain" -> Contain
-        else -> Sides(side(words.getOrNull(0)), side(words.getOrNull(1)))
+        else -> Sides(Measure.of(json.member("width")), Measure.of(json.member("height")))
       }
-    }
-
-    private fun side(word: String?): Measure? = word?.takeIf { it != AUTO }?.let(Measure::parse)
   }
 }
 
@@ -54,7 +48,7 @@ internal data class BackgroundLayer(
   companion object {
     /** The layers, the first on top; the other lists repeat when they are shorter, as on the web. */
     fun parse(json: JsonValue): List<BackgroundLayer> {
-      fun list(key: String) = json.member(key).itemsOrEmpty().map { it.stringOrNull() }
+      fun list(key: String) = json.member(key).itemsOrEmpty()
 
       val sizes = list(StyleKey.BACKGROUND_SIZE)
       val positions = list(StyleKey.BACKGROUND_POSITION)
@@ -67,11 +61,11 @@ internal data class BackgroundLayer(
 
       return json.member(StyleKey.BACKGROUND_IMAGE).itemsOrEmpty().mapIndexedNotNull { index, written ->
         val image = BackgroundImage.of(written) ?: return@mapIndexedNotNull null
-        val repeat = at(repeats, index)
+        val repeat = at(repeats, index)?.stringOrNull()
         BackgroundLayer(
           image = image,
-          size = BackgroundSize.parse(at(sizes, index)),
-          position = Point.parse(at(positions, index), Point.TOP_LEFT),
+          size = at(sizes, index)?.let(BackgroundSize::of) ?: BackgroundSize.Sides(null, null),
+          position = at(positions, index)?.let { Point.of(it, Point.TOP_LEFT) } ?: Point.TOP_LEFT,
           tiling = Tiling.entries.firstOrNull { it.wireName == repeat } ?: Tiling.BOTH
         )
       }

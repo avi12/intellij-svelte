@@ -12,7 +12,6 @@ import java.io.ByteArrayInputStream
 import java.util.Base64
 import javax.imageio.ImageIO
 
-private const val PERCENT = 100.0
 private const val SVG_PREFIX = "data:image/svg+xml"
 private const val CORNER_SIDES = 2
 
@@ -31,13 +30,6 @@ internal data class Measure(
     val ZERO = Measure(0.0, isShare = false)
     val HALF = Measure(0.5, isShare = true)
 
-    /** `12` is pixels, `50%` a share. */
-    fun parse(text: String?): Measure? {
-      val isShare = text?.endsWith('%') == true
-      val number = text?.removeSuffix("%")?.toDoubleOrNull() ?: return null
-      return Measure(number / PERCENT, true).takeIf { isShare } ?: Measure(number, false)
-    }
-
     /** `{amount, isShare}`, as the style engine writes it. */
     fun of(json: JsonValue): Measure? {
       val amount = json.member("amount").doubleOrNull() ?: return null
@@ -55,17 +47,11 @@ internal data class Point(
     val TOP_LEFT = Point(Measure.ZERO, Measure.ZERO)
     val CENTER = Point(Measure.HALF, Measure.HALF)
 
-    /** `{x, y}`, the center when it is not written. */
-    fun of(json: JsonValue): Point =
-      Point(Measure.of(json.member("x")) ?: Measure.HALF, Measure.of(json.member("y")) ?: Measure.HALF)
-
-    fun parse(
-      text: String?,
-      fallback: Point
-    ): Point {
-      val (x, y) = text?.split(' ')?.takeIf { it.size == 2 } ?: return fallback
-      return Point(Measure.parse(x) ?: fallback.x, Measure.parse(y) ?: fallback.y)
-    }
+    /** `{x, y}`, [fallback] where a side is not written. */
+    fun of(
+      json: JsonValue,
+      fallback: Point = CENTER
+    ): Point = Point(Measure.of(json.member("x")) ?: fallback.x, Measure.of(json.member("y")) ?: fallback.y)
   }
 }
 

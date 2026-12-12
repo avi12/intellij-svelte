@@ -9,6 +9,7 @@ mod gradient;
 mod layout;
 mod paint;
 mod placement;
+mod shapes;
 mod transform;
 
 use crate::javascript::number::js_trim;

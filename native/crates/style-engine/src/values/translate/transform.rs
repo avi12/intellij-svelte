@@ -1,12 +1,13 @@
 //! `transform`, `translate`, `rotate`, `scale`, `transform-origin` and `filter`. The host reads each
 //! step as its name and its numbers: px, `%` of the box, degrees or a factor.
 
-use crate::javascript::number::{format_number, is_decimal, js_number, js_trim};
+use crate::javascript::number::{is_decimal, js_number, js_trim};
 use crate::javascript::object::WireValue;
-use crate::values::color::degrees;
+use crate::values::color::{argb, degrees};
 use crate::values::evaluate::{close_paren_of, top_level_arguments};
 use crate::values::keys::wire;
 use crate::values::translate::background::{length_percent, position};
+use crate::values::translate::shapes::{measure, point, tagged};
 use crate::values::translate::single;
 use crate::values::value::{parse_color, parse_length, split_value};
 use crate::values::Translation;
@@ -37,26 +38,38 @@ fn factor(text: &str) -> Option<f64> {
 }
 
 // A bare number is no angle, except zero.
-fn angle(text: &str) -> Option<String> {
+fn angle(text: &str) -> Option<f64> {
     let is_bare = is_decimal(text, true) && text != "0";
     if is_bare {
         return None;
     }
 
-    degrees(text).map(format_number)
+    degrees(text)
 }
 
-fn moved(name: &str, arguments: &[&str]) -> Option<String> {
+fn length(text: &str) -> Option<WireValue> {
+    measure(&length_percent(text)?)
+}
+
+fn moved(name: &str, arguments: &[&str]) -> Option<WireValue> {
+    let zero = || measure("0");
     let (x, y) = match (name, arguments) {
-        ("translate" | "translatex", [x]) => (length_percent(x)?, "0".to_owned()),
-        ("translatey", [y]) => ("0".to_owned(), length_percent(y)?),
-        ("translate", [x, y]) => (length_percent(x)?, length_percent(y)?),
+        ("translate" | "translatex", [x]) => (length(x)?, zero()?),
+        ("translatey", [y]) => (zero()?, length(y)?),
+        ("translate", [x, y]) => (length(x)?, length(y)?),
         _ => return None,
     };
-    Some(format!("translate {x} {y}"))
+    Some(tagged("translate", vec![("x", x), ("y", y)]))
 }
 
-fn scaled(name: &str, arguments: &[&str]) -> Option<String> {
+fn pair(kind: &str, x: f64, y: f64) -> WireValue {
+    tagged(
+        kind,
+        vec![("x", WireValue::Number(x)), ("y", WireValue::Number(y))],
+    )
+}
+
+fn scaled(name: &str, arguments: &[&str]) -> Option<WireValue> {
     let (x, y) = match (name, arguments) {
         ("scale", [both]) => (factor(both)?, factor(both)?),
         ("scale", [x, y]) => (factor(x)?, factor(y)?),
@@ -64,30 +77,35 @@ fn scaled(name: &str, arguments: &[&str]) -> Option<String> {
         ("scaley", [y]) => (1.0, factor(y)?),
         _ => return None,
     };
-    Some(format!("scale {} {}", format_number(x), format_number(y)))
+    Some(pair("scale", x, y))
 }
 
-fn skewed(name: &str, arguments: &[&str]) -> Option<String> {
-    let zero = || "0".to_owned();
+fn skewed(name: &str, arguments: &[&str]) -> Option<WireValue> {
     let (x, y) = match (name, arguments) {
-        ("skew" | "skewx", [x]) => (angle(x)?, zero()),
+        ("skew" | "skewx", [x]) => (angle(x)?, 0.0),
         ("skew", [x, y]) => (angle(x)?, angle(y)?),
-        ("skewy", [y]) => (zero(), angle(y)?),
+        ("skewy", [y]) => (0.0, angle(y)?),
         _ => return None,
     };
-    Some(format!("skew {x} {y}"))
+    Some(pair("skew", x, y))
 }
 
 // `name(a, b)` as `name x y`, with what a left out argument means.
-fn step(name: &str, arguments: &[&str]) -> Option<String> {
+fn step(name: &str, arguments: &[&str]) -> Option<WireValue> {
     match (name, arguments) {
-        ("rotate" | "rotatez", [turn]) => angle(turn).map(|turn| format!("rotate {turn}")),
+        ("rotate" | "rotatez", [turn]) => {
+            let degrees = WireValue::Number(angle(turn)?);
+            Some(tagged("rotate", vec![("degrees", degrees)]))
+        }
         ("matrix", values) if values.len() == MATRIX_NUMBERS => {
             let numbers = values
                 .iter()
-                .map(|value| number(value).map(format_number))
+                .map(|value| number(value).map(WireValue::Number))
                 .collect::<Option<Vec<_>>>()?;
-            Some(format!("matrix {}", numbers.join(" ")))
+            Some(tagged(
+                "matrix",
+                vec![("values", WireValue::Array(numbers))],
+            ))
         }
         _ => moved(name, arguments)
             .or_else(|| scaled(name, arguments))
@@ -111,7 +129,7 @@ fn calls(value: &str) -> Option<Vec<(String, Vec<&str>)>> {
     (!found.is_empty()).then_some(found)
 }
 
-fn steps_of(value: &str, read: fn(&str, &[&str]) -> Option<String>) -> Option<Vec<String>> {
+fn steps_of(value: &str, read: fn(&str, &[&str]) -> Option<WireValue>) -> Option<Vec<WireValue>> {
     calls(value)?
         .iter()
         .map(|(name, arguments)| read(name, arguments))
@@ -139,7 +157,7 @@ pub(crate) fn transform(value: &str) -> Translation {
                 "\"{value}\" is not \"none\" or translate(), scale(), rotate(), skew() and matrix()"
             ))
         },
-        |steps| single(wire::TRANSFORM, WireValue::List(steps)),
+        |steps| single(wire::TRANSFORM, WireValue::Array(steps)),
     )
 }
 
@@ -159,7 +177,7 @@ fn individual(key: &'static str, name: &str, value: &str) -> Translation {
                 "\"{value}\" is not a value of \"{name}\" in two dimensions"
             ))
         },
-        |written| single(key, WireValue::List(vec![written])),
+        |written| single(key, WireValue::Array(vec![written])),
     )
 }
 
@@ -186,18 +204,21 @@ pub(crate) fn transform_origin(value: &str) -> Translation {
                 "\"{value}\" is not one or two of px, %, left, center, right, top and bottom"
             ))
         },
-        |[x, y]| single(wire::TRANSFORM_ORIGIN, WireValue::Text(format!("{x} {y}"))),
+        |place| match point(&place) {
+            Some(origin) => single(wire::TRANSFORM_ORIGIN, origin),
+            None => Err(format!("\"{value}\" is not a position")),
+        },
     )
 }
 
-fn drop_shadow(argument: &str) -> Option<String> {
+fn drop_shadow(argument: &str) -> Option<WireValue> {
     let mut lengths = Vec::new();
     let mut color = None;
     for word in split_value(argument) {
         if let Some(length) = parse_length(&word) {
             lengths.push(length);
         } else if color.is_none() {
-            color = Some(parse_color(&word)?);
+            color = Some(argb(&parse_color(&word)?)?);
         } else {
             return None;
         }
@@ -208,12 +229,19 @@ fn drop_shadow(argument: &str) -> Option<String> {
         [x, y, blur] if *blur >= 0.0 => (*x, *y, *blur),
         _ => return None,
     };
-    let numbers = [x, y, blur].map(format_number).join(" ");
-    let color = color.unwrap_or_else(|| "-".to_owned());
-    Some(format!("drop-shadow {numbers} {color}"))
+    let color = color.map_or(WireValue::Null, |found| WireValue::Number(f64::from(found)));
+    Some(tagged(
+        "drop-shadow",
+        vec![
+            ("x", WireValue::Number(x)),
+            ("y", WireValue::Number(y)),
+            ("blur", WireValue::Number(blur)),
+            ("color", color),
+        ],
+    ))
 }
 
-fn filter_step(name: &str, arguments: &[&str]) -> Option<String> {
+fn filter_step(name: &str, arguments: &[&str]) -> Option<WireValue> {
     let [argument] = arguments else {
         return None;
     };
@@ -224,16 +252,19 @@ fn filter_step(name: &str, arguments: &[&str]) -> Option<String> {
             factor(argument).filter(|amount| *amount >= 0.0)
         }
     };
-    let value = match name {
-        "blur" if argument.is_empty() => 0.0,
-        "blur" => parse_length(argument).filter(|radius| *radius >= 0.0)?,
-        "hue-rotate" => return angle(argument).map(|turn| format!("hue-rotate {turn}")),
-        "brightness" | "contrast" | "saturate" => amount()?,
-        "grayscale" | "invert" | "opacity" | "sepia" => amount()?.min(1.0),
+    let (field, value) = match name {
+        "blur" if argument.is_empty() => ("radius", 0.0),
+        "blur" => (
+            "radius",
+            parse_length(argument).filter(|radius| *radius >= 0.0)?,
+        ),
+        "hue-rotate" => ("amount", angle(argument)?),
+        "brightness" | "contrast" | "saturate" => ("amount", amount()?),
+        "grayscale" | "invert" | "opacity" | "sepia" => ("amount", amount()?.min(1.0)),
         "drop-shadow" => return drop_shadow(argument),
         _ => return None,
     };
-    Some(format!("{name} {}", format_number(value)))
+    Some(tagged(name, vec![(field, WireValue::Number(value))]))
 }
 
 /// `filter`: what is done to the element's picture, in order.
@@ -246,6 +277,6 @@ pub(crate) fn filter(value: &str) -> Translation {
 
     steps_of(&lower, filter_step).map_or_else(
         || Err(format!("\"{value}\" is not \"none\" or {FILTERS}")),
-        |steps| single(wire::FILTER, WireValue::List(steps)),
+        |steps| single(wire::FILTER, WireValue::Array(steps)),
     )
 }

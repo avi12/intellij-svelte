@@ -2,10 +2,11 @@
 //! its stops, each color finished as a number and each position a length or a share.
 
 use crate::javascript::number::{is_decimal, js_trim};
-use crate::javascript::object::{JsObject, WireValue};
+use crate::javascript::object::WireValue;
 use crate::values::color::{argb, degrees};
 use crate::values::evaluate::top_level_arguments;
 use crate::values::translate::background::{length_percent, position};
+use crate::values::translate::shapes::{measure, object, point, tagged, Entries};
 use crate::values::value::{parse_color, split_value};
 
 const TURN: f64 = 360.0;
@@ -18,34 +19,6 @@ const EXTENTS: [&str; 4] = [
     "farthest-side",
     "farthest-corner",
 ];
-
-type Entries = Vec<(&'static str, WireValue)>;
-
-fn object(entries: Entries) -> WireValue {
-    let mut found = JsObject::new();
-    for (key, value) in entries {
-        found.insert(key, value);
-    }
-
-    WireValue::Object(found)
-}
-
-/// A length in px or a share, from the text `length_percent` wrote: `{amount, isShare}`, a share
-/// as a fraction of one.
-pub(crate) fn measure(text: &str) -> Option<WireValue> {
-    let (amount, is_share) = match text.strip_suffix('%') {
-        Some(share) => (share.parse::<f64>().ok()? / PERCENT, true),
-        None => (text.parse::<f64>().ok()?, false),
-    };
-    Some(object(vec![
-        ("amount", WireValue::Number(amount)),
-        ("isShare", WireValue::Bool(is_share)),
-    ]))
-}
-
-fn point([x, y]: &[String; 2]) -> Option<WireValue> {
-    Some(object(vec![("x", measure(x)?), ("y", measure(y)?)]))
-}
 
 // `to top right` is the corner (1, -1), the box's shape deciding the angle.
 fn side(words: &[&str]) -> Option<[i8; 2]> {
@@ -237,9 +210,8 @@ pub(crate) fn gradient(value: &str) -> Option<WireValue> {
     };
     let skipped = usize::from(head.is_some());
     let stops = stops(items.get(skipped..)?, kind == "conic")?;
-    let mut entries: Entries = vec![("kind", WireValue::Text(kind.to_owned()))];
-    entries.extend(head.or_else(|| default_head(kind))?);
+    let mut entries = head.or_else(|| default_head(kind))?;
     entries.push(("isRepeating", WireValue::Bool(is_repeating)));
     entries.push(("stops", stops));
-    Some(object(entries))
+    Some(tagged(kind, entries))
 }

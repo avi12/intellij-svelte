@@ -1,15 +1,15 @@
 package com.avi12.intellijsvelte.ui.style.effects
 
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.doubleOrNull
+import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.ui.style.Style
 import com.avi12.intellijsvelte.ui.style.StyleKey
 
-private const val SHADOW_WORDS = 6
-private const val SHADOW_LENGTHS = 4
 private const val MEDIUM_OUTLINE = 3.0
 
 /** One `box-shadow` or `text-shadow`, in CSS pixels; a null color is the element's text color. */
@@ -22,26 +22,19 @@ internal data class Shadow(
   val isInset: Boolean
 ) {
   companion object {
-    /** Reads `x y blur spread color inset`, as the style engine writes it. */
-    fun parse(text: String?): Shadow? {
-      val words = text?.split(' ') ?: return null
-      val isWordsSHADOWWORDSDifferent = words.size != SHADOW_WORDS
-      if (isWordsSHADOWWORDSDifferent) {
-        return null
-      }
-      val lengths = words.take(SHADOW_LENGTHS).mapNotNull(String::toDoubleOrNull)
-      val isLengthsSHADOWLENGTHSDifferent = lengths.size != SHADOW_LENGTHS
-      if (isLengthsSHADOWLENGTHSDifferent) {
-        return null
-      }
-      val values = lengths.iterator()
+    /** Reads `{x, y, blur, spread, color, isInset}`, as the style engine writes it. */
+    fun of(json: JsonValue): Shadow? {
+      fun length(key: String): Double? = json.member(key).doubleOrNull()
+      val across = length("x") ?: return null
+      val down = length("y") ?: return null
+      val blur = length("blur") ?: return null
       return Shadow(
-        x = values.next(),
-        y = values.next(),
-        blur = values.next(),
-        spread = values.next(),
-        color = Style.parseColor(words[SHADOW_LENGTHS]),
-        isInset = words.last() == "1"
+        x = across,
+        y = down,
+        blur = blur,
+        spread = length("spread") ?: return null,
+        color = json.member("color").intOrNull(),
+        isInset = json.member("isInset").booleanOrNull() ?: false
       )
     }
   }
@@ -101,7 +94,7 @@ internal data class Effects(
     fun parse(json: JsonValue): Effects {
       fun number(key: String) = json.member(key).doubleOrNull()
 
-      fun shadows(key: String) = json.member(key).itemsOrEmpty().mapNotNull { Shadow.parse(it.stringOrNull()) }
+      fun shadows(key: String) = json.member(key).itemsOrEmpty().mapNotNull(Shadow::of)
 
       val pixels = number(StyleKey.LINE_HEIGHT)
       val ratio = number(StyleKey.LINE_HEIGHT_RATIO)
@@ -117,7 +110,7 @@ internal data class Effects(
         lineHeight = LineHeight(pixels, ratio).takeIf { pixels != null || ratio != null },
         backgrounds = BackgroundLayer.parse(json),
         transform = Transform.parse(json),
-        filters = json.member(StyleKey.FILTER).itemsOrEmpty().mapNotNull { Filter.parse(it.stringOrNull()) }
+        filters = json.member(StyleKey.FILTER).itemsOrEmpty().mapNotNull(Filter::of)
       )
     }
 
