@@ -16,17 +16,24 @@ import type { userAgentData as ideUserAgentData } from "./runtime/environment/us
 import type { getScreenDetails as ideGetScreenDetails } from "./screens/screen-details.ts";
 import type { PasswordCredential as IdePasswordCredential } from "./storage/services/credentials.ts";
 
+// A function (not a `var`) so a library that declares the same function adds an overload instead of clashing.
 declare global {
   var BatteryManager: typeof IdeBatteryManager;
   var FileSystemObserver: typeof IdeFileSystemObserver;
   var IdleDetector: typeof IdeIdleDetector;
   var MediaStreamTrackProcessor: typeof IdeMediaStreamTrackProcessor;
   var PasswordCredential: typeof IdePasswordCredential;
-  var getScreenDetails: typeof ideGetScreenDetails;
-  var queryLocalFonts: typeof ideQueryLocalFonts;
-  var showDirectoryPicker: typeof ideShowDirectoryPicker;
-  var showOpenFilePicker: typeof ideShowOpenFilePicker;
-  var showSaveFilePicker: typeof ideShowSaveFilePicker;
+  function getScreenDetails(...options: Parameters<typeof ideGetScreenDetails>): ReturnType<typeof ideGetScreenDetails>;
+  function queryLocalFonts(...options: Parameters<typeof ideQueryLocalFonts>): ReturnType<typeof ideQueryLocalFonts>;
+  function showDirectoryPicker(
+    ...options: Parameters<typeof ideShowDirectoryPicker>
+  ): ReturnType<typeof ideShowDirectoryPicker>;
+  function showOpenFilePicker(
+    ...options: Parameters<typeof ideShowOpenFilePicker>
+  ): ReturnType<typeof ideShowOpenFilePicker>;
+  function showSaveFilePicker(
+    ...options: Parameters<typeof ideShowSaveFilePicker>
+  ): ReturnType<typeof ideShowSaveFilePicker>;
 
   interface Navigator {
     readonly deviceMemory: typeof ideDeviceMemory;
