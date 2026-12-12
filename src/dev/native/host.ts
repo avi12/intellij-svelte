@@ -26,6 +26,7 @@ import { createStdioTransport, reserveStdout } from "#src/transport/stdio.js";
 import type { createCompiler } from "./compiler/compiler.ts";
 import { parseEngine } from "./loading/engine-module.ts";
 import { reloadable, reloadableOnUse } from "./loading/reload-modules.ts";
+import { ModuleFormat, moduleFormat } from "./module-format.ts";
 import { type Server, superviseServer } from "./processes/server-process.ts";
 import type { RuntimeMessage } from "./protocol.ts";
 import { connectRuntime } from "./runtime.ts";
@@ -64,6 +65,7 @@ function serverArguments({
     ["--hold", path.join(path.dirname(entryFile), DEV_HELD_FILE)],
     ["--module", `${STYLESHEETS_SPECIFIER}=${STYLESHEETS_FILE}`],
     ...(isInstalled ? [] : [["--framework", FRAMEWORK_DIST]]),
+    ...(moduleFormat() === ModuleFormat.FUNCTION ? [["--module-format", ModuleFormat.FUNCTION]] : []),
     ...ignoredFolders.map(folder => ["--ignore", folder]),
     ...aliases.map(([find, target]) => ["--alias", `${find}=${target}`])
   ].flat();

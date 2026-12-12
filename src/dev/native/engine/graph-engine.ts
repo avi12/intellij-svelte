@@ -4,8 +4,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { init, parse } from "es-module-lexer";
 
+import { ModuleFormat, moduleFormat } from "#src/dev/native/module-format.js";
 import type { PushedModule, RuntimeMessage } from "#src/dev/native/protocol.js";
 
+import { evaluateModule, importsOfFunctionModule } from "./evaluate/evaluate.ts";
 import { type GraphState, type ModuleVersion, PREAMBLE, VERSION_QUERY } from "./graph-state.ts";
 import { createHotContext } from "./hot.ts";
 
@@ -92,7 +94,7 @@ function add({ context, module }: { context: GraphContext; module: PushedModule 
   const version: ModuleVersion = {
     id,
     url: `${pathToFileURL(id).href}${VERSION_QUERY}${state.versionCount}`,
-    imports: projectImportsOf(code),
+    imports: moduleFormat() === ModuleFormat.FUNCTION ? importsOfFunctionModule(code) : projectImportsOf(code),
     accepts: [],
     dependencyAccepts: new Map(),
     disposes: [],
@@ -294,6 +296,26 @@ export async function loadModule({ context, id }: { context: GraphContext; id: s
     context,
     id
   });
+  if (moduleFormat() === ModuleFormat.FUNCTION) {
+    return evaluateModule({
+      context: {
+        state: context.state,
+        send: context.send,
+        dataOf: other =>
+          dataOf({
+            context,
+            id: other
+          }),
+        prefetch: other =>
+          prefetch({
+            context,
+            id: other
+          })
+      },
+      id
+    });
+  }
+
   const module: unknown = await import(url);
   return module;
 }

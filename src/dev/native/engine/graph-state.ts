@@ -20,7 +20,16 @@ export interface ModuleVersion extends HotRegistrations {
   imports: string[];
   /** The timers its code started, which end when it is replaced. */
   timers: Set<NodeJS.Timeout>;
+  /** In the function format: what it exports, from when it starts to run. Dropped with the version, so it is freed. */
+  exports?: ModuleExports;
+  /** In the function format: the run, which ends with the exports or the error. */
+  evaluation?: Promise<ModuleExports>;
+  /** In the function format: whether the run has ended. */
+  isSettled?: boolean;
 }
+
+/** The exports of a module that runs as a function. */
+export type ModuleExports = Record<string, unknown>;
 
 /**
  * The state of a module graph.

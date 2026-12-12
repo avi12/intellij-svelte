@@ -1,0 +1,186 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import path from "node:path";
+import { after, before, test } from "node:test";
+import { pathToFileURL } from "node:url";
+
+import { createModuleGraph } from "#src/dev/native/loading/module-graph.js";
+import { MODULE_FORMAT_ENV, ModuleFormat } from "#src/dev/native/module-format.js";
+
+import { importsOfFunctionModule } from "./evaluate.ts";
+
+const previous = process.env[MODULE_FORMAT_ENV];
+before(() => {
+  process.env[MODULE_FORMAT_ENV] = ModuleFormat.FUNCTION;
+});
+after(() => {
+  if (previous === undefined) {
+    delete process.env[MODULE_FORMAT_ENV];
+  } else {
+    process.env[MODULE_FORMAT_ENV] = previous;
+  }
+});
+
+function idOf(name: string) {
+  return path.resolve(name).replaceAll("\\", "/");
+}
+
+async function graphOf(modules: Record<string, string>) {
+  const graph = await createModuleGraph({
+    async fetchCode(id) {
+      const found = modules[id];
+      if (found === undefined) {
+        throw new Error(`no module ${id}`);
+      }
+
+      return found;
+    },
+    send() {}
+  });
+  graph.supply(
+    Object.entries(modules).map(([id, code]) => ({
+      id,
+      code
+    }))
+  );
+  return graph;
+}
+
+function exportsOf(value: unknown) {
+  assert.ok(typeof value === "object" && value !== null);
+  return value;
+}
+
+test("the imports of a function module are the project ids its helpers name", () => {
+  const code = `const a = await __vite_ssr_import__("/p/a.ts", {"importedNames":["x"]});
+const b = await __vite_ssr_import__("external:file:///n/x.js");
+const c = __vite_ssr_dynamic_import__("/p/c.ts");
+await __vite_ssr_import__("node:fs");`;
+  assert.deepEqual(importsOfFunctionModule(code), ["/p/a.ts", "/p/c.ts"]);
+});
+
+test("a module that imports another reads its live bindings", async () => {
+  const counter = idOf("counter.ts");
+  const user = idOf("user.ts");
+  const graph = await graphOf({
+    [counter]: `__vite_ssr_exportName__("count", () => count);__vite_ssr_exportName__("bump", () => bump);let count = 1;function bump() { count += 1; }`,
+    [user]: `__vite_ssr_exportName__("run", () => run);const c = await __vite_ssr_import__(${JSON.stringify(counter)}, {"importedNames":["count","bump"]});
+function run() { const before = c.count; (0,c.bump)(); return [before, c.count]; }`
+  });
+  const exports = exportsOf(await graph.load(user));
+  assert.ok("run" in exports && typeof exports.run === "function");
+  assert.deepEqual(exports.run(), [1, 2]);
+});
+
+test("modules that import each other run, and one sees what the other has exported so far", async () => {
+  const first = idOf("first.ts");
+  const second = idOf("second.ts");
+  const graph = await graphOf({
+    [first]: `__vite_ssr_exportName__("early", () => early);const s = await __vite_ssr_import__(${JSON.stringify(second)});function early() { return s.seen(); }`,
+    [second]: `__vite_ssr_exportName__("seen", () => seen);const f = await __vite_ssr_import__(${JSON.stringify(first)});function seen() { return typeof f.early; }`
+  });
+  const exports = exportsOf(await graph.load(first));
+  assert.ok("early" in exports && typeof exports.early === "function");
+  assert.equal(exports.early(), "function");
+});
+
+test("top level await, import.meta and a dynamic import work", async () => {
+  const main = idOf("main.ts");
+  const other = idOf("other.ts");
+  const graph = await graphOf({
+    [main]: `__vite_ssr_exportName__("result", () => result);await new Promise(done => setTimeout(done, 5));
+const later = await __vite_ssr_dynamic_import__(${JSON.stringify(other)});
+const result = [later.value, __vite_ssr_import_meta__.url.includes("main.ts"), typeof __vite_ssr_import_meta__.hot.accept];`,
+    [other]: `__vite_ssr_exportName__("value", () => 7);`
+  });
+  const exports = exportsOf(await graph.load(main));
+  assert.ok("result" in exports);
+  assert.deepEqual(exports.result, [7, true, "function"]);
+});
+
+test("a node: module and an external: URL are imported natively", async () => {
+  const main = idOf("natives.ts");
+  const graph = await graphOf({
+    [main]: `__vite_ssr_exportName__("sep", () => sep);const path = await __vite_ssr_import__("node:path", {"importedNames":["sep"]});const sep = path.sep;`
+  });
+  const exports = exportsOf(await graph.load(main));
+  assert.ok("sep" in exports);
+  assert.equal(exports.sep, path.sep);
+});
+
+test("a module that throws keeps the line it threw on", async () => {
+  const main = idOf("throws.ts");
+  const graph = await graphOf({ [main]: `\n\nthrow new Error("boom");` });
+  await assert.rejects(graph.load(main), (error: unknown) => {
+    assert.ok(error instanceof Error);
+    assert.match(error.stack ?? "", /throws\.ts\?svelte-hot=\d+:3:/u);
+    return true;
+  });
+});
+
+test("200 reloads of a module leave at most two of its versions alive", () => {
+  const child = spawnSync(
+    process.execPath,
+    [
+      "--expose-gc",
+      "--import",
+      pathToFileURL(path.join(import.meta.dirname, "../../../../../scripts/test/register.ts")).href,
+      path.join(import.meta.dirname, "fixtures/retention-child.ts")
+    ],
+    {
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        [MODULE_FORMAT_ENV]: ModuleFormat.FUNCTION
+      }
+    }
+  );
+  const line = child.stdout.trim().split("\n").at(-1) ?? "";
+  const result: unknown = JSON.parse(line);
+  assert.ok(typeof result === "object" && result !== null && "alive" in result, child.stderr);
+  assert.ok(typeof result.alive === "number" && result.alive <= 2, line);
+});
+
+test("a module waits for a sibling that is still running its top level await", async () => {
+  const slow = idOf("slow.ts");
+  const fast = idOf("fast.ts");
+  const main = idOf("waits.ts");
+  const graph = await graphOf({
+    [slow]: `__vite_ssr_exportName__("ready", () => ready);await new Promise(done => setTimeout(done, 20));const ready = "ready";`,
+    [fast]: `__vite_ssr_exportName__("seen", () => seen);const slow = await __vite_ssr_import__(${JSON.stringify(slow)});const seen = slow.ready;`,
+    [main]: `__vite_ssr_exportName__("both", () => both);
+const started = __vite_ssr_dynamic_import__(${JSON.stringify(slow)});
+const quick = await __vite_ssr_import__(${JSON.stringify(fast)});
+const both = [(await started).ready, quick.seen];`
+  });
+  const exports = exportsOf(await graph.load(main));
+  assert.ok("both" in exports);
+  assert.deepEqual(exports.both, ["ready", "ready"]);
+});
+
+test("a relative import the code computes starts at the module's folder", async () => {
+  const main = idOf("dir/relative.ts");
+  const other = idOf("dir/neighbor.ts");
+  const graph = await graphOf({
+    [main]: `__vite_ssr_exportName__("value", () => value);const name = "./neighbor.ts";const value = (await __vite_ssr_dynamic_import__(name)).value;`,
+    [other]: `__vite_ssr_exportName__("value", () => 5);`
+  });
+  const exports = exportsOf(await graph.load(main));
+  assert.ok("value" in exports);
+  assert.equal(exports.value, 5);
+});
+
+test("a timer belongs to the module that started it, not to the module that imported it", async () => {
+  const child = idOf("timer-child.ts");
+  const parent = idOf("timer-parent.ts");
+  const graph = await graphOf({
+    [child]: `const handle = setTimeout(() => {}, 100000);__vite_ssr_exportName__("handle", () => handle);`,
+    [parent]: `await __vite_ssr_import__(${JSON.stringify(child)});`
+  });
+  await graph.load(parent);
+  assert.equal(graph.current(child)?.timers.size, 1);
+  assert.equal(graph.current(parent)?.timers.size, 0);
+  for (const timer of graph.current(child)?.timers ?? []) {
+    clearTimeout(timer);
+  }
+});

@@ -236,8 +236,11 @@
       "rules": { "house/positional-parameters": "off" }
     },
     {
-      // The test's runtime is a process of its own: it runs when loaded.
-      "files": ["src/dev/native/fixtures/runtime-child.ts"],
+      // The test's runtime, and the child that counts retained versions, are processes of their own: they run when loaded.
+      "files": [
+        "src/dev/native/fixtures/runtime-child.ts",
+        "src/dev/native/engine/evaluate/fixtures/retention-child.ts"
+      ],
       "rules": { "house/tree-shaking": "off" }
     },
     {

@@ -1,0 +1,255 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { Script } from "node:vm";
+
+import { z } from "zod";
+
+import {
+  type GraphState,
+  type ModuleExports,
+  type ModuleVersion,
+  PREAMBLE,
+  VERSION_QUERY
+} from "#src/dev/native/engine/graph-state.js";
+import { createHotContext } from "#src/dev/native/engine/hot.js";
+import type { RuntimeMessage } from "#src/dev/native/protocol.js";
+
+// Runs a module the server sent in the function format (`tooling/crates/hot-core/.../function_format.rs`): the code is
+// the body of an async function, called with the helpers below. A version that nothing holds is freed, which Node's own
+// module map never does for a URL it imported.
+
+const EXTERNAL_PREFIX = "external:";
+const URL_SPECIFIER = /^[a-z][\w+.-]+:/iu;
+const PARAMETERS = [
+  "__vite_ssr_import__",
+  "__vite_ssr_dynamic_import__",
+  "__vite_ssr_exports__",
+  "__vite_ssr_exportName__",
+  "__vite_ssr_exportAll__",
+  "__vite_ssr_import_meta__"
+];
+/** The server writes each specifier it asks for as a JSON string, straight after the helper's `(`. */
+const IMPORT_CALL = /__vite_ssr_(?:dynamic_)?import__\(("(?:[^"\\]|\\.)*")/gu;
+
+/** What evaluating needs of the graph. */
+export interface EvaluationContext {
+  state: GraphState;
+  send: (message: RuntimeMessage) => void;
+  dataOf: (id: string) => Record<string, unknown>;
+  prefetch: (id: string) => Promise<void>;
+}
+
+/**
+ * The project modules a function-format module imports, which the graph fetches before it runs.
+ *
+ * @param code - The module as the server sent it.
+ * @returns The specifiers, with none that has a scheme (`external:`, `node:`).
+ * @example
+ *   importsOfFunctionModule('const a = await __vite_ssr_import__("/p/a.ts");'); // ["/p/a.ts"]
+ */
+export function importsOfFunctionModule(code: string) {
+  const specifiers = [...code.matchAll(IMPORT_CALL)].flatMap(([, quoted]) => {
+    const specifier: unknown = quoted === undefined ? undefined : JSON.parse(quoted);
+    return typeof specifier === "string" && !URL_SPECIFIER.test(specifier) ? [specifier] : [];
+  });
+  return [...new Set(specifiers)];
+}
+
+function newExports() {
+  const exports: ModuleExports = Object.create(null);
+  Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
+  return exports;
+}
+
+function importNative({
+  specifier,
+  attributes
+}: {
+  specifier: string;
+  attributes: Record<string, string> | undefined;
+}) {
+  const url = specifier.startsWith(EXTERNAL_PREFIX) ? specifier.slice(EXTERNAL_PREFIX.length) : specifier;
+  return attributes === undefined ? import(url) : import(url, { with: attributes });
+}
+
+const metaSchema = z.object({ attributes: z.record(z.string(), z.string()).optional() });
+
+function attributesOf(meta: unknown) {
+  const parsed = metaSchema.safeParse(meta);
+  return parsed.success ? parsed.data.attributes : undefined;
+}
+
+type ModuleFunction = (...helpers: unknown[]) => Promise<unknown>;
+
+function isModuleFunction(value: unknown): value is ModuleFunction {
+  return typeof value === "function";
+}
+
+function compile({ code, url }: { code: string; url: string }) {
+  const prefix = `(async function (${PARAMETERS.join(", ")}) {"use strict";`;
+  // The code starts on the line the server wrote it on, so a stack trace and a source map keep its line numbers
+  const script = new Script(`${prefix}${code}\n})`, {
+    filename: url,
+    columnOffset: -prefix.length
+  });
+  const compiled: unknown = script.runInThisContext();
+  if (!isModuleFunction(compiled)) {
+    throw new TypeError(`svelte-hot: ${url} did not compile to a function`);
+  }
+
+  return compiled;
+}
+
+/**
+ * Runs the current version of a module, and the project modules it imports, once each.
+ *
+ * @param options - The graph and the module's id.
+ * @returns The module's exports.
+ * @throws {Error} When the module, or one it imports, throws.
+ * @example
+ *   const exports = await evaluateModule({ context, id });
+ */
+export function evaluateModule({ context, id }: { context: EvaluationContext; id: string }) {
+  return importProject({
+    context,
+    id,
+    chain: []
+  });
+}
+
+async function importProject({
+  context,
+  id,
+  chain
+}: {
+  context: EvaluationContext;
+  id: string;
+  /** The versions that are importing this one, outermost first. */
+  chain: readonly ModuleVersion[];
+}) {
+  let version = context.state.versions.get(id);
+  if (!version) {
+    await context.prefetch(id);
+    version = context.state.versions.get(id);
+  }
+
+  if (!version) {
+    throw new Error(`svelte-hot: no code for ${id}`);
+  }
+
+  if (version.exports === undefined) {
+    return run({
+      context,
+      version,
+      chain
+    });
+  }
+
+  // A module that is importing this one, however far up, is a cycle, which sees the exports so far, as ES modules do;
+  // any other module still running (a sibling with top level await) is waited for
+  const isCycle = chain.includes(version);
+  return version.isSettled || !isCycle ? version.evaluation : version.exports;
+}
+
+function run({
+  context,
+  version,
+  chain
+}: {
+  context: EvaluationContext;
+  version: ModuleVersion;
+  chain: readonly ModuleVersion[];
+}) {
+  const exports = newExports();
+  version.exports = exports;
+  version.evaluation = execute({
+    context,
+    version,
+    exports,
+    chain: [...chain, version]
+  }).finally(() => {
+    version.isSettled = true;
+  });
+  return version.evaluation;
+}
+
+async function execute({
+  context,
+  version,
+  exports,
+  chain
+}: {
+  context: EvaluationContext;
+  version: ModuleVersion;
+  exports: ModuleExports;
+  chain: readonly ModuleVersion[];
+}) {
+  const { state, send, dataOf } = context;
+  const source = state.unloaded.get(version.url);
+  if (source === undefined) {
+    throw new Error(`svelte-hot: no code for ${version.url}`);
+  }
+
+  state.unevaluated.delete(version.url);
+  const filePath = fileURLToPath(version.url.slice(0, version.url.indexOf(VERSION_QUERY)));
+  const meta = {
+    url: version.url,
+    filename: filePath,
+    dirname: filePath.slice(0, Math.max(filePath.lastIndexOf("/"), filePath.lastIndexOf("\\"))),
+    hot: createHotContext({
+      id: version.id,
+      registrations: version,
+      data: dataOf(version.id),
+      send
+    })
+  };
+
+  async function importer(...request: [specifier: string, meta?: unknown]) {
+    const [written, importMeta] = request;
+    // A specifier the code computes is as the author wrote it, so a relative one starts at this module's folder
+    const specifier = written.startsWith(".") ? path.resolve(meta.dirname, written).replaceAll("\\", "/") : written;
+    const isProject =
+      state.versions.has(specifier) || !(URL_SPECIFIER.test(specifier) || specifier.startsWith(EXTERNAL_PREFIX));
+    return isProject
+      ? importProject({
+          context,
+          id: specifier,
+          chain
+        })
+      : importNative({
+          specifier,
+          attributes: attributesOf(importMeta)
+        });
+  }
+
+  const compiled = compile({
+    code: source.slice(PREAMBLE.length),
+    url: version.url
+  });
+  await compiled(
+    importer,
+    importer,
+    exports,
+    (...definition: [string, () => unknown]) => {
+      const [name, read] = definition;
+      return Object.defineProperty(exports, name, {
+        enumerable: true,
+        configurable: true,
+        get: read
+      });
+    },
+    (other: ModuleExports) => {
+      for (const name of Object.keys(other)) {
+        if (name !== "default" && !(name in exports)) {
+          Object.defineProperty(exports, name, {
+            enumerable: true,
+            configurable: true,
+            get: () => other[name]
+          });
+        }
+      }
+    },
+    meta
+  );
+  return exports;
+}
