@@ -15,6 +15,7 @@ dotenvy = "=0.15.7"
 getrandom = "=0.4.4"
 globset = "=0.4.22"
 handover = { path = "tooling/crates/handover", version = "=0.0.1" }
+problem-feed = { path = "tooling/crates/problem-feed", version = "=0.0.1" }
 tool-folders = { path = "tooling/crates/tool-folders", version = "=0.0.1" }
 hot-core = { path = "tooling/crates/hot-core", version = "=0.0.1" }
 half = "=2.7.1"

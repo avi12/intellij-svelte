@@ -1391,6 +1391,7 @@ dependencies = [
  "hot-core",
  "hotswap-agent",
  "notify",
+ "problem-feed",
  "serde",
  "serde_json",
  "svelte-hot",
@@ -1410,6 +1411,7 @@ dependencies = [
  "notify",
  "oxc 0.162.0",
  "oxc_resolver",
+ "problem-feed",
  "serde",
  "serde_json",
  "tempfile",
@@ -3758,6 +3760,16 @@ name = "presser"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e8cf8e6a8aa66ce33f63993ffc4ea4271eb5b0530a9002db8455ea6050c77bfa"
+
+[[package]]
+name = "problem-feed"
+version = "0.0.1"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tool-folders",
+]
 
 [[package]]
 name = "proc-macro-crate"

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
+import { imageSchema } from "#src/protocol/areas/language/document/image.js";
 import { nonNegativeSchema, nothingSchema } from "#src/protocol/schemas/message-schemas.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
@@ -85,6 +86,15 @@ export type ActionPlace = (typeof ActionPlace)[keyof typeof ActionPlace];
 
 const actionIdSchema = z.string().min(1);
 
+/**
+ * The icon of an action: a name or path (an `AllIcons.` name, or an image file) or any picture the framework draws.
+ * The one schema an action's `icon` option, its `update` and `action.setIcon` share.
+ */
+export const actionIconSchema = z.union([z.string().min(1), imageSchema]);
+
+/** An action's icon as a plugin writes it: `"AllIcons.Actions.Refresh"`, `"icons/sync.svg"`, `{ glyph: ... }`. */
+export type ActionIcon = z.input<typeof actionIconSchema>;
+
 /** Where the user was when an action ran; a part the place does not have is `null` (or empty, for the list). */
 const actionContextSchema = z.object({
   path: z.string().nullable(),
@@ -109,8 +119,11 @@ const actionStateSchema = z.object({
   isVisible: z.boolean().optional(),
   isSelected: z.boolean().optional(),
   text: z.string().min(1).optional(),
-  /** An `AllIcons` name or the absolute path of an image file. */
-  icon: z.string().min(1).optional()
+  /**
+   * An `AllIcons` name, the absolute path of an image file, or a picture (`{ svg }`, `{ png }`, `{ dataUri }`,
+   * `{ glyph }`, `{ text }`) drawn at the size of an action's icon.
+   */
+  icon: actionIconSchema.optional()
 });
 
 /** What an action's `update` answers: how it looks where the IDE is about to draw it. */
@@ -131,9 +144,9 @@ export type ActionContext = z.infer<typeof actionContextSchema>;
 /** The payload naming the action the user ran, by its manifest id, with where it ran. */
 type ActionPerformed = z.infer<typeof actionPerformedSchema>;
 /** The payload that changes how one of the plugin's actions is presented. */
-export type ActionState = z.infer<typeof actionStateSchema>;
+export type ActionState = z.input<typeof actionStateSchema>;
 /** What an action's `update` returns; a part left out keeps what it had. */
-export type ActionUpdate = z.infer<typeof actionUpdateSchema>;
+export type ActionUpdate = z.input<typeof actionUpdateSchema>;
 /** The payload naming the actions that have an `update`. */
 type ActionUpdaters = z.infer<typeof actionUpdatersSchema>;
 /** The payload naming an action of the IDE to run. */

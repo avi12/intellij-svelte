@@ -6,6 +6,8 @@ import { EmbedsMessageType } from "#src/protocol/areas/editor/embeds.js";
 import { BannerMessageType } from "#src/protocol/areas/editor/markers/banner.js";
 import { DecorationsMessageType } from "#src/protocol/areas/editor/markers/decorations.js";
 import { FoldingMessageType } from "#src/protocol/areas/editor/markers/folding.js";
+import { GutterMessageType } from "#src/protocol/areas/editor/markers/gutter.js";
+import { GutterTextMessageType } from "#src/protocol/areas/editor/markers/gutter-text.js";
 import { LineMarkersMessageType } from "#src/protocol/areas/editor/markers/line-markers.js";
 import { SyntaxTreeMessageType } from "#src/protocol/areas/editor/syntax-tree.js";
 import { WorkspaceMessageType } from "#src/protocol/areas/editor/workspace.js";
@@ -63,6 +65,7 @@ import { ProgressMessageType } from "#src/protocol/areas/ui/progress.js";
 import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 import { SettingsMessageType } from "#src/protocol/areas/ui/settings.js";
 import { StatusBarMessageType } from "#src/protocol/areas/ui/status-bar.js";
+import { TerminalMessageType } from "#src/protocol/areas/ui/terminal.js";
 import { WebViewMessageType } from "#src/protocol/areas/ui/web-view.js";
 import { BookmarksMessageType } from "#src/protocol/areas/web/data/bookmarks.js";
 import { DownloadsMessageType } from "#src/protocol/areas/web/data/downloads.js";
@@ -134,6 +137,8 @@ export const MessageType = {
   ...FormatterMessageType,
   ...FoldingMessageType,
   ...LineMarkersMessageType,
+  ...GutterMessageType,
+  ...GutterTextMessageType,
   ...BannerMessageType,
   ...ColorsMessageType,
   ...DocumentSymbolsMessageType,
@@ -164,11 +169,12 @@ export const MessageType = {
   ...PictureInPictureMessageType,
   ...PrintingMessageType,
   ...PanelsMessageType,
-  ...PreviewsMessageType
+  ...PreviewsMessageType,
+  ...TerminalMessageType
 } as const;
 
 /** One member of `MessageType`. */
 export type MessageType = (typeof MessageType)[keyof typeof MessageType];
 
 /** The version both ends must agree on in `hello`; bump it when a message changes shape. */
-export const PROTOCOL_VERSION = 39;
+export const PROTOCOL_VERSION = 42;
