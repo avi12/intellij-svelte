@@ -16,6 +16,8 @@ const ROOT = path.join(import.meta.dirname, "..", "..");
 const SVELTE_ROOT_ENV = "INTELLIJ_SVELTE_SVELTE_ROOT";
 const REGISTER = ["--import", "./scripts/test/register.ts"];
 const STATE_SWAP_TESTS = "src/dev/state/*.test.ts";
+const INSTALL_ATTEMPTS = 3;
+const REMOVE_RETRIES = 5;
 const PEER_RANGE_SEPARATOR = " - ";
 
 const manifestSchema = z.object({
@@ -51,13 +53,18 @@ function installInto({ folder, version }: { folder: string; version: string }) {
       }
     })
   );
-  const { status } = spawnSync("bun", ["install"], {
-    cwd: folder,
-    stdio: "inherit"
-  });
-  if (status !== 0) {
-    throw new Error(`bun install of svelte@${version} failed in ${folder}`);
+  // The registry is the one input outside the repository, so a dropped connection is tried again
+  for (let attempt = 1; attempt <= INSTALL_ATTEMPTS; attempt += 1) {
+    const { status } = spawnSync("bun", ["install"], {
+      cwd: folder,
+      stdio: "inherit"
+    });
+    if (status === 0) {
+      return;
+    }
   }
+
+  throw new Error(`bun install of svelte@${version} failed ${INSTALL_ATTEMPTS} times in ${folder}`);
 }
 
 /** Applies the patches to every file of one installation that has them. */
@@ -168,8 +175,10 @@ try {
 
   process.exitCode = failures.length > 0 ? 1 : 0;
 } finally {
+  // A just-run test process may still hold a file of the folder on Windows, which a retry outlasts
   rmSync(floorRoot, {
     recursive: true,
-    force: true
+    force: true,
+    maxRetries: REMOVE_RETRIES
   });
 }
