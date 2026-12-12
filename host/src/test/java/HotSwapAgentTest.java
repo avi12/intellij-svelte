@@ -108,4 +108,11 @@ class HotSwapAgentTest {
     assertSame(running, HotSwapAgent.runningAfter(running, built, false));
     assertSame(built, HotSwapAgent.runningAfter(running, built, true));
   }
+
+  @Test
+  void aGeneratedClassTheJarLacksIsDefinedEvenWhenUnchanged() {
+    assertTrue(HotSwapSwap.isPending(true, false));
+    assertTrue(HotSwapSwap.isPending(false, true));
+    assertFalse(HotSwapSwap.isPending(true, true));
+  }
 }

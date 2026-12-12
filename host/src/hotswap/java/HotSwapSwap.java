@@ -136,7 +136,7 @@ final class HotSwapSwap {
     List<String> pending = new ArrayList<>();
     for (var entry : built.entrySet()) {
       boolean isUnchanged = Arrays.equals(running.get(entry.getKey()), entry.getValue());
-      if (!loaded.containsKey(entry.getKey()) && !isUnchanged) {
+      if (!loaded.containsKey(entry.getKey()) && isPending(isUnchanged, isInJar(pluginLoader, entry.getKey()))) {
         pending.add(entry.getKey());
       }
     }
@@ -199,5 +199,18 @@ final class HotSwapSwap {
     }
     String said = "redefined=" + changed.size() + " added=" + added;
     return libraries == 0 ? said : said + " libraries=" + libraries;
+  }
+
+  /**
+   * Whether a class no object has loaded yet is defined now. One the plugin's jar lacks (a class the rewrite made,
+   * such as a moved method's) is defined even when an earlier build had it: that build may not have swapped, and
+   * nothing else would ever define it.
+   */
+  static boolean isPending(boolean isUnchanged, boolean isInJar) {
+    return !isUnchanged || !isInJar;
+  }
+
+  private static boolean isInJar(ClassLoader loader, String name) {
+    return loader.getResource(name.replace('.', '/') + ".class") != null;
   }
 }
