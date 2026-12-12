@@ -23,7 +23,11 @@ pub(super) struct Case {
     pub(super) outcome: Outcome,
 }
 
-const fn live(name: &'static str, before: &'static [Source], after: &'static [Source]) -> Case {
+pub(super) const fn live(
+    name: &'static str,
+    before: &'static [Source],
+    after: &'static [Source],
+) -> Case {
     Case {
         name,
         platform: &[],

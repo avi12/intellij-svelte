@@ -4,9 +4,11 @@
 
 mod cases;
 mod kotlinc;
+mod matrix;
 
 use crate::jvm::classes::corpus::cases::{Case, Outcome, CASES};
 use crate::jvm::classes::corpus::kotlinc::Kotlinc;
+use crate::jvm::classes::corpus::matrix::MATRIX;
 use crate::jvm::classes::fields::rewrite;
 use crate::jvm::classes::hold::split;
 use crate::jvm::classes::jar::Entries;
@@ -48,7 +50,8 @@ fn every_edit_of_the_corpus_applies_live_or_says_why_not() {
     let kotlinc = Kotlinc::find().unwrap();
     let width = std::thread::available_parallelism().map_or(2, usize::from);
     let mut failures = Vec::new();
-    for chunk in CASES.chunks(width) {
+    let all: Vec<&Case> = CASES.iter().chain(MATRIX).collect();
+    for chunk in all.chunks(width) {
         std::thread::scope(|scope| {
             let runs: Vec<_> = chunk
                 .iter()
