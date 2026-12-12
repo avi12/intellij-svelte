@@ -36,3 +36,72 @@ fn a_dependency_installed_while_running_resolves_once_the_lockfile_is_written() 
     let code = last(&session)["modules"].to_string();
     assert!(code.contains("node_modules/added/index.js"), "{code}");
 }
+
+/// A package whose entry file is named by its version, as an upgrade that moves its `main` is.
+fn installed(project: &Project, version: &str) {
+    let manifest = format!(
+        "{{\"name\":\"added\",\"version\":\"{version}.0.0\",\"type\":\"module\",\"main\":\"index{version}.js\"}}"
+    );
+    project.write("node_modules/added/package.json", &manifest);
+    project.write(
+        &format!("node_modules/added/index{version}.js"),
+        &format!("export const a = {version};"),
+    );
+    project.write("bun.lock", "{}");
+}
+
+fn lockfile_written(session: &mut crate::session::tests::Served, project: &Project) {
+    let batch = Batch {
+        paths: BTreeSet::from([project.root().join("bun.lock")]),
+        is_structural: true,
+    };
+    session.change(&batch).unwrap();
+}
+
+#[test]
+fn a_dependency_upgraded_while_running_is_taken_by_the_module_that_imports_it() {
+    let project = Project::new(&[
+        ("main.ts", "import \"./a.ts\";"),
+        ("a.ts", "import.meta.hot.accept(); import \"added\";"),
+    ]);
+    installed(&project, "1");
+    let mut session = started(&project);
+    fetch(&mut session, project.id("main.ts"));
+    fetch(&mut session, project.id("a.ts"));
+    applied(&mut session, true);
+
+    installed(&project, "2");
+    lockfile_written(&mut session, &project);
+
+    let sent = last(&session);
+    assert!(
+        matches!(sent["type"].as_str(), Some("update" | "restart")),
+        "{sent}"
+    );
+    assert!(sent.to_string().contains("a.ts"), "{sent}");
+}
+
+#[test]
+fn a_dependency_removed_with_its_import_is_taken_live() {
+    let project = Project::new(&[
+        ("main.ts", "import \"./a.ts\";"),
+        ("a.ts", "import.meta.hot.accept(); import \"added\";"),
+    ]);
+    installed(&project, "1");
+    let mut session = started(&project);
+    fetch(&mut session, project.id("main.ts"));
+    fetch(&mut session, project.id("a.ts"));
+    applied(&mut session, true);
+
+    project.write("a.ts", "import.meta.hot.accept();");
+    std::fs::remove_dir_all(project.root().join("node_modules/added")).unwrap();
+    change(&mut session, &project, "a.ts");
+    lockfile_written(&mut session, &project);
+
+    let sent = last(&session);
+    assert!(
+        matches!(sent["type"].as_str(), Some("update" | "restart")),
+        "{sent}"
+    );
+    assert_ne!(sent["type"], "failed", "{sent}");
+}

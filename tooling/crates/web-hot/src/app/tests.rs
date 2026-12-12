@@ -284,3 +284,15 @@ fn a_page_that_is_behind_is_run_whole_until_it_runs() {
     });
     assert_eq!(edit("pink", true)["type"], "update");
 }
+
+#[test]
+fn a_page_is_never_told_to_reload_whether_or_not_a_module_accepts_the_edit() {
+    let served = Served::start("svelte.config.js");
+    // Nothing accepts: the edit reaches the entry, which runs again in the page
+    std::fs::write(served.folder.path().join("_partial.scss"), "blue").unwrap();
+    let reached = served.next_event();
+    assert_eq!(reached["type"], "restart", "{reached}");
+    // A module that accepts takes the next one alone
+    let accepted = served.edit("_partial.scss", "green");
+    assert_eq!(accepted["type"], "update", "{accepted}");
+}
