@@ -11,6 +11,7 @@ use crate::protocol::{AdoptedModule, FromHost, RequestId, ToHost};
 use crate::session::{Outbox, Session};
 
 mod dependencies;
+mod matrix;
 mod removed;
 
 #[derive(Default)]
