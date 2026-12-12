@@ -18,6 +18,7 @@ pub(crate) const HANDED_OVER: u8 = 75;
 /// Beside the copies of the programs; their cleanup leaves a folder alone.
 const CHAIN_FOLDER: &str = "chain";
 const CURRENT_SUFFIX: &str = "current";
+const CODE_SUFFIX: &str = "code";
 
 /// The record of one run, named by the pid of its anchor.
 #[derive(Debug, Clone)]
@@ -50,9 +51,25 @@ impl Chain {
         fs::read_to_string(&self.current).ok()?.trim().parse().ok()
     }
 
+    /// Records how the latest program ended, for the first one to end the same way.
+    pub(crate) fn set_code(&self, code: u8) -> Result<()> {
+        let file = self.current.with_extension(CODE_SUFFIX);
+        fs::write(&file, code.to_string()).map_err(|source| Error::file(&file, source))
+    }
+
+    /// How the latest program ended, if it said.
+    pub(crate) fn code(&self) -> Option<u8> {
+        fs::read_to_string(self.current.with_extension(CODE_SUFFIX))
+            .ok()?
+            .trim()
+            .parse()
+            .ok()
+    }
+
     /// Forgets the run, once it ended.
     pub(crate) fn clear(&self) {
         drop(fs::remove_file(&self.current));
+        drop(fs::remove_file(self.current.with_extension(CODE_SUFFIX)));
     }
 }
 
@@ -73,6 +90,7 @@ mod tests {
     const ANCHOR: u32 = 7;
     const FIRST: u32 = 41;
     const SECOND: u32 = 42;
+    const CODE: u8 = 4;
 
     #[test]
     fn the_latest_program_is_named_whole_and_forgotten_at_the_end() {
@@ -82,6 +100,8 @@ mod tests {
         chain.set_current(FIRST).unwrap();
         chain.set_current(SECOND).unwrap();
         assert_eq!(chain.current(), Some(SECOND));
+        chain.set_code(CODE).unwrap();
+        assert_eq!(chain.code(), Some(CODE));
         chain.clear();
         assert_eq!(chain.current(), None);
     }

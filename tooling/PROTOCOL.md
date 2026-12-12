@@ -484,5 +484,5 @@ that is replaced in turn starts the next one with its own input pipe (`Input::In
 `target/dev-run/chain/<anchor pid>.current` (`crates/intellij-dev/src/chain.rs`) and exits with 75. The anchor sees that
 code, waits for the pid named there, and ends once it is gone; the anchor's input ending reaches the latest through the
 pipe it inherited, and the anchor dying closes that pipe, so the latest ends too. However often it rebuilds, the run is
-two processes. The exit code of the latest is not carried: the anchor ends with success. Runs started before this change
+two processes. The latest writes its exit code beside its pid and the anchor ends with it (failure when it was killed). Runs started before this change
 keep their old chain until `dev` next restarts.

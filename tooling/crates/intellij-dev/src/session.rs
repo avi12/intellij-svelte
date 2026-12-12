@@ -21,6 +21,8 @@ mod tests;
 
 /// How long the crates have to be still before they are built.
 const QUIET: Duration = Duration::from_millis(500);
+/// The code of a program that ended without one.
+const FAILED: u8 = 1;
 /// How often a program that ended on its own is looked for.
 const POLL: Duration = Duration::from_millis(200);
 
@@ -54,9 +56,9 @@ fn start_server(options: &Options, start: Start) -> Result<Running> {
     Running::start(&options.server, &arguments, Input::Piped)
 }
 
-fn exit_code(status: ExitStatus) -> ExitCode {
+fn exit_code(status: ExitStatus) -> u8 {
     let code = status.code().and_then(|code| u8::try_from(code).ok());
-    code.map_or(ExitCode::FAILURE, ExitCode::from)
+    code.unwrap_or(FAILED)
 }
 
 /// Waits until nothing was edited for a moment; returns whether the input ended meanwhile.
@@ -71,11 +73,7 @@ fn settle(events: &Receiver<Event>) -> bool {
 }
 
 /// Waits for a program that took the run over, and ends the way it does.
-fn follow(
-    mut successor: Running,
-    events: &Receiver<Event>,
-    chain: Option<&Chain>,
-) -> Result<ExitCode> {
+fn follow(mut successor: Running, events: &Receiver<Event>, chain: Option<&Chain>) -> Result<u8> {
     loop {
         match events.recv_timeout(POLL) {
             Ok(Event::InputEnded) => successor.release_input(),
@@ -100,15 +98,17 @@ fn wait_for(
     events: &Receiver<Event>,
     mut first: Running,
     chain: Option<&Chain>,
-) -> Result<ExitCode> {
+) -> Result<u8> {
     loop {
         match events.recv_timeout(POLL) {
             Ok(Event::InputEnded) | Err(RecvTimeoutError::Disconnected) => first.release_input(),
             Ok(Event::Edited) | Err(RecvTimeoutError::Timeout) => {}
         }
         if !is_alive(latest) {
+            // A latest program that was killed leaves no code
+            let code = chain.and_then(Chain::code).unwrap_or(FAILED);
             chain.inspect(|chain| chain.clear());
-            return Ok(ExitCode::SUCCESS);
+            return Ok(code);
         }
     }
 }
@@ -120,6 +120,23 @@ pub(crate) fn run(
     events: &Receiver<Event>,
     cargo: impl FnMut(&str) -> bool,
 ) -> Result<ExitCode> {
+    let code = drive(options, events, cargo)?;
+    // The first process ends with what the latest one ended with
+    let is_latest = options.origin == Origin::Successor && code != HANDED_OVER;
+    let chain = options
+        .anchor_pid()
+        .map(|anchor| Chain::new(&copies_folder(&options.server), anchor));
+    if let Some(chain) = chain.filter(|_| is_latest) {
+        chain.set_code(code)?;
+    }
+    Ok(ExitCode::from(code))
+}
+
+fn drive(
+    options: &Options,
+    events: &Receiver<Event>,
+    cargo: impl FnMut(&str) -> bool,
+) -> Result<u8> {
     remove_leftovers(&options.server);
     let first = match options.origin {
         Origin::Launched => Start::First,
@@ -176,7 +193,7 @@ pub(crate) fn run(
                         if is_followed_here {
                             return follow(successor, events, chain.as_ref());
                         }
-                        return Ok(ExitCode::from(HANDED_OVER));
+                        return Ok(HANDED_OVER);
                     }
                     Err(error) => {
                         eprintln!("The new {OWN} did not start: {error}");

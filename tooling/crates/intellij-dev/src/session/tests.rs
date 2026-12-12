@@ -51,6 +51,14 @@ fn main() {
     let read = std::io::stdin().read_to_end(&mut Vec::new());
     if let Err(error) = &read { say(&format!("input error {error}")); }
     say(&format!("exit{leaf}"));
+    if has("--leaf") {
+        // The latest program says how it ended, for the first to end the same way
+        let at = arguments.iter().position(|found| found == "--anchor").unwrap();
+        let exe = std::env::current_exe().unwrap();
+        let file = exe.parent().unwrap().join("chain").join(format!("{}.code", arguments[at + 1]));
+        std::fs::write(file, "4").unwrap();
+        std::process::exit(4);
+    }
 }
 "#;
 /// How long the first process is given to end before it is taken to have ended too early.
@@ -62,6 +70,8 @@ const LATER: Duration = Duration::from_secs(60);
 /// The lines of the log once one program left and the next started.
 const REPLACED_LINES: usize = 3;
 const FAILURE_CODE: u8 = 3;
+/// What the fake latest program ends with.
+const LEAF_CODE: u8 = 4;
 
 fn executable(name: &str) -> String {
     format!("{name}{}", std::env::consts::EXE_SUFFIX)
@@ -269,7 +279,7 @@ fn a_program_replaced_again_leaves_and_the_first_waits_for_the_latest() {
     );
     // Ending the first one's input reaches the latest through the pipe it inherited
     events.send(Event::InputEnded).unwrap();
-    assert_succeeded(handle);
+    assert_code(handle, ExitCode::from(LEAF_CODE));
     let log = workspace.log();
     assert_eq!(log.first().map(String::as_str), Some("start --supervised"));
     assert!(log.contains(&"start --successor".to_owned()), "{log:?}");
