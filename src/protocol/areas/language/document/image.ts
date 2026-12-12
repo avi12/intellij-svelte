@@ -11,11 +11,54 @@ const IMAGE_DATA_URI = /^data:image\/(?<type>[\w.+-]+);base64,(?<payload>[A-Za-z
 
 const colorSchema = z.string().regex(HEX_COLOR, 'a color is written as hex: "#rrggbb" or "#rrggbbaa"');
 
+const FONT_WEIGHT_KEYWORDS = {
+  normal: 400,
+  bold: 700
+} as const;
+
+/** `100` to `900` in steps of a hundred, or `"normal"` (400) or `"bold"` (700), as CSS `font-weight` without the relative keywords. */
+const FONT_WEIGHT_HELP = 'fontWeight is 100, 200, 300, 400, 500, 600, 700, 800 or 900, or "normal" or "bold"';
+
+const fontWeightSchema = z
+  .union(
+    [
+      z.enum(["normal", "bold"]).transform(keyword => FONT_WEIGHT_KEYWORDS[keyword]),
+      z
+        .number()
+        .int()
+        .min(100)
+        .max(900)
+        .refine(weight => weight % 100 === 0, FONT_WEIGHT_HELP)
+    ],
+    FONT_WEIGHT_HELP
+  )
+  .optional();
+
+const fontStyleSchema = z
+  .enum(["normal", "italic", "oblique"], 'fontStyle is "normal", "italic" or "oblique"')
+  .optional();
+
 /** What the glyph and text pictures share: the font they are set in, their color and their height. */
 const typesetSchema = {
   fontFamily: z.string().min(1, 'name the font the picture is set in, for example "Segoe Fluent Icons"'),
   /** A font file (`.ttf`, `.otf`) to load by its absolute path, for a font the machine does not have installed. */
   fontFile: z.string().min(1).optional(),
+  /**
+   * How heavy the letters are, as CSS `font-weight`: `100` to `900`, `"normal"` or `"bold"`; sent as a number.
+   * @example
+   * { text: "Bold", fontFamily: "Inter", fontWeight: "bold" }
+   * { glyph: { fontFamily: "Segoe Fluent Icons", codePoint: 0xe700, fontWeight: 600 } }
+   * { text: "Light", fontFamily: "Inter", fontWeight: 300 }
+   */
+  fontWeight: fontWeightSchema,
+  /**
+   * Slant of the letters, as CSS `font-style`.
+   * @example
+   * { text: "Note", fontFamily: "Inter", fontStyle: "italic" }
+   * { text: "Note", fontFamily: "Inter", fontStyle: "oblique" }
+   * { glyph: { fontFamily: "Inter", codePoint: 0x61, fontStyle: "italic" } }
+   */
+  fontStyle: fontStyleSchema,
   /** The color of the letters: `#rrggbb` or `#rrggbbaa`; the editor's text color when left out. */
   color: colorSchema.optional(),
   /** The height of the picture in logical pixels (16 for a glyph, the editor's text height for a text). */
@@ -46,7 +89,17 @@ export const glyphImageSchema = z
 export const textImageSchema = z
   .object({
     ...typesetSchema,
-    text: z.string().min(1, "a text picture needs the text to draw")
+    text: z.string().min(1, "a text picture needs the text to draw"),
+    /**
+     * A line through or under the text, as CSS `text-decoration-line`; a glyph has none.
+     * @example
+     * { text: "Link", fontFamily: "Inter", textDecoration: "underline" }
+     * { text: "Old", fontFamily: "Inter", textDecoration: "line-through" }
+     * { text: "Plain", fontFamily: "Inter", textDecoration: "none" }
+     */
+    textDecoration: z
+      .enum(["none", "underline", "line-through"], 'textDecoration is "none", "underline" or "line-through"')
+      .optional()
   })
   .strict();
 

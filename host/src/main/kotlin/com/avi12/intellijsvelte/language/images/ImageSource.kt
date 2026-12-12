@@ -5,6 +5,7 @@ import com.avi12.intellijsvelte.json.doubleOrNull
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.ui.style.StyleKey
 import com.avi12.intellijsvelte.wire.Field
 
 /**
@@ -31,8 +32,37 @@ internal sealed interface ImageSource {
     val fontFamily: String,
     val fontFile: String?,
     val color: String?,
-    val size: Float?
+    val size: Float?,
+    val fontWeight: Int? = null,
+    val fontStyle: FontSlant = FontSlant.NORMAL,
+    val decoration: TextLine = TextLine.NONE
   )
+
+  /** CSS `font-style`, by its wire name. */
+  enum class FontSlant(
+    val wireName: String
+  ) {
+    NORMAL("normal"),
+    ITALIC("italic"),
+    OBLIQUE("oblique");
+
+    companion object {
+      fun of(wireName: String?) = entries.firstOrNull { it.wireName == wireName } ?: NORMAL
+    }
+  }
+
+  /** CSS `text-decoration-line`, by its wire name. */
+  enum class TextLine(
+    val wireName: String
+  ) {
+    NONE("none"),
+    UNDERLINE("underline"),
+    LINE_THROUGH("line-through");
+
+    companion object {
+      fun of(wireName: String?) = entries.firstOrNull { it.wireName == wireName } ?: NONE
+    }
+  }
 
   companion object {
     /** Reads `{ svg }`, `{ png }`, `{ glyph }` or `{ text, fontFamily }`; anything else is no picture. */
@@ -59,7 +89,10 @@ internal sealed interface ImageSource {
         family,
         value.member(Field.FONT_FILE).stringOrNull(),
         value.member(Field.COLOR).stringOrNull(),
-        value.member(Field.SIZE).doubleOrNull()?.toFloat()
+        value.member(Field.SIZE).doubleOrNull()?.toFloat(),
+        value.member(StyleKey.FONT_WEIGHT).intOrNull(),
+        FontSlant.of(value.member(StyleKey.FONT_STYLE).stringOrNull()),
+        TextLine.of(value.member(StyleKey.TEXT_DECORATION).stringOrNull())
       )
     }
   }

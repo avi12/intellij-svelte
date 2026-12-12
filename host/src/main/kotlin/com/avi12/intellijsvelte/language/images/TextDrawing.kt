@@ -7,6 +7,7 @@ import java.awt.Font
 import java.awt.Graphics2D
 import java.awt.RenderingHints
 import java.awt.font.FontRenderContext
+import java.awt.font.TextAttribute
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
@@ -19,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap
 internal class TextDrawing(
   private val source: ImageSource.Text
 ) : Drawing {
-  private val font: Font = baseFont(source.typeset).deriveFont(source.typeset.size ?: DEFAULT_SIZE)
+  private val font: Font = styled(source.typeset)
   private val explicitColor = source.typeset.color?.let(HexColors::parse)
   private val bounds = font.getStringBounds(source.text, MEASURING)
   private val isGlyph = source.text.codePointCount(0, source.text.length) == 1
@@ -54,6 +55,7 @@ internal class TextDrawing(
 
   private companion object {
     const val DEFAULT_SIZE = 16f
+    const val WEIGHT_STEP = 100
 
     // A font file is read once, however many rows use it; one that cannot be read is tried again and falls back to the family
     val FILES = ConcurrentHashMap<String, Font>()
@@ -64,6 +66,33 @@ internal class TextDrawing(
           runCatching { FILES.computeIfAbsent(path) { load(it) } }.getOrNull()
         }
       return fromFile ?: Font(typeset.fontFamily, Font.PLAIN, 1)
+    }
+
+    // CSS weights 100..900 on java.awt's TextAttribute.WEIGHT scale (0.5 extra light .. 2.75 ultra bold)
+    val WEIGHTS = floatArrayOf(0.5f, 0.75f, 0.875f, 1f, 1.25f, 1.75f, 2f, 2.5f, 2.75f)
+
+    fun styled(typeset: ImageSource.Typeset): Font {
+      val attributes = HashMap<TextAttribute, Any>()
+      attributes[TextAttribute.SIZE] = typeset.size ?: DEFAULT_SIZE
+      typeset.fontWeight?.let { weight ->
+        attributes[TextAttribute.WEIGHT] = WEIGHTS[(weight / WEIGHT_STEP - 1).coerceIn(WEIGHTS.indices)]
+      }
+      val isSlanted = typeset.fontStyle != ImageSource.FontSlant.NORMAL
+      if (isSlanted) {
+        attributes[TextAttribute.POSTURE] = TextAttribute.POSTURE_OBLIQUE
+      }
+      when (typeset.decoration) {
+        ImageSource.TextLine.UNDERLINE -> {
+          attributes[TextAttribute.UNDERLINE] = TextAttribute.UNDERLINE_ON
+        }
+
+        ImageSource.TextLine.LINE_THROUGH -> {
+          attributes[TextAttribute.STRIKETHROUGH] = TextAttribute.STRIKETHROUGH_ON
+        }
+
+        ImageSource.TextLine.NONE -> {}
+      }
+      return baseFont(typeset).deriveFont(attributes)
     }
 
     fun load(path: String): Font = Font.createFont(Font.TRUETYPE_FONT, File(path))

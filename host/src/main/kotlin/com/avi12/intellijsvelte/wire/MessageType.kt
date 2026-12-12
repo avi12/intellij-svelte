@@ -7,7 +7,7 @@ package com.avi12.intellijsvelte.wire
  * `<Area>Message` objects in `wire/web/WebMessages.kt`.
  */
 internal object MessageType {
-  const val PROTOCOL_VERSION = 43
+  const val PROTOCOL_VERSION = 44
 
   const val HELLO = "hello"
   const val THEME_CHANGED = "themeChanged"

@@ -19,6 +19,8 @@ const NULL_CHECK: usize = 3;
 const SERIALIZABLE: &str = "java/io/Serializable";
 const OBJECT: &str = "java/lang/Object";
 const LAZY: &str = "kotlin/Lazy";
+/// What the compiler appends to the field that holds the delegate of a property.
+const DELEGATE_SUFFIX: &str = "$delegate";
 
 /// A member as the code names it: the class, the name, the descriptor.
 pub(super) type Key = (String, String, String);
@@ -133,7 +135,7 @@ fn movable_statics(class: &ClassFile) -> Vec<(String, String)> {
             is_private && !is_annotated && !is_constant && !is_synthetic
         })
         .filter_map(|field| class.signature(field))
-        .filter(|(name, _)| !name.contains('$'))
+        .filter(|(name, _)| !name.contains('$') || name.ends_with(DELEGATE_SUFFIX))
         .map(|(name, descriptor)| (name.to_owned(), descriptor.to_owned()))
         .collect()
 }

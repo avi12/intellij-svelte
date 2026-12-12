@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.language.images
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.awt.image.BufferedImage
@@ -49,5 +50,55 @@ class TextDrawingTest {
       )
     assertEquals(glyph?.iconWidth, glyph?.iconHeight)
     assertTrue((label?.iconWidth ?: 0) > (label?.iconHeight ?: 0))
+  }
+
+  private fun coverage(
+    text: String,
+    weight: Int? = null,
+    slant: ImageSource.FontSlant = ImageSource.FontSlant.NORMAL,
+    line: ImageSource.TextLine = ImageSource.TextLine.NONE
+  ) = inked(
+    painted(ImageSource.Text(text, ImageSource.Typeset("Dialog", null, "#000000", 24f, weight, slant, line)), 24)
+  ).size
+
+  @Test
+  fun `bold covers more pixels than normal`() {
+    assertTrue(coverage("HI", 700) > coverage("HI", 400))
+  }
+
+  @Test
+  fun `italic and oblique draw differently from upright`() {
+    val upright = painted(ImageSource.Text("H", ImageSource.Typeset("Dialog", null, "#000000", 24f)), 24)
+    val slanted =
+      painted(
+        ImageSource.Text(
+          "H",
+          ImageSource.Typeset("Dialog", null, "#000000", 24f, fontStyle = ImageSource.FontSlant.ITALIC)
+        ),
+        24
+      )
+    val isDifferent = (0 until 24).any { x -> (0 until 24).any { y -> upright.getRGB(x, y) != slanted.getRGB(x, y) } }
+    assertTrue(isDifferent, "italic left the picture unchanged")
+  }
+
+  @Test
+  fun `underline and line-through add pixels`() {
+    val plain = coverage("HI")
+    assertTrue(coverage("HI", line = ImageSource.TextLine.UNDERLINE) > plain)
+    assertTrue(coverage("HI", line = ImageSource.TextLine.LINE_THROUGH) > plain)
+  }
+
+  @Test
+  fun `the style fields are part of a source's identity, so each is cached apart`() {
+    val base = ImageSource.Typeset("Dialog", null, null, null)
+    assertNotEquals(ImageSource.Text("A", base), ImageSource.Text("A", base.copy(fontWeight = 700)))
+    assertNotEquals(
+      ImageSource.Text("A", base),
+      ImageSource.Text("A", base.copy(fontStyle = ImageSource.FontSlant.ITALIC))
+    )
+    assertNotEquals(
+      ImageSource.Text("A", base),
+      ImageSource.Text("A", base.copy(decoration = ImageSource.TextLine.UNDERLINE))
+    )
   }
 }

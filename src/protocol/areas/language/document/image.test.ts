@@ -106,3 +106,70 @@ test("a completion row keeps sortText and a glyph inline, while a shared SVG goe
   assert.equal(items[1]?.imageId, items[2]?.imageId);
   assert.deepEqual(Object.values(images), [svg]);
 });
+
+const BASE = {
+  text: "A",
+  fontFamily: "Inter"
+};
+
+function parseText(extra: object) {
+  return imageSchema.safeParse({
+    ...BASE,
+    ...extra
+  });
+}
+
+function issuesOf(extra: object) {
+  return JSON.stringify(parseText(extra).error?.issues);
+}
+
+test("a text picture takes fontWeight, fontStyle and textDecoration, the weight as a number", () => {
+  const given = {
+    fontWeight: "bold",
+    fontStyle: "italic",
+    textDecoration: "underline"
+  };
+  const expected = {
+    ...BASE,
+    ...given,
+    fontWeight: 700
+  };
+  assert.deepEqual(parseText(given).data, expected);
+  assert.deepEqual(parseText({ fontWeight: "normal" }).data, {
+    ...BASE,
+    fontWeight: 400
+  });
+  assert.equal(parseText({ fontWeight: 300 }).success, true);
+});
+
+test("a wrong fontWeight, fontStyle or textDecoration names the key and the allowed values", () => {
+  assert.match(issuesOf({ fontWeight: 450 }), /fontWeight is 100/u);
+  assert.match(issuesOf({ fontWeight: "heavy" }), /fontWeight is 100/u);
+  assert.match(issuesOf({ fontStyle: "slanted" }), /fontStyle is .+normal/u);
+  assert.match(issuesOf({ textDecoration: "overline" }), /textDecoration is .+none/u);
+});
+
+test("a glyph takes weight and style but no decoration", () => {
+  const glyph = {
+    fontFamily: "Inter",
+    codePoint: 0x61,
+    fontWeight: "bold",
+    fontStyle: "italic"
+  };
+  const expected = {
+    glyph: {
+      ...glyph,
+      fontWeight: 700
+    }
+  };
+  assert.deepEqual(imageSchema.parse({ glyph }), expected);
+  assert.equal(
+    imageSchema.safeParse({
+      glyph: {
+        ...glyph,
+        textDecoration: "underline"
+      }
+    }).success,
+    false
+  );
+});

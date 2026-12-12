@@ -41,4 +41,20 @@ class ImageSourceTest {
     assertNull(read("""{"glyph":{"fontFamily":"X","codePoint":1114112}}"""))
     assertNull(read("""{"text":"","fontFamily":"X"}"""))
   }
+
+  @Test
+  fun `weight, style and decoration are read from a text picture`() {
+    val typeset =
+      ImageSource.Typeset(
+        "Inter",
+        null,
+        null,
+        null,
+        700,
+        ImageSource.FontSlant.ITALIC,
+        ImageSource.TextLine.LINE_THROUGH
+      )
+    val json = """{"text":"A","fontFamily":"Inter","fontWeight":700,"fontStyle":"italic","""
+    assertEquals(ImageSource.Text("A", typeset), read("""$json"textDecoration":"line-through"}"""))
+  }
 }
