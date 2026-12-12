@@ -22,6 +22,9 @@ function read(file: string) {
   return readFileSync(new URL(`../../../tooling/crates/host-hot/${file}`, import.meta.url), "utf8");
 }
 
+/** Where the Gradle script `host/gradle/source-sets.gradle.kts` writes the folders the build compiles, which `host-hot` reads. */
+const SOURCE_SETS_FILE = "build/hot/source-sets.txt";
+
 test("the native loop's names are the ones this side writes", () => {
   const found = Object.fromEntries(
     [...read("src/contract.rs").matchAll(CONSTANT)].map(([, name, value]) => [name, value])
@@ -33,9 +36,15 @@ test("the native loop's names are the ones this side writes", () => {
     TEXTMATE_FOLDER,
     LSP_FOLDER,
     HELD_APP_FILE: DEV_HELD_FILE,
+    SOURCE_SETS_FILE,
     USER_CODE_FAILURE,
     USER_CODE_FOLDER
   });
+});
+
+test("the Gradle script writes the file the native loop reads the source sets from", () => {
+  const script = readFileSync(new URL("../../../host/gradle/source-sets.gradle.kts", import.meta.url), "utf8");
+  assert.ok(script.includes(SOURCE_SETS_FILE.replace("build/", "")));
 });
 
 test("the example report holds the fields the report is written with", () => {
