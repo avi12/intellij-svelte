@@ -152,3 +152,33 @@ export function copyAddons({
 
   return copied;
 }
+
+/**
+ * The targets a built plugin lacks an addon for: a user on one of them could not run it. Their files come from CI
+ * (`.github/workflows/native-addons.yml`, the release's platform packages) or `cargo build --release` on that platform.
+ *
+ * @example
+ *   missingTargets(["win32-x64"]); // the five others
+ */
+export function missingTargets(copied: readonly string[]) {
+  return ADDON_TARGETS.filter(target => !copied.includes(target));
+}
+
+/**
+ * Says on the terminal which platforms a built plugin will not run on, so a build made without CI's files is not
+ * published by mistake.
+ *
+ * @example
+ *   warnOfMissingTargets({ addon: Addon.RUNTIME, copied: copyAddons({ outDir }) });
+ */
+export function warnOfMissingTargets({ addon, copied }: { addon: AddonDescription; copied: readonly string[] }) {
+  const missing = missingTargets(copied);
+  if (missing.length === 0) {
+    return;
+  }
+
+  console.warn(
+    `${addon.name}: no build for ${missing.join(", ")}, so the plugin will not run there; build them in CI ` +
+      "(native-addons.yml) or with `cargo build --release` on each platform, then build the plugin again"
+  );
+}

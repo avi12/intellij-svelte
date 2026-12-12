@@ -9,7 +9,7 @@ import { pluginDependencies } from "#src/java/plugin-dependencies.js";
 import { HostPlace } from "#src/manifest/files.js";
 import type { PlannedFile } from "#src/manifest/files.js";
 import { planDeclared } from "#src/manifest/plan.js";
-import { copyAddons } from "#src/native-addon/building/build.js";
+import { copyAddons, warnOfMissingTargets } from "#src/native-addon/building/build.js";
 import { Addon } from "#src/native-addon/platform.js";
 import {
   developmentDescriptor,
@@ -182,19 +182,18 @@ export async function prepareProject({
       root,
       outDir
     });
-    copyAddons({ outDir });
-
-    if (isDevicesAddonNeeded(moduleIds)) {
-      copyAddons({
-        outDir,
-        addon: Addon.DEVICES
-      });
-    }
-
-    if (isGpuAddonNeeded(moduleIds)) {
-      copyAddons({
-        outDir,
-        addon: Addon.GPU
+    const addons = [
+      Addon.RUNTIME,
+      ...(isDevicesAddonNeeded(moduleIds) ? [Addon.DEVICES] : []),
+      ...(isGpuAddonNeeded(moduleIds) ? [Addon.GPU] : [])
+    ];
+    for (const addon of addons) {
+      warnOfMissingTargets({
+        addon,
+        copied: copyAddons({
+          outDir,
+          addon
+        })
       });
     }
   }
