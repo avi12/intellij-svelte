@@ -18,9 +18,12 @@ import {
 } from "#src/dev/native/fixtures/fake-runtime.js";
 import { reachableClasses } from "#src/dev/native/fixtures/reachable-classes.js";
 
+import { ModuleFormat, moduleFormat } from "./module-format.ts";
 import { NativeMessageType } from "./protocol.ts";
 
-describe("the runtime", () => {
+const FUNCTION_FORMAT_SKIP = "this fake server sends ES modules, which the function format does not run";
+
+describe("the runtime", { skip: moduleFormat() === ModuleFormat.FUNCTION ? FUNCTION_FORMAT_SKIP : false }, () => {
   const runtime = startRuntime();
   after(() => runtime.stop());
 
