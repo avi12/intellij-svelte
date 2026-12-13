@@ -5299,6 +5299,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "video-decoders"
+version = "0.0.1"
+dependencies = [
+ "image",
+ "media-sniff",
+ "video-frames",
+ "windows 0.101.0",
+]
+
+[[package]]
 name = "video-frames"
 version = "0.0.1"
 dependencies = [

@@ -19,3 +19,7 @@ unsafe_code = "allow"
 [member.hotswap-agent.rust]
 # A JVM Tool Interface agent is a C ABI library: its entry point and every call into the JVM are FFI, each unsafe block with its SAFETY comment
 unsafe_code = "allow"
+
+[member.video-decoders.rust]
+# Media Foundation is a COM API: each unsafe block sits in the Windows decoder and its session, with its SAFETY comment
+unsafe_code = "allow"
