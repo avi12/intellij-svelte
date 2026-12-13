@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { CURSORS } from "#src/css/previews/drawings/cursors.js";
@@ -34,4 +35,13 @@ test("a value with no drawing of its own or of a twin has none", () => {
     }),
     undefined
   );
+});
+
+test("the Kotlin host strips the same prefixes", () => {
+  const source = readFileSync(
+    new URL("../../../../host/src/main/kotlin/com/avi12/intellijsvelte/completion/VendorPrefix.kt", import.meta.url),
+    "utf8"
+  );
+  const listed = [...(source.match(/listOf\(([^)]*)\)/u)?.[1] ?? "").matchAll(/"([^"]+)"/gu)].map(match => match[1]);
+  assert.deepEqual(listed, [...VENDOR_PREFIXES]);
 });

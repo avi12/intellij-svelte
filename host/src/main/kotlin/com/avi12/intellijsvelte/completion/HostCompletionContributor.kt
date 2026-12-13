@@ -75,7 +75,8 @@ class HostCompletionContributor : CompletionContributor() {
     result.runRemainingContributors(parameters) { platform ->
       val row = platform.lookupElement
       val keyword = rows.property?.let { CssKeywordDocs.bundled.page(it, row.lookupString) }
-      val item = byName[row.lookupString]
+      // A row the IDE adds that an app has no item for (-webkit-grab) takes the picture of its unprefixed twin
+      val item = byName[row.lookupString] ?: byName[VendorPrefix.strip(row.lookupString)]
       val isItemMissing = item == null
       if (isItemMissing) {
         val passed = keyword?.let { platform.withLookupElement(KeywordLookupElement(row, it)) } ?: platform
