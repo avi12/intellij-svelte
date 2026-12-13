@@ -1,13 +1,12 @@
 package com.avi12.intellijsvelte.ui.widgets.canvas
 
+import com.avi12.intellijsvelte.media.RasterImages
 import com.avi12.intellijsvelte.ui.widgets.canvas.effects.ALPHA_SHIFT
 import com.avi12.intellijsvelte.ui.widgets.canvas.effects.CHANNEL
 import com.avi12.intellijsvelte.ui.widgets.canvas.effects.GREEN_SHIFT
 import com.avi12.intellijsvelte.ui.widgets.canvas.effects.RED_SHIFT
 import java.awt.image.BufferedImage
-import java.io.ByteArrayInputStream
 import java.util.Base64
-import javax.imageio.ImageIO
 
 private const val BYTES_PER_PIXEL = 4
 private const val RED_BYTE = 0
@@ -15,8 +14,7 @@ private const val GREEN_BYTE = 1
 private const val BLUE_BYTE = 2
 private const val ALPHA_BYTE = 3
 
-internal fun decodeImage(base64: String): BufferedImage? =
-  ImageIO.read(ByteArrayInputStream(Base64.getDecoder().decode(base64)))
+internal fun decodeImage(base64: String): BufferedImage? = RasterImages.read(Base64.getDecoder().decode(base64))
 
 /** The web's `ImageData` bytes (red, green, blue, alpha) as a picture. */
 internal fun imageOfPixels(

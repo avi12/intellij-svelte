@@ -7,10 +7,10 @@ import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.media.MediaKind
+import com.avi12.intellijsvelte.media.RasterImages
 import java.awt.image.BufferedImage
-import java.io.ByteArrayInputStream
 import java.util.Base64
-import javax.imageio.ImageIO
 
 private const val SVG_PREFIX = "data:image/svg+xml"
 private const val CORNER_SIDES = 2
@@ -124,10 +124,12 @@ internal sealed interface BackgroundImage {
       bytes: ByteArray,
       isVector: Boolean
     ): BufferedImage? {
-      if (isVector) {
+      val isSvgByContent = RasterImages.kindOf(bytes) == MediaKind.SVG
+      val isSvg = isVector || isSvgByContent
+      if (isSvg) {
         return SvgBitmap.draw(bytes)
       }
-      return ImageIO.read(ByteArrayInputStream(bytes))
+      return RasterImages.read(bytes)
     }
   }
 

@@ -1,6 +1,8 @@
 package com.avi12.intellijsvelte.language.images
 
 import com.avi12.intellijsvelte.ide.appearance.IdeAppearance
+import com.avi12.intellijsvelte.media.MediaKind
+import com.avi12.intellijsvelte.media.RasterImages
 import com.github.weisj.jsvg.SVGDocument
 import com.github.weisj.jsvg.parser.LoaderContext
 import com.github.weisj.jsvg.parser.SVGLoader
@@ -14,7 +16,6 @@ import java.awt.RenderingHints
 import java.awt.image.BufferedImage
 import java.util.Base64
 import java.util.Collections
-import javax.imageio.ImageIO
 import javax.swing.Icon
 
 /**
@@ -68,8 +69,15 @@ internal object ImageIcons {
 
   private fun vector(svg: String): Drawing? = parsedSvg(svg)?.let { VectorDrawing(svg, it) }
 
-  private fun bitmap(base64: String): Drawing? =
-    ImageIO.read(Base64.getDecoder().decode(base64).inputStream())?.let(::BitmapDrawing)
+  // A picture is what its bytes are: a `{ png }` that holds an SVG is drawn as one
+  private fun bitmap(base64: String): Drawing? {
+    val bytes = Base64.getDecoder().decode(base64)
+    val isSvg = RasterImages.kindOf(bytes) == MediaKind.SVG
+    if (isSvg) {
+      return vector(String(bytes, Charsets.UTF_8))
+    }
+    return RasterImages.read(bytes)?.let(::BitmapDrawing)
+  }
 }
 
 private class RecentMap<Key, Value>(
