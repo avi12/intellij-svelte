@@ -1,6 +1,17 @@
+import {
+  BEHAVIORS,
+  DIRECTIONS,
+  FILL_MODES,
+  ITERATIONS,
+  PLAY_STATES,
+  TRANSITION_TARGETS
+} from "#src/css/previews/drawings/animation.js";
+import { BACKGROUND_BLENDS, BLENDS } from "#src/css/previews/drawings/blend.js";
 import { CURSORS } from "#src/css/previews/drawings/cursors.js";
 import { DISPLAYS } from "#src/css/previews/drawings/display.js";
 import { EASINGS } from "#src/css/previews/drawings/easing.js";
+import { BACKGROUND_SIZES, OBJECT_FITS, POSITION_KEYWORDS } from "#src/css/previews/drawings/fit.js";
+import { CLEARS, FLOATS } from "#src/css/previews/drawings/float.js";
 import {
   ALIGNMENTS,
   FLEX_DIRECTIONS,
@@ -13,6 +24,7 @@ import {
   VISIBILITIES
 } from "#src/css/previews/drawings/layout.js";
 import {
+  BORDERS,
   DECORATION_LINES,
   DECORATION_STYLES,
   DECORATION_THICKNESSES,
@@ -22,11 +34,25 @@ import {
   LIST_STYLES,
   LIST_TYPES,
   OUTLINE_STYLES,
-  OUTLINES,
-  BORDERS
+  OUTLINES
 } from "#src/css/previews/drawings/lines.js";
 import type { Drawing } from "#src/css/previews/drawings/svg.js";
-import { FONT_SIZES, FONT_STYLES, FONT_WEIGHTS, TEXT_TRANSFORMS } from "#src/css/previews/drawings/text.js";
+import {
+  FONT_SIZES,
+  FONT_STRETCHES,
+  FONT_STYLES,
+  FONT_WEIGHTS,
+  TEXT_TRANSFORMS
+} from "#src/css/previews/drawings/text.js";
+import {
+  HYPHENS,
+  OVERFLOW_WRAPS,
+  TEXT_WRAP_MODES,
+  TEXT_WRAP_STYLES,
+  TEXT_WRAPS,
+  WHITE_SPACES,
+  WORD_BREAKS
+} from "#src/css/previews/drawings/wrap.js";
 
 const SIDES = [
   "",
@@ -42,6 +68,8 @@ const SIDES = [
   "-inline-end"
 ] as const;
 
+const ANIMATIONS = new Map<string, Drawing>([...EASINGS, ...DIRECTIONS, ...FILL_MODES, ...ITERATIONS, ...PLAY_STATES]);
+const TRANSITIONS = new Map<string, Drawing>([...EASINGS, ...BEHAVIORS, ...TRANSITION_TARGETS]);
 const DECORATIONS = new Map<string, Drawing>([...DECORATION_LINES, ...DECORATION_STYLES]);
 
 /** Each property whose keywords have a picture, with the picture of each keyword. */
@@ -67,8 +95,29 @@ export const PROPERTY_PREVIEWS: ReadonlyMap<string, ReadonlyMap<string, Drawing>
   ["list-style-position", LIST_POSITIONS],
   ["transition-timing-function", EASINGS],
   ["animation-timing-function", EASINGS],
-  ["transition", EASINGS],
-  ["animation", EASINGS],
+  ["transition", TRANSITIONS],
+  ["animation", ANIMATIONS],
+  ["animation-direction", DIRECTIONS],
+  ["animation-fill-mode", FILL_MODES],
+  ["animation-iteration-count", ITERATIONS],
+  ["animation-play-state", PLAY_STATES],
+  ["transition-behavior", BEHAVIORS],
+  ["mix-blend-mode", BLENDS],
+  ["background-blend-mode", BACKGROUND_BLENDS],
+  ["object-fit", OBJECT_FITS],
+  ["background-size", BACKGROUND_SIZES],
+  ["object-position", POSITION_KEYWORDS],
+  ["background-position", POSITION_KEYWORDS],
+  ["float", FLOATS],
+  ["clear", CLEARS],
+  ["white-space", WHITE_SPACES],
+  ["word-break", WORD_BREAKS],
+  ["overflow-wrap", OVERFLOW_WRAPS],
+  ["hyphens", HYPHENS],
+  ["text-wrap", TEXT_WRAPS],
+  ["text-wrap-mode", TEXT_WRAP_MODES],
+  ["text-wrap-style", TEXT_WRAP_STYLES],
+  ["font-stretch", FONT_STRETCHES],
   ["font-style", FONT_STYLES],
   ["font-weight", FONT_WEIGHTS],
   ["font-size", FONT_SIZES],
