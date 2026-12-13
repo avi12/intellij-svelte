@@ -10,6 +10,7 @@ import com.avi12.intellijsvelte.dev.exchange.isLeftOver
 import com.avi12.intellijsvelte.dev.exchange.pollEvery
 import com.avi12.intellijsvelte.dev.exchange.showNotice
 import com.avi12.intellijsvelte.dev.exchange.showStartFailure
+import com.avi12.intellijsvelte.dev.lookup.refreshOpenLookups
 import com.avi12.intellijsvelte.dev.register.ApplyOutcome
 import com.avi12.intellijsvelte.dev.register.ContributionRegistry
 import com.avi12.intellijsvelte.dev.register.updateSource
@@ -158,6 +159,7 @@ internal class DevContributions(
       val current = applier.takeUnless { isNotice }
       val outcome = current?.apply(folder, ChangedFiles(changed, appFiles, isCodeOld, renewed)) ?: nothing
       answer(exchange, stamp, outcome)
+      refreshOpenLookups()
     }, ModalityState.nonModal())
   }
 

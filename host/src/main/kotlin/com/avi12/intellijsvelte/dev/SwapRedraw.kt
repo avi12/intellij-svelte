@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.dev
 
+import com.avi12.intellijsvelte.dev.lookup.refreshOpenLookups
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
 import java.awt.Window
@@ -36,5 +37,6 @@ internal object SwapRedraw {
       ModalityState.any()
     )
     rerunDaemons()
+    refreshOpenLookups()
   }
 }

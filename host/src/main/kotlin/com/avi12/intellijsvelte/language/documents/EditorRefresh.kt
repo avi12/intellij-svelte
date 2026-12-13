@@ -1,5 +1,7 @@
 package com.avi12.intellijsvelte.language.documents
 
+import com.avi12.intellijsvelte.dev.lookup.hasOpenCompletionLookup
+import com.avi12.intellijsvelte.dev.lookup.refreshOpenLookups
 import com.avi12.intellijsvelte.inlays.InlayController
 import com.avi12.intellijsvelte.insight.forgetCodeVision
 import com.avi12.intellijsvelte.language.LanguageKind
@@ -31,6 +33,7 @@ internal fun askProvidersAgain(
   forgetCodeVision(project)
   // A provider named is one whose data changed (a file it read): an open popup keeps what it shows and the next hover
   // asks anew, where a refresh of the whole kind is the code of a provider changing, which the popup must not outlive
+  refreshOpenLookups()
   val isCodeChange = provider == null
   val isHoverClosing = LanguageKind.HOVER in kinds && isCodeChange
   if (isHoverClosing) {
@@ -41,6 +44,10 @@ internal fun askProvidersAgain(
 /** A popup that is open shows what the old provider said, so it closes and the next pointer move asks anew. */
 private fun closeDocumentationPopups(project: Project) {
   onUiThread(project) {
+    // Hiding every hint would take an open completion list with it, and that one updates in place instead
+    if (hasOpenCompletionLookup()) {
+      return@onUiThread
+    }
     HintManager.getInstance().hideAllHints()
   }
 }
