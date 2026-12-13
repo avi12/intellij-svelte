@@ -60,21 +60,33 @@ fn pairs(rows: &[(&[u8], MediaKind)]) -> String {
         .iter()
         .map(|(value, kind)| {
             format!(
-                "{INDENT}{INDENT}Signature({}, MediaKind.{})",
+                "{INDENT}{INDENT}{INDENT}Signature({}, MediaKind.{})",
                 bytes(value),
                 constant_name(*kind)
             )
         })
         .collect();
-    format!("listOf(\n{}\n{INDENT})", list.join(",\n"))
+    format!(
+        "\n{INDENT}{INDENT}listOf(\n{}\n{INDENT}{INDENT})",
+        list.join(",\n")
+    )
 }
 
 fn skipped() -> String {
     let list: Vec<String> = table::SVG_SKIPPED
         .iter()
-        .map(|(open, close)| format!("{INDENT}{INDENT}{} to {}", bytes(open), bytes(close)))
+        .map(|(open, close)| {
+            format!(
+                "{INDENT}{INDENT}{INDENT}{} to {}",
+                bytes(open),
+                bytes(close)
+            )
+        })
         .collect();
-    format!("listOf(\n{}\n{INDENT})", list.join(",\n"))
+    format!(
+        "\n{INDENT}{INDENT}listOf(\n{}\n{INDENT}{INDENT})",
+        list.join(",\n")
+    )
 }
 
 fn signatures() -> String {
@@ -123,11 +135,12 @@ fn signatures() -> String {
         "/** The constants the sniffer decides by. */".to_owned(),
         "internal object MediaSignatures {".to_owned(),
     ];
-    lines.extend(
-        tables
-            .iter()
-            .map(|(name, value)| format!("{INDENT}val {name} = {value}")),
-    );
+    lines.extend(tables.iter().map(|(name, value)| {
+        // A value of several lines starts on the line after the equals sign, as ktlint writes it
+        let is_multiline = value.starts_with('\n');
+        let separator = if is_multiline { "" } else { " " };
+        format!("{INDENT}val {name} ={separator}{value}")
+    }));
     lines.extend(
         numbers
             .iter()
