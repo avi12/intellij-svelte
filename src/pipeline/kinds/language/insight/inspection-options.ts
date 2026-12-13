@@ -58,11 +58,7 @@ export type InspectionValues<Options> = {
  */
 export function describeOptions(options: z.infer<typeof inspectionOptionsSchema> = {}) {
   return Object.entries(options).map(([key, declared]) => {
-    const {
-      value,
-      label = sentenceOf(key.replace(/(?<=[a-z\d])(?=[A-Z])/gu, "-").toLowerCase()),
-      choices
-    } = typeof declared === "object" ? declared : { value: declared };
+    const { value, label = sentenceOf(key), choices } = typeof declared === "object" ? declared : { value: declared };
     return {
       key,
       label,
