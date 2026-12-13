@@ -1,0 +1,19 @@
+[package]
+name = "video-preview"
+description = "Video thumbnails ready for an addon to bind: the OS decoder, the shared cache and the web's error names, with no Node binding"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+video-decoders = { path = "../video-decoders", version = "=0.0.1" }
+video-frames = { path = "../video-frames", version = "=0.0.1" }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+# avi12-lint:begin rust-config (generated from lint-config rust-config; edit avi12-rust.local.toml)
+[lints]
+workspace = true
+# avi12-lint:end
