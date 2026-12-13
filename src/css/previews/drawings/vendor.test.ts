@@ -47,6 +47,16 @@ test("the Kotlin host strips the same prefixes", () => {
   assert.deepEqual(listed, [...VENDOR_PREFIXES]);
 });
 
+test("the Kotlin host knows the same XUL displays as no alias", () => {
+  const source = readFileSync(
+    new URL("../../../../host/src/main/kotlin/com/avi12/intellijsvelte/completion/VendorPrefix.kt", import.meta.url),
+    "utf8"
+  );
+  const block = source.slice(source.indexOf("setOf("));
+  const listed = [...block.slice(0, block.indexOf(")")).matchAll(/"([^"]+)"/gu)].map(match => match[1]);
+  assert.deepEqual(listed, [...XUL_DISPLAYS]);
+});
+
 test("a XUL display is not the CSS value of the same name", () => {
   const grid = DISPLAYS.get("grid");
   assert.ok(grid !== undefined);
