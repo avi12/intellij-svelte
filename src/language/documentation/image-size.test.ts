@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { installAddon } from "#src/native-addon/current.js";
+import { parseAddonExports } from "#src/native-addon/exports.js";
+
 import { imageSizeAttributes } from "./image-size.ts";
 
 function pngHeader({ width, height }: { width: number; height: number }) {
@@ -45,5 +48,30 @@ describe("imageSizeAttributes", () => {
   it("leaves a truncated or unknown image alone", () => {
     assert.equal(imageSizeAttributes("data:image/png;base64,AAAA"), "");
     assert.equal(imageSizeAttributes("data:image/webp;base64,AAAA"), "");
+  });
+});
+
+describe("imageSizeAttributes with the sniffer", () => {
+  it("reads the picture as what its bytes are, not what the data URI claims", () => {
+    installAddon(
+      parseAddonExports({
+        file: "fake",
+        exports: {
+          addonVersion: () => "test",
+          cssRegistry: () => "",
+          declarationProblem: () => null,
+          declarationWarning: () => null,
+          checkStylesheet: () => null,
+          matchMedia: () => null,
+          StyleEngine: class {},
+          sniffMediaFile: () => ({ mime: "image/svg+xml" })
+        }
+      })
+    );
+    const svg = '<svg width="64" height="32"></svg>';
+    assert.equal(
+      imageSizeAttributes(`data:image/png;base64,${Buffer.from(svg).toString("base64")}`),
+      ' width="64" height="32"'
+    );
   });
 });

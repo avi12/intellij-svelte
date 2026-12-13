@@ -3,8 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { noteFileRead } from "#src/ide/media/file-reads.js";
+import { sniffPicture } from "#src/ide/media/picture.js";
 import { publicPath } from "#src/ide/public-files.js";
-import { SNIFF_BYTES, sniffMime } from "#src/native-addon/sniff.js";
 
 const SVG_MIME = "image/svg+xml";
 const SVG_EXTENSION = ".svg";
@@ -14,23 +14,6 @@ function notAnImage(icon: string) {
   return (
     `The icon "${icon}" is neither an icon of the IDE nor an image. ` +
     `Use a field of AllIcons ("AllIcons.General.Information") or an .svg or .png file of public/.`
-  );
-}
-
-const warnedIcons = new Set<string>();
-
-// The content decided; the author is told once which extension it should have
-function warnAboutExtension({ icon, isSvg, extension }: { icon: string; isSvg: boolean; extension: string }) {
-  const expected = isSvg ? SVG_EXTENSION : PNG_EXTENSION;
-  const isExpected = extension === expected;
-  const isWarned = warnedIcons.has(icon);
-  if (isExpected || isWarned) {
-    return;
-  }
-
-  warnedIcons.add(icon);
-  console.warn(
-    `The icon "${icon}" is named ${extension} but its content is ${expected}; it is drawn from the content. Rename it to ${expected}.`
   );
 }
 
@@ -64,7 +47,10 @@ export function readIconSource(icon: string) {
 
   noteFileRead(file);
   const bytes = readFileSync(file);
-  const mime = sniffMime(bytes.subarray(0, SNIFF_BYTES));
+  const mime = sniffPicture({
+    file,
+    bytes
+  });
   if (mime === null) {
     throw new Error(
       `The icon "${icon}" is not a supported picture (its content is no image); use a real .svg or .png file.`
@@ -72,10 +58,5 @@ export function readIconSource(icon: string) {
   }
 
   const isSvg = mime === undefined ? extension === SVG_EXTENSION : mime === SVG_MIME;
-  warnAboutExtension({
-    icon,
-    isSvg,
-    extension
-  });
   return isSvg ? { svg: bytes.toString("utf8") } : { png: bytes.toString("base64") };
 }

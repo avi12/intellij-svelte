@@ -29,6 +29,33 @@ pub fn sniff_media(head: &[u8]) -> Option<String> {
     media_sniff::sniff_bytes(head).map(|kind| kind.mime().to_owned())
 }
 
+/// What a file's first bytes are, and the extension its name should have when it names another
+/// format.
+#[napi(object)]
+pub struct SniffedMedia {
+    /// The MIME type of the content.
+    pub mime: String,
+    /// The extension the content should have, without the dot, when the file's name disagrees.
+    pub expected_extension: Option<String>,
+}
+
+/// What the first bytes of a file are, and whether its extension (no dot, any case) fits; `null`
+/// for anything that is no supported media.
+#[napi]
+#[must_use]
+pub fn sniff_media_file(head: &[u8], extension: String) -> Option<SniffedMedia> {
+    let sniffed = media_sniff::sniff_with_extension(
+        head,
+        Some(extension).filter(|name| !name.is_empty()).as_deref(),
+    )?;
+    Some(SniffedMedia {
+        mime: sniffed.kind.mime().to_owned(),
+        expected_extension: sniffed
+            .mismatch
+            .map(|mismatch| mismatch.expected.to_owned()),
+    })
+}
+
 /// An element's new `style`.
 #[napi(object)]
 pub struct StyleChange {

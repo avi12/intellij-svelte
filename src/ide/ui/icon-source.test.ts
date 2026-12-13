@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { after, test } from "node:test";
+import { after, mock, test } from "node:test";
 
+import { PROBLEM_MARKER } from "#src/dev/problems/report.js";
 import { installAddon } from "#src/native-addon/current.js";
 import { parseAddonExports } from "#src/native-addon/exports.js";
 import type { AddonExports } from "#src/native-addon/exports.js";
+import { DEV_MANIFEST_ENV } from "#src/pipeline/host/host-contract.js";
 
 import { readIconSource } from "./icon-source.ts";
 
@@ -109,4 +111,38 @@ test("a file with an image extension and other content is refused by name", () =
     content: "just text"
   });
   assert.throws(() => readIconSource(file), /notes\.png.*no image/u);
+});
+
+test("a name that disagrees with the content goes once to the problem feed, naming the fix", () => {
+  const addon = parseAddonExports({
+    file: "fake",
+    exports: {
+      addonVersion: () => "test",
+      cssRegistry: () => "",
+      declarationProblem: () => null,
+      declarationWarning: () => null,
+      checkStylesheet: () => null,
+      matchMedia: () => null,
+      StyleEngine: class {},
+      sniffMediaFile: () => ({
+        mime: "image/svg+xml",
+        expectedExtension: "svg"
+      })
+    }
+  });
+  installAddon(addon);
+  process.env[DEV_MANIFEST_ENV] = "manifest.json";
+  const lines: string[] = [];
+  mock.method(process.stderr, "write", (line: string) => lines.push(line));
+  const file = write({
+    name: "lying.png",
+    content: SVG_TEXT
+  });
+  readIconSource(file);
+  readIconSource(file);
+  mock.restoreAll();
+  delete process.env[DEV_MANIFEST_ENV];
+  assert.equal(lines.length, 1);
+  const news = JSON.parse(lines[0]?.slice(PROBLEM_MARKER.length) ?? "{}");
+  assert.match(news.detail, /lying\.png is named \.png but its content is image\/svg\+xml.*Rename it to \.svg/u);
 });

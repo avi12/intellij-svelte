@@ -97,6 +97,12 @@ function addonFunction<Signature>(name: string) {
 }
 
 /** What a loaded addon must export; the check runs on every load, so a stale or foreign library fails by name. */
+/** What the addon's sniffer says of a file: its MIME type, and the extension its content should have when its name disagrees. */
+export interface SniffedMedia {
+  mime: string;
+  expectedExtension?: string | null;
+}
+
 const addonExportsSchema = z.looseObject({
   addonVersion: addonFunction<() => string>("addonVersion"),
   cssRegistry: addonFunction<() => string>("cssRegistry"),
@@ -110,6 +116,8 @@ const addonExportsSchema = z.looseObject({
   matchMedia: addonFunction<(query: string, isDark: boolean, environment?: string) => unknown>("matchMedia"),
   // Optional so a build from before the sniffer still loads; callers fall back to the extension
   sniffMedia: addonFunction<(head: Uint8Array) => string | null>("sniffMedia").optional(),
+  sniffMediaFile:
+    addonFunction<(head: Uint8Array, extension: string) => SniffedMedia | null>("sniffMediaFile").optional(),
   StyleEngine: z.custom<AddonClass<StyleEngine>>(value => typeof value === "function", "StyleEngine is not a class")
 });
 

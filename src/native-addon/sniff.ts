@@ -19,3 +19,27 @@ export function sniffMime(head: Uint8Array) {
 
   return runtimeAddon().sniffMedia?.(head);
 }
+
+/**
+ * Like {@link sniffMime}, and says which extension the content should have when the file's own differs.
+ *
+ * @param file - The first {@link SNIFF_BYTES} bytes of the file, and its extension (with or without the dot).
+ * @returns The MIME type and, when the name disagrees, `expectedExtension` (`webm`); `null` when the bytes are no
+ *   supported media; `undefined` when no addon is loaded (or it is older than the sniffer).
+ * @example
+ *   const sniffed = sniffFile({ head: bytes.subarray(0, SNIFF_BYTES), extension: ".png" });
+ *   // { mime: "image/jpeg", expectedExtension: "jpg" } for a JPEG named .png
+ */
+export function sniffFile({ head, extension }: { head: Uint8Array; extension: string }) {
+  if (!isAddonInstalled()) {
+    return undefined;
+  }
+
+  const addon = runtimeAddon();
+  if (addon.sniffMediaFile !== undefined) {
+    return addon.sniffMediaFile(head, extension.replace(/^\./u, ""));
+  }
+
+  const mime = addon.sniffMedia?.(head);
+  return mime === undefined || mime === null ? mime : { mime };
+}

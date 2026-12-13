@@ -6,6 +6,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
+import { sniffPicture } from "#src/ide/media/picture.js";
+
 // A comment, matched so that what it mentions is left alone, or a `url()` with its address quoted or bare.
 const URL_CALL = /(\/\*[\s\S]*?\*\/)|url\(\s*(?:"([^"]*)"|'([^']*)'|([^"')\s]+))\s*\)/gu;
 // A scheme (`data:`, `https:`), a fragment or a protocol-relative address: not a file of the plugin.
@@ -70,8 +72,16 @@ export function stylesheetAssets({ file, css, root }: { file: string; css: strin
 }
 
 function dataUri(file: string) {
-  const type = MIME_TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream";
-  return `data:${type};base64,${readFileSync(file).toString("base64")}`;
+  const bytes = readFileSync(file);
+  // A picture is what its content says; a font or anything else the sniffer does not know keeps the extension's type
+  const type =
+    sniffPicture({
+      file,
+      bytes
+    }) ??
+    MIME_TYPES[path.extname(file).toLowerCase()] ??
+    "application/octet-stream";
+  return `data:${type};base64,${bytes.toString("base64")}`;
 }
 
 /**
