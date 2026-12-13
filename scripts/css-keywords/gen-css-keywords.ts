@@ -4,6 +4,8 @@ import { parseArgs } from "node:util";
 
 import { z } from "zod";
 
+import { roleOf } from "./roles.ts";
+
 // Writes the table the host documents every CSS keyword value from, so each row of a CSS value completion has a page
 // with a link, whether a plugin suggests it or only the IDE does:
 //   bun run gen:css-keywords           regenerate
@@ -37,79 +39,13 @@ const COLOR_EXTRAS = {
     url: `${MDN_CSS}color_value#currentcolor_keyword`
   }
 };
-// What a keyword means whatever property it is in: the last words for one neither source describes
-const KEYWORD_ROLES: Record<string, string> = {
-  none: "No value: {property} has no effect.",
-  auto: "The browser works out the {property} value itself.",
-  normal: "The default {property} behaviour, with no adjustment.",
-  inherit: "Takes the {property} of the parent element.",
-  round: "Rounded: the shape is curved with a circular arc.",
-  scoop: "Scooped: the corner is cut inward with a concave arc.",
-  bevel: "Bevelled: the corner is cut off by a straight diagonal line.",
-  notch: "Notched: the corner is cut inward with a square step.",
-  square: "Square: the corner stays a right angle.",
-  squircle: "Squircle: a smooth curve between a rounded and a square corner.",
-  center: "Centred along the axis {property} works on.",
-  left: "The left side.",
-  right: "The right side.",
-  top: "The top side.",
-  bottom: "The bottom side.",
-  start: "The start of the axis, which follows the writing direction.",
-  end: "The end of the axis, which follows the writing direction.",
-  medium: "A medium size, the browser's middle step.",
-  thin: "A thin line, the browser's smallest step.",
-  thick: "A thick line, the browser's largest step.",
-  repeat: "The image is tiled to fill the area, repeating along both axes.",
-  "repeat-x": "The image is tiled along the horizontal axis only.",
-  "repeat-y": "The image is tiled along the vertical axis only.",
-  "no-repeat": "The image is drawn once and not tiled.",
-  cover: "Scales the image to cover the whole area, cropping what overflows.",
-  contain: "Scales the image as large as it can be while still fitting inside the area.",
-  "padding-box": "The area out to the outer edge of the padding.",
-  "border-box": "The area out to the outer edge of the border.",
-  "content-box": "The area of the content only, inside the padding.",
-  padding: "The padding area.",
-  border: "The border area.",
-  minmax: "A size range: at least the first value, at most the second.",
-  "fit-content": "Fits the content, but never past the available space.",
-  first: "The first one.",
-  last: "The last one.",
-  entry: "The entry transition of the element.",
-  exit: "The exit transition of the element.",
-  "entry-crossing": "The point where the element crosses the edge on entry.",
-  "exit-crossing": "The point where the element crosses the edge on exit.",
-  hidden: "Hidden: nothing is shown, and borders that meet it are hidden too.",
-  dotted: "A series of round dots.",
-  dashed: "A series of short dashes.",
-  solid: "A single, solid line.",
-  double: "Two solid lines with a gap between them.",
-  groove: "A carved line that looks pressed into the page.",
-  ridge: "A raised line that looks pulled out of the page.",
-  inset: "The box looks embedded in the page.",
-  outset: "The box looks raised out of the page.",
-  "auto-fill": "Fills the row with as many tracks as fit, keeping empty ones.",
-  "auto-fit": "Fills the row with as many tracks as fit, then collapses the empty ones.",
-  mandatory: "The scroll container must always rest on a snap position.",
-  proximity: "The scroll container may rest on a snap position when it ends near one.",
-  collapse: "Neighbouring borders merge into one.",
-  separate: "Each cell keeps its own border.",
-  space: "The image is tiled without clipping, with the spare room spread between the tiles.",
-  element: "The appearance of an element the browser knows by its own type.",
-  button: "Looks like a button.",
-  checkbox: "Looks like a checkbox.",
-  listbox: "Looks like a list box.",
-  menulist: "Looks like a drop-down menu.",
-  radio: "Looks like a radio button.",
-  searchfield: "Looks like a search field.",
-  block: "The block axis, the one blocks stack along.",
-  discard: "Discards the content.",
-  add: "Adds the value to the one under it.",
-  x: "The horizontal axis.",
-  y: "The vertical axis.",
-  snapInterval: "Snaps at a fixed interval.",
-  snapList: "Snaps at the listed positions.",
-  "avoid-region": "Avoids a break inside the region."
-};
+// "the foo CSS property enables ...": what follows the subject
+const SUMMARY_SUBJECT =
+  /^(?:the\s+)?\S+\s+(?:CSS\s+)?(?:shorthand\s+)?property\s+(?:is\s+a\s+shorthand\s+that\s+)?(\S.*)$/iu;
+// What the browser data says of a value when it has nothing to say
+const EMPTY_DESCRIPTION = /^(?:the\s+)?(?:default|initial)\s+value\.?$/iu;
+const MAX_SENTENCE = 160;
+const MAX_SIBLINGS = 4;
 const HEX_RADIX = 16;
 const HEX_DIGITS = 2;
 const APPEARANCE_PROPERTY = /(?:^|-)appearance$/u;
@@ -222,27 +158,80 @@ function mdnDescription({
     }
   }
 
-  return undefined;
+  // A shorthand takes the word of the one longhand that has it (background: repeat is background-repeat's repeat)
+  const longhands = Object.keys(mdnValues).filter(
+    name => name.startsWith(`${unprefixed}-`) && mdnValues[name]?.[keyword] !== undefined
+  );
+  const only = longhands.length === 1 ? longhands[0] : undefined;
+  if (only === undefined) {
+    return undefined;
+  }
+
+  return {
+    description: mdnValues[only]?.[keyword] ?? "",
+    page: only
+  };
 }
 
-// What MDN says of the keyword in the property that shares the most words with this one (justify-items takes
-// justify-content's words), or nothing when no property sharing a word says it.
+// The named syntaxes a property's syntax is built from (<content-distribution>), without the plain value types.
+const PLAIN_SYNTAXES = new Set([
+  "length",
+  "percentage",
+  "length-percentage",
+  "number",
+  "integer",
+  "string",
+  "url",
+  "time",
+  "angle",
+  "image",
+  "color",
+  "custom-ident",
+  "dashed-ident",
+  "flex",
+  "resolution",
+  "ratio",
+  "position",
+  "basic-shape",
+  "shape-box",
+  "easing-function"
+]);
+
+function syntaxReferences(syntax: string) {
+  return new Set(
+    [...syntax.matchAll(/<([a-z][a-z0-9-]*)>/gu)]
+      .map(([, name]) => name ?? "")
+      .filter(name => !PLAIN_SYNTAXES.has(name))
+  );
+}
+
+// What MDN says of the keyword in the property that shares the most words with this one and a named syntax with it
+// (justify-items takes justify-content's <content-position> words), or nothing: a keyword is never borrowed by
+// its name alone.
 function similarDescription({
   property,
   keyword,
-  mdnValues
+  mdnValues,
+  syntaxOf
 }: {
   property: string;
   keyword: string;
   mdnValues: Record<string, Record<string, string>>;
+  syntaxOf: (name: string) => string;
 }) {
+  const own = syntaxReferences(syntaxOf(property));
   const words = new Set(property.replace(VENDOR_PREFIX, "").split("-"));
   function shared(name: string) {
     return name.split("-").filter(word => words.has(word)).length;
   }
 
   const best = Object.keys(mdnValues)
-    .filter(name => mdnValues[name]?.[keyword] !== undefined && shared(name) > 0)
+    .filter(
+      name =>
+        mdnValues[name]?.[keyword] !== undefined &&
+        shared(name) > 0 &&
+        [...syntaxReferences(syntaxOf(name))].some(reference => own.has(reference))
+    )
     .toSorted((left, right) => shared(right) - shared(left) || left.localeCompare(right))[0];
   if (best === undefined) {
     return undefined;
@@ -255,15 +244,28 @@ function similarDescription({
 }
 
 // A last description for a keyword neither source words: its role in the property, from the property's own summary.
-function derivedDescription({ property, keyword, summary }: { property: string; keyword: string; summary: string }) {
+function derivedDescription({
+  property,
+  keyword,
+  summary,
+  siblings
+}: {
+  property: string;
+  keyword: string;
+  summary: string;
+  siblings: string[];
+}) {
   const global = Object.entries(GLOBAL_KEYWORDS).find(([name]) => name === keyword)?.[1];
   if (global !== undefined) {
     return global;
   }
 
-  const role = KEYWORD_ROLES[keyword];
+  const role = roleOf({
+    property,
+    keyword
+  });
   if (role !== undefined) {
-    return role.replaceAll("{property}", property);
+    return role;
   }
 
   const isWidget = APPEARANCE_PROPERTY.test(property);
@@ -271,10 +273,33 @@ function derivedDescription({ property, keyword, summary }: { property: string; 
     return `Draws the element as the platform's ${keyword.replace(VENDOR_PREFIX, "").replaceAll("-", " ")} widget.`;
   }
 
-  const about = summary.replace(/.$/u, "");
-  return about === ""
-    ? `Sets ${property} to ${keyword}.`
-    : `Sets ${property} to ${keyword}. ${property}: ${about.charAt(0).toLowerCase()}${about.slice(1)}.`;
+  const rest = SUMMARY_SUBJECT.exec(summary)?.[1];
+  const about = firstSentence(rest ?? summary);
+  if (about === "") {
+    return siblings.length === 0
+      ? `Sets ${property} to ${keyword}.`
+      : `Sets ${property} to ${keyword}; the other keywords are ${siblings.slice(0, MAX_SIBLINGS).join(", ")}.`;
+  }
+
+  const lead = rest === undefined ? `${property}: ` : "This property ";
+  return `Sets ${property} to ${keyword}. ${lead}${about.charAt(0).toLowerCase()}${about.slice(1)}.`;
+}
+
+// A description with something to say: not empty, not just "The default value."
+function usable(description: string | undefined) {
+  const text = description ?? "";
+  return EMPTY_DESCRIPTION.test(text) ? "" : text;
+}
+
+// The first sentence of [text], without its full stop.
+function firstSentence(text: string) {
+  const sentence = /^(.+?)(?:[.!?](?:\s|$)|$)/u.exec(text)?.[1] ?? text;
+  if (sentence.length <= MAX_SENTENCE) {
+    return sentence;
+  }
+
+  const clause = sentence.split(/,| by | where | so that /u)[0] ?? sentence;
+  return clause.length > MAX_SENTENCE ? clause.slice(0, MAX_SENTENCE).replace(/\s+\S*$/u, "") : clause;
 }
 
 function colorHexes() {
@@ -324,22 +349,29 @@ function cssKeywordTable() {
             anchors[keyword] = found.page === name ? "" : found.page;
           }
 
-          const isUnworded = found === undefined && !(keyword in KEYWORD_ROLES);
+          const isUnworded =
+            found === undefined &&
+            roleOf({
+              property: name,
+              keyword
+            }) === undefined;
           const similar = isUnworded
             ? similarDescription({
                 property: name,
                 keyword,
-                mdnValues
+                mdnValues,
+                syntaxOf: other => mdn[other]?.syntax ?? ""
               })
             : undefined;
           const description =
-            (described[keyword] ?? "") ||
-            found?.description ||
-            similar?.description ||
+            usable(described[keyword]) ||
+            usable(found?.description) ||
+            usable(similar?.description) ||
             derivedDescription({
               property: name,
               keyword,
-              summary
+              summary,
+              siblings: keywords.filter(other => other !== keyword)
             });
           return [keyword, description];
         })
