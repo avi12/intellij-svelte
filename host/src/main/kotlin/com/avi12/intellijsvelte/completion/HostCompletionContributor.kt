@@ -26,9 +26,6 @@ class HostCompletionContributor : CompletionContributor() {
     result: CompletionResultSet
   ) {
     val position = CompletionHostPosition.of(parameters)
-    LOG.warn(
-      "completion runs (temporary): file=${parameters.originalFile.name} lang=${parameters.originalFile.language} host=${position?.file?.name} offset=${position?.offset}"
-    )
     position ?: return
     val file = position.file
     val project = parameters.originalFile.project
@@ -47,7 +44,7 @@ class HostCompletionContributor : CompletionContributor() {
         items?.let { CompletionItem.parseAll(it, snapshot.text, offset) }.orEmpty()
       }
     val (enriching, adding) = CompletionItem.merge(answers).partition { it.isEnrich }
-    LOG.warn(
+    LOG.debug(
       "completion ${file.name}@$offset: ${answers.sumOf { it.size }} items from ${specs.size} providers in " +
         "${System.currentTimeMillis() - started} ms (budgets ${specs.map(::timeoutOf)}), ${enriching.size} enrich"
     )
@@ -83,7 +80,6 @@ class HostCompletionContributor : CompletionContributor() {
       enriched += item.label
       result.passResult(platform.withLookupElement(prioritize(EnrichedLookupElement(row, item), item, priorities)))
     }
-    LOG.warn("completion enriched ${enriched.size} of ${enriching.size} rows")
     for (item in enriching.filter { it.label !in enriched }) {
       result.withPrefixMatcher(item.prefix).addElement(prioritize(lookupElementOf(item), item, priorities))
     }
