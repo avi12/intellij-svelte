@@ -49,17 +49,43 @@ impl Imports {
     }
 }
 
+/// One piece of a build, and the pieces it imports.
+struct Chunk {
+    code: Arc<str>,
+    imports: Vec<String>,
+    /// The build that made it, counted from 1.
+    build: u64,
+}
+
 /// What one build made.
 struct Build {
     entries: HashMap<PathBuf, Entry>,
-    chunks: HashMap<String, Arc<str>>,
+    chunks: HashMap<String, Chunk>,
 }
 
 #[derive(Default)]
 struct Bundled {
     pages: HashMap<usize, Imports>,
-    /// Every chunk of every build: a page may still import an earlier one.
-    chunks: HashMap<String, Arc<str>>,
+    /// What the pages import, and what the last build before made: a page may still import that.
+    chunks: HashMap<String, Chunk>,
+    /// How many builds ran.
+    builds: u64,
+}
+
+/// Drops the chunks no entry reaches, except those of the last two builds.
+fn prune(chunks: &mut HashMap<String, Chunk>, entries: &[&str], builds: u64) {
+    let mut live = HashSet::new();
+    let mut queue: Vec<&str> = entries.to_vec();
+    while let Some(name) = queue.pop() {
+        let Some(chunk) = chunks.get(name) else {
+            continue;
+        };
+        if live.insert(name.to_owned()) {
+            queue.extend(chunk.imports.iter().map(String::as_str));
+        }
+    }
+    let recent = builds.saturating_sub(1);
+    chunks.retain(|name, chunk| chunk.build >= recent || live.contains(name));
 }
 
 /// The dependencies of the served pages.
@@ -163,7 +189,11 @@ impl Dependencies {
             return Ok(());
         }
         let mut bundled = self.bundled();
-        let Bundled { pages, chunks } = &mut *bundled;
+        let Bundled {
+            pages,
+            chunks,
+            builds,
+        } = &mut *bundled;
         let imports = pages.entry(page).or_default();
         let is_stale = imports.is_stale();
         let is_current = !is_stale && files.iter().all(|file| imports.entries.contains_key(file));
@@ -178,7 +208,11 @@ impl Dependencies {
             .cloned()
             .collect();
         let started = Instant::now();
-        let built = self.build(&inputs)?;
+        let mut built = self.build(&inputs)?;
+        *builds += 1;
+        for chunk in built.chunks.values_mut() {
+            chunk.build = *builds;
+        }
         let is_added = !is_stale && !imports.entries.is_empty();
         for (file, entry) in built.entries {
             // Unless its files changed, what the page already imports stays at its URL
@@ -195,6 +229,12 @@ impl Dependencies {
             .filter_map(|file| Some((file.clone(), stamp(file)?)))
             .collect();
         chunks.extend(built.chunks);
+        let entries: Vec<&str> = pages
+            .values()
+            .flat_map(|imports| imports.entries.values())
+            .filter_map(|entry| entry.url.strip_prefix(DEPENDENCIES))
+            .collect();
+        prune(chunks, &entries, *builds);
         eprintln!(
             "web-hot: bundled {} dependencies in {} ms",
             inputs.len(),
@@ -275,8 +315,12 @@ impl Dependencies {
                 };
                 built.entries.insert((*file).clone(), entry);
             }
-            let code = Arc::from(chunk.code.as_str());
-            built.chunks.insert((*filename).to_owned(), code);
+            let chunk = Chunk {
+                code: Arc::from(chunk.code.as_str()),
+                imports: chunk.imports.iter().map(ToString::to_string).collect(),
+                build: 0,
+            };
+            built.chunks.insert((*filename).to_owned(), chunk);
         }
         Ok(built)
     }
@@ -293,6 +337,38 @@ impl Dependencies {
     }
 
     pub(crate) fn chunk(&self, filename: &str) -> Option<Arc<str>> {
-        self.bundled().chunks.get(filename).cloned()
+        let bundled = self.bundled();
+        bundled
+            .chunks
+            .get(filename)
+            .map(|chunk| Arc::clone(&chunk.code))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn chunk(imports: &[&str], build: u64) -> Chunk {
+        Chunk {
+            code: Arc::from(""),
+            imports: imports.iter().map(ToString::to_string).collect(),
+            build,
+        }
+    }
+
+    #[test]
+    fn chunks_of_replaced_builds_are_dropped_but_the_last_two_builds_and_what_entries_reach_stay() {
+        let mut chunks = HashMap::from([
+            ("old".to_owned(), chunk(&[], 0)),
+            ("kept-entry".to_owned(), chunk(&["kept-shared"], 0)),
+            ("kept-shared".to_owned(), chunk(&[], 0)),
+            ("previous".to_owned(), chunk(&[], 1)),
+            ("latest".to_owned(), chunk(&[], 2)),
+        ]);
+        prune(&mut chunks, &["kept-entry"], 2);
+        let mut names: Vec<&str> = chunks.keys().map(String::as_str).collect();
+        names.sort_unstable();
+        assert_eq!(names, ["kept-entry", "kept-shared", "latest", "previous"]);
     }
 }
