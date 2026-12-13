@@ -12,6 +12,9 @@ const SIZES = [
   ["xx-large", 16],
   ["xxx-large", 18]
 ] as const;
+const CENTER_X = 8;
+const BASELINE_Y = 12.5;
+const LEFT_X = 4.5;
 const COMPARED_SMALL = 6;
 const COMPARED_BIG = 11;
 
@@ -19,8 +22,8 @@ function sample({
   text = "Aa",
   attributes = "",
   size = SAMPLE_SIZE,
-  x = 8,
-  y = 12.5
+  x = CENTER_X,
+  y = BASELINE_Y
 }: {
   text?: string;
   attributes?: string;
@@ -30,6 +33,37 @@ function sample({
 }) {
   return `<text x="${x}" y="${y}" font-size="${size}" font-family="sans-serif" text-anchor="middle" fill="currentColor" stroke="none" ${attributes}>${text}</text>`;
 }
+
+const STRETCHES = [
+  ["ultra-condensed", 0.5],
+  ["extra-condensed", 0.62],
+  ["condensed", 0.75],
+  ["semi-condensed", 0.87],
+  ["normal", 1],
+  ["semi-expanded", 1.12],
+  ["expanded", 1.25],
+  ["extra-expanded", 1.4],
+  ["ultra-expanded", 1.55],
+  ["narrower", 0.8],
+  ["wider", 1.2]
+] as const;
+const STRETCH_SIZE = 9;
+const MIDDLE = 8;
+
+/** The values of `font-stretch`, each as a sample squeezed or stretched by the width the keyword stands for. */
+export const FONT_STRETCHES = new Map<string, Drawing>(
+  STRETCHES.map(
+    ([keyword, scale]) =>
+      [
+        keyword,
+        sample({
+          x: MIDDLE / scale,
+          size: STRETCH_SIZE,
+          attributes: `transform="scale(${scale} 1)"`
+        })
+      ] as const
+  )
+);
 
 /** The values of `font-style`. */
 export const FONT_STYLES = new Map<string, Drawing>([
@@ -47,7 +81,7 @@ export const FONT_WEIGHTS = new Map<string, Drawing>([
   ...WEIGHTS.map(weight => [String(weight), sample({ attributes: `font-weight="${weight}"` })] as const)
 ]);
 
-function compared({ size, x = 4.5 }: { size: number; x?: number }) {
+function compared({ size, x = LEFT_X }: { size: number; x?: number }) {
   return sample({
     text: "A",
     size,

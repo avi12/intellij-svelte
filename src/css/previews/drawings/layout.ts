@@ -1,27 +1,12 @@
+import { FRAME, rect, rects } from "#src/css/previews/drawings/shapes.js";
 import { FAINT, rotated } from "#src/css/previews/drawings/svg.js";
 import type { Drawing } from "#src/css/previews/drawings/svg.js";
 
 const QUARTER_TURN = 90;
-const FRAME = `<rect x="1.5" y="1.5" width="13" height="13" ${FAINT}/>`;
 const EYE = '<path d="M1.2 8 C3.2 4.2 12.8 4.2 14.8 8 C12.8 11.8 3.2 11.8 1.2 8 Z"/><circle cx="8" cy="8" r="2"/>';
 const OVERFLOW_FRAME = '<rect x="3" y="3" width="10" height="10"/>';
 const SCROLLBAR = '<path d="M11 5 V11" opacity=".35"/>';
 const THUMB = '<path d="M11 5 V8.5" stroke-width="2.2"/>';
-
-function rect({ x, y, width, height }: { x: number; y: number; width: number; height: number }) {
-  return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx=".6"/>`;
-}
-
-function rects(
-  boxes: readonly {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  }[]
-) {
-  return boxes.map(box => rect(box)).join("");
-}
 
 const ITEM_WIDTH = 2;
 const ITEM_TOP = 5;
@@ -32,15 +17,17 @@ const ITEM_XS = {
   center: [4.2, 7, 9.8],
   between: [2.5, 7, 11.5],
   around: [3.33, 7, 10.67],
-  evenly: [3.75, 7, 10.25]
+  evenly: [3.75, 7, 10.25],
+  stretch: [2.5, 6.7, 10.9]
 } as const;
+const STRETCHED_WIDTH = 3;
 
-function row({ xs }: { xs: readonly number[] }) {
+function row({ xs, width = ITEM_WIDTH }: { xs: readonly number[]; width?: number }) {
   return `<rect x="1.5" y="2.5" width="13" height="11" ${FAINT}/>${rects(
     xs.map(x => ({
       x,
       y: ITEM_TOP,
-      width: ITEM_WIDTH,
+      width,
       height: ITEM_HEIGHT
     }))
   )}`;
@@ -94,180 +81,6 @@ function tiles(points: readonly (readonly [number, number])[]) {
 
 const LEFT = "M2 3 H14 M2 6.5 H10 M2 10 H13 M2 13.5 H8";
 
-/** The values of `display`, each as a few boxes laid out the way the value lays them out. */
-export const DISPLAYS = new Map<string, Drawing>([
-  [
-    "block",
-    `${rect({
-      x: 2,
-      y: 2,
-      width: 12,
-      height: 3.2
-    })}${rect({
-      x: 2,
-      y: 6.4,
-      width: 12,
-      height: 3.2
-    })}${rect({
-      x: 2,
-      y: 10.8,
-      width: 12,
-      height: 3.2
-    })}`
-  ],
-  ["inline", '<path d="M1.5 8 H5 M6.5 8 H9.5 M11 8 H14.5"/>'],
-  [
-    "inline-block",
-    `${rect({
-      x: 1.5,
-      y: 5.5,
-      width: 4,
-      height: 5
-    })}${rect({
-      x: 6.5,
-      y: 5.5,
-      width: 4,
-      height: 5
-    })}<path d="M12 8 H14.5"/>`
-  ],
-  [
-    "flex",
-    `${FRAME}${rects([
-      {
-        x: 3,
-        y: 3.5,
-        width: 2.6,
-        height: 9
-      },
-      {
-        x: 6.7,
-        y: 3.5,
-        width: 2.6,
-        height: 9
-      },
-      {
-        x: 10.4,
-        y: 3.5,
-        width: 2.6,
-        height: 9
-      }
-    ])}`
-  ],
-  [
-    "inline-flex",
-    `<rect x="1" y="3.5" width="14" height="9" ${FAINT}/>${rects([
-      {
-        x: 2.5,
-        y: 5,
-        width: 3,
-        height: 6
-      },
-      {
-        x: 6.5,
-        y: 5,
-        width: 3,
-        height: 6
-      },
-      {
-        x: 10.5,
-        y: 5,
-        width: 3,
-        height: 6
-      }
-    ])}`
-  ],
-  [
-    "grid",
-    `${FRAME}${rects([
-      {
-        x: 3,
-        y: 3,
-        width: 4.5,
-        height: 4.5
-      },
-      {
-        x: 8.5,
-        y: 3,
-        width: 4.5,
-        height: 4.5
-      },
-      {
-        x: 3,
-        y: 8.5,
-        width: 4.5,
-        height: 4.5
-      },
-      {
-        x: 8.5,
-        y: 8.5,
-        width: 4.5,
-        height: 4.5
-      }
-    ])}`
-  ],
-  [
-    "inline-grid",
-    `<rect x="1" y="3" width="14" height="10" ${FAINT}/>${rects([
-      {
-        x: 2.5,
-        y: 4.5,
-        width: 5,
-        height: 3
-      },
-      {
-        x: 8.5,
-        y: 4.5,
-        width: 5,
-        height: 3
-      },
-      {
-        x: 2.5,
-        y: 8.5,
-        width: 5,
-        height: 3
-      },
-      {
-        x: 8.5,
-        y: 8.5,
-        width: 5,
-        height: 3
-      }
-    ])}`
-  ],
-  ["table", '<path d="M2 2 H14 V14 H2 Z M2 8 H14 M8 2 V14"/>'],
-  [
-    "list-item",
-    '<circle cx="3" cy="3.5" r="1" fill="currentColor"/><circle cx="3" cy="8" r="1" fill="currentColor"/><circle cx="3" cy="12.5" r="1" fill="currentColor"/><path d="M6.5 3.5 H14 M6.5 8 H14 M6.5 12.5 H14"/>'
-  ],
-  [
-    "flow-root",
-    `<rect x="2" y="2" width="12" height="9"/>${rect({
-      x: 4,
-      y: 4,
-      width: 8,
-      height: 5
-    })}<path d="M2 13.5 H14"/>`
-  ],
-  [
-    "contents",
-    `<rect x="1.5" y="1.5" width="13" height="13" stroke-dasharray="1.2 2.2" ${FAINT}/>${rects([
-      {
-        x: 4,
-        y: 4.5,
-        width: 3.5,
-        height: 7
-      },
-      {
-        x: 8.5,
-        y: 4.5,
-        width: 3.5,
-        height: 7
-      }
-    ])}`
-  ],
-  ["none", `<rect x="2.5" y="2.5" width="11" height="11" stroke-dasharray="1.2 2.4" ${FAINT}/>`]
-]);
-
 /** The values of `position`, each as a box in the page it is placed in. */
 export const POSITIONS = new Map<string, Drawing>([
   [
@@ -319,6 +132,7 @@ const OVERFLOW_CLIPPED = `${OVERFLOW_FRAME}<path d="M5 8 H11 M5 11 H11"/>`;
 export const OVERFLOWS = new Map<string, Drawing>([
   ["visible", OVERFLOW_VISIBLE],
   ["hidden", OVERFLOW_CLIPPED],
+  ["-moz-hidden-unscrollable", OVERFLOW_CLIPPED],
   ["clip", OVERFLOW_CLIPPED],
   ["scroll", `${OVERFLOW_FRAME}${SCROLLBAR}${THUMB}<path d="M5 8 H9"/>`],
   ["auto", `${OVERFLOW_FRAME}${THUMB}<path d="M5 8 H9"/>`]
@@ -365,7 +179,16 @@ export const JUSTIFICATIONS = new Map<string, Drawing>([
   ["center", row({ xs: ITEM_XS.center })],
   ["space-between", row({ xs: ITEM_XS.between })],
   ["space-around", row({ xs: ITEM_XS.around })],
-  ["space-evenly", row({ xs: ITEM_XS.evenly })]
+  ["space-evenly", row({ xs: ITEM_XS.evenly })],
+  [
+    "stretch",
+    row({
+      xs: ITEM_XS.stretch,
+      width: STRETCHED_WIDTH
+    })
+  ],
+  ["normal", row({ xs: ITEM_XS.start })],
+  ["baseline", `${row({ xs: ITEM_XS.start })}<path d="M2 ${ITEM_TOP + ITEM_HEIGHT} H14" ${FAINT}/>`]
 ]);
 
 const TOP_PAD = 3;
@@ -375,6 +198,13 @@ const HALF = 2;
 const BASELINE = 9;
 const START = aligned({ top: () => TOP_PAD });
 const END = aligned({ top: height => BOTTOM_EDGE - height });
+const STRETCH = aligned({
+  top: () => TOP_PAD,
+  isStretched: true
+});
+const LAST_BASELINE = BOTTOM_EDGE - 1;
+const FIRST_BASELINED = `${aligned({ top: height => BASELINE - height })}<path d="M2 ${BASELINE} H14" ${FAINT}/>`;
+const ANCHOR = '<rect x="10.5" y="5.5" width="3" height="5" fill="currentColor" fill-opacity=".5" stroke="none"/>';
 
 /** The values of `align-items` and `align-self`: three items across the cross axis. */
 export const ALIGNMENTS = new Map<string, Drawing>([
@@ -383,14 +213,22 @@ export const ALIGNMENTS = new Map<string, Drawing>([
   ["flex-end", END],
   ["end", END],
   ["center", aligned({ top: height => MIDDLE - height / HALF })],
+  ["stretch", STRETCH],
+  ["normal", STRETCH],
+  ["self-start", START],
+  ["self-end", END],
+  ["baseline", FIRST_BASELINED],
+  ["first", FIRST_BASELINED],
+  ["last", `${aligned({ top: height => LAST_BASELINE - height })}<path d="M2 ${LAST_BASELINE} H14" ${FAINT}/>`],
   [
-    "stretch",
-    aligned({
-      top: () => TOP_PAD,
-      isStretched: true
-    })
-  ],
-  ["baseline", `${aligned({ top: height => BASELINE - height })}<path d="M2 ${BASELINE} H14" ${FAINT}/>`]
+    "anchor-center",
+    `<path d="M1.5 8 H14.5" ${FAINT}/>${ANCHOR}${rect({
+      x: 2.5,
+      y: 5.5,
+      width: 6,
+      height: 5
+    })}`
+  ]
 ]);
 
 /** The values of `background-repeat`: the tiles of an image across a box. */
@@ -455,7 +293,8 @@ export const TEXT_ALIGNS = new Map<string, Drawing>([
   ["right", '<path d="M2 3 H14 M6 6.5 H14 M3 10 H14 M8 13.5 H14"/>'],
   ["end", '<path d="M2 3 H14 M6 6.5 H14 M3 10 H14 M8 13.5 H14"/>'],
   ["center", '<path d="M2 3 H14 M4 6.5 H12 M2.5 10 H13.5 M5 13.5 H11"/>'],
-  ["justify", '<path d="M2 3 H14 M2 6.5 H14 M2 10 H14 M2 13.5 H9"/>']
+  ["justify", '<path d="M2 3 H14 M2 6.5 H14 M2 10 H14 M2 13.5 H9"/>'],
+  ["match-parent", `${FRAME}<path d="M4 4.5 H12 M4 8 H10 M4 11.5 H11"/>`]
 ]);
 
 /** The values of `text-overflow`: a line that is cut off, or cut off with dots. */
