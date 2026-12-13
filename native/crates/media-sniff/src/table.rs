@@ -77,8 +77,9 @@ pub const IMAGE_BRANDS: &[&[u8]] = &[b"mif1", b"msf1"];
 /// What an image-brand file is when no compatible brand says.
 pub const IMAGE_BRAND_FALLBACK: MediaKind = MediaKind::Heic;
 
-/// The start of an ICO file; the byte at [`ICO_COUNT_AT`] is the number of pictures, above zero.
-pub const ICO_MAGIC: &[u8] = &[0, 0, 1, 0];
+/// The start of an ICO file (type 1) or a CUR cursor (type 2); the byte at [`ICO_COUNT_AT`] is the
+/// number of pictures, above zero.
+pub const ICO_MAGICS: &[&[u8]] = &[&[0, 0, 1, 0], &[0, 0, 2, 0]];
 /// Where an ICO file counts its pictures.
 pub const ICO_COUNT_AT: usize = 4;
 

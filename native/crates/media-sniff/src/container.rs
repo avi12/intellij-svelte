@@ -5,7 +5,7 @@ use crate::kind::MediaKind;
 use crate::table::{
     BMP_MAGIC, BMP_MIN_LEN, BMP_RESERVED_AT, BMP_RESERVED_LEN, BOX_SIZE_LEN, BRANDS, BRAND_LEN,
     EBML_MAGIC, EBML_WEBM_DOCTYPE, EBML_WINDOW, FTYP_BRANDS_AT, FTYP_MAJOR_AT, FTYP_TYPE,
-    ICO_COUNT_AT, ICO_MAGIC, IMAGE_BRANDS, IMAGE_BRAND_FALLBACK, PREFIXES, RIFF_FORMS,
+    ICO_COUNT_AT, ICO_MAGICS, IMAGE_BRANDS, IMAGE_BRAND_FALLBACK, PREFIXES, RIFF_FORMS,
     RIFF_FORM_AT, RIFF_FORM_END, RIFF_MAGIC,
 };
 
@@ -23,8 +23,8 @@ pub(crate) fn sniff_container(head: &[u8]) -> Option<MediaKind> {
     if has_ftyp {
         return ftyp(head);
     }
-    let is_ico =
-        head.starts_with(ICO_MAGIC) && head.get(ICO_COUNT_AT).is_some_and(|count| *count > 0);
+    let has_ico_magic = ICO_MAGICS.iter().any(|magic| head.starts_with(magic));
+    let is_ico = has_ico_magic && head.get(ICO_COUNT_AT).is_some_and(|count| *count > 0);
     if is_ico {
         return Some(MediaKind::Ico);
     }

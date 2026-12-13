@@ -33,6 +33,8 @@ fn recognises_the_fixed_signatures() {
     assert_eq!(kind(b"II*\0\x08\0\0\0"), Some(MediaKind::Tiff));
     assert_eq!(kind(b"OggS\0\x02"), Some(MediaKind::Ogg));
     assert_eq!(kind(&[0, 0, 1, 0, 1, 0, 16, 16]), Some(MediaKind::Ico));
+    assert_eq!(kind(&[0, 0, 2, 0, 1, 0, 16, 16]), Some(MediaKind::Ico));
+    assert_eq!(kind(&[0, 0, 3, 0, 1, 0, 16, 16]), None);
     let mut bmp = b"BM\x36\0\0\0\0\0\0\0\x36\0\0\0".to_vec();
     bmp.extend_from_slice(&[0; 8]);
     assert_eq!(kind(&bmp), Some(MediaKind::Bmp));
