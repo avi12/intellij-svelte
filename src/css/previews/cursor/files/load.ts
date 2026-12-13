@@ -4,6 +4,7 @@ import { extname } from "node:path";
 import { decodeAnimatedCursor, decodeIcon } from "#src/css/previews/cursor/files/ico.js";
 import { decodePng, encodePng, isPng } from "#src/css/previews/cursor/files/png.js";
 import type { Raster } from "#src/css/previews/cursor/files/png.js";
+import { noteFileRead } from "#src/ide/media/file-reads.js";
 
 /** What a cursor file shows: a picture (`png` base64, or `svg` source) and its facts. */
 export interface CursorFile {
@@ -91,6 +92,7 @@ function fileOf({ bytes, extension, length }: { bytes: Buffer; extension: string
  * @returns The picture and what is known of it, or undefined.
  */
 export async function loadCursorFile(path: string) {
+  noteFileRead(path);
   try {
     const { mtimeMs } = await stat(path);
     const known = cache.get(path);

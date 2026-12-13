@@ -2,6 +2,7 @@ import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
 import type { CompletionOptions } from "#src/pipeline/kinds/language/completion/completion.js";
 import { CompletionMessageType, completionResultSchema } from "#src/protocol/areas/language/completion/completion.js";
+import { ProviderKind } from "#src/protocol/areas/language/document/providers.js";
 
 import { shareImages } from "./completion-images.ts";
 
@@ -25,7 +26,11 @@ export function completionFeature(providers: Readonly<Record<string, Pick<Comple
   return ({ link, connected }: PluginFeatureContext) => {
     const answer = createProviderRunner({
       kind: "completion",
-      providers
+      providers,
+      media: {
+        link,
+        refresh: ProviderKind.COMPLETION
+      }
     });
     return link.onMessage(CompletionMessageType.COMPLETE, async ({ data: { provider, ...position } }) => {
       await connected;
@@ -57,6 +62,7 @@ export function completionFeature(providers: Readonly<Record<string, Pick<Comple
           items: [],
           images: {}
         },
+        scope: position.path,
         call: ({ run }) => run(position)
       });
     });

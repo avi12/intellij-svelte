@@ -140,7 +140,11 @@ export function previewsFeature(providers: Readonly<Record<string, EditorPreview
   return ({ link, connected }: PluginFeatureContext) => {
     const answer = createProviderRunner({
       kind: "previews",
-      providers
+      providers,
+      media: {
+        link,
+        refresh: ProviderKind.PREVIEWS
+      }
     });
     const attached = new Map<string, AttachedProvider>();
 
@@ -178,6 +182,7 @@ export function previewsFeature(providers: Readonly<Record<string, EditorPreview
         provider,
         schema: previewItemsSchema,
         fallback: [],
+        scope: document.path,
         call: () => found?.itemsOf(document) ?? []
       });
     });

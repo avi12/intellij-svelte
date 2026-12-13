@@ -1,6 +1,11 @@
 import { z } from "zod";
 
+import { collectFileReads } from "#src/ide/media/file-reads.js";
 import { errorText } from "#src/lib/errors.js";
+import type { ProviderKind } from "#src/protocol/areas/language/document/providers.js";
+import type { IdeLink } from "#src/protocol/link.js";
+
+import { mediaWatchOf } from "./media-watch/for-link.ts";
 
 const PROVIDER_TIMEOUT_MS = 10_000;
 
@@ -34,11 +39,20 @@ async function withTimeout({ work, timeoutMs }: { work: () => unknown; timeoutMs
 export function createProviderRunner<Provider>({
   kind,
   providers,
-  timeoutMs = PROVIDER_TIMEOUT_MS
+  timeoutMs = PROVIDER_TIMEOUT_MS,
+  media
 }: {
   kind: string;
   providers: Readonly<Record<string, Provider>>;
   timeoutMs?: number;
+  /**
+   * Watches the files an answer reads (a picture, a video) and has the host ask this kind again when one changes:
+   * the link to tell, and the kind of the host to refresh. Left out, nothing is watched.
+   */
+  media?: {
+    link: IdeLink;
+    refresh: ProviderKind;
+  };
 }) {
   const reported = new Set<string>();
 
@@ -55,9 +69,12 @@ export function createProviderRunner<Provider>({
     provider,
     schema,
     fallback,
-    call
+    call,
+    scope
   }: {
     provider: string;
+    /** The path of the document the question is about: the answer's files are watched while its editor is open. */
+    scope?: string | undefined;
     schema: Schema;
     fallback: z.output<Schema>;
     call(provider: Provider): unknown;
@@ -71,14 +88,31 @@ export function createProviderRunner<Provider>({
       return fallback;
     }
 
+    const watched =
+      media === undefined
+        ? undefined
+        : {
+            watch: mediaWatchOf(media.link),
+            key: {
+              kind: media.refresh,
+              provider,
+              scope
+            }
+          };
+    const { result, files } = collectFileReads(() =>
+      withTimeout({
+        work: () => call(found),
+        timeoutMs
+      })
+    );
     try {
-      const parsed = schema.safeParse(
-        await withTimeout({
-          work: () => call(found),
-          timeoutMs
-        })
-      );
+      const parsed = schema.safeParse(await result);
       if (parsed.success) {
+        watched?.watch.record({
+          key: watched.key,
+          files,
+          answer: parsed.data
+        });
         return parsed.data;
       }
 
@@ -93,6 +127,12 @@ export function createProviderRunner<Provider>({
       });
     }
 
-    return fallback;
+    // A file that is there but did not read well is half written: what the provider last answered stays until it does
+    const kept = watched?.watch.retain({
+      key: watched.key,
+      files
+    });
+    const keptAnswer = schema.safeParse(kept?.value);
+    return kept !== undefined && keptAnswer.success ? keptAnswer.data : fallback;
   };
 }

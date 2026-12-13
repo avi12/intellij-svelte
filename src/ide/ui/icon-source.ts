@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { noteFileRead } from "#src/ide/media/file-reads.js";
 import { publicPath } from "#src/ide/public-files.js";
 import { SNIFF_BYTES, sniffMime } from "#src/native-addon/sniff.js";
 
@@ -61,6 +62,7 @@ export function readIconSource(icon: string) {
     throw new Error(notAnImage(icon));
   }
 
+  noteFileRead(file);
   const bytes = readFileSync(file);
   const mime = sniffMime(bytes.subarray(0, SNIFF_BYTES));
   if (mime === null) {

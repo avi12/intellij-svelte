@@ -7,6 +7,7 @@ import { toGutterMark } from "#src/ide/editor/gutter/gutter-icon.js";
 import { lineMarkerInputSchema, markerIcon } from "#src/ide/editor/gutter/line-marker.js";
 import type { MarkersOptions } from "#src/pipeline/kinds/editor/line-markers.js";
 import { LineMarkersMessageType } from "#src/protocol/areas/editor/markers/line-markers.js";
+import { ProviderKind } from "#src/protocol/areas/language/document/providers.js";
 
 const answerSchema = z.preprocess(value => value ?? [], z.array(lineMarkerInputSchema));
 
@@ -23,7 +24,11 @@ export function markersFeature(providers: Readonly<Record<string, Pick<MarkersOp
   return ({ link, connected }: PluginFeatureContext) => {
     const answer = createProviderRunner({
       kind: "markers",
-      providers
+      providers,
+      media: {
+        link,
+        refresh: ProviderKind.MARKERS
+      }
     });
     return link.onMessage(LineMarkersMessageType.LINE_MARKERS, async ({ data: { provider, ...document } }) => {
       await connected;
@@ -31,6 +36,7 @@ export function markersFeature(providers: Readonly<Record<string, Pick<MarkersOp
         provider,
         schema: answerSchema,
         fallback: [],
+        scope: document.path,
         call: ({ run }) => run(document)
       });
       const keep = trackGutterClicks(`markers:${provider}:${document.path}`);

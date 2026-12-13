@@ -1,6 +1,7 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
 import type { InlaysOptions } from "#src/pipeline/kinds/language/insight/inlays.js";
+import { ProviderKind } from "#src/protocol/areas/language/document/providers.js";
 import { InlaysMessageType, inlaysSchema } from "#src/protocol/areas/language/insight/inlays.js";
 
 /**
@@ -13,7 +14,11 @@ export function inlaysFeature(providers: Readonly<Record<string, Pick<InlaysOpti
   return ({ link, connected }: PluginFeatureContext) => {
     const answer = createProviderRunner({
       kind: "inlays",
-      providers
+      providers,
+      media: {
+        link,
+        refresh: ProviderKind.INLAYS
+      }
     });
     return link.onMessage(InlaysMessageType.INLAYS, async ({ data: { provider, ...document } }) => {
       await connected;
@@ -21,6 +26,7 @@ export function inlaysFeature(providers: Readonly<Record<string, Pick<InlaysOpti
         provider,
         schema: inlaysSchema,
         fallback: [],
+        scope: document.path,
         call: ({ run }) => run(document)
       });
     });

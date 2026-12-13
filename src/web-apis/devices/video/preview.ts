@@ -1,6 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { noteFileRead } from "#src/ide/media/file-reads.js";
 import { publicPath } from "#src/ide/public-files.js";
 import { videoThumbnailSchema } from "#src/web-apis/devices/addon/exports.js";
 import { devicesAddon } from "#src/web-apis/devices/addon/load.js";
@@ -72,6 +73,7 @@ export async function videoPreview(file: string, options: VideoPreviewOptions = 
   const { size = DEFAULT_SIZE } = options;
   const seconds = options.at ?? 0;
   const resolved = filePath(file);
+  noteFileRead(resolved);
   const thumbnail = videoThumbnailSchema.parse(
     await settleAddon(() => devicesAddon().videoThumbnail(resolved, Math.round(seconds * MILLIS_PER_SECOND), size))
   );
