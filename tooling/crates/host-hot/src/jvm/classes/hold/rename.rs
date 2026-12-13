@@ -7,40 +7,67 @@ use crate::jvm::classes::fields::{
 };
 use crate::jvm::classes::hold::classes_of;
 use crate::jvm::classes::jar::{class_name, Entries};
-use crate::jvm::classes::parse::{Class, Member, ACC_FINAL, ACC_STATIC};
+use crate::jvm::classes::parse::{Class, Member, ACC_ENUM, ACC_FINAL, ACC_STATIC};
 use crate::jvm::classes::version::{current_renames, rename_all, source_name, Renames};
 
 const CONTRIBUTIONS_FILE: &str = "intellij-svelte-dev.json";
 
-/// Why `class` holds something a class of another name would not: only a constant, and a Kotlin
-/// object's own instance, are the same in both. `is_static_only` asks for what the class itself
-/// holds, and not its instances.
-fn state<'a>(name: &str, class: &'a Class, is_static_only: bool) -> Option<&'a str> {
-    let own = format!("L{name};");
+/// Why `class` holds something a class of another name would not: what its objects hold. What
+/// the class itself holds is never a reason: the new class runs its static initializer, so each of
+/// its static fields starts over, and [`restarted`] names them for the console. `is_static_only`
+/// asks for what the class itself holds, and not its instances.
+fn state(class: &Class, is_static_only: bool) -> Option<&str> {
+    // Living objects hold an enum's constants, which a new class would make again as others
+    let is_enum = class.shape.access & ACC_ENUM != 0;
+    if is_enum {
+        return class
+            .shape
+            .members
+            .iter()
+            .find(|(member, access)| *access & ACC_ENUM != 0 && !member.descriptor.starts_with('('))
+            .map(|(member, _)| member.name.as_str());
+    }
+    if is_static_only {
+        return None;
+    }
     let moved = class
         .declared
         .iter()
         .flatten()
-        .find_map(|(member, _)| (!is_static_only).then_some(member.name.as_str()));
+        .map(|(member, _)| member.name.as_str())
+        .next();
     let kept = class.shape.members.iter().find_map(|(member, access)| {
         // The one field the rewrite adds holds only what `declared` lists
-        let is_the_state = member.name == STATE_FIELD;
-        if is_the_state {
-            return None;
-        }
-        let is_method = member.descriptor.starts_with('(');
-        let is_static = access & ACC_STATIC != 0;
-        let is_skipped = is_method
-            || is_derived(&member.name, &member.descriptor)
-            || (is_static_only && !is_static);
-        let is_constant_type =
-            !member.descriptor.starts_with(['L', '[']) || member.descriptor == "Ljava/lang/String;";
-        let is_same_in_both = is_static
-            && access & ACC_FINAL != 0
-            && (is_constant_type || member.descriptor == own || is_nested_singleton(name, member));
-        (!is_skipped && !is_same_in_both).then_some(member.name.as_str())
+        let is_skipped = member.name == STATE_FIELD
+            || member.descriptor.starts_with('(')
+            || access & ACC_STATIC != 0
+            || is_derived(&member.name, &member.descriptor);
+        (!is_skipped).then_some(member.name.as_str())
     });
     kept.or(moved)
+}
+
+/// The static fields of `class` whose values start over when it comes under a new name: all but
+/// constants, what is derived again, and the one instance of a Kotlin object or companion, which
+/// the new class makes anew.
+pub(super) fn restarted<'a>(name: &str, class: &'a Class) -> Vec<&'a str> {
+    let own = format!("L{name};");
+    class
+        .shape
+        .members
+        .iter()
+        .filter(|(member, access)| {
+            let is_static_field = **access & ACC_STATIC != 0 && !member.descriptor.starts_with('(');
+            let is_constant_type = !member.descriptor.starts_with(['L', '['])
+                || member.descriptor == "Ljava/lang/String;";
+            let is_same_in_both = **access & ACC_FINAL != 0
+                && (is_constant_type
+                    || member.descriptor == own
+                    || is_nested_singleton(name, member));
+            is_static_field && !is_same_in_both && !is_derived(&member.name, &member.descriptor)
+        })
+        .map(|(member, _)| member.name.as_str())
+        .collect()
 }
 
 /// Whether a field holds the one instance of a class nested with its own, as a Kotlin companion
@@ -76,7 +103,7 @@ pub(super) fn kept_by<'a>(
         .iter()
         // What the rewrite wrote holds nothing of the plugin's
         .filter(|(found, _)| outermost(found) == moved && !found.contains(GENERATED_MARK))
-        .find_map(|(found, class)| state(found, class, *found != name))
+        .find_map(|(found, class)| state(class, *found != name))
 }
 
 /// The rebuilt jar as it would be handed over: renamed, and for a development run that holds

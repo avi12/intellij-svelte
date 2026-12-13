@@ -4,6 +4,7 @@
 //! append it to the enum's values. A table Kotlin builds for a `when` over the enum is as long as
 //! the values were when it was made, so it comes as a new class.
 
+use crate::jvm::classes::parse::ACC_ENUM;
 use std::collections::hash_map::DefaultHasher;
 use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{Hash as _, Hasher as _};
@@ -21,7 +22,6 @@ use crate::jvm::classes::parse::{parse, rewrite_texts};
 
 const OPERAND_LENGTH: usize = 2;
 
-const ACC_ENUM: u16 = 0x4000;
 /// What Kotlin ends the name of a `when` table's class with.
 const TABLES_SUFFIX: &str = "$WhenMappings";
 

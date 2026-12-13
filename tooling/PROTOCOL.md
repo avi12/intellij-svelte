@@ -356,7 +356,10 @@ rewritten, and `--no-hot-fields` turns the rewrite off.
   `hashCode`, records, enums), what the compiler makes for a lambda or a coroutine, an object a constructor added during
   the run made, and objects made before the IDE ran a build that reports them. An `object`'s new `init` statement is in
   its class initializer, and never runs
-- An added `const val` is left out of the class, whose users hold the value; other added static fields still wait
+- An added `const val` is left out of the class, whose users hold the value. What a class itself holds (its static
+  fields) never holds it: a reshaped class that does not move them comes under a new name, its class initializer runs
+  again, and `dev` names the static fields that start over (`hold/rename.rs`, `restarted`). Only what its objects hold,
+  and an enum's constants, keep a class from a new name
 - An enum that runs may gain constants (`fields/enums.rs`, runtime `HotEnum`). Each added one is kept in a slot, as a
   late static field is. `values`, `valueOf`, `entries` and every read of it first append it to the enum's values, with the
   next ordinal whatever the sources' order is, so the constants that live keep theirs. Each `$WhenMappings` table over

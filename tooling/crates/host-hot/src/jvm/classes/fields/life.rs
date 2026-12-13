@@ -7,9 +7,9 @@ use crate::jvm::classes::fields::bytecode::frames;
 use crate::jvm::classes::fields::bytecode::instructions::{decode, opcodes, Code};
 use crate::jvm::classes::fields::initial::{after_super, code_of};
 use crate::jvm::classes::fields::names;
+use crate::jvm::classes::parse::ACC_ENUM;
 
 const ACC_SYNTHETIC: u16 = 0x1000;
-const ACC_ENUM: u16 = 0x4000;
 /// The superclasses of what the compiler makes for a lambda, a reference or a coroutine.
 const COMPILER_PARENTS: [&str; 2] = ["kotlin/jvm/internal/", "kotlin/coroutines/jvm/internal/"];
 const RECORD: &str = "java/lang/Record";

@@ -15,6 +15,8 @@ pub(super) const ACC_PRIVATE: u16 = 0x0002;
 pub(super) const ACC_PROTECTED: u16 = 0x0004;
 pub(super) const ACC_STATIC: u16 = 0x0008;
 pub(super) const ACC_FINAL: u16 = 0x0010;
+/// Set on an enum and on its constants.
+pub(super) const ACC_ENUM: u16 = 0x4000;
 pub(super) const ACC_INTERFACE: u16 = 0x0200;
 pub(super) const ACC_ABSTRACT: u16 = 0x0400;
 /// The attributes redefinition refuses to see changed.

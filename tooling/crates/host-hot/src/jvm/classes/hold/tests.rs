@@ -1,6 +1,6 @@
 use crate::jvm::classes::fields;
 use crate::jvm::classes::fixture::{class_file, Source, CONSTANT};
-use crate::jvm::classes::hold::rename::kept_by;
+use crate::jvm::classes::hold::rename::{kept_by, restarted};
 use crate::jvm::classes::hold::*;
 use crate::jvm::classes::parse::{Class, Member, ACC_FINAL, ACC_PRIVATE, ACC_STATIC};
 
@@ -200,10 +200,16 @@ fn an_added_constant_is_left_out_of_the_swapped_class() {
 }
 
 #[test]
-fn a_removed_static_field_that_is_no_constant_still_waits() {
+fn a_removed_static_field_comes_under_a_new_name_and_its_static_state_starts_over() {
     let before = &[("cache", ACC_STATIC), ("gone", ACC_STATIC)];
     for (_, found) in split_fields(before, &[("cache", ACC_STATIC)]) {
-        assert!(found.held.contains_key("p.A"), "{:?}", found.held);
+        assert!(found.held.is_empty(), "{:?}", found.held);
+        let said = "A comes under a new name, so its static fields cache, gone start over";
+        assert!(
+            found.notes.iter().any(|note| note.contains(said)),
+            "{:?}",
+            found.notes
+        );
     }
 }
 
@@ -265,7 +271,7 @@ fn with_member(name: &str, descriptor: &str, access: u16) -> Class {
 }
 
 #[test]
-fn the_one_instance_of_a_nested_class_is_no_state_of_its_owner_and_another_class_is() {
+fn static_state_holds_nothing_and_only_what_is_no_singleton_starts_over() {
     let own = ACC_STATIC | ACC_FINAL;
     let mut running = BTreeMap::from([
         (
@@ -276,10 +282,8 @@ fn the_one_instance_of_a_nested_class_is_no_state_of_its_owner_and_another_class
     ]);
     assert_eq!(kept_by("p/I$$v1", &running, &BTreeSet::new()), None);
     running.insert("p/I$$v1", with_member("shared", "Lp/Other;", own));
-    assert_eq!(
-        kept_by("p/I$$v1", &running, &BTreeSet::new()),
-        Some("shared")
-    );
+    assert_eq!(kept_by("p/I$$v1", &running, &BTreeSet::new()), None);
+    assert_eq!(restarted("p/I$$v1", &running["p/I$$v1"]), ["shared"]);
 }
 
 #[test]
@@ -304,7 +308,7 @@ fn a_lazy_delegate_and_the_array_of_delegated_properties_hold_nothing_a_new_clas
 }
 
 #[test]
-fn a_delegate_that_keeps_a_value_of_its_own_still_holds_the_class() {
+fn a_static_delegate_that_keeps_a_value_of_its_own_starts_over() {
     let own = ACC_STATIC | ACC_FINAL | ACC_PRIVATE;
     let running = BTreeMap::from([(
         "p/A",
@@ -314,10 +318,8 @@ fn a_delegate_that_keeps_a_value_of_its_own_still_holds_the_class() {
             own,
         ),
     )]);
-    assert_eq!(
-        kept_by("p/A", &running, &BTreeSet::new()),
-        Some("level$delegate")
-    );
+    assert_eq!(kept_by("p/A", &running, &BTreeSet::new()), None);
+    assert_eq!(restarted("p/A", &running["p/A"]), ["level$delegate"]);
 }
 
 #[test]

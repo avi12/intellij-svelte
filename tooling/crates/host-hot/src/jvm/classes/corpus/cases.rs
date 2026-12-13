@@ -155,6 +155,41 @@ fun use(d: D) = d.a + d.b")],
             "object Console { private val exchange by lazy { System.getProperty(\"x\") }\n fun say(line: String) = appendTo(\"f\", line)\n fun appendTo(name: String, line: String) = exchange + name + line }",
         )],
     ),
+    Case {
+        name: "an object with a logger renames its lazy property (DevConsole)",
+        platform: &[],
+        before: &[(
+            "a.kt",
+            "object Console { private val log = StringBuilder()
+ private val file by lazy { System.getProperty(\"x\") }
+ fun say(line: String) { log.append(file + line) } }",
+        )],
+        after: &[(
+            "a.kt",
+            "object Console { private val log = StringBuilder()
+ private val exchange by lazy { System.getProperty(\"x\") }
+ fun say(line: String) = appendTo(\"f\", line)
+ fun appendTo(name: String, line: String) { log.append(exchange + name + line) } }",
+        )],
+        outcome: Outcome::Live,
+    },
+    Case {
+        name: "a companion with state loses its lazy properties (ActionRule, ActionIcons)",
+        platform: &[],
+        before: &[(
+            "a.kt",
+            "class R { companion object { private val seen = mutableListOf<Int>()
+ val all by lazy { listOf(1) }
+ val declared by lazy { listOf(2) }
+ fun f() = all.size + declared.size + seen.size } }",
+        )],
+        after: &[(
+            "a.kt",
+            "class R { companion object { private val seen = mutableListOf<Int>()
+ fun f() = seen.size } }",
+        )],
+        outcome: Outcome::Live,
+    },
     live(
         "a companion loses its lazy property",
         &[(

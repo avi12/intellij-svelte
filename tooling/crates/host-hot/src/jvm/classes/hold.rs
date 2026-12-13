@@ -2,21 +2,20 @@
 //! waits for its restart. The JVM is never asked to reshape a class: enhanced redefinition has
 //! crashed the IDE.
 
+use crate::jvm::classes::parse::ACC_ENUM;
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::jvm::classes::anonymous::align;
 use crate::jvm::classes::fields::{PlatformOverride, GENERATED_MARK};
-use crate::jvm::classes::hold::rename::{contributed, dotted, kept_by, versioned};
+use crate::jvm::classes::hold::rename::{contributed, dotted, kept_by, restarted, versioned};
 use crate::jvm::classes::jar::{class_name, Entries};
 use crate::jvm::classes::parse::behaviour::behaviour;
 use crate::jvm::classes::parse::{
     parse, Class, Member, ACC_ABSTRACT, ACC_INTERFACE, ACC_PRIVATE, ACC_PROTECTED, ACC_PUBLIC,
     ACC_STATIC,
 };
-use crate::jvm::classes::version::current_renames;
+use crate::jvm::classes::version::{current_renames, source_name, Renames};
 
-/// Set on an enum and on its constants.
-const ACC_ENUM: u16 = 0x4000;
 /// Why the JVM takes no reshaped enum: the class initializer makes the constants once.
 const ENUM_REASON: &str = "is an enum, whose constants the class initializer makes once: removing one or changing a constructor takes a restart";
 
@@ -242,6 +241,34 @@ fn keep_running_where_only_lines_moved(running: &Entries, rewritten: &mut Entrie
     }
 }
 
+/// A note for each class that comes under a new name with static fields whose values start over.
+fn restarted_notes<'a>(
+    plugin: &'a Plugin<'_>,
+    versions: &'a Renames,
+    running: &'a Entries,
+) -> impl Iterator<Item = String> + 'a {
+    let before = current_renames(running);
+    let renamed: BTreeSet<String> = versions
+        .changed_since(&before)
+        .filter(|(_, to)| !plugin.held.contains_key(to.as_str()))
+        .map(|(from, _)| from.to_owned())
+        .collect();
+    plugin
+        .running
+        .iter()
+        .filter(move |(name, _)| renamed.contains(source_name(name)))
+        .filter_map(|(name, class)| {
+            let fields = restarted(name, class);
+            (!fields.is_empty()).then(|| {
+                format!(
+                    "{} comes under a new name, so its static fields {} start over from their initializers",
+                    simple(source_name(name)),
+                    fields.join(", ")
+                )
+            })
+        })
+}
+
 /// `running` is the jar the JVM's classes come from, and `built` the one just built.
 pub(crate) fn split(running: &Entries, built: &Entries, is_hot_fields: bool) -> Split {
     let built = &align(running, built);
@@ -314,11 +341,13 @@ pub(crate) fn split(running: &Entries, built: &Entries, is_hot_fields: bool) -> 
         .filter(|(_, to)| !plugin.held.contains_key(to.as_str()))
         .map(|(from, to)| (dotted(from), dotted(&to)))
         .collect();
+    let mut notes = candidate.notes;
+    notes.extend(restarted_notes(&plugin, &versions, running));
     Split {
         merged: merge(running, &rewritten, &plugin.held),
         swapped: changed.len() - plugin.held.len(),
         renewed,
-        notes: candidate.notes,
+        notes,
         platform: platform
             .into_iter()
             .filter(|found| !plugin.held.contains_key(found.root.as_str()))

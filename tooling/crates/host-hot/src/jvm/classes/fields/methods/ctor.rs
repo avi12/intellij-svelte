@@ -7,6 +7,7 @@
 mod make;
 mod scan;
 
+use crate::jvm::classes::parse::ACC_ENUM;
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::jvm::classes::fields::bytecode::class_file::{ClassFile, Reference};
@@ -25,7 +26,6 @@ use scan::{layout, scan, Construction, Layout};
 pub(super) const INITIALIZER: &str = "<init>";
 /// The one method of a factory class.
 const MAKE: &str = "make";
-const ACC_ENUM: u16 = 0x4000;
 /// The bytes of a `new` and of an `invokespecial`.
 const NEW_LENGTH: usize = 3;
 const CALL_LENGTH: usize = 3;
