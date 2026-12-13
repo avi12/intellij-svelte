@@ -2,8 +2,9 @@
 
 use std::fmt;
 use std::path::Path;
+use std::sync::Arc;
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::error::{Error, Result};
 
@@ -40,9 +41,21 @@ impl Query {
 
 /// An absolute file path written with forward slashes, with the import's query after it, if it
 /// had one: `?raw` and `?url` are the server's to answer, any other is the host's compiler's.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(transparent)]
-pub struct ModuleId(String);
+/// The text is shared, so a clone of an id costs no copy of it.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct ModuleId(Arc<str>);
+
+impl Serialize for ModuleId {
+    fn serialize<S: Serializer>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error> {
+        serializer.serialize_str(&self.0)
+    }
+}
+
+impl<'de> Deserialize<'de> for ModuleId {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> std::result::Result<Self, D::Error> {
+        String::deserialize(deserializer).map(|text| Self(text.into()))
+    }
+}
 
 impl ModuleId {
     /// The id of a file.
@@ -54,17 +67,22 @@ impl ModuleId {
         let Some(text) = path.to_str() else {
             return Err(Error::ModulePath(path.to_path_buf()));
         };
-        Ok(Self(text.replace('\\', "/")))
+        Ok(Self(text.replace('\\', "/").into()))
     }
 
     /// The id with the query of an import, which may start with `?`.
-    pub(crate) fn with_query(mut self, query: Option<&str>) -> Self {
+    pub(crate) fn with_query(self, query: Option<&str>) -> Self {
         let query = query.map(|text| text.trim_start_matches(QUERY_START));
-        if let Some(query) = query.filter(|text| !text.is_empty()) {
-            self.0.push(QUERY_START);
-            self.0.push_str(query);
-        }
-        self
+        let Some(query) = query.filter(|text| !text.is_empty()) else {
+            return self;
+        };
+        Self(format!("{}{QUERY_START}{query}", self.0).into())
+    }
+
+    /// Whether both ids hold one shared text, not two equal ones.
+    #[cfg(test)]
+    pub(crate) fn shares_text_with(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
     }
 
     /// The id as text.
@@ -112,7 +130,7 @@ impl ModuleId {
     /// Whether this is `ancestor` itself, with or without a query, or a file under it.
     pub(crate) fn is_within(&self, ancestor: &Self) -> bool {
         self.0
-            .strip_prefix(&ancestor.0)
+            .strip_prefix(&*ancestor.0)
             .is_some_and(|rest| rest.is_empty() || rest.starts_with(['/', QUERY_START]))
     }
 }

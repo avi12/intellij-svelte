@@ -43,17 +43,23 @@ impl Inputs {
                 self.files.remove(gone);
             }
         }
-        for file in &files {
+        // A compiler names the same files for many modules: each is kept as the id already known,
+        // so the text of a path is held once however many modules are made from it
+        let mut shared = Vec::with_capacity(files.len());
+        for file in files {
+            let known = self.files.get_key_value(&file).map(|(id, _)| id.clone());
+            let file = known.unwrap_or(file);
             let input = self.files.entry(file.clone()).or_default();
             if !input.modules.contains(module) {
                 input.modules.push(module.clone());
             }
             if input.seen.is_none() {
-                input.seen = read_digest(file);
+                input.seen = read_digest(&file);
             }
+            shared.push(file);
         }
-        if !files.is_empty() {
-            self.made_from.insert(module.clone(), files);
+        if !shared.is_empty() {
+            self.made_from.insert(module.clone(), shared);
         }
     }
 
@@ -69,5 +75,42 @@ impl Inputs {
         }
         input.seen = now;
         input.modules.clone()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    use crate::files::store::inputs::Inputs;
+    use crate::module_id::ModuleId;
+
+    fn id(path: &str) -> ModuleId {
+        ModuleId::from_path(Path::new(path)).unwrap()
+    }
+
+    #[test]
+    fn a_file_many_modules_are_made_from_is_held_once() {
+        const MODULES: usize = 50;
+        let files = ["C:/p/a.ts", "C:/p/b.ts", "C:/p/c.ts"];
+        let mut inputs = Inputs::default();
+        for i in 0..MODULES {
+            let module = id(&format!("C:/p/m{i}.svelte"));
+            // Each answer names its inputs anew, as the host's messages do
+            inputs.set(&module, files.iter().map(|file| id(file)).collect());
+            inputs.set(&module, files.iter().map(|file| id(file)).collect());
+        }
+        let first = &inputs.made_from[&id("C:/p/m0.svelte")];
+        for named in inputs.made_from.values() {
+            assert!(named
+                .iter()
+                .zip(first)
+                .all(|(one, other)| one.shares_text_with(other)));
+        }
+        for (file, input) in &inputs.files {
+            assert!(first.iter().any(|known| known.shares_text_with(file)));
+            assert_eq!(input.modules.len(), MODULES);
+        }
+        assert_eq!(inputs.files.len(), files.len());
     }
 }
