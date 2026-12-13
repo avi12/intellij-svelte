@@ -13,9 +13,10 @@ import kotlin.math.roundToInt
 /** Draws one of the app's pictures inside a line, centred on it and never taller than it. */
 internal class ImageInlayRenderer(
   override val item: InlayItem,
-  image: ImageSource
+  private val image: ImageSource
 ) : AppInlayRenderer {
-  private val icon = ImageIcons.icon(image, item.width, item.height)
+  // Fetched at each use, never kept: a drawing made before a scheme switch or a swap is not drawn after it
+  private val icon get() = ImageIcons.icon(image, item.width, item.height)
 
   override fun calcWidthInPixels(inlay: Inlay<*>): Int =
     (icon.iconWidth * fit(inlay)).roundToInt().coerceAtLeast(1) + 2 * JBUI.scale(MARGIN)

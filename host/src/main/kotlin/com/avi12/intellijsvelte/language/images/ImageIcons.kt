@@ -30,6 +30,12 @@ internal object ImageIcons {
   private val decoded = Collections.synchronizedMap(RecentMap<ImageSource, Drawing>(REMEMBERED))
   private val texts = Collections.synchronizedMap(RecentMap<ImageSource, Drawing>(REMEMBERED_TEXTS))
 
+  /** Drops every drawing kept: the next draw decodes again, so none outlives the scheme it was made under. */
+  fun forget() {
+    decoded.clear()
+    texts.clear()
+  }
+
   fun icon(
     source: ImageSource,
     width: Float,
@@ -115,7 +121,7 @@ internal class VectorDrawing(
   @Volatile
   private var colored: Pair<Color, SVGDocument?>? = null
 
-  private val usesCurrentColor = source.contains("currentColor", ignoreCase = true)
+  private val hasCurrentColor = source.contains("currentColor", ignoreCase = true)
 
   private fun documentFor(color: Color): SVGDocument? {
     colored?.takeIf { it.first == color }?.let { return it.second }
@@ -134,7 +140,12 @@ internal class VectorDrawing(
     if (!hasSize) {
       return
     }
-    val document = if (usesCurrentColor) documentFor(foreground()) ?: return else natural
+    val document =
+      if (hasCurrentColor) {
+        documentFor(foreground()) ?: return
+      } else {
+        natural
+      }
     graphics.scale((width / this.width).toDouble(), (height / this.height).toDouble())
     document.render(component, graphics, ViewBox(0f, 0f, this.width, this.height))
   }

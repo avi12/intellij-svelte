@@ -8,6 +8,7 @@ import com.avi12.intellijsvelte.ide.IdeQueue
 import com.avi12.intellijsvelte.ide.SessionResources
 import com.avi12.intellijsvelte.ide.appearance.EnvironmentReporter
 import com.avi12.intellijsvelte.ide.appearance.ThemeWatcher
+import com.avi12.intellijsvelte.ide.appearance.refreshPreviewsForTheme
 import com.avi12.intellijsvelte.ide.appearance.themePayload
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.language.providers.ProviderChanges
@@ -99,6 +100,7 @@ class HostService(
     ThemeWatcher(this) {
       send(MessageType.THEME_CHANGED, themePayload())
       environment.report()
+      refreshPreviewsForTheme()
     }
   }
 
