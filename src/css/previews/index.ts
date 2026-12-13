@@ -3,7 +3,7 @@ import { definedCursors } from "#src/css/previews/cursor/custom-cursors.js";
 import type { CustomCursor } from "#src/css/previews/cursor/custom-cursors.js";
 import { cursorUrlCompletion } from "#src/css/previews/cursor/url-completion.js";
 import { iconSvg } from "#src/css/previews/drawings/svg.js";
-import { PROPERTY_PREVIEWS } from "#src/css/previews/drawings/tables.js";
+import { keywordDrawing, PROPERTY_PREVIEWS } from "#src/css/previews/drawings/tables.js";
 import { FONT_FAMILIES } from "#src/css/previews/drawings/text.js";
 import { readThemeColors } from "#src/ide/project/workspace/workspace.js";
 import type { CompletionItem } from "#src/protocol/areas/language/completion/completion.js";
@@ -85,15 +85,25 @@ function previewOf({ property, foreground }: { property: string; foreground: str
             imageId: `${property}:${label}`
           })),
           images: Object.fromEntries(
-            [...(drawings ?? [])].map(([label, drawing]) => [
-              `${property}:${label}`,
-              {
-                svg: iconSvg({
-                  drawing,
-                  foreground
-                })
-              }
-            ])
+            [...(drawings?.keys() ?? [])].flatMap(label => {
+              const drawing = keywordDrawing({
+                property,
+                keyword: label
+              });
+              return drawing === undefined
+                ? []
+                : [
+                    [
+                      `${property}:${label}`,
+                      {
+                        svg: iconSvg({
+                          drawing,
+                          foreground
+                        })
+                      }
+                    ] as const
+                  ];
+            })
           )
         };
   previews.set(key, preview);
