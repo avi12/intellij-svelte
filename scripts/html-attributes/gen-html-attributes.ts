@@ -91,6 +91,17 @@ export interface AttributeRow {
   >;
 }
 
+// Shorter than this, a description is a tag such as "(HTML5)", not a sentence
+const MIN_SENTENCE_LENGTH = 16;
+
+/** The text when it reads as a sentence; a bare tag or parenthetical counts as no description. */
+function sentenceOrNothing(text: string | undefined) {
+  const trimmed = text?.trim() ?? "";
+  const isParenthetical = trimmed.startsWith("(") && trimmed.endsWith(")");
+  const isSentence = trimmed.length >= MIN_SENTENCE_LENGTH && !isParenthetical;
+  return isSentence ? trimmed : undefined;
+}
+
 /** Plain text of a markdown description: links and emphasis lose their markup, one line. */
 function plain(markdown: string) {
   return markdown
@@ -163,11 +174,13 @@ export function htmlAttributeTable() {
       (sets.get(attribute.valueSet ?? "") ?? []).map(value => {
         const own = value.description === undefined ? undefined : firstSentence(value.description);
         const text =
-          own ??
-          bulletOf({
-            markdown,
-            value: value.name
-          }) ??
+          sentenceOrNothing(own) ??
+          sentenceOrNothing(
+            bulletOf({
+              markdown,
+              value: value.name
+            })
+          ) ??
           `The value ${value.name} of the ${attribute.name} attribute. ${description}`;
         const isInputType = tag === "input" && attribute.name === "type" && !INPUT_TYPE_PAGE_EXCLUDED.has(value.name);
         return [

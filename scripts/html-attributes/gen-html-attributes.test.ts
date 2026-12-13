@@ -14,6 +14,18 @@ test("every attribute row has a description and a documentation link", () => {
   assert.deepEqual(lacking, []);
 });
 
+// A value text shorter than this is a tag such as "(HTML5)", not a sentence
+const MIN_SENTENCE_LENGTH = 16;
+
+test("every value row has a description that is a sentence", () => {
+  const lacking = Object.entries(table).flatMap(([key, row]) =>
+    Object.entries(row.values ?? {})
+      .filter(([, value]) => value.description.trim().length < MIN_SENTENCE_LENGTH || value.description.startsWith("("))
+      .map(([value]) => `${key}=${value}`)
+  );
+  assert.deepEqual(lacking, []);
+});
+
 test("every value row has a description", () => {
   const lacking = Object.entries(table).flatMap(([key, row]) =>
     Object.entries(row.values ?? {})
