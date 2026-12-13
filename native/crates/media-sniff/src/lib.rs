@@ -8,6 +8,7 @@
 mod container;
 mod kind;
 mod svg;
+pub mod table;
 
 use std::fs::File;
 use std::io::{self, Read};

@@ -49,6 +49,33 @@ pub enum MediaKind {
 }
 
 impl MediaKind {
+    /// Every format, in declaration order.
+    pub const ALL: [Self; 17] = [
+        Self::Png,
+        Self::Jpeg,
+        Self::Gif,
+        Self::Webp,
+        Self::Bmp,
+        Self::Ico,
+        Self::Avif,
+        Self::Heic,
+        Self::Tiff,
+        Self::Svg,
+        Self::Mp4,
+        Self::Mov,
+        Self::M4v,
+        Self::Webm,
+        Self::Matroska,
+        Self::Avi,
+        Self::Ogg,
+    ];
+
+    /// The extensions that agree with this content, without the dot.
+    #[must_use]
+    pub const fn accepted_extensions(self) -> &'static [&'static str] {
+        self.extensions()
+    }
+
     /// Still picture or video.
     #[must_use]
     pub const fn class(self) -> MediaClass {

@@ -1,15 +1,13 @@
 //! SVG is text: after an optional byte order mark, XML prolog, doctype, comments and white space
 //! the first element is `<svg`.
 
-const BOM: &[u8] = &[0xef, 0xbb, 0xbf];
-
-const SKIPPED: &[(&[u8], &[u8])] = &[(b"<?", b"?>"), (b"<!--", b"-->"), (b"<!", b">")];
+use crate::table::{SVG_BOM, SVG_ROOT, SVG_SKIPPED};
 
 pub(crate) fn is_svg(head: &[u8]) -> bool {
-    let mut rest = head.strip_prefix(BOM).unwrap_or(head);
+    let mut rest = head.strip_prefix(SVG_BOM).unwrap_or(head);
     loop {
         rest = rest.trim_ascii_start();
-        let Some((_, close)) = SKIPPED.iter().find(|(open, _)| rest.starts_with(open)) else {
+        let Some((_, close)) = SVG_SKIPPED.iter().find(|(open, _)| rest.starts_with(open)) else {
             return starts_with_svg(rest);
         };
         let Some(end) = find(rest, close) else {
@@ -20,7 +18,7 @@ pub(crate) fn is_svg(head: &[u8]) -> bool {
 }
 
 fn starts_with_svg(rest: &[u8]) -> bool {
-    let Some(after) = rest.strip_prefix(b"<svg") else {
+    let Some(after) = rest.strip_prefix(SVG_ROOT) else {
         return false;
     };
     after
