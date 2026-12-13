@@ -110,3 +110,35 @@ export async function videoImage(file: string, options: VideoPreviewOptions = {}
   const { image } = await videoPreview(file, options);
   return image;
 }
+
+const DOCUMENTATION_SIZE = 480;
+const SECONDS_PER_MINUTE = 60;
+const CLOCK_DIGITS = 2;
+
+function clock(seconds: number) {
+  const whole = Math.round(seconds);
+  const minutes = Math.floor(whole / SECONDS_PER_MINUTE);
+  const rest = String(whole % SECONDS_PER_MINUTE).padStart(CLOCK_DIGITS, "0");
+  return `${minutes}:${rest}`;
+}
+
+/**
+ * The HTML of a hover or Quick Documentation for a video: the frame larger than a thumbnail, then its length
+ * (`1:23`), size (`1920x1080`) and codec, each when the system says.
+ *
+ * @param file - An absolute path, a `file:` URL, or a path inside `public/`.
+ * @param options - The time of the picture; its size is 480 pixels unless `size` says otherwise.
+ * @example
+ *   const html = await videoDocumentation("clips/intro.mp4");
+ *   const hover = { markdown: html };
+ */
+export async function videoDocumentation(file: string, options: VideoPreviewOptions = {}) {
+  const { image, duration, width, height, codec } = await videoPreview(file, {
+    size: DOCUMENTATION_SIZE,
+    ...options
+  });
+  const facts = [duration === undefined ? undefined : clock(duration), `${width}x${height}`, codec].filter(
+    fact => fact !== undefined
+  );
+  return `<img src="data:image/png;base64,${image.png}"><p>${facts.join(" &middot; ")}</p>`;
+}

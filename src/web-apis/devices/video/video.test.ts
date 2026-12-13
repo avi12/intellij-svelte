@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { setUpDevices } from "#src/web-apis/devices/fixtures/setup.js";
-import { videoImage, videoPreview } from "#src/web-apis/devices/video/preview.js";
+import { videoDocumentation, videoImage, videoPreview } from "#src/web-apis/devices/video/preview.js";
 
 const PNG_BASE64 = "iVBORw==";
 const CLIP_SECONDS = 83.5;
@@ -50,4 +50,11 @@ test("a wrong extension is said once and the preview still works", async () => {
 
   assert.equal(warnings.length, 1);
   assert.match(warnings[0] ?? "", /Rename it to \.webm/u);
+});
+
+test("the documentation shows the frame with its length, size and codec", async () => {
+  await setUpDevices();
+  const html = await videoDocumentation("C:/clips/intro.mp4");
+  assert.match(html, /^<img src="data:image\/png;base64,iVBORw==">/u);
+  assert.match(html, /1:24 &middot; 1920x1080 &middot; H\.264/u);
 });
