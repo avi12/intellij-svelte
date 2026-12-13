@@ -1,5 +1,7 @@
 package com.avi12.intellijsvelte.completion
 
+import com.intellij.codeInsight.completion.PrioritizedLookupElement
+import com.intellij.codeInsight.lookup.LookupElementBuilder
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -37,5 +39,18 @@ class CompletionRankingTest {
   @Test
   fun `nothing is ranked when no row has a priority or a sortText`() {
     assertTrue(CompletionRanking.priorities(listOf(item("a"), item("b"))).isEmpty())
+  }
+
+  @Test
+  fun `an enriched IDE row is ordered by the item's priority, over the one the IDE gave it`() {
+    val platform = PrioritizedLookupElement.withPriority(LookupElementBuilder.create("color"), IDE_PRIORITY)
+    val enriched = EnrichedLookupElement(platform, item("color", priority = 1.0))
+    val row = CompletionRanking.prioritized(enriched, 1.0)
+    assertEquals(1.0, row.`as`(PrioritizedLookupElement.CLASS_CONDITION_KEY)?.priority)
+    assertEquals(enriched, CompletionRanking.prioritized(enriched, null))
+  }
+
+  private companion object {
+    const val IDE_PRIORITY = 5.0
   }
 }

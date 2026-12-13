@@ -1,5 +1,8 @@
 package com.avi12.intellijsvelte.completion
 
+import com.intellij.codeInsight.completion.PrioritizedLookupElement
+import com.intellij.codeInsight.lookup.LookupElement
+
 /**
  * Turns the suggestions' `priority` and `sortText` into the one number the IDE's list orders by. A higher `priority`
  * comes first; among rows of the same priority the smaller `sortText` comes first (a row without one counts as its
@@ -22,6 +25,15 @@ internal object CompletionRanking {
         item.takeIf { priority != null || rank != null }?.let { it to number }
       }.toMap()
   }
+
+  /**
+   * [element] ordered by [priority] when it has one. The wrapper is outermost, so it wins over a priority the element
+   * already carried: an IDE row an item enriches is ordered by the item's priority.
+   */
+  fun prioritized(
+    element: LookupElement,
+    priority: Double?
+  ): LookupElement = priority?.let { PrioritizedLookupElement.withPriority(element, it) } ?: element
 
   /** `1` for the smallest key down to just above `0` for the largest, so the smallest sorts first. */
   private fun rankOf(items: List<CompletionItem>): Map<String, Double> {
