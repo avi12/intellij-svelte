@@ -34,15 +34,34 @@ internal data class CompletionItem(
   /** What makes two suggestions the same row: the label, what choosing it inserts and what it replaces. */
   private val identity: List<String> get() = listOf(label, insertText, prefix, tail)
 
+  /** This row with what it lacks taken from [other], a row of the same identity; a row that adds beats one that enriches. */
+  private fun filledFrom(other: CompletionItem): CompletionItem =
+    copy(
+      detail = detail ?: other.detail,
+      image = image ?: other.image,
+      fontFamily = fontFamily ?: other.fontFamily,
+      documentation = documentation ?: other.documentation,
+      priority = priority ?: other.priority,
+      sortText = sortText ?: other.sortText,
+      isEnrich = isEnrich && other.isEnrich
+    )
+
   /** The icon of the row: its picture, else a sample of its font. */
   val icon: Icon? get() = image?.let { ImageIcons.icon(it, ICON_SIZE, ICON_SIZE) } ?: fontFamily?.let(::FontSampleIcon)
 
   companion object {
     private const val ICON_SIZE = 16f
 
-    /** The suggestions of several providers as one list: a row two providers both offer is shown once, from the first. */
+    /**
+     * The suggestions of several providers as one list: a row two providers both offer is shown once, from the
+     * first, with what it lacks (documentation, icon, detail, ranking) taken from the others.
+     */
     fun merge(perProvider: List<List<CompletionItem>>): List<CompletionItem> =
-      perProvider.flatten().distinctBy { it.identity }
+      perProvider
+        .flatten()
+        .groupBy { it.identity }
+        .values
+        .map { same -> same.reduce(CompletionItem::filledFrom) }
 
     /**
      * Reads the answer to `complete` for the caret at [offset] of [text]. A suggestion whose range does not hold
