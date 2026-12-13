@@ -61,11 +61,11 @@ function keepOneWrapper({ compiled, held }: { compiled: string; held: ReadonlySe
       "if (import.meta.hot) {",
       `  const $$made = $.hmr(${name}), $$data = import.meta.hot.data, $$used = ${used}, $$previous = $$data.used ?? [];`,
       `  const $$isSame = $$used.length === $$previous.length && $$used.every(($$value, $$i) => $$value === $$previous[$$i]);`,
-      `  $$data.used = $$used; ${name} = $$data.component ??= $$made;`,
-      `  if (${name} !== $$made && (!$$isSame || ${name}[$.HMR].isBroken)) ${name}[$.HMR].update($$made);`,
+      `  $$data.used = $$used; ${name} = $$data.component ??= $$made; if (${name} === $$made) $$data.drawn = $$made;`,
+      `  if (${name} !== $$made && (!$$isSame || ${name}[$.HMR].isBroken)) { ${name}[$.HMR].update($$made); $$data.drawn = $$made; }`,
       "  import.meta.hot.accept();",
       // A function the wrapper has not drawn, around the newest version's, so that it draws again
-      `  $$data.made = $$made; const ${REDRAW} = () => { const $$latest = $$data.made; ${name}[$.HMR].update({ [$.HMR]: { fn: (...$$parameters) => $$latest[$.HMR].fn(...$$parameters) } }); };`,
+      `  $$data.made = $$made; const ${REDRAW} = () => { const $$latest = $$data.made; $$data.drawn = $$latest; ${name}[$.HMR].update({ [$.HMR]: { fn: (...$$parameters) => $$latest[$.HMR].fn(...$$parameters) } }); };`,
       ...statements,
       "}"
     ];

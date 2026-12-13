@@ -91,7 +91,8 @@ function importOf({ bindings, specifier }: { bindings: readonly Binding[]; speci
  * @param options - The compiled component, and the imports its script reads as it starts: an update of their module
  *   runs the component again.
  * @returns The code, the names now rebound, and the statements for the component's `import.meta.hot` block, which
- *   expect `$$data` to be `import.meta.hot.data`. The code keeps its number of lines.
+ *   expect `$$data` to be `import.meta.hot.data`, `$$made` this version's component and `$$data.drawn` the one on
+ *   screen. The code keeps its number of lines.
  * @example
  *   const { code, names, statements } = rebindImports({ code: compiled, held });
  */
@@ -144,12 +145,14 @@ export function rebindImports({ code, held }: { code: string; held: ReadonlySet<
     return `{ ${bindings.map(({ imported, local }) => `${JSON.stringify(imported)}: ${local}`).join(", ")} }`;
   });
   const refresh = `globalThis[Symbol.for(${JSON.stringify(REFRESH_KEY)})]?.()`;
-  // Every version registers: the one on screen may be older than the one that is current
+  // Every version registers: the one on screen may be older than the one that is current. A version that is neither
+  // can never be drawn again (an update and a redraw draw the newest), so its setter goes, and the closures of all it
+  // made with it: without that, each edit kept every earlier version alive.
   const statements = [
     `  const $$setters = ($$data.setters ??= new Set()), $$current = [${current.join(", ")}];`,
     `  const $$assign = ($$index, $$module) => { for (const $$set of $$setters) $$set($$index, $$module); };`,
     `  const $$isStale = $$setters.size > 0; $$current.forEach(($$module, $$index) => $$assign($$index, $$module));`,
-    `  $$setters.add(($$index, $$module) => { ${assignments.join(" ")} }); if ($$isStale) ${refresh};`,
+    `  $$setters.add(Object.assign(($$index, $$module) => { ${assignments.join(" ")} }, { made: $$made })); for (const $$set of $$setters) if ($$set.made && $$set.made !== $$made && $$set.made !== $$data.drawn) $$setters.delete($$set); if ($$isStale) ${refresh};`,
     ...dependencies.map(({ specifier, bindings }, index) => {
       const isHeld = bindings.some(({ local }) => held.has(local));
       const redraw = isHeld ? `${REDRAW}(); ` : "";
