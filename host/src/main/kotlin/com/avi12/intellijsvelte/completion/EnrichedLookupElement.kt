@@ -10,6 +10,12 @@ internal class EnrichedLookupElement(
   delegate: LookupElement,
   val item: CompletionItem
 ) : LookupElementDecorator<LookupElement>(delegate) {
+  /**
+   * The app's suggestion, not the IDE row's symbol: the platform asks a row's symbol for documentation before any
+   * documentation provider, so a row that kept its symbol showed the IDE's page (often empty) instead of the app's.
+   */
+  override fun getObject(): Any = item
+
   override fun renderElement(presentation: LookupElementPresentation) {
     super.renderElement(presentation)
     enrich(presentation)
