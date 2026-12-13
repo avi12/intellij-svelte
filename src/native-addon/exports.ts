@@ -108,6 +108,8 @@ const addonExportsSchema = z.looseObject({
   checkStylesheet:
     addonFunction<(input: { file: string; css: string; isScoped: boolean }) => unknown>("checkStylesheet"),
   matchMedia: addonFunction<(query: string, isDark: boolean, environment?: string) => unknown>("matchMedia"),
+  // Optional so a build from before the sniffer still loads; callers fall back to the extension
+  sniffMedia: addonFunction<(head: Uint8Array) => string | null>("sniffMedia").optional(),
   StyleEngine: z.custom<AddonClass<StyleEngine>>(value => typeof value === "function", "StyleEngine is not a class")
 });
 

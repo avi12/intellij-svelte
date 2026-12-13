@@ -21,6 +21,14 @@ pub fn addon_version() -> String {
     env!("CARGO_PKG_VERSION").to_owned()
 }
 
+/// The MIME type of what the first bytes of a picture or video are, from the content alone and
+/// never the file name; `null` for anything that is no supported media.
+#[napi]
+#[must_use]
+pub fn sniff_media(head: &[u8]) -> Option<String> {
+    media_sniff::sniff_bytes(head).map(|kind| kind.mime().to_owned())
+}
+
 /// An element's new `style`.
 #[napi(object)]
 pub struct StyleChange {
