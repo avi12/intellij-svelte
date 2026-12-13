@@ -189,6 +189,7 @@
     "lint:fix": "avi12-lint --fix",
     "gen:web-types": "node scripts/web-types/gen-web-types.ts",
     "gen:css-keywords": "node scripts/css-keywords/gen-css-keywords.ts",
+    "gen:html-attributes": "node scripts/html-attributes/gen-html-attributes.ts",
     "gen:icons": "cargo run --quiet -p codegen -- icons",
     "gen:manifest": "cargo run --quiet -p codegen -- manifest",
     "gen:theme": "cargo run --quiet -p codegen -- theme",

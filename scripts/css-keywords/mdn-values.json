@@ -1,0 +1,1948 @@
+{
+  "-moz-float-edge": {
+    "content-box": "The height and width properties include the content, but not the padding, border or margin.",
+    "margin-box": "The height and width properties include the content, padding, border and margin."
+  },
+  "-moz-orient": {
+    "inline": "The element is rendered in the same direction as the axis of the text: horizontally for horizontal writing modes, vertically for vertical writing modes.",
+    "block": "The element is rendered orthogonally to the axis of the text: vertically for horizontal writing modes, horizontal for vertical writing modes.",
+    "horizontal": "The element is rendered horizontally.",
+    "vertical": "The element is rendered vertically."
+  },
+  "-moz-user-focus": {
+    "ignore": "The element does not accept keyboard focus and will be skipped in the tab order.",
+    "normal": "The element can accept keyboard focus.",
+    "none": "The element does not accept keyboard focus."
+  },
+  "-moz-user-input": {
+    "auto": "The element will respond to user input if it normally takes user input, such as a textarea.",
+    "none": "The element does not respond to user input, and it does not become :active."
+  },
+  "-webkit-box-reflect": {
+    "above": "Are keywords indicating in which direction the reflection is to happen.",
+    "below": "Are keywords indicating in which direction the reflection is to happen.",
+    "right": "Are keywords indicating in which direction the reflection is to happen.",
+    "left": "Are keywords indicating in which direction the reflection is to happen."
+  },
+  "-webkit-mask-composite": {
+    "clear": "Overlapping pixels in the source mask image and the destination mask image are cleared.",
+    "copy": "The source mask image replaces the destination mask image.",
+    "source-over": "The source mask image is rendered over the destination mask image.",
+    "source-in": "Overlapping pixels in the source mask image and the destination mask image are replaced by the pixels of the source mask image; all other pixels are cleared.",
+    "source-out": "Overlapping pixels in the source mask image and the destination mask image are cleared; all remaining pixels of the source mask image are rendered.",
+    "source-atop": "The pixels of the destination mask image are rendered.",
+    "destination-over": "The destination mask image is rendered over the source mask image.",
+    "destination-in": "Overlapping pixels in the source mask image and the destination mask image remain the pixels of the destination mask image; all other pixels are cleared.",
+    "destination-out": "Overlapping pixels in the source mask image and the destination mask image are cleared; all remaining pixels of the source mask image are rendered.",
+    "destination-atop": "The pixels of the source mask image are rendered.",
+    "xor": "Overlapping pixels in the source mask image and the destination mask image become fully transparent if they are both fully opaque."
+  },
+  "-webkit-mask-position-x": {
+    "left": "Equivalent to 0%.",
+    "center": "Equivalent to 50%.",
+    "right": "Equivalent to 100%."
+  },
+  "-webkit-mask-position-y": {
+    "top": "Equivalent to 0%.",
+    "bottom": "Equivalent to 100%.",
+    "center": "Equivalent to 50%."
+  },
+  "-webkit-mask-repeat-x": {
+    "repeat": "The mask image is repeated both horizontally and vertically.",
+    "no-repeat": "The mask image is not repeated horizontally; only one copy of the mask image is drawn in that direction.",
+    "space": "The image is repeated as much as possible without clipping.",
+    "round": "As the allowed space increases in size, the repeated images will stretch (leaving no gaps) until there is room for another one to be added."
+  },
+  "-webkit-mask-repeat-y": {
+    "repeat": "The mask image is repeated vertically.",
+    "no-repeat": "The mask image is not repeated vertically; only one copy of the mask image is drawn in that direction.",
+    "space": "The image is repeated as much as possible without clipping.",
+    "round": "As the allowed vertical space increases in size, the repeated images will stretch (leaving no gaps) until there is room for another one to be added."
+  },
+  "-webkit-touch-callout": {
+    "default": "The default callout is displayed.",
+    "none": "The callout is disabled."
+  },
+  "accent-color": {
+    "auto": "Represents a UA-chosen color, which should match the accent color of the platform, if any."
+  },
+  "align-content": {
+    "normal": "The items are packed in their default position as if no align-content value was set.",
+    "start": "The items are packed flush to each other against the start edge of the alignment container in the cross axis.",
+    "center": "The items are packed flush to each other in the center of the alignment container along the cross axis.",
+    "end": "The items are packed flush to each other against the end edge of the alignment container in the cross axis.",
+    "flex-start": "The items are packed flush to each other against the edge of the alignment container depending on the flex container's cross-start side.",
+    "flex-end": "The items are packed flush to each other against the edge of the alignment container depending on the flex container's cross-end side.",
+    "baseline": "Specifies participation in first- or last-baseline alignment: aligns the alignment baseline of the box's first or last baseline set with the corresponding baseline in the shared first or last baseline set of all the…",
+    "space-between": "The items are evenly distributed within the alignment container along the cross axis.",
+    "space-around": "The items are evenly distributed within the alignment container along the cross axis.",
+    "space-evenly": "The items are evenly distributed within the alignment container along the cross axis.",
+    "stretch": "If the combined size of the items along the cross axis is less than the size of the alignment container, any auto-sized items have their size increased equally (not proportionally), while still respecting the…",
+    "safe": "Used alongside an alignment keyword.",
+    "unsafe": "Used alongside an alignment keyword."
+  },
+  "align-items": {
+    "normal": "The effect of this keyword is dependent of the layout mode we are in:",
+    "center": "The flex items' margin boxes are centered within the line on the cross-axis.",
+    "start": "The items are packed flush to each other toward the start edge of the alignment container in the appropriate axis.",
+    "end": "The items are packed flush to each other toward the end edge of the alignment container in the appropriate axis.",
+    "self-start": "The items are packed flush to the edge of the alignment container's start side of the item, in the appropriate axis.",
+    "self-end": "The items are packed flush to the edge of the alignment container's end side of the item, in the appropriate axis.",
+    "baseline": "All flex items are aligned such that their flex container baselines align.",
+    "stretch": "If the item's cross-size is auto, the used size is set to the length necessary to be as close to filling the container as possible, respecting the item's width and height limits.",
+    "anchor-center": "In the case of anchor-positioned elements, aligns the items to the center of the associated anchor element in the block direction.",
+    "safe": "Used alongside an alignment keyword.",
+    "unsafe": "Used alongside an alignment keyword.",
+    "flex-start": "Used in flex layout only, aligns the flex items flush against the flex container's main-start or cross-start side.",
+    "flex-end": "Used in flex layout only, aligns the flex items flush against the flex container's main-end or cross-end side."
+  },
+  "align-self": {
+    "auto": "Computes to the parent's align-items value.",
+    "normal": "The effect of this keyword is dependent of the layout mode we are in:",
+    "self-start": "Aligns the items to be flush with the edge of the alignment container corresponding to the item's start side in the cross axis.",
+    "self-end": "Aligns the items to be flush with the edge of the alignment container corresponding to the item's end side in the cross axis.",
+    "flex-start": "The cross-start margin edge of the flex item is flushed with the cross-start edge of the line.",
+    "flex-end": "The cross-end margin edge of the flex item is flushed with the cross-end edge of the line.",
+    "center": "The flex item's margin box is centered within the line on the cross-axis.",
+    "baseline": "Specifies participation in first- or last-baseline alignment: aligns the alignment baseline of the box's first or last baseline set with the corresponding baseline in the shared first or last baseline set of all the…",
+    "stretch": "If the item's cross-size is auto, the used size is set to the length necessary to be as close to filling the container as possible, respecting the item's width and height limits.",
+    "anchor-center": "In the case of anchor-positioned elements, aligns the item to the center of the associated anchor element in the block direction.",
+    "safe": "If the size of the item overflows the alignment container, the item is instead aligned as if the alignment mode were start.",
+    "unsafe": "Regardless of the relative sizes of the item and alignment container, the given alignment value is honored."
+  },
+  "alignment-baseline": {
+    "baseline": "Use the dominant-baseline value of the parent.",
+    "alphabetic": "Used in writing Latin, Cyrillic, Greek, and many other scripts; matches the box's alphabetic baseline to that of its parent, corresponding to the bottom of most, but not all characters.",
+    "central": "Matches the box's central baseline to the central baseline of its parent, corresponding to the ideographic central baseline, halfway between the ideographic-under and ideographic-over baselines.",
+    "ideographic": "Matches the box's ideographic character face under-side baseline to that of its parent, with the derived baseline-table constructed using the ideographic baseline-table in the font.",
+    "mathematical": "Matches the box's mathematical baseline to that of its parent, corresponding to the center baseline around which mathematical characters are designed.",
+    "middle": "Aligns the vertical midpoint of the box with the baseline of the parent box plus half the x-height of the parent.",
+    "text-bottom": "Matches the bottom of the box to the top of the parent's content area, using the line-under edge of an inline's content box.",
+    "text-top": "Matches the top of the box to the top of the parent's content area; the line-over edge of an inline's content box."
+  },
+  "anchor-name": {
+    "none": "The default value."
+  },
+  "anchor-scope": {
+    "none": "No anchor scope limiting happens on an element.",
+    "all": "Sets the scope so that any anchor-name values set in the subtree can only be bound to by positioned elements in the same subtree."
+  },
+  "animation": {
+    "none": "The name of a @keyframes at-rules that specifies the animation to apply to an element."
+  },
+  "animation-composition": {
+    "replace": "The effect value overrides the underlying value of the property.",
+    "add": "The effect value builds on the underlying value of the property.",
+    "accumulate": "The effect and underlying values are combined."
+  },
+  "animation-direction": {
+    "normal": "The animation plays forwards each cycle.",
+    "reverse": "The animation plays backwards each cycle.",
+    "alternate": "The animation reverses direction each cycle, with the first iteration being played forwards.",
+    "alternate-reverse": "The animation reverses direction each cycle, with the first iteration being played backwards."
+  },
+  "animation-duration": {
+    "auto": "For time-based animations, auto is equivalent to a value of 0s (see below)."
+  },
+  "animation-fill-mode": {
+    "none": "The animation will not apply any styles to the target when it's not executing.",
+    "forwards": "The target will retain the computed values set by the last keyframe encountered during execution.",
+    "backwards": "The animation will apply the values defined in the first relevant keyframe as soon as it is applied to the target, and retain this during the animation-delay period.",
+    "both": "The animation will follow the rules for both forwards and backwards, thus extending the animation properties in both directions."
+  },
+  "animation-iteration-count": {
+    "infinite": "The animation will repeat forever."
+  },
+  "animation-name": {
+    "none": "A special keyword denoting no keyframes."
+  },
+  "animation-play-state": {
+    "running": "The animation is currently playing.",
+    "paused": "The animation is currently paused."
+  },
+  "animation-range-end": {
+    "normal": "Represents the end of the timeline."
+  },
+  "animation-range-start": {
+    "normal": "Represents the start of the timeline."
+  },
+  "animation-timeline": {
+    "none": "The animation is not associated with a timeline, and no animation occurs.",
+    "auto": "The animation's timeline is the document's default DocumentTimeline."
+  },
+  "animation-timing-function": {
+    "linear": "Equal to cubic-bezier(0.0, 0.0, 1.0, 1.0), animates at an even speed.",
+    "ease": "Equal to cubic-bezier(0.25, 0.1, 0.25, 1.0), the default value, increases in velocity towards the middle of the animation, slowing back down at the end.",
+    "ease-in": "Equal to cubic-bezier(0.42, 0, 1.0, 1.0), starts off slowly, with the speed of the transition of the animating property increasing until complete.",
+    "ease-out": "Equal to cubic-bezier(0, 0, 0.58, 1.0), starts quickly, slowing down the animation continues.",
+    "ease-in-out": "Equal to cubic-bezier(0.42, 0, 0.58, 1.0), with the animating properties slowly transitioning, speeding up, and then slowing down again.",
+    "jump-start": "Denotes a left-continuous function, so that the first jump happens when the animation begins.",
+    "jump-end": "Denotes a right-continuous function, so that the last jump happens when the animation ends.",
+    "jump-none": "There is no jump on either end, effectively removing a step during the interpolation iteration.",
+    "jump-both": "Includes pauses at both the 0% and 100% marks, effectively adding a step during the animation iteration.",
+    "start": "Same as jump-start.",
+    "end": "Same as jump-end.",
+    "step-start": "Equal to steps(1, jump-start)",
+    "step-end": "Equal to steps(1, jump-end)"
+  },
+  "animation-trigger": {
+    "none": "The associated animation is not a triggered animation."
+  },
+  "appearance": {
+    "none": "Gives the widget a primitive appearance, making it stylable via CSS, while maintaining the widget's native functionality.",
+    "auto": "Sets interactive widgets to render with their OS-native appearance.",
+    "base-select": "Relevant only to the select element and ::picker(select) pseudo-element, allowing them to be fully styled.",
+    "textfield": "Causes the appearance of certain <input> types to match the appearance of the text type.",
+    "menulist-button": "When set on the <select> element, the drop-down picker's style matches that of its default state.",
+    "slider-vertical": "Makes the slider vertical when applied to <input type=\"range\"> elements.",
+    "-apple-pay-button": "Displays the Apple Pay logo when set on a button, a, or input element of type button or reset."
+  },
+  "aspect-ratio": {
+    "auto": "Replaced elements with an intrinsic aspect ratio use that aspect ratio, otherwise the box has no preferred aspect ratio."
+  },
+  "backdrop-filter": {
+    "none": "No filter is applied to the backdrop."
+  },
+  "backface-visibility": {
+    "visible": "The back face is visible when turned towards the user.",
+    "hidden": "The back face is hidden, effectively making the element invisible when turned away from the user."
+  },
+  "background-attachment": {
+    "fixed": "The background is fixed relative to the viewport.",
+    "local": "The background is fixed relative to the element's contents.",
+    "scroll": "The background is fixed relative to the element itself and does not scroll with its contents. (It is effectively attached to the element's border.)"
+  },
+  "background-clip": {
+    "border-box": "The background extends to the outside edge of the border (but underneath the border in z-ordering).",
+    "padding-box": "The background extends to the outside edge of the padding.",
+    "content-box": "The background is painted within (clipped to) the content box.",
+    "text": "The background is painted within (clipped to) the foreground text.",
+    "border-area": "The background is painted within (clipped to) the area painted by the border, taking border-width and border-style into account but ignoring any transparency introduced by border-color."
+  },
+  "background-image": {
+    "none": "Is a keyword denoting the absence of images."
+  },
+  "background-origin": {
+    "border-box": "The background is positioned relative to the border box.",
+    "padding-box": "The background is positioned relative to the padding box.",
+    "content-box": "The background is positioned relative to the content box."
+  },
+  "background-position-x": {
+    "left": "Aligns the left edge of the background image with the left edge of the background position layer.",
+    "center": "Aligns the center of the background image with the center of the background position layer.",
+    "right": "Aligns the right edge of the background image with the right edge of the background position layer."
+  },
+  "background-position-y": {
+    "top": "Aligns the top edge of the background image with the top edge of the background position layer.",
+    "center": "Aligns the vertical center of the background image with the vertical center of the background position layer.",
+    "bottom": "Aligns the bottom edge of the background image with the bottom edge of the background position layer."
+  },
+  "background-repeat": {
+    "repeat": "The default value.",
+    "no-repeat": "The image is not repeated (and hence the background image painting area will not necessarily be entirely covered).",
+    "space": "The image is repeated as much as possible without clipping.",
+    "round": "As the allowed space increases in size, the repeated images will stretch (leaving no gaps) until there is room for another one to be added.",
+    "repeat-x": "Shorthand for repeat no-repeat, the background image repeats horizontally only, with the edge image being clipped if the width of the paint area is not a multiple of the background image's width.",
+    "repeat-y": "Shorthand for no-repeat repeat, the background image repeats vertically only, with the edge image being clipped if the height of the paint area is not a multiple of the background image's height."
+  },
+  "background-size": {
+    "contain": "Scales the image as large as possible within its container without cropping or stretching the image.",
+    "cover": "Scales the image (while preserving its ratio) to the smallest possible size to fill the container (that is: both its height and width completely cover the container), leaving no empty space.",
+    "auto": "Scales the background image in the corresponding direction such that its intrinsic proportions are maintained."
+  },
+  "baseline-shift": {
+    "sub": "The dominant-baseline is shifted to the default position for subscripts.",
+    "super": "The dominant-baseline is shifted to the default position for superscripts."
+  },
+  "baseline-source": {
+    "auto": "Specifies last baseline alignment for inline-block, first baseline alignment for everything else.",
+    "first": "Specifies first baseline alignment.",
+    "last": "Specifies last baseline alignment."
+  },
+  "border-collapse": {
+    "collapse": "Adjacent cells have shared borders (the collapsed-border table rendering model).",
+    "separate": "Adjacent cells have distinct borders (the separated-border table rendering model)."
+  },
+  "border-image-repeat": {
+    "stretch": "The source image's edge regions are stretched to fill the gap between each border.",
+    "repeat": "The source image's edge regions are tiled (repeated) to fill the gap between each border.",
+    "round": "The source image's edge regions are tiled (repeated) to fill the gap between each border.",
+    "space": "The source image's edge regions are tiled (repeated) to fill the gap between each border."
+  },
+  "border-image-slice": {
+    "fill": "Preserves the middle image region and displays it like a background image, but stacked above the actual background."
+  },
+  "border-image-source": {
+    "none": "No border image is used."
+  },
+  "border-image-width": {
+    "auto": "The width of the border is made equal to the intrinsic width or height (whichever is applicable) of the corresponding border-image-slice."
+  },
+  "border-style": {
+    "none": "Like the hidden keyword, displays no border.",
+    "hidden": "Like the none keyword, displays no border.",
+    "dotted": "Displays a series of rounded dots.",
+    "dashed": "Displays a series of short square-ended dashes or line segments.",
+    "solid": "Displays a single, straight, solid line.",
+    "double": "Displays two straight lines that add up to the pixel size defined by border-width.",
+    "groove": "Displays a border with a carved appearance.",
+    "ridge": "Displays a border with an extruded appearance.",
+    "inset": "Displays a border that makes the element appear embedded.",
+    "outset": "Displays a border that makes the element appear embossed."
+  },
+  "bottom": {
+    "auto": "Specifies that:"
+  },
+  "box-align": {
+    "start": "The box aligns contents at the start, leaving any extra space at the end.",
+    "center": "The box aligns contents in the center, dividing any extra space equally between the start and the end.",
+    "end": "The box aligns contents at the end, leaving any extra space at the start.",
+    "baseline": "The box aligns the baselines of the contents (lining up the text).",
+    "stretch": "The box stretches the contents so that there is no extra space in the box."
+  },
+  "box-decoration-break": {
+    "slice": "The element is initially rendered as if its box were not fragmented, after which the rendering for this hypothetical box is sliced into pieces for each line/column/page.",
+    "clone": "Each box fragment is rendered independently with the specified border, padding, and margin wrapping each fragment."
+  },
+  "box-direction": {
+    "normal": "The box lays out its contents from the start (the left or top edge).",
+    "reverse": "The box lays out its contents from the end (the right or bottom edge)."
+  },
+  "box-lines": {
+    "single": "Box elements lay out in a single row or column.",
+    "multiple": "Box elements layout in multiple rows or columns."
+  },
+  "box-orient": {
+    "horizontal": "The box lays out its contents horizontally.",
+    "vertical": "The box lays out its contents vertically.",
+    "inline-axis": "The box displays its children along the inline axis.",
+    "block-axis": "The box displays its children along the block axis."
+  },
+  "box-pack": {
+    "start": "The box packs contents at the start, leaving any extra space at the end.",
+    "center": "The box packs contents in the center, dividing any extra space equally between the start and the end.",
+    "end": "The box packs contents at the end, leaving any extra space at the start.",
+    "justify": "The space is divided evenly in-between each child, with none of the extra space placed before the first child or after the last child."
+  },
+  "box-sizing": {
+    "content-box": "This is the initial and default value as specified by the CSS standard.",
+    "border-box": "The width and height properties include the content, padding, and border, but do not include the margin."
+  },
+  "break-after": {
+    "auto": "Allows, but does not force, any break (page, column, or region) to be inserted right after the principal box.",
+    "avoid": "Avoids any break (page, column, or region) from being inserted right after the principal box.",
+    "always": "Forces a page break right after the principal box.",
+    "all": "Forces a page break right after the principal box.",
+    "avoid-page": "Avoids any page break right after the principal box.",
+    "page": "Forces a page break right after the principal box.",
+    "left": "Forces one or two page breaks right after the principal box, whichever will make the next page into a left page.",
+    "right": "Forces one or two page breaks right after the principal box, whichever will make the next page into a right page.",
+    "recto": "Forces one or two page breaks right after the principal box, whichever will make the next page into a recto page. (A recto page is a right page in a left-to-right spread or a left page in a right-to-left spread.)",
+    "verso": "Forces one or two page breaks right after the principal box, whichever will make the next page into a verso page. (A verso page is a left page in a left-to-right spread or a right page in a right-to-left spread.)",
+    "avoid-column": "Avoids any column break right after the principal box.",
+    "column": "Forces a column break right after the principal box.",
+    "avoid-region": "Avoids any region break right after the principal box.",
+    "region": "Forces a region break right after the principal box."
+  },
+  "break-before": {
+    "auto": "Allows, but does not force, any break (page, column, or region) to be inserted right before the principal box.",
+    "avoid": "Avoids any break (page, column, or region) from being inserted right before the principal box.",
+    "always": "Forces a page break right before the principal box.",
+    "all": "Forces a page break right before the principal box.",
+    "avoid-page": "Avoids any page break right before the principal box.",
+    "page": "Forces a page break right before the principal box.",
+    "left": "Forces one or two page breaks right before the principal box, whichever will make the next page into a left page.",
+    "right": "Forces one or two page breaks right before the principal box, whichever will make the next page into a right page.",
+    "recto": "Forces one or two page breaks right before the principal box, whichever will make the next page into a recto page. (A recto page is a right page in a left-to-right spread or a left page in a right-to-left spread.)",
+    "verso": "Forces one or two page breaks right before the principal box, whichever will make the next page into a verso page. (A verso page is a left page in a left-to-right spread or a right page in a right-to-left spread.)",
+    "avoid-column": "Avoids any column break right before the principal box.",
+    "column": "Forces a column break right before the principal box.",
+    "avoid-region": "Avoids any region break right before the principal box.",
+    "region": "Forces a region break right before the principal box."
+  },
+  "break-inside": {
+    "auto": "Allows, but does not force, any break (page, column, or region) to be inserted within the principal box.",
+    "avoid": "Avoids any break (page, column, or region) from being inserted within the principal box.",
+    "avoid-page": "Avoids any page break within the principal box.",
+    "avoid-column": "Avoids any column break within the principal box.",
+    "avoid-region": "Avoids any region break within the principal box."
+  },
+  "caption-side": {
+    "top": "The caption box should be positioned at the block start side of the table.",
+    "bottom": "The caption box should be positioned at the block end side of the table."
+  },
+  "caret-animation": {
+    "auto": "The caret blinks on and off.",
+    "manual": "The caret does not blink on and off."
+  },
+  "caret-color": {
+    "auto": "Generally resolves to currentColor, the color of the text that will be modified."
+  },
+  "caret-shape": {
+    "auto": "The default value.",
+    "bar": "The caret appears as a thin vertical line at the insertion point, positioned between characters rather than over them.",
+    "block": "The caret appears as a rectangle that overlaps the next character after the insertion point.",
+    "underscore": "The caret appears as a thin horizontal line underneath the next character after the insertion point."
+  },
+  "clear": {
+    "none": "Is a keyword indicating that the element is not moved down to clear past floating elements.",
+    "left": "Is a keyword indicating that the element is moved down to clear past left floats.",
+    "right": "Is a keyword indicating that the element is moved down to clear past right floats.",
+    "both": "Is a keyword indicating that the element is moved down to clear past both left and right floats.",
+    "inline-start": "Is a keyword indicating that the element is moved down to clear floats on start side of its containing block, that is the left floats on ltr scripts and the right floats on rtl scripts.",
+    "inline-end": "Is a keyword indicating that the element is moved down to clear floats on end side of its containing block, that is the right floats on ltr scripts and the left floats on rtl scripts."
+  },
+  "clip": {
+    "auto": "The element does not clip (default)."
+  },
+  "clip-path": {
+    "margin-box": "Uses the margin box as the reference box.",
+    "border-box": "Uses the border box as the reference box.",
+    "padding-box": "Uses the padding box as the reference box.",
+    "content-box": "Uses the content box as the reference box.",
+    "fill-box": "Uses the object bounding box as the reference box.",
+    "stroke-box": "Uses the stroke bounding box as the reference box.",
+    "view-box": "Uses the nearest SVG viewport as the reference box.",
+    "none": "No clipping path is created."
+  },
+  "clip-rule": {
+    "nonzero": "For every point in the clipping mask's box, a ray is drawn in a random direction.",
+    "even-odd": "For every point in the clipping mask's box, a ray is drawn in a random direction."
+  },
+  "color-interpolation-filters": {
+    "linearRGB": "Indicates that color interpolation should occur in the linearized RGB color space as described in the sRGB specification.",
+    "sRGB": "Indicates that color interpolation should occur in the gamma-encoded sRGB color space.",
+    "auto": "Indicates that the user agent can choose either the sRGB or linearRGB spaces for color interpolation."
+  },
+  "color-scheme": {
+    "normal": "Indicates that the element can be rendered using the page's color scheme settings.",
+    "light": "Indicates that the element can be rendered using the operating system light color scheme.",
+    "dark": "Indicates that the element can be rendered using the operating system dark color scheme.",
+    "only": "Forbids the user agent from overriding the color scheme for the element."
+  },
+  "column-count": {
+    "auto": "The number of columns is determined by other CSS properties, such as column-width."
+  },
+  "column-fill": {
+    "auto": "Columns are filled sequentially.",
+    "balance": "Content is equally divided between columns."
+  },
+  "column-gap": {
+    "normal": "For multi-column layout, sets the gap to 1em; otherwise 0."
+  },
+  "column-height": {
+    "auto": "The initial value."
+  },
+  "column-span": {
+    "none": "The element does not span multiple columns.",
+    "all": "The element spans across all columns."
+  },
+  "column-width": {
+    "auto": "The width of the column is determined by other CSS properties, such as column-count."
+  },
+  "column-wrap": {
+    "auto": "The initial value.",
+    "nowrap": "Columns overflow in the inline direction.",
+    "wrap": "Overflow columns are placed in a new row in the block direction."
+  },
+  "contain": {
+    "none": "The element renders as normal, with no containment applied.",
+    "strict": "All containment rules are applied to the element.",
+    "content": "All containment rules except size are applied to the element.",
+    "size": "Size containment is applied to the element in both the inline and block directions.",
+    "inline-size": "Inline size containment is applied to the element.",
+    "layout": "The internal layout of the element is isolated from the rest of the page.",
+    "style": "For properties that can affect more than just an element and its descendants, the effects don't escape the containing element.",
+    "paint": "Descendants of the element don't display outside its bounds."
+  },
+  "contain-intrinsic-block-size": {
+    "none": "The element has no intrinsic block size."
+  },
+  "contain-intrinsic-height": {
+    "none": "The element has no intrinsic height."
+  },
+  "contain-intrinsic-inline-size": {
+    "none": "The element has no intrinsic inline-size."
+  },
+  "contain-intrinsic-size": {
+    "none": "The element has no intrinsic size in the given dimension(s)."
+  },
+  "contain-intrinsic-width": {
+    "none": "The element has no intrinsic width."
+  },
+  "container-name": {
+    "none": "The default value."
+  },
+  "container-type": {
+    "anchored": "Establishes a query container for anchored container queries on the container.",
+    "inline-size": "Establishes a query container for dimensional queries on the inline axis of the container.",
+    "normal": "Default value.",
+    "scroll-state": "Establishes a query container for scroll-state queries on the container.",
+    "size": "Establishes a query container for container size queries in both the inline and block dimensions."
+  },
+  "content": {
+    "none": "When applied to a pseudo-element, the pseudo-element is not generated.",
+    "normal": "For the ::before and ::after pseudo-elements, this value computes to none .",
+    "open-quote": "These values are replaced by the appropriate string from the quotes property.",
+    "close-quote": "These values are replaced by the appropriate string from the quotes property.",
+    "no-open-quote": "Introduces no content, but increments (decrements) the level of nesting for quotes.",
+    "no-close-quote": "Introduces no content, but increments (decrements) the level of nesting for quotes."
+  },
+  "content-visibility": {
+    "visible": "No effect.",
+    "hidden": "The element skips its contents.",
+    "auto": "The element turns on layout containment, style containment, and paint containment."
+  },
+  "counter-increment": {
+    "none": "Indicates that no counter must be increased or decreased."
+  },
+  "counter-reset": {
+    "none": "Specifies that no counters are created."
+  },
+  "counter-set": {
+    "none": "No counter set is to be performed."
+  },
+  "cursor": {
+    "keyword": "A keyword value must be specified, indicating either the type of cursor to use, or the fallback cursor to use if all specified icons fail to load."
+  },
+  "d": {
+    "none": "No path is drawn."
+  },
+  "direction": {
+    "ltr": "Text and other elements go from left to right.",
+    "rtl": "Text and other elements go from right to left."
+  },
+  "display": {
+    "block": "The element generates a block box, generating line breaks both before and after the element when in the normal flow.",
+    "inline": "The element generates one or more inline boxes that do not generate line breaks before or after themselves.",
+    "flow": "The element lays out its contents using flow layout (block-and-inline layout).",
+    "flow-root": "The element generates a block box that establishes a new block formatting context, defining where the formatting root lies.",
+    "table": "These elements behave like HTML table elements.",
+    "flex": "The element behaves like a block-level element and lays out its content according to the flexbox model.",
+    "grid": "The element behaves like a block-level element and lays out its content according to the grid model.",
+    "grid-lanes": "The element behaves like a block-level element and lays out its content using grid lanes layout.",
+    "ruby": "The element behaves like an inline-level element and lays out its content according to the ruby formatting model.",
+    "table-row-group": "These elements behave like tbody HTML elements.",
+    "table-header-group": "These elements behave like thead HTML elements.",
+    "table-footer-group": "These elements behave like tfoot HTML elements.",
+    "table-row": "These elements behave like tr HTML elements.",
+    "table-cell": "These elements behave like td HTML elements.",
+    "table-column-group": "These elements behave like colgroup HTML elements.",
+    "table-column": "These elements behave like col HTML elements.",
+    "table-caption": "These elements behave like caption HTML elements.",
+    "ruby-base": "These elements behave like rb HTML elements.",
+    "ruby-text": "These elements behave like rt HTML elements.",
+    "ruby-base-container": "These elements are generated as anonymous boxes.",
+    "ruby-text-container": "These elements behave like rtc HTML elements.",
+    "contents": "These elements don't produce a specific box by themselves.",
+    "none": "Turns off the display of an element so that it has no effect on layout (the document is rendered as though the element did not exist).",
+    "inline-block": "The element generates a block box that will be flowed with surrounding content as if it were a single inline box (behaving much like a replaced element would).",
+    "inline-table": "The inline-table value does not have a direct mapping in HTML.",
+    "inline-flex": "The element behaves like an inline-level element and lays out its content according to the flexbox model.",
+    "inline-grid": "The element behaves like an inline-level element and lays out its content according to the grid model.",
+    "inline-grid-lanes": "The element behaves like an inline-level element and lays out its content using grid lanes layout."
+  },
+  "dominant-baseline": {
+    "auto": "If this property is applied to a element, then the computed value depends on the value of the attribute.",
+    "alphabetic": "The baseline-identifier for the dominant-baseline is set to be alphabetic, the derived baseline-table is constructed using the alphabetic baseline-table in the font, and the baseline-table font-size is changed to the…",
+    "central": "The baseline-identifier for the dominant-baseline is set to be central.",
+    "hanging": "The baseline-identifier for the dominant-baseline is set to be hanging, the derived baseline-table is constructed using the hanging baseline-table in the font, and the baseline-table font-size is changed to the value of…",
+    "ideographic": "The baseline-identifier for the dominant-baseline is set to be ideographic, the derived baseline-table is constructed using the ideographic baseline-table in the font, and the baseline-table font-size is changed to the…",
+    "mathematical": "The baseline-identifier for the dominant-baseline is set to be mathematical, the derived baseline-table is constructed using the mathematical baseline-table in the font, and the baseline-table font-size is changed to…",
+    "middle": "The baseline-identifier for the dominant-baseline is set to be middle.",
+    "text-bottom": "The line-under edge is used as the baseline, which is usually the bottom edge of the font's em box.",
+    "text-top": "The line-over edge is used as the baseline, which is usually the top edge of the font's em box."
+  },
+  "dynamic-range-limit": {
+    "standard": "Specifies the maximum luminance as High Dynamic Range (HDR) reference white, which is the CSS color white.",
+    "no-limit": "Specifies the maximum luminance as much greater than that of HDR reference white.",
+    "constrained": "Specifies the maximum luminance as somewhat greater than that of HDR reference white, such that a mix of Standard Dynamic Range (SDR) and HDR content can be comfortably viewed together."
+  },
+  "empty-cells": {
+    "show": "Borders and backgrounds are drawn like in normal cells.",
+    "hide": "No borders or backgrounds are drawn."
+  },
+  "field-sizing": {
+    "content": "Allows the element to adjust its size to fit its contents.",
+    "fixed": "Sets a fixed size for the element."
+  },
+  "fill": {
+    "none": "No fill is painted; the areas inside the stroke, if any, are transparent.",
+    "context-fill": "Uses the paint value of fill from a context element.",
+    "context-stroke": "Uses the paint value of stroke from a context element."
+  },
+  "fill-rule": {
+    "nonzero": "For every point in the shape, a ray is drawn in a random direction to beyond the shape's outer edges.",
+    "evenodd": "For every point in the fill rule's box, a ray is drawn in a random direction."
+  },
+  "flex": {
+    "none": "The item is sized according to its width and height properties."
+  },
+  "flex-basis": {
+    "content": "Indicates automatic sizing, based on the flex item's content."
+  },
+  "flex-direction": {
+    "row": "Specifies the flex container's main-axis to be the same as the text direction.",
+    "row-reverse": "Behaves the same as row but specifies the content direction to be inverted, with the first item placed at the inline-end edge.",
+    "column": "Specifies the flex container's main-axis to be the same as the block-axis.",
+    "column-reverse": "Behaves the same as column but specifies the content direction to be inverted, with the first item placed at the block-end edge."
+  },
+  "flex-wrap": {
+    "nowrap": "The flex items are laid out in a single line which may cause the flex container to overflow.",
+    "wrap": "The flex items can break into multiple lines.",
+    "wrap-reverse": "Behaves the same as wrap, but with the lines laid out in reverse order.",
+    "balance": "Specifies that flex items broken across multiple lines are distributed so that the line lengths are as similar as possible."
+  },
+  "float": {
+    "left": "The element must float on the left side of its containing block.",
+    "right": "The element must float on the right side of its containing block.",
+    "none": "The element must not float.",
+    "inline-start": "The element must float on the start side of its containing block.",
+    "inline-end": "The element must float on the end side of its containing block."
+  },
+  "font": {
+    "caption": "The system font used for captioned controls (buttons, drop-downs, etc.).",
+    "icon": "The system font used to label icons.",
+    "menu": "The system font used in menus (e.g., dropdown menus and menu lists).",
+    "message-box": "The system font used in dialog boxes.",
+    "small-caption": "The system font used for labeling small controls.",
+    "status-bar": "The system font used in window status bars."
+  },
+  "font-family": {
+    "serif": "Glyphs have finishing strokes, flared or tapering ends, or have actual serifed endings.",
+    "sans-serif": "Glyphs have stroke endings that are plain.",
+    "monospace": "All glyphs have the same fixed width.",
+    "cursive": "Glyphs in cursive fonts generally have either joining strokes or other cursive characteristics beyond those of italic typefaces.",
+    "fantasy": "Fantasy fonts are primarily decorative fonts that contain playful representations of characters.",
+    "system-ui": "Glyphs are taken from the default user interface font on a given platform.",
+    "ui-serif": "The default user interface serif font.",
+    "ui-sans-serif": "The default user interface sans-serif font.",
+    "ui-monospace": "The default user interface monospace font.",
+    "ui-rounded": "The default user interface font that has rounded features.",
+    "math": "Font that addresses the particular stylistic concerns of representing mathematics: superscript and subscript, brackets that cross several lines, nesting expressions, and double struck glyphs with distinct meanings.",
+    "fangsong": "A particular style of Chinese characters that are between serif-style Song and cursive-style Kai forms."
+  },
+  "font-feature-settings": {
+    "normal": "Indicates that text is laid out using default font settings."
+  },
+  "font-kerning": {
+    "auto": "The browser determines whether font kerning should be used or not.",
+    "normal": "Font kerning information stored in the font must be applied.",
+    "none": "Font kerning information stored in the font is disabled."
+  },
+  "font-language-override": {
+    "normal": "Tells the browser to use font glyphs that are appropriate for the language specified by the lang attribute."
+  },
+  "font-optical-sizing": {
+    "none": "The browser will not modify the shape of glyphs for optimal viewing.",
+    "auto": "The browser will modify the shape of glyphs for optimal viewing."
+  },
+  "font-palette": {
+    "normal": "Specifies the default color palette or the default glyph colorization (set by the font maker) to be used for the font.",
+    "light": "Specifies the first palette in the font that matches 'light' to be used for the font.",
+    "dark": "Specifies the first palette in the font that matches 'dark' to be used for the font."
+  },
+  "font-size": {
+    "xx-small": "Absolute-size keywords, based on the user's default font size (which is medium).",
+    "x-small": "Absolute-size keywords, based on the user's default font size (which is medium).",
+    "small": "Absolute-size keywords, based on the user's default font size (which is medium).",
+    "medium": "Absolute-size keywords, based on the user's default font size (which is medium).",
+    "large": "Absolute-size keywords, based on the user's default font size (which is medium).",
+    "x-large": "Absolute-size keywords, based on the user's default font size (which is medium).",
+    "xx-large": "Absolute-size keywords, based on the user's default font size (which is medium).",
+    "xxx-large": "Absolute-size keywords, based on the user's default font size (which is medium).",
+    "larger": "Relative-size keywords.",
+    "smaller": "Relative-size keywords.",
+    "math": "Scaling rules are applied when determining the computed value of the font-size property for math elements relative to the font-size of the containing parent."
+  },
+  "font-size-adjust": {
+    "none": "No font size adjustment is applied.",
+    "ex-height": "Uses the ratio of x-height (height of lowercase \"x\" in a font) to font size (aspect value) to adjust the font size.",
+    "cap-height": "Uses the ratio of cap-height (height of uppercase letters) to font size to adjust the font size.",
+    "ch-width": "Uses the ratio of the advance width (horizontal space taken up by a character in a font) of the character \"0\" (ZERO, U+0030) to font size.",
+    "ic-width": "Uses the ratio of the advance width of the character \"水\" (CJK water ideograph, U+6C34) to font size.",
+    "ic-height": "Uses the ratio of the advance height (vertical space taken up by a character in a font) of the character \"水\" (CJK water ideograph, U+6C34) to font size.",
+    "from-font": "Uses the <number> value for the specified <font-metric> from the first available font."
+  },
+  "font-stretch": {
+    "normal": "Specifies a normally condensed font face.",
+    "semi-condensed": "Specifies a more condensed font face than normal, with ultra-condensed being the most condensed.",
+    "condensed": "Specifies a more condensed font face than normal, with ultra-condensed being the most condensed.",
+    "extra-condensed": "Specifies a more condensed font face than normal, with ultra-condensed being the most condensed.",
+    "ultra-condensed": "Specifies a more condensed font face than normal, with ultra-condensed being the most condensed.",
+    "semi-expanded": "Specifies a more expanded font face than normal, with ultra-expanded being the most expanded.",
+    "expanded": "Specifies a more expanded font face than normal, with ultra-expanded being the most expanded.",
+    "extra-expanded": "Specifies a more expanded font face than normal, with ultra-expanded being the most expanded.",
+    "ultra-expanded": "Specifies a more expanded font face than normal, with ultra-expanded being the most expanded."
+  },
+  "font-style": {
+    "normal": "Selects a font that is classified as normal within a font-family.",
+    "italic": "Selects a font that is classified as italic.",
+    "oblique": "Selects a font that is classified as oblique."
+  },
+  "font-synthesis": {
+    "none": "Indicates that no bold, italic, or small-caps typeface may be synthesized by the browser.",
+    "weight": "Indicates that the missing bold typeface may be synthesized by the browser if needed.",
+    "style": "Indicates that the italic typeface may be synthesized by the browser if needed.",
+    "small-caps": "Indicates that the small-caps typeface may be synthesized by the browser if needed.",
+    "position": "Indicates that the subscript and superscript typeface may be synthesized by the browser, if needed, when using font-variant-position."
+  },
+  "font-synthesis-position": {
+    "auto": "Indicates that a missing position typeface may be synthesized by the browser if needed.",
+    "none": "Indicates that the synthesis of a missing position typeface by the browser is not allowed."
+  },
+  "font-synthesis-small-caps": {
+    "auto": "Indicates that the missing small-caps typeface may be synthesized by the browser if needed.",
+    "none": "Indicates that the synthesis of the missing small-caps typeface by the browser is not allowed."
+  },
+  "font-synthesis-style": {
+    "auto": "Indicates that the missing oblique typeface may be synthesized by the browser if needed.",
+    "none": "Indicates that the synthesis of the missing oblique typeface by the browser is not allowed.",
+    "oblique-only": "Same as auto, but no font synthesis occurs if font-style: italic is set."
+  },
+  "font-synthesis-weight": {
+    "auto": "Indicates that the missing bold typeface may be synthesized by the browser if needed.",
+    "none": "Indicates that the synthesis of the missing bold typeface by the browser is not allowed."
+  },
+  "font-variant": {
+    "normal": "Specifies a normal font face.",
+    "none": "Sets the value of the font-variant-ligatures as none and the values of the other longhand properties as normal, their initial value.",
+    "historical-forms": "Specifies the keywords and functions related to the font-variant-ligatures longhand property.",
+    "small-caps": "Specifies the keywords and functions related to the font-variant-caps longhand property.",
+    "all-small-caps": "Specifies the keywords and functions related to the font-variant-caps longhand property.",
+    "petite-caps": "Specifies the keywords and functions related to the font-variant-caps longhand property.",
+    "all-petite-caps": "Specifies the keywords and functions related to the font-variant-caps longhand property.",
+    "unicase": "Specifies the keywords and functions related to the font-variant-caps longhand property.",
+    "titling-caps": "Specifies the keywords and functions related to the font-variant-caps longhand property.",
+    "ordinal": "Specifies the keywords related to the font-variant-numeric longhand property.",
+    "slashed-zero": "Specifies the keywords related to the font-variant-numeric longhand property.",
+    "ruby": "Specifies the keywords related to the font-variant-east-asian longhand property.",
+    "sub": "Specifies the keywords and functions related to the font-variant-position longhand property.",
+    "super": "Specifies the keywords and functions related to the font-variant-position longhand property.",
+    "text": "Specifies the keywords and functions related to the font-variant-emoji longhand property.",
+    "emoji": "Specifies the keywords and functions related to the font-variant-emoji longhand property.",
+    "unicode": "Specifies the keywords and functions related to the font-variant-emoji longhand property."
+  },
+  "font-variant-alternates": {
+    "normal": "This keyword deactivates alternate glyphs.",
+    "historical-forms": "This keyword enables historical forms — glyphs that were common in the past but not today."
+  },
+  "font-variant-caps": {
+    "normal": "Deactivates of the use of alternate glyphs.",
+    "small-caps": "Enables display of small capitals (OpenType feature: smcp).",
+    "all-small-caps": "Enables display of small capitals for both upper and lowercase letters (OpenType features: c2sc, smcp).",
+    "petite-caps": "Enables display of petite capitals (OpenType feature: pcap).",
+    "all-petite-caps": "Enables display of petite capitals for both upper and lowercase letters (OpenType features: c2pc, pcap).",
+    "unicase": "Enables display of mixture of small capitals for uppercase letters with normal lowercase letters (OpenType feature: unic).",
+    "titling-caps": "Enables display of titling capitals (OpenType feature: titl)."
+  },
+  "font-variant-east-asian": {
+    "normal": "This keyword leads to the deactivation of the use of such alternate glyphs.",
+    "ruby": "This keyword forces the use of special glyphs for ruby characters."
+  },
+  "font-variant-emoji": {
+    "normal": "Allows a browser to choose how to display the emoji.",
+    "text": "Renders the emoji as if it were using the unicode text variation selector (U+FE0E).",
+    "emoji": "Renders the emoji as if it were using the unicode emoji variation selector (U+FE0F).",
+    "unicode": "Renders the emoji in accordance with the Emoji presentation properties."
+  },
+  "font-variant-ligatures": {
+    "normal": "This keyword activates the usual ligatures and contextual forms needed for correct rendering.",
+    "none": "This keyword specifies that all ligatures and contextual forms are disabled, even common ones."
+  },
+  "font-variant-numeric": {
+    "normal": "This keyword leads to the deactivation of the use of such alternate glyphs.",
+    "ordinal": "This keyword forces the use of special glyphs for the ordinal markers, like 1st, 2nd, 3rd, 4th in English or a 1a in Italian.",
+    "slashed-zero": "This keyword forces the use of a 0 with a slash; this is useful when a clear distinction between O and 0 is needed."
+  },
+  "font-variant-position": {
+    "normal": "Deactivates alternate superscript and subscript glyphs.",
+    "sub": "Activates subscript alternate glyphs.",
+    "super": "Activates superscript alternate glyphs."
+  },
+  "font-variation-settings": {
+    "normal": "Text is laid out using default settings."
+  },
+  "font-weight": {
+    "normal": "Normal font weight.",
+    "bold": "Bold font weight.",
+    "lighter": "One relative font weight lighter than the parent element.",
+    "bolder": "One relative font weight heavier than the parent element."
+  },
+  "font-width": {
+    "normal": "Specifies a normally condensed font face.",
+    "semi-condensed": "Specifies a more condensed font face than normal, with ultra-condensed being the most condensed.",
+    "condensed": "Specifies a more condensed font face than normal, with ultra-condensed being the most condensed.",
+    "extra-condensed": "Specifies a more condensed font face than normal, with ultra-condensed being the most condensed.",
+    "ultra-condensed": "Specifies a more condensed font face than normal, with ultra-condensed being the most condensed.",
+    "semi-expanded": "Specifies a more expanded font face than normal, with ultra-expanded being the most expanded.",
+    "expanded": "Specifies a more expanded font face than normal, with ultra-expanded being the most expanded.",
+    "extra-expanded": "Specifies a more expanded font face than normal, with ultra-expanded being the most expanded.",
+    "ultra-expanded": "Specifies a more expanded font face than normal, with ultra-expanded being the most expanded."
+  },
+  "forced-color-adjust": {
+    "auto": "The element's colors are adjusted by the user agent in forced colors mode.",
+    "none": "The element's colors are not automatically adjusted by the user agent in forced colors mode.",
+    "preserve-parent-color": "In forced colors mode, if the color property inherits from its parent (i.e., there is no cascaded value or the cascaded value is currentColor, inherit, or another keyword that inherits from the parent), then it computes…"
+  },
+  "gap": {
+    "normal": "Sets the gap to 1em in multi-column layouts and to 0 in all other contexts."
+  },
+  "grid-area": {
+    "auto": "Is a keyword indicating that the property contributes nothing to the grid item's placement, indicating auto-placement or a default span of 1."
+  },
+  "grid-auto-columns": {
+    "auto": "As a maximum represents the largest max-content size of the items in that track."
+  },
+  "grid-auto-flow": {
+    "row": "Items are placed by filling each row in turn, adding new rows as necessary.",
+    "column": "Items are placed by filling each column in turn, adding new columns as necessary.",
+    "dense": "\"dense\" packing algorithm attempts to fill in holes earlier in the grid, if smaller items come up later."
+  },
+  "grid-auto-rows": {
+    "auto": "As a maximum represents the largest max-content size of the items in that track."
+  },
+  "grid-column": {
+    "auto": "Is a keyword indicating that the property contributes nothing to the grid item's placement, indicating auto-placement, an automatic span, or a default span of 1."
+  },
+  "grid-column-end": {
+    "auto": "Contributes nothing to the grid item's placement, indicating auto-placement, an automatic span, or a default span of 1."
+  },
+  "grid-column-start": {
+    "auto": "A keyword indicating that the property contributes nothing to the grid item's placement, indicating auto-placement, an automatic span, or a default span of 1."
+  },
+  "grid-row": {
+    "auto": "Is a keyword indicating that the property contributes nothing to the grid item's placement, indicating auto-placement, an automatic span, or a default span of 1."
+  },
+  "grid-row-end": {
+    "auto": "Is a keyword indicating that the property contributes nothing to the grid item's placement, indicating auto-placement, an automatic span, or a default span of 1."
+  },
+  "grid-row-start": {
+    "auto": "Is a keyword indicating that the property contributes nothing to the grid item's placement, indicating auto-placement, an automatic span, or a default span of 1."
+  },
+  "grid-template": {
+    "none": "Sets all three longhand properties to none, meaning there is no explicit grid."
+  },
+  "grid-template-areas": {
+    "none": "The grid container doesn't define any named grid areas."
+  },
+  "grid-template-columns": {
+    "none": "Indicates that there is no explicit grid.",
+    "auto": "As a maximum value, it represents the largest max-content size of the items in that track."
+  },
+  "grid-template-rows": {
+    "none": "A keyword meaning that there is no explicit grid.",
+    "auto": "As a maximum value, it represents the largest max-content size of the items in that track."
+  },
+  "hanging-punctuation": {
+    "none": "No character hangs.",
+    "first": "An opening bracket or quote at the start of the first formatted line of an element hangs.",
+    "last": "A closing bracket or quote at the end of the last formatted line of an element hangs.",
+    "allow-end": "A stop or comma at the end of a line hangs if it does not otherwise fit prior to justification."
+  },
+  "height": {
+    "auto": "The browser will calculate and select a height for the specified element.",
+    "stretch": "Sets the height of the element's margin box to the height of its containing block."
+  },
+  "hyphenate-character": {
+    "auto": "The user-agent selects an appropriate string based on the content language's typographic conventions."
+  },
+  "hyphenate-limit-chars": {
+    "auto": "Specifies the user agent to choose appropriate values for the current layout."
+  },
+  "hyphens": {
+    "none": "Words are not broken at line breaks, even if characters inside the words suggest line break points.",
+    "manual": "Default value.",
+    "auto": "The browser is free to automatically break words at appropriate hyphenation points, following whatever rules it chooses."
+  },
+  "image-orientation": {
+    "none": "Does not apply any additional image rotation; the image is oriented as encoded or as other CSS property values dictate.",
+    "from-image": "Default initial value."
+  },
+  "image-rendering": {
+    "auto": "The scaling algorithm is UA dependent.",
+    "smooth": "The image should be scaled with an algorithm that maximizes the appearance of the image.",
+    "crisp-edges": "The image is scaled with an algorithm such as \"nearest neighbor\" that preserves contrast and edges in the image.",
+    "pixelated": "The image is scaled with the \"nearest neighbor\" or similar algorithm to the nearest integer multiple of the original image size, then uses smooth interpolation to bring the image to the final desired size."
+  },
+  "image-resolution": {
+    "from-image": "Uses the intrinsic resolution as specified by the image format.",
+    "snap": "If the snap keyword is provided, the computed resolution is the specified resolution rounded to the nearest value that would map one image pixel to an integer number of device pixels."
+  },
+  "initial-letter": {
+    "normal": "No special initial-letter effect."
+  },
+  "interactivity": {
+    "auto": "Selected elements are in their default state in terms of inertness.",
+    "inert": "Selected elements and their descendants are inert."
+  },
+  "interest-delay": {
+    "normal": "Sets the delay to the browser's default delay."
+  },
+  "interest-delay-end": {
+    "normal": "Sets the delay to the browser's default delay."
+  },
+  "interest-delay-start": {
+    "normal": "Sets the delay to the browser's default delay."
+  },
+  "interpolate-size": {
+    "allow-keywords": "Enables interpolation between a length-percentage value and an intrinsic size value, to allow animation between the two.",
+    "numeric-only": "The default behavior — intrinsic size values cannot be interpolated."
+  },
+  "isolation": {
+    "auto": "A new stacking context is created only if one of the properties applied to the element requires it.",
+    "isolate": "A new stacking context must be created."
+  },
+  "justify-content": {
+    "start": "The items are packed flush to each other toward the start edge of the alignment container in the main axis.",
+    "end": "The items are packed flush to each other toward the end edge of the alignment container in the main axis.",
+    "flex-start": "The items are packed flush to each other toward the start edge of the alignment container on the flex container's main-start side.",
+    "flex-end": "The items are packed flush to each other at the end edge of the alignment container on the flex container's main-end side.",
+    "center": "The items are packed flush to each other toward the center of the alignment container along the main axis.",
+    "left": "The items are packed flush to each other toward the left edge of the alignment container.",
+    "right": "The items are packed flush to each other toward the right edge of the alignment container in the appropriate axis.",
+    "normal": "Behaves as stretch, except in the case of multi-column containers with a non-auto column-width, in which case the columns take their specified column-width rather than stretching to fill the container.",
+    "space-between": "The items are evenly distributed within the alignment container along the main axis.",
+    "space-around": "The items are evenly distributed within the alignment container along the main axis.",
+    "space-evenly": "The items are evenly distributed within the alignment container along the main axis.",
+    "stretch": "If the combined size of the items along the main axis is less than the size of the alignment container, any auto-sized items have their size increased equally (not proportionally), while still respecting the constraints…",
+    "safe": "If the item overflows the alignment container, then the item is aligned as if the alignment mode is start.",
+    "unsafe": "Even if the item overflows the alignment container, the desired alignment will be implemented."
+  },
+  "justify-items": {
+    "normal": "The effect of this keyword is dependent of the layout mode we are in:",
+    "start": "The item is packed flush to each other toward the start edge of the alignment container in the appropriate axis.",
+    "end": "The item is packed flush to each other toward the end edge of the alignment container in the appropriate axis.",
+    "flex-start": "For items that are not children of a flex container, this value is treated like start.",
+    "flex-end": "For items that are not children of a flex container, this value is treated like end.",
+    "self-start": "The item is packed flush to the edge of the alignment container of the start side of the item, in the appropriate axis.",
+    "self-end": "The item is packed flush to the edge of the alignment container of the end side of the item, in the appropriate axis.",
+    "center": "The items are packed flush to each other toward the center of the alignment container.",
+    "left": "The items are packed flush to each other toward the left edge of the alignment container.",
+    "right": "The items are packed flush to each other toward the right edge of the alignment container in the appropriate axis.",
+    "baseline": "Specifies participation in first- or last-baseline alignment: aligns the alignment baseline of the box's first or last baseline set with the corresponding baseline in the shared first or last baseline set of all the…",
+    "stretch": "If the combined size of the items is less than the size of the alignment container, any auto-sized items have their size increased equally (not proportionally), while still respecting the constraints imposed by…",
+    "anchor-center": "In the case of anchor-positioned elements, aligns the items to the center of the associated anchor element in the inline direction.",
+    "safe": "If the size of the item overflows the alignment container, the item is instead aligned as if the alignment mode were start.",
+    "unsafe": "Regardless of the relative sizes of the item and alignment container, the given alignment value is honored.",
+    "legacy": "Makes the value inherited by the box descendants."
+  },
+  "justify-self": {
+    "auto": "The value used is the value of the justify-items property of the parents box, unless the box has no parent, or is absolutely positioned, in these cases, auto represents normal.",
+    "normal": "The effect of this keyword is dependent of the layout mode we are in:",
+    "start": "The item is packed flush to each other toward the start edge of the alignment container in the appropriate axis.",
+    "end": "The item is packed flush to each other toward the end edge of the alignment container in the appropriate axis.",
+    "flex-start": "For items that are not children of a flex container, this value is treated like start.",
+    "flex-end": "For items that are not children of a flex container, this value is treated like end.",
+    "self-start": "The item is packed flush to the edge of the alignment container of the start side of the item, in the appropriate axis.",
+    "self-end": "The item is packed flush to the edge of the alignment container of the end side of the item, in the appropriate axis.",
+    "center": "The items are packed flush to each other toward the center of the alignment container.",
+    "left": "The items are packed flush to each other toward the left edge of the alignment container.",
+    "right": "The items are packed flush to each other toward the right edge of the alignment container in the appropriate axis.",
+    "baseline": "Specifies participation in first- or last-baseline alignment: aligns the alignment baseline of the box's first or last baseline set with the corresponding baseline in the shared first or last baseline set of all the…",
+    "stretch": "If the combined size of the items is less than the size of the alignment container, any auto-sized items have their size increased equally (not proportionally), while still respecting the constraints imposed by…",
+    "anchor-center": "In the case of anchor-positioned elements, aligns the item to the center of the associated anchor element in the inline direction.",
+    "safe": "If the size of the item overflows the alignment container, the item is instead aligned as if the alignment mode were start.",
+    "unsafe": "Regardless of the relative sizes of the item and alignment container, the given alignment value is honored."
+  },
+  "left": {
+    "auto": "Specifies that:"
+  },
+  "letter-spacing": {
+    "normal": "The normal letter spacing for the current font."
+  },
+  "line-break": {
+    "auto": "Break text using the default line break rule.",
+    "loose": "Break text using the least restrictive line break rule.",
+    "normal": "Break text using the most common line break rule.",
+    "strict": "Break text using the most stringent line break rule.",
+    "anywhere": "There is a soft wrap opportunity around every typographic character unit, including around any punctuation character or preserved white spaces, or in the middle of words, disregarding any prohibition against line…"
+  },
+  "line-clamp": {
+    "none": "Specifies that content is not clamped."
+  },
+  "line-height": {
+    "normal": "Depends on the user agent."
+  },
+  "list-style": {
+    "none": "No list style is used."
+  },
+  "list-style-image": {
+    "none": "Specifies that no image is used as the marker."
+  },
+  "list-style-position": {
+    "inside": "The ::marker is the first element among the list item's contents.",
+    "outside": "The ::marker is outside the principal block box."
+  },
+  "list-style-type": {
+    "none": "No item marker is shown.",
+    "disc": "A filled circle (default value).",
+    "circle": "A hollow circle.",
+    "square": "A filled square.",
+    "decimal": "Decimal numbers, beginning with 1.",
+    "cjk-decimal": "Han decimal numbers.",
+    "decimal-leading-zero": "Decimal numbers, padded by initial zeros.",
+    "lower-roman": "Lowercase roman numerals.",
+    "upper-roman": "Uppercase roman numerals.",
+    "lower-greek": "Lowercase classical Greek.",
+    "lower-alpha": "Lowercase ASCII letters.",
+    "lower-latin": "Lowercase ASCII letters.",
+    "upper-alpha": "Uppercase ASCII letters.",
+    "upper-latin": "Uppercase ASCII letters.",
+    "arabic-indic": "Arabic-Indic numbers.",
+    "-moz-arabic-indic": "Arabic-Indic numbers.",
+    "armenian": "Traditional Armenian numbering.",
+    "bengali": "Bengali numbering.",
+    "-moz-bengali": "Bengali numbering.",
+    "cambodian": "Cambodian/Khmer numbering.",
+    "khmer": "Cambodian/Khmer numbering.",
+    "cjk-earthly-branch": "Han \"Earthly Branch\" ordinals.",
+    "-moz-cjk-earthly-branch": "Han \"Earthly Branch\" ordinals.",
+    "cjk-heavenly-stem": "Han \"Heavenly Stem\" ordinals.",
+    "-moz-cjk-heavenly-stem": "Han \"Heavenly Stem\" ordinals.",
+    "cjk-ideographic": "Identical to trad-chinese-informal.",
+    "devanagari": "Devanagari numbering.",
+    "-moz-devanagari": "Devanagari numbering.",
+    "ethiopic-numeric": "Ethiopic numbering.",
+    "georgian": "Traditional Georgian numbering.",
+    "gujarati": "Gujarati numbering.",
+    "-moz-gujarati": "Gujarati numbering.",
+    "gurmukhi": "Gurmukhi numbering.",
+    "-moz-gurmukhi": "Gurmukhi numbering.",
+    "hebrew": "Traditional Hebrew numbering.",
+    "hiragana": "Dictionary-order hiragana lettering.",
+    "hiragana-iroha": "Iroha-order hiragana lettering.",
+    "japanese-formal": "Japanese formal numbering to be used in legal or financial documents.",
+    "japanese-informal": "Japanese informal numbering.",
+    "kannada": "Kannada numbering.",
+    "-moz-kannada": "Kannada numbering.",
+    "katakana": "Dictionary-order katakana lettering.",
+    "katakana-iroha": "Iroha-order katakana lettering.",
+    "korean-hangul-formal": "Korean hangul numbering.",
+    "korean-hanja-formal": "Formal Korean Han numbering.",
+    "korean-hanja-informal": "Korean hanja numbering.",
+    "lao": "Laotian numbering.",
+    "-moz-lao": "Laotian numbering.",
+    "lower-armenian": "Lowercase Armenian numbering.",
+    "malayalam": "Malayalam numbering.",
+    "-moz-malayalam": "Malayalam numbering.",
+    "mongolian": "Mongolian numbering.",
+    "myanmar": "Myanmar (Burmese) numbering.",
+    "-moz-myanmar": "Myanmar (Burmese) numbering.",
+    "oriya": "Oriya numbering.",
+    "-moz-oriya": "Oriya numbering.",
+    "persian": "Persian numbering.",
+    "-moz-persian": "Persian numbering.",
+    "simp-chinese-formal": "Simplified Chinese formal numbering.",
+    "simp-chinese-informal": "Simplified Chinese informal numbering.",
+    "tamil": "Tamil numbering.",
+    "-moz-tamil": "Tamil numbering.",
+    "telugu": "Telugu numbering.",
+    "-moz-telugu": "Telugu numbering.",
+    "thai": "Thai numbering.",
+    "-moz-thai": "Thai numbering.",
+    "tibetan": "Tibetan numbering.",
+    "trad-chinese-formal": "Traditional Chinese formal numbering.",
+    "trad-chinese-informal": "Traditional Chinese informal numbering.",
+    "upper-armenian": "Traditional uppercase Armenian numbering.",
+    "disclosure-open": "Symbol indicating that a disclosure widget such as details is opened.",
+    "disclosure-closed": "Symbol indicating that a disclosure widget, like details is closed."
+  },
+  "margin": {
+    "auto": "The browser selects a suitable margin to use."
+  },
+  "margin-bottom": {
+    "auto": "The browser selects a suitable value to use."
+  },
+  "margin-left": {
+    "auto": "The left margin receives a share of the unused horizontal space, as determined mainly by the layout mode that is used."
+  },
+  "margin-right": {
+    "auto": "The right margin receives a share of the unused horizontal space, as determined mainly by the layout mode that is used."
+  },
+  "margin-top": {
+    "auto": "The browser selects a suitable value to use."
+  },
+  "margin-trim": {
+    "none": "Margins are not trimmed by the container.",
+    "block": "Margins provided to the block children where they adjoin the container's edges are trimmed to zero without affecting the margins provided to the container.",
+    "block-start": "Margin of the first block child with the container's edge is trimmed to zero.",
+    "block-end": "Margin of last block child with the container's edge is trimmed to zero."
+  },
+  "marker": {
+    "none": "This means no marker will be drawn at each vertex of the element's path."
+  },
+  "marker-end": {
+    "none": "This means no marker will be drawn at the last vertex of the element's path."
+  },
+  "marker-mid": {
+    "none": "This means no marker will be drawn at each middle vertex of the element's path."
+  },
+  "marker-start": {
+    "none": "This means no marker will be drawn at the first vertex of the element's path."
+  },
+  "mask-border-mode": {
+    "luminance": "The luminance values of the mask border image are used as the mask values.",
+    "alpha": "The alpha values of the mask border image are used as the mask values."
+  },
+  "mask-border-repeat": {
+    "stretch": "The source image's edge regions are stretched to fill the gap between each border.",
+    "repeat": "The source image's edge regions are tiled (repeated) to fill the gap between each border.",
+    "round": "The source image's edge regions are tiled (repeated) to fill the gap between each border.",
+    "space": "The source image's edge regions are tiled (repeated) to fill the gap between each border."
+  },
+  "mask-border-slice": {
+    "fill": "Preserves the middle image region."
+  },
+  "mask-border-source": {
+    "none": "No mask border is used."
+  },
+  "mask-border-width": {
+    "auto": "The width of the mask border is made equal to the intrinsic width or height (whichever is applicable) of the corresponding mask-border-slice."
+  },
+  "mask-clip": {
+    "content-box": "The painted content is clipped to the content box.",
+    "padding-box": "The painted content is clipped to the padding box.",
+    "border-box": "The painted content is clipped to the border box.",
+    "fill-box": "The painted content is clipped to the object bounding box.",
+    "stroke-box": "The painted content is clipped to the stroke bounding box.",
+    "view-box": "Uses the nearest SVG viewport as reference box.",
+    "no-clip": "The painted content is not clipped.",
+    "border": "This keyword behaves the same as border-box.",
+    "padding": "This keyword behaves the same as padding-box.",
+    "content": "This keyword behaves the same as content-box.",
+    "text": "This keyword clips the mask image to the text of the element."
+  },
+  "mask-composite": {
+    "add": "The associated mask image is placed over all mask layers below it (with the corresponding compositing operators applied).",
+    "subtract": "The associated mask image is placed, where it falls outside of all mask layers below it (with the corresponding compositing operators applied).",
+    "intersect": "The parts of the associated mask image that overlap all composited mask layers below it replace those previously composited layers.",
+    "exclude": "The non-overlapping regions of the associated mask image and the mask layers below it, with their corresponding compositing operators applied, are combined."
+  },
+  "mask-image": {
+    "none": "This keyword is interpreted as a transparent black image layer."
+  },
+  "mask-mode": {
+    "alpha": "Indicates that the alpha (transparency) values of the mask image should be used.",
+    "luminance": "Indicates that the luminance (brightness) values of the mask image should be used.",
+    "match-source": "Indicates that the type of mask is determined by the source."
+  },
+  "mask-origin": {
+    "content-box": "The position is relative to the content box.",
+    "padding-box": "The position is relative to the padding box.",
+    "border-box": "The position is relative to the border box.",
+    "fill-box": "The position is relative to the object bounding box.",
+    "stroke-box": "The position is relative to the stroke bounding box.",
+    "view-box": "Uses the nearest SVG viewport as reference box."
+  },
+  "mask-repeat": {
+    "repeat": "The image is repeated as much as needed to cover the whole mask painting area.",
+    "space": "The mask image is repeated as many times as possible without clipping.",
+    "round": "The mask image is repeated as many times as possible in its original dimensions.",
+    "no-repeat": "The mask image is not repeated (and hence the mask painting area will not necessarily be entirely covered).",
+    "repeat-x": "The equivalent of repeat no-repeat.",
+    "repeat-y": "The equivalent of no-repeat repeat."
+  },
+  "mask-size": {
+    "contain": "Scales the mask image up or down, while preserving its aspect-ratio, making the mask as large as possible within its container without cropping or stretching it.",
+    "cover": "Scales the mask image to the smallest possible size to fill the container while preserving its aspect ratio.",
+    "auto": "Maintains the original aspect ratio of the mask source."
+  },
+  "mask-type": {
+    "alpha": "Indicates that the alpha (transparency) values of the <mask> should be used.",
+    "luminance": "Indicates that the luminance (brightness) values of the <mask> should be used."
+  },
+  "math-depth": {
+    "auto-add": "Set to the inherited math-depth plus 1 when inherited math-style is compact."
+  },
+  "math-shift": {
+    "normal": "The initial value, indicates normal rendering.",
+    "compact": "Indicates compact rendering."
+  },
+  "math-style": {
+    "normal": "The initial value, indicates normal rendering.",
+    "compact": "The math layout on descendants tries to minimize the logical height."
+  },
+  "max-block-size": {
+    "none": "No limit on the size of the box."
+  },
+  "max-height": {
+    "none": "No limit on the size of the box.",
+    "stretch": "Limits the maximum height of the element's margin box to the height of its containing block."
+  },
+  "max-width": {
+    "none": "No limit on the size of the box.",
+    "stretch": "Limits the maximum width of the element's margin box to the width of its containing block."
+  },
+  "min-height": {
+    "auto": "The browser will calculate and select a min-height for the specified element.",
+    "stretch": "Limits the minimum height of the element's margin box to the height of its containing block."
+  },
+  "min-width": {
+    "auto": "The default value.",
+    "stretch": "Limits the minimum width of the element's margin box to the width of its containing block."
+  },
+  "mix-blend-mode": {
+    "plus-darker": "Blending using the plus-darker compositing operator.",
+    "plus-lighter": "Blending using the plus-lighter compositing operator."
+  },
+  "object-fit": {
+    "contain": "The replaced content is scaled to maintain its aspect ratio while fitting within the element's content box.",
+    "cover": "The replaced content is sized to maintain its aspect ratio while filling the element's entire content box.",
+    "fill": "The replaced content is sized to fill the element's content box.",
+    "none": "The replaced content is not resized.",
+    "scale-down": "The content is sized as if none or contain were specified, whichever would result in a smaller concrete object size."
+  },
+  "object-view-box": {
+    "none": "The element does not have a view box."
+  },
+  "offset-anchor": {
+    "auto": "offset-anchor is given the same value as the element's transform-origin, unless offset-path is none, in which case it takes its value from offset-position."
+  },
+  "offset-path": {
+    "none": "Specifies that the element does not follow any offset path."
+  },
+  "offset-position": {
+    "normal": "Indicates that the element does not have an offset starting position and places the element at 50% 50% of the containing block.",
+    "auto": "Indicates that the offset starting position is the top-left corner of the element's box."
+  },
+  "offset-rotate": {
+    "auto": "The element is rotated by the angle of the direction of the offset-path, relative to the positive x-axis.",
+    "reverse": "The element is rotated similar to auto, except it faces the opposite direction."
+  },
+  "outline-offset": {
+    "inset": "Specifies that the outline is placed inside the element's border edge, insetting the outline by the outline's own thickness."
+  },
+  "outline-style": {
+    "auto": "Permits the user agent to render a custom outline style.",
+    "none": "No outline is used.",
+    "dotted": "The outline is a series of dots.",
+    "dashed": "The outline is a series of short line segments.",
+    "solid": "The outline is a single line.",
+    "double": "The outline is two single lines.",
+    "groove": "The outline looks as though it were carved into the page.",
+    "ridge": "The opposite of groove: the outline looks as though it were extruded from the page.",
+    "inset": "The outline makes the box look as though it were embedded in the page.",
+    "outset": "The opposite of inset: the outline makes the box look as though it were coming out of the page."
+  },
+  "overflow": {
+    "visible": "Overflow content is not clipped and may be visible outside the element's padding box.",
+    "hidden": "Overflow content is clipped at the element's padding box, hiding the clipped content.",
+    "clip": "Overflow content is clipped at the element's overflow clip edge defined by the overflow-clip-margin property.",
+    "scroll": "Overflow content is clipped at the element's padding box.",
+    "auto": "Overflow content is clipped at the element's padding box.",
+    "overlay": "A legacy alias for auto, defined in the specification for web compatibility."
+  },
+  "overflow-anchor": {
+    "auto": "The element becomes a potential anchor when adjusting scroll position.",
+    "none": "The element won't be selected as a potential anchor."
+  },
+  "overflow-block": {
+    "visible": "Content is not clipped and may be rendered outside the padding box's block start and block end edges.",
+    "hidden": "Content is clipped if necessary to fit the block dimension in the padding box.",
+    "clip": "Overflow content is clipped at the element's overflow clip edge that is defined using the overflow-clip-margin property.",
+    "scroll": "Content is clipped if necessary to fit in the block dimension in the padding box.",
+    "auto": "Depends on the user agent."
+  },
+  "overflow-inline": {
+    "visible": "Content is not clipped and may be rendered outside the padding box's inline start and end edges.",
+    "hidden": "Content is clipped if necessary to fit the inline dimension in the padding box.",
+    "clip": "Overflow content is clipped at the element's overflow clip edge that is defined using the overflow-clip-margin property.",
+    "scroll": "Content is clipped if necessary to fit in the padding box in the inline dimension.",
+    "auto": "Depends on the user agent."
+  },
+  "overflow-wrap": {
+    "normal": "Lines may only break at normal word break points (such as a space between two words).",
+    "anywhere": "To prevent overflow, an otherwise unbreakable string of characters — like a long word or URL — may be broken at any point if there are no otherwise-acceptable break points in the line.",
+    "break-word": "The same as the anywhere value, with normally unbreakable words allowed to be broken at arbitrary points if there are no otherwise acceptable break points in the line, but soft wrap opportunities introduced by the word…"
+  },
+  "overflow-x": {
+    "visible": "Overflow content is not clipped and may be visible outside the element's padding box on left and right edges.",
+    "hidden": "Overflow content is clipped if necessary to fit horizontally in the elements' padding box.",
+    "clip": "Overflow content is clipped at the element's overflow clip edge that is defined using the overflow-clip-margin property.",
+    "scroll": "Overflow content is clipped if necessary to fit horizontally inside the element's padding box.",
+    "auto": "Overflow content is clipped at the element's padding box, and overflow content can be scrolled into view."
+  },
+  "overflow-y": {
+    "visible": "Overflow content is not clipped and may be visible outside the element's padding box at the top and bottom edges.",
+    "hidden": "Overflow content is clipped if necessary to fit vertically in the elements' padding box.",
+    "clip": "Overflow content is clipped at the element's overflow clip edge that is defined using the overflow-clip-margin property.",
+    "scroll": "Overflow content is clipped if necessary to fit vertically inside the element's padding box.",
+    "auto": "Overflow content is clipped at the element's padding box, and overflow content can be scrolled into view."
+  },
+  "overlay": {
+    "auto": "The element is rendered in the top layer if it is promoted to the top layer.",
+    "none": "The element is not rendered in the top layer."
+  },
+  "overscroll-behavior": {
+    "auto": "Allows the default behavior at a scroll boundary.",
+    "chain": "Allows scrolling to continue outside the scroll container, but prevents overscroll \"bounce\" effects.",
+    "contain": "Prevents scrolling from continuing outside the scroll container. \"Bounce\" effects may still occur.",
+    "none": "Prevents scrolling from continuing outside the scroll container and also prevents overscroll \"bounce\" effects."
+  },
+  "overscroll-behavior-block": {
+    "auto": "Allows the default behavior at a scroll boundary.",
+    "chain": "Allows scrolling to continue outside the scroll container, but prevents overscroll \"bounce\" effects.",
+    "contain": "Prevents scrolling from continuing outside the scroll container. \"Bounce\" effects may still occur.",
+    "none": "Prevents scrolling from continuing outside the scroll container and also prevents overscroll \"bounce\" effects."
+  },
+  "overscroll-behavior-inline": {
+    "auto": "Allows the default behavior at a scroll boundary.",
+    "chain": "Allows scrolling to continue outside the scroll container, but prevents overscroll \"bounce\" effects.",
+    "contain": "Prevents scrolling from continuing outside the scroll container. \"Bounce\" effects may still occur.",
+    "none": "Prevents scrolling from continuing outside the scroll container and also prevents overscroll \"bounce\" effects."
+  },
+  "overscroll-behavior-x": {
+    "auto": "Allows the default behavior at a scroll boundary.",
+    "chain": "Allows scrolling to continue outside the scroll container, but prevents overscroll \"bounce\" effects.",
+    "contain": "Prevents scrolling from continuing outside the scroll container. \"Bounce\" effects may still occur.",
+    "none": "Prevents scrolling from continuing outside the scroll container and also prevents overscroll \"bounce\" effects."
+  },
+  "overscroll-behavior-y": {
+    "auto": "Allows the default behavior at a scroll boundary.",
+    "chain": "Allows scrolling to continue outside the scroll container, but prevents overscroll \"bounce\" effects.",
+    "contain": "Prevents scrolling from continuing outside the scroll container. \"Bounce\" effects may still occur.",
+    "none": "Prevents scrolling from continuing outside the scroll container and also prevents overscroll \"bounce\" effects."
+  },
+  "page": {
+    "auto": "Default value."
+  },
+  "page-break-after": {
+    "auto": "Initial value.",
+    "always": "Always force page breaks after the element.",
+    "avoid": "Avoid page breaks after the element.",
+    "left": "Force page breaks after the element so that the next page is formatted as a left page.",
+    "right": "Force page breaks after the element so that the next page is formatted as a right page.",
+    "recto": "If pages progress left-to-right, then this acts like right.",
+    "verso": "If pages progress left-to-right, then this acts like left."
+  },
+  "page-break-before": {
+    "auto": "Initial value.",
+    "always": "Always force page breaks before the element.",
+    "avoid": "Avoid page breaks before the element.",
+    "left": "Force page breaks before the element so that the next page is formatted as a left page.",
+    "right": "Force page breaks before the element so that the next page is formatted as a right page.",
+    "recto": "If pages progress left-to-right, then this acts like right.",
+    "verso": "If pages progress left-to-right, then this acts like left."
+  },
+  "page-break-inside": {
+    "auto": "Initial value.",
+    "avoid": "Avoid page breaks inside the element."
+  },
+  "paint-order": {
+    "normal": "Paint the different items in normal paint order."
+  },
+  "perspective": {
+    "none": "Indicates that no perspective transform is to be applied."
+  },
+  "place-content": {
+    "start": "The items are packed flush to each other toward the start edge of the alignment container in the appropriate axis.",
+    "end": "The items are packed flush to each other toward the end edge of the alignment container in the appropriate axis.",
+    "flex-start": "The items are packed flush to each other toward the edge of the alignment container depending on the flex container's main-start or cross-start side.",
+    "flex-end": "The items are packed flush to each other toward the edge of the alignment container depending on the flex container's main-end or cross-end side.",
+    "center": "The items are packed flush to each other toward the center of the alignment container.",
+    "left": "The items are packed flush to each other toward the left edge of the alignment container.",
+    "right": "The items are packed flush to each other toward the right edge of the alignment container in the appropriate axis.",
+    "space-between": "The items are evenly distributed within the alignment container.",
+    "baseline": "Specifies participation in first- or last-baseline alignment: aligns the alignment baseline of the box's first or last baseline set with the corresponding baseline in the shared first or last baseline set of all the…",
+    "space-around": "The items are evenly distributed within the alignment container.",
+    "space-evenly": "The items are evenly distributed within the alignment container.",
+    "stretch": "If the combined size of the items is less than the size of the alignment container, any auto-sized items have their size increased equally (not proportionally), while still respecting the constraints imposed by…",
+    "safe": "Used alongside an alignment keyword.",
+    "unsafe": "Used alongside an alignment keyword."
+  },
+  "place-self": {
+    "auto": "Computes to the parent's align-items value.",
+    "normal": "The effect of this keyword is dependent of the layout mode we are in:",
+    "self-start": "Aligns the items to be flush with the edge of the alignment container corresponding to the item's start side in the cross axis.",
+    "self-end": "Aligns the items to be flush with the edge of the alignment container corresponding to the item's end side in the cross axis.",
+    "flex-start": "The cross-start margin edge of the flex item is flushed with the cross-start edge of the line.",
+    "flex-end": "The cross-end margin edge of the flex item is flushed with the cross-end edge of the line.",
+    "center": "The flex item's margin box is centered within the line on the cross-axis.",
+    "baseline": "Specifies participation in first- or last-baseline alignment: aligns the alignment baseline of the box's first or last baseline set with the corresponding baseline in the shared first or last baseline set of all the…",
+    "stretch": "If the combined size of the items along the cross axis is less than the size of the alignment container and the item is auto-sized, its size is increased equally (not proportionally), while still respecting the…",
+    "anchor-center": "In the case of anchor-positioned elements, aligns the item to the center of the associated anchor element in the block and inline direction."
+  },
+  "pointer-events": {
+    "auto": "The element behaves as it would if the pointer-events property were not specified.",
+    "none": "The element is generally not the target of pointer events, with the exception of pointerenter and pointerleave events fired at the element or its descendants.",
+    "visiblePainted": "SVG only (experimental for HTML).",
+    "visibleFill": "SVG only.",
+    "visibleStroke": "SVG only.",
+    "visible": "SVG only (experimental for HTML).",
+    "painted": "SVG only (experimental for HTML).",
+    "fill": "SVG only.",
+    "stroke": "SVG only.",
+    "bounding-box": "SVG only.",
+    "all": "SVG only (experimental for HTML)."
+  },
+  "position": {
+    "static": "The element is positioned according to the Normal Flow of the document.",
+    "relative": "The element is positioned according to the normal flow of the document, and then offset relative to itself based on the values of top, right, bottom, and left.",
+    "absolute": "The element is removed from the normal document flow, and no space is created for the element in the page layout.",
+    "fixed": "The element is removed from the normal document flow, and no space is created for the element in the page layout.",
+    "sticky": "The element is positioned according to the normal flow of the document, and then offset relative to its nearest scrolling ancestor and containing block (nearest block-level ancestor), including table-related elements,…"
+  },
+  "position-anchor": {
+    "normal": "If position-area is none, it behaves as none.",
+    "auto": "Associates a positioned element with its implicit anchor element, if it has one — for example as set by the non-standard HTML anchor attribute.",
+    "none": "The positioned element is not associated with an anchor element.",
+    "match-parent": "Uses the same default anchor element as the parent element, or the originating element if this is a pseudo-element, provided that would be an acceptable anchor element (that is part of the tree)."
+  },
+  "position-area": {
+    "none": "No position area is set."
+  },
+  "position-try-fallbacks": {
+    "none": "The default value.",
+    "flip-block": "Flips the element's position along the block axis.",
+    "flip-inline": "Flips the element's position along the inline axis.",
+    "flip-start": "Flips both the inline and block axis values, swapping the start properties with each other, and the end properties with each other."
+  },
+  "position-try-order": {
+    "normal": "The default.",
+    "most-height": "Applies the position try fallback option that gives the element the most vertical space.",
+    "most-width": "Applies the position try fallback option that gives the element the most horizontal space.",
+    "most-block-size": "Applies the position try fallback option that gives the element the most space in the block direction.",
+    "most-inline-size": "Applies the position try fallback option that gives the element the most space in the inline direction."
+  },
+  "position-visibility": {
+    "always": "The positioned element is always displayed.",
+    "anchor-valid": "If the positioned element's position-anchor value doesn't point to a valid anchor element, the positioned element will be strongly hidden.",
+    "anchor-visible": "If the anchor is completely hidden, either by overflowing its containing element (or the viewport) or being covered by other elements, the positioned element will be strongly hidden.",
+    "no-overflow": "If the positioned element starts to overflow its containing element or the viewport, it will be strongly hidden."
+  },
+  "print-color-adjust": {
+    "economy": "The user agent is allowed to make adjustments to the element as it deems appropriate and prudent in order to optimize the output for the device it's being rendered for.",
+    "exact": "The element's content has been specifically and carefully crafted to use colors, images, and styles in a thoughtful and/or important way, such that being altered by the browser might actually make things worse rather…"
+  },
+  "quotes": {
+    "none": "Specifies that the open-quote and close-quote values of the content property produce no quotation marks, as if no-open-quote and no-close-quote were set, respectively.",
+    "auto": "Specifies that typographically appropriate quotation marks for the inherited language (i.e., via the lang attribute set on the parent or other ancestor) should be used.",
+    "match-parent": "Specifies that the quotation marks from the same set of quotation-mark pairs as its parent element should be used, even if the element's language differs from its parent's."
+  },
+  "reading-flow": {
+    "normal": "The default value.",
+    "flex-visual": "Only affects flex containers.",
+    "flex-flow": "Only affects flex containers.",
+    "grid-columns": "Only affects grid containers.",
+    "grid-rows": "Only affects grid containers.",
+    "grid-order": "Only affects grid containers. if the order property is applied to any of the container's children, the reading order follows the modified item order.",
+    "source-order": "Affects grid, flex, and block containers."
+  },
+  "resize": {
+    "none": "The element offers no user-controllable method for resizing it.",
+    "both": "The element displays a mechanism for allowing the user to resize it, which may be resized both horizontally and vertically.",
+    "horizontal": "The element displays a mechanism for allowing the user to resize it in the horizontal direction.",
+    "vertical": "The element displays a mechanism for allowing the user to resize it in the vertical direction.",
+    "block": "The element displays a mechanism for allowing the user to resize it in the block direction (either horizontally or vertically, depending on the writing-mode and direction value).",
+    "inline": "The element displays a mechanism for allowing the user to resize it in the inline direction (either horizontally or vertically, depending on the writing-mode and direction value)."
+  },
+  "right": {
+    "auto": "Specifies that:"
+  },
+  "rotate": {
+    "none": "Specifies that no rotation should be applied."
+  },
+  "row-gap": {
+    "normal": "For multi-column layout, resolves to 1em; otherwise 0."
+  },
+  "ruby-align": {
+    "start": "Is a keyword indicating that the ruby will be aligned with the start of the base text.",
+    "center": "Is a keyword indicating that the ruby will be aligned at the middle of the base text.",
+    "space-between": "Is a keyword indicating that the extra space will be distributed between the elements of the ruby.",
+    "space-around": "Is a keyword indicating that the extra space will be distributed between the elements of the ruby, and around it."
+  },
+  "ruby-overhang": {
+    "auto": "The default value.",
+    "spaces": "The ruby annotation text doesn't extend past any part of adjacent base containers, except for adjacent spaces.",
+    "none": "Behaves as spaces; a legacy alias kept for backwards compatibility."
+  },
+  "ruby-position": {
+    "over": "!Over example Is a keyword indicating that the ruby has to be placed over the main text for horizontal scripts and right to it for vertical scripts.",
+    "under": "!Under example Is a keyword indicating that the ruby has to be placed under the main text for horizontal scripts and left to it for vertical scripts.",
+    "alternate": "Is a keyword indicating that the ruby alternates between over and under, when there are multiple levels of annotation.",
+    "inter-character": "Is a keyword indicating that the ruby annotation is placed to the right of the base text characters."
+  },
+  "rx": {
+    "auto": "When set or defaulting to auto, the rx value equals the absolute length value used for ry."
+  },
+  "ry": {
+    "auto": "When set or defaulting to auto, the ry value equals the absolute length value used for rx."
+  },
+  "scale": {
+    "none": "Specifies that no scaling should be applied."
+  },
+  "scroll-behavior": {
+    "auto": "The scrolling box scrolls instantly.",
+    "smooth": "The scrolling box scrolls in a smooth fashion using a user-agent-defined easing function over a user-agent-defined period of time."
+  },
+  "scroll-initial-target": {
+    "none": "The element is not an initial scroll target.",
+    "nearest": "The element is potentially an initial scroll target for its nearest scroll container ancestor."
+  },
+  "scroll-marker-group": {
+    "after": "A ::scroll-marker-group pseudo-element is generated as a sibling of the scroll container's child DOM elements, immediately preceding them, and any generated ::scroll-button() pseudo-elements.",
+    "before": "A ::scroll-marker-group pseudo-element is generated as a sibling of the scroll container's child DOM elements, immediately preceding them, and any generated ::scroll-button() pseudo-elements.",
+    "none": "No ::scroll-marker-group pseudo-element will be generated on the element."
+  },
+  "scroll-padding": {
+    "auto": "The offset is determined by the user agent."
+  },
+  "scroll-padding-block": {
+    "auto": "The offset is determined by the user agent."
+  },
+  "scroll-padding-block-end": {
+    "auto": "The offset is determined by the user agent."
+  },
+  "scroll-padding-block-start": {
+    "auto": "The offset is determined by the user agent."
+  },
+  "scroll-padding-bottom": {
+    "auto": "The offset is determined by the user agent."
+  },
+  "scroll-padding-inline": {
+    "auto": "The offset is determined by the user agent."
+  },
+  "scroll-padding-inline-end": {
+    "auto": "The offset is determined by the user agent."
+  },
+  "scroll-padding-inline-start": {
+    "auto": "The offset is determined by the user agent."
+  },
+  "scroll-padding-left": {
+    "auto": "The offset is determined by the user agent."
+  },
+  "scroll-padding-right": {
+    "auto": "The offset is determined by the user agent."
+  },
+  "scroll-padding-top": {
+    "auto": "The offset is determined by the user agent."
+  },
+  "scroll-snap-align": {
+    "none": "The box does not define a snap position in that axis.",
+    "start": "The start alignment of this box's scroll snap area, within the scroll container's snapport is a snap position in this axis.",
+    "end": "The end alignment of this box's scroll snap area, within the scroll container's snapport is a snap position in this axis.",
+    "center": "The center alignment of this box's scroll snap area, within the scroll container's snapport is a snap position in this axis."
+  },
+  "scroll-snap-stop": {
+    "normal": "When the visual viewport of this element's scroll container is scrolled, it may \"pass over\" possible snap positions.",
+    "always": "The scroll container must not \"pass over\" a possible snap position; and must snap to the first of this elements' snap positions."
+  },
+  "scroll-snap-type": {
+    "none": "When the visual viewport of this scroll container is scrolled, it must ignore snap points.",
+    "x": "The scroll container snaps to snap positions in its horizontal axis only.",
+    "y": "The scroll container snaps to snap positions in its vertical axis only.",
+    "block": "The scroll container snaps to snap positions in its block axis only.",
+    "inline": "The scroll container snaps to snap positions in its inline axis only.",
+    "both": "The scroll container snaps to snap positions in both of its axes independently (potentially snapping to different elements in each axis).",
+    "mandatory": "The visual viewport of this scroll container must snap to a snap position if it isn't currently scrolled.",
+    "proximity": "The visual viewport of this scroll container may snap to a snap position if it isn't currently scrolled."
+  },
+  "scroll-target-group": {
+    "none": "The element is not a scroll marker group container.",
+    "auto": "The element is a scroll marker group container."
+  },
+  "scroll-timeline-name": {
+    "none": "The timeline has no name."
+  },
+  "scrollbar-gutter": {
+    "auto": "The initial value.",
+    "stable": "When using classic scrollbars, the gutter will be present if overflow is auto, scroll, or hidden even if the box is not overflowing.",
+    "both-edges": "If a gutter would be present on one of the inline start/end edges of the box, another will be present on the opposite edge as well."
+  },
+  "scrollbar-width": {
+    "auto": "The default scrollbar width for the platform.",
+    "thin": "A thin scrollbar width variant on platforms that provide that option, or a thinner scrollbar than the default platform scrollbar width.",
+    "none": "No scrollbar shown, however the element will still be scrollable."
+  },
+  "shape-outside": {
+    "none": "The float area is unaffected.",
+    "margin-box": "Defines the shape enclosed by the outside margin edge.",
+    "border-box": "Defines the shape enclosed by the outside border edge.",
+    "padding-box": "Defines the shape enclosed by the outside padding edge.",
+    "content-box": "Defines the shape enclosed by the outside content edge."
+  },
+  "shape-rendering": {
+    "auto": "This value directs the user agents to make tradeoffs in order to balance speed, edge crispness, and geometric precision, with geometric precision given more importance than speed and edge crispness.",
+    "crispEdges": "This value directs the user agent to emphasize edge contrast over geometric precision or rendering speed.",
+    "geometricPrecision": "This value directs the user agent to emphasize geometric precision over speed or crisp edges.",
+    "optimizeSpeed": "This value directs the user agent to emphasize rendering speed over geometric precision or edge crispness."
+  },
+  "speak-as": {
+    "normal": "Normal pronunciation rules with punctuation replaced by pauses.",
+    "spell-out": "Content is spelled out letter by letter.",
+    "literal-punctuation": "Punctuation marks are spelled out literally.",
+    "digits": "Numbers are pronounced as individual digits.",
+    "no-punctuation": "Content is pronounced normally without any punctuation."
+  },
+  "stroke": {
+    "context-stroke": "Causes an element to \"inherit\" its stroke definition from its context element."
+  },
+  "stroke-dasharray": {
+    "none": "The stroke will be drawn without any dashes."
+  },
+  "stroke-linecap": {
+    "butt": "Indicates that the stroke for each subpath does not extend beyond its two endpoints.",
+    "round": "Indicates that at the end of each subpath the stroke will be extended by a half circle with a diameter equal to the stroke width.",
+    "square": "Indicates that at the end of each subpath the stroke will be extended by a rectangle with a width equal to half the width of the stroke and a height equal to the width of the stroke."
+  },
+  "stroke-linejoin": {
+    "bevel": "Indicates that a beveled corner is to be used to join path segments.",
+    "miter": "Indicates that a sharp corner is to be used to join path segments.",
+    "round": "Indicates that a round corner is to be used to join path segments.",
+    "arcs": "(Unsupported.) Indicates that an arcs corner is to be used to join path segments.",
+    "crop": "(Unsupported.) Indicates the corner should extend past the join point by the minimum amount necessary to form a convex corner.",
+    "fallback": "(Unsupported; at risk.) behaves identically to crop bevel when the value is exceeded."
+  },
+  "table-layout": {
+    "auto": "The automatic table layout algorithm is used.",
+    "fixed": "The fixed table layout algorithm is used."
+  },
+  "text-align": {
+    "start": "The same as left if direction is left-to-right and right if direction is right-to-left.",
+    "end": "The same as right if direction is left-to-right and left if direction is right-to-left.",
+    "left": "The inline contents are aligned to the left edge of the line box.",
+    "right": "The inline contents are aligned to the right edge of the line box.",
+    "center": "The inline contents are centered within the line box.",
+    "justify": "The inline contents are justified.",
+    "match-parent": "Similar to inherit, but the values start and end are calculated according to the parent's direction and are replaced by the appropriate left or right value."
+  },
+  "text-align-last": {
+    "auto": "The affected line is aligned per the value of text-align, unless text-align is justify, in which case the effect is the same as setting text-align-last to start.",
+    "start": "The same as left if direction is left-to-right and right if direction is right-to-left.",
+    "end": "The same as right if direction is left-to-right and left if direction is right-to-left.",
+    "left": "The inline contents are aligned to the left edge of the line box.",
+    "right": "The inline contents are aligned to the right edge of the line box.",
+    "center": "The inline contents are centered within the line box.",
+    "justify": "The text is justified."
+  },
+  "text-anchor": {
+    "start": "Aligns the text such that the inline start of the text string is aligned with the anchor point.",
+    "middle": "Aligns the text such that the center (middle) of the text string's inline box is aligned with the anchor point.",
+    "end": "Aligns the text such that the inline end of the text string is aligned with the anchor point."
+  },
+  "text-autospace": {
+    "normal": "Creates the default behavior to automatically apply spacing between CJK and non-CJK characters and around punctuation.",
+    "no-autospace": "Disables automatic spacing between CJK and non-CJK characters.",
+    "ideograph-alpha": "Adds spacing only between ideographic characters (such as Katakana and Han) and non-ideographic letters (such as Latin).",
+    "ideograph-numeric": "Adds spacing only between ideographic characters (such as Katakana and Han) and non-ideographic numbers (such as Latin).",
+    "punctuation": "Adds non-breaking spacing around punctuation as required by language-specific typographic conventions.",
+    "insert": "Adds the specified spacing only if there are no existing spaces between the ideographic and non-ideographic scripts.",
+    "replace": "Replaces existing spacing (such as U+0020) between ideographic and non-ideographic characters with the specified spacing.",
+    "auto": "Lets the browser choose typographically appropriate spacing."
+  },
+  "text-box-edge": {
+    "auto": "The default value."
+  },
+  "text-box-trim": {
+    "none": "The default value.",
+    "trim-both": "The start (over) and end (under) edges are both trimmed.",
+    "trim-start": "The start (over) edge is trimmed.",
+    "trim-end": "The end (under) edge is trimmed."
+  },
+  "text-combine-upright": {
+    "none": "There is no special processing.",
+    "all": "Attempts to typeset all consecutive characters within the box horizontally, such that they take up the space of a single character within the vertical line of the box."
+  },
+  "text-decoration-inset": {
+    "auto": "The browser chooses a start and end inset amount to ensure that, if two decorated text boxes appear side-by-side, the appearance of a gap is created between their text decorations so they do not appear to have a single…"
+  },
+  "text-decoration-line": {
+    "none": "Produces no text decoration.",
+    "underline": "Each line of text has a decorative line beneath it.",
+    "overline": "Each line of text has a decorative line above it.",
+    "line-through": "Each line of text has a decorative line going through its middle.",
+    "blink": "The text blinks (alternates between visible and invisible).",
+    "spelling-error": "Each line of text uses the user agents' method of highlighting spelling mistakes, which is a dotted red line in most browsers.",
+    "grammar-error": "Each line of text uses the user agents' method of highlighting grammar mistakes, which is a dotted green line in most browsers."
+  },
+  "text-decoration-skip": {
+    "none": "Nothing is skipped.",
+    "objects": "The entire margin box of the element is skipped if it is an atomic inline such as an image or inline-block.",
+    "spaces": "All spacing is skipped: all Unicode white space characters and all word separators, plus any adjacent letter-spacing or word-spacing.",
+    "leading-spaces": "The same as spaces, except that only leading spaces are skipped.",
+    "trailing-spaces": "The same as spaces, except that only trailing spaces are skipped.",
+    "edges": "The start and end of the text decoration is inset slightly (e.g., by half of the line thickness) from the content edge of the decorating box.",
+    "box-decoration": "The text decoration is skipped over the box's margin, border, and padding areas."
+  },
+  "text-decoration-skip-ink": {
+    "none": "Underlines and overlines are drawn across the full length of the text content, including parts that cross over glyph descenders and ascenders.",
+    "auto": "The default — the browser may interrupt underlines and overlines so that they do not touch or closely approach a glyph.",
+    "all": "The browser must interrupt underlines and overlines so that they do not touch or closely approach a glyph."
+  },
+  "text-decoration-thickness": {
+    "auto": "The browser chooses an appropriate width for the text decoration line.",
+    "from-font": "If the font file includes information about a preferred thickness, use that value."
+  },
+  "text-emphasis": {
+    "none": "No emphasis marks.",
+    "filled": "The shape is filled with solid color.",
+    "open": "The shape is hollow.",
+    "dot": "Display small circles as marks.",
+    "circle": "Display large circles as marks.",
+    "double-circle": "Display double circles as marks.",
+    "triangle": "Display triangles as marks.",
+    "sesame": "Display sesames as marks."
+  },
+  "text-emphasis-position": {
+    "auto": "Draws marks over the text in horizontal writing mode and to the right of the text in vertical writing mode.",
+    "over": "Draws marks over the text in horizontal writing mode.",
+    "under": "Draws marks under the text in horizontal writing mode.",
+    "right": "Draws marks to the right of the text in vertical writing mode.",
+    "left": "Draws marks to the left of the text in vertical writing mode."
+  },
+  "text-emphasis-style": {
+    "none": "No emphasis marks.",
+    "filled": "The shape is filled with solid color.",
+    "open": "The shape is hollow.",
+    "dot": "Display small circles as marks.",
+    "circle": "Display large circles as marks.",
+    "double-circle": "Display double circles as marks.",
+    "triangle": "Display triangles as marks.",
+    "sesame": "Display sesames as marks."
+  },
+  "text-indent": {
+    "each-line": "Indentation affects the first line of the block container as well as each line after a forced line break, but does not affect lines after a soft wrap break.",
+    "hanging": "Inverts which lines are indented."
+  },
+  "text-justify": {
+    "none": "The text justification is turned off.",
+    "auto": "The browser chooses the best type of justification for the current situation based on a balance between performance and quality, but also on what is most appropriate for the language of the text (e.g., English, CJK…",
+    "inter-word": "The text is justified by adding space between words (effectively varying word-spacing), which is most appropriate for languages that separate words using spaces, like English or Korean.",
+    "inter-character": "The text is justified by adding space between characters (effectively varying letter-spacing), which is most appropriate for languages like Japanese.",
+    "distribute": "Exhibits the same behavior as inter-character; this value is kept for backwards compatibility."
+  },
+  "text-orientation": {
+    "mixed": "Rotates the characters of horizontal scripts 90° clockwise.",
+    "upright": "Lays out the characters of horizontal scripts naturally (upright), as well as the glyphs for vertical scripts.",
+    "sideways": "Causes characters to be laid out as they would be horizontally, but with the whole line rotated 90° clockwise.",
+    "sideways-right": "An alias to sideways that is kept for compatibility purposes.",
+    "use-glyph-orientation": "On SVG elements, this keyword leads to use the value of the deprecated SVG properties glyph-orientation-vertical and glyph-orientation-horizontal."
+  },
+  "text-overflow": {
+    "clip": "The default for this property.",
+    "ellipsis": "This keyword value will display an ellipsis ('…', U+2026 HORIZONTAL ELLIPSIS) to represent clipped text."
+  },
+  "text-rendering": {
+    "auto": "The browser makes educated guesses about when to optimize for speed, legibility, and geometric precision while drawing text.",
+    "optimizeSpeed": "The browser emphasizes rendering speed over legibility and geometric precision when drawing text.",
+    "optimizeLegibility": "The browser emphasizes legibility over rendering speed and geometric precision.",
+    "geometricPrecision": "The browser emphasizes geometric precision over rendering speed and legibility."
+  },
+  "text-size-adjust": {
+    "none": "Disables the browser's inflation algorithm.",
+    "auto": "Enables the browser's inflation algorithm."
+  },
+  "text-spacing-trim": {
+    "normal": "Sets CJK full-width opening punctuation characters to be full-width at the start of each line.",
+    "space-all": "All CJK full-width punctuation characters are set to be full-width.",
+    "space-first": "Behaves as normal, except that CJK full-width opening punctuation characters are set to be full-width at the start of the first line of the text's block container, and the start of every subsequent line coming after an…",
+    "trim-start": "Behaves as normal, except that CJK full-width opening punctuation characters are set to be half-width at the start of each line."
+  },
+  "text-transform": {
+    "capitalize": "Is a keyword that converts the first letter of each word to uppercase.",
+    "uppercase": "Is a keyword that converts all characters to uppercase.",
+    "lowercase": "Is a keyword that converts all characters to lowercase.",
+    "none": "Is a keyword that prevents the case of all characters from being changed.",
+    "full-width": "Is a keyword that forces the writing of a character — mainly ideograms and Latin scripts — inside a square, allowing them to be aligned in the usual East Asian scripts (like Chinese or Japanese).",
+    "full-size-kana": "Generally used for ruby annotation text, the keyword converts all small Kana characters to the equivalent full-size Kana, to compensate for legibility issues at the small font sizes typically used in ruby.",
+    "math-auto": "Used to automatically render text in math italic where appropriate."
+  },
+  "text-underline-offset": {
+    "auto": "The browser chooses the appropriate offset for underlines."
+  },
+  "text-underline-position": {
+    "auto": "The user agent uses its own algorithm to place the line at or under the alphabetic baseline.",
+    "from-font": "If the font file includes information about a preferred position, use that value.",
+    "under": "Forces the line to be set below the alphabetic baseline, at a position where it won't cross any descenders.",
+    "left": "In vertical writing-modes, this keyword forces the line to be placed on the left side of the text.",
+    "right": "In vertical writing-modes, this keyword forces the line to be placed on the right side of the text."
+  },
+  "text-wrap": {
+    "wrap": "Text is wrapped across lines at appropriate characters (for example spaces, in languages like English that use space separators) to minimize overflow.",
+    "nowrap": "Text does not wrap across lines.",
+    "balance": "Text is wrapped in a way that best balances the number of characters on each line, enhancing layout quality and legibility.",
+    "pretty": "Results in the same behavior as wrap, except that the user agent will use a slower algorithm that favors better layout over speed.",
+    "stable": "Results in the same behavior as wrap, except that when the user is editing the content, the lines that come before the lines they are editing remain static rather than the whole block of text re-wrapping."
+  },
+  "text-wrap-mode": {
+    "wrap": "Text is wrapped across lines at appropriate characters (for example spaces, in languages like English that use space separators) to minimize overflow.",
+    "nowrap": "Text does not wrap across lines."
+  },
+  "text-wrap-style": {
+    "auto": "Text is wrapped in the most performant way for the browser and does not take into account the number of characters.",
+    "balance": "Text is wrapped in a way that best balances the number of characters on each line, enhancing layout quality and legibility.",
+    "pretty": "Text is wrapped using a slower algorithm that favors better layout over speed.",
+    "stable": "Text is wrapped such that when the user is editing the content, the lines that come before the lines they are editing remain static rather than the whole block of text re-wrapping."
+  },
+  "timeline-scope": {
+    "none": "Applies no change to the timeline scope.",
+    "all": "Sets the scope so that any timeline names set on the element or in its subtree are matched only by elements within the same subtree."
+  },
+  "timeline-trigger": {
+    "none": "Specifies that the element does not create a trigger, resetting all four longhand properties to their default values."
+  },
+  "timeline-trigger-name": {
+    "none": "Specifies that the element does not define any scroll-triggered animation triggers."
+  },
+  "timeline-trigger-source": {
+    "none": "The element's trigger does not have a source: it is not associated with any timeline and the animation does not happen.",
+    "auto": "The element's trigger source is the document's default time-based DocumentTimeline."
+  },
+  "top": {
+    "auto": "Specifies that:"
+  },
+  "touch-action": {
+    "auto": "Enable browser handling of all panning and zooming gestures.",
+    "none": "Disable browser handling of all panning and zooming gestures.",
+    "pan-x": "Enable single-finger horizontal panning gestures.",
+    "pan-y": "Enable single-finger vertical panning gestures.",
+    "manipulation": "Enable panning and pinch zoom gestures, but disable additional non-standard gestures such as double-tap to zoom.",
+    "pan-left": "Enable single-finger gestures that begin by scrolling in the given direction(s).",
+    "pan-right": "Enable single-finger gestures that begin by scrolling in the given direction(s).",
+    "pan-up": "Enable single-finger gestures that begin by scrolling in the given direction(s).",
+    "pan-down": "Enable single-finger gestures that begin by scrolling in the given direction(s).",
+    "pinch-zoom": "Enable multi-finger panning and zooming of the page."
+  },
+  "transform": {
+    "none": "Specifies that no transform should be applied."
+  },
+  "transform-box": {
+    "content-box": "The content box is used as the reference box.",
+    "border-box": "The border box is used as the reference box.",
+    "fill-box": "The object bounding box is used as the reference box.",
+    "stroke-box": "The stroke bounding box is used as the reference box.",
+    "view-box": "The nearest SVG viewport is used as the reference box."
+  },
+  "transform-style": {
+    "flat": "Indicates that the children of the element are lying in the plane of the element itself.",
+    "preserve-3d": "Indicates that the children of the element should be positioned in the 3D-space."
+  },
+  "transition-behavior": {
+    "allow-discrete": "Transitions will be started on the element for discrete animated properties.",
+    "normal": "Transitions will not be started on the element for discrete animated properties."
+  },
+  "transition-property": {
+    "none": "No properties will transition.",
+    "all": "All properties that can transition will."
+  },
+  "transition-timing-function": {
+    "ease": "Equal to cubic-bezier(0.25, 0.1, 0.25, 1.0), the default value, increases in velocity towards the middle of the transition, slowing back down at the end.",
+    "linear": "Equal to cubic-bezier(0.0, 0.0, 1.0, 1.0), transitions at an even speed.",
+    "ease-in": "Equal to cubic-bezier(0.42, 0, 1.0, 1.0), starts off slowly, with the transition speed increasing until complete.",
+    "ease-out": "Equal to cubic-bezier(0, 0, 0.58, 1.0), starts transitioning quickly, slowing down as the transition continues.",
+    "ease-in-out": "Equal to cubic-bezier(0.42, 0, 0.58, 1.0), starts transitioning slowly, speeds up, and then slows down again.",
+    "jump-start": "Denotes a left-continuous function, so that the first jump happens when the transition begins;",
+    "jump-end": "Denotes a right-continuous function, so that the last jump happens when the animation ends;",
+    "jump-none": "There is no jump on either end.",
+    "jump-both": "Includes pauses at both the 0% and 100% marks, effectively adding a step during the transition time.",
+    "start": "Same as jump-start.",
+    "end": "Same as jump-end.",
+    "step-start": "Equal to steps(1, jump-start)",
+    "step-end": "Equal to steps(1, jump-end)"
+  },
+  "translate": {
+    "none": "Specifies that no translation should be applied."
+  },
+  "trigger-scope": {
+    "none": "Specifies that no trigger scoping is set.",
+    "all": "Sets the scope so that any timeline-trigger-name values set in the subtree can only be associated with animated elements in the same subtree."
+  },
+  "unicode-bidi": {
+    "normal": "The element does not offer an additional level of embedding with respect to the bidirectional algorithm.",
+    "embed": "If the element is inline, this value opens an additional level of embedding with respect to the bidirectional algorithm.",
+    "bidi-override": "For inline elements this creates an override.",
+    "isolate": "This keyword indicates that the element's container directionality should be calculated without considering the content of this element.",
+    "isolate-override": "This keyword applies the isolation behavior of the isolate keyword to the surrounding content and the override behavior of the bidi-override keyword to the inner content.",
+    "plaintext": "This keyword makes the elements directionality calculated without considering its parent bidirectional state or the value of the direction property."
+  },
+  "user-select": {
+    "none": "The text of the element and its sub-elements is not selectable.",
+    "auto": "The used value of auto is determined as follows:",
+    "text": "The text can be selected by the user.",
+    "all": "The content of the element shall be selected atomically: If a selection would contain part of the element, then the selection must contain the entire element including all its descendants."
+  },
+  "vector-effect": {
+    "none": "No vector effects are applied to the element, meaning it will be fully affected by transforms as normal.",
+    "non-scaling-stroke": "The element's drawn stroke width will be physically equal in size to its defined stroke width, even if the element has been scaled up or down in size due to transforms of either itself or its coordinate system."
+  },
+  "vertical-align": {
+    "baseline": "Aligns the baseline of the element with the baseline of its parent.",
+    "sub": "Aligns the baseline of the element with the subscript-baseline of its parent.",
+    "super": "Aligns the baseline of the element with the superscript-baseline of its parent.",
+    "text-top": "Aligns the top of the element with the top of the parent element's font.",
+    "text-bottom": "Aligns the bottom of the element with the bottom of the parent element's font.",
+    "middle": "Aligns the middle of the element with the baseline plus half the x-height of the parent.",
+    "top": "Aligns the top of the element and its descendants with the top of the entire line.",
+    "bottom": "Aligns the bottom of the element and its descendants with the bottom of the entire line."
+  },
+  "view-timeline-inset": {
+    "auto": "If set, the corresponding scroll-padding (or equivalent longhand value) for that edge of the scrollport is used."
+  },
+  "view-timeline-name": {
+    "none": "Indicates that the timeline has no name."
+  },
+  "view-transition-class": {
+    "none": "No class would apply to the named view transition pseudo-elements generated for this element."
+  },
+  "view-transition-name": {
+    "match-element": "The browser automatically assigns a unique name to the selected element.",
+    "none": "The selected element will not participate in a separate snapshot, unless it has a parent element with a view-transition-name set, in which case it will be snapshotted as part of that element."
+  },
+  "visibility": {
+    "visible": "The element box is visible.",
+    "hidden": "The element box is invisible (not drawn), but still affects layout as normal.",
+    "collapse": "The collapse keyword has different effects for different elements:"
+  },
+  "white-space": {
+    "normal": "Sequences of white space are collapsed.",
+    "pre": "Sequences of white space are preserved.",
+    "pre-wrap": "Sequences of white space are preserved.",
+    "pre-line": "Sequences of white space are collapsed."
+  },
+  "white-space-collapse": {
+    "collapse": "White space sequences are collapsed.",
+    "preserve": "White space sequences and segment break characters are preserved.",
+    "preserve-breaks": "White space sequences are collapsed, while segment break characters are preserved.",
+    "preserve-spaces": "White space sequences are preserved, while tabs and segment break characters are converted to spaces.",
+    "break-spaces": "The behavior is identical to preserve, except that:"
+  },
+  "width": {
+    "auto": "The browser will calculate and select a width for the specified element.",
+    "stretch": "Sets the width of the element's margin box to the width of its containing block."
+  },
+  "will-change": {
+    "auto": "Indicates that the browser applies whatever heuristics and optimizations it normally does.",
+    "scroll-position": "Specifies that the scroll position of the element is expected to change in the near future, indicating the browser can optimize the rendering of overflowing content.",
+    "contents": "Specifies that the element's contents, including all the elements in its subtree, are expected to change in the near future, indicating the browser can cache the element less aggressively."
+  },
+  "word-break": {
+    "normal": "Use the default line break rule.",
+    "break-all": "To prevent overflow, word breaks should be inserted between any two characters (excluding Chinese/Japanese/Korean text).",
+    "keep-all": "Word breaks should not be used for Chinese/Japanese/Korean (CJK) text.",
+    "auto-phrase": "Has the same effect as word-break: normal except that language-specific analysis is performed to improve word breaks by not placing them in the middle of natural phrases.",
+    "break-word": "Has the same effect as overflow-wrap: anywhere combined with word-break: normal, regardless of the actual value of the overflow-wrap property."
+  },
+  "word-spacing": {
+    "normal": "The normal inter-word spacing, as defined by the current font and/or the browser."
+  },
+  "writing-mode": {
+    "horizontal-tb": "For ltr scripts, content flows horizontally from left to right.",
+    "vertical-rl": "For ltr scripts, content flows vertically from top to bottom, and the next vertical line is positioned to the left of the previous line.",
+    "vertical-lr": "For ltr scripts, content flows vertically from top to bottom, and the next vertical line is positioned to the right of the previous line.",
+    "sideways-rl": "For ltr scripts, content flows vertically from top to bottom.",
+    "sideways-lr": "For ltr scripts, content flows vertically from bottom to top.",
+    "lr": "Deprecated except for SVG1 documents.",
+    "lr-tb": "Deprecated except for SVG1 documents.",
+    "rl": "Deprecated except for SVG1 documents.",
+    "tb": "Deprecated except for SVG1 documents.",
+    "tb-rl": "Deprecated except for SVG1 documents."
+  },
+  "z-index": {
+    "auto": "The box does not establish a new local stacking context."
+  },
+  "zoom": {
+    "normal": "Render the element at its normal size; equal to zoom: 1.",
+    "reset": "Resets the value to zoom: 1 and prevents the element from being (de)magnified if the user applies non-pinch-based zooming (e.g., by pressing <kbd>Ctrl</kbd> \\- <kbd>-</kbd> or <kbd>Ctrl</kbd> \\+ <kbd>+</kbd> keyboard…"
+  }
+}
