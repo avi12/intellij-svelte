@@ -23,7 +23,7 @@ import java.awt.Graphics
 import java.lang.reflect.Proxy
 import javax.swing.Icon
 
-class HostLineMarkerInfoTest {
+class HostLineMarkerRendererTest {
   private object Swatch : Icon {
     override fun paintIcon(
       component: Component?,
@@ -73,9 +73,8 @@ class HostLineMarkerInfoTest {
 
   @Test
   fun `hands the daemon the renderer type it casts every line marker's renderer to`() {
-    val method =
-      HostLineMarkerInfo::class.java.declaredMethods.single { it.name == "createGutterRenderer" && !it.isBridge }
-    assertTrue(LineMarkerInfo.LineMarkerGutterIconRenderer::class.java.isAssignableFrom(method.returnType))
+    val renderer = lineMarkerRendererOf(TestInfo(), drawn("Blue"))
+    assertTrue(renderer is LineMarkerInfo.LineMarkerGutterIconRenderer<*>)
   }
 
   @Test

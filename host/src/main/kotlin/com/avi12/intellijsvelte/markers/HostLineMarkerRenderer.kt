@@ -4,33 +4,22 @@ import com.avi12.intellijsvelte.gutter.HostGutterIcon
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.openapi.actionSystem.ActionGroup
 import com.intellij.openapi.actionSystem.AnAction
-import com.intellij.openapi.util.TextRange
+import com.intellij.openapi.editor.markup.GutterIconRenderer
 import com.intellij.psi.PsiElement
 import javax.swing.Icon
 
-/** A line marker drawn by the app's one gutter renderer, so its click, menu, popup and alignment are the app's. */
-internal class HostLineMarkerInfo(
-  element: PsiElement,
-  range: TextRange,
-  icon: Icon,
-  private val drawn: HostGutterIcon,
-  name: String
-) : LineMarkerInfo<PsiElement>(
-    element,
-    range,
-    icon,
-    drawn.tooltipText?.let { text -> { _: PsiElement -> text } },
-    null,
-    drawn.alignment,
-    { name }
-  ) {
-  // The platform casts what this returns to its own renderer type when it puts the marker in the editor
-  override fun createGutterRenderer(): LineMarkerGutterIconRenderer<PsiElement> = HostLineMarkerRenderer(this, drawn)
-}
+/**
+ * The renderer a line marker hands the platform, which casts it to its own line marker renderer type when it puts the
+ * marker in the editor: never the app's [drawn] renderer itself.
+ */
+internal fun lineMarkerRendererOf(
+  info: LineMarkerInfo<PsiElement>,
+  drawn: HostGutterIcon
+): GutterIconRenderer = HostLineMarkerRenderer(info, drawn)
 
 /**
- * The platform's line marker renderer, which the daemon requires of every line marker, answering as the app's
- * [drawn] renderer does. Two are equal when they draw the same mark, so an unchanged marker keeps its highlighter.
+ * The platform's line marker renderer answering as the app's [drawn] renderer does. Two are equal when they draw the
+ * same mark, so an unchanged marker keeps its highlighter.
  */
 internal class HostLineMarkerRenderer(
   info: LineMarkerInfo<PsiElement>,
