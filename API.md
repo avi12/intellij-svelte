@@ -19907,6 +19907,7 @@ type AddonExports = {
   matchMedia: (query: string, isDark: boolean, environment?: string) => unknown;
   StyleEngine: AddonClass<StyleEngine>;
   sniffMedia?: (head: Uint8Array) => string | null;
+  sniffMediaFile?: (head: Uint8Array, extension: string) => SniffedMedia | null;
 };
 ```
 
@@ -19981,6 +19982,7 @@ function runtimeAddon(): {
   checkStylesheet: (input: { file: string; css: string; isScoped: boolean }) => unknown;
   matchMedia: (query: string, isDark: boolean, environment?: string) => unknown;
   sniffMedia?: ((head: Uint8Array) => string | null) | undefined;
+  sniffMediaFile?: ((head: Uint8Array, extension: string) => import("./exports.ts").SniffedMedia | null) | undefined;
   StyleEngine: new () => import("./exports.ts").StyleEngine;
 };
 ```
