@@ -106,7 +106,7 @@ internal fun parsedSvg(svg: String): SVGDocument? =
  */
 internal class VectorDrawing(
   private val source: String,
-  natural: SVGDocument,
+  private val natural: SVGDocument,
   private val foreground: () -> Color = { IdeAppearance.scheme.defaultForeground }
 ) : Drawing {
   override val width = natural.size().width
@@ -114,6 +114,8 @@ internal class VectorDrawing(
 
   @Volatile
   private var colored: Pair<Color, SVGDocument?>? = null
+
+  private val usesCurrentColor = source.contains("currentColor", ignoreCase = true)
 
   private fun documentFor(color: Color): SVGDocument? {
     colored?.takeIf { it.first == color }?.let { return it.second }
@@ -132,7 +134,7 @@ internal class VectorDrawing(
     if (!hasSize) {
       return
     }
-    val document = documentFor(foreground()) ?: return
+    val document = if (usesCurrentColor) documentFor(foreground()) ?: return else natural
     graphics.scale((width / this.width).toDouble(), (height / this.height).toDouble())
     document.render(component, graphics, ViewBox(0f, 0f, this.width, this.height))
   }
