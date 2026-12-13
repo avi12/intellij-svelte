@@ -7,7 +7,8 @@ import type { TransferEvent } from "#src/protocol/areas/web/data/downloads.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { DownloadHttpMethod, DownloadState, FilenameConflictAction, InterruptReason } from "./enums.ts";
-import { placeFile, suggestFilename } from "./naming.ts";
+import { suggestedFilename } from "./filename-rules.ts";
+import { placeFile } from "./naming.ts";
 import { records, updateItem } from "./store.ts";
 import type { DownloadRecord } from "./store.ts";
 
@@ -141,9 +142,9 @@ function receiveResponse({
   record.validator = validator;
   const serverName = path.join(
     path.dirname(record.item.filename),
-    suggestFilename({
+    suggestedFilename({
       url: finalUrl,
-      contentDisposition
+      disposition: contentDisposition
     })
   );
   updateItem({

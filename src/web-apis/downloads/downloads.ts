@@ -8,7 +8,8 @@ import { ideLink } from "#src/ide/connection.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { DownloadState, InterruptReason } from "./enums.ts";
-import { downloadsFolder, resolveFilename, suggestFilename } from "./naming.ts";
+import { suggestedFilename } from "./filename-rules.ts";
+import { downloadsFolder, resolveFilename } from "./naming.ts";
 import { queryDownloads } from "./search.ts";
 import { changed, created, erased, records, requireRecord, updateItem } from "./store.ts";
 import type { DownloadRecord } from "./store.ts";
@@ -42,9 +43,9 @@ async function chooseDestination({ url, filename, saveAs: isSaveAs = false }: Do
     filename === undefined
       ? path.join(
           downloadsFolder(),
-          suggestFilename({
+          suggestedFilename({
             url,
-            contentDisposition: null
+            disposition: null
           })
         )
       : resolveFilename(filename);

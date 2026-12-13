@@ -11,7 +11,7 @@ import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { downloads } from "./downloads.ts";
 import { DownloadState, InterruptReason } from "./enums.ts";
-import { resolveFilename, suggestFilename } from "./naming.ts";
+import { resolveFilename } from "./naming.ts";
 import { queryDownloads } from "./search.ts";
 import type { DownloadDelta } from "./types.ts";
 
@@ -162,22 +162,10 @@ test("failures, a cancelled save dialog and bad options say what happened", asyn
   await ide.stop();
 });
 
-test("file names are safe", () => {
-  const names = [null, "attachment; filename*=UTF-8''%C3%A9.txt", 'filename="../../x"'].map(contentDisposition =>
-    suggestFilename({
-      url: REPORT_URL,
-      contentDisposition
-    })
-  );
-  assert.deepEqual(names, ["report one.txt", "é.txt", "_.._x"]);
-  assert.equal(
-    suggestFilename({
-      url: "https://example.com/",
-      contentDisposition: null
-    }),
-    "download"
-  );
-  assert.throws(() => resolveFilename("/abs"));
+test("a filename option that leaves the Downloads folder or Windows refuses throws, naming the rule", () => {
+  for (const filename of ["/abs", "../x", "con.txt", "name."]) {
+    assert.throws(() => resolveFilename(filename), /Downloads folder/u);
+  }
 });
 
 test("a query filters, orders and limits", () => {
