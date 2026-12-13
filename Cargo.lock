@@ -5296,6 +5296,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "video-frames"
+version = "0.0.1"
+dependencies = [
+ "image",
+ "media-sniff",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
 name = "vsimd"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -1,0 +1,20 @@
+[package]
+name = "video-frames"
+description = "The first frame of a video (or one at a chosen time) as a PNG thumbnail, behind a decoder trait the OS decoders implement, cached by path, modification time and time"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+image = { workspace = true }
+media-sniff = { path = "../media-sniff", version = "=0.0.1" }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+# avi12-lint:begin rust-config (generated from lint-config rust-config; edit avi12-rust.local.toml)
+[lints]
+workspace = true
+# avi12-lint:end
