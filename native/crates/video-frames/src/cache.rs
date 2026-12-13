@@ -1,4 +1,5 @@
-//! A bounded cache of thumbnails: oldest use out first, by count and by bytes.
+//! A bounded cache of thumbnails: oldest use out first, by count and by bytes, and a file that
+//! changed loses every picture of its old content at once.
 
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
@@ -29,6 +30,28 @@ struct Inner {
     bytes: usize,
 }
 
+impl Inner {
+    /// Drops every picture of `key`'s file made from another state of it (another modified time or
+    /// size): none of them can be asked for again, so they would only wait for the bounds.
+    fn evict_stale(&mut self, key: &Key) {
+        let is_stale = |other: &Key| {
+            other.path == key.path && (other.modified != key.modified || other.bytes != key.bytes)
+        };
+        let stale: Vec<Key> = self
+            .entries
+            .keys()
+            .filter(|other| is_stale(other))
+            .cloned()
+            .collect();
+        for old in stale {
+            if let Some(gone) = self.entries.remove(&old) {
+                self.bytes = self.bytes.saturating_sub(gone.png.len());
+            }
+        }
+        self.order.retain(|other| !is_stale(other));
+    }
+}
+
 /// The shared cache; a lock is held for a lookup or an insert, never a decode.
 #[derive(Default)]
 pub(crate) struct Cache {
@@ -50,6 +73,7 @@ impl Cache {
 
     pub(crate) fn insert(&self, key: Key, preview: Arc<Preview>) {
         let mut inner = self.lock();
+        inner.evict_stale(&key);
         if let Some(old) = inner.entries.remove(&key) {
             inner.bytes = inner.bytes.saturating_sub(old.png.len());
             inner.order.retain(|other| other != &key);

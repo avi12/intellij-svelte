@@ -21,6 +21,7 @@ const GREY: u8 = 0x80;
 const PNG_BYTES: usize = 1024;
 const INSERTS: u64 = 300;
 const FUTURE: Duration = Duration::from_secs(60);
+const LATER: u64 = 500;
 const WEBM_HEAD: [u8; 5] = [0x1a, 0x45, 0xdf, 0xa3, 0x9f];
 
 struct Fake {
@@ -189,4 +190,43 @@ fn the_cache_stays_bounded() {
     }
     assert!(cache.len() <= MAX_ENTRIES);
     assert!(cache.len() > 1);
+}
+
+fn cached_key(path: &str, bytes: u64, at_millis: u64) -> Key {
+    Key {
+        path: path.into(),
+        modified: None,
+        bytes,
+        at_millis,
+        edge: THUMB_EDGE,
+    }
+}
+
+fn cached_preview() -> Arc<crate::Preview> {
+    Arc::new(crate::Preview {
+        png: vec![0; PNG_BYTES],
+        width: 1,
+        height: 1,
+        info: VideoInfo::default(),
+        mismatch: None,
+    })
+}
+
+#[test]
+fn a_changed_file_loses_every_picture_of_its_old_content() {
+    let cache = Cache::default();
+    cache.insert(cached_key("a.mp4", 1, 0), cached_preview());
+    cache.insert(cached_key("a.mp4", 1, LATER), cached_preview());
+    cache.insert(cached_key("b.mp4", 1, 0), cached_preview());
+    assert_eq!(cache.len(), 3);
+    // The same file at another size is another content: its old pictures go, the other file's stay
+    cache.insert(cached_key("a.mp4", 2, 0), cached_preview());
+    assert_eq!(cache.len(), 2);
+    assert!(cache.get(&cached_key("a.mp4", 1, 0)).is_none());
+    assert!(cache.get(&cached_key("a.mp4", 1, LATER)).is_none());
+    assert!(cache.get(&cached_key("a.mp4", 2, 0)).is_some());
+    assert!(cache.get(&cached_key("b.mp4", 1, 0)).is_some());
+    // Another picture of the same content joins it
+    cache.insert(cached_key("a.mp4", 2, LATER), cached_preview());
+    assert_eq!(cache.len(), 3);
 }
