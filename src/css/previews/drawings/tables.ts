@@ -1,8 +1,8 @@
 import { CURSORS } from "#src/css/previews/drawings/cursors.js";
+import { DISPLAYS } from "#src/css/previews/drawings/display.js";
 import { EASINGS } from "#src/css/previews/drawings/easing.js";
 import {
   ALIGNMENTS,
-  DISPLAYS,
   FLEX_DIRECTIONS,
   JUSTIFICATIONS,
   OVERFLOWS,
@@ -15,9 +15,15 @@ import {
 import {
   DECORATION_LINES,
   DECORATION_STYLES,
+  DECORATION_THICKNESSES,
   LINE_STYLES,
+  LINE_WIDTHS,
+  LIST_POSITIONS,
+  LIST_STYLES,
   LIST_TYPES,
-  OUTLINE_STYLES
+  OUTLINE_STYLES,
+  OUTLINES,
+  BORDERS
 } from "#src/css/previews/drawings/lines.js";
 import type { Drawing } from "#src/css/previews/drawings/svg.js";
 import { FONT_SIZES, FONT_STYLES, FONT_WEIGHTS, TEXT_TRANSFORMS } from "#src/css/previews/drawings/text.js";
@@ -45,16 +51,20 @@ export const PROPERTY_PREVIEWS: ReadonlyMap<string, ReadonlyMap<string, Drawing>
     side =>
       [
         [`border${side}-style`, LINE_STYLES],
-        [`border${side}`, LINE_STYLES]
+        [`border${side}`, BORDERS],
+        [`border${side}-width`, LINE_WIDTHS]
       ] as const
   ),
-  ["outline", OUTLINE_STYLES],
+  ["outline", OUTLINES],
+  ["outline-width", LINE_WIDTHS],
+  ["text-decoration-thickness", DECORATION_THICKNESSES],
   ["outline-style", OUTLINE_STYLES],
   ["text-decoration-style", DECORATION_STYLES],
   ["text-decoration-line", DECORATION_LINES],
   ["text-decoration", DECORATIONS],
   ["list-style-type", LIST_TYPES],
-  ["list-style", LIST_TYPES],
+  ["list-style", LIST_STYLES],
+  ["list-style-position", LIST_POSITIONS],
   ["transition-timing-function", EASINGS],
   ["animation-timing-function", EASINGS],
   ["transition", EASINGS],

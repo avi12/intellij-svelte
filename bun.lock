@@ -13,12 +13,14 @@
         "@ast-grep/cli": "^0.51.3",
         "@types/node": "^26.6.11",
         "@types/three": "^0.187.0",
+        "@vscode/web-custom-data": "0.6.4",
         "eslint": "^10.16.0",
         "eslint-plugin-svelte": "3.24.1",
         "fallow": "3.54.0",
         "globals": "^17.15.0",
         "lint-config": "github:avi12/lint-config#v0.14.1",
         "lint-staged": "^17.7.0",
+        "mdn-data": "2.27.1",
         "oxfmt": "^0.81.0",
         "oxlint": "1.96.0",
         "pade-ide-bridge": "file:../pade/packages/ide-bridge-client",
@@ -347,6 +349,8 @@
     "@typescript-eslint/utils": ["@typescript-eslint/utils@8.74.0", "", { "dependencies": { "@eslint-community/eslint-utils": "^4.9.1", "@typescript-eslint/scope-manager": "8.74.0", "@typescript-eslint/types": "8.74.0", "@typescript-eslint/typescript-estree": "8.74.0" }, "peerDependencies": { "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0", "typescript": ">=4.8.4 <6.1.0" } }, "sha512-IpWXPxXXomzxyTcvjhZJexgdvtTR1TooLAPpuxzaGqQ8BHll1lf4Ysp/BTE/l0U5TJ+x1j7B4bEM8pLRrvY+XA=="],
 
     "@typescript-eslint/visitor-keys": ["@typescript-eslint/visitor-keys@8.74.0", "", { "dependencies": { "@typescript-eslint/types": "8.74.0", "eslint-visitor-keys": "^5.0.0" } }, "sha512-XSZmOtMUbWCBIM+2BK134FyMFxmll1mW2mPLk/PSwYQYzGIPMgJAqL929U4qXVizLv7Xq5b7r41/o7Ombuwk0g=="],
+
+    "@vscode/web-custom-data": ["@vscode/web-custom-data@0.6.4", "", {}, "sha512-xnKnHLrCB5GO+oNjq2sCxTAGKRmZd8rBmHOPT8jIILvDpqYJyIp41ONluRGe25Cth8gKAIpMaQe+5mr5OTc8Xg=="],
 
     "@webgpu/types": ["@webgpu/types@0.1.74", "", {}, "sha512-lgiI4hbuLcI9unnm2cL/tvCaQU45dp0xcLWJh5uB/9MBGvIA4F8XIk7nSiBeg+K4xWGYwgZKn80LmERI5CxoTA=="],
 

@@ -16,6 +16,7 @@
     "**/node_modules/**",
     "web-types.json",
     "css-data.json",
+    "host/src/main/resources/intellij-svelte/css-keywords.json",
     "src/protocol/contract/wire.schema.json",
     "tooling/crates/hot-core/tests/wire.json",
     "**/dist/**",
