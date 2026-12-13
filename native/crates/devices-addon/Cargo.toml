@@ -13,15 +13,15 @@ crate-type = ["cdylib"]
 gilrs = { version = "=0.11.2", default-features = false, features = ["xinput"] }
 hidapi = { version = "=2.6.7", default-features = false, features = ["linux-native-basic-udev", "windows-native"] }
 image = { workspace = true }
-media-sniff = { path = "../media-sniff", version = "=0.0.1" }
 midir = "=0.11.2"
 napi = { version = "=3.17.0", default-features = false, features = ["napi8"] }
 napi-derive = "=3.8.0"
 nusb = "=0.2.9"
 serialport = { version = "=4.10.1", default-features = false }
-video-frames = { path = "../video-frames", version = "=0.0.1" }
+video-preview = { path = "../video-preview", version = "=0.0.1" }
 
 [target.'cfg(windows)'.dependencies]
+video-decoders = { path = "../video-decoders", version = "=0.0.1" }
 windows = { version = "=0.101.0", features = [
   "Devices_Bluetooth",
   "Devices_Bluetooth_Advertisement",

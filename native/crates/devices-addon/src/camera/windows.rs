@@ -9,6 +9,8 @@ use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 
 use napi::Result;
+use video_decoders::media_foundation::{video_stream, Session};
+use video_decoders::pixels::{bgrx_to_rgba, Layout};
 use windows::core::GUID;
 use windows::Win32::Media::MediaFoundation::{
     IMFActivate, IMFAttributes, IMFMediaBuffer, IMFMediaSource, IMFSourceReader,
@@ -22,10 +24,9 @@ use windows::Win32::Media::MediaFoundation::{
 };
 use windows::Win32::System::Com::CoTaskMemFree;
 
-use crate::camera::frame::{bgrx_to_rgba, End, Layout, Mailbox};
+use crate::camera::frame::{End, Mailbox};
 use crate::camera::{CameraEntry, Size};
 use crate::error::ErrorName;
-use crate::media_foundation::{video_stream, Session};
 
 const BYTES_PER_PIXEL: usize = 4;
 const HALF_WORD_BITS: u32 = 32;

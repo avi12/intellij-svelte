@@ -11,8 +11,6 @@ mod error;
 pub mod gamepad;
 pub mod geolocation;
 pub mod hid;
-#[cfg(windows)]
-pub(crate) mod media_foundation;
 pub mod midi;
 pub mod serial;
 pub mod usb;

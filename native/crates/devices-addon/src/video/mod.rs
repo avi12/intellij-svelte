@@ -1,31 +1,15 @@
 //! Video thumbnails, for the previews an editor shows of a video file: the picture at a time as
-//! PNG, plus the video's size, length and codec. The OS decodes (Media Foundation on Windows; an
-//! `ffmpeg` on the path elsewhere, when there is one), so no codec is bundled. The pipeline, the
-//! content sniff and the bounded cache are `video-frames`; this is the binding.
-
-#[cfg(windows)]
-mod windows;
-#[cfg(windows)]
-use windows as platform;
-
-#[cfg(not(windows))]
-mod ffmpeg;
-#[cfg(not(windows))]
-use ffmpeg as platform;
+//! PNG, plus the video's size, length and codec. The decoding, the sniff and the cache are
+//! `video-preview`; this is the binding, so a second addon binds the same call the same way.
 
 use std::path::Path;
-use std::sync::LazyLock;
 
 use napi::bindgen_prelude::{Object, Uint8Array};
-use napi::{Env, Result};
+use napi::{Env, Result, Status};
 use napi_derive::napi;
-use video_frames::{Preview, PreviewError, Previews};
+use video_preview::Thumbnail;
 
 use crate::background::run;
-use crate::error::ErrorName;
-
-static PREVIEWS: LazyLock<Previews<platform::OsDecoder>> =
-    LazyLock::new(|| Previews::new(platform::OsDecoder));
 
 /// A video's thumbnail and what is known of the video.
 #[napi(object)]
@@ -48,29 +32,18 @@ pub struct VideoThumbnail {
     pub expected_extension: Option<String>,
 }
 
-fn thumbnail(preview: &Preview) -> VideoThumbnail {
-    VideoThumbnail {
-        png: Uint8Array::from(preview.png.clone()),
-        width: preview.width,
-        height: preview.height,
-        video_width: preview.info.width,
-        video_height: preview.info.height,
-        duration_millis: preview
-            .info
-            .duration_millis
-            .and_then(|millis| u32::try_from(millis).ok()),
-        codec: preview.info.codec.clone(),
-        expected_extension: preview.mismatch.map(|found| found.expected.to_owned()),
-    }
-}
-
-fn rejection(error: &PreviewError) -> napi::Error {
-    match error {
-        PreviewError::Unreadable { .. } => ErrorName::NotFound.error(error),
-        PreviewError::NotVideo { .. } | PreviewError::Unsupported { .. } => {
-            ErrorName::NotSupported.error(error)
+impl From<Thumbnail> for VideoThumbnail {
+    fn from(thumbnail: Thumbnail) -> Self {
+        Self {
+            png: Uint8Array::from(thumbnail.png),
+            width: thumbnail.width,
+            height: thumbnail.height,
+            video_width: thumbnail.video_width,
+            video_height: thumbnail.video_height,
+            duration_millis: thumbnail.duration_millis,
+            codec: thumbnail.codec,
+            expected_extension: thumbnail.expected_extension,
         }
-        _ => ErrorName::NotReadable.error(error),
     }
 }
 
@@ -85,9 +58,8 @@ pub fn video_thumbnail(
     max_edge: u32,
 ) -> Result<Object<'static>> {
     run(env, move || {
-        PREVIEWS
-            .preview(Path::new(&path), u64::from(at_millis), max_edge)
-            .map(|preview| thumbnail(&preview))
-            .map_err(|error| rejection(&error))
+        video_preview::thumbnail(Path::new(&path), at_millis, max_edge)
+            .map(VideoThumbnail::from)
+            .map_err(|failure| napi::Error::new(Status::GenericFailure, failure.message()))
     })
 }

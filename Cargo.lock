@@ -785,7 +785,6 @@ dependencies = [
  "gilrs",
  "hidapi",
  "image",
- "media-sniff",
  "midir",
  "napi",
  "napi-build",
@@ -795,7 +794,8 @@ dependencies = [
  "objc2-core-location",
  "objc2-foundation",
  "serialport",
- "video-frames",
+ "video-decoders",
+ "video-preview",
  "windows 0.101.0",
  "zbus",
 ]
@@ -5316,6 +5316,15 @@ dependencies = [
  "media-sniff",
  "tempfile",
  "thiserror",
+]
+
+[[package]]
+name = "video-preview"
+version = "0.0.1"
+dependencies = [
+ "tempfile",
+ "video-decoders",
+ "video-frames",
 ]
 
 [[package]]
