@@ -13,57 +13,25 @@ use windows::core::GUID;
 use windows::Win32::Media::MediaFoundation::{
     IMFActivate, IMFAttributes, IMFMediaBuffer, IMFMediaSource, IMFSourceReader,
     MFCreateAttributes, MFCreateMediaType, MFCreateSourceReaderFromMediaSource,
-    MFEnumDeviceSources, MFMediaType_Video, MFShutdown, MFStartup, MFVideoFormat_RGB32,
-    MFSTARTUP_FULL, MF_DEVSOURCE_ATTRIBUTE_FRIENDLY_NAME, MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE,
+    MFEnumDeviceSources, MFMediaType_Video, MFVideoFormat_RGB32,
+    MF_DEVSOURCE_ATTRIBUTE_FRIENDLY_NAME, MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE,
     MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_GUID,
     MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_SYMBOLIC_LINK, MF_MT_DEFAULT_STRIDE,
     MF_MT_FRAME_SIZE, MF_MT_MAJOR_TYPE, MF_MT_SUBTYPE, MF_SOURCE_READERF_ENDOFSTREAM,
-    MF_SOURCE_READER_ENABLE_VIDEO_PROCESSING, MF_SOURCE_READER_FIRST_VIDEO_STREAM, MF_VERSION,
+    MF_SOURCE_READER_ENABLE_VIDEO_PROCESSING,
 };
-use windows::Win32::System::Com::{
-    CoInitializeEx, CoTaskMemFree, CoUninitialize, COINIT_MULTITHREADED,
-};
+use windows::Win32::System::Com::CoTaskMemFree;
 
 use crate::camera::frame::{bgrx_to_rgba, End, Layout, Mailbox};
 use crate::camera::{CameraEntry, Size};
 use crate::error::ErrorName;
+use crate::media_foundation::{video_stream, Session};
 
 const BYTES_PER_PIXEL: usize = 4;
 const HALF_WORD_BITS: u32 = 32;
 
 fn failed(error: impl std::fmt::Display) -> napi::Error {
     ErrorName::NotReadable.error(error)
-}
-
-fn video_stream() -> u32 {
-    u32::from_ne_bytes(MF_SOURCE_READER_FIRST_VIDEO_STREAM.0.to_ne_bytes())
-}
-
-/// Keeps Media Foundation and COM up on the thread that made it, and shuts them down after.
-struct Session;
-
-impl Session {
-    fn start() -> windows::core::Result<Self> {
-        // SAFETY: called once per thread and balanced by `Drop`; the thread owns every object made after it.
-        unsafe {
-            CoInitializeEx(None, COINIT_MULTITHREADED).ok()?;
-            if let Err(error) = MFStartup(MF_VERSION, MFSTARTUP_FULL) {
-                CoUninitialize();
-                return Err(error);
-            }
-        }
-        Ok(Self)
-    }
-}
-
-impl Drop for Session {
-    fn drop(&mut self) {
-        // SAFETY: pairs the calls of `start` on the same thread; the objects made since are dropped before it.
-        unsafe {
-            drop(MFShutdown());
-            CoUninitialize();
-        }
-    }
 }
 
 fn string_of(activate: &IMFActivate, key: &GUID) -> windows::core::Result<String> {

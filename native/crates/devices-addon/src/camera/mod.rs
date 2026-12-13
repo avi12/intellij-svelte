@@ -2,7 +2,7 @@
 //! Windows. macOS and Linux answer `NotSupportedError` (no backend is written for them yet).
 //! Pictures are pulled, not pushed: `next_frame` waits for one newer than the last it gave, and
 //! the capture thread keeps only the newest, so JavaScript never queues frames.
-mod frame;
+pub(crate) mod frame;
 pub mod jpeg;
 #[cfg(windows)]
 mod windows;

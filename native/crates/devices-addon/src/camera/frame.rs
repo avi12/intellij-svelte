@@ -5,7 +5,7 @@ use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 
 /// How a capture thread stopped.
 #[derive(Clone)]
-pub(super) enum End {
+pub(crate) enum End {
     /// `close` was called.
     Closed,
     /// The device failed or went away.
@@ -13,7 +13,7 @@ pub(super) enum End {
 }
 
 /// What waiting for a picture came to.
-pub(super) enum Wait {
+pub(crate) enum Wait {
     Frame { sequence: u32, data: Vec<u8> },
     Ended(End),
 }
@@ -27,7 +27,7 @@ struct State {
 
 /// One slot, written by the capture thread and read by whoever asks for the next picture.
 #[derive(Default)]
-pub(super) struct Mailbox {
+pub(crate) struct Mailbox {
     state: Mutex<State>,
     ready: Condvar,
 }
@@ -39,7 +39,7 @@ impl Mailbox {
     }
 
     /// Puts a picture in the slot, replacing one nobody took.
-    pub(super) fn publish(&self, data: Vec<u8>) {
+    pub(crate) fn publish(&self, data: Vec<u8>) {
         let mut state = self.lock();
         state.latest = Some(data);
         state.sequence = state.sequence.wrapping_add(1);
@@ -47,14 +47,14 @@ impl Mailbox {
     }
 
     /// Ends the stream, which wakes everyone waiting. The first end stands.
-    pub(super) fn finish(&self, end: End) {
+    pub(crate) fn finish(&self, end: End) {
         let mut state = self.lock();
         state.end.get_or_insert(end);
         self.ready.notify_all();
     }
 
     /// Blocks until a picture newer than `after` is in the slot, or the stream ended.
-    pub(super) fn wait_next(&self, after: u32) -> Wait {
+    pub(crate) fn wait_next(&self, after: u32) -> Wait {
         let mut state = self.lock();
         loop {
             let is_newer = state.sequence != after;
@@ -78,20 +78,20 @@ impl Mailbox {
 }
 
 /// How the pixels of a 32-bit picture lie in memory.
-pub(super) struct Layout {
-    pub(super) width: usize,
-    pub(super) height: usize,
+pub(crate) struct Layout {
+    pub(crate) width: usize,
+    pub(crate) height: usize,
     /// Bytes from one row to the next.
-    pub(super) pitch: usize,
+    pub(crate) pitch: usize,
     /// Whether the first row in memory is the bottom one.
-    pub(super) is_bottom_up: bool,
+    pub(crate) is_bottom_up: bool,
 }
 
 const BYTES_PER_PIXEL: usize = 4;
 
 /// Turns blue-green-red-padding pixels into the red-green-blue-opaque rows of the web's
 /// `ImageData`, top row first. `None` when `source` is shorter than the layout says.
-pub(super) fn bgrx_to_rgba(source: &[u8], layout: &Layout) -> Option<Vec<u8>> {
+pub(crate) fn bgrx_to_rgba(source: &[u8], layout: &Layout) -> Option<Vec<u8>> {
     let row_bytes = layout.width.checked_mul(BYTES_PER_PIXEL)?;
     let is_pitch_short = layout.pitch < row_bytes;
     if is_pitch_short {
