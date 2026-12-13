@@ -1,11 +1,8 @@
 //! The host's Kotlin media signatures, from the table of `native/crates/media-sniff`.
 
-use std::path::Path;
-
 use media_sniff::table;
 use media_sniff::{MediaClass, MediaKind};
 
-use crate::error::Result;
 use crate::output::Output;
 
 const FILE: &str = "host/src/main/kotlin/com/avi12/intellijsvelte/media/MediaSignatures.kt";
@@ -144,7 +141,7 @@ fn signatures() -> String {
 "
 }
 
-pub(crate) fn outputs(_root: &Path) -> Result<[Output; 1]> {
+pub(crate) fn outputs() -> [Output; 1] {
     let text = format!(
         "{NOTICE}\npackage com.avi12.intellijsvelte.media\n\n\
          /** The bytes of `value` as ISO-8859-1 text. */\n\
@@ -156,7 +153,7 @@ pub(crate) fn outputs(_root: &Path) -> Result<[Output; 1]> {
         kind_enum(),
         signatures()
     );
-    Ok([Output { path: FILE, text }])
+    [Output { path: FILE, text }]
 }
 
 #[cfg(test)]
@@ -165,7 +162,7 @@ mod tests {
 
     #[test]
     fn every_kind_has_a_row_and_every_table_is_named() {
-        let [output] = outputs(Path::new(".")).unwrap();
+        let [output] = outputs();
         for kind in MediaKind::ALL {
             assert!(output
                 .text

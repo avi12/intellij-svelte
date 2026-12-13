@@ -37,7 +37,7 @@ pub fn generate_wire(root: &Path, mode: Mode) -> Result<()> {
 /// # Ok::<(), codegen::Error>(())
 /// ```
 pub fn generate_sniff(root: &Path, mode: Mode) -> Result<()> {
-    let outputs = sniff::outputs(root)?;
+    let outputs = sniff::outputs();
     output::apply(root, &outputs, Generator::Sniff, mode)
 }
 
