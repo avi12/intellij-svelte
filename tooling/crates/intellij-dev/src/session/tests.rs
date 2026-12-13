@@ -52,6 +52,14 @@ fn main() {
         std::fs::rename(folder.join("pending"), file).unwrap();
         std::process::exit(75);
     }
+    // A first server, or a successor, that fails once, as a build that cannot run does
+    let fails = (has("--successor") || !has("--adopt")) && !has("--leaf");
+    if let (true, Some(code)) = (fails, value("--fail-first=")) {
+        if !has("--successor") { std::process::exit(code.parse().unwrap()); }
+    }
+    if let (true, Some(code)) = (has("--successor"), value("--fail-successor=")) {
+        std::process::exit(code.parse().unwrap());
+    }
     if let Some(code) = value("--exit=") {
         std::process::exit(code.parse().unwrap());
     }
@@ -230,12 +238,57 @@ fn a_server_that_did_not_build_or_did_not_change_is_kept() {
 }
 
 #[test]
-fn ends_when_the_server_does() {
+fn ends_when_the_server_ends_well() {
     let workspace = Workspace::new();
-    let exit = format!("--exit={FAILURE_CODE}");
-    let options = workspace.options(Mode::Pages, &[&exit]);
+    let options = workspace.options(Mode::Pages, &["--exit=0"]);
     let (_events, handle) = running(options, |_| false);
-    assert_code(handle, ExitCode::from(FAILURE_CODE));
+    assert_succeeded(handle);
+}
+
+#[test]
+fn a_server_that_fails_on_its_own_starts_again_and_the_run_goes_on() {
+    let workspace = Workspace::new();
+    let fail = format!("--fail-first={FAILURE_CODE}");
+    let options = workspace.options(Mode::Dev, &[&fail]);
+    let (events, handle) = running(options, |_| false);
+    workspace.wait_for_lines(2);
+    events.send(Event::InputEnded).unwrap();
+    assert_succeeded(handle);
+    assert_eq!(
+        workspace.log(),
+        ["start --supervised", "start --supervised --adopt", "exit"]
+    );
+}
+
+#[test]
+fn a_successor_that_fails_leaves_the_run_with_the_server_it_had() {
+    let workspace = Workspace::new();
+    let own = workspace
+        .path("target/release")
+        .join(executable("intellij-dev"));
+    fs::copy(fake(), &own).unwrap();
+    let fail = format!("--fail-successor={FAILURE_CODE}");
+    let options = workspace.options(Mode::Dev, &[&fail]);
+    let (events, handle) = running(options, move |package| {
+        package != "intellij-dev" || fs::copy(fake(), &own).is_ok()
+    });
+    workspace.wait_for_lines(1);
+    fs::write(workspace.path("tooling/crates/intellij-dev/lib.rs"), "new").unwrap();
+    events.send(Event::Edited).unwrap();
+    // The server leaves, the successor fails at once, and the server starts again
+    workspace.wait_for_lines(REPLACED_LINES + 1);
+    events.send(Event::InputEnded).unwrap();
+    assert_succeeded(handle);
+    assert_eq!(
+        workspace.log(),
+        [
+            "start --supervised",
+            "exit",
+            "start --successor",
+            "start --supervised --adopt",
+            "exit"
+        ]
+    );
 }
 
 #[test]

@@ -78,6 +78,7 @@ After each change run `bun run lint` and `bun run test`; after anything that rem
 - `host-hot` and `web-hot` run under `intellij-dev`, which builds and replaces them, and itself (`handover` renames the
   running program aside and builds anew); `src/dev/native/processes/launch.ts` only spawns it, for `dev`
   (`src/cli/dev/native-loop.ts`) and the pages server (`src/dev/pages/serve.ts`)
+- `intellij-dev` never ends because a program of the run failed, only when its input ends or the server ends with code 0 (its IDE closed, or another run took over): a server that ends with another code, a successor that dies and a latest program that was killed are said on the console and in the problem feed (`dev-server`, "Dev server ended on its own"), and the server starts again with a wait that doubles from 1 s to 30 s (an edit ends the wait), by the program that still runs (`src/session/revive.rs`)
 - The runtime's own code applies live too: the module graph's behavior, the swap and the hot context are one
   module, `src/dev/native/engine/engine.ts`, which `host.ts` imports again (`loading/reload-modules.ts`) when a file of its folder
   changes, on the state `graph-state.ts` keeps. A change of that state's shape (`GRAPH_STATE_SHAPE`) is refused with

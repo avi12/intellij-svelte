@@ -14,8 +14,10 @@ use crate::command::{Mode, Options, Origin};
 use crate::error::Result;
 use crate::program::{copies_folder, remove_leftovers, Input, Running};
 use crate::session::builds::{Builds, Rebuilt, OWN};
+use crate::session::revive::{describe, Revival};
 
 mod builds;
+mod revive;
 #[cfg(test)]
 mod tests;
 
@@ -35,12 +37,12 @@ pub(crate) enum Event {
 }
 
 #[derive(Debug, Clone, Copy)]
-enum Start {
+pub(crate) enum Start {
     First,
     Replacement,
 }
 
-fn start_server(options: &Options, start: Start) -> Result<Running> {
+pub(crate) fn start_server(options: &Options, start: Start) -> Result<Running> {
     let mut arguments: Vec<&OsStr> = options
         .server_arguments
         .iter()
@@ -62,7 +64,7 @@ fn exit_code(status: ExitStatus) -> u8 {
 }
 
 /// Waits until nothing was edited for a moment; returns whether the input ended meanwhile.
-fn settle(events: &Receiver<Event>) -> bool {
+pub(crate) fn settle(events: &Receiver<Event>) -> bool {
     loop {
         match events.recv_timeout(QUIET) {
             Ok(Event::Edited) => {}
@@ -72,21 +74,48 @@ fn settle(events: &Receiver<Event>) -> bool {
     }
 }
 
+/// How a program the run was handed to ended.
+enum Followed {
+    /// The way the run ends: the input ended, or the program ended on purpose.
+    Ended(u8),
+    /// It ended on its own, and the run carries on here.
+    Lost(String),
+}
+
 /// Waits for a program that took the run over, and ends the way it does.
-fn follow(mut successor: Running, events: &Receiver<Event>, chain: Option<&Chain>) -> Result<u8> {
+fn follow(
+    mut successor: Running,
+    events: &Receiver<Event>,
+    chain: Option<&Chain>,
+) -> Result<Followed> {
+    let mut is_released = false;
     loop {
         match events.recv_timeout(POLL) {
-            Ok(Event::InputEnded) => successor.release_input(),
+            Ok(Event::InputEnded) => {
+                is_released = true;
+                successor.release_input();
+            }
             Ok(Event::Edited) | Err(RecvTimeoutError::Timeout) => {}
-            Err(RecvTimeoutError::Disconnected) => return successor.stop().map(exit_code),
+            Err(RecvTimeoutError::Disconnected) => {
+                return successor
+                    .stop()
+                    .map(|status| Followed::Ended(exit_code(status)));
+            }
         }
         if let Some(status) = successor.ended()? {
             let is_handed_over = status.code() == Some(i32::from(HANDED_OVER));
             let latest = chain.filter(|_| is_handed_over).and_then(Chain::current);
-            let Some(latest) = latest else {
-                return Ok(exit_code(status));
-            };
-            return wait_for(latest, events, successor, chain);
+            if let Some(latest) = latest {
+                return wait_for(latest, events, successor, chain);
+            }
+            let is_over = status.success() || is_released;
+            if is_over {
+                return Ok(Followed::Ended(exit_code(status)));
+            }
+            return Ok(Followed::Lost(format!(
+                "the new {OWN} {}",
+                describe(status)
+            )));
         }
     }
 }
@@ -98,17 +127,26 @@ fn wait_for(
     events: &Receiver<Event>,
     mut first: Running,
     chain: Option<&Chain>,
-) -> Result<u8> {
+) -> Result<Followed> {
+    let mut is_released = false;
     loop {
         match events.recv_timeout(POLL) {
-            Ok(Event::InputEnded) | Err(RecvTimeoutError::Disconnected) => first.release_input(),
+            Ok(Event::InputEnded) | Err(RecvTimeoutError::Disconnected) => {
+                is_released = true;
+                first.release_input();
+            }
             Ok(Event::Edited) | Err(RecvTimeoutError::Timeout) => {}
         }
         if !is_alive(latest) {
-            // A latest program that was killed leaves no code
-            let code = chain.and_then(Chain::code).unwrap_or(FAILED);
+            let code = chain.and_then(Chain::code);
             chain.inspect(|chain| chain.clear());
-            return Ok(code);
+            // A latest program that was killed leaves no code: unless the input ended, the run
+            // is not over
+            return Ok(match code {
+                Some(code) => Followed::Ended(code),
+                None if is_released => Followed::Ended(FAILED),
+                None => Followed::Lost(format!("the latest {OWN} was killed")),
+            });
         }
     }
 }
@@ -143,6 +181,7 @@ fn drive(
         Origin::Successor => Start::Replacement,
     };
     let mut builds = Builds::new(options, cargo);
+    let mut revival = Revival::new();
     let mut server = start_server(options, first)?;
     loop {
         match events.recv_timeout(POLL) {
@@ -150,9 +189,19 @@ fn drive(
             Ok(Event::InputEnded) | Err(RecvTimeoutError::Disconnected) => break,
             Err(RecvTimeoutError::Timeout) => {
                 let Some(status) = server.ended()? else {
+                    revival.check_stable(options);
                     continue;
                 };
-                return Ok(exit_code(status));
+                // A server that ends well ends the run: its IDE was closed, or another run took over
+                if status.success() {
+                    return Ok(exit_code(status));
+                }
+                let reason = format!("{} {}", options.mode.server_package(), describe(status));
+                let Some(next) = revival.restart(options, events, &reason) else {
+                    return Ok(0);
+                };
+                server = next;
+                continue;
             }
         }
         if settle(events) {
@@ -162,7 +211,17 @@ fn drive(
             Rebuilt::Nothing => {}
             Rebuilt::Server => {
                 server.stop()?;
-                server = start_server(options, Start::Replacement)?;
+                server = match start_server(options, Start::Replacement) {
+                    Ok(started) => started,
+                    Err(error) => {
+                        let reason =
+                            format!("{} did not start ({error})", options.mode.server_package());
+                        let Some(next) = revival.restart(options, events, &reason) else {
+                            return Ok(0);
+                        };
+                        next
+                    }
+                };
                 eprintln!("[hot] {} replaced", options.mode.server_package());
             }
             Rebuilt::Own(program) => {
@@ -183,23 +242,28 @@ fn drive(
                 if is_anchor {
                     chain.iter().for_each(Chain::clear);
                 }
-                match Running::start(&program, &arguments, input) {
+                let lost = match Running::start(&program, &arguments, input) {
                     Ok(successor) => {
                         eprintln!("[hot] {OWN} replaced");
                         // The first one's own child is the run's latest until a successor names another
                         if let Some(chain) = chain.as_ref().filter(|_| !is_anchor) {
                             chain.set_current(successor.id())?;
                         }
-                        if is_followed_here {
-                            return follow(successor, events, chain.as_ref());
+                        if !is_followed_here {
+                            return Ok(HANDED_OVER);
                         }
-                        return Ok(HANDED_OVER);
+                        match follow(successor, events, chain.as_ref())? {
+                            Followed::Ended(code) => return Ok(code),
+                            Followed::Lost(reason) => reason,
+                        }
                     }
-                    Err(error) => {
-                        eprintln!("The new {OWN} did not start: {error}");
-                        server = start_server(options, Start::Replacement)?;
-                    }
-                }
+                    Err(error) => format!("the new {OWN} did not start: {error}"),
+                };
+                // The program of the run is this one again, with the server it had
+                let Some(next) = revival.restart(options, events, &lost) else {
+                    return Ok(0);
+                };
+                server = next;
             }
         }
     }
