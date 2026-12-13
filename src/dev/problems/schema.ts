@@ -22,7 +22,8 @@ export const ProblemSeverity = {
 export const ProblemCause = {
   TRANSIENT: "transient",
   HELD: "held",
-  INTERNAL: "internal"
+  INTERNAL: "internal",
+  ADVICE: "advice"
 } as const;
 
 /** Whether a line raises its problem or says it went away. */

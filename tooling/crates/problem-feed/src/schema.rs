@@ -45,6 +45,9 @@ pub enum Cause {
     Held,
     /// The dev server, the host or the agent itself broke.
     Internal,
+    /// The plugin works but one of its files is not what its name says, or the like: advice that
+    /// never stops anything.
+    Advice,
 }
 
 impl Cause {
@@ -54,6 +57,7 @@ impl Cause {
             Self::Transient => "build",
             Self::Held => "held",
             Self::Internal => "internal",
+            Self::Advice => "advice",
         }
     }
 
@@ -63,13 +67,14 @@ impl Cause {
             Self::Transient => "Build error",
             Self::Held => "Hot swap held: restart needed",
             Self::Internal => "Dev server problem",
+            Self::Advice => "Advice",
         }
     }
 
     /// How bad a problem of this kind is.
     pub const fn severity(self) -> Severity {
         match self {
-            Self::Held => Severity::Warning,
+            Self::Held | Self::Advice => Severity::Warning,
             Self::Transient | Self::Internal => Severity::Error,
         }
     }

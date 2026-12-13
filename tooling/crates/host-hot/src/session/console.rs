@@ -39,12 +39,6 @@ impl Tail {
         self.printed += u64::try_from(lines.len() + 1).ok()?;
         Some(String::from_utf8_lossy(lines).into_owned())
     }
-
-    pub(super) fn print(&mut self) {
-        if let Some(lines) = self.read() {
-            println!("{lines}");
-        }
-    }
 }
 
 #[cfg(test)]

@@ -1,6 +1,8 @@
 //! Relays into the problem feed what the host in the IDE says of the app
 //! (`host/.../dev/exchange/DevProblems.kt`): its Node process ended or failed, or it speaks another
-//! protocol version; and, once it greets the host again, that this went away.
+//! protocol version; and, once it greets the host again, that this went away. It also takes the
+//! problems the app's own code reports on its error stream (`src/dev/problems/report.ts`), which
+//! the host copies into the app's console: a line that starts with [`MARKER`].
 
 use std::path::Path;
 
@@ -23,6 +25,25 @@ struct AppNews {
     title: String,
     #[serde(default)]
     detail: String,
+    #[serde(default)]
+    cause: Option<Cause>,
+}
+
+/// What starts a line of the app's console that is a problem for the feed, not text to print.
+pub(super) const MARKER: &str = "@intellij-svelte/problem ";
+
+/// Prints the lines of the app's console, except the marked ones, which go to the feed.
+pub(super) fn route_console(text: &str, feed: &Feed) {
+    for line in text.lines() {
+        let Some(json) = line.strip_prefix(MARKER) else {
+            println!("{line}");
+            continue;
+        };
+        match serde_json::from_str::<AppNews>(json) {
+            Ok(news) => tell(&news, feed),
+            Err(error) => eprintln!("host-hot: unreadable app problem {json}: {error}"),
+        }
+    }
 }
 
 pub(super) struct AppProblems {
@@ -68,7 +89,7 @@ fn tell(news: &AppNews, feed: &Feed) {
     let source = news.source.unwrap_or(Source::App);
     feed.raise(&Report {
         source,
-        cause: cause_of(source),
+        cause: news.cause.unwrap_or_else(|| cause_of(source)),
         title: &news.title,
         detail: &news.detail,
     });
@@ -89,5 +110,13 @@ mod tests {
         let recovered: AppNews = serde_json::from_str(r#"{"state":"recovered"}"#).unwrap();
         assert_eq!(recovered.state, State::Recovered);
         assert_eq!(cause_of(Source::App), Cause::Transient);
+    }
+
+    #[test]
+    fn a_marked_console_line_is_a_problem_with_its_own_cause() {
+        let line = r#"{"state":"raised","title":"t","detail":"d","cause":"advice"}"#;
+        let news: AppNews = serde_json::from_str(line).unwrap();
+        assert_eq!(news.cause, Some(Cause::Advice));
+        assert!(format!("{MARKER}{line}").starts_with(MARKER));
     }
 }

@@ -274,7 +274,9 @@ impl<'a> Session<'a> {
         let mut console = Tail::new(&exchange, APP_LOG);
         let mut app_problems = AppProblems::new(&exchange);
         loop {
-            console.print();
+            if let Some(text) = console.read() {
+                app_problems::route_console(&text, &self.problems);
+            }
             app_problems.relay(&self.problems);
             let first = match events
                 .recv_timeout(self.sleep_for(&debouncer, !matches!(run.sandbox, Sandbox::Absent)))
