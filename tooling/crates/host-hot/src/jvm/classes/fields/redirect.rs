@@ -185,18 +185,21 @@ impl Context<'_> {
         match initial_value(&wanted) {
             Ok(Some(payload)) => Some(payload),
             Ok(None) => None,
-            // What cannot be replayed is not run: a living object starts with the default of the type,
-            // and the note says what it lacks. A restart is never the way
+            // What cannot be replayed is not run. A type that allows null starts there, and the note
+            // says what it lacks; one that does not (a Kotlin non-null field) would fail every read,
+            // so the class comes under a new name, whose objects are made with the value
             Err(why) => {
-                let start = if accepts_default(class, key) {
-                    "null or zero"
-                } else {
-                    "null, which its type does not allow, so what reads it fails"
-                };
-                result.notes.push(format!(
-                    "living objects of {} start with {start} in the new field {name}, which {why}: they have the value once they are made again",
-                    owner.replace('/', "."),
-                ));
+                let owner_name = owner.replace('/', ".");
+                if accepts_default(class, key) {
+                    result.notes.push(format!(
+                        "living objects of {owner_name} start with null or zero in the new field {name}, which {why}: they have the value once they are made again",
+                    ));
+                    return None;
+                }
+                result.blocked.insert(
+                    owner.clone(),
+                    format!("field {name} has no value to start with"),
+                );
                 None
             }
         }

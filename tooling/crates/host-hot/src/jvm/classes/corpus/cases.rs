@@ -104,7 +104,7 @@ pub(super) const CASES: &[Case] = &[
  private val b = style.trim()
  fun f() = a to b }",
         )],
-        outcome: Outcome::Noted("which its type does not allow"),
+        outcome: Outcome::Noted("comes under a new name"),
     },
     Case {
         name: "a data class gains a not-null property",
@@ -113,7 +113,7 @@ pub(super) const CASES: &[Case] = &[
 fun use(d: D) = d.a")],
         after: &[("a.kt", "data class D(val a: Int, val b: String)
 fun use(d: D) = d.a + d.b.length")],
-        outcome: Outcome::Noted("needs the constructor parameter b"),
+        outcome: Outcome::Noted("comes under a new name"),
     },
     Case {
         name: "a service gains a constructor dependency",
@@ -123,7 +123,7 @@ fun use(d: D) = d.a + d.b.length")],
             "a.kt",
             "class Routes(private val ide: String, private val onFailure: (String) -> Unit) { fun f() = ide.also(onFailure) }",
         )],
-        outcome: Outcome::Noted("needs the constructor parameter onFailure"),
+        outcome: Outcome::Noted("comes under a new name"),
     },
     live(
         "a constructor property with a default is added",

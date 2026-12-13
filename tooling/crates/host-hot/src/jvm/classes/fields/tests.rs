@@ -233,7 +233,7 @@ const OBJECT: &str = "Ljava/lang/Object;";
 const TEXT: &str = "Ljava/lang/String;";
 
 #[test]
-fn a_retyped_field_that_a_constructor_parameter_gives_starts_empty_and_says_so() {
+fn a_retyped_non_null_field_that_a_constructor_parameter_gives_comes_under_a_new_name() {
     let first = rewrite(&valued(OBJECT, true), &Entries::new());
     let found = split(&first.entries, &valued(TEXT, true), true);
     assert!(found.held.is_empty(), "{:?}", found.held);
@@ -241,11 +241,7 @@ fn a_retyped_field_that_a_constructor_parameter_gives_starts_empty_and_says_so()
         "
 ",
     );
-    assert!(
-        note.contains("which needs the constructor parameter"),
-        "{note}"
-    );
-    assert!(note.contains("which its type does not allow"), "{note}");
+    assert!(note.contains("comes under a new name"), "{note}");
 }
 
 #[test]
