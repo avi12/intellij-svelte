@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.process
 
+import com.avi12.intellijsvelte.dev.errors.IdeErrorWatch
 import com.avi12.intellijsvelte.dev.exchange.DevConsole
 import com.avi12.intellijsvelte.dev.exchange.DevProblemSource
 import com.avi12.intellijsvelte.dev.exchange.DevProblems
@@ -97,6 +98,7 @@ class HostService(
 
   init {
     DevReloadWatcher.startIfAutoReloading(this, pluginPath())
+    IdeErrorWatch.startIfDevelopmentRun(this)
     ThemeWatcher(this) {
       send(MessageType.THEME_CHANGED, themePayload())
       environment.report()
