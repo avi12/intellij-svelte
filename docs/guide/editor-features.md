@@ -106,6 +106,19 @@ draws as that, a `.mp4` that is a WebM previews as a WebM, and a text file named
 extension is said once ("rename it to .webm"); the preview still works. Pictures are limited to 16384 pixels a side and 64
 megapixels.
 
+## Pictures follow their files
+
+A preview made from a file updates when the file does: overwrite `public/logo.png`, re-export a video, rename or delete
+a picture, and the inlay, gutter icon, completion row and hover that showed it draw the new one with no edit and no
+reopening. There is nothing to configure. The framework notes every file a provider's answer read (`readIconSource`,
+`videoImage`, `videoPreview`, `videoDocumentation`, a CSS `url(...)` cursor) as it reads it, watches the folders of those files
+while an editor shows the answer, and asks that kind of provider again once the file has been quiet for a moment. A burst of
+writes is one refresh. A file still being written keeps the last good picture until it reads again; a deleted one shows
+whatever your provider answers for a missing file, and the picture comes back when the file does. Quick Documentation and
+completion rows pick up the new picture the next time they open. Closing the editor ends the watch, and a file no answer reads
+is not watched at all. The watch tells the host with the same `refreshProviders` message, so providers of the kind that did
+not read the file are asked again too.
+
 A column of text beside the lines, as VCS blame draws one, is `<name>.gutter-text.ts` (`defineGutterText(...)`): each
 line has `text`, `color`, `background`, `isBold`, `isItalic`, `tooltip`, `onClick` and `menu`. `refreshProviders("gutterText")`
 asks it again. In tests, `runProvider` covers markers, gutter text and colors, and `clickGutter` runs a click.
