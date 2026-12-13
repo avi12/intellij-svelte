@@ -81,6 +81,31 @@ export const markers = defineMarkers({
 });
 ```
 
+## Video previews
+
+A video file previews as an image does. `videoImage` gives the first frame (or the frame at `at` seconds) as `{ png }`, the
+shape every picture slot takes: a gutter icon, an inlay, a completion row, a documentation image. `videoPreview` adds the
+length in seconds, the size and the codec; `videoDocumentation` is the finished hover HTML.
+
+```ts
+import { videoImage } from "intellij-svelte/web-apis/devices";
+
+const icon = await videoImage("clips/intro.mp4", { at: 2 });
+const mark = { icon, tooltip: "intro.mp4" };
+```
+
+The system's own decoder reads the file off the editor's thread, and nothing is bundled: Windows uses Media Foundation
+(H.264 and HEVC in MP4, MOV and M4V; VP9, AV1 and WebM with Microsoft's video extensions), and macOS and Linux use an
+`ffmpeg` on the PATH when there is one. Where no decoder exists the call rejects with `NotSupportedError` naming the file
+and the fix, and the editor keeps its generic video icon. A thumbnail is cached by file, modification time and time, so
+saving a new version of the video refreshes the preview in a `dev` run. Only a plugin that imports the devices subpath
+ships the addon.
+
+The kind of a file is read from its first bytes, never its extension or declared type: a `.png` that holds a JPEG or an SVG
+draws as that, a `.mp4` that is a WebM previews as a WebM, and a text file named `.mp4` is refused by name. A wrong
+extension is said once ("rename it to .webm"); the preview still works. Pictures are limited to 16384 pixels a side and 64
+megapixels.
+
 A column of text beside the lines, as VCS blame draws one, is `<name>.gutter-text.ts` (`defineGutterText(...)`): each
 line has `text`, `color`, `background`, `isBold`, `isItalic`, `tooltip`, `onClick` and `menu`. `refreshProviders("gutterText")`
 asks it again. In tests, `runProvider` covers markers, gutter text and colors, and `clickGutter` runs a click.
