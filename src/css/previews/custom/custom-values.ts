@@ -1,6 +1,7 @@
 import { cssValueSite } from "#src/css/previews/context.js";
 import { resolveDocLinks } from "#src/language/links/resolve.js";
 import type { DocLink, DocSubject } from "#src/language/links/resolve.js";
+import { escapeMarkup } from "#src/lib/escape.js";
 import type { CompletionItem } from "#src/protocol/areas/language/completion/completion.js";
 
 /**
@@ -23,14 +24,10 @@ export interface CssCustomData {
 /** What a plugin adds to one value's row beyond the name and description the data gives. */
 export type ValueDecoration = Pick<CompletionItem, "image" | "imageId" | "fontFamily" | "detail" | "documentation">;
 
-function escapeHtml(text: string) {
-  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-}
-
 function documentationOf({ description, links }: { description: string | undefined; links: readonly DocLink[] }) {
   const parts = [
-    ...(description === undefined ? [] : [`<p>${escapeHtml(description)}</p>`]),
-    ...links.map(({ url, label }) => `<p><a href="${escapeHtml(url)}">${escapeHtml(label)}</a></p>`)
+    ...(description === undefined ? [] : [`<p>${escapeMarkup(description)}</p>`]),
+    ...links.map(({ url, label }) => `<p><a href="${escapeMarkup(url)}">${escapeMarkup(label)}</a></p>`)
   ];
   return parts.length === 0 ? undefined : parts.join("");
 }

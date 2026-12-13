@@ -5,7 +5,8 @@ import { definedCursors } from "#src/css/previews/cursor/custom-cursors.js";
 import { loadCursorFile } from "#src/css/previews/cursor/files/load.js";
 import type { CursorFile } from "#src/css/previews/cursor/files/load.js";
 import { encodePng } from "#src/css/previews/cursor/files/png.js";
-import { cursorFilePath, cursorUrls, escapeHtml } from "#src/css/previews/cursor/files/url.js";
+import { cursorFilePath, cursorUrls } from "#src/css/previews/cursor/files/url.js";
+import { escapeMarkup } from "#src/lib/escape.js";
 
 const KIBIBYTE = 1024;
 const MARK_ARM = 3;
@@ -97,7 +98,7 @@ function factsOf({
     file.size === undefined ? undefined : `${file.size.width} × ${file.size.height}`,
     hotspot === undefined ? undefined : `hotspot ${hotspot.x}, ${hotspot.y}`,
     sizeText(file.bytes),
-    fallback === undefined ? undefined : `fallback ${escapeHtml(fallback)}`
+    fallback === undefined ? undefined : `fallback ${escapeMarkup(fallback)}`
   ]
     .filter(fact => fact !== undefined)
     .join(" · ");
@@ -124,7 +125,7 @@ async function urlHover({ text, path, offset }: { text: string; path: string; of
     return {
       start: found.start,
       end: found.end,
-      html: `<b>${escapeHtml(found.path)}</b><br>no cursor picture to read there (${escapeHtml(dirname(target))})`
+      html: `<b>${escapeMarkup(found.path)}</b><br>no cursor picture to read there (${escapeMarkup(dirname(target))})`
     };
   }
 
@@ -135,7 +136,7 @@ async function urlHover({ text, path, offset }: { text: string; path: string; of
     html: `${imageHtml({
       file,
       hotspot
-    })}<br><b>${escapeHtml(found.path)}</b><br>${factsOf({
+    })}<br><b>${escapeMarkup(found.path)}</b><br>${factsOf({
       file,
       hotspot,
       fallback: found.fallback
@@ -170,14 +171,14 @@ function customHover({ text, path, offset }: { text: string; path: string; offse
         : `<img src="data:image/svg+xml;base64,${Buffer.from(cursor.image.svg).toString("base64")}">`;
     const facts = [
       cursor.hotspot === undefined ? undefined : `hotspot ${cursor.hotspot.x}, ${cursor.hotspot.y}`,
-      cursor.description === undefined ? undefined : escapeHtml(cursor.description)
+      cursor.description === undefined ? undefined : escapeMarkup(cursor.description)
     ]
       .filter(fact => fact !== undefined)
       .join(" · ");
     return {
       start,
       end: start + word[0].length,
-      html: `${image}<br><b>${escapeHtml(word[0])}</b>${facts === "" ? "" : `<br>${facts}`}`
+      html: `${image}<br><b>${escapeMarkup(word[0])}</b>${facts === "" ? "" : `<br>${facts}`}`
     };
   }
   return null;

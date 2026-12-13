@@ -3,6 +3,7 @@ import { promisify } from "node:util";
 
 import { z } from "zod";
 
+import { escapeMarkup } from "#src/lib/escape.js";
 // The speech engine each system ships, spawned from Node: the IDE has none, and no request goes through the IDE.
 import { NodePlatform } from "#src/lib/node-platform.js";
 
@@ -120,15 +121,11 @@ function powershellArgs(script: string) {
   return ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")];
 }
 
-function escapeXml(text: string) {
-  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-}
-
 /** The line that hands Windows' engine one utterance. */
 export function sapiRequest({ text, lang, voice, rate, pitch, volume }: SpeechSynthesisUtterance) {
   const percent = Math.round((pitch - 1) * PITCH_PERCENT);
-  const language = escapeXml(voice?.lang ?? (lang || "en-US"));
-  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${language}"><prosody pitch="${percent < 0 ? "" : "+"}${percent}%">${escapeXml(text)}</prosody></speak>`;
+  const language = escapeMarkup(voice?.lang ?? (lang || "en-US"));
+  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${language}"><prosody pitch="${percent < 0 ? "" : "+"}${percent}%">${escapeMarkup(text)}</prosody></speak>`;
   const request = {
     ssml,
     voice: voice?.name ?? "",

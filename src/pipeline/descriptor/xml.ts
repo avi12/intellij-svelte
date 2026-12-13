@@ -1,14 +1,6 @@
-const INDENT = "  ";
-const ESCAPES: ReadonlyMap<string, string> = new Map([
-  ["&", "&amp;"],
-  ["<", "&lt;"],
-  [">", "&gt;"],
-  ['"', "&quot;"]
-]);
+import { escapeMarkup } from "#src/lib/escape.js";
 
-function escapeXml(text: string) {
-  return text.replaceAll(/[&<>"]/gu, character => ESCAPES.get(character) ?? character);
-}
+const INDENT = "  ";
 
 /**
  * The lines of one XML element, escaped. An attribute whose value is absent
@@ -27,7 +19,7 @@ export function element({
   body?: readonly string[] | string;
 }) {
   const pairs = Object.entries(attributes).flatMap(([key, value]) =>
-    value === undefined ? [] : [` ${key}="${escapeXml(value)}"`]
+    value === undefined ? [] : [` ${key}="${escapeMarkup(value)}"`]
   );
   const open = `<${name}${pairs.join("")}`;
   if (body === undefined) {
@@ -36,6 +28,6 @@ export function element({
 
   const isText = typeof body === "string";
   return isText
-    ? [`${open}>${escapeXml(body)}</${name}>`]
+    ? [`${open}>${escapeMarkup(body)}</${name}>`]
     : [`${open}>`, ...body.map(line => `${INDENT}${line}`), `</${name}>`];
 }

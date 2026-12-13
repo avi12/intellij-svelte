@@ -7,12 +7,6 @@ const URL_ITEM =
   /^\s*url\(\s*(?:"(?<double>[^"]*)"|'(?<single>[^']*)'|(?<bare>[^)\s]*))\s*\)\s*(?:(?<hotX>-?[\d.]+)\s+(?<hotY>-?[\d.]+))?\s*$/iu;
 const SCHEME = /^[a-z][a-z\d+.-]+:/iu;
 const QUERY = /[?#].*$/u;
-const ESCAPED_CHARACTERS: Record<string, string> = {
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;"
-};
 
 /** One `url(...)` of a `cursor` value. */
 interface CursorUrl {
@@ -31,11 +25,6 @@ interface CursorUrl {
     | undefined;
   /** The keyword that ends the value, as the browser's fallback. */
   fallback: string | undefined;
-}
-
-/** Text safe to put in hover HTML. */
-export function escapeHtml(text: string) {
-  return text.replaceAll(/[&<>"]/gu, character => ESCAPED_CHARACTERS[character] ?? character);
 }
 
 const OPEN = "(";
