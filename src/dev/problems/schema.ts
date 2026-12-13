@@ -9,7 +9,8 @@ export const ProblemSource = {
   PROTOCOL: "protocol",
   SVELTE_HOT: "svelte-hot",
   WEB_HOT: "web-hot",
-  DEV_SERVER: "dev-server"
+  DEV_SERVER: "dev-server",
+  IDE_ERROR: "ide-error"
 } as const;
 
 /** How bad a problem is. */

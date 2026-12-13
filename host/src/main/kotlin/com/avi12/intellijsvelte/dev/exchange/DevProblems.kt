@@ -11,7 +11,8 @@ internal enum class DevProblemSource(
   val title: String
 ) {
   APP("app", "The app failed in the IDE"),
-  PROTOCOL("protocol", "The app and the host speak different protocol versions")
+  PROTOCOL("protocol", "The app and the host speak different protocol versions"),
+  IDE_ERROR("ide-error", "The IDE logged an error of the plugin")
 }
 
 /**
@@ -23,12 +24,13 @@ internal object DevProblems {
 
   fun raise(
     source: DevProblemSource,
-    detail: String
+    detail: String,
+    title: String = source.title
   ) = append(
     jsonObject(
       "state" to "raised".toJson(),
       "source" to source.wireName.toJson(),
-      "title" to source.title.toJson(),
+      "title" to title.toJson(),
       "detail" to detail.toJson()
     )
   )

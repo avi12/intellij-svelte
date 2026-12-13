@@ -23,6 +23,10 @@ pub enum Source {
     WebHot,
     /// A dev server program that did not build again, so the old one keeps running.
     DevServer,
+    /// An error the IDE logged that involves the plugin's classes, caught by the host in a `dev` run
+    /// (`host/.../dev/errors/`): the detail holds the stack, a `Hint:` and, when the edit is
+    /// mechanical, a `Fix:` line.
+    IdeError,
 }
 
 /// How bad a problem is.
