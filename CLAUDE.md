@@ -87,6 +87,8 @@ After each change run `bun run lint` and `bun run test`; after anything that rem
 - Every problem `dev` surfaces also goes to the problem feed (`tooling/crates/problem-feed`, `<plugin>/.intellij-svelte/dev/problems.jsonl` and `~/.intellij-svelte/dev-problems.jsonl`); a new failure path raises there too, and agents read it with `intellij-svelte problems [--follow]` (`docs/guide/workflow.md`, "For coding agents")
 - A change of the framework's `dist` (a rebuild) is served once it has been quiet for 500 ms, and a failed import keeps the previous plugin (`svelte-hot --framework`); `bun run build` writes `dist` beside itself and swaps it in
 
+- An open completion list updates in place on every kind of hot update: a swap (`SwapRedraw`), an applied contribution (`DevContributions`) and a `refreshProviders` all call `refreshOpenLookups()` (`host/.../dev/lookup/OpenLookups.kt`), which invokes completion again into the lookup that is open (the platform reuses it), keeps its prefix and focus, and picks the row of the same lookup string once it is back (`LookupSelection`, pure and tested); a refresh of the hover kind no longer calls `hideAllHints` while a list is open
+
 # Resource policy (memory)
 
 - One Gradle daemon per Java, and one Java per IDE: Gradle runs on the IDE's own `jbr` whatever `JAVA_HOME` is (`gradle_java_home`), because a daemon serves one Java. Kotlin compiles in the Gradle daemon (`kotlin.compiler.execution.strategy=in-process`), so there is no second JVM; `host/gradle.properties` caps it (`-Xmx3g`, G1 returning idle heap every 30 s, `org.gradle.daemon.idletimeout` 20 minutes). Never add a `kotlin.daemon.jvmargs` or a second JDK to a build
