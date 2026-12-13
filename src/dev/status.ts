@@ -90,13 +90,39 @@ export function readStatuses({ root, isAll }: { root: string; isAll: boolean }) 
     .filter(status => status !== undefined);
 }
 
-/** The line a person reads: whether `dev` is alive, then what it is doing. */
+/** Where the time of day starts and ends in an ISO timestamp (`2026-12-12T10:00:00.000Z`). */
+const TIME_OF_DAY = {
+  start: 11,
+  end: 23
+} as const;
+
+/** One applied edit as an indented line under the status: its time of day, how it applied and what. */
+function formatApplied(applied: z.infer<typeof appliedSchema>) {
+  const timeOfDay = applied.time.slice(TIME_OF_DAY.start, TIME_OF_DAY.end) || applied.time;
+  return `  ${timeOfDay} ${applied.kind} ${applied.summary}`;
+}
+
+/**
+ * What a person reads: whether `dev` is alive and what it is doing, then the edits it applied lately, oldest first,
+ * one per line (or the last one alone, from a `dev` that keeps no recent list).
+ *
+ * @param status - A status from {@link readStatuses}.
+ * @returns The text to print.
+ * @example
+ *   for (const status of readStatuses({ root: process.cwd(), isAll: false })) {
+ *     console.log(formatStatus(status));
+ *   }
+ */
 export function formatStatus(status: DevStatus) {
+  const recent = status.recent ?? [];
+  const hasRecent = recent.length > 0;
   const swap = status.lastSwap ?? "none yet";
-  const applied = status.lastApplied
-    ? `, last applied ${status.lastApplied.summary} at ${status.lastApplied.time}`
-    : "";
+  const applied =
+    status.lastApplied && !hasRecent
+      ? `, last applied ${status.lastApplied.summary} at ${status.lastApplied.time}`
+      : "";
   const waiting = status.pending === null ? "" : `, waiting: ${status.pending.split("\n")[0]}`;
   const alive = status.isAlive ? "alive" : `STOPPED (last seen ${status.time})`;
-  return `${status.plugin}: ${alive}, ${status.activity}, host ${status.hostProtocol ?? "?"}, agent ${status.isAgentAlive ? "ok" : "absent"}, last swap ${swap}${applied}${waiting}`;
+  const head = `${status.plugin}: ${alive}, ${status.activity}, host ${status.hostProtocol ?? "?"}, agent ${status.isAgentAlive ? "ok" : "absent"}, last swap ${swap}${applied}${waiting}`;
+  return hasRecent ? [head, "recently applied:", ...recent.map(formatApplied)].join("\n") : head;
 }

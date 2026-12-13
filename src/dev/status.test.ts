@@ -96,3 +96,46 @@ test("the last applied edit is read and shown", () => {
   assert.equal(read.lastApplied?.kind, "update");
   assert.ok(formatStatus(read).includes("last applied src/a.ts: update (3 modules, 12 ms)"));
 });
+
+test("the recent applied edits are listed oldest first, one compact line each", () => {
+  const root = plugin(new Date().toISOString());
+  const file = path.join(root, ".intellij-svelte", "dev", "status.json");
+  const first = {
+    time: "2026-12-12T10:00:00.000Z",
+    kind: "update",
+    summary: "src/a.ts: update (3 modules, 12 ms)"
+  };
+  const second = {
+    time: "2026-12-12T10:00:05.250Z",
+    kind: "swap",
+    summary: "host: 2 classes swapped"
+  };
+  const status = {
+    plugin: root,
+    pid: 1,
+    time: new Date().toISOString(),
+    activity: "watching",
+    hostProtocol: "44",
+    isAgentAlive: true,
+    lastSwap: null,
+    pending: null,
+    lastApplied: second,
+    recent: [first, second]
+  };
+  writeFileSync(file, JSON.stringify(status));
+  const lines = formatStatus(
+    only(
+      readStatuses({
+        root,
+        isAll: false
+      })
+    )
+  ).split("\n");
+  assert.equal(lines.length, 4);
+  assert.ok(!lines[0]?.includes("last applied"));
+  assert.deepEqual(lines.slice(1), [
+    "recently applied:",
+    "  10:00:00.000 update src/a.ts: update (3 modules, 12 ms)",
+    "  10:00:05.250 swap host: 2 classes swapped"
+  ]);
+});
