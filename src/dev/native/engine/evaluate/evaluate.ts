@@ -218,6 +218,10 @@ async function execute({
     })
   };
 
+  // Only while the code runs: a cycle is a module that is importing this one now. Every function the code keeps (an
+  // `import()` in a handler, the getters of `export *`) holds what this closure holds, so the versions that first
+  // imported this one, and all they hold, would live as long as this version does, also after they are replaced
+  let importing = chain;
   async function importer(...request: [specifier: string, meta?: unknown]) {
     const [written, importMeta] = request;
     // A specifier the code computes is as the author wrote it, so a relative one starts at this module's folder
@@ -228,7 +232,7 @@ async function execute({
       ? importProject({
           context,
           id: specifier,
-          chain
+          chain: importing
         })
       : importNative({
           specifier,
@@ -243,30 +247,35 @@ async function execute({
   // The function's text is the code from now on: a version that has run is never compiled again
   version.compiled = compiled;
   state.unloaded.delete(version.url);
-  await compiled(
-    importer,
-    importer,
-    exports,
-    (...definition: [string, () => unknown]) => {
-      const [name, read] = definition;
-      return Object.defineProperty(exports, name, {
-        enumerable: true,
-        configurable: true,
-        get: read
-      });
-    },
-    (other: ModuleExports) => {
-      for (const name of Object.keys(other)) {
-        if (name !== "default" && !(name in exports)) {
-          Object.defineProperty(exports, name, {
-            enumerable: true,
-            configurable: true,
-            get: () => other[name]
-          });
+  try {
+    await compiled(
+      importer,
+      importer,
+      exports,
+      (...definition: [string, () => unknown]) => {
+        const [name, read] = definition;
+        return Object.defineProperty(exports, name, {
+          enumerable: true,
+          configurable: true,
+          get: read
+        });
+      },
+      (other: ModuleExports) => {
+        for (const name of Object.keys(other)) {
+          if (name !== "default" && !(name in exports)) {
+            Object.defineProperty(exports, name, {
+              enumerable: true,
+              configurable: true,
+              get: () => other[name]
+            });
+          }
         }
-      }
-    },
-    meta
-  );
+      },
+      meta
+    );
+  } finally {
+    importing = [];
+  }
+
   return exports;
 }

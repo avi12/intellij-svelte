@@ -120,14 +120,15 @@ test("a module that throws keeps the line it threw on", async () => {
   });
 });
 
-test("200 reloads of a module leave at most two of its versions alive", () => {
+function retentionAfterReloads(scenario?: string) {
   const child = spawnSync(
     process.execPath,
     [
       "--expose-gc",
       "--import",
       pathToFileURL(path.join(import.meta.dirname, "../../../../../scripts/test/register.ts")).href,
-      path.join(import.meta.dirname, "fixtures/retention-child.ts")
+      path.join(import.meta.dirname, "fixtures/retention-child.ts"),
+      ...(scenario === undefined ? [] : [scenario])
     ],
     {
       encoding: "utf8",
@@ -139,8 +140,27 @@ test("200 reloads of a module leave at most two of its versions alive", () => {
   );
   const line = child.stdout.trim().split("\n").at(-1) ?? "";
   const result: unknown = JSON.parse(line);
-  assert.ok(typeof result === "object" && result !== null && "alive" in result, child.stderr);
-  assert.ok(typeof result.alive === "number" && result.alive <= 2, line);
+  assert.ok(
+    typeof result === "object" && result !== null && "alive" in result && "isFirstAlive" in result,
+    child.stderr
+  );
+  assert.ok(typeof result.alive === "number" && typeof result.isFirstAlive === "boolean", line);
+  return {
+    line,
+    alive: result.alive,
+    isFirstAlive: result.isFirstAlive
+  };
+}
+
+test("200 reloads of a module leave at most two of its versions alive", () => {
+  const { line, alive } = retentionAfterReloads();
+  assert.ok(alive <= 2, line);
+});
+
+test("a module that re-exports another does not keep the replaced version that first imported it", () => {
+  const { line, alive, isFirstAlive } = retentionAfterReloads("through-reexport");
+  assert.ok(!isFirstAlive, `the first version is still held: ${line}`);
+  assert.ok(alive <= 2, line);
 });
 
 test("a module waits for a sibling that is still running its top level await", async () => {
