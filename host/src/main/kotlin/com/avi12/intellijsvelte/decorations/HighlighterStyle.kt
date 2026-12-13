@@ -1,10 +1,10 @@
 package com.avi12.intellijsvelte.decorations
 
-import com.avi12.intellijsvelte.cosmetics.IconResolver
 import com.avi12.intellijsvelte.gutter.GutterMark
 import com.avi12.intellijsvelte.gutter.GutterPlace
 import com.avi12.intellijsvelte.gutter.GutterSpot
 import com.avi12.intellijsvelte.gutter.HostGutterIcon
+import com.avi12.intellijsvelte.gutter.gutterIconOf
 import com.avi12.intellijsvelte.ide.appearance.IdeAppearance
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.member
@@ -123,7 +123,7 @@ internal class HighlighterStyle(
 
   /** The gutter icon, with the icon drawn once here rather than at every paint. */
   private val gutter: Pair<GutterMark, Icon>? =
-    GutterMark.parse(style.member(Field.GUTTER))?.let { mark -> IconResolver.fromWire(mark.icon)?.let { mark to it } }
+    GutterMark.parse(style.member(Field.GUTTER))?.let { mark -> gutterIconOf(mark.icon)?.let { mark to it } }
 
   val layer: Int = LAYERS[style.member(Field.LAYER).stringOrNull()] ?: HighlighterLayer.ADDITIONAL_SYNTAX
 

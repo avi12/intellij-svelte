@@ -190,6 +190,7 @@ internal object Field {
 
   const val PATTERN = "pattern"
   const val COLOR = "color"
+  const val COLORS = "colors"
   const val GUTTER_ICON = "gutterIcon"
   const val IS_CLICKABLE = "isClickable"
 

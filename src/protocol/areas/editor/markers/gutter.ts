@@ -47,12 +47,29 @@ export const gutterPopupSchema = z.object({
   images: z.array(iconSchema).default([])
 });
 
+/** `#rrggbb` or `#rrggbbaa`. */
+const SWATCH_COLOR = /^#(?:[\da-f]{6}|[\da-f]{8})$/iu;
+
+/**
+ * The colors of a swatch the host paints as the IDE paints a CSS color in the gutter: one fills the square, several
+ * split it side by side, the first on the left.
+ */
+export const swatchColorsSchema = z
+  .array(z.string().regex(SWATCH_COLOR, 'a swatch color is written as hex: "#rrggbb" or "#rrggbbaa"'))
+  .min(1, "a swatch needs at least one color");
+
+/** A gutter icon the host paints as a color swatch, as the wire carries it. */
+export const gutterSwatchSchema = z.object({
+  colors: swatchColorsSchema
+});
+
 /**
  * A gutter icon as the wire carries it, whoever drew it (a line marker, a highlighter, a preview): one shape, one
  * renderer in the host. A click runs `clickId`'s function or shows `popup`; a right click lists `menu`.
  */
 export const gutterMarkSchema = z.object({
-  icon: iconSchema,
+  /** An icon, or `{ colors }`, a swatch the host paints. */
+  icon: z.union([iconSchema, gutterSwatchSchema]),
   tooltip: z.string().min(1).optional(),
   /** What a screen reader says for the icon; the tooltip when left out. */
   label: z.string().min(1).optional(),

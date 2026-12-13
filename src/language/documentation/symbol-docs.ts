@@ -1,6 +1,7 @@
 import { symbolAt, SymbolKind } from "./locate.ts";
 import type { SymbolContext } from "./locate.ts";
 import { propTypeNames } from "./prop-type.ts";
+import { isNativelyDocumented } from "./web-types.ts";
 
 /** One value a symbol takes, with what it means and, for a name that stands for something larger, what it expands to. */
 export interface SymbolValueDoc {
@@ -147,7 +148,9 @@ function linksOf(doc: SymbolDoc) {
  * One source of documentation for every symbol a plugin adds, in every language of a file: CSS properties, values
  * and custom properties, component tags, attributes and their values, directives, snippets, script identifiers,
  * members, option keys and strings. `hover` answers a hover provider, `htmlFor` gives the same text to a completion
- * row, so the popups of a symbol never differ.
+ * row, so the popups of a symbol never differ. An attribute the web-types of the file's project document (its own
+ * `package.json` `web-types`, or a dependency's) gets no second page: the IDE already shows one, so its hover is empty
+ * and a hover on one of its values shows the value alone, while resolvers still answer for it as a value's parent.
  *
  * @example
  * const docs = defineSymbolDocs({ symbols: [{ kind: SymbolKind.CSS_PROPERTY, name: "-x-y", description: "Does y." }] });
@@ -184,7 +187,8 @@ export function defineSymbolDocs({ symbols = [], resolvers = [], types = {} }: S
     );
   }
 
-  function chain(context: SymbolContext) {
+  // The docs of a place, its own first; a value closes with its parent's page unless the IDE documents that parent
+  function chain({ context, isParentNative }: { context: SymbolContext; isParentNative: boolean }) {
     const own = find(context);
     const isValue = context.kind === SymbolKind.CSS_VALUE || context.kind === SymbolKind.MARKUP_ATTRIBUTE_VALUE;
     if (!isValue || context.parent === undefined) {
@@ -207,7 +211,7 @@ export function defineSymbolDocs({ symbols = [], resolvers = [], types = {} }: S
             named,
             parent
           }));
-    return [asValue, parent].filter(doc => doc !== undefined);
+    return [asValue, isParentNative ? undefined : parent].filter(doc => doc !== undefined);
   }
 
   return {
@@ -222,9 +226,20 @@ export function defineSymbolDocs({ symbols = [], resolvers = [], types = {} }: S
         return null;
       }
 
-      const docs = chain(context);
-      const isBareAttribute =
-        docs.length === 0 && context.kind === SymbolKind.MARKUP_ATTRIBUTE && context.owner !== undefined;
+      const isNative = isNativeAttribute({
+        context,
+        path
+      });
+      const isAttribute = context.kind === SymbolKind.MARKUP_ATTRIBUTE;
+      if (isAttribute && isNative) {
+        return null;
+      }
+
+      const docs = chain({
+        context,
+        isParentNative: isNative
+      });
+      const isBareAttribute = docs.length === 0 && isAttribute && context.owner !== undefined;
       if (isBareAttribute && path !== undefined) {
         const typeDoc = propTypeNames({
           text,
@@ -268,6 +283,22 @@ export function defineSymbolDocs({ symbols = [], resolvers = [], types = {} }: S
       return symbols.filter(doc => doc.kind === kind && (parent === undefined || doc.parent === parent));
     }
   };
+}
+
+// An attribute, or the attribute of a value, that the web-types of the file's project document: the IDE shows its
+// own page for it, so a second page of the same attribute is left out
+function isNativeAttribute({ context, path }: { context: SymbolContext; path: string | undefined }) {
+  const attribute = context.kind === SymbolKind.MARKUP_ATTRIBUTE_VALUE ? context.parent : context.name;
+  const isMarkup = context.kind === SymbolKind.MARKUP_ATTRIBUTE || context.kind === SymbolKind.MARKUP_ATTRIBUTE_VALUE;
+  if (!isMarkup || attribute === undefined || context.owner === undefined || path === undefined) {
+    return false;
+  }
+
+  return isNativelyDocumented({
+    file: path,
+    tag: context.owner,
+    attribute
+  });
 }
 
 // The links of a value and of the property it belongs to close the popup in one row, the value's first; a page both

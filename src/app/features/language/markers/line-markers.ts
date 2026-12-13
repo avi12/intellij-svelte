@@ -4,7 +4,7 @@ import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
 import { trackGutterClicks } from "#src/ide/editor/gutter/gutter-clicks.js";
 import { toGutterMark } from "#src/ide/editor/gutter/gutter-icon.js";
-import { lineMarkerInputSchema } from "#src/ide/editor/gutter/line-marker.js";
+import { lineMarkerInputSchema, markerIcon } from "#src/ide/editor/gutter/line-marker.js";
 import type { MarkersOptions } from "#src/pipeline/kinds/editor/line-markers.js";
 import { LineMarkersMessageType } from "#src/protocol/areas/editor/markers/line-markers.js";
 
@@ -34,9 +34,15 @@ export function markersFeature(providers: Readonly<Record<string, Pick<MarkersOp
         call: ({ run }) => run(document)
       });
       const keep = trackGutterClicks(`markers:${provider}:${document.path}`);
-      return markers.map(({ offset, target, ...icon }) => ({
+      return markers.map(({ offset, target, icon, colors, ...mark }) => ({
         ...toGutterMark({
-          icon,
+          icon: {
+            ...mark,
+            icon: markerIcon({
+              icon,
+              colors
+            })
+          },
           keep
         }),
         offset,

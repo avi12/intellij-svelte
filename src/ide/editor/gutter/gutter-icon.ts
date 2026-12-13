@@ -129,7 +129,7 @@ export function toGutterMark({
   icon: { onClick, menu, ...icon },
   keep
 }: {
-  icon: z.output<typeof gutterIconSchema>;
+  icon: Omit<z.output<typeof gutterIconSchema>, "icon"> & { icon: z.output<typeof gutterMarkSchema>["icon"] };
   keep: (onClick: GutterClickFunction) => string;
 }) {
   return {

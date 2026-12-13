@@ -1,10 +1,10 @@
 package com.avi12.intellijsvelte.markers
 
-import com.avi12.intellijsvelte.cosmetics.IconResolver
 import com.avi12.intellijsvelte.gutter.GutterNavigation
 import com.avi12.intellijsvelte.gutter.GutterPlace
 import com.avi12.intellijsvelte.gutter.GutterSpot
 import com.avi12.intellijsvelte.gutter.HostGutterIcon
+import com.avi12.intellijsvelte.gutter.gutterIconOf
 import com.avi12.intellijsvelte.language.documents.coveredFileOf
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.codeInsight.daemon.LineMarkerProvider
@@ -60,7 +60,7 @@ class HostLineMarkerProvider :
     marker: LineMarker
   ): LineMarkerInfo<PsiElement> {
     val mark = marker.mark
-    val icon = IconResolver.fromWire(mark.icon) ?: AllIcons.Gutter.ImplementedMethod
+    val icon = gutterIconOf(mark.icon) ?: AllIcons.Gutter.ImplementedMethod
     val project = element.project
     val targets = marker.targets
     val navigation =
