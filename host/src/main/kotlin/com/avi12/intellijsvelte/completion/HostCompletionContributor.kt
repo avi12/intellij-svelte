@@ -1,5 +1,8 @@
 package com.avi12.intellijsvelte.completion
 
+import com.avi12.intellijsvelte.completion.html.HtmlAttributePosition
+import com.avi12.intellijsvelte.completion.html.HtmlAttributeTable
+import com.avi12.intellijsvelte.completion.html.HtmlPageRow
 import com.avi12.intellijsvelte.completion.keywords.CssKeywordDocs
 import com.avi12.intellijsvelte.completion.keywords.KeywordLookupElement
 import com.avi12.intellijsvelte.json.intOrNull
@@ -54,9 +57,10 @@ class HostCompletionContributor : CompletionContributor() {
       result.withPrefixMatcher(item.prefix).addElement(prioritize(lookupElementOf(item), item, priorities))
     }
     val property = CssKeywordDocs.propertyBefore(snapshot.text, offset)?.takeIf { CssKeywordDocs.bundled.covers(it) }
-    val isPlatformTouched = enriching.isNotEmpty() || property != null
+    val markup = HtmlAttributePosition.of(snapshot.text, offset)?.takeIf { HtmlAttributeTable.bundled.covers(it.tag) }
+    val isPlatformTouched = enriching.isNotEmpty() || property != null || markup != null
     if (isPlatformTouched) {
-      enrichPlatformRows(parameters, result, PlatformRows(enriching, priorities, property))
+      enrichPlatformRows(parameters, result, PlatformRows(enriching, priorities, property, markup))
     }
   }
 
@@ -74,9 +78,11 @@ class HostCompletionContributor : CompletionContributor() {
     val enriched = mutableSetOf<String>()
     result.runRemainingContributors(parameters) { platform ->
       val row = platform.lookupElement
-      val keyword = rows.property?.let { CssKeywordDocs.bundled.page(it, row.lookupString) }
+      val keyword =
+        rows.property?.let { CssKeywordDocs.bundled.page(it, row.lookupString) }
+          ?: rows.markup?.let { HtmlPageRow.of(it, row.lookupString) }
       // A row the IDE adds that an app has no item for (-webkit-grab) takes the picture of its unprefixed twin
-      val item = byName[row.lookupString] ?: byName[VendorPrefix.strip(row.lookupString)]
+      val item = byName[row.lookupString] ?: byName[VendorPrefix.twin(row.lookupString)]
       val isItemMissing = item == null
       if (isItemMissing) {
         val passed = keyword?.let { platform.withLookupElement(KeywordLookupElement(row, it)) } ?: platform
@@ -142,5 +148,6 @@ class HostCompletionContributor : CompletionContributor() {
 private data class PlatformRows(
   val enriching: List<CompletionItem>,
   val priorities: Map<CompletionItem, Double>,
-  val property: String?
+  val property: String?,
+  val markup: HtmlAttributePosition?
 )
