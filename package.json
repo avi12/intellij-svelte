@@ -252,7 +252,7 @@
     "vite": "8.x"
   },
   "simple-git-hooks": {
-    "pre-commit": "bunx lint-staged"
+    "pre-commit": "bunx lint-staged --no-stash"
   },
   "engines": {
     "node": ">=24"
