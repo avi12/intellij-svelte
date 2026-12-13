@@ -15,7 +15,12 @@ export interface SymbolValueDoc {
   label?: string;
   /** More links of the value, shown with `url` in one row. */
   links?: readonly SymbolLink[];
+  /** A picture of the value, drawn above its popup; see {@link SymbolDoc.picture}. */
+  picture?: string;
 }
+
+// The start of the `data:` URL an SVG picture travels in; the host draws it, in the text colour, in the popup
+const SVG_DATA_URL = "data:image/svg+xml;base64,";
 
 // The text of a documentation link that names none
 const DEFAULT_DOC_LINK_LABEL = "Documentation";
@@ -29,6 +34,14 @@ export interface SymbolDoc {
   /** The attribute's tag, for a value of an attribute. */
   owner?: string;
   title?: string;
+  /**
+   * An SVG drawn as an image at the top of the popup, above the text, which stays in `description`. Draw it with
+   * `currentColor` and the IDE paints it in the editor's text colour, again when the theme changes.
+   *
+   * @example
+   * picture: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor"><path d="M2 8h12"/></svg>'
+   */
+  picture?: string;
   /** The grammar of what it accepts, such as `theme | composition`. */
   syntax?: string;
   description: string;
@@ -91,7 +104,7 @@ function keyOf({ kind, parent, name }: SymbolQuery) {
 
 /**
  * The documentation popup of a symbol as HTML: the signature, the description, the values it takes, what it expands
- * to and an example.
+ * to, an example, and a picture above them all.
  *
  * @example
  * symbolDocHtml({ doc: { kind: "css-property", name: "-x-y", syntax: "<length>", description: "The depth." } });
@@ -101,6 +114,10 @@ function keyOf({ kind, parent, name }: SymbolQuery) {
 export function symbolDocHtml({ doc, isLinked = true }: { doc: SymbolDoc; isLinked?: boolean }) {
   const signature = doc.syntax === undefined ? doc.name : `${doc.name}: ${doc.syntax}`;
   const parts = [`<b>${escapeHtml(doc.title ?? signature)}</b>`, `<p>${escapeHtml(doc.description)}</p>`];
+  if (doc.picture !== undefined) {
+    parts.unshift(`<img src="${SVG_DATA_URL}${Buffer.from(doc.picture).toString("base64")}">`);
+  }
+
   if (doc.expands !== undefined) {
     parts.push(`<p>Expands to: <code>${escapeHtml(doc.expands)}</code></p>`);
   }
@@ -326,6 +343,7 @@ function valueDoc({ context, named, parent }: { context: SymbolContext; named: S
     ...(named.expands === undefined ? {} : { expands: named.expands }),
     ...(named.url === undefined ? {} : { url: named.url }),
     ...(named.label === undefined ? {} : { label: named.label }),
-    ...(named.links === undefined ? {} : { links: named.links })
+    ...(named.links === undefined ? {} : { links: named.links }),
+    ...(named.picture === undefined ? {} : { picture: named.picture })
   } satisfies SymbolDoc;
 }

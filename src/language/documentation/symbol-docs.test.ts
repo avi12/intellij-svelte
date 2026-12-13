@@ -430,3 +430,32 @@ test("a doc's links array shows beside its url in one row, once each", () => {
     /<p><a href="https:\/\/example\.test\/a">A<\/a> \| <a href="https:\/\/example\.test\/b">B<\/a><\/p>$/u
   );
 });
+
+test("a picture is drawn as an image above the text, which stays in the description", () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" stroke="currentColor"><path d="M0 0h8"/></svg>';
+  const docs = defineSymbolDocs({
+    symbols: [
+      {
+        kind: SymbolKind.CSS_PROPERTY,
+        name: "-x-y",
+        description: "Y.",
+        picture: svg,
+        values: [
+          {
+            name: "a",
+            description: "A.",
+            picture: svg
+          }
+        ]
+      }
+    ]
+  });
+  const html =
+    docs.htmlFor({
+      kind: SymbolKind.CSS_PROPERTY,
+      name: "-x-y"
+    }) ?? "";
+  const encoded = Buffer.from(svg).toString("base64");
+  assert.ok(html.startsWith(`<img src="data:image/svg+xml;base64,${encoded}"><b>`));
+  assert.match(html, /<p>Y\.<\/p>/u);
+});

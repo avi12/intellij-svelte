@@ -16835,6 +16835,7 @@ interface SymbolDoc {
   parent?: string; // The symbol it belongs to: the property of a value, the attribute of a value, the object of a member, the tag of an attribute.
   owner?: string; // The attribute's tag, for a value of an attribute.
   title?: string;
+  picture?: string; // An SVG drawn as an image at the top of the popup, above the text, which stays in `description`. Draw it with `currentColor` and the IDE paints it in the editor's text colour, again when the theme changes.
   syntax?: string; // The grammar of what it accepts, such as `theme | composition`.
   description: string;
   values?: readonly SymbolValueDoc[];
@@ -16848,7 +16849,7 @@ interface SymbolDoc {
 
 ### `symbolDocHtml`
 
-function. The documentation popup of a symbol as HTML: the signature, the description, the values it takes, what it expands to and an example.
+function. The documentation popup of a symbol as HTML: the signature, the description, the values it takes, what it expands to, an example, and a picture above them all.
 
 ```ts
 function symbolDocHtml({ doc, isLinked }: { doc: SymbolDoc; isLinked?: boolean }): string;
@@ -16953,6 +16954,7 @@ interface SymbolValueDoc {
   url?: string; // A link to the value's own reference, shown in the value's popup.
   label?: string; // The text of that link; "Documentation" when absent.
   links?: readonly SymbolLink[]; // More links of the value, shown with `url` in one row.
+  picture?: string; // A picture of the value, drawn above its popup; see {@link SymbolDoc.picture}.
 }
 ```
 
