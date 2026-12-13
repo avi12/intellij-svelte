@@ -1,10 +1,12 @@
 package com.avi12.intellijsvelte.language.images
 
+import com.avi12.intellijsvelte.ide.appearance.IdeAppearance
 import com.github.weisj.jsvg.SVGDocument
 import com.github.weisj.jsvg.parser.LoaderContext
 import com.github.weisj.jsvg.parser.SVGLoader
 import com.github.weisj.jsvg.view.ViewBox
 import com.intellij.ui.scale.JBUIScale
+import java.awt.Color
 import java.awt.Component
 import java.awt.Graphics
 import java.awt.Graphics2D
@@ -58,8 +60,7 @@ internal object ImageIcons {
       }
     }.getOrNull() ?: NoDrawing
 
-  private fun vector(svg: String): Drawing? =
-    SVGLoader().load(svg.byteInputStream(), null, LoaderContext.createDefault())?.let(::VectorDrawing)
+  private fun vector(svg: String): Drawing? = parsedSvg(svg)?.let { VectorDrawing(svg, it) }
 
   private fun bitmap(base64: String): Drawing? =
     ImageIO.read(Base64.getDecoder().decode(base64).inputStream())?.let(::BitmapDrawing)
@@ -96,11 +97,30 @@ internal object NoDrawing : Drawing {
   ) = Unit
 }
 
-private class VectorDrawing(
-  private val document: SVGDocument
+internal fun parsedSvg(svg: String): SVGDocument? =
+  runCatching { SVGLoader().load(svg.byteInputStream(), null, LoaderContext.createDefault()) }.getOrNull()
+
+/**
+ * An SVG whose `currentColor` is the editor's text colour at the time it is drawn, as in the documentation popup: the
+ * document is parsed again when that colour changes (a scheme or theme switch), so a cached icon never keeps the old one.
+ */
+internal class VectorDrawing(
+  private val source: String,
+  natural: SVGDocument,
+  private val foreground: () -> Color = { IdeAppearance.scheme.defaultForeground }
 ) : Drawing {
-  override val width = document.size().width
-  override val height = document.size().height
+  override val width = natural.size().width
+  override val height = natural.size().height
+
+  @Volatile
+  private var colored: Pair<Color, SVGDocument?>? = null
+
+  private fun documentFor(color: Color): SVGDocument? {
+    colored?.takeIf { it.first == color }?.let { return it.second }
+    val document = parsedSvg(svgWithCurrentColor(source, color))
+    colored = color to document
+    return document
+  }
 
   override fun draw(
     component: Component?,
@@ -112,6 +132,7 @@ private class VectorDrawing(
     if (!hasSize) {
       return
     }
+    val document = documentFor(foreground()) ?: return
     graphics.scale((width / this.width).toDouble(), (height / this.height).toDouble())
     document.render(component, graphics, ViewBox(0f, 0f, this.width, this.height))
   }
