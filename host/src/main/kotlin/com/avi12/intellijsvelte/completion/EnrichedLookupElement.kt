@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.completion
 
+import com.avi12.intellijsvelte.completion.keywords.KeywordPage
 import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.codeInsight.lookup.LookupElementDecorator
 import com.intellij.codeInsight.lookup.LookupElementPresentation
@@ -8,7 +9,8 @@ import com.intellij.codeInsight.lookup.LookupElementRenderer
 /** The IDE's own row with what an app's suggestion of the same name adds: its grey text, icon and documentation. */
 internal class EnrichedLookupElement(
   delegate: LookupElement,
-  val item: CompletionItem
+  val item: CompletionItem,
+  val keyword: KeywordPage? = null
 ) : LookupElementDecorator<LookupElement>(delegate) {
   /**
    * The app's suggestion, not the IDE row's symbol: the platform asks a row's symbol for documentation before any
@@ -32,7 +34,8 @@ internal class EnrichedLookupElement(
 
   private fun enrich(presentation: LookupElementPresentation) {
     item.detail?.let { presentation.typeText = it }
-    item.icon?.let { presentation.icon = it }
+    val icon = item.icon ?: keyword?.fontFamily?.let(::FontSampleIcon)
+    icon?.let { presentation.icon = it }
   }
 }
 

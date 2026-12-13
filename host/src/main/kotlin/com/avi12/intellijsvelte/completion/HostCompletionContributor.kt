@@ -1,5 +1,7 @@
 package com.avi12.intellijsvelte.completion
 
+import com.avi12.intellijsvelte.completion.keywords.CssKeywordDocs
+import com.avi12.intellijsvelte.completion.keywords.KeywordLookupElement
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.language.LanguageKind
@@ -11,7 +13,6 @@ import com.intellij.codeInsight.completion.CompletionContributor
 import com.intellij.codeInsight.completion.CompletionParameters
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.InsertionContext
-import com.intellij.codeInsight.completion.PrioritizedLookupElement
 import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 
@@ -52,36 +53,41 @@ class HostCompletionContributor : CompletionContributor() {
     for (item in adding) {
       result.withPrefixMatcher(item.prefix).addElement(prioritize(lookupElementOf(item), item, priorities))
     }
-    if (enriching.isNotEmpty()) {
-      enrichPlatformRows(parameters, result, enriching, priorities)
+    val property = CssKeywordDocs.propertyBefore(snapshot.text, offset)?.takeIf { CssKeywordDocs.bundled.covers(it) }
+    val isPlatformTouched = enriching.isNotEmpty() || property != null
+    if (isPlatformTouched) {
+      enrichPlatformRows(parameters, result, PlatformRows(enriching, priorities, property))
     }
   }
 
   /**
-   * Passes the IDE's own rows on with what the app adds to the one of the same name, so no name shows twice. An
-   * item the IDE has no row for is shown as a row of its own. Needs this contributor to run first (plugin.xml).
+   * Passes the IDE's own rows on with what the app adds to the one of the same name, so no name shows twice, and
+   * with the page of a CSS keyword in a declaration's value. An item the IDE has no row for is shown as a row of its
+   * own. Needs this contributor to run first (plugin.xml).
    */
   private fun enrichPlatformRows(
     parameters: CompletionParameters,
     result: CompletionResultSet,
-    enriching: List<CompletionItem>,
-    priorities: Map<CompletionItem, Double>
+    rows: PlatformRows
   ) {
-    val byName = enriching.associateBy { it.label }
+    val byName = rows.enriching.associateBy { it.label }
     val enriched = mutableSetOf<String>()
     result.runRemainingContributors(parameters) { platform ->
       val row = platform.lookupElement
+      val keyword = rows.property?.let { CssKeywordDocs.bundled.page(it, row.lookupString) }
       val item = byName[row.lookupString]
       val isItemMissing = item == null
       if (isItemMissing) {
-        result.passResult(platform)
+        val passed = keyword?.let { platform.withLookupElement(KeywordLookupElement(row, it)) } ?: platform
+        result.passResult(passed)
         return@runRemainingContributors
       }
       enriched += item.label
-      result.passResult(platform.withLookupElement(prioritize(EnrichedLookupElement(row, item), item, priorities)))
+      val element = prioritize(EnrichedLookupElement(row, item, keyword), item, rows.priorities)
+      result.passResult(platform.withLookupElement(element))
     }
-    for (item in enriching.filter { it.label !in enriched }) {
-      result.withPrefixMatcher(item.prefix).addElement(prioritize(lookupElementOf(item), item, priorities))
+    for (item in rows.enriching.filter { it.label !in enriched }) {
+      result.withPrefixMatcher(item.prefix).addElement(prioritize(lookupElementOf(item), item, rows.priorities))
     }
   }
 
@@ -95,7 +101,7 @@ class HostCompletionContributor : CompletionContributor() {
     element: LookupElement,
     item: CompletionItem,
     priorities: Map<CompletionItem, Double>
-  ): LookupElement = priorities[item]?.let { PrioritizedLookupElement.withPriority(element, it) } ?: element
+  ): LookupElement = CompletionRanking.prioritized(element, priorities[item])
 
   private fun lookupElementOf(item: CompletionItem): LookupElement =
     LookupElementBuilder
@@ -130,3 +136,10 @@ class HostCompletionContributor : CompletionContributor() {
         .getInstance(HostCompletionContributor::class.java)
   }
 }
+
+/** What the IDE's own rows get: the app's items of the same name, their ranking, and the property of a CSS value. */
+private data class PlatformRows(
+  val enriching: List<CompletionItem>,
+  val priorities: Map<CompletionItem, Double>,
+  val property: String?
+)
