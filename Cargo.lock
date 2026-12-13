@@ -4447,6 +4447,7 @@ dependencies = [
 name = "runtime-addon"
 version = "0.0.1"
 dependencies = [
+ "media-sniff",
  "napi",
  "napi-build",
  "napi-derive",
