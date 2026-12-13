@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { SymbolKind } from "./locate.ts";
 import { defineSymbolDocs } from "./symbol-docs.ts";
-import { isNativelyDocumented } from "./web-types.ts";
+import { isNativelyDocumented, isTagNativelyDocumented } from "./web-types.ts";
 
 const project = mkdtempSync(path.join(tmpdir(), "native-attributes-"));
 const library = path.join(project, "node_modules", "lib");
@@ -47,6 +47,11 @@ writeFileSync(
             name: "Button",
             extends: "/html/elements/Base",
             attributes: []
+          },
+          {
+            name: "Panel",
+            description: "Lays out its children.",
+            attributes: []
           }
         ]
       }
@@ -60,6 +65,14 @@ const VALUE_URL = "https://example.test/value";
 
 const docs = defineSymbolDocs({
   resolvers: [
+    ({ kind, name }) =>
+      kind === SymbolKind.MARKUP_TAG
+        ? {
+            kind,
+            name,
+            description: `The ${name} tag.`
+          }
+        : undefined,
     ({ kind, name, parent }) =>
       kind === SymbolKind.MARKUP_ATTRIBUTE
         ? {
@@ -144,4 +157,34 @@ test("an attribute the web-types do not document keeps the framework page, and i
   const value = hoverAt("loud")?.html ?? "";
   assert.match(value, /Loud\..*<hr>.*tone attribute page/su);
   assert.equal(value.split(ATTRIBUTE_URL).length - 1, 1);
+});
+
+// A tag the web-types document is answered by the IDE alone, so the popup of one place is one page, not a pager of two
+function tagHover({ tag }: { tag: string }) {
+  const text = `<${tag} />
+`;
+  return docs.hover({
+    text,
+    path: file,
+    offset: 2
+  });
+}
+
+test("a tag the web-types document shows no framework page, one the web-types lack keeps it", () => {
+  assert.equal(
+    isTagNativelyDocumented({
+      file,
+      tag: "Panel"
+    }),
+    true
+  );
+  assert.equal(
+    isTagNativelyDocumented({
+      file,
+      tag: "Button"
+    }),
+    false
+  );
+  assert.equal(tagHover({ tag: "Panel" }), null);
+  assert.match(tagHover({ tag: "Button" })?.html ?? "", /The Button tag\./u);
 });

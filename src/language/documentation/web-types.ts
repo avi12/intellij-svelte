@@ -12,6 +12,8 @@ const attributeSchema = z.object({
 });
 const elementSchema = z.object({
   name: z.string(),
+  description: z.string().optional(),
+  "doc-url": z.string().optional(),
   extends: z.string().optional(),
   attributes: z.array(attributeSchema).default([])
 });
@@ -51,6 +53,7 @@ interface DocumentedAttributes {
     {
       attributes: ReadonlySet<string>;
       base: string | undefined;
+      isDocumented: boolean;
     }
   >;
   global: ReadonlySet<string>;
@@ -124,6 +127,7 @@ function readWebTypes(text: string) {
         element.name,
         {
           attributes: documentedNames(element.attributes),
+          isDocumented: isDocumented(element),
           base: element.extends?.split("/").at(-1)
         }
       ])
@@ -236,4 +240,24 @@ export function isNativelyDocumented({ file, tag, attribute }: { file: string; t
       attribute
     })
   );
+}
+
+/**
+ * Whether WebStorm documents a tag itself, from the web-types of the file's project or of a package it depends on:
+ * an element declared there with a description or a `doc-url`. The IDE shows one page for it, so a second page of the
+ * same tag would make the popup a pager of two.
+ *
+ * @example
+ * if (isTagNativelyDocumented({ file: "/app/src/Page.svelte", tag: "StackPanel" })) {
+ *   return null;
+ * }
+ * @param options - The absolute path of the file and the tag as written.
+ * @returns True when the IDE shows its own page for the tag.
+ */
+export function isTagNativelyDocumented({ file, tag }: { file: string; tag: string }) {
+  if (!path.isAbsolute(file)) {
+    return false;
+  }
+
+  return webTypesFor(file).some(webTypes => webTypes.elements.get(tag)?.isDocumented === true);
 }
