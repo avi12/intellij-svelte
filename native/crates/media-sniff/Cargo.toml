@@ -1,0 +1,15 @@
+[package]
+name = "media-sniff"
+description = "Decides what a picture or video file is from its first bytes, never from its extension: the one sniffer every preview of intellij-svelte shares"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+# avi12-lint:begin rust-config (generated from lint-config rust-config; edit avi12-rust.local.toml)
+[lints]
+workspace = true
+# avi12-lint:end
