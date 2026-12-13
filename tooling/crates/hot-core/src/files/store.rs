@@ -10,6 +10,7 @@ use crate::code::transform::{transform, Language};
 use crate::config::{unfinished, Config, Defines, Finish, ModuleFormat, Profile};
 use crate::error::{Error, Result};
 use crate::files::barrel::prune;
+use crate::files::digest::digest;
 use crate::files::package::Packages;
 use crate::files::resolve::{ProjectResolver, Target};
 use crate::files::store::inputs::Inputs;
@@ -29,7 +30,9 @@ struct Expansion {
 }
 
 struct Entry {
-    source: String,
+    /// The hash of the source the code was built from: only telling a change needs the source,
+    /// and a whole copy of every file is the largest thing a project would make the store hold.
+    source: u64,
     code: String,
     imports: BTreeSet<ModuleId>,
     /// Each import as written, and what it was rewritten to.
@@ -56,7 +59,8 @@ pub(crate) struct Module<'a> {
 pub(crate) struct Pending {
     pub(crate) id: ModuleId,
     kind: Kind,
-    source: String,
+    /// The hash of the source; the text itself goes to the compiler, so it is held once.
+    source: u64,
     previous_code: Option<String>,
 }
 
@@ -127,6 +131,25 @@ impl ModuleStore {
         })
     }
 
+    /// The bytes of text the cache holds for its modules.
+    #[cfg(test)]
+    pub(crate) fn held_bytes(&self) -> usize {
+        self.entries
+            .values()
+            .map(|entry| {
+                let expansion = entry.expansion.as_ref().map_or(0, |expansion| {
+                    expansion.input.capacity() + expansion.output.capacity()
+                });
+                let specifiers: usize = entry
+                    .specifiers
+                    .iter()
+                    .map(|(written, rewritten)| written.capacity() + rewritten.capacity())
+                    .sum();
+                entry.code.capacity() + expansion + specifiers
+            })
+            .sum()
+    }
+
     /// Reads the module; it is transformed only when the source or the file layout changed. A
     /// module that fails is dropped from the cache, so any later edit counts as a change.
     pub(crate) fn load(&mut self, id: &ModuleId) -> Result<Load> {
@@ -140,7 +163,7 @@ impl ModuleStore {
     /// Completes a module with what the compiler made of it; returns whether the code is new.
     pub(crate) fn finish(&mut self, pending: Pending, compiled: Result<String>) -> Result<bool> {
         let id = pending.id.clone();
-        let finished = compiled.and_then(|compiled| self.build(pending, Some(&compiled)));
+        let finished = compiled.and_then(|compiled| self.build(pending, &compiled));
         if finished.is_err() {
             self.fail(&id);
         }
@@ -177,7 +200,7 @@ impl ModuleStore {
         let Some(entry) = self.entries.get(id) else {
             return true;
         };
-        read(id).map_or(true, |source| source != entry.source)
+        read(id).map_or(true, |source| digest(source.as_bytes()) != entry.source)
     }
 
     /// Takes in a change of the file layout or of settings: resolutions and the environment are
@@ -223,10 +246,11 @@ impl ModuleStore {
 
     fn start(&mut self, id: &ModuleId) -> Result<Load> {
         let source = read(id).map_err(|error| Error::file(id.as_path(), error))?;
+        let hash = digest(source.as_bytes());
         let is_current = self
             .entries
             .get(id)
-            .is_some_and(|entry| !entry.is_stale && entry.source == source);
+            .is_some_and(|entry| !entry.is_stale && entry.source == hash);
         if is_current {
             self.failed.remove(id);
             return Ok(Load::Ready { is_new: false });
@@ -245,26 +269,27 @@ impl ModuleStore {
         let pending = Pending {
             id: id.clone(),
             kind,
-            source,
+            source: hash,
             previous_code: self.entries.remove(id).map(|entry| entry.code),
         };
         let is_new = match kind {
             Kind::Compiled => {
-                let input = pending.source.clone();
-                return Ok(Load::Compile { input, pending });
+                return Ok(Load::Compile {
+                    input: source,
+                    pending,
+                });
             }
-            Kind::Script(_) => self.build(pending, None)?,
-            Kind::Queried(query) => self.answer(pending, query)?,
+            Kind::Script(_) => self.build(pending, &source)?,
+            Kind::Queried(query) => self.answer(pending, query, source)?,
         };
         Ok(Load::Ready { is_new })
     }
 
-    /// Rewrites the imports of the module's JavaScript or TypeScript (what the compiler made of
-    /// it, or else its source) and caches the result.
-    fn build(&mut self, pending: Pending, compiled: Option<&str>) -> Result<bool> {
+    /// Rewrites the imports of the module's JavaScript or TypeScript, `text` (what the compiler
+    /// made of it, or else its source), and caches the result.
+    fn build(&mut self, pending: Pending, text: &str) -> Result<bool> {
         let id = &pending.id;
         let language = pending.kind.served_language();
-        let text = compiled.unwrap_or(&pending.source);
         let expanded = self.expander.expand(id, text, language)?;
         let mut found = Rewritten::default();
         let resolver = &self.resolver;
@@ -319,9 +344,9 @@ impl ModuleStore {
     }
 
     /// The module of an import that asks about a file.
-    fn answer(&mut self, pending: Pending, query: Query) -> Result<bool> {
+    fn answer(&mut self, pending: Pending, query: Query, source: String) -> Result<bool> {
         let value = match query {
-            Query::Raw => pending.source.clone(),
+            Query::Raw => source,
             Query::Url => ModuleId::from_path(pending.id.as_path())?
                 .as_str()
                 .to_owned(),

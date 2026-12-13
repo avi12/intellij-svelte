@@ -37,6 +37,34 @@ fn rewrites_to_ids_and_caches_until_the_source_changes() {
 }
 
 #[test]
+fn holds_one_copy_of_a_module_however_often_it_is_edited() {
+    const TEXT_BYTES: usize = 200_000;
+    const EDITS: usize = 3;
+    let source = format!("export const a = \"{}\";", "x".repeat(TEXT_BYTES));
+    let edited = source.replacen("xx", "yx", 1);
+    let project = Project::new(&[("big.js", source.as_str())]);
+    let mut store = store(&project);
+    let big = project.id("big.js");
+    load(&mut store, &big).unwrap();
+    let first = store.held_bytes();
+    for _ in 0..EDITS {
+        project.write("big.js", &edited);
+        assert!(store.has_changed(&big));
+        assert!(load(&mut store, &big).unwrap());
+        project.write("big.js", &source);
+        assert!(load(&mut store, &big).unwrap());
+    }
+    assert!(!store.has_changed(&big));
+    assert!(!load(&mut store, &big).unwrap());
+    let held = store.held_bytes();
+    assert_eq!(held, first);
+    assert!(
+        held < TEXT_BYTES + TEXT_BYTES / 2,
+        "the cache holds {held} bytes"
+    );
+}
+
+#[test]
 fn the_compiler_gets_the_source_of_a_rune_module() {
     let source = "export const count: number = $state(0);";
     let project = Project::new(&[("main.ts", ""), ("a.svelte.ts", source)]);

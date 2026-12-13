@@ -1,9 +1,8 @@
 //! The files a compiled module was made from besides its own, as its compiler named them.
 
-use std::collections::hash_map::DefaultHasher;
 use std::collections::{HashMap, HashSet};
-use std::hash::{Hash, Hasher};
 
+use crate::files::digest::digest;
 use crate::module_id::ModuleId;
 
 /// Each input file and who is made from it.
@@ -22,11 +21,10 @@ struct Input {
     modules: Vec<ModuleId>,
 }
 
-fn digest(file: &ModuleId) -> Option<u64> {
-    let contents = std::fs::read(file.as_path()).ok()?;
-    let mut hasher = DefaultHasher::new();
-    contents.hash(&mut hasher);
-    Some(hasher.finish())
+fn read_digest(file: &ModuleId) -> Option<u64> {
+    std::fs::read(file.as_path())
+        .ok()
+        .map(|contents| digest(&contents))
 }
 
 impl Inputs {
@@ -51,7 +49,7 @@ impl Inputs {
                 input.modules.push(module.clone());
             }
             if input.seen.is_none() {
-                input.seen = digest(file);
+                input.seen = read_digest(file);
             }
         }
         if !files.is_empty() {
@@ -64,7 +62,7 @@ impl Inputs {
         let Some(input) = self.files.get_mut(file) else {
             return Vec::new();
         };
-        let now = digest(file);
+        let now = read_digest(file);
         let is_unchanged = now == input.seen;
         if is_unchanged {
             return Vec::new();
