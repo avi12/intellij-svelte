@@ -1083,7 +1083,12 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `VcsRefKind`                           | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `VcsRevision`                          | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `VcsStatus`                            | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `videoDocumentation`                   | function  | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `VideoFrame`                           | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `videoImage`                           | function  | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `videoPreview`                         | function  | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `VideoPreview`                         | interface | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
+| `VideoPreviewOptions`                  | interface | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `VideoTrackConstraints`                | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `wakeLock`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `WakeLockSentinel`                     | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -5715,7 +5720,8 @@ type LineMarker = {
   popup?: string;
   onClick?: import("./gutter-icon.ts").GutterClickFunction;
   menu?: { title: string; onClick: GutterClickFunction; icon?: string | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; fontWeight?: number | ... 2 more ... | undefined; fontStyle?: "normal" | ... 2 more ... | undefined; color?: string | undefined; size?:...;
-  icon?: string | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; fontWeight?: number | "bold" | "normal" | undefined; fontStyle?: "normal" | ... 2 more ... | undefined; color?: string | undefined; size?: number | undefined; }; } | { ...; } | { ...; }; // (default: DEFAULT_MARKER_ICON)
+  icon?: string | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; fontWeight?: number | "bold" | "normal" | undefined; fontStyle?: "normal" | ... 2 more ... | undefined; color?: string | undefined; size?: number | undefined; }; } | { ...; } | { ...; };
+  colors?: string[]; // A swatch instead of `icon`, painted as the IDE paints a CSS color: `#rrggbb` or `#rrggbbaa`, one to fill the square or several side by side, the first on the left.
   target?: { path: string; start?: number | undefined; end?: number | undefined; } | { path: string; start?: number | undefined; end?: number | undefined; }[];
 };
 ```
@@ -15629,6 +15635,97 @@ Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelte
 
 Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
 
+### `videoDocumentation`
+
+function. The HTML of a hover or Quick Documentation for a video: the frame larger than a thumbnail, then its length (`1:23`), size (`1920x1080`) and codec, each when the system says.
+
+```ts
+function videoDocumentation(file: string, options?: VideoPreviewOptions): Promise<string>;
+```
+
+Example:
+
+```ts
+const html = await videoDocumentation("clips/intro.mp4");
+const hover = { markdown: html };
+```
+
+### `videoImage`
+
+function. The picture of a video as `{ png }`: what an image is everywhere a plugin passes one.
+
+```ts
+function videoImage(
+  file: string,
+  options?: VideoPreviewOptions
+): Promise<{
+  png: string;
+}>;
+```
+
+Example:
+
+```ts
+const icon = await videoImage("clips/intro.mp4");
+const mark = { icon, tooltip: "intro.mp4" };
+```
+
+### `videoPreview`
+
+function. The thumbnail of a video file and its facts: the picture at a time (the first frame by default), the video's size, length and codec. The system's own decoder reads the file off the editor's thread and the result is cached until the file changes, so an edit of the video refreshes the preview. The kind of file is read from its content, never its extension.
+
+```ts
+function videoPreview(
+  file: string,
+  options?: VideoPreviewOptions
+): Promise<{
+  image: {
+    png: string;
+  };
+  thumbnail: {
+    width: number;
+    height: number;
+  };
+  width: number;
+  height: number;
+  duration?: number;
+  codec?: string;
+}>;
+```
+
+Example:
+
+```ts
+const { image, duration } = await videoPreview("clips/intro.mp4", { at: 2 });
+const mark = { icon: image, tooltip: `${duration} seconds` };
+```
+
+### `VideoPreview`
+
+interface. A video's thumbnail and what the system knows of the video.
+
+```ts
+interface VideoPreview {
+  image: { png: string }; // The thumbnail, as `{ png }` is passed wherever a picture is: a gutter icon, an inlay, a completion row.
+  thumbnail: { width: number; height: number }; // The thumbnail's size in pixels.
+  width: number; // The video's size in pixels.
+  height: number;
+  duration?: number; // How long it plays, in seconds, when the decoder says.
+  codec?: string; // The codec, such as `H.264`, when the decoder says.
+}
+```
+
+### `VideoPreviewOptions`
+
+interface. What a video preview is asked for.
+
+```ts
+interface VideoPreviewOptions {
+  at?: number; // The time of the picture in seconds from the start; the first frame by default.
+  size?: number; // The most pixels the picture has on its longer side; 320 by default.
+}
+```
+
 ## Reference `intellij-svelte/web-apis/gpu`
 
 ### `gpu`
@@ -16208,7 +16305,7 @@ runPlugin({ features: [consoleLinksFeature({ tickets: { run: () => [] } })] });
 
 ### `defineSymbolDocs`
 
-function. One source of documentation for every symbol a plugin adds, in every language of a file: CSS properties, values and custom properties, component tags, attributes and their values, directives, snippets, script identifiers, members, option keys and strings. `hover` answers a hover provider, `htmlFor` gives the same text to a completion row, so the popups of a symbol never differ.
+function. One source of documentation for every symbol a plugin adds, in every language of a file: CSS properties, values and custom properties, component tags, attributes and their values, directives, snippets, script identifiers, members, option keys and strings. `hover` answers a hover provider, `htmlFor` gives the same text to a completion row, so the popups of a symbol never differ. An attribute the web-types of the file's project document (its own `package.json` `web-types`, or a dependency's) gets no second page: the IDE already shows one, so its hover is empty and a hover on one of its values shows the value alone, while resolvers still answer for it as a value's parent.
 
 ```ts
 function defineSymbolDocs({ symbols, resolvers, types }: SymbolDocsOptions): {
@@ -19809,6 +19906,7 @@ type AddonExports = {
   checkStylesheet: (input: { file: string; css: string; isScoped: boolean }) => unknown;
   matchMedia: (query: string, isDark: boolean, environment?: string) => unknown;
   StyleEngine: AddonClass<StyleEngine>;
+  sniffMedia?: (head: Uint8Array) => string | null;
 };
 ```
 
@@ -19882,6 +19980,7 @@ function runtimeAddon(): {
   declarationWarning: (input: { file: string; selector: string; property: string; value: string }) => unknown;
   checkStylesheet: (input: { file: string; css: string; isScoped: boolean }) => unknown;
   matchMedia: (query: string, isDark: boolean, environment?: string) => unknown;
+  sniffMedia?: ((head: Uint8Array) => string | null) | undefined;
   StyleEngine: new () => import("./exports.ts").StyleEngine;
 };
 ```
