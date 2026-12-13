@@ -95,6 +95,18 @@ export const camerasSchema = z.array(
   })
 );
 
+/** What `videoThumbnail` answers: the PNG of a frame, and what the decoder knows of the video. */
+export const videoThumbnailSchema = z.strictObject({
+  png: z.instanceof(Uint8Array),
+  width: z.number(),
+  height: z.number(),
+  videoWidth: z.number(),
+  videoHeight: z.number(),
+  durationMillis: z.number().optional(),
+  codec: z.string().optional(),
+  expectedExtension: z.string().optional()
+});
+
 /** One picture of a camera: RGBA, top row first, and its place in the sequence. */
 export interface NativeVideoFrame {
   width: number;
@@ -232,6 +244,8 @@ const devicesExportsSchema = z.looseObject({
   openMidiOutput: addonFunction<(id: string) => NativeMidiOutput>("openMidiOutput"),
   listCameras: addonFunction<() => unknown>("listCameras"),
   openCamera: addonFunction<(id: string, width: number, height: number) => Promise<NativeCameraHandle>>("openCamera"),
+  videoThumbnail:
+    addonFunction<(path: string, atMillis: number, maxEdge: number) => Promise<unknown>>("videoThumbnail"),
   encodeJpeg:
     addonFunction<
       (rgba: Uint8Array, width: number, height: number, quality: number) => Promise<Uint8Array<ArrayBuffer>>

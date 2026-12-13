@@ -2,6 +2,8 @@
 // devices addon, so installWebApis puts none of it on the global scope.
 
 export { enableCameras } from "./camera/camera.ts";
+export { videoImage, videoPreview } from "./video/preview.ts";
+export type { VideoPreview, VideoPreviewOptions } from "./video/preview.ts";
 export { bluetooth } from "./bluetooth/bluetooth.ts";
 export type { BluetoothLEScanFilter, RequestDeviceOptions } from "./bluetooth/bluetooth.ts";
 export {

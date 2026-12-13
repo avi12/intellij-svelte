@@ -211,6 +211,25 @@ export function createFakeDevices() {
       };
       return handle;
     },
+    async videoThumbnail(path: string, atMillis: number, maxEdge: number) {
+      log.push(`thumbnail ${path} ${atMillis} ${maxEdge}`);
+
+      if (path.endsWith(".txt")) {
+        throw new Error(`NotSupportedError: ${path} is not a supported video`);
+      }
+
+      const isMislabeled = path.endsWith(".mp4") && path.includes("webm");
+      return {
+        png: new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
+        width: 2,
+        height: 1,
+        videoWidth: 1920,
+        videoHeight: 1080,
+        durationMillis: 83_500,
+        codec: "H.264",
+        ...(isMislabeled ? { expectedExtension: "webm" } : {})
+      };
+    },
     readGamepads: () => [...gamepads],
     locate: async () => ({
       latitude: 32,
