@@ -1,10 +1,11 @@
 //! How one dev process hands over to the next. A supervisor asks a program to go by ending its
-//! input, and [`rebuild`] has cargo write a program anew while it runs. Nothing here names one
-//! program, so any dev loop that replaces itself can use it.
+//! input, and [`rebuild`] has cargo write a program anew while it runs ([`rebuild_if_changed`]
+//! only when its inputs changed). Nothing here names one program, so any dev loop that replaces
+//! itself can use it.
 
 use std::io::Read;
 
-pub use crate::rebuild::rebuild;
+pub use crate::rebuild::{rebuild, rebuild_if_changed};
 
 mod rebuild;
 
