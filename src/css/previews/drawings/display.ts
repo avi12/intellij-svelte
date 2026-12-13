@@ -1,6 +1,7 @@
 import { FRAME, rect, rects } from "#src/css/previews/drawings/shapes.js";
 import { FAINT } from "#src/css/previews/drawings/svg.js";
 import type { Drawing } from "#src/css/previews/drawings/svg.js";
+import { PICTURE_FONT } from "#src/language/pictures/picture-font.js";
 
 const FLEX = `${FRAME}${rects([
   {
@@ -106,11 +107,11 @@ function tablePart(shape: Drawing) {
   return `${shape}<path d="M2 2 H14 V14 H2 Z M2 6 H14 M2 10 H14 M8 2 V14" ${FAINT}/>`;
 }
 
-const TEXT = 'font-family="sans-serif" text-anchor="middle" fill="currentColor" stroke="none"';
-const RUBY_BASE = `<text x="8" y="14" font-size="9" ${TEXT}>A</text>`;
-const RUBY_TEXT = `<text x="8" y="6" font-size="5.5" ${TEXT}>a</text>`;
-const RUBY_BASES = `<text x="4.8" y="14" font-size="8" ${TEXT}>A</text><text x="11.2" y="14" font-size="8" ${TEXT}>A</text>`;
-const RUBY_TEXTS = `<text x="4.8" y="6" font-size="5" ${TEXT}>a</text><text x="11.2" y="6" font-size="5" ${TEXT}>a</text>`;
+const TEXT = `text-anchor="middle" fill="currentColor" stroke="none"`;
+const RUBY_BASE = `<text x="8" y="14" font-size="9" ${PICTURE_FONT} ${TEXT}>A</text>`;
+const RUBY_TEXT = `<text x="8" y="6" font-size="5.5" ${PICTURE_FONT} ${TEXT}>a</text>`;
+const RUBY_BASES = `<text x="4.8" y="14" font-size="8" ${PICTURE_FONT} ${TEXT}>A</text><text x="11.2" y="14" font-size="8" ${PICTURE_FONT} ${TEXT}>A</text>`;
+const RUBY_TEXTS = `<text x="4.8" y="6" font-size="5" ${PICTURE_FONT} ${TEXT}>a</text><text x="11.2" y="6" font-size="5" ${PICTURE_FONT} ${TEXT}>a</text>`;
 
 /** The older spellings of `flex` and `inline-flex`, which draw what the current ones do. */
 const FLEX_ALIASES = ["flexbox", "-moz-box", "-webkit-box"] as const;

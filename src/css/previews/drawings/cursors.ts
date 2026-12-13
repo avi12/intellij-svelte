@@ -1,5 +1,6 @@
 import { rotated } from "#src/css/previews/drawings/svg.js";
 import type { Drawing } from "#src/css/previews/drawings/svg.js";
+import { PICTURE_FONT } from "#src/language/pictures/picture-font.js";
 
 const ARROW_PATH = "M4 2 L4 13 L7 10.2 L9 14.5 L10.8 13.7 L8.8 9.4 L12.5 9.4 Z";
 const ARROW = `<path d="${ARROW_PATH}" fill="currentColor"/>`;
@@ -51,7 +52,7 @@ export const CURSORS = new Map<string, Drawing>([
   ],
   [
     "help",
-    `${SMALL_ARROW}<text x="9" y="15" font-size="9" font-family="sans-serif" font-weight="bold" fill="currentColor" stroke="none">?</text>`
+    `${SMALL_ARROW}<text x="9" y="15" font-size="9" ${PICTURE_FONT} font-weight="bold" fill="currentColor" stroke="none">?</text>`
   ],
   ["pointer", `<path d="${HAND}"/>`],
   ["progress", `${SMALL_ARROW}<circle cx="11.5" cy="11.5" r="3" stroke-dasharray="3 1.6"/>`],

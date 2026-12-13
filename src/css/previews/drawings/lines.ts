@@ -1,5 +1,6 @@
 import { FAINT } from "#src/css/previews/drawings/svg.js";
 import type { Drawing } from "#src/css/previews/drawings/svg.js";
+import { PICTURE_FONT } from "#src/language/pictures/picture-font.js";
 
 const HEAVY = 'stroke-width="2.6"';
 const DASH = 'stroke-dasharray="3.2 2.4" stroke-linecap="butt"';
@@ -18,8 +19,7 @@ const NOTHING = `<rect x="2.5" y="2.5" width="11" height="11" stroke-dasharray="
 const HIDDEN = `${NOTHING}<path d="M4 12 L12 4"/>`;
 const FOCUS_RING =
   '<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><rect x="5.5" y="5.5" width="5" height="5" rx="1" opacity=".4"/>';
-const LETTER =
-  '<text x="8" y="11.5" font-size="10" font-family="sans-serif" text-anchor="middle" fill="currentColor" stroke="none">A</text>';
+const LETTER = `<text x="8" y="11.5" font-size="10" ${PICTURE_FONT} text-anchor="middle" fill="currentColor" stroke="none">A</text>`;
 
 /** The values of `border-style`, `outline-style` and the like, each drawn as a stretch of that line. */
 export const LINE_STYLES = new Map<string, Drawing>([
@@ -90,7 +90,7 @@ function marker(drawing: Drawing) {
 
 function numbered(text: string) {
   return marker(
-    `<text x="1.5" y="11.2" font-size="8" font-family="sans-serif" fill="currentColor" stroke="none">${text}</text>`
+    `<text x="1.5" y="11.2" font-size="8" ${PICTURE_FONT} fill="currentColor" stroke="none">${text}</text>`
   );
 }
 

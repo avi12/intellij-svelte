@@ -1,4 +1,5 @@
 import type { Drawing } from "#src/css/previews/drawings/svg.js";
+import { PICTURE_FONT } from "#src/language/pictures/picture-font.js";
 
 const SAMPLE_SIZE = 11;
 const WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800, 900] as const;
@@ -33,7 +34,7 @@ function sample({
   x?: number;
   y?: number;
 }) {
-  return `<text x="${x}" y="${y}" font-size="${size}" font-family="sans-serif" text-anchor="middle" fill="currentColor" ${outline > 0 ? `stroke="currentColor" stroke-width="${outline}"` : 'stroke="none"'} ${attributes}>${text}</text>`;
+  return `<text x="${x}" y="${y}" font-size="${size}" ${PICTURE_FONT} text-anchor="middle" fill="currentColor" ${outline > 0 ? `stroke="currentColor" stroke-width="${outline}"` : 'stroke="none"'} ${attributes}>${text}</text>`;
 }
 
 const STRETCHES = [
