@@ -3,7 +3,7 @@
 use serde_json::{json, Value};
 use toolchain::descriptor::resource_digests_json;
 
-use crate::support::{answered, each, points, split_with};
+use crate::support::{answered, each, point, points, split_with};
 
 /// The resources an element with this attribute value is stamped with.
 fn named(value: &str) -> Value {
@@ -161,4 +161,33 @@ fn an_edit_of_what_an_open_surface_reads_does_not_register_it_again() {
         each(&split, "resourceStamp"),
         [Value::Null, Value::Null, Value::Null, json!("digest")]
     );
+}
+
+#[test]
+fn a_web_types_file_the_plugin_ships_stamps_its_point_so_an_edit_registers_it_again() {
+    let web_types = point(
+        "com.intellij.polySymbols.webTypes",
+        true,
+        Some("com.intellij.polySymbols.webTypes.impl.WebTypesDefinitionsEP"),
+    );
+    let points = json!({ "com.intellij.polySymbols.webTypes": web_types });
+    let stamp = |digest: &str| {
+        let split = split_with(
+            r#"<idea-plugin>
+  <extensions defaultExtensionNs="com.intellij">
+    <polySymbols.webTypes source="/web-types/toy.web-types.json" enableByDefault="true"/>
+  </extensions>
+</idea-plugin>"#,
+            &json!({
+                "points": points,
+                "topics": {},
+                "resources": { "web-types/toy.web-types.json": digest }
+            }),
+            false,
+        );
+        each(&split, "resourceStamp")
+    };
+    // The platform drops what it loaded when the point's extensions change, so a new stamp is enough
+    assert_eq!(stamp("one"), [json!("one")]);
+    assert_ne!(stamp("one"), stamp("two"));
 }

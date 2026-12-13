@@ -18,6 +18,10 @@ const REQUEST = {
   text: "say hello",
   version: 1
 };
+const REQUEST_AT_END = {
+  ...REQUEST,
+  offset: REQUEST.text.length
+};
 const FILE = "../entrypoints/notes.folding.ts";
 
 function folding(placeholder: string) {
@@ -59,6 +63,34 @@ test("a provider added, edited or removed answers at once, and the IDE is told t
   assert.deepEqual(await placeholders({ "../entrypoints/notes.folding/index.ts": folding("folder") }), ["folder"]);
   assert.deepEqual(await placeholders({}), []);
   assert.equal(refreshes, 5);
+  await ide.stop();
+});
+
+test("a completion provider edited in place answers its next question with the edit, and none is kept", async () => {
+  const ide = await createFakeIde({ features: [providersInDevelopment] });
+  ide.host.onMessage(MessageType.REFRESH_PROVIDERS, () => {});
+
+  async function labels(label?: string) {
+    provideInDevelopment(
+      label === undefined
+        ? {}
+        : {
+            "../entrypoints/notes.completion.ts": {
+              completion: {
+                filePatterns: ["*.md"],
+                run: () => [{ label }]
+              }
+            }
+          }
+    );
+    await nextTick();
+    const answer = await ide.host.sendMessage(MessageType.COMPLETE, REQUEST_AT_END);
+    return answer.items.map(({ label: found }) => found);
+  }
+
+  assert.deepEqual(await labels("first"), ["first"]);
+  assert.deepEqual(await labels("second"), ["second"]);
+  assert.deepEqual(await labels(), []);
   await ide.stop();
 });
 
