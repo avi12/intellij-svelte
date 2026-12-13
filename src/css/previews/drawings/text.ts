@@ -139,6 +139,7 @@ export const TEXT_TRANSFORMS = new Map<string, Drawing>([
   [
     "full-width",
     sample({
+      text: "A",
       x: 5,
       attributes: 'transform="scale(1.6 1)"'
     })
