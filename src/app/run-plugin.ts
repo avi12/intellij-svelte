@@ -144,34 +144,43 @@ export async function runPlugin({
     ...features
   ];
   const endSession = startSession(context);
-  for (const feature of attached) {
-    const detach = feature(context);
-    if (detach) {
-      holdUntilStop(detach);
-    }
-  }
-
-  connectIde(link);
-  const { version } = await link.sendMessage(MessageType.HELLO, { version: PROTOCOL_VERSION });
-  const isSameVersion = version === PROTOCOL_VERSION;
-  if (!isSameVersion) {
-    throw new ProtocolVersionError(
-      `the host speaks protocol version ${version}, this package speaks version ${PROTOCOL_VERSION}; ${versionFix()}`
-    );
-  }
-
-  await setup();
-  connected.resolve(undefined);
-
-  // The app of the New Project wizard has no project of its own, so what runs when one opens does not
-  if (!isWizardRun) {
-    await background?.();
-  }
-
-  return () => {
+  function stop() {
     // Each on its own: whatever fails, the link is closed and a next run can start
     for (const step of [endSession, () => host.flush(), () => connectIde(null), () => link.close()]) {
       releaseSafely(step);
     }
-  };
+  }
+
+  try {
+    for (const feature of attached) {
+      const detach = feature(context);
+      if (detach) {
+        holdUntilStop(detach);
+      }
+    }
+
+    connectIde(link);
+    const { version } = await link.sendMessage(MessageType.HELLO, { version: PROTOCOL_VERSION });
+    const isSameVersion = version === PROTOCOL_VERSION;
+    if (!isSameVersion) {
+      throw new ProtocolVersionError(
+        `the host speaks protocol version ${version}, this package speaks version ${PROTOCOL_VERSION}; ${versionFix()}`
+      );
+    }
+
+    await setup();
+    connected.resolve(undefined);
+
+    // The app of the New Project wizard has no project of its own, so what runs when one opens does not
+    if (!isWizardRun) {
+      await background?.();
+    }
+  } catch (error) {
+    // Nobody gets the stop of a run that failed: what its features attached would stay held by the session, listening
+    // on the link, and under `dev` every module those hold would outlive each later edit
+    stop();
+    throw error;
+  }
+
+  return stop;
 }

@@ -171,3 +171,24 @@ test("a host of another protocol version is refused with an error that names bot
     }
   );
 });
+
+test("a start that fails undoes what its features attached and ends the session", async () => {
+  const [hostEnd, pluginEnd] = MemoryEnd.pair<Frame>();
+  const host = createIdeLink({ transport: hostEnd });
+  host.onMessage(MessageType.HELLO, () => ({ version: PROTOCOL_VERSION + 1 }));
+  let detached = 0;
+  await assert.rejects(
+    runPlugin({
+      features: [
+        () => () => {
+          detached += 1;
+        }
+      ],
+      transport: pluginEnd,
+      onClosed() {}
+    }),
+    ProtocolVersionError
+  );
+  assert.equal(detached, 1);
+  assert.equal(globalThis.intellijSvelteIdeSession?.running, null);
+});
