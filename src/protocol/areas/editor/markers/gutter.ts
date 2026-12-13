@@ -59,7 +59,7 @@ export const swatchColorsSchema = z
   .min(1, "a swatch needs at least one color");
 
 /** A gutter icon the host paints as a color swatch, as the wire carries it. */
-export const gutterSwatchSchema = z.object({
+const gutterSwatchSchema = z.object({
   colors: swatchColorsSchema
 });
 
