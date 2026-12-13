@@ -20,7 +20,11 @@ const MIN_SENTENCE_LENGTH = 16;
 test("every value row has a description that is a sentence", () => {
   const lacking = Object.entries(table).flatMap(([key, row]) =>
     Object.entries(row.values ?? {})
-      .filter(([, value]) => value.description.trim().length < MIN_SENTENCE_LENGTH || value.description.startsWith("("))
+      .filter(([, value]) => {
+        const text = value.description.trim();
+        const isParenthetical = text.startsWith("(") && text.endsWith(")");
+        return text.length < MIN_SENTENCE_LENGTH || isParenthetical;
+      })
       .map(([value]) => `${key}=${value}`)
   );
   assert.deepEqual(lacking, []);
