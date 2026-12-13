@@ -16305,7 +16305,7 @@ runPlugin({ features: [consoleLinksFeature({ tickets: { run: () => [] } })] });
 
 ### `defineSymbolDocs`
 
-function. One source of documentation for every symbol a plugin adds, in every language of a file: CSS properties, values and custom properties, component tags, attributes and their values, directives, snippets, script identifiers, members, option keys and strings. `hover` answers a hover provider, `htmlFor` gives the same text to a completion row, so the popups of a symbol never differ. An attribute the web-types of the file's project document (its own `package.json` `web-types`, or a dependency's) gets no second page: the IDE already shows one, so its hover is empty and a hover on one of its values shows the value alone, while resolvers still answer for it as a value's parent.
+function. One source of documentation for every symbol a plugin adds, in every language of a file: CSS properties, values and custom properties, component tags, attributes and their values, directives, snippets, script identifiers, members, option keys and strings. `hover` answers a hover provider, `htmlFor` gives the same text to a completion row, so the popups of a symbol never differ. A tag or attribute the web-types of the file's project document (its own `package.json` `web-types`, or a dependency's) gets no second page: the IDE already shows one, so its hover is empty and a hover on one of its values shows the value alone, while resolvers still answer for it as a value's parent.
 
 ```ts
 function defineSymbolDocs({ symbols, resolvers, types }: SymbolDocsOptions): {
