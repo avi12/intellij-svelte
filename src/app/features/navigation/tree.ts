@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
 import type { TreeDecoratorOptions } from "#src/pipeline/kinds/views/tree.js";
+import { ProviderKind } from "#src/protocol/areas/language/document/providers.js";
 import {
   treeDecorationSchema,
   TreeDecorationsMessageType,
@@ -25,7 +26,11 @@ export function treeFeature(providers: Readonly<Record<string, Pick<TreeDecorato
   return ({ link, connected }: PluginFeatureContext) => {
     const answer = createProviderRunner({
       kind: "tree",
-      providers
+      providers,
+      media: {
+        link,
+        refresh: ProviderKind.TREE
+      }
     });
     return link.onMessage(TreeDecorationsMessageType.TREE_DECORATIONS, async ({ data: { provider, nodes } }) => {
       await connected;
@@ -36,12 +41,14 @@ export function treeFeature(providers: Readonly<Record<string, Pick<TreeDecorato
               provider,
               schema: decorationSchema,
               fallback: null,
+              subject: node.path,
               call: ({ run }) => run?.(node)
             }),
             answer({
               provider,
               schema: childrenSchema,
               fallback: [],
+              subject: `${node.path}#children`,
               call: found => found.children?.(node)
             })
           ]);

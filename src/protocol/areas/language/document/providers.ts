@@ -36,8 +36,14 @@ export const ProviderKind = {
 /** One of `ProviderKind`'s values. */
 export type ProviderKind = (typeof ProviderKind)[keyof typeof ProviderKind];
 
-/** Which kind to ask again; left out, all of them. */
-const refreshProvidersSchema = z.object({ kind: z.enum(ProviderKind).optional() });
+/**
+ * Which kind to ask again; left out, all of them. With a `provider`, only that provider of the kind is asked again (the
+ * others keep their answers), and a documentation popup that is open stays as it is until the next hover.
+ */
+const refreshProvidersSchema = z.object({
+  kind: z.enum(ProviderKind).optional(),
+  provider: z.string().min(1).optional()
+});
 
 /** The payload of a refresh. */
 export type RefreshProviders = z.infer<typeof refreshProvidersSchema>;

@@ -7,6 +7,7 @@ import com.avi12.intellijsvelte.wire.Field
 import com.avi12.intellijsvelte.wire.MessageType
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.editor.Document
+import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.editor.EditorFactory
 import com.intellij.openapi.editor.EditorKind
 import com.intellij.openapi.editor.event.DocumentEvent
@@ -68,9 +69,20 @@ internal class DocumentWatcher(
     if (!isProjectEditor) {
       return
     }
+    // The app hears of a document's last editor closing: a split of the same file may still be open
+    val isStillOpen = hasOtherEditor(editor)
+    if (isStillOpen) {
+      return
+    }
     val path = localPathOf(editor.document) ?: return
     context.send(MessageType.EDITOR_CLOSED, jsonObject(Field.PATH to path.toJson()))
   }
+
+  private fun hasOtherEditor(released: Editor) =
+    EditorFactory
+      .getInstance()
+      .getEditors(released.document, context.project)
+      .any { it !== released && it.editorKind == EditorKind.MAIN_EDITOR }
 
   private fun localPathOf(document: Document): String? {
     val file = FileDocumentManager.getInstance().getFile(document) ?: return null

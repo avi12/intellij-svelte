@@ -12,6 +12,7 @@ import type { WatchDirectoryOptions } from "./directories.ts";
 import { createMediaWatch } from "./media-watch.ts";
 
 const QUIET_MS = 15;
+const ASKED_NODES = 1100;
 const folder = mkdtempSync(join(tmpdir(), "media-watch-"));
 after(() =>
   rmSync(folder, {
@@ -29,6 +30,10 @@ function write({ name, content }: { name: string; content: string }) {
 /** The disk's events are played by the test; no real watcher is opened. */
 function startWatch() {
   const told: ProviderKind[] = [];
+  const targets: {
+    kind: string;
+    provider: string;
+  }[] = [];
   const opened = new Map<string, (name: string | undefined) => void>();
   let closedEditors: ((editor: { path: string }) => void) | undefined;
   function fakeDirectory({ directory, onChange }: WatchDirectoryOptions) {
@@ -40,7 +45,10 @@ function startWatch() {
     };
   }
   const watch = createMediaWatch({
-    notify: kind => told.push(kind),
+    notify(target) {
+      told.push(target.kind);
+      targets.push(target);
+    },
     onEditorClosed(listener) {
       closedEditors = listener;
       return () => {
@@ -53,6 +61,7 @@ function startWatch() {
   return {
     watch,
     told,
+    targets,
     opened,
     closeEditor: (path: string) => closedEditors?.({ path }),
     isHearingEditors: () => closedEditors !== undefined,
@@ -314,5 +323,74 @@ test("a file that reads badly keeps the last answer while it is there, and not o
     }),
     undefined
   );
+  watch.close();
+});
+
+test("the host is told which provider to ask again, once, whatever the number of subjects that read the file", async () => {
+  const { watch, targets, touch } = startWatch();
+  const file = write({
+    name: "node-icon.png",
+    content: "one"
+  });
+  for (const subject of ["/p/a.ts", "/p/b.ts"]) {
+    watch.record({
+      key: {
+        kind: "icons",
+        provider: "status",
+        subject
+      },
+      files: new Map([[file, fileStamp(file)]]),
+      answer: {
+        icon: null
+      }
+    });
+  }
+  watch.record({
+    key: {
+      kind: "icons",
+      provider: "other",
+      subject: "/p/a.ts"
+    },
+    files: new Map([[join(folder, "unread.png"), "missing"]]),
+    answer: {
+      icon: null
+    }
+  });
+  assert.equal(watch.size().answers, 3);
+  writeFileSync(file, "two, longer");
+  touch({
+    directory: folder,
+    name: "node-icon.png"
+  });
+  await delay(QUIET_MS * 6);
+  assert.deepEqual(targets, [
+    {
+      kind: "icons",
+      provider: "status"
+    }
+  ]);
+  watch.close();
+});
+
+test("answers asked once per item are bounded: the newest are kept", () => {
+  const { watch } = startWatch();
+  const file = write({
+    name: "shared.png",
+    content: "one"
+  });
+  const files = new Map([[file, fileStamp(file)]]);
+  for (let node = 0; node < ASKED_NODES; node++) {
+    watch.record({
+      key: {
+        kind: "tree",
+        provider: "badges",
+        subject: `/p/file-${node}.ts`
+      },
+      files,
+      answer: null
+    });
+  }
+  const { answers } = watch.size();
+  assert.ok(answers <= 1024 && answers > 1000, `${answers} answers are watched`);
   watch.close();
 });

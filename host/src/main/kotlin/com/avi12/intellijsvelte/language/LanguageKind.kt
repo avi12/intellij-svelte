@@ -6,6 +6,7 @@ import com.avi12.intellijsvelte.language.providers.ProviderSpec
 import com.avi12.intellijsvelte.wire.MessageType
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -54,12 +55,25 @@ internal enum class LanguageKind(
   val providers: List<ProviderSpec> by HostSettings.derived { ProviderSpec.parseAll(HostSettings.valueOf(property)) }
 
   private val refreshCount = AtomicInteger()
+  private val wideRefreshCount = AtomicInteger()
+  private val providerRefreshCounts = ConcurrentHashMap<String, AtomicInteger>()
 
-  /** How many times the app asked for this kind to be asked again; an answer kept under an older count is stale. */
+  /** How many times the app asked for this kind (or any provider of it) to be asked again; an older count is stale. */
   val refreshes: Int get() = refreshCount.get()
 
-  fun refresh() {
+  /**
+   * How many times the app asked for this [provider] to be asked again, by itself or with the whole kind: a provider
+   * that was not named keeps its answers when another is refreshed.
+   */
+  fun refreshesOf(provider: String): Int = wideRefreshCount.get() + (providerRefreshCounts[provider]?.get() ?: 0)
+
+  /** Makes what was kept stale: for the one [provider] when named, else for every provider of the kind. */
+  fun refresh(provider: String? = null) {
     refreshCount.incrementAndGet()
+    when (provider) {
+      null -> wideRefreshCount.incrementAndGet()
+      else -> providerRefreshCounts.computeIfAbsent(provider) { AtomicInteger() }.incrementAndGet()
+    }
   }
 
   /** The providers of the project, for a kind that is not about one file; none where the plugin is not active. */

@@ -70,9 +70,12 @@ export function createProviderRunner<Provider>({
     schema,
     fallback,
     call,
-    scope
+    scope,
+    subject
   }: {
     provider: string;
+    /** What the question is about when it is asked once per item and has no editor (a tree node's path): see `AnswerKey.subject`. */
+    subject?: string | undefined;
     /** The path of the document the question is about: the answer's files are watched while its editor is open. */
     scope?: string | undefined;
     schema: Schema;
@@ -96,7 +99,8 @@ export function createProviderRunner<Provider>({
             key: {
               kind: media.refresh,
               provider,
-              scope
+              scope,
+              subject
             }
           };
     const { result, files } = collectFileReads(() =>

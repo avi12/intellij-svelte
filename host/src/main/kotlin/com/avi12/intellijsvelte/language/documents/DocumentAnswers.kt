@@ -36,8 +36,7 @@ internal class DocumentAnswers<Item>(
     if (specs.isEmpty()) {
       return emptyList()
     }
-    val stamp = Stamp.of(project, kind, document)
-    val asked = specs.map { it to ask(it, stamp, file, document) }
+    val asked = specs.map { it to ask(it, Stamp.of(project, kind, document, it.provider), file, document) }
     val isOnUiThread = ApplicationManager.getApplication().isDispatchThread
     val deadline = System.currentTimeMillis() + TIMEOUT_MS
     return asked.map { (spec, answer) ->

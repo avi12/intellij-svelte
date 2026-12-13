@@ -75,7 +75,12 @@ test("a picture file an inlay provider reads is watched: a rewrite of it has the
   await delay(400);
   assert.deepEqual(
     refreshes().map(({ data }) => data),
-    [{ kind: "inlays" }]
+    [
+      {
+        kind: "inlays",
+        provider: PROVIDER
+      }
+    ]
   );
   await stop();
 });

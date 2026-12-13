@@ -15,20 +15,25 @@ import com.intellij.psi.PsiElement
 import com.intellij.ui.EditorNotifications
 
 /**
- * Has everything the editors show of these kinds asked for again: what was kept for them is stale from now on (the
- * stamp of a cached answer carries the count), and the editors draw anew.
+ * Has everything the editors show of these kinds (of one [provider], when named) asked for again: what was kept for
+ * them is stale from now on (the stamp of a cached answer carries the count), and the editors draw anew.
  */
 internal fun askProvidersAgain(
   project: Project,
-  kinds: List<LanguageKind> = LanguageKind.entries
+  kinds: List<LanguageKind> = LanguageKind.entries,
+  provider: String? = null
 ) {
-  kinds.forEach(LanguageKind::refresh)
+  kinds.forEach { it.refresh(provider) }
   project.service<InlayController>().refreshAll()
   DaemonCodeAnalyzer.getInstance(project).restart("the app refreshed its providers")
   EditorNotifications.getInstance(project).updateAllNotifications()
   foldAgain(project)
   forgetCodeVision(project)
-  if (LanguageKind.HOVER in kinds) {
+  // A provider named is one whose data changed (a file it read): an open popup keeps what it shows and the next hover
+  // asks anew, where a refresh of the whole kind is the code of a provider changing, which the popup must not outlive
+  val isCodeChange = provider == null
+  val isHoverClosing = LanguageKind.HOVER in kinds && isCodeChange
+  if (isHoverClosing) {
     closeDocumentationPopups(project)
   }
 }

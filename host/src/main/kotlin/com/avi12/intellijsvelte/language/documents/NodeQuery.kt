@@ -13,7 +13,10 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
-/** What an answer is valid for: the document's version, the run of the app that gave it, and the kind's refreshes. */
+/**
+ * What an answer is valid for: the document's version, the run of the app that gave it, and the refreshes of the kind
+ * (of the one provider that gave it, when it is named).
+ */
 internal data class Stamp(
   val version: Long,
   val generation: Int,
@@ -23,14 +26,19 @@ internal data class Stamp(
     fun of(
       project: Project,
       kind: LanguageKind,
-      version: Long
-    ): Stamp = Stamp(version, project.service<HostService>().generation, kind.refreshes)
+      version: Long,
+      provider: String? = null
+    ): Stamp {
+      val refreshes = provider?.let(kind::refreshesOf) ?: kind.refreshes
+      return Stamp(version, project.service<HostService>().generation, refreshes)
+    }
 
     fun of(
       project: Project,
       kind: LanguageKind,
-      document: Document
-    ): Stamp = of(project, kind, document.modificationStamp)
+      document: Document,
+      provider: String? = null
+    ): Stamp = of(project, kind, document.modificationStamp, provider)
   }
 }
 

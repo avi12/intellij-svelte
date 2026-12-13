@@ -103,7 +103,11 @@ ships the addon.
 
 The kind of a file is read from its first bytes, never its extension or declared type: a `.png` that holds a JPEG or an SVG
 draws as that, a `.mp4` that is a WebM previews as a WebM, and a text file named `.mp4` is refused by name. A wrong
-extension is said once ("rename it to .webm"); the preview still works. Pictures are limited to 16384 pixels a side and 64
+extension is said once, in a `dev` run, to the problem feed (`intellij-svelte problems`): which file, its extension, what it
+holds and the name to give it ("rename it to .webm"); the preview still works. Every place that reads a picture from a
+file goes by its content: icons, gutter and popup images, `url(...)` in a stylesheet, cursor files, `data:` pictures in
+documentation, and the host's own drawing of a `{ png }` (a video or an SVG under a picture's name is never drawn as a
+raster). Pictures are limited to 16384 pixels a side and 64
 megapixels.
 
 ## Pictures follow their files
@@ -115,9 +119,10 @@ reopening. There is nothing to configure. The framework notes every file a provi
 while an editor shows the answer, and asks that kind of provider again once the file has been quiet for a moment. A burst of
 writes is one refresh. A file still being written keeps the last good picture until it reads again; a deleted one shows
 whatever your provider answers for a missing file, and the picture comes back when the file does. Quick Documentation and
-completion rows pick up the new picture the next time they open. Closing the editor ends the watch, and a file no answer reads
-is not watched at all. The watch tells the host with the same `refreshProviders` message, so providers of the kind that did
-not read the file are asked again too.
+completion rows pick up the new picture the next time they open. Closing the last editor of a document ends its watch (a split of the same file keeps it), and a file no answer reads
+is not watched at all. The watch names the provider in `refreshProviders`, so only the provider that read the file is asked
+again, and a documentation popup that is open stays as it is until the next hover. File icons and tree decorations, which
+are asked once per node, are watched too: the 1024 newest answers are kept.
 
 A column of text beside the lines, as VCS blame draws one, is `<name>.gutter-text.ts` (`defineGutterText(...)`): each
 line has `text`, `color`, `background`, `isBold`, `isItalic`, `tooltip`, `onClick` and `menu`. `refreshProviders("gutterText")`

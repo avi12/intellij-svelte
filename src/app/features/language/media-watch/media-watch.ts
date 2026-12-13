@@ -12,6 +12,8 @@ const QUIET_MILLISECONDS = 150;
 const MAX_SETTLE_ROUNDS = 20;
 /** The most files one provider answer is watched for. */
 const MAX_FILES_PER_ANSWER = 256;
+/** The most answers watched at once: a provider asked once per tree node or file icon keeps its latest ones. */
+const MAX_ANSWERS = 1024;
 
 /** What a provider's answer was made of: the kind and provider that gave it, and the document it was for, if any. */
 export interface AnswerKey {
@@ -19,12 +21,23 @@ export interface AnswerKey {
   readonly provider: string;
   /** The path of the document the answer is for; its editor closing ends the watch. Left out for a project-wide one. */
   readonly scope?: string | undefined;
+  /**
+   * What the answer is about when the provider is asked once per item with no editor (a tree node, a file's icon): one
+   * answer per subject is watched, up to a bound, the oldest dropped first.
+   */
+  readonly subject?: string | undefined;
+}
+
+/** Which providers the host is asked to ask again: one provider of one kind. */
+export interface RefreshTarget {
+  readonly kind: ProviderKind;
+  readonly provider: string;
 }
 
 /** What `createMediaWatch` is given, so a test can fake the disk's events and the clock. */
 export interface MediaWatchOptions {
-  /** Asks the host to ask the providers of the kind again. */
-  notify(kind: ProviderKind): void;
+  /** Asks the host to ask the provider of the kind again. */
+  notify(target: RefreshTarget): void;
   /** Hears an editor of a document closing; returns what stops it. */
   onEditorClosed(listener: (editor: { path: string }) => void): () => void;
   /** Hears the directory's entries change; `watchDirectory` of `./directories.ts` when left out. */
@@ -44,8 +57,8 @@ function pathKey(path: string) {
   return process.platform === "win32" ? absolute.toLowerCase() : absolute;
 }
 
-function answerId({ kind, provider, scope }: AnswerKey) {
-  return JSON.stringify([kind, provider, scope === undefined ? null : pathKey(scope)]);
+function answerId({ kind, provider, scope, subject }: AnswerKey) {
+  return JSON.stringify([kind, provider, scope === undefined ? null : pathKey(scope), subject ?? null]);
 }
 
 /**
@@ -169,21 +182,24 @@ export function createMediaWatch({
     }
   }
 
-  function kindsOf(owners: ReadonlySet<string>) {
-    const kinds = new Set<ProviderKind>();
+  function targetsOf(owners: ReadonlySet<string>) {
+    const targets = new Map<string, RefreshTarget>();
     for (const id of owners) {
       const answer = answers.get(id);
       if (answer !== undefined) {
-        kinds.add(answer.kind);
+        targets.set(JSON.stringify([answer.kind, answer.provider]), {
+          kind: answer.kind,
+          provider: answer.provider
+        });
       }
     }
-    return kinds;
+    return targets;
   }
 
   // The files of a burst are told once they have stopped changing: the state two looks in a row agree on.
   function settle() {
     const isLast = rounds >= MAX_SETTLE_ROUNDS;
-    const kinds = new Set<ProviderKind>();
+    const targets = new Map<string, RefreshTarget>();
     for (const [file, seen] of pending) {
       const now = fileStamp(file);
       const owners = answersOfFile.get(file) ?? new Set<string>();
@@ -192,8 +208,8 @@ export function createMediaWatch({
         pending.delete(file);
       } else if (now === seen || isLast) {
         pending.delete(file);
-        for (const kind of kindsOf(owners)) {
-          kinds.add(kind);
+        for (const [id, target] of targetsOf(owners)) {
+          targets.set(id, target);
         }
       } else {
         pending.set(file, now);
@@ -205,11 +221,11 @@ export function createMediaWatch({
       schedule();
     }
 
-    for (const kind of kinds) {
-      notify(kind);
+    for (const target of targets.values()) {
+      notify(target);
     }
 
-    const isReconcileNeeded = isDirty || kinds.size > 0;
+    const isReconcileNeeded = isDirty || targets.size > 0;
     if (isReconcileNeeded) {
       reconcile();
     }
@@ -242,6 +258,20 @@ export function createMediaWatch({
     }
   }
 
+  // The oldest answers go first: an answer recorded anew is the newest
+  function trim() {
+    for (const [id, answer] of answers) {
+      if (answers.size <= MAX_ANSWERS) {
+        return;
+      }
+
+      forget({
+        id,
+        answer
+      });
+    }
+  }
+
   function put({ key, files, kept }: { key: AnswerKey; files: ReadonlyMap<string, string>; kept: Answer["kept"] }) {
     const id = answerId(key);
     const old = answers.get(id);
@@ -267,6 +297,7 @@ export function createMediaWatch({
       });
     }
 
+    trim();
     sync();
   }
 

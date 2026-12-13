@@ -39,9 +39,9 @@ internal class ProviderAnswers<Item : Any>(
     file: VirtualFile,
     document: Document,
     onAsked: (CompletableFuture<List<Item>>) -> Unit = {}
-  ): List<Asked<Item>> {
-    val stamp = Stamp.of(project, kind, document)
-    return kind.covering(project, file.name).map { spec ->
+  ): List<Asked<Item>> =
+    kind.covering(project, file.name).map { spec ->
+      val stamp = Stamp.of(project, kind, document, spec.provider)
       val answer =
         cache.get(ProviderKey(file.path, spec.provider), stamp) {
           val snapshot = DocumentSnapshot.of(file, document)
@@ -52,7 +52,6 @@ internal class ProviderAnswers<Item : Any>(
         }
       Asked(spec.provider, answer)
     }
-  }
 
   /** What has arrived for this version; the rest is asked for, and a later call finds it. Needs read access. */
   fun known(
