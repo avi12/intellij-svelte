@@ -5,8 +5,9 @@ use std::path::PathBuf;
 
 use codegen::{Generator, Mode};
 
-const GENERATORS: [(&str, Generator); 6] = [
+const GENERATORS: [(&str, Generator); 7] = [
     ("wire", Generator::Wire),
+    ("sniff", Generator::Sniff),
     ("theme", Generator::Theme),
     ("manifest", Generator::Manifest),
     ("extensions", Generator::Extensions),
@@ -18,7 +19,7 @@ const IDE: &str = "--ide";
 const ROOT: &str = "--root";
 /// `bun run` hands the separator over with the arguments after it.
 const SEPARATOR: &str = "--";
-const USAGE: &str = "usage: codegen <wire|theme|manifest|extensions|icons|bridge> [--check] \
+const USAGE: &str = "usage: codegen <wire|sniff|theme|manifest|extensions|icons|bridge> [--check] \
                      [--ide <IDE folder>]... [--root <repository>]";
 
 pub(crate) struct Args {
@@ -48,7 +49,7 @@ impl Args {
             match argument.to_str() {
                 Some(CHECK) => parsed.mode = Mode::Check,
                 Some(ROOT) => parsed.root = PathBuf::from(value()?),
-                Some(IDE) if generator != Generator::Wire => {
+                Some(IDE) if !matches!(generator, Generator::Wire | Generator::Sniff) => {
                     let ide = value()?
                         .into_string()
                         .map_err(|ide| format!("{} is not a path", ide.display()))?;

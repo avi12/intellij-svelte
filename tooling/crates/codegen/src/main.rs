@@ -1,4 +1,4 @@
-//! `codegen <wire|theme|manifest|extensions|icons|bridge> [--check] [--ide <IDE>]... [--root <repository>]`
+//! `codegen <wire|sniff|theme|manifest|extensions|icons|bridge> [--check] [--ide <IDE>]... [--root <repository>]`
 
 mod args;
 
@@ -19,6 +19,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let ide = ides.last().map(String::as_str);
     match generator {
         Generator::Wire => codegen::generate_wire(&root, mode)?,
+        Generator::Sniff => codegen::generate_sniff(&root, mode)?,
         Generator::Theme => {
             codegen::generate_theme(&root, ide.map(std::path::Path::new), mode)?;
         }

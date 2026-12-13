@@ -487,6 +487,7 @@ name = "codegen"
 version = "0.0.1"
 dependencies = [
  "indexmap",
+ "media-sniff",
  "oxc 0.162.0",
  "rayon",
  "regex",

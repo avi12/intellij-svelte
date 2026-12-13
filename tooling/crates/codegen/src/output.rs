@@ -32,6 +32,8 @@ pub enum Generator {
     Extensions,
     /// The icon names.
     Icons,
+    /// The host's Kotlin media signatures.
+    Sniff,
     /// The typed bridge.
     Bridge,
 }
@@ -46,6 +48,7 @@ impl Generator {
             Self::Manifest => "gen:manifest",
             Self::Extensions => "gen:extensions",
             Self::Icons => "gen:icons",
+            Self::Sniff => "gen:sniff",
             Self::Bridge => "gen:bridge",
         }
     }
@@ -56,6 +59,7 @@ impl Generator {
             Self::Theme => "the theme keys",
             Self::Manifest | Self::Extensions | Self::Bridge => "the metadata model",
             Self::Icons => "the icon catalogue",
+            Self::Sniff => "the media-sniff table",
         }
     }
 }

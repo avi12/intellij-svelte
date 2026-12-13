@@ -9,6 +9,7 @@ mod icons;
 mod ide;
 mod manifest;
 mod output;
+mod sniff;
 mod theme;
 mod typescript;
 mod wire;
@@ -27,6 +28,17 @@ pub use output::{Generator, Mode};
 pub fn generate_wire(root: &Path, mode: Mode) -> Result<()> {
     let outputs = wire::outputs(root)?;
     output::apply(root, &outputs, Generator::Wire, mode)
+}
+
+/// The host's Kotlin media signatures, from the table of `native/crates/media-sniff`.
+///
+/// ```no_run
+/// codegen::generate_sniff(std::path::Path::new("."), codegen::Mode::Check)?;
+/// # Ok::<(), codegen::Error>(())
+/// ```
+pub fn generate_sniff(root: &Path, mode: Mode) -> Result<()> {
+    let outputs = sniff::outputs(root)?;
+    output::apply(root, &outputs, Generator::Sniff, mode)
 }
 
 /// The typings a theme is written against, from the files the IDE at `ide_home` ships; without it,

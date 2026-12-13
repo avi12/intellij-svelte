@@ -192,6 +192,7 @@
     "gen:icons": "cargo run --quiet -p codegen -- icons",
     "gen:manifest": "cargo run --quiet -p codegen -- manifest",
     "gen:theme": "cargo run --quiet -p codegen -- theme",
+    "gen:sniff": "cargo run --quiet -p codegen -- sniff",
     "gen:wire": "cargo run --quiet -p codegen -- wire",
     "gen:contract": "node scripts/contract/gen-contract.ts",
     "gen:api": "node scripts/api-doc/generate.ts",

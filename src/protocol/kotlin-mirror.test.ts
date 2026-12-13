@@ -42,3 +42,15 @@ test("every part and host state of the style engine is in the Kotlin host, spell
   const statesBody = states.slice(statesStart, states.indexOf("\n}", statesStart));
   assert.deepEqual(new Set([...statesBody.matchAll(/\("([\w-]+)"\)/gu)].map(([, name]) => name)), new Set(HOST_STATES));
 });
+
+test(
+  "the Kotlin media signatures are what the Rust sniffer's table gives (bun run gen:sniff)",
+  { skip: !HAS_GENERATOR },
+  () => {
+    const { status, stderr } = spawnSync("cargo", ["run", "--quiet", "-p", "codegen", "--", "sniff", "--check"], {
+      cwd: REPOSITORY_ROOT,
+      encoding: "utf8"
+    });
+    assert.equal(status, 0, stderr);
+  }
+);
