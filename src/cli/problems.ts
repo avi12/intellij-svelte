@@ -2,9 +2,30 @@ import { createReadStream, statSync, watchFile } from "node:fs";
 import { createInterface } from "node:readline";
 
 import { readProblems } from "#src/dev/problems/read.js";
-import { type Problem, problemSchema, ProblemState } from "#src/dev/problems/schema.js";
+import { type Problem, problemSchema, ProblemSource, ProblemState } from "#src/dev/problems/schema.js";
 
 const FOLLOW_INTERVAL_MS = 500;
+
+const FIX_PREFIX = "Fix: ";
+
+/**
+ * The mechanical edit a problem names, such as the IDE error that `invokeLater(..., ModalityState.any())` raises: the
+ * host writes a `Fix:` line into the detail only when the same replacement at the named place cures it.
+ *
+ * @param problem - A line of the feed.
+ * @returns The edit to make, or undefined when the problem has none.
+ * @example
+ *   fixOf(problem); // "Replace ModalityState.any() with ModalityState.nonModal() at the plugin frame (...)"
+ */
+export function fixOf(problem: Pick<Problem, "source" | "detail" | "state">) {
+  const isFixable = problem.source === ProblemSource.IDE_ERROR && problem.state === ProblemState.RAISED;
+  if (!isFixable) {
+    return undefined;
+  }
+
+  const line = problem.detail.split("\n").find(text => text.startsWith(FIX_PREFIX));
+  return line?.slice(FIX_PREFIX.length);
+}
 
 /** One problem as the terminal shows it: the severity, source and title, where it is, then what went wrong. */
 function formatProblem(problem: Problem) {
@@ -13,7 +34,8 @@ function formatProblem(problem: Problem) {
       ? ""
       : [problem.file, problem.line, problem.column].filter(part => part !== undefined).join(":");
   const prefix = problem.state === ProblemState.RECOVERED ? "recovered" : problem.severity;
-  const head = `[${prefix}] ${problem.source}: ${problem.title}`;
+  const fix = fixOf(problem);
+  const head = `[${prefix}] ${problem.source}: ${problem.title}${fix === undefined ? "" : " [fix]"}`;
   // A detail that already names the place (a compiler's own line) is not told it twice
   const isPlaceInDetail = place !== "" && problem.detail.includes(place);
   const where = [isPlaceInDetail ? undefined : place, problem.code]
