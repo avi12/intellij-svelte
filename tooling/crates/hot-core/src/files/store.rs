@@ -283,11 +283,7 @@ impl ModuleStore {
         if self.profile.is_serving_dependencies {
             code = self.pruned(id, code, &mut found.imports);
         }
-        let mut code = (self.finish)(id, code);
-        let is_function_format = self.module_format == ModuleFormat::Function;
-        if is_function_format {
-            code = to_function_format(id, &code)?;
-        }
+        let code = self.formatted(id, (self.finish)(id, code))?;
         let expansion = expanded.map(|output| Expansion {
             input: text.to_owned(),
             language,
@@ -314,6 +310,14 @@ impl ModuleStore {
         pruned.code
     }
 
+    /// The code in the shape the host asked for.
+    fn formatted(&self, id: &ModuleId, code: String) -> Result<String> {
+        match self.module_format {
+            ModuleFormat::Esm => Ok(code),
+            ModuleFormat::Function => to_function_format(id, &code),
+        }
+    }
+
     /// The module of an import that asks about a file.
     fn answer(&mut self, pending: Pending, query: Query) -> Result<bool> {
         let value = match query {
@@ -323,6 +327,7 @@ impl ModuleStore {
                 .to_owned(),
         };
         let code = format!("export default {};", serde_json::to_string(&value)?);
+        let code = self.formatted(&pending.id, code)?;
         Ok(self.keep(pending, code, Rewritten::default(), None))
     }
 

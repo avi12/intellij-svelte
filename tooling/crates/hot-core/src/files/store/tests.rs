@@ -73,6 +73,31 @@ fn queries_answer_with_the_text_or_the_place_of_a_file() {
 }
 
 #[test]
+fn a_query_answer_takes_the_function_format_the_host_asked_for() {
+    let project = Project::new(&[
+        ("main.ts", "import a from \"./a.txt?raw\"; export { a };"),
+        ("a.txt", "hi"),
+    ]);
+    let mut config = project.config();
+    config.module_format = crate::config::ModuleFormat::Function;
+    let mut store = ModuleStore::new(&config);
+    let main = project.id("main.ts");
+    load(&mut store, &main).unwrap();
+    let raw = store
+        .module(&main)
+        .unwrap()
+        .imports
+        .iter()
+        .next()
+        .cloned()
+        .unwrap();
+    load(&mut store, &raw).unwrap();
+    let code = store.module(&raw).unwrap().code.to_owned();
+    assert!(!code.contains("export default"), "{code}");
+    assert!(code.contains("__vite_ssr_"), "{code}");
+}
+
+#[test]
 fn a_new_file_or_variable_changes_the_modules_that_read_them() {
     let project = Project::new(&[
         (
