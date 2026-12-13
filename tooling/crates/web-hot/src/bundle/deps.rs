@@ -67,7 +67,6 @@ pub(crate) struct Dependencies {
     root: PathBuf,
     /// `process.env.NODE_ENV` and the project's `define`, as Vite's optimizer applies them.
     defines: Vec<Define>,
-    runtime: Runtime,
     bundled: Mutex<Bundled>,
     packages: Packages,
 }
@@ -110,18 +109,13 @@ fn files_of(entry: &OutputChunk, chunks: &HashMap<&str, &OutputChunk>) -> Vec<Pa
 }
 
 impl Dependencies {
-    pub(crate) fn new(root: PathBuf, defines: &[Define]) -> Result<Self> {
-        let runtime = Runtime::new().map_err(|source| Error::Start {
-            what: "the bundler".to_owned(),
-            source,
-        })?;
-        Ok(Self {
+    pub(crate) fn new(root: PathBuf, defines: &[Define]) -> Self {
+        Self {
             root,
             defines: defines.to_vec(),
-            runtime,
             bundled: Mutex::default(),
             packages: Packages::default(),
-        })
+        }
     }
 
     fn bundled(&self) -> MutexGuard<'_, Bundled> {
@@ -240,7 +234,12 @@ impl Dependencies {
             sourcemap: Some(SourceMapType::Inline),
             ..BundlerOptions::default()
         };
-        let output = self.runtime.block_on(async {
+        // A runtime of its own per build: bundling is rare, and an idle one held a thread per core
+        let runtime = Runtime::new().map_err(|source| Error::Start {
+            what: "the bundler".to_owned(),
+            source,
+        })?;
+        let output = runtime.block_on(async {
             let plugins: Vec<SharedPluginable> = Vec::new();
             let mut bundler = Bundler::with_plugins(options, plugins)
                 .map_err(|errors| Error::Bundle(format!("{errors:?}")))?;

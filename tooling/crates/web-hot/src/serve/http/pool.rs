@@ -8,6 +8,8 @@ use std::thread;
 
 /// The fewest threads that answer short requests.
 const MIN_WORKERS: usize = 4;
+/// The most: a browser opens about six connections to one server, so more threads only wait.
+const MAX_WORKERS: usize = 8;
 /// How many browsers may hold an event stream at once.
 pub(super) const MAX_STREAMS: usize = 64;
 
@@ -43,9 +45,12 @@ impl<T: Send + 'static> Pool<T> {
     }
 }
 
-/// How many threads short requests get: one per core, never fewer than [`MIN_WORKERS`].
+/// How many threads short requests get: one per core, between [`MIN_WORKERS`] and
+/// [`MAX_WORKERS`].
 pub(super) fn workers() -> usize {
-    thread::available_parallelism().map_or(MIN_WORKERS, |cores| cores.get().max(MIN_WORKERS))
+    thread::available_parallelism().map_or(MIN_WORKERS, |cores| {
+        cores.get().clamp(MIN_WORKERS, MAX_WORKERS)
+    })
 }
 
 /// The count of open event streams, which a stream holds a place in until it is dropped.
@@ -97,6 +102,11 @@ mod tests {
         }
         let threads: HashSet<ThreadId> = done.iter().take(REQUESTS).collect();
         assert!(threads.len() <= SIZE, "{} threads", threads.len());
+    }
+
+    #[test]
+    fn short_requests_get_a_bounded_set_of_threads() {
+        assert!((MIN_WORKERS..=MAX_WORKERS).contains(&workers()));
     }
 
     #[test]

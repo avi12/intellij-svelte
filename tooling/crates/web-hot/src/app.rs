@@ -72,7 +72,7 @@ impl App {
             .map(|since| format!("{:x}", since.as_millis()))
             .map_err(|_| Error::Stopped("the clock"))?;
         let transform = args.transform.as_deref();
-        let dependencies = Arc::new(Dependencies::new(args.root.clone(), &args.define_pairs)?);
+        let dependencies = Arc::new(Dependencies::new(args.root.clone(), &args.define_pairs));
         let files = Arc::new(Files {
             compiler: Compiler::start(&args.node, &args.root, transform)?,
             dependencies: Arc::clone(&dependencies),
