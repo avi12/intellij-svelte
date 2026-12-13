@@ -9,11 +9,27 @@ import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.stringsOrEmpty
 import java.awt.GraphicsEnvironment
 
-/** A property's MDN page and the descriptions of its keywords, by keyword (empty when the data has none). */
+/**
+ * A property's MDN page, the descriptions of its keywords by keyword, and the keywords MDN gives an anchor: the
+ * value is the property whose page has it (empty for this property's own page).
+ */
 internal data class CssProperty(
   val url: String,
-  val values: Map<String, String>
-)
+  val values: Map<String, String>,
+  val anchors: Map<String, String> = emptyMap()
+) {
+  /** The page of [keyword]: its anchor on the page that describes it, else the property's page. */
+  fun urlOf(keyword: String): String {
+    val owner = anchors[keyword] ?: return url
+    if (owner.isEmpty()) {
+      return "$url#$keyword"
+    }
+    return "$MDN_PROPERTIES$owner#$keyword"
+  }
+}
+
+private const val MDN_CSS = "https://developer.mozilla.org/docs/Web/CSS/"
+private const val MDN_PROPERTIES = "${MDN_CSS}Reference/Properties/"
 
 /** A description with the MDN page it links. */
 internal data class CssPage(
@@ -29,7 +45,7 @@ internal data class CssPage(
 internal class CssKeywordDocs(
   private val properties: Map<String, CssProperty>,
   private val colorUrl: String,
-  private val colors: Set<String>,
+  private val colors: Map<String, String>,
   private val generic: Map<String, CssPage> = emptyMap(),
   private val fonts: Set<String> = emptySet()
 ) {
@@ -48,13 +64,12 @@ internal class CssKeywordDocs(
     val description = known?.values?.get(keyword)
     val isDescribed = known != null && description != null
     if (isDescribed) {
-      return pageOf("$property: $keyword", description.ifEmpty { "A keyword value of $property." }, known.url)
+      return pageOf("$property: $keyword", description.ifEmpty { "A value of $property." }, known.urlOf(keyword))
     }
     val word = generic[keyword.lowercase()]
     word?.let { return pageOf("$property: $keyword", it.description, it.url) }
-    val isColor = keyword.lowercase() in colors
-    if (isColor) {
-      return pageOf("$property: $keyword", "The named color $keyword.", colorUrl)
+    colors[keyword.lowercase()]?.let { hex ->
+      return pageOf("$property: $keyword", namedColor(keyword, hex), colorUrl, hex)
     }
     val family = installedFont(property, keyword) ?: return null
     return pageOf("$property: $family", "The font family $family, installed on this machine.", FONT_URL)
@@ -120,14 +135,20 @@ internal class CssKeywordDocs(
       return CssKeywordDocs(
         properties,
         colors?.member("url")?.stringOrNull().orEmpty(),
-        colors
-          ?.member("names")
-          ?.stringsOrEmpty()
-          .orEmpty()
-          .toSet(),
+        colorTable(colors),
         generic,
         installedFonts
       )
+    }
+
+    // Named colour -> its hex, "#rrggbb" ("" for a name the data gives no hex)
+    private fun colorTable(colors: JsonValue?): Map<String, String> {
+      val hexes = (colors?.member("hex") as? JsonObject)?.members.orEmpty()
+      return colors
+        ?.member("names")
+        ?.stringsOrEmpty()
+        .orEmpty()
+        .associateWith { hexes[it]?.stringOrNull().orEmpty() }
     }
 
     private fun pagesOf(node: JsonValue?): Map<String, CssPage> =
@@ -152,10 +173,30 @@ internal class CssKeywordDocs(
     private fun pageOf(
       title: String,
       description: String,
-      url: String
+      url: String,
+      swatch: String = ""
     ): KeywordPage {
       val link = "<p><a href=\"${escape(url)}\">$LINK_LABEL</a></p>"
-      return KeywordPage(title, "<b>${escape(title)}</b><p>${escape(description)}</p>$link", url, link)
+      val chip = swatchOf(swatch)
+      return KeywordPage(title, "<b>${escape(title)}</b><p>${escape(description)}</p>$chip$link", url, link)
+    }
+
+    private fun namedColor(
+      keyword: String,
+      hex: String
+    ): String {
+      if (hex.isEmpty()) {
+        return "The named color $keyword."
+      }
+      return "The named color $keyword, $hex."
+    }
+
+    // A filled cell the quick documentation draws as a colour swatch; nothing for a name with no hex
+    private fun swatchOf(hex: String): String {
+      if (hex.isEmpty()) {
+        return ""
+      }
+      return "<table><tr><td bgcolor=\"${escape(hex)}\">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td></tr></table>"
     }
 
     private fun escape(text: String): String =

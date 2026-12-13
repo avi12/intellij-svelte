@@ -3,6 +3,7 @@ package com.avi12.intellijsvelte.completion.keywords
 import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.JsonReader
 import com.avi12.intellijsvelte.json.member
+import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -34,6 +35,27 @@ class CssKeywordDocsTest {
     assertTrue(pairs.size > MIN_KEYWORDS, "the table has ${pairs.size} keywords")
     val missing = pairs.filter { (property, keyword) -> !hasLink(CssKeywordDocs.bundled.html(property, keyword)) }
     assertEquals(emptyList<Pair<String, String>>(), missing)
+  }
+
+  @Test
+  fun `every keyword value has a real description and its link has the value's anchor when MDN has one`() {
+    val properties = (root.member("properties") as JsonObject).members
+    val bare =
+      properties.flatMap { (property, entry) ->
+        (entry.member("values") as JsonObject)
+          .members
+          .filter { (_, description) -> description.stringOrNull().orEmpty().isBlank() }
+          .map { "$property: ${it.key}" }
+      }
+    assertEquals(emptyList<String>(), bare)
+    assertTrue(CssKeywordDocs.bundled.html("display", "flex")?.contains("/display#flex") == true)
+    assertTrue(CssKeywordDocs.bundled.html("border-top-style", "solid")?.contains("#solid") == true)
+  }
+
+  @Test
+  fun `a named color page shows its hex and a swatch`() {
+    val html = CssKeywordDocs.bundled.html("color", "rebeccapurple").orEmpty()
+    assertTrue(html.contains("#663399") && html.contains("bgcolor=\"#663399\""))
   }
 
   @Test
