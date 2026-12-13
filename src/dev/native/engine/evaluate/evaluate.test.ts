@@ -4,6 +4,8 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { pathToFileURL } from "node:url";
 
+import { drop, held, initializeEngine, loadModule, supply } from "#src/dev/native/engine/graph-engine.js";
+import { createGraphState } from "#src/dev/native/engine/graph-state.js";
 import { createModuleGraph } from "#src/dev/native/loading/module-graph.js";
 import { MODULE_FORMAT_ENV, ModuleFormat } from "#src/dev/native/module-format.js";
 
@@ -183,4 +185,48 @@ test("a timer belongs to the module that started it, not to the module that impo
   for (const timer of graph.current(child)?.timers ?? []) {
     clearTimeout(timer);
   }
+});
+
+const EDITS = 50;
+
+test(`${EDITS} edits of a module that has run leave none of its source beside the compiled code`, async () => {
+  await initializeEngine();
+  const id = idOf("kept-once.ts");
+  function codeOf(edit: number) {
+    return `__vite_ssr_exportName__("edit", () => ${edit});\nconst text = "${"x".repeat(1000)}";`;
+  }
+
+  const state = createGraphState();
+  const context = {
+    state,
+    fetchCode: async () => codeOf(0),
+    send() {}
+  };
+  for (let edit = 1; edit <= EDITS; edit += 1) {
+    const { retire } = drop({
+      context,
+      ids: [id]
+    });
+    supply({
+      context,
+      modules: [
+        {
+          id,
+          code: codeOf(edit)
+        }
+      ]
+    });
+    await loadModule({
+      context,
+      id
+    });
+    retire();
+  }
+
+  assert.equal(state.unloaded.size, 0, "a version that has run still holds its source");
+  // A server that takes over is still told the code of what runs
+  assert.deepEqual(
+    held(context).map(({ code }) => code),
+    [codeOf(EDITS)]
+  );
 });

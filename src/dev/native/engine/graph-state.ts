@@ -26,7 +26,15 @@ export interface ModuleVersion extends HotRegistrations {
   evaluation?: Promise<ModuleExports>;
   /** In the function format: whether the run has ended. */
   isSettled?: boolean;
+  /**
+   * In the function format: the compiled code, whose text is the module's once its source has left `unloaded`. Node
+   * keeps that text for as long as the function lives, so holding the source as well would keep two copies.
+   */
+  compiled?: ModuleFunction;
 }
+
+/** A module in the function format, compiled: an async function of the helpers its code calls. */
+export type ModuleFunction = (...helpers: unknown[]) => Promise<unknown>;
 
 /** The exports of a module that runs as a function. */
 export type ModuleExports = Record<string, unknown>;

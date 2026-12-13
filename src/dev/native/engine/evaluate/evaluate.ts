@@ -7,6 +7,7 @@ import { z } from "zod";
 import {
   type GraphState,
   type ModuleExports,
+  type ModuleFunction,
   type ModuleVersion,
   PREAMBLE,
   VERSION_QUERY
@@ -28,6 +29,9 @@ const PARAMETERS = [
   "__vite_ssr_exportAll__",
   "__vite_ssr_import_meta__"
 ];
+/** What the module's code is wrapped in, as the compiled function's text starts. */
+const FUNCTION_HEAD = `async function (${PARAMETERS.join(", ")}) {"use strict";`;
+const FUNCTION_TAIL = "\n}";
 /** The server writes each specifier it asks for as a JSON string, straight after the helper's `(`. */
 const IMPORT_CALL = /__vite_ssr_(?:dynamic_)?import__\(("(?:[^"\\]|\\.)*")/gu;
 
@@ -79,16 +83,14 @@ function attributesOf(meta: unknown) {
   return parsed.success ? parsed.data.attributes : undefined;
 }
 
-type ModuleFunction = (...helpers: unknown[]) => Promise<unknown>;
-
 function isModuleFunction(value: unknown): value is ModuleFunction {
   return typeof value === "function";
 }
 
 function compile({ code, url }: { code: string; url: string }) {
-  const prefix = `(async function (${PARAMETERS.join(", ")}) {"use strict";`;
+  const prefix = `(${FUNCTION_HEAD}`;
   // The code starts on the line the server wrote it on, so a stack trace and a source map keep its line numbers
-  const script = new Script(`${prefix}${code}\n})`, {
+  const script = new Script(`${prefix}${code}${FUNCTION_TAIL})`, {
     filename: url,
     columnOffset: -prefix.length
   });
@@ -98,6 +100,18 @@ function compile({ code, url }: { code: string; url: string }) {
   }
 
   return compiled;
+}
+
+/**
+ * The code of a version that has run, as the server sent it, read from the compiled function's own text.
+ *
+ * @param compiled - The version's compiled code.
+ * @returns The module's code, without the preamble.
+ * @example
+ *   const code = codeOfCompiled(version.compiled);
+ */
+export function codeOfCompiled(compiled: ModuleFunction) {
+  return Function.prototype.toString.call(compiled).slice(FUNCTION_HEAD.length, -FUNCTION_TAIL.length);
 }
 
 /**
@@ -226,6 +240,9 @@ async function execute({
     code: source.slice(PREAMBLE.length),
     url: version.url
   });
+  // The function's text is the code from now on: a version that has run is never compiled again
+  version.compiled = compiled;
+  state.unloaded.delete(version.url);
   await compiled(
     importer,
     importer,

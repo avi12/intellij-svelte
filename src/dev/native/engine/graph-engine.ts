@@ -7,7 +7,7 @@ import { init, parse } from "es-module-lexer";
 import { ModuleFormat, moduleFormat } from "#src/dev/native/module-format.js";
 import type { PushedModule, RuntimeMessage } from "#src/dev/native/protocol.js";
 
-import { evaluateModule, importsOfFunctionModule } from "./evaluate/evaluate.ts";
+import { codeOfCompiled, evaluateModule, importsOfFunctionModule } from "./evaluate/evaluate.ts";
 import { type GraphState, type ModuleVersion, PREAMBLE, VERSION_QUERY } from "./graph-state.ts";
 import { createHotContext } from "./hot.ts";
 
@@ -182,14 +182,16 @@ export async function prefetch({ context, id }: { context: GraphContext; id: str
  *   const modules = held(context);
  */
 export function held({ state }: GraphContext) {
-  return [...state.versions.values()].flatMap(({ id, url, accepts, dependencyAccepts }) => {
+  return [...state.versions.values()].flatMap(({ id, url, accepts, dependencyAccepts, compiled }) => {
     const source = state.unloaded.get(url);
-    return source === undefined
+    // A version that has run in the function format keeps its code in the compiled function alone
+    const code = source === undefined ? compiled && codeOfCompiled(compiled) : source.slice(PREAMBLE.length);
+    return code === undefined
       ? []
       : [
           {
             id,
-            code: source.slice(PREAMBLE.length),
+            code,
             isSelfAccepting: accepts.length > 0,
             acceptedDependencies: [...dependencyAccepts.keys()]
           }
