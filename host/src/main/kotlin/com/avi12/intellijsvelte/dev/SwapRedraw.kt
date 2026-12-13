@@ -12,7 +12,9 @@ private const val RESULT_FILE = "result.txt"
 
 /**
  * Lays out and paints what is open again once classes were swapped in: Swing keeps the sizes the old code gave until
- * something asks anew, so an open dialog or tool window would look as before until it was opened again.
+ * something asks anew, so an open dialog or tool window would look as before until it was opened again. The daemon
+ * also runs again, as it keeps what the old code of a line marker provider, annotator or inlay provider gave until the
+ * file changes.
  */
 internal object SwapRedraw {
   private var answered: FileTime? = null
@@ -33,5 +35,6 @@ internal object SwapRedraw {
       { redrawViews(Window.getWindows().asList()) { it.javaClass.classLoader === pluginLoader } },
       ModalityState.any()
     )
+    rerunDaemons()
   }
 }
