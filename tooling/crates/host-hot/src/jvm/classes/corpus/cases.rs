@@ -10,8 +10,6 @@ pub(super) enum Outcome {
     Live,
     /// Every class swaps, and the planner tells the developer what living objects lack.
     Noted(&'static str),
-    /// The JVM cannot take it: a class is held, and its reason holds this text.
-    Pending(&'static str),
 }
 
 pub(super) struct Case {
@@ -342,12 +340,39 @@ class T(private val e: E, private val f: F) {
         after: &[("a.kt", "class C : Platform { override fun a() {}\n override fun b() {} }")],
         outcome: Outcome::Live,
     },
+    live(
+        "an object with a logger swaps its lazy path for another",
+        &[("a.kt", "object DevConsole { private val log = java.util.logging.Logger.getLogger(\"x\")
+ private val file by lazy { \"f\" }
+ fun f() = log.name + file }")],
+        &[("a.kt", "object DevConsole { private val log = java.util.logging.Logger.getLogger(\"x\")
+ private val exchange by lazy { \"g\" }
+ fun f() = log.name + exchange }")],
+    ),
+    Case {
+        name: "a class holding a document changes its modifiers",
+        platform: &[],
+        before: &[("a.kt", "class Vector(private val document: String) { fun f() = document.length }")],
+        after: &[("a.kt", "open class Vector(private val document: String) { fun f() = document.length }")],
+        outcome: Outcome::Noted("document"),
+    },
+    Case {
+        name: "a class with a custom delegate property changes its modifiers",
+        platform: &[],
+        before: &[("a.kt", "class D { operator fun getValue(r: Any?, p: Any?) = 1 }
+class Provider { private val declared by D()
+ fun f() = declared }")],
+        after: &[("a.kt", "class D { operator fun getValue(r: Any?, p: Any?) = 1 }
+open class Provider { private val declared by D()
+ fun f() = declared }")],
+        outcome: Outcome::Noted("declared"),
+    },
     Case {
         name: "a serialized class gains a field",
         platform: &[],
         before: &[("a.kt", "class S : java.io.Serializable { var a = 1 }")],
         after: &[("a.kt", "class S : java.io.Serializable { var a = 1
  var b = 2 }")],
-        outcome: Outcome::Pending("adds field b"),
+        outcome: Outcome::Noted("comes under a new name"),
     },
 ];

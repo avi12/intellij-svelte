@@ -2,12 +2,11 @@
 //! waits for its restart. The JVM is never asked to reshape a class: enhanced redefinition has
 //! crashed the IDE.
 
-use crate::jvm::classes::parse::ACC_ENUM;
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::jvm::classes::anonymous::align;
 use crate::jvm::classes::fields::{PlatformOverride, GENERATED_MARK};
-use crate::jvm::classes::hold::rename::{contributed, dotted, kept_by, restarted, versioned};
+use crate::jvm::classes::hold::rename::{contributed, dotted, lost_state, restarted, versioned};
 use crate::jvm::classes::jar::{class_name, Entries};
 use crate::jvm::classes::parse::behaviour::behaviour;
 use crate::jvm::classes::parse::{
@@ -15,9 +14,6 @@ use crate::jvm::classes::parse::{
     ACC_STATIC,
 };
 use crate::jvm::classes::version::{current_renames, source_name, Renames};
-
-/// Why the JVM takes no reshaped enum: the class initializer makes the constants once.
-const ENUM_REASON: &str = "is an enum, whose constants the class initializer makes once: removing one or changing a constructor takes a restart";
 
 /// The flags a caller's instruction depends on.
 const LINKAGE: u16 = ACC_PUBLIC | ACC_PRIVATE | ACC_PROTECTED | ACC_STATIC | ACC_ABSTRACT;
@@ -241,11 +237,13 @@ fn keep_running_where_only_lines_moved(running: &Entries, rewritten: &mut Entrie
     }
 }
 
-/// A note for each class that comes under a new name with static fields whose values start over.
+/// A note for each class that comes under a new name: the static fields whose values start over,
+/// and what its living objects hold, which only the objects made from now on lose.
 fn restarted_notes<'a>(
     plugin: &'a Plugin<'_>,
     versions: &'a Renames,
     running: &'a Entries,
+    renewable: &'a BTreeSet<String>,
 ) -> impl Iterator<Item = String> + 'a {
     let before = current_renames(running);
     let renamed: BTreeSet<String> = versions
@@ -257,15 +255,28 @@ fn restarted_notes<'a>(
         .running
         .iter()
         .filter(move |(name, _)| renamed.contains(source_name(name)))
-        .filter_map(|(name, class)| {
-            let fields = restarted(name, class);
-            (!fields.is_empty()).then(|| {
+        .flat_map(move |(name, class)| {
+            let shown = simple(source_name(name));
+            let statics = restarted(name, class);
+            let statics = (!statics.is_empty()).then(|| {
                 format!(
-                    "{} comes under a new name, so its static fields {} start over from their initializers",
-                    simple(source_name(name)),
-                    fields.join(", ")
+                    "{shown} comes under a new name, so its static fields {} start over from their initializers",
+                    statics.join(", ")
                 )
-            })
+            });
+            let state = lost_state(class);
+            let state = (!state.is_empty()).then(|| {
+                let fate = if renewable.contains(source_name(name)) {
+                    "its contribution registers again with new objects"
+                } else {
+                    "living objects keep the old class until they are replaced"
+                };
+                format!(
+                    "{shown} comes under a new name, so {fate}, and the objects made from now on start {} over",
+                    state.join(", ")
+                )
+            });
+            statics.into_iter().chain(state)
         })
 }
 
@@ -273,7 +284,7 @@ fn restarted_notes<'a>(
 pub(crate) fn split(running: &Entries, built: &Entries, is_hot_fields: bool) -> Split {
     let built = &align(running, built);
     let renewable = contributed(built);
-    let (candidate, versions) = versioned(running, built, &renewable, is_hot_fields);
+    let (candidate, versions) = versioned(running, built, is_hot_fields);
     let (mut rewritten, blocked) = (candidate.entries, candidate.blocked);
     keep_running_where_only_lines_moved(running, &mut rewritten);
     let platform = candidate.platform;
@@ -299,21 +310,8 @@ pub(crate) fn split(running: &Entries, built: &Entries, is_hot_fields: bool) -> 
         }
         let pair = plugin.running.get(name).zip(plugin.built.get(name));
         let why = pair.and_then(|(old, new)| reshaped(old, new));
-        let is_enum = plugin
-            .built
-            .get(name)
-            .is_some_and(|class| class.shape.access & ACC_ENUM != 0);
-        let is_held_enum = is_enum && why.is_some();
-        if is_held_enum {
-            plugin.held.insert(name, ENUM_REASON.to_owned());
-            continue;
-        }
         if let Some(reason) = why.or_else(|| blocked.get(name).cloned()) {
-            let kept = kept_by(name, &plugin.running, &renewable)
-                .map_or_else(String::new, |field| {
-                    format!(", and a new class would lose what its field {field} holds")
-                });
-            plugin.held.insert(name, format!("{reason}{kept}"));
+            plugin.held.insert(name, reason);
         }
     }
     // What the rewrite wrote for a held class names members only its new version has
@@ -342,7 +340,7 @@ pub(crate) fn split(running: &Entries, built: &Entries, is_hot_fields: bool) -> 
         .map(|(from, to)| (dotted(from), dotted(&to)))
         .collect();
     let mut notes = candidate.notes;
-    notes.extend(restarted_notes(&plugin, &versions, running));
+    notes.extend(restarted_notes(&plugin, &versions, running, &renewable));
     Split {
         merged: merge(running, &rewritten, &plugin.held),
         swapped: changed.len() - plugin.held.len(),

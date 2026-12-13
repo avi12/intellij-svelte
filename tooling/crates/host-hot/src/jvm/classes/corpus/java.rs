@@ -63,7 +63,7 @@ pub(super) const JAVA: &[Case] = &[
         platform: &[],
         before: &[("C.java", "public class C { private int a = 1; }")],
         after: &[("C.java", "public class C { private int a = 1; class I { int f() { return a; } } }")],
-        outcome: Outcome::Pending("NestMembers"),
+        outcome: Outcome::Live,
     },
     live(
         "java: a record is added",
@@ -88,6 +88,6 @@ pub(super) const JAVA: &[Case] = &[
             ("J.java", "public class J { public int a = 1; public int b = 2; }"),
             ("a.kt", "fun g(j: J) = j.a + j.b"),
         ],
-        outcome: Outcome::Pending("adds field b"),
+        outcome: Outcome::Noted("comes under a new name"),
     },
 ];

@@ -1,10 +1,8 @@
 //! What takes a new name: a reshaped class whose objects can be made again, or that holds nothing.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
-use crate::jvm::classes::fields::{
-    self, is_derived, Families, Rewritten, GENERATED_MARK, STATE_FIELD,
-};
+use crate::jvm::classes::fields::{self, is_derived, Families, Rewritten, STATE_FIELD};
 use crate::jvm::classes::hold::classes_of;
 use crate::jvm::classes::jar::{class_name, Entries};
 use crate::jvm::classes::parse::{Class, Member, ACC_ENUM, ACC_FINAL, ACC_STATIC};
@@ -12,31 +10,29 @@ use crate::jvm::classes::version::{current_renames, rename_all, source_name, Ren
 
 const CONTRIBUTIONS_FILE: &str = "intellij-svelte-dev.json";
 
-/// Why `class` holds something a class of another name would not: what its objects hold. What
-/// the class itself holds is never a reason: the new class runs its static initializer, so each of
-/// its static fields starts over, and [`restarted`] names them for the console. `is_static_only`
-/// asks for what the class itself holds, and not its instances.
-fn state(class: &Class, is_static_only: bool) -> Option<&str> {
-    // Living objects hold an enum's constants, which a new class would make again as others
+/// What the living objects of `class` hold that a class of another name starts over: its instance
+/// fields, the values the rewrite moved into its one holder, and an enum's constants. None of it
+/// holds the class back: the old objects keep the old class, and what makes objects from now on
+/// makes them with the new one, so [`restarted`] and this are told to the developer instead.
+pub(super) fn lost_state(class: &Class) -> Vec<&str> {
     let is_enum = class.shape.access & ACC_ENUM != 0;
     if is_enum {
         return class
             .shape
             .members
             .iter()
-            .find(|(member, access)| *access & ACC_ENUM != 0 && !member.descriptor.starts_with('('))
-            .map(|(member, _)| member.name.as_str());
-    }
-    if is_static_only {
-        return None;
+            .filter(|(member, access)| {
+                *access & ACC_ENUM != 0 && !member.descriptor.starts_with('(')
+            })
+            .map(|(member, _)| member.name.as_str())
+            .collect();
     }
     let moved = class
         .declared
         .iter()
         .flatten()
-        .map(|(member, _)| member.name.as_str())
-        .next();
-    let kept = class.shape.members.iter().find_map(|(member, access)| {
+        .map(|(member, _)| member.name.as_str());
+    let kept = class.shape.members.iter().filter_map(|(member, access)| {
         // The one field the rewrite adds holds only what `declared` lists
         let is_skipped = member.name == STATE_FIELD
             || member.descriptor.starts_with('(')
@@ -44,7 +40,7 @@ fn state(class: &Class, is_static_only: bool) -> Option<&str> {
             || is_derived(&member.name, &member.descriptor);
         (!is_skipped).then_some(member.name.as_str())
     });
-    kept.or(moved)
+    kept.chain(moved).collect()
 }
 
 /// The static fields of `class` whose values start over when it comes under a new name: all but
@@ -86,26 +82,6 @@ fn outermost(name: &str) -> &str {
     source.split_once('$').map_or(source, |(outer, _)| outer)
 }
 
-/// The field that keeps `name` from coming under a new name: one it holds, or a static one of a
-/// class nested with it, which moves with it.
-pub(super) fn kept_by<'a>(
-    name: &str,
-    running: &'a BTreeMap<&str, Class>,
-    renewable: &BTreeSet<String>,
-) -> Option<&'a str> {
-    let moved = outermost(name);
-    // A class a contribution names is made again with the new name, so what its objects hold
-    // starts over, as it does when the contribution registers again
-    if renewable.contains(moved) {
-        return None;
-    }
-    running
-        .iter()
-        // What the rewrite wrote holds nothing of the plugin's
-        .filter(|(found, _)| outermost(found) == moved && !found.contains(GENERATED_MARK))
-        .find_map(|(found, class)| state(class, *found != name))
-}
-
 /// The rebuilt jar as it would be handed over: renamed, and for a development run that holds
 /// state in one field, rewritten against what runs.
 fn candidate(
@@ -132,7 +108,6 @@ fn candidate(
 pub(super) fn versioned(
     running: &Entries,
     built: &Entries,
-    renewable: &BTreeSet<String>,
     is_hot_fields: bool,
 ) -> (Rewritten, Renames) {
     let old = classes_of(running);
@@ -143,10 +118,8 @@ pub(super) fn versioned(
             .iter()
             .filter(|(name, class)| {
                 let is_blocked = candidate.blocked.contains_key(**name);
-                let is_reshaped = old
-                    .get(*name)
-                    .is_some_and(|before| before.shape != class.shape || is_blocked);
-                is_reshaped && kept_by(name, &old, renewable).is_none()
+                old.get(*name)
+                    .is_some_and(|before| before.shape != class.shape || is_blocked)
             })
             .map(|(name, _)| (*name).to_owned())
             .collect();

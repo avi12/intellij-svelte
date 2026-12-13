@@ -36,13 +36,6 @@ fn replay(kotlinc: &Kotlinc, case: &Case) -> Result<(), String> {
             ))
         }
         Outcome::Live | Outcome::Noted(_) => Err(format!("held for a restart: {:#?}", found.held)),
-        Outcome::Pending(text) => {
-            let is_said = found.held.values().any(|why| why.contains(text));
-            let said = format!("{:#?}", found.held);
-            is_said
-                .then_some(())
-                .ok_or(format!("expected a hold saying {text:?}, got {said}"))
-        }
     }
 }
 

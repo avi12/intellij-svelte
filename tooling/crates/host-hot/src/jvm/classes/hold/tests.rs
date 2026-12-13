@@ -1,6 +1,6 @@
 use crate::jvm::classes::fields;
 use crate::jvm::classes::fixture::{class_file, Source, CONSTANT};
-use crate::jvm::classes::hold::rename::{kept_by, restarted};
+use crate::jvm::classes::hold::rename::{lost_state, restarted};
 use crate::jvm::classes::hold::*;
 use crate::jvm::classes::parse::{Class, Member, ACC_FINAL, ACC_PRIVATE, ACC_STATIC};
 
@@ -35,20 +35,22 @@ fn jar(sources: &[Source]) -> Entries {
 }
 
 #[test]
-fn a_reshaped_class_waits_while_an_unrelated_body_change_is_swapped() {
+fn a_reshaped_class_with_state_comes_under_a_new_name_and_the_note_names_its_field() {
     let running = jar(&[stateful(&["a"], 1), class("p/B", &["b"], &[], 1)]);
     let built = jar(&[stateful(&["a", "more"], 1), class("p/B", &["b"], &[], 2)]);
     let found = split(&running, &built, false);
-    let reason = "adds method more, and a new class would lose what its field cache holds";
-    let held = BTreeMap::from([("p.A".to_owned(), reason.to_owned())]);
-    assert_eq!(found.held, held);
-    assert_eq!(found.swapped, 1);
+    assert!(found.held.is_empty());
+    assert_eq!(found.renewed["p.A"], "p.A$$v1");
+    assert!(found
+        .notes
+        .iter()
+        .any(|note| note.contains("keep the old class") && note.contains("cache")));
     assert_eq!(found.merged.get("p/A.class"), running.get("p/A.class"));
     assert_eq!(found.merged.get("p/B.class"), built.get("p/B.class"));
 }
 
 #[test]
-fn what_needs_something_the_running_jvm_lacks_waits_too_and_so_does_its_caller() {
+fn what_a_reshaped_class_gains_reaches_its_callers_under_the_new_name() {
     let running = jar(&[
         stateful(&["a"], 1),
         class("p/B", &["b"], &[], 1),
@@ -62,15 +64,9 @@ fn what_needs_something_the_running_jvm_lacks_waits_too_and_so_does_its_caller()
         class("p/E", &["e"], &[("p/A", "more")], 1),
     ]);
     let found = split(&running, &built, false);
-    let held: Vec<&str> = found.held.keys().map(String::as_str).collect();
-    assert_eq!(held, ["p.A", "p.B", "p.D", "p.E"]);
-    assert_eq!(
-        found.held["p.B"],
-        "calls A.more, which the running IDE lacks"
-    );
-    assert_eq!(found.held["p.D"], "uses E, which the running IDE lacks");
-    assert_eq!(found.swapped, 1);
-    assert!(!found.merged.contains_key("p/E.class"));
+    assert!(found.held.is_empty(), "{:?}", found.held);
+    assert_eq!(found.renewed["p.A"], "p.A$$v1");
+    assert!(found.merged.contains_key("p/E.class"));
 }
 
 #[test]
@@ -138,11 +134,16 @@ fn a_class_with_state_that_a_contribution_names_comes_under_a_new_name() {
 }
 
 #[test]
-fn a_class_with_state_that_no_contribution_names_still_waits() {
+fn a_class_with_state_that_no_contribution_names_comes_under_a_new_name_and_keeps_living_objects() {
     let xml = "<applicationService serviceImplementation=\"p.Other\"/>";
     let running = with_contribution(jar(&[stateful(&["a"], 1)]), xml);
     let built = with_contribution(jar(&[stateful(&["a", "more"], 1)]), xml);
-    assert!(split(&running, &built, false).held.contains_key("p.A"));
+    let found = split(&running, &built, false);
+    assert!(found.held.is_empty());
+    assert!(found
+        .notes
+        .iter()
+        .any(|note| note.contains("keep the old class")));
 }
 
 const INLINED: u16 = ACC_STATIC | ACC_FINAL | CONSTANT;
@@ -280,9 +281,9 @@ fn static_state_holds_nothing_and_only_what_is_no_singleton_starts_over() {
         ),
         ("p/I$$v1$Companion", with_member("count", "I", ACC_PRIVATE)),
     ]);
-    assert_eq!(kept_by("p/I$$v1", &running, &BTreeSet::new()), None);
+    assert_eq!(lost_state(&running["p/I$$v1"]), Vec::<&str>::new());
     running.insert("p/I$$v1", with_member("shared", "Lp/Other;", own));
-    assert_eq!(kept_by("p/I$$v1", &running, &BTreeSet::new()), None);
+    assert_eq!(lost_state(&running["p/I$$v1"]), Vec::<&str>::new());
     assert_eq!(restarted("p/I$$v1", &running["p/I$$v1"]), ["shared"]);
 }
 
@@ -303,7 +304,7 @@ fn a_lazy_delegate_and_the_array_of_delegated_properties_hold_nothing_a_new_clas
         ("$$delegatedProperties0123456789abcdef", array, own),
     ] {
         let running = BTreeMap::from([("p/A", with_member(name, descriptor, access))]);
-        assert_eq!(kept_by("p/A", &running, &BTreeSet::new()), None, "{name}");
+        assert_eq!(lost_state(&running["p/A"]), Vec::<&str>::new(), "{name}");
     }
 }
 
@@ -318,7 +319,7 @@ fn a_static_delegate_that_keeps_a_value_of_its_own_starts_over() {
             own,
         ),
     )]);
-    assert_eq!(kept_by("p/A", &running, &BTreeSet::new()), None);
+    assert_eq!(lost_state(&running["p/A"]), Vec::<&str>::new());
     assert_eq!(restarted("p/A", &running["p/A"]), ["level$delegate"]);
 }
 

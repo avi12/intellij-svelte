@@ -9,7 +9,7 @@ macro_rules! pair {
     };
 }
 
-/// One file before and after, which the JVM cannot take: the reason is in the hold.
+/// One file before and after, which comes under a new name: the note says its objects start over.
 macro_rules! pending {
     ($name:expr, $before:expr, $after:expr) => {
         Case {
@@ -17,7 +17,7 @@ macro_rules! pending {
             platform: &[],
             before: &[("a.kt", $before)],
             after: &[("a.kt", $after)],
-            outcome: Outcome::Pending("an enum, whose constants the class initializer makes once"),
+            outcome: Outcome::Noted("comes under a new name"),
         }
     };
 }
@@ -59,7 +59,7 @@ pub(super) const MATRIX: &[Case] = &[
         platform: &[],
         before: &[("a.kt", "class C(val a: Int)")],
         after: &[("a.kt", "class C(val a: Int) { companion object { fun of(a: Int) = C(a) } }")],
-        outcome: Outcome::Pending("adds field Companion"),
+        outcome: Outcome::Noted("comes under a new name"),
     },
     pair!("constructors: a constructor goes private", "class C(val a: Int)", "class C private constructor(val a: Int) { fun twin() = C(a) }"),
     // Data classes
