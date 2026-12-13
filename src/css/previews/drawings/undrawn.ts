@@ -1,4 +1,6 @@
-const XUL = "A XUL layout of old Firefox; it has no look a drawing could stand for";
+import { XUL_DISPLAYS } from "#src/css/previews/drawings/vendor.js";
+
+const XUL = "A XUL layout of old Firefox, not the CSS value of the same name; it has no look a drawing could stand for";
 const MODIFIER = "A modifier written before an alignment, not a value of its own";
 const NEEDS_ARGUMENTS = "Written as a function, so there is no keyword picture";
 
@@ -7,19 +9,7 @@ const NEEDS_ARGUMENTS = "Written as a function, so there is no keyword picture";
  * each drawn or named here, so a new keyword in the catalog never goes without a picture unnoticed.
  */
 export const UNDRAWN: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map([
-  [
-    "display",
-    new Map([
-      ["-moz-deck", XUL],
-      ["-moz-grid-group", XUL],
-      ["-moz-grid-line", XUL],
-      ["-moz-groupbox", XUL],
-      ["-moz-inline-stack", XUL],
-      ["-moz-marker", XUL],
-      ["-moz-popup", XUL],
-      ["-moz-stack", XUL]
-    ])
-  ],
+  ["display", new Map(XUL_DISPLAYS.map(value => [value, XUL]))],
   ["position", new Map([["-ms-page", "Only Internet Explorer's paged media took it; it has no defined look"]])],
   [
     "justify-content",

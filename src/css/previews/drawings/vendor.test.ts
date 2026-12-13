@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { CURSORS } from "#src/css/previews/drawings/cursors.js";
-import { drawingOf, VENDOR_PREFIXES, withoutVendorPrefix } from "#src/css/previews/drawings/vendor.js";
+import { DISPLAYS } from "#src/css/previews/drawings/display.js";
+import { drawingOf, VENDOR_PREFIXES, withoutVendorPrefix, XUL_DISPLAYS } from "#src/css/previews/drawings/vendor.js";
 
 test("every vendor prefix comes off, and a value without one stays", () => {
   for (const prefix of VENDOR_PREFIXES) {
@@ -44,4 +45,34 @@ test("the Kotlin host strips the same prefixes", () => {
   );
   const listed = [...(source.match(/listOf\(([^)]*)\)/u)?.[1] ?? "").matchAll(/"([^"]+)"/gu)].map(match => match[1]);
   assert.deepEqual(listed, [...VENDOR_PREFIXES]);
+});
+
+test("a XUL display is not the CSS value of the same name", () => {
+  const grid = DISPLAYS.get("grid");
+  assert.ok(grid !== undefined);
+  assert.equal(
+    drawingOf({
+      drawings: DISPLAYS,
+      value: "grid"
+    }),
+    grid
+  );
+  for (const value of XUL_DISPLAYS) {
+    assert.equal(
+      drawingOf({
+        drawings: DISPLAYS,
+        value
+      }),
+      undefined,
+      value
+    );
+  }
+  // The old flexbox spellings are real aliases of flex, and stay drawn
+  assert.equal(
+    drawingOf({
+      drawings: DISPLAYS,
+      value: "-moz-box"
+    }),
+    DISPLAYS.get("flex")
+  );
 });
