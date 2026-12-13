@@ -290,6 +290,11 @@ fn a_lazy_delegate_and_the_array_of_delegated_properties_hold_nothing_a_new_clas
     for (name, descriptor, access) in [
         ("all$delegate", lazy, own),
         ("cache$delegate", lazy, ACC_PRIVATE | ACC_FINAL),
+        (
+            "rules$delegate",
+            "Lcom/avi12/intellijsvelte/p_next_1f83d942/ide/DerivedSetting;",
+            own,
+        ),
         ("$$delegatedProperties", array, own),
         ("$$delegatedProperties0123456789abcdef", array, own),
     ] {

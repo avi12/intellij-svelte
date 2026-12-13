@@ -37,6 +37,12 @@ pub(super) const fn live(
     }
 }
 
+/// The host's `HostSettings.derived` delegate: a cache of a value read from the settings.
+const DERIVED_SETTING: &str = "package com.avi12.intellijsvelte.ide
+class DerivedSetting<V>(private val compute: () -> V) {
+ @Volatile private var cached: V? = null
+ operator fun getValue(owner: Any?, property: kotlin.reflect.KProperty<*>): V = cached ?: compute().also { cached = it } }";
+
 pub(super) const CASES: &[Case] = &[
     live(
         "a body changes",
@@ -157,6 +163,26 @@ fun use(d: D) = d.a + d.b")],
  fun f() = all.size } }",
         )],
         &[("a.kt", "class R { companion object { fun f() = 1 } }")],
+    ),
+    live(
+        "a companion with a settings-derived property loses its array of delegated properties",
+        &[
+            ("setting.kt", DERIVED_SETTING),
+            (
+                "a.kt",
+                "class R { companion object { val all: List<Int> by com.avi12.intellijsvelte.ide.DerivedSetting { listOf(1) }
+ val size by lazy { 1 }
+ fun f() = all.size + size } }",
+            ),
+        ],
+        &[
+            ("setting.kt", DERIVED_SETTING),
+            (
+                "a.kt",
+                "class R { companion object { val all: List<Int> by com.avi12.intellijsvelte.ide.DerivedSetting { listOf(2) }
+ fun f() = all.size } }",
+            ),
+        ],
     ),
     live(
         "a lazy property of a companion becomes a plain one",

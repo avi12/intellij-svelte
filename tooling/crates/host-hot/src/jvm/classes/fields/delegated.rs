@@ -17,12 +17,26 @@ pub(super) const ARRAY: &str = "$$delegatedProperties";
 const LAZY_SUFFIX: &str = "$delegate";
 /// The type of a `by lazy` delegate field.
 const LAZY_TYPE: &str = "Lkotlin/Lazy;";
+/// Where the type of the host's `HostSettings.derived` delegate starts, before the package a
+/// plugin's copy of the host moves it to.
+const HOST_TYPE_PREFIX: &str = "Lcom/avi12/intellijsvelte/";
+/// Where the type of the host's `HostSettings.derived` delegate ends: a cache of a value read
+/// from the settings, which computes it again on the first read.
+const DERIVED_SETTING_SUFFIX: &str = "/ide/DerivedSetting;";
+
+/// Whether a delegate of this type only caches what it computes on the first read.
+fn is_recomputed(descriptor: &str) -> bool {
+    descriptor == LAZY_TYPE
+        || (descriptor.starts_with(HOST_TYPE_PREFIX)
+            && descriptor.ends_with(DERIVED_SETTING_SUFFIX))
+}
 
 /// Whether a field holds only what the next class derives again: the array of delegated
-/// properties (named after the class once versioned), or a `by lazy` delegate, which computes its
-/// value on the first read. A delegate of another type may keep a value of its own.
+/// properties (named after the class once versioned), or a `by lazy` or `HostSettings.derived`
+/// delegate, which computes its value on the first read. A delegate of another type may keep a
+/// value of its own.
 pub(in crate::jvm::classes) fn is_derived(name: &str, descriptor: &str) -> bool {
-    name.starts_with(ARRAY) || (name.ends_with(LAZY_SUFFIX) && descriptor == LAZY_TYPE)
+    name.starts_with(ARRAY) || (name.ends_with(LAZY_SUFFIX) && is_recomputed(descriptor))
 }
 
 /// Every text of a class's constant pool, in order.
