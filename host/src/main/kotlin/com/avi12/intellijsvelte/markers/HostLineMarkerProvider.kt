@@ -11,11 +11,9 @@ import com.intellij.codeInsight.daemon.LineMarkerProvider
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
-import com.intellij.openapi.editor.markup.GutterIconRenderer
 import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
-import javax.swing.Icon
 
 /**
  * The gutter icons of the app's providers, for files of any language. They are given in the slow pass, which the
@@ -78,23 +76,4 @@ class HostLineMarkerProvider :
     val name = mark.accessibleName ?: targets.joinToString { it.path.substringAfterLast('/') }
     return HostLineMarkerInfo(element, TextRange(offset, offset + 1), icon, renderer, name)
   }
-}
-
-/** A line marker drawn by the app's one gutter renderer, so its click, menu, popup and alignment are the app's. */
-private class HostLineMarkerInfo(
-  element: PsiElement,
-  range: TextRange,
-  icon: Icon,
-  private val renderer: HostGutterIcon,
-  name: String
-) : LineMarkerInfo<PsiElement>(
-    element,
-    range,
-    icon,
-    renderer.tooltipText?.let { text -> { _: PsiElement -> text } },
-    null,
-    renderer.alignment,
-    { name }
-  ) {
-  override fun createGutterRenderer(): GutterIconRenderer = renderer
 }
