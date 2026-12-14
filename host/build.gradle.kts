@@ -100,8 +100,9 @@ kotlin {
   sourceSets.named(if (isDevelopmentRun) "main" else "test") { kotlin.srcDir("src/hot/kotlin") }
 
   // A source that needs a bundled plugin compiles only in a build that declares the plugin: `src/css` is what a
-  // references provider with `isCssUsage` asks for, `src/json` what a `<name>.json-schema.ts` does, `src/coverage`
-  // what a `.run.ts` with `coverage` does (a platform module, which the IDE's own jars already put on the classpath)
+  // references provider with `isCssUsage` asks for, `src/json` what a `<name>.json-schema.ts` does, `src/mcp` what a
+  // `<name>.language-model-tool.ts` does (the MCP server plugin), `src/coverage` what a `.run.ts` with `coverage` does
+  // (a platform module, which the IDE's own jars already put on the classpath)
   val bundled =
     providers
       .gradleProperty("bundledPlugins")
@@ -112,6 +113,7 @@ kotlin {
     mapOf(
       "com.intellij.css" to "src/css/kotlin",
       "com.intellij.modules.json" to "src/json/kotlin",
+      "com.intellij.mcpServer" to "src/mcp/kotlin",
       coverageModule to "src/coverage/kotlin"
     )
   pluginSources.filterKeys { it in bundled }.values.forEach { folder -> sourceSets.main { kotlin.srcDir(folder) } }
@@ -251,6 +253,7 @@ detekt {
     "src/hot/kotlin",
     "src/css/kotlin",
     "src/json/kotlin",
+    "src/mcp/kotlin",
     "src/coverage/kotlin",
     "src/jcef/kotlin",
     "src/nojcef/kotlin",
