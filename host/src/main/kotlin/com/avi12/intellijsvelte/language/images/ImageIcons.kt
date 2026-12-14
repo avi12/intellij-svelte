@@ -67,7 +67,10 @@ internal object ImageIcons {
       }
     }.getOrNull() ?: NoDrawing
 
-  private fun vector(svg: String): Drawing? = parsedSvg(svg)?.let { VectorDrawing(svg, it) }
+  private fun vector(svg: String): Drawing? {
+    val typeset = svgWithIdeFont(svg, uiFontFamily())
+    return parsedSvg(typeset)?.let { VectorDrawing(typeset, it) }
+  }
 
   // A picture is what its bytes are: a `{ png }` that holds an SVG is drawn as one
   private fun bitmap(base64: String): Drawing? {
