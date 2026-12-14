@@ -71,7 +71,7 @@ test("writes a platform package npm installs only where it runs", () => {
   });
   const manifest: unknown = JSON.parse(readFileSync(path.join(directory, "package.json"), "utf8"));
   assert.partialDeepStrictEqual(manifest, {
-    name: "@intellij-svelte/linux-arm64",
+    name: "intellij-svelte-linux-arm64",
     version: "1.2.3",
     os: ["linux"],
     cpu: ["arm64"],
@@ -90,7 +90,7 @@ test("names the platform packages in the published manifest only", () => {
   assert.partialDeepStrictEqual(published, {
     name: "intellij-svelte",
     optionalDependencies: {
-      "@intellij-svelte/win32-x64": "1.2.3"
+      "intellij-svelte-win32-x64": "1.2.3"
     }
   });
 });
