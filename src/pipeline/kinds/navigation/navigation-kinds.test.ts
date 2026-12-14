@@ -6,10 +6,11 @@ import type { ExtensionPoint } from "#src/metadata/model.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKind } from "#src/pipeline/kinds/definition.js";
 import { COLOR_MARKER_CLASS, COLORS_PROPERTY, colorsKind } from "#src/pipeline/kinds/language/insight/colors.js";
+import { generatedClass } from "#src/shims/kotlin.js";
 import { splitForDevelopment } from "#src/toolchain/descriptor/descriptor.js";
 
 import { NAVIGATION_KINDS } from "./navigation-kinds.ts";
-import { SEARCH_FACTORY_CLASS, SEARCH_PROPERTY, searchKind } from "./search.ts";
+import { SEARCH_PROPERTY, searchKind } from "./search.ts";
 import {
   BREADCRUMB_LANGUAGES_CLASS,
   BREADCRUMBS_CLASS,
@@ -24,6 +25,8 @@ import {
   SYMBOLS_PROPERTY,
   symbolsKind
 } from "./symbols.ts";
+
+const GENERATED = generatedClass("").slice(0, -1);
 
 const CONFIG = configSchema.parse({
   manifest: {
@@ -89,7 +92,8 @@ const POINTS = new Map(
     "gotoClassContributor",
     "gotoSymbolContributor",
     "gotoFileContributor",
-    "searchEverywhereContributor"
+    "searchEverywhere.itemsProviderFactory",
+    "searchEverywhere.tabFactory"
   ].map(short => {
     const point: ExtensionPoint = {
       name: `com.intellij.${short}`,
@@ -118,7 +122,7 @@ test("each kind is named by its file and registers its own host classes", async 
     ["structure", [STRUCTURE_FACTORY_CLASS, BREADCRUMBS_CLASS, BREADCRUMB_LANGUAGES_CLASS]],
     ["colors", [COLOR_MARKER_CLASS]],
     ["symbols", [GOTO_CLASS_CONTRIBUTOR_CLASS, GOTO_SYMBOL_CONTRIBUTOR_CLASS, GOTO_FILE_CONTRIBUTOR_CLASS]],
-    ["search", [SEARCH_FACTORY_CLASS]]
+    ["search", ["generated.NotesSearchItemsProviderFactory", "generated.NotesSearchTabFactory"]]
   ]);
   const properties = new Map([
     ["structure", STRUCTURE_PROPERTY],
@@ -246,7 +250,7 @@ test("a structure provider's languages are what the Structure tool window finds 
   assert.match((markdown.pluginXml.extensions ?? []).join("\n"), /language="Markdown"/u);
 });
 
-test("a search tab is titled by its file, and a plugin has only one", async () => {
+test("a search tab is titled by its file, and each search entrypoint is a tab of its own", async () => {
   const kind = bindKind(searchKind);
   const { hostProperties } = await plan({
     kind,
@@ -256,14 +260,27 @@ test("a search tab is titled by its file, and a plugin has only one", async () =
     names: ["api-docs"]
   });
   assert.match(hostProperties?.[kind.kind] ?? "", /"title":"Api docs"/u);
-  await assert.rejects(
-    plan({
-      kind,
-      options: {
-        run
-      },
-      names: ["docs", "tickets"]
-    }),
-    /one Search Everywhere tab/u
-  );
+  const two = await plan({
+    kind,
+    options: {
+      run
+    },
+    names: ["docs", "tickets"]
+  });
+  const xml = (two.pluginXml.extensions ?? []).join("\n");
+  for (const tab of ["Docs", "Tickets"]) {
+    assert.ok(
+      xml.includes(
+        `<searchEverywhere.itemsProviderFactory implementation="${GENERATED}.${tab}SearchItemsProviderFactory"/>`
+      ),
+      tab
+    );
+    assert.ok(xml.includes(`<searchEverywhere.tabFactory implementation="${GENERATED}.${tab}SearchTabFactory"/>`), tab);
+  }
+
+  const classes = Object.entries(two.hostFiles);
+  assert.equal(classes.length, 4);
+  const tickets = classes.find(([path]) => path.endsWith("TicketsSearchTabFactory.kt"))?.[1];
+  assert.ok(tickets && "content" in tickets);
+  assert.ok(tickets.content.includes('class TicketsSearchTabFactory : HostSearchTabFactory("tickets")'));
 });
