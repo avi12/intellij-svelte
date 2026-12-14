@@ -18,6 +18,7 @@ internal enum class LanguageKind(
   val messageType: String
 ) {
   DIAGNOSTICS("diagnostics", MessageType.DIAGNOSE),
+  HIGHLIGHTING("highlighting", MessageType.HIGHLIGHTING),
   INLAYS("inlays", MessageType.INLAYS),
   PREVIEWS("previews", MessageType.PREVIEWS),
   COMPLETION("completion", MessageType.COMPLETE),

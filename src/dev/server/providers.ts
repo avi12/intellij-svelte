@@ -15,6 +15,7 @@ import { surroundFeature } from "#src/app/features/language/editing/surround.js"
 import { templateFunctionsFeature } from "#src/app/features/language/editing/template-functions.js";
 import { typingFeature } from "#src/app/features/language/editing/typing.js";
 import { hierarchyFeature } from "#src/app/features/language/hierarchy.js";
+import { highlightingFeature } from "#src/app/features/language/highlighting.js";
 import { hoverFeature } from "#src/app/features/language/hover.js";
 import { intentionsFeature } from "#src/app/features/language/intentions.js";
 import { bannerFeature } from "#src/app/features/language/markers/banner.js";
@@ -100,6 +101,7 @@ function table<Options>({
 /** One table per language kind, under the name of its files' second extension, which is mostly what they export. */
 const TABLES = {
   diagnostics: table({ feature: diagnosticsFeature }),
+  highlighting: table({ feature: highlightingFeature }),
   inlays: table({ feature: inlaysFeature }),
   previews: table({
     feature: previewsFeature,

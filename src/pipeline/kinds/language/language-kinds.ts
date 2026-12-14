@@ -10,6 +10,7 @@ import { inlineCompletionKind } from "./completion/inline-completion.ts";
 import { intentionsKind } from "./completion/intentions.ts";
 import { codeVisionKind } from "./insight/code-vision.ts";
 import { diagnosticsKind } from "./insight/diagnostics.ts";
+import { highlightingKind } from "./insight/highlighting.ts";
 import { hoverKind } from "./insight/hover.ts";
 import { inlaysKind } from "./insight/inlays.ts";
 import { previewsKind } from "./insight/previews.ts";
@@ -19,6 +20,7 @@ import { signatureHelpKind } from "./insight/signature-help.ts";
 /** The language-feature kinds, which `KINDS` lists together: each is a provider over the text of the files it covers. */
 export const LANGUAGE_KINDS: readonly EntrypointKind[] = [
   bindKind(diagnosticsKind),
+  bindKind(highlightingKind),
   bindKind(inlaysKind),
   bindKind(previewsKind),
   bindKind(completionKind),

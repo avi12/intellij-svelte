@@ -74,7 +74,8 @@ private fun themeColor(name: String): Color? {
     ?: UIManager.getColor(name)
 }
 
-private fun currentContext() = ColorContext(IdeAppearance.isDark, ::themeColor)
+/** What a colour expression resolves against now: the IDE's light or dark side and its colours by name. */
+internal fun currentContext() = ColorContext(IdeAppearance.isDark, ::themeColor)
 
 /**
  * The colour [value] spells, as one that is worked out again each time it is painted, so a highlighter follows the

@@ -88,6 +88,7 @@ test("the language kinds are the providers, each named by its file", () => {
     LANGUAGE_KINDS.map(kind => kind.kind),
     [
       diagnosticsKind.kind,
+      "highlighting",
       inlaysKind.kind,
       "previews",
       completionKind.kind,

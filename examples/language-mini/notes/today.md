@@ -10,3 +10,10 @@ Ctrl+click the link
 ## Later
 
 Fold this section from the gutter
+
+- [x] buy seeds for @dana
+- [ ] plant them
+
+## Later
+
+This heading repeats the one above: Alt+Enter renames it or moves it to ideas
