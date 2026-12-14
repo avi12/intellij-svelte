@@ -123,7 +123,7 @@ fn follow(
 /// Waits for the program the run was handed to, which is no child of this process: the input
 /// the run was started with is what ends it.
 fn wait_for(
-    latest: u32,
+    mut latest: u32,
     events: &Receiver<Event>,
     mut first: Running,
     chain: Option<&Chain>,
@@ -138,6 +138,12 @@ fn wait_for(
             Ok(Event::Edited) | Err(RecvTimeoutError::Timeout) => {}
         }
         if !is_alive(latest) {
+            // The latest handed the run on in turn: it named the next before it left
+            let current = chain.and_then(Chain::current);
+            if let Some(next) = successor_of(latest, current) {
+                latest = next;
+                continue;
+            }
             let code = chain.and_then(Chain::code);
             chain.inspect(|chain| chain.clear());
             // A latest program that was killed leaves no code: unless the input ended, the run
@@ -149,6 +155,11 @@ fn wait_for(
             });
         }
     }
+}
+
+/// The program a gone `latest` handed the run to, if it named another before it left.
+fn successor_of(latest: u32, current: Option<u32>) -> Option<u32> {
+    current.filter(|&named| named != latest)
 }
 
 /// Runs the server until it ends, or the input does. `cargo` builds a package and says whether it
@@ -268,4 +279,16 @@ fn drive(
         }
     }
     server.stop().map(exit_code)
+}
+
+#[cfg(test)]
+mod successor_tests {
+    use crate::session::successor_of;
+
+    #[test]
+    fn a_program_that_handed_over_again_is_followed_not_taken_for_killed() {
+        assert_eq!(successor_of(5, Some(6)), Some(6));
+        assert_eq!(successor_of(5, Some(5)), None);
+        assert_eq!(successor_of(5, None), None);
+    }
 }
