@@ -2,6 +2,7 @@ import { bindKind } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKind } from "#src/pipeline/kinds/definition.js";
 
 import { codeStyleKind } from "./code-style.ts";
+import { editorActionsKind } from "./editor-actions.ts";
 import { formatterKind } from "./formatter.ts";
 import { refactoringKind } from "./refactoring/refactoring.ts";
 import { renameKind } from "./refactoring/rename.ts";
@@ -19,5 +20,6 @@ export const EDITING_KINDS: readonly EntrypointKind[] = [
   bindKind(refactoringKind),
   bindKind(formatterKind),
   bindKind(codeStyleKind),
-  bindKind(typingKind)
+  bindKind(typingKind),
+  bindKind(editorActionsKind)
 ];

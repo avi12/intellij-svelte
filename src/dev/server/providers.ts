@@ -7,6 +7,7 @@ import { codeVisionFeature } from "#src/app/features/language/code-vision.js";
 import { completionFeature } from "#src/app/features/language/completion/completion.js";
 import { inlineCompletionFeature } from "#src/app/features/language/completion/inline-completion.js";
 import { diagnosticsFeature } from "#src/app/features/language/diagnostics.js";
+import { editorActionsFeature } from "#src/app/features/language/editing/editor-actions.js";
 import { formatterFeature } from "#src/app/features/language/editing/formatter.js";
 import { postfixFeature } from "#src/app/features/language/editing/postfix.js";
 import { refactoringFeature } from "#src/app/features/language/editing/refactoring.js";
@@ -181,6 +182,11 @@ const TABLES = {
   vcs: table({
     feature: vcsFeature,
     shape: vcsOptionsSchema
+  }),
+  "editor-actions": table({
+    feature: editorActionsFeature,
+    exportName: "editorActions",
+    shape: z.looseObject({ filePatterns: z.array(z.string()) })
   }),
   typing: table({
     feature: typingFeature,

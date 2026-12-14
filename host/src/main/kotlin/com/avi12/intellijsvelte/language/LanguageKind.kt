@@ -43,6 +43,7 @@ internal enum class LanguageKind(
   VCS("vcs", MessageType.VCS_CHANGES),
   BUILD_SYSTEM("buildsystem", MessageType.RESOLVE_BUILD_PROJECT),
   TYPING("typing", MessageType.TYPED),
+  EDITOR_ACTIONS("editorActions", MessageType.EDITOR_RANGES),
   ICONS("icons", MessageType.FILE_ICON),
   SIGNATURE_HELP("signatureHelp", MessageType.SIGNATURE_HELP),
   CODE_VISION("codeVision", MessageType.CODE_VISION),
