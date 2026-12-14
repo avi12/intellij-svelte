@@ -44,7 +44,7 @@ internal class DiagnosticsService(
           val extras = mapOf(Field.OPTIONS to values)
           NodeQuery
             .request(project, MessageType.DIAGNOSE, snapshot.toRequest(spec.provider, null, extras))
-            .thenApply { Diagnostic.parseAll(it, snapshot.text.length) }
+            .thenApply { Diagnostic.parseAll(it, AskedDocument(snapshot.path, snapshot.text.length)) }
         }
       }
     val deadline = System.currentTimeMillis() + timeoutMs

@@ -103,7 +103,7 @@ class HostInspection :
     val provider = spec ?: return ProblemDescriptor.EMPTY_ARRAY
     val snapshot =
       ReadAction.computeBlocking<DocumentSnapshot?, RuntimeException> {
-        val virtualFile = file.virtualFile?.takeIf { provider.covers(it.name) }
+        val virtualFile = file.virtualFile?.takeIf { provider.covers(it.path) }
         val document = file.viewProvider.document
         virtualFile?.let { covered -> document?.let { DocumentSnapshot.of(covered, it) } }
       } ?: return ProblemDescriptor.EMPTY_ARRAY
@@ -131,7 +131,7 @@ class HostInspection :
           file,
           diagnostic.message,
           diagnostic.fixes.map<DiagnosticFix, LocalQuickFix> { TextEditFix(it, version) }.toTypedArray(),
-          highlightTypeOf(diagnostic.severity),
+          diagnostic.tag?.let { highlightTypeOf(it) } ?: highlightTypeOf(diagnostic.severity),
           false,
           TextRange(diagnostic.start, diagnostic.end),
           true,

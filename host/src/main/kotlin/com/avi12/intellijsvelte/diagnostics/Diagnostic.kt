@@ -1,11 +1,11 @@
 package com.avi12.intellijsvelte.diagnostics
 
-import com.avi12.intellijsvelte.documents.TextEdit
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
+import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.wire.Field
 
 /** How serious a problem is, as `DiagnosticSeverity` of `src/protocol/areas/diagnostics.ts` spells it. */
@@ -18,11 +18,20 @@ internal enum class DiagnosticSeverity(
   INFORMATION("information")
 }
 
-/** A way to repair a problem: the replacements, counted in the text the app was asked about. */
-internal data class DiagnosticFix(
-  val title: String,
-  val edits: List<TextEdit>,
-  val isFileWide: Boolean = false
+/** How a problem is drawn beyond its severity, as `DiagnosticTag` spells it; the editor draws one, deprecated first. */
+internal enum class DiagnosticTag(
+  val wireName: String
+) {
+  DEPRECATED("deprecated"),
+  UNUSED("unused")
+}
+
+/** Another place that explains a problem, a link in its tooltip. */
+internal data class RelatedLocation(
+  val path: String,
+  val start: Int,
+  val end: Int,
+  val message: String
 )
 
 /** One problem the app found; a null [severity] is the level its inspection is set to. */
@@ -31,60 +40,55 @@ internal data class Diagnostic(
   val end: Int,
   val message: String,
   val severity: DiagnosticSeverity?,
-  val fixes: List<DiagnosticFix>
+  val fixes: List<DiagnosticFix>,
+  val tag: DiagnosticTag? = null,
+  val related: List<RelatedLocation> = emptyList()
 ) {
   companion object {
-    private const val FILE_SCOPE = "file"
-
     /**
      * Reads the answer to `diagnose`. A problem with no message or a range outside the text is dropped, and so is
-     * a fix whose edits are malformed: the app's answer is never trusted to fit the document.
+     * a fix or a related place that is malformed: the app's answer is never trusted to fit the document.
      */
     fun parseAll(
       answer: JsonValue,
-      textLength: Int
-    ): List<Diagnostic> = answer.itemsOrEmpty().mapNotNull { parse(it, textLength) }
+      asked: AskedDocument
+    ): List<Diagnostic> = answer.itemsOrEmpty().mapNotNull { parse(it, asked) }
 
     private fun parse(
       value: JsonValue,
-      textLength: Int
+      asked: AskedDocument
     ): Diagnostic? {
       val start = value.member(Field.START).intOrNull() ?: return null
       val end = value.member(Field.END).intOrNull() ?: return null
       val message = value.member(Field.MESSAGE).stringOrNull()?.takeIf { it.isNotEmpty() } ?: return null
-      val isInside = start in 0..end && end <= textLength
+      val isInside = start in 0..end && end <= asked.textLength
       if (!isInside) {
         return null
       }
       val severity = value.member(Field.SEVERITY).stringOrNull()
+      val tags = value.member(Field.TAGS).stringsOrEmpty()
       return Diagnostic(
         start,
         end,
         message,
         DiagnosticSeverity.entries.firstOrNull { it.wireName == severity },
-        value.member(Field.FIXES).itemsOrEmpty().mapNotNull { fixOf(it, textLength) }
+        value.member(Field.FIXES).itemsOrEmpty().mapNotNull { DiagnosticFix.of(it, asked) },
+        DiagnosticTag.entries.firstOrNull { it.wireName in tags },
+        value.member(Field.RELATED).itemsOrEmpty().mapNotNull { relatedOf(it, asked) }
       )
     }
 
-    fun fixOf(
+    private fun relatedOf(
       value: JsonValue,
-      textLength: Int
-    ): DiagnosticFix? {
-      val title = value.member(Field.TITLE).stringOrNull()?.takeIf { it.isNotEmpty() } ?: return null
-      val edits = value.member(Field.EDITS).itemsOrEmpty().map { editOf(it, textLength) ?: return null }
-      val isFileWide = value.member(Field.SCOPE).stringOrNull() == FILE_SCOPE
-      return DiagnosticFix(title, edits, isFileWide).takeIf { edits.isNotEmpty() }
-    }
-
-    private fun editOf(
-      value: JsonValue,
-      textLength: Int
-    ): TextEdit? {
+      asked: AskedDocument
+    ): RelatedLocation? {
       val start = value.member(Field.START).intOrNull() ?: return null
       val end = value.member(Field.END).intOrNull() ?: return null
-      val text = value.member(Field.TEXT).stringOrNull() ?: return null
-      val isInside = start in 0..end && end <= textLength
-      return TextEdit(start, end, text.replace("\r\n", "\n").replace('\r', '\n')).takeIf { isInside }
+      val message = value.member(Field.MESSAGE).stringOrNull()?.takeIf { it.isNotEmpty() } ?: return null
+      val path = value.member(Field.PATH).stringOrNull()?.takeIf { it.isNotEmpty() } ?: asked.path
+      val isOwnFile = path == asked.path
+      val isInside = start in 0..end && (!isOwnFile || end <= asked.textLength)
+      return RelatedLocation(path, start, end, message).takeIf { isInside }
     }
   }
 }

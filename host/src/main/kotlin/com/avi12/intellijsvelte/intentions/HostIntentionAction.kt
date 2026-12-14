@@ -1,7 +1,7 @@
 package com.avi12.intellijsvelte.intentions
 
 import com.avi12.intellijsvelte.PRODUCT_NAME
-import com.avi12.intellijsvelte.diagnostics.Diagnostic
+import com.avi12.intellijsvelte.diagnostics.AskedDocument
 import com.avi12.intellijsvelte.diagnostics.DiagnosticFix
 import com.avi12.intellijsvelte.diagnostics.TextEditFix
 import com.avi12.intellijsvelte.json.JsonValue
@@ -26,7 +26,7 @@ internal class OfferedIntentions(
 /**
  * The Alt+Enter entry of the app's intentions. The platform asks [isAvailable] off the UI thread, so this waits for
  * the app there; the first intention the app returned is the entry and the others are its options. Intentions are
- * read from the answer and never trusted to fit the document: see [Diagnostic.fixOf].
+ * read from the answer and never trusted to fit the document: see [DiagnosticFix.of].
  */
 class HostIntentionAction :
   IntentionAction,
@@ -38,7 +38,8 @@ class HostIntentionAction :
 
   override fun getFamilyName(): String = FAMILY
 
-  override fun startInWriteAction(): Boolean = true
+  // Each fix opens its own command, which may edit other files
+  override fun startInWriteAction(): Boolean = false
 
   override fun isAvailable(
     project: Project,
@@ -52,17 +53,15 @@ class HostIntentionAction :
     if (isUnanswerable) {
       return false
     }
-    val specs = LanguageKind.INTENTIONS.covering(project, virtualFile.name)
+    val specs = LanguageKind.INTENTIONS.covering(project, virtualFile.path)
     if (specs.isEmpty()) {
       return false
     }
     val snapshot = DocumentSnapshot.of(virtualFile, document)
     val caret = editor.caretModel.offset.coerceIn(0, snapshot.text.length)
     val answers = specs.map { NodeQuery.ask(project, LanguageKind.INTENTIONS, it, snapshot, caret) }
-    val fixes =
-      answers.flatMap { answer ->
-        NodeQuery.await(answer, TIMEOUT_MS)?.let { parse(it, snapshot.text.length) }.orEmpty()
-      }
+    val asked = AskedDocument(snapshot.path, snapshot.text.length)
+    val fixes = answers.flatMap { answer -> NodeQuery.await(answer, TIMEOUT_MS)?.let { parse(it, asked) }.orEmpty() }
     offered = fixes.takeIf { it.isNotEmpty() }?.let { OfferedIntentions(snapshot.version, it) }
     return offered != null
   }
@@ -94,8 +93,8 @@ class HostIntentionAction :
 
   private fun parse(
     answer: JsonValue,
-    textLength: Int
-  ): List<DiagnosticFix> = answer.itemsOrEmpty().mapNotNull { Diagnostic.fixOf(it, textLength) }
+    asked: AskedDocument
+  ): List<DiagnosticFix> = answer.itemsOrEmpty().mapNotNull { DiagnosticFix.of(it, asked) }
 
   private companion object {
     const val TIMEOUT_MS = 1000L

@@ -3,10 +3,11 @@ import type { DiagnosticsOptions } from "#src/pipeline/kinds/language/insight/di
 import { describeOptions } from "#src/pipeline/kinds/language/insight/inspection-options.js";
 import { DiagnosticsMessageType, diagnosticsSchema } from "#src/protocol/areas/language/insight/diagnostics.js";
 
+import { trackFixCommands } from "./fixes.ts";
 import { createProviderRunner } from "./provider-runner.ts";
 
 /**
- * Answers the host's `diagnose` with the problems a provider finds.
+ * Answers the host's `diagnose` with the problems a provider finds, each fix's `command` kept for `fixCommand`.
  *
  * @param providers - The diagnostics providers, by entrypoint name.
  * @returns The feature `runPlugin` attaches.
@@ -25,14 +26,24 @@ export function diagnosticsFeature(providers: Readonly<Record<string, Pick<Diagn
           provider,
           schema: diagnosticsSchema,
           fallback: [],
-          call: ({ options, run }) =>
-            run({
+          async call({ options, run }) {
+            const toWire = trackFixCommands(`diagnostics:${provider}:${document.path}`);
+            const found = await run({
               ...document,
               options: {
                 ...Object.fromEntries(describeOptions(options).map(({ key, value }) => [key, value])),
                 ...chosen
               }
-            })
+            });
+            return found.map(({ fixes, ...diagnostic }) =>
+              fixes === undefined
+                ? diagnostic
+                : {
+                    ...diagnostic,
+                    fixes: fixes.map(toWire)
+                  }
+            );
+          }
         });
       }
     );

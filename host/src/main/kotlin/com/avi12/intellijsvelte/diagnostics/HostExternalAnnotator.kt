@@ -5,13 +5,17 @@ import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.language.documents.DocumentSnapshot
 import com.avi12.intellijsvelte.language.providers.ProviderSpec
 import com.intellij.codeInsight.daemon.HighlightDisplayKey
+import com.intellij.codeInspection.ProblemHighlightType
 import com.intellij.lang.annotation.AnnotationHolder
 import com.intellij.lang.annotation.ExternalAnnotator
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.components.service
+import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
+import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
+import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.profile.codeInspection.InspectionProjectProfileManager
 import com.intellij.psi.PsiFile
 
@@ -50,7 +54,7 @@ internal class HostExternalAnnotator : ExternalAnnotator<DiagnosticsRequest, Dia
 
   override fun collectInformation(file: PsiFile): DiagnosticsRequest? {
     val virtualFile = file.virtualFile ?: return null
-    val specs = LanguageKind.DIAGNOSTICS.covering(file.project, virtualFile.name)
+    val specs = LanguageKind.DIAGNOSTICS.covering(file.project, virtualFile.path)
     // A file of several languages has one tree per language; the text is asked about once, for the main one
     val isMainTree = file.viewProvider.getPsi(file.viewProvider.baseLanguage) === file
     val document = file.viewProvider.document
@@ -102,6 +106,8 @@ internal class HostExternalAnnotator : ExternalAnnotator<DiagnosticsRequest, Dia
         val severity = diagnostic.severity?.let(::highlightSeverityOf) ?: provider.level
         val range = visibleRange(diagnostic, document.textLength)
         val annotation = holder.newAnnotation(severity, diagnostic.message).range(range)
+        diagnostic.tag?.let { annotation.highlightType(highlightTypeOf(it)) }
+        relatedTooltip(diagnostic.message, diagnostic.related) { lineOf(it, file, document) }?.let(annotation::tooltip)
         annotation.problemGroup { provider.spec.shortName }
         diagnostic.fixes
           .filterNot { it.isFileWide }
@@ -152,10 +158,35 @@ internal class HostExternalAnnotator : ExternalAnnotator<DiagnosticsRequest, Dia
     }
   }
 
+  /** The line of a related place, in the annotated document or in another file's document the IDE holds. */
+  private fun lineOf(
+    place: RelatedLocation,
+    file: PsiFile,
+    document: Document
+  ): Int? {
+    val isOwnFile = place.path == file.virtualFile?.path
+    val held =
+      if (isOwnFile) {
+        document
+      } else {
+        LocalFileSystem.getInstance().findFileByPath(place.path)?.let {
+          FileDocumentManager.getInstance().getCachedDocument(it)
+        }
+      }
+    return held?.takeIf { place.start <= it.textLength }?.getLineNumber(place.start)
+  }
+
   private companion object {
     const val TIMEOUT_MS = 5000L
   }
 }
+
+/** How a tagged problem is drawn: greyed out when unused, struck through when deprecated. */
+internal fun highlightTypeOf(tag: DiagnosticTag): ProblemHighlightType =
+  when (tag) {
+    DiagnosticTag.UNUSED -> ProblemHighlightType.LIKE_UNUSED_SYMBOL
+    DiagnosticTag.DEPRECATED -> ProblemHighlightType.LIKE_DEPRECATED
+  }
 
 internal fun highlightSeverityOf(severity: DiagnosticSeverity): HighlightSeverity =
   when (severity) {
