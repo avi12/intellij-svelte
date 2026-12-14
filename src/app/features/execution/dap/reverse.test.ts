@@ -217,6 +217,8 @@ test("runInTerminal opens a terminal tab, and startDebugging starts a child sess
     const [child] = ide.sent(DebugMessageType.START_CHILD_DEBUG_SESSION);
     assert.equal(z.object({ name: z.string() }).parse(child).name, "Worker");
     await until(() => (adapter.launches.length === 2 ? true : undefined));
+    // The adapter records its answer after the launch it asked for, so the launch alone does not say it is in
+    await until(() => (adapter.answers.length === 2 ? true : undefined));
     assert.deepEqual(adapter.launches[1], {
       name: "Worker",
       target: "worker-1"
