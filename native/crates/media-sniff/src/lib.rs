@@ -7,6 +7,7 @@
 
 mod container;
 mod kind;
+mod size;
 mod svg;
 pub mod table;
 
@@ -15,6 +16,7 @@ use std::io::{self, Read};
 use std::path::Path;
 
 pub use kind::{MediaClass, MediaKind};
+pub use size::{image_size, ImageSize};
 
 /// How many bytes of a file's start decide its kind, which is all that is ever read to sniff.
 pub const HEAD_LIMIT: usize = 4096;
