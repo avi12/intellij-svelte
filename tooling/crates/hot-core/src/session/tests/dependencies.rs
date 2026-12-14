@@ -105,3 +105,62 @@ fn a_dependency_removed_with_its_import_is_taken_live() {
     );
     assert_ne!(sent["type"], "failed", "{sent}");
 }
+
+/// Links `node_modules/<name>` to `target`, as `bun link` does.
+fn linked(project: &Project, name: &str, target: &std::path::Path) {
+    let link = project.root().join("node_modules").join(name);
+    std::fs::create_dir_all(link.parent().unwrap()).unwrap();
+    #[cfg(windows)]
+    {
+        let status = std::process::Command::new("cmd")
+            .args(["/C", "mklink", "/J"])
+            .arg(&link)
+            .arg(target)
+            .output()
+            .unwrap()
+            .status;
+        assert!(status.success());
+    }
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(target, &link).unwrap();
+}
+
+#[test]
+fn a_linked_framework_rebuilt_in_place_updates_the_module_that_imports_it() {
+    let framework = Project::new(&[
+        (
+            "package.json",
+            "{\"name\":\"fw\",\"type\":\"module\",\"exports\":{\".\":{\"svelte\":\"./dist/index.js\",\"default\":\"./dist/index.js\"}}}",
+        ),
+        ("dist/index.js", "export const a = 1;"),
+    ]);
+    let project = Project::new(&[
+        ("main.ts", "import \"./a.ts\";"),
+        (
+            "a.ts",
+            "import.meta.hot.accept(); import { a } from \"fw\"; console.log(a);",
+        ),
+    ]);
+    linked(&project, "fw", framework.root());
+    let mut session = started(&project);
+    fetch(&mut session, project.id("main.ts"));
+    fetch(&mut session, project.id("a.ts"));
+    fetch(&mut session, framework.id("dist/index.js"));
+    let accepts = crate::protocol::FromHost::Accepts {
+        id: project.id("a.ts"),
+        dependency: None,
+    };
+    session.receive(accepts).unwrap();
+    applied(&mut session, true);
+
+    framework.write("dist/index.js", "export const a = 2;");
+    let batch = Batch {
+        paths: BTreeSet::from([framework.root().join("dist")]),
+        is_structural: true,
+    };
+    session.change(&batch).unwrap();
+
+    let sent = last(&session);
+    assert_eq!(sent["type"], "update", "{sent}");
+    assert!(sent.to_string().contains("dist/index.js"), "{sent}");
+}

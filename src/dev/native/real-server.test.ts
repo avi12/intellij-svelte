@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn } from "node:child_process";
-import { mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
+import { mkdtempSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
@@ -255,6 +255,53 @@ for (const format of Object.values(ModuleFormat)) {
         run.stop();
         await delay(200);
         files.remove();
+      }
+    });
+
+    it("runs a rebuilt component of a linked framework, which lives outside the project", async () => {
+      const files = project();
+      const framework = mkdtempSync(path.join(tmpdir(), "real-server-framework-"));
+      // The framework imports its own Svelte, as a checkout with its own install does
+      symlinkSync(path.join(FRAMEWORK_ROOT, "node_modules"), path.join(framework, "node_modules"), "junction");
+      const widget = path.join(framework, "Widget.svelte");
+      // As the framework's build writes a file: beside it, then renamed over it
+      function build(version: number) {
+        writeFileSync(`${widget}.next`, SCENARIO_FILES.panel(version).replace("panel-v", "widget-v"));
+        renameSync(`${widget}.next`, widget);
+      }
+
+      build(1);
+      files.write(
+        "main.ts",
+        `import Widget from ${JSON.stringify(widget.replaceAll("\\", "/"))};
+console.log("main", typeof Widget);
+`
+      );
+      const run = runtime({
+        root: files.root,
+        entry: files.file("main.ts"),
+        format
+      });
+      try {
+        await run.waitFor({
+          pattern: /^widget-v1$/u,
+          timeout: START_MS
+        });
+        const from = run.mark();
+        build(2);
+        await run.waitFor({
+          pattern: /^widget-v2$/u,
+          from
+        });
+      } finally {
+        run.stop();
+        await delay(200);
+        files.remove();
+        unlinkSync(path.join(framework, "node_modules"));
+        rmSync(framework, {
+          recursive: true,
+          force: true
+        });
       }
     });
 
