@@ -1,8 +1,10 @@
 import type { BeforeRunOptions } from "#src/pipeline/kinds/execution/before-run.js";
 import type { ConsoleLinksOptions } from "#src/pipeline/kinds/execution/console-links.js";
 import type { CodeVisionOptions } from "#src/pipeline/kinds/language/insight/code-vision.js";
+import type { HighlightingDefinition, HighlightStyle } from "#src/pipeline/kinds/language/insight/highlighting.js";
 import type { EditorPreviewsOptions } from "#src/pipeline/kinds/language/insight/previews.js";
 import type { SignatureHelpOptions } from "#src/pipeline/kinds/language/insight/signature-help.js";
+import type { SpellingOptions } from "#src/pipeline/kinds/language/spelling.js";
 
 /**
  * The parameter info popup (Ctrl+P, and typing `(`), from `<name>.signature-help.ts`: the signatures of the call
@@ -18,6 +20,26 @@ import type { SignatureHelpOptions } from "#src/pipeline/kinds/language/insight/
  * @see https://plugins.jetbrains.com/docs/intellij/parameter-info.html
  */
 export function defineSignatureHelp(options: SignatureHelpOptions) {
+  return options;
+}
+
+/**
+ * Semantic highlighting for files without a `grammar`, from `<name>.highlighting.ts`: each stretch `run` returns is
+ * painted in one of `styles`, which are keys of Settings > Editor > Color Scheme that inherit from the IDE's
+ * keys, so the user can recolor them and every theme colors them. Painted again as the user edits.
+ *
+ * @example
+ * export const highlighting = defineHighlighting({
+ *   filePatterns: ["*.todo"], styles: { done: { inheritsFrom: "DEFAULT_LINE_COMMENT", fontStyle: FontStyle.ITALIC } },
+ *   run: ({ text }) => matchRanges({ text, pattern: /^x .+$/gm }).map(range => ({ ...range, style: "done" }))
+ * });
+ * @param options - The files, the styles and the stretches of one in each.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/syntax-highlighting-and-error-highlighting.html
+ */
+export function defineHighlighting<const Styles extends Readonly<Record<string, HighlightStyle>>>(
+  options: HighlightingDefinition<Styles>
+) {
   return options;
 }
 
@@ -85,5 +107,24 @@ export function defineBeforeRunTask(options: BeforeRunOptions) {
  * @see https://plugins.jetbrains.com/docs/intellij/inlay-hints.html
  */
 export function defineEditorPreviews<const TypeName extends string = never>(options: EditorPreviewsOptions<TypeName>) {
+  return options;
+}
+
+/**
+ * What the spellchecker accepts and where it looks, from `<name>.spelling.ts`: `words` are accepted in every file,
+ * and `run` says, for the files of `filePatterns`, which stretches to check (`check`, the whole text when left out) and
+ * which to leave alone (`ignore`). Answers are kept per version of a document and never waited for on the UI thread.
+ *
+ * @example
+ * export const spelling = defineSpelling({
+ *   words: ["svelte", "runes"],
+ *   filePatterns: ["*.md"],
+ *   run: ({ text }) => ({ ignore: matchRanges({ text, pattern: /`[^`]*`/ }) })
+ * });
+ * @param options - The accepted words, and the files and stretches to check.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/spell-checking.html
+ */
+export function defineSpelling(options: SpellingOptions) {
   return options;
 }

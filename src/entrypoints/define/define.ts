@@ -2,6 +2,7 @@ import type { Config } from "#src/entrypoints/options.js";
 import { createStatusBarWidget } from "#src/ide/ui/status-bar.js";
 import type { ActionOptions } from "#src/pipeline/kinds/actions/action.js";
 import type { BackgroundMain } from "#src/pipeline/kinds/background.js";
+import type { ErrorReporterOptions } from "#src/pipeline/kinds/error-reporter.js";
 import type { EditorOptions } from "#src/pipeline/kinds/views/editor.js";
 import type { SettingsPageOptions } from "#src/pipeline/kinds/views/settings.js";
 import type { StatusBarWidgetOptions } from "#src/pipeline/kinds/views/status-bar.js";
@@ -146,5 +147,22 @@ export function defineToolbarWidget(options: ToolbarWidgetOptions) {
  * @see https://plugins.jetbrains.com/docs/intellij/themes-getting-started.html
  */
 export function defineTheme<const Palette extends ThemePalette = ThemePalette>(options: ThemeOptions<Palette>) {
+  return options;
+}
+
+/**
+ * The IDE's report button for errors of this plugin, from `error-reporter.ts`: `submit` is given the error, its stack,
+ * the user's comment and the versions, runs while the IDE shows progress, and may return the report's `url` and a
+ * `message` the IDE shows. A throw tells the user the report failed.
+ *
+ * @example
+ * export const errorReporter = defineErrorReporter({
+ *   submit: async report => ({ url: (await (await fetch(ISSUES, { method: "POST", body: JSON.stringify(report) })).json()).url })
+ * });
+ * @param options - The button's text, a privacy notice and the sending.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/ide-infrastructure.html#error-reporting
+ */
+export function defineErrorReporter(options: ErrorReporterOptions) {
   return options;
 }

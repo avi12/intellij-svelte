@@ -2,19 +2,25 @@
 // features the generated entry attaches for the providers a plugin has.
 
 export { completionFeature } from "#src/app/features/language/completion/completion.js";
+export { editorActionsFeature } from "#src/app/features/language/editing/editor-actions.js";
 export { typingFeature } from "#src/app/features/language/editing/typing.js";
 export { iconProviderFeature } from "#src/app/features/language/markers/file-icons.js";
 export { inlineCompletionFeature } from "#src/app/features/language/completion/inline-completion.js";
 export { diagnosticsFeature } from "#src/app/features/language/diagnostics.js";
+export { highlightingFeature } from "#src/app/features/language/highlighting.js";
 export { intentionsFeature } from "#src/app/features/language/intentions.js";
 export { signatureHelpFeature } from "#src/app/features/language/signature-help.js";
 export { codeVisionFeature } from "#src/app/features/language/code-vision.js";
 export { consoleLinksFeature } from "#src/app/features/execution/console-links.js";
+export { testFilesFeature } from "#src/app/features/execution/tests/test-files.js";
+export { runAnythingFeature } from "#src/app/features/execution/tools/run-anything.js";
+export { servicesFeature } from "#src/app/features/execution/tools/services.js";
 export { beforeRunFeature } from "#src/app/features/execution/before-run.js";
 export { hoverFeature } from "#src/app/features/language/hover.js";
 export { inlaysFeature } from "#src/app/features/language/markers/inlays.js";
 export { previewsFeature } from "#src/app/features/language/markers/previews.js";
 export { referencesFeature } from "#src/app/features/language/references.js";
+export { spellingFeature } from "#src/app/features/language/spelling.js";
 export { postfixFeature } from "#src/app/features/language/editing/postfix.js";
 export { surroundFeature } from "#src/app/features/language/editing/surround.js";
 export { templateFunctionsFeature } from "#src/app/features/language/editing/template-functions.js";
@@ -54,3 +60,6 @@ export type {
   SymbolValueDoc
 } from "./documentation/symbol-docs.ts";
 export { imageSizeAttributes, sizedImages } from "./documentation/image-size.ts";
+export { HINT_HEIGHT, labelSvg, labelWidth, swatchSvg } from "./hints/hint-svg.ts";
+export { PICTURE_FONT, PICTURE_FONT_FAMILY } from "./pictures/picture-font.ts";
+export { nameToWords, nameWords } from "#src/lib/title.js";

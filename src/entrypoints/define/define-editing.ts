@@ -1,4 +1,5 @@
 import type { CodeStyleOptions } from "#src/pipeline/kinds/language/editing/code-style.js";
+import type { EditorActionsOptions } from "#src/pipeline/kinds/language/editing/editor-actions.js";
 import type { FormatterOptions } from "#src/pipeline/kinds/language/editing/formatter.js";
 import type { RefactoringOptions } from "#src/pipeline/kinds/language/editing/refactoring/refactoring.js";
 import type { RenameOptions } from "#src/pipeline/kinds/language/editing/refactoring/rename.js";
@@ -182,5 +183,24 @@ export function defineTemplateFunctions(options: TemplateFunctionsOptions) {
  * @see https://plugins.jetbrains.com/docs/intellij/code-hierarchy.html
  */
 export function defineHierarchy(options: HierarchyOptions) {
+  return options;
+}
+
+/**
+ * Extend Selection, Move Statement Up/Down, Join Lines, Complete Current Statement and Paste for the files a
+ * `<name>.editor-actions.ts` covers. `selectionRanges` and `statements` answer for the whole document and the IDE
+ * reads them without waiting; `joinLines`, `smartEnter` and `paste` run after the IDE's own action, and their edits
+ * are dropped if the document changed meanwhile.
+ *
+ * @example
+ * export const editorActions = defineEditorActions({
+ *   filePatterns: ["*.toy"], statements: ({ text }) => matchRanges({ text, pattern: /^.*;$/m }),
+ *   paste: ({ text, start, offset }) => [{ start, end: offset, text: text.trim() }]
+ * });
+ * @param options - The files and the hooks: at least one.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/additional-minor-features.html
+ */
+export function defineEditorActions(options: EditorActionsOptions) {
   return options;
 }

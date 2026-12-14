@@ -30,6 +30,7 @@ export {
   defineBackground,
   defineConfig,
   defineEditor,
+  defineErrorReporter,
   defineSettingsPage,
   defineStatusBarWidget,
   defineTheme,
@@ -71,7 +72,11 @@ export type { CheckinOptions } from "#src/pipeline/kinds/project/checkin.js";
 export type { LogColumnOptions } from "#src/pipeline/kinds/project/log-column.js";
 export type { VcsChange, VcsCommitChange, VcsOptions, VcsRevision } from "#src/pipeline/kinds/project/vcs.js";
 export type { LogCommit } from "#src/protocol/areas/project/log-column.js";
-export type { CheckinCommit } from "#src/protocol/areas/project/checkin.js";
+export type { CheckinCommit, CommitMessageRequest } from "#src/protocol/areas/project/checkin.js";
+export type { ErrorReporterOptions } from "#src/pipeline/kinds/error-reporter.js";
+export type { ErrorReport, SubmittedErrorReport } from "#src/protocol/areas/platform/error-reports.js";
+export type { SpellingOptions } from "#src/pipeline/kinds/language/spelling.js";
+export type { SpellingRanges } from "#src/protocol/areas/language/insight/spelling.js";
 export type { BuildSystemOptions } from "#src/pipeline/kinds/project/build-system.js";
 export {
   BUILD_TASK_GROUP,
@@ -100,7 +105,13 @@ export type {
   RunEditorProps,
   RunProducer
 } from "#src/pipeline/kinds/execution/run-definition.js";
-export { defineIdeTests, defineRunConfiguration } from "./run.ts";
+export { defineIdeTests, defineRunAnything, defineRunConfiguration, defineServices, defineTests } from "./run.ts";
+export type { TestFilesOptions } from "#src/pipeline/kinds/execution/tests/test-files.js";
+export type { CreatedTest } from "#src/protocol/areas/execution/test-files.js";
+export type { RunAnythingOptions } from "#src/pipeline/kinds/execution/tools/run-anything.js";
+export type { RunAnythingSuggestion } from "#src/protocol/areas/execution/run-anything.js";
+export type { ServicesOptions } from "#src/pipeline/kinds/execution/tools/services.js";
+export type { ServiceItem } from "#src/protocol/areas/execution/services.js";
 export type {
   IdeGutterIcon,
   IdeHighlight,
@@ -118,8 +129,15 @@ export {
   defineCodeVision,
   defineConsoleLinks,
   defineEditorPreviews,
-  defineSignatureHelp
+  defineHighlighting,
+  defineSignatureHelp,
+  defineSpelling
 } from "./define/define-insight.ts";
+export type {
+  Highlight,
+  HighlightingOptions,
+  HighlightStyle
+} from "#src/pipeline/kinds/language/insight/highlighting.js";
 export type { BeforeRunContext, BeforeRunOptions } from "#src/pipeline/kinds/execution/before-run.js";
 export type { ConsoleLink, ConsoleLinksOptions } from "#src/pipeline/kinds/execution/console-links.js";
 export type { CodeVisionEntry, CodeVisionOptions } from "#src/pipeline/kinds/language/insight/code-vision.js";

@@ -9,8 +9,9 @@ export { ActionGroup, GroupAnchor } from "./pipeline/kinds/actions/action-groups
 export { Keymap } from "./pipeline/kinds/actions/shortcuts.ts";
 export { ActionPlace } from "./protocol/areas/ui/actions.ts";
 export { BannerStatus } from "./protocol/areas/editor/markers/banner.ts";
-export { DiagnosticSeverity, FixScope } from "./protocol/areas/language/insight/diagnostics.ts";
+export { DiagnosticSeverity, DiagnosticTag, FixScope } from "./protocol/areas/language/insight/diagnostics.ts";
 export { InlayPlacement } from "./protocol/areas/language/insight/inlays.ts";
+export { ReferenceRole } from "./protocol/areas/language/insight/references.ts";
 export { DropPosition } from "./protocol/names/widget-events.ts";
 export { ExtensionOs } from "./manifest/point-schema.ts";
 export { ExtensionPointArea } from "./manifest/declarative.ts";

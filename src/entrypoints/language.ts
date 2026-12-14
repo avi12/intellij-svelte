@@ -19,14 +19,21 @@ export type { HoverOptions } from "#src/pipeline/kinds/language/insight/hover.js
 export type { InlaysOptions } from "#src/pipeline/kinds/language/insight/inlays.js";
 export type { TypingRulesOptions } from "#src/pipeline/kinds/language/editing/typing.js";
 export type { TypedEvent } from "#src/protocol/areas/language/completion/typing.js";
+export type { EditorActionsOptions } from "#src/pipeline/kinds/language/editing/editor-actions.js";
+export type {
+  EditorActionAnswer,
+  EditorActionEvent,
+  PasteEvent
+} from "#src/protocol/areas/language/editing/editor-actions.js";
 export type {
   InlineCompletionOptions,
   InlineSuggestion
 } from "#src/pipeline/kinds/language/completion/inline-completion.js";
 export type { ReferencesOptions } from "#src/pipeline/kinds/language/insight/references.js";
 export type { CompletionItem, CompletionResult } from "#src/protocol/areas/language/completion/completion.js";
-export { DiagnosticSeverity, FixScope } from "#src/protocol/areas/language/insight/diagnostics.js";
-export type { Diagnostic, DiagnosticFix } from "#src/protocol/areas/language/insight/diagnostics.js";
+export { DiagnosticSeverity, DiagnosticTag, FixScope } from "#src/protocol/areas/language/insight/diagnostics.js";
+export type { Diagnostic, DiagnosticFix, RelatedLocation } from "#src/protocol/areas/language/insight/diagnostics.js";
+export type { Fix, FixContext, FixEdit } from "#src/protocol/areas/language/completion/fixes.js";
 export type { TextEdit } from "#src/protocol/areas/editor/documents.js";
 export type { Hover } from "#src/protocol/areas/language/insight/hover.js";
 export type { Inlay } from "#src/protocol/areas/language/insight/inlays.js";
@@ -48,9 +55,11 @@ export {
   defineInlays,
   defineInlineCompletion,
   defineIntentions,
+  defineJsonSchema,
   defineMarkers,
   defineReferences
 } from "./define/define-language.ts";
+export type { JsonSchemaObject, JsonSchemaOptions } from "#src/pipeline/kinds/language/json-schema.js";
 export type { CodeStyleOptions } from "#src/pipeline/kinds/language/editing/code-style.js";
 export type {
   FormatContext,
@@ -85,6 +94,7 @@ export type { PostfixResult } from "#src/protocol/areas/language/editing/postfix
 export type { RenameEdit, RenameTarget } from "#src/protocol/areas/language/editing/rename.js";
 export {
   defineCodeStyle,
+  defineEditorActions,
   defineFormatter,
   defineHierarchy,
   definePostfixTemplates,
@@ -95,3 +105,13 @@ export {
   defineTemplateFunctions,
   defineTypingRules
 } from "./define/define-editing.ts";
+export { defineValuePictures } from "#src/language/value-pictures/value-pictures.js";
+export type {
+  ValuePage,
+  ValuePicture,
+  ValuePicturesOptions,
+  ValuePlace
+} from "#src/language/value-pictures/value-pictures.js";
+export { defineCssProperties } from "#src/css/custom-properties/define.js";
+export type { CssPropertiesOptions } from "#src/css/custom-properties/define.js";
+export type { CssCustomProperty } from "#src/css/custom-properties/custom-property.js";

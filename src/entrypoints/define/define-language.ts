@@ -10,6 +10,7 @@ import type { HoverOptions } from "#src/pipeline/kinds/language/insight/hover.js
 import type { InlaysOptions } from "#src/pipeline/kinds/language/insight/inlays.js";
 import type { InspectionOptions } from "#src/pipeline/kinds/language/insight/inspection-options.js";
 import type { ReferencesOptions } from "#src/pipeline/kinds/language/insight/references.js";
+import type { JsonSchemaOptions } from "#src/pipeline/kinds/language/json-schema.js";
 
 // The language features: each provider is one file that names the files it
 // covers (`filePatterns`, globs on the file name) and answers for one of
@@ -40,7 +41,9 @@ export function defineDiagnostics<const Settings extends InspectionOptions = Rec
 /**
  * Small pictures inside the lines of a file, from `<name>.inlays.ts`: each is
  * an SVG or a PNG drawn before the character at `offset`, 16 by 16 unless it
- * says otherwise.
+ * says otherwise. A `text` hint instead is one of the IDE's own inlay hints:
+ * Settings | Editor | Inlay Hints lists the plugin's hints under its name, with
+ * a switch, and a hint's menu turns them off.
  *
  * @example
  * export const inlays = defineInlays({
@@ -111,7 +114,9 @@ export function defineHover(options: HoverOptions) {
 /**
  * Links from stretches of text to files or places in files, from
  * `<name>.references.ts`: Ctrl+click follows one, and find usages on the
- * target lists them.
+ * target lists them, grouped by each link's `usageType`. A link's `role`
+ * (`ReferenceRole`) makes it Go to Implementation, Type Declaration or Super
+ * instead of Go to Declaration; several roles may cover the same text.
  *
  * @example
  * export const references = defineReferences({
@@ -210,5 +215,22 @@ export function defineGutterText(options: GutterTextOptions) {
  * @see https://plugins.jetbrains.com/docs/intellij/notifications.html
  */
 export function defineBanner(options: BannerOptions) {
+  return options;
+}
+
+/**
+ * A JSON Schema for the files it names, from `<name>.json-schema.ts`, like VS Code's `jsonValidation`: the IDE
+ * validates, completes and documents those files from it. `schema` is the schema itself or the `https` URL of one.
+ *
+ * @example
+ * export const jsonSchema = defineJsonSchema({
+ *   filePatterns: ["toy.config.json"],
+ *   schema: { type: "object", properties: { name: { type: "string", description: "The toy's name" } }, required: ["name"] }
+ * });
+ * @param options - The files and the schema.
+ * @returns The options.
+ * @see https://plugins.jetbrains.com/docs/intellij/json.html
+ */
+export function defineJsonSchema(options: JsonSchemaOptions) {
   return options;
 }
