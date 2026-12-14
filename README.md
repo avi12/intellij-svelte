@@ -2,7 +2,9 @@
 
 <img src="assets/logo.svg" alt="The intellij-svelte logo" width="96" height="96">
 
-[![CI](https://github.com/avi12/intellij-svelte/actions/workflows/ci.yml/badge.svg)](https://github.com/avi12/intellij-svelte/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/intellij-svelte?logo=npm)](https://www.npmjs.com/package/intellij-svelte)
+[![CI](https://img.shields.io/github/actions/workflow/status/avi12/intellij-svelte/ci.yml?branch=main&logo=github&label=CI)](https://github.com/avi12/intellij-svelte/actions/workflows/ci.yml)
+[![license](https://img.shields.io/github/license/avi12/intellij-svelte)](LICENSE)
 
 Svelte 5 UI for IntelliJ Platform plugins: tool windows, actions, settings pages, editor features and background work
 written in Svelte and TypeScript, shown as native Swing components, with no Kotlin to write
