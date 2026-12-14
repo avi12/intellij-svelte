@@ -1,7 +1,7 @@
 import { element } from "#src/pipeline/descriptor/xml.js";
 import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 import { ACTION_CLASS } from "#src/pipeline/kinds/actions/action.js";
-import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
+import { exportOf, moduleSpecifier } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js";
 import { iconHostFiles, planIcon } from "#src/pipeline/kinds/icon-resource.js";
 import { actionIdOf } from "#src/protocol/areas/ui/actions.js";
@@ -24,12 +24,12 @@ interface PlannedFileTemplate {
 }
 
 /**
- * `<name>.filetemplate.svelte`: an entry of the New menu that opens a dialog with the component as its step, then
+ * `<name>.file-template.svelte`: an entry of the New menu that opens a dialog with the component as its step, then
  * creates what `generate` returns in the chosen folder.
  */
 export const fileTemplateKind = {
   kind: TemplateKind.FILE,
-  pattern: /^(?<name>[\w-]+)\.filetemplate$/u,
+  pattern: /^(?<name>[\w-]+)\.file-template$/u,
   indexFile: "index.svelte",
   exportName: EXPORT_NAME,
   optionsSchema: templateSchema,
@@ -79,8 +79,11 @@ export const fileTemplateKind = {
           imports: [
             `import { ${FEATURE} } from "${PACKAGE_NAME}";`,
             ...planned.map(
-              ({ file }, i) =>
-                `import FileTemplate${i}, { ${EXPORT_NAME} as fileTemplate${i} } from ${moduleSpecifier(file)};`
+              (one, i) =>
+                `import FileTemplate${i}, { ${exportOf({
+                  planned: one,
+                  fallback: EXPORT_NAME
+                })} as fileTemplate${i} } from ${moduleSpecifier(one.file)};`
             )
           ],
           features: [

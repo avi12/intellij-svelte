@@ -1,6 +1,6 @@
 import type { BeforeRunOptions } from "#src/pipeline/kinds/execution/before-run.js";
-import type { ConsoleLinksOptions } from "#src/pipeline/kinds/execution/console-links.js";
-import type { CodeVisionOptions } from "#src/pipeline/kinds/language/insight/code-vision.js";
+import type { TerminalLinksOptions } from "#src/pipeline/kinds/execution/console-links.js";
+import type { CodeLensOptions } from "#src/pipeline/kinds/language/insight/code-vision.js";
 import type { HighlightingDefinition, HighlightStyle } from "#src/pipeline/kinds/language/insight/highlighting.js";
 import type { EditorPreviewsOptions } from "#src/pipeline/kinds/language/insight/previews.js";
 import type { SignatureHelpOptions } from "#src/pipeline/kinds/language/insight/signature-help.js";
@@ -11,7 +11,7 @@ import type { SpellingOptions } from "#src/pipeline/kinds/language/spelling.js";
  * the caret is in, with the parameter the caret is on.
  *
  * @example
- * export const signatureHelp = defineSignatureHelp({
+ * export default defineSignatureHelp({
  *   filePatterns: ["*.css"],
  *   run: () => ({ signatures: [{ label: "rgb(red, green, blue)", parameters: ["red", "green", "blue"] }] })
  * });
@@ -29,7 +29,7 @@ export function defineSignatureHelp(options: SignatureHelpOptions) {
  * keys, so the user can recolor them and every theme colors them. Painted again as the user edits.
  *
  * @example
- * export const highlighting = defineHighlighting({
+ * export default defineHighlighting({
  *   filePatterns: ["*.todo"], styles: { done: { inheritsFrom: "DEFAULT_LINE_COMMENT", fontStyle: FontStyle.ITALIC } },
  *   run: ({ text }) => matchRanges({ text, pattern: /^x .+$/gm }).map(range => ({ ...range, style: "done" }))
  * });
@@ -44,10 +44,10 @@ export function defineHighlighting<const Styles extends Readonly<Record<string, 
 }
 
 /**
- * Grey text above lines that can be clicked (code vision, a "code lens"), from `<name>.code-vision.ts`.
+ * Grey text above lines that can be clicked (code vision, a "code lens"), from `<name>.code-lens.ts`.
  *
  * @example
- * export const codeVision = defineCodeVision({
+ * export default defineCodeLens({
  *   filePatterns: ["*.md"],
  *   run: ({ text }) => matchRanges({ text, pattern: /^# .+$/m }).map(range => ({ ...range, text: "Copy", onClick: copy }))
  * });
@@ -55,15 +55,15 @@ export function defineHighlighting<const Styles extends Readonly<Record<string, 
  * @returns The options.
  * @see https://plugins.jetbrains.com/docs/intellij/inlay-hints.html
  */
-export function defineCodeVision(options: CodeVisionOptions) {
+export function defineCodeLens(options: CodeLensOptions) {
   return options;
 }
 
 /**
- * Links in the output of run and build consoles, from `<name>.console-links.ts`.
+ * Links in the output of run and build consoles, from `<name>.terminal-links.ts`.
  *
  * @example
- * export const consoleLinks = defineConsoleLinks({
+ * export default defineTerminalLinks({
  *   contains: ["TODO-"],
  *   run: line => matchRanges({ text: line, pattern: /TODO-\d+/ }).map(({ start, end }) => ({ start, end, url: board }))
  * });
@@ -71,7 +71,7 @@ export function defineCodeVision(options: CodeVisionOptions) {
  * @returns The options.
  * @see https://plugins.jetbrains.com/docs/intellij/execution.html
  */
-export function defineConsoleLinks(options: ConsoleLinksOptions) {
+export function defineTerminalLinks(options: TerminalLinksOptions) {
   return options;
 }
 
@@ -80,7 +80,7 @@ export function defineConsoleLinks(options: ConsoleLinksOptions) {
  * stops the run.
  *
  * @example
- * export const beforeRun = defineBeforeRunTask({
+ * export default defineBeforeRunTask({
  *   name: "Generate types",
  *   run: ({ projectPath }) => generate(projectPath)
  * });
@@ -98,7 +98,7 @@ export function defineBeforeRunTask(options: BeforeRunOptions) {
  * drawing, keeping it current as the user types and replacing it on a hot swap are done for you.
  *
  * @example
- * export const previews = defineEditorPreviews({
+ * export default defineEditorPreviews({
  *   filePatterns: ["*.css"],
  *   find: ({ text }) => matchRanges({ text, pattern: /#[0-9a-f]{6}/i }).map(({ start, end, text: color }) => ({ range: { start, end }, color, hover: color }))
  * });
@@ -116,7 +116,7 @@ export function defineEditorPreviews<const TypeName extends string = never>(opti
  * which to leave alone (`ignore`). Answers are kept per version of a document and never waited for on the UI thread.
  *
  * @example
- * export const spelling = defineSpelling({
+ * export default defineSpelling({
  *   words: ["svelte", "runes"],
  *   filePatterns: ["*.md"],
  *   run: ({ text }) => ({ ignore: matchRanges({ text, pattern: /`[^`]*`/ }) })

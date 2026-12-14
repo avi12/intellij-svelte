@@ -87,7 +87,7 @@ async function extensionsOf<Implementation>({ name, area }: ExtensionPointOption
  * build writes its Java interface, `<your plugin id>.<Name>`, and declares it in `plugin.xml`.
  *
  * @example
- *   export const point = defineExtensionPoint({ name: "greeter", methods: { greet: { returns: PointType.STRING } } });
+ *   export default defineExtensionPoint({ name: "greeter", methods: { greet: { returns: PointType.STRING } } });
  *   const greeters = await point.extensions();
  *   const greetings = await Promise.all(greeters.map(greeter => greeter.greet()));
  * @see https://plugins.jetbrains.com/docs/intellij/plugin-extension-points.html

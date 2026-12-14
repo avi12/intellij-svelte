@@ -121,7 +121,7 @@ test("a kind with no entrypoints adds nothing that names a file or a host class"
 });
 
 test("a kind plans each entrypoint from the options its file exports, defaults filled in", async () => {
-  const file = "/app/entrypoints/todo.toolwindow.svelte";
+  const file = "/app/entrypoints/todo.panel.svelte";
   const plan = await bindKind(toolWindowKind).plan({
     entrypoints: [
       {
@@ -140,7 +140,7 @@ test("a kind plans each entrypoint from the options its file exports, defaults f
 });
 
 test("options that do not fit the schema fail the plan, naming the file", async () => {
-  const file = "/app/entrypoints/greet.action.ts";
+  const file = "/app/entrypoints/greet.command.ts";
   await assert.rejects(
     bindKind(actionKind).plan({
       entrypoints: [

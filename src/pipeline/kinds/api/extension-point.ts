@@ -55,7 +55,7 @@ const pointOptionsSchema = z.strictObject(
     /** What `defineExtensionPoint` adds for the running plugin. */
     extensions: z.unknown().optional()
   },
-  'export the point: export const point = defineExtensionPoint({ name: "greeter", methods: { greet: {} } })'
+  'export the point: export default defineExtensionPoint({ name: "greeter", methods: { greet: {} } })'
 );
 
 type PointOptions = z.output<typeof pointOptionsSchema>;

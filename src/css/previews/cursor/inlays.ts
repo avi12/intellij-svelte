@@ -8,13 +8,13 @@ const INLAY_SIZE = 16;
  * file holds. A url whose file is missing or unreadable gets none.
  *
  * @example
- *   export const inlays = defineInlays({
+ *   export default defineInlayHints({
  *     filePatterns: ["*.svelte", "*.css"],
  *     run: ({ text, path }) => cursorInlays({ text, path })
  *   });
  * @param options.text - The whole file.
  * @param options.path - The file's absolute path.
- * @returns Inlays for `defineInlays`.
+ * @returns Inlays for `defineInlayHints`.
  */
 export async function cursorInlays({ text, path }: { text: string; path: string }) {
   const inlays = await Promise.all(

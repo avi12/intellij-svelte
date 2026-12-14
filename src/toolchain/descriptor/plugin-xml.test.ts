@@ -35,7 +35,7 @@ test("text and attribute values are escaped", () => {
           id: 'A<B>&"C"',
           anchor: "right",
           icon: undefined,
-          file: "a.toolwindow.svelte"
+          file: "a.panel.svelte"
         }
       ])
     ]
@@ -52,7 +52,7 @@ test("an inlays provider registers the text hints under ids of the plugin's own"
       bindKind(inlaysKind).contribute([
         {
           name: "notes",
-          file: "notes.inlays.ts",
+          file: "notes.inlay-hints.ts",
           filePatterns: ["*.md"]
         }
       ])
@@ -97,7 +97,7 @@ test("every part the plan has is declared against the host class of its kind", (
           id: "Todo",
           anchor: "left",
           icon: "/icons/todo.svg",
-          file: "todo.toolwindow.svelte"
+          file: "todo.panel.svelte"
         }
       ]),
       bindKind(actionKind).contribute([
@@ -118,7 +118,7 @@ test("every part the plan has is declared against the host class of its kind", (
           icon: undefined,
           iconFile: undefined,
           isToggle: false,
-          file: "insert.action.ts"
+          file: "insert.command.ts"
         },
         {
           id: "com.example.todo.plain",
@@ -131,10 +131,10 @@ test("every part the plan has is declared against the host class of its kind", (
           icon: undefined,
           iconFile: undefined,
           isToggle: false,
-          file: "plain.action.ts"
+          file: "plain.command.ts"
         }
       ]),
-      bindKind(backgroundKind).contribute(["background.ts"])
+      bindKind(backgroundKind).contribute([{ file: "background.ts" }])
     ]
   });
   assert.ok(xml.includes('<vendor url="https://example.com" email="hi@example.com">Example</vendor>'));

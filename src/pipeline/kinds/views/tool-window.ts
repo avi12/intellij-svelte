@@ -11,7 +11,7 @@ import { iconHostFiles, planIcon } from "#src/pipeline/kinds/icon-resource.js";
  *
  * @see https://plugins.jetbrains.com/docs/intellij/tool-windows.html
  */
-export const ToolWindowAnchor = {
+export const PanelLocation = {
   /** The tool window docks on the left side of the screen. */
   LEFT: "left",
   /** The tool window docks on the right side of the screen. */
@@ -20,8 +20,8 @@ export const ToolWindowAnchor = {
   BOTTOM: "bottom"
 } as const;
 
-/** One of `ToolWindowAnchor`'s values. */
-export type ToolWindowAnchor = (typeof ToolWindowAnchor)[keyof typeof ToolWindowAnchor];
+/** One of `PanelLocation`'s values. */
+export type PanelLocation = (typeof PanelLocation)[keyof typeof PanelLocation];
 
 /** What a tool window entrypoint may say about itself; all of it optional. */
 const toolWindowOptionsSchema = z.object({
@@ -36,7 +36,7 @@ const toolWindowOptionsSchema = z.object({
    *
    * @see https://plugins.jetbrains.com/docs/intellij/tool-windows.html
    */
-  anchor: z.enum(ToolWindowAnchor).default(ToolWindowAnchor.RIGHT),
+  location: z.enum(PanelLocation).default(PanelLocation.RIGHT),
   /**
    * The `icon` to display on the tool window button: an `AllIcons.` name, or an `.svg` or `.png` file relative to the project (a `name_dark.svg` beside it is used in dark themes).
    *
@@ -49,7 +49,7 @@ const toolWindowOptionsSchema = z.object({
 const toolWindowExportSchema = toolWindowOptionsSchema.prefault({});
 
 /** The options of a tool window as an entrypoint writes them, before the defaults are filled in. */
-export type ToolWindowOptions = z.input<typeof toolWindowOptionsSchema>;
+export type PanelOptions = z.input<typeof toolWindowOptionsSchema>;
 
 /** A tool window as plugin.xml declares it and the bundle mounts it. */
 interface PlannedToolWindow {
@@ -63,15 +63,15 @@ interface PlannedToolWindow {
 /** The host's factory every tool window is declared with. */
 export const TOOL_WINDOW_FACTORY_CLASS = hostClass("surface.HostToolWindowFactory");
 
-/** `<name>.toolwindow.svelte`: a component the IDE shows in a tool window, named by its title or its file. */
+/** `<name>.panel.svelte`: a component the IDE shows in a tool window, named by its title or its file. */
 export const toolWindowKind = {
   kind: "toolWindow",
-  pattern: /^(?<name>[\w-]+)\.toolwindow$/u,
+  pattern: /^(?<name>[\w-]+)\.panel$/u,
   indexFile: "index.svelte",
   exportName: "toolWindow",
   optionsSchema: toolWindowExportSchema,
   async plan({ entrypoint: { name, file }, readOptions }) {
-    const { title, anchor, icon } = await readOptions();
+    const { title, location: anchor, icon } = await readOptions();
     const planned = planIcon({
       icon,
       name: `toolwindow-${name}`,

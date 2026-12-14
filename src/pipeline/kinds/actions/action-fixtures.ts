@@ -33,10 +33,10 @@ export const GROUPS = [
  * The path of an action entrypoint in the fake app.
  *
  * @example
- * fileOf("greet"); // "/app/entrypoints/greet.action.ts"
+ * fileOf("greet"); // "/app/entrypoints/greet.command.ts"
  */
 export function fileOf(name: string) {
-  return `/app/entrypoints/${name}.action.ts`;
+  return `/app/entrypoints/${name}.command.ts`;
 }
 
 /**
@@ -72,7 +72,7 @@ export function planActions({
       manifest: MANIFEST,
       ...config
     }),
-    exportsOf: async file => ({ action: options.get(file) })
+    exportsOf: async file => ({ default: options.get(file) })
   });
 }
 

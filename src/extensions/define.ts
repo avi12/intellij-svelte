@@ -10,7 +10,7 @@ import type { ExtensionDefinition, ExtensionImplementation, OptionsArgument, Poi
  * Extensions are the most common way for a plugin to extend the IDE's functionality.
  *
  * @example
- * export const extension = defineExtension("com.intellij.postStartupActivity", {
+ * export default defineExtension("com.intellij.postStartupActivity", {
  *   execute: project => console.log(`opened ${project.name}`)
  * });
  *

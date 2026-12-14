@@ -70,7 +70,7 @@ export interface VcsCommitFile extends VcsChange {
 }
 
 /** What a `.vcs` entrypoint says. Throwing from any function shows the message in the IDE. */
-export interface VcsOptions {
+export interface SourceControlOptions {
   /** The name the IDE shows and stores in the project's version control settings. */
   readonly name: string;
   /** The file or folder whose presence makes a folder a root, `.snapshots`. */
@@ -94,8 +94,8 @@ export interface VcsOptions {
   commitChanges?(id: string, root: string): MaybePromise<readonly VcsCommitFile[]>;
 }
 
-function method<Name extends keyof VcsOptions>(name: Name) {
-  return z.custom<NonNullable<VcsOptions[Name]>>(
+function method<Name extends keyof SourceControlOptions>(name: Name) {
+  return z.custom<NonNullable<SourceControlOptions[Name]>>(
     value => typeof value === "function",
     `${name} is a function of a .vcs entrypoint`
   );

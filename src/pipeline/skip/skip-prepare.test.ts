@@ -30,7 +30,7 @@ function readNonDynamicPoints() {
 function withPlugin(run: (root: string) => Promise<void> | void) {
   const root = mkdtempSync(path.join(tmpdir(), "skip-prepare-"));
   mkdirSync(path.join(root, "entrypoints"));
-  writeFileSync(path.join(root, "entrypoints", "greet.action.ts"), "export const a = 1;\n");
+  writeFileSync(path.join(root, "entrypoints", "greet.command.ts"), "export const a = 1;\n");
   writeFileSync(path.join(root, "intellij-svelte.config.ts"), "export const config = {};\n");
   // A package file at the root ends the climb for lock files, so the test never reads the repository's
   writeFileSync(path.join(root, "bun.lock"), "");
@@ -117,7 +117,7 @@ test("an edit of an entrypoint, of the config, or of a flag prepares again", () 
       readNonDynamicPoints,
       frameworkRoot: FRAMEWORK
     });
-    writeFileSync(path.join(root, "entrypoints", "greet.action.ts"), "export const a = 2;\n");
+    writeFileSync(path.join(root, "entrypoints", "greet.command.ts"), "export const a = 2;\n");
     await prepareUnlessUnchanged({
       root,
       flags: FLAGS,
@@ -212,7 +212,7 @@ test("a failed prepare records nothing, and going back to the earlier inputs doe
       readNonDynamicPoints,
       frameworkRoot: FRAMEWORK
     });
-    const entry = path.join(root, "entrypoints", "greet.action.ts");
+    const entry = path.join(root, "entrypoints", "greet.command.ts");
     writeFileSync(entry, "export const a = 2;\n");
     const failing = fakePrepare({
       root,

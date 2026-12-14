@@ -126,7 +126,7 @@ function previewOf({ property, foreground }: { property: string; foreground: str
  * font families have a picture. Drawn once per theme color and kept, so typing costs a lookup.
  *
  * @example
- *   export const completion = defineCompletion({
+ *   export default defineCompletion({
  *     filePatterns: ["*.svelte", "*.css"],
  *     triggerCharacters: [":", " "],
  *     run: ({ text, path, offset }) => cssValuePreviews({ text, path, offset })

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
-import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
+import { exportOf, moduleSpecifier } from "#src/pipeline/kinds/definition.js";
 import type { EntryModuleContribution, EntrypointSource } from "#src/pipeline/kinds/definition.js";
 
 // What the five language-feature kinds (diagnostics, inlays, completion,
@@ -94,8 +94,11 @@ export function providerEntryModule({
     isProvidedByDevelopment: true,
     imports: [
       ...planned.map(
-        ({ file, via }, i) =>
-          `import { ${via?.exportName ?? exportName} as ${local(i)} } from ${moduleSpecifier(file)};`
+        (provider, i) =>
+          `import { ${exportOf({
+            planned: provider,
+            fallback: provider.via?.exportName ?? exportName
+          })} as ${local(i)} } from ${moduleSpecifier(provider.file)};`
       ),
       `import { ${feature} } from "${LANGUAGE_MODULE}";`
     ],

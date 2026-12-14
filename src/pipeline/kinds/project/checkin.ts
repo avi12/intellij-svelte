@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { element } from "#src/pipeline/descriptor/xml.js";
 import { hostClass, PACKAGE_NAME, VCS_MODULE } from "#src/pipeline/host/host-contract.js";
-import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
+import { exportOf, moduleSpecifier } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js";
 import type { MaybePromise } from "#src/pipeline/kinds/language/language-kind.js";
 import type { CheckinCommit, CommitMessageRequest } from "#src/protocol/areas/project/checkin.js";
@@ -96,7 +96,13 @@ export const checkinKind = {
       : {
           imports: [
             `import { ${FEATURE} } from "${PACKAGE_NAME}";`,
-            ...planned.map(({ file }, i) => `import { ${EXPORT_NAME} as checkin${i} } from ${moduleSpecifier(file)};`)
+            ...planned.map(
+              (one, i) =>
+                `import { ${exportOf({
+                  planned: one,
+                  fallback: EXPORT_NAME
+                })} as checkin${i} } from ${moduleSpecifier(one.file)};`
+            )
           ],
           features: [
             `${FEATURE}({ ${planned.map(({ name }, i) => `${JSON.stringify(name)}: checkin${i}`).join(", ")} })`

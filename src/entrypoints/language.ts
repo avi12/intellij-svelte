@@ -13,10 +13,10 @@ export { GutterAlignment } from "#src/protocol/areas/editor/markers/gutter.js";
 export type { LinkTarget } from "#src/protocol/areas/language/insight/references.js";
 export type { CompletionOptions } from "#src/pipeline/kinds/language/completion/completion.js";
 export type { DiagnosedDocument, DiagnosticsOptions } from "#src/pipeline/kinds/language/insight/diagnostics.js";
-export type { IntentionsOptions } from "#src/pipeline/kinds/language/completion/intentions.js";
+export type { CodeActionsOptions } from "#src/pipeline/kinds/language/completion/intentions.js";
 export type { Intention } from "#src/protocol/areas/language/completion/intentions.js";
 export type { HoverOptions } from "#src/pipeline/kinds/language/insight/hover.js";
-export type { InlaysOptions } from "#src/pipeline/kinds/language/insight/inlays.js";
+export type { InlayHintsOptions } from "#src/pipeline/kinds/language/insight/inlays.js";
 export type { TypingRulesOptions } from "#src/pipeline/kinds/language/editing/typing.js";
 export type { TypedEvent } from "#src/protocol/areas/language/completion/typing.js";
 export type { EditorActionsOptions } from "#src/pipeline/kinds/language/editing/editor-actions.js";
@@ -47,14 +47,14 @@ export type { Reference } from "#src/protocol/areas/language/insight/references.
 
 export {
   defineBanner,
+  defineCodeActions,
   defineCompletion,
   defineDiagnostics,
   defineFolding,
   defineGutterText,
   defineHover,
-  defineInlays,
+  defineInlayHints,
   defineInlineCompletion,
-  defineIntentions,
   defineJsonSchema,
   defineMarkers,
   defineReferences
@@ -101,7 +101,6 @@ export {
   defineRefactorings,
   defineRename,
   defineSurround,
-  defineSurroundTemplates,
   defineTemplateFunctions,
   defineTypingRules
 } from "./define/define-editing.ts";

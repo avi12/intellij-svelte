@@ -20,7 +20,7 @@ test("the entry hands every handler over under its id and tells the app the plug
     lines.filter(line => line === 'import { actionNamesFeature, actionUpdatesFeature } from "intellij-svelte";').length,
     1
   );
-  assert.ok(lines.includes(`import { action as action1 } from "${fileOf("second")}";`));
+  assert.ok(lines.includes(`import { default as action1 } from "${fileOf("second")}";`));
   assert.ok(
     source.includes(
       `actions: { "${PLUGIN_ID}.first": action0.run, "${PLUGIN_ID}.second": action1.run }, features: [actionNamesFeature("${PLUGIN_ID}"), actionUpdatesFeature({ "${PLUGIN_ID}.first": action0.update, "${PLUGIN_ID}.second": action1.update })]`

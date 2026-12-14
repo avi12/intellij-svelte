@@ -22,7 +22,7 @@ const inlaysOptionsSchema = z.object({
 });
 
 /** The options of an inlays provider as an entrypoint writes them. */
-export type InlaysOptions = z.input<typeof inlaysOptionsSchema>;
+export type InlayHintsOptions = z.input<typeof inlaysOptionsSchema>;
 
 /** The host's activity that keeps the pictures of every open editor current. */
 export const INLAY_ACTIVITY_CLASS = hostClass("inlays.InlayStartupActivity");
@@ -44,10 +44,10 @@ const HINTS_BUNDLE = "messages.HostHintsBundle";
 export const INLAYS_PROPERTY = "inlays";
 const EXPORT_NAME = "inlays";
 
-/** `<name>.inlays.ts`: small pictures inside the lines of a file (a colour swatch, an icon preview). */
+/** `<name>.inlay-hints.ts`: small pictures inside the lines of a file (a colour swatch, an icon preview). */
 export const inlaysKind = {
-  kind: "inlays",
-  pattern: /^(?<name>[\w-]+)\.inlays$/u,
+  kind: "inlay-hints",
+  pattern: /^(?<name>[\w-]+)\.inlay-hints$/u,
   indexFile: "index.ts",
   exportName: EXPORT_NAME,
   optionsSchema: inlaysOptionsSchema,

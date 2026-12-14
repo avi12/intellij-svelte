@@ -37,7 +37,7 @@ function planned<Planned>({ kind, options }: { kind: EntrypointKind<Planned>; op
       }
     ],
     config: CONFIG,
-    exportsOf: async () => ({ [kind.kind]: options })
+    exportsOf: async () => ({ [kind.exportName]: options })
   });
 }
 
@@ -86,7 +86,7 @@ test("a tree decorator registers both providers and answers in Node, where dev s
   assert.deepEqual(points, ["projectViewNodeDecorator", "treeStructureProvider"]);
   assert.equal(JSON.parse(plan.hostProperties[TREE_PROPERTY] ?? "[]")[0].provider, "notes");
   assert.equal(plan.entryModule.isProvidedByDevelopment, true);
-  assert.ok(PROVIDER_KINDS.includes("tree"));
+  assert.ok(PROVIDER_KINDS.includes("file-decorations"));
 });
 
 test("without entrypoints neither kind adds anything", () => {
@@ -170,7 +170,7 @@ test("an edited children function answers at once under dev", async () => {
 
   async function answered(label: string) {
     provideInDevelopment({
-      "../entrypoints/notes.tree.ts": {
+      "../entrypoints/notes.file-decorations.ts": {
         tree: {
           children: () => [{ label }]
         }

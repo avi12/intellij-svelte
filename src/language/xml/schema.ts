@@ -45,8 +45,8 @@ function contains({ start, end, offset }: { start: number; end: number; offset: 
  *
  * @example
  * const config = defineXmlSchema({ root: "server", elements: { server: { attributes: { port: {} } } } });
- * export const diagnostics = defineDiagnostics({ filePatterns: ["server.xml"], run: config.diagnose });
- * export const completion = defineCompletion({ filePatterns: ["server.xml"], run: config.complete });
+ * export default defineDiagnostics({ filePatterns: ["server.xml"], run: config.diagnose });
+ * export default defineCompletion({ filePatterns: ["server.xml"], run: config.complete });
  * @param schema - The root element and every element.
  * @returns `complete`, `diagnose` and `hover`.
  */

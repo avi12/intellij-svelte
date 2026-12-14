@@ -24,8 +24,8 @@ function iconNameOf(path: string) {
 }
 
 /**
- * `chrome.action`: how the plugin's actions look. Where Chrome has one button, the IDE has an action per
- * `<name>.action.ts`, so each call takes the entrypoint's `name`.
+ * `chrome.command`: how the plugin's actions look. Where Chrome has one button, the IDE has an action per
+ * `<name>.command.ts`, so each call takes the entrypoint's `name`.
  */
 export const action = {
   /**

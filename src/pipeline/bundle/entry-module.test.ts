@@ -28,7 +28,7 @@ test("every part is imported from its file and handed over under its id", () => 
         id: "Todo",
         anchor: "right",
         icon: undefined,
-        file: String.raw`C:\app\entrypoints\todo.toolwindow.svelte`
+        file: String.raw`C:\app\entrypoints\todo.panel.svelte`
       }
     ]),
     bindKind(actionKind).contribute([
@@ -43,14 +43,14 @@ test("every part is imported from its file and handed over under its id", () => 
         icon: undefined,
         iconFile: undefined,
         isToggle: false,
-        file: "/app/entrypoints/insert.action.ts"
+        file: "/app/entrypoints/insert.command.ts"
       }
     ]),
-    bindKind(backgroundKind).contribute(["/app/entrypoints/background.ts"])
+    bindKind(backgroundKind).contribute([{ file: "/app/entrypoints/background.ts" }])
   ]);
   const lines = source.split("\n");
-  assert.ok(lines.includes('import ToolWindow0 from "C:/app/entrypoints/todo.toolwindow.svelte";'));
-  assert.ok(lines.includes('import { action as action0 } from "/app/entrypoints/insert.action.ts";'));
+  assert.ok(lines.includes('import ToolWindow0 from "C:/app/entrypoints/todo.panel.svelte";'));
+  assert.ok(lines.includes('import { action as action0 } from "/app/entrypoints/insert.command.ts";'));
   assert.ok(lines.includes('import { background } from "/app/entrypoints/background.ts";'));
   assert.ok(
     lines.includes(

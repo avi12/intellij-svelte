@@ -3,7 +3,7 @@ import { z } from "zod";
 import { element } from "#src/pipeline/descriptor/xml.js";
 import { hostClass } from "#src/pipeline/host/host-contract.js";
 
-import { moduleSpecifier } from "./definition.ts";
+import { exportOf, moduleSpecifier } from "./definition.ts";
 import type { EntrypointKindDefinition } from "./definition.ts";
 
 /** What runs once when a project opens. */
@@ -19,6 +19,11 @@ export type BackgroundMain = z.infer<typeof backgroundSchema>;
 export const STARTUP_ACTIVITY_CLASS = hostClass("surface.HostStartupActivity");
 const EXPORT_NAME = "background";
 
+// `default as background`, or `background` when the file names its export so
+function importedAs(exported: string) {
+  return exported === EXPORT_NAME ? EXPORT_NAME : `${exported} as ${EXPORT_NAME}`;
+}
+
 /** `background.ts`: at most one; the build needs nothing it says, so it is bundled without being loaded. */
 export const backgroundKind = {
   kind: "background",
@@ -26,10 +31,10 @@ export const backgroundKind = {
   indexFile: "index.ts",
   exportName: EXPORT_NAME,
   optionsSchema: backgroundSchema,
-  plan: ({ entrypoint: { file } }) => file,
-  pluginXml: ([file]) => ({
+  plan: ({ entrypoint: { file } }) => ({ file }),
+  pluginXml: ([background]) => ({
     extensions:
-      file === undefined
+      background === undefined
         ? []
         : element({
             name: "postStartupActivity",
@@ -38,11 +43,19 @@ export const backgroundKind = {
             }
           })
   }),
-  entryModule: ([file]) =>
-    file === undefined
-      ? {}
-      : {
-          imports: [`import { ${EXPORT_NAME} } from ${moduleSpecifier(file)};`],
-          definition: [EXPORT_NAME]
-        }
-} satisfies EntrypointKindDefinition<typeof backgroundSchema, string>;
+  entryModule([background]) {
+    if (background === undefined) {
+      return {};
+    }
+
+    const exportedAs = exportOf({
+      planned: background,
+      fallback: EXPORT_NAME
+    });
+    const exported = importedAs(exportedAs);
+    return {
+      imports: [`import { ${exported} } from ${moduleSpecifier(background.file)};`],
+      definition: [EXPORT_NAME]
+    };
+  }
+} satisfies EntrypointKindDefinition<typeof backgroundSchema, { readonly file: string }>;

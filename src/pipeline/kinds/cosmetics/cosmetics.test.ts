@@ -56,7 +56,7 @@ test("the cosmetic kinds are listed and named by their files", () => {
     );
     assert.ok(!pattern.test(kind), kind);
   }
-  assert.ok(fileIconsKind.pattern.test("toy.icons"));
+  assert.ok(fileIconsKind.pattern.test("toy.file-icons"));
   assert.ok(editorTabsKind.pattern.test("tests.tabs"));
   assert.ok(projectBadgesKind.pattern.test("tests.badges"));
 });

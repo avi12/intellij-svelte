@@ -178,7 +178,7 @@ function linksOf(doc: SymbolDoc) {
  *
  * @example
  * const docs = defineSymbolDocs({ symbols: [{ kind: SymbolKind.CSS_PROPERTY, name: "-x-y", description: "Does y." }] });
- * export const hover = defineHover({ filePatterns: ["*.svelte"], run: docs.hover });
+ * export default defineHover({ filePatterns: ["*.svelte"], run: docs.hover });
  * @param options - The listed symbols and the resolvers of tables too large to list.
  * @returns `hover`, `htmlFor`, `find` and `list`.
  */

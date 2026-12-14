@@ -40,7 +40,7 @@ const toolbarOptionsSchema = z.object({
    *
    * @see https://plugins.jetbrains.com/docs/intellij/action-system.html
    */
-  text: z.string().min(1).optional(),
+  title: z.string().min(1).optional(),
   /** What it is for, shown where the IDE describes actions. */
   description: z.string().optional()
 });
@@ -49,7 +49,7 @@ const toolbarOptionsSchema = z.object({
 const toolbarExportSchema = toolbarOptionsSchema.prefault({});
 
 /** The options of a toolbar widget as `<name>.toolbar.svelte` writes them, before the defaults are filled in. */
-export type ToolbarWidgetOptions = z.input<typeof toolbarOptionsSchema>;
+export type ToolbarItemOptions = z.input<typeof toolbarOptionsSchema>;
 
 /** A toolbar widget as plugin.xml declares it and the bundle mounts it. */
 interface PlannedToolbarWidget {
@@ -74,9 +74,9 @@ export const toolbarWidgetKind = {
   exportName: EXPORT_NAME,
   optionsSchema: toolbarExportSchema,
   async plan({ entrypoint: { name, file }, config, readOptions }) {
-    const { placement, text = name, description } = await readOptions();
+    const { placement, title: text = name, description } = await readOptions();
     return {
-      // Apart from the ids of `<name>.action.ts`, so an action and a widget may share a name
+      // Apart from the ids of `<name>.command.ts`, so a command and a toolbar item may share a name
       id: actionIdOf({
         pluginId: config.manifest.id,
         name: `${name}.toolbar`

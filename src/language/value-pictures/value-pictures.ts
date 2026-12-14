@@ -62,7 +62,7 @@ const VALUE_TRIGGERS = ['"', "'", " "] as const;
  * @example
  *   // entrypoints/stretch.values.ts
  *   const STRETCH = { Fill: { svg: FILL_SVG, url: "https://learn.microsoft.com/…/stretch" }, None: { svg: NONE_SVG } };
- *   export const values = defineValuePictures({ filePatterns: ["*.svelte"], picture: ({ attribute, value }) => attribute === "stretch" ? STRETCH[value] : undefined, values: ({ attribute }) => attribute === "stretch" ? Object.keys(STRETCH) : [] });
+ *   export default defineValuePictures({ filePatterns: ["*.svelte"], picture: ({ attribute, value }) => attribute === "stretch" ? STRETCH[value] : undefined, values: ({ attribute }) => attribute === "stretch" ? Object.keys(STRETCH) : [] });
  * @param options - The `filePatterns`, the `picture` of a value, and the `values` completion lists for an attribute.
  * @returns The definition the build reads: the `hover`, `completion` and `markers` providers, and `pageAt`.
  */

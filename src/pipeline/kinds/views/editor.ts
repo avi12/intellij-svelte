@@ -44,7 +44,7 @@ const editorOptionsSchema = z.object(
      */
     placement: z.enum(EditorPlacement).default(EditorPlacement.BESIDE)
   },
-  'export options from the module script: export const editor = defineEditor({ filePatterns: ["*.csv"] })'
+  'export options from the module script: export default defineEditor({ filePatterns: ["*.csv"] })'
 );
 
 /** The options of a custom editor as an entrypoint writes them. */

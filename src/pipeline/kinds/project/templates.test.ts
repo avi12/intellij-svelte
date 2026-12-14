@@ -13,7 +13,7 @@ function planned({ name, title = name }: { name: string; title?: string }) {
   return {
     name,
     moduleTypeId: `com.example.${name}`,
-    file: `/p/${name}.projecttemplate.svelte`,
+    file: `/p/${name}.project-template.svelte`,
     title,
     description: undefined,
     icon: undefined,
@@ -62,9 +62,9 @@ test("a template path stays inside its folder", () => {
 });
 
 test("an edited template runs the plugin again instead of swapping its component alone", () => {
-  assert.ok(isTemplateModule("C:/app/entrypoints/store.filetemplate.svelte"));
-  assert.ok(isTemplateModule("C:/app/entrypoints/app.projecttemplate/index.svelte"));
-  assert.equal(isTemplateModule("C:/app/entrypoints/app.toolwindow.svelte"), false);
+  assert.ok(isTemplateModule("C:/app/entrypoints/store.file-template.svelte"));
+  assert.ok(isTemplateModule("C:/app/entrypoints/app.project-template/index.svelte"));
+  assert.equal(isTemplateModule("C:/app/entrypoints/app.panel.svelte"), false);
 
   function compiled(file: string) {
     return moduleSource({
@@ -75,6 +75,6 @@ test("an edited template runs the plugin again instead of swapping its component
     });
   }
 
-  assert.doesNotMatch(compiled("a.filetemplate.svelte"), /import\.meta\.hot\.accept/u);
-  assert.match(compiled("a.toolwindow.svelte"), /import\.meta\.hot\.accept/u);
+  assert.doesNotMatch(compiled("a.file-template.svelte"), /import\.meta\.hot\.accept/u);
+  assert.match(compiled("a.panel.svelte"), /import\.meta\.hot\.accept/u);
 });

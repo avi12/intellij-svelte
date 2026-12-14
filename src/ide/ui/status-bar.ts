@@ -2,7 +2,7 @@ import type { Component } from "svelte";
 
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { ideLink } from "#src/ide/connection.js";
-import type { StatusBarWidgetOptions } from "#src/pipeline/kinds/views/status-bar.js";
+import type { StatusBarItemOptions } from "#src/pipeline/kinds/views/status-bar.js";
 import type { WidgetState } from "#src/protocol/areas/ui/status-bar.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
@@ -10,7 +10,7 @@ import { MessageType } from "#src/protocol/names/message-type.js";
 export type StatusBarWidgetUpdate = Omit<WidgetState, "widgetId">;
 
 /** A status bar widget the plugin defined: its options, and `update` to change how it looks, live. */
-export interface StatusBarWidget extends StatusBarWidgetOptions {
+export interface StatusBarWidget extends StatusBarItemOptions {
   /** Changes the text, tooltip, icon or visibility the user sees; the status bar redraws at once. */
   update(state: StatusBarWidgetUpdate): void;
 }
@@ -21,13 +21,13 @@ const senders = new WeakMap<StatusBarWidget, Send>();
 const pending = new WeakMap<StatusBarWidget, StatusBarWidgetUpdate>();
 
 /**
- * The widget of a `.statusbar` file, from its `defineStatusBarWidget` call. Before the IDE has it, `update` keeps the
+ * The widget of a `.statusbar` file, from its `defineStatusBarItem` call. Before the IDE has it, `update` keeps the
  * latest state and sends it when the widget connects.
  *
  * @param options - What the widget starts with.
  * @returns The widget, with `update`.
  */
-export function createStatusBarWidget(options: StatusBarWidgetOptions) {
+export function createStatusBarWidget(options: StatusBarItemOptions) {
   const widget: StatusBarWidget = {
     ...options,
     update(state) {

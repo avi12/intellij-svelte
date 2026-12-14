@@ -40,7 +40,7 @@ function documentationOf({ description, links }: { description: string | undefin
  * picture.
  *
  * @example
- *   export const completion = defineCompletion({
+ *   export default defineCompletion({
  *     filePatterns: ["*.svelte", "*.css"],
  *     triggerCharacters: [":", " "],
  *     run: ({ text, path, offset }) => cssCustomValues({ text, path, offset, data: cssData })

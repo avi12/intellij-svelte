@@ -21,7 +21,7 @@ const themeOptionsSchema = z.custom<ThemeOptions>(
     "name" in value &&
     typeof value.name === "string" &&
     value.name.length > 0,
-  `a theme file exports its options: export const theme = defineTheme({ name: "My Theme", isDark: true })`
+  `a theme file exports its options: export default defineTheme({ name: "My Theme", isDark: true })`
 );
 
 /** One theme file as the build keeps it: the themes it makes. */

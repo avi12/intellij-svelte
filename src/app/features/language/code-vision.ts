@@ -1,6 +1,6 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createClickRegistry } from "#src/lib/click-registry.js";
-import type { CodeVisionOptions } from "#src/pipeline/kinds/language/insight/code-vision.js";
+import type { CodeLensOptions } from "#src/pipeline/kinds/language/insight/code-vision.js";
 import { CodeVisionMessageType, codeVisionSchema } from "#src/protocol/areas/language/insight/code-vision.js";
 
 import { createProviderRunner } from "./provider-runner.ts";
@@ -13,7 +13,7 @@ import { createProviderRunner } from "./provider-runner.ts";
  * @param providers - The code vision providers, by entrypoint name.
  * @returns The feature `runPlugin` attaches.
  */
-export function codeVisionFeature(providers: Readonly<Record<string, Pick<CodeVisionOptions, "run">>>) {
+export function codeVisionFeature(providers: Readonly<Record<string, Pick<CodeLensOptions, "run">>>) {
   return ({ link, connected }: PluginFeatureContext) => {
     const answer = createProviderRunner({
       kind: "code-vision",

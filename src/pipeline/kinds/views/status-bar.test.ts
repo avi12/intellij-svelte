@@ -25,7 +25,7 @@ function plan({ isSurface, exported }: { isSurface: boolean; exported: unknown }
       {
         kind: kind.kind,
         name: "todo-count",
-        file: `/app/entrypoints/todo-count.statusbar.${isSurface ? "svelte" : "ts"}`
+        file: `/app/entrypoints/todo-count.status-bar.${isSurface ? "svelte" : "ts"}`
       }
     ],
     config: CONFIG,
@@ -73,21 +73,21 @@ test("a position without an anchor names the fix", async () => {
         position: "before"
       }
     }),
-    /add an `anchor`/u
+    /add an `alignment`/u
   );
 });
 
-test("a .statusbar.ts file that exports nothing says what to export", async () => {
+test("a .status-bar.ts file that exports nothing says what to export", async () => {
   await assert.rejects(
     plan({
       isSurface: false,
       exported: undefined
     }),
-    /export const statusBar = defineStatusBarWidget/u
+    /export default defineStatusBarItem/u
   );
 });
 
-test("a .statusbar.svelte widget needs no export and opens its component", async () => {
+test("a .status-bar.svelte widget needs no export and opens its component", async () => {
   const { entryModule, hostFiles } = await plan({
     isSurface: true,
     exported: undefined

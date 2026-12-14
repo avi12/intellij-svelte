@@ -5,17 +5,17 @@ import type { LogColumnOptions } from "#src/pipeline/kinds/project/log-column.js
 import type { FacetOptions } from "#src/pipeline/kinds/project/model/facet.js";
 import type { SdkOptions } from "#src/pipeline/kinds/project/model/sdk.js";
 import type { TemplateOptions } from "#src/pipeline/kinds/project/template.js";
-import type { VcsOptions } from "#src/pipeline/kinds/project/vcs.js";
+import type { SourceControlOptions } from "#src/pipeline/kinds/project/vcs.js";
 
 // Each helper returns what it is given: it exists for the types, so an entrypoint is checked as it is written.
 
 /**
- * A template of the New Project wizard, from the module script of `<name>.projecttemplate.svelte`, in every IDE:
+ * A template of the New Project wizard, from the module script of `<name>.project-template.svelte`, in every IDE:
  * IntelliJ IDEA lists it among its generators and gives the module a type of its own. The component is
  * the wizard step; it gets `values` to bind to (`TemplateProps<typeof projectTemplate>`).
  *
  * @example
- * export const projectTemplate = defineProjectTemplate({
+ * export default defineProjectTemplate({
  *   title: "Todo app", values: { name: "todo" }, generate: ({ values }) => ({ "README.md": `# ${values.name}` })
  * });
  * @see https://plugins.jetbrains.com/docs/intellij/new-project-wizard.html
@@ -25,11 +25,11 @@ export function defineProjectTemplate<Values extends object>(options: TemplateOp
 }
 
 /**
- * A new-file wizard, from the module script of `<name>.filetemplate.svelte`: an entry of the New menu that asks for
+ * A new-file wizard, from the module script of `<name>.file-template.svelte`: an entry of the New menu that asks for
  * values in a dialog and creates the files `generate` returns in the chosen folder.
  *
  * @example
- * export const fileTemplate = defineFileTemplate({
+ * export default defineFileTemplate({
  *   title: "Svelte store", values: { name: "" }, generate: ({ values }) => ({ [`${values.name}.ts`]: "export {};" })
  * });
  * @see https://plugins.jetbrains.com/docs/intellij/using-file-templates.html
@@ -42,7 +42,7 @@ export function defineFileTemplate<Values extends object>(options: TemplateOptio
  * A check-in handler, from `<name>.checkin.ts`: it can stop a commit with a reason, and hear how it ended.
  *
  * @example
- * export const checkin = defineCheckinHandler({
+ * export default defineCheckinHandler({
  *   beforeCheckin: ({ message }) => (message.length > 72 ? "The message is too long" : null)
  * });
  * @see https://plugins.jetbrains.com/docs/intellij/vcs-integration-for-plugins.html
@@ -52,11 +52,11 @@ export function defineCheckinHandler(options: CheckinOptions) {
 }
 
 /**
- * A build tool, from `<name>.buildtool.ts`: the IDE watches its files and offers to reload the project when one
+ * A build tool, from `<name>.build-tool.ts`: the IDE watches its files and offers to reload the project when one
  * changes.
  *
  * @example
- * export const buildTool = defineBuildTool({
+ * export default defineBuildTool({
  *   name: "Make", settingsFiles: ["Makefile"], reload: ({ projectPath }) => readTargets(projectPath)
  * });
  * @see https://plugins.jetbrains.com/docs/intellij/external-system-integration.html
@@ -66,11 +66,11 @@ export function defineBuildTool(options: BuildToolOptions) {
 }
 
 /**
- * A column of the VCS Log, from `<name>.column.ts`. `values` is given the commits the Log is about to show and returns
+ * A column of the VCS Log, from `<name>.vcs-log-column.ts`. `values` is given the commits the Log is about to show and returns
  * one cell for each, in their order; the host keeps them until `refreshProviders("column")` or an edit.
  *
  * @example
- * export const column = defineLogColumn({
+ * export default defineLogColumn({
  *   title: "Ticket",
  *   values: commits => commits.map(({ subject }) => /[A-Z]+-\d+/.exec(subject)?.[0])
  * });
@@ -82,12 +82,12 @@ export function defineLogColumn(options: LogColumnOptions) {
 }
 
 /**
- * A build system, from `<name>.buildsystem.ts`: the IDE offers to load a folder that holds `projectFile`, and imports
+ * A build system, from `<name>.build-system.ts`: the IDE offers to load a folder that holds `projectFile`, and imports
  * the modules, folders, libraries and tasks `resolve` returns, again when the file changes. `run` runs those tasks
  * from the IDE's tool window and run configurations.
  *
  * @example
- * export const buildSystem = defineBuildSystem({
+ * export default defineBuildSystem({
  *   name: "Notes", projectFile: "notes.json",
  *   resolve: () => ({ name: "notes", modules: [{ name: "notes" }], tasks: [{ name: "count" }] }),
  *   run: ({ task, write }) => write(`Ran ${task}\n`)
@@ -105,7 +105,7 @@ export function defineBuildSystem(options: BuildSystemOptions) {
  * `refreshProviders("vcs")` has the IDE ask again after the state changed outside the IDE.
  *
  * @example
- * export const vcs = defineVcs({
+ * export default defineSourceControl({
  *   name: "Snapshots", rootMarker: ".snapshots",
  *   changes: root => compare(root), contentBefore: path => readSnapshot(path), commit: save
  * });
@@ -113,7 +113,7 @@ export function defineBuildSystem(options: BuildSystemOptions) {
  * @returns The options.
  * @see https://plugins.jetbrains.com/docs/intellij/vcs-integration-for-plugins.html
  */
-export function defineVcs(options: VcsOptions) {
+export function defineSourceControl(options: SourceControlOptions) {
   return options;
 }
 
@@ -122,7 +122,7 @@ export function defineVcs(options: VcsOptions) {
  * one, and names it with the version the program prints. Everything is data, so the IDE never waits on the app.
  *
  * @example
- * export const sdk = defineSdk({
+ * export default defineSdk({
  *   name: "Deno", executable: "bin/deno", homes: ["~/.deno"]
  * });
  * @param options - The name, the program that marks an SDK folder and where to look for one.
@@ -139,7 +139,7 @@ export function defineSdk(options: SdkOptions) {
  * the facet's tab. Read a module's facets with `intellij-svelte/bridge`.
  *
  * @example
- * export const facet = defineFacet({
+ * export default defineFacet({
  *   name: "Deno", detect: "deno.json"
  * });
  * @param options - The name and the file that marks a module.

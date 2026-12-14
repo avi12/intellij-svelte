@@ -17,7 +17,7 @@ import type { HierarchyOptions } from "#src/pipeline/kinds/language/insight/hier
  * what the key's `run` returns, as text or as `{ text, caret }`. `languages` are the IDE's ids of the files' languages.
  *
  * @example
- * export const postfix = definePostfixTemplates({
+ * export default definePostfixTemplates({
  *   filePatterns: ["*.txt"], languages: ["TEXT"],
  *   templates: { quote: { example: '"expr"', run: ({ expression }) => `"${expression}"` } }
  * });
@@ -35,7 +35,7 @@ export function definePostfixTemplates(options: PostfixOptions) {
  * They are made as one step to undo, and the dialog's "Preview the changes" shows them in the IDE's usage view first.
  *
  * @example
- * export const rename = defineRename({
+ * export default defineRename({
  *   filePatterns: ["*.md"],
  *   run: ({ text, name, newName }) => matchRanges({ text, pattern: new RegExp(`\\b${name}\\b`) }).map(range => ({ ...range, text: newName }))
  * });
@@ -54,7 +54,7 @@ export function defineRename(options: RenameOptions) {
  * whole text for Optimize Imports. Without one, that action is not this formatter's.
  *
  * @example
- * export const formatter = defineFormatter({
+ * export default defineFormatter({
  *   filePatterns: ["*.md"],
  *   run: ({ text }) => text.replaceAll(/[ \t]+$/gm, "")
  * });
@@ -71,7 +71,7 @@ export function defineFormatter(options: FormatterOptions) {
  * Reformat Code, and what a formatter is given. A project's `.editorconfig` still wins.
  *
  * @example
- * export const codeStyle = defineCodeStyle({
+ * export default defineCodeStyle({
  *   filePatterns: ["*.toy"], tabWidth: 2, useTabs: false
  * });
  * @param options - The files and how they are indented.
@@ -89,7 +89,7 @@ export function defineCodeStyle(options: CodeStyleOptions) {
  * rename does, or `{ error }`. Safe Delete needs a `grammar` language.
  *
  * @example
- * export const refactoring = defineRefactorings({
+ * export default defineRefactorings({
  *   filePatterns: ["*.txt"], languages: ["TEXT"],
  *   extractVariable: ({ start, end, name }) => [{ start, end, text: `\${${name}}` }]
  * });
@@ -106,7 +106,7 @@ export function defineRefactorings(options: RefactoringOptions) {
  * `onTyped` runs in Node afterwards and its edits are dropped if you typed on.
  *
  * @example
- * export const typing = defineTypingRules({
+ * export default defineTypingRules({
  *   filePatterns: ["*.md"], autoClosingPairs: [{ open: "**", close: "**" }],
  *   onEnterRules: [{ beforeText: /^\s*> /, appendText: "> " }]
  * });
@@ -119,33 +119,17 @@ export function defineTypingRules(options: TypingRulesOptions) {
 }
 
 /**
- * Surround With (Ctrl+Alt+T) templates, from `<name>.surround.ts`: the selection becomes what the template's `run`
- * returns, as text or as `{ text, caret }`.
+ * Surround With (Ctrl+Alt+T), from `<name>.surround.ts`: `templates` by key, each turning the selection into what its
+ * `run` returns (text or `{ text, caret }`), and `components`, the ones valid around the selection (the set completion
+ * offers after `<`), each becoming "Surround with <Name>", wrapping the selection in `<Name attributes>…</Name>`. A
+ * component is a name or `{ name, attributes?, label? }`.
  *
  * @example
- * export const surround = defineSurroundTemplates({
- *   filePatterns: ["*.js"], languages: ["JavaScript"],
- *   templates: { block: { description: "{ }", run: ({ selection }) => `{\n${selection}\n}` } }
- * });
- * @param options - The files, their languages and the templates by key.
- * @returns The options.
- * @see https://plugins.jetbrains.com/docs/intellij/surround-with.html
- */
-export function defineSurroundTemplates(options: SurroundOptions) {
-  return options;
-}
-
-/**
- * Surround With (Ctrl+Alt+T) for components, from `<name>.surround.ts`: `components` names the ones valid around the
- * selection (the set completion offers after `<`), and each becomes "Surround with <Name>", wrapping the selection
- * in `<Name attributes>…</Name>`. A component is a name or `{ name, attributes?, label? }`.
- *
- * @example
- * export const surround = defineSurround({
+ * export default defineSurround({
  *   filePatterns: ["*.svelte"], languages: ["SvelteHTML"],
  *   components: () => ["Card", { name: "Button", attributes: 'variant="accent"' }]
  * });
- * @param options - The files, their languages and `components(document, { context, range })`; `templates` may sit beside it.
+ * @param options - The files, their languages, `templates` and `components(document, { context, range })`.
  * @returns The options.
  * @see https://plugins.jetbrains.com/docs/intellij/surround-with.html
  */
@@ -158,7 +142,7 @@ export function defineSurround(options: SurroundOptions) {
  * `expression="shout(NAME)"`. The IDE waits for the answer as the user types, so answer at once.
  *
  * @example
- * export const templateFunctions = defineTemplateFunctions({
+ * export default defineTemplateFunctions({
  *   functions: { shout: { run: ({ args: [text = ""] }) => text.toUpperCase() } }
  * });
  * @param options - The functions by name.
@@ -174,7 +158,7 @@ export function defineTemplateFunctions(options: TemplateFunctionsOptions) {
  * or `call` list the items one level from it.
  *
  * @example
- * export const hierarchy = defineHierarchy({
+ * export default defineHierarchy({
  *   filePatterns: ["*.toy"], languages: ["Toy"], prepare: ({ path, offset }) => ({ name: "main", path, offset }),
  *   call: { incoming: () => [], outgoing: () => [] }
  * });
@@ -193,7 +177,7 @@ export function defineHierarchy(options: HierarchyOptions) {
  * are dropped if the document changed meanwhile.
  *
  * @example
- * export const editorActions = defineEditorActions({
+ * export default defineEditorActions({
  *   filePatterns: ["*.toy"], statements: ({ text }) => matchRanges({ text, pattern: /^.*;$/m }),
  *   paste: ({ text, start, offset }) => [{ start, end: offset, text: text.trim() }]
  * });

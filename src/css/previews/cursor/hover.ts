@@ -190,7 +190,7 @@ function customHover({ text, path, offset }: { text: string; path: string; offse
  * picture. Null anywhere else.
  *
  * @example
- *   export const hover = defineHover({
+ *   export default defineHover({
  *     filePatterns: ["*.svelte", "*.css"],
  *     run: ({ text, path, offset }) => cursorHover({ text, path, offset })
  *   });

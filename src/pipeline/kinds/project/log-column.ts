@@ -54,10 +54,10 @@ function columnClass({ name, className }: PlannedColumn) {
   });
 }
 
-/** `<name>.column.ts`: a column of the VCS Log (`vcsLogCustomColumn`). */
+/** `<name>.vcs-log-column.ts`: a column of the VCS Log (`vcsLogCustomColumn`). */
 export const logColumnKind = {
-  kind: "column",
-  pattern: /^(?<name>[\w-]+)\.column$/u,
+  kind: "vcs-log-column",
+  pattern: /^(?<name>[\w-]+)\.vcs-log-column$/u,
   indexFile: "index.ts",
   exportName: EXPORT_NAME,
   optionsSchema: columnOptionsSchema,

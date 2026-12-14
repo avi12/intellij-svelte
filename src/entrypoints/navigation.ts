@@ -7,11 +7,11 @@ import type { IndexOptions } from "#src/pipeline/kinds/navigation/file-index.js"
 import type { SearchOptions } from "#src/pipeline/kinds/navigation/search.js";
 import type { StructureOptions } from "#src/pipeline/kinds/navigation/structure.js";
 import type { SymbolsOptions } from "#src/pipeline/kinds/navigation/symbols.js";
-import type { TreeDecoratorOptions } from "#src/pipeline/kinds/views/tree.js";
+import type { FileDecorationsOptions } from "#src/pipeline/kinds/views/tree.js";
 
 export type { IndexOptions } from "#src/pipeline/kinds/navigation/file-index.js";
 export type { InjectionOptions } from "#src/pipeline/kinds/language/injection.js";
-export type { TreeDecoratorOptions } from "#src/pipeline/kinds/views/tree.js";
+export type { FileDecorationsOptions } from "#src/pipeline/kinds/views/tree.js";
 export type { TreeDecoration, TreeItem, TreeNode } from "#src/protocol/areas/navigation/tree-decorations.js";
 export type { ColorChange, ColorsOptions } from "#src/pipeline/kinds/language/insight/colors.js";
 export type { SearchOptions } from "#src/pipeline/kinds/navigation/search.js";
@@ -27,7 +27,7 @@ export type { WorkspaceSymbol } from "#src/protocol/areas/navigation/workspace-s
  * The outline of a document, from `<name>.structure.ts`: the Structure tool window and the breadcrumbs show it.
  *
  * @example
- * export const structure = defineStructure({
+ * export default defineStructure({
  *   filePatterns: ["*.toy"],
  *   run: ({ text }) => matchRanges({ text, pattern: /^task (\w+)$/m }).map(({ start, end, captures: [name] }) => ({ name, start, end }))
  * });
@@ -44,7 +44,7 @@ export function defineStructure(options: StructureOptions) {
  * picker, and `present` writes the picked color back (left out, as `#rrggbb`).
  *
  * @example
- * export const colors = defineColors({
+ * export default defineColors({
  *   filePatterns: ["*.toy"],
  *   run: ({ text }) => matchRanges({ text, pattern: /#[0-9a-f]{6}\b/i }).map(({ start, end, text: color }) => ({ start, end, color }))
  * });
@@ -61,7 +61,7 @@ export function defineColors(options: ColorsOptions) {
  * the IDE does the matching, and asks again after files change.
  *
  * @example
- * export const symbols = defineSymbols({
+ * export default defineSymbols({
  *   run: () => [{ name: "Alpha", path: "/notes/a.md", start: 0, goTo: GoTo.CLASS }]
  * });
  * @param options - The names.
@@ -77,7 +77,7 @@ export function defineSymbols(options: SymbolsOptions) {
  * `omnibox` (from `intellij-svelte/web-apis`) adds suggestions to it; with those alone `run` may be left out.
  *
  * @example
- * export const search = defineSearch({
+ * export default defineSearch({
  *   title: "Docs",
  *   run: ({ query }) => [{ label: `Search the docs for ${query}`, url: `https://example.com/?q=${encodeURIComponent(query)}` }]
  * });
@@ -95,7 +95,7 @@ export function defineSearch(options: SearchOptions) {
  * patterns run in the IDE as it indexes, so they are data: no function runs there.
  *
  * @example
- * export const index = defineIndex({
+ * export default defineIndex({
  *   filePatterns: ["*.md"],
  *   entries: [{ pattern: /^#+ (?<key>.+)$/m }]
  * });
@@ -108,11 +108,11 @@ export function defineIndex(options: IndexOptions) {
 }
 
 /**
- * The badge, icon and tooltip of files and folders in the project view, from `<name>.tree.ts`, which are left out,
+ * The badge, icon and tooltip of files and folders in the project view, from `<name>.file-decorations.ts`, which are left out,
  * and with `children` the groups and nodes put under them. The IDE draws without waiting and redraws as answers arrive; `refreshProviders("tree")` asks again.
  *
  * @example
- * export const tree = defineTreeDecorator({
+ * export default defineFileDecorations({
  *   filePatterns: ["*.md"],
  *   children: ({ path }) => [{ label: "Related", children: [{ path: `${path}.notes` }] }]
  * });
@@ -120,7 +120,7 @@ export function defineIndex(options: IndexOptions) {
  * @returns The options.
  * @see https://plugins.jetbrains.com/docs/intellij/project-view.html
  */
-export function defineTreeDecorator(options: TreeDecoratorOptions) {
+export function defineFileDecorations(options: FileDecorationsOptions) {
   return options;
 }
 
@@ -129,7 +129,7 @@ export function defineTreeDecorator(options: TreeDecoratorOptions) {
  * that language. The pattern runs in the IDE, so it is data: no function runs there.
  *
  * @example
- * export const injection = defineInjection({
+ * export default defineInjection({
  *   into: { filePatterns: ["*.ts"], pattern: /\bsql`(?<code>[^`]*)`/ },
  *   language: "SQL"
  * });

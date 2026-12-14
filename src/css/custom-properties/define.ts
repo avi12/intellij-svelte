@@ -32,7 +32,7 @@ function resolved<Value>(value: Value | (() => Value)) {
  *
  * @example
  *   // src/entrypoints/tokens.css-properties.ts
- *   export const cssProperties = defineCssProperties({
+ *   export default defineCssProperties({
  *     properties: [{ name: "--accent-fill", syntax: "<color>", light: "#005fb8", dark: "#60cdff" }]
  *   });
  * @param options - The properties, the files, and whether values are shown inline.

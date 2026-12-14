@@ -57,8 +57,9 @@ function run() {
 }
 
 /** The export a language kind reads: its name in camel case. */
-function exportOf({ kind }: EntrypointKind) {
-  return kind.replace(/-(?<letter>\w)/gu, (_, letter: string) => letter.toUpperCase());
+// The name a kind's feature and host property go by, which stays when its file suffix is renamed
+function exportOf({ exportName }: EntrypointKind) {
+  return exportName;
 }
 
 function plan({
@@ -80,7 +81,7 @@ function plan({
       }
     ],
     config: CONFIG,
-    exportsOf: async () => ({ [exportOf(kind)]: options })
+    exportsOf: async () => ({ default: options })
   });
 }
 
@@ -98,7 +99,7 @@ test("the language kinds are the providers, each named by its file", () => {
       referencesKind.kind,
       intentionsKind.kind,
       "signature-help",
-      "code-vision",
+      "code-lens",
       "folding",
       "markers",
       "gutter-text",
@@ -127,7 +128,7 @@ test("a provider needs only filePatterns and run: the entry imports it and hands
       {
         isProvidedByDevelopment: true,
         imports: [
-          `import { ${exportOf(kind)} as ${exportOf(kind)}0 } from "/app/entrypoints/todo-lines.${kind.kind}.ts";`,
+          `import { default as ${exportOf(kind)}0 } from "/app/entrypoints/todo-lines.${kind.kind}.ts";`,
           `import { ${exportOf(kind)}Feature } from "intellij-svelte/language";`
         ],
         features: [`${exportOf(kind)}Feature({ "todo-lines": ${exportOf(kind)}0 })`]

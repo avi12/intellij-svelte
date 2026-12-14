@@ -113,7 +113,7 @@ test("a build system, which exports buildSystem, swaps its run as it is edited a
       text === undefined
         ? {}
         : {
-            "../entrypoints/notes.buildsystem.ts": {
+            "../entrypoints/notes.build-system.ts": {
               buildSystem: {
                 resolve: () => ({}),
                 run({ write, step }: Pick<BuildTaskRun, "write" | "step">) {
@@ -190,7 +190,7 @@ test("an icon table is the host's data, and a computed icon provider is swapped"
     return answer.icon;
   }
   const table = {
-    "../entrypoints/toy.icons.ts": {
+    "../entrypoints/toy.file-icons.ts": {
       icons: {
         "*.toy": "AllIcons.A.B"
       }
@@ -199,7 +199,7 @@ test("an icon table is the host's data, and a computed icon provider is swapped"
   function provider(name: string) {
     return {
       ...table,
-      "../entrypoints/status.icons.ts": {
+      "../entrypoints/status.file-icons.ts": {
         icons: {
           filePatterns: ["*.md"],
           run: () => name

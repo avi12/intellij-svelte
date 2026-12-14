@@ -95,7 +95,7 @@ test("a log column's class and registration come and go live, and an edit of its
               {
                 kind: kind.kind,
                 name: "ticket",
-                file: "/app/entrypoints/ticket.column.ts"
+                file: "/app/entrypoints/ticket.vcs-log-column.ts"
               }
             ],
       config: configSchema.parse({
@@ -140,7 +140,7 @@ test("a build system's classes and registrations come and go live, and an edit c
               {
                 kind: kind.kind,
                 name: "notes",
-                file: "/app/entrypoints/notes.buildsystem.ts"
+                file: "/app/entrypoints/notes.build-system.ts"
               }
             ],
       config: configSchema.parse({

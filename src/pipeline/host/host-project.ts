@@ -16,6 +16,10 @@ export const GRADLE_WRAPPER = process.platform === NodePlatform.WINDOWS ? "gradl
 /** The Gradle tasks the CLI runs; the dev loop (`tooling/crates/host-hot`) runs its own. */
 export const GradleTask = {
   BUILD_PLUGIN: "buildPlugin",
+  /** Puts the plugin as the IDE would load it in the sandbox folder, with no zip: what `build` runs. */
+  PREPARE_SANDBOX: "prepareSandbox",
+  /** Checks the plugin against the IDEs it says it supports: what `check` runs. */
+  VERIFY_PLUGIN: "verifyPlugin",
   /** The IDE with the plugin, until it closes: how `test` runs the tests. */
   RUN_IDE: "runIde",
   /** Compiles and resolves the plugin's own Java code. */

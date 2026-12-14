@@ -69,5 +69,5 @@ export const ideTestsSchema = z.record(
     value => typeof value === "function",
     "each test is a function: async ({ openFile }) => {}"
   ),
-  { error: "export the tests: export const ideTests = defineIdeTests({ 'does a thing': async () => {} })" }
+  { error: "export the tests: export default defineIdeTests({ 'does a thing': async () => {} })" }
 );

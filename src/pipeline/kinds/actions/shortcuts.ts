@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { keymapShortcut } from "#src/migrations/shortcut.js";
+
 /**
  * The keymaps of the IDE an action's shortcut can be put in, by the name `keyboard-shortcut` gives them. Every other
  * keymap inherits from `DEFAULT`. The Eclipse, NetBeans, Visual Studio and VS Code ones come with their plugins.
@@ -32,7 +34,7 @@ export type Keymap = (typeof Keymap)[keyof typeof Keymap];
 // One keystroke, or two with a comma between them; the comma key itself is written `COMMA`.
 const keystrokesSchema = z
   .string()
-  .regex(/^[^,]*[^,\s][^,]*(?:,[^,]*[^,\s][^,]*)?$/u, 'a shortcut is "control alt T", or "control K, control C"');
+  .regex(/^[^,]*[^,\s][^,]*(?:,[^,]*[^,\s][^,]*)?$/u, 'a shortcut is "Ctrl+Alt+T", or "Ctrl+K, Ctrl+C"');
 const listSchema = z.union([keystrokesSchema, z.array(keystrokesSchema).readonly()]);
 
 /** An action's `shortcut`: for the default keymap, or per keymap. */
@@ -53,12 +55,14 @@ function isList(shortcut: z.infer<typeof shortcutSchema>): shortcut is z.infer<t
   return typeof shortcut === "string" || Array.isArray(shortcut);
 }
 
-/** Every `keyboard-shortcut` that `shortcut` asks for. */
+/** Every `keyboard-shortcut` that `shortcut` asks for, in the keymap's form (`Ctrl+Alt+T` is `control alt T`). */
 export function planShortcuts(shortcut: z.infer<typeof shortcutSchema> = []) {
   const byKeymap = isList(shortcut) ? { [Keymap.DEFAULT]: shortcut } : shortcut;
   return Object.entries(byKeymap).flatMap(([keymap, list]) =>
     [list].flat().map(keystrokes => {
-      const [first = "", second] = keystrokes.split(",").map(keystroke => keystroke.trim());
+      const [first = "", second] = keymapShortcut(keystrokes)
+        .split(",")
+        .map(keystroke => keystroke.trim());
       return {
         keymap,
         first,

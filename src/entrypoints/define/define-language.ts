@@ -4,10 +4,10 @@ import type { GutterTextOptions } from "#src/pipeline/kinds/editor/gutter-text.j
 import type { MarkersOptions } from "#src/pipeline/kinds/editor/line-markers.js";
 import type { CompletionOptions } from "#src/pipeline/kinds/language/completion/completion.js";
 import type { InlineCompletionOptions } from "#src/pipeline/kinds/language/completion/inline-completion.js";
-import type { IntentionsOptions } from "#src/pipeline/kinds/language/completion/intentions.js";
+import type { CodeActionsOptions } from "#src/pipeline/kinds/language/completion/intentions.js";
 import type { DiagnosticsDefinition } from "#src/pipeline/kinds/language/insight/diagnostics.js";
 import type { HoverOptions } from "#src/pipeline/kinds/language/insight/hover.js";
-import type { InlaysOptions } from "#src/pipeline/kinds/language/insight/inlays.js";
+import type { InlayHintsOptions } from "#src/pipeline/kinds/language/insight/inlays.js";
 import type { InspectionOptions } from "#src/pipeline/kinds/language/insight/inspection-options.js";
 import type { ReferencesOptions } from "#src/pipeline/kinds/language/insight/references.js";
 import type { JsonSchemaOptions } from "#src/pipeline/kinds/language/json-schema.js";
@@ -24,7 +24,7 @@ import type { JsonSchemaOptions } from "#src/pipeline/kinds/language/json-schema
  * in Code > Inspect Code. A problem with no `severity` has the inspection's level.
  *
  * @example
- * export const diagnostics = defineDiagnostics({
+ * export default defineDiagnostics({
  *   filePatterns: ["*.md"],
  *   run: ({ text }) => matchRanges({ text, pattern: /TODO/ }).map(range => ({ ...range, message: "A todo is left" }))
  * });
@@ -39,14 +39,14 @@ export function defineDiagnostics<const Settings extends InspectionOptions = Rec
 }
 
 /**
- * Small pictures inside the lines of a file, from `<name>.inlays.ts`: each is
+ * Small pictures inside the lines of a file, from `<name>.inlay-hints.ts`: each is
  * an SVG or a PNG drawn before the character at `offset`, 16 by 16 unless it
  * says otherwise. A `text` hint instead is one of the IDE's own inlay hints:
  * Settings | Editor | Inlay Hints lists the plugin's hints under its name, with
  * a switch, and a hint's menu turns them off.
  *
  * @example
- * export const inlays = defineInlays({
+ * export default defineInlayHints({
  *   filePatterns: ["*.css"],
  *   run: ({ text }) => matchRanges({ text, pattern: /#[0-9a-f]{6}\b/i }).map(({ start, text: color }) => ({ offset: start, image: { svg: swatch(color) } }))
  * });
@@ -54,7 +54,7 @@ export function defineDiagnostics<const Settings extends InspectionOptions = Rec
  * @returns The options.
  * @see https://plugins.jetbrains.com/docs/intellij/inlay-hints.html
  */
-export function defineInlays(options: InlaysOptions) {
+export function defineInlayHints(options: InlayHintsOptions) {
   return options;
 }
 
@@ -65,7 +65,7 @@ export function defineInlays(options: InlaysOptions) {
  * `documentation` to the IDE's own row of the same `label` instead of a second row.
  *
  * @example
- * export const completion = defineCompletion({
+ * export default defineCompletion({
  *   filePatterns: ["*.md"],
  *   run: () => ["alpha", "beta"].map(label => ({ label, enrich: true, documentation: "<b>" + label + "</b>" }))
  * });
@@ -82,7 +82,7 @@ export function defineCompletion(options: CompletionOptions) {
  * or an async iterable of its pieces to show them as they come; `signal` aborts when the user types on.
  *
  * @example
- * export const inlineCompletion = defineInlineCompletion({
+ * export default defineInlineCompletion({
  *   filePatterns: ["*.md"],
  *   run: ({ text, offset }) => text.slice(0, offset).endsWith("TO") ? "DO: " : null
  * });
@@ -99,7 +99,7 @@ export function defineInlineCompletion(options: InlineCompletionOptions) {
  * documentation, from `<name>.hover.ts`: HTML for a range, or nothing.
  *
  * @example
- * export const hover = defineHover({
+ * export default defineHover({
  *   filePatterns: ["*.md"],
  *   run({ text, offset }) { const word = wordAt({ text, offset }); return word && { ...word, html: `<b>${word.text}</b>` }; }
  * });
@@ -119,7 +119,7 @@ export function defineHover(options: HoverOptions) {
  * instead of Go to Declaration; several roles may cover the same text.
  *
  * @example
- * export const references = defineReferences({
+ * export default defineReferences({
  *   filePatterns: ["*.md"],
  *   run: ({ text, path }) => matchRanges({ text, pattern: /\[\[(\w+)\]\]/ }).map(({ start, end, captures: [name] }) => ({ start, end, target: { path: sibling(path, `${name}.md`) } }))
  * });
@@ -132,11 +132,11 @@ export function defineReferences(options: ReferencesOptions) {
 }
 
 /**
- * Actions of the Alt+Enter menu at the caret, from `<name>.intentions.ts`: each is a title and the text edits it
+ * Actions of the Alt+Enter menu at the caret, from `<name>.code-actions.ts`: each is a title and the text edits it
  * makes, in one undoable step. The first is the menu entry and the others are listed under it.
  *
  * @example
- * export const intentions = defineIntentions({
+ * export default defineCodeActions({
  *   filePatterns: ["*.md"],
  *   run: ({ text, offset }) => text[offset] === "-" ? [{ title: "Make a task", edits: [{ start: offset, end: offset + 1, text: "- [ ]" }] }] : []
  * });
@@ -144,7 +144,7 @@ export function defineReferences(options: ReferencesOptions) {
  * @returns The options.
  * @see https://plugins.jetbrains.com/docs/intellij/code-intentions.html
  */
-export function defineIntentions(options: IntentionsOptions) {
+export function defineCodeActions(options: CodeActionsOptions) {
   return options;
 }
 
@@ -153,7 +153,7 @@ export function defineIntentions(options: IntentionsOptions) {
  * (`...` when left out), and folded as the file opens with `isCollapsed`.
  *
  * @example
- * export const folding = defineFolding({
+ * export default defineFolding({
  *   filePatterns: ["*.md"],
  *   run: ({ text }) => matchRanges({ text, pattern: /<!--[\s\S]*?-->/ }).map(({ start, end }) => ({ start, end, placeholder: "<!-- -->" }))
  * });
@@ -171,7 +171,7 @@ export function defineFolding(options: FoldingOptions) {
  * `menu`. `label` is what a screen reader says, `alignment` places the icon left, center or right.
  *
  * @example
- * export const markers = defineMarkers({
+ * export default defineMarkers({
  *   filePatterns: ["*.md"],
  *   run: ({ text }) => matchRanges({ text, pattern: /^# /m }).map(({ start }) => ({ offset: start, label: "Run section", onClick: ({ line }) => run(line), menu: [{ title: "Copy", onClick: copy }] }))
  * });
@@ -189,7 +189,7 @@ export function defineMarkers(options: MarkersOptions) {
  * right-click `menu`. It is asked again as the file changes, or when `refreshProviders("gutterText")` says so.
  *
  * @example
- * export const gutterText = defineGutterText({
+ * export default defineGutterText({
  *   filePatterns: ["*.md"],
  *   run: ({ text }) => text.split("\n").map((row, line) => ({ line, text: `${row.length}`, color: "#888888", onClick: ({ line }) => console.log(line) }))
  * });
@@ -206,7 +206,7 @@ export function defineGutterText(options: GutterTextOptions) {
  * it runs again as the file changes, or when `refreshProviders("banner")` says something else did.
  *
  * @example
- * export const banner = defineBanner({
+ * export default defineBanner({
  *   filePatterns: ["*.env"],
  *   run: ({ path }) => ({ message: "Secrets live here", status: "warning", actions: [{ title: "Learn more", onClick: () => open("https://example.com") }] })
  * });
@@ -223,7 +223,7 @@ export function defineBanner(options: BannerOptions) {
  * validates, completes and documents those files from it. `schema` is the schema itself or the `https` URL of one.
  *
  * @example
- * export const jsonSchema = defineJsonSchema({
+ * export default defineJsonSchema({
  *   filePatterns: ["toy.config.json"],
  *   schema: { type: "object", properties: { name: { type: "string", description: "The toy's name" } }, required: ["name"] }
  * });

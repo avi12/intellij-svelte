@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { element } from "#src/pipeline/descriptor/xml.js";
 import { hostClass, PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
-import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
+import { exportOf, moduleSpecifier } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js";
 import type { MaybePromise } from "#src/pipeline/kinds/language/language-kind.js";
 import type { BuildReload } from "#src/protocol/areas/project/build-tool.js";
@@ -34,12 +34,12 @@ interface PlannedBuildTool {
 }
 
 /**
- * `<name>.buildtool.ts`: a build tool whose settings files the IDE watches, with its "Load changes" button
+ * `<name>.build-tool.ts`: a build tool whose settings files the IDE watches, with its "Load changes" button
  * (the external system's auto-reload).
  */
 export const buildToolKind = {
   kind: "buildtool",
-  pattern: /^(?<name>[\w-]+)\.buildtool$/u,
+  pattern: /^(?<name>[\w-]+)\.build-tool$/u,
   indexFile: "index.ts",
   exportName: EXPORT_NAME,
   optionsSchema: buildToolSchema,
@@ -68,7 +68,13 @@ export const buildToolKind = {
       : {
           imports: [
             `import { ${FEATURE} } from "${PACKAGE_NAME}";`,
-            ...planned.map(({ file }, i) => `import { ${EXPORT_NAME} as buildTool${i} } from ${moduleSpecifier(file)};`)
+            ...planned.map(
+              (one, i) =>
+                `import { ${exportOf({
+                  planned: one,
+                  fallback: EXPORT_NAME
+                })} as buildTool${i} } from ${moduleSpecifier(one.file)};`
+            )
           ],
           features: [
             `${FEATURE}({ ${planned.map(({ name }, i) => `${JSON.stringify(name)}: buildTool${i}`).join(", ")} })`

@@ -12,7 +12,7 @@ import type { ServicesOptions } from "#src/pipeline/kinds/execution/tools/servic
  * configurations for files; the output of what `run` names shows in the Run tool window.
  *
  * @example
- * export const runConfiguration = defineRunConfiguration({
+ * export default defineRunConfiguration({
  *   options: z.object({ script: z.string().default("dev") }),
  *   run: ({ options }) => ({ command: "npm", args: ["run", options.script] })
  * });
@@ -27,7 +27,7 @@ export function defineRunConfiguration<Schema extends z.ZodObject>(definition: R
  * plugin installed (`--watch` reruns a file as you edit it). Assert with `node:assert`.
  *
  * @example
- * export const ideTests = defineIdeTests({
+ * export default defineIdeTests({
  *   "suggests TODO": async ({ openFile }) => {
  *     const file = await openFile({ name: "a.todo", text: "TO<caret>" });
  *     assert.ok((await file.complete()).includes("TODO"));
@@ -45,7 +45,7 @@ export function defineIdeTests(tests: IdeTests) {
  * file's folder.
  *
  * @example
- * export const tests = defineTests({
+ * export default defineTests({
  *   filePatterns: ["*.ts"],
  *   findTests: path => [path.replace(/\.ts$/u, ".test.ts")],
  *   createTest: ({ path }) => ({ path: path.replace(/\.ts$/u, ".test.ts"), text: "" })
@@ -64,7 +64,7 @@ export function defineTests(options: TestFilesOptions) {
  * IDE does not wait for.
  *
  * @example
- * export const runAnything = defineRunAnything({
+ * export default defineRunAnything({
  *   suggest: text => ["staging", "production"].filter(target => target.startsWith(text)).map(command => ({ command })),
  *   run: command => deploy(command)
  * });
@@ -80,7 +80,7 @@ export function defineRunAnything(options: RunAnythingOptions) {
  * `refreshProviders("services")`; a double click opens an item's `path`, or calls `onOpen` with the item.
  *
  * @example
- * export const services = defineServices({
+ * export default defineServices({
  *   title: "Dev servers",
  *   items: () => servers.map(({ port }) => ({ id: String(port), label: `localhost:${port}`, icon: "AllIcons.Webreferences.Server" }))
  * });

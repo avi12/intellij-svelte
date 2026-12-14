@@ -30,7 +30,7 @@ const treeOptionsSchema = z
   .refine(({ run, children }) => run !== undefined || children !== undefined, "give run, children or both");
 
 /** The options of a tree decorator as an entrypoint writes them. */
-export type TreeDecoratorOptions = z.input<typeof treeOptionsSchema>;
+export type FileDecorationsOptions = z.input<typeof treeOptionsSchema>;
 
 /** The host's project view decorator, and the structure provider that leaves out hidden nodes. */
 const TREE_DECORATOR_CLASS = hostClass("projecttree.HostTreeDecorator");
@@ -51,12 +51,12 @@ const POINTS = [
 ] as const;
 
 /**
- * `<name>.tree.ts`: the badge, icon and tooltip of the project view's files and folders, which are left out, and the
+ * `<name>.file-decorations.ts`: the badge, icon and tooltip of the project view's files and folders, which are left out, and the
  * nodes put under them (`projectViewNodeDecorator`, `treeStructureProvider`). The IDE never waits for it.
  */
 export const treeKind = {
-  kind: "tree",
-  pattern: /^(?<name>[\w-]+)\.tree$/u,
+  kind: "file-decorations",
+  pattern: /^(?<name>[\w-]+)\.file-decorations$/u,
   indexFile: "index.ts",
   exportName: EXPORT_NAME,
   optionsSchema: treeOptionsSchema,

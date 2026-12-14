@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { hostClass } from "#src/pipeline/host/host-contract.js";
 import type { Entrypoint, EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js";
+import { writtenExport } from "#src/pipeline/kinds/export-form.js";
 import { planIcon } from "#src/pipeline/kinds/icon-resource.js";
 import { settingsSurface } from "#src/pipeline/kinds/views/settings.js";
 import { pascalCase } from "#src/shims/kotlin.js";
@@ -63,7 +64,12 @@ export async function checkFacetSettings({
     }
 
     const exported = await exportsOf(file);
-    const settings = facetSchema.safeParse(exported["facet"]).data?.settings;
+    const written = writtenExport({
+      file,
+      names: new Set(Object.keys(exported)),
+      oldExport: "facet"
+    });
+    const settings = facetSchema.safeParse(exported[written]).data?.settings;
     const isMissing = settings !== undefined && !pages.includes(settings);
     if (isMissing) {
       throw new Error(`${file}: settings is "${settings}", but there is no ${settings}.settings.svelte entrypoint`);

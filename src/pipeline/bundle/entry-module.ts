@@ -1,3 +1,4 @@
+import { oldSuffixesOf } from "#src/migrations/table.js";
 import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 import type { BuildPlan } from "#src/pipeline/plan.js";
 
@@ -129,7 +130,8 @@ export function renderDevelopmentEntryModule(plan: BuildPlan) {
  * @returns JavaScript source.
  */
 export function renderProvidersModule({ kinds, entrypoints }: { kinds: readonly string[]; entrypoints: string }) {
-  const names = kinds.join(",");
+  // Files of a kind's old suffix are swapped too, for one minor version
+  const names = kinds.flatMap(kind => [kind, ...oldSuffixesOf(kind)]).join(",");
   const patterns = [`${entrypoints}/*.{${names}}.{ts,js}`, `${entrypoints}/*.{${names}}/index.{ts,js}`];
   return [
     `import { provideInDevelopment } from "${PACKAGE_NAME}/dev";`,

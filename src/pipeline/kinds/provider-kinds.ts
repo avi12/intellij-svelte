@@ -18,10 +18,10 @@ export const PROVIDER_KINDS: readonly string[] = [
       .filter(kind => kind !== OPTIONS_ONLY)
       .concat(
         "colors",
-        "column",
-        "buildsystem",
-        "icons",
-        "tree",
+        "vcs-log-column",
+        "build-system",
+        "file-icons",
+        "file-decorations",
         "vcs",
         "hierarchy",
         "spelling",

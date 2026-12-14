@@ -23,7 +23,7 @@ const intentionsOptionsSchema = z.object({
 });
 
 /** The options of an intentions provider as an entrypoint writes them. */
-export type IntentionsOptions = z.input<typeof intentionsOptionsSchema>;
+export type CodeActionsOptions = z.input<typeof intentionsOptionsSchema>;
 
 /** The host's intention action, which asks every provider that covers the file. */
 export const INTENTION_ACTION_CLASS = hostClass("intentions.HostIntentionAction");
@@ -33,10 +33,10 @@ export const INTENTIONS_PROPERTY = "intentions";
 const EXPORT_NAME = "intentions";
 const CATEGORY = PACKAGE_NAME;
 
-/** `<name>.intentions.ts`: the actions of the Alt+Enter menu at the caret, each a title and text edits. */
+/** `<name>.code-actions.ts`: the actions of the Alt+Enter menu at the caret, each a title and text edits. */
 export const intentionsKind = {
-  kind: "intentions",
-  pattern: /^(?<name>[\w-]+)\.intentions$/u,
+  kind: "code-actions",
+  pattern: /^(?<name>[\w-]+)\.code-actions$/u,
   indexFile: "index.ts",
   exportName: EXPORT_NAME,
   optionsSchema: intentionsOptionsSchema,

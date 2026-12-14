@@ -48,8 +48,7 @@ function plan({ kind, options }: { kind: EntrypointKind; options: Readonly<Recor
       }
     ],
     config: CONFIG,
-    exportsOf: () =>
-      Promise.resolve({ [kind.kind.replace(/-(?<letter>\w)/gu, (_, letter: string) => letter.toUpperCase())]: options })
+    exportsOf: () => Promise.resolve({ default: options })
   });
 }
 

@@ -1,6 +1,6 @@
 import { element } from "#src/pipeline/descriptor/xml.js";
 import { hostClass, PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
-import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
+import { exportOf, moduleSpecifier } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKindDefinition, HostFile } from "#src/pipeline/kinds/definition.js";
 import { iconHostFiles, planIcon } from "#src/pipeline/kinds/icon-resource.js";
 import { kotlinString } from "#src/shims/kotlin.js";
@@ -53,13 +53,13 @@ function classSource({ name, moduleTypeId }: { name: string; moduleTypeId: strin
 }
 
 /**
- * `<name>.projecttemplate.svelte`: a template of the New Project wizard (`directoryProjectGenerator`), whose step is
+ * `<name>.project-template.svelte`: a template of the New Project wizard (`directoryProjectGenerator`), whose step is
  * the component and whose files `generate` returns. Small IDEs list it through that generator; IntelliJ IDEA lists the
  * builder of the template's `moduleType`.
  */
 export const projectTemplateKind = {
   kind: TemplateKind.PROJECT,
-  pattern: /^(?<name>[\w-]+)\.projecttemplate$/u,
+  pattern: /^(?<name>[\w-]+)\.project-template$/u,
   indexFile: "index.svelte",
   exportName: EXPORT_NAME,
   optionsSchema: templateSchema,
@@ -102,8 +102,11 @@ export const projectTemplateKind = {
           imports: [
             `import { ${FEATURE} } from "${PACKAGE_NAME}";`,
             ...planned.map(
-              ({ file }, i) =>
-                `import ProjectTemplate${i}, { ${EXPORT_NAME} as projectTemplate${i} } from ${moduleSpecifier(file)};`
+              (one, i) =>
+                `import ProjectTemplate${i}, { ${exportOf({
+                  planned: one,
+                  fallback: EXPORT_NAME
+                })} as projectTemplate${i} } from ${moduleSpecifier(one.file)};`
             )
           ],
           features: [

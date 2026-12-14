@@ -7,7 +7,7 @@ import type { UriHandlerOptions } from "#src/pipeline/kinds/platform/uri-handler
  * is given `vscode://<publisher>.<name>/...`. A throw shows its message to the user.
  *
  * @example
- * export const uriHandler = defineUriHandler({
+ * export default defineUriHandler({
  *   run(url) { if (url.pathname.endsWith("/open")) openTodo(url.searchParams.get("id")); }
  * });
  * @param options - What runs for each link.
@@ -24,7 +24,7 @@ export function defineUriHandler(options: UriHandlerOptions) {
  * schema of its arguments, and `run` is given them typed and checked. An object it returns reaches the agent as JSON.
  *
  * @example
- * export const languageModelTool = defineLanguageModelTool({
+ * export default defineLanguageModelTool({
  *   description: "Counts the TODO comments of a file", inputSchema: z.object({ path: z.string() }),
  *   run: async ({ input }) => String((await readFile(input.path, "utf8")).split("TODO").length - 1) });
  * @param options - The tool's description, its input schema and what runs for a call.

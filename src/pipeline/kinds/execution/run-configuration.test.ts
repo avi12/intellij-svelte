@@ -29,7 +29,7 @@ function planOf(definitions: Readonly<Record<string, object>>) {
       file: name
     })),
     config: CONFIG,
-    exportsOf: async file => ({ runConfiguration: definitions[file] })
+    exportsOf: async file => ({ default: definitions[file] })
   });
 }
 
@@ -54,7 +54,8 @@ test("a run entrypoint is a configuration type with a class of its own, and a pr
       id: "com.example.run.my-script",
       name: "Script",
       description: "Script",
-      filePatterns: ["package.json"]
+      filePatterns: ["package.json"],
+      exportName: "default"
     }
   ]);
 });

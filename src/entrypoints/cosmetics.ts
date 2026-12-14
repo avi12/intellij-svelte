@@ -12,12 +12,12 @@ export type { IconFile } from "#src/protocol/areas/language/document/file-icons.
 // what it is given; it exists for the types.
 
 /**
- * The icon of the files whose name matches a pattern, from `<name>.icons.ts`: a field of the IDE's icons
+ * The icon of the files whose name matches a pattern, from `<name>.file-icons.ts`: a field of the IDE's icons
  * (`"AllIcons.FileTypes.Json"`) or an `.svg`/`.png` file of the project. A `<name>_dark.svg` beside the file
  * is used in dark themes.
  *
  * @example
- * export const icons = defineFileIcons({
+ * export default defineFileIcons({
  *   "*.toy": "icons/toy.svg",
  *   "Dockerfile*": "AllIcons.FileTypes.Text"
  * });
@@ -30,11 +30,11 @@ export function defineFileIcons(options: FileIconsOptions) {
 }
 
 /**
- * Icons worked out in Node, from `<name>.icons.ts`: the IDE paints its own icon until `run` answers, keeps the
+ * Icons worked out in Node, from `<name>.file-icons.ts`: the IDE paints its own icon until `run` answers, keeps the
  * answer until the file is saved or `refreshProviders("icons")` is called, and never waits while painting.
  *
  * @example
- * export const icons = defineIconProvider({
+ * export default defineIconProvider({
  *   filePatterns: ["*.json"], run: ({ name }) => (name === "package.json" ? "AllIcons.Nodes.Module" : null)
  * });
  * @param options - The file names covered and `run(file)`, which returns an IDE icon name, `{ svg }`, `{ png }` or null.
@@ -50,7 +50,7 @@ export function defineIconProvider(options: IconProviderOptions) {
  * A colour alone is the background of the tab (`#rrggbb` or `#rrggbbaa`).
  *
  * @example
- * export const tabs = defineEditorTabs({
+ * export default defineEditorTabs({
  *   "*.test.ts": "#2e7d32",
  *   "*.generated.*": { color: "#8d6e63", tooltip: "Generated, do not edit" }
  * });
@@ -67,7 +67,7 @@ export function defineEditorTabs(options: EditorTabsOptions) {
  * from `<name>.badges.ts`.
  *
  * @example
- * export const badges = defineProjectBadges({
+ * export default defineProjectBadges({
  *   "*.test.ts": "test",
  *   "generated": { text: "generated", color: "#8d6e63" }
  * });

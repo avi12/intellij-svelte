@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { errorText } from "#src/lib/errors.js";
-import type { VcsOptions } from "#src/pipeline/kinds/project/vcs.js";
+import type { SourceControlOptions } from "#src/pipeline/kinds/project/vcs.js";
 import { VcsMessageType, VcsRefKind, VcsStatus } from "#src/protocol/areas/project/vcs.js";
 
 const changesSchema = z.array(
@@ -76,7 +76,7 @@ function absolute({ root, path }: { root: string; path: string }) {
  * @param providers - The `.vcs` entrypoints, by name.
  * @returns The feature `runPlugin` attaches.
  */
-export function vcsFeature(providers: Readonly<Record<string, VcsOptions>>) {
+export function vcsFeature(providers: Readonly<Record<string, SourceControlOptions>>) {
   return ({ link, connected }: PluginFeatureContext) => {
     async function answer<Answer extends object>({
       provider,
@@ -85,7 +85,7 @@ export function vcsFeature(providers: Readonly<Record<string, VcsOptions>>) {
     }: {
       provider: string;
       fallback: Answer;
-      run(vcs: VcsOptions): Promise<Answer>;
+      run(vcs: SourceControlOptions): Promise<Answer>;
     }) {
       await connected;
       try {

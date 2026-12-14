@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { element } from "#src/pipeline/descriptor/xml.js";
 import { hostClass, PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
-import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
+import { exportOf, moduleSpecifier } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js";
 import type { MaybePromise } from "#src/pipeline/kinds/language/language-kind.js";
 
@@ -60,7 +60,10 @@ export const uriHandlerKind = {
       : {
           imports: [
             `import { ${FEATURE} } from "${PACKAGE_NAME}";`,
-            `import { ${EXPORT_NAME} } from ${moduleSpecifier(handler.file)};`
+            `import { ${exportOf({
+              planned: handler,
+              fallback: EXPORT_NAME
+            })} as ${EXPORT_NAME} } from ${moduleSpecifier(handler.file)};`
           ],
           features: [`${FEATURE}(${EXPORT_NAME})`]
         }

@@ -1,26 +1,26 @@
 import type { Config } from "#src/entrypoints/options.js";
 import { createStatusBarWidget } from "#src/ide/ui/status-bar.js";
-import type { ActionOptions } from "#src/pipeline/kinds/actions/action.js";
+import type { CommandOptions } from "#src/pipeline/kinds/actions/action.js";
 import type { BackgroundMain } from "#src/pipeline/kinds/background.js";
 import type { ErrorReporterOptions } from "#src/pipeline/kinds/error-reporter.js";
 import type { EditorOptions } from "#src/pipeline/kinds/views/editor.js";
 import type { SettingsPageOptions } from "#src/pipeline/kinds/views/settings.js";
-import type { StatusBarWidgetOptions } from "#src/pipeline/kinds/views/status-bar.js";
-import type { ToolWindowOptions } from "#src/pipeline/kinds/views/tool-window.js";
-import type { ToolbarWidgetOptions } from "#src/pipeline/kinds/views/toolbar.js";
+import type { StatusBarItemOptions } from "#src/pipeline/kinds/views/status-bar.js";
+import type { PanelOptions } from "#src/pipeline/kinds/views/tool-window.js";
+import type { ToolbarItemOptions } from "#src/pipeline/kinds/views/toolbar.js";
 import type { ThemeOptions, ThemePalette } from "#src/theme/types.js";
 
 // Each helper returns what it is given: it exists for the types, so an
 // entrypoint is checked as it is written. The build validates the values.
 
 /**
- * The config of the project: `export const config = defineConfig({ manifest: { ... } })` in `intellij-svelte.config.ts`.
- * It keeps the ids of `actionGroups` as written, so registering the config (see `Register`) types every action's `group`.
+ * The config of the project: `export default defineConfig({ manifest: { ... } })` in `intellij-svelte.config.ts`.
+ * It keeps the ids of `actionGroups` as written, so registering the config (see `Register`) types every command's `menus`.
  *
  * The IntelliJ Platform reads the plugin's identity from `plugin.xml`; the manifest here is what it is generated from.
  *
  * @example
- *   export const config = defineConfig({ manifest: { id: "com.example.todo", name: "Todo", vendor: { name: "Me" }, description: "Todos in the IDE" } });
+ *   export default defineConfig({ manifest: { id: "com.example.todo", name: "Todo", vendor: { name: "Me" }, description: "Todos in the IDE" } });
  * @see https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html
  */
 export function defineConfig<const Options extends Config>(config: Options) {
@@ -28,28 +28,30 @@ export function defineConfig<const Options extends Config>(config: Options) {
 }
 
 /**
- * Options of a tool window, from the module script of `<name>.toolwindow.svelte`:
- * `export const toolWindow = defineToolWindow({ title: "Todo", anchor: ToolWindowAnchor.RIGHT })`.
+ * Options of a panel (the IDE's tool window), from the module script of `<name>.panel.svelte`; all optional.
  *
  * @example
- *   export const toolWindow = defineToolWindow({ title: "Todo", anchor: ToolWindowAnchor.RIGHT });
+ * <script lang="ts" module>
+ *   export const entrypoint = definePanel({ title: "Todo", location: PanelLocation.RIGHT });
+ * </script>
  * @see https://plugins.jetbrains.com/docs/intellij/tool-windows.html
  */
-export function defineToolWindow(options: ToolWindowOptions) {
+export function definePanel(options: PanelOptions) {
   return options;
 }
 
 /**
- * An action, from `<name>.action.ts`; only `text` and `run` are required.
+ * A command (the IDE's action), from `<name>.command.ts`; only `title` and `run` are required. `menus` lists where it
+ * appears and `shortcut` is written as Chrome writes it (`"Ctrl+Alt+C"`).
  *
  * @example
- * export const action = defineAction({
- *   text: "Copy Path",
+ * export default defineCommand({
+ *   title: "Copy Path",
  *   run: ({ path }) => navigator.clipboard.writeText(path ?? "")
  * });
  * @see https://plugins.jetbrains.com/docs/intellij/action-system.html
  */
-export function defineAction(options: ActionOptions) {
+export function defineCommand(options: CommandOptions) {
   return options;
 }
 
@@ -59,7 +61,7 @@ export function defineAction(options: ActionOptions) {
  *
  * @example
  * <script lang="ts" module>
- *   export const editor = defineEditor({ title: "Table", filePatterns: ["*.csv"] });
+ *   export const entrypoint = defineEditor({ title: "Table", filePatterns: ["*.csv"] });
  * </script>
  * @see https://plugins.jetbrains.com/docs/intellij/editors.html
  */
@@ -75,7 +77,7 @@ export function defineEditor(options: EditorOptions) {
  *
  * @example
  * <script lang="ts" module>
- *   export const settingsPage = defineSettingsPage({
+ *   export const entrypoint = defineSettingsPage({
  *     title: "Todo",
  *     parent: SettingsParent.TOOLS,
  *     searchableKeywords: ["tasks", "reminders"],
@@ -89,11 +91,11 @@ export function defineSettingsPage(options: SettingsPageOptions) {
 }
 
 /**
- * What runs once when a project opens, from `background.ts`: `export const background = defineBackground(() => { ... })`.
+ * What runs once when a project opens, from `background.ts`: `export default defineBackground(() => { ... })`.
  * It is a `ProjectActivity`, which the platform registers in the `com.intellij.postStartupActivity` extension point.
  *
  * @example
- *   export const background = defineBackground(() => console.log("project opened"));
+ *   export default defineBackground(() => console.log("project opened"));
  * @see https://plugins.jetbrains.com/docs/intellij/plugin-components.html
  */
 export function defineBackground(main: BackgroundMain) {
@@ -101,34 +103,35 @@ export function defineBackground(main: BackgroundMain) {
 }
 
 /**
- * A status bar widget, from `<name>.statusbar.ts` or the module script of `<name>.statusbar.svelte`; every option is
- * optional. The returned widget has `update`, which changes what the user sees at once (no polling).
+ * A status bar item, from `<name>.status-bar.ts` or the module script of `<name>.status-bar.svelte`; every option is
+ * optional. The returned item has `update`, which changes what the user sees at once (no polling).
  *
  * @example
- * export const statusBar = defineStatusBarWidget({ text: "Todo: 0", onClick: () => sidePanel.open({ id: "Todo" }) });
+ * const statusBar = defineStatusBarItem({ text: "Todo: 0", onClick: () => sidePanel.open({ id: "Todo" }) });
  * statusBar.update({ text: "Todo: 3", tooltip: "3 open" });
+ * export default statusBar;
  *
  * @see https://plugins.jetbrains.com/docs/intellij/status-bar-widgets.html
  * @param options - The text, tooltip and icon it starts with, where it sits and what a click does.
  * @returns The widget the build connects to the IDE.
  */
-export function defineStatusBarWidget(options: StatusBarWidgetOptions) {
+export function defineStatusBarItem(options: StatusBarItemOptions) {
   return createStatusBarWidget(options);
 }
 
 /**
- * A widget of the IDE's top bar, from the module script of `<name>.toolbar.svelte`; every option is optional. The
- * component is the widget, sized by its own CSS.
+ * An item of the IDE's top bar, from the module script of `<name>.toolbar.svelte`; every option is optional. The
+ * component is the item, sized by its own CSS.
  *
  * @example
  * <script lang="ts" module>
- *   export const toolbar = defineToolbarWidget({ placement: ToolbarPlacement.CENTER, text: "Pomodoro" });
+ *   export const entrypoint = defineToolbarItem({ placement: ToolbarPlacement.CENTER, title: "Pomodoro" });
  * </script>
  * @see https://plugins.jetbrains.com/docs/intellij/action-system.html
  * @param options - Where in the top bar it sits, its name and what it is for.
  * @returns The options the build reads.
  */
-export function defineToolbarWidget(options: ToolbarWidgetOptions) {
+export function defineToolbarItem(options: ToolbarItemOptions) {
   return options;
 }
 
@@ -139,7 +142,7 @@ export function defineToolbarWidget(options: ToolbarWidgetOptions) {
  * `<name>.theme.svelte` writes the look as CSS instead.
  *
  * @example
- * export const theme = defineTheme({
+ * export default defineTheme({
  *   name: "Dusk",
  *   colors: { accent: "light-dark(#3574f0, #548af7)" },
  *   ui: { "Button.default.startBackground": "accent" }
@@ -156,7 +159,7 @@ export function defineTheme<const Palette extends ThemePalette = ThemePalette>(o
  * `message` the IDE shows. A throw tells the user the report failed.
  *
  * @example
- * export const errorReporter = defineErrorReporter({
+ * export default defineErrorReporter({
  *   submit: async report => ({ url: (await (await fetch(ISSUES, { method: "POST", body: JSON.stringify(report) })).json()).url })
  * });
  * @param options - The button's text, a privacy notice and the sending.

@@ -224,7 +224,7 @@ export const runConfigurationSchema = z.object(
     /** What "Run with Coverage" does. */
     coverage: coverageOptionsSchema.optional()
   },
-  { error: "export the configuration: export const runConfiguration = defineRunConfiguration({ run: ... })" }
+  { error: "export the configuration: export default defineRunConfiguration({ run: ... })" }
 );
 
 /** A checked run configuration. */

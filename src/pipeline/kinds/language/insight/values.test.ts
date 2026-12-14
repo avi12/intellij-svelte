@@ -51,10 +51,10 @@ test("each fed kind reads its member of the one export and imports it in the ent
     const plan = await kind.plan({
       entrypoints: fed.filter(entrypoint => entrypoint.kind === kind.kind),
       config: CONFIG,
-      exportsOf: () => Promise.resolve({ values })
+      exportsOf: () => Promise.resolve({ default: values })
     });
     const imports = plan.entryModule.imports?.join("\n") ?? "";
-    assert.ok(imports.includes(`import { values as ${kind.exportName}0 } from "${FILE}";`), imports);
+    assert.ok(imports.includes(`import { default as ${kind.exportName}0 } from "${FILE}";`), imports);
     assert.ok(plan.entryModule.features?.[0]?.includes(`"stretch-values": ${kind.exportName}0.${kind.exportName}`));
     assert.ok(Object.values(plan.hostProperties).some(value => value.includes('"provider":"stretch-values"')));
   }
@@ -64,7 +64,7 @@ test("the values kind itself registers nothing, and dev imports its files", asyn
   const plan = await bindKind(valuesKind).plan({
     entrypoints: [SOURCE],
     config: CONFIG,
-    exportsOf: () => Promise.resolve({ values })
+    exportsOf: () => Promise.resolve({ default: values })
   });
   assert.deepEqual(plan.entryModule, {});
   assert.deepEqual(plan.hostProperties, {});

@@ -22,7 +22,7 @@ const PRIORITY: Readonly<Record<VarFit, number | undefined>> = {
  * property's syntax, its picture and its page.
  *
  * @example
- *   export const completion = defineCompletion({
+ *   export default defineCompletion({
  *     filePatterns: ["*.svelte", "*.css"],
  *     triggerCharacters: ["(", "-"],
  *     run: ({ text, path, offset }) => cssVarCompletion({ text, path, offset, properties: TOKENS })

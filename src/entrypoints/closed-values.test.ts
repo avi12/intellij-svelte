@@ -2,11 +2,11 @@
 // compiles (and autocompletes) without importing a const object, the const objects still do, and a wrong value fails.
 
 import type {
-  ActionOptions,
+  CommandOptions,
   Config,
+  PanelOptions,
   SettingsPageOptions,
-  ThemeOptions,
-  ToolWindowOptions
+  ThemeOptions
 } from "#src/entrypoints/index.js";
 import {
   ActionGroup,
@@ -14,9 +14,9 @@ import {
   FontStyle,
   GroupAnchor,
   NotificationGroupDisplayType,
+  PanelLocation,
   SettingsParent,
-  ThemeParent,
-  ToolWindowAnchor
+  ThemeParent
 } from "#src/enums.js";
 import type { DiagnosticsOptions } from "#src/pipeline/kinds/language/insight/diagnostics.js";
 import type { DiagnosticSeverity } from "#src/protocol/areas/language/insight/diagnostics.js";
@@ -34,10 +34,10 @@ const MANIFEST = {
   description: "Todos"
 } as const;
 
-export const toolWindowByLiteral = { anchor: "left" } satisfies ToolWindowOptions;
-export const toolWindowByConstant = { anchor: ToolWindowAnchor.BOTTOM } satisfies ToolWindowOptions;
+export const toolWindowByLiteral = { location: "left" } satisfies PanelOptions;
+export const toolWindowByConstant = { location: PanelLocation.BOTTOM } satisfies PanelOptions;
 // @ts-expect-error not a side of the screen
-export const toolWindowWrong = { anchor: "middle" } satisfies ToolWindowOptions;
+export const toolWindowWrong = { location: "middle" } satisfies PanelOptions;
 
 export const settingsByLiteral = { parent: "editor" } satisfies SettingsPageOptions;
 export const settingsByConstant = { parent: SettingsParent.BUILD_TOOLS } satisfies SettingsPageOptions;
@@ -45,21 +45,21 @@ export const settingsByConstant = { parent: SettingsParent.BUILD_TOOLS } satisfi
 export const settingsWrong = { parent: "elsewhere" } satisfies SettingsPageOptions;
 
 export const actionByLiteral = {
-  text: "Run",
+  title: "Run",
   run: () => undefined,
-  group: "EditorPopupMenu"
-} satisfies ActionOptions;
+  menus: ["EditorPopupMenu"]
+} satisfies CommandOptions;
 export const actionByConstant = {
-  text: "Run",
+  title: "Run",
   run: () => undefined,
-  group: ActionGroup.TOOLS_MENU
-} satisfies ActionOptions;
+  menus: [ActionGroup.TOOLS_MENU]
+} satisfies CommandOptions;
 export const actionWrong = {
-  text: "Run",
+  title: "Run",
   run: () => undefined,
-  // @ts-expect-error `group` is a group id: a string
-  group: 3
-} satisfies ActionOptions;
+  // @ts-expect-error each of `menus` is a group id: a string
+  menus: [3]
+} satisfies CommandOptions;
 
 export const groupByLiteral = {
   manifest: MANIFEST,

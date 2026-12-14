@@ -1,4 +1,4 @@
-export type { ActionHandler, ActionOptions, ActionUpdater } from "#src/pipeline/kinds/actions/action.js";
+export type { ActionHandler, ActionUpdater, CommandOptions } from "#src/pipeline/kinds/actions/action.js";
 export type { ActionIcon, ActionUpdate } from "#src/protocol/areas/ui/actions.js";
 export { ActionGroup, GroupAnchor } from "#src/pipeline/kinds/actions/action-groups.js";
 export type { ActionGroupOptions } from "#src/pipeline/kinds/actions/action-groups.js";
@@ -8,12 +8,12 @@ export { EditorPlacement } from "#src/pipeline/kinds/views/editor.js";
 export type { EditorDocument, EditorOptions, EditorProps } from "#src/pipeline/kinds/views/editor.js";
 export { SettingsParent } from "#src/pipeline/kinds/views/settings.js";
 export type { SettingsPageOptions } from "#src/pipeline/kinds/views/settings.js";
-export { StatusBarAnchor, StatusBarPosition } from "#src/pipeline/kinds/views/status-bar.js";
-export type { StatusBarWidgetOptions } from "#src/pipeline/kinds/views/status-bar.js";
+export { StatusBarAlignment, StatusBarPriority } from "#src/pipeline/kinds/views/status-bar.js";
+export type { StatusBarItemOptions } from "#src/pipeline/kinds/views/status-bar.js";
 export { ToolbarPlacement } from "#src/pipeline/kinds/views/toolbar.js";
-export type { ToolbarWidgetOptions } from "#src/pipeline/kinds/views/toolbar.js";
-export { ToolWindowAnchor } from "#src/pipeline/kinds/views/tool-window.js";
-export type { ToolWindowOptions } from "#src/pipeline/kinds/views/tool-window.js";
+export type { ToolbarItemOptions } from "#src/pipeline/kinds/views/toolbar.js";
+export { PanelLocation } from "#src/pipeline/kinds/views/tool-window.js";
+export type { PanelOptions } from "#src/pipeline/kinds/views/tool-window.js";
 
 export { defineExtension } from "#src/extensions/define.js";
 export { defineExtensionPoint } from "#src/extensions/point/define-point.js";
@@ -26,16 +26,16 @@ export type {
 export { PointType } from "#src/extensions/point/point-type.js";
 export type { ExtensionDefinition, ExtensionOptions, Handle, PointName } from "#src/extensions/types.js";
 export {
-  defineAction,
   defineBackground,
+  defineCommand,
   defineConfig,
   defineEditor,
   defineErrorReporter,
+  definePanel,
   defineSettingsPage,
-  defineStatusBarWidget,
+  defineStatusBarItem,
   defineTheme,
-  defineToolbarWidget,
-  defineToolWindow
+  defineToolbarItem
 } from "./define/define.ts";
 export type { Config, Manifest } from "./options.ts";
 export type { ActionGroupId, Register } from "./register.ts";
@@ -60,7 +60,7 @@ export {
   defineLogColumn,
   defineProjectTemplate,
   defineSdk,
-  defineVcs
+  defineSourceControl
 } from "./project.ts";
 export type {
   TemplateContext,
@@ -70,7 +70,7 @@ export type {
 } from "#src/pipeline/kinds/project/template.js";
 export type { CheckinOptions } from "#src/pipeline/kinds/project/checkin.js";
 export type { LogColumnOptions } from "#src/pipeline/kinds/project/log-column.js";
-export type { VcsChange, VcsCommitChange, VcsOptions, VcsRevision } from "#src/pipeline/kinds/project/vcs.js";
+export type { SourceControlOptions, VcsChange, VcsCommitChange, VcsRevision } from "#src/pipeline/kinds/project/vcs.js";
 export type { LogCommit } from "#src/protocol/areas/project/log-column.js";
 export type { CheckinCommit, CommitMessageRequest } from "#src/protocol/areas/project/checkin.js";
 export type { ErrorReporterOptions } from "#src/pipeline/kinds/error-reporter.js";
@@ -135,12 +135,12 @@ export type { RerunContext, RunTests } from "#src/pipeline/kinds/execution/run-d
 export type { GutterFile, GutterRun, RunGutter } from "#src/pipeline/kinds/execution/run-definition.js";
 export {
   defineBeforeRunTask,
-  defineCodeVision,
-  defineConsoleLinks,
+  defineCodeLens,
   defineEditorPreviews,
   defineHighlighting,
   defineSignatureHelp,
-  defineSpelling
+  defineSpelling,
+  defineTerminalLinks
 } from "./define/define-insight.ts";
 export type {
   Highlight,
@@ -148,8 +148,8 @@ export type {
   HighlightStyle
 } from "#src/pipeline/kinds/language/insight/highlighting.js";
 export type { BeforeRunContext, BeforeRunOptions } from "#src/pipeline/kinds/execution/before-run.js";
-export type { ConsoleLink, ConsoleLinksOptions } from "#src/pipeline/kinds/execution/console-links.js";
-export type { CodeVisionEntry, CodeVisionOptions } from "#src/pipeline/kinds/language/insight/code-vision.js";
+export type { TerminalLink, TerminalLinksOptions } from "#src/pipeline/kinds/execution/console-links.js";
+export type { CodeLensEntry, CodeLensOptions } from "#src/pipeline/kinds/language/insight/code-vision.js";
 export type { SignatureHelpOptions } from "#src/pipeline/kinds/language/insight/signature-help.js";
 export type { SignatureHelp } from "#src/protocol/areas/language/completion/signature-help.js";
 export { InlayPlacement } from "#src/protocol/areas/language/insight/inlays.js";
@@ -177,3 +177,4 @@ export type {
 } from "#src/pipeline/kinds/execution/debugger-definition.js";
 export { DebugOutputCategory } from "#src/protocol/areas/execution/debug.js";
 export type { RunDebugger } from "#src/pipeline/kinds/execution/run-definition.js";
+export * from "./deprecated.ts";

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { PluginFeatureContext } from "#src/app/feature.js";
-import type { IntentionsOptions } from "#src/pipeline/kinds/language/completion/intentions.js";
+import type { CodeActionsOptions } from "#src/pipeline/kinds/language/completion/intentions.js";
 import { IntentionsMessageType, intentionsSchema } from "#src/protocol/areas/language/completion/intentions.js";
 
 import { trackFixCommands } from "./fixes.ts";
@@ -16,7 +16,7 @@ const answerSchema = z.preprocess(value => value ?? [], intentionsSchema);
  * @param providers - The intentions providers, by entrypoint name.
  * @returns The feature `runPlugin` attaches.
  */
-export function intentionsFeature(providers: Readonly<Record<string, Pick<IntentionsOptions, "run">>>) {
+export function intentionsFeature(providers: Readonly<Record<string, Pick<CodeActionsOptions, "run">>>) {
   return ({ link, connected }: PluginFeatureContext) => {
     const answer = createProviderRunner({
       kind: "intentions",

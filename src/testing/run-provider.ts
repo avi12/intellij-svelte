@@ -14,7 +14,7 @@ import type { CompletionOptions } from "#src/pipeline/kinds/language/completion/
 import type { ColorsOptions } from "#src/pipeline/kinds/language/insight/colors.js";
 import type { DiagnosticsOptions } from "#src/pipeline/kinds/language/insight/diagnostics.js";
 import type { HoverOptions } from "#src/pipeline/kinds/language/insight/hover.js";
-import type { InlaysOptions } from "#src/pipeline/kinds/language/insight/inlays.js";
+import type { InlayHintsOptions } from "#src/pipeline/kinds/language/insight/inlays.js";
 import type { ReferencesOptions } from "#src/pipeline/kinds/language/insight/references.js";
 import type { IdeLink } from "#src/protocol/link.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
@@ -42,7 +42,7 @@ export interface TestDocument {
 
 interface ProviderOptionsByKind {
   diagnostics: DiagnosticsOptions;
-  inlays: InlaysOptions;
+  inlays: InlayHintsOptions;
   completion: CompletionOptions;
   hover: HoverOptions;
   references: ReferencesOptions;

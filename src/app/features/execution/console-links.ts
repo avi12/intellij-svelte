@@ -1,6 +1,6 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
-import type { ConsoleLinksOptions } from "#src/pipeline/kinds/execution/console-links.js";
+import type { TerminalLinksOptions } from "#src/pipeline/kinds/execution/console-links.js";
 import { ConsoleLinksMessageType, consoleLinksSchema } from "#src/protocol/areas/execution/console-links.js";
 
 /**
@@ -11,7 +11,7 @@ import { ConsoleLinksMessageType, consoleLinksSchema } from "#src/protocol/areas
  * @param providers - The console link providers, by entrypoint name.
  * @returns The feature `runPlugin` attaches.
  */
-export function consoleLinksFeature(providers: Readonly<Record<string, Pick<ConsoleLinksOptions, "run">>>) {
+export function consoleLinksFeature(providers: Readonly<Record<string, Pick<TerminalLinksOptions, "run">>>) {
   return ({ link, connected }: PluginFeatureContext) => {
     const answer = createProviderRunner({
       kind: "console-links",

@@ -32,7 +32,7 @@ const OPTION_SCHEMA_NAME = /(?:OptionsSchema|^manifestSchema|^configSchema|^acti
 const PROPS_FOLDER = "src/components/widget/props";
 const SDK_DOCS = "https://plugins.jetbrains.com/docs/intellij/";
 const SDK_MAPPED = [
-  ["src/pipeline/kinds/views/tool-window.ts", "ToolWindowAnchor"],
+  ["src/pipeline/kinds/views/tool-window.ts", "PanelLocation"],
   ["src/pipeline/kinds/actions/action-groups.ts", "ActionGroup"],
   ["src/pipeline/kinds/actions/action-groups.ts", "GroupAnchor"],
   ["src/pipeline/kinds/actions/shortcuts.ts", "Keymap"],
@@ -44,7 +44,7 @@ const SDK_MAPPED = [
   ["src/protocol/areas/ui/actions.ts", "ActionPlace"],
   ["src/protocol/areas/editor/markers/decorations.ts", "LineStatus"],
   ["src/protocol/areas/ui/progress.ts", "ProgressLocation"],
-  ["src/pipeline/kinds/views/status-bar.ts", "StatusBarAnchor"],
+  ["src/pipeline/kinds/views/status-bar.ts", "StatusBarAlignment"],
   ["src/theme/types.ts", "ThemeParent"],
   ["src/theme/types.ts", "FontStyle"],
   ["src/manifest/point-schema.ts", "ExtensionOs"],

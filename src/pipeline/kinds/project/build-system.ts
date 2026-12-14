@@ -173,12 +173,12 @@ function contributionsOf({ title, systemId, className }: PlannedBuildSystem) {
 }
 
 /**
- * `<name>.buildsystem.ts`: an external build system the IDE imports projects of, like it imports Gradle's
+ * `<name>.build-system.ts`: an external build system the IDE imports projects of, like it imports Gradle's
  * (`externalSystemManager`).
  */
 export const buildSystemKind = {
-  kind: "buildsystem",
-  pattern: /^(?<name>[\w-]+)\.buildsystem$/u,
+  kind: "build-system",
+  pattern: /^(?<name>[\w-]+)\.build-system$/u,
   indexFile: "index.ts",
   exportName: BUILD_SYSTEM_EXPORT,
   optionsSchema: buildSystemSchema,

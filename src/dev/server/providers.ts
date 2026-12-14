@@ -41,7 +41,9 @@ import { buildSystemFeature } from "#src/app/features/project/build-system/build
 import { logColumnFeature } from "#src/app/features/project/vcs/log-column.js";
 import { vcsFeature } from "#src/app/features/project/vcs/vcs.js";
 import { refreshProviders } from "#src/ide/project/framework/providers.js";
+import { renamedSuffix } from "#src/migrations/table.js";
 import { fedProviderName } from "#src/pipeline/kinds/definition.js";
+import { writtenExport } from "#src/pipeline/kinds/export-form.js";
 import { FEEDING_KINDS } from "#src/pipeline/kinds/feeding-kinds.js";
 import { vcsOptionsSchema } from "#src/pipeline/kinds/project/vcs.js";
 import { BUILD_SYSTEM_EXPORT } from "#src/protocol/areas/project/build-system.js";
@@ -81,7 +83,7 @@ function table<Options>({
 }: {
   feature: (providers: Readonly<Record<string, Options>>) => PluginFeature;
   shape?: z.ZodType;
-  /** What the files export, when it is not their second extension. */
+  /** What the files exported before `export default`, when it is not their second extension. */
   exportName?: string;
   /** Whether an export is only data the host reads itself, with nothing to run here. */
   isData?: (exported: unknown) => boolean;
@@ -113,7 +115,10 @@ function table<Options>({
 const TABLES = {
   diagnostics: table({ feature: diagnosticsFeature }),
   highlighting: table({ feature: highlightingFeature }),
-  inlays: table({ feature: inlaysFeature }),
+  "inlay-hints": table({
+    feature: inlaysFeature,
+    exportName: "inlays"
+  }),
   previews: table({
     feature: previewsFeature,
     shape: previewsShape
@@ -129,16 +134,19 @@ const TABLES = {
     feature: spellingFeature,
     isData: options => providerSchema.safeParse(options).success === false
   }),
-  intentions: table({ feature: intentionsFeature }),
+  "code-actions": table({
+    feature: intentionsFeature,
+    exportName: "intentions"
+  }),
   "signature-help": table({
     feature: signatureHelpFeature,
     exportName: "signatureHelp"
   }),
-  "code-vision": table({
+  "code-lens": table({
     feature: codeVisionFeature,
     exportName: "codeVision"
   }),
-  "console-links": table({
+  "terminal-links": table({
     feature: consoleLinksFeature,
     exportName: "consoleLinks"
   }),
@@ -192,17 +200,19 @@ const TABLES = {
   structure: table({ feature: structureFeature }),
   symbols: table({ feature: symbolsFeature }),
   search: table({ feature: searchFeature }),
-  tree: table({
+  "file-decorations": table({
     feature: treeFeature,
+    exportName: "tree",
     shape: treeSchema
   }),
-  buildsystem: table({
+  "build-system": table({
     feature: buildSystemFeature,
     shape: buildSystemSchema,
     exportName: BUILD_SYSTEM_EXPORT
   }),
-  column: table({
+  "vcs-log-column": table({
     feature: logColumnFeature,
+    exportName: "column",
     shape: columnSchema
   }),
   vcs: table({
@@ -219,8 +229,9 @@ const TABLES = {
     // Rules without an `onTyped` are the host's alone
     shape: z.looseObject({})
   }),
-  icons: table({
+  "file-icons": table({
     feature: iconProviderFeature,
+    exportName: "icons",
     isData: exported => exported !== undefined && !providerSchema.safeParse(exported).success
   })
 };
@@ -257,7 +268,7 @@ function addProvider({ kind, name, options, file }: { kind: string; name: string
   try {
     TABLES[kind].add(name, options);
   } catch (error) {
-    console.error(`${file}: export "${TABLES[kind].exportName ?? kind}" as define*() returns it (${String(error)})`);
+    console.error(`${file}: export default what define*() returns (${String(error)})`);
   }
 }
 
@@ -265,10 +276,12 @@ function addProvider({ kind, name, options, file }: { kind: string; name: string
 function feedingProviders({
   kind,
   name,
-  exports
+  file,
+  exports = {}
 }: {
   kind: string;
   name: string;
+  file: string;
   exports: Readonly<Record<string, unknown>> | undefined;
 }) {
   const feeding = FEEDING.get(kind);
@@ -276,7 +289,15 @@ function feedingProviders({
     return [];
   }
 
-  const exported = z.record(z.string(), z.unknown()).safeParse(exports?.[feeding.exportName]).data;
+  const exported = z.record(z.string(), z.unknown()).safeParse(
+    exports[
+      writtenExport({
+        file,
+        names: new Set(Object.keys(exports)),
+        oldExport: feeding.exportName
+      })
+    ]
+  ).data;
   return Object.entries(feeding.feeds).map(([fed, member]) => ({
     kind: fed,
     name: fedProviderName({
@@ -301,18 +322,27 @@ export function provideInDevelopment(modules: Readonly<Record<string, unknown>>)
   }
 
   for (const [file, module] of Object.entries(modules)) {
-    const { name, kind } = PROVIDER_FILE.exec(file)?.groups ?? {};
-    if (name === undefined || kind === undefined) {
+    const { name, kind: suffix } = PROVIDER_FILE.exec(file)?.groups ?? {};
+    if (name === undefined || suffix === undefined) {
       continue;
     }
 
-    const exports = z.record(z.string(), z.unknown()).safeParse(module).data;
+    // A file of an old suffix (`x.inlay-hints.ts`) is read as the new one for one minor version
+    const kind = renamedSuffix(suffix) ?? suffix;
+    const exports = z.record(z.string(), z.unknown()).safeParse(module).data ?? {};
     const own = isKind(kind)
       ? [
           {
             kind,
             name,
-            options: exports?.[TABLES[kind].exportName ?? kind]
+            options:
+              exports[
+                writtenExport({
+                  file,
+                  names: new Set(Object.keys(exports)),
+                  oldExport: TABLES[kind].exportName ?? kind
+                })
+              ]
           }
         ]
       : [];
@@ -321,6 +351,7 @@ export function provideInDevelopment(modules: Readonly<Record<string, unknown>>)
       ...feedingProviders({
         kind,
         name,
+        file,
         exports
       })
     ]) {

@@ -6,7 +6,7 @@ import { commandNameOf, findCommandId, ownCommandIds } from "./own-commands.ts";
 
 /** One of the plugin's actions, as `chrome.commands.Command` describes it. */
 export interface Command {
-  /** The entrypoint's name: `show-done` for `show-done.action.ts`. */
+  /** The entrypoint's name: `show-done` for `show-done.command.ts`. */
   name: string;
 
   /** The id the action has in the IDE. */

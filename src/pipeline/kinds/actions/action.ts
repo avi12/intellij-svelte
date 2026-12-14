@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { ActionGroupId } from "#src/entrypoints/register.js";
 import { element } from "#src/pipeline/descriptor/xml.js";
 import { hostClass, PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
-import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
+import { exportOf, moduleSpecifier } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js";
 import { iconHostFiles, planIcon } from "#src/pipeline/kinds/icon-resource.js";
 import { filePatternsSchema } from "#src/pipeline/kinds/language/language-kind.js";
@@ -52,11 +52,11 @@ const actionOptionsSchema = z.object({
     .regex(/^[A-Za-z][\w-]*(?:\.[\w-]+)*$/u, "an action id is dotted words, like CodeWalkthrough.NextStep")
     .optional(),
   /**
-   * The `text` of the action, as the menu or toolbar shows it.
+   * The title of the command, as the menu or toolbar shows it (the action's `text`).
    *
    * @see https://plugins.jetbrains.com/docs/intellij/action-system.html
    */
-  text: z.string().min(1),
+  title: z.string().min(1),
   /**
    * The `description` of the action, shown for it in the IDE.
    *
@@ -64,16 +64,17 @@ const actionOptionsSchema = z.object({
    */
   description: z.string().optional(),
   /**
-   * The group (`group-id` of `add-to-group`) the action is added to; a list adds it to several. Tools menu when left out.
+   * The menus (`group-id` of `add-to-group`) the command is added to. Tools menu when left out.
    *
    * @see https://plugins.jetbrains.com/docs/intellij/action-system.html
    */
-  group: z.union([groupSchema, z.array(groupSchema).min(1).readonly()]).default(ActionGroup.TOOLS_MENU),
+  menus: z.union([groupSchema, z.array(groupSchema).min(1).readonly()]).default([ActionGroup.TOOLS_MENU]),
   /** Where the action is available; decided by the host as the menu is drawn, and an unavailable action is hidden. */
   enabledWhen: enabledWhenSchema.optional(),
   /**
-   * A keyboard shortcut, as the keymap writes it (`"control alt T"`, or `"control K, control C"` for two in a row),
-   * or several; they go in the default keymap unless each names the `Keymap` it goes in.
+   * A keyboard shortcut, as Chrome's `suggested_key` writes it (`"Ctrl+Alt+T"`, or `"Ctrl+K, Ctrl+C"` for two in a
+   * row; `Command` and `MacCtrl` as in `chrome.commands`), or several; they go in the default keymap unless each names
+   * the `Keymap` it goes in.
    *
    * @see https://plugins.jetbrains.com/docs/intellij/action-system.html
    */
@@ -101,21 +102,21 @@ const actionOptionsSchema = z.object({
 });
 
 /**
- * The options of an action as an entrypoint writes them; only `text` and `run` are required.
+ * The options of a command as an entrypoint writes them; only `title` and `run` are required.
  *
- * - `group`: where it appears: an `ActionGroup`, or the id of one of the config's `actionGroups` (the Tools menu
- *   when left out); a list puts it in several
+ * - `menus`: where it appears: each an `ActionGroup`, or the id of one of the config's `actionGroups` (the Tools menu
+ *   when left out)
  * - `enabledWhen`: `{ hasEditor, hasSelection, hasSelectedFiles, filePatterns }`, checked by the IDE as the menu is
  *   drawn; an action that does not fit the place is hidden
- * - `shortcut`: one or several (`"control alt T"`, `["control alt T", "control K, control C"]`), or per keymap
- *   (`{ [Keymap.DEFAULT]: "control alt T", [Keymap.MAC_OS]: "meta alt T" }`); a keymap also keeps what it inherits
+ * - `shortcut`: one or several, as Chrome writes them (`"Ctrl+Alt+T"`, `["Ctrl+Alt+T", "Ctrl+K, Ctrl+C"]`), or per
+ *   keymap (`{ [Keymap.DEFAULT]: "Ctrl+Alt+T", [Keymap.MAC_OS]: "Command+Alt+T" }`); a keymap also keeps what it inherits
  * - `icon`: an icon of the IDE (`"AllIcons.Actions.Execute"`), an `.svg`/`.png` file relative to the project, or a
  *   picture: `{ glyph: { fontFamily, codePoint } }`, `{ text, fontFamily }`, `{ svg }`, `{ png }`, `{ dataUri }`
  * - `update`: `context => ({ isVisible, isEnabled, text, icon })`, asked as the action is about to be drawn
  * - `isToggle`: shows a check mark; `run` gets the state the click asked for as `context.isSelected`
  */
-export type ActionOptions = Omit<z.input<typeof actionOptionsSchema>, "group"> & {
-  group?: ActionGroupId | readonly ActionGroupId[];
+export type CommandOptions = Omit<z.input<typeof actionOptionsSchema>, "menus"> & {
+  menus?: readonly ActionGroupId[];
 };
 
 /** An action as plugin.xml declares it and the bundle runs it. */
@@ -242,17 +243,17 @@ function ideGroupsOf(planned: readonly PlannedAction[]) {
   return [...new Set(targets.filter(target => !own.has(target)))];
 }
 
-/** `<name>.action.ts`: something the user runs from a menu, a toolbar or a shortcut; its id is the plugin's id and its name. */
+/** `<name>.command.ts`: something the user runs from a menu, a toolbar or a shortcut; its id is the plugin's id and its name. */
 export const actionKind = {
   kind: "action",
-  pattern: /^(?<name>[\w-]+)\.action$/u,
+  pattern: /^(?<name>[\w-]+)\.command$/u,
   indexFile: "index.ts",
   exportName: EXPORT_NAME,
   optionsSchema: actionOptionsSchema,
   async plan({ entrypoint: { name, file }, config, readOptions }) {
-    const { id: customId, text, description, group, shortcut, icon, isToggle, enabledWhen } = await readOptions();
+    const { id: customId, title, description, menus, shortcut, icon, isToggle, enabledWhen } = await readOptions();
     const pluginId = config.manifest.id;
-    const resolved = [group].flat().map(name =>
+    const resolved = [menus].flat().map(name =>
       resolveActionGroup({
         group: name,
         owner: file,
@@ -272,7 +273,7 @@ export const actionKind = {
           name
         }),
       ...(customId === undefined ? {} : { customName: name }),
-      text,
+      text: title,
       description,
       groupIds: resolved.map(({ id }) => id),
       groups: resolved.flatMap(({ chain }) => chain),
@@ -304,7 +305,13 @@ export const actionKind = {
           () =>
             `import { ${[...(customIdsOf(planned) ? [IDS_FEATURE] : []), NAMES_FEATURE, UPDATES_FEATURE].join(", ")} } from "${PACKAGE_NAME}";`
         ),
-      ...planned.map(({ file }, i) => `import { ${EXPORT_NAME} as action${i} } from ${moduleSpecifier(file)};`)
+      ...planned.map(
+        (one, i) =>
+          `import { ${exportOf({
+            planned: one,
+            fallback: EXPORT_NAME
+          })} as action${i} } from ${moduleSpecifier(one.file)};`
+      )
     ],
     definition: [`actions: { ${planned.map(({ id }, i) => `${JSON.stringify(id)}: action${i}.run`).join(", ")} }`],
     features: planned
@@ -320,8 +327,16 @@ export const actionKind = {
           : `${UPDATES_FEATURE}({ ${planned.map(({ id }, i) => `${JSON.stringify(id)}: action${i}.update`).join(", ")} })`
       ),
     hotUpdates: planned.map(
-      ({ id, file }) =>
-        `import.meta.hot?.accept(${moduleSpecifier(file)}, module => replaceActionInDevelopment({ id: ${JSON.stringify(id)}, run: module?.${EXPORT_NAME}.run, update: module?.${EXPORT_NAME}.update }));`
+      one =>
+        `import.meta.hot?.accept(${moduleSpecifier(one.file)}, module => replaceActionInDevelopment({ id: ${JSON.stringify(one.id)}, run: module?.${exportOf(
+          {
+            planned: one,
+            fallback: EXPORT_NAME
+          }
+        )}.run, update: module?.${exportOf({
+          planned: one,
+          fallback: EXPORT_NAME
+        })}.update }));`
     )
   }),
   hostProperties(planned) {

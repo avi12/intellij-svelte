@@ -30,7 +30,7 @@ export class UnknownCommandError extends Error {
   override readonly name: string = "UnknownCommandError";
 
   constructor(name: string) {
-    super(`the plugin has no command "${name}": add entrypoints/${name}.action.ts, or fix the name`);
+    super(`the plugin has no command "${name}": add entrypoints/${name}.command.ts, or fix the name`);
   }
 }
 
@@ -50,7 +50,7 @@ export function actionNamesFeature(pluginId: string) {
 }
 
 /**
- * Tells the ids of the actions that name one of their own (`defineAction({ id })`), by entrypoint name.
+ * Tells the ids of the actions that name one of their own (`defineCommand({ id })`), by entrypoint name.
  *
  * @param ids - The id each such action has in the IDE.
  * @returns The feature `runPlugin` attaches.

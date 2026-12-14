@@ -34,7 +34,7 @@ function declarationsIn({ text, path }: { text: string; path: string }) {
  * is on the property or between functions).
  *
  * @example
- *   export const hover = defineHover({
+ *   export default defineHover({
  *     filePatterns: ["*.svelte", "*.css"],
  *     run: ({ text, path, offset }) => cssValueHover({ text, path, offset })
  *   });
@@ -74,12 +74,12 @@ export function cssValueHover({ text, path, offset }: { text: string; path: stri
  * easings in a stylesheet, a `<style>` block or a `style=`.
  *
  * @example
- *   export const inlays = defineInlays({
+ *   export default defineInlayHints({
  *     filePatterns: ["*.svelte", "*.css"],
  *     run: ({ text, path }) => cssValueInlays({ text, path })
  *   });
  * @param options - The whole file `text` and its `path`.
- * @returns Inlays for `defineInlays`.
+ * @returns Inlays for `defineInlayHints`.
  */
 export function cssValueInlays({ text, path }: { text: string; path: string }) {
   return declarationsIn({
@@ -167,7 +167,7 @@ const ALIASES = new Map([
  * offers no row for a function with its arguments.
  *
  * @example
- *   export const completion = defineCompletion({
+ *   export default defineCompletion({
  *     filePatterns: ["*.svelte", "*.css"],
  *     run: ({ text, path, offset }) => cssValueFunctionRows({ text, path, offset })
  *   });

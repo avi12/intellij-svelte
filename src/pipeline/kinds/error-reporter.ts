@@ -5,7 +5,7 @@ import { hostClass, PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 import type { MaybePromise } from "#src/pipeline/kinds/language/language-kind.js";
 import type { ErrorReport, SubmittedErrorReport } from "#src/protocol/areas/platform/error-reports.js";
 
-import { moduleSpecifier } from "./definition.ts";
+import { exportOf, moduleSpecifier } from "./definition.ts";
 import type { EntrypointKindDefinition } from "./definition.ts";
 
 type Submit = (report: ErrorReport) => MaybePromise<SubmittedErrorReport | null | undefined | void>;
@@ -68,7 +68,10 @@ export const errorReporterKind = {
       : {
           imports: [
             `import { ${FEATURE} } from "${PACKAGE_NAME}";`,
-            `import { ${EXPORT_NAME} } from ${moduleSpecifier(reporter.file)};`
+            `import { ${exportOf({
+              planned: reporter,
+              fallback: EXPORT_NAME
+            })} as ${EXPORT_NAME} } from ${moduleSpecifier(reporter.file)};`
           ],
           features: [`${FEATURE}(${EXPORT_NAME})`]
         },

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { element } from "#src/pipeline/descriptor/xml.js";
 import { hostClass, PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
-import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
+import { exportOf, moduleSpecifier } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js";
 import type { MaybePromise } from "#src/pipeline/kinds/language/language-kind.js";
 
@@ -156,7 +156,11 @@ export const languageModelToolKind = {
           imports: [
             `import { ${FEATURE} } from "${PACKAGE_NAME}";`,
             ...planned.map(
-              ({ file }, i) => `import { ${EXPORT_NAME} as ${EXPORT_NAME}${i} } from ${moduleSpecifier(file)};`
+              (one, i) =>
+                `import { ${exportOf({
+                  planned: one,
+                  fallback: EXPORT_NAME
+                })} as ${EXPORT_NAME}${i} } from ${moduleSpecifier(one.file)};`
             )
           ],
           features: [

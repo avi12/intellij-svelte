@@ -31,27 +31,29 @@ export interface TemplateOptions<Values extends object = Record<string, unknown>
  * The props of a template's step component.
  *
  * @example
- * export const fileTemplate = defineFileTemplate({ title: "Store", values: { name: "" }, generate: () => ({}) });
+ * export default defineFileTemplate({ title: "Store", values: { name: "" }, generate: () => ({}) });
  * let { values }: TemplateProps<typeof fileTemplate> = $props();
  */
 export interface TemplateProps<Template extends { values: object }> {
   values: Template["values"];
 }
 
-// The names of the two template kinds, in their file names too (`<name>.filetemplate.svelte`, or a folder of that name)
+// The names of the two template kinds, in their file names too (`<name>.file-template.svelte`, or a folder of that name)
 export const TemplateKind = {
   PROJECT: "projecttemplate",
   FILE: "filetemplate"
 } as const;
 
-const TEMPLATE_MODULE = new RegExp(`\\.(?:${Object.values(TemplateKind).join("|")})(?:/index)?\\.svelte$`, "u");
+// The file suffix is the kind's name in kebab-case; a file with the suffix of before the rename is read too
+const TEMPLATE_SUFFIXES = Object.values(TemplateKind).flatMap(kind => [kind, kind.replace("template", "-template")]);
+const TEMPLATE_MODULE = new RegExp(`\\.(?:${TEMPLATE_SUFFIXES.join("|")})(?:/index)?\\.svelte$`, "u");
 
 /**
  * Whether a file is a template's component. Its module script is part of the running plugin (`generate`, `values`),
  * so a development run must not swap the component alone, which would keep the old export.
  *
  * @example
- * isTemplateModule("C:/app/entrypoints/store.filetemplate.svelte"); // true
+ * isTemplateModule("C:/app/entrypoints/store.file-template.svelte"); // true
  */
 export function isTemplateModule(file: string) {
   return TEMPLATE_MODULE.test(file);

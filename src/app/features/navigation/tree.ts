@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
-import type { TreeDecoratorOptions } from "#src/pipeline/kinds/views/tree.js";
+import type { FileDecorationsOptions } from "#src/pipeline/kinds/views/tree.js";
 import { ProviderKind } from "#src/protocol/areas/language/document/providers.js";
 import {
   treeDecorationSchema,
@@ -22,7 +22,7 @@ const childrenSchema = z.preprocess(value => value ?? [], z.array(treeItemSchema
  * @param providers - The tree decorators, by entrypoint name.
  * @returns The feature `runPlugin` attaches.
  */
-export function treeFeature(providers: Readonly<Record<string, Pick<TreeDecoratorOptions, "run" | "children">>>) {
+export function treeFeature(providers: Readonly<Record<string, Pick<FileDecorationsOptions, "run" | "children">>>) {
   return ({ link, connected }: PluginFeatureContext) => {
     const answer = createProviderRunner({
       kind: "tree",

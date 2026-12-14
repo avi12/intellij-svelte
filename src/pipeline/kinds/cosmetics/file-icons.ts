@@ -25,7 +25,7 @@ export const FILE_ICONS_PROPERTY = "fileIcons";
 
 const tableKind = fileRulesKind({
   kind: "fileIcons",
-  suffix: "icons",
+  suffix: "file-icons",
   exportName: "icons",
   property: FILE_ICONS_PROPERTY,
   providers: {
@@ -101,7 +101,7 @@ function isComputed(planned: PlannedIcons) {
 }
 
 /**
- * `<name>.icons.ts`: the icons of files, in the project view, tabs and search. A table of patterns is data the host
+ * `<name>.file-icons.ts`: the icons of files, in the project view, tabs and search. A table of patterns is data the host
  * reads itself; a `defineIconProvider` is asked in Node and painted from a cache.
  */
 export const fileIconsKind = {

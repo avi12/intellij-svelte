@@ -14,13 +14,13 @@ import type { MaybePromise, PlannedProvider } from "#src/pipeline/kinds/language
 import type { LanguageDocument, TextRange } from "#src/protocol/areas/language/document/language-document.js";
 
 /** One piece of grey text above the line of `start`; `onClick` makes it a link. */
-export type CodeVisionEntry = TextRange & {
+export type CodeLensEntry = TextRange & {
   readonly text: string;
   readonly tooltip?: string | undefined;
   onClick?(): MaybePromise<void>;
 };
 
-type CodeVisionRun = (document: LanguageDocument) => MaybePromise<readonly CodeVisionEntry[] | null | undefined>;
+type CodeVisionRun = (document: LanguageDocument) => MaybePromise<readonly CodeLensEntry[] | null | undefined>;
 
 const codeVisionOptionsSchema = z.object({
   filePatterns: filePatternsSchema,
@@ -30,7 +30,7 @@ const codeVisionOptionsSchema = z.object({
 });
 
 /** The options of a code vision provider as an entrypoint writes them. */
-export type CodeVisionOptions = z.input<typeof codeVisionOptionsSchema>;
+export type CodeLensOptions = z.input<typeof codeVisionOptionsSchema>;
 
 interface PlannedCodeVision extends PlannedProvider {
   readonly title: string;
@@ -45,10 +45,10 @@ const CODE_VISION_CLASS = hostClass("insight.HostCodeVisionProvider");
 const CODE_VISION_PROPERTY = "codeVision";
 const EXPORT_NAME = "codeVision";
 
-/** `<name>.code-vision.ts`: the clickable grey text above lines, like the usages count of a method. */
+/** `<name>.code-lens.ts`: the clickable grey text above lines, like the usages count of a method. */
 export const codeVisionKind = {
-  kind: "code-vision",
-  pattern: /^(?<name>[\w-]+)\.code-vision$/u,
+  kind: "code-lens",
+  pattern: /^(?<name>[\w-]+)\.code-lens$/u,
   indexFile: "index.ts",
   exportName: EXPORT_NAME,
   optionsSchema: codeVisionOptionsSchema,

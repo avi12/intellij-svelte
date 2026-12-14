@@ -1,7 +1,7 @@
 import { HostPlace } from "#src/manifest/files.js";
 import { element } from "#src/pipeline/descriptor/xml.js";
 import { COVERAGE_MODULE, hostClass, PACKAGE_NAME, TEST_RUNNER_MODULE } from "#src/pipeline/host/host-contract.js";
-import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
+import { exportOf, moduleSpecifier } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKindDefinition, HostFile } from "#src/pipeline/kinds/definition.js";
 import { iconHostFiles, planIcon } from "#src/pipeline/kinds/icon-resource.js";
 import { RUN_EDITOR_SURFACE_PREFIX } from "#src/protocol/areas/execution/run.js";
@@ -205,12 +205,23 @@ export const runConfigurationKind = {
       : {
           imports: [
             `import { ${REPLACE}, ${FEATURE} } from "${PACKAGE_NAME}";`,
-            ...planned.map(({ file }, i) => `import { ${EXPORT_NAME} as run${i} } from ${moduleSpecifier(file)};`)
+            ...planned.map(
+              (one, i) =>
+                `import { ${exportOf({
+                  planned: one,
+                  fallback: EXPORT_NAME
+                })} as run${i} } from ${moduleSpecifier(one.file)};`
+            )
           ],
           features: [`${FEATURE}({ ${planned.map(({ type }, i) => `${JSON.stringify(type)}: run${i}`).join(", ")} })`],
           hotUpdates: planned.map(
-            ({ type, file }) =>
-              `import.meta.hot?.accept(${moduleSpecifier(file)}, module => ${REPLACE}({ type: ${JSON.stringify(type)}, definition: module?.${EXPORT_NAME} }));`
+            one =>
+              `import.meta.hot?.accept(${moduleSpecifier(one.file)}, module => ${REPLACE}({ type: ${JSON.stringify(one.type)}, definition: module?.${exportOf(
+                {
+                  planned: one,
+                  fallback: EXPORT_NAME
+                }
+              )} }));`
           )
         },
   hostProperties(planned) {

@@ -7,7 +7,7 @@ import { providerEntryModule, providerProperties, runSchema } from "#src/pipelin
 import type { MaybePromise, PlannedProvider } from "#src/pipeline/kinds/language/language-kind.js";
 
 /** A link inside a printed line: `start` and `end` within it, and what a click opens or does. */
-export interface ConsoleLink {
+export interface TerminalLink {
   readonly start: number;
   readonly end: number;
   readonly url?: string | undefined;
@@ -18,7 +18,7 @@ export interface ConsoleLink {
   onClick?(): MaybePromise<void>;
 }
 
-type ConsoleLinksRun = (line: string) => MaybePromise<readonly ConsoleLink[] | null | undefined>;
+type ConsoleLinksRun = (line: string) => MaybePromise<readonly TerminalLink[] | null | undefined>;
 
 const consoleLinksOptionsSchema = z.object({
   /** Only lines holding one of these are asked about, which keeps a noisy build fast; every line when left out. */
@@ -27,7 +27,7 @@ const consoleLinksOptionsSchema = z.object({
 });
 
 /** The options of a console links provider as an entrypoint writes them. */
-export type ConsoleLinksOptions = z.input<typeof consoleLinksOptionsSchema>;
+export type TerminalLinksOptions = z.input<typeof consoleLinksOptionsSchema>;
 
 interface PlannedConsoleLinks extends PlannedProvider {
   readonly contains: readonly string[];
@@ -40,10 +40,10 @@ const CONSOLE_FILTER_CLASS = hostClass("run.console.HostConsoleFilterProvider");
 const CONSOLE_LINKS_PROPERTY = "consoleLinks";
 const EXPORT_NAME = "consoleLinks";
 
-/** `<name>.console-links.ts`: clickable links in the output of run and build consoles. */
+/** `<name>.terminal-links.ts`: clickable links in the output of run and build consoles. */
 export const consoleLinksKind = {
-  kind: "console-links",
-  pattern: /^(?<name>[\w-]+)\.console-links$/u,
+  kind: "terminal-links",
+  pattern: /^(?<name>[\w-]+)\.terminal-links$/u,
   indexFile: "index.ts",
   exportName: EXPORT_NAME,
   optionsSchema: consoleLinksOptionsSchema,

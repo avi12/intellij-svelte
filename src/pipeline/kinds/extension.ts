@@ -7,7 +7,7 @@ import { PLATFORM_PLUGIN } from "#src/metadata/model.js";
 import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 import { planExtension, type PlannedExtension } from "#src/toolchain/extensions.js";
 
-import { moduleSpecifier } from "./definition.ts";
+import { exportOf, moduleSpecifier } from "./definition.ts";
 import type { EntrypointKindDefinition } from "./definition.ts";
 
 const EXTENSIONS_MODULE = `${PACKAGE_NAME}/extensions`;
@@ -115,7 +115,11 @@ export const extensionKind = {
     return {
       imports: [
         ...planned.map(
-          ({ file }, index) => `import { ${EXPORT_NAME} as ${EXPORT_NAME}${index} } from ${moduleSpecifier(file)};`
+          (one, index) =>
+            `import { ${exportOf({
+              planned: one,
+              fallback: EXPORT_NAME
+            })} as ${EXPORT_NAME}${index} } from ${moduleSpecifier(one.file)};`
         ),
         `import { extensionsFeature } from "${EXTENSIONS_MODULE}";`
       ],
