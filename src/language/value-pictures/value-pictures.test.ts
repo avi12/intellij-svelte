@@ -101,3 +101,42 @@ test("a value or an attribute without a picture shows nothing", () => {
     undefined
   );
 });
+
+test("a value without a picture is listed text-only: a row and a hover page, no icon and no gutter mark", () => {
+  const words = defineValuePictures({
+    filePatterns: ["*.svelte"],
+    picture: ({ value }) =>
+      value === "Fill"
+        ? { svg: FILL }
+        : {
+            description: "Keeps the size.",
+            url: "https://learn.microsoft.com/stretch#none"
+          },
+    values: () => ["Fill", "None"]
+  });
+  const text = '<Image stretch="Fill" />\n<Image stretch="None" />';
+  const noneAt = text.indexOf("None");
+  const rows = words.completion.run({
+    text,
+    offset: noneAt
+  });
+  assert.deepEqual(
+    rows.map(row => row.label),
+    ["Fill", "None"]
+  );
+  assert.deepEqual(rows[0]?.image, { svg: FILL });
+  assert.equal(rows[1]?.image, undefined);
+  assert.ok(rows[1]?.documentation.includes("Keeps the size."));
+  assert.ok(rows[1]?.documentation.includes('href="https://learn.microsoft.com/stretch#none"'));
+  assert.ok(!rows[1]?.documentation.includes("<img"));
+
+  const hover = words.hover.run({
+    text,
+    offset: noneAt + 1
+  });
+  assert.equal(hover?.html, rows[1]?.documentation);
+  assert.deepEqual(
+    words.markers.run({ text }).map(marker => marker.icon.svg),
+    [FILL]
+  );
+});

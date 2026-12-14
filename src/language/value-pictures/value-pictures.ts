@@ -7,8 +7,11 @@ import type { AttributeValue } from "./attribute-values.ts";
 
 /** The picture of one value, and what its page says beside it. */
 export interface ValuePicture {
-  /** A 16 by 16 SVG of the value; draw it in `currentColor` and the IDE paints it in the editor's text colour. */
-  svg: string;
+  /**
+   * A 16 by 16 SVG of the value; draw it in `currentColor` and the IDE paints it in the editor's text colour. Without
+   * one the value is listed text-only: its completion row and hover page, with no icon and no gutter mark.
+   */
+  svg?: string;
   /** What the value means; "A value of <attribute>." when left out. */
   description?: string;
   /** A link to the value's reference. */
@@ -29,7 +32,7 @@ export interface ValuePlace {
 export interface ValuePicturesOptions {
   /** The files whose values get pictures, as every language provider names them: `["*.svelte"]`. */
   filePatterns: readonly string[];
-  /** The picture of a value of an attribute, or undefined where the attribute or the value has none. */
+  /** The page of a value of an attribute, its picture optional; undefined where the attribute or value has none. */
   picture(value: ValuePlace & { value: string }): ValuePicture | undefined;
   /** The values completion offers for an attribute (an enum's members); none when left out. */
   values?(place: ValuePlace): readonly string[];
@@ -40,7 +43,8 @@ export interface ValuePage {
   start: number;
   end: number;
   value: string;
-  svg: string;
+  /** The value's picture; undefined for a value listed text-only. */
+  svg?: string;
   /** The page as HTML: the picture above the value's name, description and links. */
   html: string;
 }
@@ -49,10 +53,11 @@ export interface ValuePage {
 const VALUE_TRIGGERS = ['"', "'", " "] as const;
 
 /**
- * `<name>.values.ts`: one picture per value of an attribute, shown everywhere the value is: the hover page, the icon
- * and documentation of its completion row, and a gutter icon beside each line that writes it, all composed by one path
- * from what the plugin supplies per value (an SVG and a link). The file is the hover, completion and markers provider
- * of those values at once; its pages read like {@link defineSymbolDocs} value pages.
+ * `<name>.values.ts`: one page per value of an attribute, shown everywhere the value is: the hover page, the
+ * documentation of its completion row and, with the value's picture, the row's icon and a gutter icon beside each line
+ * that writes it, all composed by one path from what the plugin supplies per value (an SVG, a description, a link). A
+ * value without an SVG is listed text-only. The file is the hover, completion and markers provider of those values at
+ * once; its pages read like {@link defineSymbolDocs} value pages.
  *
  * @example
  *   // entrypoints/stretch.values.ts
@@ -76,7 +81,7 @@ export function defineValuePictures({ filePatterns, picture, values = () => [] }
         owner: found.tag,
         title: `${found.attribute}: ${found.value}`,
         description: drawn.description ?? `A value of ${found.attribute}.`,
-        picture: drawn.svg,
+        ...(drawn.svg === undefined ? {} : { picture: drawn.svg }),
         ...(drawn.url === undefined ? {} : { url: drawn.url }),
         ...(drawn.label === undefined ? {} : { label: drawn.label }),
         ...(drawn.links === undefined ? {} : { links: drawn.links })
@@ -86,7 +91,7 @@ export function defineValuePictures({ filePatterns, picture, values = () => [] }
       start: found.start,
       end: found.end,
       value: found.value,
-      svg: drawn.svg,
+      ...(drawn.svg === undefined ? {} : { svg: drawn.svg }),
       html
     } satisfies ValuePage;
   }
@@ -117,7 +122,7 @@ export function defineValuePictures({ filePatterns, picture, values = () => [] }
         };
   }
 
-  // The attribute's values, each with its picture as the row icon and its page as the documentation
+  // The attribute's values, each with its page as the documentation and its picture, where it has one, as the row icon
   function completion({ text, offset }: { text: string; offset: number }) {
     const found = valueAt({
       text,
@@ -137,9 +142,13 @@ export function defineValuePictures({ filePatterns, picture, values = () => [] }
         : [
             {
               label: value,
-              image: {
-                svg: page.svg
-              },
+              ...(page.svg === undefined
+                ? {}
+                : {
+                    image: {
+                      svg: page.svg
+                    }
+                  }),
               documentation: page.html,
               enrich: true,
               insertText: value,
@@ -154,7 +163,7 @@ export function defineValuePictures({ filePatterns, picture, values = () => [] }
   function markers({ text }: { text: string }) {
     return attributeValues(text).flatMap(found => {
       const page = pageOf(found);
-      return page === undefined
+      return page?.svg === undefined
         ? []
         : [
             {

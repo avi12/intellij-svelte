@@ -298,6 +298,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineInlineCompletion`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineIntentions`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineJsonSchema`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineLanguageModelTool`              | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineLogColumn`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineMarkers`                        | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineMessaging`                      | function  | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
@@ -329,6 +330,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineToolWindow`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineTreeDecorator`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineTypingRules`                    | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineUriHandler`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineValuePictures`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineVcs`                            | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineXmlSchema`                      | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
@@ -617,6 +619,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `javaClass`                            | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `javaClassName`                        | function  | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
 | `JavaObject`                           | interface | [intellij-svelte/bridge](#reference-intellij-sveltebridge)                              |
+| `JsonObjectSchema`                     | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `JsonSchemaObject`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `JsonSchemaOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Keymap`                               | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -628,6 +631,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `LanguageDocument`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `LanguageDocument`                     | type      | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `LanguageImage`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `LanguageModelToolOptions`             | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `languageModelToolsFeature`            | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `LevelOfControl`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `LevelOfControl`                       | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `license`                              | const     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
@@ -1102,6 +1107,9 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ToolbarProps`                         | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ToolbarWidgetOptions`                 | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `toolbarWidgetsFeature`                | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `ToolInput`                            | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ToolInputSchema`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ToolResult`                           | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Tooltip`                              | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `TooltipProps`                         | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ToolWindowAnchor`                     | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -1124,6 +1132,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `UnknownCommandError`                  | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `UnnamedWidget`                        | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
 | `UpdateProperties`                     | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `uriHandlerFeature`                    | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
+| `UriHandlerOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `usb`                                  | const     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `USBConnectionEvent`                   | class     | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
 | `USBControlTransferParameters`         | interface | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
@@ -4481,6 +4491,26 @@ export const jsonSchema = defineJsonSchema({
 });
 ```
 
+### `defineLanguageModelTool`
+
+function. One tool the IDE's MCP server offers agents, from `<name>.language-model-tool.ts`, as VS Code's language model tools: `description` tells the model what it does, `inputSchema` (a zod object, or a JSON Schema) is the one schema of its arguments, and `run` is given them typed and checked. An object it returns reaches the agent as JSON.
+
+```ts
+function defineLanguageModelTool<const Schema extends ToolInputSchema>(
+  options: LanguageModelToolOptions<Schema>
+): LanguageModelToolOptions<Schema>;
+```
+
+Example:
+
+```ts
+export const languageModelTool = defineLanguageModelTool({
+  description: "Counts the TODO comments of a file",
+  inputSchema: z.object({ path: z.string() }),
+  run: async ({ input }) => String((await readFile(input.path, "utf8")).split("TODO").length - 1)
+});
+```
+
 ### `defineLogColumn`
 
 function. A column of the VCS Log, from `<name>.column.ts`. `values` is given the commits the Log is about to show and returns one cell for each, in their order; the host keeps them until `refreshProviders("column")` or an edit.
@@ -5412,9 +5442,29 @@ export const typing = defineTypingRules({
 });
 ```
 
+### `defineUriHandler`
+
+function. The plugin's links, from `uri-handler.ts`: the IDE opens `jetbrains://<ide>/<plugin id>/<path>?<query>` (from a browser, a terminal or another app) and `run` is given it as a `URL`, as VS Code's `window.registerUriHandler` is given `vscode://<publisher>.<name>/...`. A throw shows its message to the user.
+
+```ts
+function defineUriHandler(options: UriHandlerOptions): {
+  run: (url: URL) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<void>;
+};
+```
+
+Example:
+
+```ts
+export const uriHandler = defineUriHandler({
+  run(url) {
+    if (url.pathname.endsWith("/open")) openTodo(url.searchParams.get("id"));
+  }
+});
+```
+
 ### `defineValuePictures`
 
-function. `<name>.values.ts`: one picture per value of an attribute, shown everywhere the value is: the hover page, the icon and documentation of its completion row, and a gutter icon beside each line that writes it, all composed by one path from what the plugin supplies per value (an SVG and a link). The file is the hover, completion and markers provider of those values at once; its pages read like {@link defineSymbolDocs } value pages.
+function. `<name>.values.ts`: one page per value of an attribute, shown everywhere the value is: the hover page, the documentation of its completion row and, with the value's picture, the row's icon and a gutter icon beside each line that writes it, all composed by one path from what the plugin supplies per value (an SVG, a description, a link). A value without an SVG is listed text-only. The file is the hover, completion and markers provider of those values at once; its pages read like {@link defineSymbolDocs } value pages.
 
 ```ts
 function defineValuePictures({ filePatterns, picture, values }: ValuePicturesOptions): {
@@ -5424,7 +5474,7 @@ function defineValuePictures({ filePatterns, picture, values }: ValuePicturesOpt
         start: number;
         end: number;
         value: string;
-        svg: string;
+        svg?: string;
         html: string;
       }
     | undefined;
@@ -5441,7 +5491,7 @@ function defineValuePictures({ filePatterns, picture, values }: ValuePicturesOpt
     triggerCharacters: readonly ['"', "'", " "];
     run: ({ text, offset }: { text: string; offset: number }) => {
       label: string;
-      image: {
+      image?: {
         svg: string;
       };
       documentation: string;
@@ -6409,6 +6459,19 @@ type IntentionsOptions = {
 };
 ```
 
+### `JsonObjectSchema`
+
+interface. A JSON Schema of an object, the shape MCP takes a tool's input in.
+
+```ts
+interface JsonObjectSchema {
+  readonly [keyword: string]: unknown;
+  type: "object";
+  properties?: Readonly<Record<string, unknown>>;
+  required?: readonly string[]; // (default: [])
+}
+```
+
 ### `JsonSchemaObject`
 
 type. A JSON Schema written inline, as an object: `{ type: "object", properties: { ... } }`.
@@ -6506,6 +6569,19 @@ Example:
 const icon: LanguageImage = { glyph: { fontFamily: "Segoe Fluent Icons", codePoint: 0xe700 } };
 const label: LanguageImage = { text: "4.5:1", fontFamily: "Inter", color: "#2e7d32" };
 const photo: LanguageImage = { dataUri: "data:image/webp;base64,UklGR..." };
+```
+
+### `LanguageModelToolOptions`
+
+interface. The options of a `<name>.language-model-tool.ts`, typed by its `inputSchema`.
+
+```ts
+interface LanguageModelToolOptions<Schema extends ToolInputSchema = ToolInputSchema> {
+  title?: string; // The name people read in the IDE's MCP settings; the entrypoint's `<name>` when left out.
+  description: string; // What the tool does and when to call it, for the model (VS Code's `modelDescription`).
+  inputSchema?: Schema; // The tool's arguments; none when left out.
+  run: (context: { input: ToolInput<Schema> }) => MaybePromise<ToolResult>; // Runs one call, given the arguments `inputSchema` checked; a throw is answered as a failed call with its message.
+}
 ```
 
 ### `LightDark`
@@ -7659,6 +7735,33 @@ type ToolbarWidgetOptions = {
 };
 ```
 
+### `ToolInput`
+
+type. What `run` is given as `input`: the zod object's output, or any object for a JSON Schema.
+
+```ts
+type ToolInput =
+  Schema extends z.ZodType<unknown, unknown, z.core.$ZodTypeInternals<unknown, unknown>>
+    ? z.output<Schema>
+    : Readonly<Record<string, unknown>>;
+```
+
+### `ToolInputSchema`
+
+type. A tool's input: a zod object, which also types and checks `input`, or a JSON Schema of an object.
+
+```ts
+type ToolInputSchema = z.ZodObject | JsonObjectSchema;
+```
+
+### `ToolResult`
+
+type. What `run` returns: text for the agent, or an object it gets both as JSON text and as structured content.
+
+```ts
+type ToolResult = string | Readonly<Record<string, unknown>> | undefined | void;
+```
+
 ### `ToolWindowAnchor`
 
 enum. The side of the screen a tool window is displayed on: the `anchor` attribute of the `toolWindow` extension. One of `ToolWindowAnchor`'s values.
@@ -7768,6 +7871,16 @@ type TypingRulesOptions = {
 };
 ```
 
+### `UriHandlerOptions`
+
+type. The options of `uri-handler.ts`.
+
+```ts
+type UriHandlerOptions = {
+  run: HandleUri; // Runs for each `jetbrains://<ide>/<plugin id>/<path>?<query>` link the IDE opens, given the link as a `URL`; a throw shows its message to the user.
+};
+```
+
 ### `ValuePage`
 
 interface. A value with its picture, its range and the page every surface shows for it.
@@ -7777,7 +7890,7 @@ interface ValuePage {
   start: number;
   end: number;
   value: string;
-  svg: string;
+  svg?: string; // The value's picture; undefined for a value listed text-only.
   html: string; // The page as HTML: the picture above the value's name, description and links.
 }
 ```
@@ -7788,7 +7901,7 @@ interface. The picture of one value, and what its page says beside it.
 
 ```ts
 interface ValuePicture {
-  svg: string; // A 16 by 16 SVG of the value; draw it in `currentColor` and the IDE paints it in the editor's text colour.
+  svg?: string; // A 16 by 16 SVG of the value; draw it in `currentColor` and the IDE paints it in the editor's text colour. Without one the value is listed text-only: its completion row and hover page, with no icon and no gutter mark.
   description?: string; // What the value means; "A value of <attribute>." when left out.
   url?: string; // A link to the value's reference.
   label?: string; // The text of that link; "Documentation" when left out.
@@ -7803,7 +7916,7 @@ interface. The options of {@link defineValuePictures}.
 ```ts
 interface ValuePicturesOptions {
   filePatterns: readonly string[]; // The files whose values get pictures, as every language provider names them: `["*.svelte"]`.
-  picture: (value: ValuePlace & { value: string }) => ValuePicture | undefined; // The picture of a value of an attribute, or undefined where the attribute or the value has none.
+  picture: (value: ValuePlace & { value: string }) => ValuePicture | undefined; // The page of a value of an attribute, its picture optional; undefined where the attribute or value has none.
   values?: (place: ValuePlace) => readonly string[]; // The values completion offers for an attribute (an enum's members); none when left out.
 }
 ```
@@ -21358,6 +21471,23 @@ Example:
 runPlugin({ features: [ideTestsFeature({ greeting: ideTests })] });
 ```
 
+### `languageModelToolsFeature`
+
+function. Answers the IDE's MCP server with the plugin's tools: each call's arguments are checked against the tool's zod `inputSchema`, then given to its `run`. A mismatch or a throw is answered as a failed call the agent reads.
+
+```ts
+function languageModelToolsFeature(
+  tools: Readonly<Record<string, Tool>>
+): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [languageModelToolsFeature({ "find-todos": { description: "Lists TODOs", run: listTodos } })] });
+// an agent connected to the IDE's MCP server can now call find-todos
+```
+
 ### `PluginDefinition`
 
 interface. What a plugin is made of, every part optional: a component per tool window and a handler per action, keyed by the ids in plugin.xml, and what runs once when the project opens.
@@ -21528,6 +21658,23 @@ Example:
 
 ```ts
 toolbarWidgetsFeature([{ id: "com.example.todo.counter.toolbar", component: Counter }]);
+```
+
+### `uriHandlerFeature`
+
+function. Answers the IDE's `jetbrains://<ide>/<plugin id>/...` links with the plugin's `run`, given each link as a `URL`. What `run` throws travels back to the host, which shows its message to the user.
+
+```ts
+function uriHandlerFeature(
+  handler: Pick<UriHandlerOptions, "run">
+): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
+```
+
+Example:
+
+```ts
+runPlugin({ features: [uriHandlerFeature({ run: url => openTodo(url.searchParams.get("id")) })] });
+// jetbrains://webstorm/com.example.todo/open?id=7 now calls openTodo("7")
 ```
 
 ## Internal `intellij-svelte/dev`
