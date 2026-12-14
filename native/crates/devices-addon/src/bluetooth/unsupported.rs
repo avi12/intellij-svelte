@@ -1,4 +1,8 @@
 //! A platform without a Bluetooth backend.
+#![expect(
+    clippy::unused_self,
+    reason = "the stubs keep the signatures of the Windows backend"
+)]
 
 use napi::Result;
 

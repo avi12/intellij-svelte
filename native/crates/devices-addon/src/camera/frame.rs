@@ -10,7 +10,7 @@ pub(crate) enum End {
     Closed,
     /// The device failed or went away.
     #[cfg_attr(
-        not(windows),
+        not(any(windows, target_os = "linux")),
         expect(dead_code, reason = "only the Windows capture thread fails a stream")
     )]
     Failed(String),
@@ -44,7 +44,7 @@ impl Mailbox {
 
     /// Puts a picture in the slot, replacing one nobody took.
     #[cfg_attr(
-        not(windows),
+        not(any(windows, target_os = "linux")),
         expect(
             dead_code,
             reason = "only the Windows capture thread publishes pictures"

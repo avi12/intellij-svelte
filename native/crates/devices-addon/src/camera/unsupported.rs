@@ -1,4 +1,8 @@
 //! A platform without a camera backend.
+#![expect(
+    clippy::unused_self,
+    reason = "the stubs keep the signatures of the Windows backend"
+)]
 
 use std::sync::Arc;
 
