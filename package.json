@@ -241,6 +241,7 @@
     "pade-ide-bridge": "github:avi12/pade#ide-bridge-client-v0.1.0",
     "postcss": "^8.5.34",
     "postcss-html": "^2.0.1",
+    "rolldown": "1.3.4",
     "simple-git-hooks": "^2.14.0",
     "stylelint": "^18.2.0",
     "stylelint-config-ccb": "^3.32.0",
