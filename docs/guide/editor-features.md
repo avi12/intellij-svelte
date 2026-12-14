@@ -4,8 +4,8 @@ Language features, languages with and without code, and run configurations
 
 ## Language features
 
-The language and editor kinds are **providers** (diagnostics, inlays, completion, hover, references, intentions,
-folding, line markers and editor banners): each names the files it covers with `filePatterns` and answers for one file at a
+The language and editor kinds are **providers** (diagnostics, highlighting, inlays, completion, hover, references,
+intentions, folding, line markers and editor banners): each names the files it covers with `filePatterns` and answers for one file at a
 time, from its text alone
 
 ```ts
@@ -20,9 +20,55 @@ export const diagnostics = defineDiagnostics({
 });
 ```
 
+A pattern with no `/` matches the file's name (`*.md`, `*.{ts,js}`); one with a `/` matches the end of its path, where
+`*` stays within a folder and `**` is any number of folders (`src/**/*.ts`). A leading `!` leaves files out:
+`["*.{svelte,ts,js}", "!*.d.ts", "!*.svelte.ts", "!**/generated/**"]`. Actions' `enabledWhen`, run and debug
+configurations and the cosmetic kinds read their patterns the same way
+
+A diagnostic can carry `tags` (`DiagnosticTag.UNUSED` draws it greyed out, `DEPRECATED` struck through) and
+`related` places (`{ path?, start, end, message }`), which its tooltip lists as links. A fix of a diagnostic, and an
+intention (`<name>.intentions.ts`), is one shape: `{ title, edits, selection, command }`. An edit with a `path`
+changes another file (its offsets counted in that file's current text), and every edit is one undoable command,
+undone together across files. `selection: { start, end? }` puts the caret (or selects) in the text the edits leave,
+and `command(context)` runs in Node once they are made, for a step the edits cannot express: open a file, ask the
+user, call a server. A fix with only a `command` is fine; Alt+Enter previews the edits of the file as a diff
+
+```ts
+fixes: [
+  {
+    title: "Move it to ideas.md",
+    edits: [
+      { start, end, text: "" },
+      { path: ideas, start: 0, end: 0, text: heading }
+    ],
+    command: () => openFile({ path: ideas })
+  }
+];
+```
+
+`<name>.highlighting.ts` (`defineHighlighting(...)`) paints a language that has no `grammar`: `run` returns ranges,
+each in one of `styles` or one of the IDE's keys (`style: "DEFAULT_KEYWORD"`). Each style is a key of Settings >
+Editor > Color Scheme, on a page named after the plugin, that takes what it does not say from `inheritsFrom` (so
+every theme colors it) and draws its `foreground`, `background` and `fontStyle` until the user recolors it. It is
+painted again as the user edits, and a style added or changed under `dev` applies at once
+
+```ts
+export const highlighting = defineHighlighting({
+  filePatterns: ["*.md"],
+  styles: { doneTask: { inheritsFrom: "DEFAULT_LINE_COMMENT", fontStyle: FontStyle.ITALIC } },
+  run: ({ text }) => matchRanges({ text, pattern: /^- \[x\] .+$/m }).map(range => ({ ...range, style: "doneTask" }))
+});
+```
+
 `<name>.typing.ts` (`defineTypingRules(...)`): `autoClosingPairs`, `replacements` and `onEnterRules` run inside the IDE,
 so a keystroke never waits for Node. `onTyped(event, signal)` runs afterwards and returns text edits; they are dropped
 when the document changed meanwhile, and `signal` aborts at the next keystroke.
+
+`<name>.editor-actions.ts` (`defineEditorActions(...)`) gives the editor's structural actions one file. `selectionRanges`
+and `statements` return ranges of the whole document, which the IDE keeps per version and reads without waiting:
+Extend Selection (Ctrl+W) grows through the ranges around the caret, and Move Statement Up/Down swaps the statement on
+the caret's line with its sibling. `joinLines`, `smartEnter` (Complete Current Statement) and `paste` run after the IDE's
+own action and return text edits, or `{ edits, caret }`; like `onTyped`'s, they are dropped when the document changed.
 
 An icon provider (`defineIconProvider(...)`) is never waited for: the IDE paints its own icon until `run` answers, then
 keeps the answer until the file is saved or `refreshProviders("icons")` is called. A completion item may say its
@@ -36,6 +82,15 @@ nothing, or an async iterable of its pieces. It is asked once typing pauses for 
 beside a range, a styled range (background, gutter icon, error stripe mark) and a hover. `find` answers for a document;
 redrawing as the user types, after `onDidChange`, and on a hot swap is done for you, and `onPreviews` hands over a
 controller to turn them off, clear or refresh them ([API.md](../../API.md#previews-inside-the-editor))
+
+`<name>.css-properties.ts` (`defineCssProperties({ properties })`) declares the custom properties a plugin defines
+(design tokens, theme resources): each a `name`, the `@property` `syntax` of what it holds (`<color>`, `<length>`,
+`<length>{1,4}`, `*`) and its `light` and `dark` value. The one file is the completion, diagnostics, gutter, hover and
+inlay provider of every `var()` of them: `border-radius: var(--` offers only what fits a radius (by the property's
+grammar in mdn-data), a `var()` of the wrong type is underlined, a colour gets a swatch (split light | dark), a radius a
+corner and a side shorthand a box, and other values show inline. Names a plugin echoes in text read through
+`nameToWords` (`AccentAAFillColorDefaultBrush` is "accent AA fill color default brush"), and words in a picture use
+`PICTURE_FONT`, which the IDE sets in its own UI font
 
 `<name>.folding.ts` (`defineFolding(...)`) gives ranges to fold, `<name>.markers.ts` (`defineMarkers(...)`) gutter
 icons with where a click leads, and `<name>.banner.ts` (`defineBanner(...)`) a message with actions above the editor
@@ -156,6 +211,9 @@ languages: [{ id: "Toy", fileExtensions: ["toy"], lineComment: "#", textMateGram
 All keys are in [API.md](../../API.md#languages-without-code); `examples/language-data` is a language, a theme, a live
 template and a keymap with no code
 
+Each language is a live template context: a template of `resources` applies only in its files when its `<context>`
+names the language's id in upper case, every other sign an underscore (`<option name="TOY" value="true"/>`)
+
 ### A language with its own parser
 
 `grammar` gives a language a lexer, a parser and a PSI syntax tree, in place of `textMateGrammar`: highlighting,
@@ -261,8 +319,26 @@ debug: {
 - `adapter` is `{ command, args }` for a process on stdin and stdout, or `{ port }` for one already listening
 - `request: "attach"` joins a running program; `launch` is the default
 - Conditions go to the adapter; a breakpoint that only logs is a log point
-- Not supported: adapters that ask the client to open child sessions or a terminal (`startDebugging`,
-  `runInTerminal`), data and function breakpoints, setting a variable's value
+- "Set Value" in the Variables view changes a variable when the adapter says it can (`supportsSetVariable`)
+- An adapter's `runInTerminal` opens a tab of the IDE's terminal running the program (an argument with a double quote
+  is refused), and its `startDebugging` opens a child session in a tab of its own, on the same adapter (a new
+  connection to a `{ port }`, a new process of a `{ command }`), stopped with its parent
+- Not supported: data and function breakpoints
 - Under `dev`, adding, editing and removing `debug` applies live; a session already running keeps its adapter
 
 See `examples/runner-mini`, whose `public/steps-adapter.mjs` debugs a toy language
+
+### Coverage
+
+Add `coverage` and "Run with Coverage" runs the configuration, then shows the LCOV report it wrote in the Coverage tool window and the editor's gutter
+
+```ts
+coverage: {
+  run: () => ({ command: "npx", args: ["vitest", "run", "--coverage"] }),
+  report: () => "coverage/lcov.info"
+}
+```
+
+- `report` is relative to the run's folder (its `cwd`, else the project's); a relative file inside the report is the
+  project's
+- `run` is what a coverage run starts; `run` of the configuration when left out

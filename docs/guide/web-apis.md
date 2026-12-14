@@ -82,6 +82,7 @@ What an IDE has and a browser does not, from `intellij-svelte/ide`; each area is
 | Decorations and embeds | `addHighlighters`, `mountEmbed`                                                                                         |
 | Settings               | `defineSettings` (from `intellij-svelte/settings`)                                                                      |
 | Progress, status bar   | `withProgress({ title }, async progress => { progress.report({ value }) })`, `setStatusBarMessage`, `showHint`          |
+| Quick pick             | `pickValues({ items: [{ value, label, description?, detail? }], canPickMany? })`, `pickValue(...)`                      |
 | Providers, lifecycle   | `refreshProviders(kind?)`, `addEventListener("pagehide", listener)` (from `intellij-svelte/web-apis`)                   |
 | Workspace              | `readThemeColors`, `resolveReferences`, `sendKeys`                                                                      |
 | Icons and images       | `readIcon({ name, size })`, `readImage({ source, width, height })`: a PNG or SVG of any icon, for inlays and completion |

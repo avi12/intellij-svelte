@@ -14,19 +14,23 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.settings.svelte`        | A page of the Settings dialog; `export const settingsPage = defineSettingsPage({ title, parent })` is optional                                                       |
 | `<name>.editor.svelte`          | An editor tab: `defineEditor({ title, filePatterns, placement })`; the component gets the `document` prop                                                            |
 | `background.ts`                 | Runs when a project opens: `export const background = defineBackground(() => {})`                                                                                    |
+| `error-reporter.ts`             | The IDE's Report button for errors of this plugin: `defineErrorReporter({ submit })`                                                                                 |
 | `<name>.diagnostics.ts`         | Problems underlined in the editor, with fixes: `defineDiagnostics({ filePatterns, run })`                                                                            |
+| `<name>.highlighting.ts`        | Semantic highlighting in colour-scheme styles: `defineHighlighting({ filePatterns, styles, run })`                                                                   |
 | `<name>.inlays.ts`              | Small pictures inside a line: `defineInlays({ filePatterns, run })`                                                                                                  |
 | `<name>.completion.ts`          | Suggestions at the caret: `defineCompletion({ filePatterns, run })`; `enrich: true` decorates the IDE's own row of that name                                         |
 | `<name>.typing.ts`              | What the editor does as you type: `defineTypingRules({ filePatterns, autoClosingPairs, replacements, onEnterRules, onTyped })`                                       |
+| `<name>.editor-actions.ts`      | Extend Selection, Move Statement, Join Lines, Smart Enter, Paste: `defineEditorActions({ filePatterns, statements, paste })`                                         |
 | `<name>.inline-completion.ts`   | Grey ghost text taken with Tab, whole or streamed: `defineInlineCompletion({ filePatterns, run })`                                                                   |
 | `<name>.hover.ts`               | Documentation under the pointer: `defineHover({ filePatterns, run })`                                                                                                |
-| `<name>.intentions.ts`          | Alt+Enter actions at the caret, each a title and text edits: `defineIntentions({ filePatterns, run })`                                                               |
+| `<name>.intentions.ts`          | Alt+Enter actions at the caret (edits in any files, caret, command): `defineIntentions({ filePatterns, run })`                                                       |
 | `<name>.references.ts`          | Links to files and places: `defineReferences({ filePatterns, run })`                                                                                                 |
+| `<name>.spelling.ts`            | Words the spellchecker accepts, and where it looks: `defineSpelling({ words, filePatterns, run })`                                                                   |
 | `<name>.structure.ts`           | Structure view and breadcrumbs from ranges: `defineStructure({ filePatterns, languages?, run })`                                                                     |
 | `<name>.colors.ts`              | Gutter swatches that open the color picker: `defineColors({ filePatterns, run, present? })`                                                                          |
 | `<name>.symbols.ts`             | Names for Go to Class, Symbol and File: `defineSymbols({ run })`                                                                                                     |
 | `<name>.index.ts`               | An index of your own: `defineIndex({ filePatterns, entries })`, read with `queryIndex` and `allIndexKeys`                                                            |
-| `<name>.search.ts`              | A tab of Search Everywhere, one per plugin: `defineSearch({ title?, run? })`                                                                                         |
+| `<name>.search.ts`              | A tab of Search Everywhere, one per file: `defineSearch({ title?, run? })`                                                                                           |
 | `<name>.statusbar.ts`           | A status bar widget, live from Node: `export const statusBar = defineStatusBarWidget({ text }); statusBar.update({ text })` (`.svelte`: a click opens it as a popup) |
 | `<name>.icons.ts`               | The icon of the files whose name matches a pattern: `export const icons = defineFileIcons({ "*.toy": "icons/toy.svg" })`                                             |
 | `<name>.icons.ts`               | Or icons worked out in Node, painted from a cache: `export const icons = defineIconProvider({ filePatterns, run })`                                                  |
@@ -50,11 +54,14 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.code-style.ts`          | Indentation and right margin, no code runs: `defineCodeStyle({ filePatterns, tabWidth, rightMargin })`                                                               |
 | `<name>.projecttemplate.svelte` | A New Project template: `defineProjectTemplate({ title, values, validate, generate })`; the component is the wizard step                                             |
 | `<name>.filetemplate.svelte`    | A New menu wizard: `defineFileTemplate({ title, values, generate })`; the component is the dialog                                                                    |
-| `<name>.checkin.ts`             | A check the Commit runs: `export const checkin = defineCheckinHandler({ beforeCheckin, afterCheckin })`                                                              |
+| `<name>.checkin.ts`             | A check the Commit runs: `export const checkin = defineCheckinHandler({ beforeCheckin, afterCheckin })`; `commitMessage` fills the commit dialog's message           |
 | `<name>.buildtool.ts`           | A build tool whose files the IDE watches: `export const buildTool = defineBuildTool({ name, settingsFiles, reload })`                                                |
 | `<name>.sdk.ts`                 | An SDK type: `export const sdk = defineSdk({ name, executable, homes })`; a folder that holds the program is an SDK                                                  |
 | `<name>.facet.ts`               | A facet of a module, offered where a file is found: `export const facet = defineFacet({ name, detect })`                                                             |
 | `<name>.run.ts`                 | A run configuration type: `export const runConfiguration = defineRunConfiguration({ options, editor, run, producer })`                                               |
+| `<name>.tests.ts`               | Navigate > Test, Test Subject and Create New Test: `defineTests({ filePatterns, findTests, findSubject, createTest })`                                               |
+| `<name>.run-anything.ts`        | Commands in Run Anything (Ctrl twice) after a prefix: `defineRunAnything({ prefix, suggest, run })`                                                                  |
+| `<name>.services.ts`            | A group of the Services tool window: `defineServices({ title, items, onOpen })`                                                                                      |
 
 `intellij-svelte.config.ts` exports `config = defineConfig({ manifest, ... })`: the manifest is the plugin's identity;
 `declarative`, `resources` and `languages` hold what needs no code (below)
