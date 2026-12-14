@@ -1,0 +1,118 @@
+{
+  "framework": "intellij-svelte",
+  "modules": ["intellij-svelte/entrypoints", "intellij-svelte/enums"],
+  "exportForm": {
+    "ts": "default",
+    "svelte": "entrypoint"
+  },
+  "config": {
+    "file": "intellij-svelte.config.ts",
+    "oldExport": "config"
+  },
+  "kinds": [
+    {
+      "kind": "command",
+      "oldSuffix": "action",
+      "newSuffix": "command",
+      "oldDefine": "defineAction",
+      "newDefine": "defineCommand",
+      "keys": { "text": "title", "group": "menus" },
+      "valueTransforms": [
+        { "key": "menus", "transform": "array" },
+        { "key": "shortcut", "transform": "shortcut" }
+      ]
+    },
+    {
+      "kind": "panel",
+      "oldSuffix": "toolwindow",
+      "newSuffix": "panel",
+      "oldDefine": "defineToolWindow",
+      "newDefine": "definePanel",
+      "keys": { "anchor": "location" }
+    },
+    {
+      "kind": "status-bar",
+      "oldSuffix": "statusbar",
+      "newSuffix": "status-bar",
+      "oldDefine": "defineStatusBarWidget",
+      "newDefine": "defineStatusBarItem",
+      "keys": { "anchor": "alignment", "position": "priority", "displayName": "title" }
+    },
+    {
+      "kind": "toolbar",
+      "oldDefine": "defineToolbarWidget",
+      "newDefine": "defineToolbarItem",
+      "keys": { "text": "title" }
+    },
+    {
+      "kind": "code-actions",
+      "oldSuffix": "intentions",
+      "newSuffix": "code-actions",
+      "oldDefine": "defineIntentions",
+      "newDefine": "defineCodeActions"
+    },
+    {
+      "kind": "code-lens",
+      "oldSuffix": "code-vision",
+      "newSuffix": "code-lens",
+      "oldDefine": "defineCodeVision",
+      "newDefine": "defineCodeLens"
+    },
+    {
+      "kind": "terminal-links",
+      "oldSuffix": "console-links",
+      "newSuffix": "terminal-links",
+      "oldDefine": "defineConsoleLinks",
+      "newDefine": "defineTerminalLinks"
+    },
+    {
+      "kind": "inlay-hints",
+      "oldSuffix": "inlays",
+      "newSuffix": "inlay-hints",
+      "oldDefine": "defineInlays",
+      "newDefine": "defineInlayHints"
+    },
+    { "kind": "file-icons", "oldSuffix": "icons", "newSuffix": "file-icons" },
+    {
+      "kind": "file-decorations",
+      "oldSuffix": "tree",
+      "newSuffix": "file-decorations",
+      "oldDefine": "defineTreeDecorator",
+      "newDefine": "defineFileDecorations"
+    },
+    { "kind": "file-template", "oldSuffix": "filetemplate", "newSuffix": "file-template" },
+    { "kind": "project-template", "oldSuffix": "projecttemplate", "newSuffix": "project-template" },
+    { "kind": "build-system", "oldSuffix": "buildsystem", "newSuffix": "build-system" },
+    { "kind": "build-tool", "oldSuffix": "buildtool", "newSuffix": "build-tool" },
+    { "kind": "vcs-log-column", "oldSuffix": "column", "newSuffix": "vcs-log-column" },
+    { "kind": "surround", "oldDefine": "defineSurroundTemplates", "newDefine": "defineSurround" },
+    { "kind": "vcs", "oldDefine": "defineVcs", "newDefine": "defineSourceControl" }
+  ],
+  "identifiers": {
+    "ActionOptions": "CommandOptions",
+    "ToolWindowOptions": "PanelOptions",
+    "ToolWindowAnchor": "PanelLocation",
+    "StatusBarWidgetOptions": "StatusBarItemOptions",
+    "StatusBarAnchor": "StatusBarAlignment",
+    "StatusBarPosition": "StatusBarPriority",
+    "ToolbarWidgetOptions": "ToolbarItemOptions",
+    "IntentionsOptions": "CodeActionsOptions",
+    "CodeVisionOptions": "CodeLensOptions",
+    "CodeVisionEntry": "CodeLensEntry",
+    "ConsoleLinksOptions": "TerminalLinksOptions",
+    "ConsoleLink": "TerminalLink",
+    "InlaysOptions": "InlayHintsOptions",
+    "TreeDecoratorOptions": "FileDecorationsOptions",
+    "VcsOptions": "SourceControlOptions"
+  },
+  "cli": {
+    "bin": "intellij-svelte",
+    "commands": { "create": "init", "publish": "submit" },
+    "scripts": { "build": "zip" }
+  },
+  "shortcut": {
+    "separator": "+",
+    "modifiers": { "Ctrl": "control", "Alt": "alt", "Shift": "shift", "Command": "meta", "MacCtrl": "control" },
+    "keys": { "Backspace": "BACK_SPACE", "Backslash": "BACK_SLASH", "Backquote": "BACK_QUOTE" }
+  }
+}

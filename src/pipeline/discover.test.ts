@@ -10,24 +10,24 @@ import { toolWindowKind } from "./kinds/views/tool-window.ts";
 test("a file is classified by the suffix before its extension", () => {
   assert.deepEqual(
     classify({
-      entryName: "todo.toolwindow.svelte",
+      entryName: "todo.panel.svelte",
       isDirectory: false
     }),
     {
       kind: toolWindowKind.kind,
       name: "todo",
-      relativeFile: "todo.toolwindow.svelte"
+      relativeFile: "todo.panel.svelte"
     }
   );
   assert.deepEqual(
     classify({
-      entryName: "insert-todos.action.ts",
+      entryName: "insert-todos.command.ts",
       isDirectory: false
     }),
     {
       kind: actionKind.kind,
       name: "insert-todos",
-      relativeFile: "insert-todos.action.ts"
+      relativeFile: "insert-todos.command.ts"
     }
   );
   assert.deepEqual(
@@ -46,24 +46,24 @@ test("a file is classified by the suffix before its extension", () => {
 test("a folder named without the extension points at its index file", () => {
   assert.deepEqual(
     classify({
-      entryName: "todo.toolwindow",
+      entryName: "todo.panel",
       isDirectory: true
     }),
     {
       kind: toolWindowKind.kind,
       name: "todo",
-      relativeFile: path.join("todo.toolwindow", "index.svelte")
+      relativeFile: path.join("todo.panel", "index.svelte")
     }
   );
   assert.deepEqual(
     classify({
-      entryName: "greet.action",
+      entryName: "greet.command",
       isDirectory: true
     }),
     {
       kind: actionKind.kind,
       name: "greet",
-      relativeFile: path.join("greet.action", "index.ts")
+      relativeFile: path.join("greet.command", "index.ts")
     }
   );
   assert.deepEqual(
@@ -86,7 +86,7 @@ test("a name of no kind, or of a kind in the wrong form, is not an entrypoint", 
       isDirectory: false
     },
     {
-      entryName: "todo.toolwindow.ts",
+      entryName: "todo.panel.ts",
       isDirectory: false
     },
     {
@@ -94,11 +94,11 @@ test("a name of no kind, or of a kind in the wrong form, is not an entrypoint", 
       isDirectory: false
     },
     {
-      entryName: "todo.toolwindow.svelte",
+      entryName: "todo.panel.svelte",
       isDirectory: true
     },
     {
-      entryName: "greet.action.svelte",
+      entryName: "greet.command.svelte",
       isDirectory: false
     },
     {
@@ -109,4 +109,19 @@ test("a name of no kind, or of a kind in the wrong form, is not an entrypoint", 
   for (const entry of others) {
     assert.equal(classify(entry), null, entry.entryName);
   }
+});
+
+test("an old suffix is read as the new one and says what it is now", () => {
+  assert.deepEqual(
+    classify({
+      entryName: "greet.action.ts",
+      isDirectory: false
+    }),
+    {
+      kind: actionKind.kind,
+      name: "greet",
+      relativeFile: "greet.action.ts",
+      renamedTo: "greet.command.ts"
+    }
+  );
 });

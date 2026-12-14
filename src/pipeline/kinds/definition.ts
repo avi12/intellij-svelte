@@ -2,6 +2,10 @@ import { z } from "zod";
 
 import type { ResolvedConfig } from "#src/entrypoints/options.js";
 import type { ExtensionPointDeclaration } from "#src/manifest/declarative.js";
+import { migrateOptions } from "#src/migrations/options.js";
+
+import { writtenExport } from "./export-form.ts";
+import { exportedNames } from "./exported-names.ts";
 
 /** A file the build found in the entrypoints folder, by what its name says it is. */
 export interface Entrypoint {
@@ -102,7 +106,10 @@ export interface EntrypointKindDefinition<Schema extends z.ZodType, Planned> {
   /** The file a folder of this kind holds; its extension is the extension a single file has. */
   readonly indexFile: string;
 
-  /** The export the build reads from the file, and the generated entry imports. */
+  /**
+   * The export a file wrote its options as before `export default` (`.ts`) and `export const entrypoint` (`.svelte`),
+   * read for one minor version; the export a file has is what the build reads and the generated entry imports.
+   */
   readonly exportName: string;
 
   /** What that export must be; `readOptions` loads the file and parses the export with it. */
@@ -184,6 +191,21 @@ export function moduleSpecifier(file: string) {
   return JSON.stringify(file.replaceAll("\\", "/"));
 }
 
+const plannedExportSchema = z.object({ exportName: z.string() });
+
+/**
+ * The export the generated entry imports a planned entrypoint's options from: the one its file has (`default`,
+ * `entrypoint`, or the old name of the kind), which `bindKind` keeps on every entrypoint it plans.
+ *
+ * @example
+ * `import { ${exportOf({ planned, fallback: EXPORT_NAME })} as action0 } from ${moduleSpecifier(planned.file)};`
+ * @param options - The planned entrypoint, and the kind's old export for one planned by hand.
+ * @returns The export's name.
+ */
+export function exportOf({ planned, fallback }: { planned: unknown; fallback: string }) {
+  return plannedExportSchema.safeParse(planned).data?.exportName ?? fallback;
+}
+
 const exportedObjectSchema = z.record(z.string(), z.unknown());
 
 // The member of an export that is a fed kind's options; anything but an object has none
@@ -224,19 +246,36 @@ export function bindKind<Schema extends z.ZodType, Planned>(definition: Entrypoi
     async plan({ entrypoints, config, exportsOf }) {
       const planned = await Promise.all(
         entrypoints.map(async entrypoint => {
+          const { via, file } = entrypoint;
+          const written = writtenExport({
+            file,
+            names: exportedNames(file),
+            oldExport: via?.exportName ?? exportName
+          });
           const one = await definition.plan({
             entrypoint,
             config,
             async readOptions() {
-              const { via } = entrypoint;
-              const exported = (await exportsOf(entrypoint.file))[via?.exportName ?? exportName];
-              const options =
-                via === undefined
-                  ? exported
-                  : memberOf({
-                      value: exported,
-                      member: via.member
-                    });
+              // The module as it runs has the last word: a file the source scan could not read still has its options
+              const exports = await exportsOf(file);
+              const exported =
+                exports[
+                  writtenExport({
+                    file,
+                    names: new Set(Object.keys(exports)),
+                    oldExport: via?.exportName ?? exportName
+                  })
+                ];
+              const options = migrateOptions({
+                file,
+                options:
+                  via === undefined
+                    ? exported
+                    : memberOf({
+                        value: exported,
+                        member: via.member
+                      })
+              });
               const parsed = optionsSchema.safeParse(options);
               if (!parsed.success) {
                 throw new Error(`${entrypoint.file}: ${z.prettifyError(parsed.error)}`);
@@ -245,8 +284,20 @@ export function bindKind<Schema extends z.ZodType, Planned>(definition: Entrypoi
               return parsed.data;
             }
           });
-          // A fed provider keeps where its options are, so the generated entry imports them from the same member
-          return entrypoint.via === undefined ? one : Object.assign({}, one, { via: entrypoint.via });
+          // Each keeps the export its file has, and a fed provider where its options are in it, for the generated entry
+          return Object.assign(
+            {},
+            one,
+            via === undefined
+              ? { exportName: written }
+              : {
+                  exportName: written,
+                  via: {
+                    ...via,
+                    exportName: written
+                  }
+                }
+          );
         })
       );
       return contribute(planned);

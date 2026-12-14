@@ -7,11 +7,17 @@ import { pathToFileURL } from "node:url";
 import { z } from "zod";
 
 import { configSchema, type ResolvedConfig } from "#src/entrypoints/options.js";
+import { warnRename } from "#src/migrations/warn.js";
 import { CONFIG_FILE } from "#src/pipeline/host/host-contract.js";
 
 export const HOST_FOLDER = "host";
-const CONFIG_EXPORT = "config";
-const configModuleSchema = z.object({ [CONFIG_EXPORT]: configSchema });
+// The config is the file's default, as `export default defineConfig(...)`; the named `config` of before is read too
+const CURRENT_EXPORT = "default";
+const OLD_EXPORT = "config";
+const configModuleSchema = z.union([
+  z.object({ [CURRENT_EXPORT]: configSchema }),
+  z.object({ [OLD_EXPORT]: configSchema })
+]);
 const packageSchema = z.object({ version: z.string() });
 
 /**
@@ -26,9 +32,18 @@ export async function loadConfig(root: string) {
   const file = path.join(root, CONFIG_FILE);
   const parsed = configModuleSchema.safeParse(await import(pathToFileURL(file).href));
   if (!parsed.success) {
-    throw new Error(`${file} must export \`${CONFIG_EXPORT}\`: ${z.prettifyError(parsed.error)}`);
+    throw new Error(`${file} must \`export default defineConfig(...)\`: ${z.prettifyError(parsed.error)}`);
   }
 
+  if ("default" in parsed.data) {
+    return parsed.data.default;
+  }
+
+  warnRename({
+    file,
+    from: "export const config",
+    to: "export default"
+  });
   return parsed.data.config;
 }
 
