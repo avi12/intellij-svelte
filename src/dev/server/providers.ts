@@ -3,6 +3,9 @@ import { z } from "zod";
 import type { PluginFeature, PluginFeatureContext } from "#src/app/feature.js";
 import { beforeRunFeature } from "#src/app/features/execution/before-run.js";
 import { consoleLinksFeature } from "#src/app/features/execution/console-links.js";
+import { testFilesFeature } from "#src/app/features/execution/tests/test-files.js";
+import { runAnythingFeature } from "#src/app/features/execution/tools/run-anything.js";
+import { servicesFeature } from "#src/app/features/execution/tools/services.js";
 import { codeVisionFeature } from "#src/app/features/language/code-vision.js";
 import { completionFeature } from "#src/app/features/language/completion/completion.js";
 import { inlineCompletionFeature } from "#src/app/features/language/completion/inline-completion.js";
@@ -58,6 +61,12 @@ const templatesSchema = z.looseObject({ templates: z.record(z.string(), provider
 
 const treeSchema = z.union([providerSchema, z.looseObject({ children: providerSchema.shape.run })]);
 const columnSchema = z.looseObject({ values: providerSchema.shape.run });
+const testFilesSchema = z.looseObject({
+  findTests: providerSchema.shape.run.optional(),
+  findSubject: providerSchema.shape.run.optional(),
+  createTest: providerSchema.shape.run.optional()
+});
+const servicesSchema = z.looseObject({ items: providerSchema.shape.run });
 const previewsShape = z.looseObject({ find: providerSchema.shape.run });
 const buildSystemSchema = z.looseObject({
   resolve: providerSchema.shape.run,
@@ -136,6 +145,18 @@ const TABLES = {
   "before-run": table({
     feature: beforeRunFeature,
     exportName: "beforeRun"
+  }),
+  tests: table({
+    feature: testFilesFeature,
+    shape: testFilesSchema
+  }),
+  "run-anything": table({
+    feature: runAnythingFeature,
+    exportName: "runAnything"
+  }),
+  services: table({
+    feature: servicesFeature,
+    shape: servicesSchema
   }),
   folding: table({ feature: foldingFeature }),
   markers: table({ feature: markersFeature }),
