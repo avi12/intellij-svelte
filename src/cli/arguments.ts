@@ -16,6 +16,7 @@ export const Command = {
   METADATA: "metadata",
   PROBLEMS: "problems",
   STATUS: "status",
+  FETCH: "fetch",
   SIGN: "sign",
   SUBMIT: "submit",
   /** Before the rename to `submit`; still runs, and says so. */
@@ -49,6 +50,8 @@ export const USAGE = [
   "           --follow: keep printing new problems; --json: one JSON line each; --all: every plugin on this machine;",
   "           --since <time>: only those raised at or after an ISO time such as 2026-01-31T10:00:00Z",
   "  status   print whether `dev` is alive, what the host and agent are, the last swap and what waits (--json, --all)",
+  "  fetch    download this machine's dev servers now (they are otherwise fetched on first need), for a CI cache",
+  "           --target <platform-arch>: another platform's (repeat it, a comma list, or all); default INTELLIJ_SVELTE_TARGET",
   "  metadata read the IDE's extension points and types into its model, and print the census",
   "The IDE to build against and run is found for you (WebStorm or IntelliJ IDEA, newest); pin one with --ide or INTELLIJ_SVELTE_IDE_HOME"
 ].join("\n");
@@ -116,6 +119,11 @@ export function readArguments() {
         },
         host: {
           type: "string"
+        },
+        // `fetch`: the platforms whose binaries to download (`linux-x64`, a comma list, or `all`)
+        target: {
+          type: "string",
+          multiple: true
         },
         signer: {
           type: "string"

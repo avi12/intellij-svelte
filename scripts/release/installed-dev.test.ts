@@ -1,4 +1,4 @@
-// An installed package, laid out as a package manager does it, runs the plugin from source on the platform package's
+// An installed package, laid out as a package manager does it, runs the plugin from source on the downloaded
 // `svelte-hot` and swaps an edit into the running process: nothing is built and nothing restarts.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -6,7 +6,6 @@ import {
   copyFileSync,
   cpSync,
   existsSync,
-  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -19,9 +18,9 @@ import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 
+import { downloadedBinaries } from "#scripts/install/fixture.ts";
 import { Binary, WORKSPACE } from "#src/dev/native/processes/binary.js";
-import { PLATFORM_PACKAGE_FOLDER, platformPackageName } from "#src/native-addon/building/prebuilt.js";
-import { executableName, hostTarget } from "#src/native-addon/platform.js";
+import { executableName } from "#src/native-addon/platform.js";
 
 // The one shipped source `dist` imports: the Svelte settings the dev servers share
 const SHARED_SCRIPTS = "tooling/crates/web-hot/browser";
@@ -49,9 +48,7 @@ async function until({ file, text }: { file: string; text: string }) {
 function install(project: string) {
   const modules = path.join(project, "node_modules");
   const installed = path.join(modules, "intellij-svelte");
-  const programs = path.join(modules, platformPackageName(hostTarget()), PLATFORM_PACKAGE_FOLDER);
-  mkdirSync(programs, { recursive: true });
-  writeFileSync(path.join(programs, "..", "package.json"), "{}");
+  const programs = downloadedBinaries(installed);
   copyFileSync(built, path.join(programs, server));
   cpSync(dist, path.join(installed, "dist"), { recursive: true });
   cpSync(path.join(WORKSPACE, SHARED_SCRIPTS), path.join(installed, SHARED_SCRIPTS), { recursive: true });

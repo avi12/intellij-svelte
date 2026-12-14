@@ -1,5 +1,5 @@
 // What CI (.github/workflows/native-addons.yml) built of the checked-out commit: the runtime addons of
-// `native/prebuilt/` and the platform packages of `native/tarballs/`. `bun run release:prebuilt` fetches them with the
+// `native/prebuilt/` and each target's archive of developer binaries in `native/archives/`. `bun run release:prebuilt` fetches them with the
 // GitHub CLI.
 import { execFileSync } from "node:child_process";
 import { existsSync, rmSync } from "node:fs";
@@ -10,7 +10,7 @@ import { z } from "zod";
 import { WORKSPACE } from "#src/dev/native/processes/binary.js";
 import { PREBUILT_DIRECTORY } from "#src/native-addon/platform.js";
 
-import { packageVersion, releaseFiles, TARBALL_DIRECTORY } from "./layout.ts";
+import { ARCHIVE_DIRECTORY, packageVersion, releaseFiles } from "./layout.ts";
 
 const WORKFLOW = "native-addons.yml";
 const ARTIFACT = "native-release";
@@ -47,7 +47,7 @@ function fetchPrebuilt() {
   }
 
   // A file of an earlier commit must not stay behind
-  for (const folder of [PREBUILT_DIRECTORY, TARBALL_DIRECTORY]) {
+  for (const folder of [PREBUILT_DIRECTORY, ARCHIVE_DIRECTORY]) {
     rmSync(path.join(WORKSPACE, folder), {
       recursive: true,
       force: true

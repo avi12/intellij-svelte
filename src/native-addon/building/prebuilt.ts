@@ -1,47 +1,68 @@
-// The per-platform packages of a release: `intellij-svelte-<platform>-<arch>`, optional dependencies that hold what only
-// the machine that develops runs (the toolchain addon and the dev servers), so installing needs no cargo.
+// The developer binaries of an installed package (the toolchain addon and the dev servers): on their first need, or with
+// `intellij-svelte fetch`, `scripts/install/install-binaries.mjs` downloads this machine's from the GitHub release and
+// prints the folder that holds them. A clone of the repository has no `binaries.json` and builds them with cargo.
 
+import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
 
-import { hostTarget } from "#src/native-addon/platform.js";
+/** The manifest of a published package that names each target's archive and its checksum. */
+export const BINARIES_MANIFEST = "binaries.json";
 
-/** The folder of a platform package that holds its programs and addons. */
-export const PLATFORM_PACKAGE_FOLDER = "bin";
+/** The script that downloads the binaries, from the package's folder. */
+const INSTALL_SCRIPT = "scripts/install/install-binaries.mjs";
+
+const folders = new Map<string, string | undefined>();
 
 /**
- * The name of the package that holds one target's files.
+ * Downloads the developer binaries of the package at `workspace` unless they are there, printing one progress line while
+ * it does: this machine's (or INTELLIJ_SVELTE_TARGET's), else each of `targets` (`linux-x64`, a comma list, `all`).
  *
+ * @returns The folders that hold them, one per target, or none in a clone of the repository.
+ * @throws {Error} When the download fails, saying why.
  * @example
- *   platformPackageName("linux-arm64"); // "intellij-svelte-linux-arm64"
+ *   const [folder] = fetchBinaries({ workspace: WORKSPACE });
  */
-export function platformPackageName(target: string) {
-  return `intellij-svelte-${target}`;
+export function fetchBinaries({ workspace, targets = [] }: { workspace: string; targets?: string[] }) {
+  if (!existsSync(path.join(workspace, BINARIES_MANIFEST))) {
+    return [];
+  }
+
+  const output = execFileSync(
+    process.execPath,
+    [path.join(workspace, INSTALL_SCRIPT), ...targets.flatMap(target => ["--target", target])],
+    {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "inherit"]
+    }
+  );
+  return output.split(/\r?\n/u).filter(line => line !== "");
 }
 
 /**
- * A file of this machine's platform package, as installed beside the package in `workspace`.
+ * A developer binary of this machine's target in the package at `workspace`, downloaded on its first need.
  *
- * @returns Its absolute path, or `undefined` when the package or the file is not installed.
+ * @returns Its absolute path, or `undefined` when the package has none (a clone of the repository, or a failed download).
  * @example
  *   const server = platformFile({ workspace: WORKSPACE, fileName: "svelte-hot" });
  */
 export function platformFile({ workspace, fileName }: { workspace: string; fileName: string }) {
-  const manifest = `${platformPackageName(hostTarget())}/package.json`;
-  const from = createRequire(path.join(workspace, "package.json"));
-  let folder: string;
-  try {
-    folder = path.dirname(from.resolve(manifest));
-  } catch (error) {
-    const isAbsent = error instanceof Error && "code" in error && error.code === "MODULE_NOT_FOUND";
-    if (isAbsent) {
-      return;
+  if (!folders.has(workspace)) {
+    let folder: string | undefined;
+    try {
+      [folder] = fetchBinaries({ workspace });
+    } catch {
+      // The script said why; a cargo build is the fallback
     }
 
-    throw error;
+    folders.set(workspace, folder);
   }
 
-  const file = path.join(folder, PLATFORM_PACKAGE_FOLDER, fileName);
+  const folder = folders.get(workspace);
+  if (folder === undefined) {
+    return;
+  }
+
+  const file = path.join(folder, fileName);
   return existsSync(file) ? file : undefined;
 }

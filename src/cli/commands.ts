@@ -5,10 +5,12 @@ import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
 
+import { WORKSPACE } from "#src/dev/native/processes/binary.js";
 import { hotswapAgent } from "#src/dev/native/processes/hotswap-agent.js";
 import { withBuildLock } from "#src/dev/reload/build-lock.js";
 import { runMetadataCommand } from "#src/metadata/command.js";
 import { IDE_HOME_VARIABLE, ideBuild, loadCachedModel } from "#src/metadata/loader.js";
+import { fetchBinaries } from "#src/native-addon/building/prebuilt.js";
 import { resolveIdeHome, tryResolveIdeHome } from "#src/pipeline/environment/ide-home.js";
 import { startWithHotswapAgent, userPluginsFolder } from "#src/pipeline/environment/ide-plugins.js";
 import { testIdeFolder } from "#src/pipeline/environment/test-ide.js";
@@ -102,6 +104,19 @@ export async function runCommand({ values, positionals }: Arguments) {
 
   if (name === Command.INIT) {
     create(positionals[1]);
+    return;
+  }
+
+  if (name === Command.FETCH) {
+    const folders = fetchBinaries({
+      workspace: WORKSPACE,
+      targets: values.target ?? []
+    });
+    console.log(
+      folders.length === 0
+        ? "a clone of intellij-svelte builds its dev servers with cargo: nothing to fetch"
+        : folders.join("\n")
+    );
     return;
   }
 

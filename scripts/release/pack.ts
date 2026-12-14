@@ -1,31 +1,20 @@
-// `bun run release:pack` writes every tarball of a release into `release/`, to publish with `npm publish`: the platform
-// packages CI packed, then the package itself, which names them as optional dependencies only while it is packed (the
-// repository's own install must not look for packages of a version that is not published yet).
+// `bun run release:pack` writes a release into `release/`: the package's tarball, to publish with `npm publish`, and in
+// `release/assets/` the archive of developer binaries of every target CI packed, to upload to the GitHub release first.
+// The package carries `binaries.json`, their checksums, so npm's provenance covers what the install downloads.
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 
 import { WORKSPACE } from "#src/dev/native/processes/binary.js";
-import { platformPackageName } from "#src/native-addon/building/prebuilt.js";
-import { ADDON_TARGETS } from "#src/native-addon/platform.js";
+import { BINARIES_MANIFEST } from "#src/native-addon/building/prebuilt.js";
 
-import { packageVersion, releaseFiles, TARBALL_DIRECTORY } from "./layout.ts";
+import { ARCHIVE_DIRECTORY, binariesManifest, packageVersion, releaseFiles } from "./layout.ts";
 import { missingRelease } from "./prebuilt.ts";
 
 const OUTPUT = "release";
 
-/**
- * The package's manifest as published: with every platform package of its own version as an optional dependency.
- *
- * @example
- *   const published = publishedManifest({ manifest: readFileSync("package.json", "utf8"), version: "0.1.0" });
- */
-export function publishedManifest({ manifest, version }: { manifest: string; version: string }) {
-  const parsed: unknown = JSON.parse(manifest);
-  const optionalDependencies = Object.fromEntries(ADDON_TARGETS.map(target => [platformPackageName(target), version]));
-  return `${JSON.stringify(Object.assign({}, parsed, { optionalDependencies }), null, 2)}\n`;
-}
+const ASSETS = "assets";
 
 function run(args: string[]) {
   execFileSync("bun", args, {
@@ -49,26 +38,26 @@ function pack() {
     recursive: true,
     force: true
   });
-  mkdirSync(output);
-  for (const file of releaseFiles(version).filter(name => name.startsWith(TARBALL_DIRECTORY))) {
-    copyFileSync(path.join(WORKSPACE, file), path.join(output, path.basename(file)));
+  mkdirSync(path.join(output, ASSETS), { recursive: true });
+  for (const file of releaseFiles(version).filter(name => name.startsWith(ARCHIVE_DIRECTORY))) {
+    copyFileSync(path.join(WORKSPACE, file), path.join(output, ASSETS, path.basename(file)));
   }
 
-  run(["run", "build"]);
-  const manifestFile = path.join(WORKSPACE, "package.json");
-  const manifest = readFileSync(manifestFile, "utf8");
   writeFileSync(
-    manifestFile,
-    publishedManifest({
-      manifest,
-      version
-    })
+    path.join(WORKSPACE, BINARIES_MANIFEST),
+    `${JSON.stringify(
+      binariesManifest({
+        directory: WORKSPACE,
+        version
+      }),
+      null,
+      2
+    )}
+`
   );
-  try {
-    run(["pm", "pack", "--destination", output]);
-  } finally {
-    writeFileSync(manifestFile, manifest);
-  }
+  copyFileSync(path.join(WORKSPACE, BINARIES_MANIFEST), path.join(output, ASSETS, BINARIES_MANIFEST));
+  run(["run", "build"]);
+  run(["pm", "pack", "--destination", output]);
 }
 
 function main() {
@@ -80,7 +69,9 @@ function main() {
     }
   });
   if (values.refuse) {
-    throw new Error("publish the tarballs of `bun run release:pack`: publishing this folder names no platform package");
+    throw new Error(
+      "publish the tarball of `bun run release:pack`: this folder has no binaries.json, so its install would fetch nothing"
+    );
   }
 
   pack();

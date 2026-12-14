@@ -1,7 +1,7 @@
 # Builds what a release ships prebuilt, so installing needs no cargo: for every target the Node addons
 # (native/crates/runtime-addon, devices-addon and gpu-addon, which plugins ship, and tooling/crates/toolchain-addon, which the build runs) and the dev
 # servers (svelte-hot, web-hot, host-hot, intellij-dev), named as src/native-addon/platform.ts names them. The `native-release`
-# artifact is the plugins' addons (native/prebuilt/ of the package) and the tarball of every platform package
+# artifact is the plugins' addons (native/prebuilt/ of the package) and every target's archive of developer binaries
 # (scripts/release/): `bun run release:prebuilt` fetches it before packing. Nothing here publishes.
 name: native-addons
 
@@ -109,7 +109,7 @@ jobs:
   release:
     name: native-release
     needs: build
-    # Packed here: a tarball made on Windows would lose the programs' executable bit
+    # Packed here: an archive made on Windows would lose the programs' executable bit
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.1
@@ -121,14 +121,14 @@ jobs:
           pattern: native.*
           path: built
           merge-multiple: true
-      - name: Pack the platform packages
+      - name: Pack each target's archive of developer binaries
         run: |
-          node scripts/release/platform-packages.ts built/platforms
+          node scripts/release/archives.ts built/platforms
           cp -r built/prebuilt native/prebuilt
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: native-release
           path: |
             native/prebuilt/*.node
-            native/tarballs/*.tgz
+            native/archives/*.tgz
           if-no-files-found: error

@@ -26,7 +26,7 @@ export interface AddonSource {
 /**
  * An addon for this machine, the runtime addon unless `addon` says: the one its variable names; else the package's own
  * build, rebuilt when its sources or data changed; else the prebuilt one the package or
- * its platform package holds; else one `cargo` builds
+ * its downloaded binaries hold; else one `cargo` builds
  * now. So only a machine with no prebuilt addon needs Rust.
  *
  * @param options - Which addon, where it comes from, and `isStaleRebuilt: false` where cargo must not run.
@@ -155,7 +155,7 @@ export function copyAddons({
 
 /**
  * The targets a built plugin lacks an addon for: a user on one of them could not run it. Their files come from CI
- * (`.github/workflows/native-addons.yml`, the release's platform packages) or `cargo build --release` on that platform.
+ * (`.github/workflows/native-addons.yml`, the release's archives) or `cargo build --release` on that platform.
  *
  * @example
  *   missingTargets(["win32-x64"]); // the five others

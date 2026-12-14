@@ -69,7 +69,7 @@ function releaseBinary({ workspace, name }: { workspace: string; name: string })
   return path.join(workspace, "target", "release", executableName({ name }));
 }
 
-/** The package's own build when there is one, else the platform package's, else where a build would write it. */
+/** The package's own build when there is one, else the downloaded one, else where a build would write it. */
 function packagedBinary({ workspace, name }: { workspace: string; name: string }) {
   const built = releaseBinary({
     workspace,
@@ -89,7 +89,7 @@ function packagedBinary({ workspace, name }: { workspace: string; name: string }
 
 /**
  * A binary of the package, `svelte-hot` unless `name` says: the one its variable names, else the release build, else the
- * platform package's.
+ * downloaded one.
  *
  * @returns Its absolute path.
  * @throws {Error} When there is none, saying how to build it.

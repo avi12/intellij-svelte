@@ -1,6 +1,6 @@
 {
   "name": "intellij-svelte",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Svelte 5 UI for IntelliJ Platform plugins: write the plugin's panels, dialogs and actions in Svelte and TypeScript, rendered as native Swing components, with no Kotlin to write",
   "keywords": [
     "intellij",
@@ -48,6 +48,9 @@
     "!tooling/crates/*/fixtures",
     "!tooling/crates/*/browser/*.test.mjs",
     "native/prebuilt",
+    "scripts/install/install-binaries.mjs",
+    "binaries.json",
+    "!bin",
     "README.md",
     "docs/guide",
     "web-types.json",
@@ -60,7 +63,8 @@
   "imports": {
     "#src/*.js": "./src/*.ts",
     "#src/*.svelte": "./src/*.svelte",
-    "#scripts/*.ts": "./scripts/*.ts"
+    "#scripts/*.ts": "./scripts/*.ts",
+    "#scripts/*.mjs": "./scripts/*.mjs"
   },
   "exports": {
     "./pages": {

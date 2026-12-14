@@ -4,12 +4,12 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 
+import { untar } from "#scripts/install/install-binaries.mjs";
 import { Binary } from "#src/dev/native/processes/binary.js";
 import { Addon, ADDON_TARGETS, cargoArtifactName } from "#src/native-addon/platform.js";
 
-import { platformFileNames, releaseFiles } from "./layout.ts";
-import { publishedManifest } from "./pack.ts";
-import { writePlatformPackage } from "./platform-packages.ts";
+import { writeArchive } from "./archives.ts";
+import { ARCHIVE_DIRECTORY, archiveFileNames, archiveName, binariesManifest, releaseFiles } from "./layout.ts";
 import { missingRelease } from "./prebuilt.ts";
 
 const WORKFLOW = readFileSync(new URL("../../.github/workflows/native-addons.yml", import.meta.url), "utf8");
@@ -55,42 +55,48 @@ test("names every file a release still lacks", () => {
   );
 });
 
-test("writes a platform package npm installs only where it runs", () => {
+test("packs a target's binaries at the archive's root, as the install unpacks them", () => {
   const from = path.join(folder, "built");
-  const directory = path.join(folder, "package");
   mkdirSync(from);
-  for (const name of platformFileNames("linux-arm64")) {
+  for (const name of archiveFileNames("linux-arm64")) {
     writeFileSync(path.join(from, name), name);
   }
 
-  writePlatformPackage({
+  const archive = path.join(folder, "out", "linux-arm64.tgz");
+  writeArchive({
     target: "linux-arm64",
     from,
-    directory,
-    version: "1.2.3"
+    staging: path.join(folder, "staging"),
+    archive
   });
-  const manifest: unknown = JSON.parse(readFileSync(path.join(directory, "package.json"), "utf8"));
-  assert.partialDeepStrictEqual(manifest, {
-    name: "intellij-svelte-linux-arm64",
-    version: "1.2.3",
-    os: ["linux"],
-    cpu: ["arm64"],
-    libc: ["glibc"]
-  });
-  assert.equal(readFileSync(path.join(directory, "bin", "svelte-hot"), "utf8"), "svelte-hot");
+  const files = untar(readFileSync(archive));
+  assert.deepEqual([...files.keys()].toSorted(), archiveFileNames("linux-arm64").toSorted());
+  assert.equal(files.get("svelte-hot")?.toString(), "svelte-hot");
 });
 
-test("names the platform packages in the published manifest only", () => {
-  const published: unknown = JSON.parse(
-    publishedManifest({
-      manifest: '{"name":"intellij-svelte"}',
-      version: "1.2.3"
-    })
-  );
-  assert.partialDeepStrictEqual(published, {
-    name: "intellij-svelte",
-    optionalDependencies: {
-      "intellij-svelte-win32-x64": "1.2.3"
-    }
+test("binaries.json lists the archive of all six targets with its checksum", () => {
+  const version = "1.2.3";
+  for (const target of ADDON_TARGETS) {
+    const file = path.join(
+      folder,
+      ARCHIVE_DIRECTORY,
+      archiveName({
+        target,
+        version
+      })
+    );
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, target);
+  }
+
+  const { assets } = binariesManifest({
+    directory: folder,
+    version
   });
+  assert.deepEqual(Object.keys(assets), [...ADDON_TARGETS]);
+  assert.partialDeepStrictEqual(assets["linux-x64"], {
+    file: "intellij-svelte-linux-x64-1.2.3.tgz",
+    size: "linux-x64".length
+  });
+  assert.match(assets["linux-x64"]?.sha256 ?? "", /^[\da-f]{64}$/u);
 });

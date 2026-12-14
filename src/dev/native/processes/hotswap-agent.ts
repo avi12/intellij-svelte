@@ -25,7 +25,7 @@ export interface AgentSource {
   cargo?: CargoRun;
 }
 
-/** The agent's library: the one the variable names, else the release build, else the platform package's. */
+/** The agent's library: the one the variable names, else the release build, else the downloaded one. */
 function agentLibrary({ env, workspace }: { env: NodeJS.ProcessEnv; workspace: string }) {
   const named = env[AGENT_VARIABLE];
   if (named !== undefined) {
