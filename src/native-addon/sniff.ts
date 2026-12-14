@@ -1,4 +1,5 @@
 import { isAddonInstalled, runtimeAddon } from "./current.ts";
+import type { SniffedMedia } from "./exports.ts";
 
 /** How many bytes of a file's start decide what it is. */
 export const SNIFF_BYTES = 4096;
@@ -37,7 +38,8 @@ export function sniffFile({ head, extension }: { head: Uint8Array; extension: st
 
   const addon = runtimeAddon();
   if (addon.sniffMediaFile !== undefined) {
-    return addon.sniffMediaFile(head, extension.replace(/^\./u, ""));
+    const sniffed: SniffedMedia | null = addon.sniffMediaFile(head, extension.replace(/^\./u, ""));
+    return sniffed;
   }
 
   const mime = addon.sniffMedia?.(head);
@@ -50,14 +52,11 @@ export function sniffFile({ head, extension }: { head: Uint8Array; extension: st
  *
  * @param bytes - The file, or its start (a JPEG's size can follow kilobytes of metadata, so pass all of a small file).
  * @returns The size in pixels; `null` for a video, a kind with no size in its header or an SVG with no absolute size;
- *   `undefined` when no addon is loaded (or it is older than the sizer).
+ *   `undefined` when the addon is older than the sizer. It loads the addon when no one has yet.
+ * @throws {Error} When the plugin ships no addon for this platform, naming the file looked for.
  * @example
  *   const size = imageSize(readFileSync("logo.webp")); // { width: 64, height: 64 }
  */
 export function imageSize(bytes: Uint8Array) {
-  if (!isAddonInstalled()) {
-    return undefined;
-  }
-
   return runtimeAddon().imageSize?.(bytes);
 }

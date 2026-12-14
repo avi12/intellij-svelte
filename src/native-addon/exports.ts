@@ -97,7 +97,7 @@ function addonFunction<Signature>(name: string) {
 }
 
 /** What the addon's sniffer says of a file: its MIME type, and the extension its content should have when its name disagrees. */
-interface SniffedMedia {
+export interface SniffedMedia {
   mime: string;
   expectedExtension?: string | null;
 }
