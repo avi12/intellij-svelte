@@ -127,7 +127,8 @@ internal class CssKeywordDocs(
           val values = (entry.member("values") as? JsonObject)?.members.orEmpty()
           CssProperty(
             entry.member("url").stringOrNull() ?: "https://developer.mozilla.org/docs/Web/CSS/$name",
-            values.mapValues { it.value.stringOrNull().orEmpty() }
+            values.mapValues { it.value.stringOrNull().orEmpty() },
+            (entry.member("anchors") as? JsonObject)?.members.orEmpty().mapValues { it.value.stringOrNull().orEmpty() }
           )
         }
       val colors = root?.member("colors")
