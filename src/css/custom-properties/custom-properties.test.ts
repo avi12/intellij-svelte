@@ -8,6 +8,7 @@ import type { CssCustomProperty } from "#src/css/custom-properties/custom-proper
 import { syntaxDataTypes } from "#src/css/custom-properties/data-types.js";
 import { cssVarDiagnostics } from "#src/css/custom-properties/diagnostics.js";
 import { cssVarFit, VarFit } from "#src/css/custom-properties/fit.js";
+import { customPropertyPage } from "#src/css/custom-properties/page.js";
 import { customPropertyPicture } from "#src/css/custom-properties/picture.js";
 import { cssVarReferences } from "#src/css/custom-properties/references.js";
 
@@ -137,6 +138,26 @@ test("var( completion leaves out what does not fit and ranks what fits above wha
     ]
   );
   assert.equal(rows[0]?.replaceStart, text.indexOf("--"));
+});
+
+test("a completion row's page says the value, a hover leaves out the value its inline hint shows", () => {
+  const corner: CssCustomProperty = {
+    name: "--corner",
+    syntax: "<length>{1,4}",
+    light: "4px",
+    dark: "8px"
+  };
+  const row = customPropertyPage({
+    property: "border-radius",
+    defined: corner
+  });
+  const hover = customPropertyPage({
+    property: "border-radius",
+    defined: corner,
+    isAtHint: true
+  });
+  assert.match(row, /4px \| 8px/u);
+  assert.doesNotMatch(hover, /4px \| 8px/u);
 });
 
 test("var( completion inside another function or a non-standard property offers everything as unknown", () => {

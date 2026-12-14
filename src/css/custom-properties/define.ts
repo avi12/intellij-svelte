@@ -61,7 +61,8 @@ export function defineCssProperties({
           end: reference.end,
           html: customPropertyPage({
             property: reference.property ?? defined.name,
-            defined
+            defined,
+            isAtHint: true
           })
         };
   }
