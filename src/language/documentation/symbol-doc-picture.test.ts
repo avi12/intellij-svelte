@@ -28,3 +28,29 @@ test("without a picture, the description is kept whole", () => {
   });
   assert.ok(html.includes("![swatch](x) The accent."));
 });
+
+test("with a picture, a bold title line right after the left-out image is left out too", () => {
+  const html = symbolDocHtml({
+    doc: {
+      kind: "css-property",
+      name: "-winui-shadow",
+      picture: PICTURE,
+      description: "![shadow](data:image/svg+xml,x)\n**-winui-shadow: composition**\nA composition shadow."
+    }
+  });
+  assert.equal(html.match(/<img/gu)?.length, 1);
+  assert.ok(!html.includes("**"));
+  assert.ok(html.includes("<p>A composition shadow.</p>"));
+});
+
+test("with a picture, bold text that opens a sentence after the image is kept", () => {
+  const html = symbolDocHtml({
+    doc: {
+      kind: "css-property",
+      name: "--accent",
+      picture: PICTURE,
+      description: "![swatch](x) **Bold** start of the sentence."
+    }
+  });
+  assert.ok(html.includes("<p>**Bold** start of the sentence.</p>"));
+});

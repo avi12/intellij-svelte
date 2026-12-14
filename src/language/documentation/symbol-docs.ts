@@ -22,8 +22,9 @@ export interface SymbolValueDoc {
 // The start of the `data:` URL an SVG picture travels in; the host draws it, in the text colour, in the popup
 const SVG_DATA_URL = "data:image/svg+xml;base64,";
 
-// A markdown image at the start of a description, with the space after it
-const LEADING_IMAGE = /^\s*!\[[^\]]*\]\([^)]*\)\s*/u;
+// A markdown image at the start of a description, with the space after it, and a bold title line that directly
+// follows it (`**name: value**`): the picture replaces both
+const LEADING_IMAGE = /^\s*!\[[^\]]*\]\([^)]*\)\s*(?:\*\*[^*\n]+\*\*[^\S\n]*(?:\n\s*|$))?/u;
 
 // The text of a documentation link that names none
 const DEFAULT_DOC_LINK_LABEL = "Documentation";
