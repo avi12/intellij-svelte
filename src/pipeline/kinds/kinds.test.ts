@@ -13,6 +13,7 @@ import { fileIconsKind } from "./cosmetics/file-icons.ts";
 import { projectBadgesKind } from "./cosmetics/project-badges.ts";
 import { styledThemeKind, themeKind } from "./cosmetics/theme.ts";
 import { bindKind } from "./definition.ts";
+import { errorReporterKind } from "./error-reporter.ts";
 import { EXECUTION_PROVIDER_KINDS } from "./execution/execution-provider-kinds.ts";
 import { runConfigurationKind } from "./execution/run-configuration.ts";
 import { ideTestKind } from "./execution/tests/ide-test.ts";
@@ -61,6 +62,7 @@ test("the registry lists every kind once, each naming its entrypoints by a `name
     settingsKind.kind,
     editorKind.kind,
     backgroundKind.kind,
+    errorReporterKind.kind,
     extensionKind.kind,
     themeKind.kind,
     styledThemeKind.kind,
