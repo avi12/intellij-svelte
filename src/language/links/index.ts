@@ -3,3 +3,4 @@ export { mdnLabel, resolveDocLink, resolveDocLinks } from "./resolve.ts";
 export type { DocLink, DocSubject } from "./resolve.ts";
 export { mdnValueUrl } from "./mdn-links.ts";
 export { withDocReferences } from "./css-data.ts";
+export type { CssDataProperty, CssDataReference, CssDataValue } from "./css-data.ts";

@@ -219,7 +219,10 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `CssCustomProperty`                    | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `CssCustomProperty`                    | interface | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
 | `cssCustomValues`                      | function  | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
+| `CssDataProperty`                      | interface | [intellij-svelte/doc-links](#reference-intellij-sveltedoc-links)                        |
+| `CssDataReference`                     | interface | [intellij-svelte/doc-links](#reference-intellij-sveltedoc-links)                        |
 | `CssDataType`                          | enum      | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
+| `CssDataValue`                         | interface | [intellij-svelte/doc-links](#reference-intellij-sveltedoc-links)                        |
 | `cssProperties`                        | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
 | `CssPropertiesOptions`                 | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `cssPseudoClasses`                     | function  | [intellij-svelte/css](#reference-intellij-sveltecss)                                    |
@@ -18902,6 +18905,39 @@ interface XmlSchema<Name extends string = string> {
 
 ## Reference `intellij-svelte/doc-links`
 
+### `CssDataProperty`
+
+interface. A CSS property in custom data, with the values it lists.
+
+```ts
+interface CssDataProperty extends CssDataValue {
+  values?: readonly CssDataValue[] | undefined;
+}
+```
+
+### `CssDataReference`
+
+interface. A link of a property or value in CSS custom data, as the editors show it under "MDN Reference".
+
+```ts
+interface CssDataReference {
+  name: string;
+  url: string;
+}
+```
+
+### `CssDataValue`
+
+interface. A value of a CSS property in custom data.
+
+```ts
+interface CssDataValue {
+  name: string;
+  description?: string | undefined;
+  references?: readonly CssDataReference[] | undefined;
+}
+```
+
 ### `DocLink`
 
 interface. A documentation link: where it goes and what it says.
@@ -18998,7 +19034,7 @@ function. Adds `references` (the links the IDE's documentation popup shows as "M
 
 ```ts
 function withDocReferences<
-  Property extends DataProperty,
+  Property extends CssDataProperty,
   Data extends {
     properties: readonly Property[];
   }
@@ -19009,57 +19045,10 @@ function withDocReferences<
   data: Data;
   links?: (subject: DocSubject) => readonly DocLink[];
 }): Data & {
-  properties: (
-    | (Property & {
-        references?: never;
-        values?: (
-          | {
-              name: string;
-              description?: string | undefined;
-              references?:
-                | readonly {
-                    name: string;
-                    url: string;
-                  }[]
-                | undefined;
-            }
-          | {
-              name: string;
-              description?: string | undefined;
-              references: {
-                name: string;
-                url: string;
-              }[];
-            }
-        )[];
-      })
-    | (Property & {
-        references: {
-          name: string;
-          url: string;
-        }[];
-        values?: (
-          | {
-              name: string;
-              description?: string | undefined;
-              references?:
-                | readonly {
-                    name: string;
-                    url: string;
-                  }[]
-                | undefined;
-            }
-          | {
-              name: string;
-              description?: string | undefined;
-              references: {
-                name: string;
-                url: string;
-              }[];
-            }
-        )[];
-      })
-  )[];
+  properties: (Property & {
+    references?: readonly CssDataReference[] | undefined;
+    values?: readonly (CssDataValue & Referenced)[];
+  })[];
 };
 ```
 
