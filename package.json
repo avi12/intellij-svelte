@@ -220,7 +220,7 @@
     "verify:examples": "node scripts/example/verify.ts",
     "scaffold": "node scripts/scaffold/scaffold.ts",
     "lint:rules": "avi12-lint",
-    "prepare": "simple-git-hooks",
+    "prepare": "git config core.hooksPath .githooks || true",
     "release:prebuilt": "node scripts/release/prebuilt.ts",
     "prepublishOnly": "node scripts/release/pack.ts --refuse",
     "release:pack": "node scripts/release/pack.ts"
@@ -250,7 +250,6 @@
     "postcss": "^8.5.35",
     "postcss-html": "^2.0.1",
     "rolldown": "1.5.0",
-    "simple-git-hooks": "^2.14.0",
     "stylelint": "^18.2.0",
     "stylelint-config-ccb": "^3.32.0",
     "svelte": "5.58.0",
@@ -266,17 +265,13 @@
     "svelte": "5.51.1 - 5.58.0",
     "vite": "^8.4.2"
   },
-  "simple-git-hooks": {
-    "pre-commit": "bunx lint-staged --no-stash"
-  },
   "engines": {
     "node": ">=24"
   },
   "packageManager": "bun@1.4.5",
   "trustedDependencies": [
     "@ast-grep/cli",
-    "fallow",
-    "simple-git-hooks"
+    "fallow"
   ],
   "web-types": "./web-types.json"
 }

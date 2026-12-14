@@ -92,8 +92,7 @@
     "stylelint-config-ccb",
     "typescript-eslint",
     "globals",
-    "lint-staged",
-    "simple-git-hooks"
+    "lint-staged"
   ],
   // The DOM shim's members are the DOM's own: Svelte's runtime calls them,
   // the package itself never does.

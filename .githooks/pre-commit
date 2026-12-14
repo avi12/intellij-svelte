@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fixes and lints the staged files; avi12-lint writes its fixes back into the index itself.
+# prepare (package.json) points core.hooksPath at this folder.
+exec bunx lint-staged --no-stash
