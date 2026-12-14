@@ -400,7 +400,17 @@ is live except:
 No code edit takes a restart: a class either swaps or comes under a new name, with a note when state starts over. A restart stays only for causes that are not code: no hot-swap agent, a silent host, a build script `dev` cannot apply (`settings.gradle.kts`).
 
 A swap is one JVMTI `RedefineClasses` call over every changed class, which HotSpot verifies as a whole before it
-applies any, so a refused batch leaves the running classes as they were; the classes it defines first stay unused.
+applies any. When it refuses the batch, the agent (`tooling/crates/hotswap-agent/src/swap.rs`) redefines each class
+alone, and a class it cannot define (a supertype the plugin's loader cannot see) or redefine is held with the JVM's
+reason, as is every changed class whose constant pool names it (`references.rs`); everything else swaps. The answer
+names each held class on a `held` line, `dev` prints them and raises them in the problem feed (`host-swap`), and both
+keep them at their running version, so every later build tries them again.
+
+A class of the host that extends one of a content module (Search Everywhere's `SeItem`, `SeTab`) defines only into a
+loader made with that module: the jar depends on the modules the host's classes extend (`contentModules`,
+`src/toolchain/descriptor/descriptor.ts`) and a kind names the ones it needs (`pluginXml.modules`). The platform links
+a plugin's loaders only as it loads the plugin, so a module dependency the jar gains reaches an IDE that already runs
+at its next start, and until then the classes that need it are held, never the rest.
 
 ### What applies live on the plugin side
 
