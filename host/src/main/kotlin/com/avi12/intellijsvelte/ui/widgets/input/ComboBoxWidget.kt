@@ -54,6 +54,7 @@ internal class ComboBoxWidget(
   init {
     component.renderer = defaultRenderer
     component.addPopupMenuListener(OwnPopupListener(component, context))
+    component.addPopupMenuListener(ContentWidthPopup(component))
     component.addActionListener { selection.report(component.selectedIndex) }
   }
 
