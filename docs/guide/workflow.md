@@ -40,7 +40,7 @@ never restarts your IDE: one that does not show the plugin yet loads it at its n
   (`intellij-svelte-hotswap/<plugin name>`, beside the plugins folder), so two plugins in one IDE each hand over and read
   their own swap results, and a second plugin adds its folder without replacing the first. A change takes effect at the IDE's next start
 - `--no-hot-fields` leaves the host's classes as built
-- The binary comes with the platform package, else is built with `cargo build --release`; `INTELLIJ_SVELTE_HOT` names one
+- The binary is downloaded for your platform from the GitHub release on first need (or `intellij-svelte fetch`), else is built with `cargo build --release`; `INTELLIJ_SVELTE_HOT` names one
   built elsewhere
 - Of the config's `vite`, only `resolve.alias` exists: any other option is an error. Imports support `?raw` and `?url`
   (a file path); Vite's other import queries, and alias patterns, `base` or an object `query` in `import.meta.glob`,

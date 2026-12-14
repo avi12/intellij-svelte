@@ -6,6 +6,19 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.0.2]
+
+### Changed
+
+- One `intellij-svelte` package on npm, instead of six `intellij-svelte-<platform>` packages: the dev servers and the
+  toolchain addon of the machine's platform are downloaded from the GitHub release on their first need, with their
+  checksums verified, and no install script runs. `INTELLIJ_SVELTE_BINARY_MIRROR` and `INTELLIJ_SVELTE_BINARIES_DIR`
+  point the download elsewhere
+
+### Added
+
+- `intellij-svelte fetch` downloads them now, for a CI cache or before going offline
+
 ## [0.0.1]
 
 Initial release.
@@ -20,5 +33,6 @@ Initial release.
 - `intellij-svelte init`, `dev`, `zip` and `problems` commands, plus an agent-readable `API.md`
 - Showcase and small example plugins under `examples/`
 
-[Unreleased]: https://github.com/avi12/intellij-svelte/compare/v0.0.1...HEAD
+[Unreleased]: https://github.com/avi12/intellij-svelte/compare/v0.0.2...HEAD
+[0.0.2]: https://github.com/avi12/intellij-svelte/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/avi12/intellij-svelte/releases/tag/v0.0.1

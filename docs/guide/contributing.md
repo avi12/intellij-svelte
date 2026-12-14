@@ -49,7 +49,8 @@ change, also under a running `dev`; a dev server only when it is missing, so aft
 
 1. Set `version` in `package.json`, commit and push; the `native-addons` workflow builds every platform
 2. `bun run release:prebuilt` fetches what it built of that commit (needs the GitHub CLI)
-3. `bun run release:pack` writes every tarball into `release/`
-4. `npm publish` each tarball, the six platform packages before `intellij-svelte`
+3. `bun run release:pack` writes the package's tarball into `release/`, and each target's archive of developer binaries
+   with `binaries.json` (their checksums) into `release/assets/`
+4. Upload `release/assets/*` to the GitHub release `v<version>`, then `npm publish` the tarball (`publish.yml` does both)
 
 `native/crates/` holds the Rust a plugin runs (the CSS engine is `style-engine`), `tooling/` the build and dev tools (`tooling/metadata/` reads the IDE's metadata), `host/` is the Kotlin host, and `src/protocol` is the contract both sides follow

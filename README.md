@@ -53,6 +53,12 @@ bun run zip --ide "C:/Program Files/JetBrains/WebStorm"    # the zip, in .intell
 
 The IDE folder can also come from `INTELLIJ_SVELTE_IDE_HOME`.
 
+The dev servers of your platform alone are downloaded from the package's GitHub release the first time they are needed,
+and checked against the checksums the package carries; `intellij-svelte fetch` downloads them now (for a CI cache or
+before going offline). They stay in the package's `bin` folder, or `~/.intellij-svelte/bin` when that is read-only.
+Behind a firewall, `INTELLIJ_SVELTE_BINARY_MIRROR` names another base URL that holds the release's files, and
+`INTELLIJ_SVELTE_BINARIES_DIR` a folder that already holds them; a proxy is followed with `NODE_USE_ENV_PROXY=1`
+
 `init` writes `package.json`, `tsconfig.json`, `intellij-svelte.config.ts` and a tool window in the folders below. Before
 you publish, give the manifest in the config your own `id` (a reversed domain you own, like `com.acme.my-plugin`) and
 `vendor`
