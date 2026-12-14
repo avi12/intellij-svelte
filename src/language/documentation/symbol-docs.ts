@@ -22,6 +22,9 @@ export interface SymbolValueDoc {
 // The start of the `data:` URL an SVG picture travels in; the host draws it, in the text colour, in the popup
 const SVG_DATA_URL = "data:image/svg+xml;base64,";
 
+// A markdown image at the start of a description, with the space after it
+const LEADING_IMAGE = /^\s*!\[[^\]]*\]\([^)]*\)\s*/u;
+
 // The text of a documentation link that names none
 const DEFAULT_DOC_LINK_LABEL = "Documentation";
 
@@ -36,7 +39,8 @@ export interface SymbolDoc {
   title?: string;
   /**
    * An SVG drawn as an image at the top of the popup, above the text, which stays in `description`. Draw it with
-   * `currentColor` and the IDE paints it in the editor's text colour, again when the theme changes.
+   * `currentColor` and the IDE paints it in the editor's text colour, again when the theme changes. It is the one
+   * picture: a markdown image `description` starts with (written for an editor that cannot draw this) is left out.
    *
    * @example
    * picture: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor"><path d="M2 8h12"/></svg>'
@@ -113,7 +117,9 @@ function keyOf({ kind, parent, name }: SymbolQuery) {
  */
 export function symbolDocHtml({ doc, isLinked = true }: { doc: SymbolDoc; isLinked?: boolean }) {
   const signature = doc.syntax === undefined ? doc.name : `${doc.name}: ${doc.syntax}`;
-  const parts = [`<b>${escapeHtml(doc.title ?? signature)}</b>`, `<p>${escapeHtml(doc.description)}</p>`];
+  // One picture only: with `picture` given, a picture the description starts with (a markdown image) is left out
+  const description = doc.picture === undefined ? doc.description : doc.description.replace(LEADING_IMAGE, "");
+  const parts = [`<b>${escapeHtml(doc.title ?? signature)}</b>`, `<p>${escapeHtml(description)}</p>`];
   if (doc.picture !== undefined) {
     parts.unshift(`<img src="${SVG_DATA_URL}${Buffer.from(doc.picture).toString("base64")}">`);
   }
