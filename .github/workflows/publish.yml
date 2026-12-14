@@ -1,0 +1,63 @@
+name: Publish
+
+# Publishes a release to npm, so no one types a one-time password: a published GitHub release (gh release create
+# v0.0.2) or a manual run on a tag ships it. The prebuilt programs and addons come from the successful
+# native-addons.yml run of the same commit (bun run release:prebuilt), the platform packages go first and the
+# framework last, and a version already on npm is skipped, so a failed run can be run again.
+# npm trusted publishing: the job signs in with its GitHub OIDC identity (id-token: write), and each package's npm
+# settings name this repository, this workflow file and the environment "npm". Until a package has its trusted
+# publisher (a package must exist before it can have one), the repository secret NPM_TOKEN, a granular token
+# limited to these packages, publishes it; delete the secret once every package trusts this workflow.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: npm
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or newer
+      - run: npm install --global npm@11
+      - run: bun install --frozen-lockfile
+      - name: The tag must match package.json
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/')
+        env:
+          TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          [ "$TAG" = "v$version" ] || { echo "::error::tag $TAG does not match version $version"; exit 1; }
+      - run: bun run build
+      - run: bun run release:prebuilt
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: bun run release:pack
+      - name: Publish what npm does not have yet, the platform packages first
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          for tarball in $(ls release/*.tgz | grep -v "release/intellij-svelte-$version.tgz") "release/intellij-svelte-$version.tgz"; do
+            name=$(tar -xzOf "$tarball" package/package.json | node -p "JSON.parse(require('fs').readFileSync(0)).name")
+            if npm view "$name@$version" version >/dev/null 2>&1; then echo "$name@$version is already on npm"; continue; fi
+            npm publish "$tarball" --provenance --access public
+          done
