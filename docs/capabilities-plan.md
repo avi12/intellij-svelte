@@ -35,7 +35,7 @@ Delete this file once the work lands; the README and the code are the record
 - Web-shaped where the web has a shape (`postMessage`, `EventTarget`,
   `CSS` variables); IDE-only things live under `intellij-svelte/ide`
 - The dev server (`intellij-svelte dev`) must keep working for every kind
-- House rules: `docs` of `C:\repositories\avi\winui-svelte\CLAUDE.md` (TS and
+- House rules: `docs` of winui-svelte's `CLAUDE.md` (github.com/avi12/winui-svelte) (TS and
   the `.kt` row), no inline lint disables, no explicit return types, zod for
   loose data, files small and single-concern, no `!!`, `internal` by default
 

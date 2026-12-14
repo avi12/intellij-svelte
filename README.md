@@ -46,7 +46,7 @@ bunx intellij-svelte init my-plugin       # a folder with one tool window, ready
 cd my-plugin
 bun install
 bun run dev --ide "C:/Program Files/JetBrains/WebStorm"      # installs into that IDE, updating as you edit
-bun run build --ide "C:/Program Files/JetBrains/WebStorm"    # the zip, in .intellij-svelte/host/build/distributions
+bun run zip --ide "C:/Program Files/JetBrains/WebStorm"    # the zip, in .intellij-svelte/host/build/distributions
 ```
 
 The IDE folder can also come from `INTELLIJ_SVELTE_IDE_HOME`

@@ -27,7 +27,7 @@ Ease of use, developer experience and scalability, as in `winui-svelte`: judge e
 # Which rules win
 
 1. Google's style guide for the language (TypeScript, JavaScript, HTML/CSS, JSON, Markdown, XML); for Kotlin, the Android Kotlin style guide and the Kotlin coding conventions
-2. Avi's house rules, which add to it and win only where Google is silent: `C:\repositories\avi\winui-svelte\CLAUDE.md` is the reference, and this repository follows its TypeScript sections word for word (named exports, early returns, `is`-prefixed positive booleans, 2+ parameters as one destructured object, no explicit return types, `as const` UPPER_CASE enums, no inline lint disables, no type assertions without a reason, `#src/` not `../`)
+2. Avi's house rules, which add to it and win only where Google is silent: [winui-svelte's `CLAUDE.md`](https://github.com/avi12/winui-svelte/blob/main/CLAUDE.md) is the reference, and this repository follows its TypeScript sections word for word (named exports, early returns, `is`-prefixed positive booleans, 2+ parameters as one destructured object, no explicit return types, `as const` UPPER_CASE enums, no inline lint disables, no type assertions without a reason, `#src/` not `../`)
 3. A conflict is settled by adding a row to the table in the winui-svelte file, not ad hoc
 
 # Kotlin (`host/`, `tooling/metadata/`)

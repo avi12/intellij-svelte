@@ -1,7 +1,7 @@
 # IntelliJ Platform surface, for a "cover any plugin type" intellij-svelte (researched 2026-11-19)
 
 Marks: **[V]** verified this session (source named), **[M]** from memory, **[A]** my assessment.
-Sources: `DOC/x` = `https://plugins.jetbrains.com/docs/intellij/x.html`, read as raw markdown from `github.com/JetBrains/intellij-sdk-docs` (main, `topics/**/x.md`); `IC/p` = `github.com/JetBrains/intellij-community` master file `p`; `WS` = local `C:\Users\Avi\AppData\Local\Programs\WebStorm` (build WS-263.7307.202, JBR 25.0.4.1); `CENSUS` = my script output `C:\Users\Avi\AppData\Local\Temp\claude\72ed07c6c3e30f84\44030623-c710-46c3-b120-c210ab8f8876\scratchpad\ij\out\census.json` (scripts in `...\scratchpad\ij\scripts\census.py`, `report.py`, `classinfo.py`; bench in `...\scratchpad\ij\bench`).
+Sources: `DOC/x` = `https://plugins.jetbrains.com/docs/intellij/x.html`, read as raw markdown from `github.com/JetBrains/intellij-sdk-docs` (main, `topics/**/x.md`); `IC/p` = `github.com/JetBrains/intellij-community` master file `p`; `WS` = a local WebStorm install (build WS-263.7307.202, JBR 25.0.4.1); `CENSUS` = the census `intellij-svelte metadata` prints for an IDE (extension points and classes read from it).
 
 ## 1. Plugin types JetBrains documents, and what each uses
 

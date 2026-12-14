@@ -44,7 +44,8 @@ export function scaffold({ name }: { name: string }) {
       type: "module",
       scripts: {
         dev: "intellij-svelte dev",
-        build: "intellij-svelte build"
+        build: "intellij-svelte build",
+        zip: "intellij-svelte zip"
       },
       dependencies: {
         "intellij-svelte": `^${own.version}`,
