@@ -9,6 +9,14 @@ export interface Entrypoint {
   readonly kind: string;
   readonly name: string;
   readonly file: string;
+  /** Set when another kind's file feeds this kind: the export to read and the member of it that is this kind's options. */
+  readonly via?: EntrypointSource;
+}
+
+/** Where a fed entrypoint's options are: `exports[exportName][member]` of the feeding file. */
+export interface EntrypointSource {
+  readonly exportName: string;
+  readonly member: string;
 }
 
 /** Registrations outside the platform's namespace: of a point another bundled plugin declares, or one named after it. */
@@ -94,6 +102,12 @@ export interface EntrypointKindDefinition<Schema extends z.ZodType, Planned> {
   /** What that export must be; `readOptions` loads the file and parses the export with it. */
   readonly optionsSchema: Schema;
 
+  /**
+   * The kinds one file of this kind also is, each with the member of the export that is that kind's options: a
+   * `<name>.values.ts` is a hover, a completion and a markers provider at once. Those kinds plan it as their own.
+   */
+  readonly feeds?: Readonly<Record<string, string>>;
+
   /** Turns one entrypoint into what the contributions need; a kind the build needs no options of does not read them. */
   plan(context: {
     entrypoint: Entrypoint;
@@ -132,6 +146,8 @@ export interface EntrypointKind<Planned = never> {
   readonly kind: string;
   readonly pattern: RegExp;
   readonly indexFile: string;
+  readonly exportName: string;
+  readonly feeds: Readonly<Record<string, string>>;
 
   /** Plans every entrypoint of this kind and gathers what they add to the build. */
   plan(context: {
@@ -144,9 +160,29 @@ export interface EntrypointKind<Planned = never> {
   contribute(planned: readonly Planned[]): KindPlan;
 }
 
+/**
+ * The provider name a fed kind gives a file of a feeding kind: `stretch.values.ts` is the hover provider
+ * `stretch-values`, so it never takes the name of a `stretch.hover.ts`.
+ *
+ * @example
+ * fedProviderName({ name: "stretch", kind: "values" }); // "stretch-values"
+ * @param entrypoint - The feeding file's entrypoint name and kind.
+ * @returns The provider name.
+ */
+export function fedProviderName({ name, kind }: { name: string; kind: string }) {
+  return `${name}-${kind}`;
+}
+
 /** How an entrypoint's file is written in the generated entry: a quoted specifier with forward slashes. */
 export function moduleSpecifier(file: string) {
   return JSON.stringify(file.replaceAll("\\", "/"));
+}
+
+const exportedObjectSchema = z.record(z.string(), z.unknown());
+
+// The member of an export that is a fed kind's options; anything but an object has none
+function memberOf({ value, member }: { value: unknown; member: string }) {
+  return exportedObjectSchema.safeParse(value).data?.[member];
 }
 
 /**
@@ -157,7 +193,7 @@ export function moduleSpecifier(file: string) {
  * @returns The kind, as `KINDS` lists it.
  */
 export function bindKind<Schema extends z.ZodType, Planned>(definition: EntrypointKindDefinition<Schema, Planned>) {
-  const { kind, pattern, indexFile, exportName, optionsSchema } = definition;
+  const { kind, pattern, indexFile, exportName, optionsSchema, feeds = {} } = definition;
 
   function contribute(planned: readonly Planned[]) {
     const plan: KindPlan = {
@@ -176,23 +212,36 @@ export function bindKind<Schema extends z.ZodType, Planned>(definition: Entrypoi
     kind,
     pattern,
     indexFile,
+    exportName,
+    feeds,
     contribute,
     async plan({ entrypoints, config, exportsOf }) {
       const planned = await Promise.all(
-        entrypoints.map(entrypoint =>
-          definition.plan({
+        entrypoints.map(async entrypoint => {
+          const one = await definition.plan({
             entrypoint,
             config,
             async readOptions() {
-              const parsed = optionsSchema.safeParse((await exportsOf(entrypoint.file))[exportName]);
+              const { via } = entrypoint;
+              const exported = (await exportsOf(entrypoint.file))[via?.exportName ?? exportName];
+              const options =
+                via === undefined
+                  ? exported
+                  : memberOf({
+                      value: exported,
+                      member: via.member
+                    });
+              const parsed = optionsSchema.safeParse(options);
               if (!parsed.success) {
                 throw new Error(`${entrypoint.file}: ${z.prettifyError(parsed.error)}`);
               }
 
               return parsed.data;
             }
-          })
-        )
+          });
+          // A fed provider keeps where its options are, so the generated entry imports them from the same member
+          return entrypoint.via === undefined ? one : Object.assign({}, one, { via: entrypoint.via });
+        })
       );
       return contribute(planned);
     }

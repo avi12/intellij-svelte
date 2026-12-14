@@ -11,6 +11,7 @@ import { EXECUTION_PROVIDER_KINDS } from "./execution/execution-provider-kinds.t
 import { runConfigurationKind } from "./execution/run-configuration.ts";
 import { ideTestKind } from "./execution/tests/ide-test.ts";
 import { extensionKind } from "./extension.ts";
+import { FEEDING_KINDS } from "./feeding-kinds.ts";
 import { EDITING_KINDS } from "./language/editing/editing-kinds.ts";
 import { injectionKind } from "./language/injection.ts";
 import { hierarchyKind } from "./language/insight/hierarchy.ts";
@@ -48,6 +49,7 @@ export const KINDS: readonly EntrypointKind[] = [
   bindKind(themeKind),
   bindKind(styledThemeKind),
   ...LANGUAGE_KINDS,
+  ...FEEDING_KINDS,
   bindKind(hierarchyKind),
   bindKind(fileIconsKind),
   bindKind(editorTabsKind),

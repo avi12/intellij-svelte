@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { configSchema } from "#src/entrypoints/options.js";
+import { cssPropertiesKind } from "#src/pipeline/kinds/language/insight/css-properties.js";
+import { valuesKind } from "#src/pipeline/kinds/language/insight/values.js";
 
 import { actionKind } from "./actions/action.ts";
 import { extensionPointKind } from "./api/extension-point.ts";
@@ -61,6 +63,8 @@ test("the registry lists every kind once, each naming its entrypoints by a `name
     themeKind.kind,
     styledThemeKind.kind,
     ...LANGUAGE_KINDS.map(kind => kind.kind),
+    valuesKind.kind,
+    cssPropertiesKind.kind,
     hierarchyKind.kind,
     fileIconsKind.kind,
     editorTabsKind.kind,

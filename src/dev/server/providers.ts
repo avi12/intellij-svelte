@@ -35,6 +35,8 @@ import { buildSystemFeature } from "#src/app/features/project/build-system/build
 import { logColumnFeature } from "#src/app/features/project/vcs/log-column.js";
 import { vcsFeature } from "#src/app/features/project/vcs/vcs.js";
 import { refreshProviders } from "#src/ide/project/framework/providers.js";
+import { fedProviderName } from "#src/pipeline/kinds/definition.js";
+import { FEEDING_KINDS } from "#src/pipeline/kinds/feeding-kinds.js";
 import { vcsOptionsSchema } from "#src/pipeline/kinds/project/vcs.js";
 import { BUILD_SYSTEM_EXPORT } from "#src/protocol/areas/project/build-system.js";
 
@@ -189,11 +191,66 @@ const TABLES = {
   })
 };
 
+/** The kinds whose one file is a provider of other kinds: the export, and the member of it each fed kind reads. */
+/** Where a feeding kind's files keep the options of each kind they feed. */
+interface Feeding {
+  exportName: string;
+  feeds: Readonly<Record<string, string>>;
+}
+
+const FEEDING: ReadonlyMap<string, Feeding> = new Map(
+  FEEDING_KINDS.map(({ kind, exportName, feeds }) => [
+    kind,
+    {
+      exportName,
+      feeds
+    }
+  ])
+);
+
 /** The kinds `dev` swaps providers of; a test holds it to the language kinds. */
-export const DEVELOPMENT_PROVIDER_KINDS: readonly string[] = Object.keys(TABLES);
+export const DEVELOPMENT_PROVIDER_KINDS: readonly string[] = [...Object.keys(TABLES), ...FEEDING.keys()];
 
 function isKind(kind: string): kind is keyof typeof TABLES {
   return Object.hasOwn(TABLES, kind);
+}
+
+function addProvider({ kind, name, options, file }: { kind: string; name: string; options: unknown; file: string }) {
+  if (!isKind(kind)) {
+    return;
+  }
+
+  try {
+    TABLES[kind].add(name, options);
+  } catch (error) {
+    console.error(`${file}: export "${TABLES[kind].exportName ?? kind}" as define*() returns it (${String(error)})`);
+  }
+}
+
+// A feeding file is a provider of each kind it feeds, under the name the build gives it
+function feedingProviders({
+  kind,
+  name,
+  exports
+}: {
+  kind: string;
+  name: string;
+  exports: Readonly<Record<string, unknown>> | undefined;
+}) {
+  const feeding = FEEDING.get(kind);
+  if (feeding === undefined) {
+    return [];
+  }
+
+  const exported = z.record(z.string(), z.unknown()).safeParse(exports?.[feeding.exportName]).data;
+  return Object.entries(feeding.feeds).map(([fed, member]) => ({
+    kind: fed,
+    name: fedProviderName({
+      name,
+      kind
+    }),
+    options: exported?.[member]
+  }));
 }
 
 /**
@@ -211,16 +268,32 @@ export function provideInDevelopment(modules: Readonly<Record<string, unknown>>)
 
   for (const [file, module] of Object.entries(modules)) {
     const { name, kind } = PROVIDER_FILE.exec(file)?.groups ?? {};
-    if (name === undefined || kind === undefined || !isKind(kind)) {
+    if (name === undefined || kind === undefined) {
       continue;
     }
 
-    const exports = z.record(z.string(), z.unknown()).safeParse(module);
-    const exportName = TABLES[kind].exportName ?? kind;
-    try {
-      TABLES[kind].add(name, exports.data?.[exportName]);
-    } catch (error) {
-      console.error(`${file}: export "${exportName}" as define*() returns it (${String(error)})`);
+    const exports = z.record(z.string(), z.unknown()).safeParse(module).data;
+    const own = isKind(kind)
+      ? [
+          {
+            kind,
+            name,
+            options: exports?.[TABLES[kind].exportName ?? kind]
+          }
+        ]
+      : [];
+    for (const provider of [
+      ...own,
+      ...feedingProviders({
+        kind,
+        name,
+        exports
+      })
+    ]) {
+      addProvider({
+        ...provider,
+        file
+      });
     }
   }
 

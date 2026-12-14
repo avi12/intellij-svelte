@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { ResolvedConfig } from "#src/entrypoints/options.js";
 
 import { pluginAliases } from "./bundle/aliases.ts";
+import { fedProviderName } from "./kinds/definition.ts";
 import type { Entrypoint, KindPlan } from "./kinds/definition.ts";
 import { KINDS } from "./kinds/kinds.ts";
 import { checkFacetSettings } from "./kinds/project/model/facet.ts";
@@ -48,6 +49,31 @@ export async function planBuild({
   }
 }
 
+/**
+ * The entrypoints a file of a feeding kind adds to the kinds it feeds: `stretch.values.ts` is also the hover, completion
+ * and markers provider `stretch-values`, whose options are members of its one export.
+ *
+ * @param entrypoints - The entrypoints found.
+ * @returns The extra entrypoints, none when no kind feeds another.
+ */
+export function fedEntrypoints(entrypoints: readonly Entrypoint[]) {
+  return entrypoints.flatMap(entrypoint => {
+    const source = KINDS.find(kind => kind.kind === entrypoint.kind);
+    return Object.entries(source?.feeds ?? {}).map(
+      ([kind, member]) =>
+        ({
+          kind,
+          name: fedProviderName(entrypoint),
+          file: entrypoint.file,
+          via: {
+            exportName: source?.exportName ?? entrypoint.kind,
+            member
+          }
+        }) satisfies Entrypoint
+    );
+  });
+}
+
 async function readPlan({
   entrypoints,
   config,
@@ -61,10 +87,11 @@ async function readPlan({
     entrypoints,
     exportsOf
   });
+  const every = [...entrypoints, ...fedEntrypoints(entrypoints)];
   const plan: BuildPlan = await Promise.all(
     KINDS.map(kind =>
       kind.plan({
-        entrypoints: entrypoints.filter(entrypoint => entrypoint.kind === kind.kind),
+        entrypoints: every.filter(entrypoint => entrypoint.kind === kind.kind),
         config,
         exportsOf
       })

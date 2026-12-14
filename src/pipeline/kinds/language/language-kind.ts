@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
-import type { EntryModuleContribution } from "#src/pipeline/kinds/definition.js";
+import type { EntryModuleContribution, EntrypointSource } from "#src/pipeline/kinds/definition.js";
 
 // What the five language-feature kinds (diagnostics, inlays, completion,
 // hover, references) have in common: a provider is one file that says which
@@ -55,6 +55,8 @@ export interface PlannedProvider {
   readonly name: string;
   readonly file: string;
   readonly filePatterns: readonly string[];
+  /** Set when the provider is a member of another kind's export (a `<name>.values.ts`). */
+  readonly via?: EntrypointSource;
 }
 
 /**
@@ -81,13 +83,31 @@ export function providerEntryModule({
     return `${exportName}${index}`;
   }
 
+  // A fed provider is the member of the feeding file's export: `import { values as hover0 }`, then `hover0.hover`
+  function reference({ provider: { via }, index }: { provider: PlannedProvider; index: number }) {
+    return via === undefined ? local(index) : `${local(index)}.${via.member}`;
+  }
+
   const contribution: EntryModuleContribution = {
     isProvidedByDevelopment: true,
     imports: [
-      ...planned.map(({ file }, i) => `import { ${exportName} as ${local(i)} } from ${moduleSpecifier(file)};`),
+      ...planned.map(
+        ({ file, via }, i) =>
+          `import { ${via?.exportName ?? exportName} as ${local(i)} } from ${moduleSpecifier(file)};`
+      ),
       `import { ${feature} } from "${LANGUAGE_MODULE}";`
     ],
-    features: [`${feature}({ ${planned.map(({ name }, i) => `${JSON.stringify(name)}: ${local(i)}`).join(", ")} })`]
+    features: [
+      `${feature}({ ${planned
+        .map(
+          (provider, i) =>
+            `${JSON.stringify(provider.name)}: ${reference({
+              provider,
+              index: i
+            })}`
+        )
+        .join(", ")} })`
+    ]
   };
   return contribution;
 }
