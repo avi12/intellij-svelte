@@ -3,7 +3,7 @@ package com.avi12.intellijsvelte.run.tests
 import com.avi12.intellijsvelte.wire.Field
 import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
@@ -46,7 +46,7 @@ class HostTestCreator :
       ) ?: return
     val existing = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(created.path)
     val test = existing ?: write(project, created) ?: return
-    FileEditorManager.getInstance(project).openFile(test, true)
+    OpenFileDescriptor(project, test).navigate(true)
   }
 
   private fun write(

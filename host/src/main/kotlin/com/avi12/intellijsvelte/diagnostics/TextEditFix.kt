@@ -4,6 +4,7 @@ import com.intellij.codeInsight.intention.IntentionAction
 import com.intellij.codeInsight.intention.preview.IntentionPreviewInfo
 import com.intellij.codeInspection.LocalQuickFix
 import com.intellij.codeInspection.ProblemDescriptor
+import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.project.Project
@@ -52,7 +53,7 @@ internal class TextEditFix(
         ?.containingFile
         ?.viewProvider
         ?.document ?: return
-    val editor = FileEditorManager.getInstance(project).selectedTextEditor?.takeIf { it.document == document }
+    val editor = project.service<FileEditorManager>().selectedTextEditor?.takeIf { it.document == document }
     FixApplier.apply(project, FixRun(fix, version, document, editor))
   }
 
