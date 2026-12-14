@@ -49,9 +49,11 @@ bun run dev --ide "C:/Program Files/JetBrains/WebStorm"      # installs into tha
 bun run zip --ide "C:/Program Files/JetBrains/WebStorm"    # the zip, in .intellij-svelte/host/build/distributions
 ```
 
-The IDE folder can also come from `INTELLIJ_SVELTE_IDE_HOME`
-`create` writes `package.json`, `tsconfig.json`, `intellij-svelte.config.ts` and a tool window in the folders below;
-before you publish, give the manifest in the config your own `id` (a reversed domain you own, like `com.acme.my-plugin`) and vendor
+The IDE folder can also come from `INTELLIJ_SVELTE_IDE_HOME`.
+
+`init` writes `package.json`, `tsconfig.json`, `intellij-svelte.config.ts` and a tool window in the folders below. Before
+you publish, give the manifest in the config your own `id` (a reversed domain you own, like `com.acme.my-plugin`) and
+`vendor`
 
 ## Examples
 
