@@ -20,7 +20,10 @@ test("a video's picture is the png a gutter icon takes, with its length and code
   assert.equal(preview.duration, CLIP_SECONDS);
   assert.equal(preview.codec, "H.264");
   assert.deepEqual([preview.width, preview.height], [1920, 1080]);
-  assert.ok(devices.log.includes(`thumbnail C:/clips/intro.mp4 ${AT_MILLIS} ${SIZE}`));
+  // A drive path is relative off Windows, so the project folder may come before it
+  assert.ok(
+    devices.log.some(line => line.startsWith("thumbnail ") && line.endsWith(`clips/intro.mp4 ${AT_MILLIS} ${SIZE}`))
+  );
 });
 
 test("videoImage is the first frame as a plain picture", async () => {
