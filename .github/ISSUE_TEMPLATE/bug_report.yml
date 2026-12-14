@@ -1,0 +1,40 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: A minimal plugin or the steps, ideally from `intellij-svelte init`
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: intellij-svelte version
+    validations:
+      required: true
+  - type: input
+    id: ide
+    attributes:
+      label: IDE and build number
+      placeholder: WebStorm 2026.2 (build 262.x)
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Output of `intellij-svelte problems`, or the console
+      render: shell

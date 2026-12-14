@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest something the framework should offer
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to build and what stops you
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+      description: How the API could look, ideally shaped like a web API you already know

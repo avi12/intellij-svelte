@@ -1,0 +1,11 @@
+title = "intellij-svelte"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "A made-up token in a test of the pade bridge, present only in history (the file no longer exists)"
+condition = "AND"
+paths = ['''^src/ide/pade/pade\.test\.ts$''']
+regexTarget = "match"
+commits = ["837cc91c484412025b575b248e59e3cbd045dd23"]
