@@ -21,6 +21,7 @@ import { KINDS } from "./kinds.ts";
 import { EDITING_KINDS } from "./language/editing/editing-kinds.ts";
 import { injectionKind } from "./language/injection.ts";
 import { hierarchyKind } from "./language/insight/hierarchy.ts";
+import { jsonSchemaKind } from "./language/json-schema.ts";
 import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
 import { indexKind } from "./navigation/file-index.ts";
 import { NAVIGATION_KINDS } from "./navigation/navigation-kinds.ts";
@@ -76,6 +77,7 @@ test("the registry lists every kind once, each naming its entrypoints by a `name
     ...NAVIGATION_KINDS.map(kind => kind.kind),
     indexKind.kind,
     injectionKind.kind,
+    jsonSchemaKind.kind,
     treeKind.kind,
     extensionPointKind.kind,
     projectTemplateKind.kind,

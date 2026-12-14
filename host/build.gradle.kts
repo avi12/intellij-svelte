@@ -18,6 +18,10 @@ val ideHome =
     .orElse(providers.environmentVariable("INTELLIJ_SVELTE_IDE_HOME"))
     .orElse(providers.environmentVariable("WEBSTORM_HOME"))
 
+// A platform module a build declares beside its bundled plugins, only to compile the host's sources that need it
+val coverageModule = "com.intellij.modules.coverage"
+val sourceOnlyModules = setOf(coverageModule)
+
 // A development run (`dev`) names its exchange folder with the hot-swap agent; what it adds is in `gradle/`
 val isDevelopmentRun = providers.gradleProperty("intellij.svelte.hotswap").isPresent
 
@@ -58,7 +62,12 @@ dependencies {
   intellijPlatform {
     local(ideHome.get())
     // Bundled plugins the classes generated from the config compile against (TextMate, for `languages`)
-    bundledPlugins(providers.gradleProperty("bundledPlugins").map { it.split(',') }.orElse(emptyList()))
+    bundledPlugins(
+      providers
+        .gradleProperty("bundledPlugins")
+        .map { it.split(',') - sourceOnlyModules }
+        .orElse(emptyList())
+    )
     for (dependency in pluginDependencies) {
       val id = dependency.substringBefore(':')
       when {
@@ -91,16 +100,21 @@ kotlin {
   sourceSets.named(if (isDevelopmentRun) "main" else "test") { kotlin.srcDir("src/hot/kotlin") }
 
   // A source that needs a bundled plugin compiles only in a build that declares the plugin: `src/css` is what a
-  // references provider with `isCssUsage` asks for
+  // references provider with `isCssUsage` asks for, `src/json` what a `<name>.json-schema.ts` does, `src/coverage`
+  // what a `.run.ts` with `coverage` does (a platform module, which the IDE's own jars already put on the classpath)
   val bundled =
     providers
       .gradleProperty("bundledPlugins")
       .orNull
       ?.split(',')
       .orEmpty()
-  if ("com.intellij.css" in bundled) {
-    sourceSets.main { kotlin.srcDir("src/css/kotlin") }
-  }
+  val pluginSources =
+    mapOf(
+      "com.intellij.css" to "src/css/kotlin",
+      "com.intellij.modules.json" to "src/json/kotlin",
+      coverageModule to "src/coverage/kotlin"
+    )
+  pluginSources.filterKeys { it in bundled }.values.forEach { folder -> sourceSets.main { kotlin.srcDir(folder) } }
   // `src/terminal` is the Terminal tool window of a plugin that imports `intellij-svelte/terminal` (the build then
   // compiles against the terminal plugin); `src/noterminal` says how to get it
   val terminalSources =
@@ -236,6 +250,8 @@ detekt {
     "src/test/kotlin",
     "src/hot/kotlin",
     "src/css/kotlin",
+    "src/json/kotlin",
+    "src/coverage/kotlin",
     "src/jcef/kotlin",
     "src/nojcef/kotlin",
     "src/terminal/kotlin",
