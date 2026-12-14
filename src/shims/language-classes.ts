@@ -3,8 +3,8 @@ import { element } from "#src/pipeline/descriptor/xml.js";
 import { generatedClass, generatedDoc, kotlinFile, kotlinString } from "./kotlin.ts";
 import type { NamedLanguage } from "./names.ts";
 
-// The classes of a language that only carry data: the Language, its file
-// type and its commenter, each with the line of plugin.xml that registers it.
+// The classes of a language that only carry data: the Language, its file type, its commenter and its live template
+// context, each with the line of plugin.xml that registers it.
 
 /** Where a language's icon goes in the plugin's resources. */
 export function iconResource({ slug }: NamedLanguage) {
@@ -62,6 +62,40 @@ function renderFileType(named: NamedLanguage) {
   });
 }
 
+/**
+ * The id a live template names to apply in a language's files: `<option name="TOY" value="true"/>` in the
+ * template's `<context>`, the language's id in upper case with every other sign an underscore.
+ *
+ * @example
+ *   templateContextId({ language: { id: "Toy-Lang" } }); // "TOY_LANG"
+ *
+ * @param named - The language.
+ * @returns The context's id.
+ */
+export function templateContextId({ language }: Pick<NamedLanguage, "language">) {
+  return language.id.toUpperCase().replaceAll(/[^A-Z0-9]+/gu, "_");
+}
+
+function renderTemplateContext(named: NamedLanguage) {
+  const { className, language, displayName } = named;
+  return kotlinFile({
+    name: `${className}TemplateContextType`,
+    imports: [
+      "com.intellij.codeInsight.template.TemplateActionContext",
+      "com.intellij.codeInsight.template.TemplateContextType"
+    ],
+    declaration: [
+      ...generatedDoc(
+        `Where a live template whose context names ${templateContextId(named)} applies: files of ${language.id}.`
+      ),
+      `class ${className}TemplateContextType : TemplateContextType(${kotlinString(displayName)}) {`,
+      "  override fun isInContext(templateActionContext: TemplateActionContext): Boolean =",
+      `    templateActionContext.file.originalFile.fileType == ${fileTypeName(named)}`,
+      "}"
+    ]
+  });
+}
+
 function renderCommenter({ className, language }: NamedLanguage) {
   const [blockStart, blockEnd] = language.blockComment ?? [];
   function literal(text: string | undefined) {
@@ -98,7 +132,12 @@ export function renderLanguageClasses(named: NamedLanguage) {
   const { className, language, extensions } = named;
   const hasComments = language.lineComment !== undefined || language.blockComment !== undefined;
   return {
-    kotlin: [renderLanguage(named), renderFileType(named), ...(hasComments ? [renderCommenter(named)] : [])],
+    kotlin: [
+      renderLanguage(named),
+      renderFileType(named),
+      renderTemplateContext(named),
+      ...(hasComments ? [renderCommenter(named)] : [])
+    ],
     extensions: [
       ...element({
         name: "fileType",
@@ -109,6 +148,13 @@ export function renderLanguageClasses(named: NamedLanguage) {
           language: language.id,
           extensions: extensions.length === 0 ? undefined : extensions.join(";"),
           fileNames: language.fileNames.length === 0 ? undefined : language.fileNames.join(";")
+        }
+      }),
+      ...element({
+        name: "liveTemplateContext",
+        attributes: {
+          contextId: templateContextId(named),
+          implementation: generatedClass(`${className}TemplateContextType`)
         }
       }),
       ...(hasComments

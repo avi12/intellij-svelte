@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { writePlannedFiles } from "#src/manifest/files.js";
 
 import { kotlinString } from "./kotlin.ts";
+import { templateContextId } from "./language-classes.ts";
 import { languagesSchema } from "./language.ts";
 import { planLanguages } from "./plan.ts";
 
@@ -163,6 +164,31 @@ test("a language becomes its data-only classes, formatted as the host's own code
   assert.equal(planned.text(`${GENERATED}/ToyLanguage.kt`), TOY_LANGUAGE);
   assert.equal(planned.text(`${GENERATED}/ToyFileType.kt`), TOY_FILE_TYPE);
   assert.equal(planned.text(`${GENERATED}/ToyCommenter.kt`), TOY_COMMENTER);
+  assert.ok(
+    planned
+      .text(`${GENERATED}/ToyTemplateContextType.kt`)
+      .includes(
+        [
+          'class ToyTemplateContextType : TemplateContextType("Toy language") {',
+          "  override fun isInContext(templateActionContext: TemplateActionContext): Boolean =",
+          "    templateActionContext.file.originalFile.fileType == ToyFileType",
+          "}"
+        ].join("\n")
+      )
+  );
+  const [other] = languagesSchema.parse([
+    {
+      ...TOY,
+      id: "Toy-Lang 2"
+    }
+  ]);
+  assert.ok(other);
+  assert.equal(
+    templateContextId({
+      language: other
+    }),
+    "TOY_LANG_2"
+  );
   assert.equal(planned.text(`${GENERATED}/LanguageBundleProvider.kt`), BUNDLE_PROVIDER);
   assert.equal(planned.text(`${GENERATED}/ToyLspServerDescriptor.kt`), TOY_SERVER);
   assert.match(
@@ -179,6 +205,7 @@ test("its registrations go to plugin.xml, the language server behind an optional
     '<depends optional="true" config-file="intellij-svelte-lsp.xml">com.intellij.modules.lsp</depends>',
     '<extensions defaultExtensionNs="com.intellij">',
     '  <fileType name="Toy" implementationClass="com.avi12.intellijsvelte.generated.ToyFileType" fieldName="INSTANCE" language="Toy" extensions="toy" fileNames="Toyfile"/>',
+    '  <liveTemplateContext contextId="TOY" implementation="com.avi12.intellijsvelte.generated.ToyTemplateContextType"/>',
     '  <lang.commenter language="Toy" implementationClass="com.avi12.intellijsvelte.generated.ToyCommenter"/>',
     '  <textmate.bundleProvider implementation="com.avi12.intellijsvelte.generated.LanguageBundleProvider"/>',
     "</extensions>"
@@ -294,7 +321,7 @@ test("a language of an id and an extension alone works: a grammar is made from i
         fileExtensions: ["bare"]
       }
     ]).lines.length,
-    5
+    6
   );
 });
 

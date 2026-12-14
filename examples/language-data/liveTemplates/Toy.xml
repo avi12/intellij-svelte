@@ -3,7 +3,7 @@
     <variable name="NAME" expression="" defaultValue="&quot;name&quot;" alwaysStopAt="true"/>
     <variable name="PARAMETERS" expression="" defaultValue="" alwaysStopAt="true"/>
     <context>
-      <option name="OTHER" value="true"/>
+      <option name="TOY" value="true"/>
     </context>
   </template>
 </templateSet>
