@@ -1,5 +1,5 @@
 import { setActionUpdater } from "#src/app/features/actions.js";
-import { runPlugin } from "#src/app/run-plugin.js";
+import { ProtocolVersionError, runPlugin } from "#src/app/run-plugin.js";
 import type { RunOptions } from "#src/app/run-plugin.js";
 import { RELEASE_SCOPE_KEY } from "#src/dev/native/classes/contract.js";
 import { installStateKeeping } from "#src/dev/state/instances.js";
@@ -11,7 +11,7 @@ import type { ActionHandler, ActionUpdater } from "#src/pipeline/kinds/actions/a
 import { PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import type { Transport } from "#src/transport/transport.js";
 
-import { hostProtocolNow, HostProtocolStep, waitForHostProtocol } from "./host-protocol.ts";
+import { hostProtocolNow, HostProtocolStep, statusTimeNow, waitForHostProtocol } from "./host-protocol.ts";
 import { createLivePlugin, type LiveDefinition } from "./live/live-plugin.ts";
 
 // The development server and the plugin it runs are loaded by different
@@ -136,15 +136,21 @@ function runInOwnScope(task: () => void) {
  */
 function startOnceHostSpeaks({
   session,
-  definition
+  definition,
+  after
 }: {
   session: DevelopmentSession;
   definition: LiveDefinition & RunOptions;
+  /** A host that just refused the app: the run waits for a status newer than this one. */
+  after?: string | undefined;
 }) {
   const controller = new AbortController();
   session.stopWaiting = () => controller.abort();
   waitForHostProtocol({
     protocol: PROTOCOL_VERSION,
+    ...(after !== undefined && {
+      after
+    }),
     signal: controller.signal,
     onWaiting: reason => console.error(`[hot] ${reason}`)
   })
@@ -205,10 +211,26 @@ export async function runPluginInDevelopment(definition: LiveDefinition & RunOpt
       releaseSafely(() => running.stop());
     }
 
-    await startPlugin({
-      session,
-      definition
-    });
+    try {
+      await startPlugin({
+        session,
+        definition
+      });
+    } catch (error) {
+      // The host answered with another version than `dev` said: the app starts again once `dev` says the host moved
+      if (!(error instanceof ProtocolVersionError)) {
+        throw error;
+      }
+
+      console.error(`[hot] ${error.message}`);
+      startOnceHostSpeaks({
+        session,
+        definition,
+        after: statusTimeNow()
+      });
+      return;
+    }
+
     session.settle?.();
   });
   // A run that failed must not keep the next one from starting.

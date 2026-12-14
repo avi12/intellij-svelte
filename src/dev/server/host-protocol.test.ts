@@ -109,3 +109,48 @@ test("an aborted wait says so", async () => {
     delete process.env[DEV_STATUS_ENV];
   }
 });
+
+test("an app the host refused starts again once a newer status says the host speaks its version", async () => {
+  const root = mkdtempSync(path.join(tmpdir(), "host-protocol-"));
+  const file = devStatusFile(root);
+  mkdirSync(path.dirname(file), { recursive: true });
+  const refusedAt = new Date().toISOString();
+  // The stale status that let the app start: it already said the host speaks the app's version
+  writeFileSync(
+    file,
+    JSON.stringify(
+      status({
+        runningProtocol: String(APP),
+        time: refusedAt
+      })
+    )
+  );
+  process.env[DEV_STATUS_ENV] = file;
+  try {
+    const waiting = waitForHostProtocol({
+      protocol: APP,
+      after: refusedAt,
+      signal: AbortSignal.timeout(10_000),
+      onWaiting() {}
+    });
+    let isReady = false;
+    void waiting.then(() => {
+      isReady = true;
+    });
+    await new Promise(resolve => setTimeout(resolve, 200));
+    assert.equal(isReady, false);
+    const later = new Date(Date.parse(refusedAt) + 1000).toISOString();
+    writeFileSync(
+      file,
+      JSON.stringify(
+        status({
+          runningProtocol: String(APP),
+          time: later
+        })
+      )
+    );
+    assert.equal(await waiting, true);
+  } finally {
+    delete process.env[DEV_STATUS_ENV];
+  }
+});

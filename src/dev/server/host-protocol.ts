@@ -41,6 +41,12 @@ export function hostProtocolStep({ status, protocol }: { status: DevStatus | und
   } as const;
 }
 
+/** The time of the status `dev` wrote last, if it wrote one. */
+export function statusTimeNow() {
+  const file = process.env[DEV_STATUS_ENV];
+  return file === undefined ? undefined : currentStatus(file)?.time;
+}
+
 /** The status of this process's `dev` run, read now; undefined outside `dev` or before it wrote one. */
 function currentStatus(file: string) {
   return parseStatus({
@@ -69,7 +75,7 @@ export function hostProtocolNow(protocol: number) {
  * Waits, watching `dev`'s status file, until the IDE runs a host that speaks `protocol`. Each reason it waits for is
  * said once, as it changes.
  *
- * @param options - The `protocol` the app speaks, the `signal` that ends the wait, and `onWaiting`, which hears why.
+ * @param options - The `protocol` the app speaks, the `signal` that ends the wait, `onWaiting`, which hears why, and `after`, a status time the status must be newer than.
  * @returns True once the host speaks it, false when the wait was aborted.
  * @example
  *   const isReady = await waitForHostProtocol({ protocol, signal, onWaiting: console.error });
@@ -77,9 +83,12 @@ export function hostProtocolNow(protocol: number) {
 export async function waitForHostProtocol({
   protocol,
   signal,
-  onWaiting
+  onWaiting,
+  after
 }: {
   protocol: number;
+  /** A time of the status: only a status written after it counts, for an app the host just refused. */
+  after?: string;
   signal: AbortSignal;
   onWaiting(reason: string): void;
 }) {
@@ -92,16 +101,20 @@ export async function waitForHostProtocol({
   let said = "";
   const statusFile = file;
   function check() {
+    const status = currentStatus(statusFile);
     const found = hostProtocolStep({
-      status: currentStatus(statusFile),
+      status,
       protocol
     });
-    if (found.step === HostProtocolStep.START) {
+    const isStale = after !== undefined && (status === undefined || status.time <= after);
+    const isReady = found.step === HostProtocolStep.START && !isStale;
+    if (isReady) {
       done.resolve(true);
       return;
     }
 
-    if (found.reason !== said) {
+    const isNewReason = found.step !== HostProtocolStep.START && found.reason !== said;
+    if (isNewReason) {
       said = found.reason;
       onWaiting(said);
     }
