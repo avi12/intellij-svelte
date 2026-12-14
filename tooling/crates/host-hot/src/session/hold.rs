@@ -8,6 +8,7 @@ use std::fs;
 use crate::contract::HELD_APP_FILE;
 use crate::host::failure::Failure;
 use crate::host::snapshot::Host;
+use crate::session::status::host_protocol;
 use crate::session::Session;
 
 /// The host's files that spell the wire: its messages, field names, tags and style keys.
@@ -36,17 +37,19 @@ fn is_wire_class(class: &str) -> bool {
     is_wire_file(&format!("/{}.kt", outer.replace('.', "/")))
 }
 
-/// Whether the wire change is still out of the running host after an attempt. A swap that landed
-/// most classes (`ClassesHeld`) took the wire with them unless a wire class itself waits; any
-/// other failure took nothing, so a new app would speak a protocol the running host does not.
-pub(super) fn is_wire_waiting(pending: Option<&Failure>, wire: &[String]) -> bool {
-    let Some(failure) = pending.filter(|_| !wire.is_empty()) else {
-        return false;
-    };
-    if !failure.is_partial() {
+/// Whether the host the IDE runs speaks the build's wire after an attempt that ended in
+/// `pending`. A swap that landed most classes (`ClassesHeld`) took the wire with them unless a
+/// wire class itself waits; any other failure took nothing.
+pub(super) fn is_wire_in(pending: Option<&Failure>) -> bool {
+    let Some(failure) = pending else {
         return true;
-    }
-    failure.held_classes().into_iter().any(is_wire_class)
+    };
+    failure.is_partial() && !failure.held_classes().into_iter().any(is_wire_class)
+}
+
+/// Whether the wire change is still out of the running host after an attempt.
+pub(super) fn is_wire_waiting(pending: Option<&Failure>, wire: &[String]) -> bool {
+    !wire.is_empty() && pending.is_some() && !is_wire_in(pending)
 }
 
 /// Whether the app must wait after an attempt: a wire change the IDE did not take, whatever kept
@@ -82,7 +85,8 @@ impl Session<'_> {
 
     /// After an attempt, holds the app's updates while the wire change did not get in, and lets
     /// them go otherwise; says so as it holds.
-    pub(super) fn sync_hold(&self, wire: &[String]) {
+    pub(super) fn sync_hold(&mut self, wire: &[String]) {
+        self.sync_running_protocol();
         let pending = self.said_pending.as_ref();
         if !must_hold(pending, wire) {
             if let Some(failure) = pending.filter(|failure| failure.is_partial()) {
@@ -103,6 +107,14 @@ impl Session<'_> {
                 wire.join(", ")
             ),
         );
+    }
+
+    /// Tells the app which protocol the IDE's host speaks: the build's once its wire is in, and
+    /// otherwise what it was, so no app that the host would refuse starts.
+    pub(super) fn sync_running_protocol(&mut self) {
+        if is_wire_in(self.said_pending.as_ref()) {
+            self.running_protocol = host_protocol(&self.report.host_directory);
+        }
     }
 
     fn hold(&self, wire: &[String], said: &str) {
@@ -126,7 +138,7 @@ impl Session<'_> {
 mod tests {
     use crate::host::failure::{Failure, Reason};
     use crate::host::snapshot::Host;
-    use crate::session::hold::{is_wire_file, must_hold, wire_changes};
+    use crate::session::hold::{is_wire_file, is_wire_in, must_hold, wire_changes};
 
     fn host(files: &[(&str, u64)]) -> Host {
         Host {
@@ -184,6 +196,17 @@ mod tests {
   com.a.search.HostSearchTab: needs SeTabFactory",
         );
         assert!(!must_hold(Some(&search), &wire));
+    }
+
+    #[test]
+    fn the_running_host_speaks_the_build_once_its_wire_is_in() {
+        let search = Failure::new(Reason::ClassesHeld, "  com.a.search.HostSearchTab: x");
+        let wire = Failure::new(Reason::ClassesHeld, "  com.a.wire.MessageType: x");
+        let failed = Failure::new(Reason::RedefinitionFailed, "x");
+        assert!(is_wire_in(None));
+        assert!(is_wire_in(Some(&search)));
+        assert!(!is_wire_in(Some(&wire)));
+        assert!(!is_wire_in(Some(&failed)));
     }
 
     #[test]

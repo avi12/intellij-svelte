@@ -47,6 +47,8 @@ use watching::Watching;
 
 const CLOSE_POLL: Duration = Duration::from_secs(5);
 /// How often the IDE's start is looked at, which lists the machine's processes.
+/// What the app is told of a host whose protocol is not known yet: no app speaks it.
+const UNKNOWN_PROTOCOL: &str = "unknown";
 const RESTART_POLL: Duration = Duration::from_secs(5);
 /// How often a running sandbox's end and the app's output are looked at.
 const CHILD_POLL: Duration = Duration::from_millis(500);
@@ -78,6 +80,8 @@ pub(crate) struct Session<'a> {
     /// When the developer's IDE started, as last looked: a later start is a restart, which loads the installed jar.
     ide_epoch: Option<std::time::SystemTime>,
     epoch_checked: Instant,
+    /// The newest host is to be swapped into an IDE that was running before this run.
+    is_resync_due: bool,
     /// When the status file was last written, which a heartbeat keeps fresh.
     status_written_at: Instant,
     /// What it said, so that only a change is written.
@@ -106,6 +110,7 @@ impl<'a> Session<'a> {
             install_check: None,
             ide_epoch: None,
             epoch_checked: Instant::now(),
+            is_resync_due: false,
             status_written_at: Instant::now(),
             status_written: None,
             said_applied: None,
@@ -115,6 +120,12 @@ impl<'a> Session<'a> {
         // A file left by a run that ended would hold the app of this one
         session.release_hold();
         session.ide_epoch = session.ide_started();
+        // An IDE that already runs knows a host this run never saw: which one is learned by
+        // swapping the newest in, and the app waits until then
+        session.is_resync_due = session.ide_epoch.is_some();
+        if session.is_resync_due {
+            session.running_protocol = Some(UNKNOWN_PROTOCOL.to_owned());
+        }
         // What an earlier run left standing is no longer known to be so
         session.problems.recover_sources(&notices::SOURCES);
         session
@@ -129,7 +140,8 @@ impl<'a> Session<'a> {
     /// An IDE that restarted loaded the plugin's installed jar again, which may be older than what
     /// this run last swapped in: the newest build is swapped into it, as an edit would.
     fn check_ide_restart(&mut self) -> Result<()> {
-        let is_recent = self.epoch_checked.elapsed() < RESTART_POLL;
+        let is_resync = std::mem::take(&mut self.is_resync_due);
+        let is_recent = self.epoch_checked.elapsed() < RESTART_POLL && !is_resync;
         if is_recent {
             return Ok(());
         }
@@ -138,12 +150,14 @@ impl<'a> Session<'a> {
         let is_restarted = self
             .ide_epoch
             .zip(started)
-            .is_some_and(|(before, now)| now > before);
+            .is_some_and(|(before, now)| now > before)
+            || is_resync;
         self.ide_epoch = started.or(self.ide_epoch);
         if !is_restarted {
             return Ok(());
         }
-        println!("The IDE restarted: its plugin runs the jar it installed, so the newest host is swapped in");
+        self.running_protocol = Some(UNKNOWN_PROTOCOL.to_owned());
+        println!("The IDE runs the jar it installed, so the newest host is swapped in");
         self.problems.raise(&Problem {
             source: Source::Protocol,
             cause: problem_feed::Cause::Held,
@@ -152,6 +166,7 @@ impl<'a> Session<'a> {
         });
         let after = snapshot::read(&self.report.host_directory);
         self.deploy(&Plan::resync(), after, Instant::now())?;
+        self.sync_running_protocol();
         // Taken whole: the host the IDE runs is the build, so the app's protocol matches again
         if self.said_pending.is_none() {
             self.problems
