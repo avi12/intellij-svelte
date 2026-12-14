@@ -1,3 +1,5 @@
+import { resolve } from "node:path";
+
 import { compile } from "svelte/compiler";
 import type { PreprocessorGroup, Warning } from "svelte/compiler";
 
@@ -55,7 +57,7 @@ export function intellijDiagnostics() {
   const preprocess = {
     name: PREPROCESSOR_NAME,
     style({ markup, filename }) {
-      const name = filename ?? UNKNOWN_FILE;
+      const name = resolve(filename ?? UNKNOWN_FILE);
       const messages = unusedSelectorMessages({
         source: markup,
         filename: name
@@ -80,7 +82,8 @@ export function intellijDiagnostics() {
       return false;
     }
 
-    const messages = filename === undefined ? undefined : unused.get(filename);
+    // svelte-check hands the filter a path relative to the workspace on Linux and the preprocessor an absolute one.
+    const messages = filename === undefined ? undefined : unused.get(resolve(filename));
     return code !== UNUSED_SELECTOR || messages === undefined || messages.includes(message);
   }
   return {

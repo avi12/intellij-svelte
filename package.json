@@ -45,6 +45,8 @@
     "tooling/crates",
     "!native/crates/*/tests",
     "!tooling/crates/*/tests",
+    "!tooling/crates/*/fixtures",
+    "!tooling/crates/*/browser/*.test.mjs",
     "native/prebuilt",
     "README.md",
     "docs/guide",
@@ -181,6 +183,9 @@
     },
     "./migrations.json": "./src/migrations/migrations.json",
     "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "node scripts/pack/build.ts",

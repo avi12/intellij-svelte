@@ -210,7 +210,10 @@ test("an indexed draw with a uniform, a texture and a depth test is read back pi
   }
 
   assert.deepEqual(errors, []);
-  assert.deepEqual(pixel(8, 8), [255, 127, 0, 255], "drawn: yellow tinted");
+  const [red, green, blue, alpha] = pixel(8, 8);
+  // Half of 255 rounds to 127 or 128, whichever the adapter's rasterizer picks: the spec allows both.
+  assert.deepEqual([red, blue, alpha], [255, 0, 255], "drawn: yellow tinted");
+  assert.ok(green === 127 || green === 128, `drawn: green is ${green}`);
   assert.deepEqual(pixel(56, 8), [0, 0, 255, 255], "right of the quad: cleared");
   assert.deepEqual(pixel(8, 56), [0, 0, 255, 255], "below the scissor: cleared");
   readback.unmap();

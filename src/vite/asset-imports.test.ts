@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -16,7 +16,8 @@ const moduleSchema = z.object({ icon: z.string() });
 const SOURCE = 'import icon from "@/assets/run.svg";\nexport { icon };\n';
 
 function project() {
-  const root = mkdtempSync(path.join(tmpdir(), "asset-imports-")).replaceAll("\\", "/");
+  // The real path: a runner's temp folder is a short `runner~1` name, which Vite resolves to the long one.
+  const root = realpathSync.native(mkdtempSync(path.join(tmpdir(), "asset-imports-"))).replaceAll("\\", "/");
   mkdirSync(path.join(root, "assets"));
   writeFileSync(path.join(root, "assets", "run.svg"), "<svg/>");
   writeFileSync(path.join(root, "entry.ts"), SOURCE);
