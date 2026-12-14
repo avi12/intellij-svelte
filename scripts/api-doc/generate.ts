@@ -2,10 +2,12 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 
+import { renderCatalog } from "./catalog.ts";
 import { readPublicApi } from "./model.ts";
 import { renderApi } from "./render.ts";
 
-// Writes the index and the reference of API.md from the built declarations (their JSDoc is the only source):
+// Writes the index and the reference of API.md from the built declarations (their JSDoc is the only source), and the
+// raw points' catalog from `src/extensions/catalog.ts`:
 //   bun run build && bun run gen:api           regenerate
 //   bun run gen:api --check                    fail when API.md is not what dist/ gives
 
@@ -35,15 +37,19 @@ const { values } = parseArgs({
 });
 const current = readFileSync(OUTPUT, "utf8");
 const { index, reference } = renderApi(readPublicApi());
-const filled = between({
-  document: between({
-    document: current,
-    marker: "api:index",
-    content: index
-  }),
-  marker: "api:reference",
-  content: reference
-});
+const sections = {
+  "api:index": index,
+  "api:reference": reference,
+  "api:catalog": renderCatalog()
+};
+let filled = current;
+for (const [marker, content] of Object.entries(sections)) {
+  filled = between({
+    document: filled,
+    marker,
+    content
+  });
+}
 const next = execFileSync("node", [FORMATTER, `--stdin-filepath=${OUTPUT}`], {
   input: filled,
   encoding: "utf8",
