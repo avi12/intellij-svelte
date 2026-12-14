@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { isChromeShortcut, toChromeShortcut } from "#migrate/passes/shortcut.js";
+import { toChromeShortcut } from "#migrate/passes/shortcut.js";
 import { MIGRATIONS } from "#migrate/table/schema.js";
 
 const TABLE = MIGRATIONS.parse(
@@ -43,8 +43,26 @@ describe("toChromeShortcut", () => {
     });
   }
 
-  it("reads a single token with no space or underscore as Chrome form", () => {
-    assert.equal(isChromeShortcut("F5"), true);
-    assert.equal(isChromeShortcut("PAGE_UP"), false);
+  it("writes lower-case and mac forms as Chrome does", () => {
+    const lower = toChromeShortcut({
+      shortcut: "ctrl+alt+n",
+      table: TABLE
+    });
+    const mac = toChromeShortcut({
+      shortcut: "cmd+alt+k",
+      table: TABLE
+    });
+    assert.equal(lower, "Ctrl+Alt+N");
+    assert.equal(mac, "Command+Alt+K");
+  });
+
+  it("leaves text that is not a shortcut alone, such as a when clause", () => {
+    for (const text of ["editorTextFocus && resourceLangId == svelte", "editorHasSelection", "!inputFocus"]) {
+      const converted = toChromeShortcut({
+        shortcut: text,
+        table: TABLE
+      });
+      assert.equal(converted, undefined);
+    }
   });
 });

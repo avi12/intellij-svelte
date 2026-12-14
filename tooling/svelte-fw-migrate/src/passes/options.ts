@@ -1,4 +1,4 @@
-import { type AstNode, keyName, nodeField, nodeList, stringLiteral } from "#migrate/core/ast.js";
+import { type AstNode, identifierName, keyName, nodeField, nodeList, stringLiteral } from "#migrate/core/ast.js";
 import { frameworkCalls, type PassContext } from "#migrate/core/bindings.js";
 import type { Unit } from "#migrate/core/unit.js";
 import { toChromeShortcut } from "#migrate/passes/shortcut.js";
@@ -35,7 +35,7 @@ function rewriteShortcutString({ unit, context, node }: { unit: Unit; context: P
     shortcut,
     table: context.table.shortcut
   });
-  if (converted === shortcut) {
+  if (converted === undefined || converted === shortcut) {
     return;
   }
 
@@ -170,6 +170,46 @@ function selectorProperties(item: AstNode) {
   return entries;
 }
 
+/** Whether a same-file `const NAME = ...` holds a list (`[`), a string, or neither; undefined when it is not in the file */
+function declaredShape({ text, name }: { text: string; name: string }) {
+  const first = new RegExp(String.raw`(?:const|let|var)\s+${name}\b[^=]*=\s*(\S)`, "u").exec(text)?.[1];
+  if (first === undefined) {
+    return undefined;
+  }
+
+  if (first === "[") {
+    return "list";
+  }
+
+  return `"'\``.includes(first) ? "string" : undefined;
+}
+
+/**
+ * A selector that is a name (`selector: LANGUAGES`) becomes the languages key with the name, wrapped in a list when
+ * its same-file declaration is a string; undefined when the name is not a plain language list or string
+ */
+function selectorFromName({
+  unit,
+  property,
+  value,
+  languagesKey
+}: Pick<OptionSite, "unit" | "property" | "value"> & { languagesKey: string | undefined }) {
+  const name = identifierName(value);
+  const shape =
+    name === undefined
+      ? undefined
+      : declaredShape({
+          text: unit.text,
+          name
+        });
+  if (name === undefined || languagesKey === undefined || shape === undefined) {
+    return false;
+  }
+
+  unit.magic.overwrite(property.start, property.end, `${languagesKey}: ${shape === "list" ? name : `[${name}]`}`);
+  return true;
+}
+
 /**
  * A document selector (a string, `{ language }`, `{ pattern }` or an array of those) becomes the row's two keys, a
  * list of language ids and a list of file patterns; the original key goes. Anything not a literal stays and is
@@ -177,6 +217,17 @@ function selectorProperties(item: AstNode) {
  */
 function transformSelector({ unit, context, property, value, spec, existingKeys }: OptionSite) {
   const { languages: languagesKey, patterns: patternsKey } = spec;
+  if (
+    selectorFromName({
+      unit,
+      property,
+      value,
+      languagesKey
+    })
+  ) {
+    return;
+  }
+
   const split = splitSelector(value);
   if (!split) {
     context.report.add({

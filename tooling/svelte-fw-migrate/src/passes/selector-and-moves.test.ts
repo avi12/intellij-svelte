@@ -132,6 +132,17 @@ describe("selector transform and nested config key moves", () => {
     assert.deepEqual(changes, []);
   });
 
+  it("follows a selector that is a name to its same-file declaration", () => {
+    const { findings } = runOn({
+      "src/entrypoints/f.provider.ts": `const LANGUAGES = ["svelte", "html"];
+${provider("LANGUAGES")}`,
+      "src/entrypoints/g.provider.ts": `const ONE = "svelte";\n${provider("ONE")}`
+    });
+    assert.deepEqual(findings, []);
+    assert.match(read("src/entrypoints/f.provider.ts"), /languages: LANGUAGES,\n/u);
+    assert.match(read("src/entrypoints/g.provider.ts"), /languages: \[ONE\],\n/u);
+  });
+
   it("leaves a non-literal selector alone and reports it with its line", () => {
     const { findings } = runOn({
       "src/entrypoints/d.provider.ts": provider("SELECTOR"),
