@@ -41,9 +41,10 @@ fn probe(path: &str) -> VideoInfo {
         "default=noprint_wrappers=1",
         path,
     ];
-    let text = tool("ffprobe", &arguments)
-        .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
-        .unwrap_or_default();
+    let text = match tool("ffprobe", &arguments) {
+        Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
+        Err(_) => String::new(),
+    };
     let mut info = VideoInfo::default();
     for line in text.lines() {
         let Some((key, value)) = line.split_once('=') else {
