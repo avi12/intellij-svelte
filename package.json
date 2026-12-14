@@ -231,7 +231,7 @@
     "eslint-plugin-svelte": "3.24.1",
     "fallow": "3.54.0",
     "globals": "^17.15.0",
-    "lint-config": "github:avi12/lint-config#v0.14.1",
+    "lint-config": "github:avi12/lint-config#v0.15.1",
     "lint-staged": "^17.7.0",
     "magic-string": "^1.4.5",
     "mdn-data": "2.27.1",
