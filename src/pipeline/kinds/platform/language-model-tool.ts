@@ -102,7 +102,7 @@ interface PlannedLanguageModelTool {
 }
 
 /** The plugin that declares the IDE's MCP server and its tools point. */
-export const MCP_SERVER_PLUGIN = "com.intellij.mcpServer";
+const MCP_SERVER_PLUGIN = "com.intellij.mcpServer";
 const MCP_SERVER_NAMESPACE = "com.intellij.mcpServer";
 /** The host's `McpToolsProvider`, which lists every tool from the properties and asks the app's `run`. */
 const TOOLS_PROVIDER_CLASS = hostClass("mcp.HostMcpToolsProvider");
