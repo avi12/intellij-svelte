@@ -15,6 +15,8 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.editor.svelte`          | An editor tab: `defineEditor({ title, filePatterns, placement })`; the component gets the `document` prop                                                            |
 | `background.ts`                 | Runs when a project opens: `export const background = defineBackground(() => {})`                                                                                    |
 | `error-reporter.ts`             | The IDE's Report button for errors of this plugin: `defineErrorReporter({ submit })`                                                                                 |
+| `uri-handler.ts`                | The plugin's `jetbrains://<ide>/<plugin id>/...` links, each as a `URL`: `defineUriHandler({ run(url) {} })`                                                         |
+| `<name>.language-model-tool.ts` | A tool the IDE's MCP server offers agents, input typed by one zod schema: `defineLanguageModelTool({ description, inputSchema, run })`                               |
 | `<name>.diagnostics.ts`         | Problems underlined in the editor, with fixes: `defineDiagnostics({ filePatterns, run })`                                                                            |
 | `<name>.highlighting.ts`        | Semantic highlighting in colour-scheme styles: `defineHighlighting({ filePatterns, styles, run })`                                                                   |
 | `<name>.inlays.ts`              | Small pictures inside a line: `defineInlays({ filePatterns, run })`                                                                                                  |
