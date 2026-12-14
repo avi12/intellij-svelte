@@ -1,4 +1,4 @@
-// The per-platform packages of a release: `intellij-svelte-<platform>-<arch>`, optional dependencies that hold what only
+// The per-platform packages of a release: `@intellij-svelte/<platform>-<arch>`, optional dependencies that hold what only
 // the machine that develops runs (the toolchain addon and the dev servers), so installing needs no cargo.
 
 import { existsSync } from "node:fs";
@@ -7,6 +7,9 @@ import path from "node:path";
 
 import { hostTarget } from "#src/native-addon/platform.js";
 
+/** The npm scope of the platform packages, which keeps them out of the way of the framework itself. */
+export const PLATFORM_PACKAGE_SCOPE = "@intellij-svelte";
+
 /** The folder of a platform package that holds its programs and addons. */
 export const PLATFORM_PACKAGE_FOLDER = "bin";
 
@@ -14,10 +17,10 @@ export const PLATFORM_PACKAGE_FOLDER = "bin";
  * The name of the package that holds one target's files.
  *
  * @example
- *   platformPackageName("linux-arm64"); // "intellij-svelte-linux-arm64"
+ *   platformPackageName("linux-arm64"); // "@intellij-svelte/linux-arm64"
  */
 export function platformPackageName(target: string) {
-  return `intellij-svelte-${target}`;
+  return `${PLATFORM_PACKAGE_SCOPE}/${target}`;
 }
 
 /**

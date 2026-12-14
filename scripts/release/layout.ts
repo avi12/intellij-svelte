@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { Binary, WORKSPACE } from "#src/dev/native/processes/binary.js";
-import { platformPackageName } from "#src/native-addon/building/prebuilt.js";
 import {
   Addon,
   ADDON_TARGETS,
@@ -70,6 +69,6 @@ export function releaseFiles(version: string) {
           target
         })}`
     ),
-    `${TARBALL_DIRECTORY}/${platformPackageName(target)}-${version}.tgz`
+    `${TARBALL_DIRECTORY}/intellij-svelte-${target}-${version}.tgz`
   ]);
 }

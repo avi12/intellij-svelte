@@ -3,7 +3,7 @@ import { chmodSync, copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:
 import path from "node:path";
 
 import { WORKSPACE } from "#src/dev/native/processes/binary.js";
-// Packs `intellij-svelte-<target>` from the files CI built, one folder per target:
+// Packs `@intellij-svelte/<target>` from the files CI built, one folder per target:
 // node scripts/release/platform-packages.ts <folder>
 // It runs on Linux in CI, since a tarball packed on Windows loses the programs' executable bit.
 import { NodePlatform } from "#src/lib/node-platform.js";
