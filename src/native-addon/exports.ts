@@ -96,13 +96,13 @@ function addonFunction<Signature>(name: string) {
   return z.custom<Signature>(value => typeof value === "function", `${name} is not a function`);
 }
 
-/** What a loaded addon must export; the check runs on every load, so a stale or foreign library fails by name. */
 /** What the addon's sniffer says of a file: its MIME type, and the extension its content should have when its name disagrees. */
-export interface SniffedMedia {
+interface SniffedMedia {
   mime: string;
   expectedExtension?: string | null;
 }
 
+/** What a loaded addon must export; the check runs on every load, so a stale or foreign library fails by name. */
 const addonExportsSchema = z.looseObject({
   addonVersion: addonFunction<() => string>("addonVersion"),
   cssRegistry: addonFunction<() => string>("cssRegistry"),

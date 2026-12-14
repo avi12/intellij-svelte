@@ -1,4 +1,4 @@
-import { runtimeAddon } from "#src/native-addon/current.js";
+import { imageSize } from "#src/native-addon/sniff.js";
 
 const BYTES_PER_PIXEL = 4;
 let lastImage = 0;
@@ -51,7 +51,7 @@ export class ImageBitmap {
  */
 export async function createImageBitmap(source: Blob) {
   const bytes = Buffer.from(await source.arrayBuffer());
-  const size = runtimeAddon().imageSize?.(bytes);
+  const size = imageSize(bytes);
   if (!size) {
     throw new DOMException(
       "createImageBitmap reads PNG, JPEG, GIF, BMP, WebP, ICO and sized SVG files; this one has no size in its " +
