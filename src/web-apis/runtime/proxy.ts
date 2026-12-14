@@ -1,6 +1,6 @@
 import { ideLink } from "#src/ide/connection.js";
 import type { HostProxy } from "#src/protocol/areas/web/runtime/runtime.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { RuntimeMessageType } from "#src/protocol/areas/web/runtime/runtime.js";
 
 import { LevelOfControl, ProxyMode } from "./enums.ts";
 import type { ProxyScheme } from "./enums.ts";
@@ -63,7 +63,7 @@ export const proxy = {
      *   const { value, levelOfControl } = await proxy.settings.get({});
      */
     async get(_details: Record<never, never> = {}) {
-      const value = toConfig(await ideLink().sendMessage(MessageType.READ_PROXY));
+      const value = toConfig(await ideLink().sendMessage(RuntimeMessageType.READ_PROXY));
       return {
         value,
         levelOfControl: LevelOfControl.NOT_CONTROLLABLE

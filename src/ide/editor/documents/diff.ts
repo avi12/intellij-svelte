@@ -1,6 +1,6 @@
 import { ideLink } from "#src/ide/connection.js";
 import type { DiffRequest, MergeRequest } from "#src/protocol/areas/editor/diff.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { DiffMessageType } from "#src/protocol/areas/editor/diff.js";
 
 /**
  * Opens the IDE's diff viewer on two texts or files.
@@ -9,7 +9,7 @@ import { MessageType } from "#src/protocol/names/message-type.js";
  *   await showDiff({ original: before, modified: { path: "/project/a.json" }, fileName: "a.json" });
  */
 export async function showDiff(request: DiffRequest) {
-  await ideLink().sendMessage(MessageType.SHOW_DIFF, request);
+  await ideLink().sendMessage(DiffMessageType.SHOW_DIFF, request);
 }
 
 /**
@@ -21,6 +21,6 @@ export async function showDiff(request: DiffRequest) {
  *   if (merged !== null) save(merged);
  */
 export async function showMerge(request: MergeRequest) {
-  const { result } = await ideLink().sendMessage(MessageType.SHOW_MERGE, request);
+  const { result } = await ideLink().sendMessage(DiffMessageType.SHOW_MERGE, request);
   return result;
 }

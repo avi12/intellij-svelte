@@ -1,6 +1,6 @@
 import { ideLink } from "#src/ide/connection.js";
 import { MediaSourceKind } from "#src/protocol/areas/web/runtime/media.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { MediaMessageType } from "#src/protocol/areas/web/runtime/media.js";
 import { MediaStreamTrackKind } from "#src/web-apis/media/enums.js";
 import { mediaError, MediaErrorName } from "#src/web-apis/media/errors.js";
 
@@ -10,7 +10,7 @@ const CHOOSER_TITLE = "Share Your Screen";
 
 /** Asks the user which screen or IDE window to share; the choice is the permission, as in a browser. */
 export async function openDisplayTrack() {
-  const source = await ideLink().sendMessage(MessageType.CHOOSE_MEDIA_SOURCE, {
+  const source = await ideLink().sendMessage(MediaMessageType.CHOOSE_MEDIA_SOURCE, {
     kind: MediaSourceKind.DISPLAY,
     title: CHOOSER_TITLE
   });

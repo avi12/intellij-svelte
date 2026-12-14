@@ -1,5 +1,5 @@
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { WorkspaceMessageType } from "#src/protocol/areas/editor/workspace.js";
 
 const REGULAR = "Regular";
 
@@ -25,7 +25,7 @@ export interface FontQueryOptions {
  *   const hasFiraCode = fonts.some(({ family }) => family === "Fira Code");
  */
 export async function queryLocalFonts({ postscriptNames }: FontQueryOptions = {}) {
-  const fonts = await ideLink().sendMessage(MessageType.LIST_FONTS);
+  const fonts = await ideLink().sendMessage(WorkspaceMessageType.LIST_FONTS);
   const wanted = postscriptNames && new Set(postscriptNames);
   return fonts
     .filter(({ postscriptName }) => wanted?.has(postscriptName) ?? true)

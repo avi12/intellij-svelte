@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { CanvasMessageType } from "#src/protocol/areas/ui/canvas.js";
 
 import type { FakeAreaContext } from "./context.ts";
 
@@ -22,7 +22,7 @@ export function canvasFake({ host }: FakeAreaContext) {
     isOpaque: boolean;
     pixels: Uint8Array;
   }[] = [];
-  host.onMessage(MessageType.PRESENT_CANVAS_FRAME, ({ data }) => {
+  host.onMessage(CanvasMessageType.PRESENT_CANVAS_FRAME, ({ data }) => {
     const { id, path, width, height, half, isOpaque } = data;
     const length = width * height * BYTES_PER_PIXEL;
     // Read before answering, as the host does: the next frame may overwrite this half afterwards
@@ -34,13 +34,13 @@ export function canvasFake({ host }: FakeAreaContext) {
       pixels: new Uint8Array(readFileSync(path).subarray(half * length, (half + 1) * length))
     });
   });
-  host.onMessage(MessageType.DRAW_CANVAS, ({ data }) => {
+  host.onMessage(CanvasMessageType.DRAW_CANVAS, ({ data }) => {
     canvasBatches.push(data.commands);
   });
-  host.onMessage(MessageType.COPY_CANVAS, ({ data }) => {
+  host.onMessage(CanvasMessageType.COPY_CANVAS, ({ data }) => {
     canvasCopies.push(data);
   });
-  host.onMessage(MessageType.MEASURE_CANVAS_TEXT, ({ data }) => {
+  host.onMessage(CanvasMessageType.MEASURE_CANVAS_TEXT, ({ data }) => {
     textMeasurements.push(data.text);
     return {
       width: data.text.length,
@@ -57,7 +57,7 @@ export function canvasFake({ host }: FakeAreaContext) {
       ideographicBaseline: 0
     };
   });
-  host.onMessage(MessageType.READ_CANVAS_PIXELS, ({ data }) => ({
+  host.onMessage(CanvasMessageType.READ_CANVAS_PIXELS, ({ data }) => ({
     data: Buffer.alloc(data.width * data.height * BYTES_PER_PIXEL, 1).toString("base64")
   }));
 

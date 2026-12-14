@@ -1,13 +1,13 @@
 import { ideLink } from "#src/ide/connection.js";
 import type { HostWindow, TabsSnapshot } from "#src/protocol/areas/web/windows/tabs.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { TabsMessageType } from "#src/protocol/areas/web/windows/tabs.js";
 
 import { WindowType } from "./enums.ts";
 import type { Tab, Window, WindowQueryOptions } from "./types.ts";
 
 /** Every window and tab as the IDE has them now. */
 export function readSnapshot() {
-  return ideLink().sendMessage(MessageType.READ_TABS);
+  return ideLink().sendMessage(TabsMessageType.READ_TABS);
 }
 
 /** A window's tabs, each naming its window. */

@@ -7,8 +7,8 @@ import { z } from "zod";
 import { connectIde } from "#src/ide/connection.js";
 import type { Frame } from "#src/messaging/frame.js";
 import type { PropertyValue } from "#src/protocol/areas/platform/properties.js";
+import { PropertiesMessageType } from "#src/protocol/areas/platform/properties.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 import { localStorage, projectStorage, sessionStorage, StorageScope } from "#src/web-apis/storage/storage.js";
 
@@ -23,7 +23,7 @@ function startFakeHost() {
   const [hostEnd, pluginEnd] = MemoryEnd.pair<Frame>();
   const host = createIdeLink({ transport: hostEnd });
   const writes: PropertyValue[] = [];
-  host.onMessage(MessageType.WRITE_PROPERTY, ({ data }) => {
+  host.onMessage(PropertiesMessageType.WRITE_PROPERTY, ({ data }) => {
     writes.push(data);
   });
   connectIde(

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { configSchema } from "#src/entrypoints/options.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import { spellingKind } from "#src/pipeline/kinds/language/spelling.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { SpellingMessageType } from "#src/protocol/areas/language/insight/spelling.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { spellingFeature } from "./spelling.ts";
@@ -64,7 +64,7 @@ test("spellingRanges answers the provider's stretches, with defaults filled in",
       })
     ]
   });
-  assert.deepEqual(await ide.host.sendMessage(MessageType.SPELLING_RANGES, DOCUMENT), {
+  assert.deepEqual(await ide.host.sendMessage(SpellingMessageType.SPELLING_RANGES, DOCUMENT), {
     check: null,
     ignore: [
       {
@@ -77,7 +77,7 @@ test("spellingRanges answers the provider's stretches, with defaults filled in",
   console.error = () => undefined;
   try {
     assert.deepEqual(
-      await ide.host.sendMessage(MessageType.SPELLING_RANGES, {
+      await ide.host.sendMessage(SpellingMessageType.SPELLING_RANGES, {
         ...DOCUMENT,
         provider: "broken"
       }),

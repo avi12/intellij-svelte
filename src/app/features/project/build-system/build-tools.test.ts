@@ -6,8 +6,10 @@ import { liveFixture } from "#src/dev/server/live/live-fixture.js";
 import { openDevelopmentSession, runPluginInDevelopment } from "#src/dev/server/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import type { BuildToolOptions } from "#src/pipeline/kinds/project/build-tool.js";
+import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
+import { BuildToolMessageType } from "#src/protocol/areas/project/build-tool.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
+import { PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
 import { buildToolsFeature } from "./build-tools.ts";
@@ -17,8 +19,8 @@ test("build tools added, edited and removed apply to a development run", async (
   const host = createIdeLink({ transport: hostEnd });
   const announced: string[][] = [];
   const reloaded: string[] = [];
-  host.onMessage(MessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
-  host.onMessage(MessageType.SET_BUILD_TOOLS, ({ data }) => {
+  host.onMessage(SessionMessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
+  host.onMessage(BuildToolMessageType.SET_BUILD_TOOLS, ({ data }) => {
     announced.push(data.tools.map(({ name }) => name));
   });
   openDevelopmentSession({
@@ -49,7 +51,7 @@ test("build tools added, edited and removed apply to a development run", async (
     just: tool("Just")
   });
   assert.deepEqual(announced.at(-1), ["GNU Make", "Just"]);
-  await host.sendMessage(MessageType.RELOAD_BUILD_TOOL, {
+  await host.sendMessage(BuildToolMessageType.RELOAD_BUILD_TOOL, {
     provider: "make",
     projectPath: "/p",
     isExplicit: true

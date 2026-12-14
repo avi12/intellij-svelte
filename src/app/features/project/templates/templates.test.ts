@@ -7,8 +7,12 @@ import { liveFixture } from "#src/dev/server/live/live-fixture.js";
 import { openDevelopmentSession, runPluginInDevelopment } from "#src/dev/server/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import type { TemplateOptions } from "#src/pipeline/kinds/project/template.js";
+import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
+import { TemplatesMessageType } from "#src/protocol/areas/project/templates.js";
+import { ActionsMessageType } from "#src/protocol/areas/ui/actions.js";
+import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
+import { PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import { OpKind } from "#src/protocol/names/ops.js";
 import { Tag } from "#src/protocol/names/tag.js";
 import { MemoryEnd } from "#src/transport/memory.js";
@@ -39,11 +43,11 @@ test("templates added, edited and removed apply to a development run without res
     error: string | null;
   }[] = [];
   let dialogs = 0;
-  host.onMessage(MessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
-  host.onMessage(MessageType.COMMIT, ({ data }) => {
+  host.onMessage(SessionMessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
+  host.onMessage(RenderingMessageType.COMMIT, ({ data }) => {
     dialogs += data.ops.filter(operation => operation.op === OpKind.CREATE && operation.tag === Tag.DIALOG).length;
   });
-  host.onMessage(MessageType.TEMPLATE_STATE, ({ data }) => {
+  host.onMessage(TemplatesMessageType.TEMPLATE_STATE, ({ data }) => {
     states.push(data);
   });
   openDevelopmentSession({
@@ -52,7 +56,7 @@ test("templates added, edited and removed apply to a development run without res
   });
 
   function generate(name: string) {
-    return host.sendMessage(MessageType.GENERATE_TEMPLATE, {
+    return host.sendMessage(TemplatesMessageType.GENERATE_TEMPLATE, {
       template: name,
       directory: "/new"
     });
@@ -70,7 +74,7 @@ test("templates added, edited and removed apply to a development run without res
       )
     ]
   });
-  await host.sendMessage(MessageType.SURFACE_OPENED, { surface: "projecttemplate:app" });
+  await host.sendMessage(RenderingMessageType.SURFACE_OPENED, { surface: "projecttemplate:app" });
   await delay(0);
   assert.deepEqual(states.at(-1), {
     template: "app",
@@ -117,7 +121,7 @@ test("templates added, edited and removed apply to a development run without res
     ]
   });
   await assert.rejects(generate("app"));
-  await host.sendMessage(MessageType.ACTION_PERFORMED, {
+  await host.sendMessage(ActionsMessageType.ACTION_PERFORMED, {
     actionId: "id.new.store",
     context: {
       path: import.meta.dirname,
@@ -134,7 +138,7 @@ test("templates added, edited and removed apply to a development run without res
   // And removed again
   await runPluginInDevelopment({});
   await assert.rejects(
-    host.sendMessage(MessageType.ACTION_PERFORMED, {
+    host.sendMessage(ActionsMessageType.ACTION_PERFORMED, {
       actionId: "id.new.store",
       context: {
         path: null,

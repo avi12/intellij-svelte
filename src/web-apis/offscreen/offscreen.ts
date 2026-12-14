@@ -3,7 +3,7 @@
 import type { WebViewPermission } from "#src/components/widget/props/display.js";
 import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { OffscreenMessageType } from "#src/protocol/areas/web/windows/offscreen.js";
 
 import { OffscreenReason } from "./enums.ts";
 import { setDocumentOpen } from "./messaging.ts";
@@ -61,7 +61,7 @@ export const offscreen = {
       allow: typeof allow === "string" ? [allow] : [...allow]
     };
     function load() {
-      return ideLink().sendMessage(MessageType.OPEN_OFFSCREEN_DOCUMENT, request);
+      return ideLink().sendMessage(OffscreenMessageType.OPEN_OFFSCREEN_DOCUMENT, request);
     }
 
     const stopWatching = reloadOnEdit({
@@ -76,7 +76,7 @@ export const offscreen = {
       letGo();
       stopWatching();
       setDocumentOpen(false);
-      ideLink().notify(MessageType.CLOSE_OFFSCREEN_DOCUMENT);
+      ideLink().notify(OffscreenMessageType.CLOSE_OFFSCREEN_DOCUMENT);
     };
     setDocumentOpen(true);
     const { failure } = await load();

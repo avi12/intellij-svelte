@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { highlightingFeature } from "#src/app/features/language/highlighting.js";
 import { configSchema } from "#src/entrypoints/options.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { HighlightingMessageType } from "#src/protocol/areas/language/insight/highlighting.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 import { FontStyle } from "#src/theme/types.js";
 
@@ -154,7 +154,7 @@ test("the feature answers the host with the stretches a provider paints", async 
     text: "x done",
     version: 1
   };
-  assert.deepEqual(await ide.host.sendMessage(MessageType.HIGHLIGHTING, document), [
+  assert.deepEqual(await ide.host.sendMessage(HighlightingMessageType.HIGHLIGHTING, document), [
     {
       start: 0,
       end: 1,
@@ -167,14 +167,14 @@ test("the feature answers the host with the stretches a provider paints", async 
     }
   ]);
   assert.deepEqual(
-    await ide.host.sendMessage(MessageType.HIGHLIGHTING, {
+    await ide.host.sendMessage(HighlightingMessageType.HIGHLIGHTING, {
       ...document,
       provider: "quiet"
     }),
     []
   );
   assert.deepEqual(
-    await ide.host.sendMessage(MessageType.HIGHLIGHTING, {
+    await ide.host.sendMessage(HighlightingMessageType.HIGHLIGHTING, {
       ...document,
       provider: "typo"
     }),

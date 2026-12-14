@@ -3,8 +3,9 @@ import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
 import type { Frame } from "#src/messaging/frame.js";
+import { CustomEditorsMessageType } from "#src/protocol/areas/editor/custom-editors.js";
 import { embedSurfaceId } from "#src/protocol/areas/editor/embeds.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
 import { createReplayTransport } from "./replay-transport.ts";
@@ -31,7 +32,7 @@ test("a second run is told of the open tool windows, and of no embed of the run 
   for (const [id, surface] of opened.entries()) {
     ideEnd.send({
       id,
-      type: MessageType.SURFACE_OPENED,
+      type: RenderingMessageType.SURFACE_OPENED,
       data: {
         surface
       },
@@ -48,7 +49,7 @@ test("a second run is told of the open tool windows, and of no embed of the run 
   await delay(0);
   assert.equal(second.length, 1);
   assert.partialDeepStrictEqual(second[0], {
-    type: MessageType.SURFACE_OPENED,
+    type: RenderingMessageType.SURFACE_OPENED,
     data: {
       surface: "Todo"
     }
@@ -65,14 +66,14 @@ test("a second run is told which file each open editor tab shows, before the tab
   const surface = "editor:table:1";
   const said = [
     {
-      type: MessageType.CUSTOM_EDITOR_FILE,
+      type: CustomEditorsMessageType.CUSTOM_EDITOR_FILE,
       data: {
         surface,
         path: "/a.csv"
       }
     },
     {
-      type: MessageType.SURFACE_OPENED,
+      type: RenderingMessageType.SURFACE_OPENED,
       data: {
         surface
       }

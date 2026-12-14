@@ -1,7 +1,7 @@
 import { ideLink } from "#src/ide/connection.js";
 import { SyntaxView } from "#src/protocol/areas/editor/syntax-tree.js";
+import { SyntaxTreeMessageType } from "#src/protocol/areas/editor/syntax-tree.js";
 import type { TextRange } from "#src/protocol/areas/language/document/language-document.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 
 /**
  * The syntax tree the IDE parsed a file into, with the text as it is typed: a `grammar` language's rules and
@@ -14,7 +14,7 @@ import { MessageType } from "#src/protocol/names/message-type.js";
  *   const functions = tree?.children.filter(node => node.type === "function") ?? [];
  */
 export function readSyntaxTree(path: string) {
-  return ideLink().sendMessage(MessageType.READ_SYNTAX_TREE, {
+  return ideLink().sendMessage(SyntaxTreeMessageType.READ_SYNTAX_TREE, {
     path,
     view: SyntaxView.PSI
   });
@@ -32,7 +32,7 @@ export function readSyntaxTree(path: string) {
  *   const methods = tree ? querySelectorAll({ node: tree, selector: "UClass > UMethod" }) : [];
  */
 export function readUastTree(path: string) {
-  return ideLink().sendMessage(MessageType.READ_SYNTAX_TREE, {
+  return ideLink().sendMessage(SyntaxTreeMessageType.READ_SYNTAX_TREE, {
     path,
     view: SyntaxView.UAST
   });

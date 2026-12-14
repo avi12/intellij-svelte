@@ -2,7 +2,7 @@ import { nextAudioId } from "#src/audio/audio-id.js";
 import { ideLink } from "#src/ide/connection.js";
 import { AudioInputFailure } from "#src/protocol/areas/platform/audio.js";
 import type { AudioFailure, AudioInputEvent } from "#src/protocol/areas/platform/audio.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { AudioMessageType } from "#src/protocol/areas/platform/audio.js";
 import { MediaStreamTrackKind } from "#src/web-apis/media/enums.js";
 import { mediaError, MediaErrorName } from "#src/web-apis/media/errors.js";
 
@@ -52,7 +52,7 @@ export async function openMicrophone({
   const early: AudioInputEvent[] = [];
   live.set(audioId, { hear: event => early.push(event) });
   try {
-    const { failure } = await ideLink().sendMessage(MessageType.OPEN_AUDIO_INPUT, {
+    const { failure } = await ideLink().sendMessage(AudioMessageType.OPEN_AUDIO_INPUT, {
       audioId,
       sampleRate,
       deviceId
@@ -81,7 +81,7 @@ export async function openMicrophone({
     },
     release() {
       live.delete(audioId);
-      ideLink().notify(MessageType.CLOSE_AUDIO, { audioId });
+      ideLink().notify(AudioMessageType.CLOSE_AUDIO, { audioId });
     }
   });
   let frames = 0;

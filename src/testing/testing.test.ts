@@ -4,7 +4,9 @@ import { test } from "node:test";
 import Counter from "#src/app/fixtures/Counter.svelte";
 import { readThemeColors } from "#src/ide/project/workspace/workspace.js";
 import { FixScope } from "#src/protocol/areas/language/insight/diagnostics.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { SecretsMessageType } from "#src/protocol/areas/platform/secrets.js";
+import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
+import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 import { credentials } from "#src/web-apis/storage/services/credentials.js";
 
 import { createFakeIde } from "./fake-ide.ts";
@@ -71,9 +73,9 @@ test("the fake IDE records the messages and the commits of a tool window it open
     }
   });
   await ide.openSurface("main");
-  assert.equal(ide.messages[0]?.type, MessageType.HELLO);
+  assert.equal(ide.messages[0]?.type, SessionMessageType.HELLO);
   assert.ok(ide.ops.length > 0);
-  assert.equal(ide.sent(MessageType.COMMIT).length, ide.commits.length);
+  assert.equal(ide.sent(RenderingMessageType.COMMIT).length, ide.commits.length);
   await ide.stop();
 });
 
@@ -192,7 +194,7 @@ test("runProvider answers the host calls a provider makes, and names one nobody 
       version: 2
     },
     answers: {
-      [MessageType.READ_SECRET]: () => "abc"
+      [SecretsMessageType.READ_SECRET]: () => "abc"
     }
   });
   assert.equal(answered[0]?.message, "token abc");

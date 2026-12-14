@@ -5,24 +5,26 @@ import { runPlugin } from "#src/app/run-plugin.js";
 import type { Frame } from "#src/messaging/frame.js";
 import { ThemeColorKey } from "#src/protocol/areas/editor/workspace.js";
 import type { ThemeColors } from "#src/protocol/areas/editor/workspace.js";
+import { WorkspaceMessageType } from "#src/protocol/areas/editor/workspace.js";
+import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
+import { PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import { MESSAGE_SCHEMAS } from "#src/protocol/schemas/schemas.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
 import { readThemeColors, resolveReferences, sendKeys } from "./workspace.ts";
 
-const colorsSchema = MESSAGE_SCHEMAS[MessageType.READ_THEME_COLORS].returns;
+const colorsSchema = MESSAGE_SCHEMAS[WorkspaceMessageType.READ_THEME_COLORS].returns;
 const COLORS = colorsSchema.parse(Object.fromEntries(Object.values(ThemeColorKey).map(key => [key, "#2b2d30"])));
 
 async function startFakeHost(colors: ThemeColors = COLORS) {
   const [hostEnd, pluginEnd] = MemoryEnd.pair<Frame>();
   const host = createIdeLink({ transport: hostEnd });
   const typed: string[][] = [];
-  host.onMessage(MessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
-  host.onMessage(MessageType.READ_THEME_COLORS, () => colors);
-  host.onMessage(MessageType.RESOLVE_REFERENCES, ({ data }) => [`${data.path}.dependency`]);
-  host.onMessage(MessageType.SEND_KEYS, ({ data }) => {
+  host.onMessage(SessionMessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
+  host.onMessage(WorkspaceMessageType.READ_THEME_COLORS, () => colors);
+  host.onMessage(WorkspaceMessageType.RESOLVE_REFERENCES, ({ data }) => [`${data.path}.dependency`]);
+  host.onMessage(WorkspaceMessageType.SEND_KEYS, ({ data }) => {
     typed.push(data.keys);
   });
   const stop = await runPlugin({

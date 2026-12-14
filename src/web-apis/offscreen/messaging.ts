@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { OffscreenMessageType } from "#src/protocol/areas/web/windows/offscreen.js";
 
 const NO_RECEIVER = "Could not establish connection. Receiving end does not exist.";
 
@@ -55,7 +55,7 @@ export const onMessage = {
 };
 
 function post(message: unknown) {
-  ideLink().notify(MessageType.POST_OFFSCREEN_MESSAGE, {
+  ideLink().notify(OffscreenMessageType.POST_OFFSCREEN_MESSAGE, {
     message: z.json().parse(JSON.parse(JSON.stringify(message)))
   });
 }

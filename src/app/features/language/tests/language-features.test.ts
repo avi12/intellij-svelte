@@ -6,7 +6,11 @@ import { hoverFeature } from "#src/app/features/language/hover.js";
 import { intentionsFeature } from "#src/app/features/language/intentions.js";
 import { inlaysFeature } from "#src/app/features/language/markers/inlays.js";
 import { referencesFeature } from "#src/app/features/language/references.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { IntentionsMessageType } from "#src/protocol/areas/language/completion/intentions.js";
+import { DiagnosticsMessageType } from "#src/protocol/areas/language/insight/diagnostics.js";
+import { HoverMessageType } from "#src/protocol/areas/language/insight/hover.js";
+import { InlaysMessageType } from "#src/protocol/areas/language/insight/inlays.js";
+import { ReferencesMessageType } from "#src/protocol/areas/language/insight/references.js";
 
 import { DOCUMENT, PROVIDER, startFakeHost } from "./fixtures.ts";
 
@@ -46,7 +50,7 @@ test("diagnose runs the named provider with the document and returns its problem
       }
     })
   ]);
-  const diagnostics = await host.sendMessage(MessageType.DIAGNOSE, {
+  const diagnostics = await host.sendMessage(DiagnosticsMessageType.DIAGNOSE, {
     provider: PROVIDER,
     ...DOCUMENT
   });
@@ -108,7 +112,7 @@ test("inlays fills in the size, and references a target that is a whole file, a 
     provider: PROVIDER,
     ...DOCUMENT
   };
-  assert.deepEqual(await host.sendMessage(MessageType.INLAYS, request), [
+  assert.deepEqual(await host.sendMessage(InlaysMessageType.INLAYS, request), [
     {
       offset: 4,
       image: {
@@ -122,7 +126,7 @@ test("inlays fills in the size, and references a target that is a whole file, a 
       }
     }
   ]);
-  assert.deepEqual(await host.sendMessage(MessageType.REFERENCES, request), [
+  assert.deepEqual(await host.sendMessage(ReferencesMessageType.REFERENCES, request), [
     {
       start: 4,
       end: 9,
@@ -170,14 +174,14 @@ test("hover returns the provider's documentation, and null when it has none", as
     ...DOCUMENT
   };
   assert.equal(
-    await host.sendMessage(MessageType.HOVER, {
+    await host.sendMessage(HoverMessageType.HOVER, {
       ...request,
       offset: 1
     }),
     null
   );
   assert.deepEqual(
-    await host.sendMessage(MessageType.HOVER, {
+    await host.sendMessage(HoverMessageType.HOVER, {
       ...request,
       offset: 5
     }),
@@ -217,14 +221,14 @@ test("intentions return the provider's actions for the caret, and nothing when i
     ...DOCUMENT
   };
   assert.deepEqual(
-    await host.sendMessage(MessageType.INTENTIONS, {
+    await host.sendMessage(IntentionsMessageType.INTENTIONS, {
       ...request,
       offset: 0
     }),
     []
   );
   assert.deepEqual(
-    await host.sendMessage(MessageType.INTENTIONS, {
+    await host.sendMessage(IntentionsMessageType.INTENTIONS, {
       ...request,
       offset: 5
     }),

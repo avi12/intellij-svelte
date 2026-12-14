@@ -7,7 +7,7 @@ import { commitSchema, OpKind } from "#src/protocol/names/ops.js";
 import assert from "node:assert/strict";
 import { createAdoptingTransport } from "#src/dev/state/wire-ids.js";
 import { createOpsHost } from "#src/renderer/ops-host.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 import { jsonSchema } from "#src/messaging/json.js";
 import { z } from "zod";
 import { flushSync } from "svelte";
@@ -147,7 +147,7 @@ export const host = createOpsHost({
   send: commit =>
     adopting.transport.send({
       id: 0,
-      type: MessageType.COMMIT,
+      type: RenderingMessageType.COMMIT,
       data: jsonSchema.parse(commit)
     }),
   schedule: flush => queue.push(flush)
@@ -203,7 +203,7 @@ export function raise({ id, name, payload = {} }: { id: number; name: string; pa
   listener?.message(
     jsonSchema.parse({
       id: 1,
-      type: MessageType.EVENT,
+      type: RenderingMessageType.EVENT,
       data: {
         id,
         name,

@@ -1,5 +1,5 @@
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { PanelsMessageType } from "#src/protocol/areas/web/windows/panels.js";
 
 /** Which side panel: a tool window of the plugin (or of the IDE), in one project window. */
 export interface SidePanelTarget {
@@ -16,7 +16,7 @@ export interface SidePanelTarget {
  *   await sidePanel.open({ id: "Chat" });
  */
 async function open({ id, windowId }: SidePanelTarget) {
-  await ideLink().sendMessage(MessageType.OPEN_SIDE_PANEL, {
+  await ideLink().sendMessage(PanelsMessageType.OPEN_SIDE_PANEL, {
     id,
     windowId
   });
@@ -29,7 +29,7 @@ async function open({ id, windowId }: SidePanelTarget) {
  *   await sidePanel.close({ id: "Chat" });
  */
 async function close({ id, windowId }: SidePanelTarget) {
-  await ideLink().sendMessage(MessageType.CLOSE_SIDE_PANEL, {
+  await ideLink().sendMessage(PanelsMessageType.CLOSE_SIDE_PANEL, {
     id,
     windowId
   });
@@ -43,7 +43,7 @@ async function close({ id, windowId }: SidePanelTarget) {
  *   await sidePanel.setOptions({ id: "Chat", enabled: false });
  */
 async function setOptions(options: { readonly id: string; readonly enabled: boolean }) {
-  await ideLink().sendMessage(MessageType.SET_SIDE_PANEL_OPTIONS, options);
+  await ideLink().sendMessage(PanelsMessageType.SET_SIDE_PANEL_OPTIONS, options);
 }
 
 /**
@@ -53,7 +53,7 @@ async function setOptions(options: { readonly id: string; readonly enabled: bool
  *   const { enabled } = await sidePanel.getOptions({ id: "Chat" });
  */
 function getOptions({ id }: { readonly id: string }) {
-  return ideLink().sendMessage(MessageType.READ_SIDE_PANEL_OPTIONS, { id });
+  return ideLink().sendMessage(PanelsMessageType.READ_SIDE_PANEL_OPTIONS, { id });
 }
 
 /**

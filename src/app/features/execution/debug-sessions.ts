@@ -3,8 +3,9 @@
 
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import type { RunConfiguration } from "#src/pipeline/kinds/execution/run-definition.js";
+import { DebugMessageType } from "#src/protocol/areas/execution/debug.js";
+import { TerminalMessageType } from "#src/protocol/areas/ui/terminal.js";
 import type { IdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 import { commandLineOf } from "#src/terminal/command-line.js";
 
 import { answerReverseRequest, terminalEnvOf } from "./dap/reverse.ts";
@@ -76,7 +77,7 @@ function reverseHandlers({ state, sessionId }: { state: Debugging; sessionId: st
         throw new Error("an argument of runInTerminal holds a double quote, which a terminal tab cannot pass on");
       }
 
-      await linkOf(state).sendMessage(MessageType.CREATE_TERMINAL, {
+      await linkOf(state).sendMessage(TerminalMessageType.CREATE_TERMINAL, {
         name: title ?? command,
         commandLine: commandLineOf({
           command,
@@ -106,7 +107,7 @@ function reverseHandlers({ state, sessionId }: { state: Debugging; sessionId: st
       });
       const name = typeof configuration["name"] === "string" ? configuration["name"] : "Child session";
       try {
-        await linkOf(state).sendMessage(MessageType.START_CHILD_DEBUG_SESSION, {
+        await linkOf(state).sendMessage(DebugMessageType.START_CHILD_DEBUG_SESSION, {
           parentSessionId: sessionId,
           name,
           childToken
@@ -129,16 +130,16 @@ function openSession(sessionId: string) {
   });
   const session = createDebugSession({
     output: output =>
-      state.link?.notify(MessageType.DEBUG_OUTPUT, {
+      state.link?.notify(DebugMessageType.DEBUG_OUTPUT, {
         sessionId,
         ...output
       }),
     stopped: stop =>
-      state.link?.notify(MessageType.DEBUG_STOPPED, {
+      state.link?.notify(DebugMessageType.DEBUG_STOPPED, {
         sessionId,
         ...stop
       }),
-    continued: () => state.link?.notify(MessageType.DEBUG_CONTINUED, { sessionId }),
+    continued: () => state.link?.notify(DebugMessageType.DEBUG_CONTINUED, { sessionId }),
     answer: request =>
       answerReverseRequest({
         request,
@@ -151,7 +152,7 @@ function openSession(sessionId: string) {
       }
 
       state.children.delete(sessionId);
-      state.link?.notify(MessageType.DEBUG_ENDED, {
+      state.link?.notify(DebugMessageType.DEBUG_ENDED, {
         sessionId,
         exitCode
       });
@@ -180,7 +181,7 @@ export function attachDebugging({
   const state = debugging();
   state.link = link;
   const listeners = [
-    link.onMessage(MessageType.START_DEBUG_SESSION, async ({ data }) => {
+    link.onMessage(DebugMessageType.START_DEBUG_SESSION, async ({ data }) => {
       await connected;
       const { sessionId, type, options: stored, projectPath, breakpoints, childToken } = data;
       const child = childToken === undefined ? undefined : state.pendingChildren.get(childToken);
@@ -225,26 +226,26 @@ export function attachDebugging({
         throw error;
       }
     }),
-    link.onMessage(MessageType.SET_DEBUG_BREAKPOINTS, async ({ data: { sessionId, ...file } }) => ({
+    link.onMessage(DebugMessageType.SET_DEBUG_BREAKPOINTS, async ({ data: { sessionId, ...file } }) => ({
       breakpoints: await sessionOf(sessionId).setBreakpoints(file)
     })),
-    link.onMessage(MessageType.CONTROL_DEBUG_SESSION, async ({ data: { sessionId, ...control } }) => {
+    link.onMessage(DebugMessageType.CONTROL_DEBUG_SESSION, async ({ data: { sessionId, ...control } }) => {
       // A stop of a session that already ended is what was asked for
       await debugging().sessions.get(sessionId)?.control(control);
     }),
-    link.onMessage(MessageType.READ_DEBUG_FRAMES, async ({ data: { sessionId, threadId } }) => ({
+    link.onMessage(DebugMessageType.READ_DEBUG_FRAMES, async ({ data: { sessionId, threadId } }) => ({
       frames: await sessionOf(sessionId).frames(threadId)
     })),
-    link.onMessage(MessageType.READ_DEBUG_SCOPES, async ({ data: { sessionId, frameId } }) => ({
+    link.onMessage(DebugMessageType.READ_DEBUG_SCOPES, async ({ data: { sessionId, frameId } }) => ({
       scopes: await sessionOf(sessionId).scopes(frameId)
     })),
-    link.onMessage(MessageType.READ_DEBUG_VARIABLES, async ({ data: { sessionId, reference } }) => ({
+    link.onMessage(DebugMessageType.READ_DEBUG_VARIABLES, async ({ data: { sessionId, reference } }) => ({
       variables: await sessionOf(sessionId).variables(reference)
     })),
-    link.onMessage(MessageType.EVALUATE_IN_DEBUG_SESSION, ({ data: { sessionId, ...evaluation } }) =>
+    link.onMessage(DebugMessageType.EVALUATE_IN_DEBUG_SESSION, ({ data: { sessionId, ...evaluation } }) =>
       sessionOf(sessionId).evaluate(evaluation)
     ),
-    link.onMessage(MessageType.SET_DEBUG_VARIABLE, ({ data: { sessionId, ...change } }) =>
+    link.onMessage(DebugMessageType.SET_DEBUG_VARIABLE, ({ data: { sessionId, ...change } }) =>
       sessionOf(sessionId).setVariable(change)
     )
   ];

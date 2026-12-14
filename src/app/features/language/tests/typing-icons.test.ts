@@ -3,7 +3,8 @@ import test from "node:test";
 
 import { typingFeature } from "#src/app/features/language/editing/typing.js";
 import { iconProviderFeature } from "#src/app/features/language/markers/file-icons.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { TypingMessageType } from "#src/protocol/areas/language/completion/typing.js";
+import { FileIconsMessageType } from "#src/protocol/areas/language/document/file-icons.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 const TYPED = {
@@ -41,8 +42,8 @@ test("typed: the next keystroke aborts the one before, whose edits are dropped",
       })
     ]
   });
-  const first = ide.host.sendMessage(MessageType.TYPED, TYPED);
-  const second = ide.host.sendMessage(MessageType.TYPED, {
+  const first = ide.host.sendMessage(TypingMessageType.TYPED, TYPED);
+  const second = ide.host.sendMessage(TypingMessageType.TYPED, {
     ...TYPED,
     version: 2
   });
@@ -68,9 +69,11 @@ test("fileIcon: the provider's icon, and null for nothing", async () => {
     name: "a.md",
     isDirectory: false
   };
-  assert.deepEqual(await ide.host.sendMessage(MessageType.FILE_ICON, file), { icon: "AllIcons.General.TodoDefault" });
+  assert.deepEqual(await ide.host.sendMessage(FileIconsMessageType.FILE_ICON, file), {
+    icon: "AllIcons.General.TodoDefault"
+  });
   assert.deepEqual(
-    await ide.host.sendMessage(MessageType.FILE_ICON, {
+    await ide.host.sendMessage(FileIconsMessageType.FILE_ICON, {
       ...file,
       name: "b.md"
     }),

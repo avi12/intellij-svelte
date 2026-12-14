@@ -1,7 +1,7 @@
 import type { CallSpec } from "#src/bridge/types.js";
 import { ideLink } from "#src/ide/connection.js";
 import type { BridgeValue } from "#src/protocol/areas/platform/bridge.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
 
 import { createHandle } from "./handles.ts";
 import type { HandleData } from "./handles.ts";
@@ -87,7 +87,7 @@ export async function cancellable<Answer>({
   signal?.throwIfAborted();
   const callId = lastCallId++;
   function onAbort() {
-    ideLink().notify(MessageType.BRIDGE_CANCEL, { callId });
+    ideLink().notify(BridgeMessageType.BRIDGE_CANCEL, { callId });
   }
 
   signal?.addEventListener("abort", onAbort, { once: true });
@@ -119,7 +119,7 @@ export async function call<Result = unknown>(spec: CallSpec) {
   const answer = await cancellable({
     signal: spec.signal,
     send: callId =>
-      ideLink().sendMessage(MessageType.BRIDGE_CALL, {
+      ideLink().sendMessage(BridgeMessageType.BRIDGE_CALL, {
         callId,
         ...invocationField(),
         call: wireCall({ spec })

@@ -11,8 +11,12 @@ import { bindKind } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKind } from "#src/pipeline/kinds/definition.js";
 import { beforeRunKind } from "#src/pipeline/kinds/execution/before-run.js";
 import { describeOptions } from "#src/pipeline/kinds/language/insight/inspection-options.js";
+import { BeforeRunMessageType } from "#src/protocol/areas/execution/before-run.js";
+import { ConsoleLinksMessageType } from "#src/protocol/areas/execution/console-links.js";
+import { SignatureHelpMessageType } from "#src/protocol/areas/language/completion/signature-help.js";
+import { CodeVisionMessageType } from "#src/protocol/areas/language/insight/code-vision.js";
+import { DiagnosticsMessageType } from "#src/protocol/areas/language/insight/diagnostics.js";
 import { inlaysSchema } from "#src/protocol/areas/language/insight/inlays.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { codeVisionKind } from "./code-vision.ts";
@@ -107,8 +111,8 @@ test("a click on code vision runs the function of that entry", async () => {
       })
     ]
   });
-  const [entry] = await ide.host.sendMessage(MessageType.CODE_VISION, DOCUMENT);
-  await ide.host.sendMessage(MessageType.CODE_VISION_CLICK, {
+  const [entry] = await ide.host.sendMessage(CodeVisionMessageType.CODE_VISION, DOCUMENT);
+  await ide.host.sendMessage(CodeVisionMessageType.CODE_VISION_CLICK, {
     provider: "notes",
     clickId: entry?.clickId ?? ""
   });
@@ -141,20 +145,20 @@ test("signature help, console links and before-run tasks answer the host", async
       })
     ]
   });
-  const help = await ide.host.sendMessage(MessageType.SIGNATURE_HELP, {
+  const help = await ide.host.sendMessage(SignatureHelpMessageType.SIGNATURE_HELP, {
     ...DOCUMENT,
     offset: 0
   });
   assert.equal(help?.signatures[0]?.label, "f(a)");
   assert.equal(help.activeParameter, 0);
 
-  const links = await ide.host.sendMessage(MessageType.CONSOLE_LINKS, {
+  const links = await ide.host.sendMessage(ConsoleLinksMessageType.CONSOLE_LINKS, {
     provider: "notes",
     text: DOCUMENT.text
   });
   assert.equal(links[0]?.start, 4);
 
-  const refused = await ide.host.sendMessage(MessageType.BEFORE_RUN_TASK, {
+  const refused = await ide.host.sendMessage(BeforeRunMessageType.BEFORE_RUN_TASK, {
     provider: "notes",
     configurationName: "blocked",
     projectPath: null
@@ -216,7 +220,7 @@ test("an inspection's settings are spelled out, and run reads the user's values 
       })
     ]
   });
-  const [problem] = await ide.host.sendMessage(MessageType.DIAGNOSE, {
+  const [problem] = await ide.host.sendMessage(DiagnosticsMessageType.DIAGNOSE, {
     ...DOCUMENT,
     options: {
       maxLength: 100
@@ -245,7 +249,7 @@ test("a click runs the handler the provider has now, so a line printed before an
     provider: "notes",
     text: "TODO"
   };
-  const links = await ide.host.sendMessage(MessageType.CONSOLE_LINKS, line);
+  const links = await ide.host.sendMessage(ConsoleLinksMessageType.CONSOLE_LINKS, line);
   assert.equal(links[0]?.isClickable, true);
   providers.notes = {
     run: text => [
@@ -258,7 +262,7 @@ test("a click runs the handler the provider has now, so a line printed before an
       }
     ]
   };
-  await ide.host.sendMessage(MessageType.CONSOLE_LINK_CLICK, {
+  await ide.host.sendMessage(ConsoleLinksMessageType.CONSOLE_LINK_CLICK, {
     ...line,
     start: 0,
     end: 4

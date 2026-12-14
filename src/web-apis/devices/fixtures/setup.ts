@@ -1,4 +1,4 @@
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { DialogsMessageType } from "#src/protocol/areas/ui/dialogs.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { installDevicesAddon } from "#src/web-apis/devices/addon/load.js";
@@ -9,7 +9,7 @@ export async function setUpDevices() {
   const devices = createFakeDevices();
   installDevicesAddon(devices.addon);
   const ide = await createFakeIde();
-  ide.answer(MessageType.SHOW_MESSAGE, () => 0);
+  ide.answer(DialogsMessageType.SHOW_MESSAGE, () => 0);
   return {
     devices,
     ide

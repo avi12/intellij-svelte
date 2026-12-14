@@ -5,7 +5,7 @@ import { CommandBatch } from "#src/canvas/context/batch.js";
 import { CanvasRenderingContext2D } from "#src/canvas/context/context-2d.js";
 import { ElementNode } from "#src/dom/dom.js";
 import { runningPlugin } from "#src/ide/session.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { CanvasMessageType } from "#src/protocol/areas/ui/canvas.js";
 
 import { canvasContextRegistry } from "./context-registry.ts";
 import type { CanvasTarget } from "./context-registry.ts";
@@ -56,7 +56,7 @@ function targetOf(element: () => unknown) {
 function context2d({ mounted, size }: CanvasTarget) {
   const batch = new CommandBatch(commands => {
     const target = mounted();
-    target?.link.notify(MessageType.DRAW_CANVAS, {
+    target?.link.notify(CanvasMessageType.DRAW_CANVAS, {
       id: target.id,
       commands
     });
@@ -75,7 +75,7 @@ function context2d({ mounted, size }: CanvasTarget) {
     elementId: () => ask().id,
     copy({ source, image }) {
       const { id, link } = ask();
-      link.notify(MessageType.COPY_CANVAS, {
+      link.notify(CanvasMessageType.COPY_CANVAS, {
         id,
         source,
         image
@@ -83,14 +83,14 @@ function context2d({ mounted, size }: CanvasTarget) {
     },
     async measure(request) {
       const { id, link } = ask();
-      return link.sendMessage(MessageType.MEASURE_CANVAS_TEXT, {
+      return link.sendMessage(CanvasMessageType.MEASURE_CANVAS_TEXT, {
         id,
         ...request
       });
     },
     async pixels(request) {
       const { id, link } = ask();
-      return link.sendMessage(MessageType.READ_CANVAS_PIXELS, {
+      return link.sendMessage(CanvasMessageType.READ_CANVAS_PIXELS, {
         id,
         ...request
       });

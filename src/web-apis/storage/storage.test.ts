@@ -5,8 +5,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { connectIde, IdeNotConnectedError } from "#src/ide/connection.js";
 import type { Frame } from "#src/messaging/frame.js";
 import type { PropertyKey, PropertyValue } from "#src/protocol/areas/platform/properties.js";
+import { PropertiesMessageType } from "#src/protocol/areas/platform/properties.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
 import { applyPropertyChange, localStorage, Storage, StorageScope, syncStorage } from "./storage.ts";
@@ -20,11 +20,11 @@ function startFakeHost(stored: string | null) {
   });
   const reads: PropertyKey[] = [];
   const writes: PropertyValue[] = [];
-  host.onMessage(MessageType.READ_PROPERTY, ({ data }) => {
+  host.onMessage(PropertiesMessageType.READ_PROPERTY, ({ data }) => {
     reads.push(data);
     return stored;
   });
-  host.onMessage(MessageType.WRITE_PROPERTY, ({ data }) => {
+  host.onMessage(PropertiesMessageType.WRITE_PROPERTY, ({ data }) => {
     writes.push(data);
   });
   connectIde(plugin);

@@ -10,7 +10,8 @@ import {
   INLINE_COMPLETION_PROVIDER_CLASS,
   inlineCompletionKind
 } from "#src/pipeline/kinds/language/completion/inline-completion.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { InlineCompletionMessageType } from "#src/protocol/areas/language/completion/inline-completion.js";
+import { ProvidersMessageType } from "#src/protocol/areas/language/document/providers.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 import { splitForDevelopment } from "#src/toolchain/descriptor/descriptor.js";
 
@@ -36,12 +37,12 @@ test("a string is the whole ghost text, and nothing is no suggestion", async () 
       }
     })
   ]);
-  assert.deepEqual(await host.sendMessage(MessageType.INLINE_COMPLETE, REQUEST), {
+  assert.deepEqual(await host.sendMessage(InlineCompletionMessageType.INLINE_COMPLETE, REQUEST), {
     text: "rest",
     isDone: true
   });
   answer = null;
-  assert.deepEqual(await host.sendMessage(MessageType.INLINE_COMPLETE, REQUEST), NOTHING);
+  assert.deepEqual(await host.sendMessage(InlineCompletionMessageType.INLINE_COMPLETE, REQUEST), NOTHING);
   stop();
 });
 
@@ -57,10 +58,10 @@ test("an async iterable is read one piece per question", async () => {
     })
   ]);
   function next() {
-    return host.sendMessage(MessageType.NEXT_INLINE_COMPLETION, { requestId: "1" });
+    return host.sendMessage(InlineCompletionMessageType.NEXT_INLINE_COMPLETION, { requestId: "1" });
   }
 
-  assert.equal((await host.sendMessage(MessageType.INLINE_COMPLETE, REQUEST)).text, "al");
+  assert.equal((await host.sendMessage(InlineCompletionMessageType.INLINE_COMPLETE, REQUEST)).text, "al");
   assert.equal((await next()).text, "pha");
   assert.deepEqual(await next(), NOTHING);
   stop();
@@ -80,9 +81,9 @@ test("a cancel aborts the provider's signal, and what it then throws is not repo
       }
     })
   ]);
-  const asked = host.sendMessage(MessageType.INLINE_COMPLETE, REQUEST);
+  const asked = host.sendMessage(InlineCompletionMessageType.INLINE_COMPLETE, REQUEST);
   const signal = await started.promise;
-  await host.sendMessage(MessageType.CANCEL_INLINE_COMPLETION, { requestId: "1" });
+  await host.sendMessage(InlineCompletionMessageType.CANCEL_INLINE_COMPLETION, { requestId: "1" });
   assert.ok(signal.aborted);
   assert.deepEqual(await asked, NOTHING);
   assert.equal(errors.mock.callCount(), 0);
@@ -91,11 +92,11 @@ test("a cancel aborts the provider's signal, and what it then throws is not repo
 
 test("dev swaps an inline completion that is added, edited or removed", async () => {
   const { host, stop } = await createFakeIde({ features: [providersInDevelopment] });
-  host.onMessage(MessageType.REFRESH_PROVIDERS, () => {});
+  host.onMessage(ProvidersMessageType.REFRESH_PROVIDERS, () => {});
   async function suggested(modules: Readonly<Record<string, unknown>>) {
     provideInDevelopment(modules);
     await nextTick();
-    const { text } = await host.sendMessage(MessageType.INLINE_COMPLETE, REQUEST);
+    const { text } = await host.sendMessage(InlineCompletionMessageType.INLINE_COMPLETE, REQUEST);
     return text;
   }
 

@@ -2,7 +2,7 @@ import { CLASS_META, pickDescriptor } from "#src/bridge/typed/class-meta.js";
 import type { ClassMeta } from "#src/bridge/typed/class-meta.js";
 import type { CallOptions, CallSpec, PendingOf, Recorded, Resolved } from "#src/bridge/types.js";
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
 
 import { cancellable, decodeResult, wireCall } from "./call.ts";
 import { invocationField } from "./invocation.ts";
@@ -243,7 +243,7 @@ export async function batch<Shape>(
   const answer = await cancellable({
     signal: options.signal,
     send: callId =>
-      ideLink().sendMessage(MessageType.BRIDGE_BATCH, {
+      ideLink().sendMessage(BridgeMessageType.BRIDGE_BATCH, {
         callId,
         ...invocationField(),
         calls: calls.map((spec, index) =>

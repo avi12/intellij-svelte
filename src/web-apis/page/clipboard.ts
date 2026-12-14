@@ -1,5 +1,5 @@
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { ClipboardMessageType } from "#src/protocol/areas/platform/clipboard.js";
 
 import type { ClipboardItem } from "./clipboard-item.ts";
 import { contentOf, itemsOf } from "./clipboard-item.ts";
@@ -15,16 +15,16 @@ import { contentOf, itemsOf } from "./clipboard-item.ts";
  */
 export const clipboard = {
   async readText() {
-    const text = await ideLink().sendMessage(MessageType.READ_CLIPBOARD);
+    const text = await ideLink().sendMessage(ClipboardMessageType.READ_CLIPBOARD);
     return text ?? "";
   },
   async writeText(text: string) {
-    await ideLink().sendMessage(MessageType.WRITE_CLIPBOARD, { text });
+    await ideLink().sendMessage(ClipboardMessageType.WRITE_CLIPBOARD, { text });
   },
   async read() {
-    return itemsOf(await ideLink().sendMessage(MessageType.READ_CLIPBOARD_ITEMS));
+    return itemsOf(await ideLink().sendMessage(ClipboardMessageType.READ_CLIPBOARD_ITEMS));
   },
   async write(items: readonly ClipboardItem[]) {
-    await ideLink().sendMessage(MessageType.WRITE_CLIPBOARD, await contentOf(items));
+    await ideLink().sendMessage(ClipboardMessageType.WRITE_CLIPBOARD, await contentOf(items));
   }
 } as const;

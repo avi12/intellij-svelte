@@ -7,8 +7,8 @@ import { connectIde } from "#src/ide/connection.js";
 import { startSession } from "#src/ide/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import type { BridgeCall } from "#src/protocol/areas/platform/bridge.js";
+import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
 import { batch } from "./calls/batch.ts";
@@ -35,18 +35,18 @@ function startFixture(answer: (entry: BridgeCall, index: number) => unknown) {
   const released: number[] = [];
   connectIde(createIdeLink({ transport: pluginEnd }));
   const endSession = startSession({} as never);
-  host.onMessage(MessageType.BRIDGE_CALL, async ({ data }) => {
+  host.onMessage(BridgeMessageType.BRIDGE_CALL, async ({ data }) => {
     calls.push(data.call);
     return { value: (await answer(data.call, calls.length - 1)) as never };
   });
-  host.onMessage(MessageType.BRIDGE_BATCH, ({ data }) => {
+  host.onMessage(BridgeMessageType.BRIDGE_BATCH, ({ data }) => {
     calls.push(...data.calls);
     return { values: data.calls.map((entry, index) => answer(entry, index) as never) };
   });
-  host.onMessage(MessageType.BRIDGE_CANCEL, ({ data }) => {
+  host.onMessage(BridgeMessageType.BRIDGE_CANCEL, ({ data }) => {
     cancelled.push(data.callId);
   });
-  host.onMessage(MessageType.BRIDGE_RELEASE, ({ data }) => {
+  host.onMessage(BridgeMessageType.BRIDGE_RELEASE, ({ data }) => {
     released.push(...data.handles);
   });
   return {
@@ -247,7 +247,7 @@ test("a released handle is announced once", async () => {
 test("a subscription hears the host's events with decoded arguments, and stops when told to", async () => {
   const fixture = startFixture(() => null);
   const subscriptions: unknown[] = [];
-  fixture.host.onMessage(MessageType.BRIDGE_SUBSCRIBE, ({ data }) => {
+  fixture.host.onMessage(BridgeMessageType.BRIDGE_SUBSCRIBE, ({ data }) => {
     subscriptions.push(data);
   });
   const opened: unknown[][] = [];
@@ -271,7 +271,7 @@ test("a subscription hears the host's events with decoded arguments, and stops w
       scope: "project"
     }
   ]);
-  await fixture.host.sendMessage(MessageType.BRIDGE_EVENT, {
+  await fixture.host.sendMessage(BridgeMessageType.BRIDGE_EVENT, {
     subscriptionId: 0,
     method: "fileOpened",
     args: [
@@ -286,7 +286,7 @@ test("a subscription hears the host's events with decoded arguments, and stops w
   assert.equal(opened[0]?.[0], "a.txt");
   assert.equal(javaClassName(opened[0]?.[1]), "x.File");
   stop();
-  await fixture.host.sendMessage(MessageType.BRIDGE_EVENT, {
+  await fixture.host.sendMessage(BridgeMessageType.BRIDGE_EVENT, {
     subscriptionId: 0,
     method: "fileOpened",
     args: ["b", null]

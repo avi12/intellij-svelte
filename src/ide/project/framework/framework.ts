@@ -7,7 +7,7 @@ import { ideLink } from "#src/ide/connection.js";
 import { SKIPPED_FOLDERS } from "#src/ide/project/files/skipped-folders.js";
 import { readProjectInfo } from "#src/ide/project/workspace/workspace.js";
 import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { PropertiesMessageType } from "#src/protocol/areas/platform/properties.js";
 import { Notification } from "#src/web-apis/notifications/notification.js";
 
 const SET_UP = "setUp";
@@ -72,7 +72,7 @@ export async function offerFrameworkSupport({ name, files, isUsed, configure }: 
     isUsed
   });
   const key = `${PACKAGE_NAME}.framework.${name}`;
-  const answered = await ideLink().sendMessage(MessageType.READ_PROPERTY, { key });
+  const answered = await ideLink().sendMessage(PropertiesMessageType.READ_PROPERTY, { key });
   const isWorthAsking = found.length > 0 && answered === null;
   if (!isWorthAsking) {
     return found;
@@ -99,7 +99,7 @@ export async function offerFrameworkSupport({ name, files, isUsed, configure }: 
     }
 
     offer.close();
-    ideLink().notify(MessageType.WRITE_PROPERTY, {
+    ideLink().notify(PropertiesMessageType.WRITE_PROPERTY, {
       key,
       value: String(action)
     });

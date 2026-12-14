@@ -6,7 +6,8 @@ import { createAdoptingTransport } from "#src/dev/state/wire-ids.js";
 import { requestFrameSchema } from "#src/messaging/frame.js";
 import type { Frame } from "#src/messaging/frame.js";
 import { jsonSchema } from "#src/messaging/json.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { EmbedsMessageType } from "#src/protocol/areas/editor/embeds.js";
+import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 import { commitSchema, OpKind } from "#src/protocol/names/ops.js";
 import type { Commit, Operation } from "#src/protocol/names/ops.js";
 import type { TransportListener } from "#src/transport/transport.js";
@@ -66,12 +67,12 @@ function fakeHost(mirror = createMirror()) {
     answer: (frame: object) => listener?.message(jsonSchema.parse(frame)),
     commit: (commit: Commit) =>
       send({
-        type: MessageType.COMMIT,
+        type: RenderingMessageType.COMMIT,
         data: commit
       }),
     commits: () =>
       taken()
-        .filter(frame => frame.type === MessageType.COMMIT)
+        .filter(frame => frame.type === RenderingMessageType.COMMIT)
         .map(frame => commitSchema.parse(frame.data))
   };
 }
@@ -205,7 +206,7 @@ test("an embed mounted again is the one the host already shows", async () => {
   host.startRun();
   host.send({
     id: 1,
-    type: MessageType.EMBED_SURFACE,
+    type: EmbedsMessageType.EMBED_SURFACE,
     data: {
       ...PLACEMENT,
       surface: "embed:0"
@@ -225,7 +226,7 @@ test("an embed mounted again is the one the host already shows", async () => {
   );
   host.handOver();
   host.send({
-    type: MessageType.DISPOSE_EMBED,
+    type: EmbedsMessageType.DISPOSE_EMBED,
     data: {
       embedId: EMBED_ID
     }
@@ -236,7 +237,7 @@ test("an embed mounted again is the one the host already shows", async () => {
   host.startRun();
   host.send({
     id: 1,
-    type: MessageType.EMBED_SURFACE,
+    type: EmbedsMessageType.EMBED_SURFACE,
     data: {
       ...PLACEMENT,
       surface: "embed:0"
@@ -251,7 +252,7 @@ test("an embed mounted again is the one the host already shows", async () => {
       embedId: EMBED_ID
     }
   });
-  assert.equal(requestFrameSchema.parse(host.heard[1]).type, MessageType.SURFACE_OPENED);
+  assert.equal(requestFrameSchema.parse(host.heard[1]).type, RenderingMessageType.SURFACE_OPENED);
   host.commit(
     drawing({
       surface: "embed:0",

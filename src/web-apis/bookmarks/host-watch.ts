@@ -1,6 +1,6 @@
 import { ideLink } from "#src/ide/connection.js";
 import type { WatchTopic } from "#src/protocol/areas/web/data/bookmarks.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { BookmarksMessageType } from "#src/protocol/areas/web/data/bookmarks.js";
 
 /**
  * Asks the host to report a topic while anything holds it: every event of one topic shares the one watch.
@@ -11,7 +11,7 @@ export function createHostWatch({ topic, onStart }: { topic: WatchTopic; onStart
   let holders = 0;
 
   function watch(isWatching: boolean) {
-    ideLink().notify(MessageType.WATCH_HOST, {
+    ideLink().notify(BookmarksMessageType.WATCH_HOST, {
       topic,
       isWatching
     });

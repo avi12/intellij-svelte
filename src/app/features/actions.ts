@@ -1,7 +1,7 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import type { ActionHandler } from "#src/pipeline/kinds/actions/action.js";
 import type { ActionUpdater } from "#src/pipeline/kinds/actions/action.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { ActionsMessageType } from "#src/protocol/areas/ui/actions.js";
 import { dispatchCommand } from "#src/web-apis/commands/events.js";
 import { provideActionIds } from "#src/web-apis/commands/own-commands.js";
 
@@ -13,7 +13,7 @@ import { provideActionIds } from "#src/web-apis/commands/own-commands.js";
  */
 export function actionsFeature(actions: Readonly<Record<string, ActionHandler>>) {
   return ({ link, connected, actions: added }: PluginFeatureContext) => {
-    link.onMessage(MessageType.ACTION_PERFORMED, async ({ data: { actionId, context } }) => {
+    link.onMessage(ActionsMessageType.ACTION_PERFORMED, async ({ data: { actionId, context } }) => {
       await connected;
       // Read at each run: a development run replaces an edited handler in `actions`
       const action = actions[actionId] ?? added.get(actionId);
@@ -69,10 +69,12 @@ export function actionUpdatesFeature(updates: Readonly<Record<string, ActionUpda
     }
 
     publishUpdaters = () => {
-      void connected.then(() => link.sendMessage(MessageType.SET_ACTION_UPDATERS, { actionIds: [...updaters.keys()] }));
+      void connected.then(() =>
+        link.sendMessage(ActionsMessageType.SET_ACTION_UPDATERS, { actionIds: [...updaters.keys()] })
+      );
     };
     publishUpdaters();
-    const stop = link.onMessage(MessageType.UPDATE_ACTION, async ({ data: { actionId, context } }) => {
+    const stop = link.onMessage(ActionsMessageType.UPDATE_ACTION, async ({ data: { actionId, context } }) => {
       await connected;
       return (await updaters.get(actionId)?.(context)) ?? {};
     });

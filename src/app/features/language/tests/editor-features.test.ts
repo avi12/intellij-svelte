@@ -5,7 +5,9 @@ import { bannerFeature } from "#src/app/features/language/markers/banner.js";
 import { foldingFeature } from "#src/app/features/language/markers/folding.js";
 import { markersFeature } from "#src/app/features/language/markers/line-markers.js";
 import { routeGutterClick } from "#src/ide/editor/gutter/gutter-clicks.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { BannerMessageType } from "#src/protocol/areas/editor/markers/banner.js";
+import { FoldingMessageType } from "#src/protocol/areas/editor/markers/folding.js";
+import { LineMarkersMessageType } from "#src/protocol/areas/editor/markers/line-markers.js";
 
 import { DOCUMENT, PROVIDER, startFakeHost } from "./fixtures.ts";
 
@@ -40,7 +42,7 @@ test("a line marker's onClick and menu stay in the app, and a click runs the one
       }
     })
   ]);
-  const [run, popup] = await host.sendMessage(MessageType.LINE_MARKERS, REQUEST);
+  const [run, popup] = await host.sendMessage(LineMarkersMessageType.LINE_MARKERS, REQUEST);
   assert.equal(run?.alignment, "right");
   assert.equal(run?.label, "Run the note");
   assert.deepEqual(
@@ -82,7 +84,7 @@ test("a line marker given two things to do on a click is refused, naming the fix
       }
     })
   ]);
-  assert.deepEqual(await host.sendMessage(MessageType.LINE_MARKERS, REQUEST), []);
+  assert.deepEqual(await host.sendMessage(LineMarkersMessageType.LINE_MARKERS, REQUEST), []);
   stop();
 });
 
@@ -105,7 +107,7 @@ test("folding ranges get a placeholder and start open unless they say otherwise"
       }
     })
   ]);
-  assert.deepEqual(await host.sendMessage(MessageType.FOLDING_RANGES, REQUEST), [
+  assert.deepEqual(await host.sendMessage(FoldingMessageType.FOLDING_RANGES, REQUEST), [
     {
       start: 0,
       end: 3,
@@ -149,7 +151,7 @@ test("a line marker's one target and several are both sent as a list, with a def
       }
     })
   ]);
-  const [one, two, none] = await host.sendMessage(MessageType.LINE_MARKERS, REQUEST);
+  const [one, two, none] = await host.sendMessage(LineMarkersMessageType.LINE_MARKERS, REQUEST);
   assert.equal(one?.icon, "AllIcons.Gutter.ImplementedMethod");
   assert.deepEqual(one?.target, [
     {
@@ -185,14 +187,14 @@ test("a banner's actions stay in the app, and a click runs the one the user chos
       }
     })
   ]);
-  const [banner] = await host.sendMessage(MessageType.BANNER, REQUEST);
+  const [banner] = await host.sendMessage(BannerMessageType.BANNER, REQUEST);
   assert.deepEqual(banner?.actions, [{ title: "Fix" }, { title: "Ignore" }]);
   assert.equal(banner?.isDismissible, false);
-  await host.sendMessage(MessageType.BANNER_ACTION_CLICKED, {
+  await host.sendMessage(BannerMessageType.BANNER_ACTION_CLICKED, {
     bannerId: banner?.bannerId ?? "",
     actionIndex: 1
   });
-  await host.sendMessage(MessageType.BANNER_ACTION_CLICKED, {
+  await host.sendMessage(BannerMessageType.BANNER_ACTION_CLICKED, {
     bannerId: "gone",
     actionIndex: 0
   });
@@ -208,6 +210,6 @@ test("a provider that returns nothing shows no banner", async () => {
       }
     })
   ]);
-  assert.deepEqual(await host.sendMessage(MessageType.BANNER, REQUEST), []);
+  assert.deepEqual(await host.sendMessage(BannerMessageType.BANNER, REQUEST), []);
   stop();
 });

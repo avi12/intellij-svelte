@@ -5,8 +5,8 @@ import { connectIde } from "#src/ide/connection.js";
 import { ExtensionPointArea } from "#src/manifest/declarative.js";
 import type { Frame } from "#src/messaging/frame.js";
 import type { BridgeCall, BridgeValue } from "#src/protocol/areas/platform/bridge.js";
+import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 import { PLUGIN_ENV } from "#src/web-apis/runtime/environment/plugin-info.js";
 
@@ -46,11 +46,11 @@ function startFixture() {
     ],
     greet: "Hello, Ada"
   };
-  host.onMessage(MessageType.BRIDGE_CALL, ({ data }) => {
+  host.onMessage(BridgeMessageType.BRIDGE_CALL, ({ data }) => {
     calls.push(data.call);
     return { value: answers[data.call.member ?? ""] ?? null };
   });
-  host.onMessage(MessageType.BRIDGE_RELEASE, () => {});
+  host.onMessage(BridgeMessageType.BRIDGE_RELEASE, () => {});
   return {
     calls,
     stop() {

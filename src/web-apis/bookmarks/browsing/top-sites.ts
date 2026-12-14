@@ -1,5 +1,5 @@
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { BookmarksMessageType } from "#src/protocol/areas/web/data/bookmarks.js";
 import { toFileUrl } from "#src/web-apis/bookmarks/file-urls.js";
 
 /** A recent project, as `chrome.topSites.MostVisitedURL`. */
@@ -18,7 +18,7 @@ export interface MostVisitedURL {
  */
 export const topSites = {
   async get() {
-    const projects = await ideLink().sendMessage(MessageType.READ_RECENT_PROJECTS);
+    const projects = await ideLink().sendMessage(BookmarksMessageType.READ_RECENT_PROJECTS);
     return projects.map(({ path, name }) => {
       const site: MostVisitedURL = {
         url: toFileUrl({ file: path }),

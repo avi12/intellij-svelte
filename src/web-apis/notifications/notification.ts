@@ -1,7 +1,7 @@
 import { ideLink } from "#src/ide/connection.js";
 import { readIconSource } from "#src/ide/ui/icon-source.js";
 import { NotificationType } from "#src/protocol/areas/ui/notifications.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { NotificationsMessageType } from "#src/protocol/areas/ui/notifications.js";
 
 import { trackNotification, untrackNotification } from "./notification-registry.ts";
 
@@ -134,12 +134,12 @@ export class Notification extends EventTarget {
   }
 
   close() {
-    ideLink().notify(MessageType.CLOSE_NOTIFICATION, { notificationId: this.notificationId });
+    ideLink().notify(NotificationsMessageType.CLOSE_NOTIFICATION, { notificationId: this.notificationId });
   }
 
   private async show({ type, isSticky }: { type: NotificationType; isSticky: boolean }) {
     try {
-      await ideLink().sendMessage(MessageType.NOTIFY, {
+      await ideLink().sendMessage(NotificationsMessageType.NOTIFY, {
         notificationId: this.notificationId,
         title: this.title,
         content: this.body,

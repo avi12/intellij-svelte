@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { RuntimeMessageType } from "#src/protocol/areas/web/runtime/runtime.js";
 import { UserIdleState } from "#src/web-apis/runtime/enums.js";
 
 /** The shortest threshold the web allows, which is also the default. */
@@ -74,7 +74,7 @@ export class IdleDetector extends EventTarget {
       detectors.delete(watchId);
       this.watchId = null;
       this.userState = null;
-      ideLink().notify(MessageType.WATCH_IDLE, {
+      ideLink().notify(RuntimeMessageType.WATCH_IDLE, {
         watchId,
         threshold: null
       });
@@ -88,7 +88,7 @@ export class IdleDetector extends EventTarget {
       },
       { once: true }
     );
-    await ideLink().sendMessage(MessageType.WATCH_IDLE, {
+    await ideLink().sendMessage(RuntimeMessageType.WATCH_IDLE, {
       watchId,
       threshold
     });

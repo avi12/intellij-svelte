@@ -1,5 +1,5 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { TemplatesMessageType } from "#src/protocol/areas/project/templates.js";
 
 import { erased, generateFiles } from "./template-run.ts";
 import type { TemplateEntry } from "./template-run.ts";
@@ -26,7 +26,7 @@ export function projectTemplatesFeature(templates: Readonly<Record<string, Templ
           initial: options.values,
           onchange(values: Record<string, unknown>) {
             chosen.set(name, values);
-            link.notify(MessageType.TEMPLATE_STATE, {
+            link.notify(TemplatesMessageType.TEMPLATE_STATE, {
               template: name,
               error: errorOf(values)
             });
@@ -35,7 +35,7 @@ export function projectTemplatesFeature(templates: Readonly<Record<string, Templ
       );
     }
 
-    return link.onMessage(MessageType.GENERATE_TEMPLATE, async ({ data: { template, directory } }) => {
+    return link.onMessage(TemplatesMessageType.GENERATE_TEMPLATE, async ({ data: { template, directory } }) => {
       await connected;
       const entry = templates[template];
       const values = chosen.get(template);

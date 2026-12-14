@@ -12,7 +12,7 @@ import { z } from "zod";
 
 import { defineRunConfiguration } from "#src/entrypoints/run.js";
 import { DebugCommand } from "#src/protocol/areas/execution/debug.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { DebugMessageType } from "#src/protocol/areas/execution/debug.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { runConfigurationsFeature } from "./run-configurations.ts";
@@ -45,10 +45,10 @@ function startPlugin() {
   return createFakeIde({
     features: [runConfigurationsFeature({ steps })],
     answers: {
-      [MessageType.DEBUG_OUTPUT]() {},
-      [MessageType.DEBUG_STOPPED]() {},
-      [MessageType.DEBUG_CONTINUED]() {},
-      [MessageType.DEBUG_ENDED]() {}
+      [DebugMessageType.DEBUG_OUTPUT]() {},
+      [DebugMessageType.DEBUG_STOPPED]() {},
+      [DebugMessageType.DEBUG_CONTINUED]() {},
+      [DebugMessageType.DEBUG_ENDED]() {}
     }
   });
 }
@@ -73,10 +73,10 @@ test("a session stops at a breakpoint, shows variables, steps, prints and ends",
   const ide = await startPlugin();
   const sessionId = SESSION;
   function stops() {
-    return ide.sent(MessageType.DEBUG_STOPPED);
+    return ide.sent(DebugMessageType.DEBUG_STOPPED);
   }
 
-  const started = await ide.host.sendMessage(MessageType.START_DEBUG_SESSION, {
+  const started = await ide.host.sendMessage(DebugMessageType.START_DEBUG_SESSION, {
     sessionId,
     type: "steps",
     options: {
@@ -109,11 +109,11 @@ test("a session stops at a breakpoint, shows variables, steps, prints and ends",
 
   const stop = z.object({ frames: z.array(z.object({ line: z.number() })) }).parse(await until(() => stops()[0]));
   assert.equal(stop.frames[0]?.line, 1);
-  const { scopes } = await ide.host.sendMessage(MessageType.READ_DEBUG_SCOPES, {
+  const { scopes } = await ide.host.sendMessage(DebugMessageType.READ_DEBUG_SCOPES, {
     sessionId,
     frameId: 1
   });
-  const { variables } = await ide.host.sendMessage(MessageType.READ_DEBUG_VARIABLES, {
+  const { variables } = await ide.host.sendMessage(DebugMessageType.READ_DEBUG_VARIABLES, {
     sessionId,
     reference: scopes[0]?.reference ?? 0
   });
@@ -126,14 +126,14 @@ test("a session stops at a breakpoint, shows variables, steps, prints and ends",
     }
   ]);
   await assert.rejects(
-    ide.host.sendMessage(MessageType.EVALUATE_IN_DEBUG_SESSION, {
+    ide.host.sendMessage(DebugMessageType.EVALUATE_IN_DEBUG_SESSION, {
       sessionId,
       frameId: 1,
       expression: "missing"
     }),
     /missing is not defined/u
   );
-  const changed = await ide.host.sendMessage(MessageType.SET_DEBUG_VARIABLE, {
+  const changed = await ide.host.sendMessage(DebugMessageType.SET_DEBUG_VARIABLE, {
     sessionId,
     reference: scopes[0]?.reference ?? 0,
     name: "total",
@@ -146,7 +146,7 @@ test("a session stops at a breakpoint, shows variables, steps, prints and ends",
     reference: 0
   });
   await assert.rejects(
-    ide.host.sendMessage(MessageType.SET_DEBUG_VARIABLE, {
+    ide.host.sendMessage(DebugMessageType.SET_DEBUG_VARIABLE, {
       sessionId,
       reference: scopes[0]?.reference ?? 0,
       name: "total",
@@ -156,7 +156,7 @@ test("a session stops at a breakpoint, shows variables, steps, prints and ends",
   );
 
   function control(command: DebugCommand) {
-    return ide.host.sendMessage(MessageType.CONTROL_DEBUG_SESSION, {
+    return ide.host.sendMessage(DebugMessageType.CONTROL_DEBUG_SESSION, {
       sessionId,
       command,
       threadId: 1
@@ -166,8 +166,8 @@ test("a session stops at a breakpoint, shows variables, steps, prints and ends",
   await control(DebugCommand.STEP_OVER);
   await until(() => stops()[1]);
   await control(DebugCommand.RESUME);
-  await until(() => ide.sent(MessageType.DEBUG_ENDED)[0]);
-  assert.match(JSON.stringify(ide.sent(MessageType.DEBUG_OUTPUT)), /"7\\n"/u);
+  await until(() => ide.sent(DebugMessageType.DEBUG_ENDED)[0]);
+  assert.match(JSON.stringify(ide.sent(DebugMessageType.DEBUG_OUTPUT)), /"7\\n"/u);
   await ide.stop();
   await rm(folder, { recursive: true });
 });
@@ -178,7 +178,7 @@ test("a session outlives a development run of the plugin, and the next run answe
   const program = path.join(folder, "demo.steps");
   await writeFile(program, "a = 1\nb = 2\n");
   const before = await startPlugin();
-  await before.host.sendMessage(MessageType.START_DEBUG_SESSION, {
+  await before.host.sendMessage(DebugMessageType.START_DEBUG_SESSION, {
     sessionId: SESSION,
     type: "steps",
     options: {
@@ -196,22 +196,22 @@ test("a session outlives a development run of the plugin, and the next run answe
       }
     ]
   });
-  await until(() => before.sent(MessageType.DEBUG_STOPPED)[0]);
+  await until(() => before.sent(DebugMessageType.DEBUG_STOPPED)[0]);
   await before.stop();
 
   const after = await startPlugin();
-  const value = await after.host.sendMessage(MessageType.EVALUATE_IN_DEBUG_SESSION, {
+  const value = await after.host.sendMessage(DebugMessageType.EVALUATE_IN_DEBUG_SESSION, {
     sessionId: SESSION,
     frameId: 1,
     expression: "a"
   });
   assert.equal(value.value, "1");
-  await after.host.sendMessage(MessageType.CONTROL_DEBUG_SESSION, {
+  await after.host.sendMessage(DebugMessageType.CONTROL_DEBUG_SESSION, {
     sessionId: SESSION,
     command: DebugCommand.STOP,
     threadId: null
   });
-  await until(() => after.sent(MessageType.DEBUG_ENDED)[0]);
+  await until(() => after.sent(DebugMessageType.DEBUG_ENDED)[0]);
   await after.stop();
   await rm(folder, { recursive: true });
 });
@@ -234,11 +234,11 @@ test("a debugger that cannot be started fails the start with why", async () => {
       })
     ],
     answers: {
-      [MessageType.DEBUG_ENDED]() {}
+      [DebugMessageType.DEBUG_ENDED]() {}
     }
   });
   await assert.rejects(
-    ide.host.sendMessage(MessageType.START_DEBUG_SESSION, {
+    ide.host.sendMessage(DebugMessageType.START_DEBUG_SESSION, {
       sessionId: "2",
       type: "broken",
       options: {},

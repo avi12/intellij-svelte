@@ -4,7 +4,7 @@ import { ideLink } from "#src/ide/connection.js";
 import { readIconSource } from "#src/ide/ui/icon-source.js";
 import { actionIconSchema } from "#src/protocol/areas/ui/actions.js";
 import type { TerminalInfo } from "#src/protocol/areas/ui/terminal.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { TerminalMessageType } from "#src/protocol/areas/ui/terminal.js";
 import { createChromeEvent } from "#src/web-apis/events.js";
 import type { ChromeEvent } from "#src/web-apis/events.js";
 
@@ -82,7 +82,7 @@ export function terminalOf({ terminalId, name }: TerminalInfo) {
   // Each event hears the host only while it has listeners
   const exited = createChromeEvent<[exit: TerminalExit]>({
     start: () =>
-      ideLink().onMessage(MessageType.TERMINAL_EXITED, ({ data }) => {
+      ideLink().onMessage(TerminalMessageType.TERMINAL_EXITED, ({ data }) => {
         if (data.terminalId === terminalId) {
           exited.dispatch({ exitCode: data.exitCode });
         }
@@ -90,7 +90,7 @@ export function terminalOf({ terminalId, name }: TerminalInfo) {
   });
   const closed = createChromeEvent<[]>({
     start: () =>
-      ideLink().onMessage(MessageType.TERMINAL_CLOSED, ({ data }) => {
+      ideLink().onMessage(TerminalMessageType.TERMINAL_CLOSED, ({ data }) => {
         if (data.terminalId === terminalId) {
           closed.dispatch();
         }
@@ -100,7 +100,7 @@ export function terminalOf({ terminalId, name }: TerminalInfo) {
     id: terminalId,
     name,
     sendText(text, { shouldExecute = true, isBracketedPaste = false } = {}) {
-      return ideLink().sendMessage(MessageType.SEND_TERMINAL_TEXT, {
+      return ideLink().sendMessage(TerminalMessageType.SEND_TERMINAL_TEXT, {
         terminalId,
         text,
         shouldExecute,
@@ -108,13 +108,13 @@ export function terminalOf({ terminalId, name }: TerminalInfo) {
       });
     },
     show({ isFocused = true } = {}) {
-      return ideLink().sendMessage(MessageType.SHOW_TERMINAL, {
+      return ideLink().sendMessage(TerminalMessageType.SHOW_TERMINAL, {
         terminalId,
         isFocused
       });
     },
     dispose() {
-      return ideLink().sendMessage(MessageType.CLOSE_TERMINAL, { terminalId });
+      return ideLink().sendMessage(TerminalMessageType.CLOSE_TERMINAL, { terminalId });
     },
     onExit: exited.event,
     onClose: closed.event
@@ -141,7 +141,7 @@ export async function createTerminal(options: CreateTerminalOptions) {
   }
 
   const { name, cwd, env, icon, isFocused } = parsed.data;
-  const info = await ideLink().sendMessage(MessageType.CREATE_TERMINAL, {
+  const info = await ideLink().sendMessage(TerminalMessageType.CREATE_TERMINAL, {
     name,
     commandLine: commandLineOf(parsed.data),
     cwd,

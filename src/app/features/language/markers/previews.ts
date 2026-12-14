@@ -9,8 +9,8 @@ import type {
 } from "#src/pipeline/kinds/language/insight/previews.js";
 import type { LanguageDocument } from "#src/protocol/areas/language/document/language-document.js";
 import { ProviderKind } from "#src/protocol/areas/language/document/providers.js";
+import { ProvidersMessageType } from "#src/protocol/areas/language/document/providers.js";
 import { previewItemsSchema, PreviewsMessageType } from "#src/protocol/areas/language/insight/previews.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { toPreviewItems } from "./preview-items.ts";
 
@@ -149,7 +149,7 @@ export function previewsFeature(providers: Readonly<Record<string, EditorPreview
     const attached = new Map<string, AttachedProvider>();
 
     function askAgain() {
-      link.notify(MessageType.REFRESH_PROVIDERS, { kind: ProviderKind.PREVIEWS });
+      link.notify(ProvidersMessageType.REFRESH_PROVIDERS, { kind: ProviderKind.PREVIEWS });
     }
 
     function sync() {

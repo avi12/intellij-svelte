@@ -1,6 +1,6 @@
 import { ideLink } from "#src/ide/connection.js";
 import { WatchTopic } from "#src/protocol/areas/web/data/bookmarks.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { BookmarksMessageType } from "#src/protocol/areas/web/data/bookmarks.js";
 import { createChromeEvent } from "#src/web-apis/events.js";
 
 import { createHostWatch } from "./host-watch.ts";
@@ -12,7 +12,7 @@ let lastSeen: Promise<BookmarkTreeNode> | null = null;
 
 /** The bookmark tree as the IDE has it now. */
 export async function readTree() {
-  return buildTree(await ideLink().sendMessage(MessageType.READ_BOOKMARKS));
+  return buildTree(await ideLink().sendMessage(BookmarksMessageType.READ_BOOKMARKS));
 }
 
 const hold = createHostWatch({

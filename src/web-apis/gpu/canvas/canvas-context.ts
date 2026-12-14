@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import type { CanvasTarget } from "#src/canvas/link/context-registry.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { CanvasMessageType } from "#src/protocol/areas/ui/canvas.js";
 import { trackGpu } from "#src/web-apis/gpu/addon/load.js";
 import { GpuDevice } from "#src/web-apis/gpu/device/device.js";
 import type { GpuTexture } from "#src/web-apis/gpu/device/texture.js";
@@ -205,7 +205,7 @@ export class GpuCanvasContext implements GPUCanvasContext {
     }
 
     // The host answers once it has the pixels: until then no other frame is written
-    await mounted.link.sendMessage(MessageType.PRESENT_CANVAS_FRAME, {
+    await mounted.link.sendMessage(CanvasMessageType.PRESENT_CANVAS_FRAME, {
       id: mounted.id,
       path: this.file,
       width,

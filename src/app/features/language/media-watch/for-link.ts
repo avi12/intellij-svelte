@@ -1,7 +1,7 @@
 import { onEditorClosed } from "#src/ide/editor/documents/documents.js";
 import { holdUntilStop, runForPluginLifetime } from "#src/ide/session.js";
+import { ProvidersMessageType } from "#src/protocol/areas/language/document/providers.js";
 import type { IdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { createMediaWatch } from "./media-watch.ts";
 
@@ -25,7 +25,7 @@ export function mediaWatchOf(link: IdeLink) {
   const watch = runForPluginLifetime(() => {
     const created = createMediaWatch({
       notify: ({ kind, provider }) =>
-        link.notify(MessageType.REFRESH_PROVIDERS, {
+        link.notify(ProvidersMessageType.REFRESH_PROVIDERS, {
           kind,
           provider
         }),

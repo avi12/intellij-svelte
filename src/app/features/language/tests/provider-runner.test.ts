@@ -9,8 +9,9 @@ import { diagnosticsFeature } from "#src/app/features/language/diagnostics.js";
 import { hoverFeature } from "#src/app/features/language/hover.js";
 import { createProviderRunner } from "#src/app/features/language/provider-runner.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { DiagnosticsMessageType } from "#src/protocol/areas/language/insight/diagnostics.js";
+import { HoverMessageType } from "#src/protocol/areas/language/insight/hover.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 import { createOpsHost } from "#src/renderer/ops-host.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
@@ -44,7 +45,7 @@ test("a provider that throws or returns the wrong shape answers empty and is rep
   ]);
   for (const provider of ["throws", "throws", "malformed", "malformed", "missing"]) {
     assert.deepEqual(
-      await host.sendMessage(MessageType.DIAGNOSE, {
+      await host.sendMessage(DiagnosticsMessageType.DIAGNOSE, {
         provider,
         ...DOCUMENT
       }),
@@ -116,7 +117,7 @@ test("a feature detaches its handler, so a run that follows an edit replaces the
   assert.throws(() => attach("duplicate"), /already has a handler/u);
   detach();
   attach("second");
-  const hover = await host.sendMessage(MessageType.HOVER, {
+  const hover = await host.sendMessage(HoverMessageType.HOVER, {
     provider: PROVIDER,
     ...DOCUMENT,
     offset: 1

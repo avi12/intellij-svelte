@@ -1,12 +1,12 @@
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { TerminalMessageType } from "#src/protocol/areas/ui/terminal.js";
 
 import { createTerminal, terminalOf } from "./terminal.ts";
 import type { CreateTerminalOptions } from "./terminal.ts";
 
 /** Every tab of the Terminal tool window, in the order it shows them. */
 async function getAll() {
-  const listed = await ideLink().sendMessage(MessageType.LIST_TERMINALS);
+  const listed = await ideLink().sendMessage(TerminalMessageType.LIST_TERMINALS);
   return listed.map(terminalOf);
 }
 

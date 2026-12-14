@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { completionFeature } from "#src/app/features/language/completion/completion.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { CompletionMessageType } from "#src/protocol/areas/language/completion/completion.js";
 
 import { DOCUMENT, PROVIDER, startFakeHost } from "./fixtures.ts";
 
@@ -24,7 +24,7 @@ test("complete replaces the word that ends at the caret with the label, unless t
       }
     })
   ]);
-  const { items } = await host.sendMessage(MessageType.COMPLETE, {
+  const { items } = await host.sendMessage(CompletionMessageType.COMPLETE, {
     provider: PROVIDER,
     ...DOCUMENT,
     offset: 7
@@ -81,7 +81,7 @@ test("complete sends each picture once: equal inline images share an id, and ids
       }
     })
   ]);
-  const { items, images } = await host.sendMessage(MessageType.COMPLETE, {
+  const { items, images } = await host.sendMessage(CompletionMessageType.COMPLETE, {
     provider: PROVIDER,
     ...DOCUMENT,
     offset: 7
@@ -119,7 +119,7 @@ test("a suggestion that enriches the IDE's own row keeps its flag on the wire", 
       }
     })
   ]);
-  const { items } = await host.sendMessage(MessageType.COMPLETE, {
+  const { items } = await host.sendMessage(CompletionMessageType.COMPLETE, {
     provider: PROVIDER,
     ...DOCUMENT,
     offset: 7

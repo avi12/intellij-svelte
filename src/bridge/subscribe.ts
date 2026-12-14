@@ -1,8 +1,8 @@
 import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
 import type { BridgeEvent } from "#src/protocol/areas/platform/bridge.js";
+import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
 import type { IdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { decodeResult } from "./calls/call.ts";
 import type { Topic } from "./types.ts";
@@ -29,7 +29,7 @@ function subscriptionsOf(link: IdeLink) {
   }
 
   const subscriptions: Subscriptions = { listeners: new Map() };
-  link.onMessage(MessageType.BRIDGE_EVENT, ({ data }) => dispatch(subscriptions, data));
+  link.onMessage(BridgeMessageType.BRIDGE_EVENT, ({ data }) => dispatch(subscriptions, data));
   byLink.set(link, subscriptions);
   return subscriptions;
 }
@@ -54,7 +54,7 @@ export async function subscribe<Events>(topic: Topic<Events>, listener: Partial<
   const subscriptionId = lastSubscriptionId++;
   listeners.set(subscriptionId, listener as Listener);
   try {
-    await link.sendMessage(MessageType.BRIDGE_SUBSCRIBE, {
+    await link.sendMessage(BridgeMessageType.BRIDGE_SUBSCRIBE, {
       subscriptionId,
       topicClass: topic.topicClass,
       topicField: topic.topicField,
@@ -71,7 +71,7 @@ export async function subscribe<Events>(topic: Topic<Events>, listener: Partial<
   function stop() {
     letGo();
     listeners.delete(subscriptionId);
-    link.notify(MessageType.BRIDGE_UNSUBSCRIBE, { subscriptionId });
+    link.notify(BridgeMessageType.BRIDGE_UNSUBSCRIBE, { subscriptionId });
   }
 
   return stop;

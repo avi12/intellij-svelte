@@ -1,7 +1,7 @@
 // chrome.printing, on the printers the IDE's Java sees.
 
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { PrintingMessageType } from "#src/protocol/areas/web/windows/printing.js";
 
 import type { PrintColorType, PrintDuplexType, PrintOrientationType } from "./enums.ts";
 
@@ -50,7 +50,7 @@ export const printing = {
    *   const printers = await printing.getPrinters();
    */
   getPrinters() {
-    return ideLink().sendMessage(MessageType.LIST_PRINTERS);
+    return ideLink().sendMessage(PrintingMessageType.LIST_PRINTERS);
   },
   /**
    * Asks the user, then sends the document to the printer; rejects when the printer cannot take it.
@@ -61,7 +61,7 @@ export const printing = {
   async submitJob({ job: { printerId, title, ticket, contentType, document } }: SubmitJobRequest) {
     const { copies, color, duplex, page_orientation: orientation, media_size: size, collate } = ticket?.print ?? {};
     const bytes = Buffer.from(await document.arrayBuffer());
-    const { status, jobId, failure } = await ideLink().sendMessage(MessageType.SUBMIT_PRINT_JOB, {
+    const { status, jobId, failure } = await ideLink().sendMessage(PrintingMessageType.SUBMIT_PRINT_JOB, {
       printerId,
       title,
       contentType,

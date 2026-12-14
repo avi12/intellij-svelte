@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { searchFeature } from "#src/app/features/navigation/search.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { SearchMessageType } from "#src/protocol/areas/navigation/search.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { omnibox } from "./omnibox.ts";
@@ -51,7 +51,7 @@ test("omnibox suggests in the search tab and hears what was chosen", async () =>
   omnibox.onInputEntered.addListener(content => heard.push(content));
   omnibox.onInputCancelled.addListener(() => heard.push("cancelled"));
   await omnibox.setDefaultSuggestion({ description: "Search for %s" });
-  const results = await ide.host.sendMessage(MessageType.SEARCH, {
+  const results = await ide.host.sendMessage(SearchMessageType.SEARCH, {
     provider: "docs",
     query: "a"
   });

@@ -4,7 +4,7 @@ import type { PluginFeatureContext } from "#src/app/feature.js";
 import { ideLink } from "#src/ide/connection.js";
 import type { StatusBarItemOptions } from "#src/pipeline/kinds/views/status-bar.js";
 import type { WidgetState } from "#src/protocol/areas/ui/status-bar.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { StatusBarMessageType } from "#src/protocol/areas/ui/status-bar.js";
 
 /** What `update` may change of a widget; a part left out keeps what it had, `null` clears it. */
 export type StatusBarWidgetUpdate = Omit<WidgetState, "widgetId">;
@@ -76,7 +76,7 @@ export function statusBarWidgetsFeature(bindings: readonly WidgetBinding[]) {
       }
     }
 
-    const stop = link.onMessage(MessageType.STATUS_BAR_WIDGET_CLICKED, async ({ data: { widgetId } }) => {
+    const stop = link.onMessage(StatusBarMessageType.STATUS_BAR_WIDGET_CLICKED, async ({ data: { widgetId } }) => {
       await connected;
       await widgets.get(widgetId)?.onClick?.();
     });
@@ -91,12 +91,12 @@ export function statusBarWidgetsFeature(bindings: readonly WidgetBinding[]) {
         };
         pending.delete(widget);
         senders.set(widget, state =>
-          link.notify(MessageType.UPDATE_STATUS_BAR_WIDGET, {
+          link.notify(StatusBarMessageType.UPDATE_STATUS_BAR_WIDGET, {
             widgetId: id,
             ...state
           })
         );
-        link.notify(MessageType.UPDATE_STATUS_BAR_WIDGET, {
+        link.notify(StatusBarMessageType.UPDATE_STATUS_BAR_WIDGET, {
           widgetId: id,
           ...start
         });
@@ -122,7 +122,7 @@ export function statusBarWidgetsFeature(bindings: readonly WidgetBinding[]) {
  * @param text - The message.
  */
 export function setStatusBarMessage(text: string) {
-  return ideLink().sendMessage(MessageType.SET_STATUS_BAR_MESSAGE, { text });
+  return ideLink().sendMessage(StatusBarMessageType.SET_STATUS_BAR_MESSAGE, { text });
 }
 
 /**
@@ -136,5 +136,5 @@ export function setStatusBarMessage(text: string) {
  * @param text - The hint.
  */
 export function showHint(text: string) {
-  return ideLink().sendMessage(MessageType.SHOW_HINT, { text });
+  return ideLink().sendMessage(StatusBarMessageType.SHOW_HINT, { text });
 }

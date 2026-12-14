@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { FixesMessageType } from "#src/protocol/areas/language/completion/fixes.js";
+import { IntentionsMessageType } from "#src/protocol/areas/language/completion/intentions.js";
+import { DiagnosticsMessageType } from "#src/protocol/areas/language/insight/diagnostics.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { diagnosticsFeature } from "./diagnostics.ts";
@@ -91,7 +93,7 @@ test("a diagnostic's tags, related places and fixes reach the host, and runPlugi
       })
     ]
   });
-  const [problem] = await ide.host.sendMessage(MessageType.DIAGNOSE, DOCUMENT);
+  const [problem] = await ide.host.sendMessage(DiagnosticsMessageType.DIAGNOSE, DOCUMENT);
   assert.deepEqual(problem?.tags, ["deprecated"]);
   assert.equal(problem?.related?.[0]?.path, "/b.md");
   const [fix] = problem?.fixes ?? [];
@@ -100,7 +102,7 @@ test("a diagnostic's tags, related places and fixes reach the host, and runPlugi
     start: 4,
     end: 8
   });
-  await ide.host.sendMessage(MessageType.FIX_COMMAND, {
+  await ide.host.sendMessage(FixesMessageType.FIX_COMMAND, {
     commandId: fix?.commandId ?? "",
     path: "/a.md"
   });
@@ -125,13 +127,13 @@ test("an intention may be a command alone, and one that does nothing drops the p
       })
     ]
   });
-  const [ask] = await ide.host.sendMessage(MessageType.INTENTIONS, {
+  const [ask] = await ide.host.sendMessage(IntentionsMessageType.INTENTIONS, {
     ...DOCUMENT,
     offset: 0
   });
   assert.equal(typeof ask?.commandId, "string");
   assert.deepEqual(ask?.edits, []);
-  const idle = await ide.host.sendMessage(MessageType.INTENTIONS, {
+  const idle = await ide.host.sendMessage(IntentionsMessageType.INTENTIONS, {
     ...DOCUMENT,
     provider: "idle",
     offset: 0

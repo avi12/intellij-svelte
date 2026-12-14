@@ -1,4 +1,4 @@
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { PictureInPictureMessageType } from "#src/protocol/areas/web/windows/picture-in-picture.js";
 import type { FakeAreaContext } from "#src/testing/areas/runtime/context.js";
 import { PictureInPictureEventType } from "#src/web-apis/picture-in-picture/enums.js";
 
@@ -10,14 +10,14 @@ export function pictureInPictureFake({ host, settle }: FakeAreaContext) {
     height: number;
   }[] = [];
   const closedWindows: true[] = [];
-  host.onMessage(MessageType.OPEN_PICTURE_IN_PICTURE, ({ data }) => {
+  host.onMessage(PictureInPictureMessageType.OPEN_PICTURE_IN_PICTURE, ({ data }) => {
     loadedWindows.push(data);
     return { failure: null };
   });
-  host.onMessage(MessageType.CLOSE_PICTURE_IN_PICTURE, () => {
+  host.onMessage(PictureInPictureMessageType.CLOSE_PICTURE_IN_PICTURE, () => {
     closedWindows.push(true);
   });
-  host.onMessage(MessageType.POST_PICTURE_IN_PICTURE_MESSAGE, () => {});
+  host.onMessage(PictureInPictureMessageType.POST_PICTURE_IN_PICTURE_MESSAGE, () => {});
 
   return {
     /** Every load of the floating window's page, in order. */
@@ -26,7 +26,7 @@ export function pictureInPictureFake({ host, settle }: FakeAreaContext) {
     closedWindows,
     /** The user closes the window. */
     async closeWindowByHand() {
-      await host.sendMessage(MessageType.PICTURE_IN_PICTURE_EVENT, {
+      await host.sendMessage(PictureInPictureMessageType.PICTURE_IN_PICTURE_EVENT, {
         type: PictureInPictureEventType.CLOSED,
         message: null,
         width: 0,

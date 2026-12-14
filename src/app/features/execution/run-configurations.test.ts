@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { z } from "zod";
 
 import { defineRunConfiguration } from "#src/entrypoints/run.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { RunMessageType } from "#src/protocol/areas/execution/run.js";
 import { OpKind } from "#src/protocol/names/ops.js";
 import { Tag } from "#src/protocol/names/tag.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
@@ -38,8 +38,8 @@ function startScripts(stored: Record<string, string | boolean> = {}) {
   return createFakeIde({
     features: [runConfigurationsFeature({ script })],
     answers: {
-      [MessageType.CHANGE_RUN_EDITOR]() {},
-      [MessageType.READ_RUN_EDITOR]: () => ({
+      [RunMessageType.CHANGE_RUN_EDITOR]() {},
+      [RunMessageType.READ_RUN_EDITOR]: () => ({
         type: "script",
         options: stored
       })
@@ -54,7 +54,7 @@ async function runCommand({
   ide: Awaited<ReturnType<typeof startScripts>>;
   stored: Record<string, string>;
 }) {
-  return ide.host.sendMessage(MessageType.RUN_COMMAND, {
+  return ide.host.sendMessage(RunMessageType.RUN_COMMAND, {
     type: "script",
     options: stored,
     projectPath: "/project"
@@ -90,7 +90,7 @@ test("run is given the stored options, with the default for each one missing or 
 test("a producer offers a configuration with every option, or nothing", async () => {
   const ide = await startScripts();
   function ask(path: string) {
-    return ide.host.sendMessage(MessageType.PRODUCE_RUN_CONFIGURATION, {
+    return ide.host.sendMessage(RunMessageType.PRODUCE_RUN_CONFIGURATION, {
       type: "script",
       path,
       projectPath: null
@@ -117,7 +117,7 @@ test("the editor mounts with the stored options, reports edits and not what the 
   const field = ide.ops.find(operation => operation.op === OpKind.CREATE && operation.tag === Tag.TEXT_FIELD);
   assert.ok(field?.op === OpKind.CREATE, "no text field was made");
   function changes() {
-    return ide.sent(MessageType.CHANGE_RUN_EDITOR);
+    return ide.sent(RunMessageType.CHANGE_RUN_EDITOR);
   }
 
   assert.deepEqual(changes(), [
@@ -147,7 +147,7 @@ test("the editor mounts with the stored options, reports edits and not what the 
     problem: "Choose a script",
     isEdit: true
   });
-  await ide.host.sendMessage(MessageType.RESET_RUN_EDITOR, {
+  await ide.host.sendMessage(RunMessageType.RESET_RUN_EDITOR, {
     surface: SURFACE,
     options: {
       script: "test"
@@ -187,7 +187,7 @@ test("under dev a run configuration is edited in place, and added or removed by 
     ]
   });
   function ask(type: string) {
-    return added.host.sendMessage(MessageType.RUN_COMMAND, {
+    return added.host.sendMessage(RunMessageType.RUN_COMMAND, {
       type,
       options: {},
       projectPath: null
@@ -199,7 +199,7 @@ test("under dev a run configuration is edited in place, and added or removed by 
 
   const removed = await startScripts();
   await assert.rejects(
-    removed.host.sendMessage(MessageType.RUN_COMMAND, {
+    removed.host.sendMessage(RunMessageType.RUN_COMMAND, {
       type: "other",
       options: {},
       projectPath: null

@@ -6,9 +6,11 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
 import type { IdeTestContext } from "#src/pipeline/kinds/execution/tests/ide-test-definition.js";
+import { DocumentsMessageType } from "#src/protocol/areas/editor/documents.js";
+import { EditorMessageType } from "#src/protocol/areas/editor/editor.js";
 import { IdeTestStep } from "#src/protocol/areas/execution/testing.js";
+import { TestingMessageType } from "#src/protocol/areas/execution/testing.js";
 import type { IdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 
 const CARET = "<caret>";
 const FOLDER = ".ide-tests";
@@ -43,7 +45,7 @@ export function createIdeTestContext(link: IdeLink) {
   let folder: string | undefined;
 
   async function step(request: { step: IdeTestStep; path?: string; text?: string; offset?: number; id?: string }) {
-    const answer = await link.sendMessage(MessageType.IDE_TEST_STEP, request);
+    const answer = await link.sendMessage(TestingMessageType.IDE_TEST_STEP, request);
     return answer?.items ?? [];
   }
 
@@ -56,7 +58,7 @@ export function createIdeTestContext(link: IdeLink) {
     return {
       path: file,
       async text() {
-        const document = await link.sendMessage(MessageType.READ_DOCUMENT, { path: file });
+        const document = await link.sendMessage(DocumentsMessageType.READ_DOCUMENT, { path: file });
         return document?.text ?? "";
       },
       async type(text: string) {
@@ -119,7 +121,7 @@ export function createIdeTestContext(link: IdeLink) {
     waitFor,
     async openFile({ name, text = "" }) {
       if (folder === undefined) {
-        const { basePath } = await link.sendMessage(MessageType.READ_PROJECT_INFO);
+        const { basePath } = await link.sendMessage(EditorMessageType.READ_PROJECT_INFO);
         folder = path.join(basePath ?? tmpdir(), FOLDER, `${process.pid}-${Date.now()}`);
       }
 

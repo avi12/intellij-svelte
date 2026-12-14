@@ -9,8 +9,9 @@ import { bindKind } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKind } from "#src/pipeline/kinds/definition.js";
 import { injectionKind, INJECTIONS_PROPERTY } from "#src/pipeline/kinds/language/injection.js";
 import { PROVIDER_KINDS } from "#src/pipeline/kinds/provider-kinds.js";
+import { ProvidersMessageType } from "#src/protocol/areas/language/document/providers.js";
 import { treeDecorationSchema, treeItemSchema } from "#src/protocol/areas/navigation/tree-decorations.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { TreeDecorationsMessageType } from "#src/protocol/areas/navigation/tree-decorations.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 import { splitForDevelopment } from "#src/toolchain/descriptor/descriptor.js";
 
@@ -166,7 +167,7 @@ test("a tree provider needs run or children", async () => {
 
 test("an edited children function answers at once under dev", async () => {
   const ide = await createFakeIde({ features: [providersInDevelopment] });
-  ide.host.onMessage(MessageType.REFRESH_PROVIDERS, () => {});
+  ide.host.onMessage(ProvidersMessageType.REFRESH_PROVIDERS, () => {});
 
   async function answered(label: string) {
     provideInDevelopment({
@@ -177,7 +178,7 @@ test("an edited children function answers at once under dev", async () => {
       }
     });
     await nextTick();
-    return ide.host.sendMessage(MessageType.TREE_DECORATIONS, {
+    return ide.host.sendMessage(TreeDecorationsMessageType.TREE_DECORATIONS, {
       provider: "notes",
       nodes: [
         {

@@ -4,7 +4,7 @@ import path from "node:path";
 import { ideLink } from "#src/ide/connection.js";
 import { TransferFailure, TransferPhase } from "#src/protocol/areas/web/data/downloads.js";
 import type { TransferEvent } from "#src/protocol/areas/web/data/downloads.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { DownloadsMessageType } from "#src/protocol/areas/web/data/downloads.js";
 
 import { DownloadHttpMethod, DownloadState, FilenameConflictAction, InterruptReason } from "./enums.ts";
 import { suggestedFilename } from "./filename-rules.ts";
@@ -65,7 +65,7 @@ export function stopTransfer({ transferId }: DownloadRecord) {
     return;
   }
 
-  ideLink().notify(MessageType.STOP_TRANSFER, { transferId });
+  ideLink().notify(DownloadsMessageType.STOP_TRANSFER, { transferId });
 }
 
 /** Starts the request of a download at byte `offset`. */
@@ -91,7 +91,7 @@ export async function startTransfer({ record, offset }: { record: DownloadRecord
       ]
     : [];
   try {
-    await ideLink().sendMessage(MessageType.START_TRANSFER, {
+    await ideLink().sendMessage(DownloadsMessageType.START_TRANSFER, {
       transferId,
       title: `Downloading ${path.basename(record.item.filename)}`,
       url,
@@ -185,7 +185,7 @@ async function chooseTarget({ item: { filename }, options }: DownloadRecord) {
     };
   }
 
-  const picked = await ideLink().sendMessage(MessageType.CHOOSE_DOWNLOAD_PATH, { path: filename });
+  const picked = await ideLink().sendMessage(DownloadsMessageType.CHOOSE_DOWNLOAD_PATH, { path: filename });
   return picked === null
     ? null
     : {

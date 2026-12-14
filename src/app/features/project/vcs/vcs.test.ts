@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { PROVIDER, startFakeHost } from "#src/app/features/language/tests/fixtures.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { VcsMessageType } from "#src/protocol/areas/project/vcs.js";
 
 import { vcsFeature } from "./vcs.ts";
 
@@ -36,7 +36,7 @@ test("changes come back with absolute paths, a commit gets them with their root,
     provider: PROVIDER,
     root: ROOT
   };
-  const { changes } = await host.sendMessage(MessageType.VCS_CHANGES, place);
+  const { changes } = await host.sendMessage(VcsMessageType.VCS_CHANGES, place);
   assert.deepEqual(changes, [
     {
       path: `${ROOT}/a.txt`,
@@ -46,7 +46,7 @@ test("changes come back with absolute paths, a commit gets them with their root,
   ]);
 
   assert.deepEqual(
-    await host.sendMessage(MessageType.VCS_CONTENT_BEFORE, {
+    await host.sendMessage(VcsMessageType.VCS_CONTENT_BEFORE, {
       ...place,
       path: `${ROOT}/a.txt`
     }),
@@ -60,26 +60,26 @@ test("changes come back with absolute paths, a commit gets them with their root,
     ...change,
     root: ROOT
   }));
-  await host.sendMessage(MessageType.VCS_COMMIT, {
+  await host.sendMessage(VcsMessageType.VCS_COMMIT, {
     provider: PROVIDER,
     message: "m",
     changes: sent
   });
   assert.deepEqual(committed, [sent, "m"]);
 
-  assert.deepEqual(await host.sendMessage(MessageType.VCS_UPDATE, place), {
+  assert.deepEqual(await host.sendMessage(VcsMessageType.VCS_UPDATE, place), {
     files: [],
     problem: null
   });
 
-  const history = await host.sendMessage(MessageType.VCS_HISTORY, {
+  const history = await host.sendMessage(VcsMessageType.VCS_HISTORY, {
     ...place,
     path: `${ROOT}/a.txt`
   });
   assert.deepEqual(history.revisions, []);
   assert.match(history.problem ?? "", /no log/u);
 
-  const gone = await host.sendMessage(MessageType.VCS_CHANGES, {
+  const gone = await host.sendMessage(VcsMessageType.VCS_CHANGES, {
     ...place,
     provider: "removed"
   });

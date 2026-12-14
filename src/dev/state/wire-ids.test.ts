@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Frame } from "#src/messaging/frame.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 import { NO_ROOT, OpKind } from "#src/protocol/names/ops.js";
 import type { Operation } from "#src/protocol/names/ops.js";
 import type { TransportListener } from "#src/transport/transport.js";
@@ -43,7 +43,7 @@ function harness() {
     send,
     commit: (ops: Operation[]) =>
       send({
-        type: MessageType.COMMIT,
+        type: RenderingMessageType.COMMIT,
         data: {
           ops
         }
@@ -51,7 +51,7 @@ function harness() {
     receive(id: number) {
       listener?.message({
         id: 1,
-        type: MessageType.EVENT,
+        type: RenderingMessageType.EVENT,
         data: {
           id,
           name: "click"
@@ -138,7 +138,7 @@ test("a kept widget loses what its new element no longer has, and answers to the
   });
   assert.deepEqual(
     send({
-      type: MessageType.FOCUS_ELEMENT,
+      type: RenderingMessageType.FOCUS_ELEMENT,
       data: {
         id: 3
       }
@@ -147,7 +147,7 @@ test("a kept widget loses what its new element no longer has, and answers to the
   );
   assert.deepEqual(receive(1), {
     id: 1,
-    type: MessageType.EVENT,
+    type: RenderingMessageType.EVENT,
     data: {
       id: 3,
       name: "click"
@@ -155,7 +155,7 @@ test("a kept widget loses what its new element no longer has, and answers to the
   });
   assert.deepEqual(
     send({
-      type: MessageType.COMMIT,
+      type: RenderingMessageType.COMMIT,
       data: {
         ops: [],
         root: {

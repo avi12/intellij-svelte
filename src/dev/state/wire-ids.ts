@@ -1,8 +1,10 @@
 import { requestFrameSchema, responseFrameSchema } from "#src/messaging/frame.js";
 import type { Frame, RequestFrame } from "#src/messaging/frame.js";
 import { jsonSchema } from "#src/messaging/json.js";
+import { EmbedsMessageType } from "#src/protocol/areas/editor/embeds.js";
 import { surfaceSchema } from "#src/protocol/areas/ui/rendering.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
+import { WebViewMessageType } from "#src/protocol/areas/ui/web-view.js";
 import { commitSchema, NO_ROOT } from "#src/protocol/names/ops.js";
 import type { Commit } from "#src/protocol/names/ops.js";
 import type { Transport, TransportListener } from "#src/transport/transport.js";
@@ -18,7 +20,10 @@ import { createTranslation } from "./wire/translation.ts";
 // them, so that a redrawn component, or a plugin that starts again, takes over what the host already shows.
 
 /** The messages besides commits and events that name an element. */
-const NAMES_AN_ELEMENT: ReadonlySet<string> = new Set([MessageType.FOCUS_ELEMENT, MessageType.POST_WEB_VIEW_MESSAGE]);
+const NAMES_AN_ELEMENT: ReadonlySet<string> = new Set([
+  RenderingMessageType.FOCUS_ELEMENT,
+  WebViewMessageType.POST_WEB_VIEW_MESSAGE
+]);
 /** What the host says of a widget once, and a run that takes the widget over needs to hear again. */
 const REPORTS: ReadonlySet<string> = new Set(["resize", "state", "scroll", "selectionchange"]);
 /** How long a new run has to mount an embed of the run before, which is removed after that. */
@@ -95,7 +100,7 @@ export function createAdoptingTransport({
       for (const commit of commits) {
         link.send(
           ownFrame({
-            type: MessageType.COMMIT,
+            type: RenderingMessageType.COMMIT,
             data: commit
           })
         );
@@ -110,7 +115,7 @@ export function createAdoptingTransport({
         for (const [name, payload] of mirror.reports.get(host) ?? []) {
           tell(
             ownFrame({
-              type: MessageType.EVENT,
+              type: RenderingMessageType.EVENT,
               data: {
                 id: translation.appOf(host),
                 name,
@@ -169,18 +174,18 @@ export function createAdoptingTransport({
 
   function outgoing(frame: RequestFrame) {
     // A run that is leaving takes nothing off the screen: the next one reconciles into it
-    const isTeardown = frame.type === MessageType.COMMIT || frame.type === MessageType.DISPOSE_EMBED;
+    const isTeardown = frame.type === RenderingMessageType.COMMIT || frame.type === EmbedsMessageType.DISPOSE_EMBED;
     if (isLeaving && isTeardown) {
       return;
     }
 
-    if (frame.type === MessageType.COMMIT) {
+    if (frame.type === RenderingMessageType.COMMIT) {
       commit(frame);
-    } else if (frame.type === MessageType.EMBED_SURFACE) {
+    } else if (frame.type === EmbedsMessageType.EMBED_SURFACE) {
       traffic.place(frame);
-    } else if (frame.type === MessageType.MOVE_EMBED) {
+    } else if (frame.type === EmbedsMessageType.MOVE_EMBED) {
       traffic.move(frame);
-    } else if (frame.type === MessageType.DISPOSE_EMBED) {
+    } else if (frame.type === EmbedsMessageType.DISPOSE_EMBED) {
       traffic.dispose(frame);
     } else if (!NAMES_AN_ELEMENT.has(frame.type)) {
       link.send(frame);
@@ -206,7 +211,7 @@ export function createAdoptingTransport({
 
   /** The frame as the running plugin must hear it, or nothing when it is not for it. */
   function incoming(frame: RequestFrame) {
-    if (frame.type === MessageType.EVENT) {
+    if (frame.type === RenderingMessageType.EVENT) {
       noteReport(frame);
       return renamed({
         frame,
@@ -214,8 +219,8 @@ export function createAdoptingTransport({
       });
     }
 
-    const isOpened = frame.type === MessageType.SURFACE_OPENED;
-    const isClosed = frame.type === MessageType.SURFACE_CLOSED;
+    const isOpened = frame.type === RenderingMessageType.SURFACE_OPENED;
+    const isClosed = frame.type === RenderingMessageType.SURFACE_CLOSED;
     const surface = surfaceSchema.safeParse(frame.data).data?.surface;
     const isAboutSurface = surface !== undefined && (isOpened || isClosed);
     if (!isAboutSurface) {

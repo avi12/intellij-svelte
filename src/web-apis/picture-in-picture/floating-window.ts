@@ -3,7 +3,7 @@
 import { z } from "zod";
 
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { PictureInPictureMessageType } from "#src/protocol/areas/web/windows/picture-in-picture.js";
 
 import { PictureInPictureEventType } from "./enums.ts";
 
@@ -45,7 +45,7 @@ export class PictureInPictureWindow extends EventTarget {
   /** Sends data to the page, which hears it as a `message` event on `window`. */
   postMessage(message: unknown) {
     if (!this.closed) {
-      ideLink().notify(MessageType.POST_PICTURE_IN_PICTURE_MESSAGE, {
+      ideLink().notify(PictureInPictureMessageType.POST_PICTURE_IN_PICTURE_MESSAGE, {
         message: z.json().parse(JSON.parse(JSON.stringify(message ?? null)))
       });
     }
@@ -54,7 +54,7 @@ export class PictureInPictureWindow extends EventTarget {
   /** Closes the window. */
   close() {
     if (!this.closed) {
-      ideLink().notify(MessageType.CLOSE_PICTURE_IN_PICTURE);
+      ideLink().notify(PictureInPictureMessageType.CLOSE_PICTURE_IN_PICTURE);
       this.end();
     }
   }

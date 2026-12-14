@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
 import Submit from "#src/components/fixtures/Submit.svelte";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 import { OpKind } from "#src/protocol/names/ops.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
@@ -16,7 +16,7 @@ test("a text area with onsubmit asks for Enter to submit, and focus() names its 
     }
   });
   const focused: unknown[] = [];
-  ide.host.onMessage(MessageType.FOCUS_ELEMENT, ({ data }) => {
+  ide.host.onMessage(RenderingMessageType.FOCUS_ELEMENT, ({ data }) => {
     focused.push(data);
   });
   await ide.openSurface(SURFACE);

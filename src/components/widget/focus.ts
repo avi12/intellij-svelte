@@ -1,6 +1,6 @@
 import { ElementNode } from "#src/dom/dom.js";
 import { runningPlugin } from "#src/ide/session.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 
 /**
  * Gives the keyboard to the native component behind an element, as `HTMLElement.focus()` does.
@@ -18,5 +18,5 @@ export function focusElement(element: unknown) {
   const { link, host } = runningPlugin();
   // The element may have been created in this same tick; the host must know it before the message names it.
   host.flush();
-  link.notify(MessageType.FOCUS_ELEMENT, { id });
+  link.notify(RenderingMessageType.FOCUS_ELEMENT, { id });
 }

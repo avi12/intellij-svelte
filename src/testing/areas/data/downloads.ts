@@ -2,7 +2,7 @@ import { appendFile, writeFile } from "node:fs/promises";
 
 import { TransferPhase } from "#src/protocol/areas/web/data/downloads.js";
 import type { StartTransfer, TransferFailure } from "#src/protocol/areas/web/data/downloads.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { DownloadsMessageType } from "#src/protocol/areas/web/data/downloads.js";
 import type { FakeAreaContext } from "#src/testing/areas/runtime/context.js";
 
 const HTTP_OK = 200;
@@ -14,23 +14,23 @@ export function downloadsFake({ host, settle }: FakeAreaContext) {
   const opened: string[] = [];
   const shown: string[] = [];
   let pickedPath: string | null = null;
-  host.onMessage(MessageType.START_TRANSFER, ({ data }) => {
+  host.onMessage(DownloadsMessageType.START_TRANSFER, ({ data }) => {
     transfers.push(data);
   });
-  host.onMessage(MessageType.STOP_TRANSFER, ({ data: { transferId } }) => {
+  host.onMessage(DownloadsMessageType.STOP_TRANSFER, ({ data: { transferId } }) => {
     // Sent after the answer, as the host does once its file is closed
     setImmediate(() => {
-      void host.sendMessage(MessageType.TRANSFER_EVENT, {
+      void host.sendMessage(DownloadsMessageType.TRANSFER_EVENT, {
         transferId,
         phase: TransferPhase.STOPPED
       });
     });
   });
-  host.onMessage(MessageType.CHOOSE_DOWNLOAD_PATH, () => pickedPath);
-  host.onMessage(MessageType.OPEN_DOWNLOAD, ({ data }) => {
+  host.onMessage(DownloadsMessageType.CHOOSE_DOWNLOAD_PATH, () => pickedPath);
+  host.onMessage(DownloadsMessageType.OPEN_DOWNLOAD, ({ data }) => {
     opened.push(data.path);
   });
-  host.onMessage(MessageType.SHOW_DOWNLOAD, ({ data }) => {
+  host.onMessage(DownloadsMessageType.SHOW_DOWNLOAD, ({ data }) => {
     shown.push(data.path);
   });
 
@@ -66,7 +66,7 @@ export function downloadsFake({ host, settle }: FakeAreaContext) {
         isPartial?: boolean;
       }) {
         const { transferId, url, path, offset } = latest();
-        await host.sendMessage(MessageType.TRANSFER_EVENT, {
+        await host.sendMessage(DownloadsMessageType.TRANSFER_EVENT, {
           transferId,
           phase: TransferPhase.RESPONSE,
           status: offset > 0 ? PARTIAL_CONTENT : HTTP_OK,
@@ -78,7 +78,7 @@ export function downloadsFake({ host, settle }: FakeAreaContext) {
           validator: '"fake"'
         });
         await (offset > 0 ? appendFile(path, content) : writeFile(path, content));
-        await host.sendMessage(MessageType.TRANSFER_EVENT, {
+        await host.sendMessage(DownloadsMessageType.TRANSFER_EVENT, {
           transferId,
           phase: isPartial ? TransferPhase.PROGRESS : TransferPhase.DONE,
           bytesReceived: offset + Buffer.byteLength(content)
@@ -88,7 +88,7 @@ export function downloadsFake({ host, settle }: FakeAreaContext) {
       /** Plays the latest transfer failing. */
       async fail({ failure, status = 0 }: { failure: TransferFailure; status?: number }) {
         const { transferId } = latest();
-        await host.sendMessage(MessageType.TRANSFER_EVENT, {
+        await host.sendMessage(DownloadsMessageType.TRANSFER_EVENT, {
           transferId,
           phase: TransferPhase.FAILED,
           failure,

@@ -15,7 +15,7 @@ import {
 } from "#src/pipeline/kinds/execution/tests/ide-test-definition.js";
 import type { IdeTests } from "#src/pipeline/kinds/execution/tests/ide-test-definition.js";
 import { IdeTestStep } from "#src/protocol/areas/execution/testing.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { TestingMessageType } from "#src/protocol/areas/execution/testing.js";
 
 import { createIdeTestContext } from "./ide-test-context.ts";
 
@@ -136,7 +136,7 @@ export function ideTestsFeature(files: Readonly<Record<string, unknown>>) {
     });
 
     if (mode === IdeTestMode.RUN) {
-      enqueue(() => link.sendMessage(MessageType.IDE_TEST_STEP, { step: IdeTestStep.EXIT }));
+      enqueue(() => link.sendMessage(TestingMessageType.IDE_TEST_STEP, { step: IdeTestStep.EXIT }));
     }
 
     if (mode === IdeTestMode.WATCH) {

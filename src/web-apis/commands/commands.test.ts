@@ -3,10 +3,13 @@ import { test } from "node:test";
 
 import { runPlugin } from "#src/app/run-plugin.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
 import type { ActionContext, ActionState } from "#src/protocol/areas/ui/actions.js";
+import { ActionsMessageType } from "#src/protocol/areas/ui/actions.js";
 import type { MenuItem } from "#src/protocol/areas/web/windows/commands.js";
+import { CommandsMessageType } from "#src/protocol/areas/web/windows/commands.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
+import { PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 import { addEventListener } from "#src/web-apis/runtime/environment/page-hide.js";
 
@@ -34,25 +37,25 @@ async function startFakeHost() {
   const states: ActionState[] = [];
   const ran: string[] = [];
   const menus: MenuItem[][] = [];
-  host.onMessage(MessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
-  host.onMessage(MessageType.SET_ACTION_STATE, ({ data }) => {
+  host.onMessage(SessionMessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
+  host.onMessage(ActionsMessageType.SET_ACTION_STATE, ({ data }) => {
     states.push(data);
   });
-  host.onMessage(MessageType.RUN_ACTION, ({ data }) => {
+  host.onMessage(ActionsMessageType.RUN_ACTION, ({ data }) => {
     if (data.actionId === "Missing") {
       throw new Error("No such action: Missing");
     }
 
     ran.push(data.actionId);
   });
-  host.onMessage(MessageType.GET_COMMANDS, ({ data: { ids } }) =>
+  host.onMessage(CommandsMessageType.GET_COMMANDS, ({ data: { ids } }) =>
     ids.map(id => ({
       id,
       description: "Greet",
       shortcut: "Ctrl+G"
     }))
   );
-  host.onMessage(MessageType.SET_CONTEXT_MENUS, ({ data }) => {
+  host.onMessage(CommandsMessageType.SET_CONTEXT_MENUS, ({ data }) => {
     menus.push(data.items);
   });
   const stop = await runPlugin({
@@ -85,7 +88,7 @@ test("commands name the plugin's actions by entrypoint, run any action and repor
   await commands.execute("EditorCopy");
   assert.deepEqual(ran, [WALK_ID, "EditorCopy"]);
   await assert.rejects(commands.execute("Missing"), /No such action: Missing/u);
-  await host.sendMessage(MessageType.ACTION_PERFORMED, {
+  await host.sendMessage(ActionsMessageType.ACTION_PERFORMED, {
     actionId: `${PLUGIN_ID}.greet`,
     context: CONTEXT
   });
@@ -156,7 +159,7 @@ test("contextMenus keeps the tree, flips a checkbox and removes children with th
   );
   await assert.rejects(contextMenus.update("tools", { parentId: "wrap" }), ContextMenuError);
   await assert.rejects(contextMenus.create({}), ContextMenuError);
-  await host.sendMessage(MessageType.CONTEXT_MENU_CLICKED, {
+  await host.sendMessage(CommandsMessageType.CONTEXT_MENU_CLICKED, {
     id: "wrap",
     path: null,
     selectedPaths: [],

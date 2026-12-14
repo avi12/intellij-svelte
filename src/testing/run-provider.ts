@@ -16,8 +16,16 @@ import type { DiagnosticsOptions } from "#src/pipeline/kinds/language/insight/di
 import type { HoverOptions } from "#src/pipeline/kinds/language/insight/hover.js";
 import type { InlayHintsOptions } from "#src/pipeline/kinds/language/insight/inlays.js";
 import type { ReferencesOptions } from "#src/pipeline/kinds/language/insight/references.js";
+import { GutterTextMessageType } from "#src/protocol/areas/editor/markers/gutter-text.js";
+import { LineMarkersMessageType } from "#src/protocol/areas/editor/markers/line-markers.js";
+import { CompletionMessageType } from "#src/protocol/areas/language/completion/completion.js";
+import { ColorsMessageType } from "#src/protocol/areas/language/insight/colors.js";
+import { DiagnosticsMessageType } from "#src/protocol/areas/language/insight/diagnostics.js";
+import { HoverMessageType } from "#src/protocol/areas/language/insight/hover.js";
+import { InlaysMessageType } from "#src/protocol/areas/language/insight/inlays.js";
+import { ReferencesMessageType } from "#src/protocol/areas/language/insight/references.js";
+import { SecretsMessageType } from "#src/protocol/areas/platform/secrets.js";
 import type { IdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 import type { IdeProtocolMap } from "#src/protocol/protocol-map.js";
 
 import { createFakeIde } from "./fake-ide.ts";
@@ -104,7 +112,7 @@ async function ask<Result>({
       [path]: document.text
     },
     answers: {
-      [MessageType.READ_SECRET]: () => null,
+      [SecretsMessageType.READ_SECRET]: () => null,
       ...answers
     }
   });
@@ -154,14 +162,26 @@ async function ask<Result>({
  * @param request - The kind of provider, the provider (what its `define*` returned) and the document.
  * @returns What the host gets back for that kind.
  */
-export function runProvider(request: ProviderRequest<"diagnostics">): Promise<Answer<typeof MessageType.DIAGNOSE>>;
-export function runProvider(request: ProviderRequest<"inlays">): Promise<Answer<typeof MessageType.INLAYS>>;
-export function runProvider(request: ProviderRequest<"completion">): Promise<Answer<typeof MessageType.COMPLETE>>;
-export function runProvider(request: ProviderRequest<"hover">): Promise<Answer<typeof MessageType.HOVER>>;
-export function runProvider(request: ProviderRequest<"references">): Promise<Answer<typeof MessageType.REFERENCES>>;
-export function runProvider(request: ProviderRequest<"markers">): Promise<Answer<typeof MessageType.LINE_MARKERS>>;
-export function runProvider(request: ProviderRequest<"gutter-text">): Promise<Answer<typeof MessageType.GUTTER_TEXT>>;
-export function runProvider(request: ProviderRequest<"colors">): Promise<Answer<typeof MessageType.DOCUMENT_COLORS>>;
+export function runProvider(
+  request: ProviderRequest<"diagnostics">
+): Promise<Answer<typeof DiagnosticsMessageType.DIAGNOSE>>;
+export function runProvider(request: ProviderRequest<"inlays">): Promise<Answer<typeof InlaysMessageType.INLAYS>>;
+export function runProvider(
+  request: ProviderRequest<"completion">
+): Promise<Answer<typeof CompletionMessageType.COMPLETE>>;
+export function runProvider(request: ProviderRequest<"hover">): Promise<Answer<typeof HoverMessageType.HOVER>>;
+export function runProvider(
+  request: ProviderRequest<"references">
+): Promise<Answer<typeof ReferencesMessageType.REFERENCES>>;
+export function runProvider(
+  request: ProviderRequest<"markers">
+): Promise<Answer<typeof LineMarkersMessageType.LINE_MARKERS>>;
+export function runProvider(
+  request: ProviderRequest<"gutter-text">
+): Promise<Answer<typeof GutterTextMessageType.GUTTER_TEXT>>;
+export function runProvider(
+  request: ProviderRequest<"colors">
+): Promise<Answer<typeof ColorsMessageType.DOCUMENT_COLORS>>;
 export function runProvider(request: ProviderRequest<ProviderKind>) {
   const { document } = request;
   switch (request.kind) {
@@ -170,56 +190,56 @@ export function runProvider(request: ProviderRequest<ProviderKind>) {
         feature: diagnosticsFeature({ [PROVIDER_NAME]: request.provider }),
         document,
         answers: request.answers,
-        question: ({ host, document: asked }) => host.sendMessage(MessageType.DIAGNOSE, asked)
+        question: ({ host, document: asked }) => host.sendMessage(DiagnosticsMessageType.DIAGNOSE, asked)
       });
     case "inlays":
       return ask({
         feature: inlaysFeature({ [PROVIDER_NAME]: request.provider }),
         document,
         answers: request.answers,
-        question: ({ host, document: asked }) => host.sendMessage(MessageType.INLAYS, asked)
+        question: ({ host, document: asked }) => host.sendMessage(InlaysMessageType.INLAYS, asked)
       });
     case "completion":
       return ask({
         feature: completionFeature({ [PROVIDER_NAME]: request.provider }),
         document,
         answers: request.answers,
-        question: ({ host, position }) => host.sendMessage(MessageType.COMPLETE, position)
+        question: ({ host, position }) => host.sendMessage(CompletionMessageType.COMPLETE, position)
       });
     case "hover":
       return ask({
         feature: hoverFeature({ [PROVIDER_NAME]: request.provider }),
         document,
         answers: request.answers,
-        question: ({ host, position }) => host.sendMessage(MessageType.HOVER, position)
+        question: ({ host, position }) => host.sendMessage(HoverMessageType.HOVER, position)
       });
     case "references":
       return ask({
         feature: referencesFeature({ [PROVIDER_NAME]: request.provider }),
         document,
         answers: request.answers,
-        question: ({ host, document: asked }) => host.sendMessage(MessageType.REFERENCES, asked)
+        question: ({ host, document: asked }) => host.sendMessage(ReferencesMessageType.REFERENCES, asked)
       });
     case "markers":
       return ask({
         feature: markersFeature({ [PROVIDER_NAME]: request.provider }),
         document,
         answers: request.answers,
-        question: ({ host, document: asked }) => host.sendMessage(MessageType.LINE_MARKERS, asked)
+        question: ({ host, document: asked }) => host.sendMessage(LineMarkersMessageType.LINE_MARKERS, asked)
       });
     case "gutter-text":
       return ask({
         feature: gutterTextFeature({ [PROVIDER_NAME]: request.provider }),
         document,
         answers: request.answers,
-        question: ({ host, document: asked }) => host.sendMessage(MessageType.GUTTER_TEXT, asked)
+        question: ({ host, document: asked }) => host.sendMessage(GutterTextMessageType.GUTTER_TEXT, asked)
       });
     case "colors":
       return ask({
         feature: colorsFeature({ [PROVIDER_NAME]: request.provider }),
         document,
         answers: request.answers,
-        question: ({ host, document: asked }) => host.sendMessage(MessageType.DOCUMENT_COLORS, asked)
+        question: ({ host, document: asked }) => host.sendMessage(ColorsMessageType.DOCUMENT_COLORS, asked)
       });
   }
 }

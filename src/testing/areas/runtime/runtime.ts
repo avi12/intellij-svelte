@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { HostProxy, WatchIdle } from "#src/protocol/areas/web/runtime/runtime.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { RuntimeMessageType } from "#src/protocol/areas/web/runtime/runtime.js";
 import { ProxyMode } from "#src/web-apis/runtime/enums.js";
 import type { UserIdleState } from "#src/web-apis/runtime/enums.js";
 import { PLUGIN_ENV } from "#src/web-apis/runtime/environment/plugin-info.js";
@@ -30,11 +30,11 @@ export function runtimeFake({ host, settle }: FakeAreaContext) {
     pacUrl: null,
     server: null
   };
-  host.onMessage(MessageType.OPEN_OPTIONS_PAGE, () => hasOptionsPage);
-  host.onMessage(MessageType.WATCH_IDLE, ({ data }) => {
+  host.onMessage(RuntimeMessageType.OPEN_OPTIONS_PAGE, () => hasOptionsPage);
+  host.onMessage(RuntimeMessageType.WATCH_IDLE, ({ data }) => {
     idleWatches.push(data);
   });
-  host.onMessage(MessageType.READ_PROXY, () => proxy);
+  host.onMessage(RuntimeMessageType.READ_PROXY, () => proxy);
   return {
     /** Has `runtime` and `management` see this plugin, as the host would have said at the app's start. */
     setPlugin(changes: Partial<PluginInfo> = {}) {
@@ -53,7 +53,7 @@ export function runtimeFake({ host, settle }: FakeAreaContext) {
     /** What each detector asked for, in order; a `null` threshold stopped its reports. */
     idleWatches,
     async changeIdleState(state: UserIdleState, watchId = idleWatches.at(-1)?.watchId ?? 0) {
-      await host.sendMessage(MessageType.IDLE_STATE_CHANGED, {
+      await host.sendMessage(RuntimeMessageType.IDLE_STATE_CHANGED, {
         watchId,
         state
       });

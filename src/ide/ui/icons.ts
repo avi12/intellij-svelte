@@ -3,7 +3,7 @@ import { warnIfUnknownIcon } from "#src/icons/unknown-icon.js";
 import { ideLink } from "#src/ide/connection.js";
 import type { LanguageImage } from "#src/protocol/areas/language/document/language-document.js";
 import { imageRequestSchema } from "#src/protocol/areas/ui/icons.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { IconsMessageType } from "#src/protocol/areas/ui/icons.js";
 
 /** What `readImage` fits a picture into, in logical pixels: a box, its proportions kept and never enlarged. */
 export interface ImageBox {
@@ -29,7 +29,7 @@ export function readIcon(options: ({ name: IconName } | { path: string }) & { si
     void warnIfUnknownIcon(options.name);
   }
 
-  return ideLink().sendMessage(MessageType.READ_ICON, options);
+  return ideLink().sendMessage(IconsMessageType.READ_ICON, options);
 }
 
 /**
@@ -59,5 +59,5 @@ export function readImage(
   }
 ) {
   // Parsed here, as the host reads what it is sent: a data URI or WebP bytes become bytes it decodes
-  return ideLink().sendMessage(MessageType.READ_IMAGE, imageRequestSchema.parse(options));
+  return ideLink().sendMessage(IconsMessageType.READ_IMAGE, imageRequestSchema.parse(options));
 }

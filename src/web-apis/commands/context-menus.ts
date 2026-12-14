@@ -3,7 +3,7 @@
 import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
 import type { MenuClick, MenuItem, MenuShownPlace } from "#src/protocol/areas/web/windows/commands.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { CommandsMessageType } from "#src/protocol/areas/web/windows/commands.js";
 import { createChromeEvent } from "#src/web-apis/events.js";
 
 import { ContextType, ItemType } from "./enums.ts";
@@ -132,7 +132,7 @@ function wireItems() {
 }
 
 function publish() {
-  return ideLink().sendMessage(MessageType.SET_CONTEXT_MENUS, wireItems());
+  return ideLink().sendMessage(CommandsMessageType.SET_CONTEXT_MENUS, wireItems());
 }
 
 // A listener may be added before the plugin has an item, and removed as it stops: neither has anyone to fail to

@@ -5,7 +5,7 @@ import type {
   ClosedFile,
   RecentProject
 } from "#src/protocol/areas/web/data/bookmarks.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { BookmarksMessageType } from "#src/protocol/areas/web/data/bookmarks.js";
 import type { FakeAreaContext } from "#src/testing/areas/runtime/context.js";
 
 const DEFAULT_GROUP = "Bookmarks";
@@ -59,13 +59,13 @@ export function bookmarksFake({ host, settle }: FakeAreaContext) {
 
   async function bookmarksChanged() {
     if (watched.has(WatchTopic.BOOKMARKS)) {
-      await host.sendMessage(MessageType.BOOKMARKS_CHANGED);
+      await host.sendMessage(BookmarksMessageType.BOOKMARKS_CHANGED);
     }
   }
 
   async function closedFilesChanged() {
     if (watched.has(WatchTopic.CLOSED_FILES)) {
-      await host.sendMessage(MessageType.CLOSED_FILES_CHANGED);
+      await host.sendMessage(BookmarksMessageType.CLOSED_FILES_CHANGED);
     }
   }
 
@@ -74,19 +74,19 @@ export function bookmarksFake({ host, settle }: FakeAreaContext) {
     setImmediate(bookmarksChanged);
   }
 
-  host.onMessage(MessageType.WATCH_HOST, ({ data: { topic, isWatching } }) => {
+  host.onMessage(BookmarksMessageType.WATCH_HOST, ({ data: { topic, isWatching } }) => {
     if (isWatching) {
       watched.add(topic);
     } else {
       watched.delete(topic);
     }
   });
-  host.onMessage(MessageType.READ_BOOKMARKS, () => structuredClone(groups));
-  host.onMessage(MessageType.ADD_BOOKMARK_GROUP, ({ data }) => {
+  host.onMessage(BookmarksMessageType.READ_BOOKMARKS, () => structuredClone(groups));
+  host.onMessage(BookmarksMessageType.ADD_BOOKMARK_GROUP, ({ data }) => {
     addGroup(data.name);
     announce();
   });
-  host.onMessage(MessageType.CHANGE_BOOKMARK_GROUP, ({ data: { name, newName, shouldBeDefault } }) => {
+  host.onMessage(BookmarksMessageType.CHANGE_BOOKMARK_GROUP, ({ data: { name, newName, shouldBeDefault } }) => {
     const group = requireGroup(name);
     group.name = newName ?? name;
 
@@ -98,11 +98,11 @@ export function bookmarksFake({ host, settle }: FakeAreaContext) {
 
     announce();
   });
-  host.onMessage(MessageType.REMOVE_BOOKMARK_GROUP, ({ data }) => {
+  host.onMessage(BookmarksMessageType.REMOVE_BOOKMARK_GROUP, ({ data }) => {
     groups.splice(groups.indexOf(requireGroup(data.name)), 1);
     announce();
   });
-  host.onMessage(MessageType.ADD_BOOKMARK, ({ data: { group: name, ...entry } }) => {
+  host.onMessage(BookmarksMessageType.ADD_BOOKMARK, ({ data: { group: name, ...entry } }) => {
     const group =
       name === null ? (groups.find(({ isDefault }) => isDefault) ?? addGroup(DEFAULT_GROUP)) : requireGroup(name);
     const isThere = group.bookmarks.some(({ path, line }) => path === entry.path && line === entry.line);
@@ -114,7 +114,7 @@ export function bookmarksFake({ host, settle }: FakeAreaContext) {
     announce();
     return group.name;
   });
-  host.onMessage(MessageType.CHANGE_BOOKMARK, ({ data }) => {
+  host.onMessage(BookmarksMessageType.CHANGE_BOOKMARK, ({ data }) => {
     const { entry } = locate(data);
     entry.title = data.title ?? entry.title;
 
@@ -124,22 +124,22 @@ export function bookmarksFake({ host, settle }: FakeAreaContext) {
 
     announce();
   });
-  host.onMessage(MessageType.REMOVE_BOOKMARK, ({ data }) => {
+  host.onMessage(BookmarksMessageType.REMOVE_BOOKMARK, ({ data }) => {
     const { bookmarks, index } = locate(data);
     bookmarks.splice(index, 1);
     announce();
   });
-  host.onMessage(MessageType.READ_HISTORY, () => visited);
-  host.onMessage(MessageType.DELETE_HISTORY, ({ data: { path } }) => {
+  host.onMessage(BookmarksMessageType.READ_HISTORY, () => visited);
+  host.onMessage(BookmarksMessageType.DELETE_HISTORY, ({ data: { path } }) => {
     visited = path === null ? [] : visited.filter(file => file !== path);
   });
-  host.onMessage(MessageType.READ_CLOSED_FILES, () => closed);
-  host.onMessage(MessageType.RESTORE_CLOSED_FILE, ({ data: { id } }) => {
+  host.onMessage(BookmarksMessageType.READ_CLOSED_FILES, () => closed);
+  host.onMessage(BookmarksMessageType.RESTORE_CLOSED_FILE, ({ data: { id } }) => {
     const restored = id === null ? closed[0] : closed.find(file => file.id === id);
     closed = closed.filter(file => file !== restored);
     return restored ?? null;
   });
-  host.onMessage(MessageType.READ_RECENT_PROJECTS, () => projects);
+  host.onMessage(BookmarksMessageType.READ_RECENT_PROJECTS, () => projects);
 
   return {
     /** The IDE's side of bookmarks, history, closed files and recent projects. */
@@ -156,7 +156,7 @@ export function bookmarksFake({ host, settle }: FakeAreaContext) {
         visited = [file, ...visited.filter(other => other !== file)];
 
         if (watched.has(WatchTopic.VISITS)) {
-          await host.sendMessage(MessageType.FILE_VISITED, { path: file });
+          await host.sendMessage(BookmarksMessageType.FILE_VISITED, { path: file });
         }
 
         await settle();

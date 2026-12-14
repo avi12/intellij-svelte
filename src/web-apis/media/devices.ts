@@ -2,7 +2,7 @@ import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
 import { MediaSourceKind } from "#src/protocol/areas/web/runtime/media.js";
 import type { MediaDevice } from "#src/protocol/areas/web/runtime/media.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { MediaMessageType } from "#src/protocol/areas/web/runtime/media.js";
 
 import { openDisplayTrack } from "./capture/display.ts";
 import { openMicrophone } from "./capture/microphone.ts";
@@ -130,7 +130,7 @@ async function openCamera(video: VideoTrackConstraints) {
 }
 
 function listDevices() {
-  return ideLink().sendMessage(MessageType.LIST_MEDIA_DEVICES);
+  return ideLink().sendMessage(MediaMessageType.LIST_MEDIA_DEVICES);
 }
 
 /**
@@ -240,7 +240,7 @@ class MediaDevices extends EventTarget {
 
   /** Asks the user for a speaker, to give to `AudioPlayer.setSinkId`. */
   async selectAudioOutput() {
-    const source = await ideLink().sendMessage(MessageType.CHOOSE_MEDIA_SOURCE, {
+    const source = await ideLink().sendMessage(MediaMessageType.CHOOSE_MEDIA_SOURCE, {
       kind: MediaSourceKind.AUDIO_OUTPUT,
       title: OUTPUT_CHOOSER_TITLE
     });

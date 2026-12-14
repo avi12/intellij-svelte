@@ -1,5 +1,5 @@
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { EditorMessageType } from "#src/protocol/areas/editor/editor.js";
 
 /**
  * The active text editor: file, text, selection and caret, or `null` when no editor is open.
@@ -9,5 +9,5 @@ import { MessageType } from "#src/protocol/names/message-type.js";
  *   console.log(editor?.path, editor?.selectedText);
  */
 export function readEditor() {
-  return ideLink().sendMessage(MessageType.READ_EDITOR);
+  return ideLink().sendMessage(EditorMessageType.READ_EDITOR);
 }

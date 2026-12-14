@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { surroundFeature } from "#src/app/features/language/editing/surround.js";
 import { DOCUMENT, PROVIDER, startFakeHost } from "#src/app/features/language/tests/fixtures.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { PostfixMessageType } from "#src/protocol/areas/language/editing/postfix.js";
 
 import { wrapInComponent } from "./surround-component.ts";
 
@@ -80,7 +80,7 @@ test("the host is offered the components and expands the one it chose", async ()
     start: 4,
     expression: "hello"
   };
-  assert.deepEqual(await host.sendMessage(MessageType.SURROUND_COMPONENTS, request), [
+  assert.deepEqual(await host.sendMessage(PostfixMessageType.SURROUND_COMPONENTS, request), [
     { name: "Card" },
     {
       name: "Button",
@@ -89,7 +89,7 @@ test("the host is offered the components and expands the one it chose", async ()
     }
   ]);
   assert.deepEqual(
-    await host.sendMessage(MessageType.EXPAND_SURROUND, {
+    await host.sendMessage(PostfixMessageType.EXPAND_SURROUND, {
       ...request,
       key: "Button"
     }),
@@ -98,7 +98,7 @@ test("the host is offered the components and expands the one it chose", async ()
     }
   );
   assert.equal(
-    await host.sendMessage(MessageType.EXPAND_SURROUND, {
+    await host.sendMessage(PostfixMessageType.EXPAND_SURROUND, {
       ...request,
       key: "Gone"
     }),

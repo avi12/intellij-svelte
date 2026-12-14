@@ -5,8 +5,8 @@ import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
 import { ValueTag } from "#src/protocol/areas/platform/bridge.js";
 import type { BridgeCallback, BridgeValue } from "#src/protocol/areas/platform/bridge.js";
+import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
 import type { IdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { runInInvocation } from "./invocation.ts";
 
@@ -89,7 +89,7 @@ export function createCallback<ClassName extends string>({
   const link = ideLink();
   if (!listening.has(link)) {
     listening.add(link);
-    link.onMessage(MessageType.BRIDGE_CALLBACK, ({ data }) =>
+    link.onMessage(BridgeMessageType.BRIDGE_CALLBACK, ({ data }) =>
       answer({
         data,
         codec

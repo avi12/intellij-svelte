@@ -4,7 +4,8 @@ import { setTimeout as delay } from "node:timers/promises";
 
 import Echo from "#src/components/fixtures/Echo.svelte";
 import { postToWebView } from "#src/components/widget/web-view-link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
+import { WebViewMessageType } from "#src/protocol/areas/ui/web-view.js";
 import { OpKind } from "#src/protocol/names/ops.js";
 import { Tag } from "#src/protocol/names/tag.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
@@ -19,10 +20,10 @@ async function startEchoHost() {
     onError() {}
   });
   const posted: unknown[] = [];
-  host.onMessage(MessageType.POST_WEB_VIEW_MESSAGE, ({ data }) => {
+  host.onMessage(WebViewMessageType.POST_WEB_VIEW_MESSAGE, ({ data }) => {
     posted.push(data);
   });
-  await host.sendMessage(MessageType.SURFACE_OPENED, { surface: SURFACE });
+  await host.sendMessage(RenderingMessageType.SURFACE_OPENED, { surface: SURFACE });
   await delay(0);
   const ops = commits.flatMap(commit => commit.ops);
   const created = ops.find(operation => operation.op === OpKind.CREATE && operation.tag === Tag.WEB_VIEW);
@@ -57,7 +58,7 @@ test("a web view is one element carrying its source, and listening for the page'
 
 test("what the page posts reaches onmessage, and postMessage answers the page by the element's id", async () => {
   const { host, posted, id, stop } = await startEchoHost();
-  await host.sendMessage(MessageType.EVENT, {
+  await host.sendMessage(RenderingMessageType.EVENT, {
     id,
     name: "message",
     payload: {
@@ -83,7 +84,7 @@ test("what the page posts reaches onmessage, and postMessage answers the page by
 test("a message event of another shape is refused before the plugin sees it", async () => {
   const { host, posted, id, stop } = await startEchoHost();
   await assert.rejects(
-    host.sendMessage(MessageType.EVENT, {
+    host.sendMessage(RenderingMessageType.EVENT, {
       id,
       name: "message",
       payload: null

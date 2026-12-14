@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { configSchema } from "#src/entrypoints/options.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import { uriHandlerKind } from "#src/pipeline/kinds/platform/uri-handler.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { UriHandlerMessageType } from "#src/protocol/areas/platform/uri-handler.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { uriHandlerFeature } from "./uri-handler.ts";
@@ -26,7 +26,7 @@ test("run is given each link as a URL, and a throw travels back as the message t
       })
     ]
   });
-  assert.equal(await ide.host.sendMessage(MessageType.HANDLE_URI, { url: LINK }), null);
+  assert.equal(await ide.host.sendMessage(UriHandlerMessageType.HANDLE_URI, { url: LINK }), null);
   assert.deepEqual(
     seen.map(({ protocol, host, pathname, hash, searchParams }) => [
       protocol,
@@ -38,7 +38,7 @@ test("run is given each link as a URL, and a throw travels back as the message t
     [["jetbrains:", "webstorm", "/com.example.notes/open", "#top", "a b"]]
   );
   await assert.rejects(
-    ide.host.sendMessage(MessageType.HANDLE_URI, { url: "jetbrains://webstorm/com.example.notes/open?id=0" }),
+    ide.host.sendMessage(UriHandlerMessageType.HANDLE_URI, { url: "jetbrains://webstorm/com.example.notes/open?id=0" }),
     /No note 0/u
   );
   await ide.stop();

@@ -11,7 +11,7 @@ import {
   languageModelToolKind,
   toolInputJsonSchema
 } from "#src/pipeline/kinds/platform/language-model-tool.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { LanguageModelToolsMessageType } from "#src/protocol/areas/platform/language-model-tools.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { languageModelToolsFeature } from "./language-model-tools.ts";
@@ -50,7 +50,7 @@ async function call({ provider, input }: { provider: string; input: Record<strin
     ]
   });
   try {
-    return await ide.host.sendMessage(MessageType.INVOKE_LANGUAGE_MODEL_TOOL, {
+    return await ide.host.sendMessage(LanguageModelToolsMessageType.INVOKE_LANGUAGE_MODEL_TOOL, {
       provider,
       input
     });

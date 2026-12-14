@@ -1,7 +1,7 @@
 import { ideLink } from "#src/ide/connection.js";
 import type { ReportProgress } from "#src/protocol/areas/ui/progress.js";
 import { ProgressLocation } from "#src/protocol/areas/ui/progress.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { ProgressMessageType } from "#src/protocol/areas/ui/progress.js";
 
 /** What `withProgress` says about the work: only the title is required. */
 export interface ProgressOptions {
@@ -56,12 +56,12 @@ export async function withProgress<Result>(
   const progressId = lastProgressId++;
   const cancel = new AbortController();
   const followed = signal ? AbortSignal.any([cancel.signal, signal]) : cancel.signal;
-  const stopListening = link.onMessage(MessageType.PROGRESS_CANCELLED, ({ data }) => {
+  const stopListening = link.onMessage(ProgressMessageType.PROGRESS_CANCELLED, ({ data }) => {
     if (data.progressId === progressId) {
       cancel.abort(new DOMException("The progress was cancelled", "AbortError"));
     }
   });
-  await link.sendMessage(MessageType.START_PROGRESS, {
+  await link.sendMessage(ProgressMessageType.START_PROGRESS, {
     progressId,
     title,
     location,
@@ -72,7 +72,7 @@ export async function withProgress<Result>(
     const result = await task({
       signal: followed,
       report: ({ value, message }) =>
-        link.notify(MessageType.REPORT_PROGRESS, {
+        link.notify(ProgressMessageType.REPORT_PROGRESS, {
           progressId,
           value,
           message
@@ -82,7 +82,7 @@ export async function withProgress<Result>(
     return result;
   } finally {
     stopListening();
-    link.notify(MessageType.END_PROGRESS, {
+    link.notify(ProgressMessageType.END_PROGRESS, {
       progressId,
       notice
     });

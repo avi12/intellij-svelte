@@ -5,7 +5,8 @@ import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
 
 import type { Json } from "#src/messaging/json.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
+import { ExtensionsMessageType } from "#src/protocol/areas/platform/extensions.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { extensionsFeature } from "./runtime.ts";
@@ -48,17 +49,17 @@ async function start(implementation: Record<string, unknown>) {
   const ide = await createFakeIde({
     features: [extensionsFeature([binding(implementation)])],
     answers: {
-      [MessageType.BRIDGE_CALL]({ data }) {
+      [BridgeMessageType.BRIDGE_CALL]({ data }) {
         calls.push(data);
         return { value: "leaf" };
       },
-      [MessageType.BRIDGE_RELEASE]({ data }) {
+      [BridgeMessageType.BRIDGE_RELEASE]({ data }) {
         released.push(...data.handles);
       }
     }
   });
   function ask(args: Json[]) {
-    return ide.host.sendMessage(MessageType.EXTENSION_CALL, {
+    return ide.host.sendMessage(ExtensionsMessageType.EXTENSION_CALL, {
       extensionId: "live",
       method: "describe",
       args,
@@ -138,7 +139,7 @@ test("an object returned by an extension crosses back as its handle", async () =
       ])
     ]
   });
-  const answer = await host.sendMessage(MessageType.EXTENSION_CALL, {
+  const answer = await host.sendMessage(ExtensionsMessageType.EXTENSION_CALL, {
     extensionId: "live",
     method: "pick",
     args: [ELEMENT_ARGUMENT],

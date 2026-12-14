@@ -3,8 +3,10 @@ import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
 import type { Frame } from "#src/messaging/frame.js";
+import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
+import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
+import { PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import type { Operation } from "#src/protocol/names/ops.js";
 import { OpKind } from "#src/protocol/names/ops.js";
 import { Tag } from "#src/protocol/names/tag.js";
@@ -20,8 +22,8 @@ async function startFakeHost() {
   const host = createIdeLink({ transport: hostEnd });
   const ops: Operation[] = [];
   let rootId = -1;
-  host.onMessage(MessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
-  host.onMessage(MessageType.COMMIT, ({ data }) => {
+  host.onMessage(SessionMessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
+  host.onMessage(RenderingMessageType.COMMIT, ({ data }) => {
     ops.push(...data.ops);
     rootId = data.root?.id ?? rootId;
   });
@@ -32,7 +34,7 @@ async function startFakeHost() {
     transport: pluginEnd,
     onClosed() {}
   });
-  await host.sendMessage(MessageType.SURFACE_OPENED, { surface: SURFACE });
+  await host.sendMessage(RenderingMessageType.SURFACE_OPENED, { surface: SURFACE });
   await delay(0);
   return {
     host,
@@ -101,7 +103,7 @@ test("an event from the host runs the handler and the change comes back as one o
     ops.some(operation => operation.op === OpKind.LISTEN && operation.id === button && operation.event === "click")
   );
   const before = ops.length;
-  await host.sendMessage(MessageType.EVENT, {
+  await host.sendMessage(RenderingMessageType.EVENT, {
     id: button,
     name: "click",
     payload: null
@@ -128,7 +130,7 @@ test("a bound input updates state, which mounts what depends on it", async () =>
     tag: Tag.TEXT_FIELD
   });
   const before = ops.length;
-  await host.sendMessage(MessageType.EVENT, {
+  await host.sendMessage(RenderingMessageType.EVENT, {
     id: field,
     name: "input",
     payload: {
@@ -142,7 +144,7 @@ test("a bound input updates state, which mounts what depends on it", async () =>
   );
   assert.ok(added.some(operation => operation.op === OpKind.CHILDREN && operation.children.length === 4));
   await assert.rejects(
-    host.sendMessage(MessageType.EVENT, {
+    host.sendMessage(RenderingMessageType.EVENT, {
       id: field,
       name: "input",
       payload: {
@@ -156,7 +158,7 @@ test("a bound input updates state, which mounts what depends on it", async () =>
 test("a host of another protocol version is refused with an error that names both versions and the fix", async () => {
   const [hostEnd, pluginEnd] = MemoryEnd.pair<Frame>();
   const host = createIdeLink({ transport: hostEnd });
-  host.onMessage(MessageType.HELLO, () => ({ version: PROTOCOL_VERSION + 1 }));
+  host.onMessage(SessionMessageType.HELLO, () => ({ version: PROTOCOL_VERSION + 1 }));
   await assert.rejects(
     runPlugin({
       toolWindows: {},
@@ -175,7 +177,7 @@ test("a host of another protocol version is refused with an error that names bot
 test("a start that fails undoes what its features attached and ends the session", async () => {
   const [hostEnd, pluginEnd] = MemoryEnd.pair<Frame>();
   const host = createIdeLink({ transport: hostEnd });
-  host.onMessage(MessageType.HELLO, () => ({ version: PROTOCOL_VERSION + 1 }));
+  host.onMessage(SessionMessageType.HELLO, () => ({ version: PROTOCOL_VERSION + 1 }));
   let detached = 0;
   await assert.rejects(
     runPlugin({

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { ideLink } from "#src/ide/connection.js";
 import type { BookmarkPlace } from "#src/protocol/areas/web/data/bookmarks.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { BookmarksMessageType } from "#src/protocol/areas/web/data/bookmarks.js";
 
 import { changed, created, readTree, removed } from "./bookmark-events.ts";
 import { BookmarkMnemonic } from "./enums.ts";
@@ -71,7 +71,7 @@ async function addBookmark({
   mnemonic: BookmarkMnemonic | null;
 }) {
   const { file, line } = fromFileUrl(url);
-  const usedGroup = await ideLink().sendMessage(MessageType.ADD_BOOKMARK, {
+  const usedGroup = await ideLink().sendMessage(BookmarksMessageType.ADD_BOOKMARK, {
     group,
     path: file,
     line,
@@ -98,7 +98,7 @@ async function create(bookmark: BookmarkCreateArg) {
       throw new Error("IntelliJ bookmark groups don't nest: create folders without a parentId");
     }
 
-    await ideLink().sendMessage(MessageType.ADD_BOOKMARK_GROUP, { name: title });
+    await ideLink().sendMessage(BookmarksMessageType.ADD_BOOKMARK_GROUP, { name: title });
     return nodeOf(folderIdOf(title));
   }
 
@@ -116,7 +116,7 @@ async function updateFolder({ id, changes }: { id: string; changes: BookmarkUpda
     throw new Error("A folder has no url or mnemonic: update its title or isDefault");
   }
 
-  await ideLink().sendMessage(MessageType.CHANGE_BOOKMARK_GROUP, {
+  await ideLink().sendMessage(BookmarksMessageType.CHANGE_BOOKMARK_GROUP, {
     name,
     newName: changes.title ?? null,
     shouldBeDefault: changes.isDefault ?? false
@@ -145,11 +145,11 @@ async function update(id: string, changes: BookmarkUpdateArg) {
       title: title ?? node.title,
       mnemonic: mnemonic === undefined ? (node.mnemonic ?? null) : mnemonic
     });
-    await ideLink().sendMessage(MessageType.REMOVE_BOOKMARK, place);
+    await ideLink().sendMessage(BookmarksMessageType.REMOVE_BOOKMARK, place);
     return replacement;
   }
 
-  await ideLink().sendMessage(MessageType.CHANGE_BOOKMARK, {
+  await ideLink().sendMessage(BookmarksMessageType.CHANGE_BOOKMARK, {
     ...place,
     title: title ?? null,
     mnemonic: mnemonic ?? null,
@@ -176,14 +176,14 @@ async function move(id: string, { parentId }: { parentId: string }) {
     title: node.title,
     mnemonic: node.mnemonic ?? null
   });
-  await ideLink().sendMessage(MessageType.REMOVE_BOOKMARK, place);
+  await ideLink().sendMessage(BookmarksMessageType.REMOVE_BOOKMARK, place);
   return moved;
 }
 
 async function removeNode({ id, isRecursive }: { id: string; isRecursive: boolean }) {
   const node = await nodeOf(id);
   if (node.url !== undefined) {
-    await ideLink().sendMessage(MessageType.REMOVE_BOOKMARK, await placeOf(node));
+    await ideLink().sendMessage(BookmarksMessageType.REMOVE_BOOKMARK, await placeOf(node));
     return;
   }
 
@@ -193,7 +193,7 @@ async function removeNode({ id, isRecursive }: { id: string; isRecursive: boolea
     throw new Error("Can't remove non-empty folder: use bookmarks.removeTree");
   }
 
-  await ideLink().sendMessage(MessageType.REMOVE_BOOKMARK_GROUP, { name });
+  await ideLink().sendMessage(BookmarksMessageType.REMOVE_BOOKMARK_GROUP, { name });
 }
 
 /**

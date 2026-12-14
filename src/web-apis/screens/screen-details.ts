@@ -1,7 +1,7 @@
 // `getScreenDetails`: the machine's screens, as the IDE sees them.
 
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { ScreensMessageType } from "#src/protocol/areas/web/windows/screens.js";
 
 /**
  * The web's `getScreenDetails`, read when asked: call it again for what changed. `currentScreen` is the screen the
@@ -11,7 +11,7 @@ import { MessageType } from "#src/protocol/names/message-type.js";
  *   const { screens, currentScreen } = await getScreenDetails();
  */
 export async function getScreenDetails() {
-  const { screens, currentIndex } = await ideLink().sendMessage(MessageType.READ_SCREENS);
+  const { screens, currentIndex } = await ideLink().sendMessage(ScreensMessageType.READ_SCREENS);
   const detailed = screens.map(screen => ({
     ...screen,
     isInternal: false

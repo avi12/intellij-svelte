@@ -4,8 +4,10 @@ import { test } from "node:test";
 import type { PluginFeature } from "#src/app/feature.js";
 import { DOCUMENT, PROVIDER, startFakeHost } from "#src/app/features/language/tests/fixtures.js";
 import { FormatAction } from "#src/protocol/areas/language/editing/formatter.js";
+import { FormatterMessageType } from "#src/protocol/areas/language/editing/formatter.js";
+import { PostfixMessageType } from "#src/protocol/areas/language/editing/postfix.js";
+import { RenameMessageType } from "#src/protocol/areas/language/editing/rename.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 import { createOpsHost } from "#src/renderer/ops-host.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
@@ -62,9 +64,9 @@ test("a template's text or { text, caret } is what takes the expression's place"
       }
     })
   ]);
-  assert.deepEqual(await host.sendMessage(MessageType.EXPAND_POSTFIX, EXPANSION), { text: '"say"' });
+  assert.deepEqual(await host.sendMessage(PostfixMessageType.EXPAND_POSTFIX, EXPANSION), { text: '"say"' });
   assert.deepEqual(
-    await host.sendMessage(MessageType.EXPAND_POSTFIX, {
+    await host.sendMessage(PostfixMessageType.EXPAND_POSTFIX, {
       ...EXPANSION,
       key: "call"
     }),
@@ -74,7 +76,7 @@ test("a template's text or { text, caret } is what takes the expression's place"
     }
   );
   assert.equal(
-    await host.sendMessage(MessageType.EXPAND_POSTFIX, {
+    await host.sendMessage(PostfixMessageType.EXPAND_POSTFIX, {
       ...EXPANSION,
       key: "removed"
     }),
@@ -97,12 +99,12 @@ test("without prepare the word at the caret is renamed, and run's edits come bac
       }
     })
   ]);
-  assert.deepEqual(await host.sendMessage(MessageType.PREPARE_RENAME, CARET), {
+  assert.deepEqual(await host.sendMessage(RenameMessageType.PREPARE_RENAME, CARET), {
     start: 4,
     end: 9,
     name: "hello"
   });
-  assert.deepEqual(await host.sendMessage(MessageType.RENAME_EDITS, RENAMING), {
+  assert.deepEqual(await host.sendMessage(RenameMessageType.RENAME_EDITS, RENAMING), {
     edits: [
       {
         start: 4,
@@ -130,19 +132,19 @@ test("prepare may refuse a place or name what the dialog starts with, and run ma
       }
     })
   ]);
-  assert.deepEqual(await host.sendMessage(MessageType.PREPARE_RENAME, CARET), {
+  assert.deepEqual(await host.sendMessage(RenameMessageType.PREPARE_RENAME, CARET), {
     start: 0,
     end: 3,
     name: "said"
   });
   assert.equal(
-    await host.sendMessage(MessageType.PREPARE_RENAME, {
+    await host.sendMessage(RenameMessageType.PREPARE_RENAME, {
       ...CARET,
       offset: 1
     }),
     null
   );
-  assert.deepEqual(await host.sendMessage(MessageType.RENAME_EDITS, RENAMING), {
+  assert.deepEqual(await host.sendMessage(RenameMessageType.RENAME_EDITS, RENAMING), {
     edits: [],
     error: "Taken"
   });
@@ -160,9 +162,9 @@ test("a formatter gets the code style, and returning nothing leaves the file", a
       }
     })
   ]);
-  assert.equal(await host.sendMessage(MessageType.FORMAT_DOCUMENT, FORMATTING), "say hello 2/120");
+  assert.equal(await host.sendMessage(FormatterMessageType.FORMAT_DOCUMENT, FORMATTING), "say hello 2/120");
   assert.equal(
-    await host.sendMessage(MessageType.FORMAT_DOCUMENT, {
+    await host.sendMessage(FormatterMessageType.FORMAT_DOCUMENT, {
       ...FORMATTING,
       provider: "silent"
     }),
@@ -199,7 +201,7 @@ test("an edited feature takes the old one's place on the same link, and a remove
       }
     })
   );
-  assert.equal(await host.sendMessage(MessageType.FORMAT_DOCUMENT, FORMATTING), "first");
+  assert.equal(await host.sendMessage(FormatterMessageType.FORMAT_DOCUMENT, FORMATTING), "first");
   detach?.();
   const remove = attach(
     formatterFeature({
@@ -208,10 +210,10 @@ test("an edited feature takes the old one's place on the same link, and a remove
       }
     })
   );
-  assert.equal(await host.sendMessage(MessageType.FORMAT_DOCUMENT, FORMATTING), "second");
+  assert.equal(await host.sendMessage(FormatterMessageType.FORMAT_DOCUMENT, FORMATTING), "second");
   remove?.();
-  await assert.rejects(host.sendMessage(MessageType.FORMAT_DOCUMENT, FORMATTING));
-  assert.deepEqual(unanswered, [MessageType.FORMAT_DOCUMENT]);
+  await assert.rejects(host.sendMessage(FormatterMessageType.FORMAT_DOCUMENT, FORMATTING));
+  assert.deepEqual(unanswered, [FormatterMessageType.FORMAT_DOCUMENT]);
   for (const feature of [postfixFeature({}), renameFeature({})]) {
     attach(feature)?.();
     attach(feature)?.();
@@ -235,9 +237,9 @@ test("a selection and the imports go to their own functions, and one a formatter
       end: 3
     }
   };
-  assert.equal(await host.sendMessage(MessageType.FORMAT_DOCUMENT, selected), "1-3");
+  assert.equal(await host.sendMessage(FormatterMessageType.FORMAT_DOCUMENT, selected), "1-3");
   assert.equal(
-    await host.sendMessage(MessageType.FORMAT_DOCUMENT, {
+    await host.sendMessage(FormatterMessageType.FORMAT_DOCUMENT, {
       ...FORMATTING,
       action: FormatAction.IMPORTS
     }),

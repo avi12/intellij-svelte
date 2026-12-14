@@ -1,8 +1,8 @@
 import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
 import type { ApplyEdits, ClosedEditor, DocumentChange, ScrollTarget } from "#src/protocol/areas/editor/documents.js";
+import { DocumentsMessageType } from "#src/protocol/areas/editor/documents.js";
 import type { IdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 
 type ChangeListener = (change: DocumentChange) => void;
 type ClosedListener = (editor: ClosedEditor) => void;
@@ -19,12 +19,12 @@ const watches = new WeakMap<IdeLink, Watch>();
 function startWatching(link: IdeLink) {
   const changed = new Set<ChangeListener>();
   const closed = new Set<ClosedListener>();
-  const removeChanged = link.onMessage(MessageType.DOCUMENT_CHANGED, ({ data }) => {
+  const removeChanged = link.onMessage(DocumentsMessageType.DOCUMENT_CHANGED, ({ data }) => {
     for (const listener of changed) {
       listener(data);
     }
   });
-  const removeClosed = link.onMessage(MessageType.EDITOR_CLOSED, ({ data }) => {
+  const removeClosed = link.onMessage(DocumentsMessageType.EDITOR_CLOSED, ({ data }) => {
     for (const listener of closed) {
       listener(data);
     }
@@ -36,7 +36,7 @@ function startWatching(link: IdeLink) {
     removeChanged();
     removeClosed();
     watches.delete(link);
-    link.notify(MessageType.WATCH_DOCUMENTS, { isWatching: false });
+    link.notify(DocumentsMessageType.WATCH_DOCUMENTS, { isWatching: false });
   }
 
   const watch: Watch = {
@@ -45,7 +45,7 @@ function startWatching(link: IdeLink) {
     stop
   };
   watches.set(link, watch);
-  link.notify(MessageType.WATCH_DOCUMENTS, { isWatching: true });
+  link.notify(DocumentsMessageType.WATCH_DOCUMENTS, { isWatching: true });
   return watch;
 }
 
@@ -74,7 +74,7 @@ function listen<Listener>({ pick, listener }: { pick(watch: Watch): Set<Listener
  * console.log(document?.text.length, document?.languageId);
  */
 export function readDocument(path: string) {
-  return ideLink().sendMessage(MessageType.READ_DOCUMENT, { path });
+  return ideLink().sendMessage(DocumentsMessageType.READ_DOCUMENT, { path });
 }
 
 /**
@@ -89,7 +89,7 @@ export function readDocument(path: string) {
  * await applyEdits({ path, edits: [{ start: 0, end: 0, text: "// checked " }] });
  */
 export function applyEdits(edits: ApplyEdits) {
-  return ideLink().sendMessage(MessageType.APPLY_EDITS, edits);
+  return ideLink().sendMessage(DocumentsMessageType.APPLY_EDITS, edits);
 }
 
 /**
@@ -100,7 +100,7 @@ export function applyEdits(edits: ApplyEdits) {
  * await scrollTo({ path: "C:/project/src/main.ts", line: 41 });
  */
 export function scrollTo(target: ScrollTarget) {
-  return ideLink().sendMessage(MessageType.SCROLL_TO, target);
+  return ideLink().sendMessage(DocumentsMessageType.SCROLL_TO, target);
 }
 
 /**

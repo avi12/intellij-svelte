@@ -1,15 +1,15 @@
 import { ideLink } from "#src/ide/connection.js";
+import { TrustMessageType } from "#src/protocol/areas/platform/trust.js";
 import type { IdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 
 const waits = new WeakMap<IdeLink, Promise<void>>();
 
 async function untilTrusted(link: IdeLink) {
   // Listening before asking: a project trusted in between is not missed
   const granted = new Promise<void>(resolve => {
-    link.onMessage(MessageType.PROJECT_TRUSTED, () => resolve());
+    link.onMessage(TrustMessageType.PROJECT_TRUSTED, () => resolve());
   });
-  const isTrusted = await link.sendMessage(MessageType.IS_PROJECT_TRUSTED);
+  const isTrusted = await link.sendMessage(TrustMessageType.IS_PROJECT_TRUSTED);
   if (isTrusted) {
     return;
   }
@@ -28,7 +28,7 @@ async function untilTrusted(link: IdeLink) {
  * @see https://plugins.jetbrains.com/docs/intellij/trusted-projects.html
  */
 export function isProjectTrusted() {
-  return ideLink().sendMessage(MessageType.IS_PROJECT_TRUSTED);
+  return ideLink().sendMessage(TrustMessageType.IS_PROJECT_TRUSTED);
 }
 
 /**

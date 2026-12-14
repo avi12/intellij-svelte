@@ -1,5 +1,5 @@
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { IndexesMessageType } from "#src/protocol/areas/navigation/indexes.js";
 
 /**
  * Where a key occurs in the project's files, as the index of `<name>.index.ts` holds it. It reads the IDE's index
@@ -14,7 +14,7 @@ import { MessageType } from "#src/protocol/names/message-type.js";
  * @returns Each occurrence: the key, the file's absolute path, and the offsets of the key in its document.
  */
 export function queryIndex(name: string, key?: string) {
-  return ideLink().sendMessage(MessageType.QUERY_INDEX, {
+  return ideLink().sendMessage(IndexesMessageType.QUERY_INDEX, {
     name,
     key
   });
@@ -31,5 +31,5 @@ export function queryIndex(name: string, key?: string) {
  * @returns The keys.
  */
 export function allIndexKeys(name: string) {
-  return ideLink().sendMessage(MessageType.ALL_INDEX_KEYS, { name });
+  return ideLink().sendMessage(IndexesMessageType.ALL_INDEX_KEYS, { name });
 }

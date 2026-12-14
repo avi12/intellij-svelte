@@ -6,7 +6,7 @@ import { trackEmbedClose } from "#src/ide/editor/embeds/embed-closes.js";
 import { createReactiveProps } from "#src/ide/editor/embeds/embed-props.js";
 import type { EditorProps } from "#src/pipeline/kinds/views/editor.js";
 import { customEditorOf } from "#src/protocol/areas/editor/custom-editors.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { CustomEditorsMessageType } from "#src/protocol/areas/editor/custom-editors.js";
 
 /** One open tab: the file it shows, and what follows that file's document once the component is mounted. */
 interface Tab {
@@ -31,7 +31,7 @@ export function customEditorsFeature(editors: Readonly<Record<string, Component<
     const tabs = running.get(host) ?? new Map<string, Tab>();
     running.set(host, tabs);
 
-    const stopListening = link.onMessage(MessageType.CUSTOM_EDITOR_FILE, ({ data: { surface, path } }) => {
+    const stopListening = link.onMessage(CustomEditorsMessageType.CUSTOM_EDITOR_FILE, ({ data: { surface, path } }) => {
       const tab = tabs.get(surface);
       if (!tab) {
         tabs.set(surface, { path });

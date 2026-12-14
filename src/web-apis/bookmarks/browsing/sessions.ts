@@ -3,7 +3,7 @@ import { z } from "zod";
 import { ideLink } from "#src/ide/connection.js";
 import { WatchTopic } from "#src/protocol/areas/web/data/bookmarks.js";
 import type { ClosedFile } from "#src/protocol/areas/web/data/bookmarks.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { BookmarksMessageType } from "#src/protocol/areas/web/data/bookmarks.js";
 import { nameOf, toFileUrl } from "#src/web-apis/bookmarks/file-urls.js";
 import { createHostWatch } from "#src/web-apis/bookmarks/host-watch.js";
 import { createChromeEvent } from "#src/web-apis/events.js";
@@ -55,12 +55,12 @@ export const sessions = {
   MAX_SESSION_RESULTS,
   async getRecentlyClosed(filter: z.input<typeof filterSchema> = {}) {
     const { maxResults } = filterSchema.parse(filter);
-    const closed = await ideLink().sendMessage(MessageType.READ_CLOSED_FILES);
+    const closed = await ideLink().sendMessage(BookmarksMessageType.READ_CLOSED_FILES);
     return closed.slice(0, maxResults).map(toSession);
   },
   /** Reopens the file of `sessionId`, or the latest closed one. */
   async restore(sessionId?: string) {
-    const restored = await ideLink().sendMessage(MessageType.RESTORE_CLOSED_FILE, { id: sessionId ?? null });
+    const restored = await ideLink().sendMessage(BookmarksMessageType.RESTORE_CLOSED_FILE, { id: sessionId ?? null });
     if (!restored) {
       throw new Error(sessionId ? `Invalid session id: ${sessionId}` : "There is no recently closed file to restore");
     }

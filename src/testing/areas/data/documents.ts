@@ -1,4 +1,4 @@
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { DocumentsMessageType } from "#src/protocol/areas/editor/documents.js";
 import type { FakeAreaContext } from "#src/testing/areas/runtime/context.js";
 import { applyTextEdits } from "#src/testing/text-edits.js";
 
@@ -26,7 +26,7 @@ export function documentsFake({
     ])
   );
   if (documents !== undefined) {
-    host.onMessage(MessageType.READ_DOCUMENT, ({ data: { path } }) => {
+    host.onMessage(DocumentsMessageType.READ_DOCUMENT, ({ data: { path } }) => {
       const file = files.get(path);
       return file === undefined
         ? null
@@ -35,7 +35,7 @@ export function documentsFake({
             languageId: DOCUMENT_LANGUAGE
           };
     });
-    host.onMessage(MessageType.APPLY_EDITS, ({ data: { path, edits, version } }) => {
+    host.onMessage(DocumentsMessageType.APPLY_EDITS, ({ data: { path, edits, version } }) => {
       const file = files.get(path);
       if (file === undefined) {
         throw new Error(`the fake IDE has no document ${path}`);
@@ -66,14 +66,14 @@ export function documentsFake({
       file.text = text;
       file.version += 1;
       files.set(path, file);
-      await host.sendMessage(MessageType.DOCUMENT_CHANGED, {
+      await host.sendMessage(DocumentsMessageType.DOCUMENT_CHANGED, {
         path,
         version: file.version
       });
       await settle();
     },
     async closeEditor(path: string) {
-      await host.sendMessage(MessageType.EDITOR_CLOSED, { path });
+      await host.sendMessage(DocumentsMessageType.EDITOR_CLOSED, { path });
       await settle();
     }
   };

@@ -3,7 +3,7 @@ import { request } from "node:http";
 import { text } from "node:stream/consumers";
 import { test } from "node:test";
 
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { WorkspaceMessageType } from "#src/protocol/areas/editor/workspace.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { identity } from "./identity.ts";
@@ -32,7 +32,7 @@ test("launchWebAuthFlow resolves the address the browser ends on, from its own p
   const opened = Promise.withResolvers<string>();
   const ide = await createFakeIde({
     answers: {
-      [MessageType.OPEN_IN_BROWSER]: ({ data: { url } }) => opened.resolve(url)
+      [WorkspaceMessageType.OPEN_IN_BROWSER]: ({ data: { url } }) => opened.resolve(url)
     }
   });
   const flow = identity.launchWebAuthFlow({

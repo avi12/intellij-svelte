@@ -5,8 +5,8 @@ import { connectIde } from "#src/ide/connection.js";
 import { startSession } from "#src/ide/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import { type BridgeCall, ValueTag } from "#src/protocol/areas/platform/bridge.js";
+import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
 import { bridge } from "./index.ts";
@@ -20,7 +20,7 @@ test("the IDE calls an interface the app implements, and the app's bridge calls 
   }[] = [];
   connectIde(createIdeLink({ transport: pluginEnd }));
   const endSession = startSession({} as never);
-  host.onMessage(MessageType.BRIDGE_CALL, ({ data }) => {
+  host.onMessage(BridgeMessageType.BRIDGE_CALL, ({ data }) => {
     calls.push(data);
     return { value: "name" };
   });
@@ -40,7 +40,7 @@ test("the IDE calls an interface the app implements, and the app's bridge calls 
   });
   const wire = calls[0]?.call.args?.[0] as Record<string, number>;
   const callbackId = wire[ValueTag.CALLBACK] ?? 0;
-  const answer = await host.sendMessage(MessageType.BRIDGE_CALLBACK, {
+  const answer = await host.sendMessage(BridgeMessageType.BRIDGE_CALLBACK, {
     callbackId,
     method: "process",
     args: [],
@@ -55,7 +55,7 @@ test("the IDE calls an interface the app implements, and the app's bridge calls 
   assert.equal(calls[1]?.invocationId, 4);
 
   bridge.release(processor);
-  const released = await host.sendMessage(MessageType.BRIDGE_CALLBACK, {
+  const released = await host.sendMessage(BridgeMessageType.BRIDGE_CALLBACK, {
     callbackId,
     method: "process",
     args: []

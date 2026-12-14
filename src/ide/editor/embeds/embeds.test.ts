@@ -5,7 +5,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { IdeNotConnectedError } from "#src/ide/connection.js";
 import Note from "#src/ide/fixtures/Note.svelte";
 import { embedSurfaceId, isEmbedSurface } from "#src/protocol/areas/editor/embeds.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { EmbedsMessageType } from "#src/protocol/areas/editor/embeds.js";
+import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 import { NO_ROOT, OpKind } from "#src/protocol/names/ops.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
@@ -26,23 +27,23 @@ async function startEmbeddingHost() {
   const { host, commits, stop } = await createFakeIde({ onError() {} });
   const placed: Placed[] = [];
   const disposed: number[] = [];
-  host.onMessage(MessageType.EMBED_SURFACE, ({ data }) => {
+  host.onMessage(EmbedsMessageType.EMBED_SURFACE, ({ data }) => {
     placed.push(data);
-    void host.sendMessage(MessageType.SURFACE_OPENED, { surface: data.surface });
+    void host.sendMessage(RenderingMessageType.SURFACE_OPENED, { surface: data.surface });
     return { embedId: FIRST_EMBED_ID + placed.length };
   });
-  host.onMessage(MessageType.DISPOSE_EMBED, ({ data: { embedId } }) => {
+  host.onMessage(EmbedsMessageType.DISPOSE_EMBED, ({ data: { embedId } }) => {
     disposed.push(embedId);
     const surface = placed[embedId - FIRST_EMBED_ID - 1]?.surface;
     if (surface) {
-      void host.sendMessage(MessageType.SURFACE_CLOSED, { surface });
+      void host.sendMessage(RenderingMessageType.SURFACE_CLOSED, { surface });
     }
   });
   return {
     commits,
     placed,
     disposed,
-    close: (surface: string) => host.sendMessage(MessageType.SURFACE_CLOSED, { surface }),
+    close: (surface: string) => host.sendMessage(RenderingMessageType.SURFACE_CLOSED, { surface }),
     stop
   };
 }
@@ -136,13 +137,13 @@ test("embeds still shown when the plugin stops are removed", async () => {
 test("a file the host cannot embed in rejects, and nothing is left registered", async () => {
   const { host, stop } = await createFakeIde({ onError() {} });
   const opened: string[] = [];
-  host.onMessage(MessageType.EMBED_SURFACE, ({ data: { surface } }) => {
+  host.onMessage(EmbedsMessageType.EMBED_SURFACE, ({ data: { surface } }) => {
     opened.push(surface);
     throw new Error("the file is not open in an editor");
   });
   await assert.rejects(mountNote("Step one"), /not open/u);
   const [surface = ""] = opened;
-  await assert.rejects(host.sendMessage(MessageType.SURFACE_OPENED, { surface }), /no component/u);
+  await assert.rejects(host.sendMessage(RenderingMessageType.SURFACE_OPENED, { surface }), /no component/u);
   stop();
 });
 
@@ -169,12 +170,12 @@ test("moveTo sends the embed's id and the new place, without placing or disposin
   const { host, stop } = await createFakeIde({ onError() {} });
   const moved: unknown[] = [];
   const placed: unknown[] = [];
-  host.onMessage(MessageType.EMBED_SURFACE, ({ data }) => {
+  host.onMessage(EmbedsMessageType.EMBED_SURFACE, ({ data }) => {
     placed.push(data);
-    void host.sendMessage(MessageType.SURFACE_OPENED, { surface: data.surface });
+    void host.sendMessage(RenderingMessageType.SURFACE_OPENED, { surface: data.surface });
     return { embedId: FIRST_EMBED_ID };
   });
-  host.onMessage(MessageType.MOVE_EMBED, ({ data }) => {
+  host.onMessage(EmbedsMessageType.MOVE_EMBED, ({ data }) => {
     moved.push(data);
   });
   const embed = await mountNote("Step one");

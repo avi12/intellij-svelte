@@ -1,7 +1,7 @@
 import type { Component } from "svelte";
 
 import type { PluginFeatureContext } from "#src/app/feature.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { SettingsMessageType } from "#src/protocol/areas/ui/settings.js";
 import { runApplyHandlers } from "#src/settings/apply-button.js";
 
 /**
@@ -13,7 +13,7 @@ import { runApplyHandlers } from "#src/settings/apply-button.js";
  */
 export function settingsPagesFeature(pages: Readonly<Record<string, Component>>) {
   return ({ surfaces, link }: PluginFeatureContext) => {
-    link.onMessage(MessageType.SETTINGS_APPLY, runApplyHandlers);
+    link.onMessage(SettingsMessageType.SETTINGS_APPLY, runApplyHandlers);
     for (const [surface, component] of Object.entries(pages)) {
       surfaces.set(surface, component);
     }

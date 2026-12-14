@@ -3,8 +3,8 @@ import { test } from "node:test";
 
 import { connectIde } from "#src/ide/connection.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { IconsMessageType } from "#src/protocol/areas/ui/icons.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
 import { readIcon, readImage } from "./icons.ts";
@@ -15,11 +15,11 @@ function startFakeHost() {
   const [hostEnd, pluginEnd] = MemoryEnd.pair<Frame>();
   const host = createIdeLink({ transport: hostEnd });
   const asked: unknown[] = [];
-  host.onMessage(MessageType.READ_ICON, ({ data }) => {
+  host.onMessage(IconsMessageType.READ_ICON, ({ data }) => {
     asked.push(data);
     return data.name === "AllIcons.Actions.Copy" ? { png: PNG } : null;
   });
-  host.onMessage(MessageType.READ_IMAGE, ({ data }) => {
+  host.onMessage(IconsMessageType.READ_IMAGE, ({ data }) => {
     asked.push(data);
     return {
       image: {

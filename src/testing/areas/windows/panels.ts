@@ -1,4 +1,4 @@
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { PanelsMessageType } from "#src/protocol/areas/web/windows/panels.js";
 import type { FakeAreaContext } from "#src/testing/areas/runtime/context.js";
 import type { SearchView } from "#src/web-apis/panels/enums.js";
 
@@ -11,17 +11,17 @@ export function panelsFake({ host, settle }: FakeAreaContext) {
     view: SearchView;
   }[] = [];
 
-  host.onMessage(MessageType.OPEN_SIDE_PANEL, ({ data: { id } }) => {
+  host.onMessage(PanelsMessageType.OPEN_SIDE_PANEL, ({ data: { id } }) => {
     if (disabledSidePanels.has(id)) {
       throw new Error(`The tool window "${id}" is disabled`);
     }
 
     openSidePanels.add(id);
   });
-  host.onMessage(MessageType.CLOSE_SIDE_PANEL, ({ data: { id } }) => {
+  host.onMessage(PanelsMessageType.CLOSE_SIDE_PANEL, ({ data: { id } }) => {
     openSidePanels.delete(id);
   });
-  host.onMessage(MessageType.SET_SIDE_PANEL_OPTIONS, ({ data: { id, enabled } }) => {
+  host.onMessage(PanelsMessageType.SET_SIDE_PANEL_OPTIONS, ({ data: { id, enabled } }) => {
     if (enabled) {
       disabledSidePanels.delete(id);
       return;
@@ -30,10 +30,10 @@ export function panelsFake({ host, settle }: FakeAreaContext) {
     disabledSidePanels.add(id);
     openSidePanels.delete(id);
   });
-  host.onMessage(MessageType.READ_SIDE_PANEL_OPTIONS, ({ data: { id } }) => ({
+  host.onMessage(PanelsMessageType.READ_SIDE_PANEL_OPTIONS, ({ data: { id } }) => ({
     enabled: !disabledSidePanels.has(id)
   }));
-  host.onMessage(MessageType.QUERY_SEARCH, ({ data }) => {
+  host.onMessage(PanelsMessageType.QUERY_SEARCH, ({ data }) => {
     searchQueries.push(data);
   });
 
@@ -44,12 +44,12 @@ export function panelsFake({ host, settle }: FakeAreaContext) {
     searchQueries,
     /** The user chooses an omnibox suggestion. */
     async enterOmnibox(text: string) {
-      await host.sendMessage(MessageType.OMNIBOX_ENTERED, { text });
+      await host.sendMessage(PanelsMessageType.OMNIBOX_ENTERED, { text });
       await settle();
     },
     /** The user closes the search with no suggestion chosen. */
     async cancelOmnibox() {
-      await host.sendMessage(MessageType.OMNIBOX_CANCELLED, {});
+      await host.sendMessage(PanelsMessageType.OMNIBOX_CANCELLED, {});
       await settle();
     }
   };

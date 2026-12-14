@@ -1,9 +1,10 @@
 import { requestFrameSchema, responseFrameSchema } from "#src/messaging/frame.js";
 import type { Frame } from "#src/messaging/frame.js";
 import { CUSTOM_EDITORS_SCHEMAS } from "#src/protocol/areas/editor/custom-editors.js";
+import { CustomEditorsMessageType } from "#src/protocol/areas/editor/custom-editors.js";
 import { isEmbedSurface } from "#src/protocol/areas/editor/embeds.js";
 import { surfaceSchema } from "#src/protocol/areas/ui/rendering.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 import type { Transport, TransportListener } from "#src/transport/transport.js";
 
 // Requests the transport makes up are numbered from here, far above what the
@@ -41,14 +42,16 @@ export function createReplayTransport({ link, onClosed }: { link: Transport<Fram
       return;
     }
 
-    if (request.data.type === MessageType.SURFACE_OPENED) {
+    if (request.data.type === RenderingMessageType.SURFACE_OPENED) {
       openSurfaces.add(surface.data.surface);
-    } else if (request.data.type === MessageType.CUSTOM_EDITOR_FILE) {
-      const file = CUSTOM_EDITORS_SCHEMAS[MessageType.CUSTOM_EDITOR_FILE].data.safeParse(request.data.data);
+    } else if (request.data.type === CustomEditorsMessageType.CUSTOM_EDITOR_FILE) {
+      const file = CUSTOM_EDITORS_SCHEMAS[CustomEditorsMessageType.CUSTOM_EDITOR_FILE].data.safeParse(
+        request.data.data
+      );
       if (file.success) {
         surfaceFiles.set(surface.data.surface, file.data);
       }
-    } else if (request.data.type === MessageType.SURFACE_CLOSED) {
+    } else if (request.data.type === RenderingMessageType.SURFACE_CLOSED) {
       openSurfaces.delete(surface.data.surface);
       surfaceFiles.delete(surface.data.surface);
     }
@@ -100,14 +103,14 @@ export function createReplayTransport({ link, onClosed }: { link: Transport<Fram
         if (file !== undefined) {
           replay({
             listener,
-            type: MessageType.CUSTOM_EDITOR_FILE,
+            type: CustomEditorsMessageType.CUSTOM_EDITOR_FILE,
             data: file
           });
         }
 
         replay({
           listener,
-          type: MessageType.SURFACE_OPENED,
+          type: RenderingMessageType.SURFACE_OPENED,
           data: {
             surface
           }

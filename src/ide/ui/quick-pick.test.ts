@@ -3,8 +3,8 @@ import { test } from "node:test";
 
 import { connectIde } from "#src/ide/connection.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { DialogsMessageType } from "#src/protocol/areas/ui/dialogs.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
 import { pickValue, pickValues } from "./quick-pick.ts";
@@ -14,7 +14,7 @@ function startFakeHost(chosen: number[] | null) {
   const [hostEnd, pluginEnd] = MemoryEnd.pair<Frame>();
   const host = createIdeLink({ transport: hostEnd });
   const asked: unknown[] = [];
-  host.onMessage(MessageType.SHOW_QUICK_PICK, ({ data }) => {
+  host.onMessage(DialogsMessageType.SHOW_QUICK_PICK, ({ data }) => {
     asked.push(data);
     return chosen;
   });

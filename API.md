@@ -20830,14 +20830,16 @@ assert.deepEqual(findUnnamedWidgets(ide.ops), []);
 function. Asks a provider what the IDE would ask it, over the real message and schema, so a test sees what the host would: defaults filled in, a wrong shape refused, a failing provider answered with nothing. Host calls the provider makes are answered from `answers`; `readDocument` serves the document under test and `readSecret` finds nothing, and any other call nobody answered makes this throw, naming the call.
 
 ```ts
-function runProvider(request: ProviderRequest<"diagnostics">): Promise<Answer<typeof MessageType.DIAGNOSE>>;
-function runProvider(request: ProviderRequest<"inlays">): Promise<Answer<typeof MessageType.INLAYS>>;
-function runProvider(request: ProviderRequest<"completion">): Promise<Answer<typeof MessageType.COMPLETE>>;
-function runProvider(request: ProviderRequest<"hover">): Promise<Answer<typeof MessageType.HOVER>>;
-function runProvider(request: ProviderRequest<"references">): Promise<Answer<typeof MessageType.REFERENCES>>;
-function runProvider(request: ProviderRequest<"markers">): Promise<Answer<typeof MessageType.LINE_MARKERS>>;
-function runProvider(request: ProviderRequest<"gutter-text">): Promise<Answer<typeof MessageType.GUTTER_TEXT>>;
-function runProvider(request: ProviderRequest<"colors">): Promise<Answer<typeof MessageType.DOCUMENT_COLORS>>;
+function runProvider(request: ProviderRequest<"diagnostics">): Promise<Answer<typeof DiagnosticsMessageType.DIAGNOSE>>;
+function runProvider(request: ProviderRequest<"inlays">): Promise<Answer<typeof InlaysMessageType.INLAYS>>;
+function runProvider(request: ProviderRequest<"completion">): Promise<Answer<typeof CompletionMessageType.COMPLETE>>;
+function runProvider(request: ProviderRequest<"hover">): Promise<Answer<typeof HoverMessageType.HOVER>>;
+function runProvider(request: ProviderRequest<"references">): Promise<Answer<typeof ReferencesMessageType.REFERENCES>>;
+function runProvider(request: ProviderRequest<"markers">): Promise<Answer<typeof LineMarkersMessageType.LINE_MARKERS>>;
+function runProvider(
+  request: ProviderRequest<"gutter-text">
+): Promise<Answer<typeof GutterTextMessageType.GUTTER_TEXT>>;
+function runProvider(request: ProviderRequest<"colors">): Promise<Answer<typeof ColorsMessageType.DOCUMENT_COLORS>>;
 ```
 
 Example:

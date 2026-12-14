@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { ideLink } from "#src/ide/connection.js";
 import { WatchTopic } from "#src/protocol/areas/web/data/bookmarks.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { BookmarksMessageType } from "#src/protocol/areas/web/data/bookmarks.js";
 import { fromFileUrl, nameOf, toFileUrl } from "#src/web-apis/bookmarks/file-urls.js";
 import { createHostWatch } from "#src/web-apis/bookmarks/host-watch.js";
 import { createChromeEvent } from "#src/web-apis/events.js";
@@ -44,7 +44,7 @@ export function routeFileVisited({ path }: { path: string }) {
 async function search(query: z.input<typeof searchSchema>) {
   const { text, maxResults } = searchSchema.parse(query);
   const needle = text.toLowerCase();
-  const files = await ideLink().sendMessage(MessageType.READ_HISTORY);
+  const files = await ideLink().sendMessage(BookmarksMessageType.READ_HISTORY);
   return files
     .filter(file => file.toLowerCase().includes(needle))
     .slice(0, maxResults)
@@ -62,10 +62,10 @@ async function search(query: z.input<typeof searchSchema>) {
 export const history = {
   search,
   async deleteUrl({ url }: { url: string }) {
-    await ideLink().sendMessage(MessageType.DELETE_HISTORY, { path: fromFileUrl(url).file });
+    await ideLink().sendMessage(BookmarksMessageType.DELETE_HISTORY, { path: fromFileUrl(url).file });
   },
   async deleteAll() {
-    await ideLink().sendMessage(MessageType.DELETE_HISTORY, { path: null });
+    await ideLink().sendMessage(BookmarksMessageType.DELETE_HISTORY, { path: null });
   },
   onVisited: visited.event
 };

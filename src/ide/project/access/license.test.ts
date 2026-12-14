@@ -3,8 +3,8 @@ import { test } from "node:test";
 
 import { connectIde } from "#src/ide/connection.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { LicensingMessageType } from "#src/protocol/areas/platform/licensing.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
 import { license } from "./license.ts";
@@ -13,11 +13,11 @@ test("license asks the host and refuses a state it does not know", async () => {
   const [hostEnd, pluginEnd] = MemoryEnd.pair<Frame>();
   const host = createIdeLink({ transport: hostEnd });
   const requested: (string | null)[] = [];
-  host.onMessage(MessageType.GET_LICENSE, () => ({
+  host.onMessage(LicensingMessageType.GET_LICENSE, () => ({
     state: "licensed",
     expiresAt: null
   }));
-  host.onMessage(MessageType.REQUEST_LICENSE, ({ data }) => {
+  host.onMessage(LicensingMessageType.REQUEST_LICENSE, ({ data }) => {
     requested.push(data.message);
   });
   connectIde(createIdeLink({ transport: pluginEnd }));

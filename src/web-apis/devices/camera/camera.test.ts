@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { DialogsMessageType } from "#src/protocol/areas/ui/dialogs.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 import { installDevicesAddon } from "#src/web-apis/devices/addon/load.js";
 import { enableCameras } from "#src/web-apis/devices/camera/camera.js";
@@ -67,7 +67,7 @@ test("a refused camera rejects, and a swapped addon ends the track", async () =>
   installDevicesAddon(devices.addon);
   const ide = await createFakeIde();
   let button = 1;
-  ide.answer(MessageType.SHOW_MESSAGE, () => button);
+  ide.answer(DialogsMessageType.SHOW_MESSAGE, () => button);
   await assert.rejects(mediaDevices.getUserMedia({ video: true }), hasName("NotAllowedError"));
   assert.deepEqual(devices.log, []);
 

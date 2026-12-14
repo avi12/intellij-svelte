@@ -2,7 +2,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import type { HostTab, HostWindow, TabsSnapshot, UpdateWindow } from "#src/protocol/areas/web/windows/tabs.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { TabsMessageType } from "#src/protocol/areas/web/windows/tabs.js";
 import type { FakeAreaContext } from "#src/testing/areas/runtime/context.js";
 import { WindowState } from "#src/web-apis/tabs/enums.js";
 
@@ -58,7 +58,7 @@ export function tabsFake({ host, settle }: FakeAreaContext) {
 
   async function publish() {
     if (isWatching) {
-      await host.sendMessage(MessageType.TABS_CHANGED, snapshot());
+      await host.sendMessage(TabsMessageType.TABS_CHANGED, snapshot());
     }
   }
 
@@ -148,12 +148,12 @@ export function tabsFake({ host, settle }: FakeAreaContext) {
     await publish();
   }
 
-  host.onMessage(MessageType.READ_TABS, snapshot);
-  host.onMessage(MessageType.WATCH_TABS, ({ data }) => {
+  host.onMessage(TabsMessageType.READ_TABS, snapshot);
+  host.onMessage(TabsMessageType.WATCH_TABS, ({ data }) => {
     isWatching = data.isWatching;
     setImmediate(publish);
   });
-  host.onMessage(MessageType.OPEN_TAB, async ({ data: { path: file, ...options } }) => {
+  host.onMessage(TabsMessageType.OPEN_TAB, async ({ data: { path: file, ...options } }) => {
     const tabId = openTab({
       file,
       ...options
@@ -161,7 +161,7 @@ export function tabsFake({ host, settle }: FakeAreaContext) {
     await publish();
     return tabId;
   });
-  host.onMessage(MessageType.UPDATE_TAB, async ({ data: { tabId, active, pinned } }) => {
+  host.onMessage(TabsMessageType.UPDATE_TAB, async ({ data: { tabId, active, pinned } }) => {
     const window = windowOfTab(tabId);
     if (active) {
       select({
@@ -176,14 +176,14 @@ export function tabsFake({ host, settle }: FakeAreaContext) {
     }));
     await publish();
   });
-  host.onMessage(MessageType.CLOSE_TABS, async ({ data }) => {
+  host.onMessage(TabsMessageType.CLOSE_TABS, async ({ data }) => {
     closeTabs(data.tabIds);
     await publish();
   });
-  host.onMessage(MessageType.RELOAD_TAB, ({ data }) => {
+  host.onMessage(TabsMessageType.RELOAD_TAB, ({ data }) => {
     reloaded.push(data.tabId);
   });
-  host.onMessage(MessageType.OPEN_WINDOW, async ({ data }) => {
+  host.onMessage(TabsMessageType.OPEN_WINDOW, async ({ data }) => {
     const id = nextWindowId++;
     open.set(
       id,
@@ -195,8 +195,8 @@ export function tabsFake({ host, settle }: FakeAreaContext) {
     await publish();
     return id;
   });
-  host.onMessage(MessageType.UPDATE_WINDOW, ({ data }) => updateWindow(data));
-  host.onMessage(MessageType.CLOSE_WINDOW, async ({ data }) => {
+  host.onMessage(TabsMessageType.UPDATE_WINDOW, ({ data }) => updateWindow(data));
+  host.onMessage(TabsMessageType.CLOSE_WINDOW, async ({ data }) => {
     open.delete(data.windowId);
     await publish();
   });

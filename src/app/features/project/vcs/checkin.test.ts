@@ -5,8 +5,10 @@ import { liveFixture } from "#src/dev/server/live/live-fixture.js";
 import { openDevelopmentSession, runPluginInDevelopment } from "#src/dev/server/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import { checkinKind } from "#src/pipeline/kinds/project/checkin.js";
+import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
+import { CheckinMessageType } from "#src/protocol/areas/project/checkin.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
+import { PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
 import { checkinFeature } from "./checkin.ts";
@@ -14,14 +16,14 @@ import { checkinFeature } from "./checkin.ts";
 test("check-in handlers added, edited and removed apply to a development run", async () => {
   const [hostEnd, pluginEnd] = MemoryEnd.pair<Frame>();
   const host = createIdeLink({ transport: hostEnd });
-  host.onMessage(MessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
+  host.onMessage(SessionMessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
   openDevelopmentSession({
     transport: pluginEnd,
     reload() {}
   });
 
   function check(provider: string) {
-    return host.sendMessage(MessageType.BEFORE_CHECKIN, {
+    return host.sendMessage(CheckinMessageType.BEFORE_CHECKIN, {
       provider,
       message: "WIP",
       files: []
@@ -96,7 +98,7 @@ test("a handler with a commitMessage declares the commit message provider", () =
 test("commitMessage answers the dialog's message, and nothing when it throws or is missing", async () => {
   const [hostEnd, pluginEnd] = MemoryEnd.pair<Frame>();
   const host = createIdeLink({ transport: hostEnd });
-  host.onMessage(MessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
+  host.onMessage(SessionMessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
   openDevelopmentSession({
     transport: pluginEnd,
     reload() {}
@@ -121,7 +123,7 @@ test("commitMessage answers the dialog's message, and nothing when it throws or 
     ]
   });
   function ask(provider: string) {
-    return host.sendMessage(MessageType.COMMIT_MESSAGE, {
+    return host.sendMessage(CheckinMessageType.COMMIT_MESSAGE, {
       provider,
       changeList: "Changes",
       files: ["/p/a.ts", "/p/b.ts"]

@@ -12,7 +12,8 @@ import { z } from "zod";
 
 import { runConfigurationsFeature } from "#src/app/features/execution/run-configurations.js";
 import { defineRunConfiguration } from "#src/entrypoints/run.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { DebugMessageType } from "#src/protocol/areas/execution/debug.js";
+import { TerminalMessageType } from "#src/protocol/areas/ui/terminal.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { readFrames, writeFrame } from "./framing.ts";
@@ -172,16 +173,16 @@ test("runInTerminal opens a terminal tab, and startDebugging starts a child sess
   const ide = await createFakeIde({
     features: [runConfigurationsFeature({ served })],
     answers: {
-      [MessageType.DEBUG_OUTPUT]() {},
-      [MessageType.DEBUG_ENDED]() {},
-      [MessageType.CREATE_TERMINAL]: ({ data: { name } }) => ({
+      [DebugMessageType.DEBUG_OUTPUT]() {},
+      [DebugMessageType.DEBUG_ENDED]() {},
+      [TerminalMessageType.CREATE_TERMINAL]: ({ data: { name } }) => ({
         terminalId: "t1",
         name,
         isRunning: true
       }),
       // The host opens the child's tab, whose process starts the child session
-      [MessageType.START_CHILD_DEBUG_SESSION]({ data: { childToken } }) {
-        void ide.host.sendMessage(MessageType.START_DEBUG_SESSION, {
+      [DebugMessageType.START_CHILD_DEBUG_SESSION]({ data: { childToken } }) {
+        void ide.host.sendMessage(DebugMessageType.START_DEBUG_SESSION, {
           sessionId: CHILD,
           type: "served",
           options: {},
@@ -193,7 +194,7 @@ test("runInTerminal opens a terminal tab, and startDebugging starts a child sess
     }
   });
   try {
-    await ide.host.sendMessage(MessageType.START_DEBUG_SESSION, {
+    await ide.host.sendMessage(DebugMessageType.START_DEBUG_SESSION, {
       sessionId: PARENT,
       type: "served",
       options: {},
@@ -201,7 +202,7 @@ test("runInTerminal opens a terminal tab, and startDebugging starts a child sess
       breakpoints: []
     });
     const [terminal] = await until(() => {
-      const sent = ide.sent(MessageType.CREATE_TERMINAL);
+      const sent = ide.sent(TerminalMessageType.CREATE_TERMINAL);
       return sent.length > 0 ? sent : undefined;
     });
     assert.deepEqual(terminal, {
@@ -213,7 +214,7 @@ test("runInTerminal opens a terminal tab, and startDebugging starts a child sess
       },
       isFocused: false
     });
-    const [child] = ide.sent(MessageType.START_CHILD_DEBUG_SESSION);
+    const [child] = ide.sent(DebugMessageType.START_CHILD_DEBUG_SESSION);
     assert.equal(z.object({ name: z.string() }).parse(child).name, "Worker");
     await until(() => (adapter.launches.length === 2 ? true : undefined));
     assert.deepEqual(adapter.launches[1], {
@@ -238,12 +239,12 @@ test("runInTerminal opens a terminal tab, and startDebugging starts a child sess
     );
 
     // Stopping the parent stops the child
-    await ide.host.sendMessage(MessageType.CONTROL_DEBUG_SESSION, {
+    await ide.host.sendMessage(DebugMessageType.CONTROL_DEBUG_SESSION, {
       sessionId: PARENT,
       command: "stop",
       threadId: null
     });
-    await until(() => (ide.sent(MessageType.DEBUG_ENDED).length === 2 ? true : undefined));
+    await until(() => (ide.sent(DebugMessageType.DEBUG_ENDED).length === 2 ? true : undefined));
   } finally {
     await ide.stop();
     adapter.close();

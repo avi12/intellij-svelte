@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { ideLink } from "#src/ide/connection.js";
 import { ChooserMode } from "#src/protocol/areas/web/data/files.js";
 import type { ChooseFiles } from "#src/protocol/areas/web/data/files.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { FilesMessageType } from "#src/protocol/areas/web/data/files.js";
 
 import { FileSystemHandleKind, WellKnownDirectory } from "./enums.ts";
 import { FileSystemDirectoryHandle, FileSystemFileHandle } from "./handles.ts";
@@ -77,7 +77,7 @@ async function choose({
   types?: readonly FilePickerAcceptType[];
   suggestedName?: string | undefined;
 }) {
-  const paths = await ideLink().sendMessage(MessageType.CHOOSE_FILES, {
+  const paths = await ideLink().sendMessage(FilesMessageType.CHOOSE_FILES, {
     mode,
     isMultiple,
     showHiddenFiles,

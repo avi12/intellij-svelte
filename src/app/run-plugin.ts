@@ -6,8 +6,10 @@ import { holdUntilStop, releaseSafely, startSession } from "#src/ide/session.js"
 import type { Frame } from "#src/messaging/frame.js";
 import { DEV_MANIFEST_ENV } from "#src/pipeline/host/host-contract.js";
 import type { ActionHandler } from "#src/pipeline/kinds/actions/action.js";
+import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
+import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
+import { PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import { createOpsHost } from "#src/renderer/ops-host.js";
 import { createStdioTransport, reserveStdout } from "#src/transport/stdio.js";
 import type { Transport } from "#src/transport/transport.js";
@@ -120,7 +122,7 @@ export async function runPlugin({
     onError,
     onClosed
   });
-  const host = createOpsHost({ send: commit => link.notify(MessageType.COMMIT, commit) });
+  const host = createOpsHost({ send: commit => link.notify(RenderingMessageType.COMMIT, commit) });
   const connected = Promise.withResolvers<undefined>();
   const context: PluginFeatureContext = {
     link,
@@ -130,7 +132,7 @@ export async function runPlugin({
     actions: new Map(),
     surfaceResolvers: new Set()
   };
-  link.onMessage(MessageType.EVENT, ({ data }) => {
+  link.onMessage(RenderingMessageType.EVENT, ({ data }) => {
     host.dispatch(data);
   });
   const attached: readonly PluginFeature[] = [
@@ -170,7 +172,7 @@ export async function runPlugin({
     }
 
     connectIde(link);
-    const { version } = await link.sendMessage(MessageType.HELLO, { version: PROTOCOL_VERSION });
+    const { version } = await link.sendMessage(SessionMessageType.HELLO, { version: PROTOCOL_VERSION });
     const isSameVersion = version === PROTOCOL_VERSION;
     if (!isSameVersion) {
       throw new ProtocolVersionError(

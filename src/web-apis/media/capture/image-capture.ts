@@ -1,5 +1,5 @@
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { MediaMessageType } from "#src/protocol/areas/web/runtime/media.js";
 import { MediaStreamTrackKind, MediaStreamTrackState } from "#src/web-apis/media/enums.js";
 import { mediaError, MediaErrorName } from "#src/web-apis/media/errors.js";
 
@@ -82,7 +82,7 @@ export class ImageCapture {
       });
     }
 
-    const frame = await ideLink().sendMessage(MessageType.CAPTURE_DISPLAY, { sourceId });
+    const frame = await ideLink().sendMessage(MediaMessageType.CAPTURE_DISPLAY, { sourceId });
     if (!frame) {
       endTrack(this.track);
       throw mediaError({

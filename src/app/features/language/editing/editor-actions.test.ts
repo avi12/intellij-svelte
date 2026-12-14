@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { DOCUMENT, PROVIDER, startFakeHost } from "#src/app/features/language/tests/fixtures.js";
 import { EditorAction } from "#src/protocol/areas/language/editing/editor-actions.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { EditorActionsMessageType } from "#src/protocol/areas/language/editing/editor-actions.js";
 
 import { editorActionsFeature } from "./editor-actions.ts";
 
@@ -27,7 +27,7 @@ test("editorRanges answers both lists in one round trip, empty for a hook the pr
     })
   ]);
   assert.deepEqual(
-    await host.sendMessage(MessageType.EDITOR_RANGES, {
+    await host.sendMessage(EditorActionsMessageType.EDITOR_RANGES, {
       provider: PROVIDER,
       ...DOCUMENT
     }),
@@ -67,7 +67,7 @@ test("editorAction runs the hook its action names: edits alone, an answer with a
     })
   ]);
   function ask(action: EditorAction) {
-    return host.sendMessage(MessageType.EDITOR_ACTION, {
+    return host.sendMessage(EditorActionsMessageType.EDITOR_ACTION, {
       ...AT_CARET,
       action,
       pasted: "ab",

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { PROVIDER, startFakeHost } from "#src/app/features/language/tests/fixtures.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { LogColumnMessageType } from "#src/protocol/areas/project/log-column.js";
 
 import { logColumnFeature } from "./log-column.ts";
 
@@ -24,14 +24,14 @@ test("a column's cells come back in the commits' order, an unknown column's as n
     })
   ]);
   assert.deepEqual(
-    await host.sendMessage(MessageType.LOG_COLUMN_VALUES, {
+    await host.sendMessage(LogColumnMessageType.LOG_COLUMN_VALUES, {
       provider: PROVIDER,
       commits: [COMMIT]
     }),
     ["ABC-1"]
   );
   assert.deepEqual(
-    await host.sendMessage(MessageType.LOG_COLUMN_VALUES, {
+    await host.sendMessage(LogColumnMessageType.LOG_COLUMN_VALUES, {
       provider: "removed",
       commits: [COMMIT]
     }),

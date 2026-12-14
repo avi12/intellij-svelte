@@ -4,8 +4,8 @@ import { test } from "node:test";
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { connectIde } from "#src/ide/connection.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { StatusBarMessageType } from "#src/protocol/areas/ui/status-bar.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
 import { createStatusBarWidget, setStatusBarMessage, showHint, statusBarWidgetsFeature } from "./status-bar.ts";
@@ -19,13 +19,13 @@ function startFakeHost() {
   const host = createIdeLink({ transport: hostEnd });
   const updates: unknown[] = [];
   const texts: string[] = [];
-  host.onMessage(MessageType.UPDATE_STATUS_BAR_WIDGET, ({ data }) => {
+  host.onMessage(StatusBarMessageType.UPDATE_STATUS_BAR_WIDGET, ({ data }) => {
     updates.push(data);
   });
-  host.onMessage(MessageType.SET_STATUS_BAR_MESSAGE, ({ data }) => {
+  host.onMessage(StatusBarMessageType.SET_STATUS_BAR_MESSAGE, ({ data }) => {
     texts.push(`message:${data.text}`);
   });
-  host.onMessage(MessageType.SHOW_HINT, ({ data }) => {
+  host.onMessage(StatusBarMessageType.SHOW_HINT, ({ data }) => {
     texts.push(`hint:${data.text}`);
   });
   const link = createIdeLink({
@@ -123,7 +123,7 @@ test("a click in the IDE runs the onClick of the widget", async () => {
     ]
   });
   connected.resolve(undefined);
-  await fake.host.sendMessage(MessageType.STATUS_BAR_WIDGET_CLICKED, { widgetId: "p.todo" });
+  await fake.host.sendMessage(StatusBarMessageType.STATUS_BAR_WIDGET_CLICKED, { widgetId: "p.todo" });
   assert.equal(clicks, 1);
 
   if (typeof stop === "function") {

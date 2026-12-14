@@ -2,7 +2,7 @@ import type { Component } from "svelte";
 
 import { holdUntilStop, runningPlugin } from "#src/ide/session.js";
 import { embedSurfaceId } from "#src/protocol/areas/editor/embeds.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { EmbedsMessageType } from "#src/protocol/areas/editor/embeds.js";
 
 import { trackEmbedClose, untrackEmbedClose } from "./embed-closes.ts";
 import { createReactiveProps } from "./embed-props.ts";
@@ -74,7 +74,7 @@ export async function mountEmbed<Props extends object>({
 
   async function place() {
     try {
-      return await link.sendMessage(MessageType.EMBED_SURFACE, {
+      return await link.sendMessage(EmbedsMessageType.EMBED_SURFACE, {
         path,
         afterLine,
         surface,
@@ -108,7 +108,7 @@ export async function mountEmbed<Props extends object>({
     sticky?.forget();
     untrackEmbedClose(surface);
     surfaces.delete(surface);
-    link.notify(MessageType.DISPOSE_EMBED, { embedId });
+    link.notify(EmbedsMessageType.DISPOSE_EMBED, { embedId });
   });
   trackEmbedClose({
     surface,
@@ -131,7 +131,7 @@ export async function mountEmbed<Props extends object>({
     untrackEmbedClose(surface);
     letGo();
     surfaces.delete(surface);
-    await link.sendMessage(MessageType.DISPOSE_EMBED, { embedId });
+    await link.sendMessage(EmbedsMessageType.DISPOSE_EMBED, { embedId });
   }
 
   if (isSticky) {
@@ -173,7 +173,7 @@ export async function mountEmbed<Props extends object>({
         throw new Error("This embed was disposed: mount a new one with mountEmbed instead of moving it");
       }
 
-      await link.sendMessage(MessageType.MOVE_EMBED, {
+      await link.sendMessage(EmbedsMessageType.MOVE_EMBED, {
         embedId,
         path: toPath,
         afterLine: toLine,

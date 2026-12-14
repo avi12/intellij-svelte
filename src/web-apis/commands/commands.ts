@@ -1,5 +1,6 @@
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { ActionsMessageType } from "#src/protocol/areas/ui/actions.js";
+import { CommandsMessageType } from "#src/protocol/areas/web/windows/commands.js";
 
 import { commandRan } from "./events.ts";
 import { commandNameOf, findCommandId, ownCommandIds } from "./own-commands.ts";
@@ -30,7 +31,7 @@ export const commands = {
    * }
    */
   async getAll() {
-    const found = await ideLink().sendMessage(MessageType.GET_COMMANDS, { ids: ownCommandIds() });
+    const found = await ideLink().sendMessage(CommandsMessageType.GET_COMMANDS, { ids: ownCommandIds() });
     return found.map(
       command =>
         ({
@@ -49,7 +50,7 @@ export const commands = {
    * await commands.execute("show-done");
    */
   execute(command: string) {
-    return ideLink().sendMessage(MessageType.RUN_ACTION, { actionId: findCommandId(command) ?? command });
+    return ideLink().sendMessage(ActionsMessageType.RUN_ACTION, { actionId: findCommandId(command) ?? command });
   },
   /**
    * Opens Settings | Keymap, where the user changes shortcuts.
@@ -58,7 +59,7 @@ export const commands = {
    * await commands.openShortcutSettings();
    */
   openShortcutSettings() {
-    return ideLink().sendMessage(MessageType.OPEN_SHORTCUT_SETTINGS, {});
+    return ideLink().sendMessage(CommandsMessageType.OPEN_SHORTCUT_SETTINGS, {});
   },
   /**
    * The user ran one of the plugin's actions, from a menu, a toolbar or a shortcut.

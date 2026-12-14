@@ -6,7 +6,7 @@ import { unmount } from "svelte";
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { mountOnTree } from "#src/dom/document.js";
 import { errorText } from "#src/lib/errors.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { TemplatesMessageType } from "#src/protocol/areas/project/templates.js";
 import { alert } from "#src/web-apis/page/dialogs.js";
 
 import FileTemplateDialog from "./FileTemplateDialog.svelte";
@@ -52,7 +52,7 @@ export function fileTemplatesFeature(templates: Readonly<Record<string, Template
             values,
             directory
           });
-          await link.sendMessage(MessageType.WRITE_TEMPLATE_FILES, {
+          await link.sendMessage(TemplatesMessageType.WRITE_TEMPLATE_FILES, {
             directory,
             files
           });

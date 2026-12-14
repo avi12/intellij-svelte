@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { configSchema } from "#src/entrypoints/options.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import { errorReporterKind } from "#src/pipeline/kinds/error-reporter.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { ErrorReportsMessageType } from "#src/protocol/areas/platform/error-reports.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { errorReporterFeature } from "./error-reporter.ts";
@@ -29,7 +29,7 @@ test("submit is given the report, and what it returns is the link the IDE shows"
       })
     ]
   });
-  assert.deepEqual(await ide.host.sendMessage(MessageType.SUBMIT_ERROR_REPORT, REPORT), {
+  assert.deepEqual(await ide.host.sendMessage(ErrorReportsMessageType.SUBMIT_ERROR_REPORT, REPORT), {
     url: "https://example.com/issues/7",
     message: null
   });
@@ -50,12 +50,12 @@ test("a submit that returns nothing reports no link, and one that throws fails t
       })
     ]
   });
-  assert.deepEqual(await ide.host.sendMessage(MessageType.SUBMIT_ERROR_REPORT, REPORT), {
+  assert.deepEqual(await ide.host.sendMessage(ErrorReportsMessageType.SUBMIT_ERROR_REPORT, REPORT), {
     url: null,
     message: null
   });
   shouldFail = true;
-  await assert.rejects(ide.host.sendMessage(MessageType.SUBMIT_ERROR_REPORT, REPORT), /offline/u);
+  await assert.rejects(ide.host.sendMessage(ErrorReportsMessageType.SUBMIT_ERROR_REPORT, REPORT), /offline/u);
   await ide.stop();
 });
 

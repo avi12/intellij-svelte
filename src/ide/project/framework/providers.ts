@@ -1,6 +1,6 @@
 import { ideLink, IdeNotConnectedError } from "#src/ide/connection.js";
 import type { ProviderKind } from "#src/protocol/areas/language/document/providers.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { ProvidersMessageType } from "#src/protocol/areas/language/document/providers.js";
 
 /**
  * Makes the IDE ask the language providers again: it forgets what it kept for the open files and re-runs the
@@ -16,7 +16,7 @@ import { MessageType } from "#src/protocol/names/message-type.js";
  */
 export async function refreshProviders(kind?: ProviderKind) {
   try {
-    await ideLink().sendMessage(MessageType.REFRESH_PROVIDERS, { kind });
+    await ideLink().sendMessage(ProvidersMessageType.REFRESH_PROVIDERS, { kind });
   } catch (error) {
     if (!(error instanceof IdeNotConnectedError)) {
       throw error;

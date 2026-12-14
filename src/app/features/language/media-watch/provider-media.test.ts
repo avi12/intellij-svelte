@@ -10,7 +10,9 @@ import { DOCUMENT, PROVIDER, startFakeHost } from "#src/app/features/language/te
 import { readIconSource } from "#src/ide/ui/icon-source.js";
 import { installAddon } from "#src/native-addon/current.js";
 import { parseAddonExports } from "#src/native-addon/exports.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { DocumentsMessageType } from "#src/protocol/areas/editor/documents.js";
+import { ProvidersMessageType } from "#src/protocol/areas/language/document/providers.js";
+import { InlaysMessageType } from "#src/protocol/areas/language/insight/inlays.js";
 
 const folder = mkdtempSync(join(tmpdir(), "provider-media-"));
 after(() =>
@@ -60,14 +62,14 @@ test("a picture file an inlay provider reads is watched: a rewrite of it has the
       }
     })
   ]);
-  answer(MessageType.REFRESH_PROVIDERS, () => {});
-  answer(MessageType.WATCH_DOCUMENTS, () => {});
-  await host.sendMessage(MessageType.INLAYS, {
+  answer(ProvidersMessageType.REFRESH_PROVIDERS, () => {});
+  answer(DocumentsMessageType.WATCH_DOCUMENTS, () => {});
+  await host.sendMessage(InlaysMessageType.INLAYS, {
     provider: PROVIDER,
     ...DOCUMENT
   });
   function refreshes() {
-    return messages.filter(({ type }) => type === MessageType.REFRESH_PROVIDERS);
+    return messages.filter(({ type }) => type === ProvidersMessageType.REFRESH_PROVIDERS);
   }
   assert.equal(refreshes().length, 0);
   writeFileSync(file, '<svg xmlns="http://www.w3.org/2000/svg" width="9"/>');

@@ -6,8 +6,9 @@ import { previewsFeature } from "#src/app/features/language/markers/previews.js"
 import { configSchema } from "#src/entrypoints/options.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import { ProviderKind } from "#src/protocol/areas/language/document/providers.js";
+import { ProvidersMessageType } from "#src/protocol/areas/language/document/providers.js";
 import { previewItemsSchema } from "#src/protocol/areas/language/insight/previews.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { PreviewsMessageType } from "#src/protocol/areas/language/insight/previews.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import type { EditorPreviewsController, EditorPreviewsOptions } from "./previews.ts";
@@ -135,7 +136,7 @@ test("the controller turns previews off, clears and refreshes them, and asks the
     answers: ANSWERS
   });
   function ask() {
-    return ide.host.sendMessage(MessageType.PREVIEWS, DOCUMENT);
+    return ide.host.sendMessage(PreviewsMessageType.PREVIEWS, DOCUMENT);
   }
 
   assert.deepEqual(await ask(), [
@@ -162,7 +163,7 @@ test("the controller turns previews off, clears and refreshes them, and asks the
   assert.equal((await ask()).length, 1);
   assert.deepEqual(await controller.previewsOf(DOCUMENT), await flags.find(DOCUMENT, { hasHover: true }));
 
-  const refreshes = ide.sent(MessageType.REFRESH_PROVIDERS);
+  const refreshes = ide.sent(ProvidersMessageType.REFRESH_PROVIDERS);
   assert.equal(refreshes.length, 6);
   assert.deepEqual(refreshes[0], { kind: ProviderKind.PREVIEWS });
 });
@@ -184,7 +185,7 @@ test("a provider replaced by a hot swap is detached from its change event, and t
     features: [previewsFeature(providers)],
     answers: ANSWERS
   });
-  await ide.host.sendMessage(MessageType.PREVIEWS, DOCUMENT);
+  await ide.host.sendMessage(PreviewsMessageType.PREVIEWS, DOCUMENT);
   assert.equal(listeners.size, 1);
 
   providers["flags"] = {
@@ -200,12 +201,12 @@ test("a provider replaced by a hot swap is detached from its change event, and t
     ],
     onDidChange
   };
-  assert.equal((await ide.host.sendMessage(MessageType.PREVIEWS, DOCUMENT)).length, 1);
+  assert.equal((await ide.host.sendMessage(PreviewsMessageType.PREVIEWS, DOCUMENT)).length, 1);
   assert.equal(listeners.size, 1);
 
   for (const listener of listeners) {
     listener();
   }
-  await ide.host.sendMessage(MessageType.PREVIEWS, DOCUMENT);
-  assert.deepEqual(ide.sent(MessageType.REFRESH_PROVIDERS).at(-1), { kind: ProviderKind.PREVIEWS });
+  await ide.host.sendMessage(PreviewsMessageType.PREVIEWS, DOCUMENT);
+  assert.deepEqual(ide.sent(ProvidersMessageType.REFRESH_PROVIDERS).at(-1), { kind: ProviderKind.PREVIEWS });
 });

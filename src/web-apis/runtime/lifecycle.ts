@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { PropertiesMessageType } from "#src/protocol/areas/platform/properties.js";
 import type { ChromeEvent } from "#src/web-apis/events.js";
 
 import { OnInstalledReason } from "./enums.ts";
@@ -41,11 +41,11 @@ function parseRecord(stored: string | null) {
 async function compareWithRecord(connected: Promise<void>) {
   await connected;
   const { version, ideSession } = pluginInfo();
-  const record = parseRecord(await ideLink().sendMessage(MessageType.READ_PROPERTY, PROPERTY));
+  const record = parseRecord(await ideLink().sendMessage(PropertiesMessageType.READ_PROPERTY, PROPERTY));
   const isNewVersion = record?.version !== version;
   const isNewSession = record?.ideSession !== ideSession;
   if (isNewVersion || isNewSession) {
-    ideLink().notify(MessageType.WRITE_PROPERTY, {
+    ideLink().notify(PropertiesMessageType.WRITE_PROPERTY, {
       ...PROPERTY,
       value: JSON.stringify({
         version,

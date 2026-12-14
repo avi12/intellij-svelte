@@ -2,7 +2,7 @@
 
 import { ideLink } from "#src/ide/connection.js";
 import type { TabsSnapshot } from "#src/protocol/areas/web/windows/tabs.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { TabsMessageType } from "#src/protocol/areas/web/windows/tabs.js";
 import { createChromeEvent } from "#src/web-apis/events.js";
 
 import { WINDOW_ID_NONE } from "./arguments.ts";
@@ -17,13 +17,13 @@ function watch() {
   const link = ideLink();
   if (listeningEvents++ === 0) {
     previous = undefined;
-    link.notify(MessageType.WATCH_TABS, { isWatching: true });
+    link.notify(TabsMessageType.WATCH_TABS, { isWatching: true });
   }
 
   return () => {
     if (--listeningEvents === 0) {
       previous = undefined;
-      link.notify(MessageType.WATCH_TABS, { isWatching: false });
+      link.notify(TabsMessageType.WATCH_TABS, { isWatching: false });
     }
   };
 }

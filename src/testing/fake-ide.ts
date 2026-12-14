@@ -6,7 +6,10 @@ import { requestFrameSchema } from "#src/messaging/frame.js";
 import type { Frame } from "#src/messaging/frame.js";
 import type { Json } from "#src/messaging/json.js";
 import type { MessageHandler } from "#src/messaging/protocol-map.js";
+import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
 import type { ActionContext } from "#src/protocol/areas/ui/actions.js";
+import { ActionsMessageType } from "#src/protocol/areas/ui/actions.js";
+import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 import { createIdeLink } from "#src/protocol/link.js";
 import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import type { Commit } from "#src/protocol/names/ops.js";
@@ -108,8 +111,8 @@ export async function createFakeIde({ documents, answers, ...definition }: FakeI
     }
   });
   const commits: Commit[] = [];
-  host.onMessage(MessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
-  host.onMessage(MessageType.COMMIT, ({ data }) => {
+  host.onMessage(SessionMessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
+  host.onMessage(RenderingMessageType.COMMIT, ({ data }) => {
     commits.push(data);
   });
 
@@ -189,15 +192,15 @@ export async function createFakeIde({ documents, answers, ...definition }: FakeI
       return host.onMessage(type, handler);
     },
     async openSurface(surface: string) {
-      await host.sendMessage(MessageType.SURFACE_OPENED, { surface });
+      await host.sendMessage(RenderingMessageType.SURFACE_OPENED, { surface });
       await settle();
     },
     async closeSurface(surface: string) {
-      await host.sendMessage(MessageType.SURFACE_CLOSED, { surface });
+      await host.sendMessage(RenderingMessageType.SURFACE_CLOSED, { surface });
       await settle();
     },
     async fireEvent({ id, name, payload = null }: { id: number; name: string; payload?: Json }) {
-      await host.sendMessage(MessageType.EVENT, {
+      await host.sendMessage(RenderingMessageType.EVENT, {
         id,
         name,
         payload
@@ -205,7 +208,7 @@ export async function createFakeIde({ documents, answers, ...definition }: FakeI
       await settle();
     },
     async performAction(actionId: string, context: Partial<ActionContext> = {}) {
-      await host.sendMessage(MessageType.ACTION_PERFORMED, {
+      await host.sendMessage(ActionsMessageType.ACTION_PERFORMED, {
         actionId,
         context: {
           ...NO_ACTION_CONTEXT,

@@ -1,7 +1,7 @@
 import { onDestroy } from "svelte";
 
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { SettingsMessageType } from "#src/protocol/areas/ui/settings.js";
 
 /** What the Apply button runs, in the order the pages asked; only the page the Settings dialog shows has any. */
 const applyHandlers = new Set<() => unknown>();
@@ -32,12 +32,12 @@ export function useApplyButton({ onApply }: { onApply: () => unknown }) {
   applyHandlers.add(onApply);
   onDestroy(() => {
     applyHandlers.delete(onApply);
-    ideLink().notify(MessageType.SETTINGS_MODIFIED, { isModified: false });
+    ideLink().notify(SettingsMessageType.SETTINGS_MODIFIED, { isModified: false });
   });
   return {
     /** Says whether the page holds changes that are not saved yet; the Apply button is enabled while it is true. */
     setModified(isModified: boolean) {
-      ideLink().notify(MessageType.SETTINGS_MODIFIED, { isModified });
+      ideLink().notify(SettingsMessageType.SETTINGS_MODIFIED, { isModified });
     }
   };
 }

@@ -5,7 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { routeGutterClick } from "#src/ide/editor/gutter/gutter-clicks.js";
 import { HighlighterLayer } from "#src/protocol/areas/editor/markers/decorations.js";
 import type { AddHighlighters } from "#src/protocol/areas/editor/markers/decorations.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { DecorationsMessageType } from "#src/protocol/areas/editor/markers/decorations.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { addHighlighters } from "./decorations.ts";
@@ -17,11 +17,11 @@ async function startHighlightingHost() {
   const { host, stop } = await createFakeIde();
   const added: AddHighlighters[] = [];
   const removed: number[] = [];
-  host.onMessage(MessageType.ADD_HIGHLIGHTERS, ({ data }) => {
+  host.onMessage(DecorationsMessageType.ADD_HIGHLIGHTERS, ({ data }) => {
     added.push(data);
     return { highlighterId: added.length };
   });
-  host.onMessage(MessageType.REMOVE_HIGHLIGHTERS, ({ data: { highlighterId } }) => {
+  host.onMessage(DecorationsMessageType.REMOVE_HIGHLIGHTERS, ({ data: { highlighterId } }) => {
     removed.push(highlighterId);
   });
   return {

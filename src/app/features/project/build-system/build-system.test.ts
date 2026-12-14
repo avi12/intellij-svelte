@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { test } from "node:test";
 
 import { PROVIDER, startFakeHost } from "#src/app/features/language/tests/fixtures.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { BuildSystemMessageType } from "#src/protocol/areas/project/build-system.js";
 
 import { buildSystemFeature } from "./build-system.ts";
 
@@ -19,7 +19,7 @@ async function resolved({ resolve, provider = PROVIDER }: { resolve: Resolve; pr
       }
     })
   ]);
-  const answer = await host.sendMessage(MessageType.RESOLVE_BUILD_PROJECT, {
+  const answer = await host.sendMessage(BuildSystemMessageType.RESOLVE_BUILD_PROJECT, {
     provider,
     projectPath: PROJECT_PATH
   });
@@ -105,7 +105,7 @@ async function started(run?: Run) {
     })
   ]);
   const output: string[] = [];
-  host.onMessage(MessageType.BUILD_TASK_OUTPUT, ({ data: { text, isError } }) => {
+  host.onMessage(BuildSystemMessageType.BUILD_TASK_OUTPUT, ({ data: { text, isError } }) => {
     output.push(isError ? `! ${text}` : text);
   });
   return {
@@ -124,10 +124,10 @@ test("the tasks run in order and stream their output; a failure or no run says w
       throw new Error("second failed");
     }
   });
-  const answer = await host.sendMessage(MessageType.RUN_BUILD_TASKS, RUN_REQUEST);
+  const answer = await host.sendMessage(BuildSystemMessageType.RUN_BUILD_TASKS, RUN_REQUEST);
   stop();
   const bare = await started();
-  const unable = await bare.host.sendMessage(MessageType.RUN_BUILD_TASKS, RUN_REQUEST);
+  const unable = await bare.host.sendMessage(BuildSystemMessageType.RUN_BUILD_TASKS, RUN_REQUEST);
   bare.stop();
 
   assert.deepEqual(output, ["first --all", "second --all", "! broken"]);
@@ -145,9 +145,9 @@ test("a cancel aborts the running task, and no later one starts", async () => {
     running.resolve(undefined);
     await aborted.promise;
   });
-  const answer = host.sendMessage(MessageType.RUN_BUILD_TASKS, RUN_REQUEST);
+  const answer = host.sendMessage(BuildSystemMessageType.RUN_BUILD_TASKS, RUN_REQUEST);
   await running.promise;
-  await host.sendMessage(MessageType.CANCEL_BUILD_TASKS, { runId: RUN_REQUEST.runId });
+  await host.sendMessage(BuildSystemMessageType.CANCEL_BUILD_TASKS, { runId: RUN_REQUEST.runId });
 
   assert.match((await answer).error ?? "", /abort/iu);
   assert.deepEqual(tasks, ["first"]);
@@ -184,10 +184,10 @@ test("a task is a step of the Build tree, its steps hang under it, and parallel 
     });
   });
   const steps: string[] = [];
-  host.onMessage(MessageType.BUILD_TASK_STEP, ({ data: { stepId, parentId, title, status, message } }) => {
+  host.onMessage(BuildSystemMessageType.BUILD_TASK_STEP, ({ data: { stepId, parentId, title, status, message } }) => {
     steps.push(`${stepId}<${parentId ?? "-"} ${title} ${status}${message === null ? "" : ` ${message}`}`);
   });
-  const answer = await host.sendMessage(MessageType.RUN_BUILD_TASKS, {
+  const answer = await host.sendMessage(BuildSystemMessageType.RUN_BUILD_TASKS, {
     ...RUN_REQUEST,
     tasks: ["first"]
   });
@@ -217,14 +217,14 @@ test("a problem names its file in full, counts from zero and is an error unless 
     });
   });
   const problems: Record<string, unknown>[] = [];
-  host.onMessage(MessageType.BUILD_TASK_PROBLEM, ({ data: { path, line, severity } }) => {
+  host.onMessage(BuildSystemMessageType.BUILD_TASK_PROBLEM, ({ data: { path, line, severity } }) => {
     problems.push({
       path,
       line,
       severity
     });
   });
-  await host.sendMessage(MessageType.RUN_BUILD_TASKS, RUN_REQUEST);
+  await host.sendMessage(BuildSystemMessageType.RUN_BUILD_TASKS, RUN_REQUEST);
   assert.deepEqual(problems.slice(0, 1), [
     {
       path: resolve(RUN_REQUEST.projectPath, "src/main.notes"),

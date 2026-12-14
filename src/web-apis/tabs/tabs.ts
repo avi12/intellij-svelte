@@ -1,5 +1,5 @@
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { TabsMessageType } from "#src/protocol/areas/web/windows/tabs.js";
 
 import { parseArgument, toPath, WINDOW_ID_CURRENT } from "./arguments.ts";
 import { tabActivated, tabCreated, tabRemoved, tabUpdated } from "./events.ts";
@@ -56,7 +56,7 @@ async function create(createProperties: TabCreateProperties) {
     schema: createPropertiesSchema,
     value: createProperties
   });
-  const tabId = await ideLink().sendMessage(MessageType.OPEN_TAB, {
+  const tabId = await ideLink().sendMessage(TabsMessageType.OPEN_TAB, {
     path: toPath(url),
     active,
     pinned,
@@ -98,7 +98,7 @@ async function update(...parameters: [TabUpdateProperties] | [number, TabUpdateP
     value: properties
   });
   const id = await resolveTabId(tabId);
-  await ideLink().sendMessage(MessageType.UPDATE_TAB, {
+  await ideLink().sendMessage(TabsMessageType.UPDATE_TAB, {
     tabId: id,
     ...properties
   });
@@ -112,7 +112,7 @@ async function update(...parameters: [TabUpdateProperties] | [number, TabUpdateP
  *   await tabs.remove([firstId, secondId]);
  */
 async function remove(tabIds: number | number[]) {
-  await ideLink().sendMessage(MessageType.CLOSE_TABS, { tabIds: [tabIds].flat() });
+  await ideLink().sendMessage(TabsMessageType.CLOSE_TABS, { tabIds: [tabIds].flat() });
 }
 
 /**
@@ -122,7 +122,7 @@ async function remove(tabIds: number | number[]) {
  *   await tabs.reload(tabId);
  */
 async function reload(tabId?: number) {
-  await ideLink().sendMessage(MessageType.RELOAD_TAB, { tabId: await resolveTabId(tabId) });
+  await ideLink().sendMessage(TabsMessageType.RELOAD_TAB, { tabId: await resolveTabId(tabId) });
 }
 
 /**

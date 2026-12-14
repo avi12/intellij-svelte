@@ -1,4 +1,4 @@
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { OffscreenMessageType } from "#src/protocol/areas/web/windows/offscreen.js";
 import type { FakeAreaContext } from "#src/testing/areas/runtime/context.js";
 
 /** The fake IDE for chrome.offscreen: it records what was loaded and posted; no browser is ever opened. */
@@ -9,14 +9,14 @@ export function offscreenFake({ host, settle }: FakeAreaContext) {
   }[] = [];
   const postedToDocument: unknown[] = [];
   const closedDocuments: true[] = [];
-  host.onMessage(MessageType.OPEN_OFFSCREEN_DOCUMENT, ({ data }) => {
+  host.onMessage(OffscreenMessageType.OPEN_OFFSCREEN_DOCUMENT, ({ data }) => {
     loadedDocuments.push(data);
     return { failure: null };
   });
-  host.onMessage(MessageType.CLOSE_OFFSCREEN_DOCUMENT, () => {
+  host.onMessage(OffscreenMessageType.CLOSE_OFFSCREEN_DOCUMENT, () => {
     closedDocuments.push(true);
   });
-  host.onMessage(MessageType.POST_OFFSCREEN_MESSAGE, ({ data }) => {
+  host.onMessage(OffscreenMessageType.POST_OFFSCREEN_MESSAGE, ({ data }) => {
     postedToDocument.push(data.message);
   });
 
@@ -29,7 +29,7 @@ export function offscreenFake({ host, settle }: FakeAreaContext) {
     closedDocuments,
     /** The document posts this: `{ id, request }` to ask, `{ id, response }` to answer. */
     async sendFromDocument(message: Record<string, string | number>) {
-      await host.sendMessage(MessageType.OFFSCREEN_MESSAGE, { message });
+      await host.sendMessage(OffscreenMessageType.OFFSCREEN_MESSAGE, { message });
       await settle();
     }
   };

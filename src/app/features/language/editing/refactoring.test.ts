@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { DOCUMENT, PROVIDER, startFakeHost } from "#src/app/features/language/tests/fixtures.js";
 import { RefactoringAction } from "#src/protocol/areas/language/editing/refactoring.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { RefactoringMessageType } from "#src/protocol/areas/language/editing/refactoring.js";
 
 import { refactoringFeature } from "./refactoring.ts";
 
@@ -31,7 +31,7 @@ test("each refactoring goes to its own function, and one the entrypoint lacks ch
       }
     })
   ]);
-  assert.deepEqual(await host.sendMessage(MessageType.REFACTOR, REQUEST), {
+  assert.deepEqual(await host.sendMessage(RefactoringMessageType.REFACTOR, REQUEST), {
     edits: [
       {
         start: 4,
@@ -41,7 +41,7 @@ test("each refactoring goes to its own function, and one the entrypoint lacks ch
     ]
   });
   assert.deepEqual(
-    await host.sendMessage(MessageType.REFACTOR, {
+    await host.sendMessage(RefactoringMessageType.REFACTOR, {
       ...REQUEST,
       action: RefactoringAction.INLINE
     }),

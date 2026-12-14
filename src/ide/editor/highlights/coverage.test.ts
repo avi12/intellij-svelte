@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { EditorMessageType } from "#src/protocol/areas/editor/editor.js";
 import type { AddHighlighters } from "#src/protocol/areas/editor/markers/decorations.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { DecorationsMessageType } from "#src/protocol/areas/editor/markers/decorations.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { parseLcov, showCoverage } from "./coverage.ts";
@@ -27,15 +28,15 @@ test("coverage paints merged ranges and replaces what was painted before", async
   const { host, stop } = await createFakeIde();
   const added: AddHighlighters[] = [];
   const removed: number[] = [];
-  host.onMessage(MessageType.READ_PROJECT_INFO, () => ({
+  host.onMessage(EditorMessageType.READ_PROJECT_INFO, () => ({
     name: "p",
     basePath: "/p"
   }));
-  host.onMessage(MessageType.ADD_HIGHLIGHTERS, ({ data }) => {
+  host.onMessage(DecorationsMessageType.ADD_HIGHLIGHTERS, ({ data }) => {
     added.push(data);
     return { highlighterId: added.length };
   });
-  host.onMessage(MessageType.REMOVE_HIGHLIGHTERS, ({ data: { highlighterId } }) => {
+  host.onMessage(DecorationsMessageType.REMOVE_HIGHLIGHTERS, ({ data: { highlighterId } }) => {
     removed.push(highlighterId);
   });
 

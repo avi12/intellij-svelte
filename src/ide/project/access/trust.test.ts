@@ -4,8 +4,8 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 
 import { connectIde } from "#src/ide/connection.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { TrustMessageType } from "#src/protocol/areas/platform/trust.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
 import { whenProjectTrusted } from "./trust.ts";
@@ -13,7 +13,7 @@ import { whenProjectTrusted } from "./trust.ts";
 function startHost(isTrusted: boolean) {
   const [hostEnd, pluginEnd] = MemoryEnd.pair<Frame>();
   const host = createIdeLink({ transport: hostEnd });
-  host.onMessage(MessageType.IS_PROJECT_TRUSTED, () => isTrusted);
+  host.onMessage(TrustMessageType.IS_PROJECT_TRUSTED, () => isTrusted);
   connectIde(createIdeLink({ transport: pluginEnd }));
   return host;
 }
@@ -32,7 +32,7 @@ test("an untrusted project is waited for until the user trusts it", async () => 
   });
   await nextTurn();
   assert.equal(isGranted, false);
-  await host.sendMessage(MessageType.PROJECT_TRUSTED);
+  await host.sendMessage(TrustMessageType.PROJECT_TRUSTED);
   await waiting;
   assert.equal(isGranted, true);
   connectIde(null);

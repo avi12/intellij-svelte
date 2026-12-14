@@ -1,5 +1,5 @@
 import type { Printer } from "#src/protocol/areas/web/windows/printing.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { PrintingMessageType } from "#src/protocol/areas/web/windows/printing.js";
 import type { FakeAreaContext } from "#src/testing/areas/runtime/context.js";
 import { PrintJobStatus } from "#src/web-apis/printing/enums.js";
 
@@ -12,8 +12,8 @@ export function printingFake({ host }: FakeAreaContext) {
     document: string;
     copies: number;
   }[] = [];
-  host.onMessage(MessageType.LIST_PRINTERS, () => printers);
-  host.onMessage(MessageType.SUBMIT_PRINT_JOB, ({ data }) => {
+  host.onMessage(PrintingMessageType.LIST_PRINTERS, () => printers);
+  host.onMessage(PrintingMessageType.SUBMIT_PRINT_JOB, ({ data }) => {
     printJobs.push(data);
     return {
       status: PrintJobStatus.OK,

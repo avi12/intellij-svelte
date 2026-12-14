@@ -3,7 +3,7 @@
 import type { WebViewPermission } from "#src/components/widget/props/display.js";
 import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { PictureInPictureMessageType } from "#src/protocol/areas/web/windows/picture-in-picture.js";
 import { pageSource, reloadOnEdit } from "#src/web-apis/offscreen/page-source.js";
 
 import { PictureInPictureWindow } from "./floating-window.ts";
@@ -63,7 +63,7 @@ class DocumentPictureInPicture extends EventTarget {
       title
     };
     function load() {
-      return ideLink().sendMessage(MessageType.OPEN_PICTURE_IN_PICTURE, request);
+      return ideLink().sendMessage(PictureInPictureMessageType.OPEN_PICTURE_IN_PICTURE, request);
     }
 
     const stopWatching = reloadOnEdit({

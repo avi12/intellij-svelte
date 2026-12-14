@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { PropertiesMessageType } from "#src/protocol/areas/platform/properties.js";
 import { createChromeEvent } from "#src/web-apis/events.js";
 
 const PROPERTY_KEY = "intellij-svelte.alarms";
@@ -58,7 +58,7 @@ function property() {
 }
 
 function save() {
-  ideLink().notify(MessageType.WRITE_PROPERTY, {
+  ideLink().notify(PropertiesMessageType.WRITE_PROPERTY, {
     ...property(),
     value: JSON.stringify([...pending.values()].map(({ alarm }) => alarm))
   });
@@ -117,7 +117,7 @@ function parseStored(stored: string) {
 
 async function restore(connected: Promise<void>) {
   await connected;
-  const stored = await ideLink().sendMessage(MessageType.READ_PROPERTY, property());
+  const stored = await ideLink().sendMessage(PropertiesMessageType.READ_PROPERTY, property());
   for (const alarm of parseStored(stored ?? "[]")) {
     schedule(alarm);
   }

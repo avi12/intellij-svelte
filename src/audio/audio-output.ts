@@ -1,6 +1,6 @@
 import { ideLink } from "#src/ide/connection.js";
 import { AudioOutputCommand } from "#src/protocol/areas/platform/audio.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { AudioMessageType } from "#src/protocol/areas/platform/audio.js";
 
 import { nextAudioId } from "./audio-id.ts";
 
@@ -46,7 +46,7 @@ export class AudioOutput {
    */
   static async open({ deviceId, ...format }: AudioOutputOptions) {
     const audioId = nextAudioId();
-    await ideLink().sendMessage(MessageType.OPEN_AUDIO_OUTPUT, {
+    await ideLink().sendMessage(AudioMessageType.OPEN_AUDIO_OUTPUT, {
       audioId,
       sampleRate: format.sampleRate,
       channels: format.channels,
@@ -66,7 +66,7 @@ export class AudioOutput {
 
     for (let offset = 0; offset < pcm.length; offset += MAX_WRITE_BYTES) {
       const chunk = pcm.subarray(offset, offset + MAX_WRITE_BYTES);
-      ideLink().notify(MessageType.WRITE_AUDIO_OUTPUT, {
+      ideLink().notify(AudioMessageType.WRITE_AUDIO_OUTPUT, {
         audioId: this.audioId,
         pcm: Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength).toString("base64")
       });
@@ -90,7 +90,7 @@ export class AudioOutput {
 
   /** How many frames were written and how many the speakers have played, both counted since the last `flush`. */
   status() {
-    return ideLink().sendMessage(MessageType.AUDIO_OUTPUT_STATUS, { audioId: this.audioId });
+    return ideLink().sendMessage(AudioMessageType.AUDIO_OUTPUT_STATUS, { audioId: this.audioId });
   }
 
   /** Releases the line. Writing to a closed output does nothing. */
@@ -100,7 +100,7 @@ export class AudioOutput {
     }
 
     this.isClosed = true;
-    ideLink().notify(MessageType.CLOSE_AUDIO, { audioId: this.audioId });
+    ideLink().notify(AudioMessageType.CLOSE_AUDIO, { audioId: this.audioId });
   }
 
   private control(command: AudioOutputCommand) {
@@ -108,7 +108,7 @@ export class AudioOutput {
       return;
     }
 
-    ideLink().notify(MessageType.CONTROL_AUDIO_OUTPUT, {
+    ideLink().notify(AudioMessageType.CONTROL_AUDIO_OUTPUT, {
       audioId: this.audioId,
       command
     });

@@ -3,8 +3,8 @@ import { test } from "node:test";
 
 import { connectIde } from "#src/ide/connection.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { ProgressMessageType } from "#src/protocol/areas/ui/progress.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
 import { withProgress } from "./progress.ts";
@@ -18,14 +18,14 @@ function startFakeHost() {
     started?: { progressId: number };
     ended?: { notice?: string | undefined };
   } = {};
-  host.onMessage(MessageType.START_PROGRESS, ({ data }) => {
+  host.onMessage(ProgressMessageType.START_PROGRESS, ({ data }) => {
     seen.push("start");
     state.started = data;
   });
-  host.onMessage(MessageType.REPORT_PROGRESS, ({ data }) => {
+  host.onMessage(ProgressMessageType.REPORT_PROGRESS, ({ data }) => {
     reports.push(data);
   });
-  host.onMessage(MessageType.END_PROGRESS, ({ data }) => {
+  host.onMessage(ProgressMessageType.END_PROGRESS, ({ data }) => {
     seen.push("end");
     state.ended = data;
   });
@@ -131,7 +131,9 @@ test("Cancel in the IDE aborts the signal the work holds", async () => {
     }
   );
   await tick();
-  await fake.host.sendMessage(MessageType.PROGRESS_CANCELLED, { progressId: fake.state.started?.progressId ?? -1 });
+  await fake.host.sendMessage(ProgressMessageType.PROGRESS_CANCELLED, {
+    progressId: fake.state.started?.progressId ?? -1
+  });
   assert.equal(await work, true);
   fake.stop();
 });

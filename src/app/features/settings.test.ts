@@ -5,8 +5,10 @@ import { setTimeout as delay } from "node:timers/promises";
 import Counter from "#src/app/fixtures/Counter.svelte";
 import { runPlugin } from "#src/app/run-plugin.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
+import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
+import { PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import type { Operation } from "#src/protocol/names/ops.js";
 import { OpKind } from "#src/protocol/names/ops.js";
 import { MemoryEnd } from "#src/transport/memory.js";
@@ -20,8 +22,8 @@ test("a settings page mounts when the host shows it and is disposed of when the 
   const host = createIdeLink({ transport: hostEnd });
   const ops: Operation[] = [];
   const roots: (string | undefined)[] = [];
-  host.onMessage(MessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
-  host.onMessage(MessageType.COMMIT, ({ data }) => {
+  host.onMessage(SessionMessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
+  host.onMessage(RenderingMessageType.COMMIT, ({ data }) => {
     ops.push(...data.ops);
 
     if (data.root) {
@@ -33,15 +35,15 @@ test("a settings page mounts when the host shows it and is disposed of when the 
     transport: pluginEnd,
     onClosed() {}
   });
-  await host.sendMessage(MessageType.SURFACE_OPENED, { surface: SURFACE });
+  await host.sendMessage(RenderingMessageType.SURFACE_OPENED, { surface: SURFACE });
   await delay(0);
   assert.ok(roots.includes(SURFACE));
   const created = ops.filter(operation => operation.op === OpKind.CREATE).length;
   assert.ok(created > 0);
 
-  await host.sendMessage(MessageType.SURFACE_CLOSED, { surface: SURFACE });
+  await host.sendMessage(RenderingMessageType.SURFACE_CLOSED, { surface: SURFACE });
   await delay(0);
   assert.equal(ops.filter(operation => operation.op === OpKind.DISPOSE).length, created);
-  await assert.rejects(host.sendMessage(MessageType.SURFACE_OPENED, { surface: "settings:other" }));
+  await assert.rejects(host.sendMessage(RenderingMessageType.SURFACE_OPENED, { surface: "settings:other" }));
   stop();
 });

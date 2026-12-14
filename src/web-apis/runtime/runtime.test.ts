@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { DEV_MANIFEST_ENV, DEV_MANIFEST_FILE, PUBLIC_ENV } from "#src/pipeline/host/host-contract.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { PropertiesMessageType } from "#src/protocol/areas/platform/properties.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { ExtensionInstallType, OnInstalledReason, ProxyMode, ProxyScheme, UserIdleState } from "./enums.ts";
@@ -38,8 +38,8 @@ test("onInstalled says install, then update, and nothing for the same version", 
   async function run(version: string) {
     const ide = await createFakeIde();
     ide.setPlugin({ version });
-    ide.answer(MessageType.READ_PROPERTY, ({ data: { key } }) => properties.get(key) ?? null);
-    ide.answer(MessageType.WRITE_PROPERTY, ({ data: { key, value } }) => {
+    ide.answer(PropertiesMessageType.READ_PROPERTY, ({ data: { key } }) => properties.get(key) ?? null);
+    ide.answer(PropertiesMessageType.WRITE_PROPERTY, ({ data: { key, value } }) => {
       properties.set(key, value);
     });
     const seen: InstalledDetails[] = [];

@@ -1,5 +1,6 @@
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { EditorMessageType } from "#src/protocol/areas/editor/editor.js";
+import { WorkspaceMessageType } from "#src/protocol/areas/editor/workspace.js";
 
 /**
  * The name and folder of the open project.
@@ -9,7 +10,7 @@ import { MessageType } from "#src/protocol/names/message-type.js";
  * console.error(name, "lives in", basePath ?? "no folder");
  */
 export function readProjectInfo() {
-  return ideLink().sendMessage(MessageType.READ_PROJECT_INFO);
+  return ideLink().sendMessage(EditorMessageType.READ_PROJECT_INFO);
 }
 
 /**
@@ -23,7 +24,7 @@ export function readProjectInfo() {
  * @returns Each colour as `#rrggbb` (`#rrggbbaa` when it is not opaque).
  */
 export function readThemeColors() {
-  return ideLink().sendMessage(MessageType.READ_THEME_COLORS);
+  return ideLink().sendMessage(WorkspaceMessageType.READ_THEME_COLORS);
 }
 
 /**
@@ -37,7 +38,7 @@ export function readThemeColors() {
  * @returns The absolute paths of the other files it references, each once.
  */
 export function resolveReferences(path: string) {
-  return ideLink().sendMessage(MessageType.RESOLVE_REFERENCES, { path });
+  return ideLink().sendMessage(WorkspaceMessageType.RESOLVE_REFERENCES, { path });
 }
 
 /**
@@ -53,5 +54,5 @@ export function resolveReferences(path: string) {
  *   and an upper-case key (`A`, `F10`, `ENTER`, `SPACE`), typed in order.
  */
 export function sendKeys(...keys: readonly string[]) {
-  return ideLink().sendMessage(MessageType.SEND_KEYS, { keys: [...keys] });
+  return ideLink().sendMessage(WorkspaceMessageType.SEND_KEYS, { keys: [...keys] });
 }

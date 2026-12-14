@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { PropertiesMessageType } from "#src/protocol/areas/platform/properties.js";
 
 const PROPERTY_KEY = "intellij-svelte.storage";
 /** A key of its own, so a change another project made reaches the right area. */
@@ -134,7 +134,7 @@ export class Storage {
       return;
     }
 
-    const stored = await ideLink().sendMessage(MessageType.READ_PROPERTY, this.property);
+    const stored = await ideLink().sendMessage(PropertiesMessageType.READ_PROPERTY, this.property);
     for (const [key, value] of Object.entries(parseEntries(stored ?? "{}") ?? {})) {
       this.entries.set(key, value);
     }
@@ -190,7 +190,7 @@ export class Storage {
       return;
     }
 
-    ideLink().notify(MessageType.WRITE_PROPERTY, {
+    ideLink().notify(PropertiesMessageType.WRITE_PROPERTY, {
       ...this.property,
       value: JSON.stringify(Object.fromEntries(this.entries))
     });

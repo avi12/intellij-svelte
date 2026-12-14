@@ -2,7 +2,7 @@ import { pathToFileURL } from "node:url";
 
 import { ideLink } from "#src/ide/connection.js";
 import { publicPath } from "#src/ide/public-files.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { RuntimeMessageType } from "#src/protocol/areas/web/runtime/runtime.js";
 import { onMessage, sendMessage } from "#src/web-apis/offscreen/messaging.js";
 
 import { pluginInfo } from "./environment/plugin-info.ts";
@@ -51,7 +51,7 @@ export const runtime = {
    *   await runtime.openOptionsPage();
    */
   async openOptionsPage() {
-    const isOpened = await ideLink().sendMessage(MessageType.OPEN_OPTIONS_PAGE);
+    const isOpened = await ideLink().sendMessage(RuntimeMessageType.OPEN_OPTIONS_PAGE);
     if (!isOpened) {
       throw new Error("Could not open an options page: add entrypoints/<name>.settings.svelte");
     }

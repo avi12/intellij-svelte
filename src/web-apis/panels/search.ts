@@ -1,5 +1,5 @@
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { PanelsMessageType } from "#src/protocol/areas/web/windows/panels.js";
 
 import { SearchView } from "./enums.ts";
 
@@ -16,7 +16,7 @@ async function query({
   readonly text: string;
   readonly view?: SearchView;
 }) {
-  await ideLink().sendMessage(MessageType.QUERY_SEARCH, {
+  await ideLink().sendMessage(PanelsMessageType.QUERY_SEARCH, {
     text,
     view
   });

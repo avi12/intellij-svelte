@@ -8,8 +8,9 @@ import { setTimeout as delay } from "node:timers/promises";
 import { openDevelopmentSession, runPluginInDevelopment } from "#src/dev/server/session.js";
 import { DEV_STATUS_ENV, devStatusFile } from "#src/dev/status.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
+import { PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
 const POLL_MS = 20;
@@ -47,7 +48,7 @@ test("a framework of a new protocol keeps the old app running until the IDE runs
   const [hostEnd, pluginEnd] = MemoryEnd.pair<Frame>();
   const host = createIdeLink({ transport: hostEnd });
   let hellos = 0;
-  host.onMessage(MessageType.HELLO, () => {
+  host.onMessage(SessionMessageType.HELLO, () => {
     hellos += 1;
     return { version: PROTOCOL_VERSION };
   });

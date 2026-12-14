@@ -1,7 +1,7 @@
 // A list to choose from, filtered as the user types: VS Code's quick pick, as vscode-svelte's `pickValues` shapes it.
 
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { DialogsMessageType } from "#src/protocol/areas/ui/dialogs.js";
 
 /** What the quick pick shows for a value, and how that value comes back. */
 export interface PickItem<Value> {
@@ -48,7 +48,7 @@ export async function pickValues<Value>({
   canMatchDescription = false,
   canMatchDetail = false
 }: PickOptions<Value>) {
-  const chosen = await ideLink().sendMessage(MessageType.SHOW_QUICK_PICK, {
+  const chosen = await ideLink().sendMessage(DialogsMessageType.SHOW_QUICK_PICK, {
     title,
     placeholder,
     items: items.map(({ label, description, detail, isPicked = false }) => ({

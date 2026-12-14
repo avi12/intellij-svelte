@@ -1,5 +1,5 @@
 import type { HostScreens } from "#src/protocol/areas/web/windows/screens.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { ScreensMessageType } from "#src/protocol/areas/web/windows/screens.js";
 import type { FakeAreaContext } from "#src/testing/areas/runtime/context.js";
 
 /** What the fake IDE answers for getScreenDetails. */
@@ -8,7 +8,7 @@ export function screensFake({ host }: FakeAreaContext) {
     screens: [],
     currentIndex: 0
   };
-  host.onMessage(MessageType.READ_SCREENS, () => screens);
+  host.onMessage(ScreensMessageType.READ_SCREENS, () => screens);
   return {
     /** The screens the machine has. */
     setScreens(next: HostScreens) {

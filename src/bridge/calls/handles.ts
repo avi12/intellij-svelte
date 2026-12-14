@@ -2,7 +2,7 @@ import { inspect } from "node:util";
 
 import type { ThreadDirective } from "#src/bridge/types.js";
 import { ideLink, IdeNotConnectedError } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
 
 const INTERNALS = Symbol("intellij-svelte.handle");
 const RELEASE_DELAY_MS = 20;
@@ -44,7 +44,7 @@ function flushReleases() {
   const handles = [...pendingRelease];
   pendingRelease.clear();
   try {
-    ideLink().notify(MessageType.BRIDGE_RELEASE, { handles });
+    ideLink().notify(BridgeMessageType.BRIDGE_RELEASE, { handles });
   } catch (error) {
     // A plugin that stopped has no session left to release into; the host let go of everything itself.
     if (!(error instanceof IdeNotConnectedError)) {

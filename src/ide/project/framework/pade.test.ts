@@ -6,8 +6,8 @@ import { test } from "node:test";
 
 import { connectIde } from "#src/ide/connection.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { EditorMessageType } from "#src/protocol/areas/editor/editor.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
 import { findPadeSession } from "./pade.ts";
@@ -46,7 +46,7 @@ function machineOffering(projectRoot: string) {
 function startFakeHost(basePath: string | null) {
   const [hostEnd, pluginEnd] = MemoryEnd.pair<Frame>();
   const host = createIdeLink({ transport: hostEnd });
-  host.onMessage(MessageType.READ_PROJECT_INFO, () => ({
+  host.onMessage(EditorMessageType.READ_PROJECT_INFO, () => ({
     name: "app",
     basePath
   }));

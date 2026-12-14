@@ -1,7 +1,8 @@
 import type { Frame, RequestFrame, ResponseFrame } from "#src/messaging/frame.js";
 import { jsonSchema } from "#src/messaging/json.js";
 import { EMBEDS_SCHEMAS } from "#src/protocol/areas/editor/embeds.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { EmbedsMessageType } from "#src/protocol/areas/editor/embeds.js";
+import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
 import { NO_ROOT, OpKind } from "#src/protocol/names/ops.js";
 import type { Transport } from "#src/transport/transport.js";
 
@@ -37,7 +38,7 @@ export function createEmbedTraffic({
   >();
 
   function place(frame: RequestFrame) {
-    const { surface, ...placement } = EMBEDS_SCHEMAS[MessageType.EMBED_SURFACE].data.parse(frame.data);
+    const { surface, ...placement } = EMBEDS_SCHEMAS[EmbedsMessageType.EMBED_SURFACE].data.parse(frame.data);
     const claimed = embeds.claim({
       surface,
       placement
@@ -66,7 +67,7 @@ export function createEmbedTraffic({
     if (hasMoved) {
       link.send(
         ownFrame({
-          type: MessageType.MOVE_EMBED,
+          type: EmbedsMessageType.MOVE_EMBED,
           data: {
             embedId,
             afterLine: placement.afterLine,
@@ -84,7 +85,7 @@ export function createEmbedTraffic({
     });
     tell(
       ownFrame({
-        type: MessageType.SURFACE_OPENED,
+        type: RenderingMessageType.SURFACE_OPENED,
         data: {
           surface
         }
@@ -93,7 +94,7 @@ export function createEmbedTraffic({
   }
 
   function move(frame: RequestFrame) {
-    const { embedId, path, afterLine, keepInViewFromLine } = EMBEDS_SCHEMAS[MessageType.MOVE_EMBED].data.parse(
+    const { embedId, path, afterLine, keepInViewFromLine } = EMBEDS_SCHEMAS[EmbedsMessageType.MOVE_EMBED].data.parse(
       frame.data
     );
     const embed = mirror.embeds.get(embedId);
@@ -116,7 +117,7 @@ export function createEmbedTraffic({
     }
 
     placing.delete(id);
-    const embed = EMBEDS_SCHEMAS[MessageType.EMBED_SURFACE].returns.safeParse(response);
+    const embed = EMBEDS_SCHEMAS[EmbedsMessageType.EMBED_SURFACE].returns.safeParse(response);
     if (embed.success) {
       mirror.embeds.set(embed.data.embedId, asked);
     }
@@ -132,7 +133,7 @@ export function createEmbedTraffic({
       mirror.roots.delete(surface);
       link.send(
         ownFrame({
-          type: MessageType.DISPOSE_EMBED,
+          type: EmbedsMessageType.DISPOSE_EMBED,
           data: {
             embedId
           }
@@ -148,7 +149,7 @@ export function createEmbedTraffic({
       });
       link.send(
         ownFrame({
-          type: MessageType.COMMIT,
+          type: RenderingMessageType.COMMIT,
           data: {
             ops
           }
@@ -163,7 +164,7 @@ export function createEmbedTraffic({
     answered,
     removeUnclaimed,
     dispose(frame: RequestFrame) {
-      embeds.remove(EMBEDS_SCHEMAS[MessageType.DISPOSE_EMBED].data.parse(frame.data).embedId);
+      embeds.remove(EMBEDS_SCHEMAS[EmbedsMessageType.DISPOSE_EMBED].data.parse(frame.data).embedId);
       link.send(frame);
     },
     restart() {

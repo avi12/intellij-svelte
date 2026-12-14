@@ -2,7 +2,7 @@
 
 import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { BadgeMessageType } from "#src/protocol/areas/web/windows/badge.js";
 
 const FLAG = "•";
 
@@ -16,11 +16,11 @@ function show(text: string | null) {
     // The module that set the badge takes it away when it is replaced
     release = holdUntilStop(() => {
       release = null;
-      ideLink().notify(MessageType.SET_APP_BADGE, { text: null });
+      ideLink().notify(BadgeMessageType.SET_APP_BADGE, { text: null });
     });
   }
 
-  return ideLink().sendMessage(MessageType.SET_APP_BADGE, { text });
+  return ideLink().sendMessage(BadgeMessageType.SET_APP_BADGE, { text });
 }
 
 /**

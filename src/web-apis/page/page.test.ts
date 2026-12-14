@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { WorkspaceMessageType } from "#src/protocol/areas/editor/workspace.js";
+import { ClipboardMessageType } from "#src/protocol/areas/platform/clipboard.js";
+import { NotificationsMessageType } from "#src/protocol/areas/ui/notifications.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 import { Notification } from "#src/web-apis/notifications/notification.js";
 
@@ -13,8 +15,8 @@ import { open } from "./window.ts";
 
 test("clipboard items travel by format, and what the clipboard cannot hold is refused", async () => {
   const ide = await createFakeIde();
-  ide.answer(MessageType.WRITE_CLIPBOARD, () => {});
-  ide.answer(MessageType.READ_CLIPBOARD_ITEMS, () => ({
+  ide.answer(ClipboardMessageType.WRITE_CLIPBOARD, () => {});
+  ide.answer(ClipboardMessageType.READ_CLIPBOARD_ITEMS, () => ({
     text: "a",
     png: "iVBO"
   }));
@@ -25,7 +27,7 @@ test("clipboard items travel by format, and what the clipboard cannot hold is re
       "image/png": new Blob([Buffer.from("iVBO", "base64")])
     })
   ]);
-  assert.deepEqual(ide.sent(MessageType.WRITE_CLIPBOARD), [
+  assert.deepEqual(ide.sent(ClipboardMessageType.WRITE_CLIPBOARD), [
     {
       text: "a",
       html: "<b>a</b>",
@@ -42,8 +44,8 @@ test("clipboard items travel by format, and what the clipboard cannot hold is re
 
 test("open, fonts and the document follow the IDE", async () => {
   const ide = await createFakeIde();
-  ide.answer(MessageType.OPEN_IN_BROWSER, () => {});
-  ide.answer(MessageType.LIST_FONTS, () => [
+  ide.answer(WorkspaceMessageType.OPEN_IN_BROWSER, () => {});
+  ide.answer(WorkspaceMessageType.LIST_FONTS, () => [
     {
       family: "Arial",
       fullName: "Arial Bold",
@@ -86,12 +88,12 @@ test("open, fonts and the document follow the IDE", async () => {
 
 test("a notification with the tag of an older one closes it", async () => {
   const ide = await createFakeIde();
-  ide.answer(MessageType.NOTIFY, () => {});
-  ide.answer(MessageType.CLOSE_NOTIFICATION, () => {});
+  ide.answer(NotificationsMessageType.NOTIFY, () => {});
+  ide.answer(NotificationsMessageType.CLOSE_NOTIFICATION, () => {});
   new Notification("first", { tag: "build" });
   new Notification("other", { tag: "test" });
   new Notification("second", { tag: "build" });
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(ide.sent(MessageType.CLOSE_NOTIFICATION).length, 1);
+  assert.equal(ide.sent(NotificationsMessageType.CLOSE_NOTIFICATION).length, 1);
   await ide.stop();
 });

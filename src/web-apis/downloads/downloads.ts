@@ -5,7 +5,7 @@ import path from "node:path";
 import { z } from "zod";
 
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { DownloadsMessageType } from "#src/protocol/areas/web/data/downloads.js";
 
 import { DownloadState, InterruptReason } from "./enums.ts";
 import { suggestedFilename } from "./filename-rules.ts";
@@ -53,7 +53,7 @@ async function chooseDestination({ url, filename, saveAs: isSaveAs = false }: Do
     return suggested;
   }
 
-  const picked = await ideLink().sendMessage(MessageType.CHOOSE_DOWNLOAD_PATH, { path: suggested });
+  const picked = await ideLink().sendMessage(DownloadsMessageType.CHOOSE_DOWNLOAD_PATH, { path: suggested });
   if (picked === null) {
     throw new Error("Download canceled");
   }
@@ -283,7 +283,7 @@ async function removeFile(downloadId: number) {
  */
 async function open(downloadId: number) {
   const { filename } = requireFile(downloadId).item;
-  await ideLink().sendMessage(MessageType.OPEN_DOWNLOAD, { path: filename });
+  await ideLink().sendMessage(DownloadsMessageType.OPEN_DOWNLOAD, { path: filename });
 }
 
 /**
@@ -294,7 +294,7 @@ async function open(downloadId: number) {
  */
 async function show(downloadId: number) {
   const { filename } = requireRecord(downloadId).item;
-  await ideLink().sendMessage(MessageType.SHOW_DOWNLOAD, { path: filename });
+  await ideLink().sendMessage(DownloadsMessageType.SHOW_DOWNLOAD, { path: filename });
 }
 
 /**
@@ -306,7 +306,7 @@ async function show(downloadId: number) {
 async function showDefaultFolder() {
   const folder = downloadsFolder();
   await mkdir(folder, { recursive: true });
-  await ideLink().sendMessage(MessageType.SHOW_DOWNLOAD, { path: folder });
+  await ideLink().sendMessage(DownloadsMessageType.SHOW_DOWNLOAD, { path: folder });
 }
 
 /**

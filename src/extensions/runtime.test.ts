@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 
 import type { Json } from "#src/messaging/json.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { ExtensionsMessageType } from "#src/protocol/areas/platform/extensions.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { extensionsFeature } from "./runtime.ts";
@@ -63,7 +63,7 @@ test("a call reaches the method of its extension with the arguments, and the ans
     }
   ]);
   const answer = await host.sendMessage(
-    MessageType.EXTENSION_CALL,
+    ExtensionsMessageType.EXTENSION_CALL,
     call({
       extensionId: "check",
       method: "isReady",
@@ -98,7 +98,7 @@ test("a notification runs the method and answers nothing", async () => {
     }
   ]);
   await host.sendMessage(
-    MessageType.EXTENSION_NOTIFY,
+    ExtensionsMessageType.EXTENSION_NOTIFY,
     call({
       extensionId: "listen",
       method: "changed",
@@ -126,7 +126,7 @@ test("a method the extension does not give, or an answer null, comes back as nul
   ]);
   assert.equal(
     await host.sendMessage(
-      MessageType.EXTENSION_CALL,
+      ExtensionsMessageType.EXTENSION_CALL,
       call({
         extensionId: "x",
         method: "title"
@@ -136,7 +136,7 @@ test("a method the extension does not give, or an answer null, comes back as nul
   );
   assert.equal(
     await host.sendMessage(
-      MessageType.EXTENSION_CALL,
+      ExtensionsMessageType.EXTENSION_CALL,
       call({
         extensionId: "x",
         method: "other"
@@ -168,7 +168,7 @@ test("an extension that throws, answers the wrong thing or is not in the plugin 
   ]);
   assert.equal(
     await host.sendMessage(
-      MessageType.EXTENSION_CALL,
+      ExtensionsMessageType.EXTENSION_CALL,
       call({
         extensionId: "bad",
         method: "isReady"
@@ -178,7 +178,7 @@ test("an extension that throws, answers the wrong thing or is not in the plugin 
   );
   assert.equal(
     await host.sendMessage(
-      MessageType.EXTENSION_CALL,
+      ExtensionsMessageType.EXTENSION_CALL,
       call({
         extensionId: "bad",
         method: "isReady"
@@ -188,7 +188,7 @@ test("an extension that throws, answers the wrong thing or is not in the plugin 
   );
   assert.equal(
     await host.sendMessage(
-      MessageType.EXTENSION_CALL,
+      ExtensionsMessageType.EXTENSION_CALL,
       call({
         extensionId: "bad",
         method: "title"
@@ -198,7 +198,7 @@ test("an extension that throws, answers the wrong thing or is not in the plugin 
   );
   assert.equal(
     await host.sendMessage(
-      MessageType.EXTENSION_CALL,
+      ExtensionsMessageType.EXTENSION_CALL,
       call({
         extensionId: "gone",
         method: "isReady"

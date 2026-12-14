@@ -5,8 +5,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { connectIde } from "#src/ide/connection.js";
 import type { Frame } from "#src/messaging/frame.js";
 import { AudioOutputCommand } from "#src/protocol/areas/platform/audio.js";
+import { AudioMessageType } from "#src/protocol/areas/platform/audio.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
 import { AudioOutput } from "./audio-output.ts";
@@ -32,7 +32,7 @@ function startFakeHost() {
   });
   const lines = new Map<number, FakeLine>();
   const closed: number[] = [];
-  host.onMessage(MessageType.OPEN_AUDIO_OUTPUT, ({ data }) => {
+  host.onMessage(AudioMessageType.OPEN_AUDIO_OUTPUT, ({ data }) => {
     lines.set(data.audioId, {
       written: 0,
       played: 0,
@@ -40,14 +40,14 @@ function startFakeHost() {
       writes: 0
     });
   });
-  host.onMessage(MessageType.WRITE_AUDIO_OUTPUT, ({ data }) => {
+  host.onMessage(AudioMessageType.WRITE_AUDIO_OUTPUT, ({ data }) => {
     const line = lines.get(data.audioId);
     if (line) {
       line.written += Buffer.from(data.pcm, "base64").length / FRAME_BYTES;
       line.writes += 1;
     }
   });
-  host.onMessage(MessageType.CONTROL_AUDIO_OUTPUT, ({ data }) => {
+  host.onMessage(AudioMessageType.CONTROL_AUDIO_OUTPUT, ({ data }) => {
     const line = lines.get(data.audioId);
     line?.commands.push(data.command);
 
@@ -57,14 +57,14 @@ function startFakeHost() {
       line.played = 0;
     }
   });
-  host.onMessage(MessageType.AUDIO_OUTPUT_STATUS, ({ data }) => {
+  host.onMessage(AudioMessageType.AUDIO_OUTPUT_STATUS, ({ data }) => {
     const line = lines.get(data.audioId);
     return {
       playedFrames: line?.played ?? 0,
       writtenFrames: line?.written ?? 0
     };
   });
-  host.onMessage(MessageType.CLOSE_AUDIO, ({ data }) => {
+  host.onMessage(AudioMessageType.CLOSE_AUDIO, ({ data }) => {
     closed.push(data.audioId);
   });
   connectIde(plugin);

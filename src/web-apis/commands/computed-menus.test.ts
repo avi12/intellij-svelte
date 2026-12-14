@@ -4,9 +4,12 @@ import { test } from "node:test";
 import { actionUpdatesFeature, setActionUpdater } from "#src/app/features/actions.js";
 import { runPlugin } from "#src/app/run-plugin.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
+import { ActionsMessageType } from "#src/protocol/areas/ui/actions.js";
 import type { ContextMenuItems } from "#src/protocol/areas/web/windows/commands.js";
+import { CommandsMessageType } from "#src/protocol/areas/web/windows/commands.js";
 import { createIdeLink } from "#src/protocol/link.js";
-import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
+import { PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import { MemoryEnd } from "#src/transport/memory.js";
 
 import { contextMenus } from "./context-menus.ts";
@@ -32,11 +35,11 @@ async function startFakeHost() {
   const host = createIdeLink({ transport: hostEnd });
   const menus: ContextMenuItems[] = [];
   const updaters: string[][] = [];
-  host.onMessage(MessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
-  host.onMessage(MessageType.SET_CONTEXT_MENUS, ({ data }) => {
+  host.onMessage(SessionMessageType.HELLO, () => ({ version: PROTOCOL_VERSION }));
+  host.onMessage(CommandsMessageType.SET_CONTEXT_MENUS, ({ data }) => {
     menus.push(data);
   });
-  host.onMessage(MessageType.SET_ACTION_UPDATERS, ({ data }) => {
+  host.onMessage(ActionsMessageType.SET_ACTION_UPDATERS, ({ data }) => {
     updaters.push(data.actionIds);
   });
   const stop = await runPlugin({
@@ -74,7 +77,7 @@ test("radio items next to each other are one choice, and a separator starts anot
     });
   }
 
-  await host.sendMessage(MessageType.CONTEXT_MENU_CLICKED, {
+  await host.sendMessage(CommandsMessageType.CONTEXT_MENU_CLICKED, {
     ...PLACE,
     id: "b"
   });
@@ -103,7 +106,7 @@ test("a menu about to open gets the items its onShown listeners leave", async ()
   contextMenus.onShown.addListener(listener);
   await settle();
   assert.equal(menus.at(-1)?.isComputedOnShow, true);
-  const shown = await host.sendMessage(MessageType.CONTEXT_MENU_SHOWN, PLACE);
+  const shown = await host.sendMessage(CommandsMessageType.CONTEXT_MENU_SHOWN, PLACE);
   assert.equal(shown.items[0]?.title, "Look up /app/a.ts");
   assert.deepEqual(
     shown.items.map(item => [item.groups, item.contexts]),
@@ -129,7 +132,7 @@ test("an action's update answers the host, and replacing it in place changes whi
     isSelected: null
   };
   function ask(actionId: string) {
-    return host.sendMessage(MessageType.UPDATE_ACTION, {
+    return host.sendMessage(ActionsMessageType.UPDATE_ACTION, {
       actionId,
       context
     });

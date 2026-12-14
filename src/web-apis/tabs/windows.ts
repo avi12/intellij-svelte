@@ -1,6 +1,6 @@
 import { ideLink } from "#src/ide/connection.js";
 import type { TabsSnapshot } from "#src/protocol/areas/web/windows/tabs.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { TabsMessageType } from "#src/protocol/areas/web/windows/tabs.js";
 
 import { parseArgument, toPath, WINDOW_ID_CURRENT, WINDOW_ID_NONE } from "./arguments.ts";
 import { focusChanged, windowCreated, windowRemoved } from "./events.ts";
@@ -97,7 +97,7 @@ async function create(createData: WindowCreateData) {
     schema: createDataSchema,
     value: createData
   });
-  const windowId = await ideLink().sendMessage(MessageType.OPEN_WINDOW, { path: toPath(createData.url) });
+  const windowId = await ideLink().sendMessage(TabsMessageType.OPEN_WINDOW, { path: toPath(createData.url) });
   return get(windowId);
 }
 
@@ -123,7 +123,7 @@ async function update(windowId: number, updateInfo: WindowUpdateInfo) {
     value: updateInfo
   });
   const id = await resolveWindowId(windowId);
-  await ideLink().sendMessage(MessageType.UPDATE_WINDOW, {
+  await ideLink().sendMessage(TabsMessageType.UPDATE_WINDOW, {
     windowId: id,
     ...updateInfo
   });
@@ -137,7 +137,7 @@ async function update(windowId: number, updateInfo: WindowUpdateInfo) {
  *   await windows.remove(windowId);
  */
 async function remove(windowId: number) {
-  await ideLink().sendMessage(MessageType.CLOSE_WINDOW, { windowId: await resolveWindowId(windowId) });
+  await ideLink().sendMessage(TabsMessageType.CLOSE_WINDOW, { windowId: await resolveWindowId(windowId) });
 }
 
 /**

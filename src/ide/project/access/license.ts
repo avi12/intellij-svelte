@@ -1,5 +1,5 @@
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { LicensingMessageType } from "#src/protocol/areas/platform/licensing.js";
 
 /**
  * The plugin's JetBrains Marketplace license. The config's `manifest.productDescriptor` names the product code; the
@@ -13,9 +13,9 @@ import { MessageType } from "#src/protocol/names/message-type.js";
  */
 export const license = {
   /** The state of the license now. */
-  check: () => ideLink().sendMessage(MessageType.GET_LICENSE, {}),
+  check: () => ideLink().sendMessage(LicensingMessageType.GET_LICENSE, {}),
   /** Opens the IDE's license dialog at this plugin, with a line saying why. */
   async requestRegistration(message?: string) {
-    await ideLink().sendMessage(MessageType.REQUEST_LICENSE, { message: message ?? null });
+    await ideLink().sendMessage(LicensingMessageType.REQUEST_LICENSE, { message: message ?? null });
   }
 };

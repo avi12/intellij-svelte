@@ -1,4 +1,5 @@
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { PropertiesMessageType } from "#src/protocol/areas/platform/properties.js";
+import { SecretsMessageType } from "#src/protocol/areas/platform/secrets.js";
 import type { FakeAreaContext } from "#src/testing/areas/runtime/context.js";
 
 /** What the fake IDE answers, and the moves a test can make, for chrome.storage, navigator.credentials and chrome.alarms. */
@@ -11,12 +12,12 @@ export function storageFake({ host }: FakeAreaContext) {
     keepStorage() {
       const properties = new Map<string, string>();
       const secrets = new Map<string, string>();
-      host.onMessage(MessageType.READ_PROPERTY, ({ data: { key } }) => properties.get(key) ?? null);
-      host.onMessage(MessageType.WRITE_PROPERTY, ({ data: { key, value } }) => {
+      host.onMessage(PropertiesMessageType.READ_PROPERTY, ({ data: { key } }) => properties.get(key) ?? null);
+      host.onMessage(PropertiesMessageType.WRITE_PROPERTY, ({ data: { key, value } }) => {
         properties.set(key, value);
       });
-      host.onMessage(MessageType.READ_SECRET, ({ data: { key } }) => secrets.get(key) ?? null);
-      host.onMessage(MessageType.WRITE_SECRET, ({ data: { key, value } }) => {
+      host.onMessage(SecretsMessageType.READ_SECRET, ({ data: { key } }) => secrets.get(key) ?? null);
+      host.onMessage(SecretsMessageType.WRITE_SECRET, ({ data: { key, value } }) => {
         if (value === null) {
           secrets.delete(key);
         } else {

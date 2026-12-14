@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { ideLink } from "#src/ide/connection.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { SecretsMessageType } from "#src/protocol/areas/platform/secrets.js";
 import { CredentialType } from "#src/web-apis/storage/enums.js";
 
 /** Where the id of the credential stored last is kept; a space keeps it apart from the ids a plugin would choose. */
@@ -49,11 +49,11 @@ export class PasswordCredential {
 }
 
 function read(key: string) {
-  return ideLink().sendMessage(MessageType.READ_SECRET, { key });
+  return ideLink().sendMessage(SecretsMessageType.READ_SECRET, { key });
 }
 
 function write({ key, value }: { key: string; value: string | null }) {
-  return ideLink().sendMessage(MessageType.WRITE_SECRET, {
+  return ideLink().sendMessage(SecretsMessageType.WRITE_SECRET, {
     key,
     value
   });

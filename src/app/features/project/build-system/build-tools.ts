@@ -1,6 +1,6 @@
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import type { BuildToolOptions } from "#src/pipeline/kinds/project/build-tool.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { BuildToolMessageType } from "#src/protocol/areas/project/build-tool.js";
 
 /**
  * Tells the IDE which build tools the app has, and runs the reload of the one it asks for. A run that ends takes
@@ -12,15 +12,18 @@ import { MessageType } from "#src/protocol/names/message-type.js";
 export function buildToolsFeature(tools: Readonly<Record<string, BuildToolOptions>>) {
   return ({ link, connected }: PluginFeatureContext) => {
     let isEnded = false;
-    const stopListening = link.onMessage(MessageType.RELOAD_BUILD_TOOL, async ({ data: { provider, ...reload } }) => {
-      await connected;
-      const tool = tools[provider];
-      if (!tool) {
-        throw new Error(`no build tool is named "${provider}": build the plugin again`);
-      }
+    const stopListening = link.onMessage(
+      BuildToolMessageType.RELOAD_BUILD_TOOL,
+      async ({ data: { provider, ...reload } }) => {
+        await connected;
+        const tool = tools[provider];
+        if (!tool) {
+          throw new Error(`no build tool is named "${provider}": build the plugin again`);
+        }
 
-      await tool.reload(reload);
-    });
+        await tool.reload(reload);
+      }
+    );
     async function announce() {
       await connected;
 
@@ -28,7 +31,7 @@ export function buildToolsFeature(tools: Readonly<Record<string, BuildToolOption
         return;
       }
 
-      await link.sendMessage(MessageType.SET_BUILD_TOOLS, {
+      await link.sendMessage(BuildToolMessageType.SET_BUILD_TOOLS, {
         tools: Object.entries(tools).map(([provider, { name, settingsFiles }]) => ({
           provider,
           name,
@@ -41,7 +44,7 @@ export function buildToolsFeature(tools: Readonly<Record<string, BuildToolOption
     return () => {
       isEnded = true;
       stopListening();
-      link.notify(MessageType.SET_BUILD_TOOLS, { tools: [] });
+      link.notify(BuildToolMessageType.SET_BUILD_TOOLS, { tools: [] });
     };
   };
 }

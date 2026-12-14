@@ -13,8 +13,8 @@ import {
   type IdeTests
 } from "#src/pipeline/kinds/execution/tests/ide-test-definition.js";
 import { ideTestKind } from "#src/pipeline/kinds/execution/tests/ide-test.js";
+import { EditorMessageType } from "#src/protocol/areas/editor/editor.js";
 import { IdeTestStep } from "#src/protocol/areas/execution/testing.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
 
 import { ideTestsFeature, replaceIdeTestsInDevelopment } from "./ide-tests.ts";
 
@@ -41,7 +41,7 @@ test("runs the tests in the IDE, reruns an edited file and cleans up", async con
   const steps: string[] = [];
   const link = {
     async sendMessage(type: string, data?: { step: string }) {
-      if (type === MessageType.READ_PROJECT_INFO) {
+      if (type === EditorMessageType.READ_PROJECT_INFO) {
         return { basePath: folder };
       }
 

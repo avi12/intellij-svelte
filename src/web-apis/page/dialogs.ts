@@ -1,6 +1,6 @@
 import { ideLink } from "#src/ide/connection.js";
 import { MessageIcon } from "#src/protocol/areas/ui/dialogs.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { DialogsMessageType } from "#src/protocol/areas/ui/dialogs.js";
 
 const OK_LABEL = "OK";
 const CANCEL_LABEL = "Cancel";
@@ -16,7 +16,7 @@ const OK_BUTTON = 0;
  *   await alert("Saved");
  */
 export async function alert(message: string) {
-  await ideLink().sendMessage(MessageType.SHOW_MESSAGE, {
+  await ideLink().sendMessage(DialogsMessageType.SHOW_MESSAGE, {
     title: "",
     message,
     buttons: [OK_LABEL],
@@ -31,7 +31,7 @@ export async function alert(message: string) {
  *   if (await confirm("Delete all?")) clear();
  */
 export async function confirm(message: string) {
-  const button = await ideLink().sendMessage(MessageType.SHOW_MESSAGE, {
+  const button = await ideLink().sendMessage(DialogsMessageType.SHOW_MESSAGE, {
     title: "",
     message,
     buttons: [OK_LABEL, CANCEL_LABEL],
@@ -48,7 +48,7 @@ export async function confirm(message: string) {
  *   const name = await prompt("Name", "todo");
  */
 export function prompt(message: string, initialValue = "") {
-  return ideLink().sendMessage(MessageType.SHOW_INPUT, {
+  return ideLink().sendMessage(DialogsMessageType.SHOW_INPUT, {
     title: "",
     message,
     initialValue

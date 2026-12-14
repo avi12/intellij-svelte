@@ -1,7 +1,7 @@
 // What an IDE has and a browser does not: the editor and the project.
 
 import type { OpenFile } from "#src/protocol/areas/editor/editor.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { EditorMessageType } from "#src/protocol/areas/editor/editor.js";
 
 import { ideLink } from "./connection.ts";
 
@@ -87,7 +87,7 @@ export type { PadeSendResult, PadeSession } from "pade-ide-bridge";
  *   await openFile({ path: "/project/src/a.ts", line: 4 });
  */
 export function openFile(file: OpenFile) {
-  return ideLink().sendMessage(MessageType.OPEN_FILE, file);
+  return ideLink().sendMessage(EditorMessageType.OPEN_FILE, file);
 }
 
 /**
@@ -97,7 +97,7 @@ export function openFile(file: OpenFile) {
  *   await replaceSelection("// TODO: ");
  */
 export function replaceSelection(text: string) {
-  return ideLink().sendMessage(MessageType.REPLACE_SELECTION, { text });
+  return ideLink().sendMessage(EditorMessageType.REPLACE_SELECTION, { text });
 }
 
 /**
@@ -108,7 +108,7 @@ export function replaceSelection(text: string) {
  * if (!(await isProjectActive())) return;
  */
 export function isProjectActive() {
-  return ideLink().sendMessage(MessageType.IS_PROJECT_ACTIVE);
+  return ideLink().sendMessage(EditorMessageType.IS_PROJECT_ACTIVE);
 }
 export { license } from "./project/access/license.ts";
 export { isProjectTrusted, whenProjectTrusted } from "./project/access/trust.ts";

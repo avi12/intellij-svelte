@@ -1,6 +1,7 @@
 import type { AudioFailure } from "#src/protocol/areas/platform/audio.js";
+import { AudioMessageType } from "#src/protocol/areas/platform/audio.js";
 import type { MediaDevice, MediaSource } from "#src/protocol/areas/web/runtime/media.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { MediaMessageType } from "#src/protocol/areas/web/runtime/media.js";
 
 import type { FakeAreaContext } from "./context.ts";
 
@@ -19,19 +20,21 @@ export function mediaFake({ host, settle }: FakeAreaContext) {
     deviceId: string | null;
   }[] = [];
   const closedAudio: number[] = [];
-  host.onMessage(MessageType.LIST_MEDIA_DEVICES, () => devices);
-  host.onMessage(MessageType.CHOOSE_MEDIA_SOURCE, () => choice);
-  host.onMessage(MessageType.CAPTURE_DISPLAY, () => (frame ? { png: Buffer.from(frame).toString("base64") } : null));
-  host.onMessage(MessageType.OPEN_AUDIO_INPUT, ({ data }) => {
+  host.onMessage(MediaMessageType.LIST_MEDIA_DEVICES, () => devices);
+  host.onMessage(MediaMessageType.CHOOSE_MEDIA_SOURCE, () => choice);
+  host.onMessage(MediaMessageType.CAPTURE_DISPLAY, () =>
+    frame ? { png: Buffer.from(frame).toString("base64") } : null
+  );
+  host.onMessage(AudioMessageType.OPEN_AUDIO_INPUT, ({ data }) => {
     microphones.push(data);
     return { failure };
   });
-  host.onMessage(MessageType.CLOSE_AUDIO, ({ data }) => {
+  host.onMessage(AudioMessageType.CLOSE_AUDIO, ({ data }) => {
     closedAudio.push(data.audioId);
   });
 
   async function sendInput({ pcm, level, error }: { pcm: Uint8Array; level: number; error: AudioFailure | null }) {
-    await host.sendMessage(MessageType.AUDIO_INPUT_EVENT, {
+    await host.sendMessage(AudioMessageType.AUDIO_INPUT_EVENT, {
       audioId: microphones.at(-1)?.audioId ?? 0,
       pcm: Buffer.from(pcm).toString("base64"),
       level,

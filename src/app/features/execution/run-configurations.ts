@@ -12,7 +12,9 @@ import { runConfigurationSchema } from "#src/pipeline/kinds/execution/run-defini
 import type { RunConfiguration } from "#src/pipeline/kinds/execution/run-definition.js";
 import { testLocationUrl } from "#src/pipeline/kinds/execution/tests/test-results.js";
 import { RUN_EDITOR_SURFACE_PREFIX, runCommandSchema } from "#src/protocol/areas/execution/run.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { RunMessageType } from "#src/protocol/areas/execution/run.js";
+import { TestingMessageType } from "#src/protocol/areas/execution/testing.js";
+import { ProvidersMessageType } from "#src/protocol/areas/language/document/providers.js";
 
 import { attachDebugging } from "./debug-sessions.ts";
 import { createTestOutput } from "./tests/test-output.ts";
@@ -112,7 +114,7 @@ export function runConfigurationsFeature(definitions: Readonly<Record<string, un
     }
 
     async function openEditor(surface: string) {
-      const { type, options: stored } = await link.sendMessage(MessageType.READ_RUN_EDITOR, { surface });
+      const { type, options: stored } = await link.sendMessage(RunMessageType.READ_RUN_EDITOR, { surface });
       const definition = definitionOf(type);
       const { editor, options: schema } = definition;
       if (!editor) {
@@ -129,7 +131,7 @@ export function runConfigurationsFeature(definitions: Readonly<Record<string, un
       let isFromHost = true;
       function report(options: Options) {
         const current = definitionOf(type);
-        link.notify(MessageType.CHANGE_RUN_EDITOR, {
+        link.notify(RunMessageType.CHANGE_RUN_EDITOR, {
           surface,
           options: jsonOptionsSchema.parse(options),
           problem: problemOf({
@@ -176,17 +178,17 @@ export function runConfigurationsFeature(definitions: Readonly<Record<string, un
       context,
       definitionOf
     });
-    askAgain = () => link.notify(MessageType.REFRESH_PROVIDERS, {});
+    askAgain = () => link.notify(ProvidersMessageType.REFRESH_PROVIDERS, {});
     const testOutput = createTestOutput();
     const listeners = [
-      link.onMessage(MessageType.READ_COVERAGE, async ({ data: { path: report, projectPath } }) => ({
+      link.onMessage(RunMessageType.READ_COVERAGE, async ({ data: { path: report, projectPath } }) => ({
         files: parseLcov(await readFile(report, "utf8")).map(({ path: file, lines }) => ({
           path: path.resolve(projectPath ?? path.dirname(report), file),
           lines: [...lines]
         }))
       })),
       link.onMessage(
-        MessageType.RUN_COMMAND,
+        RunMessageType.RUN_COMMAND,
         async ({ data: { type, options: stored, projectPath, failed, isCoverage } }) => {
           await connected;
           const definition = definitionOf(type);
@@ -225,7 +227,7 @@ export function runConfigurationsFeature(definitions: Readonly<Record<string, un
         }
       ),
       link.onMessage(
-        MessageType.READ_TEST_OUTPUT,
+        TestingMessageType.READ_TEST_OUTPUT,
         async ({ data: { type, options: stored, projectPath, ...chunk } }) => {
           await connected;
           const { tests, options: schema } = definitionOf(type);
@@ -248,7 +250,7 @@ export function runConfigurationsFeature(definitions: Readonly<Record<string, un
           };
         }
       ),
-      link.onMessage(MessageType.PRODUCE_RUN_CONFIGURATION, async ({ data: { type, path, projectPath } }) => {
+      link.onMessage(RunMessageType.PRODUCE_RUN_CONFIGURATION, async ({ data: { type, path, projectPath } }) => {
         await connected;
         const { producer, options: schema } = definitionOf(type);
         const produced = await producer?.produce({
@@ -266,7 +268,7 @@ export function runConfigurationsFeature(definitions: Readonly<Record<string, un
           }
         };
       }),
-      link.onMessage(MessageType.RUN_GUTTER, async ({ data: { type, path, text, projectPath } }) => {
+      link.onMessage(RunMessageType.RUN_GUTTER, async ({ data: { type, path, text, projectPath } }) => {
         await connected;
         const { gutter, options: schema } = definitionOf(type);
         const found =
@@ -289,7 +291,7 @@ export function runConfigurationsFeature(definitions: Readonly<Record<string, un
           }))
         };
       }),
-      link.onMessage(MessageType.RESET_RUN_EDITOR, ({ data: { surface, options } }) => {
+      link.onMessage(RunMessageType.RESET_RUN_EDITOR, ({ data: { surface, options } }) => {
         editors.get(surface)?.(options);
       })
     ];

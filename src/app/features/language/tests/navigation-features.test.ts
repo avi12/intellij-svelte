@@ -5,7 +5,10 @@ import { colorsFeature } from "#src/app/features/language/markers/colors.js";
 import { searchFeature } from "#src/app/features/navigation/search.js";
 import { structureFeature } from "#src/app/features/navigation/structure.js";
 import { symbolsFeature } from "#src/app/features/navigation/symbols.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { ColorsMessageType } from "#src/protocol/areas/language/insight/colors.js";
+import { DocumentSymbolsMessageType } from "#src/protocol/areas/navigation/document-symbols.js";
+import { SearchMessageType } from "#src/protocol/areas/navigation/search.js";
+import { WorkspaceSymbolsMessageType } from "#src/protocol/areas/navigation/workspace-symbols.js";
 
 import { DOCUMENT, PROVIDER, startFakeHost } from "./fixtures.ts";
 
@@ -37,7 +40,7 @@ test("documentSymbols returns the nested outline of a provider, and nothing for 
       }
     })
   ]);
-  assert.deepEqual(await host.sendMessage(MessageType.DOCUMENT_SYMBOLS, REQUEST), outline);
+  assert.deepEqual(await host.sendMessage(DocumentSymbolsMessageType.DOCUMENT_SYMBOLS, REQUEST), outline);
   stop();
 
   const broken = await startFakeHost([
@@ -60,7 +63,7 @@ test("documentSymbols returns the nested outline of a provider, and nothing for 
       }
     })
   ]);
-  assert.deepEqual(await broken.host.sendMessage(MessageType.DOCUMENT_SYMBOLS, REQUEST), []);
+  assert.deepEqual(await broken.host.sendMessage(DocumentSymbolsMessageType.DOCUMENT_SYMBOLS, REQUEST), []);
   broken.stop();
 });
 
@@ -78,7 +81,7 @@ test("a picked color is written as the color itself unless the provider says how
       }
     })
   ]);
-  assert.equal(await plain.host.sendMessage(MessageType.COLOR_PRESENTATION, change), "#ff8800");
+  assert.equal(await plain.host.sendMessage(ColorsMessageType.COLOR_PRESENTATION, change), "#ff8800");
   plain.stop();
 
   const own = await startFakeHost([
@@ -89,7 +92,7 @@ test("a picked color is written as the color itself unless the provider says how
       }
     })
   ]);
-  assert.equal(await own.host.sendMessage(MessageType.COLOR_PRESENTATION, change), "color(#ff8800)");
+  assert.equal(await own.host.sendMessage(ColorsMessageType.COLOR_PRESENTATION, change), "color(#ff8800)");
   own.stop();
 });
 
@@ -120,7 +123,7 @@ test("symbols and search results are filled in with their defaults", async () =>
       }
     })
   ]);
-  assert.deepEqual(await host.sendMessage(MessageType.WORKSPACE_SYMBOLS, { provider: PROVIDER }), [
+  assert.deepEqual(await host.sendMessage(WorkspaceSymbolsMessageType.WORKSPACE_SYMBOLS, { provider: PROVIDER }), [
     {
       name: "Alpha",
       path: "/a.md",
@@ -129,7 +132,7 @@ test("symbols and search results are filled in with their defaults", async () =>
     }
   ]);
   assert.deepEqual(
-    await host.sendMessage(MessageType.SEARCH, {
+    await host.sendMessage(SearchMessageType.SEARCH, {
       provider: PROVIDER,
       query: "svelte"
     }),
@@ -162,7 +165,7 @@ test("dev: a run edited under a running host answers as edited, with no handler 
         }
       })
     ]);
-    const [result] = await host.sendMessage(MessageType.SEARCH, {
+    const [result] = await host.sendMessage(SearchMessageType.SEARCH, {
       provider: PROVIDER,
       query: ""
     });

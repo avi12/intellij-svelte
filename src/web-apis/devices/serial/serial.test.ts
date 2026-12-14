@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { createReleaseScope } from "#src/ide/session.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { DialogsMessageType } from "#src/protocol/areas/ui/dialogs.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 import { installDevicesAddon } from "#src/web-apis/devices/addon/load.js";
 import { DeviceErrorName } from "#src/web-apis/devices/core/errors.js";
@@ -22,7 +22,7 @@ test("a chosen port reads, writes and closes", async () => {
   fake.serialPorts.push(PORT);
   installDevicesAddon(fake.addon);
   const ide = await createFakeIde();
-  ide.answer(MessageType.SHOW_MESSAGE, () => 0);
+  ide.answer(DialogsMessageType.SHOW_MESSAGE, () => 0);
 
   await assert.rejects(serial.requestPort({ filters: [{ usbVendorId: 1 }] }), {
     name: DeviceErrorName.NOT_FOUND
@@ -54,7 +54,7 @@ test("a replaced part of the plugin releases its port and listeners, and a swapp
   fake.serialPorts.push(PORT);
   installDevicesAddon(fake.addon);
   const ide = await createFakeIde();
-  ide.answer(MessageType.SHOW_MESSAGE, () => 0);
+  ide.answer(DialogsMessageType.SHOW_MESSAGE, () => 0);
   const port = await serial.requestPort();
   const heard: string[] = [];
 

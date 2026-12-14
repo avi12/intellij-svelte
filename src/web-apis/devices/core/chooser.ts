@@ -1,6 +1,6 @@
 import { ideLink } from "#src/ide/connection.js";
 import { MessageIcon } from "#src/protocol/areas/ui/dialogs.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { DialogsMessageType } from "#src/protocol/areas/ui/dialogs.js";
 
 import { deviceError, DeviceErrorName } from "./errors.ts";
 
@@ -26,7 +26,7 @@ export async function chooseDevice<Device>({
   const isEmpty = devices.length === 0;
   const index = isEmpty
     ? null
-    : await ideLink().sendMessage(MessageType.SHOW_MESSAGE, {
+    : await ideLink().sendMessage(DialogsMessageType.SHOW_MESSAGE, {
         title,
         message: title,
         buttons: [...devices.map(labelOf), CANCEL_LABEL],

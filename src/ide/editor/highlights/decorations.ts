@@ -10,7 +10,7 @@ import type {
   LineStatus,
   WireHighlighterStyle
 } from "#src/protocol/areas/editor/markers/decorations.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { DecorationsMessageType } from "#src/protocol/areas/editor/markers/decorations.js";
 
 /**
  * How highlighters look: `background`, a stripe in the gutter (`gutterColor`, or `lineStatus` for the colours of
@@ -99,7 +99,7 @@ export async function addHighlighters(highlighters: HighlightersOptions) {
   const link = ideLink();
   lastClicksKey += 1;
   const clicksKey = `highlighters:${lastClicksKey}`;
-  const { highlighterId } = await link.sendMessage(MessageType.ADD_HIGHLIGHTERS, {
+  const { highlighterId } = await link.sendMessage(DecorationsMessageType.ADD_HIGHLIGHTERS, {
     ...highlighters,
     style: wireStyle({
       style: highlighters.style,
@@ -110,7 +110,7 @@ export async function addHighlighters(highlighters: HighlightersOptions) {
   let isRemoved = false;
   const letGo = holdUntilStop(() => {
     forgetGutterClicks(clicksKey);
-    link.notify(MessageType.REMOVE_HIGHLIGHTERS, { highlighterId });
+    link.notify(DecorationsMessageType.REMOVE_HIGHLIGHTERS, { highlighterId });
   });
   return {
     async remove() {
@@ -121,7 +121,7 @@ export async function addHighlighters(highlighters: HighlightersOptions) {
       isRemoved = true;
       letGo();
       forgetGutterClicks(clicksKey);
-      await link.sendMessage(MessageType.REMOVE_HIGHLIGHTERS, { highlighterId });
+      await link.sendMessage(DecorationsMessageType.REMOVE_HIGHLIGHTERS, { highlighterId });
     }
   };
 }

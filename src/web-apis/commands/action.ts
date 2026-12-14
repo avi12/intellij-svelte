@@ -3,7 +3,7 @@ import { publicPath } from "#src/ide/public-files.js";
 import { IDE_ICON_PREFIX } from "#src/ide/ui/icon-source.js";
 import type { LanguageImage } from "#src/protocol/areas/language/document/language-document.js";
 import type { ActionState } from "#src/protocol/areas/ui/actions.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { ActionsMessageType } from "#src/protocol/areas/ui/actions.js";
 
 import { actionClicked } from "./events.ts";
 import { commandIdOf } from "./own-commands.ts";
@@ -11,7 +11,7 @@ import { commandIdOf } from "./own-commands.ts";
 // Each change is read by the IDE every time it draws the action; a part never changed keeps what it had
 // Async, so a name that no action has rejects like any other failure instead of throwing into the caller
 async function setState({ name, ...state }: Omit<ActionState, "actionId"> & { name: string }) {
-  return ideLink().sendMessage(MessageType.SET_ACTION_STATE, {
+  return ideLink().sendMessage(ActionsMessageType.SET_ACTION_STATE, {
     actionId: commandIdOf(name),
     ...state
   });

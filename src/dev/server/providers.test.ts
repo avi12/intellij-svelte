@@ -5,8 +5,14 @@ import { setImmediate as nextTick } from "node:timers/promises";
 import { renderDevelopmentEntryModule, renderProvidersModule } from "#src/pipeline/bundle/entry-module.js";
 import { LANGUAGE_KINDS } from "#src/pipeline/kinds/language/language-kinds.js";
 import { PROVIDER_KINDS } from "#src/pipeline/kinds/provider-kinds.js";
+import { FoldingMessageType } from "#src/protocol/areas/editor/markers/folding.js";
+import { CompletionMessageType } from "#src/protocol/areas/language/completion/completion.js";
+import { TypingMessageType } from "#src/protocol/areas/language/completion/typing.js";
+import { FileIconsMessageType } from "#src/protocol/areas/language/document/file-icons.js";
+import { ProvidersMessageType } from "#src/protocol/areas/language/document/providers.js";
 import type { BuildTaskRun } from "#src/protocol/areas/project/build-system.js";
-import { MessageType } from "#src/protocol/names/message-type.js";
+import { BuildSystemMessageType } from "#src/protocol/areas/project/build-system.js";
+import { VcsMessageType } from "#src/protocol/areas/project/vcs.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
 import { DEVELOPMENT_PROVIDER_KINDS, provideInDevelopment, providersInDevelopment } from "./providers.ts";
@@ -46,14 +52,14 @@ test("dev swaps providers of every language kind", () => {
 test("a provider added, edited or removed answers at once, and the IDE is told to ask again", async () => {
   const ide = await createFakeIde({ features: [providersInDevelopment] });
   let refreshes = 0;
-  ide.host.onMessage(MessageType.REFRESH_PROVIDERS, () => {
+  ide.host.onMessage(ProvidersMessageType.REFRESH_PROVIDERS, () => {
     refreshes += 1;
   });
 
   async function placeholders(modules: Readonly<Record<string, unknown>>) {
     provideInDevelopment(modules);
     await nextTick();
-    const ranges = await ide.host.sendMessage(MessageType.FOLDING_RANGES, REQUEST);
+    const ranges = await ide.host.sendMessage(FoldingMessageType.FOLDING_RANGES, REQUEST);
     return ranges.map(({ placeholder }) => placeholder);
   }
 
@@ -68,7 +74,7 @@ test("a provider added, edited or removed answers at once, and the IDE is told t
 
 test("a completion provider edited in place answers its next question with the edit, and none is kept", async () => {
   const ide = await createFakeIde({ features: [providersInDevelopment] });
-  ide.host.onMessage(MessageType.REFRESH_PROVIDERS, () => {});
+  ide.host.onMessage(ProvidersMessageType.REFRESH_PROVIDERS, () => {});
 
   async function labels(label?: string) {
     provideInDevelopment(
@@ -84,7 +90,7 @@ test("a completion provider edited in place answers its next question with the e
           }
     );
     await nextTick();
-    const answer = await ide.host.sendMessage(MessageType.COMPLETE, REQUEST_AT_END);
+    const answer = await ide.host.sendMessage(CompletionMessageType.COMPLETE, REQUEST_AT_END);
     return answer.items.map(({ label: found }) => found);
   }
 
@@ -97,12 +103,12 @@ test("a completion provider edited in place answers its next question with the e
 test("a build system, which exports buildSystem, swaps its run as it is edited and goes when removed", async () => {
   const ide = await createFakeIde({ features: [providersInDevelopment] });
   const written: string[] = [];
-  ide.host.onMessage(MessageType.REFRESH_PROVIDERS, () => {});
+  ide.host.onMessage(ProvidersMessageType.REFRESH_PROVIDERS, () => {});
   const steps: string[] = [];
-  ide.host.onMessage(MessageType.BUILD_TASK_OUTPUT, ({ data: { text } }) => {
+  ide.host.onMessage(BuildSystemMessageType.BUILD_TASK_OUTPUT, ({ data: { text } }) => {
     written.push(text);
   });
-  ide.host.onMessage(MessageType.BUILD_TASK_STEP, ({ data: { title, status } }) => {
+  ide.host.onMessage(BuildSystemMessageType.BUILD_TASK_STEP, ({ data: { title, status } }) => {
     if (status === "success") {
       steps.push(title);
     }
@@ -127,7 +133,7 @@ test("a build system, which exports buildSystem, swaps its run as it is edited a
             }
           }
     );
-    return ide.host.sendMessage(MessageType.RUN_BUILD_TASKS, {
+    return ide.host.sendMessage(BuildSystemMessageType.RUN_BUILD_TASKS, {
       runId: "build-1",
       provider: "notes",
       projectPath: "C:/project",
@@ -176,7 +182,7 @@ test("the development entry imports no provider, so an edit of one never reaches
 
 test("an icon table is the host's data, and a computed icon provider is swapped", async () => {
   const ide = await createFakeIde({ features: [providersInDevelopment] });
-  ide.host.onMessage(MessageType.REFRESH_PROVIDERS, () => {});
+  ide.host.onMessage(ProvidersMessageType.REFRESH_PROVIDERS, () => {});
   const file = {
     provider: "status",
     path: "/a.md",
@@ -186,7 +192,7 @@ test("an icon table is the host's data, and a computed icon provider is swapped"
   async function icon(modules: Readonly<Record<string, unknown>>) {
     provideInDevelopment(modules);
     await nextTick();
-    const answer = await ide.host.sendMessage(MessageType.FILE_ICON, file);
+    const answer = await ide.host.sendMessage(FileIconsMessageType.FILE_ICON, file);
     return answer.icon;
   }
   const table = {
@@ -215,7 +221,7 @@ test("an icon table is the host's data, and a computed icon provider is swapped"
 
 test("an edited onTyped answers at once, and rules without one are taken as the host's", async () => {
   const ide = await createFakeIde({ features: [providersInDevelopment] });
-  ide.host.onMessage(MessageType.REFRESH_PROVIDERS, () => {});
+  ide.host.onMessage(ProvidersMessageType.REFRESH_PROVIDERS, () => {});
 
   async function texts(typing: object) {
     provideInDevelopment({
@@ -224,7 +230,7 @@ test("an edited onTyped answers at once, and rules without one are taken as the 
       }
     });
     await nextTick();
-    const { edits } = await ide.host.sendMessage(MessageType.TYPED, {
+    const { edits } = await ide.host.sendMessage(TypingMessageType.TYPED, {
       ...REQUEST,
       provider: "notes",
       offset: 0,
@@ -252,7 +258,7 @@ test("an edited onTyped answers at once, and rules without one are taken as the 
 
 test("an edit of a version control answers at once", async () => {
   const ide = await createFakeIde({ features: [providersInDevelopment] });
-  ide.host.onMessage(MessageType.REFRESH_PROVIDERS, () => {});
+  ide.host.onMessage(ProvidersMessageType.REFRESH_PROVIDERS, () => {});
   function provide(content: string) {
     provideInDevelopment({
       "../entrypoints/snapshots.vcs.ts": {
@@ -273,9 +279,9 @@ test("an edit of a version control answers at once", async () => {
     path: "/r/a"
   };
   provide("one");
-  assert.equal((await ide.host.sendMessage(MessageType.VCS_CONTENT_BEFORE, request)).content, "one");
+  assert.equal((await ide.host.sendMessage(VcsMessageType.VCS_CONTENT_BEFORE, request)).content, "one");
   provide("two");
-  assert.equal((await ide.host.sendMessage(MessageType.VCS_CONTENT_BEFORE, request)).content, "two");
+  assert.equal((await ide.host.sendMessage(VcsMessageType.VCS_CONTENT_BEFORE, request)).content, "two");
   provideInDevelopment({});
   await nextTick();
   await ide.stop();
