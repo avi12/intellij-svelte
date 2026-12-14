@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Security
+
+- The `vite` peer range is `^8.4.2` (was `8.x`), so no version open to CVE-2026-140097 (remote code execution through the `__vite-browser-external` virtual module, fixed in 8.3.7) satisfies it
+
 ## [0.0.2]
 
 ### Changed
