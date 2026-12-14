@@ -16,6 +16,7 @@ const renamesSchema = z.record(z.string(), z.string());
 const kindSchema = z.object({
   /** The kind's file suffix as it is now. */
   kind: z.string(),
+  /** The suffix before; `""` when the old form had none and the kind is read from the define it calls (the codemod's `UNSUFFIXED`). */
   oldSuffix: z.string().optional(),
   newSuffix: z.string().optional(),
   oldDefine: z.string().optional(),
@@ -92,7 +93,7 @@ export function renamedSuffix(suffix: string) {
  */
 export function oldSuffixesOf(suffix: string) {
   return MIGRATIONS.kinds.flatMap(row => {
-    const isRenamedTo = row.newSuffix === suffix && row.oldSuffix !== undefined;
+    const isRenamedTo = row.newSuffix === suffix && row.oldSuffix !== undefined && row.oldSuffix !== "";
     return isRenamedTo ? [row.oldSuffix] : [];
   });
 }

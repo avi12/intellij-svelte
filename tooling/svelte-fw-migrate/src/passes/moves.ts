@@ -4,6 +4,7 @@ import path from "node:path";
 import { nodeField, stringLiteral } from "#migrate/core/ast.js";
 import type { PassContext } from "#migrate/core/bindings.js";
 import type { Unit } from "#migrate/core/unit.js";
+import { unsuffixedEntry } from "#migrate/passes/unsuffixed.js";
 
 /** One entrypoint file or folder that takes its kind's new suffix */
 export interface Move {
@@ -39,28 +40,50 @@ function renamedEntry({ name, isDirectory, context }: { name: string; isDirector
 
 /**
  * Pass 2: the entrypoint files and folders whose suffix the table renames (`greet.action.ts` -> `greet.command.ts`),
- * with their siblings of the same stem (`greet.action.test.ts`)
+ * or that had none and take the one their define gives (`greet.ts` -> `greet.command.ts`), with their siblings of
+ * the same stem (`greet.action.test.ts`)
  * @example
- * const moves = planMoves({ entrypointsDirectory: "/app/entrypoints", context });
+ * const moves = planMoves({ entrypointsDirectory: "/app/entrypoints", units, context, packageName: "vscode-svelte" });
  * console.log(moves);
  */
-export function planMoves({ entrypointsDirectory, context }: { entrypointsDirectory: string; context: PassContext }) {
+export function planMoves({
+  entrypointsDirectory,
+  units,
+  context,
+  packageName
+}: {
+  entrypointsDirectory: string;
+  units: readonly Unit[];
+  context: PassContext;
+  packageName: string;
+}) {
   if (!existsSync(entrypointsDirectory)) {
     return [];
   }
 
   const moves: Move[] = [];
   for (const entry of readdirSync(entrypointsDirectory, { withFileTypes: true })) {
-    const newName = renamedEntry({
-      name: entry.name,
-      isDirectory: entry.isDirectory(),
-      context
-    });
+    const from = path.join(entrypointsDirectory, entry.name);
+    const newName =
+      renamedEntry({
+        name: entry.name,
+        isDirectory: entry.isDirectory(),
+        context
+      }) ??
+      unsuffixedEntry({
+        entry: {
+          name: entry.name,
+          from,
+          isDirectory: entry.isDirectory()
+        },
+        units,
+        context,
+        packageName
+      });
     if (!newName) {
       continue;
     }
 
-    const from = path.join(entrypointsDirectory, entry.name);
     const to = path.join(entrypointsDirectory, newName);
     if (existsSync(to)) {
       context.report.addAt({

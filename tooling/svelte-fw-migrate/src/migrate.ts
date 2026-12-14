@@ -229,7 +229,10 @@ function runSourcePasses({
 
     if (
       isEntrypoint({
-        file: unit.file,
+        file: movedPath({
+          file: unit.file,
+          moves
+        }),
         entrypointsDirectory
       })
     ) {
@@ -295,7 +298,9 @@ export function migrate({
   const entrypointsDirectory = path.resolve(app, entrypointsFolder(units.find(({ file }) => file === configPath)));
   const moves = planMoves({
     entrypointsDirectory,
-    context
+    units,
+    context,
+    packageName
   });
   const isConfigMigrated = runSourcePasses({
     units,

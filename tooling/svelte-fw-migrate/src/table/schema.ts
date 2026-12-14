@@ -14,11 +14,18 @@ export const TRANSFORM = {
   SELECTOR: "selector"
 } as const;
 
+/**
+ * A kind row's `oldSuffix` when the old form carried no kind in its name (`greet.ts`, `greet/index.ts`): the kind is
+ * read from the define the module calls (`oldDefine` or `newDefine`), and the file takes `newSuffix`
+ */
+export const UNSUFFIXED = "";
+
 const RENAMES = z.record(z.string(), z.string()).default({});
 
 /** One entrypoint kind: its file suffix, its define function and its option keys, before and after */
 const KIND = z.object({
   kind: z.string(),
+  /** The suffix before; `""` (`UNSUFFIXED`) when the old form had none and the kind is read from the define */
   oldSuffix: z.string().optional(),
   newSuffix: z.string().optional(),
   oldDefine: z.string().optional(),
