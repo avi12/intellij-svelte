@@ -13,6 +13,10 @@ internal class DebugChannel(
   private val project: Project,
   val sessionId: String
 ) {
+  /** The adapter gives a variable a new value, as it said when the session started. */
+  @Volatile
+  var canSetVariables = false
+
   fun ask(
     messageType: String,
     fields: Map<String, JsonValue> = emptyMap()

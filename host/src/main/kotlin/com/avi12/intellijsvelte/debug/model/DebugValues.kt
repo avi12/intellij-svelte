@@ -20,6 +20,8 @@ import com.intellij.xdebugger.frame.XCompositeNode
 import com.intellij.xdebugger.frame.XNamedValue
 import com.intellij.xdebugger.frame.XValueChildrenList
 import com.intellij.xdebugger.frame.XValueGroup
+import com.intellij.xdebugger.frame.XValueModifier
+import com.intellij.xdebugger.frame.XValueModifier.XModificationCallback
 import com.intellij.xdebugger.frame.XValueNode
 import com.intellij.xdebugger.frame.XValuePlace
 
@@ -35,7 +37,7 @@ private fun DebugChannel.loadVariables(
       return@whenComplete
     }
     val children = XValueChildrenList()
-    DebugVariable.listFrom(answer).forEach { children.add(HostValue(this, it)) }
+    DebugVariable.listFrom(answer).forEach { children.add(HostValue(this, it, reference)) }
     node.addChildren(children, true)
   }
 }
@@ -50,9 +52,11 @@ internal class HostScope(
   override fun computeChildren(node: XCompositeNode) = channel.loadVariables(scope.reference, node)
 }
 
+/** A variable, or an expression's value (which has no `container` and so cannot be given a new value). */
 internal class HostValue(
   private val channel: DebugChannel,
-  private val variable: DebugVariable
+  private val variable: DebugVariable,
+  private val container: Int? = null
 ) : XNamedValue(variable.name) {
   override fun computePresentation(
     node: XValueNode,
@@ -60,6 +64,43 @@ internal class HostValue(
   ) = node.setPresentation(AllIcons.Debugger.Value, variable.type, variable.value, variable.hasParts)
 
   override fun computeChildren(node: XCompositeNode) = channel.loadVariables(variable.reference, node)
+
+  override fun getModifier(): XValueModifier? {
+    val reference = container ?: return null
+    if (!channel.canSetVariables) {
+      return null
+    }
+    return HostValueModifier(channel, reference, variable)
+  }
+}
+
+/** "Set Value": the adapter reads the text as its language does, and the tree is read again once it answers. */
+private class HostValueModifier(
+  private val channel: DebugChannel,
+  private val container: Int,
+  private val variable: DebugVariable
+) : XValueModifier() {
+  override fun getInitialValueEditorText(): String = variable.value
+
+  override fun setValue(
+    expression: XExpression,
+    callback: XModificationCallback
+  ) {
+    val change =
+      mapOf(
+        Field.REFERENCE to container.toJson(),
+        Field.NAME to variable.name.toJson(),
+        Field.VALUE to expression.expression.toJson()
+      )
+    channel.ask(MessageType.SET_DEBUG_VARIABLE, change).whenComplete { _, failure ->
+      val isChanged = failure == null
+      if (isChanged) {
+        callback.valueModified()
+      } else {
+        callback.errorOccurred(describeFailure(failure.cause ?: failure))
+      }
+    }
+  }
 }
 
 /** Watches, "Evaluate Expression" and hovering, in the frame the user chose. */

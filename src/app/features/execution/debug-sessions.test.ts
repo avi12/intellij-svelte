@@ -94,6 +94,7 @@ test("a session stops at a breakpoint, shows variables, steps, prints and ends",
       }
     ]
   });
+  assert.equal(started.canSetVariables, true);
   assert.deepEqual(started.files, [
     {
       path: program,
@@ -132,6 +133,27 @@ test("a session stops at a breakpoint, shows variables, steps, prints and ends",
     }),
     /missing is not defined/u
   );
+  const changed = await ide.host.sendMessage(MessageType.SET_DEBUG_VARIABLE, {
+    sessionId,
+    reference: scopes[0]?.reference ?? 0,
+    name: "total",
+    value: "7"
+  });
+  assert.deepEqual(changed, {
+    name: "total",
+    value: "7",
+    type: "number",
+    reference: 0
+  });
+  await assert.rejects(
+    ide.host.sendMessage(MessageType.SET_DEBUG_VARIABLE, {
+      sessionId,
+      reference: scopes[0]?.reference ?? 0,
+      name: "total",
+      value: "seven"
+    }),
+    /seven is not a number/u
+  );
 
   function control(command: DebugCommand) {
     return ide.host.sendMessage(MessageType.CONTROL_DEBUG_SESSION, {
@@ -145,7 +167,7 @@ test("a session stops at a breakpoint, shows variables, steps, prints and ends",
   await until(() => stops()[1]);
   await control(DebugCommand.RESUME);
   await until(() => ide.sent(MessageType.DEBUG_ENDED)[0]);
-  assert.match(JSON.stringify(ide.sent(MessageType.DEBUG_OUTPUT)), /"4\\n"/u);
+  assert.match(JSON.stringify(ide.sent(MessageType.DEBUG_OUTPUT)), /"7\\n"/u);
   await ide.stop();
   await rm(folder, { recursive: true });
 });

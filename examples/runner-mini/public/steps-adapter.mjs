@@ -116,7 +116,10 @@ function later(action) {
 
 const HANDLERS = {
   initialize() {
-    return { supportsConfigurationDoneRequest: true };
+    return {
+      supportsConfigurationDoneRequest: true,
+      supportsSetVariable: true
+    };
   },
   launch({ program: path }) {
     load(path);
@@ -184,6 +187,18 @@ const HANDLERS = {
         type: "number",
         variablesReference: 0
       }))
+    };
+  },
+  setVariable({ name, value }) {
+    if (!/^-?\d+$/u.test(value)) {
+      throw new Error(`${value} is not a number`);
+    }
+
+    variables.set(name, Number(value));
+    return {
+      value,
+      type: "number",
+      variablesReference: 0
     };
   },
   evaluate({ expression }) {

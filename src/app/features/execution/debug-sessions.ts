@@ -5,13 +5,25 @@ import type { PluginFeatureContext } from "#src/app/feature.js";
 import type { RunConfiguration } from "#src/pipeline/kinds/execution/run-definition.js";
 import type { IdeLink } from "#src/protocol/link.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
+import { commandLineOf } from "#src/terminal/command-line.js";
 
+import { answerReverseRequest, terminalEnvOf } from "./dap/reverse.ts";
+import type { ReverseHandlers } from "./dap/reverse.ts";
 import { createDebugSession } from "./dap/session.ts";
 import type { DebugSession } from "./dap/session.ts";
 
-/** What outlives a run of the plugin: the sessions, and the link of the run that answers now. */
+/** What a child session starts with once the host opened its tab: the parent's adapter, and what to ask of it. */
+interface PendingChild {
+  readonly parentSessionId: string;
+  readonly configuration: Parameters<DebugSession["start"]>[0];
+}
+
+/** What outlives a run of the plugin: the sessions, the children asked for, and the link of the run that answers. */
 interface Debugging {
   readonly sessions: Map<string, DebugSession>;
+  readonly pendingChildren: Map<string, PendingChild>;
+  /** The children of each session, stopped with it. */
+  readonly children: Map<string, Set<string>>;
   link: IdeLink | null;
 }
 
@@ -23,6 +35,8 @@ function debugging() {
   if (!globalThis.intellijSvelteDebugging) {
     const made: Debugging = {
       sessions: new Map(),
+      pendingChildren: new Map(),
+      children: new Map(),
       link: null
     };
     globalThis.intellijSvelteDebugging = made;
@@ -46,8 +60,73 @@ function sessionOf(sessionId: string) {
   return session;
 }
 
+function linkOf(state: Debugging) {
+  if (!state.link) {
+    throw new Error("the plugin is restarting: try again");
+  }
+
+  return state.link;
+}
+
+/** What answers the adapter of one session: a terminal tab for `runInTerminal`, a child session for `startDebugging`. */
+function reverseHandlers({ state, sessionId }: { state: Debugging; sessionId: string }) {
+  return {
+    async runInTerminal({ title, cwd, args: [command = "", ...args], env }) {
+      if ([command, ...args].some(arg => arg.includes('"'))) {
+        throw new Error("an argument of runInTerminal holds a double quote, which a terminal tab cannot pass on");
+      }
+
+      await linkOf(state).sendMessage(MessageType.CREATE_TERMINAL, {
+        name: title ?? command,
+        commandLine: commandLineOf({
+          command,
+          args
+        }),
+        cwd,
+        env: terminalEnvOf(env),
+        isFocused: false
+      });
+      // A terminal tab runs the program in its shell, whose process id the IDE does not tell
+      return {};
+    },
+    async startDebugging({ configuration, request }) {
+      const parent = state.sessions.get(sessionId)?.adapterOf();
+      if (!parent) {
+        throw new Error("the parent debug session has ended");
+      }
+
+      const childToken = crypto.randomUUID();
+      state.pendingChildren.set(childToken, {
+        parentSessionId: sessionId,
+        configuration: {
+          ...parent,
+          request,
+          arguments: configuration
+        }
+      });
+      const name = typeof configuration["name"] === "string" ? configuration["name"] : "Child session";
+      try {
+        await linkOf(state).sendMessage(MessageType.START_CHILD_DEBUG_SESSION, {
+          parentSessionId: sessionId,
+          name,
+          childToken
+        });
+      } catch (error) {
+        state.pendingChildren.delete(childToken);
+        throw error;
+      }
+
+      return {};
+    }
+  } satisfies ReverseHandlers;
+}
+
 function openSession(sessionId: string) {
   const state = debugging();
+  const handlers = reverseHandlers({
+    state,
+    sessionId
+  });
   const session = createDebugSession({
     output: output =>
       state.link?.notify(MessageType.DEBUG_OUTPUT, {
@@ -60,8 +139,18 @@ function openSession(sessionId: string) {
         ...stop
       }),
     continued: () => state.link?.notify(MessageType.DEBUG_CONTINUED, { sessionId }),
+    answer: request =>
+      answerReverseRequest({
+        request,
+        handlers
+      }),
     ended(exitCode) {
       state.sessions.delete(sessionId);
+      for (const child of state.children.get(sessionId) ?? []) {
+        void state.sessions.get(child)?.stop();
+      }
+
+      state.children.delete(sessionId);
       state.link?.notify(MessageType.DEBUG_ENDED, {
         sessionId,
         exitCode
@@ -93,10 +182,27 @@ export function attachDebugging({
   const listeners = [
     link.onMessage(MessageType.START_DEBUG_SESSION, async ({ data }) => {
       await connected;
-      const { sessionId, type, options: stored, projectPath, breakpoints } = data;
+      const { sessionId, type, options: stored, projectPath, breakpoints, childToken } = data;
+      const child = childToken === undefined ? undefined : state.pendingChildren.get(childToken);
       const { debug, options: schema } = definitionOf(type);
-      if (!debug) {
+      if (!child && !debug) {
         throw new Error(`${type}.run: add \`debug\` to debug these configurations`);
+      }
+
+      /** What the session starts with: a child's from its parent, any other from the run type's `debug`. */
+      async function configure() {
+        if (child) {
+          return child.configuration;
+        }
+
+        if (!debug) {
+          throw new Error(`${type}.run: add \`debug\` to debug these configurations`);
+        }
+
+        return debug.start({
+          options: schema.parse(stored),
+          projectPath
+        });
       }
 
       const session = openSession(sessionId);
@@ -105,11 +211,15 @@ export function attachDebugging({
           await session.setBreakpoints(file);
         }
 
-        const configuration = await debug.start({
-          options: schema.parse(stored),
-          projectPath
-        });
-        return { files: await session.start(configuration) };
+        if (child && childToken !== undefined) {
+          state.pendingChildren.delete(childToken);
+          state.children.set(
+            child.parentSessionId,
+            (state.children.get(child.parentSessionId) ?? new Set()).add(sessionId)
+          );
+        }
+
+        return await session.start(await configure());
       } catch (error) {
         session.kill();
         throw error;
@@ -133,6 +243,9 @@ export function attachDebugging({
     })),
     link.onMessage(MessageType.EVALUATE_IN_DEBUG_SESSION, ({ data: { sessionId, ...evaluation } }) =>
       sessionOf(sessionId).evaluate(evaluation)
+    ),
+    link.onMessage(MessageType.SET_DEBUG_VARIABLE, ({ data: { sessionId, ...change } }) =>
+      sessionOf(sessionId).setVariable(change)
     )
   ];
   return () => {

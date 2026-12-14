@@ -11,6 +11,7 @@ import com.avi12.intellijsvelte.debug.model.VerifiedLine
 import com.avi12.intellijsvelte.json.JsonNull
 import com.avi12.intellijsvelte.json.JsonReader
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireString
@@ -31,10 +32,14 @@ import java.util.concurrent.TimeUnit
 private const val START_TIMEOUT_SECONDS = 120L
 private const val FAILED_EXIT_CODE = 1
 
-/** One debug session of the IDE: what the user does goes to the app, what the program does comes back from it. */
+/**
+ * One debug session of the IDE: what the user does goes to the app, what the program does comes back from it. A child
+ * session (an adapter's `startDebugging`) carries the token the app asked for it with, and its parent's configuration.
+ */
 internal class HostDebugProcess(
   session: XDebugSession,
-  private val configuration: HostRunConfiguration
+  val configuration: HostRunConfiguration,
+  private val childToken: String? = null
 ) : SteppingDebugProcess(session) {
   private val project = session.project
   private val sessions = project.service<DebugSessions>()
@@ -59,13 +64,14 @@ internal class HostDebugProcess(
         Field.OPTIONS to JsonReader(configuration.storedOptions).readDocument(),
         Field.PROJECT_PATH to project.basePath.toJson(),
         Field.BREAKPOINTS to breakpoints.startingWith()
-      )
+      ) + listOfNotNull(childToken?.let { Field.CHILD_TOKEN to it.toJson() })
     channel
       .ask(MessageType.START_DEBUG_SESSION, fields)
       .orTimeout(START_TIMEOUT_SECONDS, TimeUnit.SECONDS)
       .whenComplete { answer, failure ->
         val hasStarted = failure == null
         if (hasStarted) {
+          channel.canSetVariables = answer.member(Field.CAN_SET_VARIABLES).booleanOrNull() == true
           answer.member(Field.FILES).itemsOrEmpty().forEach { file ->
             breakpoints.verify(file.requireString(Field.PATH), VerifiedLine.listFrom(file))
           }

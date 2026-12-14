@@ -8,6 +8,7 @@ import type { DebugFrame, DebugVariable, SourceBreakpoint } from "#src/protocol/
 export const capabilitiesSchema = z
   .object({
     supportsConfigurationDoneRequest: z.boolean().optional(),
+    supportsSetVariable: z.boolean().optional(),
     exceptionBreakpointFilters: z
       .array(
         z.object({
@@ -85,6 +86,13 @@ export const evaluateBodySchema = z.object({
   result: z.string(),
   type: z.string().optional(),
   variablesReference: z.int()
+});
+
+/** A `setVariable` response: the new value, and its parts' reference when the adapter tells it. */
+export const setVariableBodySchema = z.object({
+  value: z.string(),
+  type: z.string().optional(),
+  variablesReference: z.int().optional()
 });
 
 /**

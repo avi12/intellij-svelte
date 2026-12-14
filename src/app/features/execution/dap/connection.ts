@@ -25,7 +25,8 @@ const messageSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal(DapMessageType.REQUEST),
     seq: z.int(),
-    command: z.string()
+    command: z.string(),
+    arguments: z.unknown().optional()
   })
 ]);
 
@@ -42,20 +43,24 @@ interface Waiting {
 /**
  * One conversation with a debug adapter over a pair of streams.
  *
- * @param options - Where to read and write, and what hears each event and each message that is not the protocol's.
+ * @param options - Where to read and write, what hears each event and each message that is not the protocol's, and
+ *   what answers a request of the adapter's own (`runInTerminal`, `startDebugging`): its body, or a rejection the
+ *   adapter is told the reason of.
  * @returns `request`, and `close`, which fails what still waits.
  * @example
- *   const connection = connectDebugAdapter({ input: child.stdout, output: child.stdin, onEvent, onMalformed });
+ *   const connection = connectDebugAdapter({ input: child.stdout, output: child.stdin, onEvent, onRequest, onMalformed });
  */
 export function connectDebugAdapter({
   input,
   output,
   onEvent,
+  onRequest,
   onMalformed
 }: {
   input: Readable;
   output: Writable;
   onEvent(event: { event: string; body: unknown }): void;
+  onRequest(request: { command: string; args: unknown }): Promise<unknown>;
   onMalformed(reason: string): void;
 }) {
   const waiting = new Map<number, Waiting>();
@@ -73,6 +78,36 @@ export function connectDebugAdapter({
         seq
       }
     });
+  }
+
+  /** Answers a request of the adapter's own, unless the conversation ended while it was being answered. */
+  function answer({ seq, command, arguments: args }: { seq: number; command: string; arguments?: unknown }) {
+    function reply(fields: Record<string, unknown>) {
+      if (closedBecause === null) {
+        send({
+          type: DapMessageType.RESPONSE,
+          request_seq: seq,
+          command,
+          ...fields
+        });
+      }
+    }
+
+    onRequest({
+      command,
+      args
+    }).then(
+      body =>
+        reply({
+          success: true,
+          body
+        }),
+      (error: unknown) =>
+        reply({
+          success: false,
+          message: error instanceof Error ? error.message : String(error)
+        })
+    );
   }
 
   function receive(text: string) {
@@ -99,15 +134,8 @@ export function connectDebugAdapter({
       return;
     }
 
-    // A request of the adapter's own (`runInTerminal`, `startDebugging`) is refused, which it must expect
     if (message.type === DapMessageType.REQUEST) {
-      send({
-        type: DapMessageType.RESPONSE,
-        request_seq: message.seq,
-        command: message.command,
-        success: false,
-        message: `intellij-svelte does not support the ${message.command} request`
-      });
+      answer(message);
       return;
     }
 

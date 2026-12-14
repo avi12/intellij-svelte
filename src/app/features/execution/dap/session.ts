@@ -12,20 +12,20 @@ import type { DebugStop, SourceBreakpoint, VerifiedBreakpoint } from "#src/proto
 import {
   breakpointsBodySchema,
   capabilitiesSchema,
-  evaluateBodySchema,
   exitedBodySchema,
   framesOf,
   outputBodySchema,
-  scopesBodySchema,
   sourceBreakpointsOf,
   stoppedBodySchema,
-  threadsBodySchema,
-  variablesOf
+  threadsBodySchema
 } from "./bodies.ts";
 import { connectDebugAdapter } from "./connection.ts";
 import { DapEvent, DapOutputCategory } from "./names.ts";
 import { openAdapter } from "./transport.ts";
 import type { AdapterTransport } from "./transport.ts";
+import { readValues } from "./values.ts";
+
+type DebugAdapter = DebugConfiguration["adapter"];
 
 const DISCONNECT_TIMEOUT_MS = 2000;
 const CLIENT_ID = PACKAGE_NAME;
@@ -46,6 +46,8 @@ export interface DebugListener {
   continued(): void;
   /** Once, when the session is over for any reason. */
   ended(exitCode: number): void;
+  /** Answers a request of the adapter's own (`runInTerminal`, `startDebugging`) with its body. */
+  answer(request: { command: string; args: unknown }): Promise<unknown>;
 }
 
 function categoryOf(category: string | undefined) {
@@ -76,6 +78,11 @@ export function createDebugSession(listener: DebugListener) {
   let isEnded = false;
   let isLaunched = true;
   let exitCode = 0;
+  /** The adapter the session reached, which a child session `startDebugging` asks for reaches too. */
+  let reachedAdapter: {
+    adapter: DebugAdapter;
+    adapterId: string;
+  } | null = null;
   /** The line a "run to cursor" stops at, taken out of the file's breakpoints at the next stop. */
   let temporary: {
     path: string;
@@ -218,7 +225,10 @@ export function createDebugSession(listener: DebugListener) {
   }
 
   return {
-    /** Starts or joins the adapter and the program; resolves with what became of the breakpoints set before. */
+    /**
+     * Starts or joins the adapter and the program; resolves with what became of the breakpoints set before, and
+     * whether the adapter changes a variable's value.
+     */
     async start(configuration: DebugConfiguration) {
       const {
         adapter,
@@ -227,12 +237,17 @@ export function createDebugSession(listener: DebugListener) {
         adapterId = CLIENT_ID
       } = debugConfigurationSchema.parse(configuration);
       isLaunched = kind === DebugRequest.LAUNCH;
+      reachedAdapter = {
+        adapter,
+        adapterId
+      };
       const reached = await openAdapter(adapter);
       transport = reached;
       connection = connectDebugAdapter({
         input: reached.input,
         output: reached.output,
         onEvent,
+        onRequest: request => listener.answer(request),
         onMalformed: complain
       });
       reached.errors?.on("data", (chunk: Buffer) =>
@@ -251,7 +266,10 @@ export function createDebugSession(listener: DebugListener) {
       // Stopped while the adapter was starting
       if (isEnded) {
         reached.dispose();
-        return [];
+        return {
+          files: [],
+          canSetVariables: false
+        };
       }
 
       const capabilities = capabilitiesSchema.parse(
@@ -264,7 +282,8 @@ export function createDebugSession(listener: DebugListener) {
             columnsStartAt1: true,
             pathFormat: "path",
             supportsVariableType: true,
-            supportsRunInTerminalRequest: false
+            supportsRunInTerminalRequest: true,
+            supportsStartDebuggingRequest: true
           }
         })
       );
@@ -296,8 +315,13 @@ export function createDebugSession(listener: DebugListener) {
       }
 
       await started;
-      return files;
+      return {
+        files,
+        canSetVariables: capabilities.supportsSetVariable === true
+      };
     },
+    /** The adapter and `adapterID` the session started with, for a child session; `null` before it started. */
+    adapterOf: () => reachedAdapter,
     /** Replaces the breakpoints of a file. */
     async setBreakpoints({ path, breakpoints: next }: { path: string; breakpoints: readonly SourceBreakpoint[] }) {
       breakpoints.set(path, next);
@@ -341,49 +365,7 @@ export function createDebugSession(listener: DebugListener) {
       });
     },
     frames,
-    async scopes(frameId: number) {
-      const { scopes } = scopesBodySchema.parse(
-        await request({
-          command: "scopes",
-          args: {
-            frameId
-          }
-        })
-      );
-      return scopes.map(({ name, variablesReference }) => ({
-        name,
-        reference: variablesReference
-      }));
-    },
-    async variables(reference: number) {
-      return variablesOf(
-        await request({
-          command: "variables",
-          args: {
-            variablesReference: reference
-          }
-        })
-      );
-    },
-    async evaluate({ expression, frameId }: { expression: string; frameId: number | null }) {
-      const body = await request({
-        command: "evaluate",
-        args: {
-          expression,
-          context: "watch",
-          ...(frameId !== null && {
-            frameId
-          })
-        }
-      });
-      const { result, type, variablesReference } = evaluateBodySchema.parse(body);
-      return {
-        name: expression,
-        value: result,
-        type: type ?? null,
-        reference: variablesReference
-      };
-    },
+    ...readValues(request),
     stop,
     /** Ends at once, without asking the adapter: for the plugin's own process ending. */
     kill: end
