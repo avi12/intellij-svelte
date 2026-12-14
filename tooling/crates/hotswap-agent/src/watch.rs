@@ -27,26 +27,35 @@ fn spawn(name: &str, work: impl FnOnce() + Send + 'static) -> io::Result<()> {
         .map(drop)
 }
 
-/// Starts watching a folder. Only the JVM holding its owner lock acts: launching the IDE while it
-/// runs starts a second JVM that only hands its arguments over, and an IDE reopened while the
-/// closed one still exits waits for the lock, then watches without installing.
-pub(crate) fn start(folder: PathBuf, test_ide: Option<PathBuf>, jvm: Arc<Jvm>) -> io::Result<()> {
-    let is_owner = own(&folder);
-    if is_owner {
-        match fs::remove_file(folder.join(FAILED_FILE)) {
-            Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
-            _ => {}
+/// Starts watching every exchange folder, one thread each. Only the JVM holding a folder's owner
+/// lock acts for it: launching the IDE while it runs starts a second JVM that only hands its
+/// arguments over, and an IDE reopened while the closed one still exits waits for the lock, then
+/// watches without installing.
+pub(crate) fn start(
+    folders: Vec<PathBuf>,
+    test_ide: Option<PathBuf>,
+    jvm: Arc<Jvm>,
+) -> io::Result<()> {
+    let mut is_owner_of_any = false;
+    for folder in folders {
+        let is_owner = own(&folder);
+        is_owner_of_any |= is_owner;
+        if is_owner {
+            match fs::remove_file(folder.join(FAILED_FILE)) {
+                Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
+                _ => {}
+            }
+            install(&folder);
         }
-        install(&folder);
+        let watched = Arc::clone(&jvm);
+        spawn("intellij-svelte-hotswap", move || {
+            if !is_owner {
+                await_ownership(&folder);
+            }
+            watch(&folder, &watched);
+        })?;
     }
-    let watched = Arc::clone(&jvm);
-    spawn("intellij-svelte-hotswap", move || {
-        if !is_owner {
-            await_ownership(&folder);
-        }
-        watch(&folder, &watched);
-    })?;
-    let Some(test_ide) = test_ide.filter(|_| is_owner) else {
+    let Some(test_ide) = test_ide.filter(|_| is_owner_of_any) else {
         return Ok(());
     };
     host(&test_ide, jvm)

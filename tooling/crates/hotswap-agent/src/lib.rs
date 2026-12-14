@@ -1,5 +1,5 @@
 //! The hot-swap agent of a development run: a JVM Tool Interface agent the sandbox IDE is started
-//! with (`-agentpath:<library>=<exchange folder>`), which swaps a plugin's rebuilt classes into the
+//! with (`-agentpath:<library>=<exchange folders>`, one folder per plugin that shares the IDE, as a path list), which swaps a plugin's rebuilt classes into the
 //! running JVM, so the IDE never unloads the plugin. It opens no port: it only reads the jar `dev`
 //! leaves in the exchange folder, and answers in a file beside it ([`exchange`]).
 //!
@@ -25,11 +25,12 @@ mod swap;
 mod wake;
 mod watch;
 
-use std::ffi::{c_char, c_void, CStr};
+use std::ffi::{c_char, c_void, CStr, OsStr};
 use std::path::PathBuf;
 use std::sync::Arc;
 
 use jni_sys::{jint, JavaVM, JNI_OK};
+use tool_folders::exchanges_of;
 
 use crate::exchange::{FAILED_FILE, FOLLOW_PREFIX};
 use crate::jvm::{Jvm, Jvmti};
@@ -42,19 +43,21 @@ fn report(what: &str) {
 fn start(java_vm: *mut JavaVM, argument: &str) -> Result<(), String> {
     let jvmti = Jvmti::from_vm(java_vm).ok_or("no JVM Tool Interface environment")?;
     let jvm = Arc::new(Jvm::new(java_vm, jvmti));
-    let folder = match argument.strip_prefix(FOLLOW_PREFIX) {
+    let folders = match argument.strip_prefix(FOLLOW_PREFIX) {
         Some(source) => {
             let plugins = jvmti
                 .system_property("idea.plugins.path")
                 .map(PathBuf::from);
-            follower::follow(PathBuf::from(source), plugins).map_err(|error| error.to_string())?
+            let own = follower::follow(PathBuf::from(source), plugins)
+                .map_err(|error| error.to_string())?;
+            vec![own]
         }
-        None => PathBuf::from(argument),
+        None => exchanges_of(OsStr::new(argument)),
     };
     let test_ide = jvmti
         .system_property("intellij.svelte.testIde")
         .map(PathBuf::from);
-    watch::start(folder, test_ide, jvm).map_err(|error| error.to_string())
+    watch::start(folders, test_ide, jvm).map_err(|error| error.to_string())
 }
 
 /// Where the JVM starts the agent, before any class loads. Nothing that fails here stops the JVM:
@@ -78,8 +81,10 @@ pub unsafe extern "system" fn Agent_OnLoad(
     };
     if let Err(error) = start(java_vm, &argument) {
         report(&format!("did not start: {error}"));
-        if let Err(unwritten) = std::fs::write(PathBuf::from(&argument).join(FAILED_FILE), &error) {
-            report(&unwritten.to_string());
+        for folder in exchanges_of(OsStr::new(&argument)) {
+            if let Err(unwritten) = std::fs::write(folder.join(FAILED_FILE), &error) {
+                report(&unwritten.to_string());
+            }
         }
     }
     JNI_OK

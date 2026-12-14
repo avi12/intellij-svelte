@@ -96,7 +96,7 @@ impl Session<'_> {
         let built = sandbox_jar(&self.report.host_directory, &self.report.plugin_name);
         let swapped = match installed.zip(built) {
             Some((installed, built)) => {
-                let exchange = swap_folder(plugins);
+                let exchange = swap_folder(plugins, &self.report.plugin_name);
                 swap(
                     &exchange,
                     &installed,
@@ -165,7 +165,7 @@ impl Session<'_> {
         let Some(plugins) = &self.report.plugins_folder else {
             return true;
         };
-        let exchange = swap_folder(plugins);
+        let exchange = swap_folder(plugins, &self.report.plugin_name);
         self.report
             .ide_home
             .as_ref()

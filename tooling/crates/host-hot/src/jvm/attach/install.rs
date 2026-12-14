@@ -66,9 +66,9 @@ pub(crate) fn installed_jar(plugins_folder: &Path, plugin_name: &str) -> Option<
     plugin_jar(&plugins_folder.join(plugin_name).join("lib"), plugin_name)
 }
 
-/// The hot-swap folder of the IDE whose plugins folder this is.
-pub(crate) fn swap_folder(plugins_folder: &Path) -> PathBuf {
-    plugins_folder.with_file_name(tool_folders::HOTSWAP_FOLDER)
+/// The hot-swap folder of one plugin of the IDE whose plugins folder this is.
+pub(crate) fn swap_folder(plugins_folder: &Path, plugin_name: &str) -> PathBuf {
+    tool_folders::plugin_exchange(plugins_folder, plugin_name)
 }
 
 /// Moves a library's jars away: the IDE maps them, which Windows lets rename but not overwrite.
@@ -161,6 +161,15 @@ mod tests {
     use std::fs;
 
     use crate::jvm::attach::install::*;
+
+    #[test]
+    fn two_plugins_of_one_ide_hand_over_through_folders_of_their_own() {
+        let plugins = Path::new("ide").join("plugins");
+        let first = swap_folder(&plugins, "first");
+        let second = swap_folder(&plugins, "second");
+        assert_ne!(first, second);
+        assert_eq!(first.parent(), second.parent());
+    }
 
     #[test]
     fn installing_moves_changed_jars_aside_and_leaves_same_ones() -> Result<()> {

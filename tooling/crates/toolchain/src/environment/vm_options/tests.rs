@@ -57,21 +57,25 @@ fn the_ides_file_is_rewritten_once_with_a_backup_and_the_agent_beside_it() {
     let settings = join(&[root, "JetBrains", "WebStorm2026.3"]);
     fs::create_dir_all(&settings).unwrap();
     let file = join(&[&settings, "webstorm64.exe.vmoptions"]);
-    fs::write(&file, format!("-Xmx2048m\r\n{OLD}")).unwrap();
+    let hotswap = join(&[&settings, "intellij-svelte-hotswap"]);
+    let legacy = format!(r"-javaagent:{hotswap}\agent-5.jar={hotswap}");
+    fs::write(&file, format!("-Xmx2048m\r\n{legacy}")).unwrap();
     let agent = join(&[root, "agent-1.dll"]);
     fs::write(&agent, "agent").unwrap();
     let input = HotswapInput {
         ide_home,
         machine: windows_machine(root, &[("APPDATA", root)]),
         plugins_folder: join(&[&settings, "plugins"]),
+        plugin_name: "first".to_owned(),
         agent,
     };
 
     let first = hotswap_vm_options(&input).unwrap();
-    let exchange = join(&[&settings, "intellij-svelte-hotswap"]);
-    let copy = join(&[&exchange, "agent-1.dll"]);
+    let root = hotswap;
+    let exchange = join(&[&root, "first"]);
+    let copy = join(&[&root, "agent-1.dll"]);
     assert_eq!(first.line, format!("-agentpath:{copy}={exchange}"));
-    assert_eq!(first.before, [OLD]);
+    assert_eq!(first.before, std::slice::from_ref(&legacy));
     assert!(first.is_changed);
     assert_eq!(fs::read_to_string(&copy).unwrap(), "agent");
     assert_eq!(
@@ -81,10 +85,26 @@ fn the_ides_file_is_rewritten_once_with_a_backup_and_the_agent_beside_it() {
     let backup = format!("{file}.intellij-svelte.bak");
     assert_eq!(
         fs::read_to_string(&backup).unwrap(),
-        format!("-Xmx2048m\r\n{OLD}")
+        format!("-Xmx2048m\r\n{legacy}")
     );
 
     let second = hotswap_vm_options(&input).unwrap();
     assert!(!second.is_changed);
     assert_eq!(second.before, [first.line]);
+
+    // A second plugin of the same IDE adds its own exchange folder and keeps the first
+    let other = HotswapInput {
+        plugin_name: "second".to_owned(),
+        ..input
+    };
+    let both = hotswap_vm_options(&other).unwrap();
+    let list =
+        exchange_option(&[exchange.clone().into(), join(&[&root, "second"]).into()]).unwrap();
+    assert_eq!(
+        both.line,
+        format!("-agentpath:{copy}={}", list.to_string_lossy())
+    );
+    assert_eq!(both.before, [second.before[0].clone()]);
+    assert!(both.is_changed);
+    assert!(!hotswap_vm_options(&other).unwrap().is_changed);
 }

@@ -36,7 +36,9 @@ never restarts your IDE: one that does not show the plugin yet loads it at its n
 - Your own IDE swaps rebuilt host classes through the hot-swap agent: `dev` keeps one `-agentpath` line for it in the
   IDE's VM options file (the one `<envVarBaseName>_VM_OPTIONS` names, else `<product>64.exe.vmoptions`, `<product>.vmoptions`
   or `<product>64.vmoptions` in its settings folder), replaces an older agent line of its own, leaves every other line,
-  and keeps the first version as `.intellij-svelte.bak` beside it. A change takes effect at the IDE's next start
+  and keeps the first version as `.intellij-svelte.bak` beside it. The line lists one exchange folder per plugin
+  (`intellij-svelte-hotswap/<plugin name>`, beside the plugins folder), so two plugins in one IDE each hand over and read
+  their own swap results, and a second plugin adds its folder without replacing the first. A change takes effect at the IDE's next start
 - `--no-hot-fields` leaves the host's classes as built
 - The binary comes with the platform package, else is built with `cargo build --release`; `INTELLIJ_SVELTE_HOT` names one
   built elsewhere

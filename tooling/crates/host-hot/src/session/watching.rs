@@ -16,10 +16,10 @@ use hotswap_agent::exchange::ANSWER_FILE;
 
 /// The folder the host and the app write into, which the IDE's agent answers in.
 pub(super) fn exchange_of(report: &Report) -> PathBuf {
-    report
-        .plugins_folder
-        .as_deref()
-        .map_or_else(|| report.exchange.clone(), swap_folder)
+    report.plugins_folder.as_deref().map_or_else(
+        || report.exchange.clone(),
+        |plugins| swap_folder(plugins, &report.plugin_name),
+    )
 }
 
 /// What wakes the loop: the files the app, the agent and the other processes of the run write, which

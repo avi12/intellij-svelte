@@ -6,7 +6,7 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use tool_folders::HOTSWAP_FOLDER;
+use tool_folders::{exchange_option, exchanges_of, plugin_exchange, HOTSWAP_FOLDER};
 
 use crate::environment::ide_home::product_info;
 use crate::environment::ide_plugins::user_folders;
@@ -180,14 +180,15 @@ fn agent_in(exchange: &Path, library: &Path) -> Result<PathBuf> {
     }
 }
 
-/// `{ ideHome, machine, pluginsFolder, agent }`: the IDE, the plugins folder `dev` installs into,
-/// and the agent's library, named by its content.
+/// `{ ideHome, machine, pluginsFolder, pluginName, agent }`: the IDE, the plugins folder `dev`
+/// installs into, the plugin, and the agent's library, named by its content.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct HotswapInput {
     ide_home: String,
     machine: Machine,
     plugins_folder: String,
+    plugin_name: String,
     agent: String,
 }
 
@@ -203,13 +204,27 @@ struct HotswapVmOptions {
     is_changed: bool,
 }
 
+/// The exchange folders the lines of ours already name, but a folder of an older layout, which was
+/// the hot-swap folder itself: each plugin has a folder of its own in it now.
+fn known_exchanges(lines: &[String], root: &Path) -> Vec<PathBuf> {
+    lines
+        .iter()
+        .filter_map(|line| line.split_once('=').map(|(_, option)| option))
+        .flat_map(|option| exchanges_of(option.as_ref()))
+        .filter(|exchange| exchange != root)
+        .collect()
+}
+
 /// Keeps the one line of ours in the IDE's VM options: the agent, copied beside the plugins
-/// folder, with that folder as its exchange folder. A first change keeps a backup of the file.
+/// folder, with an exchange folder for this plugin among those of the plugins already there, so a
+/// second plugin adds its own without replacing the first. A first change keeps a backup of the
+/// file.
 fn hotswap_vm_options(input: &HotswapInput) -> Result<HotswapVmOptions> {
     let files = vm_options_files(&input.ide_home, &input.machine)?;
-    let exchange = Path::new(&input.plugins_folder).with_file_name(HOTSWAP_FOLDER);
-    let agent = agent_in(&exchange, Path::new(&input.agent))?;
-    let line = format!("{AGENT_PATH}{}={}", agent.display(), exchange.display());
+    let plugins = Path::new(&input.plugins_folder);
+    let root = plugins.with_file_name(HOTSWAP_FOLDER);
+    let exchange = plugin_exchange(plugins, &input.plugin_name);
+    let agent = agent_in(&root, Path::new(&input.agent))?;
     let own = read_text(&files.user)?;
     let current = match (&own, &files.ide) {
         (Some(text), _) => text.clone(),
@@ -217,6 +232,17 @@ fn hotswap_vm_options(input: &HotswapInput) -> Result<HotswapVmOptions> {
         (None, None) => String::new(),
     };
     let before = our_lines(&current);
+    let mut exchanges = known_exchanges(&before, &root);
+    if !exchanges.contains(&exchange) {
+        exchanges.push(exchange);
+    }
+    let option = exchange_option(&exchanges)
+        .map_err(|source| Error::Build(format!("an exchange folder cannot be listed: {source}")))?;
+    let line = format!(
+        "{AGENT_PATH}{}={}",
+        agent.display(),
+        option.to_string_lossy()
+    );
     let file = files.user.display().to_string();
     let Some(text) = with_agent_line(&current, &line) else {
         return Ok(HotswapVmOptions {

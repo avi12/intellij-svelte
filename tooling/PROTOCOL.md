@@ -253,6 +253,10 @@ The loop's command line is `host-hot --cli <dist/cli/main.js> [--node <node>]` a
 
 ### The test IDE of several plugins
 
+Your own IDE has one agent line, whose option is a path list of exchange folders, one per plugin:
+`<settings>/intellij-svelte-hotswap/<plugin name>`. The agent watches each as its own, so results and hand-overs never
+cross between plugins; `dev` adds its plugin's folder to the line without replacing the others.
+
 `dev --sandbox` runs every plugin in one IDE per version, whose config, system and log folders are in the test IDE
 folder (`tooling/crates/toolchain/src/environment/test_ide.rs`, the property `intellij.svelte.testIde`).
 

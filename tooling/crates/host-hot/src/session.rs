@@ -216,7 +216,7 @@ impl<'a> Session<'a> {
         if !is_due {
             return Ok(());
         }
-        let exchange = swap_folder(plugins);
+        let exchange = swap_folder(plugins, &self.report.plugin_name);
         if is_ide_running(&exchange, ide_home) {
             self.install_check = Some(Instant::now() + CLOSE_POLL);
             return Ok(());
@@ -243,7 +243,7 @@ impl<'a> Session<'a> {
         };
         // A running IDE reads classes from the installed jar as it needs them, so that jar is
         // left alone until it closes
-        let exchange = swap_folder(&plugins);
+        let exchange = swap_folder(&plugins, &self.report.plugin_name);
         let is_held = installed_jar(&plugins, &self.report.plugin_name).is_some()
             && self
                 .report

@@ -213,6 +213,7 @@ export async function runCommand({ values, positionals }: Arguments) {
     const vmOptions = startWithHotswapAgent({
       ideHome: ide.home,
       pluginsFolder: ownFolder,
+      pluginName: properties.pluginName,
       agent
     });
     if (vmOptions.isChanged) {

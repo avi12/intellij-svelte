@@ -1432,6 +1432,7 @@ dependencies = [
  "rayon",
  "sha1",
  "tempfile",
+ "tool-folders",
  "zip",
 ]
 
