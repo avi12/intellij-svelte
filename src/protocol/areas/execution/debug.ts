@@ -5,9 +5,10 @@ import { nonNegativeSchema, nothingSchema } from "#src/protocol/schemas/message-
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
 /**
- * Debugging: the host drives a session (`startDebugSession`, breakpoints, stepping) and reads its frames and values;
- * the app, which speaks the Debug Adapter Protocol to the plugin's adapter, tells what the program does
- * (`debugOutput`, `debugStopped`, `debugContinued`, `debugEnded`). Lines and columns count from zero.
+ * Debugging: the host drives a session (`startDebugSession`, breakpoints, stepping) and reads and changes its frames
+ * and values; the app, which speaks the Debug Adapter Protocol to the plugin's adapter, tells what the program does
+ * (`debugOutput`, `debugStopped`, `debugContinued`, `debugEnded`) and asks for the child session an adapter's
+ * `startDebugging` wants (`startChildDebugSession`). Lines and columns count from zero.
  */
 export const DebugMessageType = {
   START_DEBUG_SESSION: "startDebugSession",
@@ -17,6 +18,8 @@ export const DebugMessageType = {
   READ_DEBUG_SCOPES: "readDebugScopes",
   READ_DEBUG_VARIABLES: "readDebugVariables",
   EVALUATE_IN_DEBUG_SESSION: "evaluateInDebugSession",
+  SET_DEBUG_VARIABLE: "setDebugVariable",
+  START_CHILD_DEBUG_SESSION: "startChildDebugSession",
   DEBUG_OUTPUT: "debugOutput",
   DEBUG_STOPPED: "debugStopped",
   DEBUG_CONTINUED: "debugContinued",
@@ -90,7 +93,9 @@ const startSchema = sessionSchema.extend({
   type: z.string().min(1),
   options: z.record(z.string(), z.json()),
   projectPath: z.string().nullable(),
-  breakpoints: z.array(fileBreakpointsSchema)
+  breakpoints: z.array(fileBreakpointsSchema),
+  /** The child session the app asked for with `startChildDebugSession`, which this session is. */
+  childToken: z.string().min(1).optional()
 });
 
 const startedSchema = z.object({
@@ -99,7 +104,26 @@ const startedSchema = z.object({
       path: z.string().min(1),
       breakpoints: z.array(verifiedSchema)
     })
-  )
+  ),
+  /** The adapter gives a variable a new value (`setDebugVariable`). */
+  canSetVariables: z.boolean()
+});
+
+/** A new value for a variable of a container, written as the adapter's language reads it. */
+const setVariableSchema = sessionSchema.extend({
+  /** The container's `reference`: a scope's, or a variable's with parts. */
+  reference: nonNegativeSchema,
+  name: z.string(),
+  value: z.string()
+});
+
+/** A session an adapter's `startDebugging` asks for, shown under the parent's run configuration. */
+const startChildSchema = z.object({
+  parentSessionId: z.string().min(1),
+  /** The tab's name. */
+  name: z.string().min(1),
+  /** What the host passes back in the child's `startDebugSession`, so the app knows which child it is. */
+  childToken: z.string().min(1)
 });
 
 const controlSchema = sessionSchema.extend({
@@ -175,6 +199,8 @@ export interface DebugProtocolMap {
     },
     DebugVariable
   >;
+  [DebugMessageType.SET_DEBUG_VARIABLE]: ProtocolWithReturn<z.infer<typeof setVariableSchema>, DebugVariable>;
+  [DebugMessageType.START_CHILD_DEBUG_SESSION]: ProtocolWithReturn<z.infer<typeof startChildSchema>, void>;
   [DebugMessageType.DEBUG_OUTPUT]: ProtocolWithReturn<Output, void>;
   [DebugMessageType.DEBUG_STOPPED]: ProtocolWithReturn<Stopped, void>;
   [DebugMessageType.DEBUG_CONTINUED]: ProtocolWithReturn<SessionRequest, void>;
@@ -219,6 +245,14 @@ export const DEBUG_SCHEMAS = {
       expression: z.string()
     }),
     returns: variableSchema
+  },
+  [DebugMessageType.SET_DEBUG_VARIABLE]: {
+    data: setVariableSchema,
+    returns: variableSchema
+  },
+  [DebugMessageType.START_CHILD_DEBUG_SESSION]: {
+    data: startChildSchema,
+    returns: nothingSchema
   },
   [DebugMessageType.DEBUG_OUTPUT]: {
     data: outputSchema,

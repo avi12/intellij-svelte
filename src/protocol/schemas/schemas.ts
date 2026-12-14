@@ -14,15 +14,20 @@ import { WORKSPACE_SCHEMAS } from "#src/protocol/areas/editor/workspace.js";
 import { BEFORE_RUN_SCHEMAS } from "#src/protocol/areas/execution/before-run.js";
 import { CONSOLE_LINKS_SCHEMAS } from "#src/protocol/areas/execution/console-links.js";
 import { DEBUG_SCHEMAS } from "#src/protocol/areas/execution/debug.js";
+import { RUN_ANYTHING_SCHEMAS } from "#src/protocol/areas/execution/run-anything.js";
 import { RUN_SCHEMAS } from "#src/protocol/areas/execution/run.js";
+import { SERVICES_SCHEMAS } from "#src/protocol/areas/execution/services.js";
+import { TEST_FILES_SCHEMAS } from "#src/protocol/areas/execution/test-files.js";
 import { TESTING_SCHEMAS } from "#src/protocol/areas/execution/testing.js";
 import { COMPLETION_SCHEMAS } from "#src/protocol/areas/language/completion/completion.js";
+import { FIXES_SCHEMAS } from "#src/protocol/areas/language/completion/fixes.js";
 import { INLINE_COMPLETION_SCHEMAS } from "#src/protocol/areas/language/completion/inline-completion.js";
 import { INTENTIONS_SCHEMAS } from "#src/protocol/areas/language/completion/intentions.js";
 import { SIGNATURE_HELP_SCHEMAS } from "#src/protocol/areas/language/completion/signature-help.js";
 import { TYPING_SCHEMAS } from "#src/protocol/areas/language/completion/typing.js";
 import { FILE_ICONS_SCHEMAS } from "#src/protocol/areas/language/document/file-icons.js";
 import { PROVIDERS_SCHEMAS } from "#src/protocol/areas/language/document/providers.js";
+import { EDITOR_ACTIONS_SCHEMAS } from "#src/protocol/areas/language/editing/editor-actions.js";
 import { FORMATTER_SCHEMAS } from "#src/protocol/areas/language/editing/formatter.js";
 import { POSTFIX_SCHEMAS } from "#src/protocol/areas/language/editing/postfix.js";
 import { REFACTORING_SCHEMAS } from "#src/protocol/areas/language/editing/refactoring.js";
@@ -32,10 +37,12 @@ import { CODE_VISION_SCHEMAS } from "#src/protocol/areas/language/insight/code-v
 import { COLORS_SCHEMAS } from "#src/protocol/areas/language/insight/colors.js";
 import { DIAGNOSTICS_SCHEMAS } from "#src/protocol/areas/language/insight/diagnostics.js";
 import { HIERARCHY_SCHEMAS } from "#src/protocol/areas/language/insight/hierarchy.js";
+import { HIGHLIGHTING_SCHEMAS } from "#src/protocol/areas/language/insight/highlighting.js";
 import { HOVER_SCHEMAS } from "#src/protocol/areas/language/insight/hover.js";
 import { INLAYS_SCHEMAS } from "#src/protocol/areas/language/insight/inlays.js";
 import { PREVIEWS_SCHEMAS } from "#src/protocol/areas/language/insight/previews.js";
 import { REFERENCES_SCHEMAS } from "#src/protocol/areas/language/insight/references.js";
+import { SPELLING_SCHEMAS } from "#src/protocol/areas/language/insight/spelling.js";
 import { DOCUMENT_SYMBOLS_SCHEMAS } from "#src/protocol/areas/navigation/document-symbols.js";
 import { INDEXES_SCHEMAS } from "#src/protocol/areas/navigation/indexes.js";
 import { SEARCH_SCHEMAS } from "#src/protocol/areas/navigation/search.js";
@@ -44,6 +51,7 @@ import { WORKSPACE_SYMBOLS_SCHEMAS } from "#src/protocol/areas/navigation/worksp
 import { AUDIO_SCHEMAS } from "#src/protocol/areas/platform/audio.js";
 import { BRIDGE_SCHEMAS } from "#src/protocol/areas/platform/bridge.js";
 import { CLIPBOARD_SCHEMAS } from "#src/protocol/areas/platform/clipboard.js";
+import { ERROR_REPORTS_SCHEMAS } from "#src/protocol/areas/platform/error-reports.js";
 import { EXTENSIONS_SCHEMAS } from "#src/protocol/areas/platform/extensions.js";
 import { LICENSING_SCHEMAS } from "#src/protocol/areas/platform/licensing.js";
 import { PROPERTIES_SCHEMAS } from "#src/protocol/areas/platform/properties.js";
@@ -110,22 +118,29 @@ export const MESSAGE_SCHEMAS = {
   ...PROPERTIES_SCHEMAS,
   ...TRUST_SCHEMAS,
   ...SECRETS_SCHEMAS,
+  ...ERROR_REPORTS_SCHEMAS,
   ...WORKSPACE_SCHEMAS,
   ...DIAGNOSTICS_SCHEMAS,
+  ...HIGHLIGHTING_SCHEMAS,
   ...INLAYS_SCHEMAS,
   ...PREVIEWS_SCHEMAS,
   ...COMPLETION_SCHEMAS,
   ...INLINE_COMPLETION_SCHEMAS,
   ...HOVER_SCHEMAS,
   ...INTENTIONS_SCHEMAS,
+  ...FIXES_SCHEMAS,
   ...DIFF_SCHEMAS,
   ...BEFORE_RUN_SCHEMAS,
   ...CONSOLE_LINKS_SCHEMAS,
+  ...TEST_FILES_SCHEMAS,
+  ...RUN_ANYTHING_SCHEMAS,
+  ...SERVICES_SCHEMAS,
   ...CODE_VISION_SCHEMAS,
   ...SIGNATURE_HELP_SCHEMAS,
   ...HIERARCHY_SCHEMAS,
   ...TEMPLATE_FUNCTION_SCHEMAS,
   ...REFERENCES_SCHEMAS,
+  ...SPELLING_SCHEMAS,
   ...TYPING_SCHEMAS,
   ...FILE_ICONS_SCHEMAS,
   ...PROVIDERS_SCHEMAS,
@@ -141,6 +156,7 @@ export const MESSAGE_SCHEMAS = {
   ...BUILD_SYSTEM_SCHEMAS,
   ...LOG_COLUMN_SCHEMAS,
   ...FORMATTER_SCHEMAS,
+  ...EDITOR_ACTIONS_SCHEMAS,
   ...FOLDING_SCHEMAS,
   ...LINE_MARKERS_SCHEMAS,
   ...GUTTER_SCHEMAS,

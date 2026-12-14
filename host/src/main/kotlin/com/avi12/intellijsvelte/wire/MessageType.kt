@@ -7,7 +7,7 @@ package com.avi12.intellijsvelte.wire
  * `<Area>Message` objects in `wire/web/WebMessages.kt`.
  */
 internal object MessageType {
-  const val PROTOCOL_VERSION = 46
+  const val PROTOCOL_VERSION = 47
 
   const val HELLO = "hello"
   const val THEME_CHANGED = "themeChanged"
@@ -41,6 +41,7 @@ internal object MessageType {
 
   const val SHOW_MESSAGE = "showMessage"
   const val SHOW_INPUT = "showInput"
+  const val SHOW_QUICK_PICK = "showQuickPick"
 
   const val OPEN_FILE = "openFile"
   const val READ_EDITOR = "readEditor"
@@ -82,6 +83,8 @@ internal object MessageType {
   const val READ_SECRET = "readSecret"
   const val WRITE_SECRET = "writeSecret"
 
+  const val SUBMIT_ERROR_REPORT = "submitErrorReport"
+
   const val LIST_FONTS = "listFonts"
   const val READ_THEME_COLORS = "readThemeColors"
   const val RESOLVE_REFERENCES = "resolveReferences"
@@ -89,6 +92,8 @@ internal object MessageType {
   const val OPEN_IN_BROWSER = "openInBrowser"
 
   const val DIAGNOSE = "diagnose"
+
+  const val HIGHLIGHTING = "highlighting"
 
   const val INLAYS = "inlays"
 
@@ -102,6 +107,8 @@ internal object MessageType {
 
   const val INTENTIONS = "intentions"
 
+  const val FIX_COMMAND = "fixCommand"
+
   const val SHOW_DIFF = "showDiff"
   const val SHOW_MERGE = "showMerge"
 
@@ -109,6 +116,15 @@ internal object MessageType {
 
   const val CONSOLE_LINKS = "consoleLinks"
   const val CONSOLE_LINK_CLICK = "consoleLinkClick"
+
+  const val RELATED_TEST_FILES = "relatedTestFiles"
+  const val CREATE_TEST = "createTest"
+
+  const val RUN_ANYTHING_SUGGEST = "runAnythingSuggest"
+  const val RUN_ANYTHING_RUN = "runAnythingRun"
+
+  const val SERVICE_ITEMS = "serviceItems"
+  const val SERVICE_OPEN = "serviceOpen"
 
   const val CODE_VISION = "codeVision"
   const val CODE_VISION_CLICK = "codeVisionClick"
@@ -120,6 +136,8 @@ internal object MessageType {
   const val TEMPLATE_FUNCTION = "templateFunction"
 
   const val REFERENCES = "references"
+
+  const val SPELLING_RANGES = "spellingRanges"
 
   const val REFRESH_PROVIDERS = "refreshProviders"
 
@@ -186,6 +204,9 @@ internal object MessageType {
 
   const val FORMAT_DOCUMENT = "formatDocument"
 
+  const val EDITOR_RANGES = "editorRanges"
+  const val EDITOR_ACTION = "editorAction"
+
   const val FOLDING_RANGES = "foldingRanges"
 
   const val LINE_MARKERS = "lineMarkers"
@@ -221,6 +242,7 @@ internal object MessageType {
 
   const val BEFORE_CHECKIN = "beforeCheckin"
   const val CHECKIN_FINISHED = "checkinFinished"
+  const val COMMIT_MESSAGE = "commitMessage"
 
   const val GET_LICENSE = "getLicense"
   const val REQUEST_LICENSE = "requestLicense"
@@ -234,6 +256,7 @@ internal object MessageType {
   const val RESET_RUN_EDITOR = "resetRunEditor"
   const val CHANGE_RUN_EDITOR = "changeRunEditor"
   const val RUN_GUTTER = "runGutter"
+  const val READ_COVERAGE = "readCoverage"
 
   const val READ_TEST_OUTPUT = "readTestOutput"
   const val IDE_TEST_STEP = "ideTestStep"
@@ -245,6 +268,8 @@ internal object MessageType {
   const val READ_DEBUG_SCOPES = "readDebugScopes"
   const val READ_DEBUG_VARIABLES = "readDebugVariables"
   const val EVALUATE_IN_DEBUG_SESSION = "evaluateInDebugSession"
+  const val SET_DEBUG_VARIABLE = "setDebugVariable"
+  const val START_CHILD_DEBUG_SESSION = "startChildDebugSession"
   const val DEBUG_OUTPUT = "debugOutput"
   const val DEBUG_STOPPED = "debugStopped"
   const val DEBUG_CONTINUED = "debugContinued"

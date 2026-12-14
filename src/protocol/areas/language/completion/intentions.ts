@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
-import { textEditSchema } from "#src/protocol/areas/editor/documents.js";
+import { fixSchema } from "#src/protocol/areas/language/completion/fixes.js";
+import type { Fix } from "#src/protocol/areas/language/completion/fixes.js";
 import { positionRequestSchema } from "#src/protocol/areas/language/document/language-document.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
@@ -10,20 +11,21 @@ export const IntentionsMessageType = {
   INTENTIONS: "intentions"
 } as const;
 
-const intentionSchema = z.object({
-  title: z.string().min(1),
-  edits: z.array(textEditSchema).min(1)
-});
+/** The intentions available at the caret as the host gets them: the first is the menu entry, the others under it. */
+export const intentionsSchema = z.array(fixSchema);
 
-/** The intentions available at the caret: the first is the menu entry, the others are listed under it. */
-export const intentionsSchema = z.array(intentionSchema);
-
-/** One action of the Alt+Enter menu: a title and the replacements it makes, counted in the text the provider saw. */
-export type Intention = z.infer<typeof intentionSchema>;
+/**
+ * One action of the Alt+Enter menu: a title, the replacements it makes (in this file or others), where the caret goes
+ * after and a `command` to run, as a provider writes it.
+ */
+export type Intention = Fix;
 
 /** What each message of this area carries and what answering it returns. */
 export interface IntentionsProtocolMap {
-  [IntentionsMessageType.INTENTIONS]: ProtocolWithReturn<z.infer<typeof positionRequestSchema>, Intention[]>;
+  [IntentionsMessageType.INTENTIONS]: ProtocolWithReturn<
+    z.infer<typeof positionRequestSchema>,
+    z.infer<typeof intentionsSchema>
+  >;
 }
 
 export const INTENTIONS_SCHEMAS = {

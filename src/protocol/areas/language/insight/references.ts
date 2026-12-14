@@ -21,6 +21,21 @@ export const linkTargetSchema = z.object({
 export type LinkTarget = z.input<typeof linkTargetSchema>;
 
 /**
+ * What following a link means, one IDE navigation each: `declaration` is Ctrl+click and Go to Declaration (and the
+ * only role Find Usages and rename count), `implementation` Go to Implementation, `typeDeclaration` Go to Type
+ * Declaration and `super` Go to Super Method, as LSP's definition, implementation and typeDefinition.
+ */
+export const ReferenceRole = {
+  DECLARATION: "declaration",
+  IMPLEMENTATION: "implementation",
+  TYPE_DECLARATION: "typeDeclaration",
+  SUPER: "super"
+} as const;
+
+/** One of `ReferenceRole`'s values. */
+export type ReferenceRole = (typeof ReferenceRole)[keyof typeof ReferenceRole];
+
+/**
  * A stretch of the document that names something elsewhere: the file it is
  * in and, when it is a part of that file, where. A target with no range is
  * the file itself.
@@ -28,7 +43,11 @@ export type LinkTarget = z.input<typeof linkTargetSchema>;
 const referenceSchema = textRangeSchema.extend({
   target: linkTargetSchema,
   /** Renaming the target replaces `start..end` with the new name; for a link whose whole range is that name. */
-  canRename: z.boolean().default(false)
+  canRename: z.boolean().default(false),
+  /** Which navigation follows the link; several links of different roles may cover the same text. */
+  role: z.enum(ReferenceRole).default(ReferenceRole.DECLARATION),
+  /** The group Find Usages lists a `declaration` link under, such as "Import" or "Call"; the IDE's own when left out. */
+  usageType: z.string().min(1).optional()
 });
 
 /** Every link a provider found in a document. */

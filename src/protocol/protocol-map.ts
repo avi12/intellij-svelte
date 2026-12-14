@@ -14,15 +14,20 @@ import type { WorkspaceProtocolMap } from "./areas/editor/workspace.ts";
 import type { BeforeRunProtocolMap } from "./areas/execution/before-run.ts";
 import type { ConsoleLinksProtocolMap } from "./areas/execution/console-links.ts";
 import type { DebugProtocolMap } from "./areas/execution/debug.ts";
+import type { RunAnythingProtocolMap } from "./areas/execution/run-anything.ts";
 import type { RunProtocolMap } from "./areas/execution/run.ts";
+import type { ServicesProtocolMap } from "./areas/execution/services.ts";
+import type { TestFilesProtocolMap } from "./areas/execution/test-files.ts";
 import type { TestingProtocolMap } from "./areas/execution/testing.ts";
 import type { CompletionProtocolMap } from "./areas/language/completion/completion.ts";
+import type { FixesProtocolMap } from "./areas/language/completion/fixes.ts";
 import type { InlineCompletionProtocolMap } from "./areas/language/completion/inline-completion.ts";
 import type { IntentionsProtocolMap } from "./areas/language/completion/intentions.ts";
 import type { SignatureHelpProtocolMap } from "./areas/language/completion/signature-help.ts";
 import type { TypingProtocolMap } from "./areas/language/completion/typing.ts";
 import type { FileIconsProtocolMap } from "./areas/language/document/file-icons.ts";
 import type { ProvidersProtocolMap } from "./areas/language/document/providers.ts";
+import type { EditorActionsProtocolMap } from "./areas/language/editing/editor-actions.ts";
 import type { FormatterProtocolMap } from "./areas/language/editing/formatter.ts";
 import type { PostfixProtocolMap } from "./areas/language/editing/postfix.ts";
 import type { RefactoringProtocolMap } from "./areas/language/editing/refactoring.ts";
@@ -32,10 +37,12 @@ import type { CodeVisionProtocolMap } from "./areas/language/insight/code-vision
 import type { ColorsProtocolMap } from "./areas/language/insight/colors.ts";
 import type { DiagnosticsProtocolMap } from "./areas/language/insight/diagnostics.ts";
 import type { HierarchyProtocolMap } from "./areas/language/insight/hierarchy.ts";
+import type { HighlightingProtocolMap } from "./areas/language/insight/highlighting.ts";
 import type { HoverProtocolMap } from "./areas/language/insight/hover.ts";
 import type { InlaysProtocolMap } from "./areas/language/insight/inlays.ts";
 import type { PreviewsProtocolMap } from "./areas/language/insight/previews.ts";
 import type { ReferencesProtocolMap } from "./areas/language/insight/references.ts";
+import type { SpellingProtocolMap } from "./areas/language/insight/spelling.ts";
 import type { DocumentSymbolsProtocolMap } from "./areas/navigation/document-symbols.ts";
 import type { IndexesProtocolMap } from "./areas/navigation/indexes.ts";
 import type { SearchProtocolMap } from "./areas/navigation/search.ts";
@@ -44,6 +51,7 @@ import type { WorkspaceSymbolsProtocolMap } from "./areas/navigation/workspace-s
 import type { AudioProtocolMap } from "./areas/platform/audio.ts";
 import type { BridgeProtocolMap } from "./areas/platform/bridge.ts";
 import type { ClipboardProtocolMap } from "./areas/platform/clipboard.ts";
+import type { ErrorReportsProtocolMap } from "./areas/platform/error-reports.ts";
 import type { ExtensionsProtocolMap } from "./areas/platform/extensions.ts";
 import type { LicensingProtocolMap } from "./areas/platform/licensing.ts";
 import type { PropertiesProtocolMap } from "./areas/platform/properties.ts";
@@ -110,22 +118,29 @@ export interface IdeProtocolMap
     PropertiesProtocolMap,
     TrustProtocolMap,
     SecretsProtocolMap,
+    ErrorReportsProtocolMap,
     WorkspaceProtocolMap,
     DiagnosticsProtocolMap,
+    HighlightingProtocolMap,
     InlaysProtocolMap,
     PreviewsProtocolMap,
     CompletionProtocolMap,
     InlineCompletionProtocolMap,
     HoverProtocolMap,
     IntentionsProtocolMap,
+    FixesProtocolMap,
     DiffProtocolMap,
     BeforeRunProtocolMap,
     ConsoleLinksProtocolMap,
+    TestFilesProtocolMap,
+    RunAnythingProtocolMap,
+    ServicesProtocolMap,
     CodeVisionProtocolMap,
     SignatureHelpProtocolMap,
     HierarchyProtocolMap,
     TemplateFunctionProtocolMap,
     ReferencesProtocolMap,
+    SpellingProtocolMap,
     ProvidersProtocolMap,
     BridgeProtocolMap,
     ExtensionsProtocolMap,
@@ -140,6 +155,7 @@ export interface IdeProtocolMap
     LogColumnProtocolMap,
     VcsProtocolMap,
     FormatterProtocolMap,
+    EditorActionsProtocolMap,
     FoldingProtocolMap,
     LineMarkersProtocolMap,
     GutterProtocolMap,

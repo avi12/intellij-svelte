@@ -19,8 +19,8 @@ const treeNodeSchema = z.object({
 /** A file or folder of the project view: what the `run` of a tree decorator is given. */
 export type TreeNode = z.infer<typeof treeNodeSchema>;
 
-/** How a node looks, shared by a decoration of a file and by a node of your own. */
-const lookShape = {
+/** How a node looks, shared by a decoration of a file, a node of your own and an item of the Services view. */
+export const treeLookShape = {
   /** A short text after the name. */
   badge: z.string().min(1).optional(),
   /** The colour of the badge: `#rrggbb` or `#rrggbbaa`. */
@@ -33,7 +33,7 @@ const lookShape = {
 };
 
 export const treeDecorationSchema = z.strictObject({
-  ...lookShape,
+  ...treeLookShape,
   /** Leaves the file or folder out of the project view. */
   isHidden: z.boolean().optional()
 });
@@ -41,7 +41,8 @@ export const treeDecorationSchema = z.strictObject({
 /** How one file or folder looks in the project view; what is left out stays as the IDE has it. */
 export type TreeDecoration = z.infer<typeof treeDecorationSchema>;
 
-type TreeLook = Omit<TreeDecoration, "isHidden">;
+/** How a node looks: a badge after its name, the badge's colour, a tooltip and an icon. */
+export type TreeLook = Omit<TreeDecoration, "isHidden">;
 
 /**
  * A node put under a file or folder: `{ path }` alone is that file or folder itself, moved here when it stood beside
@@ -61,7 +62,7 @@ export type TreeItem =
 export const treeItemSchema: z.ZodType<TreeItem> = z.lazy(() =>
   z.union([
     z.strictObject({
-      ...lookShape,
+      ...treeLookShape,
       /** Unique among the nodes beside it. */
       label: z.string().min(1),
       path: z.string().min(1).optional(),

@@ -12,6 +12,7 @@ export const ProvidersMessageType = {
 /** The language-feature kinds a refresh may name: the ones the host asks about a document. */
 export const ProviderKind = {
   DIAGNOSTICS: "diagnostics",
+  HIGHLIGHTING: "highlighting",
   INLAYS: "inlays",
   PREVIEWS: "previews",
   COMPLETION: "completion",
@@ -30,7 +31,11 @@ export const ProviderKind = {
   VCS: "vcs",
   ICONS: "icons",
   CODE_VISION: "codeVision",
-  CONSOLE_LINKS: "consoleLinks"
+  CONSOLE_LINKS: "consoleLinks",
+  SPELLING: "spelling",
+  TESTS: "tests",
+  RUN_ANYTHING: "runAnything",
+  SERVICES: "services"
 } as const;
 
 /** One of `ProviderKind`'s values. */

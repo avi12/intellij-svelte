@@ -32,14 +32,23 @@ const documentSchema = z
   })
   .nullable();
 
-/** One replacement; offsets count UTF-16 code units, as a JavaScript string's indexes do. */
-export const textEditSchema = z
-  .object({
-    start: nonNegativeSchema,
-    end: nonNegativeSchema,
-    text: z.string()
-  })
-  .refine(({ start, end }) => start <= end, "an edit ends at or after its start");
+/** The members of one replacement; offsets count UTF-16 code units, as a JavaScript string's indexes do. */
+export const textEditFields = {
+  start: nonNegativeSchema,
+  end: nonNegativeSchema,
+  text: z.string()
+};
+
+/** Whether an edit's range is the right way round, for every schema built on `textEditFields`. */
+export function isOrderedEdit({ start, end }: { start: number; end: number }) {
+  return start <= end;
+}
+
+/** The message for an edit that ends before its start. */
+export const UNORDERED_EDIT = "an edit ends at or after its start";
+
+/** One replacement, its range the right way round. */
+export const textEditSchema = z.object(textEditFields).refine(isOrderedEdit, UNORDERED_EDIT);
 
 /** Replacements of one file, every offset counted in the text before any of them. */
 const applyEditsSchema = z.object({

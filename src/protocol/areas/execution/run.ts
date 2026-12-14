@@ -7,7 +7,8 @@ import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 /**
  * Run configurations: the host asks the app what to execute (`runCommand`) and what a file offers
  * (`produceRunConfiguration`), and the settings editor of a configuration is a surface whose options the app reads
- * (`readRunEditor`), changes (`changeRunEditor`) and hears reset (`resetRunEditor`).
+ * (`readRunEditor`), changes (`changeRunEditor`) and hears reset (`resetRunEditor`). A coverage run's LCOV report is
+ * read by the app (`readCoverage`) for the IDE's Coverage tool window.
  */
 export const RunMessageType = {
   RUN_COMMAND: "runCommand",
@@ -15,7 +16,8 @@ export const RunMessageType = {
   READ_RUN_EDITOR: "readRunEditor",
   RESET_RUN_EDITOR: "resetRunEditor",
   CHANGE_RUN_EDITOR: "changeRunEditor",
-  RUN_GUTTER: "runGutter"
+  RUN_GUTTER: "runGutter",
+  READ_COVERAGE: "readCoverage"
 } as const;
 
 /** What the surface of a run configuration's editor is named with, before its run type and number. */
@@ -37,7 +39,36 @@ const runRequestSchema = z.object({
   options: runOptionsSchema,
   projectPath: z.string().nullable(),
   /** The suites and name of each test to run again; left out for a plain run. */
-  failed: z.array(z.array(z.string())).optional()
+  failed: z.array(z.array(z.string())).optional(),
+  /** A run of "Run with Coverage": the answer names the LCOV report the run writes. */
+  isCoverage: z.boolean().optional()
+});
+
+/** An LCOV report to read for the IDE's Coverage tool window; a relative file in it is the project folder's. */
+const readCoverageSchema = z.object({
+  path: z.string().min(1),
+  projectPath: z.string().nullable()
+});
+
+/** The measured files of a report: absolute paths, lines counted from zero. */
+const coverageSchema = z.object({
+  files: z.array(
+    z.object({
+      path: z.string().min(1),
+      lines: z.array(
+        z.object({
+          line: z.int().nonnegative(),
+          hits: z.int().nonnegative(),
+          isPartial: z.boolean().optional()
+        })
+      )
+    })
+  )
+});
+
+/** What the host starts, and for a coverage run the absolute path of the LCOV report it reads once the run ends. */
+const runAnswerSchema = runCommandSchema.extend({
+  coverageReport: z.string().min(1).optional()
 });
 
 const produceRequestSchema = z.object({
@@ -94,7 +125,7 @@ const runEditorChangeSchema = z.object({
 });
 
 type RunRequest = z.infer<typeof runRequestSchema>;
-type WireRunCommand = z.infer<typeof runCommandSchema>;
+type WireRunCommand = z.infer<typeof runAnswerSchema>;
 type ProduceRequest = z.infer<typeof produceRequestSchema>;
 type Produced = z.infer<typeof producedSchema>;
 type GutterRequest = z.infer<typeof gutterRequestSchema>;
@@ -111,12 +142,16 @@ export interface RunProtocolMap {
   [RunMessageType.RESET_RUN_EDITOR]: ProtocolWithReturn<RunEditorReset, void>;
   [RunMessageType.CHANGE_RUN_EDITOR]: ProtocolWithReturn<RunEditorChange, void>;
   [RunMessageType.RUN_GUTTER]: ProtocolWithReturn<GutterRequest, Gutter>;
+  [RunMessageType.READ_COVERAGE]: ProtocolWithReturn<
+    z.infer<typeof readCoverageSchema>,
+    z.infer<typeof coverageSchema>
+  >;
 }
 
 export const RUN_SCHEMAS = {
   [RunMessageType.RUN_COMMAND]: {
     data: runRequestSchema,
-    returns: runCommandSchema
+    returns: runAnswerSchema
   },
   [RunMessageType.PRODUCE_RUN_CONFIGURATION]: {
     data: produceRequestSchema,
@@ -137,5 +172,9 @@ export const RUN_SCHEMAS = {
   [RunMessageType.RUN_GUTTER]: {
     data: gutterRequestSchema,
     returns: gutterSchema
+  },
+  [RunMessageType.READ_COVERAGE]: {
+    data: readCoverageSchema,
+    returns: coverageSchema
   }
 } as const satisfies Record<keyof RunProtocolMap, MessageSchemas>;
