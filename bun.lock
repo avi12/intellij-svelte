@@ -26,7 +26,7 @@
         "oxc-parser": "^0.162.0",
         "oxfmt": "^0.81.0",
         "oxlint": "1.96.0",
-        "pade-ide-bridge": "file:../pade/packages/ide-bridge-client",
+        "pade-ide-bridge": "github:avi12/pade#ide-bridge-client-v0.1.0",
         "postcss": "^8.5.34",
         "postcss-html": "^2.0.1",
         "simple-git-hooks": "^2.14.0",
@@ -765,7 +765,7 @@
 
     "p-locate": ["p-locate@5.0.0", "", { "dependencies": { "p-limit": "^3.0.2" } }, "sha512-LaNjtRWUBY++zB5nE/NwcaoMylSPk+S+ZHNB1TzdbMJMny6dynpAGt7X/tl/QYq3TIeE6nxHppbo2LGymrG5Pw=="],
 
-    "pade-ide-bridge": ["pade-ide-bridge@file:../pade/packages/ide-bridge-client", { "dependencies": { "zod": "^4.6.7" }, "hasInstallScript": true }],
+    "pade-ide-bridge": ["pade-ide-bridge@github:avi12/pade#242c2e1", { "dependencies": { "zod": "^4.6.7" } }, "avi12-pade-242c2e1", "sha512-efHKPJyqfO4OdD8OBr18AT77Vqjvz2KuCp9ImyJqt4jC52+JPwUSqYSM3r4Zk8sd71ky3gzwIlWQ6BcmDDNjmQ=="],
 
     "parent-module": ["parent-module@1.0.1", "", { "dependencies": { "callsites": "^3.0.0" } }, "sha512-GQ2EWRpQV8/o+Aw8YqtfZZPfNRWZYkbidE9k5rpl/hC3vtHHBfGm2Ifi6qWV+coDGkrUKZAxE3Lot5kcsRlh+g=="],
 

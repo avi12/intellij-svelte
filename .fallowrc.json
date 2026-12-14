@@ -77,7 +77,7 @@
   // lint-config/stylelint names postcss-html as its syntax.
   // The Gradle wrapper in host/, which host:check runs from that folder
   "ignoreBinaries": ["gradlew"],
-  // pade-ide-bridge is a file dependency the build copies into dist (scripts/pack/build.ts), so it never installs
+  // pade-ide-bridge is a dev dependency (a tag of avi12/pade) the build copies into dist (scripts/pack/build.ts), so it never installs
   "ignoreDependencies": [
     // svelte-fw-migrate's own dependencies: its folder has no install, so they resolve from this one
     "magic-string",
