@@ -93,3 +93,33 @@ test("a font shorthand and a family list draw the sample in the font", () => {
     /font-family="Consolas, monospace"/u
   );
 });
+
+// A picture with its generated ids blanked, so two drawings of one value compare equal
+function withoutIds(svg: string | undefined) {
+  return svg?.replaceAll(/[a-z]+\d+(?=[")])/gu, "id");
+}
+
+test("valuePicture draws at a scale, the same picture in a larger box, and unchanged without one", () => {
+  const options = {
+    property: "box-shadow",
+    value: "2px 2px 4px red"
+  };
+  const plain = valuePicture(options);
+  assert.match(plain ?? "", /width="64" height="40" viewBox="0 0 64 40"/u);
+  assert.equal(
+    withoutIds(
+      valuePicture({
+        ...options,
+        scale: 1
+      })
+    ),
+    withoutIds(plain)
+  );
+  assert.match(
+    valuePicture({
+      ...options,
+      scale: 2
+    }) ?? "",
+    /width="128" height="80" viewBox="0 0 64 40"/u
+  );
+});

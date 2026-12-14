@@ -18,8 +18,11 @@ export function nextId(prefix: string) {
   return `${prefix}${counter}`;
 }
 
-/** The picture as a complete SVG document over a checkerboard, which shows how transparent a paint is. */
-export function svgOf({ defs = "", body }: Picture) {
+/**
+ * The picture as a complete SVG document over a checkerboard, which shows how transparent a paint is, drawn `scale`
+ * times its size (1 when left out); the view box stays, so the drawing and its text grow together.
+ */
+export function svgOf({ defs = "", body, scale = 1 }: Picture & { scale?: number | undefined }) {
   const checker = `<pattern id="c" width="${SWATCH * 2}" height="${SWATCH * 2}" patternUnits="userSpaceOnUse"><rect width="${SWATCH * 2}" height="${SWATCH * 2}" fill="#ffffff"/><rect width="${SWATCH}" height="${SWATCH}" fill="#d0d0d0"/><rect x="${SWATCH}" y="${SWATCH}" width="${SWATCH}" height="${SWATCH}" fill="#d0d0d0"/></pattern>`;
-  return `<svg xmlns="${NAMESPACE}" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}"><defs>${checker}${defs}</defs><rect width="${WIDTH}" height="${HEIGHT}" fill="url(#c)"/>${body}<rect x=".5" y=".5" width="${WIDTH - 1}" height="${HEIGHT - 1}" ${FRAME}/></svg>`;
+  return `<svg xmlns="${NAMESPACE}" width="${WIDTH * scale}" height="${HEIGHT * scale}" viewBox="0 0 ${WIDTH} ${HEIGHT}"><defs>${checker}${defs}</defs><rect width="${WIDTH}" height="${HEIGHT}" fill="url(#c)"/>${body}<rect x=".5" y=".5" width="${WIDTH - 1}" height="${HEIGHT - 1}" ${FRAME}/></svg>`;
 }

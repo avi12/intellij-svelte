@@ -70,14 +70,20 @@ function pictureOf({ property, value, calls }: { property: string; value: string
  *
  * @example
  * valuePicture({ property: "background", value: "linear-gradient(90deg, red, blue)" }); // "<svg ...>"
- * @param options - The `property` name and the `value` text as written.
+ * @param options - The `property` name, the `value` text as written, and the `scale` the picture is drawn at (1 when
+ *   left out: 64 by 40; the drawing and its text scale together).
  * @returns The SVG text, or undefined when the value has nothing to draw.
  */
-export function valuePicture({ property, value }: { property: string; value: string }) {
+export function valuePicture({ property, value, scale }: { property: string; value: string; scale?: number }) {
   const picture = pictureOf({
     property: property.toLowerCase(),
     value,
     calls: functionsOf(value)
   });
-  return picture === undefined ? undefined : svgOf(picture);
+  return picture === undefined
+    ? undefined
+    : svgOf({
+        ...picture,
+        scale
+      });
 }
