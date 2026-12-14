@@ -33,6 +33,7 @@
     "**/yarn.lock",
     "**/bun.lock",
     "**/fixtures/**",
+    "src/css/custom-properties/generated/**",
     "src/extensions/generated/**",
     "src/theme/generated/**"
   ]

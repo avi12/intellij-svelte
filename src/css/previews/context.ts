@@ -26,6 +26,8 @@ export function isInStyle({ before, path }: { before: string; path: string }) {
 /** The property whose value the caret is in, the word typed so far, and the range a chosen value replaces. */
 interface CssValueSite {
   property: string;
+  /** Where the declaration's value starts, just after the colon. */
+  valueStart: number;
   replaceStart: number;
   replaceEnd: number;
 }
@@ -51,6 +53,7 @@ export function cssValueSite({ text, path, offset }: { text: string; path: strin
   const typed = TYPED_WORD.exec(value)?.[0] ?? "";
   return {
     property: property.toLowerCase(),
+    valueStart: offset - value.length,
     replaceStart: offset - typed.length,
     replaceEnd: offset + (WORD_AFTER.exec(text.slice(offset))?.[0].length ?? 0)
   } satisfies CssValueSite;

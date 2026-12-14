@@ -137,6 +137,7 @@
       "files": [
         "src/app/features/execution/dap/connection.ts",
         "src/app/features/execution/dap/inline.ts",
+        "src/app/features/execution/dap/reverse.test.ts",
         "examples/runner-mini/public/steps-adapter.mjs"
       ],
       "rules": { "naming/convention": "off" }
@@ -287,6 +288,7 @@
     ".intellij-svelte/**",
     ".verify/**",
     "src/bridge/generated/**",
+    "src/css/custom-properties/generated/**",
     "src/extensions/generated/**",
     "src/theme/generated/**",
     // What the showcases are run on, with the mistakes they point out on purpose
