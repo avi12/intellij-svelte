@@ -83,33 +83,160 @@ function addPath({ tree, path, text }: { tree: Tree; path: readonly string[]; te
   });
 }
 
-/** The `key: value` list of a tree, nested trees as object literals */
+/** The `key: value` entries of a tree, nested trees as one-line object literals */
 function printEntries(tree: Tree) {
-  return Object.entries(tree)
-    .map(([key, child]) => {
-      const text: string = typeof child === "string" ? child : `{ ${printEntries(child)} }`;
-      return `${key}: ${text}`;
-    })
-    .join(", ");
+  return Object.entries(tree).map(([key, child]) => {
+    const text: string = typeof child === "string" ? child : `{ ${printEntries(child).join(", ")} }`;
+    return `${key}: ${text}`;
+  });
 }
 
-/** Removes the moved properties of the options object, with the comma that joined each to its neighbour */
-function removeProperties({ unit, object, moved }: { unit: Unit; object: AstNode; moved: ReadonlySet<AstNode> }) {
-  const siblings = propertiesOf(object);
-  const lastKept = siblings.findLast(property => !moved.has(property));
-  for (const [index, property] of siblings.entries()) {
-    const next = siblings[index + 1];
-    if (!moved.has(property)) {
-      continue;
+const NEWLINE = "\n";
+const COMMA = ",";
+
+/** The whitespace before a property when it starts its line, else undefined */
+function lineIndent({ text, offset }: { text: string; offset: number }) {
+  const lineStart = text.lastIndexOf(NEWLINE, offset - 1) + 1;
+  const before = text.slice(lineStart, offset);
+  return /^[ \t]*$/u.test(before) ? before : undefined;
+}
+
+/** What joins two entries written beside a property: a new line at its indent when it starts its line */
+function entrySeparator({ text, offset }: { text: string; offset: number }) {
+  const indent = lineIndent({
+    text,
+    offset
+  });
+  return indent === undefined ? `${COMMA} ` : `${COMMA}${NEWLINE}${indent}`;
+}
+
+/** The offset just past the comma that follows a node, if only whitespace sits between them */
+function commaAfter({ text, offset }: { text: string; offset: number }) {
+  const match = /^\s*,/u.exec(text.slice(offset));
+  return match ? offset + match[0].length : undefined;
+}
+
+/** The offset past the end of a property's line (its comma and newline), when nothing else is on that line */
+function lineEndAfter({ text, offset }: { text: string; offset: number }) {
+  const match = /^[ \t]*,?[ \t]*\r?\n/u.exec(text.slice(offset));
+  return match ? offset + match[0].length : undefined;
+}
+
+/**
+ * Removes one moved property: its whole line when it sits alone on one (and the comma before it when it was the
+ * last property, so no trailing comma appears), else the comma that joined it to its neighbour
+ */
+function removeProperty({
+  unit,
+  property,
+  previousKept,
+  next
+}: {
+  unit: Unit;
+  property: AstNode;
+  previousKept: AstNode | undefined;
+  next: AstNode | undefined;
+}) {
+  const { text } = unit;
+  const indent = lineIndent({
+    text,
+    offset: property.start
+  });
+  const lineEnd = lineEndAfter({
+    text,
+    offset: property.end
+  });
+  if (indent !== undefined && lineEnd !== undefined) {
+    unit.magic.remove(property.start - indent.length, lineEnd);
+    const isLastWithoutComma =
+      !next &&
+      commaAfter({
+        text,
+        offset: property.end
+      }) === undefined;
+    const previousComma =
+      isLastWithoutComma && previousKept
+        ? commaAfter({
+            text,
+            offset: previousKept.end
+          })
+        : undefined;
+    if (previousKept && previousComma !== undefined) {
+      unit.magic.remove(previousKept.end, previousComma);
     }
 
-    if (next) {
-      unit.magic.remove(property.start, next.start);
-      continue;
-    }
-
-    unit.magic.remove(lastKept?.end ?? property.start, property.end);
+    return;
   }
+
+  if (next) {
+    unit.magic.remove(property.start, next.start);
+    return;
+  }
+
+  unit.magic.remove(previousKept?.end ?? property.start, property.end);
+}
+
+/**
+ * Writes the options object's moved properties: the first one is overwritten in place by the new top-level
+ * entries (so its separators and line stay), the others are removed with their separator and line
+ */
+function rewriteOptions({
+  unit,
+  object,
+  moved,
+  entries
+}: {
+  unit: Unit;
+  object: AstNode;
+  moved: readonly AstNode[];
+  entries: readonly string[];
+}) {
+  const [first] = moved;
+  const overwritten = entries.length > 0 ? first : undefined;
+  const removed = new Set(moved.filter(property => property !== overwritten));
+  const siblings = propertiesOf(object);
+  for (const [index, property] of siblings.entries()) {
+    if (!removed.has(property)) {
+      continue;
+    }
+
+    removeProperty({
+      unit,
+      property,
+      previousKept: siblings.slice(0, index).findLast(sibling => !removed.has(sibling)),
+      next: siblings[index + 1]
+    });
+  }
+
+  if (!overwritten) {
+    return;
+  }
+
+  unit.magic.overwrite(
+    overwritten.start,
+    overwritten.end,
+    entries.join(
+      entrySeparator({
+        text: unit.text,
+        offset: overwritten.start
+      })
+    )
+  );
+}
+
+/** Adds entries to an object literal that is not the options object, after its last property */
+function appendEntries({ unit, object, entries }: { unit: Unit; object: AstNode; entries: readonly string[] }) {
+  const last = propertiesOf(object).at(-1);
+  if (!last) {
+    unit.magic.appendLeft(object.start + 1, ` ${entries.join(`${COMMA} `)} `);
+    return;
+  }
+
+  const separator = entrySeparator({
+    text: unit.text,
+    offset: last.start
+  });
+  unit.magic.appendLeft(last.end, `${separator}${entries.join(separator)}`);
 }
 
 /**
@@ -199,21 +326,21 @@ export function moveConfigKeys({
     moved.push(property);
   }
 
-  const removed = new Set(moved);
-  removeProperties({
+  rewriteOptions({
     unit,
     object: options,
-    moved: removed
+    moved,
+    entries: printEntries(additions.get(options) ?? {})
   });
   for (const [parent, tree] of additions) {
-    const kept = propertiesOf(parent).filter(property => !removed.has(property));
-    const last = kept.at(-1);
-    const written = printEntries(tree);
-    if (last) {
-      unit.magic.appendLeft(last.end, `, ${written}`);
+    if (parent === options) {
       continue;
     }
 
-    unit.magic.appendLeft(parent.start + 1, ` ${written} `);
+    appendEntries({
+      unit,
+      object: parent,
+      entries: printEntries(tree)
+    });
   }
 }

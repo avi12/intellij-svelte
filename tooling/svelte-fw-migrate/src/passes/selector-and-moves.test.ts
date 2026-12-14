@@ -164,7 +164,35 @@ describe("selector transform and nested config key moves", () => {
     );
     assert.equal(
       read("vscode-svelte.config.ts"),
-      `${CONFIG_IMPORT}\n\nexport default defineConfig({\n  name: "x", dev: { server: { port: 3000 } }, vite: { host: "host.ts" }\n});\n`
+      `${CONFIG_IMPORT}\n\nexport default defineConfig({\n  name: "x",\n  dev: { server: { port: 3000 } },\n  vite: { host: "host.ts" }\n});\n`
+    );
+  });
+
+  it("moves the only key to a dotted path with no stray blank line, idempotently", () => {
+    runOn({
+      "vscode-svelte.config.ts": `${CONFIG_IMPORT}\n\nexport default defineConfig({\n  port: 5174\n});\n`
+    });
+    assert.equal(
+      read("vscode-svelte.config.ts"),
+      `${CONFIG_IMPORT}\n\nexport default defineConfig({\n  dev: { server: { port: 5174 } }\n});\n`
+    );
+    const { changes } = migrate({
+      appDirectory: app,
+      tablePath
+    });
+    assert.deepEqual(
+      changes.filter(({ file }) => file.endsWith("config.ts")),
+      []
+    );
+  });
+
+  it("removes a moved last key's line and the comma before it", () => {
+    runOn({
+      "vscode-svelte.config.ts": `${CONFIG_IMPORT}\n\nexport default defineConfig({\n  dev: { open: true },\n  name: "x",\n  port: 5174\n});\n`
+    });
+    assert.equal(
+      read("vscode-svelte.config.ts"),
+      `${CONFIG_IMPORT}\n\nexport default defineConfig({\n  dev: { open: true, server: { port: 5174 } },\n  name: "x"\n});\n`
     );
   });
 
