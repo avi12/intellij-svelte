@@ -23,7 +23,7 @@ class HostBreadcrumbsCollector(
   private val project: Project
 ) : FileBreadcrumbsCollector() {
   override fun handlesFile(virtualFile: VirtualFile): Boolean =
-    LanguageKind.STRUCTURE.covering(project, virtualFile.name).isNotEmpty()
+    LanguageKind.STRUCTURE.covering(project, virtualFile.path).isNotEmpty()
 
   override fun watchForChanges(
     file: VirtualFile,

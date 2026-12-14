@@ -1,7 +1,7 @@
 package com.avi12.intellijsvelte.debug
 
 import com.avi12.intellijsvelte.debug.model.HostEditorsProvider
-import com.avi12.intellijsvelte.language.FileGlob
+import com.avi12.intellijsvelte.language.FileGlobs
 import com.avi12.intellijsvelte.run.RunSpecHandle
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
@@ -28,7 +28,7 @@ open class HostBreakpointType(
     file: VirtualFile,
     line: Int,
     project: Project
-  ): Boolean = handle.spec.debugFilePatterns.any { FileGlob.of(it).matches(file.name) }
+  ): Boolean = FileGlobs.of(handle.spec.debugFilePatterns).matches(file.path)
 
   override fun createBreakpointProperties(
     file: VirtualFile,

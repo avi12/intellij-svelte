@@ -15,7 +15,7 @@ internal data class ActionFacts(
   val hasEditor: Boolean,
   val hasSelection: Boolean,
   val selectedFileCount: Int,
-  val fileName: String?
+  val filePath: String?
 )
 
 /**
@@ -32,8 +32,8 @@ internal class ActionRule(
     val isEditorRight = hasEditor == null || hasEditor == facts.hasEditor
     val isSelectionRight = hasSelection == null || hasSelection == facts.hasSelection
     val isFileSelectionRight = hasSelectedFiles == null || hasSelectedFiles == (facts.selectedFileCount > 0)
-    val isNameRight = fileGlobs == null || (facts.fileName != null && fileGlobs.matches(facts.fileName))
-    return isEditorRight && isSelectionRight && isFileSelectionRight && isNameRight
+    val isFileRight = fileGlobs == null || (facts.filePath != null && fileGlobs.matches(facts.filePath))
+    return isEditorRight && isSelectionRight && isFileSelectionRight && isFileRight
   }
 
   companion object {

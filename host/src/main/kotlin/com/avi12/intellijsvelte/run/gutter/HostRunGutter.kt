@@ -9,7 +9,7 @@ import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.toJson
-import com.avi12.intellijsvelte.language.FileGlob
+import com.avi12.intellijsvelte.language.FileGlobs
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.language.VersionCache
 import com.avi12.intellijsvelte.language.documents.NodeQuery
@@ -64,7 +64,7 @@ internal class RunGutterAnswers(
     val types =
       ConfigurationType.CONFIGURATION_TYPE_EP.extensionList
         .filterIsInstance<HostConfigurationType>()
-        .filter { type -> type.spec.gutterFilePatterns.any { FileGlob.of(it).matches(file.name) } }
+        .filter { type -> FileGlobs.of(type.spec.gutterFilePatterns).matches(file.path) }
     return types.flatMap { itemsOf(it, file, document) }
   }
 

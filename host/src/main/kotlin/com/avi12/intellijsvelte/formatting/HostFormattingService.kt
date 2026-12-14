@@ -10,6 +10,7 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.language.LanguageKind
+import com.avi12.intellijsvelte.language.coveredPath
 import com.avi12.intellijsvelte.language.documents.DocumentSnapshot
 import com.avi12.intellijsvelte.language.documents.NodeQuery
 import com.avi12.intellijsvelte.language.providers.ProviderSpec
@@ -43,8 +44,10 @@ private fun ProviderSpec.supports(feature: FormattingService.Feature): Boolean {
 
 private fun specFor(
   project: Project,
-  fileName: String
-): ProviderSpec? = LanguageKind.FORMATTER.covering(project, fileName).firstOrNull()
+  path: String
+): ProviderSpec? = LanguageKind.FORMATTER.covering(project, path).firstOrNull()
+
+private fun specFor(file: PsiFile): ProviderSpec? = specFor(file.project, file.coveredPath)
 
 /** One Reformat Code: the app is asked without a thread waiting, and cancelling forgets its answer. */
 private class HostFormattingTask(
@@ -106,16 +109,16 @@ class HostFormattingService : AsyncDocumentFormattingService() {
     file: PsiFile,
     vararg features: FormattingService.Feature
   ): Boolean {
-    val spec = specFor(file.project, file.name) ?: return false
+    val spec = specFor(file) ?: return false
     return features.all { spec.supports(it) }
   }
 
   override fun getImportOptimizers(file: PsiFile): MutableSet<ImportOptimizer> {
-    val spec = specFor(file.project, file.name)?.takeIf { it.supports(FormattingService.Feature.OPTIMIZE_IMPORTS) }
+    val spec = specFor(file)?.takeIf { it.supports(FormattingService.Feature.OPTIMIZE_IMPORTS) }
     return spec?.let { mutableSetOf<ImportOptimizer>(HostImportOptimizer(it)) } ?: mutableSetOf()
   }
 
-  override fun canFormat(file: PsiFile): Boolean = specFor(file.project, file.name) != null
+  override fun canFormat(file: PsiFile): Boolean = specFor(file) != null
 
   override fun getNotificationGroupId(): String = HostSettings.notificationGroup
 
@@ -125,7 +128,7 @@ class HostFormattingService : AsyncDocumentFormattingService() {
     val context = request.context
     val file = context.virtualFile ?: return null
     val project = context.project
-    val spec = specFor(project, file.name) ?: return null
+    val spec = specFor(project, file.path) ?: return null
     val settings = context.codeStyleSettings
     val indent = settings.getIndentOptionsByFile(context.containingFile)
     val extras =

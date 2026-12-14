@@ -18,9 +18,9 @@ class CompletionTriggerHandler : TypedHandlerDelegate() {
     editor: Editor,
     file: PsiFile
   ): Result {
-    val name = file.originalFile.virtualFile?.name ?: return Result.CONTINUE
+    val path = file.originalFile.virtualFile?.path ?: return Result.CONTINUE
     val isTrigger =
-      LanguageKind.COMPLETION.covering(project, name).any { spec ->
+      LanguageKind.COMPLETION.covering(project, path).any { spec ->
         spec.settings
           .member(Field.TRIGGER_CHARACTERS)
           .stringOrNull()

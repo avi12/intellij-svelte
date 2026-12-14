@@ -28,7 +28,7 @@ class HostBannerProvider :
     project: Project,
     file: VirtualFile
   ): Function<in FileEditor, out JComponent?>? {
-    if (LanguageKind.BANNER.covering(project, file.name).isEmpty()) {
+    if (LanguageKind.BANNER.covering(project, file.path).isEmpty()) {
       return null
     }
     val document = FileDocumentManager.getInstance().getDocument(file) ?: return null

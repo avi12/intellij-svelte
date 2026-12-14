@@ -6,6 +6,7 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringsOrEmpty
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.language.LanguageKind
+import com.avi12.intellijsvelte.language.coveredPath
 import com.avi12.intellijsvelte.language.documents.DocumentSnapshot
 import com.avi12.intellijsvelte.language.documents.NodeQuery
 import com.avi12.intellijsvelte.language.providers.ProviderSpec
@@ -33,7 +34,7 @@ internal fun hierarchyFor(
   file: PsiFile,
   kind: HierarchyKind
 ): ProviderSpec? =
-  LanguageKind.HIERARCHY.covering(file.project, file.name).firstOrNull {
+  LanguageKind.HIERARCHY.covering(file.project, file.coveredPath).firstOrNull {
     kind.wireName in it.settings.member(Field.KINDS).stringsOrEmpty()
   }
 

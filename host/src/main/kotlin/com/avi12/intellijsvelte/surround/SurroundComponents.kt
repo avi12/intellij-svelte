@@ -7,6 +7,7 @@ import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.language.LanguageKind
+import com.avi12.intellijsvelte.language.coveredPath
 import com.avi12.intellijsvelte.language.documents.DocumentSnapshot
 import com.avi12.intellijsvelte.language.documents.NodeQuery
 import com.avi12.intellijsvelte.language.providers.ProviderSpec
@@ -33,7 +34,7 @@ internal object SurroundComponents {
     val project = file.project
     val virtualFile = file.virtualFile ?: return emptyList()
     val document = PsiDocumentManager.getInstance(project).getDocument(file) ?: return emptyList()
-    val specs = LanguageKind.SURROUND.covering(project, file.name).filter(::hasComponents)
+    val specs = LanguageKind.SURROUND.covering(project, file.coveredPath).filter(::hasComponents)
     if (specs.isEmpty()) {
       return emptyList()
     }

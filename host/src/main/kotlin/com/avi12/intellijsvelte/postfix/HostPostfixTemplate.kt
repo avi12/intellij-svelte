@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.postfix
 
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.language.LanguageKind
+import com.avi12.intellijsvelte.language.coveredPath
 import com.avi12.intellijsvelte.language.documents.DocumentSnapshot
 import com.avi12.intellijsvelte.language.documents.NodeQuery
 import com.avi12.intellijsvelte.language.providers.ProviderSpec
@@ -55,7 +56,7 @@ internal class HostPostfixTemplate(
     val file = context.containingFile ?: return false
     val isCovered =
       generateSequence(file.language) { it.baseLanguage }.any { it.id in languages } &&
-        spec in LanguageKind.POSTFIX.covering(file.project, file.name)
+        spec in LanguageKind.POSTFIX.covering(file.project, file.coveredPath)
     return isCovered && expressionStart(copyDocument.immutableCharSequence, newOffset) != null
   }
 

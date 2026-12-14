@@ -62,7 +62,7 @@ internal fun refactoringFor(
   file: VirtualFile,
   action: RefactoringAction
 ): ProviderSpec? =
-  LanguageKind.REFACTORING.covering(project, file.name).firstOrNull {
+  LanguageKind.REFACTORING.covering(project, file.path).firstOrNull {
     action.wireName in it.settings.member(Field.ACTIONS).stringsOrEmpty()
   }
 

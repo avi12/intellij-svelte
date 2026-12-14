@@ -18,7 +18,7 @@ class HostCssUsagesProvider : CssClassOrIdReferenceBasedUsagesProvider() {
   override fun acceptElement(candidate: PsiElement): Boolean {
     val psiFile = candidate.containingFile ?: return false
     val file = psiFile.originalFile.virtualFile ?: return false
-    return LanguageKind.REFERENCES.covering(psiFile.project, file.name).isNotEmpty()
+    return LanguageKind.REFERENCES.covering(psiFile.project, file.path).isNotEmpty()
   }
 
   override fun isUsage(

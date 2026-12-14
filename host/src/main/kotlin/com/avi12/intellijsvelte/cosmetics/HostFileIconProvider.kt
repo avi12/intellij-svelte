@@ -24,6 +24,6 @@ class HostFileIconProvider :
     }
     // Made first, so an edit of a static table repaints too
     val computed = project?.service<ComputedIcons>()
-    return CosmeticTables.fileIcons.firstMatch(file.name)?.icon ?: computed?.iconOf(file)
+    return CosmeticTables.fileIcons.firstMatch(file.path)?.icon ?: computed?.iconOf(file)
   }
 }

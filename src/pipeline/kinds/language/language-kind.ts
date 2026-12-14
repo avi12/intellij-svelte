@@ -17,8 +17,8 @@ const LANGUAGE_MODULE = `${PACKAGE_NAME}/language`;
 export const filePatternSchema = z
   .string()
   .regex(
-    /^!?[^/\\]+$/u,
-    "a file pattern matches the name of a file, not its folder: write *.md or *.{ts,js}, not src/**/*.md"
+    /^!?[^/\\][^\\]*$/u,
+    'a file pattern writes "/" between folders and starts with no "/": *.md, src/**/*.ts, !**/node_modules/**'
   )
   .refine(
     pattern => pattern.split("{").length === pattern.split("}").length,
@@ -26,8 +26,10 @@ export const filePatternSchema = z
   );
 
 /**
- * Globs on the file name (`*.svelte`, `*.{ts,js}`, `README.*`); the host asks only about files one of them matches.
- * A pattern that starts with `!` leaves out the files it matches: `["*.{svelte,ts,js}", "!*.d.ts", "!*.svelte.ts"]`.
+ * Globs on the file (`*.svelte`, `*.{ts,js}`, `README.*`); the host asks only about files one of them matches. A
+ * pattern with no `/` matches the file's name; one with a `/` matches the end of its path from a folder on, where `*`
+ * stays within a folder and `**` is any number of folders, as in `src/` `**` `/*.ts`. A pattern that starts with
+ * `!` leaves out the files it matches: `["*.{svelte,ts,js}", "!*.d.ts", "!*.svelte.ts"]`.
  */
 export const filePatternsSchema = z
   .array(filePatternSchema)

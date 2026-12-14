@@ -33,7 +33,7 @@ class HostCompletionContributor : CompletionContributor() {
     position ?: return
     val file = position.file
     val project = parameters.originalFile.project
-    val specs = LanguageKind.COMPLETION.covering(project, file.name)
+    val specs = LanguageKind.COMPLETION.covering(project, file.path)
     if (specs.isEmpty()) {
       return
     }

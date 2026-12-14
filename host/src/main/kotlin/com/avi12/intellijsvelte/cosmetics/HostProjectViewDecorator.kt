@@ -13,7 +13,7 @@ class HostProjectViewDecorator : ProjectViewNodeDecorator {
     if (!CosmeticTables.isActive(node.project)) {
       return
     }
-    val badge = node.virtualFile?.let { CosmeticTables.projectBadges.firstMatch(it.name) } ?: return
+    val badge = node.virtualFile?.let { CosmeticTables.projectBadges.firstMatch(it.path) } ?: return
     data.appendBadge(badge.text, badge.color)
   }
 }

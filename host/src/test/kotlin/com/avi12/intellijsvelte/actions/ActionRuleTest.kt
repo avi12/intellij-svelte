@@ -14,15 +14,15 @@ class ActionRuleTest {
     hasEditor: Boolean = false,
     hasSelection: Boolean = false,
     selectedFileCount: Int = 0,
-    fileName: String? = null
-  ) = ActionFacts(hasEditor, hasSelection, selectedFileCount, fileName)
+    filePath: String? = null
+  ) = ActionFacts(hasEditor, hasSelection, selectedFileCount, filePath)
 
   @Test
   fun `every part given must hold`() {
     val rule = rules.getValue("p.convert")
-    assertEquals(true, rule.allows(facts(hasEditor = true, fileName = "App.svelte")))
-    assertEquals(false, rule.allows(facts(hasEditor = false, fileName = "App.svelte")))
-    assertEquals(false, rule.allows(facts(hasEditor = true, fileName = "app.ts")))
+    assertEquals(true, rule.allows(facts(hasEditor = true, filePath = "/work/App.svelte")))
+    assertEquals(false, rule.allows(facts(hasEditor = false, filePath = "/work/App.svelte")))
+    assertEquals(false, rule.allows(facts(hasEditor = true, filePath = "/work/app.ts")))
     assertEquals(false, rule.allows(facts(hasEditor = true)))
   }
 

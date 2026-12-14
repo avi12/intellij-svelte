@@ -32,7 +32,7 @@ internal class DocumentAnswers<Item>(
     file: VirtualFile,
     document: Document
   ): List<ProviderAnswer<Item>> {
-    val specs = kind.covering(project, file.name)
+    val specs = kind.covering(project, file.path)
     if (specs.isEmpty()) {
       return emptyList()
     }

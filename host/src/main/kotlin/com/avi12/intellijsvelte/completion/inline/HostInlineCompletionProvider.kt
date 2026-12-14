@@ -80,8 +80,8 @@ class HostInlineCompletionProvider : InlineCompletionProvider {
 
   private fun providersFor(editor: Editor): List<ProviderSpec> {
     val project = editor.project ?: return emptyList()
-    val fileName = editor.virtualFile?.name ?: return emptyList()
-    return LanguageKind.INLINE_COMPLETION.covering(project, fileName)
+    val path = editor.virtualFile?.path ?: return emptyList()
+    return LanguageKind.INLINE_COMPLETION.covering(project, path)
   }
 
   private fun debounceOf(spec: ProviderSpec): Long =

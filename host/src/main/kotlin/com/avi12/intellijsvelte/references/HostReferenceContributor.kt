@@ -30,7 +30,7 @@ private object LinkReferenceProvider : PsiReferenceProvider() {
     val psiFile = element.containingFile ?: return PsiReference.EMPTY_ARRAY
     val file = psiFile.originalFile.virtualFile
     val document = psiFile.viewProvider.document
-    val isCovered = file != null && LanguageKind.REFERENCES.covering(psiFile.project, file.name).isNotEmpty()
+    val isCovered = file != null && LanguageKind.REFERENCES.covering(psiFile.project, file.path).isNotEmpty()
     val isUnsupported = !isCovered || document == null
     if (isUnsupported) {
       return PsiReference.EMPTY_ARRAY

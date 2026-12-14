@@ -43,7 +43,7 @@ internal class ComputedIcons(
   /** Any thread, never waits. */
   fun iconOf(file: VirtualFile): Icon? {
     val stamp = Stamp.of(project, LanguageKind.ICONS, file.modificationStamp)
-    return LanguageKind.ICONS.covering(project, file.name).firstNotNullOfOrNull { spec ->
+    return LanguageKind.ICONS.covering(project, file.path).firstNotNullOfOrNull { spec ->
       val key = ProviderKey(file.path, spec.provider)
       IconResolver.fromWire(answers.get(key, stamp, { ask(spec, file) }, ::scheduleRepaint))
     }

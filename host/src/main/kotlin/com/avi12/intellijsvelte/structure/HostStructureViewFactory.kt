@@ -16,7 +16,7 @@ import com.intellij.psi.PsiFile
 class HostStructureViewFactory : PsiStructureViewFactory {
   override fun getStructureViewBuilder(psiFile: PsiFile): StructureViewBuilder? {
     val file = psiFile.originalFile.virtualFile
-    val isCovered = file != null && LanguageKind.STRUCTURE.covering(psiFile.project, file.name).isNotEmpty()
+    val isCovered = file != null && LanguageKind.STRUCTURE.covering(psiFile.project, file.path).isNotEmpty()
     if (!isCovered) {
       return LanguageStructureViewBuilder
         .getInstance()

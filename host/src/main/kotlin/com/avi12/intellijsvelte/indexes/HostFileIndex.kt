@@ -35,7 +35,7 @@ open class HostFileIndex(
   override fun getInputFilter(): FileBasedIndex.InputFilter =
     FileBasedIndex.InputFilter { file ->
       val isText = !file.isDirectory && !file.fileType.isBinary
-      isText && definition?.covers(file.name) == true
+      isText && definition?.covers(file.path) == true
     }
 
   override fun getIndexer(): DataIndexer<String, List<Int>, FileContent> =

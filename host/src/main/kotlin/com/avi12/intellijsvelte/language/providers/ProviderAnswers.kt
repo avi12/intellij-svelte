@@ -40,7 +40,7 @@ internal class ProviderAnswers<Item : Any>(
     document: Document,
     onAsked: (CompletableFuture<List<Item>>) -> Unit = {}
   ): List<Asked<Item>> =
-    kind.covering(project, file.name).map { spec ->
+    kind.covering(project, file.path).map { spec ->
       val stamp = Stamp.of(project, kind, document, spec.provider)
       val answer =
         cache.get(ProviderKey(file.path, spec.provider), stamp) {

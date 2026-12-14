@@ -4,7 +4,7 @@ import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.JsonWriter
 import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
-import com.avi12.intellijsvelte.language.FileGlob
+import com.avi12.intellijsvelte.language.FileGlobs
 import com.avi12.intellijsvelte.language.documents.NodeQuery
 import com.avi12.intellijsvelte.language.documents.ProviderKey
 import com.avi12.intellijsvelte.wire.Field
@@ -40,7 +40,7 @@ internal class RunProductions(
     file: VirtualFile
   ): Production? {
     val patterns = configurationTypeOf(type).spec.filePatterns
-    val isCovered = patterns.any { FileGlob.of(it).matches(file.name) }
+    val isCovered = FileGlobs.of(patterns).matches(file.path)
     if (!isCovered) {
       return null
     }

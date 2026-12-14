@@ -16,7 +16,7 @@ class HostEditorTabColorProvider : EditorTabColorProvider {
     if (!CosmeticTables.isActive(project)) {
       return null
     }
-    return CosmeticTables.editorTabs.firstMatch(file.name)?.color
+    return CosmeticTables.editorTabs.firstMatch(file.path)?.color
   }
 }
 
@@ -34,7 +34,7 @@ class HostEditorTabTitleProvider : EditorTabTitleProvider {
     if (!CosmeticTables.isActive(project)) {
       return null
     }
-    val tooltip = CosmeticTables.editorTabs.firstMatch(virtualFile.name)?.tooltip
+    val tooltip = CosmeticTables.editorTabs.firstMatch(virtualFile.path)?.tooltip
     return tooltip?.let(HtmlChunk::text)
   }
 }

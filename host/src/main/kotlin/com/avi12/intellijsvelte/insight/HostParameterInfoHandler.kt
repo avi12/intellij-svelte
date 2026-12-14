@@ -88,7 +88,7 @@ class HostParameterInfoHandler :
     val document = context.editor.document
     val offset = context.offset.coerceIn(0, document.textLength)
     val project = context.project
-    val specs = LanguageKind.SIGNATURE_HELP.covering(project, file.name)
+    val specs = LanguageKind.SIGNATURE_HELP.covering(project, file.path)
     if (specs.isEmpty()) {
       return Asked.Answered(null)
     }

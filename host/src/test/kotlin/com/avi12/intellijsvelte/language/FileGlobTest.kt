@@ -42,3 +42,30 @@ class FileGlobsTest {
     assertEquals(listOf(true, true, false, false, false), names.map(globs::matches))
   }
 }
+
+class FileGlobPathTest {
+  private fun matches(
+    pattern: String,
+    vararg paths: String
+  ) = paths.map { FileGlob.of(pattern).matches(it) }
+
+  @Test
+  fun `a name pattern matches the last part of a path`() {
+    assertEquals(listOf(true, false), matches("*.md", "/work/docs/a.md", "/work/a.md/b.txt"))
+  }
+
+  @Test
+  fun `a pattern with a slash matches the end of the path from a folder on`() {
+    assertEquals(
+      listOf(true, true, false, false),
+      matches("src/**/*.ts", "/work/src/a.ts", "/work/app/src/a/b.ts", "/work/lib/a.ts", "/work/mysrc/a.ts")
+    )
+    assertEquals(listOf(true, false), matches("src/*.ts", "/work/src/a.ts", "/work/src/a/b.ts"))
+  }
+
+  @Test
+  fun `a double star at the end covers everything under a folder`() {
+    val globs = FileGlobs.of(listOf("*.ts", "!**/node_modules/**"))
+    assertEquals(listOf(true, false), listOf("/work/a.ts", "/work/node_modules/x/a.ts").map(globs::matches))
+  }
+}

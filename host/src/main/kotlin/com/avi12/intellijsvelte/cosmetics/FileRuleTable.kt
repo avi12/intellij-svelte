@@ -15,7 +15,7 @@ import com.avi12.intellijsvelte.wire.Field
 internal class FileRuleTable<Value : Any>(
   private val rules: List<Pair<FileGlob, Value>>
 ) {
-  fun firstMatch(fileName: String): Value? = rules.firstOrNull { (glob) -> glob.matches(fileName) }?.second
+  fun firstMatch(path: String): Value? = rules.firstOrNull { (glob) -> glob.matches(path) }?.second
 
   companion object {
     /** Reads the JSON array a cosmetic kind writes under its key; [read] makes a rule of one entry, or null to skip it. */

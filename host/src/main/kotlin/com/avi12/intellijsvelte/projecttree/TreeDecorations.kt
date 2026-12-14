@@ -59,7 +59,7 @@ internal class TreeDecorations(
 
   /** What is known of the node now. Needs read access. */
   fun of(file: VirtualFile): TreeDecoration {
-    val specs = LanguageKind.TREE.covering(project, file.name)
+    val specs = LanguageKind.TREE.covering(project, file.path)
     if (specs.isEmpty()) {
       return TreeDecoration.NONE
     }
@@ -89,16 +89,16 @@ internal class TreeDecorations(
   }
 
   private fun filesChanged(events: List<VFileEvent>) {
-    val folders = changedFolders(events).filter { isCovered(it.substringAfterLast('/')) }
+    val folders = changedFolders(events).filter { isCovered(it) }
     folders.forEach { folderChanges.merge(it, 1, Int::plus) }
-    val isContentCovered = events.any { it is VFileContentChangeEvent && isCovered(it.file.name) }
+    val isContentCovered = events.any { it is VFileContentChangeEvent && isCovered(it.file.path) }
     val isStale = isContentCovered || folders.isNotEmpty()
     if (isStale) {
       refreshSoon()
     }
   }
 
-  private fun isCovered(name: String): Boolean = LanguageKind.TREE.covering(project, name).isNotEmpty()
+  private fun isCovered(path: String): Boolean = LanguageKind.TREE.covering(project, path).isNotEmpty()
 
   private fun later(action: () -> Unit) {
     scope.launch {

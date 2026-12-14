@@ -105,7 +105,7 @@ internal class BannerController(
   private fun updateSoon(document: Document) {
     val file = FileDocumentManager.getInstance().getFile(document) ?: return
     val isShowing =
-      LanguageKind.BANNER.covering(project, file.name).isNotEmpty() &&
+      LanguageKind.BANNER.covering(project, file.path).isNotEmpty() &&
         project.service<FileEditorManager>().isFileOpen(file)
     if (!isShowing) {
       return

@@ -2,6 +2,7 @@ package com.avi12.intellijsvelte.formatting
 
 import com.avi12.intellijsvelte.gate.ProjectGateService
 import com.avi12.intellijsvelte.ide.HostSettings
+import com.avi12.intellijsvelte.language.coveredPath
 import com.avi12.intellijsvelte.language.providers.ProviderSpec
 import com.intellij.openapi.components.service
 import com.intellij.psi.PsiFile
@@ -24,7 +25,7 @@ class HostRightMarginModifier : CodeStyleSettingsModifier {
     settings: TransientCodeStyleSettings,
     file: PsiFile
   ): Boolean {
-    val style = styles.firstOrNull { it.covers(file.name) } ?: return false
+    val style = styles.firstOrNull { it.covers(file.coveredPath) } ?: return false
     val rule = IndentRule.parse(style.settings)
     val margin = rule.rightMargin
     val isLeftAlone = margin == null || !file.project.service<ProjectGateService>().isActive

@@ -155,10 +155,10 @@ test("options that do not fit fail the plan, naming the file and the fix", async
     },
     {
       options: {
-        filePatterns: ["src/**/*.md"],
+        filePatterns: [String.raw`src\**\*.md`],
         run
       },
-      fix: /name of a file/u
+      fix: /"\/" between folders/u
     },
     {
       options: {
@@ -389,4 +389,6 @@ test("intentions register the host's intention action and list their providers",
 test("filePatterns may exclude files with a leading bang, but needs one pattern that includes", () => {
   assert.equal(filePatternsSchema.safeParse(["*.{svelte,ts,js}", "!*.d.ts", "!*.svelte.ts"]).success, true);
   assert.equal(filePatternsSchema.safeParse(["!*.d.ts"]).success, false);
+  assert.equal(filePatternsSchema.safeParse(["src/**/*.ts", "!**/node_modules/**"]).success, true);
+  assert.equal(filePatternsSchema.safeParse(["/src/*.ts"]).success, false);
 });

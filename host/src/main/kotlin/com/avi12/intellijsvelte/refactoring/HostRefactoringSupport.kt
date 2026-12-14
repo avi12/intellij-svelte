@@ -1,6 +1,7 @@
 package com.avi12.intellijsvelte.refactoring
 
 import com.avi12.intellijsvelte.language.LanguageKind
+import com.avi12.intellijsvelte.language.coveredPath
 import com.avi12.intellijsvelte.language.naming.GrammarNamedElement
 import com.intellij.lang.refactoring.RefactoringSupportProvider
 import com.intellij.openapi.actionSystem.DataContext
@@ -38,7 +39,7 @@ private class HostExtraction(
 class HostRefactoringSupport : RefactoringSupportProvider() {
   override fun isAvailable(context: PsiElement): Boolean {
     val file = context.containingFile ?: return false
-    return LanguageKind.REFACTORING.covering(context.project, file.name).isNotEmpty()
+    return LanguageKind.REFACTORING.covering(context.project, file.coveredPath).isNotEmpty()
   }
 
   override fun isSafeDeleteAvailable(element: PsiElement): Boolean = element is GrammarNamedElement

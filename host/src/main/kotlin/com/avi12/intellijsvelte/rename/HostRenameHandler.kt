@@ -60,7 +60,7 @@ private class RenameSession(
 private fun specFor(
   project: Project,
   file: VirtualFile
-): ProviderSpec? = LanguageKind.RENAME.covering(project, file.name).firstOrNull()
+): ProviderSpec? = LanguageKind.RENAME.covering(project, file.path).firstOrNull()
 
 private fun carryOut(
   session: RenameSession,

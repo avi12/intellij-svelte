@@ -14,7 +14,7 @@ private fun factsOf(event: AnActionEvent): ActionFacts {
     hasEditor = editor != null,
     hasSelection = editor?.selectionModel?.hasSelection() ?: false,
     selectedFileCount = files.size,
-    fileName = file?.name
+    filePath = file?.path
   )
 }
 

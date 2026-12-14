@@ -39,7 +39,7 @@ open class HostFileEditorProvider(
     file: VirtualFile
   ): Boolean {
     val isLocalFile = file.isInLocalFileSystem && !file.isDirectory
-    val isCovered = isLocalFile && specs[name]?.covers(file.name) == true
+    val isCovered = isLocalFile && specs[name]?.covers(file.path) == true
     return isCovered && project.service<ProjectGateService>().isActive
   }
 

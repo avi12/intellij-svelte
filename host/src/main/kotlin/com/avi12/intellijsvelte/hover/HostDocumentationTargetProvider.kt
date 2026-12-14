@@ -25,7 +25,7 @@ class HostDocumentationTargetProvider : DocumentationTargetProvider {
     offset: Int
   ): List<DocumentationTarget> {
     val virtualFile = file.originalFile.virtualFile ?: return emptyList()
-    val specs = LanguageKind.HOVER.covering(file.project, virtualFile.name)
+    val specs = LanguageKind.HOVER.covering(file.project, virtualFile.path)
     val document = file.viewProvider.document
     val isUnanswerable = specs.isEmpty() || document == null
     if (isUnanswerable) {

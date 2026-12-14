@@ -3,6 +3,7 @@ package com.avi12.intellijsvelte.injection
 import com.avi12.intellijsvelte.dev.resources.DevResources
 import com.avi12.intellijsvelte.gate.ProjectGateService
 import com.avi12.intellijsvelte.ide.HostSettings
+import com.avi12.intellijsvelte.language.coveredPath
 import com.intellij.lang.Language
 import com.intellij.lang.injection.MultiHostInjector
 import com.intellij.lang.injection.MultiHostRegistrar
@@ -55,7 +56,7 @@ class HostLanguageInjector :
 
   private fun spansOf(file: PsiFile): List<CodeSpan> =
     CachedValuesManager.getCachedValue(file) {
-      val covering = rules.filter { it.covers(file.name) }
+      val covering = rules.filter { it.covers(file.coveredPath) }
       // A development run reads edited rules from disk
       val settings = ModificationTracker { DevResources.settingsGeneration().toLong() }
       CachedValueProvider.Result.create(codeSpans(covering, file.viewProvider.contents), file, settings)

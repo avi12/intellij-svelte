@@ -32,7 +32,7 @@ class HostIndentOptionsProvider : FileIndentOptionsProvider() {
     if (isLeftAlone) {
       return null
     }
-    val style = styles.firstOrNull { it.covers(file.name) } ?: return null
+    val style = styles.firstOrNull { it.covers(file.path) } ?: return null
     val rule = IndentRule.parse(style.settings)
     val options =
       settings.getIndentOptions(file.fileType).clone() as? CommonCodeStyleSettings.IndentOptions ?: return null

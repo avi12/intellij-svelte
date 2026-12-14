@@ -5,6 +5,7 @@ import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.language.LanguageKind
+import com.avi12.intellijsvelte.language.coveredPath
 import com.avi12.intellijsvelte.wire.Field
 import com.intellij.lang.surroundWith.SurroundDescriptor
 import com.intellij.lang.surroundWith.Surrounder
@@ -35,7 +36,7 @@ class HostSurroundDescriptor : SurroundDescriptor {
     startOffset: Int,
     endOffset: Int
   ): Array<PsiElement> {
-    val isCovered = LanguageKind.SURROUND.covering(file.project, file.name).isNotEmpty()
+    val isCovered = LanguageKind.SURROUND.covering(file.project, file.coveredPath).isNotEmpty()
     val isSurroundable = isCovered && startOffset < endOffset
     if (!isSurroundable) {
       offered = emptyList()
