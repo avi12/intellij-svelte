@@ -21860,6 +21860,8 @@ class. The error for a host that speaks another version of the protocol.
 ```ts
 class ProtocolVersionError extends Error {
   readonly name: string;
+  readonly hostVersion: number | undefined;
+  constructor(message: string, hostVersion?: number);
 }
 ```
 
