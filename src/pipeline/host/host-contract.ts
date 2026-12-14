@@ -62,6 +62,12 @@ export const HostProperty = {
 export const PLUGIN_XML_FILE = "META-INF/plugin.xml";
 export const PLATFORM_MODULE = "com.intellij.modules.platform";
 
+/**
+ * Stands for the plugin's id in a `plugin.xml` extension a kind writes, where an id must be the plugin's own (a
+ * language, a provider id); the descriptor puts the id in its place.
+ */
+export const PLUGIN_ID_TOKEN = "@plugin-id@";
+
 /** The id of the group a plugin's sticky notifications belong to, from the plugin's id. */
 export function stickyNotificationGroupId(pluginId: string) {
   return `${pluginId}.sticky`;
@@ -69,6 +75,9 @@ export function stickyNotificationGroupId(pluginId: string) {
 
 /** The version control of the IDE: a plugin with a check-in handler needs it, and the build declares it. */
 export const VCS_MODULE = "com.intellij.modules.vcs";
+
+/** The IDE's coverage: a plugin with a run type that has `coverage` depends on it, for "Run with Coverage". */
+export const COVERAGE_MODULE = "com.intellij.modules.coverage";
 
 /** The IDE's test results tree, a bundled plugin of its own; a plugin with test runs depends on it optionally. */
 export const TEST_RUNNER_MODULE = "com.intellij.platform.testRunner";

@@ -1,5 +1,8 @@
 package com.avi12.intellijsvelte.inlays
 
+import com.avi12.intellijsvelte.inlays.hints.HostHintsProvider
+import com.avi12.intellijsvelte.inlays.hints.TextHints
+import com.avi12.intellijsvelte.inlays.hints.isTextHint
 import com.avi12.intellijsvelte.language.LanguageKind
 import com.avi12.intellijsvelte.language.VersionCache
 import com.avi12.intellijsvelte.language.documents.DocumentSnapshot
@@ -43,8 +46,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  * kept per document version, and it is drawn only if the document still has that version when it arrives, so a
  * late answer for older text is dropped. Until then the pictures already there move with the text around them.
  *
- * The pictures are inline elements of the editor's own inlay model: the inlay hints pass skips a file whose text
- * did not change, so it cannot show an answer that arrives later without internal API.
+ * The pictures are inline elements of the editor's own inlay model, which the declarative hints of the IDE cannot
+ * draw; the text hints go to [TextHints], which the IDE's declarative hints pass draws ([HostHintsProvider]).
  */
 @Service(Service.Level.PROJECT)
 internal class InlayController(
@@ -92,8 +95,8 @@ internal class InlayController(
 
   private fun refreshSoon(document: Document) {
     val file = FileDocumentManager.getInstance().getFile(document) ?: return
-    val specs = LanguageKind.INLAYS.covering(project, file.name)
-    val previewSpecs = LanguageKind.PREVIEWS.covering(project, file.name)
+    val specs = LanguageKind.INLAYS.covering(project, file.path)
+    val previewSpecs = LanguageKind.PREVIEWS.covering(project, file.path)
     val isIdle = (specs.isEmpty() && previewSpecs.isEmpty()) || editorsOf(document).isEmpty()
     if (isIdle) {
       return
@@ -128,13 +131,16 @@ internal class InlayController(
         withTimeoutOrNull(TIMEOUT_MS) { runCatching { answer.await() }.getOrNull() }.orEmpty()
       }
     val previews = askPreviews(snapshot, previewSpecs)
+    val (hints, pictures) = items.partition(::isTextHint)
     withContext(Dispatchers.EDT + ModalityState.any().asContextElement()) {
       val isCurrent = document.modificationStamp == snapshot.version
       if (isCurrent) {
-        editorsOf(document).forEach {
-          show(it, items + previews.inlays)
+        val editors = editorsOf(document)
+        editors.forEach {
+          show(it, pictures + previews.inlays)
           PreviewHighlighters.show(it, previews.ranges)
         }
+        TextHints.show(project, document, hints, editors)
       }
     }
   }

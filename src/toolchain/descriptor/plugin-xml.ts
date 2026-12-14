@@ -11,6 +11,7 @@ import {
   JCEF_MODULE,
   OPTIONAL_DESCRIPTOR,
   PLATFORM_MODULE,
+  PLUGIN_ID_TOKEN,
   stickyNotificationGroupId,
   TERMINAL_PLUGIN,
   TEST_RUNNER_MODULE
@@ -65,7 +66,9 @@ export function renderPluginXml({
       },
       version,
       stickyGroupId: stickyNotificationGroupId(id),
-      extensions: plan.flatMap(kind => kind.pluginXml.extensions ?? []),
+      extensions: plan
+        .flatMap(kind => kind.pluginXml.extensions ?? [])
+        .map(line => line.replaceAll(PLUGIN_ID_TOKEN, id)),
       actions: plan.flatMap(kind => kind.pluginXml.actions ?? []),
       dependencies: [...required, ...plan.flatMap(kind => kind.pluginXml.dependencies ?? [])],
       rootAttributes: declared?.rootAttributes,

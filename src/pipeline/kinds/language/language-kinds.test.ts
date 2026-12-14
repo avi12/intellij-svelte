@@ -20,7 +20,15 @@ import {
   INSPECTION_CLASS
 } from "./insight/diagnostics.ts";
 import { HOVER_PROPERTY, HOVER_TARGET_PROVIDER_CLASS, hoverKind } from "./insight/hover.ts";
-import { INLAY_ACTIVITY_CLASS, INLAYS_PROPERTY, inlaysKind } from "./insight/inlays.ts";
+import {
+  HINT_CLICK_HANDLER_CLASS,
+  HINTS_ID,
+  HINTS_LANGUAGE_PROVIDER_CLASS,
+  HINTS_PROVIDER_CLASS,
+  INLAY_ACTIVITY_CLASS,
+  INLAYS_PROPERTY,
+  inlaysKind
+} from "./insight/inlays.ts";
 import {
   CSS_USAGES_PROVIDER_CLASS,
   GOTO_DECLARATION_CLASS,
@@ -252,7 +260,10 @@ test("inlays, completion, hover and references each declare their host classes",
   }
 
   assert.deepEqual(await extensionsOf(bindKind(inlaysKind)), [
-    `<postStartupActivity implementation="${INLAY_ACTIVITY_CLASS}"/>`
+    `<postStartupActivity implementation="${INLAY_ACTIVITY_CLASS}"/>`,
+    `<metaLanguageProvider implementation="${HINTS_LANGUAGE_PROVIDER_CLASS}"/>`,
+    `<codeInsight.declarativeInlayProvider language="${HINTS_ID}" providerId="${HINTS_ID}" implementationClass="${HINTS_PROVIDER_CLASS}" isEnabledByDefault="true" group="VALUES_GROUP" bundle="messages.HostHintsBundle" nameKey="hints.name" descriptionKey="hints.description"/>`,
+    `<codeInsight.inlayActionHandler handlerId="${HINTS_ID}.open" implementationClass="${HINT_CLICK_HANDLER_CLASS}"/>`
   ]);
   assert.deepEqual(await extensionsOf(bindKind(completionKind)), [
     `<completion.contributor language="any" implementationClass="${COMPLETION_CONTRIBUTOR_CLASS}" order="first"/>`,

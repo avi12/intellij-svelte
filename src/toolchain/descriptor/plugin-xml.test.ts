@@ -6,6 +6,7 @@ import { ACTION_CLASS, actionKind } from "#src/pipeline/kinds/actions/action.js"
 import { backgroundKind, STARTUP_ACTIVITY_CLASS } from "#src/pipeline/kinds/background.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import { KINDS } from "#src/pipeline/kinds/kinds.js";
+import { inlaysKind } from "#src/pipeline/kinds/language/insight/inlays.js";
 import { TOOL_WINDOW_FACTORY_CLASS, toolWindowKind } from "#src/pipeline/kinds/views/tool-window.js";
 
 import { renderPluginXml } from "./plugin-xml.ts";
@@ -41,6 +42,25 @@ test("text and attribute values are escaped", () => {
   });
   assert.ok(xml.includes("<name>Tom &amp; &quot;Jerry&quot; &lt;1&gt;</name>"));
   assert.ok(xml.includes('id="A&lt;B&gt;&amp;&quot;C&quot;"'));
+});
+
+test("an inlays provider registers the text hints under ids of the plugin's own", () => {
+  const xml = renderPluginXml({
+    manifest: MANIFEST,
+    version: VERSION,
+    plan: [
+      bindKind(inlaysKind).contribute([
+        {
+          name: "notes",
+          file: "notes.inlays.ts",
+          filePatterns: ["*.md"]
+        }
+      ])
+    ]
+  });
+  assert.ok(xml.includes('language="com.example.todo.hints" providerId="com.example.todo.hints"'));
+  assert.ok(xml.includes('handlerId="com.example.todo.hints.open"'));
+  assert.ok(!xml.includes("@plugin-id@"));
 });
 
 test("a plan with no parts declares the identity and nothing optional", () => {

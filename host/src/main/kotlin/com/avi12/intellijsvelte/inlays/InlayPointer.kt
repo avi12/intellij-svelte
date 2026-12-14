@@ -1,12 +1,11 @@
 package com.avi12.intellijsvelte.inlays
 
+import com.avi12.intellijsvelte.inlays.hints.HintClicks
 import com.intellij.openapi.editor.event.EditorMouseEvent
 import com.intellij.openapi.editor.event.EditorMouseListener
 import com.intellij.openapi.editor.event.EditorMouseMotionListener
 import com.intellij.openapi.editor.ex.EditorEx
-import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.vfs.LocalFileSystem
 import java.awt.Cursor
 import javax.swing.SwingUtilities
 
@@ -42,9 +41,9 @@ internal class InlayPointer(
     if (!SwingUtilities.isLeftMouseButton(event.mouseEvent)) {
       return
     }
-    val file = LocalFileSystem.getInstance().findFileByPath(target.path) ?: return
-    event.consume()
-    OpenFileDescriptor(project, file, target.line, 0).navigate(true)
+    if (HintClicks.open(project, target)) {
+      event.consume()
+    }
   }
 
   /** The hover of a preview's range under the pointer, when it rests on text. */

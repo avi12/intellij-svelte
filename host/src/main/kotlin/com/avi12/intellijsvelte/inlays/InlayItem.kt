@@ -14,7 +14,22 @@ import java.awt.Color
 internal data class OpenTarget(
   val path: String,
   val line: Int
-)
+) {
+  /** The target as the text a hint's click carries: the line, a colon, the path. */
+  val payload: String
+    get() = "$line$SEPARATOR$path"
+
+  companion object {
+    private const val SEPARATOR = ':'
+
+    /** Reads [payload] back; text that is not one gives null. */
+    fun ofPayload(text: String): OpenTarget? {
+      val line = text.substringBefore(SEPARATOR, "").toIntOrNull() ?: return null
+      val path = text.substringAfter(SEPARATOR).takeIf { it.isNotEmpty() } ?: return null
+      return OpenTarget(path, line)
+    }
+  }
+}
 
 /** Where a text hint is drawn, as `InlayPlacement` of `src/protocol/areas/language/insight/inlays.ts` spells it. */
 internal enum class InlayPlacement(
