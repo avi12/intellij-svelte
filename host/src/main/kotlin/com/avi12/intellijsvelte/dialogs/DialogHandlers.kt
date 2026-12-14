@@ -27,7 +27,7 @@ private fun iconOf(name: String?): Icon =
     else -> Messages.getInformationIcon()
   }
 
-/** Modal dialogs: a message with buttons, and a prompt for one line of text. */
+/** Modal dialogs: a message with buttons, a prompt for one line of text, and a quick pick. */
 internal fun dialogHandlers(context: IdeContext): Map<String, IdeHandler> {
   val project = context.project
   return mapOf(
@@ -45,6 +45,7 @@ internal fun dialogHandlers(context: IdeContext): Map<String, IdeHandler> {
       withContext(Dispatchers.EDT) {
         Messages.showInputDialog(project, message, title, Messages.getQuestionIcon(), initialValue, null)
       }.toJson()
-    }
+    },
+    MessageType.SHOW_QUICK_PICK to { data -> showQuickPick(project, QuickPick.from(data)) }
   )
 }
