@@ -6,7 +6,9 @@ use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime};
 
-use hotswap_agent::exchange::{ANSWER_FILE, FAILED_FILE, INSTALLED_FILE, NEXT_FILE, PENDING_FILE};
+use hotswap_agent::exchange::{
+    ANSWER_FILE, FAILED_FILE, HELD_PREFIX, INSTALLED_FILE, NEXT_FILE, PENDING_FILE,
+};
 
 use crate::error::{Error, Result};
 use crate::host::failure::{Failure, Reason};
@@ -147,26 +149,66 @@ pub(super) fn hand(exchange: &Path, bytes: &[u8]) -> Result<()> {
     rename_when_free(&pending, &exchange.join(NEXT_FILE))
 }
 
-/// What the agent answered: `<stamp> ok <what it did>` or `<stamp> failed <why>`.
-fn answer(exchange: &Path, timeout: Duration) -> Option<std::result::Result<String, String>> {
+/// What the agent said it did, and the classes it held: the JVM refused them, or they use one it
+/// refused. Those still run as they did, by internal name, each with why.
+#[derive(Debug, Default, PartialEq, Eq)]
+struct Taken {
+    said: String,
+    held: BTreeMap<String, String>,
+}
+
+/// Reads an answer: `<stamp> ok <what it did>`, then a line per held class, or `<stamp> failed <why>`.
+fn parse_answer(text: &str) -> Option<std::result::Result<Taken, String>> {
+    let mut lines = text.lines();
+    let mut words = lines.next()?.splitn(ANSWER_PARTS, ' ').skip(1);
+    let outcome = words.next()?;
+    let said = words.next().unwrap_or_default().to_owned();
+    let is_swapped = outcome == "ok";
+    if !is_swapped {
+        return Some(Err(said));
+    }
+    let held = lines
+        .filter_map(|line| line.strip_prefix(HELD_PREFIX))
+        .map(|line| {
+            let (name, why) = line.split_once(' ').unwrap_or((line, ""));
+            (name.to_owned(), why.to_owned())
+        })
+        .collect();
+    Some(Ok(Taken { said, held }))
+}
+
+/// What the agent answered, once it has.
+fn answer(exchange: &Path, timeout: Duration) -> Option<std::result::Result<Taken, String>> {
     let file = exchange.join(ANSWER_FILE);
     let started = Instant::now();
     loop {
         let is_waiting = started.elapsed() < timeout;
         if !is_waiting {
-            break;
+            return None;
         }
         thread::sleep(ANSWER_POLL);
         let text = std::fs::read_to_string(&file).unwrap_or_default();
-        let mut words = text.splitn(ANSWER_PARTS, ' ').skip(1);
-        let Some(outcome) = words.next() else {
-            continue;
-        };
-        let said = words.next().unwrap_or_default().to_owned();
-        let is_swapped = outcome == "ok";
-        return Some(if is_swapped { Ok(said) } else { Err(said) });
+        if let Some(parsed) = parse_answer(&text) {
+            return Some(parsed);
+        }
     }
-    None
+}
+
+/// The handed classes with those the agent held as they run, so the next build hands them again.
+fn as_running(
+    handed: &jar::Entries,
+    running: &jar::Entries,
+    held: &BTreeMap<String, String>,
+) -> jar::Entries {
+    let mut entries = handed.clone();
+    for name in held.keys() {
+        let entry = format!("{name}.class");
+        match running.get(&entry) {
+            Some(bytes) => entries.insert(entry, bytes.clone()),
+            None => entries.remove(&entry),
+        };
+    }
+    entries
 }
 
 /// Why no live agent answers for an IDE that was started with one; nothing for no IDE at all.
@@ -237,9 +279,18 @@ pub(crate) fn swap(
         // The agent takes a failed jar for what runs; handing back what does corrects it
         hand(exchange, &previous)?;
     }
-    let is_taken = matches!(said, Some(Ok(_)));
-    if is_taken {
-        remember(exchange, &installed, &handed)?;
+    if let Some(Ok(taken)) = &said {
+        if taken.held.is_empty() {
+            remember(exchange, &installed, &handed)?;
+        } else {
+            let handed_entries = if is_as_built {
+                &built_entries
+            } else {
+                &split.merged
+            };
+            let runs = as_running(handed_entries, &running, &taken.held);
+            remember(exchange, &installed, &jar::pack(&runs, built)?)?;
+        }
         for note in notes {
             println!("Note: {note}");
         }
@@ -276,16 +327,27 @@ fn write_wake(exchange: &Path, wake: &[String]) -> Result<()> {
 
 /// What the agent's answer, or its silence, means.
 fn outcome(
-    said: Option<std::result::Result<String, String>>,
-    held: BTreeMap<String, String>,
-    renewed: BTreeMap<String, String>,
+    said: Option<std::result::Result<Taken, String>>,
+    mut held: BTreeMap<String, String>,
+    mut renewed: BTreeMap<String, String>,
 ) -> Swapped {
     match said {
-        Some(Ok(said)) => Swapped::Yes {
-            said: Some(said),
-            held,
-            renewed,
-        },
+        Some(Ok(Taken {
+            said,
+            held: refused,
+        })) => {
+            for (name, why) in refused {
+                let dotted = name.replace('/', ".");
+                // A new name the JVM did not take is not one a contribution can load
+                renewed.retain(|_, to| *to != dotted);
+                held.insert(dotted, format!("{why}; tried again at the next build"));
+            }
+            Swapped::Yes {
+                said: Some(said),
+                held,
+                renewed,
+            }
+        }
         Some(Err(why)) => Failure::of_agent(&why).map_or(Swapped::Refused, Swapped::Failed),
         None => Swapped::Failed(Failure::new(
             Reason::AgentSilent,
@@ -499,5 +561,71 @@ mod restart_tests {
             installed
         );
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod answer_tests {
+    use std::collections::BTreeMap;
+
+    use crate::jvm::attach::swap::{as_running, outcome, parse_answer, Swapped, Taken};
+    use crate::jvm::classes::jar::Entries;
+
+    #[test]
+    fn an_answer_names_the_classes_the_agent_held() {
+        let text =
+            "12 ok redefined=1 added=0 held=1\nheld a/B needs a class that is not there: x/Y\n";
+        let held = BTreeMap::from([(
+            "a/B".to_owned(),
+            "needs a class that is not there: x/Y".to_owned(),
+        )]);
+        assert_eq!(
+            parse_answer(text),
+            Some(Ok(Taken {
+                said: "redefined=1 added=0 held=1".to_owned(),
+                held
+            }))
+        );
+        assert_eq!(
+            parse_answer("12 failed pluginNotLoaded x"),
+            Some(Err("pluginNotLoaded x".to_owned()))
+        );
+        assert_eq!(parse_answer(""), None);
+    }
+
+    #[test]
+    fn a_class_the_agent_held_waits_and_runs_as_before_so_the_next_build_tries_it_again() {
+        let taken = Taken {
+            said: "redefined=1 added=0 held=1".to_owned(),
+            held: BTreeMap::from([(
+                "a/B".to_owned(),
+                "the JVM refused it: VerifyError".to_owned(),
+            )]),
+        };
+        let renewed = BTreeMap::from([("a.Old".to_owned(), "a.B".to_owned())]);
+        let Swapped::Yes { held, renewed, .. } = outcome(Some(Ok(taken)), BTreeMap::new(), renewed)
+        else {
+            panic!("a partial swap is a swap");
+        };
+        assert!(held["a.B"].starts_with("the JVM refused it: VerifyError"));
+        assert!(renewed.is_empty());
+
+        let handed = Entries::from([
+            ("a/A.class".to_owned(), b"2".to_vec()),
+            ("a/B.class".to_owned(), b"2".to_vec()),
+            ("a/N.class".to_owned(), b"1".to_vec()),
+        ]);
+        let running = Entries::from([
+            ("a/A.class".to_owned(), b"1".to_vec()),
+            ("a/B.class".to_owned(), b"1".to_vec()),
+        ]);
+        let held = BTreeMap::from([
+            ("a/B".to_owned(), String::new()),
+            ("a/N".to_owned(), String::new()),
+        ]);
+        let runs = as_running(&handed, &running, &held);
+        assert_eq!(runs["a/A.class"], b"2");
+        assert_eq!(runs["a/B.class"], b"1");
+        assert!(!runs.contains_key("a/N.class"));
     }
 }

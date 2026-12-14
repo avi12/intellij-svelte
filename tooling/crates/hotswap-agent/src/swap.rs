@@ -8,6 +8,7 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 
 use crate::classes::{Built, Running};
+use crate::references;
 
 /// Why nothing, or not everything, was swapped: the reasons `dev` reads (`host/failure.rs`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -94,12 +95,20 @@ pub(crate) const fn is_pending(is_unchanged: bool, is_in_jar: bool) -> bool {
 
 /// The classes the JVM runs once a build was tried. A build that did not swap is not what runs:
 /// the next one is compared with the classes that do, so a class this one left out (a supertype
-/// unchanged since the last build that did swap) is defined then.
-pub(crate) fn running_after(running: Running, built: &Built, is_swapped: bool) -> Running {
-    if is_swapped {
-        return built.digests();
+/// unchanged since the last build that did swap) is defined then. A class a swap held still runs
+/// as it did, so the next build tries it again.
+pub(crate) fn running_after(running: Running, built: &Built, swapped: Option<&Held>) -> Running {
+    let Some(held) = swapped else {
+        return running;
+    };
+    let mut after = built.digests();
+    for name in held.keys() {
+        match running.get(name) {
+            Some(digest) => after.insert(name.clone(), *digest),
+            None => after.remove(name),
+        };
     }
-    running
+    after
 }
 
 /// The jars a loader lacks, by file name, of those listed.
@@ -130,15 +139,26 @@ pub(crate) fn instance_of(loader: &str) -> u64 {
         .unwrap_or(0)
 }
 
+/// The classes a swap left as they run, each with why, by internal name.
+pub(crate) type Held = BTreeMap<String, String>;
+
+/// What a swap did: its counts, and the classes it held, which the next build tries again.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct Swapped {
+    pub(crate) said: String,
+    pub(crate) held: Held,
+}
+
 /// Defines into the plugin's loader the classes it has not loaded that are new or changed (the jar
 /// the IDE opened still holds the old bytes a later load would read), then redefines the changed
 /// loaded ones at once. A class whose new supertype is defined later is tried again in the next
-/// pass; one the loader read meanwhile is redefined.
+/// pass; one the loader read meanwhile is redefined. A class the JVM refuses is held with the
+/// reason, as is every class that uses it, and everything else swaps.
 pub(crate) fn swap<T: Target>(
     target: &mut T,
     running: &Running,
     built: &Built,
-) -> Result<String, Failure> {
+) -> Result<Swapped, Failure> {
     if let Some(version) = target.redefinition_unsupported() {
         return Err(Failure::new(Reason::RedefinitionUnsupported, version));
     }
@@ -159,19 +179,19 @@ pub(crate) fn swap<T: Target>(
         }
     }
     pending.sort_unstable();
+    let mut held = Held::new();
     // Everything that can be asked is asked before the first class is defined
-    for (name, classes) in &loaded {
-        if !classes.iter().all(|class| target.is_modifiable(class)) {
-            return Err(Failure::new(
-                Reason::RedefinitionUnsupported,
-                format!("{name} cannot be modified"),
-            ));
+    loaded.retain(|name, classes| {
+        let is_modifiable = classes.iter().all(|class| target.is_modifiable(class));
+        if !is_modifiable {
+            held.insert(name.clone(), "the JVM cannot modify it".to_owned());
         }
-    }
+        is_modifiable
+    });
     // A new class may extend one of a library the plugin did not have
     let libraries = target.add_libraries(&built.libraries)?;
-    let added = define_pending(target, built, pending, &mut loaded)?;
-    let mut changed: Vec<(&T::Class, &[u8])> = Vec::new();
+    let added = define_pending(target, built, pending, &mut loaded, &mut held);
+    let mut changed: BTreeMap<&str, (&Vec<T::Class>, &[u8])> = BTreeMap::new();
     for (name, classes) in &loaded {
         let Some(after) = built.classes.get(name) else {
             continue;
@@ -179,28 +199,101 @@ pub(crate) fn swap<T: Target>(
         // A class unknown before but loaded came from a jar the IDE reloaded since: it is brought up to date too
         let is_changed = running.get(name) != Some(&after.digest);
         if is_changed {
-            changed.extend(classes.iter().map(|class| (class, after.bytes.as_slice())));
+            changed.insert(name, (classes, after.bytes.as_slice()));
         }
     }
-    if !changed.is_empty() {
-        target.redefine(&changed)?;
+    hold_users(
+        built,
+        changed.keys().copied().chain(added.iter().copied()),
+        &mut held,
+    );
+    changed.retain(|name, _| !held.contains_key(*name));
+    let redefined = redefine(target, &changed, &mut held);
+    let added = added
+        .iter()
+        .filter(|name| !held.contains_key(**name))
+        .count();
+    let mut said = vec![format!("redefined={redefined} added={added}")];
+    let has_libraries = libraries != 0;
+    if has_libraries {
+        said.push(format!("libraries={libraries}"));
     }
-    let said = format!("redefined={} added={added}", changed.len());
-    let is_without_libraries = libraries == 0;
-    if is_without_libraries {
-        return Ok(said);
+    if !held.is_empty() {
+        said.push(format!("held={}", held.len()));
     }
-    Ok(format!("{said} libraries={libraries}"))
+    let said = said.join(" ");
+    Ok(Swapped { said, held })
 }
 
-/// Defines the pending classes pass after pass while each pass defines some, answering how many.
-fn define_pending<T: Target>(
+/// Redefines the changed classes at once; when the JVM refuses them, each alone, so one it refuses
+/// holds only itself. Answers how many classes were redefined.
+fn redefine<T: Target>(
+    target: &mut T,
+    changed: &BTreeMap<&str, (&Vec<T::Class>, &[u8])>,
+    held: &mut Held,
+) -> usize {
+    let all = definitions(changed.values());
+    let is_done = all.is_empty() || target.redefine(&all).is_ok();
+    if is_done {
+        return changed.len();
+    }
+    let mut redefined = 0;
+    for (name, definition) in changed {
+        match target.redefine(&definitions(std::iter::once(definition))) {
+            Ok(()) => redefined += 1,
+            Err(failure) => {
+                held.insert(
+                    (*name).to_owned(),
+                    format!("the JVM refused it: {}", failure.detail),
+                );
+            }
+        }
+    }
+    redefined
+}
+
+/// One definition per loaded copy of each class.
+fn definitions<'a, C: 'a>(
+    classes: impl Iterator<Item = &'a (&'a Vec<C>, &'a [u8])>,
+) -> Vec<(&'a C, &'a [u8])> {
+    classes
+        .flat_map(|(copies, bytes)| copies.iter().map(move |class| (class, *bytes)))
+        .collect()
+}
+
+/// Holds every one of `candidates` that names a held class, and what names those, until no more
+/// is held: its new code would reach a class that is not there, or not as it was built.
+fn hold_users<'a>(built: &Built, candidates: impl Iterator<Item = &'a str>, held: &mut Held) {
+    let mut open: Vec<&str> = candidates
+        .filter(|name| !held.contains_key(*name))
+        .collect();
+    loop {
+        let found = open.iter().enumerate().find_map(|(position, name)| {
+            let bytes = &built.classes.get(*name)?.bytes;
+            let used = held.keys().find(|class| references::uses(bytes, class))?;
+            Some((
+                position,
+                format!("uses {}, which waits", used.replace('/', ".")),
+            ))
+        });
+        let Some((position, reason)) = found else {
+            return;
+        };
+        let name = open.swap_remove(position);
+        held.insert(name.to_owned(), reason);
+    }
+}
+
+/// Defines the pending classes pass after pass while each pass defines some, answering the ones it
+/// defined. A class the JVM refuses, or one whose supertype never comes, is held.
+fn define_pending<'a, T: Target>(
     target: &mut T,
     built: &Built,
-    mut pending: Vec<&str>,
+    mut pending: Vec<&'a str>,
     loaded: &mut Loaded<T::Class>,
-) -> Result<usize, Failure> {
-    let mut added = 0;
+    held: &mut Held,
+) -> Vec<&'a str> {
+    let mut added = Vec::new();
     let mut missing = BTreeMap::new();
     while !pending.is_empty() {
         let mut retry = Vec::new();
@@ -208,14 +301,20 @@ fn define_pending<T: Target>(
             let Some(class) = built.classes.get(*name) else {
                 continue;
             };
-            match target.define(name, &class.bytes)? {
-                Defined::Added => added += 1,
-                Defined::MissingClass(what) => {
+            match target.define(name, &class.bytes) {
+                Ok(Defined::Added) => added.push(*name),
+                Ok(Defined::MissingClass(what)) => {
                     retry.push(*name);
                     missing.insert(*name, what);
                 }
-                Defined::Loaded(type_) => {
+                Ok(Defined::Loaded(type_)) => {
                     loaded.insert((*name).to_owned(), vec![type_]);
+                }
+                Err(failure) => {
+                    held.insert(
+                        (*name).to_owned(),
+                        format!("the JVM refused it: {}", failure.detail),
+                    );
                 }
             }
         }
@@ -225,12 +324,14 @@ fn define_pending<T: Target>(
             break;
         }
     }
-    if !pending.is_empty() {
-        return Err(Failure::of_jvm(format!(
-            "could not define {pending:?}, each missing a class: {missing:?}"
-        )));
+    for name in pending {
+        let what = missing.remove(name).unwrap_or_default();
+        held.insert(
+            name.to_owned(),
+            format!("needs a class that is not there: {what}"),
+        );
     }
-    Ok(added)
+    added
 }
 
 #[cfg(test)]

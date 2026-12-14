@@ -20,6 +20,7 @@ pub mod exchange;
 mod follower;
 mod jvm;
 mod locks;
+mod references;
 mod swap;
 mod wake;
 mod watch;

@@ -13,8 +13,11 @@ pub const INSTALLED_FILE: &str = "installed.txt";
 pub const NEXT_FILE: &str = "next.jar";
 /// A jar being written, renamed to [`NEXT_FILE`] once whole.
 pub const PENDING_FILE: &str = "next.jar.tmp";
-/// The agent's answer: `<stamp> ok <what it did>` or `<stamp> failed <reason> <detail>`.
+/// The agent's answer: `<stamp> ok <what it did>` or `<stamp> failed <reason> <detail>`, then
+/// for a swap that held classes one line each: [`HELD_PREFIX`]`<internal name> <why>`.
 pub const ANSWER_FILE: &str = "result.txt";
+/// Begins a line of the answer naming a class the swap held, which the next build tries again.
+pub const HELD_PREFIX: &str = "held ";
 /// Touched while an agent watches the folder.
 pub const ALIVE_FILE: &str = "alive";
 /// Why an agent did not start.

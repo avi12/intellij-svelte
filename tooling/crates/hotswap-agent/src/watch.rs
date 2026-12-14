@@ -12,12 +12,12 @@ use std::time::{Instant, SystemTime};
 use crate::classes::{self, Running};
 use crate::exchange::{
     installed_jar, millis, modified, plugin_folder_of, ALIVE_FILE, ANSWER_FILE, FAILED_FILE,
-    GUESTS, IDE_LOCK, INTERVAL, NEXT_FILE,
+    GUESTS, HELD_PREFIX, IDE_LOCK, INTERVAL, NEXT_FILE,
 };
 use crate::jvm::Jvm;
 use crate::locks::{lock, own};
 use crate::report;
-use crate::swap::running_after;
+use crate::swap::{running_after, Swapped};
 use crate::wake::{Wake, HEARTBEAT};
 
 fn spawn(name: &str, work: impl FnOnce() + Send + 'static) -> io::Result<()> {
@@ -198,10 +198,20 @@ fn look(folder: &Path, jvm: &Jvm, memory: &mut Memory) -> io::Result<()> {
     let plugin_folder = installed.as_deref().and_then(plugin_folder_of);
     let swapped = jvm.swap(plugin_folder, &running, &built);
     let answer = match &swapped {
-        Ok(said) => format!("ok {said}"),
+        Ok(Swapped { said, held }) => std::iter::once(format!("ok {said}"))
+            .chain(
+                held.iter()
+                    .map(|(name, why)| format!("{HELD_PREFIX}{name} {why}")),
+            )
+            .collect::<Vec<_>>()
+            .join(
+                "
+",
+            ),
         Err(failure) => format!("failed {failure}"),
     };
-    memory.running = Some(running_after(running, &built, swapped.is_ok()));
+    let held = swapped.as_ref().ok().map(|swapped| &swapped.held);
+    memory.running = Some(running_after(running, &built, held));
     fs::write(
         folder.join(ANSWER_FILE),
         format!("{} {answer}", millis(stamp)),

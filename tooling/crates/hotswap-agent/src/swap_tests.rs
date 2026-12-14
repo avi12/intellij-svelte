@@ -5,6 +5,7 @@ use sha1::{Digest as _, Sha1};
 
 use super::*;
 use crate::classes::Class;
+use crate::references::tests::class_file;
 
 #[derive(Default)]
 struct Fake {
@@ -14,6 +15,8 @@ struct Fake {
     needs: HashMap<String, String>,
     defined: Vec<String>,
     redefined: Vec<String>,
+    /// Classes the JVM refuses to define or redefine.
+    refused: HashSet<String>,
 }
 
 impl Target for Fake {
@@ -40,6 +43,9 @@ impl Target for Fake {
     }
 
     fn define(&mut self, name: &str, _: &[u8]) -> Result<Defined<String>, Failure> {
+        if self.refused.contains(name) {
+            return Err(Failure::of_jvm("java.lang.VerifyError"));
+        }
         if let Some(needed) = self.needs.get(name) {
             if !self.defined.contains(needed) {
                 return Ok(Defined::MissingClass(needed.clone()));
@@ -50,6 +56,12 @@ impl Target for Fake {
     }
 
     fn redefine(&mut self, changed: &[(&String, &[u8])]) -> Result<(), Failure> {
+        if changed
+            .iter()
+            .any(|(class, _)| self.refused.contains(*class))
+        {
+            return Err(Failure::of_jvm("JVMTI_ERROR_FAILS_VERIFICATION"));
+        }
         self.redefined
             .extend(changed.iter().map(|(class, _)| (*class).clone()));
         Ok(())
@@ -80,16 +92,27 @@ fn a_generated_class_the_jar_lacks_is_defined_even_when_unchanged() {
 }
 
 #[test]
-fn a_build_that_did_not_swap_is_not_what_runs() {
-    let before = built(&[("A", b"1")]);
-    let after = built(&[("A", b"2")]);
+fn a_build_that_did_not_swap_is_not_what_runs_nor_is_a_held_class() {
+    let before = built(&[("A", b"1"), ("B", b"1")]);
+    let after = built(&[("A", b"2"), ("B", b"2"), ("C", b"1")]);
     assert_eq!(
-        running_after(before.digests(), &after, false),
+        running_after(before.digests(), &after, None),
         before.digests()
     );
     assert_eq!(
-        running_after(before.digests(), &after, true),
+        running_after(before.digests(), &after, Some(&Held::new())),
         after.digests()
+    );
+    let held = Held::from([
+        ("B".to_owned(), String::new()),
+        ("C".to_owned(), String::new()),
+    ]);
+    let mut expected = after.digests();
+    expected.insert("B".to_owned(), before.digests()["B"]);
+    expected.remove("C");
+    assert_eq!(
+        running_after(before.digests(), &after, Some(&held)),
+        expected
     );
 }
 
@@ -107,23 +130,62 @@ fn changed_loaded_classes_are_redefined_and_new_ones_defined_after_their_superty
     fake.loaded.insert("Loaded".into(), vec!["Loaded".into()]);
     fake.in_jar.insert("Same".into());
     fake.needs.insert("Sub".into(), "Super".into());
-    let said = swap(&mut fake, &running, &next);
+    let said = swap(&mut fake, &running, &next).map(|swapped| swapped.said);
     assert_eq!(said, Ok("redefined=1 added=3".to_owned()));
     assert_eq!(fake.redefined, vec!["Loaded".to_owned()]);
     assert_eq!(fake.defined, vec!["Generated", "Super", "Sub"]);
 }
 
 #[test]
-fn a_class_whose_supertype_never_comes_fails_the_swap() {
-    let next = built(&[("Loaded", b"1"), ("Sub", b"1")]);
+fn a_class_whose_supertype_never_comes_is_held_and_the_rest_swaps() {
+    let running = built(&[("Loaded", b"1")]).digests();
+    let next = built(&[("Loaded", b"2"), ("Sub", b"1")]);
     let mut fake = Fake::default();
     fake.loaded.insert("Loaded".into(), vec!["Loaded".into()]);
     fake.needs.insert("Sub".into(), "Gone".into());
-    let failed = swap(&mut fake, &next.digests(), &next)
-        .err()
-        .map(|failure| failure.to_string());
-    assert!(failed
-        .is_some_and(|text| text.starts_with("redefinitionFailed could not define [\"Sub\"]")));
+    let swapped = swap(&mut fake, &running, &next).unwrap();
+    assert_eq!(swapped.said, "redefined=1 added=0 held=1");
+    assert!(swapped.held["Sub"].starts_with("needs a class that is not there: Gone"));
+    assert_eq!(fake.redefined, vec!["Loaded".to_owned()]);
+}
+
+#[test]
+fn a_class_the_jvm_refuses_holds_itself_and_its_users_alone() {
+    let running = built(&[("a/User", b"1"), ("a/Other", b"1"), ("a/Bad", b"1")]).digests();
+    let user = class_file(&["a/User", "(La/New;)V"]);
+    let other = class_file(&["a/Other", "x"]);
+    let next = built(&[
+        ("a/User", &user),
+        ("a/Other", &other),
+        ("a/Bad", b"2"),
+        ("a/New", b"1"),
+        ("a/Fine", b"1"),
+    ]);
+    let mut fake = Fake::default();
+    for name in ["a/User", "a/Other", "a/Bad"] {
+        fake.loaded.insert(name.into(), vec![name.into()]);
+    }
+    fake.refused
+        .extend(["a/New".to_owned(), "a/Bad".to_owned()]);
+    let swapped = swap(&mut fake, &running, &next).unwrap();
+    assert_eq!(
+        swapped.held.keys().collect::<Vec<_>>(),
+        ["a/Bad", "a/New", "a/User"]
+    );
+    assert_eq!(swapped.held["a/User"], "uses a.New, which waits");
+    assert!(
+        swapped.held["a/New"].contains("VerifyError"),
+        "{:?}",
+        swapped.held
+    );
+    assert!(
+        swapped.held["a/Bad"].contains("FAILS_VERIFICATION"),
+        "{:?}",
+        swapped.held
+    );
+    assert_eq!(fake.defined, vec!["a/Fine"]);
+    assert_eq!(fake.redefined, vec!["a/Other".to_owned()]);
+    assert_eq!(swapped.said, "redefined=1 added=1 held=3");
 }
 
 #[test]

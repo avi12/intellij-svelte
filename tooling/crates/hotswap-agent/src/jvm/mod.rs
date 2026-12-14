@@ -10,7 +10,7 @@ use std::sync::Mutex;
 use jni_sys::JavaVM;
 
 use crate::classes::{Built, Running};
-use crate::swap::{self, Failure};
+use crate::swap::{self, Failure, Swapped};
 pub(crate) use jvmti::Jvmti;
 
 /// The JVM the agent was loaded into.
@@ -51,7 +51,7 @@ impl Jvm {
         plugin_folder: Option<&Path>,
         running: &Running,
         built: &Built,
-    ) -> Result<String, Failure> {
+    ) -> Result<Swapped, Failure> {
         // A swap that failed midway left nothing the next one relies on: the turn is taken anyway
         let _turn = self
             .turn
