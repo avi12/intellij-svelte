@@ -65,4 +65,4 @@ jobs:
         run: |
           version=$(node -p "require('./package.json').version")
           if npm view "intellij-svelte@$version" version >/dev/null 2>&1; then echo "intellij-svelte@$version is already on npm"; exit 0; fi
-          npm publish "release/intellij-svelte-$version.tgz" --provenance --access public
+          npm publish "./release/intellij-svelte-$version.tgz" --provenance --access public
