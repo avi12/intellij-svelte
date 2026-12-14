@@ -41,6 +41,10 @@ impl Session<'_> {
         let mut status = Status::new(&self.report.sources.root, activity);
         status.host_protocol = host_protocol(&self.report.host_directory);
         status.running_protocol.clone_from(&self.running_protocol);
+        // What the host answered an app with after the last swap is what it runs, whatever was swapped
+        if let Some(seen) = self.host_seen() {
+            status.running_protocol = Some(seen);
+        }
         status.is_agent_alive = is_agent_alive(&exchange);
         status.last_swap = std::fs::read_to_string(exchange.join(ANSWER_FILE))
             .ok()

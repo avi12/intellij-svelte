@@ -5,7 +5,7 @@
 
 use std::fs;
 
-use crate::contract::HELD_APP_FILE;
+use crate::contract::{HELD_APP_FILE, HOST_SEEN_FILE};
 use crate::host::failure::Failure;
 use crate::host::snapshot::Host;
 use crate::session::status::host_protocol;
@@ -115,6 +115,19 @@ impl Session<'_> {
         if is_wire_in(self.said_pending.as_ref()) {
             self.running_protocol = host_protocol(&self.report.host_directory);
         }
+    }
+
+    /// The version the host answered a refused app with since the last swap, which the app wrote.
+    pub(super) fn host_seen(&self) -> Option<String> {
+        let text = fs::read_to_string(self.report.out_directory.join(HOST_SEEN_FILE)).ok()?;
+        let seen = text.trim();
+        (!seen.is_empty()).then(|| seen.to_owned())
+    }
+
+    /// Forgets what the host answered: the swap may have changed it, and the next app says.
+    pub(super) fn forget_host_seen(&self) {
+        // There may be none
+        let _ = fs::remove_file(self.report.out_directory.join(HOST_SEEN_FILE));
     }
 
     fn hold(&self, wire: &[String], said: &str) {

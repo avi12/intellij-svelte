@@ -102,6 +102,7 @@ impl Session<'_> {
     pub(super) fn took(&mut self, host: Host) {
         self.running = host;
         self.running_protocol = crate::session::status::host_protocol(&self.report.host_directory);
+        self.forget_host_seen();
         self.attempted = None;
         self.said_pending = None;
         if let Err(error) = self.clear_standing() {

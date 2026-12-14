@@ -1,3 +1,6 @@
+import { writeFileSync } from "node:fs";
+import path from "node:path";
+
 import { setActionUpdater } from "#src/app/features/actions.js";
 import { ProtocolVersionError, runPlugin } from "#src/app/run-plugin.js";
 import type { RunOptions } from "#src/app/run-plugin.js";
@@ -7,6 +10,7 @@ import { createAdoptingTransport } from "#src/dev/state/wire-ids.js";
 import type { HostMirror } from "#src/dev/state/wire/mirror.js";
 import { createReleaseScope, holdUntilStop, releaseSafely } from "#src/ide/session.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { DEV_HOST_SEEN_FILE, DEV_MANIFEST_ENV } from "#src/pipeline/host/host-contract.js";
 import type { ActionHandler, ActionUpdater } from "#src/pipeline/kinds/actions/action.js";
 import { PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import type { Transport } from "#src/transport/transport.js";
@@ -88,6 +92,16 @@ export function openDevelopmentSession({
   };
   globalThis.intellijSvelteDevelopmentSession = session;
   return session;
+}
+
+/** Tells `dev` which version the IDE's host answered with, which its status then says the host runs. */
+function noteHostVersion(version: number | undefined) {
+  const manifest = process.env[DEV_MANIFEST_ENV];
+  if (manifest === undefined || version === undefined) {
+    return;
+  }
+
+  writeFileSync(path.join(path.dirname(manifest), DEV_HOST_SEEN_FILE), String(version));
 }
 
 async function startPlugin({
@@ -223,6 +237,7 @@ export async function runPluginInDevelopment(definition: LiveDefinition & RunOpt
       }
 
       console.error(`[hot] ${error.message}`);
+      noteHostVersion(error.hostVersion);
       startOnceHostSpeaks({
         session,
         definition,

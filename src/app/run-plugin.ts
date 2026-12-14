@@ -75,6 +75,14 @@ function versionFix() {
 /** The error for a host that speaks another version of the protocol. */
 export class ProtocolVersionError extends Error {
   override readonly name: string = "ProtocolVersionError";
+
+  /** The version the host answered with. */
+  readonly hostVersion: number | undefined;
+
+  constructor(message: string, hostVersion?: number) {
+    super(message);
+    this.hostVersion = hostVersion;
+  }
 }
 
 function stdioTransport() {
@@ -166,7 +174,8 @@ export async function runPlugin({
     const isSameVersion = version === PROTOCOL_VERSION;
     if (!isSameVersion) {
       throw new ProtocolVersionError(
-        `the host speaks protocol version ${version}, this package speaks version ${PROTOCOL_VERSION}; ${versionFix()}`
+        `the host speaks protocol version ${version}, this package speaks version ${PROTOCOL_VERSION}; ${versionFix()}`,
+        version
       );
     }
 

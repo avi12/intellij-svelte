@@ -34,6 +34,12 @@ export const DEV_MANIFEST_FILE = "manifest.json";
  */
 export const DEV_HELD_FILE = "held-app.txt";
 
+/**
+ * Beside the development entry: the protocol version the host answered an app with when it refused it. `host-hot`
+ * reports it as the version the IDE runs until its next swap, so no app is started against a host it would refuse.
+ */
+export const DEV_HOST_SEEN_FILE = "host-seen.txt";
+
 /** Set by the host on an app that takes over what the one before it showed: that process's id. */
 export const UI_KEPT_ENV = "INTELLIJ_SVELTE_UI_KEPT";
 /** Set by the development server to that file. */

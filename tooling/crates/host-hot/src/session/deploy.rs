@@ -214,6 +214,7 @@ impl Session<'_> {
         let Some((waiting, renewed)) = classes.waiting_and_renewed() else {
             return Ok(());
         };
+        self.forget_host_seen();
         // The swap came first: a new class is then defined for the contributions that name it.
         // With the code still old, the contributions are left as they are
         let is_code_old = plan.has_code()

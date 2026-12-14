@@ -7,6 +7,7 @@ import { z } from "zod";
 import { HostPlace } from "#src/manifest/files.js";
 import {
   DEV_HELD_FILE,
+  DEV_HOST_SEEN_FILE,
   PLUGIN_XML_FILE,
   USER_CODE_FAILURE,
   USER_CODE_FOLDER
@@ -36,6 +37,7 @@ test("the native loop's names are the ones this side writes", () => {
     TEXTMATE_FOLDER,
     LSP_FOLDER,
     HELD_APP_FILE: DEV_HELD_FILE,
+    HOST_SEEN_FILE: DEV_HOST_SEEN_FILE,
     SOURCE_SETS_FILE,
     USER_CODE_FAILURE,
     USER_CODE_FOLDER
