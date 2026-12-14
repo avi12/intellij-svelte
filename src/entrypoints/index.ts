@@ -74,6 +74,15 @@ export type { VcsChange, VcsCommitChange, VcsOptions, VcsRevision } from "#src/p
 export type { LogCommit } from "#src/protocol/areas/project/log-column.js";
 export type { CheckinCommit, CommitMessageRequest } from "#src/protocol/areas/project/checkin.js";
 export type { ErrorReporterOptions } from "#src/pipeline/kinds/error-reporter.js";
+export { defineLanguageModelTool, defineUriHandler } from "./define/define-platform.ts";
+export type {
+  JsonObjectSchema,
+  LanguageModelToolOptions,
+  ToolInput,
+  ToolInputSchema,
+  ToolResult
+} from "#src/pipeline/kinds/platform/language-model-tool.js";
+export type { UriHandlerOptions } from "#src/pipeline/kinds/platform/uri-handler.js";
 export type { ErrorReport, SubmittedErrorReport } from "#src/protocol/areas/platform/error-reports.js";
 export type { SpellingOptions } from "#src/pipeline/kinds/language/spelling.js";
 export type { SpellingRanges } from "#src/protocol/areas/language/insight/spelling.js";

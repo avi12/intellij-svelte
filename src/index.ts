@@ -11,6 +11,8 @@ export { fileTemplatesFeature } from "./app/features/project/templates/file-temp
 export { projectTemplatesFeature } from "./app/features/project/templates/project-templates.ts";
 export { checkinFeature } from "./app/features/project/vcs/checkin.ts";
 export { errorReporterFeature } from "./app/features/error-reporter.ts";
+export { languageModelToolsFeature } from "./app/features/platform/language-model-tools.ts";
+export { uriHandlerFeature } from "./app/features/platform/uri-handler.ts";
 export { buildToolsFeature } from "./app/features/project/build-system/build-tools.ts";
 export {
   replaceRunConfigurationInDevelopment,

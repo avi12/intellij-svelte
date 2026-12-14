@@ -21,6 +21,8 @@ import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
 import { spellingKind } from "./language/spelling.ts";
 import { indexKind } from "./navigation/file-index.ts";
 import { NAVIGATION_KINDS } from "./navigation/navigation-kinds.ts";
+import { languageModelToolKind } from "./platform/language-model-tool.ts";
+import { uriHandlerKind } from "./platform/uri-handler.ts";
 import { buildSystemKind } from "./project/build-system.ts";
 import { buildToolKind } from "./project/build-tool.ts";
 import { checkinKind } from "./project/checkin.ts";
@@ -49,6 +51,8 @@ export const KINDS: readonly EntrypointKind[] = [
   bindKind(editorKind),
   bindKind(backgroundKind),
   bindKind(errorReporterKind),
+  bindKind(uriHandlerKind),
+  bindKind(languageModelToolKind),
   bindKind(extensionKind),
   bindKind(themeKind),
   bindKind(styledThemeKind),

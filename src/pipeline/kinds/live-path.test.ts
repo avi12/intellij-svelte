@@ -42,6 +42,8 @@ const ENTRY_KINDS = [
   "buildtool",
   "codeStyle",
   "error-reporter",
+  "uri-handler",
+  "language-model-tool",
   "json-schema"
 ];
 
