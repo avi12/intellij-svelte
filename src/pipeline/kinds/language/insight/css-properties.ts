@@ -11,7 +11,7 @@ import { hoverKind } from "./hover.ts";
 import { inlaysKind } from "./inlays.ts";
 
 /** The export a `<name>.css-properties.ts` file writes, `defineCssProperties` returns. */
-export const CSS_PROPERTIES_EXPORT = "cssProperties";
+const CSS_PROPERTIES_EXPORT = "cssProperties";
 
 /** The kinds a custom properties file is, each with the member of its export that is that kind's options. */
 export const CSS_PROPERTIES_FEEDS: Readonly<Record<string, string>> = Object.fromEntries(

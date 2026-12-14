@@ -40,7 +40,9 @@ const ENTRY_KINDS = [
   "checkin",
   "ideTest",
   "buildtool",
-  "codeStyle"
+  "codeStyle",
+  "error-reporter",
+  "json-schema"
 ];
 
 test("every kind has a named live path, so a new kind cannot be added without deciding one", () => {

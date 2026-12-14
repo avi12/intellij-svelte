@@ -26,6 +26,7 @@ A plugin is the files in `entrypoints/`, like WXT; every one is optional, and th
 | `<name>.intentions.ts`          | Alt+Enter actions at the caret (edits in any files, caret, command): `defineIntentions({ filePatterns, run })`                                                       |
 | `<name>.references.ts`          | Links to files and places: `defineReferences({ filePatterns, run })`                                                                                                 |
 | `<name>.spelling.ts`            | Words the spellchecker accepts, and where it looks: `defineSpelling({ words, filePatterns, run })`                                                                   |
+| `<name>.json-schema.ts`         | A JSON Schema the IDE validates, completes and documents matching JSON files with: `defineJsonSchema({ filePatterns, schema })`                                      |
 | `<name>.structure.ts`           | Structure view and breadcrumbs from ranges: `defineStructure({ filePatterns, languages?, run })`                                                                     |
 | `<name>.colors.ts`              | Gutter swatches that open the color picker: `defineColors({ filePatterns, run, present? })`                                                                          |
 | `<name>.symbols.ts`             | Names for Go to Class, Symbol and File: `defineSymbols({ run })`                                                                                                     |

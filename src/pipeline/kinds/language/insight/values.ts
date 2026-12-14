@@ -9,7 +9,7 @@ import type { PlannedProvider } from "#src/pipeline/kinds/language/language-kind
 import { hoverKind } from "./hover.ts";
 
 /** The export a `<name>.values.ts` file writes, `defineValuePictures` returns. */
-export const VALUES_EXPORT = "values";
+const VALUES_EXPORT = "values";
 
 /** The kinds a values file is, each with the member of its export that is that kind's options. */
 export const VALUES_FEEDS: Readonly<Record<string, string>> = {

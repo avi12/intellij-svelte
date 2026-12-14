@@ -106,13 +106,13 @@ test("file icons: an icon that is neither the IDE's nor an image names the file 
   );
 });
 
-test("a pattern that names a folder is refused", async () => {
+test("a pattern that starts with a slash is refused", async () => {
   await assert.rejects(
     plan({
       kind: fileIconsKind,
       name: "toy",
       table: {
-        "src/*.toy": "AllIcons.A.B"
+        "/src/*.toy": "AllIcons.A.B"
       }
     }),
     /file pattern/u
