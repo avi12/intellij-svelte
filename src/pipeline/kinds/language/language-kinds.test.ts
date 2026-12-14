@@ -32,6 +32,7 @@ import {
 import {
   CSS_USAGES_PROVIDER_CLASS,
   GOTO_DECLARATION_CLASS,
+  GOTO_SUPER_CLASS,
   REFERENCE_CONTRIBUTOR_CLASS,
   REFERENCES_PROPERTY,
   REFERENCES_SEARCH_CLASS,
@@ -276,7 +277,11 @@ test("inlays, completion, hover and references each declare their host classes",
   assert.deepEqual(await extensionsOf(bindKind(referencesKind)), [
     `<gotoDeclarationHandler implementation="${GOTO_DECLARATION_CLASS}"/>`,
     `<psi.referenceContributor language="" implementation="${REFERENCE_CONTRIBUTOR_CLASS}"/>`,
-    `<referencesSearch implementation="${REFERENCES_SEARCH_CLASS}"/>`
+    `<referencesSearch implementation="${REFERENCES_SEARCH_CLASS}"/>`,
+    `<typeDeclarationProvider implementation="com.avi12.intellijsvelte.references.HostTypeDeclarationProvider"/>`,
+    `<definitionsScopedSearch implementation="com.avi12.intellijsvelte.references.HostImplementationsSearch"/>`,
+    `<usageTypeProvider implementation="com.avi12.intellijsvelte.references.HostUsageTypeProvider"/>`,
+    `<codeInsight.gotoSuper language="" order="first" implementationClass="${GOTO_SUPER_CLASS}"/>`
   ]);
 });
 

@@ -31,6 +31,24 @@ export const GOTO_DECLARATION_CLASS = hostClass("references.HostGotoDeclarationH
 export const REFERENCE_CONTRIBUTOR_CLASS = hostClass("references.HostReferenceContributor");
 export const REFERENCES_SEARCH_CLASS = hostClass("references.HostReferencesSearch");
 
+/** The host's classes for the other roles of a link, and for the usage types Find Usages groups declarations by. */
+const NAVIGATION_CLASSES = [
+  {
+    name: "typeDeclarationProvider",
+    implementation: hostClass("references.HostTypeDeclarationProvider")
+  },
+  {
+    name: "definitionsScopedSearch",
+    implementation: hostClass("references.HostImplementationsSearch")
+  },
+  {
+    name: "usageTypeProvider",
+    implementation: hostClass("references.HostUsageTypeProvider")
+  }
+];
+/** Go to Super is asked of one handler per language: this one comes first for every language and hands on the rest. */
+export const GOTO_SUPER_CLASS = hostClass("references.HostGotoSuperHandler");
+
 /** The class a provider with `isCssUsage` adds, compiled only then, against the IDE's CSS plugin. */
 export const CSS_USAGES_PROVIDER_CLASS = hostClass("css.HostCssUsagesProvider");
 const CSS_PLUGIN = "com.intellij.css";
@@ -48,7 +66,10 @@ export const REFERENCES_PROPERTY = "references";
 const EXPORT_NAME = "references";
 const ANY_LANGUAGE = "";
 
-/** `<name>.references.ts`: stretches of text that name a file or a place in one, for navigation and find usages. */
+/**
+ * `<name>.references.ts`: stretches of text that name a file or a place in one, for navigation and find usages. A
+ * link's `role` picks the navigation: Go to Declaration (the default), Implementation, Type Declaration or Super.
+ */
 export const referencesKind = {
   kind: "references",
   pattern: /^(?<name>[\w-]+)\.references$/u,
@@ -87,6 +108,22 @@ export const referencesKind = {
               name: "referencesSearch",
               attributes: {
                 implementation: REFERENCES_SEARCH_CLASS
+              }
+            }),
+            ...NAVIGATION_CLASSES.flatMap(({ name, implementation }) =>
+              element({
+                name,
+                attributes: {
+                  implementation
+                }
+              })
+            ),
+            ...element({
+              name: "codeInsight.gotoSuper",
+              attributes: {
+                language: ANY_LANGUAGE,
+                order: "first",
+                implementationClass: GOTO_SUPER_CLASS
               }
             }),
             ...cssPlugins(planned).flatMap(() =>

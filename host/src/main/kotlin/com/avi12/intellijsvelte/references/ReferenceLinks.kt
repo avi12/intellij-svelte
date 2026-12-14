@@ -16,14 +16,15 @@ internal class ReferenceLinks(
   private val answers = ProviderAnswers(project, LanguageKind.REFERENCES, REMEMBERED, ReferenceLink::parseAll)
 
   /**
-   * The links of a document if the app already answered for this version of it, else none for now: the question
-   * is sent, and a later call finds the answer. Never waits, so it is safe wherever references are asked for.
-   * Needs read access.
+   * The links of one [role] (every role when null) of a document if the app already answered for this version of
+   * it, else none for now: the question is sent, and a later call finds the answer. Never waits, so it is safe
+   * wherever references are asked for. Needs read access.
    */
   fun known(
     file: VirtualFile,
-    document: Document
-  ): List<ReferenceLink> = answers.known(file, document)
+    document: Document,
+    role: ReferenceRole? = ReferenceRole.DECLARATION
+  ): List<ReferenceLink> = answers.known(file, document).ofRole(role)
 
   /** Asks every provider that covers the file, unless it was asked for this version already. Needs read access. */
   fun request(
@@ -37,8 +38,15 @@ internal class ReferenceLinks(
    */
   fun await(
     asked: List<Asked<ReferenceLink>>,
-    timeoutMs: Long
-  ): List<ReferenceLink> = answers.await(asked, timeoutMs)
+    timeoutMs: Long,
+    role: ReferenceRole? = ReferenceRole.DECLARATION
+  ): List<ReferenceLink> = answers.await(asked, timeoutMs).ofRole(role)
+
+  // Most callers follow declarations only: Ctrl+click, references, Find Usages and rename; null keeps every role
+  private fun List<ReferenceLink>.ofRole(role: ReferenceRole?): List<ReferenceLink> {
+    role ?: return this
+    return filter { it.role == role }
+  }
 
   private companion object {
     const val REMEMBERED = 2048

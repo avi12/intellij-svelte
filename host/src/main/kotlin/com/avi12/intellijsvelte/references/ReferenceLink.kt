@@ -29,14 +29,35 @@ internal data class LinkTarget(
   }
 }
 
+/** Which navigation follows a link, as `ReferenceRole` of `src/protocol/areas/language/insight/references.ts` says. */
+internal enum class ReferenceRole(
+  val wire: String
+) {
+  DECLARATION("declaration"),
+  IMPLEMENTATION("implementation"),
+  TYPE_DECLARATION("typeDeclaration"),
+  SUPER("super");
+
+  companion object {
+    /** The role the wire names; a link with no role, or one this host does not know, is a declaration. */
+    fun of(wire: String?): ReferenceRole = entries.firstOrNull { it.wire == wire } ?: DECLARATION
+  }
+}
+
 /** One link the app found: a stretch of the document that names something elsewhere. */
 internal data class ReferenceLink(
   val start: Int,
   val end: Int,
   val target: LinkTarget,
-  val canRename: Boolean = false
+  val canRename: Boolean = false,
+  val role: ReferenceRole = ReferenceRole.DECLARATION,
+  /** The group Find Usages lists the link under, or null for the IDE's own. */
+  val usageType: String? = null
 ) {
   fun contains(offset: Int): Boolean = offset in start..end
+
+  /** Whether the link covers the same text as [other], so it belongs to what [other]'s text leads to. */
+  fun overlaps(other: ReferenceLink): Boolean = start < other.end && other.start < end
 
   companion object {
     /** Reads the answer to `references`; a link with no target or a range outside the text is dropped. */
@@ -54,7 +75,9 @@ internal data class ReferenceLink(
       val target = LinkTarget.of(value.member(Field.TARGET)) ?: return null
       val isInside = start in 0..<end && end <= textLength
       val canRename = value.member(Field.CAN_RENAME).booleanOrNull() == true
-      return ReferenceLink(start, end, target, canRename).takeIf { isInside }
+      val role = ReferenceRole.of(value.member(Field.ROLE).stringOrNull())
+      val usageType = value.member(Field.USAGE_TYPE).stringOrNull()?.takeIf { it.isNotEmpty() }
+      return ReferenceLink(start, end, target, canRename, role, usageType).takeIf { isInside }
     }
   }
 }

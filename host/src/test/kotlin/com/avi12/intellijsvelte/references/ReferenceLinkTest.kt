@@ -39,4 +39,27 @@ class ReferenceLinkTest {
         {"start":0,"end":1,"target":{"path":"/a","start":5,"end":1}}]"""
     assertEquals(emptyList<ReferenceLink>(), parse(json))
   }
+
+  @Test
+  fun `reads the role and usage type, a missing or unknown role being a declaration`() {
+    val json =
+      """[{"start":0,"end":4,"target":{"path":"/a"},"role":"implementation","usageType":"Call"},
+        {"start":0,"end":4,"target":{"path":"/b"},"role":"typeDeclaration"},
+        {"start":2,"end":3,"target":{"path":"/c"},"role":"super"},
+        {"start":5,"end":6,"target":{"path":"/d"},"role":"later"},
+        {"start":5,"end":6,"target":{"path":"/e"}}]"""
+    val links = parse(json)
+    assertEquals(
+      listOf(
+        ReferenceRole.IMPLEMENTATION,
+        ReferenceRole.TYPE_DECLARATION,
+        ReferenceRole.SUPER,
+        ReferenceRole.DECLARATION,
+        ReferenceRole.DECLARATION
+      ),
+      links.map { it.role }
+    )
+    assertEquals(listOf("Call", null, null, null, null), links.map { it.usageType })
+    assertEquals(listOf(true, true, false), listOf(links[1], links[2], links[3]).map(links[0]::overlaps))
+  }
 }

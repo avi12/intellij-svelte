@@ -62,7 +62,7 @@ test("diagnose runs the named provider with the document and returns its problem
   stop();
 });
 
-test("inlays fills in the size, and references a target that is a whole file", async () => {
+test("inlays fills in the size, and references a target that is a whole file, a declaration by default", async () => {
   const { host, stop } = await startFakeHost([
     inlaysFeature({
       [PROVIDER]: {
@@ -88,6 +88,17 @@ test("inlays fills in the size, and references a target that is a whole file", a
             target: {
               path: "/notes/hello.md"
             }
+          },
+          {
+            start: 4,
+            end: 9,
+            target: {
+              path: "/notes/impl.md",
+              start: 3,
+              end: 8
+            },
+            role: "implementation",
+            usageType: "Mention"
           }
         ]
       }
@@ -120,7 +131,20 @@ test("inlays fills in the size, and references a target that is a whole file", a
         start: 0,
         end: 0
       },
-      canRename: false
+      canRename: false,
+      role: "declaration"
+    },
+    {
+      start: 4,
+      end: 9,
+      target: {
+        path: "/notes/impl.md",
+        start: 3,
+        end: 8
+      },
+      canRename: false,
+      role: "implementation",
+      usageType: "Mention"
     }
   ]);
   stop();

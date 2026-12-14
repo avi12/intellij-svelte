@@ -1,9 +1,6 @@
 package com.avi12.intellijsvelte.references
 
-import com.avi12.intellijsvelte.language.LanguageKind
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler
-import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Editor
 import com.intellij.psi.PsiElement
 
@@ -19,22 +16,7 @@ class HostGotoDeclarationHandler : GotoDeclarationHandler {
     editor: Editor
   ): Array<PsiElement>? {
     val psiFile = sourceElement?.containingFile ?: return null
-    val file = psiFile.originalFile.virtualFile ?: return null
-    if (LanguageKind.REFERENCES.covering(psiFile.project, file.name).isEmpty()) {
-      return null
-    }
-    val links = psiFile.project.service<ReferenceLinks>()
-    val known =
-      if (ApplicationManager.getApplication().isDispatchThread) {
-        links.known(file, editor.document)
-      } else {
-        links.await(links.request(file, editor.document), TIMEOUT_MS)
-      }
-    val targets = known.filter { it.contains(offset) }.mapNotNull { resolveTarget(psiFile.project, it.target) }
-    return targets.toTypedArray().takeIf { it.isNotEmpty() }
-  }
-
-  private companion object {
-    const val TIMEOUT_MS = 500L
+    val links = linksAt(psiFile, editor, offset, ReferenceRole.DECLARATION)
+    return targetsOf(psiFile, links).takeIf { it.isNotEmpty() }
   }
 }
