@@ -29,6 +29,7 @@ import { markersFeature } from "#src/app/features/language/markers/line-markers.
 import { previewsFeature } from "#src/app/features/language/markers/previews.js";
 import { referencesFeature } from "#src/app/features/language/references.js";
 import { signatureHelpFeature } from "#src/app/features/language/signature-help.js";
+import { spellingFeature } from "#src/app/features/language/spelling.js";
 import { searchFeature } from "#src/app/features/navigation/search.js";
 import { structureFeature } from "#src/app/features/navigation/structure.js";
 import { symbolsFeature } from "#src/app/features/navigation/symbols.js";
@@ -115,6 +116,10 @@ const TABLES = {
   }),
   hover: table({ feature: hoverFeature }),
   references: table({ feature: referencesFeature }),
+  spelling: table({
+    feature: spellingFeature,
+    isData: options => providerSchema.safeParse(options).success === false
+  }),
   intentions: table({ feature: intentionsFeature }),
   "signature-help": table({
     feature: signatureHelpFeature,

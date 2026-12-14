@@ -25,6 +25,7 @@ internal enum class LanguageKind(
   INLINE_COMPLETION("inlineCompletion", MessageType.INLINE_COMPLETE),
   HOVER("hover", MessageType.HOVER),
   REFERENCES("references", MessageType.REFERENCES),
+  SPELLING("spelling", MessageType.SPELLING_RANGES),
   INTENTIONS("intentions", MessageType.INTENTIONS),
   POSTFIX("postfix", MessageType.EXPAND_POSTFIX),
   RENAME("rename", MessageType.PREPARE_RENAME),

@@ -17,6 +17,7 @@ import { injectionKind } from "./language/injection.ts";
 import { hierarchyKind } from "./language/insight/hierarchy.ts";
 import { jsonSchemaKind } from "./language/json-schema.ts";
 import { LANGUAGE_KINDS } from "./language/language-kinds.ts";
+import { spellingKind } from "./language/spelling.ts";
 import { indexKind } from "./navigation/file-index.ts";
 import { NAVIGATION_KINDS } from "./navigation/navigation-kinds.ts";
 import { buildSystemKind } from "./project/build-system.ts";
@@ -52,6 +53,7 @@ export const KINDS: readonly EntrypointKind[] = [
   ...LANGUAGE_KINDS,
   ...FEEDING_KINDS,
   bindKind(hierarchyKind),
+  bindKind(spellingKind),
   bindKind(fileIconsKind),
   bindKind(editorTabsKind),
   bindKind(projectBadgesKind),

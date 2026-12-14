@@ -24,6 +24,7 @@ export const PROVIDER_KINDS: readonly string[] = [
         "tree",
         "vcs",
         "hierarchy",
+        "spelling",
         ...FEEDING_KINDS.map(({ kind }) => kind)
       )
   )
