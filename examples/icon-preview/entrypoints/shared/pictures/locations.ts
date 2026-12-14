@@ -27,6 +27,7 @@ const DRIVE = /^(?<drive>[A-Za-z]:)(?:[/\\].*)?$/u;
 const URL_SCHEME = /^[a-z][a-z\d+.-]+:/iu;
 const REMOTE = /^https?:\/\//iu;
 const FILE_URL = /^file:/iu;
+const DRIVE_FILE_URL = /^file:\/\/\/[a-z]:/iu;
 const LAST_SEGMENT = /\/[^/]*$/u;
 
 function slashes(text: string) {
@@ -80,7 +81,8 @@ export function isInside({ folder, file }: { folder: string; file: string }) {
 
 function readFileUrl(value: string) {
   try {
-    return slashes(fileURLToPath(value));
+    // A drive letter is read as one on every platform: the IDE can hand over a Windows URL to a plugin running elsewhere.
+    return slashes(fileURLToPath(value, { windows: DRIVE_FILE_URL.test(value) }));
   } catch {
     return null;
   }
