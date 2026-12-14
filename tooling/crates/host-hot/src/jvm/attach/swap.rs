@@ -1,7 +1,7 @@
 //! Hands rebuilt classes to a running hot-swap agent (`tooling/crates/hotswap-agent`), which replaces them in
 //! the loaded plugin: nothing unloads, so settings pages, tool windows and their state stay.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime};
@@ -222,7 +222,9 @@ fn missing_agent(exchange: &Path) -> Swapped {
     })
 }
 
-/// Swaps into the JVM that loaded `installed` everything of the `built` jar it can take.
+/// Swaps into the JVM that loaded `installed` everything of the `built` jar it can take. An agent
+/// that fails the whole swap on classes it cannot define (a supertype of a module the plugin's
+/// loader lacks) is answered by holding exactly those and handing the rest again.
 pub(crate) fn swap(
     exchange: &Path,
     installed: &Path,
@@ -230,6 +232,43 @@ pub(crate) fn swap(
     is_hot_fields: bool,
     ide_started: Option<SystemTime>,
 ) -> Result<Swapped> {
+    let mut handing = Handing {
+        is_hot_fields,
+        ide_started,
+        refused: BTreeSet::new(),
+    };
+    let first = swap_refusing(exchange, installed, built, &handing)?;
+    let Swapped::Failed(failure) = &first else {
+        return Ok(first);
+    };
+    let refused = failure.refused_at_define();
+    if refused.is_empty() {
+        return Ok(first);
+    }
+    handing.refused = refused;
+    swap_refusing(exchange, installed, built, &handing)
+}
+
+/// What one hand-over of the built jar is told besides the jars.
+struct Handing {
+    is_hot_fields: bool,
+    ide_started: Option<SystemTime>,
+    /// Classes the JVM refused to define in an earlier hand-over: held with their users.
+    refused: BTreeSet<String>,
+}
+
+fn swap_refusing(
+    exchange: &Path,
+    installed: &Path,
+    built: &Path,
+    handing: &Handing,
+) -> Result<Swapped> {
+    let Handing {
+        is_hot_fields,
+        ide_started,
+        refused,
+    } = handing;
+    let (is_hot_fields, ide_started) = (*is_hot_fields, *ide_started);
     if !is_agent_alive(exchange) {
         return Ok(missing_agent(exchange));
     }
@@ -247,7 +286,7 @@ pub(crate) fn swap(
             "a newer intellij-svelte gives each plugin its own",
         )));
     }
-    let split = hold::split(&running, &built_entries, is_hot_fields);
+    let split = hold::split_refusing(&running, &built_entries, is_hot_fields, refused);
     let notes = split.notes;
     let held = split.held;
     let renewed = split.renewed;

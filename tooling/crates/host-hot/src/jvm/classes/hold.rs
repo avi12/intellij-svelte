@@ -280,8 +280,23 @@ fn restarted_notes<'a>(
         })
 }
 
+/// Why a class the JVM refused to define waits.
+const REFUSED_REASON: &str =
+    "its supertype is in a module the running IDE has not loaded for the plugin; the next start has it";
+
 /// `running` is the jar the JVM's classes come from, and `built` the one just built.
 pub(crate) fn split(running: &Entries, built: &Entries, is_hot_fields: bool) -> Split {
+    split_refusing(running, built, is_hot_fields, &BTreeSet::new())
+}
+
+/// As `split`, with the classes (by internal name) the JVM already refused to define held too,
+/// with the classes that need them.
+pub(crate) fn split_refusing(
+    running: &Entries,
+    built: &Entries,
+    is_hot_fields: bool,
+    refused: &BTreeSet<String>,
+) -> Split {
     let built = &align(running, built);
     let renewable = contributed(built);
     let (candidate, versions) = versioned(running, built, is_hot_fields);
@@ -299,7 +314,13 @@ pub(crate) fn split(running: &Entries, built: &Entries, is_hot_fields: bool) -> 
         built: classes_of(&rewritten),
         held: BTreeMap::new(),
     };
+    for &name in changed.iter().filter(|name| refused.contains(**name)) {
+        plugin.held.insert(name, REFUSED_REASON.to_owned());
+    }
     for &name in &changed {
+        if plugin.held.contains_key(name) {
+            continue;
+        }
         // What cannot be read cannot be judged
         let is_unread = !plugin.built.contains_key(name)
             || (running.contains_key(&format!("{name}.class"))

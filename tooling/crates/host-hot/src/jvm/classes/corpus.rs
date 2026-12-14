@@ -12,7 +12,7 @@ use crate::jvm::classes::corpus::java::JAVA;
 use crate::jvm::classes::corpus::kotlinc::Kotlinc;
 use crate::jvm::classes::corpus::matrix::MATRIX;
 use crate::jvm::classes::fields::rewrite;
-use crate::jvm::classes::hold::split;
+use crate::jvm::classes::hold::{split, split_refusing};
 use crate::jvm::classes::jar::Entries;
 
 /// What the planner says of one case, as a failure when it is not what the case wants.
@@ -60,4 +60,33 @@ fn every_edit_of_the_corpus_applies_live_or_says_why_not() {
         });
     }
     assert!(failures.is_empty(), "\n{}", failures.join("\n\n"));
+}
+
+#[test]
+#[ignore = "starts the Kotlin compiler: bun run verify:hotswap"]
+fn a_class_the_jvm_refused_to_define_waits_with_its_users_and_the_rest_swaps() {
+    let kotlinc = Kotlinc::find().unwrap();
+    let before = [("a.kt", "class Plain { fun f() = 1 }")];
+    let after = [(
+        "a.kt",
+        "open class Base
+class Search : Base()
+class User { fun make() = Search() }
+class Plain { fun f() = 2 }",
+    )];
+    let running = rewrite(
+        &kotlinc.compile(&before, &Entries::new()).unwrap(),
+        &Entries::new(),
+    )
+    .entries;
+    let built = kotlinc.compile(&after, &Entries::new()).unwrap();
+    let refused = std::collections::BTreeSet::from(["Search".to_owned()]);
+    let found = split_refusing(&running, &built, true, &refused);
+    let held: Vec<&str> = found.held.keys().map(String::as_str).collect();
+    assert!(held.contains(&"Search"), "{held:?}");
+    assert!(held.contains(&"User"), "{held:?}");
+    assert!(
+        !held.contains(&"Plain") && !held.contains(&"Base"),
+        "{held:?}"
+    );
 }
