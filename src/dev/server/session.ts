@@ -169,7 +169,14 @@ function startOnceHostSpeaks({
     signal: controller.signal,
     onWaiting: reason => console.error(`[hot] ${reason}`)
   })
-    .then(isReady => (isReady ? runPluginInDevelopment(definition) : undefined))
+    .then(isReady => {
+      if (!isReady) {
+        return undefined;
+      }
+
+      console.error("[hot] the IDE's host speaks this app's protocol version: starting the app");
+      return runPluginInDevelopment(definition);
+    })
     .catch((error: unknown) => console.error(error));
 }
 

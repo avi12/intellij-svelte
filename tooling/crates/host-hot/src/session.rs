@@ -123,6 +123,11 @@ impl<'a> Session<'a> {
         // An IDE that already runs knows a host this run never saw: which one is learned by
         // swapping the newest in, and the app waits until then
         session.is_resync_due = session.ide_epoch.is_some();
+        // A run that took over from another never saw the install of its own start: the IDE that
+        // runs still takes the newest host when it closes
+        if session.is_resync_due {
+            session.install_once_closed();
+        }
         if session.is_resync_due {
             session.running_protocol = Some(UNKNOWN_PROTOCOL.to_owned());
         }
@@ -216,8 +221,10 @@ impl<'a> Session<'a> {
             self.install_check = Some(Instant::now() + CLOSE_POLL);
             return Ok(());
         }
-        self.install_check = None;
+        // A closing IDE may still map the jars for a moment: a failed install is tried again
+        self.install_check = Some(Instant::now() + CLOSE_POLL);
         self.attach(plugins)?;
+        self.install_check = None;
         self.forget_handed(plugins, &exchange);
         println!("The IDE is closed: the new host is installed for its next start");
         self.release_hold();
