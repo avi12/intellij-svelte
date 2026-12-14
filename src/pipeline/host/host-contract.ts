@@ -35,7 +35,7 @@ export const DEV_MANIFEST_FILE = "manifest.json";
 export const DEV_HELD_FILE = "held-app.txt";
 
 /**
- * Beside the development entry: the protocol version the host answered an app with when it refused it. `host-hot`
+ * Beside the status file: the protocol version the host answered an app with when it refused it. `host-hot`
  * reports it as the version the IDE runs until its next swap, so no app is started against a host it would refuse.
  */
 export const DEV_HOST_SEEN_FILE = "host-seen.txt";

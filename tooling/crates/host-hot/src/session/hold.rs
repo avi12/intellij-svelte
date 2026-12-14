@@ -118,8 +118,13 @@ impl Session<'_> {
     }
 
     /// The version the host answered a refused app with since the last swap, which the app wrote.
+    fn host_seen_file(&self) -> std::path::PathBuf {
+        // Beside the status file, where the app finds `dev`'s own folder
+        self.report.out_directory.join("dev").join(HOST_SEEN_FILE)
+    }
+
     pub(super) fn host_seen(&self) -> Option<String> {
-        let text = fs::read_to_string(self.report.out_directory.join(HOST_SEEN_FILE)).ok()?;
+        let text = fs::read_to_string(self.host_seen_file()).ok()?;
         let seen = text.trim();
         (!seen.is_empty()).then(|| seen.to_owned())
     }
@@ -127,7 +132,7 @@ impl Session<'_> {
     /// Forgets what the host answered: the swap may have changed it, and the next app says.
     pub(super) fn forget_host_seen(&self) {
         // There may be none
-        let _ = fs::remove_file(self.report.out_directory.join(HOST_SEEN_FILE));
+        let _ = fs::remove_file(self.host_seen_file());
     }
 
     fn hold(&self, wire: &[String], said: &str) {
