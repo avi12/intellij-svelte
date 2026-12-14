@@ -53,11 +53,13 @@ import type { BridgeProtocolMap } from "./areas/platform/bridge.ts";
 import type { ClipboardProtocolMap } from "./areas/platform/clipboard.ts";
 import type { ErrorReportsProtocolMap } from "./areas/platform/error-reports.ts";
 import type { ExtensionsProtocolMap } from "./areas/platform/extensions.ts";
+import type { LanguageModelToolsProtocolMap } from "./areas/platform/language-model-tools.ts";
 import type { LicensingProtocolMap } from "./areas/platform/licensing.ts";
 import type { PropertiesProtocolMap } from "./areas/platform/properties.ts";
 import type { SecretsProtocolMap } from "./areas/platform/secrets.ts";
 import type { SessionProtocolMap } from "./areas/platform/session.ts";
 import type { TrustProtocolMap } from "./areas/platform/trust.ts";
+import type { UriHandlerProtocolMap } from "./areas/platform/uri-handler.ts";
 import type { BuildSystemProtocolMap } from "./areas/project/build-system.ts";
 import type { BuildToolProtocolMap } from "./areas/project/build-tool.ts";
 import type { CheckinProtocolMap } from "./areas/project/checkin.ts";
@@ -119,6 +121,8 @@ export interface IdeProtocolMap
     TrustProtocolMap,
     SecretsProtocolMap,
     ErrorReportsProtocolMap,
+    UriHandlerProtocolMap,
+    LanguageModelToolsProtocolMap,
     WorkspaceProtocolMap,
     DiagnosticsProtocolMap,
     HighlightingProtocolMap,

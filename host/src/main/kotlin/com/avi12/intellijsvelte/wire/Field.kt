@@ -435,4 +435,10 @@ internal object Field {
   const val PRIVACY_NOTICE = "privacyNotice"
   const val CHANGE_LIST = "changeList"
   const val HAS_COMMIT_MESSAGE = "hasCommitMessage"
+
+  const val INPUT = "input"
+  const val STRUCTURED = "structured"
+  const val PROPERTIES = "properties"
+  const val REQUIRED = "required"
+  const val DEFINITIONS = "definitions"
 }

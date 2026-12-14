@@ -53,11 +53,13 @@ import { BridgeMessageType } from "#src/protocol/areas/platform/bridge.js";
 import { ClipboardMessageType } from "#src/protocol/areas/platform/clipboard.js";
 import { ErrorReportsMessageType } from "#src/protocol/areas/platform/error-reports.js";
 import { ExtensionsMessageType } from "#src/protocol/areas/platform/extensions.js";
+import { LanguageModelToolsMessageType } from "#src/protocol/areas/platform/language-model-tools.js";
 import { LicensingMessageType } from "#src/protocol/areas/platform/licensing.js";
 import { PropertiesMessageType } from "#src/protocol/areas/platform/properties.js";
 import { SecretsMessageType } from "#src/protocol/areas/platform/secrets.js";
 import { SessionMessageType } from "#src/protocol/areas/platform/session.js";
 import { TrustMessageType } from "#src/protocol/areas/platform/trust.js";
+import { UriHandlerMessageType } from "#src/protocol/areas/platform/uri-handler.js";
 import { BuildSystemMessageType } from "#src/protocol/areas/project/build-system.js";
 import { BuildToolMessageType } from "#src/protocol/areas/project/build-tool.js";
 import { CheckinMessageType } from "#src/protocol/areas/project/checkin.js";
@@ -115,6 +117,8 @@ export const MessageType = {
   ...TrustMessageType,
   ...SecretsMessageType,
   ...ErrorReportsMessageType,
+  ...UriHandlerMessageType,
+  ...LanguageModelToolsMessageType,
   ...WorkspaceMessageType,
   ...DiagnosticsMessageType,
   ...HighlightingMessageType,
@@ -193,4 +197,4 @@ export const MessageType = {
 export type MessageType = (typeof MessageType)[keyof typeof MessageType];
 
 /** The version both ends must agree on in `hello`; bump it when a message changes shape. */
-export const PROTOCOL_VERSION = 47;
+export const PROTOCOL_VERSION = 48;

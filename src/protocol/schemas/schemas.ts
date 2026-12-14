@@ -53,11 +53,13 @@ import { BRIDGE_SCHEMAS } from "#src/protocol/areas/platform/bridge.js";
 import { CLIPBOARD_SCHEMAS } from "#src/protocol/areas/platform/clipboard.js";
 import { ERROR_REPORTS_SCHEMAS } from "#src/protocol/areas/platform/error-reports.js";
 import { EXTENSIONS_SCHEMAS } from "#src/protocol/areas/platform/extensions.js";
+import { LANGUAGE_MODEL_TOOLS_SCHEMAS } from "#src/protocol/areas/platform/language-model-tools.js";
 import { LICENSING_SCHEMAS } from "#src/protocol/areas/platform/licensing.js";
 import { PROPERTIES_SCHEMAS } from "#src/protocol/areas/platform/properties.js";
 import { SECRETS_SCHEMAS } from "#src/protocol/areas/platform/secrets.js";
 import { SESSION_SCHEMAS } from "#src/protocol/areas/platform/session.js";
 import { TRUST_SCHEMAS } from "#src/protocol/areas/platform/trust.js";
+import { URI_HANDLER_SCHEMAS } from "#src/protocol/areas/platform/uri-handler.js";
 import { BUILD_SYSTEM_SCHEMAS } from "#src/protocol/areas/project/build-system.js";
 import { BUILD_TOOL_SCHEMAS } from "#src/protocol/areas/project/build-tool.js";
 import { CHECKIN_SCHEMAS } from "#src/protocol/areas/project/checkin.js";
@@ -119,6 +121,8 @@ export const MESSAGE_SCHEMAS = {
   ...TRUST_SCHEMAS,
   ...SECRETS_SCHEMAS,
   ...ERROR_REPORTS_SCHEMAS,
+  ...URI_HANDLER_SCHEMAS,
+  ...LANGUAGE_MODEL_TOOLS_SCHEMAS,
   ...WORKSPACE_SCHEMAS,
   ...DIAGNOSTICS_SCHEMAS,
   ...HIGHLIGHTING_SCHEMAS,
