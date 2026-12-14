@@ -8,6 +8,15 @@ import type { IdeLink } from "#src/protocol/link.js";
 import { mediaWatchOf } from "./media-watch/for-link.ts";
 
 const PROVIDER_TIMEOUT_MS = 10_000;
+/** A process this young is still loading its modules and building its addons, so its first answers get this much longer. */
+const STARTUP_GRACE_MS = 60_000;
+const MS_PER_SECOND = 1000;
+
+/** How long a provider may take: the default, and for a process that just started the rest of its startup grace too. */
+function defaultTimeoutMs() {
+  const startupLeft = Math.max(0, STARTUP_GRACE_MS - process.uptime() * MS_PER_SECOND);
+  return PROVIDER_TIMEOUT_MS + startupLeft;
+}
 
 /** The error for a provider that did not answer in time. */
 class ProviderTimeoutError extends Error {
@@ -39,7 +48,7 @@ async function withTimeout({ work, timeoutMs }: { work: () => unknown; timeoutMs
 export function createProviderRunner<Provider>({
   kind,
   providers,
-  timeoutMs = PROVIDER_TIMEOUT_MS,
+  timeoutMs,
   media
 }: {
   kind: string;
@@ -106,7 +115,7 @@ export function createProviderRunner<Provider>({
     const { result, files } = collectFileReads(() =>
       withTimeout({
         work: () => call(found),
-        timeoutMs
+        timeoutMs: timeoutMs ?? defaultTimeoutMs()
       })
     );
     try {
