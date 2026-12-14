@@ -4,12 +4,12 @@ import { glob, readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { ideLink } from "#src/ide/connection.js";
+import { SKIPPED_FOLDERS } from "#src/ide/project/files/skipped-folders.js";
 import { readProjectInfo } from "#src/ide/project/workspace/workspace.js";
 import { PACKAGE_NAME } from "#src/pipeline/host/host-contract.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 import { Notification } from "#src/web-apis/notifications/notification.js";
 
-const SKIPPED_FOLDER = "node_modules";
 const SET_UP = "setUp";
 const NEVER = "never";
 
@@ -37,7 +37,7 @@ async function findFiles({
   const patterns = typeof files === "string" ? [files] : [...files];
   for await (const file of glob(patterns, {
     cwd: basePath,
-    exclude: name => name === SKIPPED_FOLDER
+    exclude: name => SKIPPED_FOLDERS.has(path.basename(name))
   })) {
     const absolute = path.join(basePath, file);
     if (!isUsed || isUsed(await readFile(absolute, "utf8"))) {
