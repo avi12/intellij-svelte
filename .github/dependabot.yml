@@ -21,3 +21,7 @@ updates:
     groups:
       cargo:
         patterns: ["*"]
+    ignore:
+      # rolldown pins the resolver's API: 11.25 adds ResolveOptions fields rolldown_resolver does not set, so it fails to compile
+      - dependency-name: oxc_resolver
+        versions: [">=11.25.0"]
