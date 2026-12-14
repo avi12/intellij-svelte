@@ -50,6 +50,21 @@ function exitOnceWritten() {
   process.stdout.write("", () => process.stderr.write("", () => process.exit()));
 }
 
+const RENAMED_VERBS: Readonly<Partial<Record<string, string>>> = {
+  [Command.CREATE]: Command.INIT,
+  [Command.PUBLISH]: Command.SUBMIT
+};
+
+// What each command hands to Gradle once the project is prepared; the others stop after preparing
+const GRADLE_TASKS: Readonly<Partial<Record<string, GradleTask>>> = {
+  [Command.BUILD]: GradleTask.PREPARE_SANDBOX,
+  [Command.ZIP]: GradleTask.BUILD_PLUGIN,
+  [Command.CHECK]: GradleTask.VERIFY_PLUGIN
+};
+
+// A zip or a check is of the plugin as it ships, minified
+const MINIFIED_COMMANDS: ReadonlySet<string> = new Set([Command.BUILD, Command.ZIP, Command.CHECK]);
+
 function create(folder: string | undefined) {
   if (folder === undefined) {
     console.error(USAGE);
@@ -79,8 +94,13 @@ export async function runCommand({ values, positionals }: Arguments) {
     return;
   }
 
-  const name = command.data;
-  if (name === Command.CREATE) {
+  // The verbs of before the rename run as the new ones, and say so
+  const name = RENAMED_VERBS[command.data] ?? command.data;
+  if (name !== command.data) {
+    console.warn(`intellij-svelte ${command.data}: renamed \`${name}\``);
+  }
+
+  if (name === Command.INIT) {
     create(positionals[1]);
     return;
   }
@@ -90,7 +110,7 @@ export async function runCommand({ values, positionals }: Arguments) {
     return;
   }
 
-  const isRelease = name === Command.SIGN || name === Command.PUBLISH;
+  const isRelease = name === Command.SIGN || name === Command.SUBMIT;
   if (isRelease) {
     // The config imports the package, as it does for a build.
     await registerSvelteHooks();
@@ -141,7 +161,7 @@ export async function runCommand({ values, positionals }: Arguments) {
     const { prepareProject } = await import("#src/pipeline/project.js");
     return prepareProject({
       root: values.root,
-      isMinified: name === Command.BUILD,
+      isMinified: MINIFIED_COMMANDS.has(name),
       isDevelopment,
       isPrebuilt: !values.dev
     });
@@ -233,10 +253,11 @@ export async function runCommand({ values, positionals }: Arguments) {
     });
   }
 
-  if (name === Command.BUILD) {
+  const task = GRADLE_TASKS[name];
+  if (task !== undefined) {
     await runGradle({
       hostDirectory,
-      task: GradleTask.BUILD_PLUGIN,
+      task,
       properties: gradleProperties,
       ideHome: ide?.home
     });

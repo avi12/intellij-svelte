@@ -75,7 +75,7 @@ export async function runRelease({
   command,
   values
 }: {
-  command: typeof Command.SIGN | typeof Command.PUBLISH;
+  command: typeof Command.SIGN | typeof Command.SUBMIT | typeof Command.PUBLISH;
   values: Values;
 }) {
   const flags = flagsSchema.safeParse(values);

@@ -110,7 +110,7 @@ async function check({ name, tools }: { name: string; tools: Tools }) {
   const buildLog = path.join(folder, "build.log");
   const isBuilt = await logged({
     command: process.execPath,
-    args: [path.join("dist", "cli", "main.js"), "build", "--root", root, "--ide", tools.ide],
+    args: [path.join("dist", "cli", "main.js"), "zip", "--root", root, "--ide", tools.ide],
     log: buildLog,
     environment: BUILD_ENVIRONMENT
   });

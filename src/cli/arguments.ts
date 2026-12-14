@@ -4,20 +4,26 @@ import { isNodeError } from "#src/lib/errors.js";
 
 /** What the CLI does: each command prepares the host project, and all but `prepare` hand it to Gradle. */
 export const Command = {
+  INIT: "init",
+  /** Before the rename to `init`; still runs, and says so. */
   CREATE: "create",
   PREPARE: "prepare",
   BUILD: "build",
+  ZIP: "zip",
+  CHECK: "check",
   DEV: "dev",
   TEST: "test",
   METADATA: "metadata",
   PROBLEMS: "problems",
   STATUS: "status",
   SIGN: "sign",
+  SUBMIT: "submit",
+  /** Before the rename to `submit`; still runs, and says so. */
   PUBLISH: "publish"
 } as const;
 
 export const USAGE = [
-  "intellij-svelte create <name>   a new plugin in ./<name>, then `cd <name>` and install",
+  "intellij-svelte init <name>     a new plugin in ./<name>, then `cd <name>` and install",
   "intellij-svelte --help          this text",
   "intellij-svelte <command> [--root <folder>] [--ide <IDE folder>]",
   "  dev      keep the plugin installed in your own IDE current; edits to its source show without a restart",
@@ -27,11 +33,13 @@ export const USAGE = [
   "           --no-hot-fields: leave the host's classes as built; adding a field to one then waits for a restart",
   "  test     run the plugin's .ide-test.ts files in a sandbox IDE (--open <project folder>: the project it opens)",
   "           --watch: keep the IDE open and run a file's tests again as it is edited",
-  "  build    build the plugin zip (in <outDir>/host/build/distributions)",
+  "  build    build the plugin as the IDE loads it, without a zip",
+  "  zip      build the plugin zip (in <outDir>/host/build/distributions)",
+  "  check    build the plugin and verify it against the IDEs it supports",
   "  prepare  only generate the host project and the bundle",
   "  sign     sign the built zip into <name>-signed.zip, with CERTIFICATE_CHAIN and PRIVATE_KEY (or *_FILE), PRIVATE_KEY_PASSWORD",
-  "  publish  upload the zip to JetBrains Marketplace with PUBLISH_TOKEN, signing it first when the signing variables are set",
-  "           --zip <file>: the zip to sign or upload, instead of the built one; publish uploads it as it is",
+  "  submit   upload the zip to JetBrains Marketplace with PUBLISH_TOKEN, signing it first when the signing variables are set",
+  "           --zip <file>: the zip to sign or upload, instead of the built one; submit uploads it as it is",
   "           --dry-run: check everything and say what would happen, without running Java or the network",
   "           --channel <name>: stable (default), eap, beta, alpha or nightly",
   "           --hidden: keep the update hidden after approval",

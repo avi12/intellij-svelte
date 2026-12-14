@@ -89,7 +89,7 @@ export default {
 `,
     "intellij-svelte.config.ts": `import { defineConfig } from "intellij-svelte/entrypoints";
 
-export const config = defineConfig({
+export default defineConfig({
   manifest: {
     id: "local.${parsed.replaceAll("-", "")}",
     name: "${title}",
@@ -121,12 +121,12 @@ export function clickText(count: number) {
 <Label>{clickText(count)}</Label>
 <Button onclick={() => count++}>Click me</Button>
 `,
-    [`entrypoints/${parsed}.toolwindow/index.svelte`]: `<script lang="ts" module>
-  import { defineToolWindow, ToolWindowAnchor } from "intellij-svelte/entrypoints";
+    [`entrypoints/${parsed}.panel/index.svelte`]: `<script lang="ts" module>
+  import { definePanel, PanelLocation } from "intellij-svelte/entrypoints";
 
-  export const toolWindow = defineToolWindow({
+  export const entrypoint = definePanel({
     title: "${title}",
-    anchor: ToolWindowAnchor.RIGHT,
+    anchor: PanelLocation.RIGHT,
     icon: "assets/tool-window.svg"
   });
 </script>
