@@ -5,6 +5,9 @@ import { defineRunConfiguration } from "intellij-svelte/entrypoints";
 import { options } from "./shared/options.ts";
 import ScriptEditor from "./shared/ScriptEditor.svelte";
 
+/** Where a coverage run writes its report, from the run's folder. */
+const COVERAGE_REPORT = "coverage/lcov.info";
+
 export const runConfiguration = defineRunConfiguration({
   name: "Node Script (mini)",
   description: "Runs a .mjs file with Node",
@@ -19,6 +22,23 @@ export const runConfiguration = defineRunConfiguration({
       cwd: projectPath
     })
   }),
+  // "Run with Coverage": Node's own test runner measures the script and writes an LCOV report
+  coverage: {
+    run: ({ options: { script }, projectPath }) => ({
+      command: "node",
+      args: [
+        "--test",
+        "--experimental-test-coverage",
+        "--test-reporter=lcov",
+        `--test-reporter-destination=${COVERAGE_REPORT}`,
+        script
+      ],
+      ...(projectPath !== null && {
+        cwd: projectPath
+      })
+    }),
+    report: () => COVERAGE_REPORT
+  },
   producer: {
     filePatterns: ["*.mjs"],
     produce: file => ({

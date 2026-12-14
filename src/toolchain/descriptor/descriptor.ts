@@ -9,6 +9,7 @@ import type { PlannedFile } from "#src/manifest/files.js";
 import { extensionModel } from "#src/metadata/model-source.js";
 import { type ExtensionPoint, type ListenerTopic, PLATFORM_PLUGIN } from "#src/metadata/model.js";
 import {
+  COVERAGE_MODULE,
   DEV_CONTRIBUTIONS_FILE,
   DEV_SURFACE_OPENER_CLASS,
   JCEF_MODULE,
@@ -36,7 +37,7 @@ export const ContributionKind = {
 const CONTRACT = {
   optionalDescriptor: OPTIONAL_DESCRIPTOR,
   // What a development run always depends on optionally, as an entrypoint may need it from one edit to the next
-  optionalModules: [VCS_MODULE, JCEF_MODULE, TEST_RUNNER_MODULE, TERMINAL_PLUGIN],
+  optionalModules: [VCS_MODULE, JCEF_MODULE, TEST_RUNNER_MODULE, COVERAGE_MODULE, TERMINAL_PLUGIN],
   platformPlugin: PLATFORM_PLUGIN,
   surfaceOpenerClass: DEV_SURFACE_OPENER_CLASS,
   userClassPathFile: USER_CLASSPATH_FILE

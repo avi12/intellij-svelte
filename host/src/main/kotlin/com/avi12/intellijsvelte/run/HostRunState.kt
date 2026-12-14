@@ -27,6 +27,9 @@ import java.util.concurrent.TimeUnit
 
 private const val ANSWER_TIMEOUT_SECONDS = 30L
 
+// CoverageExecutor.EXECUTOR_ID, which lives in the coverage module a plugin without `coverage` never loads
+private const val COVERAGE_EXECUTOR_ID = "Coverage"
+
 /** Asks the app a question about a run configuration, starting the app when it was not; any thread, never waits. */
 internal fun askRunQuestion(
   project: Project,
@@ -74,6 +77,14 @@ internal open class HostRunState(
       Field.PROJECT_PATH to environment.project.basePath.toJson()
     )
 
+  /** A run of "Run with Coverage". */
+  val isCoverage: Boolean get() = environment.executor.id == COVERAGE_EXECUTOR_ID
+
+  /** The LCOV report the coverage run writes, once the app said what to start; null for any other run. */
+  @Volatile
+  var coverageReport: String? = null
+    private set
+
   /** What stands between the process's output and the console; nothing for a plain run. */
   protected open fun pipeTo(show: (String) -> Unit): OutputPipe? = null
 
@@ -82,13 +93,18 @@ internal open class HostRunState(
     // Taken now, not when the answer comes
     val rerun = failed?.map { path -> JsonArray(path.map { it.toJson() }) }
     val failedMember = rerun?.let { mapOf(TestField.FAILED to JsonArray(it)) }.orEmpty()
-    val data = JsonObject(requestMembers() + failedMember)
+    val coverageMember = mapOf(Field.IS_COVERAGE to true.toJson()).takeIf { isCoverage }.orEmpty()
+    val data = JsonObject(requestMembers() + failedMember + coverageMember)
     val handler =
       DeferredProcessHandler(::pipeTo) {
         askRunQuestion(project, MessageType.RUN_COMMAND, data)
           .orTimeout(ANSWER_TIMEOUT_SECONDS, TimeUnit.SECONDS)
           .thenApplyAsync(
-            { KillableColoredProcessHandler(commandLineOf(RunCommand.from(it), project.basePath)) },
+            {
+              val run = RunCommand.from(it)
+              coverageReport = run.coverageReport
+              KillableColoredProcessHandler(commandLineOf(run, project.basePath))
+            },
             AppExecutorUtil.getAppExecutorService()
           )
       }

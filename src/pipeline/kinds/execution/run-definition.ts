@@ -86,6 +86,17 @@ export interface RunTests<Options> {
   rerunFailed?(context: RerunContext<Options>): MaybePromise<RunCommand>;
 }
 
+/**
+ * "Run with Coverage": what the run writes an LCOV report to (`coverage/lcov.info`, most coverage tools' default), read
+ * into the IDE's Coverage tool window and editor gutter once the run ends.
+ */
+export interface RunCoverage<Options> {
+  /** The report's path, relative to the run's folder (its `cwd`, else the project's), or absolute. */
+  report(context: RunContext<Options>): MaybePromise<string>;
+  /** What a coverage run starts (`vitest run --coverage`); `run` when left out. */
+  run?(context: RunContext<Options>): MaybePromise<RunCommand>;
+}
+
 /** The props of a run configuration's editor component. */
 export interface RunEditorProps<Options> {
   /** The options as a store: bind a field to `$options.name`, and the dialog hears every change. */
@@ -116,6 +127,8 @@ export interface RunConfigurationDefinition<Schema extends z.ZodObject = z.ZodOb
   readonly tests?: RunTests<z.output<Schema>>;
   /** What the Debug button does; without it the type cannot be debugged. */
   readonly debug?: RunDebugger<z.output<Schema>>;
+  /** What "Run with Coverage" does; without it the type is not offered it. */
+  readonly coverage?: RunCoverage<z.output<Schema>>;
 }
 
 function functionSchema<Type>(message: string) {
@@ -170,6 +183,17 @@ const testsOptionsSchema = z.object({
   ).optional()
 });
 
+const coverageOptionsSchema = z.object({
+  /** The LCOV report's path. */
+  report: functionSchema<NonNullable<AnyDefinition["coverage"]>["report"]>(
+    "report returns the LCOV file the run writes: () => 'coverage/lcov.info'"
+  ),
+  /** What a coverage run starts. */
+  run: functionSchema<NonNullable<NonNullable<AnyDefinition["coverage"]>["run"]>>(
+    "run returns what to start: () => ({ command: 'npx', args: ['vitest', 'run', '--coverage'] })"
+  ).optional()
+});
+
 const NO_OPTIONS = z.object({});
 
 /** What a `<name>.run.ts` file must export. */
@@ -196,7 +220,9 @@ export const runConfigurationSchema = z.object(
     /** Shows runs as a test results tree. */
     tests: testsOptionsSchema.optional(),
     /** What the Debug button does. */
-    debug: debuggerOptionsSchema.optional()
+    debug: debuggerOptionsSchema.optional(),
+    /** What "Run with Coverage" does. */
+    coverage: coverageOptionsSchema.optional()
   },
   { error: "export the configuration: export const runConfiguration = defineRunConfiguration({ run: ... })" }
 );

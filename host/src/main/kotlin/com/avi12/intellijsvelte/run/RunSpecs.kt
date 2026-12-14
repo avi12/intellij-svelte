@@ -4,6 +4,7 @@ import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.JsonReader
 import com.avi12.intellijsvelte.json.JsonShapeException
 import com.avi12.intellijsvelte.json.JsonValue
+import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireString
@@ -30,7 +31,9 @@ internal data class RunSpec(
   val editorSurface: String?,
   val debugFilePatterns: List<String>,
   val gutterFilePatterns: List<String>,
-  val tests: TestSpec?
+  val tests: TestSpec?,
+  /** "Run with Coverage" is offered: the type has `coverage`. */
+  val isCoverable: Boolean = false
 ) {
   companion object {
     fun parseAll(json: String?): Map<String, RunSpec> {
@@ -49,7 +52,8 @@ internal data class RunSpec(
         editorSurface = entry.member(Field.EDITOR_SURFACE).stringOrNull(),
         debugFilePatterns = entry.member(Field.DEBUG_FILE_PATTERNS).stringsOrEmpty(),
         gutterFilePatterns = entry.member(Field.GUTTER_FILE_PATTERNS).stringsOrEmpty(),
-        tests = TestSpec.from(entry.member(TestField.TESTS))
+        tests = TestSpec.from(entry.member(TestField.TESTS)),
+        isCoverable = entry.member(Field.IS_COVERABLE).booleanOrNull() == true
       )
   }
 }
@@ -59,7 +63,9 @@ internal data class RunCommand(
   val command: String,
   val args: List<String>,
   val cwd: String?,
-  val env: Map<String, String>
+  val env: Map<String, String>,
+  /** The LCOV report a coverage run writes, absolute; null for any other run. */
+  val coverageReport: String? = null
 ) {
   companion object {
     fun from(value: JsonValue): RunCommand {
@@ -71,7 +77,8 @@ internal data class RunCommand(
         env =
           variables.mapValues { (name, text) ->
             text.stringOrNull() ?: throw JsonShapeException("'$name' of env must be a string")
-          }
+          },
+        coverageReport = value.member(Field.COVERAGE_REPORT).stringOrNull()
       )
     }
   }

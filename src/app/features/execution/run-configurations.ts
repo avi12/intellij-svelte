@@ -1,9 +1,13 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
 import type { Component } from "svelte";
 import { writable } from "svelte/store";
 import { z } from "zod";
 
 import type { PluginFeatureContext } from "#src/app/feature.js";
 import { trackEmbedClose } from "#src/ide/editor/embeds/embed-closes.js";
+import { parseLcov } from "#src/ide/editor/highlights/coverage.js";
 import { runConfigurationSchema } from "#src/pipeline/kinds/execution/run-definition.js";
 import type { RunConfiguration } from "#src/pipeline/kinds/execution/run-definition.js";
 import { testLocationUrl } from "#src/pipeline/kinds/execution/tests/test-results.js";
@@ -175,32 +179,51 @@ export function runConfigurationsFeature(definitions: Readonly<Record<string, un
     askAgain = () => link.notify(MessageType.REFRESH_PROVIDERS, {});
     const testOutput = createTestOutput();
     const listeners = [
-      link.onMessage(MessageType.RUN_COMMAND, async ({ data: { type, options: stored, projectPath, failed } }) => {
-        await connected;
-        const definition = definitionOf(type);
-        const options = readOptions({
-          schema: definition.options,
-          stored
-        });
-        const problem = definition.validate?.(options);
-        if (problem !== undefined) {
-          throw new Error(problem);
-        }
+      link.onMessage(MessageType.READ_COVERAGE, async ({ data: { path: report, projectPath } }) => ({
+        files: parseLcov(await readFile(report, "utf8")).map(({ path: file, lines }) => ({
+          path: path.resolve(projectPath ?? path.dirname(report), file),
+          lines: [...lines]
+        }))
+      })),
+      link.onMessage(
+        MessageType.RUN_COMMAND,
+        async ({ data: { type, options: stored, projectPath, failed, isCoverage } }) => {
+          await connected;
+          const definition = definitionOf(type);
+          const options = readOptions({
+            schema: definition.options,
+            stored
+          });
+          const problem = definition.validate?.(options);
+          if (problem !== undefined) {
+            throw new Error(problem);
+          }
 
-        const context = {
-          options,
-          projectPath
-        };
-        const rerun = failed && definition.tests?.rerunFailed;
-        return runCommandSchema.parse(
-          await (rerun
-            ? rerun({
-                ...context,
-                failed
-              })
-            : definition.run(context))
-        );
-      }),
+          const context = {
+            options,
+            projectPath
+          };
+          const rerun = failed && definition.tests?.rerunFailed;
+          const coverage = isCoverage === true ? definition.coverage : undefined;
+          const command = runCommandSchema.parse(
+            await (rerun
+              ? rerun({
+                  ...context,
+                  failed
+                })
+              : (coverage?.run ?? definition.run)(context))
+          );
+          if (!coverage) {
+            return command;
+          }
+
+          const folder = command.cwd ?? projectPath ?? process.cwd();
+          return {
+            ...command,
+            coverageReport: path.resolve(folder, await coverage.report(context))
+          };
+        }
+      ),
       link.onMessage(
         MessageType.READ_TEST_OUTPUT,
         async ({ data: { type, options: stored, projectPath, ...chunk } }) => {

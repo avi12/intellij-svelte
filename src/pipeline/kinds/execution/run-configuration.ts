@@ -1,6 +1,6 @@
 import { HostPlace } from "#src/manifest/files.js";
 import { element } from "#src/pipeline/descriptor/xml.js";
-import { hostClass, PACKAGE_NAME, TEST_RUNNER_MODULE } from "#src/pipeline/host/host-contract.js";
+import { COVERAGE_MODULE, hostClass, PACKAGE_NAME, TEST_RUNNER_MODULE } from "#src/pipeline/host/host-contract.js";
 import { moduleSpecifier } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKindDefinition, HostFile } from "#src/pipeline/kinds/definition.js";
 import { iconHostFiles, planIcon } from "#src/pipeline/kinds/icon-resource.js";
@@ -51,9 +51,18 @@ interface PlannedRunConfiguration {
     | undefined;
   /** The files a breakpoint can be set in; none for a type with no `debug`. */
   readonly debugFilePatterns: readonly string[];
+  /** "Run with Coverage" is offered: the type has `coverage`. */
+  readonly isCoverable: boolean;
   readonly runnerId: string;
   readonly file: string;
 }
+
+/** The host's classes that feed the IDE's Coverage tool window from a run's LCOV report. */
+const COVERAGE_EXTENSIONS = [
+  ["coverageEngine", hostClass("coverage.HostCoverageEngine")],
+  ["coverageRunner", hostClass("coverage.HostCoverageRunner")],
+  ["programRunner", hostClass("coverage.HostCoverageProgramRunner")]
+] as const;
 
 function typeClass(type: string) {
   return `${pascalCase(type)}RunConfigurationType`;
@@ -79,6 +88,11 @@ function subclass({ name, base, type }: { name: string; base: string; type: stri
   });
 }
 
+/** Whether any run type of the plugin has `coverage`, which the host's coverage classes and module serve. */
+function isAnyCoverable(planned: readonly { readonly isCoverable: boolean }[]) {
+  return planned.some(({ isCoverable }) => isCoverable);
+}
+
 /** `<name>.run.ts`: a type of run configuration, with its options, editor, producer and what Run starts. */
 export const runConfigurationKind = {
   kind: "runConfiguration",
@@ -87,7 +101,17 @@ export const runConfigurationKind = {
   exportName: EXPORT_NAME,
   optionsSchema: runConfigurationSchema,
   async plan({ entrypoint: { name: type, file }, config, readOptions }) {
-    const { name = type, description = name, icon, editor, producer, debug, gutter, tests } = await readOptions();
+    const {
+      name = type,
+      description = name,
+      icon,
+      editor,
+      producer,
+      debug,
+      gutter,
+      tests,
+      coverage
+    } = await readOptions();
     return {
       type,
       id: `${config.manifest.id}.run.${type}`,
@@ -106,15 +130,29 @@ export const runConfigurationKind = {
         canRerunFailed: tests.rerunFailed !== undefined
       },
       debugFilePatterns: debug?.filePatterns ?? [],
+      isCoverable: coverage !== undefined,
       runnerId: `${config.manifest.id}.debugRunner`,
       file
     };
   },
+  // The host's coverage classes compile only into a plugin that has `coverage` (`host/src/coverage`)
+  bundledPlugins: planned => (isAnyCoverable(planned) ? [COVERAGE_MODULE] : []),
   pluginXml: planned => ({
-    ...(planned.some(({ tests }) => tests !== undefined) && {
-      dependencies: [TEST_RUNNER_MODULE]
-    }),
+    dependencies: [
+      ...(planned.some(({ tests }) => tests !== undefined) ? [TEST_RUNNER_MODULE] : []),
+      ...(isAnyCoverable(planned) ? [COVERAGE_MODULE] : [])
+    ],
     extensions: [
+      ...(isAnyCoverable(planned)
+        ? COVERAGE_EXTENSIONS.flatMap(([name, implementation]) =>
+            element({
+              name,
+              attributes: {
+                implementation
+              }
+            })
+          )
+        : []),
       ...planned
         .filter(({ debugFilePatterns }) => debugFilePatterns.length > 0)
         .slice(0, 1)
@@ -185,6 +223,7 @@ export const runConfigurationKind = {
             hasEditor,
             debugFilePatterns,
             gutterFilePatterns,
+            isCoverable,
             file: _file,
             runnerId: _runnerId,
             iconFile: _iconFile,
@@ -194,7 +233,8 @@ export const runConfigurationKind = {
             ...shown,
             editorSurface: hasEditor ? `${RUN_EDITOR_SURFACE_PREFIX}${type}` : undefined,
             debugFilePatterns: debugFilePatterns.length === 0 ? undefined : debugFilePatterns,
-            gutterFilePatterns: gutterFilePatterns.length === 0 ? undefined : gutterFilePatterns
+            gutterFilePatterns: gutterFilePatterns.length === 0 ? undefined : gutterFilePatterns,
+            isCoverable: isCoverable || undefined
           })
         )
       );
