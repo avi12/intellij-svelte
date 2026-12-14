@@ -111,16 +111,18 @@ test-runner modules), so a dependency added while the IDE runs is linked already
 The plugin's name, version, vendor and since-build mean nothing to a running IDE; the build picks them up
 Gradle runs on `JAVA_HOME` when it is Java 17 or newer, else on the Java the IDE ships, so no JDK is needed
 
-| Command                         | What it does                                      |
-| ------------------------------- | ------------------------------------------------- |
-| `intellij-svelte create <name>` | A new plugin in `./<name>`                        |
-| `intellij-svelte dev`           | The plugin in your IDE, updating as you edit      |
-| `intellij-svelte build`         | The plugin zip                                    |
-| `intellij-svelte prepare`       | Only the generated host project and the bundle    |
-| `intellij-svelte metadata`      | The IDE's extension points and types, as a census |
-| `intellij-svelte problems`      | What `dev` could not apply, still standing        |
-| `intellij-svelte sign`          | The built zip, signed                             |
-| `intellij-svelte publish`       | The zip on JetBrains Marketplace                  |
+| Command                       | What it does                                      |
+| ----------------------------- | ------------------------------------------------- |
+| `intellij-svelte init <name>` | A new plugin in `./<name>`                        |
+| `intellij-svelte dev`         | The plugin in your IDE, updating as you edit      |
+| `intellij-svelte build`       | The plugin as the IDE loads it, without a zip     |
+| `intellij-svelte zip`         | The plugin zip                                    |
+| `intellij-svelte check`       | The build, verified against the IDEs it supports  |
+| `intellij-svelte prepare`     | Only the generated host project and the bundle    |
+| `intellij-svelte metadata`    | The IDE's extension points and types, as a census |
+| `intellij-svelte problems`    | What `dev` could not apply, still standing        |
+| `intellij-svelte sign`        | The built zip, signed                             |
+| `intellij-svelte submit`      | The zip on JetBrains Marketplace                  |
 
 `--root <folder>` picks the plugin folder (the current one by default) and `--ide <IDE folder>` the IDE
 `dev --sandbox --open <project folder>` opens that project in a sandbox, for a plugin that works on other projects' files
@@ -151,9 +153,9 @@ Good news is not in the feed. Each edit `dev` applies prints one line (`applied 
 ## Publishing
 
 ```sh
-intellij-svelte build
-intellij-svelte publish --dry-run   # checks everything, says what would happen, sends nothing
-intellij-svelte publish             # signs when the signing variables are set, then uploads
+intellij-svelte zip
+intellij-svelte submit --dry-run   # checks everything, says what would happen, sends nothing
+intellij-svelte submit              # signs when the signing variables are set, then uploads
 intellij-svelte sign                # only <name>-signed.zip, beside the built zip
 ```
 
@@ -174,7 +176,7 @@ on every run, so an edit applies to the next one, and none of it touches a runni
 import { defineConfig } from "intellij-svelte/entrypoints";
 import { ReleaseChannel } from "intellij-svelte/enums";
 
-export const config = defineConfig({
+export default defineConfig({
   manifest,
   publish: { channel: ReleaseChannel.BETA, hidden: false }
 });

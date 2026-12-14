@@ -13,7 +13,7 @@ time, from its text alone
 import { defineDiagnostics } from "intellij-svelte/entrypoints";
 import { matchRanges } from "intellij-svelte/language";
 
-export const diagnostics = defineDiagnostics({
+export default defineDiagnostics({
   filePatterns: ["*.md"],
   run: ({ text }) =>
     matchRanges({ text, pattern: /TODO/ }).map(({ start, end }) => ({ start, end, message: "A todo is left" }))
@@ -27,7 +27,7 @@ configurations and the cosmetic kinds read their patterns the same way
 
 A diagnostic can carry `tags` (`DiagnosticTag.UNUSED` draws it greyed out, `DEPRECATED` struck through) and
 `related` places (`{ path?, start, end, message }`), which its tooltip lists as links. A fix of a diagnostic, and an
-intention (`<name>.intentions.ts`), is one shape: `{ title, edits, selection, command }`. An edit with a `path`
+intention (`<name>.code-actions.ts`), is one shape: `{ title, edits, selection, command }`. An edit with a `path`
 changes another file (its offsets counted in that file's current text), and every edit is one undoable command,
 undone together across files. `selection: { start, end? }` puts the caret (or selects) in the text the edits leave,
 and `command(context)` runs in Node once they are made, for a step the edits cannot express: open a file, ask the
@@ -53,7 +53,7 @@ every theme colors it) and draws its `foreground`, `background` and `fontStyle` 
 painted again as the user edits, and a style added or changed under `dev` applies at once
 
 ```ts
-export const highlighting = defineHighlighting({
+export default defineHighlighting({
   filePatterns: ["*.md"],
   styles: { doneTask: { inheritsFrom: "DEFAULT_LINE_COMMENT", fontStyle: FontStyle.ITALIC } },
   run: ({ text }) => matchRanges({ text, pattern: /^- \[x\] .+$/m }).map(range => ({ ...range, style: "doneTask" }))
@@ -104,7 +104,7 @@ An index (`<name>.index.ts`) keeps every match of its patterns under the text of
 IDE as it indexes, so the build rewrites them for Java and refuses what Java reads differently (backreferences, a
 lookbehind with no longest length, escaped letters).
 
-A tree decorator (`<name>.tree.ts`) answers `{ badge, color, tooltip, icon, isHidden }` for a file or folder of the
+A tree decorator (`<name>.file-decorations.ts`) answers `{ badge, color, tooltip, icon, isHidden }` for a file or folder of the
 project view. The IDE draws without waiting and redraws as answers arrive; a file is asked about again once its
 content changes, and `refreshProviders("tree")` asks about all of them.
 
@@ -123,7 +123,7 @@ screen reader says; the tooltip when left out), `alignment` (`GutterAlignment.LE
 `onClick({ path, line, offset })`; a menu entry is `{ title, icon?, onClick }`.
 
 ```ts
-export const markers = defineMarkers({
+export default defineMarkers({
   filePatterns: ["*.md"],
   run: ({ text }) =>
     matchRanges({ text, pattern: /^# /mu }).map(({ start }) => ({
@@ -285,7 +285,7 @@ defineGrammar({
 output shows in the Run tool window
 
 ```ts
-export const runConfiguration = defineRunConfiguration({
+export default defineRunConfiguration({
   options: z.object({ script: z.string().default("dev") }),
   editor: ScriptEditor,
   run: ({ options }) => ({ command: "npm", args: ["run", options.script] }),

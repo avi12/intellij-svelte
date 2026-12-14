@@ -93,11 +93,11 @@ Everything a call makes in the IDE (highlighters, embeds, listeners) is removed 
 
 ### Projects, commits, builds and licenses
 
-- `<name>.projecttemplate.svelte` and `<name>.filetemplate.svelte`: the component is the step, with `values` to bind
+- `<name>.project-template.svelte` and `<name>.file-template.svelte`: the component is the step, with `values` to bind
   to; `generate({ values, directory })` returns `{ "relative/path": "text" }`. The project step runs before the project
   exists, so its app is the IDE's default project's: `background` does not run there, and project APIs have no project
 - `<name>.checkin.ts`: `beforeCheckin({ message, files })` returns why a commit should wait, or nothing
-- `<name>.buildtool.ts`: a change of one of `settingsFiles` offers "Load changes", which runs `reload`
+- `<name>.build-tool.ts`: a change of one of `settingsFiles` offers "Load changes", which runs `reload`
 - Paid plugins: set `declarative.productDescriptor`, then check the license
 
 ```ts
@@ -118,7 +118,7 @@ A folder that holds `rootMarker` is a repository. What `changes` returns shows i
 
 ```ts
 // entrypoints/snapshots.vcs.ts
-export const vcs = defineVcs({
+export default defineSourceControl({
   name: "Snapshots",
   rootMarker: ".snapshots",
   changes: root => compare(root), // [{ path, status: "added" | "modified" | "deleted" | "moved", previousPath? }]

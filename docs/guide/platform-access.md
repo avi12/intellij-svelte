@@ -8,7 +8,7 @@ APIs for other plugins, any extension point, any IDE class and Java or Kotlin li
 `<your plugin id>.<Name>` (here `com.example.greetings.Greeter`)
 
 ```ts
-export const point = defineExtensionPoint({
+export default defineExtensionPoint({
   name: "greeter",
   methods: { greet: { parameters: [{ name: "name", type: PointType.STRING }], returns: PointType.STRING } }
 });
@@ -40,7 +40,7 @@ the method; a method with no parameters may be a plain value that the build writ
 
 ```ts
 // entrypoints/clock.extension.ts
-export const extension = defineExtension("com.intellij.statusBarWidgetFactory", {
+export default defineExtension("com.intellij.statusBarWidgetFactory", {
   getId: "my.clock",
   getDisplayName: "Clock",
   widgetText: project => `${project.name} ${new Date().toLocaleTimeString()}`

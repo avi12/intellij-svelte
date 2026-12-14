@@ -67,7 +67,7 @@ function docOf(node: typescript.Node) {
  * The default and the docs a zod schema gives a property, read from the source behind the declaration that has it.
  *
  * @example
- * schemaProperty({ property }); // { fallback: 'ToolWindowAnchor.RIGHT', doc: 'The side ...' }
+ * schemaProperty({ property }); // { fallback: 'PanelLocation.RIGHT', doc: 'The side ...' }
  *
  * @param query - The property of the inferred type.
  * @returns The default as written and the JSDoc, each when the schema gives one.

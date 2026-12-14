@@ -17,9 +17,9 @@ written in Svelte and TypeScript, shown as native Swing components, with no Kotl
 
 ```svelte
 <script lang="ts" module>
-  import { defineToolWindow } from "intellij-svelte/entrypoints";
+  import { definePanel } from "intellij-svelte/entrypoints";
 
-  export const toolWindow = defineToolWindow({ title: "Hello" });
+  export const entrypoint = definePanel({ title: "Hello" });
 </script>
 
 <script lang="ts">
@@ -42,7 +42,7 @@ the addons of all six, so it runs for users on any of them. Only another platfor
 them with [Rust](https://rustup.rs)
 
 ```sh
-bunx intellij-svelte create my-plugin     # a folder with one tool window, ready to run
+bunx intellij-svelte init my-plugin       # a folder with one tool window, ready to run
 cd my-plugin
 bun install
 bun run dev --ide "C:/Program Files/JetBrains/WebStorm"      # installs into that IDE, updating as you edit

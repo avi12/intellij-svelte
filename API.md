@@ -163,6 +163,9 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ClipboardMimeType`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `ClipboardMimeType`                    | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ClosedEditor`                         | type      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `CodeActionsOptions`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `CodeLensEntry`                        | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `CodeLensOptions`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `CodeStyleOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `CodeVisionEntry`                      | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `codeVisionFeature`                    | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
@@ -175,6 +178,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `ComboBoxItem`                         | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ComboBoxProps`                        | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `Command`                              | interface | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `CommandOptions`                       | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `commands`                             | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `CommitMessageRequest`                 | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `completionFeature`                    | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
@@ -186,7 +190,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `confirm`                              | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `ConnectivityEventType`                | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `ConnectivityEventType`                | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
-| `ConsoleLink`                          | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `ConsoleLink`                          | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `consoleLinksFeature`                  | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `ConsoleLinksOptions`                  | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Constraint`                           | type      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -261,12 +265,15 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineBuildSystem`                    | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineBuildTool`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineCheckinHandler`                 | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineCodeActions`                    | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineCodeLens`                       | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineCodeStyle`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineCodeVision`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineCodeVision`                     | const     | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineColors`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineCommand`                        | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineCompletion`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineConfig`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineConsoleLinks`                   | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineConsoleLinks`                   | const     | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineCssProperties`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineCursors`                        | function  | [intellij-svelte/css/previews](#reference-intellij-sveltecsspreviews)                   |
 | `defineDebugger`                       | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -280,6 +287,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineExtension`                      | function  | [intellij-svelte/extensions](#reference-intellij-svelteextensions)                      |
 | `defineExtensionPoint`                 | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineFacet`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineFileDecorations`                | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineFileIcons`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineFileTemplate`                   | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineFolding`                        | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -294,14 +302,16 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineIdeTests`                       | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineIndex`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineInjection`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineInlays`                         | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineInlayHints`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineInlays`                         | const     | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineInlineCompletion`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineIntentions`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineIntentions`                     | const     | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineJsonSchema`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineLanguageModelTool`              | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineLogColumn`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineMarkers`                        | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineMessaging`                      | function  | [intellij-svelte/messaging](#reference-intellij-sveltemessaging)                        |
+| `definePanel`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `definePostfixTemplates`               | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineProjectBadges`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineProjectTemplate`                | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -316,7 +326,9 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineSettings`                       | function  | [intellij-svelte/settings](#reference-intellij-sveltesettings)                          |
 | `defineSettingsPage`                   | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineSignatureHelp`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineSourceControl`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineSpelling`                       | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineStatusBarItem`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineStatusBarWidget`                | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineStructure`                      | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineSurround`                       | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -324,15 +336,17 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `defineSymbolDocs`                     | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `defineSymbols`                        | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineTemplateFunctions`              | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineTerminalLinks`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineTests`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineTheme`                          | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineToolbarItem`                    | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineToolbarWidget`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineToolWindow`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineTreeDecorator`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineTreeDecorator`                  | const     | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineTypingRules`                    | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineUriHandler`                     | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineValuePictures`                  | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
-| `defineVcs`                            | function  | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `defineVcs`                            | const     | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `defineXmlSchema`                      | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `DetectedLanguage`                     | interface | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
 | `detectLanguage`                       | function  | [intellij-svelte/i18n](#reference-intellij-sveltei18n)                                  |
@@ -422,6 +436,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `FakeIdeOptions`                       | type      | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
 | `fetch`                                | function  | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `FILE_LIMIT`                           | const     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
+| `FileDecorationsOptions`               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `FileIconsOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `FileKind`                             | enum      | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `FilenameConflictAction`               | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
@@ -590,6 +605,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `IndexOptions`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `InjectionOptions`                     | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Inlay`                                | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `InlayHintsOptions`                    | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `InlayPlacement`                       | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `InlayPlacement`                       | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `inlaysFeature`                        | function  | [intellij-svelte/language (internal)](#internal-intellij-sveltelanguage)                |
@@ -754,6 +770,9 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `PadeSessionOptions`                   | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `PagesOptions`                         | interface | [intellij-svelte/pages](#reference-intellij-sveltepages)                                |
 | `Panel`                                | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `PanelLocation`                        | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `PanelLocation`                        | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `PanelOptions`                         | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `PanelProps`                           | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ParityType`                           | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `ParityType`                           | enum      | [intellij-svelte/web-apis/devices](#reference-intellij-svelteweb-apisdevices)           |
@@ -976,6 +995,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `SKIPPED_FOLDERS`                      | const     | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `Slider`                               | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `SliderProps`                          | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `SourceControlOptions`                 | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `speechSynthesis`                      | const     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `SpeechSynthesisErrorCode`             | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `SpeechSynthesisErrorCode`             | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
@@ -990,10 +1010,15 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `SpinnerProps`                         | type      | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `Splitter`                             | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `SplitterProps`                        | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `StatusBarAlignment`                   | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `StatusBarAlignment`                   | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `StatusBarAnchor`                      | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `StatusBarAnchor`                      | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `StatusBarItemOptions`                 | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `StatusBarPosition`                    | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `StatusBarPosition`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `StatusBarPriority`                    | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `StatusBarPriority`                    | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
 | `StatusBarWidget`                      | interface | [intellij-svelte/ide](#reference-intellij-svelteide)                                    |
 | `StatusBarWidgetOptions`               | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `statusBarWidgetsFeature`              | function  | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
@@ -1073,6 +1098,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `TemplateProps`                        | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `Terminal`                             | interface | [intellij-svelte/terminal](#reference-intellij-svelteterminal)                          |
 | `TerminalExit`                         | interface | [intellij-svelte/terminal](#reference-intellij-svelteterminal)                          |
+| `TerminalLink`                         | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `TerminalLinksOptions`                 | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `terminals`                            | const     | [intellij-svelte/terminal](#reference-intellij-svelteterminal)                          |
 | `TestDocument`                         | interface | [intellij-svelte/testing](#reference-intellij-sveltetesting)                            |
 | `testFilesFeature`                     | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
@@ -1103,6 +1130,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `TokenColor`                           | enum      | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `TokenDefinition`                      | interface | [intellij-svelte/grammar](#reference-intellij-sveltegrammar)                            |
 | `Toolbar`                              | component | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
+| `ToolbarItemOptions`                   | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `ToolbarPlacement`                     | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `ToolbarProps`                         | interface | [intellij-svelte/components](#reference-intellij-sveltecomponents)                      |
 | `ToolbarWidgetOptions`                 | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
@@ -1167,7 +1195,7 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `VcsCommitChange`                      | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `VcsCommitFile`                        | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `vcsFeature`                           | function  | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
-| `VcsOptions`                           | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
+| `VcsOptions`                           | type      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `VcsRef`                               | interface | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `VcsRefKind`                           | enum      | [intellij-svelte/entrypoints](#reference-intellij-svelteentrypoints)                    |
 | `VcsRefKind`                           | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
@@ -2469,20 +2497,12 @@ type ActionIcon =
 
 ### `ActionOptions`
 
-type. The options of an action as an entrypoint writes them; only `text` and `run` are required.
+type. The name of before the rename, kept for one minor version.
 
 ```ts
-type ActionOptions = {
-  id?: string; // The id the action has in the IDE, to keep the id of an earlier plugin (so a keymap entry carries over); by default the plugin's id and the file's name. `commands.getAll()` lists it.
-  text: string; // The `text` of the action, as the menu or toolbar shows it.
-  description?: string; // The `description` of the action, shown for it in the IDE.
-  enabledWhen?: { hasEditor?: boolean | undefined; hasSelection?: boolean | undefined; hasSelectedFiles?: boolean | undefined; filePatterns?: string[] | undefined; }; // Where the action is available; decided by the host as the menu is drawn, and an unavailable action is hidden.
-  shortcut?: string | readonly string[] | Partial<Record<"$default" | "Mac OS X 10.5+" | "Mac OS X" | "macOS System Shortcuts" | "Default for XWin" | "Default for GNOME" | "Default for KDE" | "Emacs" | "Sublime Text" | ... 7 more ... | "VSCode OSX", string | readonly string[]>>; // A keyboard shortcut, as the keymap writes it (`"control alt T"`, or `"control K, control C"` for two in a row), or several; they go in the default keymap unless each names the `Keymap` it goes in.
-  icon?: string | { dataUri: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; fontWeight?: number | "bold" | "normal" | undefined; fontStyle?: "normal" | ... 2 more ... | undefined; color?: string | undefined; size?: number | undefined; }; } | ...; // The `icon` of the action: an icon of the IDE, an `.svg`/`.png` file of the project, or a picture (`{ svg }`, `{ png }`, `{ dataUri }`, `{ glyph }`, `{ text }`) the host draws at the size of an action's icon.
-  isToggle?: boolean; // Whether the action shows a check mark (a toggle action); `run` gets the state as `context.isSelected`. (default: false)
-  run: ActionHandler; // What the action runs, given where the user was.
-  update?: ActionUpdater; // The IDE's `AnAction.update`: asked as a menu or toolbar is about to draw the action, with where; answer `{ isEnabled, isVisible, isSelected, text, icon }`. It has a moment to answer.
-  group?: ActionGroupId | readonly ActionGroupId[]; // The group (`group-id` of `add-to-group`) the action is added to; a list adds it to several. Tools menu when left out. (default: ActionGroup.TOOLS_MENU)
+type ActionOptions = Omit<CommandOptions, "title" | "menus"> & {
+  text: string;
+  group?: ActionGroupId | readonly ActionGroupId[];
 };
 ```
 
@@ -2803,6 +2823,41 @@ interface CheckinOptions {
 }
 ```
 
+### `CodeActionsOptions`
+
+type. The options of an intentions provider as an entrypoint writes them.
+
+```ts
+type CodeActionsOptions = {
+  filePatterns: string[];
+  run: IntentionsRun;
+};
+```
+
+### `CodeLensEntry`
+
+type. One piece of grey text above the line of `start`; `onClick` makes it a link.
+
+```ts
+type CodeLensEntry = TextRange & {
+  readonly text: string;
+  readonly tooltip?: string | undefined;
+  onClick?(): MaybePromise<void>;
+};
+```
+
+### `CodeLensOptions`
+
+type. The options of a code vision provider as an entrypoint writes them.
+
+```ts
+type CodeLensOptions = {
+  filePatterns: string[];
+  run: CodeVisionRun;
+  name?: string; // The name the IDE lists the entries under; by default the file's name in words.
+};
+```
+
 ### `CodeStyleOptions`
 
 type. The options of a code style entrypoint as it writes them.
@@ -2819,26 +2874,18 @@ type CodeStyleOptions = {
 
 ### `CodeVisionEntry`
 
-type. One piece of grey text above the line of `start`; `onClick` makes it a link.
+type. The name of before the rename, kept for one minor version.
 
 ```ts
-type CodeVisionEntry = TextRange & {
-  readonly text: string;
-  readonly tooltip?: string | undefined;
-  onClick?(): MaybePromise<void>;
-};
+type CodeVisionEntry = CodeLensEntry;
 ```
 
 ### `CodeVisionOptions`
 
-type. The options of a code vision provider as an entrypoint writes them.
+type. The name of before the rename, kept for one minor version.
 
 ```ts
-type CodeVisionOptions = {
-  filePatterns: string[];
-  run: CodeVisionRun;
-  name?: string; // The name the IDE lists the entries under; by default the file's name in words.
-};
+type CodeVisionOptions = CodeLensOptions;
 ```
 
 ### `ColorChange`
@@ -2870,6 +2917,25 @@ type ColorsOptions = {
   filePatterns: string[];
   run: ColorsRun;
   present?: ColorsPresent; // The text for a picked color; left out, the color as `#rrggbb` (`#rrggbbaa` when it is not opaque).
+};
+```
+
+### `CommandOptions`
+
+type. The options of a command as an entrypoint writes them; only `title` and `run` are required.
+
+```ts
+type CommandOptions = {
+  id?: string; // The id the action has in the IDE, to keep the id of an earlier plugin (so a keymap entry carries over); by default the plugin's id and the file's name. `commands.getAll()` lists it.
+  icon?: string | { dataUri: string; } | { svg: string; } | { png: string; } | { glyph: { fontFamily: string; codePoint: number; fontFile?: string | undefined; fontWeight?: number | "bold" | "normal" | undefined; fontStyle?: "normal" | ... 2 more ... | undefined; color?: string | undefined; size?: number | undefined; }; } | ...; // The `icon` of the action: an icon of the IDE, an `.svg`/`.png` file of the project, or a picture (`{ svg }`, `{ png }`, `{ dataUri }`, `{ glyph }`, `{ text }`) the host draws at the size of an action's icon.
+  run: ActionHandler; // What the action runs, given where the user was.
+  description?: string; // The `description` of the action, shown for it in the IDE.
+  title: string; // The title of the command, as the menu or toolbar shows it (the action's `text`).
+  enabledWhen?: { hasEditor?: boolean | undefined; hasSelection?: boolean | undefined; hasSelectedFiles?: boolean | undefined; filePatterns?: string[] | undefined; }; // Where the action is available; decided by the host as the menu is drawn, and an unavailable action is hidden.
+  shortcut?: string | readonly string[] | Partial<Record<"$default" | "Mac OS X 10.5+" | "Mac OS X" | "macOS System Shortcuts" | "Default for XWin" | "Default for GNOME" | "Default for KDE" | "Emacs" | "Sublime Text" | ... 7 more ... | "VSCode OSX", string | readonly string[]>>; // A keyboard shortcut, as Chrome's `suggested_key` writes it (`"Ctrl+Alt+T"`, or `"Ctrl+K, Ctrl+C"` for two in a row; `Command` and `MacCtrl` as in `chrome.commands`), or several; they go in the default keymap unless each names the `Keymap` it goes in.
+  isToggle?: boolean; // Whether the action shows a check mark (a toggle action); `run` gets the state as `context.isSelected`. (default: false)
+  update?: ActionUpdater; // The IDE's `AnAction.update`: asked as a menu or toolbar is about to draw the action, with where; answer `{ isEnabled, isVisible, isSelected, text, icon }`. It has a moment to answer.
+  menus?: readonly ActionGroupId[]; // The menus (`group-id` of `add-to-group`) the command is added to. Tools menu when left out. (default: [ActionGroup.TOOLS_MENU])
 };
 ```
 
@@ -3066,29 +3132,18 @@ type Config = {
 
 ### `ConsoleLink`
 
-interface. A link inside a printed line: `start` and `end` within it, and what a click opens or does.
+type. The name of before the rename, kept for one minor version.
 
 ```ts
-interface ConsoleLink {
-  start: number;
-  end: number;
-  url?: string | undefined;
-  path?: string | undefined;
-  line?: number | undefined; // From zero, like `column`.
-  column?: number | undefined;
-  onClick?: () => MaybePromise<void>;
-}
+type ConsoleLink = TerminalLink;
 ```
 
 ### `ConsoleLinksOptions`
 
-type. The options of a console links provider as an entrypoint writes them.
+type. The name of before the rename, kept for one minor version.
 
 ```ts
-type ConsoleLinksOptions = {
-  run: ConsoleLinksRun;
-  contains?: string[]; // Only lines holding one of these are asked about, which keeps a noisy build fast; every line when left out.
-};
+type ConsoleLinksOptions = TerminalLinksOptions;
 ```
 
 ### `CreatedTest`
@@ -3275,7 +3330,7 @@ const DebugRequest = {
 
 ### `defineAction`
 
-function. An action, from `<name>.action.ts`; only `text` and `run` are required.
+function. A command, as an older plugin writes it in `<name>.action.ts`; the build reads `text` as `title` and `group` as `menus`, and says so.
 
 ```ts
 function defineAction(options: ActionOptions): ActionOptions;
@@ -3284,15 +3339,13 @@ function defineAction(options: ActionOptions): ActionOptions;
 Example:
 
 ```ts
-export const action = defineAction({
-  text: "Copy Path",
-  run: ({ path }) => navigator.clipboard.writeText(path ?? "")
-});
+// before: export const action = defineAction({ text: "Copy", run })
+export default defineCommand({ title: "Copy", run });
 ```
 
 ### `defineBackground`
 
-function. What runs once when a project opens, from `background.ts`: `export const background = defineBackground(() => { ... })`. It is a `ProjectActivity`, which the platform registers in the `com.intellij.postStartupActivity` extension point.
+function. What runs once when a project opens, from `background.ts`: `export default defineBackground(() => { ... })`. It is a `ProjectActivity`, which the platform registers in the `com.intellij.postStartupActivity` extension point.
 
 ```ts
 function defineBackground(main: BackgroundMain): () => void | Promise<void>;
@@ -3301,7 +3354,7 @@ function defineBackground(main: BackgroundMain): () => void | Promise<void>;
 Example:
 
 ```ts
-export const background = defineBackground(() => console.log("project opened"));
+export default defineBackground(() => console.log("project opened"));
 ```
 
 ### `defineBanner`
@@ -3322,7 +3375,7 @@ function defineBanner(options: BannerOptions): {
 Example:
 
 ```ts
-export const banner = defineBanner({
+export default defineBanner({
   filePatterns: ["*.env"],
   run: ({ path }) => ({
     message: "Secrets live here",
@@ -3349,7 +3402,7 @@ function defineBeforeRunTask(options: BeforeRunOptions): {
 Example:
 
 ```ts
-export const beforeRun = defineBeforeRunTask({
+export default defineBeforeRunTask({
   name: "Generate types",
   run: ({ projectPath }) => generate(projectPath)
 });
@@ -3357,7 +3410,7 @@ export const beforeRun = defineBeforeRunTask({
 
 ### `defineBuildSystem`
 
-function. A build system, from `<name>.buildsystem.ts`: the IDE offers to load a folder that holds `projectFile`, and imports the modules, folders, libraries and tasks `resolve` returns, again when the file changes. `run` runs those tasks from the IDE's tool window and run configurations.
+function. A build system, from `<name>.build-system.ts`: the IDE offers to load a folder that holds `projectFile`, and imports the modules, folders, libraries and tasks `resolve` returns, again when the file changes. `run` runs those tasks from the IDE's tool window and run configurations.
 
 ```ts
 function defineBuildSystem(options: BuildSystemOptions): {
@@ -3377,7 +3430,7 @@ function defineBuildSystem(options: BuildSystemOptions): {
 Example:
 
 ```ts
-export const buildSystem = defineBuildSystem({
+export default defineBuildSystem({
   name: "Notes",
   projectFile: "notes.json",
   resolve: () => ({ name: "notes", modules: [{ name: "notes" }], tasks: [{ name: "count" }] }),
@@ -3387,7 +3440,7 @@ export const buildSystem = defineBuildSystem({
 
 ### `defineBuildTool`
 
-function. A build tool, from `<name>.buildtool.ts`: the IDE watches its files and offers to reload the project when one changes.
+function. A build tool, from `<name>.build-tool.ts`: the IDE watches its files and offers to reload the project when one changes.
 
 ```ts
 function defineBuildTool(options: BuildToolOptions): BuildToolOptions;
@@ -3396,7 +3449,7 @@ function defineBuildTool(options: BuildToolOptions): BuildToolOptions;
 Example:
 
 ```ts
-export const buildTool = defineBuildTool({
+export default defineBuildTool({
   name: "Make",
   settingsFiles: ["Makefile"],
   reload: ({ projectPath }) => readTargets(projectPath)
@@ -3414,8 +3467,58 @@ function defineCheckinHandler(options: CheckinOptions): CheckinOptions;
 Example:
 
 ```ts
-export const checkin = defineCheckinHandler({
+export default defineCheckinHandler({
   beforeCheckin: ({ message }) => (message.length > 72 ? "The message is too long" : null)
+});
+```
+
+### `defineCodeActions`
+
+function. Actions of the Alt+Enter menu at the caret, from `<name>.code-actions.ts`: each is a title and the text edits it makes, in one undoable step. The first is the menu entry and the others are listed under it.
+
+```ts
+function defineCodeActions(options: CodeActionsOptions): {
+  filePatterns: string[];
+  run: (
+    position: import("../language.ts").DocumentPosition
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    readonly import("../language.ts").Intention[] | null | undefined
+  >;
+};
+```
+
+Example:
+
+```ts
+export default defineCodeActions({
+  filePatterns: ["*.md"],
+  run: ({ text, offset }) =>
+    text[offset] === "-" ? [{ title: "Make a task", edits: [{ start: offset, end: offset + 1, text: "- [ ]" }] }] : []
+});
+```
+
+### `defineCodeLens`
+
+function. Grey text above lines that can be clicked (code vision, a "code lens"), from `<name>.code-lens.ts`.
+
+```ts
+function defineCodeLens(options: CodeLensOptions): {
+  filePatterns: string[];
+  name?: string | undefined;
+  run: (
+    document: import("../language.ts").LanguageDocument
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    readonly import("../../pipeline/kinds/language/insight/code-vision.js").CodeLensEntry[] | null | undefined
+  >;
+};
+```
+
+Example:
+
+```ts
+export default defineCodeLens({
+  filePatterns: ["*.md"],
+  run: ({ text }) => matchRanges({ text, pattern: /^# .+$/m }).map(range => ({ ...range, text: "Copy", onClick: copy }))
 });
 ```
 
@@ -3436,7 +3539,7 @@ function defineCodeStyle(options: CodeStyleOptions): {
 Example:
 
 ```ts
-export const codeStyle = defineCodeStyle({
+export default defineCodeStyle({
   filePatterns: ["*.toy"],
   tabWidth: 2,
   useTabs: false
@@ -3445,27 +3548,16 @@ export const codeStyle = defineCodeStyle({
 
 ### `defineCodeVision`
 
-function. Grey text above lines that can be clicked (code vision, a "code lens"), from `<name>.code-vision.ts`.
+const. The name of before the rename, kept for one minor version.
 
 ```ts
-function defineCodeVision(options: CodeVisionOptions): {
-  filePatterns: string[];
-  name?: string | undefined;
-  run: (
-    document: import("../language.ts").LanguageDocument
-  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
-    readonly import("../../pipeline/kinds/language/insight/code-vision.js").CodeVisionEntry[] | null | undefined
-  >;
-};
+const defineCodeVision: typeof defineCodeLens;
 ```
 
 Example:
 
 ```ts
-export const codeVision = defineCodeVision({
-  filePatterns: ["*.md"],
-  run: ({ text }) => matchRanges({ text, pattern: /^# .+$/m }).map(range => ({ ...range, text: "Copy", onClick: copy }))
-});
+export default defineCodeLens({ filePatterns: ["*.md"], run });
 ```
 
 ### `defineColors`
@@ -3491,10 +3583,27 @@ function defineColors(options: ColorsOptions): {
 Example:
 
 ```ts
-export const colors = defineColors({
+export default defineColors({
   filePatterns: ["*.toy"],
   run: ({ text }) =>
     matchRanges({ text, pattern: /#[0-9a-f]{6}\b/i }).map(({ start, end, text: color }) => ({ start, end, color }))
+});
+```
+
+### `defineCommand`
+
+function. A command (the IDE's action), from `<name>.command.ts`; only `title` and `run` are required. `menus` lists where it appears and `shortcut` is written as Chrome writes it (`"Ctrl+Alt+C"`).
+
+```ts
+function defineCommand(options: CommandOptions): CommandOptions;
+```
+
+Example:
+
+```ts
+export default defineCommand({
+  title: "Copy Path",
+  run: ({ path }) => navigator.clipboard.writeText(path ?? "")
 });
 ```
 
@@ -3516,7 +3625,7 @@ function defineCompletion(options: CompletionOptions): {
 Example:
 
 ```ts
-export const completion = defineCompletion({
+export default defineCompletion({
   filePatterns: ["*.md"],
   run: () => ["alpha", "beta"].map(label => ({ label, enrich: true, documentation: "<b>" + label + "</b>" }))
 });
@@ -3524,7 +3633,7 @@ export const completion = defineCompletion({
 
 ### `defineConfig`
 
-function. The config of the project: `export const config = defineConfig({ manifest: { ... } })` in `intellij-svelte.config.ts`. It keeps the ids of `actionGroups` as written, so registering the config (see `Register`) types every action's `group`.
+function. The config of the project: `export default defineConfig({ manifest: { ... } })` in `intellij-svelte.config.ts`. It keeps the ids of `actionGroups` as written, so registering the config (see `Register`) types every command's `menus`.
 
 ```ts
 function defineConfig<const Options extends Config>(config: Options): Options;
@@ -3533,33 +3642,23 @@ function defineConfig<const Options extends Config>(config: Options): Options;
 Example:
 
 ```ts
-export const config = defineConfig({
+export default defineConfig({
   manifest: { id: "com.example.todo", name: "Todo", vendor: { name: "Me" }, description: "Todos in the IDE" }
 });
 ```
 
 ### `defineConsoleLinks`
 
-function. Links in the output of run and build consoles, from `<name>.console-links.ts`.
+const. The name of before the rename, kept for one minor version.
 
 ```ts
-function defineConsoleLinks(options: ConsoleLinksOptions): {
-  contains?: string[] | undefined;
-  run: (
-    line: string
-  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
-    readonly import("../../pipeline/kinds/execution/console-links.js").ConsoleLink[] | null | undefined
-  >;
-};
+const defineConsoleLinks: typeof defineTerminalLinks;
 ```
 
 Example:
 
 ```ts
-export const consoleLinks = defineConsoleLinks({
-  contains: ["TODO-"],
-  run: line => matchRanges({ text: line, pattern: /TODO-\d+/ }).map(({ start, end }) => ({ start, end, url: board }))
-});
+export default defineTerminalLinks({ run });
 ```
 
 ### `defineCssProperties`
@@ -3663,7 +3762,7 @@ Example:
 
 ```ts
 // src/entrypoints/tokens.css-properties.ts
-export const cssProperties = defineCssProperties({
+export default defineCssProperties({
   properties: [{ name: "--accent-fill", syntax: "<color>", light: "#005fb8", dark: "#60cdff" }]
 });
 ```
@@ -3696,7 +3795,7 @@ function defineDiagnostics<const Settings extends InspectionOptions = Record<nev
 Example:
 
 ```ts
-export const diagnostics = defineDiagnostics({
+export default defineDiagnostics({
   filePatterns: ["*.md"],
   run: ({ text }) => matchRanges({ text, pattern: /TODO/ }).map(range => ({ ...range, message: "A todo is left" }))
 });
@@ -3718,7 +3817,7 @@ Example:
 
 ```svelte
 <script lang="ts" module>
-  export const editor = defineEditor({ title: "Table", filePatterns: ["*.csv"] });
+  export const entrypoint = defineEditor({ title: "Table", filePatterns: ["*.csv"] });
 </script>
 ```
 
@@ -3866,7 +3965,7 @@ function defineEditorActions(options: EditorActionsOptions): {
 Example:
 
 ```ts
-export const editorActions = defineEditorActions({
+export default defineEditorActions({
   filePatterns: ["*.toy"],
   statements: ({ text }) => matchRanges({ text, pattern: /^.*;$/m }),
   paste: ({ text, start, offset }) => [{ start, end: offset, text: text.trim() }]
@@ -3886,7 +3985,7 @@ function defineEditorPreviews<const TypeName extends string = never>(
 Example:
 
 ```ts
-export const previews = defineEditorPreviews({
+export default defineEditorPreviews({
   filePatterns: ["*.css"],
   find: ({ text }) =>
     matchRanges({ text, pattern: /#[0-9a-f]{6}/i }).map(({ start, end, text: color }) => ({
@@ -3917,7 +4016,7 @@ function defineEditorTabs(options: EditorTabsOptions): Readonly<
 Example:
 
 ```ts
-export const tabs = defineEditorTabs({
+export default defineEditorTabs({
   "*.test.ts": "#2e7d32",
   "*.generated.*": { color: "#8d6e63", tooltip: "Generated, do not edit" }
 });
@@ -3942,7 +4041,7 @@ function defineErrorReporter(options: ErrorReporterOptions): {
 Example:
 
 ```ts
-export const errorReporter = defineErrorReporter({
+export default defineErrorReporter({
   submit: async report => ({
     url: (await (await fetch(ISSUES, { method: "POST", body: JSON.stringify(report) })).json()).url
   })
@@ -3964,7 +4063,7 @@ function defineExtension<Name extends PointName>(
 Example:
 
 ```ts
-export const extension = defineExtension("com.intellij.postStartupActivity", {
+export default defineExtension("com.intellij.postStartupActivity", {
   execute: project => console.log(`opened ${project.name}`)
 });
 ```
@@ -3984,7 +4083,7 @@ function defineExtensionPoint<const Options extends ExtensionPointOptions>(
 Example:
 
 ```ts
-export const point = defineExtensionPoint({ name: "greeter", methods: { greet: { returns: PointType.STRING } } });
+export default defineExtensionPoint({ name: "greeter", methods: { greet: { returns: PointType.STRING } } });
 const greeters = await point.extensions();
 const greetings = await Promise.all(greeters.map(greeter => greeter.greet()));
 ```
@@ -4000,15 +4099,48 @@ function defineFacet(options: FacetOptions): FacetOptions;
 Example:
 
 ```ts
-export const facet = defineFacet({
+export default defineFacet({
   name: "Deno",
   detect: "deno.json"
 });
 ```
 
+### `defineFileDecorations`
+
+function. The badge, icon and tooltip of files and folders in the project view, from `<name>.file-decorations.ts`, which are left out, and with `children` the groups and nodes put under them. The IDE draws without waiting and redraws as answers arrive; `refreshProviders("tree")` asks again.
+
+```ts
+function defineFileDecorations(options: FileDecorationsOptions): {
+  filePatterns: string[];
+  run?:
+    | ((
+        node: import("../protocol/areas/navigation/tree-decorations.js").TreeNode
+      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+        import("../protocol/areas/navigation/tree-decorations.js").TreeDecoration | null | undefined
+      >)
+    | undefined;
+  children?:
+    | ((
+        node: import("../protocol/areas/navigation/tree-decorations.js").TreeNode
+      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+        readonly import("../protocol/areas/navigation/tree-decorations.js").TreeItem[] | null | undefined
+      >)
+    | undefined;
+};
+```
+
+Example:
+
+```ts
+export default defineFileDecorations({
+  filePatterns: ["*.md"],
+  children: ({ path }) => [{ label: "Related", children: [{ path: `${path}.notes` }] }]
+});
+```
+
 ### `defineFileIcons`
 
-function. The icon of the files whose name matches a pattern, from `<name>.icons.ts`: a field of the IDE's icons (`"AllIcons.FileTypes.Json"`) or an `.svg`/`.png` file of the project. A `<name>_dark.svg` beside the file is used in dark themes.
+function. The icon of the files whose name matches a pattern, from `<name>.file-icons.ts`: a field of the IDE's icons (`"AllIcons.FileTypes.Json"`) or an `.svg`/`.png` file of the project. A `<name>_dark.svg` beside the file is used in dark themes.
 
 ```ts
 function defineFileIcons(options: FileIconsOptions): Readonly<Record<string, string>>;
@@ -4017,7 +4149,7 @@ function defineFileIcons(options: FileIconsOptions): Readonly<Record<string, str
 Example:
 
 ```ts
-export const icons = defineFileIcons({
+export default defineFileIcons({
   "*.toy": "icons/toy.svg",
   "Dockerfile*": "AllIcons.FileTypes.Text"
 });
@@ -4025,7 +4157,7 @@ export const icons = defineFileIcons({
 
 ### `defineFileTemplate`
 
-function. A new-file wizard, from the module script of `<name>.filetemplate.svelte`: an entry of the New menu that asks for values in a dialog and creates the files `generate` returns in the chosen folder.
+function. A new-file wizard, from the module script of `<name>.file-template.svelte`: an entry of the New menu that asks for values in a dialog and creates the files `generate` returns in the chosen folder.
 
 ```ts
 function defineFileTemplate<Values extends object>(options: TemplateOptions<Values>): TemplateOptions<Values>;
@@ -4034,7 +4166,7 @@ function defineFileTemplate<Values extends object>(options: TemplateOptions<Valu
 Example:
 
 ```ts
-export const fileTemplate = defineFileTemplate({
+export default defineFileTemplate({
   title: "Svelte store",
   values: { name: "" },
   generate: ({ values }) => ({ [`${values.name}.ts`]: "export {};" })
@@ -4059,7 +4191,7 @@ function defineFolding(options: FoldingOptions): {
 Example:
 
 ```ts
-export const folding = defineFolding({
+export default defineFolding({
   filePatterns: ["*.md"],
   run: ({ text }) =>
     matchRanges({ text, pattern: /<!--[\s\S]*?-->/ }).map(({ start, end }) => ({ start, end, placeholder: "<!-- -->" }))
@@ -4093,7 +4225,7 @@ function defineFormatter(options: FormatterOptions): {
 Example:
 
 ```ts
-export const formatter = defineFormatter({
+export default defineFormatter({
   filePatterns: ["*.md"],
   run: ({ text }) => text.replaceAll(/[ \t]+$/gm, "")
 });
@@ -4117,7 +4249,7 @@ function defineGutterText(options: GutterTextOptions): {
 Example:
 
 ```ts
-export const gutterText = defineGutterText({
+export default defineGutterText({
   filePatterns: ["*.md"],
   run: ({ text }) =>
     text
@@ -4237,7 +4369,7 @@ function defineHierarchy(options: HierarchyOptions): {
 Example:
 
 ```ts
-export const hierarchy = defineHierarchy({
+export default defineHierarchy({
   filePatterns: ["*.toy"],
   languages: ["Toy"],
   prepare: ({ path, offset }) => ({ name: "main", path, offset }),
@@ -4258,7 +4390,7 @@ function defineHighlighting<const Styles extends Readonly<Record<string, Highlig
 Example:
 
 ```ts
-export const highlighting = defineHighlighting({
+export default defineHighlighting({
   filePatterns: ["*.todo"],
   styles: { done: { inheritsFrom: "DEFAULT_LINE_COMMENT", fontStyle: FontStyle.ITALIC } },
   run: ({ text }) => matchRanges({ text, pattern: /^x .+$/gm }).map(range => ({ ...range, style: "done" }))
@@ -4283,7 +4415,7 @@ function defineHover(options: HoverOptions): {
 Example:
 
 ```ts
-export const hover = defineHover({
+export default defineHover({
   filePatterns: ["*.md"],
   run({ text, offset }) {
     const word = wordAt({ text, offset });
@@ -4294,7 +4426,7 @@ export const hover = defineHover({
 
 ### `defineIconProvider`
 
-function. Icons worked out in Node, from `<name>.icons.ts`: the IDE paints its own icon until `run` answers, keeps the answer until the file is saved or `refreshProviders("icons")` is called, and never waits while painting.
+function. Icons worked out in Node, from `<name>.file-icons.ts`: the IDE paints its own icon until `run` answers, keeps the answer until the file is saved or `refreshProviders("icons")` is called, and never waits while painting.
 
 ```ts
 function defineIconProvider(options: IconProviderOptions): {
@@ -4310,7 +4442,7 @@ function defineIconProvider(options: IconProviderOptions): {
 Example:
 
 ```ts
-export const icons = defineIconProvider({
+export default defineIconProvider({
   filePatterns: ["*.json"],
   run: ({ name }) => (name === "package.json" ? "AllIcons.Nodes.Module" : null)
 });
@@ -4334,7 +4466,7 @@ function defineIdeTests(
 Example:
 
 ```ts
-export const ideTests = defineIdeTests({
+export default defineIdeTests({
   "suggests TODO": async ({ openFile }) => {
     const file = await openFile({ name: "a.todo", text: "TO<caret>" });
     assert.ok((await file.complete()).includes("TODO"));
@@ -4358,7 +4490,7 @@ function defineIndex(options: IndexOptions): {
 Example:
 
 ```ts
-export const index = defineIndex({
+export default defineIndex({
   filePatterns: ["*.md"],
   entries: [{ pattern: /^#+ (?<key>.+)$/m }]
 });
@@ -4383,18 +4515,18 @@ function defineInjection(options: InjectionOptions): {
 Example:
 
 ```ts
-export const injection = defineInjection({
+export default defineInjection({
   into: { filePatterns: ["*.ts"], pattern: /\bsql`(?<code>[^`]*)`/ },
   language: "SQL"
 });
 ```
 
-### `defineInlays`
+### `defineInlayHints`
 
-function. Small pictures inside the lines of a file, from `<name>.inlays.ts`: each is an SVG or a PNG drawn before the character at `offset`, 16 by 16 unless it says otherwise. A `text` hint instead is one of the IDE's own inlay hints: Settings | Editor | Inlay Hints lists the plugin's hints under its name, with a switch, and a hint's menu turns them off.
+function. Small pictures inside the lines of a file, from `<name>.inlay-hints.ts`: each is an SVG or a PNG drawn before the character at `offset`, 16 by 16 unless it says otherwise. A `text` hint instead is one of the IDE's own inlay hints: Settings | Editor | Inlay Hints lists the plugin's hints under its name, with a switch, and a hint's menu turns them off.
 
 ```ts
-function defineInlays(options: InlaysOptions): {
+function defineInlayHints(options: InlayHintsOptions): {
   filePatterns: string[];
   run: (
     document: import("../language.ts").LanguageDocument
@@ -4405,7 +4537,7 @@ function defineInlays(options: InlaysOptions): {
 Example:
 
 ```ts
-export const inlays = defineInlays({
+export default defineInlayHints({
   filePatterns: ["*.css"],
   run: ({ text }) =>
     matchRanges({ text, pattern: /#[0-9a-f]{6}\b/i }).map(({ start, text: color }) => ({
@@ -4413,6 +4545,20 @@ export const inlays = defineInlays({
       image: { svg: swatch(color) }
     }))
 });
+```
+
+### `defineInlays`
+
+const. The name of before the rename, kept for one minor version.
+
+```ts
+const defineInlays: typeof defineInlayHints;
+```
+
+Example:
+
+```ts
+export default defineInlayHints({ filePatterns: ["*.md"], run });
 ```
 
 ### `defineInlineCompletion`
@@ -4435,7 +4581,7 @@ function defineInlineCompletion(options: InlineCompletionOptions): {
 Example:
 
 ```ts
-export const inlineCompletion = defineInlineCompletion({
+export default defineInlineCompletion({
   filePatterns: ["*.md"],
   run: ({ text, offset }) => (text.slice(0, offset).endsWith("TO") ? "DO: " : null)
 });
@@ -4443,27 +4589,16 @@ export const inlineCompletion = defineInlineCompletion({
 
 ### `defineIntentions`
 
-function. Actions of the Alt+Enter menu at the caret, from `<name>.intentions.ts`: each is a title and the text edits it makes, in one undoable step. The first is the menu entry and the others are listed under it.
+const. The name of before the rename, kept for one minor version.
 
 ```ts
-function defineIntentions(options: IntentionsOptions): {
-  filePatterns: string[];
-  run: (
-    position: import("../language.ts").DocumentPosition
-  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
-    readonly import("../language.ts").Intention[] | null | undefined
-  >;
-};
+const defineIntentions: typeof defineCodeActions;
 ```
 
 Example:
 
 ```ts
-export const intentions = defineIntentions({
-  filePatterns: ["*.md"],
-  run: ({ text, offset }) =>
-    text[offset] === "-" ? [{ title: "Make a task", edits: [{ start: offset, end: offset + 1, text: "- [ ]" }] }] : []
-});
+export default defineCodeActions({ filePatterns: ["*.md"], run });
 ```
 
 ### `defineJsonSchema`
@@ -4481,7 +4616,7 @@ function defineJsonSchema(options: JsonSchemaOptions): {
 Example:
 
 ```ts
-export const jsonSchema = defineJsonSchema({
+export default defineJsonSchema({
   filePatterns: ["toy.config.json"],
   schema: {
     type: "object",
@@ -4504,7 +4639,7 @@ function defineLanguageModelTool<const Schema extends ToolInputSchema>(
 Example:
 
 ```ts
-export const languageModelTool = defineLanguageModelTool({
+export default defineLanguageModelTool({
   description: "Counts the TODO comments of a file",
   inputSchema: z.object({ path: z.string() }),
   run: async ({ input }) => String((await readFile(input.path, "utf8")).split("TODO").length - 1)
@@ -4513,7 +4648,7 @@ export const languageModelTool = defineLanguageModelTool({
 
 ### `defineLogColumn`
 
-function. A column of the VCS Log, from `<name>.column.ts`. `values` is given the commits the Log is about to show and returns one cell for each, in their order; the host keeps them until `refreshProviders("column")` or an edit.
+function. A column of the VCS Log, from `<name>.vcs-log-column.ts`. `values` is given the commits the Log is about to show and returns one cell for each, in their order; the host keeps them until `refreshProviders("column")` or an edit.
 
 ```ts
 function defineLogColumn(options: LogColumnOptions): {
@@ -4528,7 +4663,7 @@ function defineLogColumn(options: LogColumnOptions): {
 Example:
 
 ```ts
-export const column = defineLogColumn({
+export default defineLogColumn({
   title: "Ticket",
   values: commits => commits.map(({ subject }) => /[A-Z]+-\d+/.exec(subject)?.[0])
 });
@@ -4552,7 +4687,7 @@ function defineMarkers(options: MarkersOptions): {
 Example:
 
 ```ts
-export const markers = defineMarkers({
+export default defineMarkers({
   filePatterns: ["*.md"],
   run: ({ text }) =>
     matchRanges({ text, pattern: /^# /m }).map(({ start }) => ({
@@ -4562,6 +4697,26 @@ export const markers = defineMarkers({
       menu: [{ title: "Copy", onClick: copy }]
     }))
 });
+```
+
+### `definePanel`
+
+function. Options of a panel (the IDE's tool window), from the module script of `<name>.panel.svelte`; all optional.
+
+```ts
+function definePanel(options: PanelOptions): {
+  title?: string | undefined;
+  location?: "bottom" | "left" | "right" | undefined;
+  icon?: string | undefined;
+};
+```
+
+Example:
+
+```svelte
+<script lang="ts" module>
+  export const entrypoint = definePanel({ title: "Todo", location: PanelLocation.RIGHT });
+</script>
 ```
 
 ### `definePostfixTemplates`
@@ -4590,7 +4745,7 @@ function definePostfixTemplates(options: PostfixOptions): {
 Example:
 
 ```ts
-export const postfix = definePostfixTemplates({
+export default definePostfixTemplates({
   filePatterns: ["*.txt"],
   languages: ["TEXT"],
   templates: { quote: { example: '"expr"', run: ({ expression }) => `"${expression}"` } }
@@ -4617,7 +4772,7 @@ function defineProjectBadges(options: ProjectBadgesOptions): Readonly<
 Example:
 
 ```ts
-export const badges = defineProjectBadges({
+export default defineProjectBadges({
   "*.test.ts": "test",
   generated: { text: "generated", color: "#8d6e63" }
 });
@@ -4625,7 +4780,7 @@ export const badges = defineProjectBadges({
 
 ### `defineProjectTemplate`
 
-function. A template of the New Project wizard, from the module script of `<name>.projecttemplate.svelte`, in every IDE: IntelliJ IDEA lists it among its generators and gives the module a type of its own. The component is the wizard step; it gets `values` to bind to (`TemplateProps<typeof projectTemplate>`).
+function. A template of the New Project wizard, from the module script of `<name>.project-template.svelte`, in every IDE: IntelliJ IDEA lists it among its generators and gives the module a type of its own. The component is the wizard step; it gets `values` to bind to (`TemplateProps<typeof projectTemplate>`).
 
 ```ts
 function defineProjectTemplate<Values extends object>(options: TemplateOptions<Values>): TemplateOptions<Values>;
@@ -4634,7 +4789,7 @@ function defineProjectTemplate<Values extends object>(options: TemplateOptions<V
 Example:
 
 ```ts
-export const projectTemplate = defineProjectTemplate({
+export default defineProjectTemplate({
   title: "Todo app",
   values: { name: "todo" },
   generate: ({ values }) => ({ "README.md": `# ${values.name}` })
@@ -4817,7 +4972,7 @@ function defineRefactorings(options: RefactoringOptions): {
 Example:
 
 ```ts
-export const refactoring = defineRefactorings({
+export default defineRefactorings({
   filePatterns: ["*.txt"],
   languages: ["TEXT"],
   extractVariable: ({ start, end, name }) => [{ start, end, text: `\${${name}}` }]
@@ -4843,7 +4998,7 @@ function defineReferences(options: ReferencesOptions): {
 Example:
 
 ```ts
-export const references = defineReferences({
+export default defineReferences({
   filePatterns: ["*.md"],
   run: ({ text, path }) =>
     matchRanges({ text, pattern: /\[\[(\w+)\]\]/ }).map(({ start, end, captures: [name] }) => ({
@@ -4884,7 +5039,7 @@ function defineRename(options: RenameOptions): {
 Example:
 
 ```ts
-export const rename = defineRename({
+export default defineRename({
   filePatterns: ["*.md"],
   run: ({ text, name, newName }) =>
     matchRanges({ text, pattern: new RegExp(`\\b${name}\\b`) }).map(range => ({ ...range, text: newName }))
@@ -4913,7 +5068,7 @@ function defineRunAnything(options: RunAnythingOptions): {
 Example:
 
 ```ts
-export const runAnything = defineRunAnything({
+export default defineRunAnything({
   suggest: text => ["staging", "production"].filter(target => target.startsWith(text)).map(command => ({ command })),
   run: command => deploy(command)
 });
@@ -4932,7 +5087,7 @@ function defineRunConfiguration<Schema extends z.ZodObject>(
 Example:
 
 ```ts
-export const runConfiguration = defineRunConfiguration({
+export default defineRunConfiguration({
   options: z.object({ script: z.string().default("dev") }),
   run: ({ options }) => ({ command: "npm", args: ["run", options.script] })
 });
@@ -4949,7 +5104,7 @@ function defineSdk(options: SdkOptions): SdkOptions;
 Example:
 
 ```ts
-export const sdk = defineSdk({
+export default defineSdk({
   name: "Deno",
   executable: "bin/deno",
   homes: ["~/.deno"]
@@ -4976,7 +5131,7 @@ function defineSearch(options: SearchOptions): {
 Example:
 
 ```ts
-export const search = defineSearch({
+export default defineSearch({
   title: "Docs",
   run: ({ query }) => [
     { label: `Search the docs for ${query}`, url: `https://example.com/?q=${encodeURIComponent(query)}` }
@@ -5005,7 +5160,7 @@ function defineServices(options: ServicesOptions): {
 Example:
 
 ```ts
-export const services = defineServices({
+export default defineServices({
   title: "Dev servers",
   items: () =>
     servers.map(({ port }) => ({ id: String(port), label: `localhost:${port}`, icon: "AllIcons.Webreferences.Server" }))
@@ -5030,7 +5185,7 @@ Example:
 
 ```svelte
 <script lang="ts" module>
-  export const settingsPage = defineSettingsPage({
+  export const entrypoint = defineSettingsPage({
     title: "Todo",
     parent: SettingsParent.TOOLS,
     searchableKeywords: ["tasks", "reminders"],
@@ -5057,9 +5212,29 @@ function defineSignatureHelp(options: SignatureHelpOptions): {
 Example:
 
 ```ts
-export const signatureHelp = defineSignatureHelp({
+export default defineSignatureHelp({
   filePatterns: ["*.css"],
   run: () => ({ signatures: [{ label: "rgb(red, green, blue)", parameters: ["red", "green", "blue"] }] })
+});
+```
+
+### `defineSourceControl`
+
+function. A version control, from `<name>.vcs.ts`: a folder that holds `rootMarker` is a root, whose `changes` show in the Commit tool window, the gutter and the diff against `contentBefore`, and whose commits `commit` makes. `refreshProviders("vcs")` has the IDE ask again after the state changed outside the IDE.
+
+```ts
+function defineSourceControl(options: SourceControlOptions): SourceControlOptions;
+```
+
+Example:
+
+```ts
+export default defineSourceControl({
+  name: "Snapshots",
+  rootMarker: ".snapshots",
+  changes: root => compare(root),
+  contentBefore: path => readSnapshot(path),
+  commit: save
 });
 ```
 
@@ -5084,26 +5259,42 @@ function defineSpelling(options: SpellingOptions): {
 Example:
 
 ```ts
-export const spelling = defineSpelling({
+export default defineSpelling({
   words: ["svelte", "runes"],
   filePatterns: ["*.md"],
   run: ({ text }) => ({ ignore: matchRanges({ text, pattern: /`[^`]*`/ }) })
 });
 ```
 
-### `defineStatusBarWidget`
+### `defineStatusBarItem`
 
-function. A status bar widget, from `<name>.statusbar.ts` or the module script of `<name>.statusbar.svelte`; every option is optional. The returned widget has `update`, which changes what the user sees at once (no polling).
+function. A status bar item, from `<name>.status-bar.ts` or the module script of `<name>.status-bar.svelte`; every option is optional. The returned item has `update`, which changes what the user sees at once (no polling).
 
 ```ts
-function defineStatusBarWidget(options: StatusBarWidgetOptions): import("../../ide/ui/status-bar.js").StatusBarWidget;
+function defineStatusBarItem(options: StatusBarItemOptions): import("../../ide/ui/status-bar.js").StatusBarWidget;
 ```
 
 Example:
 
 ```ts
-export const statusBar = defineStatusBarWidget({ text: "Todo: 0", onClick: () => sidePanel.open({ id: "Todo" }) });
+const statusBar = defineStatusBarItem({ text: "Todo: 0", onClick: () => sidePanel.open({ id: "Todo" }) });
 statusBar.update({ text: "Todo: 3", tooltip: "3 open" });
+export default statusBar;
+```
+
+### `defineStatusBarWidget`
+
+function. A status bar item, as an older plugin writes it in `<name>.statusbar.ts`; the build reads `displayName`, `anchor` and `position` as `title`, `alignment` and `priority`.
+
+```ts
+function defineStatusBarWidget(options: StatusBarWidgetOptions): import("../ide/index.ts").StatusBarWidget;
+```
+
+Example:
+
+```ts
+// before: export const statusBar = defineStatusBarWidget({ displayName: "Todo" })
+export default defineStatusBarItem({ title: "Todo" });
 ```
 
 ### `defineStructure`
@@ -5125,7 +5316,7 @@ function defineStructure(options: StructureOptions): {
 Example:
 
 ```ts
-export const structure = defineStructure({
+export default defineStructure({
   filePatterns: ["*.toy"],
   run: ({ text }) =>
     matchRanges({ text, pattern: /^task (\w+)$/m }).map(({ start, end, captures: [name] }) => ({ name, start, end }))
@@ -5134,7 +5325,7 @@ export const structure = defineStructure({
 
 ### `defineSurround`
 
-function. Surround With (Ctrl+Alt+T) for components, from `<name>.surround.ts`: `components` names the ones valid around the selection (the set completion offers after `<`), and each becomes "Surround with <Name>", wrapping the selection in `<Name attributes>…</Name>`. A component is a name or `{ name, attributes?, label? }`.
+function. Surround With (Ctrl+Alt+T), from `<name>.surround.ts`: `templates` by key, each turning the selection into what its `run` returns (text or `{ text, caret }`), and `components`, the ones valid around the selection (the set completion offers after `<`), each becoming "Surround with <Name>", wrapping the selection in `<Name attributes>…</Name>`. A component is a name or `{ name, attributes?, label? }`.
 
 ```ts
 function defineSurround(options: SurroundOptions): {
@@ -5169,7 +5360,7 @@ function defineSurround(options: SurroundOptions): {
 Example:
 
 ```ts
-export const surround = defineSurround({
+export default defineSurround({
   filePatterns: ["*.svelte"],
   languages: ["SvelteHTML"],
   components: () => ["Card", { name: "Button", attributes: 'variant="accent"' }]
@@ -5178,7 +5369,7 @@ export const surround = defineSurround({
 
 ### `defineSurroundTemplates`
 
-function. Surround With (Ctrl+Alt+T) templates, from `<name>.surround.ts`: the selection becomes what the template's `run` returns, as text or as `{ text, caret }`.
+function. The name of before the rename, kept for one minor version.
 
 ```ts
 function defineSurroundTemplates(options: SurroundOptions): {
@@ -5190,19 +5381,19 @@ function defineSurroundTemplates(options: SurroundOptions): {
         {
           description: string;
           run: (
-            context: import("../../pipeline/kinds/language/editing/templates/surround.js").SurroundContext
-          ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
-            string | import("../language.ts").PostfixResult | null | undefined
+            context: import("../pipeline/kinds/language/editing/templates/surround.js").SurroundContext
+          ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+            string | import("./language.ts").PostfixResult | null | undefined
           >;
         }
       >
     | undefined;
   components?:
     | ((
-        document: import("../language.ts").DocumentPosition,
-        input: import("../../pipeline/kinds/language/editing/templates/surround.js").SurroundComponentsInput
-      ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
-        | readonly import("../../pipeline/kinds/language/editing/templates/surround.js").SurroundComponent[]
+        document: import("./language.ts").DocumentPosition,
+        input: import("../pipeline/kinds/language/editing/templates/surround.js").SurroundComponentsInput
+      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
+        | readonly import("../pipeline/kinds/language/editing/templates/surround.js").SurroundComponent[]
         | null
         | undefined
       >)
@@ -5213,11 +5404,7 @@ function defineSurroundTemplates(options: SurroundOptions): {
 Example:
 
 ```ts
-export const surround = defineSurroundTemplates({
-  filePatterns: ["*.js"],
-  languages: ["JavaScript"],
-  templates: { block: { description: "{ }", run: ({ selection }) => `{\n${selection}\n}` } }
-});
+export default defineSurround({ filePatterns: ["*.js"], templates });
 ```
 
 ### `defineSymbols`
@@ -5235,7 +5422,7 @@ function defineSymbols(options: SymbolsOptions): {
 Example:
 
 ```ts
-export const symbols = defineSymbols({
+export default defineSymbols({
   run: () => [{ name: "Alpha", path: "/notes/a.md", start: 0, goTo: GoTo.CLASS }]
 });
 ```
@@ -5261,8 +5448,32 @@ function defineTemplateFunctions(options: TemplateFunctionsOptions): {
 Example:
 
 ```ts
-export const templateFunctions = defineTemplateFunctions({
+export default defineTemplateFunctions({
   functions: { shout: { run: ({ args: [text = ""] }) => text.toUpperCase() } }
+});
+```
+
+### `defineTerminalLinks`
+
+function. Links in the output of run and build consoles, from `<name>.terminal-links.ts`.
+
+```ts
+function defineTerminalLinks(options: TerminalLinksOptions): {
+  contains?: string[] | undefined;
+  run: (
+    line: string
+  ) => import("../../pipeline/kinds/language/language-kind.ts").MaybePromise<
+    readonly import("../../pipeline/kinds/execution/console-links.js").TerminalLink[] | null | undefined
+  >;
+};
+```
+
+Example:
+
+```ts
+export default defineTerminalLinks({
+  contains: ["TODO-"],
+  run: line => matchRanges({ text: line, pattern: /TODO-\d+/ }).map(({ start, end }) => ({ start, end, url: board }))
 });
 ```
 
@@ -5297,7 +5508,7 @@ function defineTests(options: TestFilesOptions): {
 Example:
 
 ```ts
-export const tests = defineTests({
+export default defineTests({
   filePatterns: ["*.ts"],
   findTests: path => [path.replace(/\.ts$/u, ".test.ts")],
   createTest: ({ path }) => ({ path: path.replace(/\.ts$/u, ".test.ts"), text: "" })
@@ -5317,21 +5528,21 @@ function defineTheme<const Palette extends ThemePalette = ThemePalette>(
 Example:
 
 ```ts
-export const theme = defineTheme({
+export default defineTheme({
   name: "Dusk",
   colors: { accent: "light-dark(#3574f0, #548af7)" },
   ui: { "Button.default.startBackground": "accent" }
 });
 ```
 
-### `defineToolbarWidget`
+### `defineToolbarItem`
 
-function. A widget of the IDE's top bar, from the module script of `<name>.toolbar.svelte`; every option is optional. The component is the widget, sized by its own CSS.
+function. An item of the IDE's top bar, from the module script of `<name>.toolbar.svelte`; every option is optional. The component is the item, sized by its own CSS.
 
 ```ts
-function defineToolbarWidget(options: ToolbarWidgetOptions): {
+function defineToolbarItem(options: ToolbarItemOptions): {
   placement?: "center" | "left" | "right" | undefined;
-  text?: string | undefined;
+  title?: string | undefined;
   description?: string | undefined;
 };
 ```
@@ -5340,59 +5551,52 @@ Example:
 
 ```svelte
 <script lang="ts" module>
-  export const toolbar = defineToolbarWidget({ placement: ToolbarPlacement.CENTER, text: "Pomodoro" });
+  export const entrypoint = defineToolbarItem({ placement: ToolbarPlacement.CENTER, title: "Pomodoro" });
 </script>
+```
+
+### `defineToolbarWidget`
+
+function. A toolbar item, as an older plugin writes it; the build reads `text` as `title`.
+
+```ts
+function defineToolbarWidget(options: ToolbarWidgetOptions): ToolbarWidgetOptions;
+```
+
+Example:
+
+```ts
+// before: export const toolbar = defineToolbarWidget({ text: "Pomodoro" })
+export const entrypoint = defineToolbarItem({ title: "Pomodoro" });
 ```
 
 ### `defineToolWindow`
 
-function. Options of a tool window, from the module script of `<name>.toolwindow.svelte`: `export const toolWindow = defineToolWindow({ title: "Todo", anchor: ToolWindowAnchor.RIGHT })`.
+function. A panel, as an older plugin writes it in `<name>.toolwindow.svelte`; the build reads `anchor` as `location`.
 
 ```ts
-function defineToolWindow(options: ToolWindowOptions): {
-  title?: string | undefined;
-  anchor?: "bottom" | "left" | "right" | undefined;
-  icon?: string | undefined;
-};
+function defineToolWindow(options: ToolWindowOptions): ToolWindowOptions;
 ```
 
 Example:
 
 ```ts
-export const toolWindow = defineToolWindow({ title: "Todo", anchor: ToolWindowAnchor.RIGHT });
+// before: export const toolWindow = defineToolWindow({ anchor: ToolWindowAnchor.LEFT })
+export const entrypoint = definePanel({ location: PanelLocation.LEFT });
 ```
 
 ### `defineTreeDecorator`
 
-function. The badge, icon and tooltip of files and folders in the project view, from `<name>.tree.ts`, which are left out, and with `children` the groups and nodes put under them. The IDE draws without waiting and redraws as answers arrive; `refreshProviders("tree")` asks again.
+const. The name of before the rename, kept for one minor version.
 
 ```ts
-function defineTreeDecorator(options: TreeDecoratorOptions): {
-  filePatterns: string[];
-  run?:
-    | ((
-        node: import("../protocol/areas/navigation/tree-decorations.js").TreeNode
-      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-        import("../protocol/areas/navigation/tree-decorations.js").TreeDecoration | null | undefined
-      >)
-    | undefined;
-  children?:
-    | ((
-        node: import("../protocol/areas/navigation/tree-decorations.js").TreeNode
-      ) => import("../pipeline/kinds/language/language-kind.ts").MaybePromise<
-        readonly import("../protocol/areas/navigation/tree-decorations.js").TreeItem[] | null | undefined
-      >)
-    | undefined;
-};
+const defineTreeDecorator: typeof defineFileDecorations;
 ```
 
 Example:
 
 ```ts
-export const tree = defineTreeDecorator({
-  filePatterns: ["*.md"],
-  children: ({ path }) => [{ label: "Related", children: [{ path: `${path}.notes` }] }]
-});
+export default defineFileDecorations({ filePatterns: ["*.md"], run });
 ```
 
 ### `defineTypingRules`
@@ -5435,7 +5639,7 @@ function defineTypingRules(options: TypingRulesOptions): {
 Example:
 
 ```ts
-export const typing = defineTypingRules({
+export default defineTypingRules({
   filePatterns: ["*.md"],
   autoClosingPairs: [{ open: "**", close: "**" }],
   onEnterRules: [{ beforeText: /^\s*> /, appendText: "> " }]
@@ -5455,7 +5659,7 @@ function defineUriHandler(options: UriHandlerOptions): {
 Example:
 
 ```ts
-export const uriHandler = defineUriHandler({
+export default defineUriHandler({
   run(url) {
     if (url.pathname.endsWith("/open")) openTodo(url.searchParams.get("id"));
   }
@@ -5520,7 +5724,7 @@ Example:
 ```ts
 // entrypoints/stretch.values.ts
 const STRETCH = { Fill: { svg: FILL_SVG, url: "https://learn.microsoft.com/…/stretch" }, None: { svg: NONE_SVG } };
-export const values = defineValuePictures({
+export default defineValuePictures({
   filePatterns: ["*.svelte"],
   picture: ({ attribute, value }) => (attribute === "stretch" ? STRETCH[value] : undefined),
   values: ({ attribute }) => (attribute === "stretch" ? Object.keys(STRETCH) : [])
@@ -5529,22 +5733,16 @@ export const values = defineValuePictures({
 
 ### `defineVcs`
 
-function. A version control, from `<name>.vcs.ts`: a folder that holds `rootMarker` is a root, whose `changes` show in the Commit tool window, the gutter and the diff against `contentBefore`, and whose commits `commit` makes. `refreshProviders("vcs")` has the IDE ask again after the state changed outside the IDE.
+const. The name of before the rename, kept for one minor version.
 
 ```ts
-function defineVcs(options: VcsOptions): VcsOptions;
+const defineVcs: typeof defineSourceControl;
 ```
 
 Example:
 
 ```ts
-export const vcs = defineVcs({
-  name: "Snapshots",
-  rootMarker: ".snapshots",
-  changes: root => compare(root),
-  contentBefore: path => readSnapshot(path),
-  commit: save
-});
+export default defineSourceControl({ name: "Toy", root });
 ```
 
 ### `DiagnosedDocument`
@@ -5888,6 +6086,18 @@ interface FacetOptions {
   icon?: string; // An icon of the IDE (`"AllIcons.Nodes.Module"`) or an `.svg`/`.png` file of the project.
   settings?: string; // The name of a `<name>.settings.svelte` entrypoint to show as the facet's tab.
 }
+```
+
+### `FileDecorationsOptions`
+
+type. The options of a tree decorator as an entrypoint writes them.
+
+```ts
+type FileDecorationsOptions = {
+  filePatterns: string[]; // Globs on the name of a file or folder, such as `*.md` or `*`.
+  run?: TreeRun;
+  children?: TreeChildren; // The nodes put under a file or folder: groups, its own files moved into them, or nodes of your own.
+};
 ```
 
 ### `FileIconsOptions`
@@ -6397,6 +6607,17 @@ type Inlay =
     };
 ```
 
+### `InlayHintsOptions`
+
+type. The options of an inlays provider as an entrypoint writes them.
+
+```ts
+type InlayHintsOptions = {
+  filePatterns: string[];
+  run: InlaysRun;
+};
+```
+
 ### `InlayPlacement`
 
 enum. Where a text hint is drawn: inside the line, after its last character, or on a line of its own above it. One of `InlayPlacement`'s values.
@@ -6411,13 +6632,10 @@ const InlayPlacement = {
 
 ### `InlaysOptions`
 
-type. The options of an inlays provider as an entrypoint writes them.
+type. The name of before the rename, kept for one minor version.
 
 ```ts
-type InlaysOptions = {
-  filePatterns: string[];
-  run: InlaysRun;
-};
+type InlaysOptions = InlayHintsOptions;
 ```
 
 ### `InlineCompletionOptions`
@@ -6450,13 +6668,10 @@ type Intention = Fix;
 
 ### `IntentionsOptions`
 
-type. The options of an intentions provider as an entrypoint writes them.
+type. The name of before the rename, kept for one minor version.
 
 ```ts
-type IntentionsOptions = {
-  filePatterns: string[];
-  run: IntentionsRun;
-};
+type IntentionsOptions = CodeActionsOptions;
 ```
 
 ### `JsonObjectSchema`
@@ -6682,6 +6897,30 @@ type. What a move is given: the caret or selection, and the destination the user
 
 ```ts
 type MoveContext = ExtractionContext;
+```
+
+### `PanelLocation`
+
+enum. The side of the screen a tool window is displayed on: the `anchor` attribute of the `toolWindow` extension. One of `PanelLocation`'s values.
+
+```ts
+const PanelLocation = {
+  LEFT: "left",
+  RIGHT: "right",
+  BOTTOM: "bottom"
+} as const;
+```
+
+### `PanelOptions`
+
+type. The options of a tool window as an entrypoint writes them, before the defaults are filled in.
+
+```ts
+type PanelOptions = {
+  title?: string; // The `id` of the tool window: the text displayed on the tool window button.
+  location?: "left" | "right" | "bottom"; // The side of the screen the tool window is displayed on (`right` when left out). (default: PanelLocation.RIGHT)
+  icon?: string; // The `icon` to display on the tool window button: an `AllIcons.` name, or an `.svg` or `.png` file relative to the project (a `name_dark.svg` beside it is used in dark themes).
+};
 ```
 
 ### `PasteEvent`
@@ -7289,6 +7528,26 @@ type SignatureHelpOptions = {
 };
 ```
 
+### `SourceControlOptions`
+
+interface. What a `.vcs` entrypoint says. Throwing from any function shows the message in the IDE.
+
+```ts
+interface SourceControlOptions {
+  name: string; // The name the IDE shows and stores in the project's version control settings.
+  rootMarker: string; // The file or folder whose presence makes a folder a root, `.snapshots`.
+  changes: (root: string) => MaybePromise<readonly VcsChange[]>; // What differs under `root` since the last commit.
+  contentBefore: (path: string, root: string) => MaybePromise<string | null | undefined>; // The file's content as of the last commit; null for a file it does not track.
+  commit: (changes: readonly VcsCommitChange[], message: string) => MaybePromise<void>;
+  update?: (root: string) => MaybePromise<readonly string[] | void>; // Brings `root` up to date and returns the files that changed. Left out, the IDE offers no Update.
+  history?: (path: string, root: string) => MaybePromise<readonly VcsRevision[]>; // The commits of a file, newest first. Left out, the IDE offers no Show History.
+  rollback?: (changes: readonly VcsCommitChange[]) => MaybePromise<void>; // Puts changed files back as of the last commit. Left out, the IDE offers no Rollback.
+  annotate?: (path: string, root: string) => MaybePromise<readonly VcsAnnotatedLine[]>; // One entry per line of the file, top first. Left out, the IDE offers no Annotate with Blame.
+  log?: (root: string) => MaybePromise<readonly VcsCommit[]>; // The commits of `root`, newest first. Left out, there is no Log tab.
+  commitChanges?: (id: string, root: string) => MaybePromise<readonly VcsCommitFile[]>; // The files a commit of `log` changed.
+}
+```
+
 ### `SpellingOptions`
 
 type. The options of a spelling entrypoint as it writes them.
@@ -7312,9 +7571,22 @@ type SpellingRanges = {
 };
 ```
 
+### `StatusBarAlignment`
+
+enum. A built-in status bar widget a new widget is placed next to. One of `StatusBarAlignment`'s values.
+
+```ts
+const StatusBarAlignment = {
+  READ_ONLY: "readOnly",
+  POSITION: "position",
+  ENCODING: "encoding",
+  LINE_SEPARATOR: "lineSeparator"
+} as const;
+```
+
 ### `StatusBarAnchor`
 
-enum. A built-in status bar widget a new widget is placed next to. One of `StatusBarAnchor`'s values.
+enum. The name of before the rename, kept for one minor version.
 
 ```ts
 const StatusBarAnchor = {
@@ -7325,9 +7597,25 @@ const StatusBarAnchor = {
 } as const;
 ```
 
+### `StatusBarItemOptions`
+
+type. The options of a status bar widget as an entrypoint writes them; all optional.
+
+```ts
+type StatusBarItemOptions = {
+  title?: string; // The name in the status bar's context menu, where the user hides the item (the file's name when left out).
+  alignment?: "readOnly" | "position" | "encoding" | "lineSeparator"; // The built-in widget this one is aligned with.
+  priority?: "before" | "after"; // Which side of `alignment` it goes (`after` when left out).
+  text?: string; // The text it starts with; `update` changes it.
+  tooltip?: string; // The tooltip it starts with.
+  icon?: string; // The icon it starts with: a field of the IDE's icons (`"AllIcons.General.Information"`) or an `.svg` or `.png` file.
+  onClick?: () => void | Promise<void>; // Runs when the user clicks it (a `.statusbar.ts` widget; a `.statusbar.svelte` widget opens its component instead).
+};
+```
+
 ### `StatusBarPosition`
 
-enum. Which side of the anchor the widget goes. One of `StatusBarPosition`'s values.
+enum. The name of before the rename, kept for one minor version.
 
 ```ts
 const StatusBarPosition = {
@@ -7336,19 +7624,26 @@ const StatusBarPosition = {
 } as const;
 ```
 
-### `StatusBarWidgetOptions`
+### `StatusBarPriority`
 
-type. The options of a status bar widget as an entrypoint writes them; all optional.
+enum. Which side of the anchor the widget goes. One of `StatusBarPriority`'s values.
 
 ```ts
-type StatusBarWidgetOptions = {
-  displayName?: string; // The name in the status bar's context menu, where the user hides the widget (the file's name when left out).
-  anchor?: "readOnly" | "position" | "encoding" | "lineSeparator"; // The built-in widget this one is placed next to.
-  position?: "before" | "after"; // Which side of `anchor` it goes (`after` when left out).
-  text?: string; // The text it starts with; `update` changes it.
-  tooltip?: string; // The tooltip it starts with.
-  icon?: string; // The icon it starts with: a field of the IDE's icons (`"AllIcons.General.Information"`) or an `.svg` or `.png` file.
-  onClick?: () => void | Promise<void>; // Runs when the user clicks it (a `.statusbar.ts` widget; a `.statusbar.svelte` widget opens its component instead).
+const StatusBarPriority = {
+  BEFORE: "before",
+  AFTER: "after"
+} as const;
+```
+
+### `StatusBarWidgetOptions`
+
+type. The name of before the rename, kept for one minor version.
+
+```ts
+type StatusBarWidgetOptions = Omit<StatusBarItemOptions, "title" | "alignment" | "priority"> & {
+  displayName?: string;
+  anchor?: StatusBarAlignment;
+  position?: StatusBarPriority;
 };
 ```
 
@@ -7538,8 +7833,35 @@ interface TemplateProps<
 Example:
 
 ```ts
-export const fileTemplate = defineFileTemplate({ title: "Store", values: { name: "" }, generate: () => ({}) });
+export default defineFileTemplate({ title: "Store", values: { name: "" }, generate: () => ({}) });
 let { values }: TemplateProps<typeof fileTemplate> = $props();
+```
+
+### `TerminalLink`
+
+interface. A link inside a printed line: `start` and `end` within it, and what a click opens or does.
+
+```ts
+interface TerminalLink {
+  start: number;
+  end: number;
+  url?: string | undefined;
+  path?: string | undefined;
+  line?: number | undefined; // From zero, like `column`.
+  column?: number | undefined;
+  onClick?: () => MaybePromise<void>;
+}
+```
+
+### `TerminalLinksOptions`
+
+type. The options of a console links provider as an entrypoint writes them.
+
+```ts
+type TerminalLinksOptions = {
+  run: ConsoleLinksRun;
+  contains?: string[]; // Only lines holding one of these are asked about, which keeps a noisy build fast; every line when left out.
+};
 ```
 
 ### `TestFilesOptions`
@@ -7711,6 +8033,18 @@ interface ThemeTextAttributes<Color extends string> {
 }
 ```
 
+### `ToolbarItemOptions`
+
+type. The options of a toolbar widget as `<name>.toolbar.svelte` writes them, before the defaults are filled in.
+
+```ts
+type ToolbarItemOptions = {
+  placement?: "left" | "center" | "right"; // Where in the top bar it sits (`right` when left out). (default: ToolbarPlacement.RIGHT)
+  title?: string; // Its name, as the toolbar's Customize dialog and screen readers say it (the file's name when left out).
+  description?: string; // What it is for, shown where the IDE describes actions.
+};
+```
+
 ### `ToolbarPlacement`
 
 enum. Where in the IDE's top bar (the main toolbar of the new UI) a toolbar widget sits. One of `ToolbarPlacement`'s values.
@@ -7725,13 +8059,11 @@ const ToolbarPlacement = {
 
 ### `ToolbarWidgetOptions`
 
-type. The options of a toolbar widget as `<name>.toolbar.svelte` writes them, before the defaults are filled in.
+type. The name of before the rename, kept for one minor version.
 
 ```ts
-type ToolbarWidgetOptions = {
-  placement?: "left" | "center" | "right"; // Where in the top bar it sits (`right` when left out). (default: ToolbarPlacement.RIGHT)
-  text?: string; // Its name, as the toolbar's Customize dialog and screen readers say it (the file's name when left out).
-  description?: string; // What it is for, shown where the IDE describes actions.
+type ToolbarWidgetOptions = Omit<ToolbarItemOptions, "title"> & {
+  text?: string;
 };
 ```
 
@@ -7764,7 +8096,7 @@ type ToolResult = string | Readonly<Record<string, unknown>> | undefined | void;
 
 ### `ToolWindowAnchor`
 
-enum. The side of the screen a tool window is displayed on: the `anchor` attribute of the `toolWindow` extension. One of `ToolWindowAnchor`'s values.
+enum. The name of before the rename, kept for one minor version.
 
 ```ts
 const ToolWindowAnchor = {
@@ -7776,13 +8108,11 @@ const ToolWindowAnchor = {
 
 ### `ToolWindowOptions`
 
-type. The options of a tool window as an entrypoint writes them, before the defaults are filled in.
+type. The name of before the rename, kept for one minor version.
 
 ```ts
-type ToolWindowOptions = {
-  title?: string; // The `id` of the tool window: the text displayed on the tool window button.
-  anchor?: "left" | "right" | "bottom"; // The side of the screen the tool window is displayed on (`right` when left out). (default: ToolWindowAnchor.RIGHT)
-  icon?: string; // The `icon` to display on the tool window button: an `AllIcons.` name, or an `.svg` or `.png` file relative to the project (a `name_dark.svg` beside it is used in dark themes).
+type ToolWindowOptions = Omit<PanelOptions, "location"> & {
+  anchor?: PanelLocation;
 };
 ```
 
@@ -7802,14 +8132,10 @@ type TreeDecoration = {
 
 ### `TreeDecoratorOptions`
 
-type. The options of a tree decorator as an entrypoint writes them.
+type. The name of before the rename, kept for one minor version.
 
 ```ts
-type TreeDecoratorOptions = {
-  filePatterns: string[]; // Globs on the name of a file or folder, such as `*.md` or `*`.
-  run?: TreeRun;
-  children?: TreeChildren; // The nodes put under a file or folder: groups, its own files moved into them, or nodes of your own.
-};
+type TreeDecoratorOptions = FileDecorationsOptions;
 ```
 
 ### `TreeItem`
@@ -7996,22 +8322,10 @@ interface VcsCommitFile extends VcsChange {
 
 ### `VcsOptions`
 
-interface. What a `.vcs` entrypoint says. Throwing from any function shows the message in the IDE.
+type. The name of before the rename, kept for one minor version.
 
 ```ts
-interface VcsOptions {
-  name: string; // The name the IDE shows and stores in the project's version control settings.
-  rootMarker: string; // The file or folder whose presence makes a folder a root, `.snapshots`.
-  changes: (root: string) => MaybePromise<readonly VcsChange[]>; // What differs under `root` since the last commit.
-  contentBefore: (path: string, root: string) => MaybePromise<string | null | undefined>; // The file's content as of the last commit; null for a file it does not track.
-  commit: (changes: readonly VcsCommitChange[], message: string) => MaybePromise<void>;
-  update?: (root: string) => MaybePromise<readonly string[] | void>; // Brings `root` up to date and returns the files that changed. Left out, the IDE offers no Update.
-  history?: (path: string, root: string) => MaybePromise<readonly VcsRevision[]>; // The commits of a file, newest first. Left out, the IDE offers no Show History.
-  rollback?: (changes: readonly VcsCommitChange[]) => MaybePromise<void>; // Puts changed files back as of the last commit. Left out, the IDE offers no Rollback.
-  annotate?: (path: string, root: string) => MaybePromise<readonly VcsAnnotatedLine[]>; // One entry per line of the file, top first. Left out, the IDE offers no Annotate with Blame.
-  log?: (root: string) => MaybePromise<readonly VcsCommit[]>; // The commits of `root`, newest first. Left out, there is no Log tab.
-  commitChanges?: (id: string, root: string) => MaybePromise<readonly VcsCommitFile[]>; // The files a commit of `log` changed.
-}
+type VcsOptions = SourceControlOptions;
 ```
 
 ### `VcsRef`
@@ -11453,7 +11767,7 @@ SKIPPED_FOLDERS.has("node_modules"); // true
 interface. A status bar widget the plugin defined: its options, and `update` to change how it looks, live.
 
 ```ts
-interface StatusBarWidget extends StatusBarWidgetOptions {
+interface StatusBarWidget extends StatusBarItemOptions {
   update: (state: StatusBarWidgetUpdate) => void; // Changes the text, tooltip, icon or visibility the user sees; the status bar redraws at once.
 }
 ```
@@ -12124,6 +12438,10 @@ const OnInstalledReason = {
 } as const;
 ```
 
+### `PanelLocation`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
 ### `ParityType`
 
 enum. `SerialOptions.parity`, as the web spells it. One of `ParityType`'s values.
@@ -12265,11 +12583,19 @@ const SpeechSynthesisErrorCode = {
 } as const;
 ```
 
+### `StatusBarAlignment`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
 ### `StatusBarAnchor`
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
 ### `StatusBarPosition`
+
+Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
+
+### `StatusBarPriority`
 
 Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-svelteentrypoints)
 
@@ -12714,7 +13040,7 @@ $effect(() => setModified(draft !== settings.get()));
 
 ### `action`
 
-const. `chrome.action`: how the plugin's actions look. Where Chrome has one button, the IDE has an action per `<name>.action.ts`, so each call takes the entrypoint's `name`.
+const. `chrome.command`: how the plugin's actions look. Where Chrome has one button, the IDE has an action per `<name>.command.ts`, so each call takes the entrypoint's `name`.
 
 ```ts
 const action: {
@@ -13218,7 +13544,7 @@ interface. One of the plugin's actions, as `chrome.commands.Command` describes i
 
 ```ts
 interface Command {
-  name: string; // The entrypoint's name: `show-done` for `show-done.action.ts`.
+  name: string; // The entrypoint's name: `show-done` for `show-done.command.ts`.
   id: string; // The id the action has in the IDE.
   description: string; // The text the IDE shows for it.
   shortcut: string; // The first keyboard shortcut of the active keymap, empty when it has none.
@@ -17527,7 +17853,7 @@ function. Answers the host's `codeVision` with a provider's entries, and runs th
 
 ```ts
 function codeVisionFeature(
-  providers: Readonly<Record<string, Pick<CodeVisionOptions, "run">>>
+  providers: Readonly<Record<string, Pick<CodeLensOptions, "run">>>
 ): ({ link, connected }: PluginFeatureContext) => () => void;
 ```
 
@@ -17559,7 +17885,7 @@ function. Answers the host's `consoleLinks` with the links a provider finds in a
 
 ```ts
 function consoleLinksFeature(
-  providers: Readonly<Record<string, Pick<ConsoleLinksOptions, "run">>>
+  providers: Readonly<Record<string, Pick<TerminalLinksOptions, "run">>>
 ): ({ link, connected }: PluginFeatureContext) => () => void;
 ```
 
@@ -17590,7 +17916,7 @@ Example:
 
 ```ts
 const docs = defineSymbolDocs({ symbols: [{ kind: SymbolKind.CSS_PROPERTY, name: "-x-y", description: "Does y." }] });
-export const hover = defineHover({ filePatterns: ["*.svelte"], run: docs.hover });
+export default defineHover({ filePatterns: ["*.svelte"], run: docs.hover });
 ```
 
 ### `defineXmlSchema`
@@ -17627,8 +17953,8 @@ Example:
 
 ```ts
 const config = defineXmlSchema({ root: "server", elements: { server: { attributes: { port: {} } } } });
-export const diagnostics = defineDiagnostics({ filePatterns: ["server.xml"], run: config.diagnose });
-export const completion = defineCompletion({ filePatterns: ["server.xml"], run: config.complete });
+export default defineDiagnostics({ filePatterns: ["server.xml"], run: config.diagnose });
+export default defineCompletion({ filePatterns: ["server.xml"], run: config.complete });
 ```
 
 ### `DocumentPosition`
@@ -18448,7 +18774,7 @@ function. Answers the host's `treeDecorations` with how each file and folder loo
 
 ```ts
 function treeFeature(
-  providers: Readonly<Record<string, Pick<TreeDecoratorOptions, "run" | "children">>>
+  providers: Readonly<Record<string, Pick<FileDecorationsOptions, "run" | "children">>>
 ): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
 ```
 
@@ -18465,7 +18791,7 @@ function. Answers the host's version control messages with the `.vcs` entrypoint
 
 ```ts
 function vcsFeature(
-  providers: Readonly<Record<string, VcsOptions>>
+  providers: Readonly<Record<string, SourceControlOptions>>
 ): ({ link, connected }: PluginFeatureContext) => () => void;
 ```
 
@@ -19398,7 +19724,7 @@ function cssCustomValues({
 Example:
 
 ```ts
-export const completion = defineCompletion({
+export default defineCompletion({
   filePatterns: ["*.svelte", "*.css"],
   triggerCharacters: [":", " "],
   run: ({ text, path, offset }) => cssCustomValues({ text, path, offset, data: cssData })
@@ -19456,7 +19782,7 @@ function cssValueFunctionRows({ text, path, offset }: { text: string; path: stri
 Example:
 
 ```ts
-export const completion = defineCompletion({
+export default defineCompletion({
   filePatterns: ["*.svelte", "*.css"],
   run: ({ text, path, offset }) => cssValueFunctionRows({ text, path, offset })
 });
@@ -19477,7 +19803,7 @@ function cssValueHover({ text, path, offset }: { text: string; path: string; off
 Example:
 
 ```ts
-export const hover = defineHover({
+export default defineHover({
   filePatterns: ["*.svelte", "*.css"],
   run: ({ text, path, offset }) => cssValueHover({ text, path, offset })
 });
@@ -19502,7 +19828,7 @@ function cssValueInlays({ text, path }: { text: string; path: string }): {
 Example:
 
 ```ts
-export const inlays = defineInlays({
+export default defineInlayHints({
   filePatterns: ["*.svelte", "*.css"],
   run: ({ text, path }) => cssValueInlays({ text, path })
 });
@@ -19638,7 +19964,7 @@ function cssValuePreviews({
 Example:
 
 ```ts
-export const completion = defineCompletion({
+export default defineCompletion({
   filePatterns: ["*.svelte", "*.css"],
   triggerCharacters: [":", " "],
   run: ({ text, path, offset }) => cssValuePreviews({ text, path, offset })
@@ -19715,7 +20041,7 @@ function cssVarCompletion({
 Example:
 
 ```ts
-export const completion = defineCompletion({
+export default defineCompletion({
   filePatterns: ["*.svelte", "*.css"],
   triggerCharacters: ["(", "-"],
   run: ({ text, path, offset }) => cssVarCompletion({ text, path, offset, properties: TOKENS })
@@ -19741,7 +20067,7 @@ function cssVarDiagnostics({
 Example:
 
 ```ts
-export const diagnostics = defineDiagnostics({
+export default defineDiagnostics({
   filePatterns: ["*.svelte", "*.css"],
   run: ({ text, path }) => cssVarDiagnostics({ text, path, properties: TOKENS })
 });
@@ -19797,7 +20123,7 @@ function cssVarReferences({
 Example:
 
 ```ts
-export const markers = defineLineMarkers({
+export default defineLineMarkers({
   filePatterns: ["*.svelte", "*.css"],
   run: ({ text, path }) =>
     cssVarReferences({ text, path, properties: TOKENS }).flatMap(({ start, picture }) =>
@@ -19831,7 +20157,7 @@ function cssVarValueInlays({
 Example:
 
 ```ts
-export const inlays = defineInlays({
+export default defineInlayHints({
   filePatterns: ["*.svelte", "*.css"],
   run: ({ text, path }) => cssVarValueInlays({ text, path, properties: TOKENS, isEnabled: settings.isHintsOn })
 });
@@ -19866,7 +20192,7 @@ function cursorHover(options: { text: string; path: string; offset: number }): P
 Example:
 
 ```ts
-export const hover = defineHover({
+export default defineHover({
   filePatterns: ["*.svelte", "*.css"],
   run: ({ text, path, offset }) => cursorHover({ text, path, offset })
 });
@@ -19897,7 +20223,7 @@ function cursorInlays({ text, path }: { text: string; path: string }): Promise<
 Example:
 
 ```ts
-export const inlays = defineInlays({
+export default defineInlayHints({
   filePatterns: ["*.svelte", "*.css"],
   run: ({ text, path }) => cursorInlays({ text, path })
 });
@@ -21149,7 +21475,7 @@ function. Answers the host's `inlays` with the pictures a provider puts in a doc
 
 ```ts
 function inlaysFeature(
-  providers: Readonly<Record<string, Pick<InlaysOptions, "run">>>
+  providers: Readonly<Record<string, Pick<InlayHintsOptions, "run">>>
 ): ({ link, connected }: PluginFeatureContext) => import("../../../../messaging/protocol-map.ts").RemoveListener;
 ```
 
@@ -21175,7 +21501,7 @@ function. Answers the host's `intentions` with a provider's actions for the care
 
 ```ts
 function intentionsFeature(
-  providers: Readonly<Record<string, Pick<IntentionsOptions, "run">>>
+  providers: Readonly<Record<string, Pick<CodeActionsOptions, "run">>>
 ): ({ link, connected }: PluginFeatureContext) => import("../../../messaging/protocol-map.ts").RemoveListener;
 ```
 
@@ -21368,7 +21694,7 @@ Framework plumbing: the generated entry module and the framework call it. A plug
 
 ### `actionIdsFeature`
 
-function. Tells the ids of the actions that name one of their own (`defineAction({ id })`), by entrypoint name.
+function. Tells the ids of the actions that name one of their own (`defineCommand({ id })`), by entrypoint name.
 
 ```ts
 function actionIdsFeature(ids: Readonly<Record<string, string>>): () => () => void;
