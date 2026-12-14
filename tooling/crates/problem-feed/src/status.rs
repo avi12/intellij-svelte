@@ -42,6 +42,10 @@ pub struct Status {
     pub activity: Activity,
     /// The protocol version the built host speaks.
     pub host_protocol: Option<String>,
+    /// The protocol version of the host the IDE runs: the one it started with or the last swap
+    /// brought. An app of another version waits for it in `dev`, keeping the old app running.
+    #[serde(default)]
+    pub running_protocol: Option<String>,
     /// Whether the IDE's hot-swap agent answers.
     pub is_agent_alive: bool,
     /// What the last swap did, as the agent said it.
@@ -65,6 +69,7 @@ impl Status {
             time: now(),
             activity,
             host_protocol: None,
+            running_protocol: None,
             is_agent_alive: false,
             last_swap: None,
             pending: None,

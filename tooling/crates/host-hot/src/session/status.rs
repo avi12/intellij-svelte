@@ -25,6 +25,13 @@ fn declared_protocol(text: &str) -> Option<String> {
     (!digits.is_empty()).then_some(digits)
 }
 
+/// The version the host project in `host_directory` declares, as its files are now.
+pub(super) fn host_protocol(host_directory: &std::path::Path) -> Option<String> {
+    std::fs::read_to_string(host_directory.join(HOST_PROTOCOL_FILE))
+        .ok()
+        .and_then(|text| declared_protocol(&text))
+}
+
 impl Session<'_> {
     /// Writes the status when what it says changed or the heartbeat is due; with `is_said`, the
     /// console gets its line too. The time of the file is no change: a run that is idle writes only
@@ -32,10 +39,8 @@ impl Session<'_> {
     pub(super) fn publish_status(&mut self, activity: Activity, is_said: bool) {
         let exchange = exchange_of(&self.report);
         let mut status = Status::new(&self.report.sources.root, activity);
-        let wire = self.report.host_directory.join(HOST_PROTOCOL_FILE);
-        status.host_protocol = std::fs::read_to_string(wire)
-            .ok()
-            .and_then(|text| declared_protocol(&text));
+        status.host_protocol = host_protocol(&self.report.host_directory);
+        status.running_protocol.clone_from(&self.running_protocol);
         status.is_agent_alive = is_agent_alive(&exchange);
         status.last_swap = std::fs::read_to_string(exchange.join(ANSWER_FILE))
             .ok()

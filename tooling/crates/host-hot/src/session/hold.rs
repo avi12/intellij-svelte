@@ -1,11 +1,12 @@
-//! Keeps the app on the last build the running host can talk to: while the IDE runs a host that
-//! cannot take a change of the wire (the version or the shape of the messages), the app's updates
-//! wait, and they apply as one once the IDE runs the new host.
+//! Keeps the app on the last build the running host can talk to: while the IDE has not taken a
+//! change of the wire (the version or the shape of the messages), because the host still builds,
+//! does not compile or holds classes, the app's updates wait, and they apply as one once the IDE
+//! runs the new host.
 
 use std::fs;
 
 use crate::contract::HELD_APP_FILE;
-use crate::host::failure::{Cause, Failure};
+use crate::host::failure::Failure;
 use crate::host::snapshot::Host;
 use crate::session::Session;
 
@@ -29,9 +30,11 @@ pub(super) fn wire_changes(running: &Host, after: &Host) -> Vec<String> {
     changed
 }
 
-/// Whether the app must wait: a held build whose wire the running host does not speak.
+/// Whether the app must wait after an attempt: a wire change the IDE did not take, whatever kept
+/// it out (a compile error, held classes, a silent host). A new app would speak a protocol the
+/// running host does not, so the old app and host keep running as a pair.
 pub(super) fn must_hold(pending: Option<&Failure>, wire: &[String]) -> bool {
-    !wire.is_empty() && pending.is_some_and(|failure| failure.cause() == Cause::Held)
+    !wire.is_empty() && pending.is_some()
 }
 
 impl Session<'_> {
@@ -39,26 +42,43 @@ impl Session<'_> {
         self.report.out_directory.join(HELD_APP_FILE)
     }
 
-    /// Holds the app's updates while a held build changed the wire, and lets them go otherwise;
-    /// says so once, as the state changes.
-    pub(super) fn sync_hold(&mut self, wire: &[String]) {
-        let file = self.held_file();
-        let is_held = file.exists();
-        let must = must_hold(self.said_pending.as_ref(), wire);
-        let is_settled = must == is_held;
-        if is_settled {
+    /// Holds the app's updates while the host that speaks a changed wire builds and swaps in, so
+    /// no app speaks it to the host that still runs.
+    pub(super) fn hold_while_building(&self, wire: &[String]) {
+        let is_needed = !wire.is_empty() && !self.held_file().exists();
+        if !is_needed {
             return;
         }
-        if !must {
+        self.hold(
+            wire,
+            &format!(
+                "The host's wire changed ({}): the app's updates wait until the IDE runs the new host",
+                wire.join(", ")
+            ),
+        );
+    }
+
+    /// After an attempt, holds the app's updates while the wire change did not get in, and lets
+    /// them go otherwise; says so as it holds.
+    pub(super) fn sync_hold(&self, wire: &[String]) {
+        let pending = self.said_pending.as_ref();
+        if !must_hold(pending, wire) {
             self.release_hold();
             return;
         }
-        let said = format!(
-            "The IDE's host cannot take the change of {}: the app stays on the last build the host speaks, \
-             and runs the new one once you restart the IDE",
-            wire.join(", ")
+        let why = pending.map_or_default(Failure::summary);
+        self.hold(
+            wire,
+            &format!(
+                "The IDE's host did not take the change of {} ({why}): the old app keeps running \
+                 with it, and the new one starts once the host is swapped in",
+                wire.join(", ")
+            ),
         );
-        match fs::write(&file, wire.join("\n")) {
+    }
+
+    fn hold(&self, wire: &[String], said: &str) {
+        match fs::write(self.held_file(), wire.join("\n")) {
             Ok(()) => println!("{said}"),
             Err(error) => eprintln!("The app could not be held ({error}): it may speak a protocol the IDE's host does not"),
         }
@@ -113,13 +133,17 @@ mod tests {
     }
 
     #[test]
-    fn the_app_waits_only_for_a_held_build_with_a_wire_change() {
+    fn the_app_waits_for_a_wire_change_the_ide_did_not_take() {
         let held = Failure::new(Reason::ClassesHeld, "");
         let broken = Failure::new(Reason::ApplyFailed, "");
+        let not_compiling = Failure::new(Reason::HostBuildFailed, "e: Foo.kt:57:3 unresolved");
         let wire = [MESSAGE_TYPE.to_owned()];
         assert!(must_hold(Some(&held), &wire));
         assert!(!must_hold(Some(&held), &[]));
-        assert!(!must_hold(Some(&broken), &wire));
+        assert!(must_hold(Some(&broken), &wire));
+        // A host that does not compile keeps the old app and host running as a pair
+        assert!(must_hold(Some(&not_compiling), &wire));
+        // Swapped in: nothing waits
         assert!(!must_hold(None, &wire));
     }
 

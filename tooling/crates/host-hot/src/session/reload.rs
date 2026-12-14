@@ -101,6 +101,7 @@ impl Session<'_> {
     /// The IDE now runs `host`.
     pub(super) fn took(&mut self, host: Host) {
         self.running = host;
+        self.running_protocol = crate::session::status::host_protocol(&self.report.host_directory);
         self.attempted = None;
         self.said_pending = None;
         if let Err(error) = self.clear_standing() {
@@ -164,6 +165,7 @@ impl Session<'_> {
             .flatten();
         let plan = plan_for_ide(&self.running, partial, &after, &is_non_dynamic, true);
         let wire = hold::wire_changes(&self.running, &after);
+        self.hold_while_building(&wire);
         if !plan.stale_identity.is_empty() {
             println!(
                 "The plugin's {} changed: the running IDE keeps the old one, because it reads them from the descriptor as it loads the plugin and has no way to change them afterwards. The new one shows at the IDE's next start",

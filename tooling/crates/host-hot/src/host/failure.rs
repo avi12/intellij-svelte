@@ -31,6 +31,8 @@ pub(crate) enum Reason {
     DescriptorChanged,
     UserCodeFailed,
     FrameworkBuildFailed,
+    /// The host's Kotlin did not compile: the IDE keeps the host (and `dev` the app) it runs.
+    HostBuildFailed,
     HostMoved,
 }
 
@@ -49,6 +51,7 @@ impl Reason {
             Self::DescriptorChanged => "the descriptor the IDE read at start is out of date",
             Self::UserCodeFailed => "your Java or Kotlin code did not compile or resolve",
             Self::FrameworkBuildFailed => "the linked intellij-svelte did not build",
+            Self::HostBuildFailed => "the host does not compile",
             Self::HostMoved => "the host's classes moved to another package",
         }
     }
@@ -118,7 +121,9 @@ impl Failure {
         };
         // The developer's own error needs no restart: the next save builds again
         let step = match self.reason {
-            Reason::UserCodeFailed | Reason::FrameworkBuildFailed => "fix the error and save",
+            Reason::UserCodeFailed | Reason::FrameworkBuildFailed | Reason::HostBuildFailed => {
+                "fix the error and save"
+            }
             Reason::HostMoved if ide == Ide::Sandbox => "close the test IDE and run `dev` again",
             _ => restart,
         };

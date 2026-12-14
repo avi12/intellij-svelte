@@ -59,6 +59,8 @@ pub(crate) struct Session<'a> {
     priority: Priority,
     /// The host project as the IDE runs it.
     running: Host,
+    /// The protocol version that host speaks, which the app waits for after a bump.
+    running_protocol: Option<String>,
     /// The last host project an attached IDE took what it could of, while a restart is needed.
     attempted: Option<Host>,
     said_pending: Option<Failure>,
@@ -93,6 +95,7 @@ impl<'a> Session<'a> {
             options,
             priority,
             running: snapshot::read(&report.host_directory),
+            running_protocol: status::host_protocol(&report.host_directory),
             attempted: None,
             said_pending: None,
             build_error: None,

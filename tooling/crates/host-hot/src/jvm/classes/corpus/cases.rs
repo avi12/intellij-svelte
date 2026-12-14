@@ -375,4 +375,22 @@ open class Provider { private val declared by D()
  var b = 2 }")],
         outcome: Outcome::Noted("comes under a new name"),
     },
+    // A protocol bump: the wire's constants change and gain a message, and the routes inline the
+    // new version and gain a handler. The app waits for exactly this swap, so it must never hold
+    live(
+        "a protocol bump with a new message and its handler",
+        &[
+            ("wire.kt", "object MessageType { const val PROTOCOL_VERSION = 46
+ const val HELLO = \"hello\" }"),
+            ("routes.kt", "class Routes { fun greet(version: Int) = version == MessageType.PROTOCOL_VERSION
+ fun table(): Map<String, (String) -> String> = mapOf(MessageType.HELLO to { it }) }"),
+        ],
+        &[
+            ("wire.kt", "object MessageType { const val PROTOCOL_VERSION = 47
+ const val HELLO = \"hello\"
+ const val PING = \"ping\" }"),
+            ("routes.kt", "class Routes { fun greet(version: Int) = version == MessageType.PROTOCOL_VERSION
+ fun table(): Map<String, (String) -> String> = mapOf(MessageType.HELLO to { it }, MessageType.PING to { \"pong\" }) }"),
+        ],
+    ),
 ];

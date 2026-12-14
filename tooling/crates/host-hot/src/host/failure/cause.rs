@@ -9,7 +9,9 @@ use problem_feed::{locate, Source};
 impl Reason {
     pub(crate) const fn cause(self) -> Cause {
         match self {
-            Self::UserCodeFailed | Self::FrameworkBuildFailed => Cause::Transient,
+            Self::UserCodeFailed | Self::FrameworkBuildFailed | Self::HostBuildFailed => {
+                Cause::Transient
+            }
             Self::ApiMissing
             | Self::RedefinitionUnsupported
             | Self::ClassesHeld

@@ -27,14 +27,15 @@ pub(super) enum Classes {
     /// All there, or there were none to bring; the classes whose instances are to be made again.
     Arrived(BTreeMap<String, String>),
     Waiting(Failure, BTreeMap<String, String>),
-    BuildFailed,
+    /// The build did not finish: why, for the pending line.
+    BuildFailed(Failure),
 }
 
 impl Classes {
     /// Why classes wait, if any do, and which were renamed; nothing when the build failed.
     pub(super) fn waiting_and_renewed(self) -> Option<(Option<Failure>, BTreeMap<String, String>)> {
         match self {
-            Self::BuildFailed => None,
+            Self::BuildFailed(_) => None,
             Self::Arrived(renewed) => Some((None, renewed)),
             Self::Waiting(failure, renewed) => Some((Some(failure), renewed)),
         }
@@ -54,11 +55,10 @@ fn blocked_by(plan: &Plan) -> Option<Failure> {
     }
 }
 
-fn say_build_failed(output: &str) {
-    eprintln!(
-        "Host build failed, the IDE keeps the previous one:\n{}",
-        gradle_failure(output)
-    );
+/// Why the host did not build, as what waits: the IDE keeps the host it runs, and `dev` the app
+/// that speaks to it.
+fn build_failed(output: &str) -> Failure {
+    Failure::new(Reason::HostBuildFailed, gradle_failure(output))
 }
 
 impl Session<'_> {
@@ -75,7 +75,7 @@ impl Session<'_> {
 
     /// Rebuilds the plugin into a sandbox no IDE runs, for an attached run to install from; false
     /// when that failed, which is printed.
-    fn prepare_sandbox(&self) -> Result<bool> {
+    fn prepare_sandbox(&mut self) -> Result<bool> {
         let (mut is_ok, mut output) = self.gradle(GradleTask::PrepareSandbox);
         let is_copy_failure = !is_ok && output.contains(COPY_FAILED);
         if is_copy_failure {
@@ -83,7 +83,7 @@ impl Session<'_> {
             (is_ok, output) = self.gradle(GradleTask::PrepareSandbox);
         }
         if !is_ok {
-            say_build_failed(&output);
+            self.say_pending(build_failed(&output))?;
         }
         Ok(is_ok)
     }
@@ -121,8 +121,7 @@ impl Session<'_> {
         let (is_ok, output) = self.gradle(GradleTask::ComposedJar);
         let gradle = gradle_started.elapsed();
         if !is_ok {
-            say_build_failed(&output);
-            return Ok(Classes::BuildFailed);
+            return Ok(Classes::BuildFailed(build_failed(&output)));
         }
         let installed = sandbox_jar(&self.report.host_directory, &self.report.plugin_name);
         let built = composed_jar(&self.report.host_directory);
@@ -208,6 +207,10 @@ impl Session<'_> {
             None if is_attached => self.swap_attached()?,
             None => self.swap_sandbox_after(Some(started.elapsed()))?,
         };
+        if let Classes::BuildFailed(failure) = classes {
+            // Said as what waits, so the app stays on the build the running host speaks
+            return self.say_pending(failure);
+        }
         let Some((waiting, renewed)) = classes.waiting_and_renewed() else {
             return Ok(());
         };

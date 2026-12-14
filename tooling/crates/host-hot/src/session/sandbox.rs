@@ -12,6 +12,7 @@ use crate::jvm::attach::hot::{hand_before_start, rewrite_installed};
 use crate::jvm::attach::install::sandbox_jar;
 use crate::jvm::attach::swap::{forget_handed, name_installed};
 use crate::jvm::attach::test_ide::{self, Guest};
+use crate::session::deploy::Classes;
 use crate::session::handover::{is_agent_running, Sandbox};
 use crate::session::{gradle_exit, Session};
 
@@ -59,7 +60,11 @@ impl Session<'_> {
 
     /// Brings a running host up to the project as just prepared, without writing a jar it loaded.
     fn catch_up(&mut self) -> Result<()> {
-        let Some((waiting, renewed)) = self.swap_sandbox()?.waiting_and_renewed() else {
+        let classes = self.swap_sandbox()?;
+        if let Classes::BuildFailed(failure) = classes {
+            return self.say_pending(failure);
+        }
+        let Some((waiting, renewed)) = classes.waiting_and_renewed() else {
             return Ok(());
         };
         let is_moved = waiting.as_ref().is_some_and(Failure::is_host_moved);
