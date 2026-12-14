@@ -12,7 +12,9 @@ const ROOT = path.join(import.meta.dirname, "..", "..");
 /** The Java releases both Gradle and detekt run on. */
 const OLDEST_JAVA = 17;
 const NEWEST_JAVA = 24;
-const STEPS = ["check", "lint:rules", "fallow", "gen:manifest --check", "gen:web-types --check"];
+// `gen:manifest --check` reads a metadata model dumped from a real IDE, which a CI runner does not have.
+const IS_CI = process.env["CI"] === "true";
+const STEPS = ["check", "lint:rules", "fallow", ...(IS_CI ? [] : ["gen:manifest --check"]), "gen:web-types --check"];
 
 function isUsableJava(home: string) {
   const version = javaRelease(home) ?? 0;
