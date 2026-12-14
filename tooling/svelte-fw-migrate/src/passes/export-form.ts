@@ -2,6 +2,7 @@ import { type AstNode, identifierName, nodeField, nodeList } from "#migrate/core
 import { frameworkCalls, type PassContext } from "#migrate/core/bindings.js";
 import { renamedToken, ROLE } from "#migrate/core/scan.js";
 import type { Unit } from "#migrate/core/unit.js";
+import { moveConfigKeys } from "#migrate/passes/config-moves.js";
 
 /** `export const <name> = define...(...)` at the top of a script */
 interface DefineExport {
@@ -232,8 +233,8 @@ export function migrateSvelteEntrypoint({
 }
 
 /**
- * Pass 7: the config file's `export const config = defineConfig(...)` becomes the default export; true when it
- * changed, which is what lets pass 8 rename the build script exactly once
+ * Pass 7: the config file's top-level keys move to the nested paths of the table's `config.keyMoves`, and its
+ * `export const config = defineConfig(...)` becomes the default export; true when the export changed, which is what lets pass 8 rename the build script exactly once
  * @example
  * const isMigrated = migrateConfig({ unit, context, packageName: "intellij-svelte" });
  * console.log(isMigrated);
@@ -252,6 +253,11 @@ export function migrateConfig({
     return false;
   }
 
+  moveConfigKeys({
+    unit,
+    context,
+    packageName
+  });
   const found = defineExports({
     unit,
     program: script.program,

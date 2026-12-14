@@ -125,3 +125,21 @@ export function children(node: AstNode) {
   }
   return found;
 }
+
+/**
+ * A non-computed property's key name, an identifier or a string
+ * @example
+ * const name = keyName(property);
+ * console.log(name); // "shortcut"
+ */
+export function keyName(property: AstNode) {
+  if (property.type !== "Property" || property["computed"] === true) {
+    return undefined;
+  }
+
+  const key = nodeField({
+    node: property,
+    field: "key"
+  });
+  return identifierName(key) ?? stringLiteral(key);
+}

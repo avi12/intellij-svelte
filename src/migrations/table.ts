@@ -4,10 +4,11 @@
 import published from "intellij-svelte/migrations.json" with { type: "json" };
 import { z } from "zod";
 
-/** How a renamed option's value changes on the way: `array` wraps one value in a list, `shortcut` writes Chrome's form. */
+/** How a renamed option's value changes on the way: `array` wraps one value in a list, `shortcut` writes Chrome's form, `selector` splits a document selector in two keys. */
 export const ValueTransform = {
   ARRAY: "array",
-  SHORTCUT: "shortcut"
+  SHORTCUT: "shortcut",
+  SELECTOR: "selector"
 } as const;
 
 const renamesSchema = z.record(z.string(), z.string());

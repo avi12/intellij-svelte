@@ -9,7 +9,9 @@ export const TRANSFORM = {
   /** A single value becomes a one-element array literal; an array literal stays */
   ARRAY: "array",
   /** IntelliJ keystroke strings (`"control alt C"`) become Chrome's form (`"Ctrl+Alt+C"`) */
-  SHORTCUT: "shortcut"
+  SHORTCUT: "shortcut",
+  /** A document selector (`"svelte"`, `{ language }`, `{ pattern }` or an array of those) splits into two keys */
+  SELECTOR: "selector"
 } as const;
 
 const RENAMES = z.record(z.string(), z.string()).default({});
@@ -28,7 +30,11 @@ const KIND = z.object({
     .array(
       z.object({
         key: z.string(),
-        transform: z.enum([TRANSFORM.ARRAY, TRANSFORM.SHORTCUT])
+        transform: z.enum([TRANSFORM.ARRAY, TRANSFORM.SHORTCUT, TRANSFORM.SELECTOR]),
+        /** `selector` only: the new key that takes the language ids */
+        languages: z.string().optional(),
+        /** `selector` only: the new key that takes the file patterns */
+        patterns: z.string().optional()
       })
     )
     .default([])
@@ -58,7 +64,19 @@ export const MIGRATIONS = z.object({
   /** The app's config file and the const it exported before `export default` */
   config: z.object({
     file: z.string(),
-    oldExport: z.string()
+    oldExport: z.string(),
+    /** The define function the config calls */
+    define: z.string().default("defineConfig"),
+    /** Top-level config keys that moved to a nested path of the define's first object literal */
+    keyMoves: z
+      .array(
+        z.object({
+          from: z.string(),
+          /** A dotted path: `dev.server.port` */
+          to: z.string()
+        })
+      )
+      .default([])
   }),
   kinds: z.array(KIND),
   /** Enums and types imported from `modules`, old name to new */
@@ -80,6 +98,8 @@ export const MIGRATIONS = z.object({
 export type Migrations = z.infer<typeof MIGRATIONS>;
 
 export type Kind = Migrations["kinds"][number];
+
+export type ValueTransformRow = Kind["valueTransforms"][number];
 
 /**
  * Loads a framework's table: `--table` when given, else `<package>/migrations.json` resolved from the app

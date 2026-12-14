@@ -1,8 +1,8 @@
-import { type AstNode, identifierName, nodeField, nodeList, stringLiteral } from "#migrate/core/ast.js";
+import { type AstNode, keyName, nodeField, nodeList, stringLiteral } from "#migrate/core/ast.js";
 import { frameworkCalls, type PassContext } from "#migrate/core/bindings.js";
 import type { Unit } from "#migrate/core/unit.js";
 import { toChromeShortcut } from "#migrate/passes/shortcut.js";
-import { type Kind, TRANSFORM } from "#migrate/table/schema.js";
+import { type Kind, TRANSFORM, type ValueTransformRow } from "#migrate/table/schema.js";
 
 /** One option of a define call, with the key it had and the key it ends with */
 interface OptionSite {
@@ -12,19 +12,10 @@ interface OptionSite {
   readonly value: AstNode;
   /** Whether this run renamed the key, so the value is still in its old form */
   readonly isRenamed: boolean;
-}
-
-/** A non-computed key's name, an identifier or a string */
-function keyName(property: AstNode) {
-  if (property.type !== "Property" || property["computed"] === true) {
-    return undefined;
-  }
-
-  const key = nodeField({
-    node: property,
-    field: "key"
-  });
-  return identifierName(key) ?? stringLiteral(key);
+  /** The table row that selected this transform, with the keys a `selector` writes */
+  readonly spec: ValueTransformRow;
+  /** The keys the options object already has */
+  readonly existingKeys: ReadonlySet<string>;
 }
 
 /** Rewrites one string literal in Chrome shortcut form, keeping its quotes */
@@ -85,6 +76,12 @@ function transformShortcut({ unit, context, value }: OptionSite) {
   }
 }
 
+/** The keys of an object-literal selector */
+const SELECTOR_KEY = {
+  LANGUAGE: "language",
+  PATTERN: "pattern"
+} as const;
+
 /** Node types whose value is surely not an array, so wrapping it is safe */
 const SINGLE_VALUES = new Set(["Literal", "TemplateLiteral", "MemberExpression", "ObjectExpression"]);
 
@@ -110,9 +107,123 @@ function transformArray({ unit, context, property, value, isRenamed }: OptionSit
   }
 }
 
+/** The two key lists a selector literal splits into; undefined when any part is not a plain literal */
+function splitSelector(value: AstNode) {
+  const items =
+    value.type === "ArrayExpression"
+      ? nodeList({
+          node: value,
+          field: "elements"
+        })
+      : [value];
+  const languages: string[] = [];
+  const patterns: string[] = [];
+  for (const item of items) {
+    const language = stringLiteral(item);
+    if (language !== undefined) {
+      languages.push(language);
+      continue;
+    }
+
+    const properties = item.type === "ObjectExpression" ? selectorProperties(item) : undefined;
+    const isPlain = properties?.length === 1;
+    const [entry] = properties ?? [];
+    if (!isPlain || !entry) {
+      return undefined;
+    }
+
+    (entry.name === SELECTOR_KEY.LANGUAGE ? languages : patterns).push(entry.text);
+  }
+  return {
+    languages,
+    patterns
+  };
+}
+
+/** The `{ language: "x" }` or `{ pattern: "x" }` entries of an object literal; undefined when any is not */
+function selectorProperties(item: AstNode) {
+  const entries: {
+    name: string;
+    text: string;
+  }[] = [];
+  for (const property of nodeList({
+    node: item,
+    field: "properties"
+  })) {
+    const name = keyName(property);
+    const text = stringLiteral(
+      nodeField({
+        node: property,
+        field: "value"
+      })
+    );
+    const isSelectorKey = name === SELECTOR_KEY.LANGUAGE || name === SELECTOR_KEY.PATTERN;
+    if (!name || text === undefined || !isSelectorKey) {
+      return undefined;
+    }
+
+    entries.push({
+      name,
+      text
+    });
+  }
+  return entries;
+}
+
+/**
+ * A document selector (a string, `{ language }`, `{ pattern }` or an array of those) becomes the row's two keys, a
+ * list of language ids and a list of file patterns; the original key goes. Anything not a literal stays and is
+ * reported
+ */
+function transformSelector({ unit, context, property, value, spec, existingKeys }: OptionSite) {
+  const { languages: languagesKey, patterns: patternsKey } = spec;
+  const split = splitSelector(value);
+  if (!split) {
+    context.report.add({
+      unit,
+      offset: property.start,
+      what: `${keyName(property) ?? "option"} is not a literal selector`,
+      fix: `split it by hand into ${[languagesKey, patternsKey].join(" (language ids) and ")} (file patterns)`
+    });
+    return;
+  }
+
+  const targets = [
+    [languagesKey, split.languages],
+    [patternsKey, split.patterns]
+  ] as const;
+  const unmapped = targets.find(([key, list]) => key === undefined && list.length > 0);
+  if (unmapped) {
+    context.report.add({
+      unit,
+      offset: property.start,
+      what: `${keyName(property) ?? "option"} holds values the table gives no key for`,
+      fix: "split the selector by hand"
+    });
+    return;
+  }
+
+  const taken = targets.find(([key, list]) => key !== undefined && list.length > 0 && existingKeys.has(key));
+  if (taken) {
+    context.report.add({
+      unit,
+      offset: property.start,
+      what: `${keyName(property) ?? "option"} cannot become ${taken[0]}: the key exists already`,
+      fix: `merge the selector into ${taken[0]} by hand`
+    });
+    return;
+  }
+
+  const written = targets
+    .filter(([key, list]) => key !== undefined && list.length > 0)
+    .map(([key, list]) => `${key}: ${JSON.stringify(list)}`);
+  unit.magic.overwrite(property.start, property.end, written.join(", "));
+}
+
 const TRANSFORMS = {
   [TRANSFORM.ARRAY]: transformArray,
-  [TRANSFORM.SHORTCUT]: transformShortcut
+  [TRANSFORM.SHORTCUT]: transformShortcut,
+  [TRANSFORM.SELECTOR]: transformSelector
 } as const;
 
 /** Renames one option key; a shorthand `text` becomes `title: text` */
@@ -147,10 +258,12 @@ function migrateCall({ unit, context, call, row }: { unit: Unit; context: PassCo
     return;
   }
 
-  for (const property of nodeList({
+  const properties = nodeList({
     node: options,
     field: "properties"
-  })) {
+  });
+  const existingKeys = new Set(properties.flatMap(property => keyName(property) ?? []));
+  for (const property of properties) {
     const name = keyName(property);
     const value = nodeField({
       node: property,
@@ -161,7 +274,10 @@ function migrateCall({ unit, context, call, row }: { unit: Unit; context: PassCo
     }
 
     const newKey = row.keys[name];
-    if (newKey !== undefined) {
+    const isSplit = row.valueTransforms.some(
+      ({ key, transform }) => transform === TRANSFORM.SELECTOR && key === (newKey ?? name)
+    );
+    if (newKey !== undefined && !isSplit) {
       renameKey({
         unit,
         property,
@@ -169,14 +285,16 @@ function migrateCall({ unit, context, call, row }: { unit: Unit; context: PassCo
       });
     }
 
-    for (const { key, transform } of row.valueTransforms) {
-      if (key === (newKey ?? name)) {
-        TRANSFORMS[transform]({
+    for (const spec of row.valueTransforms) {
+      if (spec.key === (newKey ?? name)) {
+        TRANSFORMS[spec.transform]({
           unit,
           context,
           property,
           value,
-          isRenamed: newKey !== undefined
+          isRenamed: newKey !== undefined,
+          spec,
+          existingKeys
         });
       }
     }
@@ -185,7 +303,7 @@ function migrateCall({ unit, context, call, row }: { unit: Unit; context: PassCo
 
 /**
  * Pass 6: renames the top-level option keys of every framework define call and transforms their values (`array`,
- * `shortcut`), by the table row of the define, old name or new
+ * `shortcut`, `selector`), by the table row of the define, old name or new
  * @example
  * migrateOptions({ unit, context, packageName: "intellij-svelte" });
  * console.log(unit.magic.toString());
