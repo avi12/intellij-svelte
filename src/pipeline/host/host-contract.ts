@@ -79,6 +79,15 @@ export const VCS_MODULE = "com.intellij.modules.vcs";
 /** The IDE's coverage: a plugin with a run type that has `coverage` depends on it, for "Run with Coverage". */
 export const COVERAGE_MODULE = "com.intellij.modules.coverage";
 
+/**
+ * The IDE's Search Everywhere, two content modules of the platform with class loaders of their own: a plugin whose
+ * classes extend theirs names them in `<dependencies>`, as no `<depends>` makes their classes visible.
+ */
+export const SEARCH_EVERYWHERE_MODULES = [
+  "intellij.platform.searchEverywhere",
+  "intellij.platform.searchEverywhere.frontend"
+] as const;
+
 /** The IDE's test results tree, a bundled plugin of its own; a plugin with test runs depends on it optionally. */
 export const TEST_RUNNER_MODULE = "com.intellij.platform.testRunner";
 

@@ -55,6 +55,9 @@ pub(super) struct Input {
     actions: Vec<String>,
     /// The IDE plugins and modules the plugin needs, each declared once.
     dependencies: Vec<String>,
+    /// The IDE's content modules whose classes the plugin's extend, each declared once.
+    #[serde(default)]
+    modules: Vec<String>,
     /// Attributes of `<idea-plugin>` itself.
     #[serde(default)]
     root_attributes: RootAttributes,
@@ -100,6 +103,7 @@ pub(super) fn render_plugin_xml(input: &Input) -> String {
         [("since-build", manifest.since_build.as_deref())],
     );
     render_dependencies(&mut out, &input.dependencies, contract);
+    render_modules(&mut out, &input.modules);
     out.nest(&input.lines);
     render_extensions(&mut out, input);
     if !input.actions.is_empty() {
@@ -127,6 +131,20 @@ fn render_dependencies(out: &mut Lines, dependencies: &[String], contract: &Cont
             dependency,
         );
     }
+}
+
+/// The content modules, each once: they have class loaders of their own, which only a module
+/// dependency adds to the plugin's.
+fn render_modules(out: &mut Lines, modules: &[String]) {
+    let unique: IndexSet<&String> = modules.iter().collect();
+    if unique.is_empty() {
+        return;
+    }
+    out.open("dependencies", NONE);
+    for module in unique {
+        out.empty("module", [("name", Some(module.as_str()))]);
+    }
+    out.close("dependencies");
 }
 
 /// The notification groups, what the kinds add, and the development run's surface opener.
@@ -158,6 +176,10 @@ mod tests {
     use super::*;
 
     fn render(dependencies: &[&str], actions: &[&str]) -> String {
+        render_with(dependencies, actions, &[])
+    }
+
+    fn render_with(dependencies: &[&str], actions: &[&str], modules: &[&str]) -> String {
         let input = serde_json::from_value(json!({
             "manifest": {
                 "id": "com.example.todo",
@@ -171,6 +193,7 @@ mod tests {
             "extensions": ["<toolWindow id=\"Todo\"/>"],
             "actions": actions,
             "dependencies": dependencies,
+            "modules": modules,
             "lines": [],
             "contract": {
                 "platformModule": "platform",
@@ -210,5 +233,13 @@ mod tests {
         assert!(xml
             .contains(r#"<depends optional="true" config-file="optional.xml">browser</depends>"#));
         assert!(xml.contains("  <actions>\n    <action id=\"a\"/>\n  </actions>\n"));
+    }
+
+    #[test]
+    fn a_content_module_is_a_module_dependency_declared_once() {
+        let xml = render_with(&[], &[], &["intellij.platform.a", "intellij.platform.a"]);
+        assert!(xml.contains(
+            "  <depends>platform</depends>\n  <dependencies>\n    <module name=\"intellij.platform.a\"/>\n  </dependencies>\n"
+        ), "{xml}");
     }
 }

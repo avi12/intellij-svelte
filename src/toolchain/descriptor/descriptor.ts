@@ -14,6 +14,7 @@ import {
   DEV_SURFACE_OPENER_CLASS,
   JCEF_MODULE,
   OPTIONAL_DESCRIPTOR,
+  SEARCH_EVERYWHERE_MODULES,
   TERMINAL_PLUGIN,
   TEST_RUNNER_MODULE,
   USER_CLASSPATH_FILE,
@@ -38,6 +39,9 @@ const CONTRACT = {
   optionalDescriptor: OPTIONAL_DESCRIPTOR,
   // What a development run always depends on optionally, as an entrypoint may need it from one edit to the next
   optionalModules: [VCS_MODULE, JCEF_MODULE, TEST_RUNNER_MODULE, COVERAGE_MODULE, TERMINAL_PLUGIN],
+  // The content modules the host's own classes extend: a class of the host swapped in later is defined only into a
+  // loader that sees them from the start
+  contentModules: SEARCH_EVERYWHERE_MODULES,
   platformPlugin: PLATFORM_PLUGIN,
   surfaceOpenerClass: DEV_SURFACE_OPENER_CLASS,
   userClassPathFile: USER_CLASSPATH_FILE

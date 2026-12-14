@@ -19,6 +19,10 @@ pub(super) struct HostContract {
     /// What a development run always depends on optionally, as an entrypoint may need it from one
     /// edit to the next.
     pub(super) optional_modules: Vec<String>,
+    /// The content modules the host's classes extend: a development run's loader sees them from the
+    /// start, so a class of the host that arrives while the IDE runs can be defined.
+    #[serde(default)]
+    pub(super) content_modules: Vec<String>,
     /// The platform itself, which every plugin sees.
     pub(super) platform_plugin: String,
     /// The host's class that opens a development run's first surface.
@@ -91,7 +95,38 @@ pub(super) fn with_optional_dependencies<'a>(
     if let Some(close) = own.rfind("</idea-plugin>") {
         own.insert_str(close, &added.concat());
     }
-    Ok(own)
+    Ok(with_content_modules(own, &contract.content_modules))
+}
+
+/// Opens the block of a descriptor's module dependencies.
+const DEPENDENCIES_OPEN: &str = "<dependencies>";
+
+/// Adds a dependency on each content module the descriptor does not name yet, right after its
+/// `<dependencies>` or in one of its own.
+fn with_content_modules(mut own: String, modules: &[String]) -> String {
+    let added: String = modules
+        .iter()
+        .filter(|module| !own.contains(&format!("<module name=\"{module}\"")))
+        .map(|module| format!("    <module name=\"{module}\"/>\n"))
+        .collect::<Vec<_>>()
+        .concat();
+    if added.is_empty() {
+        return own;
+    }
+    if let Some(open) = own.find(DEPENDENCIES_OPEN) {
+        own.insert_str(
+            open + DEPENDENCIES_OPEN.len(),
+            &format!("\n{}", added.trim_end()),
+        );
+        return own;
+    }
+    if let Some(close) = own.rfind("</idea-plugin>") {
+        own.insert_str(
+            close,
+            &format!("  <dependencies>\n{added}  </dependencies>\n"),
+        );
+    }
+    own
 }
 
 /// Makes each required dependency on a plugin optional, so the plugin loads into a running IDE that
@@ -144,4 +179,27 @@ pub(super) fn identity_of(plugin_xml: &str) -> IndexMap<&'static str, String> {
             .or_insert_with(|| unescaped(text).trim().to_owned());
     }
     identity
+}
+
+#[cfg(test)]
+mod content_module_tests {
+    use crate::descriptor::jar::with_content_modules;
+
+    #[test]
+    fn a_content_module_the_descriptor_lacks_is_added_once() {
+        let modules = ["intellij.a".to_owned(), "intellij.b".to_owned()];
+        let bare = with_content_modules("<idea-plugin>\n</idea-plugin>".to_owned(), &modules);
+        assert_eq!(
+            bare,
+            "<idea-plugin>\n  <dependencies>\n    <module name=\"intellij.a\"/>\n    <module name=\"intellij.b\"/>\n  </dependencies>\n</idea-plugin>"
+        );
+        let declared = "<idea-plugin>\n  <dependencies>\n    <module name=\"intellij.a\"/>\n  </dependencies>\n</idea-plugin>";
+        let added = with_content_modules(declared.to_owned(), &modules);
+        assert_eq!(added.matches("intellij.a").count(), 1, "{added}");
+        assert!(
+            added.contains("<dependencies>\n    <module name=\"intellij.b\"/>\n"),
+            "{added}"
+        );
+        assert_eq!(with_content_modules(added.clone(), &modules), added);
+    }
 }

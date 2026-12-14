@@ -5,6 +5,8 @@ use std::collections::BTreeSet;
 const PLUGIN_ID: (&str, &str) = ("<id>", "</id>");
 const IDEA_VERSION: (&str, &str) = ("<idea-version", "/>");
 const DEPENDS: (&str, &str) = ("<depends", "</depends>");
+/// The content modules it depends on, whose classes reach a running plugin only as `<depends>` do.
+const MODULE_DEPENDENCIES: (&str, &str) = ("<dependencies>", "</dependencies>");
 /// What the IDE shows of the plugin and reads once, none of which stops anything else applying. The
 /// name and version are not here: the host shows an edit of either live.
 const IDENTITY: [(&str, (&str, &str)); 2] = [
@@ -79,7 +81,10 @@ pub(super) fn changed_identity(before: &str, after: &str) -> Vec<&'static str> {
 /// A descriptor but for its dependencies and the space they leave.
 pub(super) fn without_dependencies(descriptor: &str) -> String {
     let mut kept = descriptor.to_owned();
-    for dependency in spans(descriptor, DEPENDS) {
+    let dependencies = [DEPENDS, MODULE_DEPENDENCIES]
+        .into_iter()
+        .flat_map(|tags| spans(descriptor, tags));
+    for dependency in dependencies {
         kept = kept.replacen(dependency, "", 1);
     }
     kept.split_whitespace().collect()
@@ -99,9 +104,10 @@ pub(super) fn restart_reason(
         ("its id", PLUGIN_ID),
         ("the IDE versions it supports", IDEA_VERSION),
         ("the plugins it depends on", DEPENDS),
+        ("the modules it depends on", MODULE_DEPENDENCIES),
     ];
     for (subject, tags) in root_facts {
-        let is_skipped = is_dependency_linked && tags == DEPENDS;
+        let is_skipped = is_dependency_linked && (tags == DEPENDS || tags == MODULE_DEPENDENCIES);
         let is_changed = !is_skipped && facts(before, tags) != facts(after, tags);
         if is_changed {
             return Some(format!(

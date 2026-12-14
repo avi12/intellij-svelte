@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { configSchema } from "#src/entrypoints/options.js";
 import type { ExtensionPoint } from "#src/metadata/model.js";
+import { SEARCH_EVERYWHERE_MODULES } from "#src/pipeline/host/host-contract.js";
 import { bindKind } from "#src/pipeline/kinds/definition.js";
 import type { EntrypointKind } from "#src/pipeline/kinds/definition.js";
 import { COLOR_MARKER_CLASS, COLORS_PROPERTY, colorsKind } from "#src/pipeline/kinds/language/insight/colors.js";
@@ -267,6 +268,8 @@ test("a search tab is titled by its file, and each search entrypoint is a tab of
     },
     names: ["docs", "tickets"]
   });
+  // Search Everywhere's classes have loaders of their own, which only a module dependency reaches
+  assert.deepEqual(two.pluginXml.modules, SEARCH_EVERYWHERE_MODULES);
   const xml = (two.pluginXml.extensions ?? []).join("\n");
   for (const tab of ["Docs", "Tickets"]) {
     assert.ok(

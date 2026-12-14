@@ -3,7 +3,7 @@ import { z } from "zod";
 import { sentenceOf } from "#src/lib/title.js";
 import { HostPlace } from "#src/manifest/files.js";
 import { element } from "#src/pipeline/descriptor/xml.js";
-import { hostClass } from "#src/pipeline/host/host-contract.js";
+import { hostClass, SEARCH_EVERYWHERE_MODULES } from "#src/pipeline/host/host-contract.js";
 import type { EntrypointKindDefinition } from "#src/pipeline/kinds/definition.js";
 import { providerEntryModule, providerProperties, runSchema } from "#src/pipeline/kinds/language/language-kind.js";
 import type { MaybePromise, PlannedProvider } from "#src/pipeline/kinds/language/language-kind.js";
@@ -74,6 +74,7 @@ export const searchKind = {
     };
   },
   pluginXml: planned => ({
+    modules: SEARCH_EVERYWHERE_MODULES,
     extensions: planned.flatMap(({ name }) => {
       const { items, tab } = classesOf(name);
       return [

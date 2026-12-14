@@ -71,6 +71,7 @@ export function renderPluginXml({
         .map(line => line.replaceAll(PLUGIN_ID_TOKEN, id)),
       actions: plan.flatMap(kind => kind.pluginXml.actions ?? []),
       dependencies: [...required, ...plan.flatMap(kind => kind.pluginXml.dependencies ?? [])],
+      modules: plan.flatMap(kind => kind.pluginXml.modules ?? []),
       rootAttributes: declared?.rootAttributes,
       lines: declared?.lines ?? [],
       contract: {

@@ -415,3 +415,18 @@ fn every_resource_a_plugin_edit_writes_applies_live_in_a_sandbox() {
         assert!(found.forced_by.is_empty(), "{file}");
     }
 }
+
+#[test]
+fn a_module_dependency_the_jar_gains_is_linked_like_a_plugin_one() {
+    let files = [DESCRIPTOR, "gradle/wrapper/gradle-wrapper.properties"];
+    let after = walk("Walk").replace(
+        "</idea-plugin>",
+        "  <dependencies>\n    <module name=\"intellij.platform.searchEverywhere\"/>\n  </dependencies>\n</idea-plugin>",
+    );
+    let found = changed(&files, (&walk("Walk"), &after), true);
+    assert_eq!(found.action, Action::Pending);
+    assert!(
+        restart_reason(&walk("Walk"), &after, &is_non_dynamic, false)
+            .is_some_and(|reason| reason.starts_with("the modules it depends on"))
+    );
+}

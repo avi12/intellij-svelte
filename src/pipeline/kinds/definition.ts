@@ -44,6 +44,12 @@ export interface PluginXmlContribution {
 
   /** Ids of IDE plugins or modules the descriptor must depend on, each declared once. */
   readonly dependencies?: readonly string[];
+
+  /**
+   * Content modules of the IDE whose classes the plugin's extend (`<dependencies><module name>`), such as
+   * `intellij.platform.searchEverywhere`: they have class loaders of their own, which no `<depends>` reaches.
+   */
+  readonly modules?: readonly string[];
 }
 
 /**
