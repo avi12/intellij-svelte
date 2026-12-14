@@ -4,6 +4,7 @@ import { parseArgs } from "node:util";
 
 import { z } from "zod";
 
+import { NAMED_COLORS } from "./named-colors.ts";
 import { roleOf } from "./roles.ts";
 
 // Writes the table the host documents every CSS keyword value from, so each row of a CSS value completion has a page
@@ -46,8 +47,6 @@ const SUMMARY_SUBJECT =
 const EMPTY_DESCRIPTION = /^(?:the\s+)?(?:default|initial)\s+value\.?$/iu;
 const MAX_SENTENCE = 160;
 const MAX_SIBLINGS = 4;
-const HEX_RADIX = 16;
-const HEX_DIGITS = 2;
 const APPEARANCE_PROPERTY = /(?:^|-)appearance$/u;
 const MDN_VALUES = "scripts/css-keywords/mdn-values.json";
 // The sides and axes a longhand is named by: border-top-style and border-style take the same keywords
@@ -302,16 +301,6 @@ function firstSentence(text: string) {
   return clause.length > MAX_SENTENCE ? clause.slice(0, MAX_SENTENCE).replace(/\s+\S*$/u, "") : clause;
 }
 
-function colorHexes() {
-  const names: { default: Record<string, number[]> } = require("color-name");
-  return Object.fromEntries(
-    Object.entries(names.default).map(([name, [red = 0, green = 0, blue = 0]]) => [
-      name,
-      `#${[red, green, blue].map(channel => channel.toString(HEX_RADIX).padStart(HEX_DIGITS, "0")).join("")}`
-    ])
-  );
-}
-
 // The table: by property its MDN page, its keywords' descriptions and the ones that have an anchor on a page, plus
 // the global keywords, the named colours and their page.
 function cssKeywordTable() {
@@ -387,7 +376,7 @@ function cssKeywordTable() {
     })
     .filter(([, { values }]) => Object.keys(values).length > 0)
     .toSorted(([left], [right]) => left.localeCompare(right));
-  const hexes = colorHexes();
+  const hexes = NAMED_COLORS;
   const colors = alternatives(syntaxes["named-color"]?.syntax);
   const system = alternatives(syntaxes["system-color"]?.syntax);
   return {

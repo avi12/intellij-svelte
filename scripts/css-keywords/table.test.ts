@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
+import { NAMED_COLORS } from "./named-colors.ts";
+
 const TABLE = new URL("../../host/src/main/resources/intellij-svelte/css-keywords.json", import.meta.url);
 const GENERIC_DESCRIPTION = /^(?:A keyword value of|$)/u;
 
@@ -109,4 +111,12 @@ test("a description repeats only across properties of one kind", () => {
     .filter(([, properties]) => new Set([...properties].map(kindOf)).size > 1)
     .map(([description, properties]) => `${description.slice(0, 60)}: ${[...properties].slice(0, 4).join(", ")}`);
   assert.deepEqual(shared, []);
+});
+
+test("the committed named colours are exactly mdn-data's named-color keywords", () => {
+  const syntaxes: Record<string, { syntax: string }> = JSON.parse(
+    readFileSync(new URL("../../node_modules/mdn-data/css/syntaxes.json", import.meta.url), "utf8")
+  );
+  const keywords = (syntaxes["named-color"]?.syntax ?? "").split("|").map(name => name.trim());
+  assert.deepEqual(Object.keys(NAMED_COLORS).toSorted(), keywords.toSorted());
 });
