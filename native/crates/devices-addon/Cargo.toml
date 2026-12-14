@@ -48,7 +48,7 @@ objc2-core-location = { version = "=0.3.2", default-features = false, features =
 objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSDate", "NSRunLoop"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-zbus = { version = "=5.12.0", features = ["blocking-api"] }
+zbus = { version = "=5.19.0", features = ["blocking-api"] }
 
 [build-dependencies]
 napi-build = "=2.7.0"
