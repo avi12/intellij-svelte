@@ -9,6 +9,10 @@ pub(crate) enum End {
     /// `close` was called.
     Closed,
     /// The device failed or went away.
+    #[cfg_attr(
+        not(windows),
+        expect(dead_code, reason = "only the Windows capture thread fails a stream")
+    )]
     Failed(String),
 }
 
@@ -39,6 +43,13 @@ impl Mailbox {
     }
 
     /// Puts a picture in the slot, replacing one nobody took.
+    #[cfg_attr(
+        not(windows),
+        expect(
+            dead_code,
+            reason = "only the Windows capture thread publishes pictures"
+        )
+    )]
     pub(crate) fn publish(&self, data: Vec<u8>) {
         let mut state = self.lock();
         state.latest = Some(data);
