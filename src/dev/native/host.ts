@@ -8,6 +8,7 @@ import { createCurrentTransport } from "#src/dev/server/live/current-transport.j
 import { createReplayTransport } from "#src/dev/server/replay-transport.js";
 import { openDevelopmentSession } from "#src/dev/server/session.js";
 import { mirrorAcrossProcesses } from "#src/dev/state/wire/across-processes.js";
+import { DEV_STATUS_ENV, devStatusFile } from "#src/dev/status.js";
 import type { Frame } from "#src/messaging/frame.js";
 import { watchAddonBuild } from "#src/native-addon/building/dev-watch.js";
 import { installAddon } from "#src/native-addon/current.js";
@@ -99,6 +100,7 @@ export async function startDevelopmentServer({
   adoptConfiguredModuleFormat(configuredModuleFormat);
   process.env[PUBLIC_ENV] = path.join(root, PUBLIC_DIRECTORY);
   process.env[DEV_MANIFEST_ENV] = path.join(path.dirname(entryFile), DEV_MANIFEST_FILE);
+  process.env[DEV_STATUS_ENV] = devStatusFile(root);
   reserveStdout();
   const addonWatch =
     addonArtifact === undefined

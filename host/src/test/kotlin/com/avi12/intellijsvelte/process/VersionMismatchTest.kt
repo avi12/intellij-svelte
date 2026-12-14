@@ -6,10 +6,11 @@ import org.junit.jupiter.api.Test
 
 class VersionMismatchTest {
   @Test
-  fun `names both versions and tells a development run to restart the IDE`() {
+  fun `names both versions and tells a development run that the swap is awaited, never a restart`() {
     val text = versionMismatch(37, 36, isDevelopment = true)
     assertTrue("version 37" in text && "version 36" in text)
-    assertTrue("Restart the IDE" in text)
+    assertTrue("intellij-svelte problems" in text)
+    assertFalse("Restart" in text)
     assertFalse("intellij-svelte build" in text)
   }
 

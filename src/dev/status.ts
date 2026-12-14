@@ -4,6 +4,9 @@ import path from "node:path";
 
 import { z } from "zod";
 
+/** Names the status file of the `dev` run to the app's process, which waits on it for the host's swaps. */
+export const DEV_STATUS_ENV = "INTELLIJ_SVELTE_DEV_STATUS";
+
 /** A status older than this means the `dev` run that wrote it is gone: it writes every ten seconds. */
 const STALE_AFTER_MS = 40_000;
 
@@ -33,6 +36,7 @@ const statusSchema = z.object({
   time: z.string(),
   activity: z.enum([DevActivity.WATCHING, DevActivity.BUILDING]),
   hostProtocol: z.string().nullable(),
+  runningProtocol: z.string().nullish(),
   isAgentAlive: z.boolean(),
   lastSwap: z.string().nullable(),
   pending: z.string().nullable(),
@@ -43,14 +47,42 @@ const statusSchema = z.object({
 /** The state of one `dev` run, as `dev` wrote it, and whether it still writes. */
 export type DevStatus = z.infer<typeof statusSchema> & { isAlive: boolean };
 
-function parseStatus({ file, now }: { file: string; now: number }) {
+/**
+ * The status file of a plugin's `dev` run.
+ *
+ * @param root - The plugin's folder.
+ * @returns The file `host-hot` writes.
+ * @example
+ *   const file = devStatusFile(process.cwd());
+ */
+export function devStatusFile(root: string) {
+  return path.join(root, ".intellij-svelte", "dev", "status.json");
+}
+
+/**
+ * Reads one status file.
+ *
+ * @param query - The `file` and the time it is read at, `now`.
+ * @returns The status, or undefined when there is none or it does not parse.
+ * @example
+ *   const status = parseStatus({ file: devStatusFile(root), now: Date.now() });
+ */
+export function parseStatus({ file, now }: { file: string; now: number }) {
   let text: string;
   try {
     text = readFileSync(file, "utf8");
   } catch {
     return undefined;
   }
-  const parsed = statusSchema.safeParse(JSON.parse(text));
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    // Read while `host-hot` replaced it
+    return undefined;
+  }
+
+  const parsed = statusSchema.safeParse(json);
   if (!parsed.success) {
     return undefined;
   }
@@ -72,14 +104,12 @@ function parseStatus({ file, now }: { file: string; now: number }) {
  */
 export function readStatuses({ root, isAll }: { root: string; isAll: boolean }) {
   const now = Date.now();
-  const folder = isAll
-    ? path.join(homedir(), ".intellij-svelte", "status")
-    : path.join(root, ".intellij-svelte", "dev");
+  const folder = path.join(homedir(), ".intellij-svelte", "status");
   const files = isAll
     ? readdirSync(folder, { withFileTypes: true })
         .filter(entry => entry.isFile() && entry.name.endsWith(".json"))
         .map(entry => path.join(folder, entry.name))
-    : [path.join(folder, "status.json")];
+    : [devStatusFile(root)];
   return files
     .map(file =>
       parseStatus({

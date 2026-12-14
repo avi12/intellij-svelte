@@ -66,7 +66,7 @@ export interface RunOptions {
 function versionFix() {
   const isDevelopment = process.env[DEV_MANIFEST_ENV] !== undefined;
   if (isDevelopment) {
-    return "the IDE runs a host from before your latest edit and cannot swap the new one in live, so restart the IDE to run both from the same build";
+    return "`dev` held the new app back for the host of its version, which the IDE does not run yet: `intellij-svelte problems` names what keeps it out";
   }
 
   return "rebuild the plugin with `intellij-svelte build` so the host and the package come from the same release";

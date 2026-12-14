@@ -40,7 +40,8 @@ vscode-svelte): its profile also names the `package.json` alias fields and the s
 
 - `--hold <file>`: while the file exists every change waits, and `sync` does not wait for it; the batch goes out once
   the file is gone. The host that runs the modules writes it when it cannot take a change yet (`host-hot` holds the app
-  while the IDE runs a host that does not speak the new wire)
+  while a changed wire builds and swaps in, and while it did not get in: held classes, a host that does not compile
+  (`HostBuildFailed`); the app's runtime also keeps the old app until `runningProtocol` matches, `src/dev/server/host-protocol.ts`)
 - `--framework <folder>`: the built framework when it is linked, not installed. Watched; a batch holding its changes
   waits for 500 ms of quiet
 - `--watch <folder>` (repeatable): a folder outside the root whose edits are the project's too, such as a sibling
@@ -520,7 +521,7 @@ Plugin code reports a warning to the problem feed with `reportAdvice` (`src/dev/
 
 - `host-hot` writes `<plugin>/.intellij-svelte/dev/status.json` at start, around each batch and every 10 s, and a copy
   to `~/.intellij-svelte/status/<plugin folder name>.json`: activity (`watching`/`building`), the protocol version the
-  built host speaks, whether the IDE's agent answers, the agent's last answer (`result.txt`) and what waits
+  built host speaks and the one the IDE runs (`runningProtocol`, which the app waits for), whether the IDE's agent answers, the agent's last answer (`result.txt`) and what waits
   (reason and first line). The console prints the same as `dev: watching, host 44, agent ok, last swap ...` at start and
   after each batch
 - `intellij-svelte status [--all] [--json]` reads it; a status older than 40 s prints `STOPPED`, so a dev run that

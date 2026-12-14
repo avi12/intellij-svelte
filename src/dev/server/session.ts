@@ -8,8 +8,10 @@ import type { HostMirror } from "#src/dev/state/wire/mirror.js";
 import { createReleaseScope, holdUntilStop, releaseSafely } from "#src/ide/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import type { ActionHandler, ActionUpdater } from "#src/pipeline/kinds/actions/action.js";
+import { PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import type { Transport } from "#src/transport/transport.js";
 
+import { hostProtocolNow, HostProtocolStep, waitForHostProtocol } from "./host-protocol.ts";
 import { createLivePlugin, type LiveDefinition } from "./live/live-plugin.ts";
 
 // The development server and the plugin it runs are loaded by different
@@ -44,6 +46,12 @@ interface DevelopmentSession {
 
   /** Runs the entry again; the server sets it, and the entry calls it when Vite reloads the whole program. */
   reload(): void;
+
+  /**
+   * Ends the wait of a run whose framework speaks another protocol version than the IDE's host: the run that comes
+   * next decides again. Set by a framework that has it; an older one leaves it unset.
+   */
+  stopWaiting?: (() => void) | undefined;
 }
 
 declare global {
@@ -122,6 +130,29 @@ function runInOwnScope(task: () => void) {
 }
 
 /**
+ * Holds back a run whose framework speaks another protocol version than the host the IDE runs, which `dev` is building
+ * or swapping in: the running app and host keep talking as a pair, and the run starts once the host speaks its version.
+ * A run that comes before then replaces the waiting one.
+ */
+function startOnceHostSpeaks({
+  session,
+  definition
+}: {
+  session: DevelopmentSession;
+  definition: LiveDefinition & RunOptions;
+}) {
+  const controller = new AbortController();
+  session.stopWaiting = () => controller.abort();
+  waitForHostProtocol({
+    protocol: PROTOCOL_VERSION,
+    signal: controller.signal,
+    onWaiting: reason => console.error(`[hot] ${reason}`)
+  })
+    .then(isReady => (isReady ? runPluginInDevelopment(definition) : undefined))
+    .catch((error: unknown) => console.error(error));
+}
+
+/**
  * `runPlugin` for the development server: the plugin talks over the link the server keeps, and a run of the entry that
  * follows an edit updates the plugin that runs, replacing only what changed. What is open stays open. Only a change of
  * the framework's own modules unmounts the plugin and starts it again, over the same link. The IDE keeps showing what
@@ -142,6 +173,8 @@ export async function runPluginInDevelopment(definition: LiveDefinition & RunOpt
 
   // One at a time: stopping a run disconnects the IDE, which a run still starting would then find gone.
   const run = session.queue.then(async () => {
+    session.stopWaiting?.();
+    session.stopWaiting = undefined;
     const { running } = session;
     if (running?.run === runPlugin) {
       if (running.setup !== definition.setup) {
@@ -150,6 +183,17 @@ export async function runPluginInDevelopment(definition: LiveDefinition & RunOpt
       }
 
       running.live.update(definition);
+      return;
+    }
+
+    // A new framework that speaks another version than the IDE's host: the old pair keeps running until `dev` swaps in
+    // the host that speaks it, instead of an app the host would refuse
+    const isHostBehind = hostProtocolNow(PROTOCOL_VERSION).step !== HostProtocolStep.START;
+    if (isHostBehind) {
+      startOnceHostSpeaks({
+        session,
+        definition
+      });
       return;
     }
 
