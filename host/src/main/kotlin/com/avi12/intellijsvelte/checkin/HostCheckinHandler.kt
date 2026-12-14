@@ -24,7 +24,7 @@ import kotlinx.coroutines.future.await
 private const val HANDLERS_KEY = "checkinHandlers"
 
 /** The check-in handlers of the build; read again when `dev` applies an edit, so one added or removed is seen at once. */
-private object CheckinHandlers {
+internal object CheckinHandlers {
   val specs by HostSettings.derived { ProviderSpec.parseAll(HostSettings.valueOf(HANDLERS_KEY)) }
 }
 

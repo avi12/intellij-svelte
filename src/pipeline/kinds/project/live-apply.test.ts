@@ -63,7 +63,12 @@ test("adding or removing the first of each kind is a contribution the host appli
   const descriptors = [
     projectTemplateKind.pluginXml([entry]),
     fileTemplateKind.pluginXml([entry]),
-    checkinKind.pluginXml([entry]),
+    checkinKind.pluginXml([
+      {
+        ...entry,
+        hasCommitMessage: true
+      }
+    ]),
     buildToolKind.pluginXml([entry])
   ];
   for (const descriptor of descriptors) {

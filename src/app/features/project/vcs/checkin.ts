@@ -5,7 +5,8 @@ import { MessageType } from "#src/protocol/names/message-type.js";
 
 /**
  * Answers the IDE's Commit with each handler's check and tells it how the commit ended. A check that throws is
- * reported as the commit's problem, so the user decides instead of committing unchecked.
+ * reported as the commit's problem, so the user decides instead of committing unchecked. A `commitMessage` that
+ * throws leaves the dialog's message as it is, and the error goes to the IDE log.
  *
  * @param handlers - Each handler's export, by entrypoint name.
  * @returns The feature `runPlugin` attaches.
@@ -24,9 +25,19 @@ export function checkinFeature(handlers: Readonly<Record<string, CheckinOptions>
       await connected;
       await handlers[provider]?.afterCheckin?.(commit);
     });
+    const stopMessage = link.onMessage(MessageType.COMMIT_MESSAGE, async ({ data: { provider, ...request } }) => {
+      await connected;
+      try {
+        return { message: (await handlers[provider]?.commitMessage?.(request)) ?? null };
+      } catch (error) {
+        console.error(`the commit message of "${provider}" failed: ${errorText(error)}`);
+        return { message: null };
+      }
+    });
     return () => {
       stopChecking();
       stopFinishing();
+      stopMessage();
     };
   };
 }
