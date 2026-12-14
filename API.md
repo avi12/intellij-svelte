@@ -18610,18 +18610,18 @@ interface. The documentation of one symbol: written once, and shown by hover, Ct
 interface SymbolDoc {
   kind: SymbolKind;
   name: string;
-  parent?: string; // The symbol it belongs to: the property of a value, the attribute of a value, the object of a member, the tag of an attribute.
-  owner?: string; // The attribute's tag, for a value of an attribute.
-  title?: string;
-  picture?: string; // An SVG drawn as an image at the top of the popup, above the text, which stays in `description`. Draw it with `currentColor` and the IDE paints it in the editor's text colour, again when the theme changes. It is the one picture: a markdown image `description` starts with (written for an editor that cannot draw this) is left out.
-  syntax?: string; // The grammar of what it accepts, such as `theme | composition`.
+  parent?: string | undefined; // The symbol it belongs to: the property of a value, the attribute of a value, the object of a member, the tag of an attribute.
+  owner?: string | undefined; // The attribute's tag, for a value of an attribute.
+  title?: string | undefined;
+  picture?: string | undefined; // An SVG drawn as an image at the top of the popup, above the text, which stays in `description`. Draw it with `currentColor` and the IDE paints it in the editor's text colour, again when the theme changes. It is the one picture: a markdown image `description` starts with (written for an editor that cannot draw this) is left out.
+  syntax?: string | undefined; // The grammar of what it accepts, such as `theme | composition`.
   description: string;
-  values?: readonly SymbolValueDoc[];
-  expands?: string;
-  example?: string;
-  url?: string; // A link to the full reference, drawn as the last row of the popup the way the IDE does for its own docs.
-  label?: string; // The text of that link, such as "MDN Reference"; "Documentation" when absent.
-  links?: readonly SymbolLink[]; // More links, such as a web page and a platform page for one value: shown with `url` in one footer row.
+  values?: readonly SymbolValueDoc[] | undefined;
+  expands?: string | undefined;
+  example?: string | undefined;
+  url?: string | undefined; // A link to the full reference, drawn as the last row of the popup the way the IDE does for its own docs.
+  label?: string | undefined; // The text of that link, such as "MDN Reference"; "Documentation" when absent.
+  links?: readonly SymbolLink[] | undefined; // More links, such as a web page and a platform page for one value: shown with `url` in one footer row.
 }
 ```
 
@@ -18727,12 +18727,12 @@ interface. One value a symbol takes, with what it means and, for a name that sta
 ```ts
 interface SymbolValueDoc {
   name: string;
-  description?: string;
-  expands?: string; // What the value stands for, such as the setters of a style key.
-  url?: string; // A link to the value's own reference, shown in the value's popup.
-  label?: string; // The text of that link; "Documentation" when absent.
-  links?: readonly SymbolLink[]; // More links of the value, shown with `url` in one row.
-  picture?: string; // A picture of the value, drawn above its popup; see {@link SymbolDoc.picture}.
+  description?: string | undefined;
+  expands?: string | undefined; // What the value stands for, such as the setters of a style key.
+  url?: string | undefined; // A link to the value's own reference, shown in the value's popup.
+  label?: string | undefined; // The text of that link; "Documentation" when absent.
+  links?: readonly SymbolLink[] | undefined; // More links of the value, shown with `url` in one row.
+  picture?: string | undefined; // A picture of the value, drawn above its popup; see {@link SymbolDoc.picture}.
 }
 ```
 

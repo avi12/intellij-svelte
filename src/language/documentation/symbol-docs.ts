@@ -6,17 +6,17 @@ import { isNativelyDocumented, isTagNativelyDocumented } from "./web-types.ts";
 /** One value a symbol takes, with what it means and, for a name that stands for something larger, what it expands to. */
 export interface SymbolValueDoc {
   name: string;
-  description?: string;
+  description?: string | undefined;
   /** What the value stands for, such as the setters of a style key. */
-  expands?: string;
+  expands?: string | undefined;
   /** A link to the value's own reference, shown in the value's popup. */
-  url?: string;
+  url?: string | undefined;
   /** The text of that link; "Documentation" when absent. */
-  label?: string;
+  label?: string | undefined;
   /** More links of the value, shown with `url` in one row. */
-  links?: readonly SymbolLink[];
+  links?: readonly SymbolLink[] | undefined;
   /** A picture of the value, drawn above its popup; see {@link SymbolDoc.picture}. */
-  picture?: string;
+  picture?: string | undefined;
 }
 
 // The start of the `data:` URL an SVG picture travels in; the host draws it, in the text colour, in the popup
@@ -34,10 +34,10 @@ export interface SymbolDoc {
   kind: SymbolKind;
   name: string;
   /** The symbol it belongs to: the property of a value, the attribute of a value, the object of a member, the tag of an attribute. */
-  parent?: string;
+  parent?: string | undefined;
   /** The attribute's tag, for a value of an attribute. */
-  owner?: string;
-  title?: string;
+  owner?: string | undefined;
+  title?: string | undefined;
   /**
    * An SVG drawn as an image at the top of the popup, above the text, which stays in `description`. Draw it with
    * `currentColor` and the IDE paints it in the editor's text colour, again when the theme changes. It is the one
@@ -46,19 +46,19 @@ export interface SymbolDoc {
    * @example
    * picture: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor"><path d="M2 8h12"/></svg>'
    */
-  picture?: string;
+  picture?: string | undefined;
   /** The grammar of what it accepts, such as `theme | composition`. */
-  syntax?: string;
+  syntax?: string | undefined;
   description: string;
-  values?: readonly SymbolValueDoc[];
-  expands?: string;
-  example?: string;
+  values?: readonly SymbolValueDoc[] | undefined;
+  expands?: string | undefined;
+  example?: string | undefined;
   /** A link to the full reference, drawn as the last row of the popup the way the IDE does for its own docs. */
-  url?: string;
+  url?: string | undefined;
   /** The text of that link, such as "MDN Reference"; "Documentation" when absent. */
-  label?: string;
+  label?: string | undefined;
   /** More links, such as a web page and a platform page for one value: shown with `url` in one footer row. */
-  links?: readonly SymbolLink[];
+  links?: readonly SymbolLink[] | undefined;
 }
 
 /** One documentation link: where it goes and what it says. */
