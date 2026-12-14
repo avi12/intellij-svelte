@@ -5,7 +5,7 @@ const PARAGRAPH = /^(?:.+\n?)+/mu;
 const LIST_ITEM = /^- .*$/mu;
 const SENTENCE = /[^.!?\n]+[.!?]?/u;
 
-export const editorActions = defineEditorActions({
+export default defineEditorActions({
   filePatterns: ["*.md"],
   selectionRanges: ({ text }) => [
     ...matchRanges({

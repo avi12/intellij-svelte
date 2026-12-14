@@ -3,7 +3,7 @@ import { matchRanges } from "intellij-svelte/language";
 
 const SECTION = /^## .*$(?:\n(?!## ).*$)*/mu;
 
-export const folding = defineFolding({
+export default defineFolding({
   filePatterns: ["*.md"],
   run({ text }) {
     return matchRanges({

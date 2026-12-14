@@ -22,7 +22,7 @@ function imageOf(name: (typeof ICON_NAMES)[number]) {
   return loading;
 }
 
-export const completion = defineCompletion({
+export default defineCompletion({
   filePatterns: ["*"],
   timeoutMs: TIMEOUT_MS,
   triggerCharacters: ["."],

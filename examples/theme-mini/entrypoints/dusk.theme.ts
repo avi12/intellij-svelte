@@ -1,7 +1,7 @@
 import { defineTheme } from "intellij-svelte/entrypoints";
 import { ThemeParent } from "intellij-svelte/enums";
 
-export const theme = defineTheme({
+export default defineTheme({
   name: "Dusk",
   isDark: true,
   parent: ThemeParent.ISLANDS_DARK,

@@ -4,7 +4,7 @@ import { matchRanges } from "intellij-svelte/language";
 
 const TODO = /\bTODO\b/u;
 
-export const banner = defineBanner({
+export default defineBanner({
   filePatterns: ["*.md"],
   run({ text, path, version }) {
     const todos = matchRanges({

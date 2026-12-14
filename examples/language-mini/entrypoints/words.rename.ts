@@ -4,7 +4,7 @@ import { matchRanges } from "intellij-svelte/language";
 const NAME = /^[\p{L}\p{N}_-]+$/u;
 
 /** Renames a word everywhere in the note it is in. */
-export const rename = defineRename({
+export default defineRename({
   filePatterns: ["*.md"],
   run({ text, name, newName }) {
     if (!NAME.test(newName)) {

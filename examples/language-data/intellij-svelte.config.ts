@@ -2,7 +2,7 @@ import { defineConfig } from "intellij-svelte/entrypoints";
 
 // A plugin with no code at all: a language, a live template and a keymap, each a file of this folder the config
 // points at, and a theme written in TypeScript (entrypoints/dusk.theme.ts).
-export const config = defineConfig({
+export default defineConfig({
   manifest: {
     id: "com.avi12.languagedata",
     name: "Toy Language",

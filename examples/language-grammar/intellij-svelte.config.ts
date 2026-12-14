@@ -4,7 +4,7 @@ import { calc } from "./grammars/calc.ts";
 
 // A language with its own lexer, parser and syntax tree, and no Kotlin: highlighting, syntax errors, folding and
 // the structure view all come from grammars/calc.ts.
-export const config = defineConfig({
+export default defineConfig({
   manifest: {
     id: "com.avi12.languagegrammar",
     name: "Calc Language",

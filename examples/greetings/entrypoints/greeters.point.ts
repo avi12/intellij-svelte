@@ -5,7 +5,7 @@ import { defineExtensionPoint, PointType } from "intellij-svelte/entrypoints";
 //   <extensions defaultExtensionNs="com.avi12.greetings">
 //     <greeter implementation="com.example.PirateGreeter"/>
 //   </extensions>
-export const point = defineExtensionPoint({
+export default defineExtensionPoint({
   name: "greeter",
   methods: {
     greet: {

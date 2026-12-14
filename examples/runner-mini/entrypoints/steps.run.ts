@@ -10,7 +10,7 @@ function adapterScript() {
   return fileURLToPath(runtime.getURL("steps-adapter.mjs"));
 }
 
-export const runConfiguration = defineRunConfiguration({
+export default defineRunConfiguration({
   name: "Steps (mini)",
   description: "Runs and debugs a .steps file",
   options: z.object({

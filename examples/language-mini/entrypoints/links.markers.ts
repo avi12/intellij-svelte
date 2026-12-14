@@ -5,7 +5,7 @@ import { matchRanges } from "intellij-svelte/language";
 
 const WIKI_LINK = /\[\[(?<name>[\w-]+)\]\]/u;
 
-export const markers = defineMarkers({
+export default defineMarkers({
   filePatterns: ["*.md"],
   run({ text, path }) {
     const folder = path.slice(0, path.lastIndexOf("/") + 1);

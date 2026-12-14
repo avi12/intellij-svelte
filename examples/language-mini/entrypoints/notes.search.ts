@@ -2,7 +2,7 @@ import { defineSearch } from "intellij-svelte/entrypoints";
 
 import { readHeadings } from "./notes.symbols.ts";
 
-export const search = defineSearch({
+export default defineSearch({
   title: "Notes",
   async run({ query }) {
     const wanted = query.toLowerCase();

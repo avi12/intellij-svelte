@@ -5,7 +5,7 @@ import { ENV_FILE_PATTERNS } from "./shared/env-files.ts";
 import { readExampleBeside } from "./shared/example-file.ts";
 
 // Type `PORT=` and the example's value appears in grey: Tab takes it
-export const inlineCompletion = defineInlineCompletion({
+export default defineInlineCompletion({
   filePatterns: ENV_FILE_PATTERNS,
   async run({ path, text, offset }) {
     const line = text.slice(text.lastIndexOf("\n", offset - 1) + 1, offset);

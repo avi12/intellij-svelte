@@ -1,9 +1,9 @@
 <script lang="ts" module>
-  import { defineToolbarWidget, ToolbarPlacement } from "intellij-svelte/entrypoints";
+  import { defineToolbarItem, ToolbarPlacement } from "intellij-svelte/entrypoints";
 
-  export const toolbar = defineToolbarWidget({
+  export const entrypoint = defineToolbarItem({
     placement: ToolbarPlacement.CENTER,
-    text: "Clock" 
+    title: "Clock" 
   });
 </script>
 

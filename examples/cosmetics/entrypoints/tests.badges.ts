@@ -1,6 +1,6 @@
 import { defineProjectBadges } from "intellij-svelte/entrypoints";
 
-export const badges = defineProjectBadges({
+export default defineProjectBadges({
   "*.test.*": "test",
   "*.generated.*": {
     text: "generated",

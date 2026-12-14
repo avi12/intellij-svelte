@@ -130,7 +130,7 @@ function selectorHover({ text, path, offset }: { text: string; path: string; off
       };
 }
 
-export const hover = defineHover({
+export default defineHover({
   filePatterns: ["*.svelte", "*.css"],
   run({ path, text, offset }) {
     return (

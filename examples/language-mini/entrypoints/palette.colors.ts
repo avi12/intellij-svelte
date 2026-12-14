@@ -8,7 +8,7 @@ function isHexColor(text: string): text is ColorInformation["color"] {
   return text.startsWith("#");
 }
 
-export const colors = defineColors({
+export default defineColors({
   filePatterns: ["*.md"],
   run: ({ text }) =>
     matchRanges({

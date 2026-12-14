@@ -1,7 +1,7 @@
 <script lang="ts" module>
   import { defineSettingsPage } from "intellij-svelte/entrypoints";
 
-  export const settingsPage = defineSettingsPage({
+  export const entrypoint = defineSettingsPage({
     title: "Script Deck",
     isProjectLevel: true
   });

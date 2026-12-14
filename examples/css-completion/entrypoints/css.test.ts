@@ -4,9 +4,9 @@ import { test } from "node:test";
 import { declarationWarning } from "intellij-svelte/css";
 import { runProvider } from "intellij-svelte/testing";
 
-import { completion } from "./css.completion.ts";
-import { diagnostics } from "./css.diagnostics.ts";
-import { hover } from "./css.hover.ts";
+import completion from "./css.completion.ts";
+import diagnostics from "./css.diagnostics.ts";
+import hover from "./css.hover.ts";
 
 const PATH = "/project/src/Bar.svelte";
 const answers = {

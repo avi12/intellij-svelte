@@ -1,12 +1,12 @@
 import { defineEditorPreviews } from "intellij-svelte/entrypoints";
 import { matchRanges } from "intellij-svelte/language";
 
-import { keepTodoPreviews } from "./toggle-todos.action.ts";
+import { keepTodoPreviews } from "./toggle-todos.command.ts";
 
 const HEX_COLOR = /#[0-9a-f]{6}\b/iu;
 
 // Every TODO line gets a tinted background, an error stripe mark and a hover; every hex colour a square of it
-export const previews = defineEditorPreviews({
+export default defineEditorPreviews({
   filePatterns: ["*.md"],
   types: {
     todo: {

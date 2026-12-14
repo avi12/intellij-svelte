@@ -1,6 +1,6 @@
 import { ActionGroup, defineConfig } from "intellij-svelte/entrypoints";
 
-export const config = defineConfig({
+const config = defineConfig({
   manifest: {
     id: "com.avi12.todo",
     name: "Svelte Todo",
@@ -29,6 +29,8 @@ export const config = defineConfig({
     }
   ]
 });
+
+export default config;
 
 // From here on an action's `group` is checked against the groups above
 declare module "intellij-svelte/entrypoints" {

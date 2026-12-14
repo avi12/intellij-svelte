@@ -28,7 +28,7 @@ function removalOf({ text, start, closeEnd }: { text: string; start: number; clo
   };
 }
 
-export const diagnostics = defineDiagnostics({
+export default defineDiagnostics({
   filePatterns: ["*.svelte", "*.css"],
   displayName: "A CSS property or value the engine does not support",
   description:

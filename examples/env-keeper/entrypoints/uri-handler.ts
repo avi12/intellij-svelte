@@ -5,7 +5,7 @@ import { openFile, readProjectInfo } from "intellij-svelte/ide";
 
 // jetbrains://webstorm/com.avi12.envkeeper/open?file=.env.local opens that env file of the project, from a README
 // link or a terminal
-export const uriHandler = defineUriHandler({
+export default defineUriHandler({
   async run(url) {
     const file = url.searchParams.get("file") ?? ".env";
     const { basePath } = await readProjectInfo();

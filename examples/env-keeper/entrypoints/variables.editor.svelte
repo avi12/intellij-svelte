@@ -3,7 +3,7 @@
 
   import { ENV_FILE_PATTERNS } from "./shared/env-files.ts";
 
-  export const editor = defineEditor({
+  export const entrypoint = defineEditor({
     title: "Variables",
     filePatterns: ENV_FILE_PATTERNS,
     placement: EditorPlacement.BESIDE

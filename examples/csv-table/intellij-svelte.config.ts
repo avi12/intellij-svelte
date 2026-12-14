@@ -1,6 +1,6 @@
 import { defineConfig } from "intellij-svelte/entrypoints";
 
-export const config = defineConfig({
+export default defineConfig({
   manifest: {
     id: "com.avi12.csvtable",
     name: "Svelte CSV Table",

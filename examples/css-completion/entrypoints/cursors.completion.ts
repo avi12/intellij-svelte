@@ -18,7 +18,7 @@ defineCursors({
 });
 
 // Pictures beside the values the IDE offers after `property:`: cursors, borders, easing curves, display...
-export const completion = defineCompletion({
+export default defineCompletion({
   filePatterns: ["*.css", "*.svelte"],
   triggerCharacters: [":", " "],
   run: ({ text, path, offset }) =>

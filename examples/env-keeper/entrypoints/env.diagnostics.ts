@@ -5,7 +5,7 @@ import { ENV_FILE_PATTERNS } from "./shared/env-files.ts";
 import { readExampleBeside } from "./shared/example-file.ts";
 
 // Underlines the first line of a .env file that lacks documented variables, with Alt+Enter to add them
-export const diagnostics = defineDiagnostics({
+export default defineDiagnostics({
   filePatterns: ENV_FILE_PATTERNS,
   displayName: "Variables of .env.example are missing",
   description: "Reports a .env file that does not set every variable the .env.example beside it lists",

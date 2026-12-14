@@ -1,7 +1,7 @@
 <script lang="ts" module>
   import { defineSettingsPage } from "intellij-svelte/entrypoints";
 
-  export const settingsPage = defineSettingsPage({ title: "Icon preview" });
+  export const entrypoint = defineSettingsPage({ title: "Icon preview" });
 </script>
 
 <script lang="ts">

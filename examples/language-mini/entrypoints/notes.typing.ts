@@ -1,6 +1,6 @@
 import { defineTypingRules } from "intellij-svelte/entrypoints";
 
-export const typing = defineTypingRules({
+export default defineTypingRules({
   filePatterns: ["*.md"],
   autoClosingPairs: [
     {

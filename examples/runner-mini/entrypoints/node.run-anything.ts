@@ -5,7 +5,7 @@ import { defineRunAnything } from "intellij-svelte/entrypoints";
 const SCRIPTS = ["--version", "--test", "--watch"];
 
 // Run Anything (Ctrl twice): "node --te" suggests "--test", and Enter runs it in the project
-export const runAnything = defineRunAnything({
+export default defineRunAnything({
   title: "Node",
   suggest: text =>
     SCRIPTS.filter(script => script.startsWith(text)).map(command => ({

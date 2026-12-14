@@ -1,7 +1,7 @@
 import { defineJsonSchema } from "intellij-svelte/entrypoints";
 
 // notes.config.json is validated, completed and documented from this schema
-export const jsonSchema = defineJsonSchema({
+export default defineJsonSchema({
   filePatterns: ["notes.config.json"],
   name: "Notes config",
   schema: {

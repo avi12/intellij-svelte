@@ -3,9 +3,9 @@ import { test } from "node:test";
 
 import { runProvider } from "intellij-svelte/testing";
 
-import { completion } from "./icons.completion.ts";
-import { hover } from "./icons.hover.ts";
-import { inlays } from "./icons.inlays.ts";
+import completion from "./icons.completion.ts";
+import hover from "./icons.hover.ts";
+import inlays from "./icons.inlay-hints.ts";
 
 const PNG = "iVBORw0KGgo=";
 const answers = {

@@ -1,7 +1,7 @@
 <script lang="ts" module>
   import { defineTheme } from "intellij-svelte/entrypoints";
 
-  export const theme = defineTheme({ name: "Dusk CSS" });
+  export const entrypoint = defineTheme({ name: "Dusk CSS" });
 </script>
 
 <style lang="postcss">

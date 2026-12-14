@@ -4,7 +4,7 @@ import { matchRanges } from "intellij-svelte/language";
 const TODO_LINE = /^.*\b(?<word>TODO)\b.*$/mu;
 const WORD = "TODO";
 
-export const diagnostics = defineDiagnostics({
+export default defineDiagnostics({
   filePatterns: ["*.md"],
   displayName: "A todo is left",
   description: "Reports the lines of a note that still say TODO",

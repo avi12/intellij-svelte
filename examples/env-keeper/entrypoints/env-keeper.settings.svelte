@@ -1,7 +1,7 @@
 <script lang="ts" module>
   import { defineSettingsPage } from "intellij-svelte/entrypoints";
 
-  export const settingsPage = defineSettingsPage({ title: "Env Keeper" });
+  export const entrypoint = defineSettingsPage({ title: "Env Keeper" });
 </script>
 
 <script lang="ts">

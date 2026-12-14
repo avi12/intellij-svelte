@@ -8,7 +8,7 @@ import ScriptEditor from "./shared/ScriptEditor.svelte";
 /** Where a coverage run writes its report, from the run's folder. */
 const COVERAGE_REPORT = "coverage/lcov.info";
 
-export const runConfiguration = defineRunConfiguration({
+export default defineRunConfiguration({
   name: "Node Script (mini)",
   description: "Runs a .mjs file with Node",
   icon: "AllIcons.Actions.Execute",

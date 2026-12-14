@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 
-import { defineVcs } from "intellij-svelte/entrypoints";
+import { defineSourceControl } from "intellij-svelte/entrypoints";
 import type { VcsChange, VcsCommitChange, VcsRevision } from "intellij-svelte/entrypoints";
 import { VcsStatus } from "intellij-svelte/enums";
 
@@ -131,7 +131,7 @@ async function store({ path, root, status, previousPath }: VcsCommitChange) {
   ] as const;
 }
 
-export const vcs = defineVcs({
+export default defineSourceControl({
   name: "Snapshots",
   rootMarker: MARKER,
   changes,

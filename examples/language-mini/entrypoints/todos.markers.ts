@@ -3,7 +3,7 @@ import { matchRanges } from "intellij-svelte/language";
 
 const TODO = /\bTODO\b.*$/mu;
 
-export const markers = defineMarkers({
+export default defineMarkers({
   filePatterns: ["*.md"],
   run({ text }) {
     return matchRanges({

@@ -25,7 +25,7 @@ function classPath(name: string) {
   return `${HOLDER_PACKAGE}.${parts.slice(0, -1).join("$")}#${parts.at(-1)}`;
 }
 
-export const hover = defineHover({
+export default defineHover({
   filePatterns: ["*"],
   async run(position) {
     const reference = referenceAt({

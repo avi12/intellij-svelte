@@ -34,7 +34,7 @@ export async function readHeadings() {
   return perNote.flat();
 }
 
-export const symbols = defineSymbols({
+export default defineSymbols({
   async run() {
     const headings = await readHeadings();
     return headings.map(({ name, path, start, level, note }) => ({

@@ -1,0 +1,7 @@
+import { defineBuildTool } from "intellij-svelte/entrypoints";
+
+export default defineBuildTool({
+  name: "Todo Lists",
+  settingsFiles: ["TODO.md"],
+  reload: ({ projectPath }) => console.log(`reading the todo list of ${projectPath} again`)
+});

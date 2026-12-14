@@ -6,7 +6,7 @@ const WORDS: Readonly<Record<string, string>> = {
   NOTE: "A remark for whoever reads this next"
 };
 
-export const completion = defineCompletion({
+export default defineCompletion({
   filePatterns: ["*.md"],
   run() {
     return Object.entries(WORDS).map(([label, meaning]) => ({

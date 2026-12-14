@@ -1,5 +1,5 @@
 import { defineBackground } from "intellij-svelte/entrypoints";
 
-import { runDemo } from "./walk-lines.action/demo.ts";
+import { runDemo } from "./walk-lines.command/demo.ts";
 
-export const background = defineBackground(runDemo);
+export default defineBackground(runDemo);

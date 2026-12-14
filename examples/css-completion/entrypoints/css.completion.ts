@@ -103,7 +103,7 @@ function valueItems({ context, offset }: { context: Extract<CssContext, { kind: 
   }));
 }
 
-export const completion = defineCompletion({
+export default defineCompletion({
   filePatterns: ["*.svelte", "*.css"],
   triggerCharacters: TRIGGER_CHARACTERS,
   run({ path, text, offset }) {

@@ -3,7 +3,7 @@ import { wordAt } from "intellij-svelte/language";
 
 const MINIMUM_LENGTH = 4;
 
-export const hover = defineHover({
+export default defineHover({
   filePatterns: ["*.md"],
   run({ text, offset }) {
     const word = wordAt({

@@ -1,7 +1,7 @@
 import { defineCompletion } from "intellij-svelte/entrypoints";
 
 // `enrich: true` merges the icon, detail and documentation into the IDE's own row of the same label
-export const completion = defineCompletion({
+export default defineCompletion({
   filePatterns: ["*.md"],
   run: () =>
     ["details", "summary"].map(label => ({

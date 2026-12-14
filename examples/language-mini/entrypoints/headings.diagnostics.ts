@@ -18,7 +18,7 @@ function ideasBeside(path: string) {
  * first in its tooltip. Its fixes rename it (and select the new words) or move it into `ideas.md` (two files, one
  * undo) and open that file.
  */
-export const diagnostics = defineDiagnostics({
+export default defineDiagnostics({
   filePatterns: ["*.md"],
   displayName: "A heading repeats an earlier one",
   async run({ text, path }) {

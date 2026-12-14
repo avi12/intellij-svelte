@@ -7,7 +7,7 @@ import RunEditor from "./shared/RunEditor.svelte";
 import { scriptsOf } from "./shared/scripts.ts";
 
 // Run/Debug Configurations > Package Script, or right-click a package.json to make one
-export const runConfiguration = defineRunConfiguration({
+export default defineRunConfiguration({
   name: "Package Script",
   description: "Runs a script of package.json",
   icon: "AllIcons.Actions.Execute",

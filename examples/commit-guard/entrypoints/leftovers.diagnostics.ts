@@ -4,7 +4,7 @@ import { leftoversIn } from "./shared/rules.ts";
 import { SOURCE_FILE_PATTERNS } from "./shared/source-files.ts";
 
 // Shows what the commit would be stopped for, while the code is still open
-export const diagnostics = defineDiagnostics({
+export default defineDiagnostics({
   filePatterns: SOURCE_FILE_PATTERNS,
   displayName: "Debugging code left in",
   description: "Reports debugger statements and focused tests",

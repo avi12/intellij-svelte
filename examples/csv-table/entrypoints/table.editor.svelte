@@ -1,7 +1,7 @@
 <script lang="ts" module>
   import { defineEditor, EditorPlacement } from "intellij-svelte/entrypoints";
 
-  export const editor = defineEditor({
+  export const entrypoint = defineEditor({
     title: "Table",
     filePatterns: ["*.csv"],
     placement: EditorPlacement.BESIDE

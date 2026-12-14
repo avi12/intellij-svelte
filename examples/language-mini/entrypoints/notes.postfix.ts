@@ -1,6 +1,6 @@
 import { definePostfixTemplates } from "intellij-svelte/entrypoints";
 
-export const postfix = definePostfixTemplates({
+export default definePostfixTemplates({
   filePatterns: ["*.md"],
   languages: ["Markdown"],
   templates: {

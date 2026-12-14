@@ -30,7 +30,7 @@ async function describe(key: string) {
 }
 
 // Point at process.env.NAME to read where it is documented, and its example value
-export const hover = defineHover({
+export default defineHover({
   filePatterns: CODE_FILE_PATTERNS,
   async run({ text, offset }) {
     const access = envAccessAt({

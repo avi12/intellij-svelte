@@ -11,7 +11,7 @@ const MENTION = /@\w+/gu;
  * mentions take the IDE's own metadata color. The first two are keys of Settings > Editor > Color Scheme > Language
  * Mini, which the user can recolor.
  */
-export const highlighting = defineHighlighting({
+export default defineHighlighting({
   filePatterns: ["*.md"],
   styles: {
     doneTask: {

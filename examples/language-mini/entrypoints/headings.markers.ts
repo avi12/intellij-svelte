@@ -4,7 +4,7 @@ import { matchRanges } from "intellij-svelte/language";
 
 const HEADING = /^# .+$/mu;
 
-export const markers = defineMarkers({
+export default defineMarkers({
   filePatterns: ["*.md"],
   run({ text }) {
     return matchRanges({

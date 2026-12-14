@@ -1,8 +1,10 @@
 import { defineCodeStyle } from "intellij-svelte/entrypoints";
 
-export const codeStyle = defineCodeStyle({
+const RIGHT_MARGIN = 100;
+
+export default defineCodeStyle({
   filePatterns: ["*.md"],
   tabWidth: 2,
   useTabs: false,
-  rightMargin: 100
+  rightMargin: RIGHT_MARGIN
 });

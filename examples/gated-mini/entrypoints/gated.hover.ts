@@ -1,7 +1,7 @@
 import { defineHover } from "intellij-svelte/entrypoints";
 import { wordAt } from "intellij-svelte/language";
 
-export const hover = defineHover({
+export default defineHover({
   filePatterns: ["*.svelte"],
   run({ text, offset }) {
     const word = wordAt({

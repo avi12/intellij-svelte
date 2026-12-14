@@ -9,7 +9,7 @@ import { missingFrom } from "./shared/dotenv.ts";
 import { readExampleBeside } from "./shared/example-file.ts";
 
 // An agent connected to the IDE's MCP server asks which variables a .env file still lacks; zod types `input`
-export const languageModelTool = defineLanguageModelTool({
+export default defineLanguageModelTool({
   title: "Missing env variables",
   description: "Lists the variables the project's .env.example documents that an env file does not set yet",
   inputSchema: z.object({

@@ -1,7 +1,7 @@
 import { defineGutterText } from "intellij-svelte/entrypoints";
 import { setStatusBarMessage } from "intellij-svelte/ide";
 
-export const gutterText = defineGutterText({
+export default defineGutterText({
   filePatterns: ["*.md"],
   run({ text }) {
     return text.split("\n").flatMap((line, index) =>

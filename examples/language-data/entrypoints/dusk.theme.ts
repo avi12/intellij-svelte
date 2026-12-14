@@ -2,7 +2,7 @@ import { defineTheme } from "intellij-svelte/entrypoints";
 import { FontStyle } from "intellij-svelte/enums";
 
 // No isDark: this one file makes "Toy Dusk Light" and "Toy Dusk Dark", each taking its side of every light-dark().
-export const theme = defineTheme({
+export default defineTheme({
   name: "Toy Dusk",
   colors: {
     accent: "light-dark(#3574f0, #5b7fd6)",

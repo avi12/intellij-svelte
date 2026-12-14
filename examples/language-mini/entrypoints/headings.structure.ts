@@ -41,7 +41,7 @@ function nest({ headings, end }: { headings: readonly Heading[]; end: number }) 
   return sections;
 }
 
-export const structure = defineStructure({
+export default defineStructure({
   filePatterns: ["*.md"],
   languages: ["Markdown", "TEXT"],
   // The headings as a tree: each section holds the deeper ones that follow it
