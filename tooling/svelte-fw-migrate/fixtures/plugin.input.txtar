@@ -1,0 +1,81 @@
+A plugin in the old names, one file per pass the codemod runs
+-- package.json --
+{
+  "name": "fixture-plugin",
+  "dependencies": {
+    "intellij-svelte": "*"
+  },
+  "scripts": {
+    "new": "intellij-svelte create",
+    "release": "intellij-svelte build && intellij-svelte publish"
+  }
+}
+-- intellij-svelte.config.ts --
+import { defineConfig } from "intellij-svelte/entrypoints";
+
+export const config = defineConfig({
+  entrypointsDir: "src/entrypoints",
+  manifest: { id: "local.fixture", name: "Fixture" }
+});
+-- src/entrypoints/greet.action.ts --
+import { defineAction } from "intellij-svelte/entrypoints";
+
+const text = "Greet";
+
+export const action = defineAction({
+  text,
+  group: "ToolsMenu",
+  shortcut: { default: "control alt G", mac: ["meta shift PAGE_UP", "control K, control C"] },
+  run() {}
+});
+-- src/entrypoints/greet.action.test.ts --
+import { action } from "./greet.action.ts";
+
+console.log(action);
+-- src/entrypoints/clock.statusbar.ts --
+import { defineStatusBarWidget as widget } from "intellij-svelte/entrypoints";
+import * as enums from "intellij-svelte/enums";
+
+export const statusBar = widget({
+  displayName: "Clock",
+  anchor: enums.StatusBarAnchor.RIGHT,
+  render: () => "12:00"
+});
+
+setInterval(() => statusBar.update(), 1000);
+-- src/entrypoints/notes.toolwindow.svelte --
+<script lang="ts" module>
+  import { defineToolWindow } from "intellij-svelte/entrypoints";
+  import { ToolWindowAnchor } from "intellij-svelte/enums";
+
+  export const toolWindow = defineToolWindow({ title: "Notes", anchor: ToolWindowAnchor.LEFT });
+</script>
+
+<p>{toolWindow.title} on the {ToolWindowAnchor.LEFT} side</p>
+-- src/entrypoints/twice.action.ts --
+import { defineAction } from "intellij-svelte/entrypoints";
+
+export const first = defineAction({ text: "First", run() {} });
+export const second = defineAction({ text: "Second", run() {} });
+-- src/entrypoints/keys.action.ts --
+import { defineAction } from "intellij-svelte/entrypoints";
+
+import { KEYS } from "../lib/keys.ts";
+
+export const action = defineAction({ text: "Keys", shortcut: KEYS, run() {} });
+-- src/lib/keys.ts --
+export const KEYS = "control K";
+-- src/lib/shadow.ts --
+import { ToolWindowAnchor } from "intellij-svelte/enums";
+
+/** Reads a side, shadowing the enum on purpose */
+export function side(ToolWindowAnchor: string) {
+  return ToolWindowAnchor;
+}
+
+console.log(ToolWindowAnchor);
+-- src/lib/clock.ts --
+import { statusBar } from "../entrypoints/clock.statusbar.ts";
+import { toolWindow } from "../entrypoints/notes.toolwindow.svelte";
+
+console.log(statusBar, toolWindow);

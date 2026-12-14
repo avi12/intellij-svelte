@@ -1,0 +1,22 @@
+{
+  "name": "svelte-fw-migrate",
+  "version": "0.0.1",
+  "private": false,
+  "description": "Moves an intellij-svelte, vscode-svelte or winui-svelte app to the framework's current names, from the migrations.json the framework publishes",
+  "bin": {
+    "svelte-fw-migrate": "./src/main.ts"
+  },
+  "type": "module",
+  "imports": {
+    "#migrate/*.js": "./src/*.ts"
+  },
+  "dependencies": {
+    "magic-string": "^1.4.5",
+    "oxc-parser": "^0.162.0",
+    "svelte": "^5.51.1",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

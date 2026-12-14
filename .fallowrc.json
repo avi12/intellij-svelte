@@ -79,6 +79,9 @@
   "ignoreBinaries": ["gradlew"],
   // pade-ide-bridge is a file dependency the build copies into dist (scripts/pack/build.ts), so it never installs
   "ignoreDependencies": [
+    // svelte-fw-migrate's own dependencies: its folder has no install, so they resolve from this one
+    "magic-string",
+    "oxc-parser",
     // Build data: scripts/css-keywords reads them to generate the CSS keyword table, which ships; the packages never do
     "@vscode/web-custom-data",
     "mdn-data",

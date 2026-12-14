@@ -25,6 +25,13 @@
     "skipLibCheck": true,
     "types": ["node", "@webgpu/types"]
   },
-  "include": ["src/**/*.ts", "src/**/*.svelte", "examples/**/*.ts", "examples/**/*.svelte", "scripts/**/*.ts"],
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.svelte",
+    "examples/**/*.ts",
+    "examples/**/*.svelte",
+    "scripts/**/*.ts",
+    "tooling/svelte-fw-migrate/**/*.ts"
+  ],
   "exclude": ["node_modules", "dist", "examples/java-mini"]
 }

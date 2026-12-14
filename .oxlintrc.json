@@ -275,6 +275,12 @@
       // The CLI entry is the one module whose job is to run when loaded.
       "files": ["src/cli/main.ts"],
       "rules": { "house/tree-shaking": "off" }
+    },
+    {
+      // An entrypoint is found by its file name and exports what it is as the file's default (`export default
+      // definePanel(...)`), as in WXT; so does the plugin's config
+      "files": ["examples/*/entrypoints/**/*.ts", "examples/*/*.config.ts", "tooling/fixture/**/entrypoints/**/*.ts"],
+      "rules": { "no-restricted-exports": "off", "eslint/no-restricted-exports": "off" }
     }
   ],
   // src/bridge/generated is written by bun run gen:bridge from the IDE's own class names (Outer_Inner, Foo_) and formatted by

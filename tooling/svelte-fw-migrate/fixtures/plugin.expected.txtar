@@ -1,0 +1,84 @@
+The fixture plugin after one --write run; a second run must leave it as it is
+-- intellij-svelte.config.ts --
+import { defineConfig } from "intellij-svelte/entrypoints";
+
+export default defineConfig({
+  entrypointsDir: "src/entrypoints",
+  manifest: { id: "local.fixture", name: "Fixture" }
+});
+-- package.json --
+{
+  "name": "fixture-plugin",
+  "dependencies": {
+    "intellij-svelte": "*"
+  },
+  "scripts": {
+    "new": "intellij-svelte init",
+    "release": "intellij-svelte zip && intellij-svelte submit"
+  }
+}
+-- src/entrypoints/clock.status-bar.ts --
+import { defineStatusBarItem as widget } from "intellij-svelte/entrypoints";
+import * as enums from "intellij-svelte/enums";
+
+const statusBar = widget({
+  title: "Clock",
+  alignment: enums.StatusBarAlignment.RIGHT,
+  render: () => "12:00"
+});
+
+export default statusBar;
+
+setInterval(() => statusBar.update(), 1000);
+-- src/entrypoints/greet.command.test.ts --
+import action from "./greet.command.ts";
+
+console.log(action);
+-- src/entrypoints/greet.command.ts --
+import { defineCommand } from "intellij-svelte/entrypoints";
+
+const text = "Greet";
+
+export default defineCommand({
+  title: text,
+  menus: ["ToolsMenu"],
+  shortcut: { default: "Ctrl+Alt+G", mac: ["Command+Shift+PageUp", "Ctrl+K, Ctrl+C"] },
+  run() {}
+});
+-- src/entrypoints/keys.command.ts --
+import { defineCommand } from "intellij-svelte/entrypoints";
+
+import { KEYS } from "../lib/keys.ts";
+
+export default defineCommand({ title: "Keys", shortcut: KEYS, run() {} });
+-- src/entrypoints/notes.panel.svelte --
+<script lang="ts" module>
+  import { definePanel } from "intellij-svelte/entrypoints";
+  import { PanelLocation } from "intellij-svelte/enums";
+
+  export const entrypoint = definePanel({ title: "Notes", location: PanelLocation.LEFT });
+</script>
+
+<p>{entrypoint.title} on the {PanelLocation.LEFT} side</p>
+-- src/entrypoints/twice.command.ts --
+import { defineCommand } from "intellij-svelte/entrypoints";
+
+export const first = defineCommand({ title: "First", run() {} });
+export const second = defineCommand({ title: "Second", run() {} });
+-- src/lib/clock.ts --
+import statusBar from "../entrypoints/clock.status-bar.ts";
+import { entrypoint as toolWindow } from "../entrypoints/notes.panel.svelte";
+
+console.log(statusBar, toolWindow);
+
+-- src/lib/keys.ts --
+export const KEYS = "control K";
+-- src/lib/shadow.ts --
+import { PanelLocation as ToolWindowAnchor } from "intellij-svelte/enums";
+
+/** Reads a side, shadowing the enum on purpose */
+export function side(ToolWindowAnchor: string) {
+  return ToolWindowAnchor;
+}
+
+console.log(ToolWindowAnchor);
