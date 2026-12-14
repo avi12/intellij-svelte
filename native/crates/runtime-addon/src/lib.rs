@@ -57,6 +57,27 @@ pub fn sniff_media_file(head: &[u8], extension: String) -> Option<SniffedMedia> 
     })
 }
 
+/// A picture's size in pixels, as its header says.
+#[napi(object)]
+pub struct PictureSize {
+    /// Pixels across.
+    pub width: f64,
+    /// Pixels down.
+    pub height: f64,
+}
+
+/// How large the picture in `bytes` (the start of the file, or all of it) says it is, read from
+/// its header and never decoded; `null` for a video, a kind with no size in its header, or an SVG
+/// with no absolute size.
+#[napi]
+#[must_use]
+pub fn image_size(bytes: &[u8]) -> Option<PictureSize> {
+    media_sniff::image_size(bytes).map(|size| PictureSize {
+        width: size.width,
+        height: size.height,
+    })
+}
+
 /// An element's new `style`.
 #[napi(object)]
 pub struct StyleChange {

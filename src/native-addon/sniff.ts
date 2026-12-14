@@ -43,3 +43,21 @@ export function sniffFile({ head, extension }: { head: Uint8Array; extension: st
   const mime = addon.sniffMedia?.(head);
   return mime === undefined || mime === null ? mime : { mime };
 }
+
+/**
+ * How large a picture says it is, from its header and never decoded: PNG, JPEG, GIF, BMP, WebP, ICO and CUR (the
+ * largest picture), and SVG (its `width` and `height`, or its `viewBox`).
+ *
+ * @param bytes - The file, or its start (a JPEG's size can follow kilobytes of metadata, so pass all of a small file).
+ * @returns The size in pixels; `null` for a video, a kind with no size in its header or an SVG with no absolute size;
+ *   `undefined` when no addon is loaded (or it is older than the sizer).
+ * @example
+ *   const size = imageSize(readFileSync("logo.webp")); // { width: 64, height: 64 }
+ */
+export function imageSize(bytes: Uint8Array) {
+  if (!isAddonInstalled()) {
+    return undefined;
+  }
+
+  return runtimeAddon().imageSize?.(bytes);
+}

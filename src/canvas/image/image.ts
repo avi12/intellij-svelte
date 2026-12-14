@@ -1,60 +1,11 @@
+import { runtimeAddon } from "#src/native-addon/current.js";
+
 const BYTES_PER_PIXEL = 4;
-const PNG_SIGNATURE = 0x89_50_4e_47;
-const GIF_SIGNATURE = 0x47_49_46_38;
-const JPEG_SIGNATURE = 0xff_d8;
-const PNG_WIDTH_AT = 16;
-const PNG_HEIGHT_AT = 20;
-const GIF_WIDTH_AT = 6;
-const GIF_HEIGHT_AT = 8;
-const JPEG_FIRST_FRAME = 0xc0;
-const JPEG_LAST_FRAME = 0xcf;
-const JPEG_NOT_FRAMES: ReadonlySet<number> = new Set([0xc4, 0xc8, 0xcc]);
-const JPEG_MARKER_LENGTH = 2;
-const JPEG_HEIGHT_AFTER_MARKER = 5;
-const JPEG_WIDTH_AFTER_MARKER = 7;
 let lastImage = 0;
 
 /** A name for one picture a canvas holds. */
 export function nextImageId() {
   return ++lastImage;
-}
-
-function jpegSize(bytes: Buffer) {
-  let at = JPEG_MARKER_LENGTH;
-  while (at + JPEG_WIDTH_AFTER_MARKER < bytes.length) {
-    const marker = bytes.readUInt8(at + 1);
-    const isFrame = marker >= JPEG_FIRST_FRAME && marker <= JPEG_LAST_FRAME && !JPEG_NOT_FRAMES.has(marker);
-    if (isFrame) {
-      return {
-        width: bytes.readUInt16BE(at + JPEG_WIDTH_AFTER_MARKER),
-        height: bytes.readUInt16BE(at + JPEG_HEIGHT_AFTER_MARKER)
-      };
-    }
-
-    at += JPEG_MARKER_LENGTH + bytes.readUInt16BE(at + JPEG_MARKER_LENGTH);
-  }
-
-  return null;
-}
-
-function sizeOf(bytes: Buffer) {
-  const signature = bytes.length > PNG_HEIGHT_AT ? bytes.readUInt32BE(0) : 0;
-  if (signature === PNG_SIGNATURE) {
-    return {
-      width: bytes.readUInt32BE(PNG_WIDTH_AT),
-      height: bytes.readUInt32BE(PNG_HEIGHT_AT)
-    };
-  }
-
-  if (signature === GIF_SIGNATURE) {
-    return {
-      width: bytes.readUInt16LE(GIF_WIDTH_AT),
-      height: bytes.readUInt16LE(GIF_HEIGHT_AT)
-    };
-  }
-
-  const isJpeg = signature !== 0 && bytes.readUInt16BE(0) === JPEG_SIGNATURE;
-  return isJpeg ? jpegSize(bytes) : null;
 }
 
 /**
@@ -92,16 +43,21 @@ export class ImageBitmap {
 }
 
 /**
- * The web's `createImageBitmap`, for a PNG, JPEG or GIF.
+ * The web's `createImageBitmap`, for a PNG, JPEG, GIF, BMP, WebP, ICO or SVG with a size: the runtime addon reads the
+ * size from the file's header.
  *
  * @example
  *   const image = await createImageBitmap(blob);
  */
 export async function createImageBitmap(source: Blob) {
   const bytes = Buffer.from(await source.arrayBuffer());
-  const size = sizeOf(bytes);
+  const size = runtimeAddon().imageSize?.(bytes);
   if (!size) {
-    throw new DOMException("createImageBitmap reads PNG, JPEG and GIF files", "InvalidStateError");
+    throw new DOMException(
+      "createImageBitmap reads PNG, JPEG, GIF, BMP, WebP, ICO and sized SVG files; this one has no size in its " +
+        "header, or the runtime addon is older than its picture sizer (rebuild it with `cargo build --release`)",
+      "InvalidStateError"
+    );
   }
 
   return new ImageBitmap({
