@@ -5,6 +5,8 @@
   // the enums barrel or a facade), as are the
   // tests, the scripts package.json runs, the config svelte-check reads, and
   // the example plugin, whose entrypoints the CLI finds by file name.
+  // The scripts package.json runs build data and tooling; they never ship, so what they import is no runtime dependency
+  "supportEntry": ["scripts/**/*.ts"],
   "entry": [
     "src/index.ts",
     "src/enums.ts",
@@ -30,7 +32,6 @@
     "src/dev/native/fixtures/real-server-child.ts",
     "tooling/fixture/main.ts",
     "**/*.test.ts",
-    "scripts/**/*.ts",
     "svelte.config.js",
     "examples/*/intellij-svelte.config.ts",
     "examples/*/entrypoints/**/*.{ts,svelte}"
@@ -78,6 +79,9 @@
   "ignoreBinaries": ["gradlew"],
   // pade-ide-bridge is a file dependency the build copies into dist (scripts/pack/build.ts), so it never installs
   "ignoreDependencies": [
+    // Build data: scripts/css-keywords reads them to generate the CSS keyword table, which ships; the packages never do
+    "@vscode/web-custom-data",
+    "mdn-data",
     "pade-ide-bridge",
     "@ast-grep/cli",
     "lint-config",

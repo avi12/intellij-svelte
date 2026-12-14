@@ -224,6 +224,7 @@
     "@types/node": "^26.6.11",
     "@types/three": "^0.187.0",
     "@vscode/web-custom-data": "0.6.4",
+    "color-name": "2.1.1",
     "eslint": "^10.16.0",
     "eslint-plugin-svelte": "3.24.1",
     "fallow": "3.54.0",

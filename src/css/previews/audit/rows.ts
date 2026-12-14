@@ -35,7 +35,7 @@ function pageUrl({
 }
 
 /** One completion row of a CSS value, with everything the IDE can show for it. */
-export interface AuditRow {
+interface AuditRow {
   property: string;
   keyword: string;
   /** The row's icon as the completion sends it, or undefined when the row has none. */
