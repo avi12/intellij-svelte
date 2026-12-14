@@ -1,7 +1,14 @@
 import { z } from "zod";
 
 import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
-import { glyphImageSchema, renderedImageSchema, textImageSchema } from "#src/protocol/areas/language/document/image.js";
+import { decodableRaster } from "#src/native-addon/raster.js";
+import {
+  colorSchema,
+  dataUriImageSchema,
+  glyphImageSchema,
+  renderedImageSchema,
+  textImageSchema
+} from "#src/protocol/areas/language/document/image.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
 
 /** Icons and pictures: the app asks the host to draw an icon it names, or to decode a picture Node cannot. */
@@ -22,18 +29,24 @@ const iconRequestSchema = z.object({
 });
 
 /**
- * A picture to fit into a box of `width` by `height` logical pixels, its proportions kept: SVG source, or the bytes
- * of a PNG, GIF or JPEG in base64.
+ * A picture to fit into a box of `width` by `height` logical pixels, its proportions kept: SVG source, the bytes of a
+ * raster picture in base64 or as a data URI, a glyph or a text; on a `background` colour when one is given.
  */
-const imageRequestSchema = z.object({
+export const imageRequestSchema = z.object({
   source: z.union([
     z.object({ svg: z.string().min(1) }).strict(),
-    z.object({ data: z.base64().min(1) }).strict(),
+    z.object({ png: z.base64().min(1) }).strict(),
+    z
+      .object({ data: z.base64().min(1) })
+      .strict()
+      .transform(({ data }) => ({ png: decodableRaster(data) })),
+    dataUriImageSchema,
     glyphImageSchema,
     textImageSchema
   ]),
   width: sizeSchema,
-  height: sizeSchema
+  height: sizeSchema,
+  background: colorSchema.optional()
 });
 
 /** The picture as the host draws it, and the logical size it has there. */

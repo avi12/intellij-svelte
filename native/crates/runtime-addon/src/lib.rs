@@ -5,6 +5,7 @@
 //! read into the engine's own types, which reject what they do not know.
 
 pub mod css;
+pub mod raster;
 
 use napi::{Error, Result, Status};
 use napi_derive::napi;

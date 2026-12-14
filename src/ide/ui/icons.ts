@@ -2,6 +2,7 @@ import type { IconName } from "#src/icons/generated/icon-names.js";
 import { warnIfUnknownIcon } from "#src/icons/unknown-icon.js";
 import { ideLink } from "#src/ide/connection.js";
 import type { LanguageImage } from "#src/protocol/areas/language/document/language-document.js";
+import { imageRequestSchema } from "#src/protocol/areas/ui/icons.js";
 import { MessageType } from "#src/protocol/names/message-type.js";
 
 /** What `readImage` fits a picture into, in logical pixels: a box, its proportions kept and never enlarged. */
@@ -33,22 +34,30 @@ export function readIcon(options: ({ name: IconName } | { path: string }) & { si
 
 /**
  * Fits a picture the host can decode into a box, for a place that takes only `{ svg }` or `{ png }`: it returns the
- * picture as the host draws it and the size it has there. An SVG stays SVG, sized; a PNG, GIF or JPEG is rasterised
- * as PNG. `null` when the host cannot read it (a WebP, say).
+ * picture as the host draws it and the size it has there. An SVG stays SVG, sized; a raster picture (PNG, JPEG, GIF,
+ * BMP, whatever the JVM decodes) is redrawn as PNG; with a `background` colour every picture is redrawn as PNG on it.
+ * `null` when the host cannot read it.
  *
  * @example
- * const source = { data: Buffer.from(bytes).toString("base64") }; // or { svg }, or { glyph: { fontFamily, codePoint } }
- * const picture = await readImage({ source, height: 16 });
+ * const source = { dataUri: "data:image/bmp;base64,..." }; // or { data }, { svg }, { glyph: { fontFamily, codePoint } }
+ * const picture = await readImage({ source, height: 16, background: "#1e1f22" });
  * if (picture) return [{ offset, image: picture.image, width: picture.width, height: picture.height }];
  *
- * @param options - The `source`, `{ svg }` text, `{ data }` the bytes in base64, or a `{ glyph }` / `{ text, fontFamily }` (rasterised, to put a glyph into a hover's HTML), and the `width` and `height` of
- *   the box to fit into, 16 each when left out.
+ * @param options - The `source`, `{ svg }` text, `{ data }` the bytes in base64, `{ dataUri }`, or a `{ glyph }` /
+ *   `{ text, fontFamily }` (rasterised, to put a glyph into a hover's HTML); the `width` and `height` of the box to fit
+ *   into, 16 each when left out; and a `background` colour (`#rrggbb[aa]`) drawn behind the picture.
  * @returns The picture and its logical size, or `null`.
  */
 export function readImage(
   options: ImageBox & {
-    source: { svg: string } | { data: string } | Extract<LanguageImage, { glyph: unknown } | { text: string }>;
+    source:
+      | { svg: string }
+      | { data: string }
+      | { dataUri: string }
+      | Extract<LanguageImage, { glyph: unknown } | { text: string }>;
+    background?: string;
   }
 ) {
-  return ideLink().sendMessage(MessageType.READ_IMAGE, options);
+  // Parsed here, as the host reads what it is sent: a data URI or WebP bytes become bytes it decodes
+  return ideLink().sendMessage(MessageType.READ_IMAGE, imageRequestSchema.parse(options));
 }

@@ -1,5 +1,6 @@
 package com.avi12.intellijsvelte.icons
 
+import com.avi12.intellijsvelte.decorations.HexColors
 import com.avi12.intellijsvelte.ide.IdeHandler
 import com.avi12.intellijsvelte.ide.blocking
 import com.avi12.intellijsvelte.json.JsonNull
@@ -29,18 +30,16 @@ private fun readIcon(data: JsonValue): JsonValue {
 }
 
 private fun readImage(data: JsonValue): JsonValue {
-  val source = ImageSource.of(data.member(Field.SOURCE).withDataAsPng()) ?: return JsonNull
-  val fitted = IconImages.fit(source, data.requireInt(Field.WIDTH), data.requireInt(Field.HEIGHT)) ?: return JsonNull
+  val source = ImageSource.of(data.member(Field.SOURCE)) ?: return JsonNull
+  val background = data.member(Field.BACKGROUND).stringOrNull()?.let(HexColors::parse)
+  val fitted =
+    IconImages.fit(source, data.requireInt(Field.WIDTH), data.requireInt(Field.HEIGHT), background) ?: return JsonNull
   return jsonObject(
     Field.IMAGE to fitted.image.toJson(),
     Field.WIDTH to JsonNumber(fitted.width.toDouble()),
     Field.HEIGHT to JsonNumber(fitted.height.toDouble())
   )
 }
-
-/** A picture's bytes arrive as `{ data }`; the drawing code reads them as the PNG source it decodes any raster from. */
-private fun JsonValue.withDataAsPng(): JsonValue =
-  member(Field.DATA).stringOrNull()?.let { jsonObject(Field.PNG to it.toJson()) } ?: this
 
 private fun ImageSource.toJson(): JsonValue =
   when (this) {

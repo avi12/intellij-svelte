@@ -22,7 +22,7 @@ half = "=2.7.1"
 jni-sys = "=0.4.1"
 hotswap-agent = { path = "tooling/crates/hotswap-agent", version = "=0.0.1" }
 icu_collator = "=2.4.1"
-image = { version = "=0.25.10", default-features = false, features = ["gif", "jpeg", "png"] }
+image = { version = "=0.25.10", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
 indexmap = { version = "=2.14.2", features = ["rayon", "serde"] }
 lightningcss = { version = "=1.0.0-alpha.72", default-features = false }
 notify = "=9.0.0"

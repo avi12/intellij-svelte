@@ -118,6 +118,13 @@ const addonExportsSchema = z.looseObject({
   sniffMedia: addonFunction<(head: Uint8Array) => string | null>("sniffMedia").optional(),
   sniffMediaFile:
     addonFunction<(head: Uint8Array, extension: string) => SniffedMedia | null>("sniffMediaFile").optional(),
+  imageSize: addonFunction<
+    (bytes: Uint8Array) => {
+      width: number;
+      height: number;
+    } | null
+  >("imageSize").optional(),
+  rasterToPng: addonFunction<(bytes: Uint8Array) => Buffer | null>("rasterToPng").optional(),
   StyleEngine: z.custom<AddonClass<StyleEngine>>(value => typeof value === "function", "StyleEngine is not a class")
 });
 

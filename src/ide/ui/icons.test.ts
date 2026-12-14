@@ -79,7 +79,7 @@ test("readIcon answers null for what the host does not know, and takes a file by
   stop();
 });
 
-test("readImage fits a picture into a box and answers the picture with its size", async () => {
+test("readImage fits a picture into a box, sends its bytes as the raster the host decodes and answers its size", async () => {
   const { asked, stop } = startFakeHost();
   const picture = await readImage({
     source: {
@@ -98,10 +98,31 @@ test("readImage fits a picture into a box and answers the picture with its size"
   assert.deepEqual(asked, [
     {
       source: {
-        data: PNG
+        png: PNG
       },
       width: 40,
       height: 20
+    }
+  ]);
+  stop();
+});
+
+test("readImage takes a data URI and a background colour, and the host gets the raster bytes", async () => {
+  const { asked, stop } = startFakeHost();
+  await readImage({
+    source: {
+      dataUri: `data:image/bmp;base64,${PNG}`
+    },
+    background: "#1e1f22"
+  });
+  assert.deepEqual(asked, [
+    {
+      source: {
+        png: PNG
+      },
+      width: 16,
+      height: 16,
+      background: "#1e1f22"
     }
   ]);
   stop();

@@ -4,6 +4,7 @@ import com.avi12.intellijsvelte.language.images.ImageIcons
 import com.avi12.intellijsvelte.language.images.ImageSource
 import com.intellij.ui.scale.JBUIScale
 import com.intellij.util.IconUtil
+import java.awt.Color
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.util.Base64
@@ -44,11 +45,15 @@ internal object IconImages {
     return encode(image)
   }
 
-  /** The picture shrunk into the box, never enlarged; null when it cannot be read. A vector picture is not redrawn. */
+  /**
+   * The picture shrunk into the box, never enlarged; null when it cannot be read. A vector picture is not redrawn,
+   * unless it goes on a [background] colour, which fills the box behind any picture.
+   */
   fun fit(
     source: ImageSource,
     width: Int,
-    height: Int
+    height: Int,
+    background: Color? = null
   ): Fitted? {
     val natural = ImageIcons.natural(source) ?: return null
     val userScale = JBUIScale.scale(1f)
@@ -58,7 +63,8 @@ internal object IconImages {
     val logicalWidth = naturalWidth * ratio
     val logicalHeight = naturalHeight * ratio
     val sharpness = scale()
-    if (source is ImageSource.Svg) {
+    val isKeptAsVector = source is ImageSource.Svg && background == null
+    if (isKeptAsVector) {
       return Fitted(source, logicalWidth, logicalHeight)
     }
     val image =
@@ -69,6 +75,10 @@ internal object IconImages {
       )
     val graphics = image.createGraphics()
     try {
+      background?.let {
+        graphics.color = it
+        graphics.fillRect(0, 0, image.width, image.height)
+      }
       ImageIcons.icon(source, image.width / userScale, image.height / userScale).paintIcon(null, graphics, 0, 0)
     } finally {
       graphics.dispose()

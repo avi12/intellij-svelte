@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { decodableRaster } from "#src/native-addon/raster.js";
+
 /** The largest code point Unicode has. */
 const MAX_CODE_POINT = 0x10_ff_ff;
 
@@ -9,7 +11,7 @@ const HEX_COLOR = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/iu;
 /** `data:image/<type>;base64,<payload>`. */
 const IMAGE_DATA_URI = /^data:image\/(?<type>[\w.+-]+);base64,(?<payload>[A-Za-z\d+/]+={0,2})$/u;
 
-const colorSchema = z.string().regex(HEX_COLOR, 'a color is written as hex: "#rrggbb" or "#rrggbbaa"');
+export const colorSchema = z.string().regex(HEX_COLOR, 'a color is written as hex: "#rrggbb" or "#rrggbbaa"');
 
 const FONT_WEIGHT_KEYWORDS = {
   normal: 400,
@@ -105,9 +107,9 @@ export const textImageSchema = z
 
 /**
  * A picture from a data URI: an SVG becomes `{ svg }`, any other type is raster bytes the IDE decodes by what they
- * are (PNG, JPEG, GIF, BMP and what else the JVM reads), carried as `{ png }`.
+ * are (PNG, JPEG, GIF, BMP and what else the JVM reads; a WebP is redrawn as PNG first), carried as `{ png }`.
  */
-const dataUriImageSchema = z
+export const dataUriImageSchema = z
   .object({
     dataUri: z
       .string()
@@ -121,7 +123,7 @@ const dataUriImageSchema = z
     const { type = "", payload = "" } = IMAGE_DATA_URI.exec(dataUri)?.groups ?? {};
     return type.startsWith("svg")
       ? ({ svg: Buffer.from(payload, "base64").toString("utf8") } as const)
-      : ({ png: payload } as const);
+      : ({ png: decodableRaster(payload) } as const);
   });
 
 /** A picture the IDE has drawn for the app to keep: vectors as they were, any raster as `{ png }`. */
