@@ -30,11 +30,30 @@ pub(super) fn wire_changes(running: &Host, after: &Host) -> Vec<String> {
     changed
 }
 
+/// Whether a held class (dotted, as the swap names it) is one of the wire.
+fn is_wire_class(class: &str) -> bool {
+    let outer = class.split('$').next().unwrap_or(class);
+    is_wire_file(&format!("/{}.kt", outer.replace('.', "/")))
+}
+
+/// Whether the wire change is still out of the running host after an attempt. A swap that landed
+/// most classes (`ClassesHeld`) took the wire with them unless a wire class itself waits; any
+/// other failure took nothing, so a new app would speak a protocol the running host does not.
+pub(super) fn is_wire_waiting(pending: Option<&Failure>, wire: &[String]) -> bool {
+    let Some(failure) = pending.filter(|_| !wire.is_empty()) else {
+        return false;
+    };
+    if !failure.is_partial() {
+        return true;
+    }
+    failure.held_classes().into_iter().any(is_wire_class)
+}
+
 /// Whether the app must wait after an attempt: a wire change the IDE did not take, whatever kept
-/// it out (a compile error, held classes, a silent host). A new app would speak a protocol the
-/// running host does not, so the old app and host keep running as a pair.
+/// it out (a compile error, held classes of the wire, a silent host). The old app and host keep
+/// running as a pair. Classes that wait without being the wire are a note, never a reason.
 pub(super) fn must_hold(pending: Option<&Failure>, wire: &[String]) -> bool {
-    !wire.is_empty() && pending.is_some()
+    is_wire_waiting(pending, wire)
 }
 
 impl Session<'_> {
@@ -45,7 +64,10 @@ impl Session<'_> {
     /// Holds the app's updates while the host that speaks a changed wire builds and swaps in, so
     /// no app speaks it to the host that still runs.
     pub(super) fn hold_while_building(&self, wire: &[String]) {
-        let is_needed = !wire.is_empty() && !self.held_file().exists();
+        let pending = self.said_pending.as_ref();
+        // What an earlier swap left waiting, without the wire, no longer keeps the app out
+        let is_taken = pending.is_some() && !is_wire_waiting(pending, wire);
+        let is_needed = !wire.is_empty() && !is_taken && !self.held_file().exists();
         if !is_needed {
             return;
         }
@@ -63,6 +85,12 @@ impl Session<'_> {
     pub(super) fn sync_hold(&self, wire: &[String]) {
         let pending = self.said_pending.as_ref();
         if !must_hold(pending, wire) {
+            if let Some(failure) = pending.filter(|failure| failure.is_partial()) {
+                let waiting = failure.held_classes().len();
+                println!(
+                    "Note: {waiting} classes wait for the IDE's next start; the wire is in the running host, so the app starts"
+                );
+            }
             self.release_hold();
             return;
         }
@@ -134,7 +162,7 @@ mod tests {
 
     #[test]
     fn the_app_waits_for_a_wire_change_the_ide_did_not_take() {
-        let held = Failure::new(Reason::ClassesHeld, "");
+        let held = Failure::new(Reason::ClassesHeld, "  com.a.wire.MessageType: reshaped");
         let broken = Failure::new(Reason::ApplyFailed, "");
         let not_compiling = Failure::new(Reason::HostBuildFailed, "e: Foo.kt:57:3 unresolved");
         let wire = [MESSAGE_TYPE.to_owned()];
@@ -148,14 +176,52 @@ mod tests {
     }
 
     #[test]
+    fn a_partial_swap_that_took_the_wire_releases_the_app() {
+        let wire = [MESSAGE_TYPE.to_owned()];
+        let search = Failure::new(
+            Reason::ClassesHeld,
+            "  com.a.search.HostSearchItem: needs SeItem
+  com.a.search.HostSearchTab: needs SeTabFactory",
+        );
+        assert!(!must_hold(Some(&search), &wire));
+    }
+
+    #[test]
+    fn a_partial_swap_that_holds_a_wire_class_keeps_the_app_out() {
+        let wire = [MESSAGE_TYPE.to_owned()];
+        let nested = Failure::new(
+            Reason::ClassesHeld,
+            "  com.a.search.HostSearchTab: x
+  com.a.wire.MessageType$Companion: x",
+        );
+        let tag = Failure::new(Reason::ClassesHeld, "  com.a.ui.Tag: x");
+        assert!(must_hold(Some(&nested), &wire));
+        assert!(must_hold(Some(&tag), &wire));
+    }
+
+    #[test]
+    fn a_failure_that_lands_nothing_keeps_the_app_out_even_when_it_names_classes() {
+        let wire = [MESSAGE_TYPE.to_owned()];
+        let refused = Failure::new(
+            Reason::RedefinitionFailed,
+            "could not define [\"com/a/search/HostSearchItem\"], each missing a class: {}",
+        );
+        assert!(must_hold(Some(&refused), &wire));
+        assert_eq!(
+            refused.refused_at_define().into_iter().collect::<Vec<_>>(),
+            ["com/a/search/HostSearchItem"]
+        );
+    }
+
+    #[test]
     fn a_protocol_bump_with_a_held_host_holds_the_app_and_says_which_step() {
         const BUMPED: u64 = 2;
         let running = host(&[(MESSAGE_TYPE, 1)]);
         let after = host(&[(MESSAGE_TYPE, BUMPED)]);
         let held = Failure::new(
             Reason::ClassesHeld,
-            "p.A: removes field x
-  p.B: changes its shape",
+            "  p.A: removes field x
+  com.a.wire.MessageType: changes its shape",
         );
         let wire = wire_changes(&running, &after);
         // The app batch waits: no app starts speaking the new protocol to the host that runs

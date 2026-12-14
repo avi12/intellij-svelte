@@ -6,6 +6,8 @@ use std::path::Path;
 use serde::de::value::{Error as ValueError, StrDeserializer};
 use serde::Deserialize;
 
+/// How an agent without the partial swap starts its answer when classes cannot be defined.
+const DEFINE_REFUSED: &str = "could not define [";
 const BUILD_FILE: &str = "build.txt";
 /// The one refusal of the agent that is no failure.
 const PLUGIN_NOT_LOADED: &str = "pluginNotLoaded";
@@ -93,6 +95,34 @@ impl Failure {
     /// Whether some classes arrived and the rest wait: the IDE runs neither the old host nor the new.
     pub(crate) fn is_partial(&self) -> bool {
         self.reason == Reason::ClassesHeld
+    }
+
+    /// The classes (by internal name) of the held ones this failure lists, one per line as the
+    /// swap writes them (`  class: why`).
+    pub(crate) fn held_classes(&self) -> Vec<&str> {
+        if !self.is_partial() {
+            return Vec::new();
+        }
+        self.detail
+            .lines()
+            .filter_map(|line| line.trim().split_once(':').map(|(class, _)| class))
+            .collect()
+    }
+
+    /// The classes an agent that fails a whole swap on them could not define: it answers
+    /// `could not define ["a/B", ...], each missing a class: ...`. They are held and the rest
+    /// handed again.
+    pub(crate) fn refused_at_define(&self) -> std::collections::BTreeSet<String> {
+        let list = self
+            .detail
+            .strip_prefix(DEFINE_REFUSED)
+            .and_then(|rest| rest.split_once(']'))
+            .map(|(names, _)| names);
+        list.into_iter()
+            .flat_map(|names| names.split(','))
+            .map(|name| name.trim().trim_matches('"').to_owned())
+            .filter(|name| !name.is_empty())
+            .collect()
     }
 
     /// What the agent answered after `failed`; nothing when the plugin is merely not loaded yet,
