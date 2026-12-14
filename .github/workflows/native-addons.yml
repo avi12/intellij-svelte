@@ -90,7 +90,8 @@ jobs:
             "built/prebuilt/runtime-addon.${{ matrix.target }}.node"
           cp "$release/${{ matrix.prefix }}devices_addon${{ matrix.suffix }}" \
             "built/prebuilt/devices-addon.${{ matrix.target }}.node"
-          cp "$release/${{ matrix.prefix }}gpu_addon${{ matrix.suffix }}" \n            "built/prebuilt/gpu-addon.${{ matrix.target }}.node"
+          cp "$release/${{ matrix.prefix }}gpu_addon${{ matrix.suffix }}" \
+            "built/prebuilt/gpu-addon.${{ matrix.target }}.node"
           cp "$release/${{ matrix.prefix }}toolchain_addon${{ matrix.suffix }}" \
             "built/platforms/${{ matrix.target }}/toolchain-addon.${{ matrix.target }}.node"
           cp "$release/${{ matrix.prefix }}hotswap_agent${{ matrix.suffix }}" "built/platforms/${{ matrix.target }}/"
