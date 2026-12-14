@@ -14,7 +14,7 @@ use crate::session::Session;
 const HEARTBEAT: Duration = Duration::from_secs(20);
 /// The protocol version the host declares.
 const HOST_PROTOCOL_FILE: &str = "src/main/kotlin/com/avi12/intellijsvelte/wire/MessageType.kt";
-const PROTOCOL_DECLARATION: &str = "const val PROTOCOL_VERSION = ";
+const PROTOCOL_DECLARATION: &str = "val PROTOCOL_VERSION: Int get() = ";
 /// The agent's last answer, in the exchange folder.
 const ANSWER_FILE: &str = hotswap_agent::exchange::ANSWER_FILE;
 
@@ -116,7 +116,7 @@ mod tests {
     #[test]
     fn the_declared_protocol_is_read_from_the_wire_file() {
         let text = "object MessageType {
-  const val PROTOCOL_VERSION = 44
+  val PROTOCOL_VERSION: Int get() = 44
 }";
         assert_eq!(declared_protocol(text).as_deref(), Some("44"));
         assert_eq!(declared_protocol("nothing"), None);

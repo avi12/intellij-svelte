@@ -393,4 +393,21 @@ open class Provider { private val declared by D()
  fun table(): Map<String, (String) -> String> = mapOf(MessageType.HELLO to { it }, MessageType.PING to { \"pong\" }) }"),
         ],
     ),
+    // The same bump when the routes are reshaped too: the class comes under a new name and the
+    // one that lives keeps its body, so the version must come from a getter of a class that swaps
+    // in place, never from a constant the routes inline
+    Case {
+        name: "a protocol bump read through a getter while the routes gain a field",
+        platform: &[],
+        before: &[
+            ("wire.kt", "object MessageType { val PROTOCOL_VERSION: Int get() = 46 }"),
+            ("routes.kt", "class Routes { fun greet() = MessageType.PROTOCOL_VERSION }"),
+        ],
+        after: &[
+            ("wire.kt", "object MessageType { val PROTOCOL_VERSION: Int get() = 47 }"),
+            ("routes.kt", "class Routes { var seen = 0
+ fun greet() = MessageType.PROTOCOL_VERSION }"),
+        ],
+        outcome: Outcome::Live,
+    },
 ];

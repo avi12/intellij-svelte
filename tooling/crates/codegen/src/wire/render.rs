@@ -64,7 +64,7 @@ pub(crate) fn message_type(areas: &[Area], version: u32) -> Result<String> {
  * `<Area>Message` objects in `wire/web/WebMessages.kt`.
  */
 internal object MessageType {{
-{INDENT}const val PROTOCOL_VERSION = {version}
+{INDENT}val PROTOCOL_VERSION: Int get() = {version}
 
 {groups}
 }}"

@@ -8,7 +8,7 @@ use crate::host_project::files;
 
 /// The host's side of the protocol version, under the host folder.
 const HOST_PROTOCOL_FILE: &str = "src/main/kotlin/com/avi12/intellijsvelte/wire/MessageType.kt";
-const HOST_PROTOCOL_VERSION: &str = "const val PROTOCOL_VERSION = ";
+const HOST_PROTOCOL_VERSION: &str = "val PROTOCOL_VERSION: Int get() = ";
 
 /// The version the text declares, as written.
 fn declared_version(text: &str) -> Option<&str> {

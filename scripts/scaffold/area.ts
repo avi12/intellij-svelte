@@ -11,7 +11,7 @@ const KOTLIN = "host/src/main/kotlin/com/avi12/intellijsvelte";
 const PROTOCOL = "src/protocol";
 /** The areas of `areas/web` keep their wire names and host packages apart. */
 const WEB_GROUP = "web";
-const VERSION = /(PROTOCOL_VERSION = )(\d+)/u;
+const VERSION = /(PROTOCOL_VERSION(?:: Int get\(\))? = )(\d+)/u;
 
 interface Area {
   root: string;

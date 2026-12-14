@@ -31,7 +31,7 @@ fn the_message_type_holds_the_version_and_only_the_areas_outside_the_web_folder(
     let text = message_type(&areas(), VERSION).unwrap();
     assert!(text.starts_with(GENERATED_NOTICE));
     assert!(text.contains(
-        "const val PROTOCOL_VERSION = 7\n\n  const val HELLO = \"hello\"\n  const val SHUTDOWN = \"shutdown\"\n}"
+        "val PROTOCOL_VERSION: Int get() = 7\n\n  const val HELLO = \"hello\"\n  const val SHUTDOWN = \"shutdown\"\n}"
     ));
     assert!(!text.contains("SET_APP_BADGE"));
 }

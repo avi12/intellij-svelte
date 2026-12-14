@@ -19,7 +19,9 @@ fn template() -> PathBuf {
 #[cfg(test)]
 fn protocol_version() -> u32 {
     let text = fs::read_to_string(template().join(MESSAGE_TYPE)).unwrap();
-    let (_, rest) = text.split_once("const val PROTOCOL_VERSION = ").unwrap();
+    let (_, rest) = text
+        .split_once("val PROTOCOL_VERSION: Int get() = ")
+        .unwrap();
     rest.split_whitespace().next().unwrap().parse().unwrap()
 }
 
@@ -171,7 +173,7 @@ fn the_protocol_pair_accepts_the_shipped_host_and_refuses_another_version() {
     let other = tempfile::tempdir().unwrap();
     let file = other.path().join(MESSAGE_TYPE);
     fs::create_dir_all(file.parent().unwrap()).unwrap();
-    fs::write(&file, "const val PROTOCOL_VERSION = 1\n").unwrap();
+    fs::write(&file, "val PROTOCOL_VERSION: Int get() = 1\n").unwrap();
 
     let refusal = assert_protocol_pair(other.path(), protocol_version())
         .unwrap_err()
