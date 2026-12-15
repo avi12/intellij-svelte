@@ -3,7 +3,6 @@ package com.avi12.intellijsvelte.ui.style
 import com.avi12.intellijsvelte.json.JsonObject
 import com.avi12.intellijsvelte.json.JsonValue
 import com.avi12.intellijsvelte.json.doubleOrNull
-import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.itemsOrEmpty
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.stringOrNull
@@ -12,6 +11,7 @@ import com.avi12.intellijsvelte.ui.style.cursor.Cursors
 import com.avi12.intellijsvelte.ui.style.effects.Effects
 import com.avi12.intellijsvelte.ui.style.motion.Animation
 import com.avi12.intellijsvelte.ui.style.motion.Transitions
+import kotlin.math.roundToInt
 
 internal enum class Display(
   val wireName: String
@@ -112,7 +112,8 @@ internal data class Style(
   companion object {
     /** `JsonNull` (the attribute was removed) and a shape that is not an object both give the default style. */
     fun parse(json: JsonValue): Style {
-      fun int(key: String) = json.member(key).intOrNull()
+      // A length the cascade resolved (25vh, 50%, 1.5em) is often fractional: rounded, not dropped
+      fun int(key: String) = json.member(key).doubleOrNull()?.roundToInt()
 
       fun edges(prefix: String) =
         Edges(
