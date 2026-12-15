@@ -16,7 +16,7 @@ use crate::host::plan::Plan;
 use crate::host::snapshot::{self, Host};
 use crate::jvm::attach::hot::rewrite_installed;
 use crate::jvm::attach::ide::{ide_started, is_ide_running};
-use crate::jvm::attach::install::{attach_plugin, installed_jar, swap_folder};
+use crate::jvm::attach::install::{attach_app, attach_plugin, installed_jar, swap_folder};
 use crate::jvm::attach::swap::forget_handed_of;
 use crate::options::Options;
 use crate::report::Report;
@@ -251,6 +251,12 @@ impl<'a> Session<'a> {
                 .as_ref()
                 .is_some_and(|ide_home| is_ide_running(&exchange, ide_home));
         if is_held {
+            // The app is Node's, not the IDE's: it moves now, so the app starts on what this run built
+            attach_app(
+                &self.report.host_directory,
+                &self.report.plugin_name,
+                &plugins,
+            )?;
             self.install_once_closed();
             println!("Your IDE is running: this build installs itself once it is closed");
         } else {

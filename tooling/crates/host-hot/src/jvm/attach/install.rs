@@ -106,6 +106,29 @@ pub(crate) fn copy_changed(from: &Path, to: &Path) -> Result<()> {
     std::fs::write(to, content).map_err(|source| Error::file(to, source))
 }
 
+/// Puts the plugin's app (the files Node runs, which the IDE never holds open) as the sandbox
+/// holds it into a plugins folder, so a running IDE starts the app the latest build wrote.
+pub(crate) fn attach_app(
+    host_directory: &Path,
+    plugin_name: &str,
+    plugins_folder: &Path,
+) -> Result<()> {
+    let Some(source) = sandbox_plugin(host_directory, plugin_name) else {
+        return Ok(());
+    };
+    copy_app(&source, &plugins_folder.join(plugin_name))
+}
+
+fn copy_app(source: &Path, target: &Path) -> Result<()> {
+    let app = source.join("app");
+    for file in files_under(&app) {
+        if let Ok(relative) = file.strip_prefix(&app) {
+            copy_changed(&file, &target.join("app").join(relative))?;
+        }
+    }
+    Ok(())
+}
+
 /// Puts the plugin, as the sandbox holds it, into a plugins folder, and answers the folder.
 pub(crate) fn attach_plugin(
     host_directory: &Path,
@@ -121,12 +144,7 @@ pub(crate) fn attach_plugin(
     let target = plugins_folder.join(plugin_name);
     let library = target.join("lib");
     std::fs::create_dir_all(&library).map_err(|source| Error::file(&library, source))?;
-    let app = source.join("app");
-    for file in files_under(&app) {
-        if let Ok(relative) = file.strip_prefix(&app) {
-            copy_changed(&file, &target.join("app").join(relative))?;
-        }
-    }
+    copy_app(&source, &target)?;
     let built = jars_in(&source.join("lib"));
     let installed = |jar: &Path| jar.file_name().map(|name| library.join(name));
     let is_same = jars_in(&library).len() == built.len()
@@ -200,5 +218,31 @@ mod tests {
         fs::write(library.join("plugin-1.0.jar"), "own").unwrap();
         let found = installed_jar(folder.path(), "plugin").unwrap();
         assert_eq!(found, library.join("plugin-1.0.jar"));
+    }
+
+    #[test]
+    fn the_app_moves_while_the_installed_jar_stays() -> Result<()> {
+        let folder = tempfile::tempdir().unwrap();
+        let host = folder.path().join("host");
+        let built = sandbox_folder(&host).join("plugin/IC-1/plugins_runIde/plugin");
+        let plugins = folder.path().join("ide/plugins");
+        fs::create_dir_all(built.join("lib")).unwrap();
+        fs::create_dir_all(built.join("app")).unwrap();
+        fs::write(built.join("lib/plugin.jar"), "one").unwrap();
+        fs::write(built.join("app/main.mjs"), "old").unwrap();
+        attach_plugin(&host, "plugin", &plugins)?;
+        fs::write(built.join("lib/plugin.jar"), "two").unwrap();
+        fs::write(built.join("app/main.mjs"), "new").unwrap();
+        attach_app(&host, "plugin", &plugins)?;
+        let installed = plugins.join("plugin");
+        assert_eq!(
+            fs::read_to_string(installed.join("app/main.mjs")).unwrap(),
+            "new"
+        );
+        assert_eq!(
+            fs::read_to_string(installed.join("lib/plugin.jar")).unwrap(),
+            "one"
+        );
+        Ok(())
     }
 }
