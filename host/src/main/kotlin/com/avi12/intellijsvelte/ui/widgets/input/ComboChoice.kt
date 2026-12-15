@@ -31,10 +31,13 @@ internal class ComboChoice(
   }
 }
 
-/** The IDE's own list row: the icon, the text, and the separator that titles a group. */
+/**
+ * The IDE's own list row: the icon, the text, and the separator that titles a group. An empty combo box paints its
+ * current value as null, so a row may have none.
+ */
 internal fun comboChoiceRenderer() =
-  listCellRenderer<ComboChoice> {
-    val choice = value
+  listCellRenderer<ComboChoice?> {
+    val choice = value ?: return@listCellRenderer
     choice.icon?.let { icon(it) }
     text(choice.toString())
     choice.heading?.let { heading -> separator { text = heading } }
