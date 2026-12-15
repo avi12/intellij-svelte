@@ -49,6 +49,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libudev-dev libasound2-dev pkg-config
       - run: bun install --frozen-lockfile
       - run: bun run build
+      # gen:web-types reads the CSS catalog through the runtime addon; the other crates lint without a release build
+      - run: cargo build --release -p runtime-addon
       # Its steps (type check, lint rules with clippy and the Kotlin checks, fallow, the generated files) run side by side
       - run: bun run lint
 
