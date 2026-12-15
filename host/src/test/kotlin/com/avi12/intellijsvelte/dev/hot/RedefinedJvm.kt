@@ -5,6 +5,7 @@ import java.io.IOException
 import java.lang.instrument.ClassDefinition
 import java.lang.instrument.Instrumentation
 import java.lang.management.ManagementFactory
+import java.net.URI
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.jar.Attributes
@@ -21,6 +22,19 @@ import kotlin.io.path.writeText
 private const val CLASS_SUFFIX = ".class"
 private const val ATTACH_ATTEMPTS = 3
 private const val WAKE_LINE = "wake "
+
+/** Where the classes the test sources extend from were loaded: the tests' own folder, as built or as rewritten. */
+private val sourcesClassPath by lazy {
+  // The platform's class loader gives no code source: the folder is where the class file sits, less its package
+  val entry = PlatformBase::class.java.name.replace('.', '/') + CLASS_SUFFIX
+  val found = checkNotNull(PlatformBase::class.java.classLoader.getResource(entry))
+  // The rewritten run loads it from the rewritten jar
+  val isPacked = found.protocol == "jar"
+  if (isPacked) {
+    return@lazy Path.of(URI(found.path.substringBefore("!/"))).toString()
+  }
+  generateSequence(Path.of(found.toURI())) { it.parent }.elementAt(entry.count { it == '/' } + 1).toString()
+}
 
 private fun classesIn(jar: Path): Map<String, ByteArray> =
   JarInputStream(jar.inputStream()).use { stream ->
@@ -108,8 +122,11 @@ internal class RedefinedJvm(
         file.writeText(text)
         file.toString()
       }
+    // Only the folder the sources extend from: javac would otherwise open every jar of the test's class path
     val compiled =
-      ToolProvider.getSystemJavaCompiler().run(null, null, null, "-d", output.toString(), *files.toTypedArray())
+      ToolProvider
+        .getSystemJavaCompiler()
+        .run(null, null, null, "-proc:none", "-cp", sourcesClassPath, "-d", output.toString(), *files.toTypedArray())
     check(compiled == 0) { "javac failed" }
     val jar = version.resolve("built.jar")
     JarOutputStream(jar.outputStream()).use { packed ->

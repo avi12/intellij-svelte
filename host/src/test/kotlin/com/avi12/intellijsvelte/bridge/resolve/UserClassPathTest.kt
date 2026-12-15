@@ -28,7 +28,11 @@ class UserClassPathTest {
     val out = Files.createDirectories(folder.resolve(word))
     val source = out.resolve("$CLASS_NAME.java")
     Files.writeString(source, "public class $CLASS_NAME { public static String greet() { return \"$word\"; } }")
-    val result = ToolProvider.getSystemJavaCompiler().run(null, null, null, "-d", out.toString(), source.toString())
+    // An empty class path: javac would otherwise open every jar of the test's own
+    val result =
+      ToolProvider
+        .getSystemJavaCompiler()
+        .run(null, null, null, "-proc:none", "-cp", out.toString(), "-d", out.toString(), source.toString())
     assertEquals(0, result)
     val target = out.resolve("user-code.jar")
     JarOutputStream(Files.newOutputStream(target)).use { stream ->
