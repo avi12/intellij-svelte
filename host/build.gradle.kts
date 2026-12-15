@@ -199,16 +199,16 @@ if (!isDevelopmentRun) {
 }
 
 // The tests run twice: against the classes as built, then against them as a development run rewrites them
-// (`gradle/tests.gradle.kts` makes `rewrittenClasses`)
+// (`gradle/tests.gradle.kts` makes `rewriteTestedClasses`). The tests are found in the folders as built and loaded from
+// the rewritten jar, which comes first: unpacking it into a folder cost every run about 14 seconds
 intellijPlatformTesting.testIde.register("testRewritten") {
   task {
-    dependsOn("rewrittenClasses")
-    val classes = files(layout.buildDirectory.dir("rewritten/classes"))
-    testClassesDirs = classes
+    dependsOn("rewriteTestedClasses")
+    val rewritten = files(layout.buildDirectory.file("rewritten/rewritten.jar"))
+    val tested = sourceSets.test.get()
+    testClassesDirs = tested.output.classesDirs
     // Ahead of the classes as built, which stay for the resources beside them
-    classpath = classes + sourceSets.test.get().runtimeClasspath + classpath
-    // The rewritten folder holds the host's classes too, which are no tests
-    include("**/*Test.class")
+    classpath = rewritten + tested.runtimeClasspath + classpath
   }
 }
 

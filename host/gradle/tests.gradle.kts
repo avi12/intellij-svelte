@@ -24,25 +24,18 @@ val testedJar =
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
   }
 val rewrittenJar = layout.buildDirectory.file("rewritten/rewritten.jar")
-val rewriteTested =
-  tasks.register<Exec>("rewriteTestedClasses") {
-    dependsOn(testedJar)
-    val built =
-      layout.buildDirectory
-        .file("rewritten/tested-classes.jar")
-        .get()
-        .asFile
-    val rewritten = rewrittenJar.get().asFile
-    inputs.files(built, rewriter)
-    outputs.file(rewritten)
-    commandLine(rewriter.path, "--rewrite", "-", built.path, rewritten.path)
-  }
-val rewrittenClasses =
-  tasks.register<Sync>("rewrittenClasses") {
-    dependsOn(rewriteTested)
-    from(zipTree(rewrittenJar))
-    into(layout.buildDirectory.dir("rewritten/classes"))
-  }
+tasks.register<Exec>("rewriteTestedClasses") {
+  dependsOn(testedJar)
+  val built =
+    layout.buildDirectory
+      .file("rewritten/tested-classes.jar")
+      .get()
+      .asFile
+  val rewritten = rewrittenJar.get().asFile
+  inputs.files(built, rewriter)
+  outputs.file(rewritten)
+  commandLine(rewriter.path, "--rewrite", "-", built.path, rewritten.path)
+}
 // By name: made while `test` is, it would read `test` before the platform plugin is done with it
 tasks.named<Test>("test") {
   finalizedBy("testRewritten")
