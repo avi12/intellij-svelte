@@ -10,6 +10,7 @@ import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.util.ui.JBUI
 import javax.swing.JComponent
+import javax.swing.JViewport
 import javax.swing.SwingConstants
 
 /**
@@ -47,10 +48,12 @@ open class HostConfigurable(
     host.ensureStarted()
     shownBy = host
     // A scroll pane of the page's own: the dialog's does not follow a page whose height changes after it is shown
-    // A plain panel scrolls one pixel a wheel notch unless told a step, as the dialog's own pane is
+    // A plain panel scrolls one pixel a wheel notch unless told a step
     return JBScrollPane(view.component).apply {
       border = JBUI.Borders.empty()
       verticalScrollBar.unitIncrement = JBUI.scale(SCROLL_STEP)
+      // Copying what is shown on a scroll leaves stale copies of the app's transparent widgets
+      viewport.scrollMode = JViewport.SIMPLE_SCROLL_MODE
     }
   }
 
