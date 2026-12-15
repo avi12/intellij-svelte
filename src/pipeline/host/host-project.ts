@@ -68,8 +68,10 @@ export function runGradle({
   const javaHome = gradleJavaHome({ ideHome });
   const { promise, resolve, reject } = Promise.withResolvers<undefined>();
   // The wrapper is a batch file on Windows, which only a shell can start; the quotes keep a path with spaces whole.
+  // Elsewhere through `sh`, since a wrapper copied out of a package may have lost its executable bit.
+  const wrapper = `"${path.join(hostDirectory, GRADLE_WRAPPER)}"`;
   const gradle = spawn(
-    `"${path.join(hostDirectory, GRADLE_WRAPPER)}"`,
+    process.platform === NodePlatform.WINDOWS ? wrapper : `sh ${wrapper}`,
     [task, ...taskArguments, ...priorityFlags(), ...flags],
     {
       cwd: hostDirectory,
