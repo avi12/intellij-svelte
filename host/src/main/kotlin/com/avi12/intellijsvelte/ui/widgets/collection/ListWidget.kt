@@ -27,7 +27,6 @@ import java.awt.event.MouseEvent
 import javax.swing.AbstractListModel
 import javax.swing.JComponent
 import javax.swing.JList
-import javax.swing.JViewport
 import javax.swing.KeyStroke
 import javax.swing.ListCellRenderer
 import javax.swing.ListSelectionModel
@@ -76,8 +75,6 @@ internal class ListWidget(
       )
 
   init {
-    // Copying the shown rows on a scroll paints stale rows over what is above when this pane sits in another one
-    pane.viewport.scrollMode = JViewport.SIMPLE_SCROLL_MODE
     list.selectionMode = ListSelectionModel.SINGLE_SELECTION
     list.cellRenderer = RowRenderer(list.cellRenderer)
     list.addListSelectionListener { event ->
