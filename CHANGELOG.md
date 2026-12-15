@@ -6,6 +6,13 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `build`, `zip`, `sign` and `submit` work with no IDE installed (a CI runner): when no IDE is given with `--ide` or
+  `INTELLIJ_SVELTE_IDE_HOME` and none is installed, the pinned WebStorm is downloaded into `~/.intellij-svelte/ides`
+  (`INTELLIJ_SVELTE_IDE_CACHE` moves it), its SHA-256 checked against the one JetBrains publishes. Set
+  `INTELLIJ_SVELTE_IDE_DISCOVERY=off` to skip the installed IDEs. macOS has no fetch: its IDE only ships as a disk image
+
 ### Security
 
 - The `vite` peer range is `^8.4.2` (was `8.x`), so no version open to CVE-2026-140097 (remote code execution through the `__vite-browser-external` virtual module, fixed in 8.3.7) satisfies it
