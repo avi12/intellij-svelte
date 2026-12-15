@@ -37,6 +37,9 @@ class GradleError extends Error {
 }
 
 /** A run that gave up priority asks the same of Gradle's daemon, which would not inherit it from a daemon already up. */
+/** `JAVA_HOME`, and the `JAVA_HOME_21_X64` kind a CI runner sets for each Java it has. */
+const JAVA_HOME_PATTERN = /^JAVA_HOME(?:_\d+_[A-Z\d]+)?$/;
+
 function priorityFlags() {
   const isBelowNormal = getPriority() > constants.priority.PRIORITY_NORMAL;
   return isBelowNormal ? ["--priority=low"] : [];
@@ -65,6 +68,13 @@ export function runGradle({
   ideHome: string | undefined;
 }) {
   const flags = Object.entries(properties).map(([name, value]) => `"-P${name}=${value}"`);
+  // JAVA_HOME is set to the IDE's Java below, so the shell's own Javas (a CI runner's JAVA_HOME_21_X64) are handed to
+  // Gradle as installations it may pick a toolchain or the daemon's Java 21 from.
+  const shellJavas = Object.entries(process.env)
+    .filter(([name, value]) => JAVA_HOME_PATTERN.test(name) && value !== undefined && value !== "")
+    .map(([, value]) => value);
+  const installations =
+    shellJavas.length === 0 ? [] : [`"-Porg.gradle.java.installations.paths=${shellJavas.join(",")}"`];
   const javaHome = gradleJavaHome({ ideHome });
   const { promise, resolve, reject } = Promise.withResolvers<undefined>();
   // The wrapper is a batch file on Windows, which only a shell can start; the quotes keep a path with spaces whole.
@@ -72,7 +82,7 @@ export function runGradle({
   const wrapper = `"${path.join(hostDirectory, GRADLE_WRAPPER)}"`;
   const gradle = spawn(
     process.platform === NodePlatform.WINDOWS ? wrapper : `sh ${wrapper}`,
-    [task, ...taskArguments, ...priorityFlags(), ...flags],
+    [task, ...taskArguments, ...priorityFlags(), ...installations, ...flags],
     {
       cwd: hostDirectory,
       env:
