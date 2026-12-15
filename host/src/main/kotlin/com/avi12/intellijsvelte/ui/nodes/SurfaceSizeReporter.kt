@@ -5,8 +5,10 @@ import com.avi12.intellijsvelte.json.jsonObject
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.ui.UiNode
 import com.intellij.ui.scale.JBUIScale
+import java.awt.Dimension
 import java.awt.event.ComponentAdapter
 import java.awt.event.ComponentEvent
+import javax.swing.JViewport
 import kotlin.math.roundToInt
 
 internal const val RESIZE_EVENT = "resize"
@@ -27,16 +29,19 @@ internal class SurfaceSizeReporter(
     if (!watched.add(node.id)) {
       return
     }
-    node.component.addComponentListener(
+    val listener =
       object : ComponentAdapter() {
         override fun componentResized(event: ComponentEvent) = report(node)
       }
-    )
+    node.component.addComponentListener(listener)
+    // A page the IDE scrolls (a Settings page) grows with what is in it: its viewport is the window it is seen in
+    scrolledIn(node)?.addComponentListener(listener)
     report(node)
   }
 
   private fun report(node: UiNode) {
-    val size = node.component.size
+    val own = node.component.size
+    val size = scrolledIn(node)?.extentSize?.let { Dimension(own.width, it.height) } ?: own
     val isUnsized = size.width == 0 && size.height == 0
     if (isUnsized) {
       return
@@ -50,5 +55,17 @@ internal class SurfaceSizeReporter(
         HEIGHT to (size.height / scale).roundToInt().toJson()
       )
     )
+  }
+
+  /** The viewport a surface's root is scrolled in: its parent is the surface's panel, and that panel the view. */
+  private fun scrolledIn(node: UiNode): JViewport? =
+    generateSequence(node.component.parent) { it.parent }
+      .take(SURFACE_DEPTH)
+      .filterIsInstance<JViewport>()
+      .firstOrNull()
+
+  private companion object {
+    /** The root, the surface's panel, then the viewport that holds the panel. */
+    const val SURFACE_DEPTH = 2
   }
 }
