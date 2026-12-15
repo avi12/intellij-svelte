@@ -1,6 +1,7 @@
 //! What the build finds on the developer's machine: the IDE to build against, its user folders, the
 //! test IDE, the VM options it starts with, and the Java that Gradle runs on.
 
+mod ide_fetch;
 mod ide_home;
 mod ide_plugins;
 mod java_home;

@@ -7,6 +7,7 @@ use std::path::Path;
 use rayon::prelude::*;
 use serde::{Deserialize, Deserializer, Serialize};
 
+use crate::environment::ide_fetch::{is_discovery_on, pinned_fetch, Fetch};
 use crate::environment::machine::{Machine, Platform};
 use crate::error::{from_json, to_json, Error, Result};
 use crate::javascript::path::{join, resolve};
@@ -220,13 +221,16 @@ fn given_ide(given: &str, variable: &str) -> Result<FoundIde> {
     })
 }
 
-/// The best IDE of the install roots.
-fn installed_ide(roots: &InstallRoots, variable: &str) -> Result<FoundIde> {
-    pick_ide(find_ides(roots)).ok_or_else(|| {
-        Error::Build(format!(
-            "No JetBrains IDE found in the usual places: install WebStorm or IntelliJ IDEA, or pass its folder with --ide <folder> or set {variable}"
-        ))
-    })
+/// What no IDE found says, naming every way to give one.
+fn not_found(variable: &str, is_discovery_on: bool) -> Error {
+    let why = if is_discovery_on {
+        "No JetBrains IDE found in the usual places"
+    } else {
+        "No JetBrains IDE given (discovery of installed IDEs is off)"
+    };
+    Error::Build(format!(
+        "{why}: install WebStorm or IntelliJ IDEA, or pass its folder with --ide <folder> or set {variable}"
+    ))
 }
 
 #[derive(Debug, Deserialize)]
@@ -236,25 +240,57 @@ struct Request {
     /// The environment variable that names the IDE's folder.
     variable: String,
     machine: Machine,
+    /// The CPU architecture, as Node names it, which picks the IDE build to fetch.
+    #[serde(default)]
+    arch: String,
+    /// Whether an IDE that is neither given nor installed may be fetched.
+    #[serde(default)]
+    can_fetch: bool,
 }
 
-/// `{ flag?, variable, machine }` to `{ home, name, buildNumber }`: `--ide`, then `variable` and
-/// `WEBSTORM_HOME`, then the best IDE installed in the usual places.
+/// What the lookup came to: an IDE to use, or one to fetch first.
+#[derive(Debug, Serialize)]
+#[serde(untagged)]
+enum Resolved {
+    Found(FoundIde),
+    Fetch { fetch: Fetch },
+}
+
+/// `{ flag?, variable, machine, arch?, canFetch? }` to `{ home, name, buildNumber }` or `{ fetch }`:
+/// `--ide`, then `variable` and `WEBSTORM_HOME`, then the best IDE installed in the usual places
+/// (unless discovery is off), then the pinned IDE in the cache, then, when allowed, that IDE to
+/// fetch.
 pub fn resolve_ide_home_json(input: &str) -> Result<String> {
     let Request {
         flag,
         variable,
         machine,
+        arch,
+        can_fetch,
     } = from_json(input)?;
     let given = flag
         .as_deref()
         .or_else(|| machine.variable(&variable))
         .or_else(|| machine.variable(FALLBACK_VARIABLE));
-    let ide = match given {
-        Some(folder) => given_ide(folder, &variable)?,
-        None => installed_ide(&install_roots(&machine), &variable)?,
+    if let Some(folder) = given {
+        return to_json(&Resolved::Found(given_ide(folder, &variable)?));
+    }
+    let is_discovery = is_discovery_on(&machine);
+    if is_discovery {
+        if let Some(ide) = pick_ide(find_ides(&install_roots(&machine))) {
+            return to_json(&Resolved::Found(ide));
+        }
+    }
+    let Some(fetch) = pinned_fetch(&machine, &arch) else {
+        return Err(not_found(&variable, is_discovery));
     };
-    to_json(&ide)
+    if let Some(ide) = read_ide(fetch.folder.clone()) {
+        return to_json(&Resolved::Found(ide));
+    }
+    if can_fetch {
+        return to_json(&Resolved::Fetch { fetch });
+    }
+    Err(not_found(&variable, is_discovery))
 }
 
 #[cfg(test)]
@@ -264,7 +300,7 @@ mod tests {
     use serde_json::json;
 
     use crate::environment::ide_home::{
-        find_ides, installed_ide, pick_ide, resolve_ide_home_json, FoundIde, InstallRoots,
+        find_ides, not_found, pick_ide, resolve_ide_home_json, FoundIde, InstallRoots,
     };
     use crate::javascript::path::join;
 
@@ -330,11 +366,34 @@ mod tests {
 
     #[test]
     fn nothing_installed_fails_naming_the_flag_and_the_variable() {
-        let roots = InstallRoots {
-            flat: Vec::new(),
-            toolbox: Vec::new(),
-        };
-        let refused = installed_ide(&roots, VARIABLE).unwrap_err().to_string();
+        let refused = not_found(VARIABLE, true).to_string();
         assert!(refused.contains("--ide <folder> or set INTELLIJ_SVELTE_IDE_HOME"));
+        assert!(not_found(VARIABLE, false).to_string().contains("discovery"));
+    }
+
+    fn resolve_none(env: &serde_json::Value, can_fetch: bool) -> crate::error::Result<String> {
+        let machine = json!({ "platform": "win32", "home": "home", "env": env });
+        let input = json!({
+            "variable": VARIABLE, "machine": machine, "arch": "x64", "canFetch": can_fetch
+        });
+        resolve_ide_home_json(&input.to_string())
+    }
+
+    #[test]
+    fn nothing_found_asks_for_the_fetch_only_when_allowed() {
+        let off = json!({ "INTELLIJ_SVELTE_IDE_DISCOVERY": "off", "INTELLIJ_SVELTE_IDE_CACHE": "nowhere" });
+        assert!(resolve_none(&off, true).unwrap().contains("\"fetch\""));
+        assert!(resolve_none(&off, false).is_err());
+    }
+
+    #[test]
+    fn a_cached_ide_is_found_without_a_fetch() {
+        let folder = tempfile::tempdir().unwrap();
+        let root = folder.path().to_str().unwrap();
+        install_ide(&join(&[root, "WebStorm-2026.3.1"]), "WebStorm", "263.9");
+        let env =
+            json!({ "INTELLIJ_SVELTE_IDE_DISCOVERY": "off", "INTELLIJ_SVELTE_IDE_CACHE": root });
+        let found = resolve_none(&env, true).unwrap();
+        assert!(found.contains("\"buildNumber\":\"263.9\""));
     }
 }
