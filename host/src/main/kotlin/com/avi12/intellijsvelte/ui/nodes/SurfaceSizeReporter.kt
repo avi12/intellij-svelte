@@ -8,6 +8,9 @@ import com.intellij.ui.scale.JBUIScale
 import java.awt.Dimension
 import java.awt.event.ComponentAdapter
 import java.awt.event.ComponentEvent
+import java.awt.event.ComponentListener
+import java.awt.event.HierarchyEvent
+import java.awt.event.HierarchyListener
 import javax.swing.JViewport
 import kotlin.math.roundToInt
 
@@ -34,9 +37,40 @@ internal class SurfaceSizeReporter(
         override fun componentResized(event: ComponentEvent) = report(node)
       }
     node.component.addComponentListener(listener)
-    // A page the IDE scrolls (a Settings page) grows with what is in it: its viewport is the window it is seen in
-    scrolledIn(node)?.addComponentListener(listener)
+    // A page the IDE scrolls (a Settings page) grows with what is in it: its viewport is the window it is seen in.
+    // The root is made before it is shown, so the viewport is followed from whenever the root moves into one
+    val follower = ViewportFollower(node, listener)
+    node.component.addHierarchyListener(follower)
+    follower.follow()
     report(node)
+  }
+
+  /** Keeps [listener] on the viewport the node is shown in, moving it as the node moves. */
+  private inner class ViewportFollower(
+    private val node: UiNode,
+    private val listener: ComponentListener
+  ) : HierarchyListener {
+    private var viewport: JViewport? = null
+
+    override fun hierarchyChanged(event: HierarchyEvent) {
+      val isMoved = event.changeFlags and HierarchyEvent.PARENT_CHANGED.toLong() != 0L
+      if (!isMoved) {
+        return
+      }
+      follow()
+    }
+
+    fun follow() {
+      val current = scrolledIn(node)
+      val isSame = current === viewport
+      if (isSame) {
+        return
+      }
+      viewport?.removeComponentListener(listener)
+      current?.addComponentListener(listener)
+      viewport = current
+      report(node)
+    }
   }
 
   private fun report(node: UiNode) {
