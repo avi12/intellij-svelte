@@ -13,10 +13,29 @@ export interface StylesheetSource {
   readonly scope: string | undefined;
 }
 
-const sources = new Map<string, StylesheetSource>();
-const listeners = new Set<() => void>();
-// What stops watching the files a stylesheet's `url()` names, by stylesheet.
-const watched = new Map<string, () => void>();
+/** The registry's state, one per process. */
+interface Registry {
+  readonly sources: Map<string, StylesheetSource>;
+  readonly listeners: Set<() => void>;
+  /** What stops watching the files a stylesheet's `url()` names, by stylesheet. */
+  readonly watched: Map<string, () => void>;
+}
+
+declare global {
+  /** The stylesheet registry: kept on the process, not the module, as a dev run that moves to another copy of the
+   * framework (a linked checkout) loads this module again, and the plugin's sheets must reach the copy that draws. */
+  var intellijSvelteStylesheets: Registry | undefined;
+}
+
+/** The process's registry, made on first use. */
+function registry() {
+  globalThis.intellijSvelteStylesheets ??= {
+    sources: new Map(),
+    listeners: new Set(),
+    watched: new Map()
+  };
+  return globalThis.intellijSvelteStylesheets;
+}
 
 function watchAssets({ assets, onChange }: { assets: StylesheetAssets; onChange: () => void }) {
   const files = Object.values(assets);
@@ -63,22 +82,22 @@ export function registerStylesheet({
             css,
             assets
           });
-    sources.set(file, {
+    registry().sources.set(file, {
       css: saveFonts({
         css: inlined
       }),
       scope
     });
-    for (const listener of listeners) {
+    for (const listener of registry().listeners) {
       listener();
     }
   }
 
-  watched.get(file)?.();
-  watched.delete(file);
+  registry().watched.get(file)?.();
+  registry().watched.delete(file);
 
   if (assets !== undefined) {
-    watched.set(
+    registry().watched.set(
       file,
       watchAssets({
         assets,
@@ -97,7 +116,7 @@ export function registerStylesheet({
  *   for (const [file, { css, scope }] of stylesheetSources()) engine.setStylesheet(file, css, scope);
  */
 export function stylesheetSources() {
-  return sources;
+  return registry().sources;
 }
 
 /**
@@ -107,6 +126,6 @@ export function stylesheetSources() {
  * @returns What stops listening.
  */
 export function onStylesheetsChange(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  registry().listeners.add(listener);
+  return () => registry().listeners.delete(listener);
 }
