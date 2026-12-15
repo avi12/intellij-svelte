@@ -21,6 +21,11 @@ export const BUNDLE_DIRECTORY = "app";
 export const BUNDLE_FILE = "main.mjs";
 /** Beside it in a development run: what the host runs after the app's process ended, until an edit (`NodeProcess.kt`). */
 export const DEV_REVIVE_FILE = "revive.mjs";
+/**
+ * Beside it: written by an app that ended because `prepare` moved the run to another copy of the framework (a linked
+ * checkout), so the revive starts the app again at once instead of at the next edit.
+ */
+export const DEV_FRAMEWORK_MOVED_FILE = "framework-moved";
 
 /**
  * Beside the development entry: the manifest as the last `prepare` read it. The IDE reads a plugin's descriptor only

@@ -1,4 +1,4 @@
-import { watch } from "node:fs";
+import { existsSync, rmSync, watch } from "node:fs";
 
 /**
  * Ends this process, successfully, at the first change under one of `folders`: the host of a development run waits on
@@ -8,7 +8,23 @@ import { watch } from "node:fs";
  * @example
  *   waitForEdit({ folders: [root], ignored: ["node_modules", ".intellij-svelte"] });
  */
-export function waitForEdit({ folders, ignored }: { folders: readonly string[]; ignored: readonly string[] }) {
+export function waitForEdit({
+  folders,
+  ignored,
+  moved
+}: {
+  folders: readonly string[];
+  ignored: readonly string[];
+  moved?: string;
+}) {
+  // The app ended to run on another copy of the framework: no edit to wait for
+  if (moved !== undefined && existsSync(moved)) {
+    rmSync(moved, {
+      force: true
+    });
+    process.exit(0);
+  }
+
   const skipped = new Set(ignored);
   for (const folder of folders) {
     watch(folder, { recursive: true }, (_, file) => {

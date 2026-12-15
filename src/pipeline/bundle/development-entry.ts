@@ -3,7 +3,12 @@ import path from "node:path";
 
 import { ensureServerBinary } from "#src/dev/native/processes/binary.js";
 import { ensureAddonBuild } from "#src/native-addon/building/build.js";
-import { BUNDLE_FILE, DEV_MANIFEST_FILE, DEV_REVIVE_FILE } from "#src/pipeline/host/host-contract.js";
+import {
+  BUNDLE_FILE,
+  DEV_FRAMEWORK_MOVED_FILE,
+  DEV_MANIFEST_FILE,
+  DEV_REVIVE_FILE
+} from "#src/pipeline/host/host-contract.js";
 import { PROVIDER_KINDS } from "#src/pipeline/kinds/provider-kinds.js";
 import type { DevelopmentManifest } from "#src/web-apis/runtime/environment/plugin-info.js";
 
@@ -76,6 +81,7 @@ export function writeDevelopmentEntry({
   );
   const watched = JSON.stringify({
     folders: [path.resolve(root)],
+    moved: path.join(outDir, DEV_FRAMEWORK_MOVED_FILE),
     ignored: ["node_modules", ".git", "target", ...ignoredFolders]
   });
   writeFileSync(

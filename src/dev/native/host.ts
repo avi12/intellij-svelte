@@ -1,3 +1,4 @@
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { z } from "zod";
@@ -15,6 +16,7 @@ import { installAddon } from "#src/native-addon/current.js";
 import { RUNTIME_ADDON } from "#src/native-addon/load.js";
 import { bundlerResolve } from "#src/pipeline/bundle/aliases.js";
 import {
+  DEV_FRAMEWORK_MOVED_FILE,
   DEV_HELD_FILE,
   DEV_MANIFEST_ENV,
   DEV_MANIFEST_FILE,
@@ -32,6 +34,7 @@ import { type Server, superviseServer } from "./processes/server-process.ts";
 import type { RuntimeMessage } from "./protocol.ts";
 import { connectRuntime } from "./runtime.ts";
 import { watchAssets } from "./watch/asset-watch.ts";
+import { watchFrameworkMove } from "./watch/framework-move.ts";
 import { watchDevicesAddonOnUse, watchGpuAddonOnUse } from "./watch/optional-addons.ts";
 
 // This file is dist/dev/native/host.js: the folder of the framework's own modules, which a contributor rebuilds
@@ -155,7 +158,19 @@ export async function startDevelopmentServer({
       process.exit(1);
     }
   });
+  const outDir = path.dirname(entryFile);
+  const frameworkMoves = watchFrameworkMove({
+    folder: outDir,
+    runtimeModule: new URL("boot.js", import.meta.url).href,
+    onMove() {
+      // The host starts the app again on the new copy at once (`waitForEdit`), keeping what is on show meanwhile
+      console.error("[hot] the run moved to another copy of the framework: the app starts again on it");
+      writeFileSync(path.join(outDir, DEV_FRAMEWORK_MOVED_FILE), "");
+      process.exit(0);
+    }
+  });
   void closing.promise.then(() => {
+    frameworkMoves.close();
     session.running?.stop();
     addonWatch?.close();
     devicesWatch.close();
