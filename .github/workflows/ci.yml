@@ -12,6 +12,12 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# CI checks the code, it ships nothing: the release profile's fat LTO and single codegen unit (for the shipped
+# binaries, built by native-addons.yml and publish.yml) cost each job about 8 minutes here
+env:
+  CARGO_PROFILE_RELEASE_LTO: "off"
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+
 jobs:
   verify:
     name: Verify (${{ matrix.os }})
@@ -33,6 +39,8 @@ jobs:
           java-version: 21
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: ci
       - name: Linux system libraries for the device addon and a software Vulkan adapter
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libudev-dev libasound2-dev pkg-config mesa-vulkan-drivers libvulkan1
@@ -68,6 +76,8 @@ jobs:
           java-version: 21
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: ci
       - name: Linux system libraries for the device addon
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libudev-dev libasound2-dev pkg-config
