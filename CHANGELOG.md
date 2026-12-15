@@ -6,12 +6,20 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.0.3]
+
 ### Added
 
 - `build`, `zip`, `sign` and `submit` work with no IDE installed (a CI runner): when no IDE is given with `--ide` or
   `INTELLIJ_SVELTE_IDE_HOME` and none is installed, the pinned WebStorm is downloaded into `~/.intellij-svelte/ides`
   (`INTELLIJ_SVELTE_IDE_CACHE` moves it), its SHA-256 checked against the one JetBrains publishes. Set
   `INTELLIJ_SVELTE_IDE_DISCOVERY=off` to skip the installed IDEs. macOS has no fetch: its IDE only ships as a disk image
+
+### Changed
+
+- The CLI's options are declared once: `parseArgs` and `--help` read the same table
+- Off Windows the Gradle wrapper runs through `sh`; a missing JDK toolchain is fetched through Foojay, and the shell's
+  own Javas (`JAVA_HOME`, `JAVA_HOME_21_X64`) are handed to Gradle
 
 ### Security
 
@@ -44,6 +52,7 @@ Initial release.
 - `intellij-svelte init`, `dev`, `zip` and `problems` commands, plus an agent-readable `API.md`
 - Showcase and small example plugins under `examples/`
 
-[Unreleased]: https://github.com/avi12/intellij-svelte/compare/v0.0.2...HEAD
+[Unreleased]: https://github.com/avi12/intellij-svelte/compare/v0.0.3...HEAD
+[0.0.3]: https://github.com/avi12/intellij-svelte/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/avi12/intellij-svelte/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/avi12/intellij-svelte/releases/tag/v0.0.1

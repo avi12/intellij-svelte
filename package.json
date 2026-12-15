@@ -1,6 +1,6 @@
 {
   "name": "intellij-svelte",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Svelte 5 UI for IntelliJ Platform plugins: write the plugin's panels, dialogs and actions in Svelte and TypeScript, rendered as native Swing components, with no Kotlin to write",
   "keywords": [
     "intellij",
