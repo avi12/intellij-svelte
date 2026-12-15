@@ -131,7 +131,9 @@ object HotOverrides {
     val platform =
       declaring(root, gained.name, parameters)
         ?: error("no supertype of ${root.name} declares ${gained.name}")
-    val body = MethodHandles.lookup().findStatic(side, "call", type)
+    // Looked up from the side class itself: from this class, the JVM would tie this loader's view of the plugin's class to
+    // the first loader that defined it, and refuse every later one (a new class loader, a test's next JVM double)
+    val body = MethodHandles.privateLookupIn(side, MethodHandles.lookup()).findStatic(side, "call", type)
     // The platform's method names its own class as the receiver
     val adapted = body.asType(type.changeParameterType(0, platform.declaringClass))
     val key = keyOf(gained.name, gained.descriptor)
