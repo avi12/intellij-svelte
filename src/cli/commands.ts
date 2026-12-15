@@ -11,7 +11,7 @@ import { withBuildLock } from "#src/dev/reload/build-lock.js";
 import { runMetadataCommand } from "#src/metadata/command.js";
 import { IDE_HOME_VARIABLE, ideBuild, loadCachedModel } from "#src/metadata/loader.js";
 import { fetchBinaries } from "#src/native-addon/building/prebuilt.js";
-import { resolveIdeHome, tryResolveIdeHome } from "#src/pipeline/environment/ide-home.js";
+import { obtainIdeHome, tryResolveIdeHome } from "#src/pipeline/environment/ide-home.js";
 import { startWithHotswapAgent, userPluginsFolder } from "#src/pipeline/environment/ide-plugins.js";
 import { testIdeFolder } from "#src/pipeline/environment/test-ide.js";
 import {
@@ -147,8 +147,8 @@ export async function runCommand({ values, positionals }: Arguments) {
     return;
   }
 
-  // Building and running need an IDE: --ide, the variable, or the best one installed. A prepare may go without.
-  const ide = name === Command.PREPARE ? tryResolveIdeHome(values.ide) : resolveIdeHome({ flag: values.ide });
+  // Building and running need an IDE: --ide, the variable, the best one installed, or else the pinned one fetched. A prepare may go without.
+  const ide = name === Command.PREPARE ? tryResolveIdeHome(values.ide) : await obtainIdeHome({ flag: values.ide });
   if (ide !== undefined) {
     // Extension entrypoints are checked against this IDE's metadata model, which reads the variable.
     process.env[IDE_HOME_VARIABLE] = ide.home;
