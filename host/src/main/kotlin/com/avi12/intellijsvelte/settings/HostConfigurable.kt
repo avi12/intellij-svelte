@@ -47,7 +47,11 @@ open class HostConfigurable(
     host.ensureStarted()
     shownBy = host
     // A scroll pane of the page's own: the dialog's does not follow a page whose height changes after it is shown
-    return JBScrollPane(view.component).apply { border = JBUI.Borders.empty() }
+    // A plain panel scrolls one pixel a wheel notch unless told a step, as the dialog's own pane is
+    return JBScrollPane(view.component).apply {
+      border = JBUI.Borders.empty()
+      verticalScrollBar.unitIncrement = JBUI.scale(SCROLL_STEP)
+    }
   }
 
   override fun isModified(): Boolean = hasApplyButton && service<PendingSettings>().isModified
@@ -74,5 +78,8 @@ open class HostConfigurable(
 
   private companion object {
     const val NO_PROJECT_TEXT = "Open a project to change these settings"
+
+    /** How far one wheel notch scrolls a page, in unscaled pixels: about a line of text. */
+    const val SCROLL_STEP = 16
   }
 }
