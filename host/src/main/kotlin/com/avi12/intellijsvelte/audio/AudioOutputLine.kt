@@ -37,6 +37,10 @@ internal class AudioOutputLine private constructor(
   private val queue = LinkedBlockingQueue<QueuedChunk>()
   private val generation = AtomicInteger()
   private val isPaused = AtomicBoolean()
+
+  // Started again only once new sound is in it: a line started empty replays what its buffer last held
+  private val isStartPending = AtomicBoolean()
+
   private val writtenFrames = AtomicLong()
   private val flushedAtFrame = AtomicLong()
   private val isClosed = AtomicBoolean()
@@ -65,20 +69,24 @@ internal class AudioOutputLine private constructor(
     // A running line keeps what it holds and lets a blocked write finish: stopped, the flush drops both
     line.stop()
     line.flush()
-    if (!isPaused.get()) {
-      line.start()
-    }
+    isStartPending.set(!isPaused.get())
     flushedAtFrame.set(line.longFramePosition)
     writtenFrames.set(0)
   }
 
   fun pause() {
     isPaused.set(true)
+    isStartPending.set(false)
     line.stop()
   }
 
   fun resume() {
     isPaused.set(false)
+    val isEmpty = line.available() >= line.bufferSize
+    if (isEmpty) {
+      isStartPending.set(true)
+      return
+    }
     line.start()
   }
 
@@ -113,7 +121,24 @@ internal class AudioOutputLine private constructor(
       return isLeft && isCurrent && !isClosed.get()
     }
     while (shouldWrite()) {
-      offset += line.write(chunk.pcm, offset, chunk.pcm.size - offset)
+      offset += line.write(chunk.pcm, offset, writableBytes(chunk.pcm.size - offset))
+      startIfPending()
+    }
+  }
+
+  // A stopped line takes only what fits, so a write before the start never blocks
+  private fun writableBytes(remaining: Int): Int {
+    if (!isStartPending.get()) {
+      return remaining
+    }
+    val fits = line.available() / frameBytes * frameBytes
+    return minOf(remaining, fits)
+  }
+
+  private fun startIfPending() {
+    val isStarting = isStartPending.compareAndSet(true, false) && !isPaused.get()
+    if (isStarting) {
+      line.start()
     }
   }
 
