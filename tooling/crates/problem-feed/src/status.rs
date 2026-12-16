@@ -7,6 +7,7 @@
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde::{Deserialize, Serialize};
 
@@ -123,14 +124,23 @@ pub fn read_status(root: &Path) -> Option<Status> {
     serde_json::from_str(&text).ok()
 }
 
+/// Counts this process's writes, so each has a temporary file of its own.
+static WRITES: AtomicU64 = AtomicU64::new(0);
+
 /// Writes whole, so a reader never sees half of it.
 pub(crate) fn replace(file: &Path, text: &str) -> io::Result<()> {
     if let Some(folder) = file.parent() {
         fs::create_dir_all(folder)?;
     }
-    let pending = file.with_extension("json.tmp");
+    // Each writer has a name of its own: several processes write one status, and a shared name lets
+    // one rename the file another has just written
+    let pending = file.with_extension(format!(
+        "{}.{}.tmp",
+        std::process::id(),
+        WRITES.fetch_add(1, Ordering::Relaxed)
+    ));
     fs::write(&pending, text)?;
-    fs::rename(&pending, file)
+    fs::rename(&pending, file).inspect_err(|_| drop(fs::remove_file(&pending)))
 }
 
 fn plugin_name(root: &Path) -> String {
