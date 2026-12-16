@@ -9,6 +9,9 @@ import { CargoLayout, WORKSPACE } from "./binary.ts";
 import { copiesFolder, runningCopy } from "./running-copy.ts";
 
 const QUIET_MILLISECONDS = 500;
+/** The first wait before a program that ended on its own is started again; it doubles up to the longest. */
+const FIRST_REVIVE_MILLISECONDS = 1000;
+const LONGEST_REVIVE_MILLISECONDS = 30_000;
 
 function stampOf(file: string) {
   return existsSync(file) ? statSync(file).mtimeMs : 0;
@@ -61,6 +64,7 @@ export function superviseBinary<Program extends ChildProcess>({
   /** Asks a program to end. */
   retire: (program: Program) => void;
   onReplaced?: (program: Program) => void;
+  /** The program ended on its own; a replacement that takes over from it starts after a wait. */
   onExit: (code: number | null) => void;
   isWatched: boolean;
   workspace?: string;
@@ -69,6 +73,29 @@ export function superviseBinary<Program extends ChildProcess>({
   const copies = copiesFolder(binary);
   let builtStamp = stampOf(binary);
   let isStopped = false;
+  let reviveWait = FIRST_REVIVE_MILLISECONDS;
+  let reviveTimer: NodeJS.Timeout | undefined;
+
+  // A program that ends on its own is started again in its place, taking over from it: the run, and the requests and
+  // sockets the app has open, go on
+  function endedOnItsOwn(code: number | null) {
+    onExit(code);
+
+    if (isStopped) {
+      return;
+    }
+
+    reviveTimer = setTimeout(() => {
+      if (isStopped) {
+        return;
+      }
+
+      running = run(true);
+      onReplaced(running);
+      console.error(`[hot] ${name} started again`);
+    }, reviveWait);
+    reviveWait = Math.min(reviveWait * 2, LONGEST_REVIVE_MILLISECONDS);
+  }
 
   function run(isReplacement: boolean) {
     const copy = runningCopy(binary);
@@ -77,7 +104,7 @@ export function superviseBinary<Program extends ChildProcess>({
       isReplacement
     });
     program.on("error", error => console.error(`${name} did not start: ${error.message}`));
-    program.on("exit", onExit);
+    program.on("exit", endedOnItsOwn);
     program.on("close", () => rmSync(copy, { force: true }));
     return program;
   }
@@ -98,7 +125,7 @@ export function superviseBinary<Program extends ChildProcess>({
   const first = running;
 
   function end(program: Program) {
-    program.removeListener("exit", onExit);
+    program.removeListener("exit", endedOnItsOwn);
     retire(program);
   }
 
@@ -119,6 +146,7 @@ export function superviseBinary<Program extends ChildProcess>({
     }
 
     builtStamp = stamp;
+    reviveWait = FIRST_REVIVE_MILLISECONDS;
     end(running);
     running = run(true);
     onReplaced(running);
@@ -145,6 +173,7 @@ export function superviseBinary<Program extends ChildProcess>({
       isStopped = true;
       watcher?.close();
       clearTimeout(timer);
+      clearTimeout(reviveTimer);
       end(running);
     }
   };

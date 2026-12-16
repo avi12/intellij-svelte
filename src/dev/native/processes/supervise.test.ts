@@ -51,3 +51,30 @@ test("an edit of a crate starts a new program and ends the one that runs", async
   assert.deepEqual(events, ["start", "start replacement", "exit"]);
   programs.stop();
 });
+
+test("a program that ends on its own is started again in its place, taking over", async () => {
+  const workspace = mkdtempSync(path.join(tmpdir(), "supervise-"));
+  const binary = path.join(workspace, "target", "release", "program");
+  mkdirSync(path.dirname(binary), { recursive: true });
+  writeFileSync(binary, "");
+
+  const events: string[] = [];
+  const replaced = Promise.withResolvers<undefined>();
+  const programs = superviseBinary({
+    name: "program",
+    binary,
+    start({ isReplacement }) {
+      events.push(isReplacement ? "start replacement" : "start");
+      const script = isReplacement ? WAIT_FOR_INPUT_END : "process.exit(3)";
+      return spawn(process.execPath, ["-e", script], { stdio: ["pipe", "ignore", "ignore"] });
+    },
+    retire: program => program.stdin?.end(),
+    onReplaced: () => replaced.resolve(undefined),
+    onExit: code => events.push(`ended on its own (${code})`),
+    isWatched: false,
+    workspace
+  });
+  await replaced.promise;
+  assert.deepEqual(events, ["start", "ended on its own (3)", "start replacement"]);
+  programs.stop();
+});

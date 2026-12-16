@@ -153,9 +153,8 @@ export async function startDevelopmentServer({
     isWatched: !FRAMEWORK_DIST.split(path.sep).includes("node_modules"),
     onReplaced: server => connected.runtime?.adopt(linkTo(server)),
     onExit(code) {
-      // Nothing watches the sources any more: ending lets the host start the app afresh at the next edit
-      console.error(`svelte-hot stopped (exit ${code}): the app starts again at the next edit`);
-      process.exit(1);
+      // A new one is started that takes over the running modules: the app, its requests and sockets go on
+      console.error(`svelte-hot stopped (exit ${code}): starting another that takes over`);
     }
   });
   const outDir = path.dirname(entryFile);
