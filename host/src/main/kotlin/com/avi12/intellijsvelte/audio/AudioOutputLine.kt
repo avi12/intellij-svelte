@@ -122,7 +122,11 @@ internal class AudioOutputLine private constructor(
     }
     while (shouldWrite()) {
       offset += line.write(chunk.pcm, offset, writableBytes(chunk.pcm.size - offset))
-      startIfPending()
+      // A flush during the write has dropped what it wrote: starting then would play the stale buffer
+      val isStillCurrent = chunk.generation == generation.get()
+      if (isStillCurrent) {
+        startIfPending()
+      }
     }
   }
 
