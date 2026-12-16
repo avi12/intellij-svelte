@@ -18,6 +18,8 @@ interface Session {
   readonly releases: Set<() => void>;
   /** The scope the code that runs now belongs to, followed through its awaits and callbacks. */
   readonly scopes: AsyncLocalStorage<Scope>;
+  /** Set while `dev` stops a run for the next one; a session an older framework opened has none. */
+  isHandingOver?: boolean;
 }
 
 declare global {
@@ -146,4 +148,31 @@ export function startSession(context: PluginFeatureContext) {
     releaseAll(releases);
     session.running = null;
   };
+}
+
+/**
+ * Stops a run that the next run of the same process takes over from (`dev` after an edit of the framework): what is
+ * still in flight as it stops, such as a clip that plays, finishes instead of being cut off.
+ *
+ * @param stop - What stops the run.
+ * @example
+ *   handOverRun(() => running.stop());
+ */
+export function handOverRun(stop: () => void) {
+  session.isHandingOver = true;
+  try {
+    stop();
+  } finally {
+    session.isHandingOver = false;
+  }
+}
+
+/**
+ * Whether the run that stops now is handed over to the next one, so in-flight work it releases should finish first.
+ *
+ * @example
+ *   if (isHandingOverRun()) closeWhenEnded();
+ */
+export function isHandingOverRun() {
+  return session.isHandingOver === true;
 }

@@ -1,3 +1,6 @@
+import { IdeNotConnectedError } from "#src/ide/connection.js";
+import { isHandingOverRun } from "#src/ide/session.js";
+
 import { AudioOutput } from "./audio-output.ts";
 import type { PcmFormat } from "./audio-output.ts";
 
@@ -50,6 +53,8 @@ export class AudioPlayer extends EventTarget {
   // The next frame of the clip to hand to the speakers
   private cursor = 0;
   private frozenFrame = 0;
+  // Closed while a run was handed over as it played: it plays to its end, then closes
+  private isClosingAtEnd = false;
 
   constructor({ pollIntervalMs = POLL_INTERVAL_MS }: AudioPlayerOptions = {}) {
     super();
@@ -189,8 +194,16 @@ export class AudioPlayer extends EventTarget {
     this.dispatchEvent(new Event("pause"));
   }
 
-  /** Stops, releases the speakers and forgets the clip. */
+  /** Stops, releases the speakers and forgets the clip. Under `dev`, a clip that plays as its run is replaced plays on to its end first. */
   close() {
+    const isPlaying = !this.isPaused && !this.isEnded;
+    const isFinishingFirst = isPlaying && isHandingOverRun();
+    if (isFinishingFirst) {
+      this.isClosingAtEnd = true;
+      return;
+    }
+
+    this.isClosingAtEnd = false;
     this.stopTimer();
     this.epoch += 1;
     this.output?.close();
@@ -282,7 +295,12 @@ export class AudioPlayer extends EventTarget {
       if (isAtEnd) {
         this.finish();
       }
-    } catch {
+    } catch (error) {
+      // Between two runs under `dev` the IDE is reached again a moment later: the clip plays on
+      if (error instanceof IdeNotConnectedError) {
+        return;
+      }
+
       // The line went away (the host closed it): nothing is left to poll
       this.stopTimer();
     } finally {
@@ -296,5 +314,9 @@ export class AudioPlayer extends EventTarget {
     this.isPaused = true;
     this.isEnded = true;
     this.dispatchEvent(new Event("ended"));
+
+    if (this.isClosingAtEnd) {
+      this.close();
+    }
   }
 }

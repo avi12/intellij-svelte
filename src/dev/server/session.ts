@@ -9,7 +9,7 @@ import { installStateKeeping } from "#src/dev/state/instances.js";
 import { createAdoptingTransport } from "#src/dev/state/wire-ids.js";
 import type { HostMirror } from "#src/dev/state/wire/mirror.js";
 import { DEV_STATUS_ENV } from "#src/dev/status.js";
-import { createReleaseScope, holdUntilStop, releaseSafely } from "#src/ide/session.js";
+import { createReleaseScope, handOverRun, holdUntilStop, releaseSafely } from "#src/ide/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import { DEV_HOST_SEEN_FILE } from "#src/pipeline/host/host-contract.js";
 import type { ActionHandler, ActionUpdater } from "#src/pipeline/kinds/actions/action.js";
@@ -230,7 +230,8 @@ export async function runPluginInDevelopment(definition: LiveDefinition & RunOpt
     if (running) {
       // The old code's stop, which may be the very thing the edit fixes: it must not keep the new one from starting
       releaseSafely(() => session.keepState());
-      releaseSafely(() => running.stop());
+      // Handed over, not cut off: what is in flight as it stops (a clip that plays) finishes
+      releaseSafely(() => handOverRun(() => running.stop()));
     }
 
     try {

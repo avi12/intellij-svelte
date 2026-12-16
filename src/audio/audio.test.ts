@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
 import { connectIde } from "#src/ide/connection.js";
+import { handOverRun } from "#src/ide/session.js";
 import type { Frame } from "#src/messaging/frame.js";
 import { AudioOutputCommand } from "#src/protocol/areas/platform/audio.js";
 import { AudioMessageType } from "#src/protocol/areas/platform/audio.js";
@@ -236,5 +237,30 @@ test("setSinkId moves the player to another speaker and keeps the position", asy
   assert.equal(host.lines.size, 2);
   assert.equal(host.closed.length, 1);
   player.close();
+  host.stop();
+});
+
+test("a clip that plays as its run is handed over plays on to its end, then closes", async () => {
+  const host = startFakeHost();
+  const player = new AudioPlayer({ pollIntervalMs: 5 });
+  await player.load({
+    pcm: pcmOf(3000),
+    sampleRate: SAMPLE_RATE,
+    channels: 1
+  });
+  const [line] = [...host.lines.values()];
+  await player.play();
+  handOverRun(() => player.close());
+  await delay(30);
+  assert.equal(player.paused, false);
+  assert.deepEqual(host.closed, []);
+
+  playTo({
+    line,
+    frames: 3000
+  });
+  await delay(30);
+  assert.equal(player.ended, true);
+  assert.equal(host.closed.length, 1);
   host.stop();
 });
