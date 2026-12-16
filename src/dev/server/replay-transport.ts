@@ -15,7 +15,8 @@ const FIRST_REPLAY_ID = 2 ** 40;
  * Wraps the link to the IDE so the plugin can be run again over it. The IDE
  * says a tool window opened, and which file an editor tab shows, only once; this
  * remembers both and says them again to each new run, and outlives the runs: a run that stops listening
- * does not close the link.
+ * does not close the link. Requests go to the newest run alone; an answer goes to every run still listening, so a run
+ * that stopped with a request in flight still gets its answer.
  *
  * @param options - The real link, listened to once for the life of the process, and what runs when the IDE closes it.
  * @returns A transport each run of the plugin listens to in turn.
@@ -31,6 +32,8 @@ export function createReplayTransport({ link, onClosed }: { link: Transport<Fram
     }
   >();
   let current: TransportListener | null = null;
+  /** Every run that listens: the ones before the current one are waiting for answers to what they asked. */
+  const listening = new Set<TransportListener>();
   let isFirstRun = true;
   let nextReplayId = FIRST_REPLAY_ID;
 
@@ -59,6 +62,14 @@ export function createReplayTransport({ link, onClosed }: { link: Transport<Fram
 
   link.listen({
     message(value) {
+      if (responseFrameSchema.safeParse(value).success) {
+        for (const listener of listening) {
+          listener.message(value);
+        }
+
+        return;
+      }
+
       trackSurface(value);
       current?.message(value);
     },
@@ -96,6 +107,7 @@ export function createReplayTransport({ link, onClosed }: { link: Transport<Fram
     },
     listen(listener) {
       current = listener;
+      listening.add(listener);
       const surfaces = isFirstRun ? [] : [...openSurfaces];
       isFirstRun = false;
       for (const surface of surfaces) {
@@ -118,6 +130,7 @@ export function createReplayTransport({ link, onClosed }: { link: Transport<Fram
       }
 
       return () => {
+        listening.delete(listener);
         const isStillCurrent = current === listener;
         if (isStillCurrent) {
           current = null;

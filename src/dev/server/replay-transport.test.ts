@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
+import { requestFrameSchema } from "#src/messaging/frame.js";
 import type { Frame } from "#src/messaging/frame.js";
+import { defineMessaging } from "#src/messaging/messaging.js";
 import { CustomEditorsMessageType } from "#src/protocol/areas/editor/custom-editors.js";
 import { embedSurfaceId } from "#src/protocol/areas/editor/embeds.js";
 import { RenderingMessageType } from "#src/protocol/areas/ui/rendering.js";
@@ -97,4 +99,53 @@ test("a second run is told which file each open editor tab shows, before the tab
   for (const [index, request] of said.entries()) {
     assert.partialDeepStrictEqual(second[index], request);
   }
+});
+
+test("a run that stops with a request in flight still gets its answer, after the next run started", async () => {
+  const [ideEnd, pluginEnd] = MemoryEnd.pair<Frame>();
+  const transport = createReplayTransport({
+    link: pluginEnd,
+    onClosed() {}
+  });
+  const asked: number[] = [];
+  ideEnd.listen({
+    message(value) {
+      const request = requestFrameSchema.safeParse(value);
+      if (request.success) {
+        asked.push(request.data.id);
+      }
+    },
+    malformed() {},
+    closed() {}
+  });
+  const ids = { last: 0 };
+  function nextId() {
+    ids.last += 1;
+    return ids.last;
+  }
+
+  const first = defineMessaging<{ load(clip: string): string }>({
+    transport,
+    nextId
+  });
+  const loading = first.sendMessage("load", "intro");
+  first.drain();
+  const second = defineMessaging<{ load(clip: string): string }>({
+    transport,
+    nextId
+  });
+  const loadingAgain = second.sendMessage("load", "outro");
+  await delay(0);
+  const [firstId = 0, secondId = 0] = asked;
+  assert.notEqual(firstId, secondId);
+  ideEnd.send({
+    id: secondId,
+    response: "outro loaded"
+  });
+  ideEnd.send({
+    id: firstId,
+    response: "intro loaded"
+  });
+  assert.equal(await loading, "intro loaded");
+  assert.equal(await loadingAgain, "outro loaded");
 });

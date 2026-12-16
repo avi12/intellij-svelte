@@ -17,7 +17,27 @@ export interface IdeLink {
   ): Promise<GetReturnType<IdeProtocolMap[TType]>>;
   notify<TType extends MessageName>(...parameters: SendArguments<IdeProtocolMap, TType>): void;
   onMessage<TType extends MessageName>(type: TType, handler: MessageHandler<IdeProtocolMap, TType>): RemoveListener;
+
+  /**
+   * Ends this end of the link without failing what it asked: under `dev` a run that stops while a request is in
+   * flight (a fetch's download, a clip being played) still gets its answer, which the host sends after the swap.
+   */
   close(): void;
+}
+
+declare global {
+  /**
+   * The ids of the requests every IDE link of the process makes. On the global object: a dev swap loads further copies
+   * of this module, and a run that stops is still owed answers while the next one asks under ids of its own.
+   */
+  var intellijSvelteIdeLinkIds: { last: number } | undefined;
+}
+
+const requestIds = (globalThis.intellijSvelteIdeLinkIds ??= { last: 0 });
+
+function nextRequestId() {
+  requestIds.last += 1;
+  return requestIds.last;
 }
 
 function parseWire({ type, part, value }: { type: MessageName; part: "data" | "returns"; value: unknown }) {
@@ -40,6 +60,7 @@ function parseWire({ type, part, value }: { type: MessageName; part: "data" | "r
 export function createIdeLink({ transport, ...options }: MessagingOptions & { transport: Transport<Frame> }) {
   const messaging = defineMessaging<IdeProtocolMap>({
     transport,
+    nextId: nextRequestId,
     ...options
   });
   const link: IdeLink = {
@@ -80,7 +101,7 @@ export function createIdeLink({ transport, ...options }: MessagingOptions & { tr
       });
     },
     close() {
-      messaging.close();
+      messaging.drain();
     }
   };
   return link;

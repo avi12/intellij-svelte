@@ -54,6 +54,12 @@ export interface MessagingOptions {
 
   /** The link closed: nothing more arrives, and what was waiting has been rejected. */
   onClosed?(): void;
+
+  /**
+   * The id of the next request; a counter of this end's own when absent. Ends that take turns on one transport share
+   * one, so an answer meant for one never settles another's request.
+   */
+  nextId?(): number;
 }
 
 /** One end of a link: the link's transport, and how that end reacts. */
@@ -93,6 +99,12 @@ export interface Messaging<TProtocolMap> {
 
   /** Stops listening and rejects what is still waiting. */
   close(): void;
+
+  /**
+   * Ends this end without failing what it asked: handlers are removed and new messages reject, but the answers still
+   * owed settle their requests, and the end stops listening once the last has come. A close of the link rejects them.
+   */
+  drain(): void;
 }
 
 interface Pending {
@@ -100,6 +112,9 @@ interface Pending {
   reject(error: Error): void;
   timer: ReturnType<typeof setTimeout> | null;
 }
+
+/** What a link not yet listened to stops. */
+function doNothing() {}
 
 /**
  * `defineExtensionMessaging` from webext-core for any link the state
@@ -117,12 +132,23 @@ export function defineMessaging<TProtocolMap>({
   onError = () => {},
   onUnhandled = () => {},
   onClosed = () => {},
-  timeoutMilliseconds
+  timeoutMilliseconds,
+  nextId
 }: MessagingSetup) {
   const pending = new Map<number, Pending>();
   const handlers = new Map<string, (frame: RequestFrame) => WireValue | Promise<WireValue>>();
   let nextIdentifier = 0;
   let isClosed = false;
+  let isDraining = false;
+  let stopListening: () => void = doNothing;
+
+  function forget(id: number) {
+    pending.delete(id);
+    const isDrained = isDraining && pending.size === 0;
+    if (isDrained) {
+      stopListening();
+    }
+  }
 
   function respond(frame: ResponseFrame) {
     transport.send(frame);
@@ -172,7 +198,7 @@ export function defineMessaging<TProtocolMap>({
       return;
     }
 
-    pending.delete(frame.id);
+    forget(frame.id);
     clearTimer(waiting);
 
     const { error } = frame;
@@ -213,6 +239,7 @@ export function defineMessaging<TProtocolMap>({
       onClosed();
     }
   });
+  stopListening = stop;
 
   const messaging: Messaging<TProtocolMap> = {
     sendMessage(...parameters) {
@@ -222,13 +249,13 @@ export function defineMessaging<TProtocolMap>({
       }
 
       nextIdentifier += 1;
-      const id = nextIdentifier;
+      const id = nextId?.() ?? nextIdentifier;
       return new Promise((resolve, reject) => {
         const timer =
           timeoutMilliseconds === undefined
             ? null
             : setTimeout(() => {
-                pending.delete(id);
+                forget(id);
                 reject(new MessagingError(`no answer to message "${type}" in ${timeoutMilliseconds} ms`));
               }, timeoutMilliseconds);
         pending.set(id, {
@@ -278,6 +305,15 @@ export function defineMessaging<TProtocolMap>({
       stop();
       handlers.clear();
       rejectAll(new MessagingClosedError());
+    },
+    drain() {
+      isClosed = true;
+      isDraining = true;
+      handlers.clear();
+
+      if (pending.size === 0) {
+        stop();
+      }
     }
   };
   return messaging;
