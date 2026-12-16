@@ -222,8 +222,12 @@ export function defineMessaging<TProtocolMap>({
     message(value) {
       const request = requestFrameSchema.safeParse(value);
       const response = responseFrameSchema.safeParse(value);
+      // A draining end only hears its answers: a request is the next run's (or nobody's) to answer, and a "no handler"
+      // from this end would settle it with an error first
       if (request.success) {
-        void answer(request.data);
+        if (!isDraining) {
+          void answer(request.data);
+        }
       } else if (response.success) {
         settle(response.data);
       } else {
