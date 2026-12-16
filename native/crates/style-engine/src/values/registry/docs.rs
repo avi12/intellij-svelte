@@ -1,11 +1,12 @@
 //! What each property accepts and does, in the order the README's table lists them; properties
 //! that accept and do the same share a row.
 
-pub(super) const DOCS: [(&[&str], &str, &str); 90] = [
+pub(super) const DOCS: [(&[&str], &str, &str); 91] = [
     (&["display"], "block, flex, grid, none", "block stacks children, flex lays them in a row or column, grid in columns, none hides"),
     (&["flex-direction"], "row, column", "the direction of a flex panel"),
     (&["flex-grow"], "number", "the share of the spare space the child takes"),
-    (&["flex"], "number, none, auto", "the grow of the shorthand"),
+    (&["flex-shrink"], "number", "how much of a shortfall the child gives up; 0 keeps its size"),
+    (&["flex"], "number, none, auto, or grow shrink basis", "the grow and shrink of the shorthand (basis 0 or auto)"),
     (&["gap"], "px (one or two)", "the space between children"),
     (&["row-gap"], "px", "the space between rows"),
     (&["column-gap"], "px", "the space between columns"),

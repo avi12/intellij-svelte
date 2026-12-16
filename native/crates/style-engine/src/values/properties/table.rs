@@ -40,7 +40,6 @@ use crate::values::translate::content;
 use crate::values::translate::cursor;
 use crate::values::translate::filter;
 use crate::values::translate::flex_flow;
-use crate::values::translate::flex_grow;
 use crate::values::translate::flex_wrap;
 use crate::values::translate::font;
 use crate::values::translate::font_family;
@@ -84,6 +83,7 @@ use crate::values::translate::JUSTIFIES;
 use crate::values::translate::SCROLLBAR_WIDTHS;
 use crate::values::translate::TEXT_ALIGNS;
 use crate::values::translate::WHITE_SPACES;
+use crate::values::translate::{flex, flex_grow, flex_shrink};
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
@@ -125,7 +125,14 @@ pub(crate) static PROPERTIES: LazyLock<HashMap<&'static str, Property>> = LazyLo
             ),
         ),
         ("flex-grow", plain(&[wire::FLEX_GROW], Function(flex_grow))),
-        ("flex", plain(&[wire::FLEX_GROW], Function(flex_grow))),
+        (
+            "flex-shrink",
+            plain(&[wire::FLEX_SHRINK], Function(flex_shrink)),
+        ),
+        (
+            "flex",
+            plain(&[wire::FLEX_GROW, wire::FLEX_SHRINK], Function(flex)),
+        ),
         (
             "gap",
             plain(

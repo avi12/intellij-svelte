@@ -51,6 +51,8 @@ internal data class Style(
   val display: Display = Display.BLOCK,
   val direction: Direction = Direction.ROW,
   val grow: Double = 0.0,
+  /** `flex-shrink`: 0 keeps the child's preferred length when its line is short. */
+  val shrink: Double = 1.0,
   val rowGap: Int = 0,
   val columnGap: Int = 0,
   val columnWeights: List<Double> = listOf(1.0),
@@ -135,7 +137,8 @@ internal data class Style(
       return Style(
         display = keyword(StyleKey.DISPLAY, Display.entries, Display::wireName, Display.BLOCK),
         direction = keyword(StyleKey.FLEX_DIRECTION, Direction.entries, Direction::wireName, Direction.ROW),
-        grow = json.member(StyleKey.FLEX_GROW).doubleOrNull() ?: 0.0,
+        grow = json.numberOr(StyleKey.FLEX_GROW, 0.0),
+        shrink = json.numberOr(StyleKey.FLEX_SHRINK, 1.0),
         rowGap = int(StyleKey.ROW_GAP) ?: 0,
         columnGap = int(StyleKey.COLUMN_GAP) ?: 0,
         columnWeights = columns.ifEmpty { listOf(1.0) },
@@ -209,3 +212,8 @@ internal data class Style(
     private const val ALPHA_SHIFT = 24
   }
 }
+
+private fun JsonValue.numberOr(
+  key: String,
+  default: Double
+) = member(key).doubleOrNull() ?: default

@@ -63,36 +63,88 @@ pub(crate) fn pair(keys: [&'static str; 2], value: &str) -> Translation {
     Ok(object)
 }
 
-/// `flex` and `flex-grow`: the grow, with a basis of 0 or auto.
-pub(crate) fn flex_grow(value: &str) -> Translation {
-    let parts = split_value(value);
+/// The shrink `flex: <number>` and `flex: auto` imply, as in CSS.
+const DEFAULT_SHRINK: f64 = 1.0;
+
+/// `<grow> <shrink> <basis>`: the most parts the `flex` shorthand takes.
+const MAX_FLEX_PARTS: usize = 3;
+
+/// The grow and shrink factors of the `flex` shorthand (a basis of 0 or auto).
+struct FlexFactors {
+    grow: f64,
+    shrink: f64,
+}
+
+fn factor(text: &str) -> Option<f64> {
+    let number = js_number(text);
+    let is_usable = is_decimal(text, false) && !number.is_nan() && number >= 0.0;
+    is_usable.then_some(number)
+}
+
+fn is_zero_basis(part: &str) -> bool {
+    part == AUTO || parse_length(part) == Some(0.0) || part == "0%" || part == "0"
+}
+
+fn flex_factors(value: &str) -> Result<FlexFactors, String> {
     let lower = js_trim(value).to_lowercase();
     let is_none = lower == "none";
     if is_none {
-        return single(wire::FLEX_GROW, WireValue::Number(0.0));
+        return Ok(FlexFactors {
+            grow: 0.0,
+            shrink: 0.0,
+        });
     }
-
     let is_auto = lower == AUTO;
     if is_auto {
-        return single(wire::FLEX_GROW, WireValue::Number(1.0));
+        return Ok(FlexFactors {
+            grow: 1.0,
+            shrink: DEFAULT_SHRINK,
+        });
     }
 
-    let grow = parts.first().map_or("", String::as_str);
-    let is_basis_zero = parts.iter().skip(1).all(|part| {
-        part == AUTO
-            || parse_length(part) == Some(0.0)
-            || part == "0%"
-            || part.bytes().all(|byte| byte.is_ascii_digit()) && !part.is_empty()
-    });
-    let number = js_number(grow);
-    let is_unusable = grow.is_empty() || number.is_nan() || number < 0.0 || !is_basis_zero;
-    if is_unusable {
+    let parts = split_value(value);
+    let grow = parts.first().and_then(|part| factor(part));
+    let shrink = parts.get(1).and_then(|part| factor(part));
+    let basis_from = if shrink.is_some() { 2 } else { 1 };
+    let is_basis_zero = parts
+        .iter()
+        .skip(basis_from)
+        .all(|part| is_zero_basis(part));
+    let is_shape_usable = is_basis_zero && parts.len() <= MAX_FLEX_PARTS;
+    let Some(grow) = grow.filter(|_| is_shape_usable) else {
         return Err(format!(
             "\"{value}\" is not supported (supported: a number, \"none\", \"auto\", or \"<grow> <shrink> <basis>\" with a basis of 0 or auto)"
         ));
-    }
+    };
+    Ok(FlexFactors {
+        grow,
+        shrink: shrink.unwrap_or(DEFAULT_SHRINK),
+    })
+}
 
-    single(wire::FLEX_GROW, WireValue::Number(number))
+/// `flex-grow`: the share of the spare space.
+pub(crate) fn flex_grow(value: &str) -> Translation {
+    let factors = flex_factors(value)?;
+    single(wire::FLEX_GROW, WireValue::Number(factors.grow))
+}
+
+/// `flex-shrink`: how much of a shortfall the item gives up; 0 keeps its size.
+pub(crate) fn flex_shrink(value: &str) -> Translation {
+    let Some(shrink) = factor(js_trim(value)) else {
+        return Err(format!(
+            "\"{value}\" is not supported (supported: a number of 0 or more)"
+        ));
+    };
+    single(wire::FLEX_SHRINK, WireValue::Number(shrink))
+}
+
+/// `flex`: the grow and the shrink, with a basis of 0 or auto.
+pub(crate) fn flex(value: &str) -> Translation {
+    let factors = flex_factors(value)?;
+    let mut object = JsObject::new();
+    object.insert(wire::FLEX_GROW, WireValue::Number(factors.grow));
+    object.insert(wire::FLEX_SHRINK, WireValue::Number(factors.shrink));
+    Ok(object)
 }
 
 fn is_track(track: &str) -> bool {

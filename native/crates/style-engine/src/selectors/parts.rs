@@ -72,6 +72,7 @@ const GENERATED_BOX_KEYS: &[&str] = &[
     wire::BOX_SHADOW,
     wire::ALIGN_SELF,
     wire::FLEX_GROW,
+    wire::FLEX_SHRINK,
 ];
 
 const TEXT_INPUTS: &[&str] = &[

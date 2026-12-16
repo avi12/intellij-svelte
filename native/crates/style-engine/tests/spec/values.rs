@@ -53,8 +53,15 @@ fn layout_sizes_grid_flex_shorthand_and_auto_resetting_a_size() {
         wire("grid-template-columns: 1fr repeat(2, 2fr) auto"),
         json!({"gridColumns": ["1fr", "2fr", "2fr", "auto"]})
     );
-    assert_eq!(wire("flex: 1 1 0"), json!({"flexGrow": 1}));
-    assert_eq!(wire("flex: none"), json!({"flexGrow": 0}));
+    assert_eq!(wire("flex: 1 1 0"), json!({"flexGrow": 1, "flexShrink": 1}));
+    assert_eq!(wire("flex: none"), json!({"flexGrow": 0, "flexShrink": 0}));
+    assert_eq!(
+        wire("flex: 2 0 auto"),
+        json!({"flexGrow": 2, "flexShrink": 0})
+    );
+    assert_eq!(wire("flex: 1"), json!({"flexGrow": 1, "flexShrink": 1}));
+    assert_eq!(wire("flex-shrink: 0"), json!({"flexShrink": 0}));
+    assert_eq!(wire("flex-grow: 3"), json!({"flexGrow": 3}));
     assert_eq!(
         wire("padding: 1px 2px"),
         json!({"paddingTop": 1, "paddingRight": 2, "paddingBottom": 1, "paddingLeft": 2})
@@ -105,6 +112,9 @@ fn cursor_sends_its_keyword_inherit_keeps_the_inherited_one_and_a_bad_value_is_e
     assert!(property_of("cursor").unwrap().is_inherited);
     assert_eq!(explain_declaration("cursor", "pointer"), None);
     contains(&explained("cursor", "hand"), "\"hand\" is not supported");
+    assert_eq!(explain_declaration("flex-shrink", "0"), None);
+    contains(&explained("flex-shrink", "-1"), "\"-1\" is not supported");
+    contains(&explained("flex", "1 1 10px"), "is not supported");
 }
 
 #[test]

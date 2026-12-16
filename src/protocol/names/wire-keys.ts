@@ -6,6 +6,7 @@ export const WireKey = {
   DISPLAY: "display",
   FLEX_DIRECTION: "flexDirection",
   FLEX_GROW: "flexGrow",
+  FLEX_SHRINK: "flexShrink",
   ROW_GAP: "rowGap",
   COLUMN_GAP: "columnGap",
   GRID_COLUMNS: "gridColumns",

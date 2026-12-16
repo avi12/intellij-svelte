@@ -8,6 +8,8 @@ pub mod wire {
     pub const FLEX_DIRECTION: &str = "flexDirection";
     /// `flexGrow`.
     pub const FLEX_GROW: &str = "flexGrow";
+    /// `flexShrink`.
+    pub const FLEX_SHRINK: &str = "flexShrink";
     /// `rowGap`.
     pub const ROW_GAP: &str = "rowGap";
     /// `columnGap`.

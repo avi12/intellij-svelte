@@ -14,7 +14,7 @@ class StyleTest {
   fun `reads the object the app sends`() {
     val style =
       parse(
-        """{"display":"flex","flexDirection":"column","flexGrow":2,"rowGap":4,"columnGap":8,
+        """{"display":"flex","flexDirection":"column","flexGrow":2,"flexShrink":0,"rowGap":4,"columnGap":8,
           "gridColumns":["1fr","auto","2fr"],"alignItems":"center","justifyContent":"end",
           "paddingTop":1,"paddingRight":2,"paddingBottom":3,"paddingLeft":4,"marginTop":5,"width":120,
           "color":"#ff0000","backgroundColor":"#00ff0080","fontWeight":700,"fontSize":14,
@@ -23,6 +23,7 @@ class StyleTest {
     assertEquals(Display.FLEX, style.display)
     assertEquals(Direction.COLUMN, style.direction)
     assertEquals(2.0, style.grow)
+    assertEquals(0.0, style.shrink)
     assertEquals(4 to 8, style.rowGap to style.columnGap)
     assertEquals(listOf(1.0, 0.0, 2.0), style.columnWeights)
     assertEquals(Alignment.CENTER, style.alignItems)

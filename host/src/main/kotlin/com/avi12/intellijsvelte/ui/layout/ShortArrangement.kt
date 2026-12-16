@@ -68,7 +68,8 @@ internal class ShortArrangement(
           preferred = child.preferredSize.along(isRow),
           minimum = child.minimumSize.along(isRow),
           weight = cell.weightX.takeIf { isRow } ?: cell.weightY,
-          margin = margins[index].total(isRow)
+          margin = margins[index].total(isRow),
+          shrink = cell.style.shrink
         )
       }
     val inner = Rectangle(edge.left, edge.top, parent.width - edge.total(true), parent.height - edge.total(false))

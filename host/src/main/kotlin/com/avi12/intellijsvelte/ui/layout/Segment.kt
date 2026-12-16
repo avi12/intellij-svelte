@@ -5,13 +5,16 @@ internal data class Segment(
   val preferred: Int,
   val minimum: Int,
   val weight: Double,
-  val margin: Int
+  val margin: Int,
+  /** `flex-shrink`: its share of a shortfall, against how far it can shrink; 0 keeps its preferred length. */
+  val shrink: Double = 1.0
 )
 
 /**
  * The length of each segment's slot (margins excluded) in a line [available] pixels long. Spare space goes to the
- * weighted segments; a shortfall is taken from each in proportion to how far it can shrink, as CSS flex does, so a
- * line one pixel short costs one pixel and nothing drops to its minimum.
+ * weighted segments; a shortfall is taken from each in proportion to how far it can shrink times its `flex-shrink`, as
+ * CSS flex does, so a line one pixel short costs one pixel, nothing drops to its minimum and a `flex-shrink: 0` segment
+ * keeps its preferred length.
  */
 internal fun fitLine(
   segments: List<Segment>,
@@ -21,8 +24,11 @@ internal fun fitLine(
   val isShort = spare < 0
   val shares =
     if (isShort) {
-      val slack = segments.map { (it.preferred - it.minimum).coerceAtLeast(0).toDouble() }
-      apportion(minOf(-spare, slack.sum().toInt()), slack).map { -it }
+      val slack = segments.map { (it.preferred - it.minimum).coerceAtLeast(0) * it.shrink.coerceAtLeast(0.0) }
+      val room = segments.filter { it.shrink > 0 }.sumOf { (it.preferred - it.minimum).coerceAtLeast(0) }
+      apportion(minOf(-spare, room), slack).mapIndexed { index, cut ->
+        -minOf(cut, (segments[index].preferred - segments[index].minimum).coerceAtLeast(0))
+      }
     } else {
       apportion(spare, segments.map { it.weight })
     }

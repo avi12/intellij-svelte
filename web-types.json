@@ -26125,8 +26125,15 @@
           ]
         },
         {
+          "name": "flex-shrink",
+          "description": "how much of a shortfall the child gives up; 0 keeps its size",
+          "values": [
+            "var()"
+          ]
+        },
+        {
           "name": "flex",
-          "description": "the grow of the shorthand",
+          "description": "the grow and shrink of the shorthand (basis 0 or auto)",
           "values": [
             "none",
             "auto",

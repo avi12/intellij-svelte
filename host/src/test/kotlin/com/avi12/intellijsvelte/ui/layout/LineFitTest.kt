@@ -27,6 +27,18 @@ class LineFitTest {
   }
 
   @Test
+  fun `a flex-shrink 0 segment keeps its preferred length and the others give up the shortfall`() {
+    val segments = listOf(Segment(100, 0, 0.0, 0), Segment(30, 0, 0.0, 0, shrink = 0.0))
+    assertEquals(listOf(70, 30), fitLine(segments, 100))
+  }
+
+  @Test
+  fun `a line of only flex-shrink 0 segments overflows`() {
+    val segments = listOf(Segment(60, 0, 0.0, 0, shrink = 0.0), Segment(60, 0, 0.0, 0, shrink = 0.0))
+    assertEquals(listOf(60, 60), fitLine(segments, 100))
+  }
+
+  @Test
   fun `spare space goes to the weighted segments`() {
     val segments = listOf(Segment(10, 0, 0.0, 2), Segment(10, 0, 1.0, 0))
     assertEquals(listOf(10, 78), fitLine(segments, 90))

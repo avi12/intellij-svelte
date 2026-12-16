@@ -6,6 +6,7 @@ internal object StyleKey {
   const val DISPLAY = "display"
   const val FLEX_DIRECTION = "flexDirection"
   const val FLEX_GROW = "flexGrow"
+  const val FLEX_SHRINK = "flexShrink"
   const val ROW_GAP = "rowGap"
   const val COLUMN_GAP = "columnGap"
   const val GRID_COLUMNS = "gridColumns"
