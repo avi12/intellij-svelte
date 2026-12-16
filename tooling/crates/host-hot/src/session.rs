@@ -15,7 +15,7 @@ use crate::host::failure::Failure;
 use crate::host::plan::Plan;
 use crate::host::snapshot::{self, Host};
 use crate::jvm::attach::hot::rewrite_installed;
-use crate::jvm::attach::ide::{ide_started, is_ide_running};
+use crate::jvm::attach::ide::{ide_started, is_agent_alive, is_ide_running};
 use crate::jvm::attach::install::{attach_app, attach_plugin, installed_jar, swap_folder};
 use crate::jvm::attach::swap::forget_handed_of;
 use crate::options::Options;
@@ -35,6 +35,7 @@ mod hold;
 mod notices;
 mod prepare;
 mod reload;
+mod restart;
 mod sandbox;
 mod status;
 mod watching;
@@ -82,6 +83,8 @@ pub(crate) struct Session<'a> {
     epoch_checked: Instant,
     /// The newest host is to be swapped into an IDE that was running before this run.
     is_resync_due: bool,
+    /// A resync that waits for the restarted IDE's hot-swap agent to answer.
+    awaited_agent: Option<restart::Awaited>,
     /// When the status file was last written, which a heartbeat keeps fresh.
     status_written_at: Instant,
     /// What it said, so that only a change is written.
@@ -111,6 +114,7 @@ impl<'a> Session<'a> {
             ide_epoch: None,
             epoch_checked: Instant::now(),
             is_resync_due: false,
+            awaited_agent: None,
             status_written_at: Instant::now(),
             status_written: None,
             said_applied: None,
@@ -158,17 +162,29 @@ impl<'a> Session<'a> {
             .is_some_and(|(before, now)| now > before)
             || is_resync;
         self.ide_epoch = started.or(self.ide_epoch);
-        if !is_restarted {
-            return Ok(());
+        let is_new_restart = is_restarted && self.awaited_agent.is_none();
+        if is_new_restart {
+            self.awaited_agent = Some(restart::Awaited::new());
+            self.running_protocol = Some(UNKNOWN_PROTOCOL.to_owned());
+            println!("The IDE runs the jar it installed, so the newest host is swapped in");
+            self.problems.raise(&Problem {
+                source: Source::Protocol,
+                cause: problem_feed::Cause::Held,
+                title: "The restarted IDE runs an older host than the build",
+                detail: &skew_detail(),
+            });
         }
-        self.running_protocol = Some(UNKNOWN_PROTOCOL.to_owned());
-        println!("The IDE runs the jar it installed, so the newest host is swapped in");
-        self.problems.raise(&Problem {
-            source: Source::Protocol,
-            cause: problem_feed::Cause::Held,
-            title: "The restarted IDE runs an older host than the build",
-            detail: &skew_detail(),
-        });
+        let is_alive = self
+            .agent_exchange()
+            .is_none_or(|exchange| is_agent_alive(&exchange));
+        let Some(awaited) = self.awaited_agent.as_mut() else {
+            return Ok(());
+        };
+        match awaited.step(is_alive) {
+            restart::Step::Wait => return Ok(()),
+            restart::Step::SayMissing => {}
+            restart::Step::Swap => self.awaited_agent = None,
+        }
         let after = snapshot::read(&self.report.host_directory);
         self.deploy(&Plan::resync(), after, Instant::now())?;
         self.sync_running_protocol();
@@ -178,6 +194,12 @@ impl<'a> Session<'a> {
                 .recover(Source::Protocol, problem_feed::Cause::Held);
         }
         Ok(())
+    }
+
+    /// The exchange folder of the attached IDE's hot-swap agent; none for a sandbox run.
+    fn agent_exchange(&self) -> Option<PathBuf> {
+        let plugins = self.report.plugins_folder.as_ref()?;
+        Some(swap_folder(plugins, &self.report.plugin_name))
     }
 
     /// Installs the built plugin once the IDE that holds the old one has closed.
