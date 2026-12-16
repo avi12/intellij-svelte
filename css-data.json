@@ -119,8 +119,29 @@
       ]
     },
     {
+      "name": "flex-shrink",
+      "description": "how much of a shortfall the child gives up; 0 keeps its size",
+      "values": [
+        {
+          "name": "var()",
+          "references": [
+            {
+              "name": "MDN: flex-shrink",
+              "url": "https://developer.mozilla.org/docs/Web/CSS/flex-shrink"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "MDN: flex-shrink",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/flex-shrink"
+        }
+      ]
+    },
+    {
       "name": "flex",
-      "description": "the grow of the shorthand",
+      "description": "the grow and shrink of the shorthand (basis 0 or auto)",
       "values": [
         {
           "name": "none",
