@@ -1,10 +1,11 @@
-// runtime.onInstalled and onStartup: when the plugin was installed, updated and first run.
+// runtime.onInstalled, onStartup and onSuspend: when the plugin was installed, updated, first run and is about to stop.
 
 import { z } from "zod";
 
 import { ideLink } from "#src/ide/connection.js";
 import { holdUntilStop } from "#src/ide/session.js";
 import { PropertiesMessageType } from "#src/protocol/areas/platform/properties.js";
+import { createChromeEvent } from "#src/web-apis/events.js";
 import type { ChromeEvent } from "#src/web-apis/events.js";
 
 import { OnInstalledReason } from "./enums.ts";
@@ -113,12 +114,35 @@ export const onInstalled = createStartEvent<[details: InstalledDetails]>(({ inst
 
 export const onStartup = createStartEvent<[]>(({ isNewSession }) => (isNewSession ? [] : undefined));
 
+// The host kills the process 2 s after closing its input (NodeProcess.GRACE_SECONDS): listeners get most of that
+const SUSPEND_BUDGET_MS = 1500;
+
+const suspension = createChromeEvent<[]>();
+let suspending: Promise<void> | undefined;
+
+export const onSuspend = suspension.event;
+
+/**
+ * Tells `onSuspend`'s listeners the plugin is about to stop, and waits for those that return a promise, up to the
+ * budget the host gives a stopping process. Once per run, however many paths ask.
+ */
+export function suspend() {
+  suspending ??= Promise.race([
+    suspension.dispatchAndWait().catch((error: unknown) => console.error(error)),
+    new Promise<void>(resolve => {
+      setTimeout(resolve, SUSPEND_BUDGET_MS).unref();
+    })
+  ]);
+  return suspending;
+}
+
 /** Lets the start events read the record once the IDE answers; returns what forgets it when the run ends. */
 export function startLifecycle(connected: Promise<unknown>) {
   const current = started;
   void connected.then(() => current.resolve());
   return () => {
     startup = undefined;
+    suspending = undefined;
     started = Promise.withResolvers<void>();
   };
 }

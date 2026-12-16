@@ -6,7 +6,7 @@ import { RuntimeMessageType } from "#src/protocol/areas/web/runtime/runtime.js";
 import { onMessage, sendMessage } from "#src/web-apis/offscreen/messaging.js";
 
 import { pluginInfo } from "./environment/plugin-info.ts";
-import { onInstalled, onStartup } from "./lifecycle.ts";
+import { onInstalled, onStartup, onSuspend } from "./lifecycle.ts";
 
 /**
  * `chrome.runtime`: the plugin itself. `getURL` answers a `file:` URL, which `<WebView src>`, `<Icon src>` and
@@ -63,5 +63,13 @@ export const runtime = {
   /** The plugin was installed, or runs in a new version. */
   onInstalled,
   /** The first run since the IDE started. */
-  onStartup
+  onStartup,
+  /**
+   * The plugin is about to stop: its project closed, the IDE quits, or the plugin is unloaded. A listener that returns
+   * a promise is waited for, up to 1.5 s; `pagehide` runs after it.
+   *
+   * @example
+   *   runtime.onSuspend.addListener(() => saveDraft());
+   */
+  onSuspend
 };

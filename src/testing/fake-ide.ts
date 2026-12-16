@@ -15,7 +15,7 @@ import { MessageType, PROTOCOL_VERSION } from "#src/protocol/names/message-type.
 import type { Commit } from "#src/protocol/names/ops.js";
 import type { IdeProtocolMap } from "#src/protocol/protocol-map.js";
 import { MemoryEnd } from "#src/transport/memory.js";
-import type { Transport } from "#src/transport/transport.js";
+import type { Transport, TransportListener } from "#src/transport/transport.js";
 
 import { bookmarksFake } from "./areas/data/bookmarks.ts";
 import { documentsFake } from "./areas/data/documents.ts";
@@ -163,9 +163,18 @@ export async function createFakeIde({ documents, answers, ...definition }: FakeI
     }
   }
 
+  // The plugin's end, which the test can close as the IDE closes the app's input
+  let pluginListener: TransportListener | undefined;
+  const pluginTransport: Transport<Frame> = {
+    send: frame => pluginEnd.send(frame),
+    listen(listener) {
+      pluginListener = listener;
+      return pluginEnd.listen(listener);
+    }
+  };
   const stopPlugin = await runPlugin({
     ...definition,
-    transport: pluginEnd,
+    transport: pluginTransport,
     onClosed() {}
   });
 
@@ -218,6 +227,11 @@ export async function createFakeIde({ documents, answers, ...definition }: FakeI
       await settle();
     },
     settle,
+    /** Closes the plugin's input, as the IDE does when the project closes or the IDE quits. */
+    async close() {
+      pluginListener?.closed();
+      await settle();
+    },
     /** Unmounts everything and closes the link. */
     async stop() {
       stopPlugin();

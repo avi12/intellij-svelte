@@ -15,6 +15,7 @@ import { DEV_HOST_SEEN_FILE } from "#src/pipeline/host/host-contract.js";
 import type { ActionHandler, ActionUpdater } from "#src/pipeline/kinds/actions/action.js";
 import { PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import type { Transport } from "#src/transport/transport.js";
+import { suspend } from "#src/web-apis/runtime/lifecycle.js";
 
 import { hostProtocolNow, HostProtocolStep, statusTimeNow, waitForHostProtocol } from "./host-protocol.ts";
 import { createLivePlugin, type LiveDefinition } from "./live/live-plugin.ts";
@@ -29,6 +30,8 @@ interface Running {
   readonly run: typeof runPlugin;
   readonly live: ReturnType<typeof createLivePlugin>;
   setup: RunOptions["setup"];
+  /** Tells `runtime.onSuspend` the plugin stops for good (the IDE closed it), not for an edit; a run an older framework started has none. */
+  suspend?(): Promise<void>;
   stop(): void;
 }
 
@@ -129,6 +132,7 @@ async function startPlugin({
     run: runPlugin,
     live,
     setup: definition.setup,
+    suspend,
     stop
   };
 }

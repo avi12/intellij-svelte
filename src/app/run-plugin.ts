@@ -13,6 +13,7 @@ import { PROTOCOL_VERSION } from "#src/protocol/names/message-type.js";
 import { createOpsHost } from "#src/renderer/ops-host.js";
 import { createStdioTransport, reserveStdout } from "#src/transport/stdio.js";
 import type { Transport } from "#src/transport/transport.js";
+import { suspend } from "#src/web-apis/runtime/lifecycle.js";
 
 import type { PluginFeature, PluginFeatureContext } from "./feature.ts";
 import { actionsFeature } from "./features/actions.ts";
@@ -117,10 +118,20 @@ export async function runPlugin({
   onClosed = () => process.exit(0),
   isWizardRun = process.env[WIZARD_ENV] === "true"
 }: PluginDefinition & RunOptions) {
+  // The IDE closed the app's input: the plugin is told it stops, what it holds is undone (`pagehide` included), and
+  // only then does the process leave
+  async function closeAfterSuspend() {
+    await suspend();
+    stop();
+    onClosed();
+  }
+
   const link = createIdeLink({
     transport,
     onError,
-    onClosed
+    onClosed() {
+      closeAfterSuspend().catch((error: unknown) => console.error(error));
+    }
   });
   const host = createOpsHost({ send: commit => link.notify(RenderingMessageType.COMMIT, commit) });
   const connected = Promise.withResolvers<undefined>();

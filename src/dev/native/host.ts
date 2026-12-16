@@ -168,8 +168,9 @@ export async function startDevelopmentServer({
       process.exit(0);
     }
   });
-  void closing.promise.then(() => {
+  void closing.promise.then(async () => {
     frameworkMoves.close();
+    await session.running?.suspend?.();
     session.running?.stop();
     addonWatch?.close();
     devicesWatch.close();

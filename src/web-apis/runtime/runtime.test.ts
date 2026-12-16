@@ -84,6 +84,31 @@ test("pagehide runs when the plugin stops, unless the listener was removed", asy
   assert.deepEqual(ran, ["pagehide"]);
 });
 
+test("onSuspend runs when the IDE closes the plugin, before pagehide, and waits for its promise", async () => {
+  const ide = await createFakeIde();
+  const ran: string[] = [];
+  const saved = Promise.withResolvers<void>();
+  runtime.onSuspend.addListener(async () => {
+    await saved.promise;
+    ran.push("suspend");
+  });
+  addEventListener("pagehide", () => ran.push("pagehide"));
+  await ide.close();
+  assert.deepEqual(ran, []);
+  saved.resolve();
+  await ide.settle();
+  await ide.settle();
+  assert.deepEqual(ran, ["suspend", "pagehide"]);
+});
+
+test("onSuspend does not run when the plugin stops for a re-run", async () => {
+  const ide = await createFakeIde();
+  const ran: string[] = [];
+  runtime.onSuspend.addListener(() => ran.push("suspend"));
+  await ide.stop();
+  assert.deepEqual(ran, []);
+});
+
 test("userAgentData names the system and, when asked, the processor", async () => {
   const values = await userAgentData.getHighEntropyValues(["bitness"]);
   assert.equal(values.platform, userAgentData.platform);
