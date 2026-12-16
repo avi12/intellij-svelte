@@ -28,14 +28,26 @@ export const CpuArchitecture = {
 /** One of `CpuArchitecture`'s values. */
 export type CpuArchitecture = (typeof CpuArchitecture)[keyof typeof CpuArchitecture];
 
-/** How the plugin got into the IDE. */
+/** How a plugin got into the IDE: `OTHER` is one the IDE ships with (bundled). */
 export const ExtensionInstallType = {
   DEVELOPMENT: "development",
-  NORMAL: "normal"
+  NORMAL: "normal",
+  OTHER: "other"
 } as const;
 
 /** One of `ExtensionInstallType`'s values. */
 export type ExtensionInstallType = (typeof ExtensionInstallType)[keyof typeof ExtensionInstallType];
+
+/** What happened to another plugin, as `management`'s events tell it. */
+export const PluginChange = {
+  INSTALLED: "installed",
+  UNINSTALLED: "uninstalled",
+  ENABLED: "enabled",
+  DISABLED: "disabled"
+} as const;
+
+/** One of `PluginChange`'s values. */
+export type PluginChange = (typeof PluginChange)[keyof typeof PluginChange];
 
 /** An `IdleDetector`'s `userState`: whether the user is typing or clicking in the IDE. */
 export const UserIdleState = {

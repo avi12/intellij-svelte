@@ -3,14 +3,23 @@ import { z } from "zod";
 import type { ProtocolWithReturn } from "#src/messaging/protocol-map.js";
 import { nonNegativeSchema, nothingSchema, optionalTextSchema } from "#src/protocol/schemas/message-schemas.js";
 import type { MessageSchemas } from "#src/protocol/schemas/message-schemas.js";
-import { ProxyMode, ProxyScheme, UserIdleState } from "#src/web-apis/runtime/enums.js";
+import {
+  ExtensionInstallType,
+  PluginChange,
+  ProxyMode,
+  ProxyScheme,
+  UserIdleState
+} from "#src/web-apis/runtime/enums.js";
 
 /** The messages of chrome.runtime, chrome.management, IdleDetector and chrome.proxy. */
 export const RuntimeMessageType = {
   OPEN_OPTIONS_PAGE: "openOptionsPage",
   WATCH_IDLE: "watchIdle",
   IDLE_STATE_CHANGED: "idleStateChanged",
-  READ_PROXY: "readProxy"
+  READ_PROXY: "readProxy",
+  SET_UNINSTALL_URL: "setUninstallUrl",
+  WATCH_PLUGINS: "watchPlugins",
+  PLUGIN_CHANGED: "pluginChanged"
 } as const;
 
 const watchIdleSchema = z.object({
@@ -35,6 +44,24 @@ const proxySchema = z.object({
     .nullable()
 });
 
+/** One plugin as the IDE lists it, in `chrome.management.ExtensionInfo`'s shape. */
+const pluginSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  version: z.string(),
+  description: z.string(),
+  vendor: z.string(),
+  enabled: z.boolean(),
+  installType: z.enum(ExtensionInstallType)
+});
+const pluginChangeSchema = z.object({
+  change: z.enum(PluginChange),
+  plugin: pluginSchema
+});
+
+/** Another plugin was installed, uninstalled, enabled or disabled. */
+export type HostPluginChange = z.infer<typeof pluginChangeSchema>;
+
 /** The payload that starts (with a threshold in milliseconds) or stops (`null`) one detector's reports. */
 export type WatchIdle = z.infer<typeof watchIdleSchema>;
 /** The user left, or came back. */
@@ -48,6 +75,9 @@ export interface RuntimeProtocolMap {
   [RuntimeMessageType.WATCH_IDLE]: ProtocolWithReturn<WatchIdle, void>;
   [RuntimeMessageType.IDLE_STATE_CHANGED]: ProtocolWithReturn<IdleStateChange, void>;
   [RuntimeMessageType.READ_PROXY]: ProtocolWithReturn<void, HostProxy>;
+  [RuntimeMessageType.SET_UNINSTALL_URL]: ProtocolWithReturn<string | null, void>;
+  [RuntimeMessageType.WATCH_PLUGINS]: ProtocolWithReturn<boolean, void>;
+  [RuntimeMessageType.PLUGIN_CHANGED]: ProtocolWithReturn<HostPluginChange, void>;
 }
 
 export const RUNTIME_SCHEMAS = {
@@ -66,5 +96,17 @@ export const RUNTIME_SCHEMAS = {
   [RuntimeMessageType.READ_PROXY]: {
     data: nothingSchema,
     returns: proxySchema
+  },
+  [RuntimeMessageType.SET_UNINSTALL_URL]: {
+    data: optionalTextSchema,
+    returns: nothingSchema
+  },
+  [RuntimeMessageType.WATCH_PLUGINS]: {
+    data: z.boolean(),
+    returns: nothingSchema
+  },
+  [RuntimeMessageType.PLUGIN_CHANGED]: {
+    data: pluginChangeSchema,
+    returns: nothingSchema
   }
 } as const satisfies Record<keyof RuntimeProtocolMap, MessageSchemas>;

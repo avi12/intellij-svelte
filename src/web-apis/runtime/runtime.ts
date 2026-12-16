@@ -56,6 +56,21 @@ export const runtime = {
       throw new Error("Could not open an options page: add entrypoints/<name>.settings.svelte");
     }
   },
+  /**
+   * Opens `url` in the browser when the user uninstalls the plugin; an empty string forgets it. Only http and https,
+   * as in Chrome. Set it each run: the IDE keeps it while the plugin runs.
+   *
+   * @example
+   *   await runtime.setUninstallURL("https://example.com/feedback");
+   */
+  async setUninstallURL(url: string) {
+    const isWeb = url === "" || /^https?:\/\//iu.test(url);
+    if (!isWeb) {
+      throw new Error(`setUninstallURL takes an http or https URL, not "${url}"`);
+    }
+
+    await ideLink().sendMessage(RuntimeMessageType.SET_UNINSTALL_URL, url === "" ? null : url);
+  },
   /** Asks the offscreen document of `chrome.offscreen`. */
   sendMessage,
   /** What the offscreen document sends. */

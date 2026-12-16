@@ -67,6 +67,9 @@ internal object RuntimeMessage {
   const val WATCH_IDLE = "watchIdle"
   const val IDLE_STATE_CHANGED = "idleStateChanged"
   const val READ_PROXY = "readProxy"
+  const val SET_UNINSTALL_URL = "setUninstallUrl"
+  const val WATCH_PLUGINS = "watchPlugins"
+  const val PLUGIN_CHANGED = "pluginChanged"
 }
 
 /** The messages of one web area, from `MediaMessageType`. */

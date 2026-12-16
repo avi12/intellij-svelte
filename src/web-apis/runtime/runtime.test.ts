@@ -7,9 +7,17 @@ import { fileURLToPath } from "node:url";
 
 import { DEV_MANIFEST_ENV, DEV_MANIFEST_FILE, PUBLIC_ENV } from "#src/pipeline/host/host-contract.js";
 import { PropertiesMessageType } from "#src/protocol/areas/platform/properties.js";
+import { RuntimeMessageType } from "#src/protocol/areas/web/runtime/runtime.js";
 import { createFakeIde } from "#src/testing/fake-ide.js";
 
-import { ExtensionInstallType, OnInstalledReason, ProxyMode, ProxyScheme, UserIdleState } from "./enums.ts";
+import {
+  ExtensionInstallType,
+  OnInstalledReason,
+  PluginChange,
+  ProxyMode,
+  ProxyScheme,
+  UserIdleState
+} from "./enums.ts";
 import { IdleDetector } from "./environment/idle-detector.ts";
 import { addEventListener, removeEventListener } from "./environment/page-hide.ts";
 import { userAgentData } from "./environment/user-agent-data.ts";
@@ -27,6 +35,10 @@ test("runtime says which plugin runs and where its public files are", async () =
   assert.equal(fileURLToPath(runtime.getURL("/page/index.html")), path.resolve("public", "page", "index.html"));
   assert.throws(() => runtime.getURL("../secret"), /outside the public folder/u);
   await runtime.openOptionsPage();
+  await runtime.setUninstallURL("https://example.com/bye");
+  await runtime.setUninstallURL("");
+  await assert.rejects(runtime.setUninstallURL("file:///etc/passwd"), /http or https/u);
+  assert.deepEqual(ide.uninstallUrls, ["https://example.com/bye", null]);
   ide.setOptionsPage(false);
   await assert.rejects(runtime.openOptionsPage(), /settings\.svelte/u);
   await ide.stop();
@@ -160,6 +172,36 @@ test("management.getSelf is the running plugin", async () => {
   assert.equal(self.id, "com.example.plugin");
   assert.equal(self.installType, ExtensionInstallType.DEVELOPMENT);
   await ide.stop();
+});
+
+test("management's events tell what the host saw, and get and getAll say why they cannot", async () => {
+  const ide = await createFakeIde();
+  const plugin = {
+    id: "org.example.other",
+    name: "Other",
+    version: "1.0",
+    description: "",
+    vendor: "Example",
+    enabled: true,
+    installType: ExtensionInstallType.NORMAL
+  };
+  const seen: string[] = [];
+  management.onInstalled.addListener(({ name }) => seen.push(`installed ${name}`));
+  management.onUninstalled.addListener(id => seen.push(`uninstalled ${id}`));
+  await ide.host.sendMessage(RuntimeMessageType.PLUGIN_CHANGED, {
+    change: PluginChange.INSTALLED,
+    plugin
+  });
+  await ide.host.sendMessage(RuntimeMessageType.PLUGIN_CHANGED, {
+    change: PluginChange.UNINSTALLED,
+    plugin
+  });
+  assert.deepEqual(seen, ["installed Other", "uninstalled org.example.other"]);
+  await assert.rejects(management.getAll(), /keeps its plugin list internal/u);
+  await assert.rejects(management.get(plugin.id), /org\.example\.other/u);
+  assert.deepEqual(ide.pluginWatches, [true]);
+  await ide.stop();
+  assert.deepEqual(ide.pluginWatches, [true, false]);
 });
 
 test("IdleDetector reports changes until its signal aborts", async () => {

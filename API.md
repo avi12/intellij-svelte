@@ -797,6 +797,8 @@ Every export by name; find its entry with a search for `### \`name\``. The IDE's
 | `PICTURE_FONT_FAMILY`                  | const     | [intellij-svelte/language](#reference-intellij-sveltelanguage)                          |
 | `PictureInPictureEventType`            | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `PictureInPictureWindow`               | class     | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
+| `PluginChange`                         | enum      | [intellij-svelte/enums](#reference-intellij-svelteenums)                                |
+| `PluginChange`                         | enum      | [intellij-svelte/web-apis](#reference-intellij-svelteweb-apis)                          |
 | `PluginDefinition`                     | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `PluginFeature`                        | type      | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
 | `PluginFeatureContext`                 | interface | [intellij-svelte (internal)](#internal-intellij-svelte)                                 |
@@ -12127,12 +12129,13 @@ Same export as in [Reference `intellij-svelte/entrypoints`](#reference-intellij-
 
 ### `ExtensionInstallType`
 
-enum. How the plugin got into the IDE. One of `ExtensionInstallType`'s values.
+enum. How a plugin got into the IDE: `OTHER` is one the IDE ships with (bundled). One of `ExtensionInstallType`'s values.
 
 ```ts
 const ExtensionInstallType = {
   DEVELOPMENT: "development",
-  NORMAL: "normal"
+  NORMAL: "normal",
+  OTHER: "other"
 } as const;
 ```
 
@@ -12454,6 +12457,19 @@ const ParityType = {
   NONE: "none",
   EVEN: "even",
   ODD: "odd"
+} as const;
+```
+
+### `PluginChange`
+
+enum. What happened to another plugin, as `management`'s events tell it. One of `PluginChange`'s values.
+
+```ts
+const PluginChange = {
+  INSTALLED: "installed",
+  UNINSTALLED: "uninstalled",
+  ENABLED: "enabled",
+  DISABLED: "disabled"
 } as const;
 ```
 
@@ -14775,18 +14791,33 @@ localStorage.setItem("filter", "open");
 
 ### `management`
 
-const. `chrome.management.getSelf`. The IDE keeps the list of other plugins to itself, so there is no `get` or `getAll`.
+const. `chrome.management`: the plugins the IDE has, and what happens to them.
 
 ```ts
 const management: {
     getSelf(): Promise<ExtensionInfo>;
+    getAll(): Promise<ExtensionInfo[]>;
+    get(id: string): Promise<ExtensionInfo>;
+    onInstalled: import("../events.js").ChromeEvent<[
+        info: ExtensionInfo
+    ]>;
+    onUninstalled: import("../events.js").ChromeEvent<[
+        id: string
+    ]>;
+    onEnabled: import("../events.js").ChromeEvent<[
+        info: ExtensionInfo
+    ]>;
+    onDisabled: import("../events.js").ChromeEvent<[
+        info: ExtensionInfo
+    ]>;
 };
 ```
 
 Example:
 
 ```ts
-const { version, installType } = await management.getSelf();
+const plugins = await management.getAll();
+management.onInstalled.addListener(({ name }) => console.info(`${name} was installed`));
 ```
 
 ### `matchMedia`
@@ -15390,6 +15421,10 @@ pip.postMessage({ title: "Build running" });
 pip.addEventListener("pagehide", () => console.error("closed"));
 ```
 
+### `PluginChange`
+
+Same export as in [Reference `intellij-svelte/enums`](#reference-intellij-svelteenums)
+
 ### `PrintColorType`
 
 enum. The `color.type` of a print ticket. One of the values of `PrintColorType`.
@@ -15632,6 +15667,7 @@ const runtime: {
     };
     getURL(path: string): string;
     openOptionsPage(): Promise<void>;
+    setUninstallURL(url: string): Promise<void>;
     sendMessage: typeof sendMessage;
     onMessage: {
         addListener(listener: import("../offscreen/messaging.js").MessageListener): void;
@@ -15643,6 +15679,8 @@ const runtime: {
         details: import("./lifecycle.ts").InstalledDetails
     ]>;
     onStartup: import("../events.ts").ChromeEvent<[
+    ]>;
+    onSuspend: import("../events.ts").ChromeEvent<[
     ]>;
 };
 ```
@@ -19247,7 +19285,8 @@ function defineMessaging<TProtocolMap>({
   onError,
   onUnhandled,
   onClosed,
-  timeoutMilliseconds
+  timeoutMilliseconds,
+  nextId
 }: MessagingSetup): Messaging<TProtocolMap>;
 ```
 
@@ -19321,6 +19360,7 @@ interface Messaging<TProtocolMap> {
   notify: <TType extends keyof TProtocolMap & string>(...parameters: SendArguments<TProtocolMap, TType>) => void; // Sends a message and does not wait for the answer. A link that is closed, or closes before the other end answers, is no error: the other end is gone and there is no one to tell, so nothing is left to reject unhandled. Any other failure goes to `onError`.
   removeAllListeners: () => void; // Removes every handler, leaving the link open.
   close: () => void; // Stops listening and rejects what is still waiting.
+  drain: () => void; // Ends this end without failing what it asked: handlers are removed and new messages reject, but the answers still owed settle their requests, and the end stops listening once the last has come. A close of the link rejects them.
 }
 ```
 
@@ -19356,6 +19396,7 @@ interface MessagingOptions {
   onError?: (error: Error) => void; // A frame that is neither a request nor a response, or a handler that threw.
   now?: () => number; // The current time for a request's timestamp.
   onClosed?: () => void; // The link closed: nothing more arrives, and what was waiting has been rejected.
+  nextId?: () => number; // The id of the next request; a counter of this end's own when absent. Ends that take turns on one transport share one, so an answer meant for one never settles another's request.
 }
 ```
 
@@ -20631,6 +20672,8 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
   setPlugin(changes?: Partial<import("../web-apis/runtime/environment/plugin-info.ts").PluginInfo>): void;
   setOptionsPage(isThere: boolean): void;
   setProxy(next: import("../protocol/areas/web/runtime/runtime.ts").HostProxy): void;
+  pluginWatches: boolean[];
+  uninstallUrls: (string | null)[];
   idleWatches: {
     watchId: number;
     threshold: number | null;
@@ -20783,6 +20826,7 @@ function createFakeIde({ documents, answers, ...definition }?: FakeIdeOptions): 
   fireEvent({ id, name, payload }: { id: number; name: string; payload?: Json }): Promise<void>;
   performAction(actionId: string, context?: Partial<ActionContext>): Promise<void>;
   settle: () => Promise<void>;
+  close(): Promise<void>;
   stop(): Promise<void>;
 }>;
 ```

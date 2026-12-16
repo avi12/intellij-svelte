@@ -194,4 +194,4 @@ export const MessageType = {
 } as const;
 
 /** The version both ends must agree on in `hello`; bump it when a message changes shape. */
-export const PROTOCOL_VERSION = 48;
+export const PROTOCOL_VERSION = 49;

@@ -15,6 +15,28 @@ internal object RuntimeField {
   const val HOST = "host"
   const val PORT = "port"
   const val BYPASS_LIST = "bypassList"
+  const val ENABLED = "enabled"
+  const val INSTALL_TYPE = "installType"
+  const val CHANGE = "change"
+  const val PLUGIN = "plugin"
+}
+
+/** Mirrors `ExtensionInstallType`, as far as the IDE's other plugins go. */
+internal enum class InstallTypeName(
+  val wireName: String
+) {
+  NORMAL("normal"),
+  OTHER("other")
+}
+
+/** Mirrors `PluginChange`. */
+internal enum class PluginChangeName(
+  val wireName: String
+) {
+  INSTALLED("installed"),
+  UNINSTALLED("uninstalled"),
+  ENABLED("enabled"),
+  DISABLED("disabled")
 }
 
 /** Mirrors `UserIdleState`. */

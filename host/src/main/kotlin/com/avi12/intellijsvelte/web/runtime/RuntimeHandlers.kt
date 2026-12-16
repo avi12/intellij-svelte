@@ -5,9 +5,11 @@ import com.avi12.intellijsvelte.ide.IdeHandler
 import com.avi12.intellijsvelte.ide.SessionResources
 import com.avi12.intellijsvelte.ide.blocking
 import com.avi12.intellijsvelte.json.JsonNull
+import com.avi12.intellijsvelte.json.booleanOrNull
 import com.avi12.intellijsvelte.json.intOrNull
 import com.avi12.intellijsvelte.json.member
 import com.avi12.intellijsvelte.json.requireInt
+import com.avi12.intellijsvelte.json.stringOrNull
 import com.avi12.intellijsvelte.json.toJson
 import com.avi12.intellijsvelte.wire.web.RuntimeMessage
 import com.avi12.intellijsvelte.wire.web.runtime.RuntimeField
@@ -19,7 +21,10 @@ import kotlinx.coroutines.withContext
 /** The messages of chrome.runtime, chrome.management, chrome.idle and chrome.proxy. */
 internal fun IdeContext.runtimeHandlers(): Map<String, IdeHandler> {
   val idle = IdleWatches(this)
+  val plugins = PluginWatch(this)
+  val uninstallPage = UninstallPage(this)
   project.service<SessionResources>().onEnd(idle::stop)
+  project.service<SessionResources>().onEnd(plugins::stop)
   return mapOf(
     RuntimeMessage.OPEN_OPTIONS_PAGE to { withContext(Dispatchers.EDT) { openOptionsPage(project).toJson() } },
     RuntimeMessage.WATCH_IDLE to { data ->
@@ -28,6 +33,19 @@ internal fun IdeContext.runtimeHandlers(): Map<String, IdeHandler> {
       threshold?.let { idle.watch(watchId, it) } ?: idle.end(watchId)
       JsonNull
     },
-    RuntimeMessage.READ_PROXY to { blocking { readProxy() } }
+    RuntimeMessage.READ_PROXY to { blocking { readProxy() } },
+    RuntimeMessage.SET_UNINSTALL_URL to { data ->
+      uninstallPage.set(data.stringOrNull())
+      JsonNull
+    },
+    RuntimeMessage.WATCH_PLUGINS to { data ->
+      val isWatching = data.booleanOrNull() == true
+      if (isWatching) {
+        plugins.start()
+      } else {
+        plugins.stop()
+      }
+      JsonNull
+    }
   )
 }
