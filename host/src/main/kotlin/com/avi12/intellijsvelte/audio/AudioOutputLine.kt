@@ -3,6 +3,7 @@ package com.avi12.intellijsvelte.audio
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioSystem
@@ -18,15 +19,24 @@ internal data class OutputStatus(
   val writtenFrames: Long
 )
 
+/** Sound queued for the line, and the flush it was queued after: a chunk from before the last flush is dropped. */
+private class QueuedChunk(
+  val generation: Int,
+  val pcm: ByteArray
+)
+
 /**
  * One speaker line. `write` only queues; a daemon thread feeds the line, so the caller never waits for the speakers.
  * The frames played are the line's own count, which flush and pause leave alone, less where the last flush stood.
+ * A flush also stops the feeding thread's chunk in flight, so no sound from before it is heard after it.
  */
 internal class AudioOutputLine private constructor(
   private val line: SourceDataLine,
   private val frameBytes: Int
 ) {
-  private val queue = LinkedBlockingQueue<ByteArray>()
+  private val queue = LinkedBlockingQueue<QueuedChunk>()
+  private val generation = AtomicInteger()
+  private val isPaused = AtomicBoolean()
   private val writtenFrames = AtomicLong()
   private val flushedAtFrame = AtomicLong()
   private val isClosed = AtomicBoolean()
@@ -44,21 +54,33 @@ internal class AudioOutputLine private constructor(
       return
     }
     writtenFrames.addAndGet((split.whole.size / frameBytes).toLong())
-    queue.put(split.whole)
+    queue.put(QueuedChunk(generation.get(), split.whole))
   }
 
   @Synchronized
   fun flush() {
+    generation.incrementAndGet()
     queue.clear()
     carry = ByteArray(0)
+    // A running line keeps what it holds and lets a blocked write finish: stopped, the flush drops both
+    line.stop()
     line.flush()
+    if (!isPaused.get()) {
+      line.start()
+    }
     flushedAtFrame.set(line.longFramePosition)
     writtenFrames.set(0)
   }
 
-  fun pause() = line.stop()
+  fun pause() {
+    isPaused.set(true)
+    line.stop()
+  }
 
-  fun resume() = line.start()
+  fun resume() {
+    isPaused.set(false)
+    line.start()
+  }
 
   fun status(): OutputStatus {
     val played = (line.longFramePosition - flushedAtFrame.get()).coerceAtLeast(0)
@@ -78,7 +100,20 @@ internal class AudioOutputLine private constructor(
   private fun feedLine() {
     while (!isClosed.get()) {
       val chunk = queue.poll(POLL_MILLISECONDS, TimeUnit.MILLISECONDS) ?: continue
-      line.write(chunk, 0, chunk.size)
+      writeUnlessFlushed(chunk)
+    }
+  }
+
+  private fun writeUnlessFlushed(chunk: QueuedChunk) {
+    var offset = 0
+
+    fun shouldWrite(): Boolean {
+      val isLeft = offset < chunk.pcm.size
+      val isCurrent = chunk.generation == generation.get()
+      return isLeft && isCurrent && !isClosed.get()
+    }
+    while (shouldWrite()) {
+      offset += line.write(chunk.pcm, offset, chunk.pcm.size - offset)
     }
   }
 
