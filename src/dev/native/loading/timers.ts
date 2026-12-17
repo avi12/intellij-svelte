@@ -1,5 +1,6 @@
-// A replaced module's timers would keep running its old code beside the new one. Node has no hook that says which
-// module started a timer, so the two globals are wrapped and ask the call stack for the script that called them.
+// A replaced module's timers would keep running its old code beside the new one, and clearing them would drop work in
+// flight. Node has no hook that says which module started a timer, so the two globals are wrapped and ask the call
+// stack for the script that called them; the next version of that script takes its timers over.
 
 let observer: ((timer: NodeJS.Timeout) => void) | undefined;
 
@@ -38,26 +39,85 @@ function isCallback(value: unknown): value is (this: unknown, ...given: unknown[
   return typeof value === "function";
 }
 
-/**
- * Makes a one-shot timer's callback say that it fired, so its owner lets go of it. A fired timer still holds its
- * callback, and so everything the callback closed over: kept, every instance that ever started one would live on.
- */
-function lettingGo({ parameters, forget }: { parameters: unknown[]; forget: () => NodeJS.Timeout | undefined }) {
-  const [callback] = parameters;
-  if (!isCallback(callback)) {
-    return;
-  }
+/** What a tracked timer runs, which a swap may point at the new code, and the set that owns it. */
+interface Slot {
+  run: (this: unknown, ...given: unknown[]) => unknown;
+  isOnce: boolean;
+  delay: unknown;
+  owner: Set<NodeJS.Timeout>;
+}
 
-  const run = callback;
-  parameters.splice(0, 1, (...given: unknown[]) => {
-    // Node calls a timer's callback on the timer
-    run.call(forget(), ...given);
-  });
+const slots = new WeakMap<NodeJS.Timeout, Slot>();
+
+/** The timers of replaced versions that the next version of the same script may take over, by script. */
+const offered = new Map<string, NodeJS.Timeout[]>();
+
+/** A script's URL without the version query, which every version of it shares. */
+function scriptOf(url: string) {
+  const query = url.indexOf("?");
+  return query === -1 ? url : url.slice(0, query);
 }
 
 /**
- * Hands every timer a script starts from now on to its owner, which clears it when the script is replaced. A timeout
- * leaves its owner again once it has fired.
+ * Offers the timers of a version that is being replaced to its next version: one the new code starts of the same kind
+ * and delay takes the old one over, which keeps its schedule and fires once, into the new callback.
+ *
+ * @example
+ *   offerTimers({ url: version.url, timers: version.timers });
+ */
+export function offerTimers({ url, timers }: { url: string; timers: Set<NodeJS.Timeout> }) {
+  offered.set(scriptOf(url), [...timers]);
+}
+
+/**
+ * Ends the offer once the new version ran: an interval it did not take over is cleared, so old and new code never
+ * both run; a pending timeout is work in flight and still fires, once.
+ *
+ * @example
+ *   settleTimers(version.url);
+ */
+export function settleTimers(url: string) {
+  const left = offered.get(scriptOf(url)) ?? [];
+  offered.delete(scriptOf(url));
+  for (const timer of left) {
+    const slot = slots.get(timer);
+    if (!slot?.isOnce) {
+      clearInterval(timer);
+    }
+
+    slot?.owner.delete(timer);
+  }
+}
+
+/** The new version did not run: the old one keeps its timers. */
+export function withdrawTimers(url: string) {
+  offered.delete(scriptOf(url));
+}
+
+function takeOver({ url, slot }: { url: string; slot: Slot }) {
+  const candidates = offered.get(scriptOf(url)) ?? [];
+  // A timer cleared since it was offered has no slot left
+  const index = candidates.findIndex(timer => {
+    const old = slots.get(timer);
+    return old?.isOnce === slot.isOnce && old.delay === slot.delay;
+  });
+  const isFound = index !== -1;
+  const [timer] = isFound ? candidates.splice(index, 1) : [];
+  const old = timer && slots.get(timer);
+  if (!timer || !old) {
+    return undefined;
+  }
+
+  old.owner.delete(timer);
+  slots.set(timer, slot);
+  slot.owner.add(timer);
+  return timer;
+}
+
+/**
+ * Hands every timer a script starts from now on to its owner. A timeout leaves its owner again once it has fired, as
+ * a fired timer still holds its callback and so everything the callback closed over. A timer the script's previous
+ * version offered is taken over rather than started again.
  *
  * @param ownerOf - The timers of the script at a URL, or nothing for a script that is never replaced.
  * @returns What puts the globals back.
@@ -74,26 +134,49 @@ export function trackTimers(ownerOf: (url: string) => Set<NodeJS.Timeout> | unde
   }) {
     function tracked(...parameters: Parameters) {
       const url = callerOf(tracked);
-      const owned = url === undefined ? undefined : ownerOf(url);
-      let started: NodeJS.Timeout | undefined;
-      if (owned && isOnce) {
-        lettingGo({
-          parameters,
-          forget() {
-            if (started) {
-              owned.delete(started);
-            }
+      const owner = url === undefined ? undefined : ownerOf(url);
+      const [callback, delay] = parameters;
+      const isUntracked = !owner || url === undefined || !isCallback(callback);
+      if (isUntracked) {
+        const timer = original(...parameters);
+        if (isTimeout(timer)) {
+          observer?.(timer);
+        }
 
-            return started;
-          }
-        });
+        return timer;
       }
 
+      const slot: Slot = {
+        run: callback,
+        isOnce,
+        delay,
+        owner
+      };
+      const taken = takeOver({
+        url,
+        slot
+      });
+      if (taken) {
+        observer?.(taken);
+        return taken;
+      }
+
+      let started: NodeJS.Timeout | undefined;
+      parameters.splice(0, 1, (...given: unknown[]) => {
+        const current = started === undefined ? slot : (slots.get(started) ?? slot);
+        if (current.isOnce && started) {
+          current.owner.delete(started);
+        }
+
+        // Node calls a timer's callback on the timer
+        current.run.call(started, ...given);
+      });
       const timer = original(...parameters);
       // Node answers its own Timeout object, which `clearTimeout` and `clearInterval` both take
       if (isTimeout(timer)) {
         started = timer;
-        owned?.add(timer);
+        slots.set(timer, slot);
+        owner.add(timer);
         observer?.(timer);
       }
 
@@ -107,8 +190,25 @@ export function trackTimers(ownerOf: (url: string) => Set<NodeJS.Timeout> | unde
 
   const originals = {
     setInterval: globalThis.setInterval,
-    setTimeout: globalThis.setTimeout
+    setTimeout: globalThis.setTimeout,
+    clearInterval: globalThis.clearInterval,
+    clearTimeout: globalThis.clearTimeout
   };
+
+  // A cleared timer is no work in flight: its owner lets go of it, and no next version takes it over
+  function clearing(original: (timer?: NodeJS.Timeout | string | number) => void) {
+    return (timer?: NodeJS.Timeout | string | number) => {
+      const slot = isTimeout(timer) ? slots.get(timer) : undefined;
+      const isTracked = isTimeout(timer) && slot !== undefined;
+      if (isTracked) {
+        slot.owner.delete(timer);
+        slots.delete(timer);
+      }
+
+      original(timer);
+    };
+  }
+
   Object.assign(globalThis, {
     setInterval: wrap({
       original: originals.setInterval,
@@ -117,7 +217,9 @@ export function trackTimers(ownerOf: (url: string) => Set<NodeJS.Timeout> | unde
     setTimeout: wrap({
       original: originals.setTimeout,
       isOnce: true
-    })
+    }),
+    clearInterval: clearing(originals.clearInterval),
+    clearTimeout: clearing(originals.clearTimeout)
   });
   return () => {
     Object.assign(globalThis, originals);

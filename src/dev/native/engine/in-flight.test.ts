@@ -73,3 +73,52 @@ test("a request in flight while its handler is swapped answers into the new hand
 
   assert.deepEqual(box.seen, ["new:answer"]);
 });
+
+const TICKER = path.resolve("in-flight-ticker.ts").replaceAll("\\", "/");
+
+/** A module of one version that starts an interval and a timeout, each writing under its version. */
+function tickerOf(version: string) {
+  return `setInterval(() => globalThis.inFlightBox.seen.push("${version}:tick"), 20);
+setTimeout(() => globalThis.inFlightBox.seen.push("${version}:once"), 60);`;
+}
+
+test("a swap hands the old version's timers to the new code: each fires once, into the new callback", async () => {
+  const box: InFlight = { seen: [] };
+  Object.assign(globalThis, { inFlightBox: box });
+  const graph = await createModuleGraph({
+    async fetchCode() {
+      return tickerOf("old");
+    },
+    send() {}
+  });
+  graph.supply([
+    {
+      id: TICKER,
+      code: tickerOf("old")
+    }
+  ]);
+  await graph.load(TICKER);
+  await swapModules({
+    graph,
+    roots: [TICKER],
+    invalidated: [TICKER],
+    modules: [
+      {
+        id: TICKER,
+        code: tickerOf("new")
+      }
+    ]
+  });
+  await new Promise(resolve => setTimeout(resolve, 110));
+
+  const timers = graph.current(TICKER)?.timers ?? new Set();
+  const running = timers.size;
+  for (const timer of timers) {
+    clearInterval(timer);
+  }
+
+  assert.ok(!box.seen.some(entry => entry.startsWith("old")), box.seen.join());
+  assert.equal(box.seen.filter(entry => entry === "new:once").length, 1, box.seen.join());
+  assert.ok(box.seen.filter(entry => entry === "new:tick").length <= 6, box.seen.join());
+  assert.equal(running, 1);
+});

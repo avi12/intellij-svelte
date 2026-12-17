@@ -1,4 +1,5 @@
 import type { createModuleGraph, ModuleVersion } from "#src/dev/native/loading/module-graph.js";
+import { offerTimers, settleTimers, withdrawTimers } from "#src/dev/native/loading/timers.js";
 import type { Boundary, PushedModule } from "#src/dev/native/protocol.js";
 import { countHotTeardown } from "#src/ide/editor/embeds/left-behind.js";
 import { SETTLE_KEY } from "#src/vite/settle-key.js";
@@ -59,14 +60,6 @@ async function deliver(deliveries: readonly Delivery[]) {
   }
 }
 
-function clearTimers({ timers }: ModuleVersion) {
-  for (const timer of timers) {
-    clearTimeout(timer);
-  }
-
-  timers.clear();
-}
-
 async function disposeAll({ graph, versions }: { graph: ModuleGraph; versions: ModuleVersion[] }) {
   const isTearingDown = versions.some(({ disposes }) => disposes.length > 0);
   if (isTearingDown) {
@@ -105,14 +98,21 @@ async function replaceVersions({ graph, roots, invalidated, modules }: Swap) {
       graph,
       versions: dropped
     });
+    for (const { url, timers } of dropped) {
+      offerTimers({
+        url,
+        timers
+      });
+    }
+
     const loaded = new Map<string, unknown>();
     for (const id of roots) {
       loaded.set(id, await graph.load(id));
     }
 
     // Only now: what failed to load leaves the old versions running, their timers included
-    for (const version of dropped) {
-      clearTimers(version);
+    for (const { url } of dropped) {
+      settleTimers(url);
     }
 
     retire();
@@ -121,6 +121,10 @@ async function replaceVersions({ graph, roots, invalidated, modules }: Swap) {
       loaded
     };
   } catch (error) {
+    for (const { url } of dropped) {
+      withdrawTimers(url);
+    }
+
     restore();
     throw error;
   }
