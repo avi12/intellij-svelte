@@ -108,8 +108,19 @@ internal class StyledButton :
     val own = super.getPreferredSize()
     // The superclass asks while it is still being built
     val isComposed = componentCount > 0
-    val natural = layout?.takeIf { isComposed }?.preferredLayoutSize(this) ?: own
+    val natural = layout?.takeIf { isComposed }?.preferredLayoutSize(this) ?: iconOnlySize() ?: own
     return bounded(natural, sizes)
+  }
+
+  // The look and feel widens every button to its 72px minimum; one with only an icon is the icon and its padding, as
+  // in the IDE's toolbars
+  private fun iconOnlySize(): Dimension? {
+    val shown = icon?.takeIf { text.isNullOrEmpty() && componentCount == 0 } ?: return null
+    val padding = insets
+    return Dimension(
+      shown.iconWidth + padding.left + padding.right,
+      shown.iconHeight + padding.top + padding.bottom
+    )
   }
 
   // CSS's `min-width: auto`: a flex line short of room never shrinks a button below its content, whose text and icon
